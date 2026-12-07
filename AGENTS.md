@@ -62,8 +62,9 @@ envctl config pull                  # write .env.local from Vercel's development
 
 The installs and login are once per machine. No `vercel link` is needed: the
 repo commits its Vercel project link (`.vercel/project.json`), so every checkout
-and worktree already resolves the budget project. `.env.local` is gitignored. Claude Code
-worktrees copy it from the root checkout (via `.worktreeinclude`). Run `envctl config pull` in any other new worktree. Use `envctl config pull --env staging`
+and worktree already resolves the budget project. `.env.local` is gitignored:
+Claude Code worktrees copy it from the root checkout (via `.worktreeinclude`);
+run `envctl config pull` in any other new worktree. Use `envctl config pull --env staging`
 to pull the Preview values (as PR previews see them) instead, and `--force` to overwrite an existing
 `.env.local`. There is no separate development Firebase project: the development
 target points at the staging project (its public values come from
