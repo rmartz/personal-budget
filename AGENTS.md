@@ -62,8 +62,8 @@ envctl config pull                  # write .env.local from Vercel's development
 
 The installs and login are once per machine. No `vercel link` is needed: the
 repo commits its Vercel project link (`.vercel/project.json`), so every checkout
-and worktree already resolves the budget project. Run `envctl config pull` in each
-new worktree, since `.env.local` is gitignored. Use `envctl config pull --env staging`
+and worktree already resolves the budget project. `.env.local` is gitignored. Claude Code
+worktrees copy it from the root checkout (via `.worktreeinclude`). Run `envctl config pull` in any other new worktree. Use `envctl config pull --env staging`
 to pull the Preview values (as PR previews see them) instead, and `--force` to overwrite an existing
 `.env.local`. There is no separate development Firebase project: the development
 target points at the staging project (its public values come from
@@ -74,7 +74,7 @@ with no external dependency).
 
 ## Worktree Setup
 
-After creating a git worktree (`git worktree add .git-worktrees/<name>`), run `pnpm install --frozen-lockfile` inside it before invoking any build, lint, format, type-check, or test commands. pnpm's `node-modules` linker creates per-directory `node_modules` trees; a fresh worktree has none. This step typically requires no network access when the global store is already populated, since only hardlinks are created — it takes a few seconds. To run the app locally, also run `envctl config pull` to write the gitignored `.env.local` (see [Common Commands](#common-commands)).
+After creating a git worktree (`git worktree add .git-worktrees/<name>`), run `pnpm install --frozen-lockfile` inside it before invoking any build, lint, format, type-check, or test commands. pnpm's `node-modules` linker creates per-directory `node_modules` trees; a fresh worktree has none. This step typically requires no network access when the global store is already populated, since only hardlinks are created — it takes a few seconds. To run the app locally the worktree needs the gitignored `.env.local`. Worktrees created by Claude Code copy it from the root checkout automatically (it is listed in `.worktreeinclude`). Otherwise, or if the root checkout has none, run `envctl config pull` (see [Common Commands](#common-commands)).
 
 ## Deployment Config
 

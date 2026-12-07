@@ -1,0 +1,2 @@
+# Gitignored files Claude Code copies from the root checkout into each new worktree.
+.env.local
