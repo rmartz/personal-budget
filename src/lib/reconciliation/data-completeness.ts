@@ -15,6 +15,19 @@ export interface DataCompletenessResult {
 }
 
 /**
+ * Returns the ids of the expenses that have no entered amount: their entry in
+ * `expenseAmounts` is absent or explicitly `undefined`.
+ */
+export function findMissingExpenseIds(
+  expenses: ReconciliationExpense[],
+  expenseAmounts: Record<string, number | undefined>,
+): string[] {
+  return expenses
+    .filter((e) => expenseAmounts[e.id] === undefined)
+    .map((e) => e.id);
+}
+
+/**
  * Checks whether all required inputs for the reconciliation dashboard have
  * been provided. An input is considered missing when its entry in the
  * balances/amounts record is absent or explicitly `undefined`.
@@ -34,9 +47,7 @@ export function checkDataCompleteness({
     .filter((a) => accountBalances[a.id] === undefined)
     .map((a) => a.id);
 
-  const missingExpenseIds = expenses
-    .filter((e) => expenseAmounts[e.id] === undefined)
-    .map((e) => e.id);
+  const missingExpenseIds = findMissingExpenseIds(expenses, expenseAmounts);
 
   return {
     isComplete:

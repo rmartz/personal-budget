@@ -11,7 +11,7 @@ import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { createReconciliationAccount } from "@/services/reconciliation-accounts";
 
 // No month's expense amounts are persisted yet, so every expense counts as
-// missing this month until monthly reconciliations are saved.
+// missing this month. #648 passes the saved month's amounts here instead.
 const NO_EXPENSE_AMOUNTS: Record<string, number | undefined> = {};
 
 export default function AccountsPage() {
