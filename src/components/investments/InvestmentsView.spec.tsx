@@ -8,12 +8,13 @@ import {
   INVESTMENTS_VIEW_COPY,
   LEDGER_INVESTMENT_TABLE_COPY,
   RECOMMENDATION_CARD_COPY,
+  TARGET_ALLOCATION_COPY,
 } from "./copy";
 import { InvestmentsView, type InvestmentsViewProps } from "./InvestmentsView";
 import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
-  makeLedgerInvestmentRow,
+  makeLedgerMonthFigures,
 } from "./test-fixtures";
 
 afterEach(cleanup);
@@ -24,6 +25,7 @@ function makeProps(
   return {
     accounts: [makeInvestmentAccount()],
     isLoading: false,
+    ledgerFigures: [makeLedgerMonthFigures()],
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary(),
     ...overrides,
@@ -35,13 +37,11 @@ describe("InvestmentsView — header", () => {
     render(
       <InvestmentsView
         {...makeProps({
-          summary: makeInvestmentsSummary({
-            totalInvested: 7250,
-            ledgerRows: [
-              makeLedgerInvestmentRow(),
-              makeLedgerInvestmentRow({ ledgerId: "ledger-2" }),
-            ],
-          }),
+          ledgerFigures: [
+            makeLedgerMonthFigures(),
+            makeLedgerMonthFigures({ ledgerId: "ledger-2" }),
+          ],
+          summary: makeInvestmentsSummary({ totalInvested: 7250 }),
         })}
       />,
     );
@@ -59,9 +59,9 @@ describe("InvestmentsView — with data", () => {
     ).toBeDefined();
   });
 
-  it("renders the holding split", () => {
+  it("asks for balances in place of the holding split", () => {
     render(<InvestmentsView {...makeProps()} />);
-    expect(screen.getByText(HOLDING_SPLIT_COPY.title)).toBeDefined();
+    expect(screen.getByText(HOLDING_SPLIT_COPY.needsBalances)).toBeDefined();
   });
 
   it("renders the per-ledger table", () => {
@@ -70,42 +70,58 @@ describe("InvestmentsView — with data", () => {
   });
 });
 
-describe("InvestmentsView — empty states", () => {
+describe("InvestmentsView — no investment accounts", () => {
+  const props = makeProps({ accounts: [] });
+
   it("explains that no investment accounts are set up", () => {
-    render(<InvestmentsView {...makeProps({ accounts: [] })} />);
+    render(<InvestmentsView {...props} />);
     expect(
       screen.getByText(INVESTMENTS_VIEW_COPY.noInvestmentAccounts),
     ).toBeDefined();
   });
 
-  it("hides the recommendation without investment accounts", () => {
-    render(<InvestmentsView {...makeProps({ accounts: [] })} />);
-    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  it("still shows the ledgers' recommendation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
   });
 
-  it("links to ledgers when there are none", () => {
-    render(
-      <InvestmentsView
-        {...makeProps({
-          summary: makeInvestmentsSummary({ ledgerRows: [] }),
-        })}
-      />,
-    );
+  it("hides the target allocation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(TARGET_ALLOCATION_COPY.title)).toBeNull();
+  });
+});
+
+describe("InvestmentsView — no ledgers", () => {
+  const props = makeProps({ ledgerFigures: [] });
+
+  it("links to ledgers", () => {
+    render(<InvestmentsView {...props} />);
     const link = screen.getByText(INVESTMENTS_VIEW_COPY.noLedgers);
     expect(link.closest("a")?.getAttribute("href")).toBe("/ledgers");
   });
 
-  it("does not mention accounts when only ledgers are missing", () => {
-    render(
-      <InvestmentsView
-        {...makeProps({
-          summary: makeInvestmentsSummary({ ledgerRows: [] }),
-        })}
-      />,
-    );
+  it("hides the recommendation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  });
+
+  it("does not mention investment accounts", () => {
+    render(<InvestmentsView {...props} />);
     expect(
       screen.queryByText(INVESTMENTS_VIEW_COPY.noInvestmentAccounts),
     ).toBeNull();
+  });
+});
+
+describe("InvestmentsView — load failure", () => {
+  it("shows the load error", () => {
+    render(<InvestmentsView {...makeProps({ loadFailed: true })} />);
+    expect(screen.getByText(INVESTMENTS_VIEW_COPY.loadFailed)).toBeDefined();
+  });
+
+  it("does not show figures that may be wrong", () => {
+    render(<InvestmentsView {...makeProps({ loadFailed: true })} />);
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
   });
 });
 

@@ -13,7 +13,6 @@ type Story = StoryObj<typeof MonthlyAggregationSummaryView>;
 export const Empty: Story = {
   args: {
     rows: [],
-    totalLedgerCount: 0,
   },
 };
 
@@ -23,25 +22,27 @@ export const WithRows: Story = {
       {
         cashBalance: 4200,
         investmentBalance: 12000,
+        cashCap: 1000,
         ledgerId: "ledger-primary",
         ledgerName: "Primary",
-        netBuySell: 800,
+        monthlyInvestmentTarget: 800,
       },
       {
         cashBalance: 1600,
         investmentBalance: 8400,
+        cashCap: 1000,
         ledgerId: "ledger-travel-fund",
         ledgerName: "Travel Fund",
-        netBuySell: -360,
+        monthlyInvestmentTarget: -360,
       },
       {
         cashBalance: 900,
         investmentBalance: 3500,
+        cashCap: 1000,
         ledgerId: "ledger-emergency",
         ledgerName: "Emergency",
-        netBuySell: 0,
+        monthlyInvestmentTarget: 0,
       },
     ],
-    totalLedgerCount: 14,
   },
 };

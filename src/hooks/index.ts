@@ -9,6 +9,7 @@ export { useDeleteInvestmentAccount } from "./use-delete-investment-account";
 export { useDeleteSavingsGoal } from "./use-delete-savings-goal";
 export { useInvestmentAccounts } from "./use-investment-accounts";
 export { useInvestmentsSummary } from "./use-investments-summary";
+export { useLedgerMonthFigures } from "./use-ledger-month-figures";
 export { useReconciliationAccounts } from "./use-reconciliation-accounts";
 export { useReconciliationExpenses } from "./use-reconciliation-expenses";
 export { useSavingsGoal } from "./use-savings-goal";

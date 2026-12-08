@@ -27,3 +27,7 @@ export const WithBuy: Story = {
 export const NoBuy: Story = {
   args: { rows: [] },
 };
+
+export const NeedsBalances: Story = {
+  args: { rows: undefined },
+};

@@ -9,6 +9,7 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { InvestmentsSummary } from "@/lib/reconciliation/investments-summary";
+import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 
 import { AllocationDashboardView } from "./AllocationDashboardView";
 import { INVESTMENTS_VIEW_COPY } from "./copy";
@@ -20,6 +21,8 @@ import { RecommendationCard } from "./RecommendationCard";
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];
   isLoading: boolean;
+  ledgerFigures: LedgerMonthFigures[];
+  loadFailed?: boolean;
   posture: Posture;
   summary: InvestmentsSummary;
 }
@@ -27,10 +30,12 @@ export interface InvestmentsViewProps {
 export function InvestmentsView({
   accounts,
   isLoading,
+  ledgerFigures,
+  loadFailed = false,
   posture,
   summary,
 }: InvestmentsViewProps) {
-  const hasLedgers = summary.ledgerRows.length > 0;
+  const hasLedgers = ledgerFigures.length > 0;
   const hasAccounts = accounts.length > 0;
 
   if (isLoading) {
@@ -52,40 +57,27 @@ export function InvestmentsView({
         <h1 className="text-2xl font-semibold tracking-tight">
           {INVESTMENTS_VIEW_COPY.title}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {INVESTMENTS_VIEW_COPY.titleSummary(
-            currencyFormatter.format(summary.totalInvested),
-            summary.ledgerRows.length,
-          )}
-        </p>
+        {!loadFailed && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {INVESTMENTS_VIEW_COPY.titleSummary(
+              currencyFormatter.format(summary.totalInvested),
+              ledgerFigures.length,
+            )}
+          </p>
+        )}
       </div>
 
-      {hasAccounts && hasLedgers ? (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <RecommendationCard
-              buysTotal={summary.buysTotal}
-              recommendedAmount={summary.recommendedAmount}
-              sellsTotal={summary.sellsTotal}
-              margin={summary.margin}
-            />
-            <PostureCard posture={posture} margin={summary.margin} />
-          </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <AllocationDashboardView accounts={accounts} />
-            <HoldingSplitView rows={summary.holdingSplit} />
-          </div>
-          <MonthlyAggregationSummaryView
-            rows={summary.ledgerRows}
-            totalLedgerCount={summary.ledgerRows.length}
-          />
-        </>
-      ) : (
+      {loadFailed && (
+        <Card>
+          <CardContent className="text-sm text-destructive">
+            {INVESTMENTS_VIEW_COPY.loadFailed}
+          </CardContent>
+        </Card>
+      )}
+
+      {!loadFailed && (!hasLedgers || !hasAccounts) && (
         <Card>
           <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
-            {!hasAccounts && (
-              <p>{INVESTMENTS_VIEW_COPY.noInvestmentAccounts}</p>
-            )}
             {!hasLedgers && (
               <p>
                 <Link href="/ledgers" className="text-primary hover:underline">
@@ -93,8 +85,34 @@ export function InvestmentsView({
                 </Link>
               </p>
             )}
+            {!hasAccounts && (
+              <p>{INVESTMENTS_VIEW_COPY.noInvestmentAccounts}</p>
+            )}
           </CardContent>
         </Card>
+      )}
+
+      {!loadFailed && hasLedgers && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <RecommendationCard
+            buysTotal={summary.buysTotal}
+            margin={summary.margin}
+            recommendedAmount={summary.recommendedAmount}
+            sellsTotal={summary.sellsTotal}
+          />
+          <PostureCard margin={summary.margin} posture={posture} />
+        </div>
+      )}
+
+      {!loadFailed && hasAccounts && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <AllocationDashboardView accounts={accounts} />
+          <HoldingSplitView rows={summary.holdingSplit} />
+        </div>
+      )}
+
+      {!loadFailed && hasLedgers && (
+        <MonthlyAggregationSummaryView rows={ledgerFigures} />
       )}
     </div>
   );

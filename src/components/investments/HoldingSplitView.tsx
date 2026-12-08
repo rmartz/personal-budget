@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { HoldingSplitRow } from "@/lib/reconciliation/investments-summary";
@@ -7,7 +9,8 @@ import type { HoldingSplitRow } from "@/lib/reconciliation/investments-summary";
 import { HOLDING_SPLIT_COPY } from "./copy";
 
 export interface HoldingSplitViewProps {
-  rows: HoldingSplitRow[];
+  /** Undefined until actual investment-account balances are known. */
+  rows: HoldingSplitRow[] | undefined;
 }
 
 export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
@@ -19,7 +22,13 @@ export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        {rows.length === 0 ? (
+        {rows === undefined ? (
+          <p className="px-4 pb-4 text-sm">
+            <Link href="/reconcile" className="text-primary hover:underline">
+              {HOLDING_SPLIT_COPY.needsBalances}
+            </Link>
+          </p>
+        ) : rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-muted-foreground">
             {HOLDING_SPLIT_COPY.noBuyThisMonth}
           </p>

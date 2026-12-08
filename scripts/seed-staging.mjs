@@ -71,7 +71,8 @@ function assertStagingProject(projectId) {
 /**
  * The per-account data subtrees, keyed by account `key`, shaped exactly as the
  * Firebase layer stores them under `/users/{uid}/` (see docs/database-schema.md).
- * Deterministic keys + fixed timestamps keep re-runs byte-identical.
+ * Deterministic keys + fixed timestamps keep re-runs byte-identical, except the
+ * active user's current-month deposit, which is dated in the month the seed runs.
  */
 function buildProfiles() {
   // The Investments page summarizes the current month, so one deposit is dated

@@ -6,9 +6,8 @@ import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 
 export default function InvestmentsPage() {
   const { user, loading: authLoading } = useAuth();
-  const { accounts, isLoading, posture, summary } = useInvestmentsSummary(
-    user?.uid ?? "",
-  );
+  const { accounts, error, isLoading, ledgerFigures, posture, summary } =
+    useInvestmentsSummary(user?.uid ?? "");
 
   if (authLoading || !user) {
     return null;
@@ -19,6 +18,8 @@ export default function InvestmentsPage() {
       <InvestmentsView
         accounts={accounts}
         isLoading={isLoading}
+        ledgerFigures={ledgerFigures}
+        loadFailed={error !== undefined}
         posture={posture}
         summary={summary}
       />

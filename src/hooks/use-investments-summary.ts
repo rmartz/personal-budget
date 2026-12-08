@@ -2,41 +2,46 @@
 
 import { computeInvestmentsSummary } from "@/lib/reconciliation/investments-summary";
 
-import { useAllLedgerTransactions } from "./use-all-ledger-transactions";
 import { useInvestmentAccounts } from "./use-investment-accounts";
-import { useLedgers } from "./use-ledgers";
+import { useLedgerMonthFigures } from "./use-ledger-month-figures";
 import { useReconciliationPosture } from "./use-reconciliation-posture";
 
+function currentMonth(): string {
+  const now = new Date();
+  return `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 /**
- * Gathers the live inputs for the Investments page and runs them through the
- * reconciliation engine. Actual investment-account balances are not persisted
- * yet, so margin is unavailable and the recommendation is not margin-adjusted.
+ * Gathers the Investments page's inputs and runs them through the
+ * reconciliation engine. Actual investment-account balances come from monthly
+ * reconciliation snapshots, which are not persisted yet, so margin and the
+ * holding split stay unavailable until they are.
  */
 export function useInvestmentsSummary(uid: string) {
-  const { accounts, isLoading: accountsLoading } = useInvestmentAccounts(uid);
-  const { posture, isLoading: postureLoading } = useReconciliationPosture(uid);
-  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
-  const { transactions, isLoading: transactionsLoading } =
-    useAllLedgerTransactions(uid);
+  const accountsResult = useInvestmentAccounts(uid);
+  const postureResult = useReconciliationPosture(uid);
+  const figuresResult = useLedgerMonthFigures(uid, currentMonth());
 
-  const now = new Date();
   const summary = computeInvestmentsSummary({
     accountBalances: undefined,
-    accounts,
-    ledgers,
-    monthStart: new Date(now.getFullYear(), now.getMonth(), 1),
-    posture,
-    transactions,
+    accounts: accountsResult.accounts,
+    ledgerFigures: figuresResult.ledgerFigures,
+    posture: postureResult.posture,
   });
 
   return {
-    accounts,
+    accounts: accountsResult.accounts,
+    error:
+      accountsResult.error ??
+      postureResult.error ??
+      figuresResult.error ??
+      undefined,
     isLoading:
-      accountsLoading ||
-      postureLoading ||
-      ledgersLoading ||
-      transactionsLoading,
-    posture,
+      accountsResult.isLoading ||
+      postureResult.isLoading ||
+      figuresResult.isLoading,
+    ledgerFigures: figuresResult.ledgerFigures,
+    posture: postureResult.posture,
     summary,
   };
 }

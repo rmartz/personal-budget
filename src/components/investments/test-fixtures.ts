@@ -2,8 +2,8 @@ import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type {
   HoldingSplitRow,
   InvestmentsSummary,
-  LedgerInvestmentRow,
 } from "@/lib/reconciliation/investments-summary";
+import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 
 export function makeInvestmentAccount(
   overrides: Partial<InvestmentAccount> = {},
@@ -17,15 +17,16 @@ export function makeInvestmentAccount(
   };
 }
 
-export function makeLedgerInvestmentRow(
-  overrides: Partial<LedgerInvestmentRow> = {},
-): LedgerInvestmentRow {
+export function makeLedgerMonthFigures(
+  overrides: Partial<LedgerMonthFigures> = {},
+): LedgerMonthFigures {
   return {
     cashBalance: 2000,
+    cashCap: 2000,
     investmentBalance: 6400,
     ledgerId: "ledger-primary",
     ledgerName: "Primary",
-    netBuySell: 450,
+    monthlyInvestmentTarget: 450,
     ...overrides,
   };
 }
@@ -46,8 +47,7 @@ export function makeInvestmentsSummary(
 ): InvestmentsSummary {
   return {
     buysTotal: 450,
-    holdingSplit: [makeHoldingSplitRow()],
-    ledgerRows: [makeLedgerInvestmentRow()],
+    holdingSplit: undefined,
     margin: undefined,
     recommendedAmount: 330,
     sellsTotal: 120,

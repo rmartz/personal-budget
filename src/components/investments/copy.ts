@@ -1,4 +1,5 @@
 export const INVESTMENTS_VIEW_COPY = {
+  loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   noInvestmentAccounts:
     "No investment accounts are set up yet, so there is nothing to allocate.",
   noLedgers:
@@ -22,7 +23,7 @@ export const RECOMMENDATION_CARD_COPY = {
     `Ledgers: buys ${buys} · sells ${sells}`,
   hold: "Nothing to buy or sell",
   notMarginAdjusted:
-    "Not adjusted for margin: no investment account balances are recorded yet.",
+    "Not adjusted for margin until investment balances are entered on Reconcile.",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
 } as const;
@@ -37,6 +38,8 @@ export const TARGET_ALLOCATION_COPY = {
 export const HOLDING_SPLIT_COPY = {
   columnAccount: "Account",
   columnAmount: "Buy",
+  needsBalances:
+    "Enter your investment account balances on Reconcile to see how this month's buy splits across accounts.",
   noBuyThisMonth: "No buy to split this month.",
   title: "This month's split",
 } as const;
@@ -47,7 +50,6 @@ export const LEDGER_INVESTMENT_TABLE_COPY = {
   columnLedger: "Ledger",
   columnNetBuySell: "Net buy / sell this month",
   title: "Per-ledger investment portion",
-  viewAllLink: (count: number) => `View all ${String(count)}`,
 } as const;
 
 export const MONTHLY_AGGREGATION_SUMMARY_COPY = {

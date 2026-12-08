@@ -7,7 +7,7 @@ import {
   makeHoldingSplitRow,
   makeInvestmentAccount,
   makeInvestmentsSummary,
-  makeLedgerInvestmentRow,
+  makeLedgerMonthFigures,
 } from "./test-fixtures";
 
 const meta: Meta<typeof InvestmentsView> = {
@@ -34,7 +34,23 @@ const accounts = [
   }),
 ];
 
-const summary = makeInvestmentsSummary({
+const ledgerFigures = [
+  makeLedgerMonthFigures(),
+  makeLedgerMonthFigures({
+    cashBalance: 1000,
+    cashCap: 1000,
+    investmentBalance: 2150,
+    ledgerId: "ledger-travel",
+    ledgerName: "Travel Fund",
+    monthlyInvestmentTarget: -120,
+  }),
+];
+
+const summary = makeInvestmentsSummary({ totalInvested: 8550 });
+
+const withBalances = makeInvestmentsSummary({
+  margin: 0,
+  totalInvested: 8550,
   holdingSplit: [
     makeHoldingSplitRow({ amount: 330 }),
     makeHoldingSplitRow({
@@ -48,35 +64,34 @@ const summary = makeInvestmentsSummary({
       amount: 0,
     }),
   ],
-  ledgerRows: [
-    makeLedgerInvestmentRow(),
-    makeLedgerInvestmentRow({
-      cashBalance: 1000,
-      investmentBalance: 2150,
-      ledgerId: "ledger-travel",
-      ledgerName: "Travel Fund",
-      netBuySell: -120,
-    }),
-  ],
-  totalInvested: 8550,
 });
 
+const base = {
+  accounts,
+  isLoading: false,
+  ledgerFigures,
+  posture: Posture.Balanced,
+  summary,
+};
+
 export const Loading: Story = {
-  args: { accounts, isLoading: true, posture: Posture.Balanced, summary },
+  args: { ...base, isLoading: true },
 };
 
 export const WithData: Story = {
-  args: { accounts, isLoading: false, posture: Posture.Balanced, summary },
+  args: base,
+};
+
+export const WithAccountBalances: Story = {
+  args: { ...base, summary: withBalances },
 };
 
 export const NetSell: Story = {
   args: {
-    accounts,
-    isLoading: false,
+    ...base,
     posture: Posture.Conservative,
     summary: makeInvestmentsSummary({
       buysTotal: 0,
-      holdingSplit: [],
       recommendedAmount: -240,
       sellsTotal: 240,
     }),
@@ -84,21 +99,22 @@ export const NetSell: Story = {
 };
 
 export const NoInvestmentAccounts: Story = {
-  args: { accounts: [], isLoading: false, posture: Posture.Balanced, summary },
+  args: { ...base, accounts: [] },
 };
 
 export const NoLedgers: Story = {
   args: {
-    accounts,
-    isLoading: false,
-    posture: Posture.Balanced,
+    ...base,
+    ledgerFigures: [],
     summary: makeInvestmentsSummary({
       buysTotal: 0,
-      holdingSplit: [],
-      ledgerRows: [],
       recommendedAmount: 0,
       sellsTotal: 0,
       totalInvested: 0,
     }),
   },
+};
+
+export const LoadFailed: Story = {
+  args: { ...base, loadFailed: true },
 };

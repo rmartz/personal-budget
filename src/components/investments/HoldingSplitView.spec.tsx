@@ -29,3 +29,11 @@ describe("HoldingSplitView", () => {
     expect(screen.getByText(HOLDING_SPLIT_COPY.noBuyThisMonth)).toBeDefined();
   });
 });
+
+describe("HoldingSplitView — without account balances", () => {
+  it("links to Reconcile to enter balances", () => {
+    render(<HoldingSplitView rows={undefined} />);
+    const link = screen.getByText(HOLDING_SPLIT_COPY.needsBalances);
+    expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
+  });
+});
