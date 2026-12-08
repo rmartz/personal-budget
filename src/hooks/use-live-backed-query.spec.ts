@@ -123,6 +123,21 @@ describe("useLiveBackedQuery", () => {
     expect(result.current.error).toBeUndefined();
   });
 
+  it("hides a static load error while the live data is available", async () => {
+    mockLive.mockReturnValue({
+      data: ["live"],
+      error: undefined,
+      isLoading: false,
+    });
+    const { client, queryKey, result } = renderQuery(() =>
+      Promise.reject(new Error("request failed")),
+    );
+    await waitFor(() => {
+      expect(client.getQueryData(queryKey)).toEqual(["live"]);
+    });
+    expect(result.current.error).toBeUndefined();
+  });
+
   it("reports an error when neither source has data", async () => {
     const error = new Error("permission denied");
     mockLive.mockReturnValue({ data: undefined, error, isLoading: false });

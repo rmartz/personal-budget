@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DataSnapshot } from "firebase/database";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { useRealtimeSubscription } from "./use-realtime-subscription";
 
@@ -19,9 +19,11 @@ export interface LiveBackedQueryOptions<T> {
  * Loads data from its static endpoint and keeps an RTDB subscription to the
  * same data as a live layer on top. The live value supersedes the static one
  * as soon as it arrives, and is written into the query cache so a later mount
- * starts from the latest value seen rather than the first static load. The result is loading while neither source has data
- * and one is still loading, and reports an error only once both have settled
- * without data.
+ * starts from the latest value seen rather than the first static load. While
+ * the live layer reports an error, the static load refetches as usual.
+ *
+ * The result is loading while neither source has data and one is still
+ * loading, and reports an error only once both have settled without data.
  */
 export function useLiveBackedQuery<T>({
   load,
@@ -35,18 +37,20 @@ export function useLiveBackedQuery<T>({
     queryKey,
     queryFn: load,
     enabled: path !== undefined,
-    // The live layer writes each value it receives into this cache entry (below),
-    // so the static load runs once per key and a remount shows the latest value.
     retry: 1,
-    staleTime: Infinity,
+    // A healthy live layer keeps this cache entry current (below), so the
+    // static load runs once per key; a failed one falls back to refetching.
+    staleTime: live.error === undefined ? Infinity : 0,
   });
 
+  const lastWritten = useRef<T | undefined>(undefined);
   useEffect(() => {
-    // Callers may pass a fresh key array each render, so write only on change.
-    if (
-      live.data !== undefined &&
-      queryClient.getQueryData(queryKey) !== live.data
-    ) {
+    // Callers may pass a fresh key array each render, so write only when the
+    // live value changes. Cancel a static load still in flight so its older
+    // response cannot overwrite the live value.
+    if (live.data !== undefined && live.data !== lastWritten.current) {
+      lastWritten.current = live.data;
+      void queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, live.data);
     }
   }, [live.data, queryClient, queryKey]);
