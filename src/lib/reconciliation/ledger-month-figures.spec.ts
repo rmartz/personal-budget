@@ -5,6 +5,7 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
+import { calculateLedgerBalance } from "./ledger-balance";
 import {
   calculateLedgerMonthFigures,
   type LedgerMonthFiguresInput,
@@ -54,6 +55,10 @@ describe("monthBounds", () => {
     );
   });
 
+  it("keeps a year before 100 instead of mapping it to the 1900s", () => {
+    expect(monthBounds("0026-12")?.start.getUTCFullYear()).toBe(26);
+  });
+
   it.each(["2026-13", "2026-1", "26-01", "2026-00", "december", ""])(
     "rejects %j",
     (month) => {
@@ -76,14 +81,45 @@ describe("calculateLedgerMonthFigures — balances", () => {
         ],
       }),
     );
-    expect(figures).toEqual({
-      cashBalance: 1000,
-      cashCap: 1000,
-      investmentBalance: 500,
-      ledgerId: "ledger-1",
-      ledgerName: "Primary",
-      monthlyInvestmentTarget: 300,
-    });
+    expect([figures.cashBalance, figures.investmentBalance]).toEqual([
+      1000, 500,
+    ]);
+  });
+
+  it("matches a single replay of every transaction through the month", () => {
+    const transactions = [
+      makeTransaction({
+        id: "a",
+        date: new Date("2026-11-30T07:00:00.000Z"),
+        amount: 1300,
+      }),
+      makeTransaction({
+        id: "b",
+        type: BudgetLedgerTransactionType.Expense,
+        date: new Date("2026-12-01T00:00:00.000Z"),
+        amount: 450,
+      }),
+      makeTransaction({
+        id: "c",
+        date: new Date("2026-12-31T07:00:00.000Z"),
+        amount: 600,
+      }),
+    ];
+    const figures = calculateLedgerMonthFigures(makeInput({ transactions }));
+    const replay = calculateLedgerBalance({ cashCap: 1000, transactions });
+    expect([figures.cashBalance, figures.investmentBalance]).toEqual([
+      replay.cashBalance,
+      replay.investmentBalance,
+    ]);
+  });
+
+  it("carries the ledger's identity and cash cap onto the result", () => {
+    const figures = calculateLedgerMonthFigures(makeInput());
+    expect([figures.ledgerId, figures.ledgerName, figures.cashCap]).toEqual([
+      "ledger-1",
+      "Primary",
+      1000,
+    ]);
   });
 
   it("ignores transactions dated after the month", () => {

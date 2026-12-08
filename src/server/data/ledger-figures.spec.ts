@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./ledgers", () => ({ listLedgers: vi.fn() }));
+vi.mock("./ledgers", () => ({ listLedgerRecords: vi.fn() }));
 vi.mock("./transactions", () => ({ listAllTransactions: vi.fn() }));
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 
 import { listLedgerMonthFigures } from "./ledger-figures";
-import { listLedgers } from "./ledgers";
+import { listLedgerRecords } from "./ledgers";
 import { listAllTransactions } from "./transactions";
 
 const DECEMBER = monthBounds("2026-12")!;
@@ -28,21 +28,28 @@ afterEach(() => {
 });
 
 describe("listLedgerMonthFigures", () => {
-  it("reads the caller's ledgers and transactions", async () => {
-    vi.mocked(listLedgers).mockResolvedValue([]);
+  it("reads the caller's ledger records once", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([]);
+    vi.mocked(listAllTransactions).mockResolvedValue([]);
+    await listLedgerMonthFigures("uid-1", DECEMBER);
+    expect(vi.mocked(listLedgerRecords).mock.calls).toEqual([["uid-1"]]);
+  });
+
+  it("reads all the caller's transactions in one call", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([]);
     vi.mocked(listAllTransactions).mockResolvedValue([]);
     await listLedgerMonthFigures("uid-1", DECEMBER);
     expect(vi.mocked(listAllTransactions).mock.calls).toEqual([["uid-1"]]);
   });
 
   it("returns an empty list when the user has no ledgers", async () => {
-    vi.mocked(listLedgers).mockResolvedValue([]);
+    vi.mocked(listLedgerRecords).mockResolvedValue([]);
     vi.mocked(listAllTransactions).mockResolvedValue([makeDeposit("a", 50)]);
     expect(await listLedgerMonthFigures("uid-1", DECEMBER)).toEqual([]);
   });
 
   it("gives each ledger figures from only its own transactions", async () => {
-    vi.mocked(listLedgers).mockResolvedValue([
+    vi.mocked(listLedgerRecords).mockResolvedValue([
       { id: "a", name: "Primary", cashCap: 100 },
       { id: "b", name: "Travel", cashCap: 100 },
     ]);

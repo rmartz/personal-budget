@@ -15,15 +15,25 @@ export interface MonthBounds {
 /**
  * Parses a `YYYY-MM` month into its UTC bounds, or returns `undefined` when
  * the string is not a valid month.
+ *
+ * Bounds are UTC because the server runs in UTC and deposits are stored at
+ * UTC midnight. Expenses are stored at the browser's local midnight, which
+ * lands on the same UTC date only for timezones at or west of UTC; east of
+ * UTC, an expense dated the 1st falls in the previous month.
  */
 export function monthBounds(month: string): MonthBounds | undefined {
   const match = MONTH_PATTERN.exec(month);
   if (!match) return undefined;
   const year = Number(match[1]);
   const monthIndex = Number(match[2]) - 1;
+  const utcDate = (y: number, m: number) => {
+    const date = new Date(0);
+    date.setUTCFullYear(y, m, 1);
+    return date;
+  };
   return {
-    start: new Date(Date.UTC(year, monthIndex, 1)),
-    end: new Date(Date.UTC(year, monthIndex + 1, 1)),
+    start: utcDate(year, monthIndex),
+    end: utcDate(year, monthIndex + 1),
   };
 }
 
@@ -70,14 +80,18 @@ export function calculateLedgerMonthFigures({
     cashCap: ledger.cashCap,
     transactions: before,
   });
-  const fromStart = {
+  // One replay through the month's end, so the balances match the ledger's
+  // own balance for the current month.
+  const end = calculateLedgerBalance({
+    cashCap: ledger.cashCap,
+    transactions: [...before, ...during],
+  });
+  const { netInvestmentTarget } = calculateMonthlyInvestmentTarget({
     cashCap: ledger.cashCap,
     startingCashBalance: start.cashBalance,
     startingInvestmentBalance: start.investmentBalance,
     transactions: during,
-  };
-  const end = calculateLedgerBalance(fromStart);
-  const { netInvestmentTarget } = calculateMonthlyInvestmentTarget(fromStart);
+  });
   return {
     cashBalance: end.cashBalance,
     cashCap: ledger.cashCap,
