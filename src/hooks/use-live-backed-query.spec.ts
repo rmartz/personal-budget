@@ -110,21 +110,50 @@ describe("useLiveBackedQuery", () => {
     expect(client.getQueryData(queryKey)).toEqual(["live"]);
   });
 
-  it("prefers refetched static data while the live layer has failed", async () => {
+  it("refetches the static data once the live layer fails", async () => {
+    const load = vi
+      .fn<() => Promise<string[]>>()
+      .mockResolvedValueOnce(["static"])
+      .mockResolvedValue(["fresh"]);
+    mockLive.mockReturnValue(pendingLive);
+    const { client, queryKey, rerender, result } = renderQuery(load);
+    await waitFor(() => {
+      expect(result.current.data).toEqual(["static"]);
+    });
+    mockLive.mockReturnValue({
+      data: ["live"],
+      error: undefined,
+      isLoading: false,
+    });
+    rerender();
     mockLive.mockReturnValue({
       data: ["live"],
       error: new Error("permission denied"),
       isLoading: false,
     });
-    const { client, queryKey, rerender, result } = renderQuery(() =>
-      Promise.resolve(["fresh"]),
-    );
-    await waitFor(() => {
-      expect(client.getQueryData(queryKey)).toBeDefined();
-    });
-    client.setQueryData(queryKey, ["fresh"]);
     rerender();
-    expect(result.current.data).toEqual(["fresh"]);
+    // What a window focus or reconnect does: refetch the queries that are stale.
+    await client.refetchQueries({ queryKey, stale: true });
+    await waitFor(() => {
+      expect(result.current.data).toEqual(["fresh"]);
+    });
+  });
+
+  it("does not refetch the static data while the live layer is healthy", async () => {
+    const load = vi.fn(() => Promise.resolve(["static"]));
+    mockLive.mockReturnValue(pendingLive);
+    const { client, queryKey, rerender, result } = renderQuery(load);
+    await waitFor(() => {
+      expect(result.current.data).toEqual(["static"]);
+    });
+    mockLive.mockReturnValue({
+      data: ["live"],
+      error: undefined,
+      isLoading: false,
+    });
+    rerender();
+    await client.refetchQueries({ queryKey, stale: true });
+    expect(load).toHaveBeenCalledTimes(1);
   });
 
   it("keeps an empty live result over the static data", async () => {
