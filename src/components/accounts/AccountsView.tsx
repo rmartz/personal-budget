@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
+import { findMissingExpenseIds } from "@/lib/reconciliation/data-completeness";
 
 import { ACCOUNTS_PAGE_COPY } from "./copy";
 import { SetupSummaryRow } from "./SetupSummaryRow";
@@ -28,9 +29,7 @@ export function AccountsView({
   isLoading = false,
   onAddAccount,
 }: AccountsViewProps) {
-  const missingCount = expenses.filter(
-    (e) => expenseAmounts[e.id] === undefined,
-  ).length;
+  const missingCount = findMissingExpenseIds(expenses, expenseAmounts).length;
   const isReady = !isLoading && !hasError;
 
   return (
