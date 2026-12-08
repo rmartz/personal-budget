@@ -43,19 +43,30 @@ export function useLiveBackedQuery<T>({
     staleTime: live.error === undefined ? Infinity : 0,
   });
 
-  const lastWritten = useRef<T | undefined>(undefined);
+  const lastWritten = useRef<{ data: T; path: string } | undefined>(undefined);
   useEffect(() => {
     // Callers may pass a fresh key array each render, so write only when the
-    // live value changes. Cancel a static load still in flight so its older
-    // response cannot overwrite the live value.
-    if (live.data !== undefined && live.data !== lastWritten.current) {
-      lastWritten.current = live.data;
+    // live value or its path changes. Cancel a static load still in flight so
+    // its older response cannot overwrite the live value.
+    if (
+      path !== undefined &&
+      live.data !== undefined &&
+      (lastWritten.current?.data !== live.data ||
+        lastWritten.current.path !== path)
+    ) {
+      lastWritten.current = { data: live.data, path };
       void queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, live.data);
     }
-  }, [live.data, queryClient, queryKey]);
+  }, [live.data, path, queryClient, queryKey]);
 
-  const data = live.data ?? loaded.data;
+  // A failed subscription keeps its last value, so while it reports an error
+  // prefer the static value, which a refetch can bring up to date. The cache
+  // already holds the last live value, so nothing older shows meanwhile.
+  const data =
+    live.error === undefined
+      ? (live.data ?? loaded.data)
+      : (loaded.data ?? live.data);
   const isLoading = data === undefined && (live.isLoading || loaded.isLoading);
   return {
     data,

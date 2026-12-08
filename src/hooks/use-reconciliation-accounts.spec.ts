@@ -32,7 +32,8 @@ vi.mock("@/services/reconciliation-accounts", () => ({
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    // The hook retries once; no delay keeps the error specs fast.
+    defaultOptions: { queries: { retryDelay: 0 } },
   });
   return createElement(QueryClientProvider, { client }, children);
 }
@@ -159,13 +160,9 @@ describe("useReconciliationAccounts", () => {
         wrapper,
       });
 
-      // The static load retries once (after about a second) before failing.
-      await waitFor(
-        () => {
-          expect(result.current.error).toBeDefined();
-        },
-        { timeout: 3000 },
-      );
+      await waitFor(() => {
+        expect(result.current.error).toBeDefined();
+      });
 
       expect(result.current.error!.message).toBe("permission denied");
     });
