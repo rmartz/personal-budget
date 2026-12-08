@@ -58,6 +58,9 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       tier              string        "short-term" | "reserve" | "long-term"
       targetFloat       number        Target balance to maintain in this account
 
+  settings/
+    reconciliationPosture  string     Optional. "conservative" | "balanced" | "aggressive"; absent or unknown reads as "balanced"
+
   reconciliationExpenses/
     {expenseId}/
       name              string        Display name (e.g. "Electric Bill")

@@ -74,17 +74,44 @@ describe("useInvestmentsSummary", () => {
     });
   });
 
-  it("has no error before a request fails", () => {
+  it("has not failed while the request is pending", () => {
     vi.spyOn(investmentsService, "getInvestmentsSummary").mockReturnValue(
       new Promise(() => undefined),
     );
     const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
       wrapper: makeWrapper(),
     });
-    expect(result.current.error).toBeUndefined();
+    expect(result.current.loadFailed).toBe(false);
   });
 
-  it("surfaces a failed request as an error", async () => {
+  it("keeps the last good figures when a refetch fails", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children);
+    const spy = vi
+      .spyOn(investmentsService, "getInvestmentsSummary")
+      .mockResolvedValue({
+        accounts: [],
+        ledgerFigures: [makeLedgerMonthFigures()],
+        posture: Posture.Balanced,
+        summary: makeInvestmentsSummary(),
+      });
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper,
+    });
+    await waitFor(() => {
+      expect(result.current.ledgerFigures).toHaveLength(1);
+    });
+    spy.mockRejectedValue(new Error("Investments request failed: 500"));
+    await queryClient.refetchQueries();
+    await waitFor(() => {
+      expect(result.current.loadFailed).toBe(false);
+    });
+  });
+
+  it("reports a failed load", async () => {
     vi.spyOn(investmentsService, "getInvestmentsSummary").mockRejectedValue(
       new Error("Investments request failed: 500"),
     );
@@ -92,9 +119,7 @@ describe("useInvestmentsSummary", () => {
       wrapper: makeWrapper(),
     });
     await waitFor(() => {
-      expect(result.current.error?.message).toBe(
-        "Investments request failed: 500",
-      );
+      expect(result.current.loadFailed).toBe(true);
     });
   });
 });

@@ -70,6 +70,15 @@ describe("InvestmentsView — with data", () => {
   });
 });
 
+describe("InvestmentsView — margin note", () => {
+  it("omits the unadjusted-margin note under Aggressive", () => {
+    render(<InvestmentsView {...makeProps({ posture: Posture.Aggressive })} />);
+    expect(
+      screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
+    ).toBeNull();
+  });
+});
+
 describe("InvestmentsView — no investment accounts", () => {
   const props = makeProps({ accounts: [] });
 

@@ -60,6 +60,13 @@ describe("RecommendationCard — margin note", () => {
     ).toBeDefined();
   });
 
+  it("omits the note when the posture ignores margin", () => {
+    render(<RecommendationCard {...makeProps({ ignoresMargin: true })} />);
+    expect(
+      screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
+    ).toBeNull();
+  });
+
   it("omits the note when margin is known", () => {
     render(<RecommendationCard {...makeProps({ margin: 40 })} />);
     expect(

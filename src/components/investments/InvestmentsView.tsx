@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 import { Card, CardContent } from "@/components/ui/card";
-import type {
-  InvestmentAccount,
+import {
+  type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
@@ -96,6 +96,7 @@ export function InvestmentsView({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <RecommendationCard
             buysTotal={summary.buysTotal}
+            ignoresMargin={posture === Posture.Aggressive}
             margin={summary.margin}
             recommendedAmount={summary.recommendedAmount}
             sellsTotal={summary.sellsTotal}

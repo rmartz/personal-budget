@@ -95,6 +95,7 @@ export function computeInvestmentsSummary({
     }),
   );
 
+  const nameById = new Map(accounts.map((a) => [a.id, a.name]));
   const balanceById = new Map(
     accountBalances?.map((b) => [b.accountId, b.balance]),
   );
@@ -110,9 +111,9 @@ export function computeInvestmentsSummary({
               targetPercent: account.targetPercent,
             })),
             recommendedAmount,
-          ).map(({ accountId, allocatedAmount }, i) => ({
+          ).map(({ accountId, allocatedAmount }) => ({
             accountId,
-            accountName: accounts[i]?.name ?? accountId,
+            accountName: nameById.get(accountId) ?? accountId,
             amount: toCents(allocatedAmount),
           }));
 

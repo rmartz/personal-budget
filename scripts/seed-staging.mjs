@@ -76,11 +76,12 @@ function assertStagingProject(projectId) {
  */
 function buildProfiles() {
   // The Investments page summarizes the current month, so one deposit is dated
-  // in the month the seed runs, on the 1st at UTC midnight as deposits are
-  // stored. Re-running in a later month moves it.
+  // in the local month the seed runs (the page asks for the browser's local
+  // month), on the 1st at UTC midnight as deposits are stored. Re-running in a
+  // later month moves it.
   const now = new Date();
   const thisMonth = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+    Date.UTC(now.getFullYear(), now.getMonth(), 1),
   ).toISOString();
   return {
     new: {},

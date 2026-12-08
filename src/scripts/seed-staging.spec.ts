@@ -3,6 +3,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  firebaseToInvestmentAccount,
+  Posture,
+} from "@/lib/firebase/schema/investments";
+
 // The seed script is plain JS run as a subprocess (matching the repo's other
 // script specs). Its pure output is inspected via the `--dump-profiles` flag,
 // and its production guard is exercised by running it with different env.
@@ -60,6 +65,8 @@ interface ProfileSubtree {
   annuities?: Record<string, Annuity>;
   reconciliationAccounts?: Record<string, ReconciliationAccount>;
   reconciliationExpenses?: Record<string, ReconciliationExpense>;
+  investmentAccounts?: Record<string, unknown>;
+  settings?: { reconciliationPosture?: string };
 }
 type Profiles = Record<"new" | "active" | "edge", ProfileSubtree>;
 
@@ -165,6 +172,20 @@ describe("seed-staging — data matches the Firebase schema", () => {
         );
       }
     }
+  });
+
+  it("seeds the active account's investment accounts per schema", () => {
+    const accounts = dumpProfiles().active.investmentAccounts ?? {};
+    const parsed = Object.entries(accounts).map(([id, entry]) =>
+      firebaseToInvestmentAccount(id, entry),
+    );
+    expect(parsed.length).toBeGreaterThan(0);
+  });
+
+  it("seeds the active account's posture as a known value", () => {
+    expect(Object.values(Posture)).toContain(
+      dumpProfiles().active.settings?.reconciliationPosture,
+    );
   });
 
   it("is deterministic so re-running upserts identical nodes (no duplicates)", () => {

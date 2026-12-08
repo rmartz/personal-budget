@@ -7,6 +7,8 @@ import { RECOMMENDATION_CARD_COPY } from "./copy";
 
 export interface RecommendationCardProps {
   buysTotal: number;
+  /** The posture never applies margin, so a missing margin changes nothing. */
+  ignoresMargin?: boolean;
   /** Omitted when margin is unknown, so the recommendation is unadjusted. */
   margin?: number;
   /** Net buy (positive) or sell (negative). */
@@ -16,6 +18,7 @@ export interface RecommendationCardProps {
 
 export function RecommendationCard({
   buysTotal,
+  ignoresMargin = false,
   margin,
   recommendedAmount,
   sellsTotal,
@@ -43,7 +46,7 @@ export function RecommendationCard({
             currencyFormatter.format(sellsTotal),
           )}
         </p>
-        {margin === undefined && (
+        {margin === undefined && !ignoresMargin && (
           <p className="text-xs text-muted-foreground">
             {RECOMMENDATION_CARD_COPY.notMarginAdjusted}
           </p>
