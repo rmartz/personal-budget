@@ -53,22 +53,15 @@ describe("RecommendationCard — ledger totals", () => {
 });
 
 describe("RecommendationCard — margin note", () => {
-  it("notes the recommendation is unadjusted when margin is unknown", () => {
-    render(<RecommendationCard {...makeProps()} />);
+  it("notes the recommendation is unadjusted while margin is pending", () => {
+    render(<RecommendationCard {...makeProps({ marginPending: true })} />);
     expect(
       screen.getByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
     ).toBeDefined();
   });
 
-  it("omits the note when the posture ignores margin", () => {
-    render(<RecommendationCard {...makeProps({ ignoresMargin: true })} />);
-    expect(
-      screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
-    ).toBeNull();
-  });
-
-  it("omits the note when margin is known", () => {
-    render(<RecommendationCard {...makeProps({ margin: 40 })} />);
+  it("omits the note when margin is not pending", () => {
+    render(<RecommendationCard {...makeProps()} />);
     expect(
       screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
     ).toBeNull();

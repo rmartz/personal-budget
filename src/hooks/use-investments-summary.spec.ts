@@ -32,6 +32,38 @@ function makeWrapper() {
     createElement(QueryClientProvider, { client: queryClient }, children);
 }
 
+/** Loads one ledger's figures, then makes a refetch fail. */
+async function loadThenFailRefetch() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const wrapper = ({ children }: { children: React.ReactNode }) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+  const spy = vi
+    .spyOn(investmentsService, "getInvestmentsSummary")
+    .mockResolvedValue({
+      accounts: [],
+      ledgerFigures: [makeLedgerMonthFigures()],
+      posture: Posture.Balanced,
+      summary: makeInvestmentsSummary(),
+    });
+  const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+    wrapper,
+  });
+  await waitFor(() => {
+    expect(result.current.ledgerFigures).toHaveLength(1);
+  });
+  spy.mockRejectedValue(new Error("Investments request failed: 500"));
+  await queryClient.refetchQueries();
+  await waitFor(() => {
+    expect(
+      queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
+        ?.status,
+    ).toBe("error");
+  });
+  return { result };
+}
+
 describe("useInvestmentsSummary", () => {
   it("does not fetch when uid is empty", () => {
     const spy = vi.spyOn(investmentsService, "getInvestmentsSummary");
@@ -85,30 +117,13 @@ describe("useInvestmentsSummary", () => {
   });
 
   it("keeps the last good figures when a refetch fails", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    const wrapper = ({ children }: { children: React.ReactNode }) =>
-      createElement(QueryClientProvider, { client: queryClient }, children);
-    const spy = vi
-      .spyOn(investmentsService, "getInvestmentsSummary")
-      .mockResolvedValue({
-        accounts: [],
-        ledgerFigures: [makeLedgerMonthFigures()],
-        posture: Posture.Balanced,
-        summary: makeInvestmentsSummary(),
-      });
-    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
-      wrapper,
-    });
-    await waitFor(() => {
-      expect(result.current.ledgerFigures).toHaveLength(1);
-    });
-    spy.mockRejectedValue(new Error("Investments request failed: 500"));
-    await queryClient.refetchQueries();
-    await waitFor(() => {
-      expect(result.current.loadFailed).toBe(false);
-    });
+    const { result } = await loadThenFailRefetch();
+    expect(result.current.ledgerFigures).toHaveLength(1);
+  });
+
+  it("does not report a failed load when a refetch fails", async () => {
+    const { result } = await loadThenFailRefetch();
+    expect(result.current.loadFailed).toBe(false);
   });
 
   it("reports a failed load", async () => {

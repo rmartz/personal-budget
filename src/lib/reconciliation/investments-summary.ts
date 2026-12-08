@@ -1,5 +1,5 @@
-import type {
-  InvestmentAccount,
+import {
+  type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 
@@ -34,6 +34,11 @@ export interface InvestmentsSummary {
   holdingSplit: HoldingSplitRow[] | undefined;
   /** Actual minus theoretical invested; undefined without account balances. */
   margin: number | undefined;
+  /**
+   * The posture would adjust this month's recommendation by margin, but margin
+   * is unknown until account balances exist.
+   */
+  marginPending: boolean;
   /** This month's net buy (positive) or sell (negative), posture-adjusted. */
   recommendedAmount: number;
   sellsTotal: number;
@@ -87,9 +92,16 @@ export function computeInvestmentsSummary({
           }).margin,
         );
 
+  const baseRecommendation = toCents(buysTotal - sellsTotal);
+  // Mirrors when applyPostureAdjustment can use margin: never under
+  // Aggressive, and never for a Conservative sell.
+  const postureUsesMargin =
+    baseRecommendation !== 0 &&
+    posture !== Posture.Aggressive &&
+    !(posture === Posture.Conservative && baseRecommendation < 0);
   const recommendedAmount = toCents(
     applyPostureAdjustment({
-      baseRecommendation: buysTotal - sellsTotal,
+      baseRecommendation,
       margin: margin ?? 0,
       posture,
     }),
@@ -121,6 +133,7 @@ export function computeInvestmentsSummary({
     buysTotal,
     holdingSplit,
     margin,
+    marginPending: margin === undefined && postureUsesMargin,
     recommendedAmount,
     sellsTotal,
     totalInvested,

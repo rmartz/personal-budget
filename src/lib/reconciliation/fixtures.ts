@@ -50,6 +50,7 @@ export function makeInvestmentsSummary(
     buysTotal: 450,
     holdingSplit: undefined,
     margin: undefined,
+    marginPending: true,
     recommendedAmount: 330,
     sellsTotal: 120,
     totalInvested: 6400,

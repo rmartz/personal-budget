@@ -50,6 +50,7 @@ const summary = makeInvestmentsSummary({ totalInvested: 8550 });
 
 const withBalances = makeInvestmentsSummary({
   margin: 0,
+  marginPending: false,
   totalInvested: 8550,
   holdingSplit: [
     makeHoldingSplitRow({ amount: 330 }),

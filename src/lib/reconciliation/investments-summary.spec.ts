@@ -148,3 +148,42 @@ describe("computeInvestmentsSummary — holding split", () => {
     expect(computeInvestmentsSummary(sell).holdingSplit).toEqual([]);
   });
 });
+
+describe("computeInvestmentsSummary — margin pending", () => {
+  const withTarget = (posture: Posture, target: number) =>
+    computeInvestmentsSummary(
+      makeInput({
+        ledgerFigures: [
+          makeLedgerMonthFigures({ monthlyInvestmentTarget: target }),
+        ],
+        posture,
+      }),
+    ).marginPending;
+
+  it.each([
+    ["a Balanced buy", Posture.Balanced, 300, true],
+    ["a Balanced sell", Posture.Balanced, -300, true],
+    ["a Conservative buy", Posture.Conservative, 300, true],
+    ["a Conservative sell", Posture.Conservative, -300, false],
+    ["an Aggressive buy", Posture.Aggressive, 300, false],
+    ["a Balanced hold", Posture.Balanced, 0, false],
+  ] as const)(
+    "for %s without balances is %s",
+    (_label, posture, target, expected) => {
+      expect(withTarget(posture, target)).toBe(expected);
+    },
+  );
+
+  it("is false once balances are known", () => {
+    const summary = computeInvestmentsSummary(
+      makeInput({
+        accountBalances: [{ accountId: "acct-stocks", balance: 6400 }],
+        ledgerFigures: [
+          makeLedgerMonthFigures({ monthlyInvestmentTarget: 300 }),
+        ],
+        posture: Posture.Balanced,
+      }),
+    );
+    expect(summary.marginPending).toBe(false);
+  });
+});

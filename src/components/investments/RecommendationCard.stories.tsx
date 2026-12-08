@@ -22,6 +22,11 @@ export const Hold: Story = {
   args: { buysTotal: 0, recommendedAmount: 0, sellsTotal: 0 },
 };
 
-export const MarginAdjusted: Story = {
-  args: { buysTotal: 450, margin: 120, recommendedAmount: 210, sellsTotal: 0 },
+export const MarginPending: Story = {
+  args: {
+    buysTotal: 450,
+    marginPending: true,
+    recommendedAmount: 330,
+    sellsTotal: 120,
+  },
 };

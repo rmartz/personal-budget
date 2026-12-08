@@ -53,9 +53,15 @@ describe("InvestmentsView — header", () => {
 
 describe("InvestmentsView — with data", () => {
   it("renders the recommendation", () => {
-    render(<InvestmentsView {...makeProps()} />);
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ recommendedAmount: 412 }),
+        })}
+      />,
+    );
     expect(
-      screen.getByText(RECOMMENDATION_CARD_COPY.buy("$330.00")),
+      screen.getByText(RECOMMENDATION_CARD_COPY.buy("$412.00")),
     ).toBeDefined();
   });
 
@@ -71,8 +77,27 @@ describe("InvestmentsView — with data", () => {
 });
 
 describe("InvestmentsView — margin note", () => {
-  it("omits the unadjusted-margin note under Aggressive", () => {
-    render(<InvestmentsView {...makeProps({ posture: Posture.Aggressive })} />);
+  it("passes a pending margin through to the recommendation", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ marginPending: true }),
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
+    ).toBeDefined();
+  });
+
+  it("omits the note when margin is not pending", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ marginPending: false }),
+        })}
+      />,
+    );
     expect(
       screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
     ).toBeNull();
