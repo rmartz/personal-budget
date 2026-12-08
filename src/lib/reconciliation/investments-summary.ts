@@ -55,6 +55,11 @@ const toCents = (amount: number) => Math.round(amount * 100) / 100;
  * the ledgers' monthly figures: aggregate buys and sells, the
  * posture-adjusted recommendation and, once actual account balances are known,
  * the margin and how a buy splits across investment accounts.
+ *
+ * `aggregateMonthlyInvestmentTargets` is not used: ledgers carry no account
+ * id, so targets are summed across all ledgers. Nor is
+ * `calculateAdjustedInvestmentRecommendation`: nothing records what was
+ * already invested this month.
  */
 export function computeInvestmentsSummary({
   accountBalances,
