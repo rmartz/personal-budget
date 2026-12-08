@@ -74,12 +74,19 @@ function assertStagingProject(projectId) {
  * Deterministic keys + fixed timestamps keep re-runs byte-identical.
  */
 function buildProfiles() {
+  // The Investments page summarizes the current month, so one deposit is dated
+  // in the month the seed runs. Re-running in a later month moves it.
+  const now = new Date();
+  const thisMonth = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 2, 12),
+  ).toISOString();
   return {
     new: {},
     active: {
       budgetLedgers: {
         "car-maintenance": { name: "Car Maintenance", cashCap: 2000 },
         "emergency-fund": { name: "Emergency Fund" },
+        "long-term": { name: "Long-term Savings", cashCap: 1000 },
       },
       budgetLedgerTransactions: {
         "car-maintenance": {
@@ -104,7 +111,30 @@ function buildProfiles() {
             description: "Initial funding",
           },
         },
+        "long-term": {
+          "tx-1": {
+            type: "deposit",
+            date: "2026-01-10T00:00:00.000Z",
+            amount: 3000,
+            description: "Opening balance",
+          },
+          "tx-2": {
+            type: "deposit",
+            date: thisMonth,
+            amount: 600,
+            description: "Monthly contribution",
+          },
+        },
       },
+      investmentAccounts: {
+        "us-stocks": {
+          name: "US Stocks (VTI)",
+          currentPercent: 55,
+          targetPercent: 60,
+        },
+        bonds: { name: "Bonds (BND)", currentPercent: 45, targetPercent: 40 },
+      },
+      settings: { reconciliationPosture: "balanced" },
       budgetLedgerSavingsGoals: {
         "emergency-fund": {
           "three-month-buffer": {
