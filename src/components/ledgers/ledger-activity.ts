@@ -12,22 +12,41 @@ export interface LedgerActivity {
 
 /**
  * Derive each ledger's latest activity from its transactions. Ledgers with no
- * transactions have no entry.
+ * transactions have no entry. Same-day transactions share a timestamp, so ties
+ * go to the higher id: push keys sort by creation time, making that the one
+ * entered last. Transactions with an unparseable date are ignored.
  */
 export function latestActivityByLedger(
   transactions: BudgetLedgerTransaction[],
 ): Record<string, LedgerActivity> {
-  const latest: Record<string, LedgerActivity> = {};
+  const latest: Record<string, { id: string; activity: LedgerActivity }> = {};
   for (const tx of transactions) {
+    const time = tx.date.getTime();
+    if (Number.isNaN(time)) continue;
     const current = latest[tx.ledgerId];
-    if (current && current.date.getTime() >= tx.date.getTime()) continue;
+    const currentTime = current?.activity.date.getTime();
+    if (
+      current &&
+      currentTime !== undefined &&
+      (currentTime > time || (currentTime === time && current.id > tx.id))
+    ) {
+      continue;
+    }
     latest[tx.ledgerId] = {
-      date: tx.date,
-      amount:
-        tx.type === BudgetLedgerTransactionType.Deposit
-          ? tx.amount
-          : -tx.amount,
+      id: tx.id,
+      activity: {
+        date: tx.date,
+        amount:
+          tx.type === BudgetLedgerTransactionType.Deposit
+            ? tx.amount
+            : -tx.amount,
+      },
     };
   }
-  return latest;
+  return Object.fromEntries(
+    Object.entries(latest).map(([ledgerId, { activity }]) => [
+      ledgerId,
+      activity,
+    ]),
+  );
 }

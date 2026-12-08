@@ -63,6 +63,16 @@ export const Populated: Story = {
   },
 };
 
+export const WithActivity: Story = {
+  args: {
+    ...Populated.args,
+    activityByLedger: {
+      "1": { date: new Date(2026, 11, 3), amount: -42.17 },
+      "3": { date: new Date(2026, 10, 28), amount: 300 },
+    },
+  },
+};
+
 export const LedgerWithoutCap: Story = {
   args: {
     isLoading: false,

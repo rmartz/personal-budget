@@ -51,6 +51,24 @@ describe("latestActivityByLedger", () => {
       makeTransaction({ ledgerId: "ledger-1", amount: 10 }),
       makeTransaction({ ledgerId: "ledger-2", amount: 20 }),
     ]);
-    expect(Object.keys(result).sort()).toEqual(["ledger-1", "ledger-2"]);
+    expect([result["ledger-1"]?.amount, result["ledger-2"]?.amount]).toEqual([
+      10, 20,
+    ]);
+  });
+
+  it("breaks a same-date tie in favour of the later-entered transaction", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({ id: "-Nb", amount: 40 }),
+      makeTransaction({ id: "-Na", amount: 5 }),
+    ]);
+    expect(result["ledger-1"]?.amount).toBe(40);
+  });
+
+  it("ignores a transaction with an unparseable date", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({ id: "a", amount: 10 }),
+      makeTransaction({ id: "b", date: new Date("garbage"), amount: 99 }),
+    ]);
+    expect(result["ledger-1"]?.amount).toBe(10);
   });
 });

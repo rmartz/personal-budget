@@ -15,7 +15,6 @@ export type { CreateLedgerDialogContainerProps } from "./CreateLedgerDialogConta
 export { CreateLedgerDialogContainer } from "./CreateLedgerDialogContainer";
 export { EditLedgerDialog } from "./EditLedgerDialog";
 export type { LedgerActivity } from "./ledger-activity";
-export { latestActivityByLedger } from "./ledger-activity";
 export { LedgerList } from "./LedgerList";
 export type { LedgerListItemViewProps } from "./LedgerListItem";
 export { LedgerListItem, LedgerListItemView } from "./LedgerListItem";
