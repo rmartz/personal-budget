@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { AccountTier } from "@/lib/firebase/schema/accounts";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { AccountsView } from "./AccountsView";
 
@@ -15,7 +16,8 @@ type Story = StoryObj<typeof AccountsView>;
 export const Empty: Story = {
   args: {
     accounts: [],
-    recurringExpenses: [],
+    expenseAmounts: {},
+    expenses: [],
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddAccount: () => {},
   },
@@ -24,15 +26,49 @@ export const Empty: Story = {
 export const Populated: Story = {
   args: {
     accounts: [
-      { id: "1", name: "Chase Checking", tier: AccountTier.ShortTerm },
-      { id: "2", name: "Ally Savings", tier: AccountTier.Reserve },
-      { id: "3", name: "Vanguard Money Market", tier: AccountTier.LongTerm },
-      { id: "4", name: "Fidelity 401k", tier: AccountTier.Investment },
+      {
+        id: "1",
+        name: "Chase Checking",
+        targetFloat: 2000,
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+      {
+        id: "2",
+        name: "Ally Savings",
+        targetFloat: 5000,
+        tier: ReconciliationAccountTier.Reserve,
+      },
+      {
+        id: "3",
+        name: "Vanguard Money Market",
+        tier: ReconciliationAccountTier.LongTerm,
+      },
+      {
+        id: "4",
+        name: "Fidelity 401k",
+        tier: ReconciliationAccountTier.Investment,
+      },
     ],
-    recurringExpenses: [
-      { id: "1", name: "Rent", amount: 2000 },
-      { id: "2", name: "Internet", amount: 60 },
-      { id: "3", name: "Phone", amount: 45 },
+    expenseAmounts: { "1": 2000 },
+    expenses: [
+      {
+        id: "1",
+        name: "Rent",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 2000,
+      },
+      {
+        id: "2",
+        name: "Internet",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 60,
+      },
+      {
+        id: "3",
+        name: "Groceries",
+        type: ReconciliationExpenseType.RunningBalance,
+        typicalAmount: 600,
+      },
     ],
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddAccount: () => {},

@@ -1,23 +1,34 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import type { Account, RecurringExpense } from "@/lib/firebase/schema/accounts";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currencyFormatter } from "@/lib/formatters";
+import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 
 import { ACCOUNTS_PAGE_COPY } from "./copy";
 import { SetupSummaryRow } from "./SetupSummaryRow";
 
 export interface AccountsViewProps {
-  accounts: Account[];
-  recurringExpenses: RecurringExpense[];
+  accounts: ReconciliationAccount[];
+  /** This month's entered expense amounts, keyed by expense id. */
+  expenseAmounts: Record<string, number | undefined>;
+  expenses: ReconciliationExpense[];
   onAddAccount: () => void;
 }
 
 export function AccountsView({
   accounts,
-  recurringExpenses,
+  expenseAmounts,
+  expenses,
   onAddAccount,
 }: AccountsViewProps) {
-  const missingCount = 0; // TODO: compute from recurringExpenses in epic #17
+  const missingCount = checkDataCompleteness({
+    accountBalances: {},
+    accounts: [],
+    expenseAmounts,
+    expenses,
+  }).missingExpenseIds.length;
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
@@ -48,7 +59,7 @@ export function AccountsView({
           />
           <SetupSummaryRow
             label={ACCOUNTS_PAGE_COPY.recurringExpensesLabel}
-            count={recurringExpenses.length}
+            count={expenses.length}
             sublabel={ACCOUNTS_PAGE_COPY.recurringExpensesSublabel(
               missingCount,
             )}
@@ -70,9 +81,48 @@ export function AccountsView({
         )}
 
         {accounts.length > 0 && (
-          <Button variant="outline" className="w-full" onClick={onAddAccount}>
-            {ACCOUNTS_PAGE_COPY.addAccountButton}
-          </Button>
+          <>
+            <ul
+              aria-label={ACCOUNTS_PAGE_COPY.accountsLabel}
+              className="divide-y rounded-lg border"
+            >
+              {accounts.map((account) => (
+                <li
+                  key={account.id}
+                  className="flex justify-between px-4 py-3 text-sm"
+                >
+                  <span className="font-medium">{account.name}</span>
+                  <span className="text-muted-foreground">
+                    {ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
+                    {account.targetFloat !== undefined &&
+                      ` · ${currencyFormatter.format(account.targetFloat)}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Button variant="outline" className="w-full" onClick={onAddAccount}>
+              {ACCOUNTS_PAGE_COPY.addAccountButton}
+            </Button>
+          </>
+        )}
+
+        {expenses.length > 0 && (
+          <ul
+            aria-label={ACCOUNTS_PAGE_COPY.recurringExpensesLabel}
+            className="divide-y rounded-lg border"
+          >
+            {expenses.map((expense) => (
+              <li
+                key={expense.id}
+                className="flex justify-between px-4 py-3 text-sm"
+              >
+                <span className="font-medium">{expense.name}</span>
+                <span className="text-muted-foreground">
+                  {currencyFormatter.format(expense.typicalAmount)}
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>
