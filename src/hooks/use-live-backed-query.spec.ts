@@ -57,16 +57,28 @@ describe("useLiveBackedQuery", () => {
     });
   });
 
-  it("prefers the live data once it arrives", async () => {
+  it("replaces the static data when the live data arrives", async () => {
+    mockLive.mockReturnValue(pendingLive);
+    const { rerender, result } = renderQuery(() => Promise.resolve(["static"]));
+    await waitFor(() => {
+      expect(result.current.data).toEqual(["static"]);
+    });
     mockLive.mockReturnValue({
       data: ["live"],
       error: undefined,
       isLoading: false,
     });
+    rerender();
+    expect(result.current.data).toEqual(["live"]);
+  });
+
+  it("keeps an empty live result over the static data", async () => {
+    mockLive.mockReturnValue({ data: [], error: undefined, isLoading: false });
     const { result } = renderQuery(() => Promise.resolve(["static"]));
     await waitFor(() => {
-      expect(result.current.data).toEqual(["live"]);
+      expect(result.current.isLoading).toBe(false);
     });
+    expect(result.current.data).toEqual([]);
   });
 
   it("is loading while neither source has data", () => {
@@ -85,6 +97,14 @@ describe("useLiveBackedQuery", () => {
     await waitFor(() => {
       expect(result.current.data).toEqual(["static"]);
     });
+    expect(result.current.error).toBeUndefined();
+  });
+
+  it("holds back an error while the other source is still loading", () => {
+    mockLive.mockReturnValue(pendingLive);
+    const { result } = renderQuery(() =>
+      Promise.reject(new Error("request failed")),
+    );
     expect(result.current.error).toBeUndefined();
   });
 

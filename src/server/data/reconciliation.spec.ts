@@ -62,6 +62,11 @@ describe("listReconciliationExpenses", () => {
     expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliationExpenses");
   });
 
+  it("returns an empty array when there are no expenses", async () => {
+    get.mockResolvedValue({ exists: () => false });
+    expect(await listReconciliationExpenses("uid-1")).toEqual([]);
+  });
+
   it("maps stored expenses to domain expenses", async () => {
     get.mockResolvedValue({
       exists: () => true,
