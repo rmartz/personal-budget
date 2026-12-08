@@ -1,6 +1,8 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export const ACCOUNTS_PAGE_COPY = {
+  accountDetail: (tierLabel: string, targetFloat: string | undefined) =>
+    targetFloat === undefined ? tierLabel : `${tierLabel} · ${targetFloat}`,
   accountsLabel: "Accounts",
   accountsSublabel: "Short-term · Reserve · Long-term · Investment",
   addAccountButton: "+ Add account",
@@ -9,6 +11,8 @@ export const ACCOUNTS_PAGE_COPY = {
     "Organize your money across four tiers: Short-term (checking), Reserve (savings), Long-term (money market), and Investment (brokerage / retirement). Add your first account to get started.",
   emptyStateHeading: "No accounts yet",
   headerAddButton: "+",
+  loadError: "Couldn't load your accounts. Refresh the page to try again.",
+  loading: "Loading accounts…",
   recurringExpensesLabel: "Recurring expenses",
   recurringExpensesSublabel: (missingCount: number) =>
     `${String(missingCount)} missing this month`,
