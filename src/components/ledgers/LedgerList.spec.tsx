@@ -91,10 +91,13 @@ describe("LedgerList", () => {
           onDeleteLedger={onDeleteLedger}
         />,
       );
-      const emergencyRow = screen
-        .getAllByRole("row")
-        .find((row) => row.textContent.includes("Emergency Fund"));
-      expect(emergencyRow?.textContent).toContain("+$250.00");
+      const rowText = (name: string) =>
+        screen.getAllByRole("row").find((row) => row.textContent.includes(name))
+          ?.textContent;
+      expect([
+        rowText("Everyday Spending")?.includes("+$250.00"),
+        rowText("Emergency Fund")?.includes("+$250.00"),
+      ]).toEqual([false, true]);
     });
   });
 
