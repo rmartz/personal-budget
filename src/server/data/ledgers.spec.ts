@@ -71,7 +71,13 @@ describe("listLedgers", () => {
   it("maps stored ledgers to domain ledgers", async () => {
     storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
     expect(await listLedgers("uid-1")).toEqual([
-      { id: "ledger-a", name: "Groceries", cashCap: 300 },
+      {
+        id: "ledger-a",
+        name: "Groceries",
+        cashCap: 300,
+        cashBalance: 0,
+        investmentBalance: 0,
+      },
     ]);
   });
 
@@ -80,8 +86,39 @@ describe("listLedgers", () => {
       "ledger-good": { name: "Groceries", cashCap: 300 },
       "ledger-bad": { invalid: true },
     });
-    expect(await listLedgers("uid-1")).toEqual([
-      { id: "ledger-good", name: "Groceries", cashCap: 300 },
+    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
+      "ledger-good",
+    ]);
+  });
+
+  it("computes each ledger's balance, overflowing a capped ledger into investment", async () => {
+    storeLedgers({
+      "ledger-a": { name: "Groceries", cashCap: 300 },
+      "ledger-b": { name: "Rent", cashCap: null },
+    });
+    transactionsGet.mockResolvedValue({
+      exists: () => true,
+      val: () => ({
+        "ledger-a": {
+          "tx-a": {
+            type: BudgetLedgerTransactionType.Deposit,
+            date: "2026-12-01T00:00:00.000Z",
+            amount: 500,
+            description: "Paycheck",
+          },
+        },
+      }),
+    });
+    const result = await listLedgers("uid-1");
+    expect(
+      result.map(({ id, cashBalance, investmentBalance }) => ({
+        id,
+        cashBalance,
+        investmentBalance,
+      })),
+    ).toEqual([
+      { id: "ledger-a", cashBalance: 300, investmentBalance: 200 },
+      { id: "ledger-b", cashBalance: 0, investmentBalance: 0 },
     ]);
   });
 

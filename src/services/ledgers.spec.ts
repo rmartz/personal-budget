@@ -35,6 +35,21 @@ describe("getLedgers", () => {
     });
   });
 
+  it("uses the balances from the response", async () => {
+    respondWith([
+      {
+        id: "ledger-a",
+        name: "Groceries",
+        cashBalance: 300,
+        investmentBalance: 200,
+      },
+    ]);
+    const [ledger] = await getLedgers();
+    expect([ledger?.cashBalance, ledger?.investmentBalance]).toEqual([
+      300, 200,
+    ]);
+  });
+
   it("leaves lastActivity undefined for a ledger with no activity", async () => {
     respondWith([{ id: "ledger-a", name: "Groceries" }]);
     const [ledger] = await getLedgers();
