@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -20,6 +22,18 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
+// The static endpoint never answers here, so these specs exercise the live layer.
+vi.mock("@/services/reconciliation-expenses", () => ({
+  getReconciliationExpenses: () => new Promise(() => undefined),
+}));
+
+function wrapper({ children }: { children: ReactNode }) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return createElement(QueryClientProvider, { client }, children);
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -28,12 +42,14 @@ afterEach(() => {
 describe("useReconciliationExpenses", () => {
   describe("empty guard", () => {
     it("does not subscribe when uid is empty", () => {
-      renderHook(() => useReconciliationExpenses(""));
+      renderHook(() => useReconciliationExpenses(""), { wrapper });
       expect(mockOnValue).not.toHaveBeenCalled();
     });
 
     it("returns an empty array when uid is empty", () => {
-      const { result } = renderHook(() => useReconciliationExpenses(""));
+      const { result } = renderHook(() => useReconciliationExpenses(""), {
+        wrapper,
+      });
       expect(result.current.reconciliationExpenses).toEqual([]);
     });
   });
@@ -47,7 +63,9 @@ describe("useReconciliationExpenses", () => {
         },
       );
 
-      const { result } = renderHook(() => useReconciliationExpenses("uid-1"));
+      const { result } = renderHook(() => useReconciliationExpenses("uid-1"), {
+        wrapper,
+      });
 
       await waitFor(() => {
         expect(result.current.isLoading).toBe(false);
@@ -73,7 +91,9 @@ describe("useReconciliationExpenses", () => {
         },
       );
 
-      const { result } = renderHook(() => useReconciliationExpenses("uid-1"));
+      const { result } = renderHook(() => useReconciliationExpenses("uid-1"), {
+        wrapper,
+      });
 
       await waitFor(() => {
         expect(result.current.reconciliationExpenses).toHaveLength(1);
@@ -89,7 +109,9 @@ describe("useReconciliationExpenses", () => {
 
     it("unsubscribes on unmount", () => {
       mockOnValue.mockReturnValue(mockUnsubscribe);
-      const { unmount } = renderHook(() => useReconciliationExpenses("uid-1"));
+      const { unmount } = renderHook(() => useReconciliationExpenses("uid-1"), {
+        wrapper,
+      });
       unmount();
       expect(mockUnsubscribe).toHaveBeenCalled();
     });
@@ -102,7 +124,9 @@ describe("useReconciliationExpenses", () => {
         },
       );
 
-      const { result } = renderHook(() => useReconciliationExpenses("uid-1"));
+      const { result } = renderHook(() => useReconciliationExpenses("uid-1"), {
+        wrapper,
+      });
 
       await waitFor(() => {
         expect(result.current.error).toBeDefined();
