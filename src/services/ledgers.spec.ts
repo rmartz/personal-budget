@@ -1,12 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getLedgers } from "./ledgers";
+import { createLedger, getLedgers } from "./ledgers";
 
 const fetchMock = vi.fn();
 
 function respondWith(ledgers: unknown[]) {
   fetchMock.mockResolvedValue(
     new Response(JSON.stringify({ ledgers }), { status: 200 }),
+  );
+}
+
+function respondWithCreated(ledger: unknown) {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ ledger }), { status: 201 }),
   );
 }
 
@@ -51,8 +57,23 @@ describe("getLedgers", () => {
   });
 
   it("leaves lastActivity undefined for a ledger with no activity", async () => {
-    respondWith([{ id: "ledger-a", name: "Groceries" }]);
+    respondWith([
+      {
+        id: "ledger-a",
+        name: "Groceries",
+        cashBalance: 0,
+        investmentBalance: 0,
+      },
+    ]);
     const [ledger] = await getLedgers();
     expect(ledger?.lastActivity).toBeUndefined();
+  });
+});
+
+describe("createLedger", () => {
+  it("gives a just-created ledger zero balances", async () => {
+    respondWithCreated({ id: "ledger-new", name: "Travel", cashCap: 500 });
+    const ledger = await createLedger({ name: "Travel", cashCap: 500 });
+    expect([ledger.cashBalance, ledger.investmentBalance]).toEqual([0, 0]);
   });
 });

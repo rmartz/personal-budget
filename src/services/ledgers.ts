@@ -19,26 +19,16 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-/**
- * A ledger as `/api/ledgers` serializes it: dates arrive as ISO strings. The
- * list includes balances; a just-created ledger has none, so they default to 0.
- */
+/** A ledger as `GET /api/ledgers` serializes it: dates arrive as ISO strings. */
 interface LedgerResponse extends BudgetLedger {
-  cashBalance?: number;
-  investmentBalance?: number;
+  cashBalance: number;
+  investmentBalance: number;
   lastActivity?: Omit<LedgerActivity, "date"> & { date: string };
 }
 
-function toLedger({
-  cashBalance = 0,
-  investmentBalance = 0,
-  lastActivity,
-  ...stored
-}: LedgerResponse): Ledger {
+function toLedger({ lastActivity, ...stored }: LedgerResponse): Ledger {
   return {
     ...stored,
-    cashBalance,
-    investmentBalance,
     ...(lastActivity && {
       lastActivity: { ...lastActivity, date: new Date(lastActivity.date) },
     }),
@@ -57,7 +47,8 @@ export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {
     "/api/ledgers",
     { method: "POST", body: JSON.stringify(data) },
   );
-  return toLedger(ledger);
+  // A just-created ledger has no transactions yet.
+  return { ...ledger, cashBalance: 0, investmentBalance: 0 };
 }
 
 export async function updateLedger(
