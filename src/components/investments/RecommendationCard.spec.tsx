@@ -61,7 +61,7 @@ describe("RecommendationCard — margin note", () => {
   });
 
   it("omits the note when margin is not pending", () => {
-    render(<RecommendationCard {...makeProps()} />);
+    render(<RecommendationCard {...makeProps({ marginPending: false })} />);
     expect(
       screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
     ).toBeNull();

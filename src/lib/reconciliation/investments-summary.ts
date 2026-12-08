@@ -1,5 +1,5 @@
-import {
-  type InvestmentAccount,
+import type {
+  InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 
@@ -9,7 +9,10 @@ import {
   calculateInvestmentMargin,
 } from "./investment-margin";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
-import { applyPostureAdjustment } from "./posture-recommendation";
+import {
+  applyPostureAdjustment,
+  postureCanUseMargin,
+} from "./posture-recommendation";
 
 export interface InvestmentsSummaryInput {
   /**
@@ -93,12 +96,6 @@ export function computeInvestmentsSummary({
         );
 
   const baseRecommendation = toCents(buysTotal - sellsTotal);
-  // Mirrors when applyPostureAdjustment can use margin: never under
-  // Aggressive, and never for a Conservative sell.
-  const postureUsesMargin =
-    baseRecommendation !== 0 &&
-    posture !== Posture.Aggressive &&
-    !(posture === Posture.Conservative && baseRecommendation < 0);
   const recommendedAmount = toCents(
     applyPostureAdjustment({
       baseRecommendation,
@@ -133,7 +130,9 @@ export function computeInvestmentsSummary({
     buysTotal,
     holdingSplit,
     margin,
-    marginPending: margin === undefined && postureUsesMargin,
+    marginPending:
+      margin === undefined &&
+      postureCanUseMargin({ baseRecommendation, posture }),
     recommendedAmount,
     sellsTotal,
     totalInvested,

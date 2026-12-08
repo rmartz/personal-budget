@@ -66,7 +66,13 @@ describe("InvestmentsView — with data", () => {
   });
 
   it("asks for balances in place of the holding split", () => {
-    render(<InvestmentsView {...makeProps()} />);
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ holdingSplit: undefined }),
+        })}
+      />,
+    );
     expect(screen.getByText(HOLDING_SPLIT_COPY.needsBalances)).toBeDefined();
   });
 

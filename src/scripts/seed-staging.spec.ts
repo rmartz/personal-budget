@@ -182,6 +182,15 @@ describe("seed-staging — data matches the Firebase schema", () => {
     expect(parsed.length).toBeGreaterThan(0);
   });
 
+  it("dates a deposit in the current local month for the Investments page", () => {
+    const now = new Date();
+    const month = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const dates = Object.values(
+      dumpProfiles().active.budgetLedgerTransactions ?? {},
+    ).flatMap((byTx) => Object.values(byTx).map((tx) => tx.date));
+    expect(dates.some((date) => date.startsWith(month))).toBe(true);
+  });
+
   it("seeds the active account's posture as a known value", () => {
     expect(Object.values(Posture)).toContain(
       dumpProfiles().active.settings?.reconciliationPosture,

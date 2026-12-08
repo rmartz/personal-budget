@@ -42,8 +42,9 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
   const snapshot = await userRef(uid)
     .child("settings/reconciliationPosture")
     .get();
+  const stored: unknown = snapshot.val();
   return firebaseToUserSettings({
-    reconciliationPosture: (snapshot.val() as string | null) ?? undefined,
+    reconciliationPosture: typeof stored === "string" ? stored : undefined,
   }).reconciliationPosture;
 }
 

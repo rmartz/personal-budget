@@ -66,6 +66,11 @@ describe("getReconciliationPosture", () => {
     expect(await getReconciliationPosture("uid-1")).toBe(Posture.Conservative);
   });
 
+  it("falls back to Balanced for a non-string value", async () => {
+    stored["users/uid-1/settings/reconciliationPosture"] = 3;
+    expect(await getReconciliationPosture("uid-1")).toBe(Posture.Balanced);
+  });
+
   it("falls back to Balanced when unset", async () => {
     expect(await getReconciliationPosture("uid-1")).toBe(Posture.Balanced);
   });
@@ -85,6 +90,14 @@ describe("getInvestmentsSummary", () => {
     ]);
     const { summary } = await getInvestmentsSummary("uid-1", DECEMBER);
     expect(summary.recommendedAmount).toBe(275);
+  });
+
+  it("returns the stored investment accounts", async () => {
+    stored["users/uid-1/investmentAccounts"] = {
+      bonds: { name: "Bonds", currentPercent: 45, targetPercent: 40 },
+    };
+    const { accounts } = await getInvestmentsSummary("uid-1", DECEMBER);
+    expect(accounts.map((a) => a.id)).toEqual(["bonds"]);
   });
 
   it("returns the stored posture alongside the summary", async () => {
