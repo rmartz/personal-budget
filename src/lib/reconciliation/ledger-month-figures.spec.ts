@@ -5,11 +5,11 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
-import { calculateLedgerBalance } from "./ledger-balance";
 import {
   calculateLedgerMonthFigures,
   type LedgerMonthFiguresInput,
   monthBounds,
+  transactionCalendarDay,
 } from "./ledger-month-figures";
 
 const DECEMBER = {
@@ -86,7 +86,7 @@ describe("calculateLedgerMonthFigures — balances", () => {
     ]);
   });
 
-  it("matches a single replay of every transaction through the month", () => {
+  it("moves the investment portion by exactly the month's target", () => {
     const transactions = [
       makeTransaction({
         id: "a",
@@ -96,21 +96,22 @@ describe("calculateLedgerMonthFigures — balances", () => {
       makeTransaction({
         id: "b",
         type: BudgetLedgerTransactionType.Expense,
-        date: new Date("2026-12-01T00:00:00.000Z"),
-        amount: 450,
+        date: new Date("2026-12-01T07:00:00.000Z"),
+        amount: 1450,
       }),
       makeTransaction({
         id: "c",
-        date: new Date("2026-12-31T07:00:00.000Z"),
-        amount: 600,
+        date: new Date("2026-12-31T00:00:00.000Z"),
+        amount: 1600,
       }),
     ];
-    const figures = calculateLedgerMonthFigures(makeInput({ transactions }));
-    const replay = calculateLedgerBalance({ cashCap: 1000, transactions });
-    expect([figures.cashBalance, figures.investmentBalance]).toEqual([
-      replay.cashBalance,
-      replay.investmentBalance,
-    ]);
+    const november = calculateLedgerMonthFigures(
+      makeInput({ bounds: monthBounds("2026-11")!, transactions }),
+    );
+    const december = calculateLedgerMonthFigures(makeInput({ transactions }));
+    expect(december.investmentBalance - november.investmentBalance).toBe(
+      december.monthlyInvestmentTarget,
+    );
   });
 
   it("carries the ledger's identity and cash cap onto the result", () => {
@@ -176,4 +177,90 @@ describe("calculateLedgerMonthFigures — monthly investment target", () => {
     );
     expect(figures.monthlyInvestmentTarget).toBe(0);
   });
+});
+
+describe("transactionCalendarDay", () => {
+  it.each([
+    ["a deposit stored at UTC midnight", "2026-12-01T00:00:00.000Z"],
+    ["an expense entered at UTC-7", "2026-12-01T07:00:00.000Z"],
+    ["an expense entered at UTC-11", "2026-12-01T11:00:00.000Z"],
+    ["an expense entered at UTC+2", "2026-11-30T22:00:00.000Z"],
+    ["an expense entered at UTC+9", "2026-11-30T15:00:00.000Z"],
+    ["an expense entered at UTC+12", "2026-11-30T12:00:00.000Z"],
+  ])("recovers the picked day for %s", (_label, stored) => {
+    expect(transactionCalendarDay(new Date(stored)).toISOString()).toBe(
+      "2026-12-01T00:00:00.000Z",
+    );
+  });
+});
+
+describe("calculateLedgerMonthFigures — month boundaries", () => {
+  const firstOfMonth = [
+    [
+      "deposit at UTC midnight",
+      BudgetLedgerTransactionType.Deposit,
+      "2026-12-01T00:00:00.000Z",
+    ],
+    [
+      "expense at UTC-7 local midnight",
+      BudgetLedgerTransactionType.Expense,
+      "2026-12-01T07:00:00.000Z",
+    ],
+    [
+      "expense at UTC+2 local midnight",
+      BudgetLedgerTransactionType.Expense,
+      "2026-11-30T22:00:00.000Z",
+    ],
+  ] as const;
+  const lastOfMonth = [
+    [
+      "deposit at UTC midnight",
+      BudgetLedgerTransactionType.Deposit,
+      "2026-12-31T00:00:00.000Z",
+    ],
+    [
+      "expense at UTC-7 local midnight",
+      BudgetLedgerTransactionType.Expense,
+      "2026-12-31T07:00:00.000Z",
+    ],
+    [
+      "expense at UTC+2 local midnight",
+      BudgetLedgerTransactionType.Expense,
+      "2026-12-30T22:00:00.000Z",
+    ],
+  ] as const;
+
+  function decemberTarget(
+    type: BudgetLedgerTransactionType,
+    stored: string,
+  ): number {
+    // Opening balance fills cash and invests 500, so an expense of 1500
+    // draws 500 from the investment portion.
+    return calculateLedgerMonthFigures(
+      makeInput({
+        transactions: [
+          makeTransaction({
+            id: "opening",
+            date: new Date("2026-10-01T00:00:00.000Z"),
+            amount: 1500,
+          }),
+          makeTransaction({
+            id: "tx",
+            type,
+            date: new Date(stored),
+            amount: 1500,
+          }),
+        ],
+      }),
+    ).monthlyInvestmentTarget;
+  }
+
+  it.each([...firstOfMonth, ...lastOfMonth])(
+    "counts a %s on the boundary day in the month",
+    (_label, type, stored) => {
+      expect(Math.abs(decemberTarget(type, stored))).toBe(
+        type === BudgetLedgerTransactionType.Deposit ? 1500 : 500,
+      );
+    },
+  );
 });

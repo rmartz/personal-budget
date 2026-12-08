@@ -37,6 +37,10 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   return parseCollection(data, firebaseToBudgetLedger);
 }
 
+/**
+ * The user's ledgers, for listing. Today these are the bare records; fields
+ * derived from transactions (#649) belong here, built on `listLedgerRecords`.
+ */
 export async function listLedgers(uid: string): Promise<BudgetLedger[]> {
   return listLedgerRecords(uid);
 }

@@ -4,6 +4,20 @@ import { calculateLedgerBalance } from "./ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "./monthly-investment-target";
 
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The calendar day a transaction was dated, as that day's UTC midnight.
+ *
+ * Transaction dates are calendar-day picks, but deposits are stored at UTC
+ * midnight and expenses at the browser's local midnight (#659). Local
+ * midnight lies within 12 hours of the picked day's UTC midnight for any
+ * timezone between UTC-12 and UTC+12, so rounding to the nearest UTC
+ * midnight recovers the picked day for both conventions.
+ */
+export function transactionCalendarDay(date: Date): Date {
+  return new Date(Math.round(date.getTime() / DAY_MS) * DAY_MS);
+}
 
 export interface MonthBounds {
   /** First instant of the month (UTC). */
@@ -14,12 +28,8 @@ export interface MonthBounds {
 
 /**
  * Parses a `YYYY-MM` month into its UTC bounds, or returns `undefined` when
- * the string is not a valid month.
- *
- * Bounds are UTC because the server runs in UTC and deposits are stored at
- * UTC midnight. Expenses are stored at the browser's local midnight, which
- * lands on the same UTC date only for timezones at or west of UTC; east of
- * UTC, an expense dated the 1st falls in the previous month.
+ * the string is not a valid month. Compare a transaction against these bounds
+ * by its `transactionCalendarDay`, not its raw instant.
  */
 export function monthBounds(month: string): MonthBounds | undefined {
   const match = MONTH_PATTERN.exec(month);
@@ -64,16 +74,21 @@ export interface LedgerMonthFigures {
 
 /**
  * A ledger's cash and investment portions at the end of a month, and that
- * month's investment target. Transactions before the month give the starting
- * balances; the month's own transactions are replayed from there.
+ * month's investment target. Each transaction counts on its picked calendar
+ * day (`transactionCalendarDay`). Transactions before the month give the
+ * starting balances; the month's own transactions are replayed from there.
  */
 export function calculateLedgerMonthFigures({
   bounds,
   ledger,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
-  const before = transactions.filter((tx) => tx.date < bounds.start);
-  const during = transactions.filter(
+  const dated = transactions.map((tx) => ({
+    ...tx,
+    date: transactionCalendarDay(tx.date),
+  }));
+  const before = dated.filter((tx) => tx.date < bounds.start);
+  const during = dated.filter(
     (tx) => tx.date >= bounds.start && tx.date < bounds.end,
   );
   const start = calculateLedgerBalance({

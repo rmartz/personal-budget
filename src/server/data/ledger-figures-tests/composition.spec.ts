@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./ledgers", () => ({ listLedgerRecords: vi.fn() }));
-vi.mock("./transactions", () => ({ listAllTransactions: vi.fn() }));
+vi.mock("../ledgers", () => ({ listLedgerRecords: vi.fn() }));
+vi.mock("../transactions", () => ({ listAllTransactions: vi.fn() }));
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 
-import { listLedgerMonthFigures } from "./ledger-figures";
-import { listLedgerRecords } from "./ledgers";
-import { listAllTransactions } from "./transactions";
+import { listLedgerMonthFigures } from "../ledger-figures";
+import { listLedgerRecords } from "../ledgers";
+import { listAllTransactions } from "../transactions";
 
 const DECEMBER = monthBounds("2026-12")!;
 

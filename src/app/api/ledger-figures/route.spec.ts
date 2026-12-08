@@ -8,6 +8,7 @@ vi.mock("@/server/data/ledger-figures", () => ({
   listLedgerMonthFigures: vi.fn(),
 }));
 
+import { makeLedgerMonthFigures } from "@/lib/reconciliation/test-fixtures";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
@@ -57,16 +58,7 @@ describe("GET /api/ledger-figures", () => {
   });
 
   it("returns the month and its ledger figures", async () => {
-    const figures = [
-      {
-        cashBalance: 100,
-        cashCap: 100,
-        investmentBalance: 25,
-        ledgerId: "a",
-        ledgerName: "Primary",
-        monthlyInvestmentTarget: 25,
-      },
-    ];
+    const figures = [makeLedgerMonthFigures()];
     vi.mocked(listLedgerMonthFigures).mockResolvedValue(figures);
     const response = await GET(makeRequest("?month=2026-12"), undefined);
     expect(await response.json()).toEqual({
