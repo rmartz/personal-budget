@@ -74,3 +74,11 @@ export const Populated: Story = {
     onAddAccount: () => {},
   },
 };
+
+export const Loading: Story = {
+  args: { ...Empty.args, isLoading: true },
+};
+
+export const LoadError: Story = {
+  args: { ...Empty.args, hasError: true },
+};

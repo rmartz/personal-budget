@@ -9,6 +9,7 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currencyFormatter } from "@/lib/formatters";
 
 import { AccountsView, type AccountsViewProps } from "./AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "./copy";
@@ -145,5 +146,36 @@ describe("AccountsView", () => {
     renderView({ onAddAccount });
     fireEvent.click(screen.getByText(ACCOUNTS_PAGE_COPY.addAccountButton));
     expect(onAddAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows an account's target float next to its tier", () => {
+    renderView({ accounts: [makeAccount({ targetFloat: 2000 })] });
+    const list = screen.getByRole("list", {
+      name: ACCOUNTS_PAGE_COPY.accountsLabel,
+    });
+    expect(list.textContent).toContain(currencyFormatter.format(2000));
+  });
+
+  it("lists recurring expenses when there are no accounts", () => {
+    renderView({ accounts: [], expenses: [makeExpense()] });
+    expect(
+      screen.getByRole("list", {
+        name: ACCOUNTS_PAGE_COPY.recurringExpensesLabel,
+      }),
+    ).toBeDefined();
+  });
+
+  it("shows the loading message instead of the empty state while loading", () => {
+    renderView({ isLoading: true });
+    expect(screen.getByText(ACCOUNTS_PAGE_COPY.loading)).toBeDefined();
+    expect(screen.queryByText(ACCOUNTS_PAGE_COPY.emptyStateHeading)).toBeNull();
+  });
+
+  it("shows the load error instead of the empty state when loading fails", () => {
+    renderView({ hasError: true });
+    expect(screen.getByRole("alert").textContent).toBe(
+      ACCOUNTS_PAGE_COPY.loadError,
+    );
+    expect(screen.queryByText(ACCOUNTS_PAGE_COPY.emptyStateHeading)).toBeNull();
   });
 });
