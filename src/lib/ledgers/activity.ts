@@ -12,9 +12,10 @@ export interface LedgerActivity {
 
 /**
  * Derive each ledger's latest activity from its transactions. Ledgers with no
- * transactions have no entry. Same-day transactions share a timestamp, so ties
- * go to the higher id: push keys sort by creation time, making that the one
- * entered last. Transactions with an unparseable date are ignored.
+ * transactions have no entry. Transactions with an equal timestamp (e.g. two
+ * entered for the same day) go to the higher id: push keys sort by creation
+ * time, making that the one entered last. Transactions with an unparseable
+ * date are ignored.
  */
 export function latestActivityByLedger(
   transactions: BudgetLedgerTransaction[],

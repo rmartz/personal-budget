@@ -18,7 +18,8 @@ const updateSchema = z.object({ id: ledgerIdSchema, ...ledgerUpdateFields });
 const listLedgersTool = defineTool({
   name: "list_ledgers",
   title: "List ledgers",
-  description: "List all budget ledgers for the authenticated user.",
+  description:
+    "List all budget ledgers for the authenticated user. Each ledger with transactions includes lastActivity: its most recent transaction's date and signed amount (positive for a deposit, negative for an expense).",
   inputSchema: z.object({}),
   scopes: [LEDGERS_READ],
   handler: (ctx) => ledgers.listLedgers(ctx.uid),

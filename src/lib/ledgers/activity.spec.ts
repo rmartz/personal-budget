@@ -56,10 +56,18 @@ describe("latestActivityByLedger", () => {
     ]);
   });
 
-  it("breaks a same-date tie in favour of the later-entered transaction", () => {
+  it("breaks a same-date tie in favour of the higher id when it comes first", () => {
     const result = latestActivityByLedger([
       makeTransaction({ id: "-Nb", amount: 40 }),
       makeTransaction({ id: "-Na", amount: 5 }),
+    ]);
+    expect(result["ledger-1"]?.amount).toBe(40);
+  });
+
+  it("breaks a same-date tie in favour of the higher id when it comes last", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({ id: "-Na", amount: 5 }),
+      makeTransaction({ id: "-Nb", amount: 40 }),
     ]);
     expect(result["ledger-1"]?.amount).toBe(40);
   });
