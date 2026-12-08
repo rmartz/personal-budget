@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 import { LEDGERS_PAGE_COPY } from "./copy";
+import type { LedgerActivity } from "./ledger-activity";
 import { LedgerListItem } from "./LedgerListItem";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -16,6 +17,7 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 
 interface LedgerListProps {
   ledgers: Ledger[];
+  activityByLedger?: Record<string, LedgerActivity>;
   isLoading: boolean;
   onNewLedger: () => void;
   onEditLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
@@ -24,6 +26,7 @@ interface LedgerListProps {
 
 export function LedgerList({
   ledgers,
+  activityByLedger,
   isLoading,
   onNewLedger,
   onEditLedger,
@@ -114,6 +117,7 @@ export function LedgerList({
                   <LedgerListItem
                     key={ledger.id}
                     ledger={ledger}
+                    activity={activityByLedger?.[ledger.id]}
                     onEdit={onEditLedger}
                     onDelete={onDeleteLedger}
                   />

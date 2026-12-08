@@ -60,6 +60,18 @@ export const WithNoGoals: Story = {
   },
 };
 
+export const WithActivity: Story = {
+  args: {
+    activity: { date: new Date(2026, 11, 3), amount: -42.17 },
+  },
+};
+
+export const WithNoActivity: Story = {
+  args: {
+    activity: undefined,
+  },
+};
+
 export const DeleteDialogOpen: Story = {
   args: {
     deleteDialogOpen: true,

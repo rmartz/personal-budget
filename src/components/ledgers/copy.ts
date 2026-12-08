@@ -27,6 +27,8 @@ export const EDIT_LEDGER_DIALOG_COPY = {
 } as const;
 
 export const LEDGER_LIST_ITEM_COPY = {
+  activityAriaLabel: (amount: string, date: string) =>
+    `Last activity ${amount} on ${date}`,
   activityNone: "—",
   activityNoneAriaLabel: "No activity",
   deleteCancelButton: "Cancel",

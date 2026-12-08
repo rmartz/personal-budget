@@ -26,14 +26,28 @@ import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
 import { EditLedgerDialog } from "./EditLedgerDialog";
+import type { LedgerActivity } from "./ledger-activity";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
 
+const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  signDisplay: "always",
+});
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
 export interface LedgerListItemViewProps {
   ledger: Ledger;
+  activity?: LedgerActivity;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   deleteDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
@@ -43,6 +57,7 @@ export interface LedgerListItemViewProps {
 
 export function LedgerListItemView({
   ledger,
+  activity,
   onEdit,
   deleteDialogOpen,
   onDeleteDialogOpenChange,
@@ -54,6 +69,12 @@ export function LedgerListItemView({
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
       : 0;
+  const activityAmount = activity
+    ? signedCurrencyFormatter.format(activity.amount)
+    : undefined;
+  const activityDate = activity
+    ? dateFormatter.format(activity.date)
+    : undefined;
 
   return (
     <tr className="border-b last:border-b-0">
@@ -91,12 +112,25 @@ export function LedgerListItemView({
           ? ledger.goalsCount
           : LEDGER_LIST_ITEM_COPY.goalsNone}
       </td>
-      {/* TODO: Replace placeholder with real activity data (epic #18) */}
       <td
         className="px-4 py-3 text-right text-sm text-muted-foreground"
-        aria-label={LEDGER_LIST_ITEM_COPY.activityNoneAriaLabel}
+        aria-label={
+          activityAmount && activityDate
+            ? LEDGER_LIST_ITEM_COPY.activityAriaLabel(
+                activityAmount,
+                activityDate,
+              )
+            : LEDGER_LIST_ITEM_COPY.activityNoneAriaLabel
+        }
       >
-        {LEDGER_LIST_ITEM_COPY.activityNone}
+        {activityAmount && activityDate ? (
+          <div className="flex flex-col items-end">
+            <span className="font-mono text-foreground">{activityAmount}</span>
+            <span className="whitespace-nowrap text-xs">{activityDate}</span>
+          </div>
+        ) : (
+          LEDGER_LIST_ITEM_COPY.activityNone
+        )}
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-2">
@@ -158,12 +192,14 @@ export function LedgerListItemView({
 
 interface LedgerListItemProps {
   ledger: Ledger;
+  activity?: LedgerActivity;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   onDelete: (id: string) => void;
 }
 
 export function LedgerListItem({
   ledger,
+  activity,
   onEdit,
   onDelete,
 }: LedgerListItemProps) {
@@ -181,6 +217,7 @@ export function LedgerListItem({
   return (
     <LedgerListItemView
       ledger={ledger}
+      activity={activity}
       onEdit={onEdit}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={setDeleteDialogOpen}
