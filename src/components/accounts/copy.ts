@@ -1,3 +1,5 @@
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+
 export const ACCOUNTS_PAGE_COPY = {
   accountsLabel: "Accounts",
   accountsSublabel: "Short-term · Reserve · Long-term · Investment",
@@ -11,6 +13,12 @@ export const ACCOUNTS_PAGE_COPY = {
   recurringExpensesSublabel: (missingCount: number) =>
     `${String(missingCount)} missing this month`,
   setupSectionHeading: "SETUP",
+  tierLabels: {
+    [ReconciliationAccountTier.Investment]: "Investment",
+    [ReconciliationAccountTier.LongTerm]: "Long-term",
+    [ReconciliationAccountTier.Reserve]: "Reserve",
+    [ReconciliationAccountTier.ShortTerm]: "Short-term",
+  },
   title: "Accounts",
 } as const;
 
