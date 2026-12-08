@@ -8,7 +8,7 @@ vi.mock("@/server/data/ledger-figures", () => ({
   listLedgerMonthFigures: vi.fn(),
 }));
 
-import { makeLedgerMonthFigures } from "@/lib/reconciliation/test-fixtures";
+import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 

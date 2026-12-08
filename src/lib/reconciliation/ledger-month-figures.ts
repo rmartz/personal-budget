@@ -11,9 +11,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  *
  * Transaction dates are calendar-day picks, but deposits are stored at UTC
  * midnight and expenses at the browser's local midnight (#659). Local
- * midnight lies within 12 hours of the picked day's UTC midnight for any
- * timezone between UTC-12 and UTC+12, so rounding to the nearest UTC
- * midnight recovers the picked day for both conventions.
+ * midnight lies less than 12 hours from the picked day's UTC midnight for
+ * timezones from UTC-11 to UTC+12, so rounding to the nearest UTC midnight
+ * recovers the picked day for both conventions. Expenses entered at UTC+13 or
+ * UTC+14 round to the previous day until #659 stores the picked day itself.
  */
 export function transactionCalendarDay(date: Date): Date {
   return new Date(Math.round(date.getTime() / DAY_MS) * DAY_MS);
@@ -95,8 +96,10 @@ export function calculateLedgerMonthFigures({
     cashCap: ledger.cashCap,
     transactions: before,
   });
-  // One replay through the month's end, so the balances match the ledger's
-  // own balance for the current month.
+  // One replay through the month's end, each transaction on its picked day.
+  // This can differ from a replay of every raw instant (as the ledger page
+  // does) when later-dated transactions exist or when same-day ordering
+  // shifts, until #659 normalises stored dates.
   const end = calculateLedgerBalance({
     cashCap: ledger.cashCap,
     transactions: [...before, ...during],

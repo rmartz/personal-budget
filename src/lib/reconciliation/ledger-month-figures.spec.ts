@@ -200,16 +200,19 @@ describe("calculateLedgerMonthFigures — month boundaries", () => {
       "deposit at UTC midnight",
       BudgetLedgerTransactionType.Deposit,
       "2026-12-01T00:00:00.000Z",
+      1500,
     ],
     [
       "expense at UTC-7 local midnight",
       BudgetLedgerTransactionType.Expense,
       "2026-12-01T07:00:00.000Z",
+      -500,
     ],
     [
       "expense at UTC+2 local midnight",
       BudgetLedgerTransactionType.Expense,
       "2026-11-30T22:00:00.000Z",
+      -500,
     ],
   ] as const;
   const lastOfMonth = [
@@ -217,16 +220,19 @@ describe("calculateLedgerMonthFigures — month boundaries", () => {
       "deposit at UTC midnight",
       BudgetLedgerTransactionType.Deposit,
       "2026-12-31T00:00:00.000Z",
+      1500,
     ],
     [
       "expense at UTC-7 local midnight",
       BudgetLedgerTransactionType.Expense,
       "2026-12-31T07:00:00.000Z",
+      -500,
     ],
     [
       "expense at UTC+2 local midnight",
       BudgetLedgerTransactionType.Expense,
       "2026-12-30T22:00:00.000Z",
+      -500,
     ],
   ] as const;
 
@@ -257,10 +263,17 @@ describe("calculateLedgerMonthFigures — month boundaries", () => {
 
   it.each([...firstOfMonth, ...lastOfMonth])(
     "counts a %s on the boundary day in the month",
-    (_label, type, stored) => {
-      expect(Math.abs(decemberTarget(type, stored))).toBe(
-        type === BudgetLedgerTransactionType.Deposit ? 1500 : 500,
-      );
+    (_label, type, stored, expected) => {
+      expect(decemberTarget(type, stored)).toBe(expected);
     },
   );
+
+  it("leaves out an expense picked for the next month's first day at UTC+2", () => {
+    expect(
+      decemberTarget(
+        BudgetLedgerTransactionType.Expense,
+        "2026-12-31T22:00:00.000Z",
+      ),
+    ).toBe(0);
+  });
 });
