@@ -159,9 +159,13 @@ describe("useReconciliationAccounts", () => {
         wrapper,
       });
 
-      await waitFor(() => {
-        expect(result.current.error).toBeDefined();
-      });
+      // The static load retries once (after about a second) before failing.
+      await waitFor(
+        () => {
+          expect(result.current.error).toBeDefined();
+        },
+        { timeout: 3000 },
+      );
 
       expect(result.current.error!.message).toBe("permission denied");
     });

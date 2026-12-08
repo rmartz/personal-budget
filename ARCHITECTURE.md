@@ -111,7 +111,7 @@ When using Realtime Database, separate public and private data at the path level
 - UI reads go through the server data layer (`src/server/data/*`) behind an `/api/*` endpoint; a client RTDB subscription is only a live layer on top of that static load
 - `useLiveBackedQuery` (`src/hooks/use-live-backed-query.ts`) runs both: it loads the static endpoint through TanStack Query and subscribes with the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`, `onValue`), and the live value supersedes the static one once it arrives. Per-domain hooks still on a bare `useRealtimeSubscription` are being moved onto it
 - Server pre-computes per-user state and writes it to per-user paths — clients never need to derive state
-- TanStack Query caches Firebase data; mutations invalidate the cache
+- TanStack Query caches the data; `useLiveBackedQuery` loads each key once and writes every live value into its cache entry, so a remount starts from the latest value. Writes still made through the client SDK need no invalidation, since the live layer reports them; mutations through API routes invalidate the cache
 
 ### Environment Variables
 
