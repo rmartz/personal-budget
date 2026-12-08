@@ -29,8 +29,7 @@ export const RECOMMENDATION_CARD_COPY = {
 } as const;
 
 export const TARGET_ALLOCATION_COPY = {
-  footerNote:
-    "Vertical line = target. Bar = current. Accounts furthest below target get this month's buys.",
+  barLabel: (accountName: string) => `${accountName} target allocation`,
   noAccountsConfigured: "No investment accounts configured.",
   title: "Target allocation · must sum to 100%",
 } as const;

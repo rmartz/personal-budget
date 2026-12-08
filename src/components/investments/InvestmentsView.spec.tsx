@@ -2,6 +2,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
+import {
+  makeInvestmentAccount,
+  makeInvestmentsSummary,
+  makeLedgerMonthFigures,
+} from "@/lib/reconciliation/fixtures";
 
 import {
   HOLDING_SPLIT_COPY,
@@ -11,11 +16,6 @@ import {
   TARGET_ALLOCATION_COPY,
 } from "./copy";
 import { InvestmentsView, type InvestmentsViewProps } from "./InvestmentsView";
-import {
-  makeInvestmentAccount,
-  makeInvestmentsSummary,
-  makeLedgerMonthFigures,
-} from "./test-fixtures";
 
 afterEach(cleanup);
 
@@ -103,6 +103,18 @@ describe("InvestmentsView — no ledgers", () => {
   it("hides the recommendation", () => {
     render(<InvestmentsView {...props} />);
     expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  });
+
+  it("hides the holding split", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(HOLDING_SPLIT_COPY.title)).toBeNull();
+  });
+
+  it("hides the invested summary", () => {
+    render(<InvestmentsView {...props} />);
+    expect(
+      screen.queryByText(INVESTMENTS_VIEW_COPY.titleSummary("$6,400.00", 0)),
+    ).toBeNull();
   });
 
   it("does not mention investment accounts", () => {

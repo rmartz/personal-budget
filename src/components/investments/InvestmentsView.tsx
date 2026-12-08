@@ -57,7 +57,7 @@ export function InvestmentsView({
         <h1 className="text-2xl font-semibold tracking-tight">
           {INVESTMENTS_VIEW_COPY.title}
         </h1>
-        {!loadFailed && (
+        {!loadFailed && hasLedgers && (
           <p className="mt-1 text-sm text-muted-foreground">
             {INVESTMENTS_VIEW_COPY.titleSummary(
               currencyFormatter.format(summary.totalInvested),
@@ -107,7 +107,7 @@ export function InvestmentsView({
       {!loadFailed && hasAccounts && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <AllocationDashboardView accounts={accounts} />
-          <HoldingSplitView rows={summary.holdingSplit} />
+          {hasLedgers && <HoldingSplitView rows={summary.holdingSplit} />}
         </div>
       )}
 

@@ -1,95 +1,100 @@
-import { cleanup, renderHook } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
+import {
+  makeInvestmentAccount,
+  makeInvestmentsSummary,
+  makeLedgerMonthFigures,
+} from "@/lib/reconciliation/fixtures";
+import * as investmentsService from "@/services/investments-summary";
 
-vi.mock("./use-investment-accounts", () => ({
-  useInvestmentAccounts: vi.fn(),
-}));
-vi.mock("./use-reconciliation-posture", () => ({
-  useReconciliationPosture: vi.fn(),
-}));
-vi.mock("./use-ledger-month-figures", () => ({
-  useLedgerMonthFigures: vi.fn(),
-}));
-
-import { useInvestmentAccounts } from "./use-investment-accounts";
 import { useInvestmentsSummary } from "./use-investments-summary";
-import { useLedgerMonthFigures } from "./use-ledger-month-figures";
-import { useReconciliationPosture } from "./use-reconciliation-posture";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 2, 15));
-  vi.mocked(useInvestmentAccounts).mockReturnValue({
-    accounts: [],
-    isLoading: false,
-    error: undefined,
-  });
-  vi.mocked(useReconciliationPosture).mockReturnValue({
-    posture: Posture.Aggressive,
-    isLoading: false,
-    error: undefined,
-  });
-  vi.mocked(useLedgerMonthFigures).mockReturnValue({
-    ledgerFigures: [],
-    isLoading: false,
-    error: null,
-  });
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
+function makeWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return ({ children }: { children: React.ReactNode }) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+}
+
 describe("useInvestmentsSummary", () => {
-  it("requests the current local month's ledger figures", () => {
-    renderHook(() => useInvestmentsSummary("uid-1"));
-    expect(vi.mocked(useLedgerMonthFigures)).toHaveBeenCalledWith(
-      "uid-1",
-      "2026-03",
+  it("does not fetch when uid is empty", () => {
+    const spy = vi.spyOn(investmentsService, "getInvestmentsSummary");
+    renderHook(() => useInvestmentsSummary(""), { wrapper: makeWrapper() });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("requests the current local month", async () => {
+    const spy = vi
+      .spyOn(investmentsService, "getInvestmentsSummary")
+      .mockResolvedValue({
+        accounts: [],
+        ledgerFigures: [],
+        posture: Posture.Balanced,
+        summary: makeInvestmentsSummary(),
+      });
+    renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith("2026-03");
+    });
+  });
+
+  it("returns the fetched figures", async () => {
+    const data = {
+      accounts: [makeInvestmentAccount()],
+      ledgerFigures: [makeLedgerMonthFigures()],
+      posture: Posture.Conservative,
+      summary: makeInvestmentsSummary({ recommendedAmount: 140 }),
+    };
+    vi.spyOn(investmentsService, "getInvestmentsSummary").mockResolvedValue(
+      data,
     );
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() => {
+      expect(result.current.summary).toEqual(data.summary);
+    });
   });
 
-  it("is loading while any input is loading", () => {
-    vi.mocked(useReconciliationPosture).mockReturnValue({
-      posture: Posture.Aggressive,
-      isLoading: true,
-      error: undefined,
+  it("has no error before a request fails", () => {
+    vi.spyOn(investmentsService, "getInvestmentsSummary").mockReturnValue(
+      new Promise(() => undefined),
+    );
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: makeWrapper(),
     });
-    const { result } = renderHook(() => useInvestmentsSummary("uid-1"));
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current.error).toBeUndefined();
   });
 
-  it("surfaces an input's error", () => {
-    const failure = new Error("Ledger figures request failed: 500");
-    vi.mocked(useLedgerMonthFigures).mockReturnValue({
-      ledgerFigures: [],
-      isLoading: false,
-      error: failure,
+  it("surfaces a failed request as an error", async () => {
+    vi.spyOn(investmentsService, "getInvestmentsSummary").mockRejectedValue(
+      new Error("Investments request failed: 500"),
+    );
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: makeWrapper(),
     });
-    const { result } = renderHook(() => useInvestmentsSummary("uid-1"));
-    expect(result.current.error).toBe(failure);
-  });
-
-  it("computes the summary from the ledger figures", () => {
-    vi.mocked(useLedgerMonthFigures).mockReturnValue({
-      ledgerFigures: [
-        {
-          cashBalance: 1000,
-          cashCap: 1000,
-          investmentBalance: 640,
-          ledgerId: "ledger-1",
-          ledgerName: "Primary",
-          monthlyInvestmentTarget: 140,
-        },
-      ],
-      isLoading: false,
-      error: null,
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe(
+        "Investments request failed: 500",
+      );
     });
-    const { result } = renderHook(() => useInvestmentsSummary("uid-1"));
-    expect(result.current.summary.recommendedAmount).toBe(140);
   });
 });

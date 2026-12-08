@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
+
 import { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
 
 const meta: Meta<typeof MonthlyAggregationSummaryView> = {
@@ -19,30 +21,25 @@ export const Empty: Story = {
 export const WithRows: Story = {
   args: {
     rows: [
-      {
+      makeLedgerMonthFigures({
         cashBalance: 4200,
         investmentBalance: 12000,
-        cashCap: 1000,
-        ledgerId: "ledger-primary",
-        ledgerName: "Primary",
         monthlyInvestmentTarget: 800,
-      },
-      {
+      }),
+      makeLedgerMonthFigures({
         cashBalance: 1600,
         investmentBalance: 8400,
-        cashCap: 1000,
         ledgerId: "ledger-travel-fund",
         ledgerName: "Travel Fund",
         monthlyInvestmentTarget: -360,
-      },
-      {
+      }),
+      makeLedgerMonthFigures({
         cashBalance: 900,
         investmentBalance: 3500,
-        cashCap: 1000,
         ledgerId: "ledger-emergency",
         ledgerName: "Emergency",
         monthlyInvestmentTarget: 0,
-      },
+      }),
     ],
   },
 };

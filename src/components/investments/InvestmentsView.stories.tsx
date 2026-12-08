@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import { InvestmentsView } from "./InvestmentsView";
 import {
   makeHoldingSplitRow,
   makeInvestmentAccount,
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
-} from "./test-fixtures";
+} from "@/lib/reconciliation/fixtures";
+
+import { InvestmentsView } from "./InvestmentsView";
 
 const meta: Meta<typeof InvestmentsView> = {
   component: InvestmentsView,

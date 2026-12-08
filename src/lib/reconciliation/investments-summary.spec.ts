@@ -1,41 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type InvestmentAccount,
-  Posture,
-} from "@/lib/firebase/schema/investments";
+import { Posture } from "@/lib/firebase/schema/investments";
 
+import { makeInvestmentAccount, makeLedgerMonthFigures } from "./fixtures";
 import {
   computeInvestmentsSummary,
   type InvestmentsSummaryInput,
 } from "./investments-summary";
-import type { LedgerMonthFigures } from "./ledger-month-figures";
-
-function makeLedgerMonthFigures(
-  overrides: Partial<LedgerMonthFigures> = {},
-): LedgerMonthFigures {
-  return {
-    cashBalance: 1000,
-    cashCap: 1000,
-    investmentBalance: 500,
-    ledgerId: "ledger-1",
-    ledgerName: "Primary",
-    monthlyInvestmentTarget: 0,
-    ...overrides,
-  };
-}
-
-function makeInvestmentAccount(
-  overrides: Partial<InvestmentAccount> = {},
-): InvestmentAccount {
-  return {
-    id: "acct-1",
-    name: "Brokerage",
-    currentPercent: 50,
-    targetPercent: 50,
-    ...overrides,
-  };
-}
 
 function makeInput(
   overrides: Partial<InvestmentsSummaryInput> = {},
@@ -167,13 +138,13 @@ describe("computeInvestmentsSummary — holding split", () => {
     ]);
   });
 
-  it("has no split for a sell recommendation", () => {
+  it("has an empty split for a sell recommendation", () => {
     const sell = {
       ...buy,
       ledgerFigures: [
         makeLedgerMonthFigures({ monthlyInvestmentTarget: -200 }),
       ],
     };
-    expect(computeInvestmentsSummary(sell).holdingSplit).toBeUndefined();
+    expect(computeInvestmentsSummary(sell).holdingSplit).toEqual([]);
   });
 });

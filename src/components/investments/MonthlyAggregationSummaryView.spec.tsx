@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
+
 import {
   LEDGER_INVESTMENT_TABLE_COPY,
   MONTHLY_AGGREGATION_SUMMARY_COPY,
@@ -10,22 +12,18 @@ import { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
 afterEach(cleanup);
 
 const baseRows = [
-  {
+  makeLedgerMonthFigures({
     cashBalance: 4200,
     investmentBalance: 12000,
-    cashCap: 4200,
-    ledgerId: "ledger-primary",
-    ledgerName: "Primary",
     monthlyInvestmentTarget: 800,
-  },
-  {
+  }),
+  makeLedgerMonthFigures({
     cashBalance: 1600,
     investmentBalance: 8400,
-    cashCap: 1600,
     ledgerId: "ledger-travel-fund",
     ledgerName: "Travel Fund",
     monthlyInvestmentTarget: -360,
-  },
+  }),
 ];
 
 describe("MonthlyAggregationSummaryView — column headers", () => {

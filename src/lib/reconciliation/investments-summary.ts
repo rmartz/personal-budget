@@ -30,7 +30,7 @@ export interface HoldingSplitRow {
 
 export interface InvestmentsSummary {
   buysTotal: number;
-  /** Undefined without account balances, or when the month is not a buy. */
+  /** Undefined without account balances; empty when the month is not a buy. */
   holdingSplit: HoldingSplitRow[] | undefined;
   /** Actual minus theoretical invested; undefined without account balances. */
   margin: number | undefined;
@@ -38,6 +38,14 @@ export interface InvestmentsSummary {
   recommendedAmount: number;
   sellsTotal: number;
   totalInvested: number;
+}
+
+/** The Investments page's inputs and the summary computed from them. */
+export interface InvestmentsSummaryData {
+  accounts: InvestmentAccount[];
+  ledgerFigures: LedgerMonthFigures[];
+  posture: Posture;
+  summary: InvestmentsSummary;
 }
 
 const toCents = (amount: number) => Math.round(amount * 100) / 100;
@@ -86,20 +94,22 @@ export function computeInvestmentsSummary({
     accountBalances?.map((b) => [b.accountId, b.balance]),
   );
   const holdingSplit =
-    accountBalances === undefined || recommendedAmount <= 0
+    accountBalances === undefined
       ? undefined
-      : distributeInvestmentAllocation(
-          accounts.map((account) => ({
-            accountId: account.id,
-            currentBalance: balanceById.get(account.id) ?? 0,
-            targetPercent: account.targetPercent,
-          })),
-          recommendedAmount,
-        ).map(({ accountId, allocatedAmount }, i) => ({
-          accountId,
-          accountName: accounts[i]?.name ?? accountId,
-          amount: toCents(allocatedAmount),
-        }));
+      : recommendedAmount <= 0
+        ? []
+        : distributeInvestmentAllocation(
+            accounts.map((account) => ({
+              accountId: account.id,
+              currentBalance: balanceById.get(account.id) ?? 0,
+              targetPercent: account.targetPercent,
+            })),
+            recommendedAmount,
+          ).map(({ accountId, allocatedAmount }, i) => ({
+            accountId,
+            accountName: accounts[i]?.name ?? accountId,
+            amount: toCents(allocatedAmount),
+          }));
 
   return {
     buysTotal,
