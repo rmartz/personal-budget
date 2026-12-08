@@ -3,11 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import {
-  CreateLedgerDialogContainer,
-  LedgerList,
-  useLedgerActivity,
-} from "@/components/ledgers";
+import { CreateLedgerDialogContainer, LedgerList } from "@/components/ledgers";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteLedger } from "@/hooks/use-delete-ledger";
 import { useLedgers } from "@/hooks/use-ledgers";
@@ -18,7 +14,6 @@ export default function LedgersPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const { ledgers, isLoading } = useLedgers(uid);
-  const activityByLedger = useLedgerActivity(uid);
   const queryClient = useQueryClient();
   const { mutate: deleteLedger } = useDeleteLedger(uid);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -44,7 +39,6 @@ export default function LedgersPage() {
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <LedgerList
         ledgers={ledgers}
-        activityByLedger={activityByLedger}
         isLoading={isLoading}
         onNewLedger={() => {
           setDialogOpen(true);

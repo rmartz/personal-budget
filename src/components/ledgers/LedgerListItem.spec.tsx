@@ -7,10 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { Ledger } from "@/lib/types";
 
 import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
-import type { LedgerActivity } from "./ledger-activity";
 import { LedgerListItem, LedgerListItemView } from "./LedgerListItem";
 
 afterEach(cleanup);
@@ -306,8 +306,9 @@ describe("LedgerListItemView", () => {
         <table>
           <tbody>
             <LedgerListItemView
-              ledger={makeLedger()}
-              activity={makeActivity({ amount: -19.5 })}
+              ledger={makeLedger({
+                lastActivity: makeActivity({ amount: -19.5 }),
+              })}
               onEdit={onEdit}
               deleteDialogOpen={false}
               onDeleteDialogOpenChange={vi.fn()}
@@ -325,8 +326,9 @@ describe("LedgerListItemView", () => {
         <table>
           <tbody>
             <LedgerListItemView
-              ledger={makeLedger()}
-              activity={makeActivity({ date: new Date(2026, 11, 3) })}
+              ledger={makeLedger({
+                lastActivity: makeActivity({ date: new Date(2026, 11, 3) }),
+              })}
               onEdit={onEdit}
               deleteDialogOpen={false}
               onDeleteDialogOpenChange={vi.fn()}

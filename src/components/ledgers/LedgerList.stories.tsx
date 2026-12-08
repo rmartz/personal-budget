@@ -65,11 +65,18 @@ export const Populated: Story = {
 
 export const WithActivity: Story = {
   args: {
-    ...Populated.args,
-    activityByLedger: {
-      "1": { date: new Date(2026, 11, 3), amount: -42.17 },
-      "3": { date: new Date(2026, 10, 28), amount: 300 },
-    },
+    isLoading: false,
+    ledgers: (Populated.args?.ledgers ?? []).map((ledger, index) =>
+      index === 1
+        ? ledger
+        : {
+            ...ledger,
+            lastActivity: {
+              date: new Date(2026, 11, 3 - index),
+              amount: index === 0 ? -42.17 : 300,
+            },
+          },
+    ),
   },
 };
 

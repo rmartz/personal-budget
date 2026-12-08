@@ -5,7 +5,7 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
-import { latestActivityByLedger } from "./ledger-activity";
+import { latestActivityByLedger } from "./activity";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},

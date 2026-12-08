@@ -6,10 +6,14 @@ import {
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  latestActivityByLedger,
+  type LedgerActivity,
+} from "@/lib/ledgers/activity";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput, UpdateLedgerInput } from "@/lib/types";
 
-import { listTransactions } from "./transactions";
+import { listAllTransactions, listTransactions } from "./transactions";
 
 /**
  * Server-side ledger data access over the Firebase Admin SDK — the single layer
@@ -37,12 +41,25 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   return parseCollection(data, firebaseToBudgetLedger);
 }
 
+export interface LedgerSummary extends BudgetLedger {
+  /** The ledger's most recent transaction; absent when it has none. */
+  lastActivity?: LedgerActivity;
+}
+
 /**
- * The user's ledgers, for listing. Today these are the bare records; fields
- * derived from transactions (#649) belong here, built on `listLedgerRecords`.
+ * The user's ledgers, for listing, each with fields derived from its
+ * transactions. Reads the ledger records and the transactions subtree once.
  */
-export async function listLedgers(uid: string): Promise<BudgetLedger[]> {
-  return listLedgerRecords(uid);
+export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
+  const [ledgers, transactions] = await Promise.all([
+    listLedgerRecords(uid),
+    listAllTransactions(uid),
+  ]);
+  const activity = latestActivityByLedger(transactions);
+  return ledgers.map((ledger) => {
+    const lastActivity = activity[ledger.id];
+    return lastActivity ? { ...ledger, lastActivity } : ledger;
+  });
 }
 
 export async function getLedger(

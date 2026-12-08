@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Ledger } from "@/lib/types";
 
-import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
+import { LEDGERS_PAGE_COPY } from "./copy";
 import { LedgerList } from "./LedgerList";
 
 afterEach(cleanup);
@@ -73,48 +73,28 @@ describe("LedgerList", () => {
   });
 
   describe("activity", () => {
-    it("passes each ledger its own activity", () => {
+    it("shows each ledger's own last activity", () => {
       const ledgers = [
         makeLedger({ id: "1", name: "Everyday Spending" }),
-        makeLedger({ id: "2", name: "Emergency Fund" }),
+        makeLedger({
+          id: "2",
+          name: "Emergency Fund",
+          lastActivity: { date: new Date(2026, 11, 3), amount: 250 },
+        }),
       ];
       render(
         <LedgerList
           ledgers={ledgers}
-          activityByLedger={{
-            "2": { date: new Date(2026, 11, 3), amount: 250 },
-          }}
           isLoading={false}
           onNewLedger={onNewLedger}
           onEditLedger={onEditLedger}
           onDeleteLedger={onDeleteLedger}
         />,
       );
-      const rows = screen.getAllByRole("row");
-      const emergencyRow = rows.find((row) =>
-        row.textContent.includes("Emergency Fund"),
-      );
+      const emergencyRow = screen
+        .getAllByRole("row")
+        .find((row) => row.textContent.includes("Emergency Fund"));
       expect(emergencyRow?.textContent).toContain("+$250.00");
-    });
-
-    it("shows no activity for a ledger missing from activityByLedger", () => {
-      render(
-        <LedgerList
-          ledgers={[makeLedger({ id: "1" })]}
-          activityByLedger={{
-            "2": { date: new Date(2026, 11, 3), amount: 250 },
-          }}
-          isLoading={false}
-          onNewLedger={onNewLedger}
-          onEditLedger={onEditLedger}
-          onDeleteLedger={onDeleteLedger}
-        />,
-      );
-      expect(
-        screen.getByRole("cell", {
-          name: LEDGER_LIST_ITEM_COPY.activityNoneAriaLabel,
-        }),
-      ).toBeDefined();
     });
   });
 

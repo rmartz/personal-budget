@@ -31,11 +31,9 @@ import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
 import { EditLedgerDialog } from "./EditLedgerDialog";
-import type { LedgerActivity } from "./ledger-activity";
 
 export interface LedgerListItemViewProps {
   ledger: Ledger;
-  activity?: LedgerActivity;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   deleteDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
@@ -45,7 +43,6 @@ export interface LedgerListItemViewProps {
 
 export function LedgerListItemView({
   ledger,
-  activity,
   onEdit,
   deleteDialogOpen,
   onDeleteDialogOpenChange,
@@ -57,6 +54,7 @@ export function LedgerListItemView({
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
       : 0;
+  const activity = ledger.lastActivity;
   const activityAmount = activity
     ? signedCurrencyFormatter.format(activity.amount)
     : undefined;
@@ -180,14 +178,12 @@ export function LedgerListItemView({
 
 interface LedgerListItemProps {
   ledger: Ledger;
-  activity?: LedgerActivity;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   onDelete: (id: string) => void;
 }
 
 export function LedgerListItem({
   ledger,
-  activity,
   onEdit,
   onDelete,
 }: LedgerListItemProps) {
@@ -205,7 +201,6 @@ export function LedgerListItem({
   return (
     <LedgerListItemView
       ledger={ledger}
-      activity={activity}
       onEdit={onEdit}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={setDeleteDialogOpen}
