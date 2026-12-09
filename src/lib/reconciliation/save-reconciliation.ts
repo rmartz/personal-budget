@@ -92,6 +92,17 @@ export function toSaveReconciliationInput(
   };
 }
 
+/** Whether any value has been entered, so there is something to save. */
+export function hasEntries(entries: ReconciliationEntryValues): boolean {
+  const input = toSaveReconciliationInput(entries, undefined);
+  return (
+    input.alreadyInvestedThisMonth !== 0 ||
+    Object.keys(input.accountBalances).length > 0 ||
+    Object.keys(input.expenseAmounts).length > 0 ||
+    Object.keys(input.holdingBalances).length > 0
+  );
+}
+
 function sameAmounts(
   a: Record<string, number>,
   b: Record<string, number>,

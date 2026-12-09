@@ -11,6 +11,7 @@ import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
 import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
+  hasEntries,
   matchesSaved,
   toSaveReconciliationInput,
 } from "@/lib/reconciliation/save-reconciliation";
@@ -33,16 +34,19 @@ export default function ReconcilePage() {
   const [alreadyInvested, setAlreadyInvested] = useState<number | undefined>(
     undefined,
   );
-  // The month whose saved entries have been loaded into the inputs.
-  const [loadedMonth, setLoadedMonth] = useState<string>();
+  // The `uid:month` whose saved entries have been loaded into the inputs.
+  const [loadedKey, setLoadedKey] = useState<string>();
 
   const savedQuery = useSavedReconciliation(uid, month);
   const saveMutation = useSaveReconciliation(uid, month);
   const saved = savedQuery.data ?? undefined;
 
-  // Load a month's saved entries once, when they arrive; edits then take over.
-  if (savedQuery.isSuccess && loadedMonth !== month) {
-    setLoadedMonth(month);
+  // Load a month's saved entries (blank if never saved) once each time the
+  // month is opened, when they arrive; edits then take over. The inputs are
+  // hidden until then, so nothing typed can be overwritten.
+  const monthKey = `${uid}:${month}`;
+  if (savedQuery.isSuccess && loadedKey !== monthKey) {
+    setLoadedKey(monthKey);
     setAccountBalances(saved?.accountBalances ?? {});
     setExpenseAmounts(saved?.expenseAmounts ?? {});
     setHoldingBalances(saved?.holdingBalances ?? {});
@@ -99,10 +103,7 @@ export default function ReconcilePage() {
         }}
         onMonthChange={(nextMonth) => {
           setMonth(nextMonth);
-          setAccountBalances({});
-          setExpenseAmounts({});
-          setHoldingBalances({});
-          setAlreadyInvested(undefined);
+          setLoadedKey(undefined);
           saveMutation.reset();
         }}
         onNewExpense={() => {
@@ -112,7 +113,9 @@ export default function ReconcilePage() {
         posture={reconciliation.posture}
         saveBar={{
           hasUnsavedChanges:
-            saved !== undefined && !matchesSaved(entries, result, saved),
+            saved === undefined
+              ? hasEntries(entries)
+              : !matchesSaved(entries, result, saved),
           isComplete: result !== undefined,
           isSaving: saveMutation.isPending,
           onSave: () => {

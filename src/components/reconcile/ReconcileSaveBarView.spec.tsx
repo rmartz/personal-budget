@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconcileSaveBarView } from "./ReconcileSaveBarView";
+import { ReconcileSaveBarView, savedAtFormat } from "./ReconcileSaveBarView";
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
 
 afterEach(cleanup);
@@ -24,8 +24,8 @@ describe("ReconcileSaveBarView", () => {
         savedAt={new Date("2026-11-30T18:00:00.000Z")}
       />,
     );
-    expect(screen.getByRole("status").textContent).toContain(
-      COPY.saved("").trim(),
+    expect(screen.getByRole("status").textContent).toBe(
+      COPY.saved(savedAtFormat.format(new Date("2026-11-30T18:00:00.000Z"))),
     );
   });
 
@@ -72,9 +72,14 @@ describe("ReconcileSaveBarView", () => {
     expect((saveButton() as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("enables Save for a month never saved", () => {
-    render(<ReconcileSaveBarView onSave={vi.fn()} />);
+  it("enables Save when there are unsaved changes", () => {
+    render(<ReconcileSaveBarView hasUnsavedChanges onSave={vi.fn()} />);
     expect((saveButton() as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("disables Save for a never-saved month with nothing entered", () => {
+    render(<ReconcileSaveBarView onSave={vi.fn()} />);
+    expect((saveButton() as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("notes the result is not saved while entries are incomplete", () => {

@@ -168,6 +168,39 @@ describe("ReconcilePage", () => {
     expect(checkingInput()).toBeDefined();
   });
 
+  it("reloads a saved month opened again before another month loaded", async () => {
+    const saved = makeReconciliation({ accountBalances: { a1: 1800 } });
+    vi.mocked(getReconciliation).mockImplementation((month) =>
+      month === currentReconciliationMonth()
+        ? Promise.resolve(saved)
+        : new Promise(() => undefined),
+    );
+    renderPage();
+    await waitFor(checkingInput);
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.previousMonth }),
+    );
+    await waitFor(() => {
+      expect(checkingInput().value).toBe("1800");
+    });
+  });
+
+  it("shows the load error instead of the inputs when the month fails to load", async () => {
+    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toBe(
+        RECONCILE_VIEW_COPY.loadError,
+      );
+    });
+    expect(
+      screen.queryByRole("button", { name: RECONCILE_SAVE_BAR_VIEW_COPY.save }),
+    ).toBeNull();
+  });
+
   it("clears the entered values when the month changes", async () => {
     renderPage();
     fireEvent.change(await waitFor(checkingInput), {
