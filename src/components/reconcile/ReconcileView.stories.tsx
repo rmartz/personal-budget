@@ -134,6 +134,10 @@ export const Complete: Story = {
   },
 };
 
+export const SavedResultChanged: Story = {
+  args: { ...Complete.args, resultChangedSinceSave: true },
+};
+
 export const Loading: Story = {
   args: { ...MissingInputs.args, isLoading: true },
 };

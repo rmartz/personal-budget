@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { makeReconciliation, makeReconciliationResult } from "./fixtures";
 import {
+  entriesMatchSaved,
   hasEntries,
-  matchesSaved,
   type ReconciliationEntryValues,
+  sameResult,
   toSaveReconciliationInput,
 } from "./save-reconciliation";
 
@@ -45,60 +46,17 @@ describe("toSaveReconciliationInput", () => {
   });
 });
 
-describe("matchesSaved", () => {
-  const savedResult = makeReconciliation().result;
-
-  it("detects a result that changed with the entries unchanged", () => {
-    expect(
-      matchesSaved(
-        makeEntries(),
-        makeReconciliationResult({ recommendedInvestment: 999 }),
-        makeReconciliation(),
-      ),
-    ).toBe(false);
-  });
-
-  it("detects a result now complete that was saved without one", () => {
-    expect(
-      matchesSaved(
-        makeEntries(),
-        makeReconciliationResult(),
-        makeReconciliation({ result: undefined }),
-      ),
-    ).toBe(false);
-  });
-
-  it("matches a result whose holdings are listed in another order", () => {
-    const allocations = [
-      { accountId: "holding-a", allocatedAmount: 200 },
-      { accountId: "holding-b", allocatedAmount: 120 },
-    ];
-    expect(
-      matchesSaved(
-        makeEntries(),
-        makeReconciliationResult({
-          holdingAllocations: [...allocations].reverse(),
-        }),
-        makeReconciliation({
-          result: makeReconciliationResult({ holdingAllocations: allocations }),
-        }),
-      ),
-    ).toBe(true);
-  });
-
+describe("entriesMatchSaved", () => {
   it("matches the entries the month was saved with", () => {
-    expect(matchesSaved(makeEntries(), savedResult, makeReconciliation())).toBe(
-      true,
-    );
+    expect(entriesMatchSaved(makeEntries(), makeReconciliation())).toBe(true);
   });
 
   it("ignores blank values", () => {
     expect(
-      matchesSaved(
+      entriesMatchSaved(
         makeEntries({
           holdingBalances: { "holding-a": 6650, "holding-b": undefined },
         }),
-        savedResult,
         makeReconciliation(),
       ),
     ).toBe(true);
@@ -106,9 +64,8 @@ describe("matchesSaved", () => {
 
   it("detects a changed amount", () => {
     expect(
-      matchesSaved(
+      entriesMatchSaved(
         makeEntries({ expenseAmounts: { "expense-a": 260 } }),
-        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
@@ -116,9 +73,8 @@ describe("matchesSaved", () => {
 
   it("detects an added amount", () => {
     expect(
-      matchesSaved(
+      entriesMatchSaved(
         makeEntries({ accountBalances: { "account-a": 1500, "account-b": 5 } }),
-        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
@@ -126,9 +82,8 @@ describe("matchesSaved", () => {
 
   it("detects a cleared amount", () => {
     expect(
-      matchesSaved(
+      entriesMatchSaved(
         makeEntries({ holdingBalances: { "holding-a": undefined } }),
-        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
@@ -136,12 +91,41 @@ describe("matchesSaved", () => {
 
   it("detects a changed amount already invested", () => {
     expect(
-      matchesSaved(
+      entriesMatchSaved(
         makeEntries({ alreadyInvestedThisMonth: 0 }),
-        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
+  });
+});
+
+describe("sameResult", () => {
+  it("is false when a figure differs", () => {
+    expect(
+      sameResult(
+        makeReconciliationResult({ recommendedInvestment: 999 }),
+        makeReconciliationResult(),
+      ),
+    ).toBe(false);
+  });
+
+  it("is false when only one result exists", () => {
+    expect(sameResult(makeReconciliationResult(), undefined)).toBe(false);
+  });
+
+  it("ignores the order holdings are listed in", () => {
+    const allocations = [
+      { accountId: "holding-a", allocatedAmount: 200 },
+      { accountId: "holding-b", allocatedAmount: 120 },
+    ];
+    expect(
+      sameResult(
+        makeReconciliationResult({
+          holdingAllocations: [...allocations].reverse(),
+        }),
+        makeReconciliationResult({ holdingAllocations: allocations }),
+      ),
+    ).toBe(true);
   });
 });
 

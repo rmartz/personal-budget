@@ -9,5 +9,7 @@ export const RECONCILE_VIEW_COPY = {
   nextMonth: "Next month",
   pageHeading: "Reconcile",
   previousMonth: "Previous month",
+  resultChangedSinceSave:
+    "Showing the result saved for this month. Today's accounts and settings would give a different one.",
   tagline: "Where the money is, and where it should go.",
 } as const;

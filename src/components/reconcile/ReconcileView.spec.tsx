@@ -118,6 +118,29 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
+  it("notes a saved result that today's settings would change", () => {
+    renderView({ outcome: complete, resultChangedSinceSave: true });
+    expect(
+      screen.getByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+    ).toBeDefined();
+  });
+
+  it("omits the saved-result note by default", () => {
+    renderView({ outcome: complete });
+    expect(
+      screen.queryByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+    ).toBeNull();
+  });
+
+  it("disables month steps while a save is in progress", () => {
+    renderView({ saveBar: { isSaving: true, onSave: () => undefined } });
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: RECONCILE_VIEW_COPY.nextMonth,
+      }).disabled,
+    ).toBe(true);
+  });
+
   it("reports the amount already invested", () => {
     const onAlreadyInvestedChange = vi.fn();
     renderView({ onAlreadyInvestedChange });
