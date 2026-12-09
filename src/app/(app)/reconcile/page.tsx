@@ -11,7 +11,7 @@ import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
 import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
-  entriesMatchSaved,
+  matchesSaved,
   toSaveReconciliationInput,
 } from "@/lib/reconciliation/save-reconciliation";
 import { createReconciliationExpense } from "@/services/reconciliation-expenses";
@@ -38,7 +38,7 @@ export default function ReconcilePage() {
 
   const savedQuery = useSavedReconciliation(uid, month);
   const saveMutation = useSaveReconciliation(uid, month);
-  const saved = savedQuery.data;
+  const saved = savedQuery.data ?? undefined;
 
   // Load a month's saved entries once, when they arrive; edits then take over.
   if (savedQuery.isSuccess && loadedMonth !== month) {
@@ -81,11 +81,11 @@ export default function ReconcilePage() {
         expenseAmounts={expenseAmounts}
         expenses={reconciliation.expenses}
         hasError={
-          reconciliation.error !== undefined || savedQuery.error !== null
+          reconciliation.error !== undefined || savedQuery.isLoadingError
         }
         holdingBalances={holdingBalances}
         holdings={reconciliation.holdings}
-        isLoading={reconciliation.isLoading || savedQuery.isLoading}
+        isLoading={reconciliation.isLoading || savedQuery.isPending}
         month={month}
         onAccountBalanceChange={(accountId, balance) => {
           setAccountBalances((prev) => ({ ...prev, [accountId]: balance }));
@@ -112,7 +112,7 @@ export default function ReconcilePage() {
         posture={reconciliation.posture}
         saveBar={{
           hasUnsavedChanges:
-            saved !== undefined && !entriesMatchSaved(entries, saved),
+            saved !== undefined && !matchesSaved(entries, result, saved),
           isComplete: result !== undefined,
           isSaving: saveMutation.isPending,
           onSave: () => {

@@ -9,9 +9,10 @@ import type {
 } from "./reconciliation-result";
 
 /**
- * Input contract for saving a month's reconciliation, validated at every
- * boundary that writes one (the HTTP endpoint the UI calls, and later MCP
- * tools). The month comes from the path, and the save time is set server-side.
+ * Input contract for saving a month's reconciliation through the HTTP
+ * endpoint. The month comes from the path, and the save time is set
+ * server-side. The result is computed by the caller for now; #673 moves that
+ * computation to the server.
  */
 
 // An id is used as an RTDB key, so it must be a legal single path segment.
@@ -101,16 +102,47 @@ function sameAmounts(
   );
 }
 
-/** Whether the entries are the ones the month was saved with. */
-export function entriesMatchSaved(
+// JSON with object keys sorted, so equal values compare equal however built.
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v !== null && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v).sort(([a], [b]) => a.localeCompare(b)),
+        )
+      : v,
+  );
+}
+
+function sameResult(
+  a: ReconciliationResult | undefined,
+  b: ReconciliationResult | undefined,
+): boolean {
+  const byHolding = (result: ReconciliationResult | undefined) =>
+    result && {
+      ...result,
+      holdingAllocations: [...result.holdingAllocations].sort((x, y) =>
+        x.accountId.localeCompare(y.accountId),
+      ),
+    };
+  return canonicalJson(byHolding(a)) === canonicalJson(byHolding(b));
+}
+
+/**
+ * Whether saving now would store what the month was saved with: the same
+ * entries and the same result. The result also depends on accounts, ledgers
+ * and posture, so it can go stale while the entries stay unchanged.
+ */
+export function matchesSaved(
   entries: ReconciliationEntryValues,
-  saved: Pick<Reconciliation, keyof ReconciliationEntryValues>,
+  result: ReconciliationResult | undefined,
+  saved: Pick<Reconciliation, keyof ReconciliationEntryValues | "result">,
 ): boolean {
   const input = toSaveReconciliationInput(entries, undefined);
   return (
     input.alreadyInvestedThisMonth === saved.alreadyInvestedThisMonth &&
     sameAmounts(input.accountBalances, saved.accountBalances) &&
     sameAmounts(input.expenseAmounts, saved.expenseAmounts) &&
-    sameAmounts(input.holdingBalances, saved.holdingBalances)
+    sameAmounts(input.holdingBalances, saved.holdingBalances) &&
+    sameResult(result, saved.result)
   );
 }

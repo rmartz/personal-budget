@@ -49,6 +49,17 @@ describe("getReconciliation", () => {
   });
 });
 
+describe("getReconciliation with a malformed record", () => {
+  it("reads it as never saved", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    get.mockResolvedValue({
+      exists: () => true,
+      val: () => ({ alreadyInvestedThisMonth: "not a number" }),
+    });
+    expect(await getReconciliation("uid-1", "2026-11")).toBeUndefined();
+  });
+});
+
 describe("saveReconciliation", () => {
   it("writes to the caller's record for the month", async () => {
     await saveReconciliation(
