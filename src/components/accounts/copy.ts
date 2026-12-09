@@ -4,11 +4,11 @@ export const ACCOUNTS_PAGE_COPY = {
   accountDetail: (tierLabel: string, targetFloat: string | undefined) =>
     targetFloat === undefined ? tierLabel : `${tierLabel} · ${targetFloat}`,
   accountsLabel: "Accounts",
-  accountsSublabel: "Short-term · Reserve · Long-term · Investment",
+  accountsSublabel: "Short-term · Reserve · Long-term",
   addAccountButton: "+ Add account",
   configuredCount: (n: number) => `${String(n)} configured`,
   emptyStateBody:
-    "Organize your money across four tiers: Short-term (checking), Reserve (savings), Long-term (money market), and Investment (brokerage / retirement). Add your first account to get started.",
+    "Organize your cash across three tiers: Short-term (checking), Reserve (savings), and Long-term (money market). Investment holdings live on the Investments page. Add your first account to get started.",
   emptyStateHeading: "No accounts yet",
   headerAddButton: "+",
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
@@ -42,7 +42,6 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   typePlaceholder: "Select a type…",
   typeRequiredError: "Account type is required.",
   typeOptions: {
-    investment: "Investment (e.g. brokerage, 401k)",
     "long-term": "Long-term (e.g. money market)",
     reserve: "Reserve (e.g. savings)",
     "short-term": "Short-term (e.g. checking)",
