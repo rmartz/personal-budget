@@ -6,7 +6,10 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { reconciliationToFirebase } from "@/lib/firebase/schema/reconciliations";
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
+import {
+  makeReconciliation,
+  makeSaveReconciliationInput,
+} from "@/lib/reconciliation/fixtures";
 
 import { getReconciliation, saveReconciliation } from "./reconciliations";
 
@@ -42,23 +45,29 @@ describe("getReconciliation", () => {
       exists: () => true,
       val: () => reconciliationToFirebase(reconciliation),
     });
-    expect(await getReconciliation("uid-1", "2026-10")).toEqual(
-      reconciliation,
-    );
+    expect(await getReconciliation("uid-1", "2026-10")).toEqual(reconciliation);
   });
 });
 
 describe("saveReconciliation", () => {
   it("writes to the caller's record for the month", async () => {
-    const { month: _, savedAt, ...input } = makeReconciliation();
-    await saveReconciliation("uid-1", "2026-08", input, savedAt);
+    await saveReconciliation(
+      "uid-1",
+      "2026-08",
+      makeSaveReconciliationInput(),
+      new Date("2026-08-31T09:00:00.000Z"),
+    );
     expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-08");
   });
 
   it("replaces the record with the entries and save time", async () => {
     const reconciliation = makeReconciliation();
-    const { month: _, savedAt, ...input } = reconciliation;
-    await saveReconciliation("uid-1", "2026-11", input, savedAt);
+    await saveReconciliation(
+      "uid-1",
+      "2026-11",
+      makeSaveReconciliationInput(),
+      reconciliation.savedAt,
+    );
     expect(set.mock.calls).toEqual([
       [reconciliationToFirebase(reconciliation)],
     ]);
@@ -66,9 +75,13 @@ describe("saveReconciliation", () => {
 
   it("returns the saved reconciliation", async () => {
     const reconciliation = makeReconciliation({ month: "2026-07" });
-    const { month: _, savedAt, ...input } = reconciliation;
     expect(
-      await saveReconciliation("uid-1", "2026-07", input, savedAt),
+      await saveReconciliation(
+        "uid-1",
+        "2026-07",
+        makeSaveReconciliationInput(),
+        reconciliation.savedAt,
+      ),
     ).toEqual(reconciliation);
   });
 });

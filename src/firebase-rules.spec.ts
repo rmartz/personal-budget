@@ -100,9 +100,9 @@ describe("firebase/database.rules.json — reconciliations", () => {
   });
 
   it("accepts a YYYY-MM month key", () => {
-    expect(["2026-01", "2026-12"].map((k) => monthKeyPattern().test(k))).toEqual(
-      [true, true],
-    );
+    expect(
+      ["2026-01", "2026-12"].map((k) => monthKeyPattern().test(k)),
+    ).toEqual([true, true]);
   });
 
   it("rejects a key that is not a YYYY-MM month", () => {

@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+
+import type {
+  ReconciliationInputs,
+  ReconciliationResult,
+} from "./reconciliation-result";
 
 /**
  * Input contract for saving a month's reconciliation, validated at every
@@ -51,3 +57,60 @@ export const saveReconciliationSchema = z.object({
 });
 
 export type SaveReconciliationInput = z.infer<typeof saveReconciliationSchema>;
+
+/** The values entered on /reconcile, as the engine takes them. */
+export type ReconciliationEntryValues = Pick<
+  ReconciliationInputs,
+  | "accountBalances"
+  | "alreadyInvestedThisMonth"
+  | "expenseAmounts"
+  | "holdingBalances"
+>;
+
+function enteredAmounts(
+  amounts: Record<string, number | undefined>,
+): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(amounts).filter(
+      (entry): entry is [string, number] => entry[1] !== undefined,
+    ),
+  );
+}
+
+/** The save payload for the entries; blank values are left out. */
+export function toSaveReconciliationInput(
+  entries: ReconciliationEntryValues,
+  result: ReconciliationResult | undefined,
+): SaveReconciliationInput {
+  return {
+    accountBalances: enteredAmounts(entries.accountBalances),
+    alreadyInvestedThisMonth: entries.alreadyInvestedThisMonth,
+    expenseAmounts: enteredAmounts(entries.expenseAmounts),
+    holdingBalances: enteredAmounts(entries.holdingBalances),
+    ...(result !== undefined ? { result } : {}),
+  };
+}
+
+function sameAmounts(
+  a: Record<string, number>,
+  b: Record<string, number>,
+): boolean {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k])
+  );
+}
+
+/** Whether the entries are the ones the month was saved with. */
+export function entriesMatchSaved(
+  entries: ReconciliationEntryValues,
+  saved: Pick<Reconciliation, keyof ReconciliationEntryValues>,
+): boolean {
+  const input = toSaveReconciliationInput(entries, undefined);
+  return (
+    input.alreadyInvestedThisMonth === saved.alreadyInvestedThisMonth &&
+    sameAmounts(input.accountBalances, saved.accountBalances) &&
+    sameAmounts(input.expenseAmounts, saved.expenseAmounts) &&
+    sameAmounts(input.holdingBalances, saved.holdingBalances)
+  );
+}

@@ -36,7 +36,7 @@ describe("reconciliationToFirebase", () => {
   });
 
   it("omits the result when the entries were incomplete", () => {
-    const { result: _, ...incomplete } = makeReconciliation();
+    const incomplete = makeReconciliation({ result: undefined });
     expect("result" in reconciliationToFirebase(incomplete)).toBe(false);
   });
 

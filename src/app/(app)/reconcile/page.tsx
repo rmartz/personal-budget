@@ -7,7 +7,13 @@ import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog"
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliation } from "@/hooks/use-reconciliation";
+import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
+import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  entriesMatchSaved,
+  toSaveReconciliationInput,
+} from "@/lib/reconciliation/save-reconciliation";
 import { createReconciliationExpense } from "@/services/reconciliation-expenses";
 
 export default function ReconcilePage() {
@@ -27,6 +33,21 @@ export default function ReconcilePage() {
   const [alreadyInvested, setAlreadyInvested] = useState<number | undefined>(
     undefined,
   );
+  // The month whose saved entries have been loaded into the inputs.
+  const [loadedMonth, setLoadedMonth] = useState<string>();
+
+  const savedQuery = useSavedReconciliation(uid, month);
+  const saveMutation = useSaveReconciliation(uid, month);
+  const saved = savedQuery.data;
+
+  // Load a month's saved entries once, when they arrive; edits then take over.
+  if (savedQuery.isSuccess && loadedMonth !== month) {
+    setLoadedMonth(month);
+    setAccountBalances(saved?.accountBalances ?? {});
+    setExpenseAmounts(saved?.expenseAmounts ?? {});
+    setHoldingBalances(saved?.holdingBalances ?? {});
+    setAlreadyInvested(saved?.alreadyInvestedThisMonth);
+  }
 
   const entries = useMemo(
     () => ({
@@ -38,6 +59,7 @@ export default function ReconcilePage() {
     [accountBalances, alreadyInvested, expenseAmounts, holdingBalances],
   );
   const reconciliation = useReconciliation(uid, month, entries);
+  const { result } = reconciliation.outcome;
 
   const handleCreateExpense = async (data: CreateExpenseInput) => {
     if (authLoading || !user) throw new Error("User is not authenticated");
@@ -58,10 +80,12 @@ export default function ReconcilePage() {
         alreadyInvested={alreadyInvested}
         expenseAmounts={expenseAmounts}
         expenses={reconciliation.expenses}
-        hasError={reconciliation.error !== undefined}
+        hasError={
+          reconciliation.error !== undefined || savedQuery.error !== null
+        }
         holdingBalances={holdingBalances}
         holdings={reconciliation.holdings}
-        isLoading={reconciliation.isLoading}
+        isLoading={reconciliation.isLoading || savedQuery.isLoading}
         month={month}
         onAccountBalanceChange={(accountId, balance) => {
           setAccountBalances((prev) => ({ ...prev, [accountId]: balance }));
@@ -79,12 +103,24 @@ export default function ReconcilePage() {
           setExpenseAmounts({});
           setHoldingBalances({});
           setAlreadyInvested(undefined);
+          saveMutation.reset();
         }}
         onNewExpense={() => {
           setExpenseDialogOpen(true);
         }}
         outcome={reconciliation.outcome}
         posture={reconciliation.posture}
+        saveBar={{
+          hasUnsavedChanges:
+            saved !== undefined && !entriesMatchSaved(entries, saved),
+          isComplete: result !== undefined,
+          isSaving: saveMutation.isPending,
+          onSave: () => {
+            saveMutation.mutate(toSaveReconciliationInput(entries, result));
+          },
+          saveFailed: saveMutation.isError,
+          savedAt: saved?.savedAt,
+        }}
       />
       <CreateExpenseDialog
         open={expenseDialogOpen}
