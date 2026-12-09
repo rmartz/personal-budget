@@ -6,8 +6,8 @@ import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.cop
 
 export interface ReconcileSaveBarViewProps {
   /**
-   * Saving now would change what is stored: the entries or result differ from
-   * the saved month, or a never-saved month has values entered.
+   * The entered values differ from the saved month's, or a never-saved month
+   * has values entered. A result that would differ today doesn't count.
    */
   hasUnsavedChanges?: boolean;
   /** Every value is entered, so a save includes the result. */

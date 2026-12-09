@@ -243,6 +243,24 @@ describe("ReconcilePage", () => {
     });
   });
 
+  it("omits the incomplete note while a saved result is shown", async () => {
+    vi.mocked(getReconciliation).mockResolvedValue(
+      makeReconciliation({
+        accountBalances: {},
+        alreadyInvestedThisMonth: 0,
+        expenseAmounts: {},
+        holdingBalances: {},
+      }),
+    );
+    renderPage();
+    await waitFor(() =>
+      screen.getByRole("button", { name: RECONCILE_SAVE_BAR_VIEW_COPY.save }),
+    );
+    expect(
+      screen.queryByText(RECONCILE_SAVE_BAR_VIEW_COPY.incompleteNote),
+    ).toBeNull();
+  });
+
   it("shows the month as saved once a save completes", async () => {
     mockUseReconciliation.mockReturnValue(reconciliationState(true));
     const savedAt = new Date("2026-12-08T15:00:00.000Z");

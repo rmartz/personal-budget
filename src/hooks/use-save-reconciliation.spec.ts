@@ -65,6 +65,24 @@ describe("useSaveReconciliation", () => {
     });
   });
 
+  it("cancels an in-flight fetch of the month before saving", async () => {
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockResolvedValue(
+      makeReconciliation({ month: "2026-09" }),
+    );
+    const queryClient = makeQueryClient();
+    const cancel = vi.spyOn(queryClient, "cancelQueries");
+    const { result } = renderHook(
+      () => useSaveReconciliation("uid-1", "2026-09"),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    result.current.mutate(makeSaveReconciliationInput());
+    await waitFor(() => {
+      expect(cancel).toHaveBeenCalledWith({
+        queryKey: savedReconciliationQueryKey("uid-1", "2026-09"),
+      });
+    });
+  });
+
   it("rejects without a user", async () => {
     const spy = vi.spyOn(reconciliationsService, "saveReconciliation");
     const { result } = renderHook(() => useSaveReconciliation("", "2026-09"), {
