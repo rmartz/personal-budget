@@ -12,6 +12,7 @@ import {
   deleteLedger,
   getLedger,
   getLedgerBalance,
+  type LedgerSummary,
   listLedgers,
   updateLedger,
 } from "./ledgers";
@@ -70,8 +71,11 @@ describe("listLedgers", () => {
 
   it("maps stored ledgers to domain ledgers", async () => {
     storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
-    expect(await listLedgers("uid-1")).toEqual([
-      { id: "ledger-a", name: "Groceries", cashCap: 300 },
+    const [ledger] = await listLedgers("uid-1");
+    expect([ledger?.id, ledger?.name, ledger?.cashCap]).toEqual([
+      "ledger-a",
+      "Groceries",
+      300,
     ]);
   });
 
@@ -80,8 +84,60 @@ describe("listLedgers", () => {
       "ledger-good": { name: "Groceries", cashCap: 300 },
       "ledger-bad": { invalid: true },
     });
-    expect(await listLedgers("uid-1")).toEqual([
-      { id: "ledger-good", name: "Groceries", cashCap: 300 },
+    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
+      "ledger-good",
+    ]);
+  });
+
+  function storeTransactions(data: Record<string, Record<string, unknown>>) {
+    transactionsGet.mockResolvedValue({ exists: () => true, val: () => data });
+  }
+
+  function balances(ledger: LedgerSummary | undefined) {
+    return [ledger?.cashBalance, ledger?.investmentBalance];
+  }
+
+  const deposit = (amount: number) => ({
+    type: BudgetLedgerTransactionType.Deposit,
+    date: "2026-12-01T00:00:00.000Z",
+    amount,
+    description: "Paycheck",
+  });
+
+  it("overflows a capped ledger's deposits past the cap into investment", async () => {
+    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
+    storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
+    const [ledger] = await listLedgers("uid-1");
+    expect(balances(ledger)).toEqual([300, 200]);
+  });
+
+  it("keeps an uncapped ledger's deposits net of expenses in cash", async () => {
+    storeLedgers({ "ledger-b": { name: "Rent", cashCap: null } });
+    storeTransactions({
+      "ledger-b": {
+        "tx-a": deposit(800),
+        "tx-b": {
+          type: BudgetLedgerTransactionType.Expense,
+          date: "2026-12-02T00:00:00.000Z",
+          amount: 150,
+          description: "Plumber",
+        },
+      },
+    });
+    const [ledger] = await listLedgers("uid-1");
+    expect(balances(ledger)).toEqual([650, 0]);
+  });
+
+  it("gives each ledger only its own transactions' balance", async () => {
+    storeLedgers({
+      "ledger-a": { name: "Groceries", cashCap: null },
+      "ledger-b": { name: "Rent", cashCap: null },
+    });
+    storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
+    const result = await listLedgers("uid-1");
+    expect(result.map(balances)).toEqual([
+      [500, 0],
+      [0, 0],
     ]);
   });
 

@@ -42,6 +42,8 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
 }
 
 export interface LedgerSummary extends BudgetLedger {
+  cashBalance: number;
+  investmentBalance: number;
   /** The ledger's most recent transaction; absent when it has none. */
   lastActivity?: LedgerActivity;
 }
@@ -56,9 +58,19 @@ export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
     listAllTransactions(uid),
   ]);
   const activity = latestActivityByLedger(transactions);
+  const transactionsByLedger = Map.groupBy(transactions, (tx) => tx.ledgerId);
   return ledgers.map((ledger) => {
+    const { cashBalance, investmentBalance } = calculateLedgerBalance({
+      cashCap: ledger.cashCap,
+      transactions: transactionsByLedger.get(ledger.id) ?? [],
+    });
     const lastActivity = activity[ledger.id];
-    return lastActivity ? { ...ledger, lastActivity } : ledger;
+    return {
+      ...ledger,
+      cashBalance,
+      investmentBalance,
+      ...(lastActivity && { lastActivity }),
+    };
   });
 }
 
