@@ -63,14 +63,33 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       name              string        Display name (e.g. "Electric Bill")
       type              string        "statement-balance" | "running-balance"
       typicalAmount     number        Expected typical charge amount
+
+  reconciliations/
+    {YYYY-MM}/                        One saved reconciliation per month (key validated by the rules)
+      savedAt           string        ISO 8601 timestamp of the last save
+      alreadyInvestedThisMonth number Contributions already made to holdings that month (>= 0)
+      accountBalances   map|absent    {reconciliationAccountId: number}  Entered cash-account balances
+      expenseAmounts    map|absent    {reconciliationExpenseId: number}  Entered expense amounts
+      holdingBalances   map|absent    {investmentAccountId: number}      Entered holding balances
+      result            object|absent Computed at save time; absent when the entries were incomplete
+        recommendedInvestment number  Still to invest (+ buy) or to sell (-), after posture
+        investmentMargin  number      Market movement against the ledgers' month-start investment portions
+        grossInvestmentTarget number  Sum of the ledgers' investment targets for the month
+        ledgerCash        number      Ledger cash portions earmarked in long-term cash
+        unallocatedCash   number      Long-term cash left after ledger earmarks (negative = shortfall)
+        cashBalances      object      {shortTerm, reserve, longTerm} entered balances per tier
+        tierTargets       object      {shortTerm, reserve, longTerm} target balance per tier
+        tierTransfers     array|absent [{amount, from, to}] tiers as in reconciliationAccounts
+        holdingAllocations map|absent {investmentAccountId: number} split of a recommended buy
 ```
 
 ## Security Rules
 
-All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`.
+All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
 
 ## Design Notes
 
 - `budgetLedgerTransactions` and `budgetLedgerSavingsGoals` are nested under the ledger ID to keep related data co-located and to enable efficient Firebase queries scoped to a single ledger.
 - `annuities`, `investmentAccounts`, `reconciliationAccounts`, and `reconciliationExpenses` are flat (not nested under another entity) because they are independent domain objects.
+- `reconciliations` is keyed by month rather than a push id, so saving a month overwrites it and the saved months read back in order as history (net worth and allocation over time). The app reads and writes it only through `/api/reconciliations/{month}`. Collections that are empty are dropped by RTDB and read back as empty. Adding it needed no migration.
 - Optional fields that Firebase cannot store as `undefined` are written as `null` in the Firebase layer and converted back to `undefined` in the domain layer by the serialization helpers.
