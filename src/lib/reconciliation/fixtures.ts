@@ -12,6 +12,7 @@ import type {
 } from "./investments-summary";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
 import type { ReconciliationResult } from "./reconciliation-result";
+import type { SaveReconciliationInput } from "./save-reconciliation";
 
 export function makeInvestmentAccount(
   overrides: Partial<InvestmentAccount> = {},
@@ -100,16 +101,25 @@ export function makeReconciliationResult(
   };
 }
 
-export function makeReconciliation(
-  overrides: Partial<Reconciliation> = {},
-): Reconciliation {
+export function makeSaveReconciliationInput(
+  overrides: Partial<SaveReconciliationInput> = {},
+): SaveReconciliationInput {
   return {
     accountBalances: { "account-a": 1500 },
     alreadyInvestedThisMonth: 130,
     expenseAmounts: { "expense-a": 240 },
     holdingBalances: { "holding-a": 6650 },
-    month: "2026-11",
     result: makeReconciliationResult(),
+    ...overrides,
+  };
+}
+
+export function makeReconciliation(
+  overrides: Partial<Reconciliation> = {},
+): Reconciliation {
+  return {
+    ...makeSaveReconciliationInput(),
+    month: "2026-11",
     savedAt: new Date("2026-11-30T18:00:00.000Z"),
     ...overrides,
   };

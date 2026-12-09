@@ -9,7 +9,10 @@ vi.mock("@/server/data/reconciliations", () => ({
   saveReconciliation: vi.fn(),
 }));
 
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
+import {
+  makeReconciliation,
+  makeSaveReconciliationInput,
+} from "@/lib/reconciliation/fixtures";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import {
   getReconciliation,
@@ -29,11 +32,6 @@ function putRequest(month: string, body: unknown): NextRequest {
     body: typeof body === "string" ? body : JSON.stringify(body),
     method: "PUT",
   });
-}
-
-function saveBody() {
-  const { month: _month, savedAt: _savedAt, ...input } = makeReconciliation();
-  return input;
 }
 
 beforeEach(() => {
@@ -96,7 +94,7 @@ describe("PUT /api/reconciliations/[month]", () => {
   it("returns 401 without an identity", async () => {
     vi.mocked(resolveIdentity).mockResolvedValue(undefined);
     const response = await PUT(
-      putRequest("2026-11", saveBody()),
+      putRequest("2026-11", makeSaveReconciliationInput()),
       context("2026-11"),
     );
     expect(response.status).toBe(401);
@@ -104,7 +102,7 @@ describe("PUT /api/reconciliations/[month]", () => {
 
   it("rejects a malformed month", async () => {
     const response = await PUT(
-      putRequest("2026-1", saveBody()),
+      putRequest("2026-1", makeSaveReconciliationInput()),
       context("2026-1"),
     );
     expect(response.status).toBe(400);
@@ -120,7 +118,10 @@ describe("PUT /api/reconciliations/[month]", () => {
 
   it("rejects a negative amount already invested", async () => {
     const response = await PUT(
-      putRequest("2026-11", { ...saveBody(), alreadyInvestedThisMonth: -5 }),
+      putRequest("2026-11", {
+        ...makeSaveReconciliationInput(),
+        alreadyInvestedThisMonth: -5,
+      }),
       context("2026-11"),
     );
     expect(response.status).toBe(400);
@@ -128,14 +129,17 @@ describe("PUT /api/reconciliations/[month]", () => {
 
   it("rejects an id that is not a valid database key", async () => {
     const response = await PUT(
-      putRequest("2026-11", { ...saveBody(), accountBalances: { "a/b": 10 } }),
+      putRequest("2026-11", {
+        ...makeSaveReconciliationInput(),
+        accountBalances: { "a/b": 10 },
+      }),
       context("2026-11"),
     );
     expect(response.status).toBe(400);
   });
 
   it("saves the entries for the caller's month", async () => {
-    const body = saveBody();
+    const body = makeSaveReconciliationInput();
     await PUT(putRequest("2026-11", body), context("2026-11"));
     expect(vi.mocked(saveReconciliation).mock.calls).toEqual([
       ["uid-1", "2026-11", body, expect.any(Date)],
@@ -143,7 +147,7 @@ describe("PUT /api/reconciliations/[month]", () => {
   });
 
   it("saves entries without a result", async () => {
-    const { result: _, ...body } = saveBody();
+    const body = makeSaveReconciliationInput({ result: undefined });
     const response = await PUT(putRequest("2026-11", body), context("2026-11"));
     expect(response.status).toBe(200);
   });
@@ -152,7 +156,7 @@ describe("PUT /api/reconciliations/[month]", () => {
     const reconciliation = makeReconciliation({ month: "2026-11" });
     vi.mocked(saveReconciliation).mockResolvedValue(reconciliation);
     const response = await PUT(
-      putRequest("2026-11", saveBody()),
+      putRequest("2026-11", makeSaveReconciliationInput()),
       context("2026-11"),
     );
     expect(await response.json()).toEqual(

@@ -18,6 +18,10 @@ import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";
 import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
 import { ReconcileResultsView } from "./ReconcileResultsView";
+import {
+  ReconcileSaveBarView,
+  type ReconcileSaveBarViewProps,
+} from "./ReconcileSaveBarView";
 import { RECONCILE_VIEW_COPY } from "./ReconcileView.copy";
 
 export interface ReconcileViewProps {
@@ -30,7 +34,7 @@ export interface ReconcileViewProps {
   hasError?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
-  /** Accounts, expenses, ledgers or posture are still loading. */
+  /** Accounts, expenses, ledgers, posture or the saved month are still loading. */
   isLoading?: boolean;
   /** `YYYY-MM` */
   month: string;
@@ -51,6 +55,8 @@ export interface ReconcileViewProps {
   onNewExpense?: () => void;
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /** Save state of the month's entries. */
+  saveBar: ReconcileSaveBarViewProps;
 }
 
 export function ReconcileView({
@@ -72,6 +78,7 @@ export function ReconcileView({
   onNewExpense,
   outcome,
   posture,
+  saveBar,
 }: ReconcileViewProps) {
   const instanceId = useId();
   const monthLabelId = `${instanceId}-month`;
@@ -172,6 +179,7 @@ export function ReconcileView({
               onAlreadyInvestedChange={onAlreadyInvestedChange}
               onHoldingBalanceChange={onHoldingBalanceChange}
             />
+            <ReconcileSaveBarView {...saveBar} />
           </section>
 
           {outcome.result === undefined ? (
