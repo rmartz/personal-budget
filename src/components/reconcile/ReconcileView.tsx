@@ -76,6 +76,8 @@ export function ReconcileView({
   const instanceId = useId();
   const monthLabelId = `${instanceId}-month`;
   const cashAccounts = accounts.filter((a) => CASH_TIERS.has(a.tier));
+  // Investment-tier accounts are retired in favour of holdings (#663).
+  const hasInvestmentTierAccounts = cashAccounts.length < accounts.length;
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
@@ -150,6 +152,11 @@ export function ReconcileView({
             <h2 className="text-lg font-semibold">
               {RECONCILE_VIEW_COPY.inputsHeading}
             </h2>
+            {hasInvestmentTierAccounts && (
+              <p className="text-sm text-muted-foreground">
+                {RECONCILE_VIEW_COPY.investmentTierNote}
+              </p>
+            )}
             <ReconcileBalanceInputsView
               accountBalances={accountBalances}
               accounts={cashAccounts}
