@@ -19,6 +19,7 @@ const incomplete: ReconciliationOutcome = {
     missingAccountIds: ["a1"],
     missingExpenseIds: [],
   },
+  holdingsNeeded: false,
   missingHoldingIds: [],
   result: undefined,
 };
@@ -29,6 +30,7 @@ const complete: ReconciliationOutcome = {
     missingAccountIds: [],
     missingExpenseIds: [],
   },
+  holdingsNeeded: false,
   missingHoldingIds: [],
   result: {
     cashBalances: { longTerm: 0, reserve: 0, shortTerm: 500 },
@@ -82,18 +84,26 @@ describe("ReconcileView", () => {
 
   it("shows the selected month", () => {
     renderView({ month: "2026-05" });
-    const input = screen.getByLabelText<HTMLInputElement>(
-      RECONCILE_VIEW_COPY.monthLabel,
-    );
-    expect(input.value).toBe("2026-05");
+    expect(
+      screen.getByLabelText(RECONCILE_VIEW_COPY.monthLabel).textContent,
+    ).toBe("2026-05");
   });
 
-  it("reports a newly selected month", () => {
+  it("reports the previous month", () => {
     const onMonthChange = vi.fn();
-    renderView({ onMonthChange });
-    fireEvent.change(screen.getByLabelText(RECONCILE_VIEW_COPY.monthLabel), {
-      target: { value: "2026-06" },
-    });
+    renderView({ month: "2026-01", onMonthChange });
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.previousMonth }),
+    );
+    expect(onMonthChange).toHaveBeenCalledWith("2025-12");
+  });
+
+  it("reports the next month", () => {
+    const onMonthChange = vi.fn();
+    renderView({ month: "2026-05", onMonthChange });
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
+    );
     expect(onMonthChange).toHaveBeenCalledWith("2026-06");
   });
 

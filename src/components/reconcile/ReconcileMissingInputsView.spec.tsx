@@ -110,4 +110,43 @@ describe("ReconcileMissingInputsView", () => {
       }).textContent,
     ).toBe("Bonds");
   });
+
+  it("prompts to add holdings when they are needed", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={expenses}
+        holdings={[]}
+        holdingsNeeded
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noHoldings),
+    ).toBeDefined();
+  });
+
+  it("prompts to add a cash account when there are none", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={[]}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={[]}
+        holdings={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noAccounts),
+    ).toBeDefined();
+  });
 });

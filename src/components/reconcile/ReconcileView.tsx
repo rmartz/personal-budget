@@ -1,10 +1,9 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type {
   InvestmentAccount,
   Posture,
@@ -12,7 +11,7 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
-import { isReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-result";
 
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
@@ -75,7 +74,7 @@ export function ReconcileView({
   posture,
 }: ReconcileViewProps) {
   const instanceId = useId();
-  const monthInputId = `${instanceId}-month`;
+  const monthLabelId = `${instanceId}-month`;
   const cashAccounts = accounts.filter((a) => CASH_TIERS.has(a.tier));
 
   return (
@@ -91,20 +90,39 @@ export function ReconcileView({
         </div>
         <div className="flex items-end gap-2">
           <div className="space-y-1">
-            <Label htmlFor={monthInputId}>
+            <p id={monthLabelId} className="text-sm font-medium">
               {RECONCILE_VIEW_COPY.monthLabel}
-            </Label>
-            <Input
-              id={monthInputId}
-              type="month"
-              required
-              value={month}
-              onChange={(e) => {
-                if (isReconciliationMonth(e.target.value)) {
-                  onMonthChange(e.target.value);
-                }
-              }}
-            />
+            </p>
+            <div className="flex items-center gap-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={RECONCILE_VIEW_COPY.previousMonth}
+                onClick={() => {
+                  onMonthChange(shiftReconciliationMonth(month, -1));
+                }}
+              >
+                <ChevronLeft />
+              </Button>
+              <output
+                aria-labelledby={monthLabelId}
+                className="w-20 text-center text-sm tabular-nums"
+              >
+                {month}
+              </output>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={RECONCILE_VIEW_COPY.nextMonth}
+                onClick={() => {
+                  onMonthChange(shiftReconciliationMonth(month, 1));
+                }}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
           </div>
           {onNewExpense !== undefined && (
             <Button type="button" variant="outline" onClick={onNewExpense}>
@@ -155,6 +173,7 @@ export function ReconcileView({
               completeness={outcome.completeness}
               expenses={expenses}
               holdings={holdings}
+              holdingsNeeded={outcome.holdingsNeeded}
               missingHoldingIds={outcome.missingHoldingIds}
             />
           ) : (

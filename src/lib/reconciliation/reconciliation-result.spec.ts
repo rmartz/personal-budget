@@ -108,6 +108,38 @@ describe("calculateReconciliation — incomplete inputs", () => {
     expect(outcome.result).toBeUndefined();
   });
 
+  it("asks for holdings when the ledgers hold investment money", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({ holdingBalances: {}, holdings: [] }),
+    );
+    expect(outcome.holdingsNeeded).toBe(true);
+  });
+
+  it("returns no result when the ledgers' investment money has no holdings", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({ holdingBalances: {}, holdings: [] }),
+    );
+    expect(outcome.result).toBeUndefined();
+  });
+
+  it("needs no holdings when the ledgers hold no investment money", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({
+        holdingBalances: {},
+        holdings: [],
+        ledgers: [
+          {
+            cashBalance: 100,
+            investmentBalance: 0,
+            ledgerId: "ledger",
+            monthlyInvestmentTarget: 0,
+          },
+        ],
+      }),
+    );
+    expect(outcome.result).toBeDefined();
+  });
+
   it("does not require a balance for an account outside the cash tiers", () => {
     const outcome = calculateReconciliation(
       makeInputs({

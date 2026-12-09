@@ -53,3 +53,20 @@ export const NoAccounts: Story = {
     missingHoldingIds: [],
   },
 };
+
+export const HoldingsNeeded: Story = {
+  args: {
+    accounts: [
+      { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
+    ],
+    completeness: {
+      isComplete: true,
+      missingAccountIds: [],
+      missingExpenseIds: [],
+    },
+    expenses: [],
+    holdings: [],
+    holdingsNeeded: true,
+    missingHoldingIds: [],
+  },
+};

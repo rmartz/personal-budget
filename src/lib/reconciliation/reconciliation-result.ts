@@ -1,4 +1,7 @@
-import type { Posture } from "@/lib/firebase/schema/investments";
+import type {
+  InvestmentAccount,
+  Posture,
+} from "@/lib/firebase/schema/investments";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -16,6 +19,7 @@ import {
 } from "./data-completeness";
 import { calculateInvestmentMargin } from "./investment-margin";
 import { calculateAdjustedInvestmentRecommendation } from "./investment-recommendation";
+import type { LedgerMonthFigures } from "./ledger-month-figures";
 import { applyPostureAdjustment } from "./posture-recommendation";
 import { calculateTierTargets, type TierTargets } from "./tier-targets";
 import {
@@ -25,19 +29,16 @@ import {
 } from "./tier-transfers";
 
 /** One ledger's figures for the month, balances as of the month's end. */
-export interface ReconciliationLedgerFigures {
-  cashBalance: number;
-  investmentBalance: number;
-  ledgerId: string;
-  /** Net change of the investment portion during the month (+ buy). */
-  monthlyInvestmentTarget: number;
-}
+export type ReconciliationLedgerFigures = Pick<
+  LedgerMonthFigures,
+  "cashBalance" | "investmentBalance" | "ledgerId" | "monthlyInvestmentTarget"
+>;
 
 /** An investment holding and its target share of the portfolio. */
-export interface ReconciliationHolding {
-  id: string;
-  targetPercent: number;
-}
+export type ReconciliationHolding = Pick<
+  InvestmentAccount,
+  "id" | "targetPercent"
+>;
 
 export interface ReconciliationInputs {
   /** Entered balances of the cash accounts, keyed by account id. */
@@ -62,7 +63,10 @@ export interface ReconciliationResult {
   grossInvestmentTarget: number;
   /** How a recommended buy splits across holdings (empty for a sell). */
   holdingAllocations: AllocationResult[];
-  /** Actual holdings balance minus the ledgers' theoretical portions. */
+  /**
+   * Holdings balance less this month's contributions, minus the ledgers'
+   * month-start investment portions: the market movement.
+   */
   investmentMargin: number;
   /** Ledger cash portions at the month's end, earmarked in long-term cash. */
   ledgerCash: number;
@@ -76,10 +80,12 @@ export interface ReconciliationResult {
 
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
+  /** The ledgers hold investment money but no holdings are set up. */
+  holdingsNeeded: boolean;
   missingHoldingIds: string[];
   /**
-   * Present only when there is at least one cash account and every balance
-   * and expense amount is entered.
+   * Present only when there is at least one cash account, holdings exist for
+   * any ledger investment money, and every balance and amount is entered.
    */
   result: ReconciliationResult | undefined;
 }
@@ -121,12 +127,23 @@ export function calculateReconciliation(
   const missingHoldingIds = inputs.holdings
     .filter((h) => holdingBalances[h.id] === undefined)
     .map((h) => h.id);
+  const holdingsNeeded =
+    inputs.holdings.length === 0 &&
+    inputs.ledgers.some(
+      (l) => l.investmentBalance !== 0 || l.monthlyInvestmentTarget !== 0,
+    );
   if (
     accounts.length === 0 ||
+    holdingsNeeded ||
     !completeness.isComplete ||
     missingHoldingIds.length > 0
   ) {
-    return { completeness, missingHoldingIds, result: undefined };
+    return {
+      completeness,
+      holdingsNeeded,
+      missingHoldingIds,
+      result: undefined,
+    };
   }
 
   const grossInvestmentTarget = inputs.ledgers.reduce(
@@ -187,6 +204,7 @@ export function calculateReconciliation(
 
   return {
     completeness,
+    holdingsNeeded,
     missingHoldingIds,
     result: {
       cashBalances,

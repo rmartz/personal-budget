@@ -1,12 +1,15 @@
-import { monthBounds } from "./ledger-month-figures";
-
-/** Whether `value` is a calendar month as `YYYY-MM`, e.g. `"2026-12"`. */
-export function isReconciliationMonth(value: string): boolean {
-  return monthBounds(value) !== undefined;
+function formatMonth(year: number, monthIndex: number): string {
+  return `${String(year)}-${String(monthIndex + 1).padStart(2, "0")}`;
 }
 
 /** Returns the local calendar month of `now` as `YYYY-MM`. */
 export function currentReconciliationMonth(now: Date = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}`;
+  return formatMonth(now.getFullYear(), now.getMonth());
+}
+
+/** Moves a `YYYY-MM` month by `delta` months, across year boundaries. */
+export function shiftReconciliationMonth(month: string, delta: number): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const shifted = new Date(year ?? 0, (monthNumber ?? 1) - 1 + delta, 1);
+  return formatMonth(shifted.getFullYear(), shifted.getMonth());
 }
