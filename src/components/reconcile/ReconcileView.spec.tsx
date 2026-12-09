@@ -157,6 +157,33 @@ describe("ReconcileView", () => {
     expect(onNewExpense).toHaveBeenCalledTimes(1);
   });
 
+  it("does not render the New expense button when onNewExpense is undefined", () => {
+    renderView({ onNewExpense: undefined });
+    expect(screen.queryByText(RECONCILE_VIEW_COPY.actionNewExpense)).toBeNull();
+  });
+
+  it("notes that Investment-tier accounts aren't counted", () => {
+    renderView({
+      accounts: [
+        {
+          id: "brokerage",
+          name: "Brokerage",
+          tier: ReconciliationAccountTier.Investment,
+        },
+      ],
+    });
+    expect(
+      screen.getByText(RECONCILE_VIEW_COPY.investmentTierNote),
+    ).toBeDefined();
+  });
+
+  it("shows no Investment-tier note when every account is a cash account", () => {
+    renderView();
+    expect(
+      screen.queryByText(RECONCILE_VIEW_COPY.investmentTierNote),
+    ).toBeNull();
+  });
+
   it("offers balance inputs only for cash-tier accounts", () => {
     renderView({
       accounts: [
