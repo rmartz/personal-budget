@@ -12,6 +12,8 @@ export interface ReconcileMissingInputsViewProps {
   completeness: DataCompletenessResult;
   expenses: ReconciliationExpense[];
   holdings: InvestmentAccount[];
+  /** The ledgers hold investment money but no holdings are set up. */
+  holdingsNeeded?: boolean;
   missingHoldingIds: string[];
 }
 
@@ -20,6 +22,7 @@ export function ReconcileMissingInputsView({
   completeness,
   expenses,
   holdings,
+  holdingsNeeded = false,
   missingHoldingIds,
 }: ReconcileMissingInputsViewProps) {
   const missingAccounts = accounts.filter((a) =>
@@ -38,6 +41,9 @@ export function ReconcileMissingInputsView({
       <p className="text-muted-foreground">
         {accounts.length === 0 ? COPY.noAccounts : COPY.body}
       </p>
+      {holdingsNeeded && (
+        <p className="text-muted-foreground">{COPY.noHoldings}</p>
+      )}
       {missingAccounts.length > 0 && (
         <div>
           <h3 className="font-medium">{COPY.accountsLabel}</h3>

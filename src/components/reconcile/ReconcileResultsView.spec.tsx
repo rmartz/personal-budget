@@ -124,9 +124,12 @@ describe("ReconcileResultsView", () => {
         })}
       />,
     );
+    const { tierLabel, transferArrow } = RECONCILE_TIER_TRANSFERS_VIEW_COPY;
     expect(
-      screen.queryByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState),
-    ).toBeNull();
+      screen.getByText(
+        `${tierLabel[ReconciliationAccountTier.ShortTerm]} ${transferArrow} ${tierLabel[ReconciliationAccountTier.Reserve]}`,
+      ),
+    ).toBeDefined();
   });
 
   it("lists how a buy splits across holdings, skipping zero amounts", () => {

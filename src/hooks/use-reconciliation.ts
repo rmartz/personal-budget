@@ -3,10 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import {
-  calculateReconciliation,
-  type ReconciliationOutcome,
-} from "@/lib/reconciliation/reconciliation-result";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 import { useInvestmentAccounts } from "./use-investment-accounts";
@@ -49,7 +46,7 @@ export function useReconciliation(
   const { posture } = postureQuery;
   const ledgers = figuresQuery.data;
 
-  const outcome: ReconciliationOutcome = useMemo(
+  const outcome = useMemo(
     () =>
       calculateReconciliation({
         ...entries,

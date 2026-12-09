@@ -2,25 +2,25 @@ import { describe, expect, it } from "vitest";
 
 import {
   currentReconciliationMonth,
-  isReconciliationMonth,
+  shiftReconciliationMonth,
 } from "./reconciliation-month";
-
-describe("isReconciliationMonth", () => {
-  it("accepts a YYYY-MM month", () => {
-    expect(isReconciliationMonth("2026-12")).toBe(true);
-  });
-
-  it("rejects a month number out of range", () => {
-    expect(isReconciliationMonth("2026-13")).toBe(false);
-  });
-
-  it("rejects a full date", () => {
-    expect(isReconciliationMonth("2026-12-01")).toBe(false);
-  });
-});
 
 describe("currentReconciliationMonth", () => {
   it("formats the given date's local month with a leading zero", () => {
     expect(currentReconciliationMonth(new Date(2026, 2, 15))).toBe("2026-03");
+  });
+});
+
+describe("shiftReconciliationMonth", () => {
+  it("moves to the next month", () => {
+    expect(shiftReconciliationMonth("2026-05", 1)).toBe("2026-06");
+  });
+
+  it("moves back into the previous year", () => {
+    expect(shiftReconciliationMonth("2026-01", -1)).toBe("2025-12");
+  });
+
+  it("moves forward into the next year", () => {
+    expect(shiftReconciliationMonth("2026-12", 1)).toBe("2027-01");
   });
 });

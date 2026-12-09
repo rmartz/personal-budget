@@ -4,6 +4,8 @@ export const RECONCILE_VIEW_COPY = {
   loadError: "Couldn't load your reconciliation data. Refresh to try again.",
   loading: "Loading…",
   monthLabel: "Month",
+  nextMonth: "Next month",
   pageHeading: "Reconcile",
+  previousMonth: "Previous month",
   tagline: "Where the money is, and where it should go.",
 } as const;

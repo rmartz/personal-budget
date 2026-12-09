@@ -72,6 +72,7 @@ export const MissingInputs: Story = {
         missingAccountIds: ["savings", "mm"],
         missingExpenseIds: ["rent"],
       },
+      holdingsNeeded: false,
       missingHoldingIds: ["bonds"],
       result: undefined,
     },
@@ -96,6 +97,7 @@ export const Complete: Story = {
         missingAccountIds: [],
         missingExpenseIds: [],
       },
+      holdingsNeeded: false,
       missingHoldingIds: [],
       result: {
         cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
