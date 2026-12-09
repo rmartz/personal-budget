@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { Ledger } from "@/lib/types";
 
 import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
@@ -24,6 +25,10 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
     goalsCount: 0,
     ...overrides,
   };
+}
+
+function makeActivity(overrides: Partial<LedgerActivity> = {}): LedgerActivity {
+  return { date: new Date(2026, 10, 15), amount: 120, ...overrides };
 }
 
 describe("LedgerListItem", () => {
@@ -273,13 +278,12 @@ describe("LedgerListItemView", () => {
   });
 
   describe("activity column", () => {
-    it("renders the activityNone placeholder", () => {
-      const ledger = makeLedger();
+    it("renders the activityNone placeholder when there is no activity", () => {
       render(
         <table>
           <tbody>
             <LedgerListItemView
-              ledger={ledger}
+              ledger={makeLedger()}
               onEdit={onEdit}
               deleteDialogOpen={false}
               onDeleteDialogOpenChange={vi.fn()}
@@ -295,6 +299,46 @@ describe("LedgerListItemView", () => {
       expect(
         within(activityCell).getByText(LEDGER_LIST_ITEM_COPY.activityNone),
       ).toBeDefined();
+    });
+
+    it("renders the latest activity's signed amount", () => {
+      render(
+        <table>
+          <tbody>
+            <LedgerListItemView
+              ledger={makeLedger({
+                lastActivity: makeActivity({ amount: -19.5 }),
+              })}
+              onEdit={onEdit}
+              deleteDialogOpen={false}
+              onDeleteDialogOpenChange={vi.fn()}
+              onDeleteMenuClick={vi.fn()}
+              onDeleteConfirm={vi.fn()}
+            />
+          </tbody>
+        </table>,
+      );
+      expect(screen.getByText("-$19.50")).toBeDefined();
+    });
+
+    it("renders the latest activity's date", () => {
+      render(
+        <table>
+          <tbody>
+            <LedgerListItemView
+              ledger={makeLedger({
+                lastActivity: makeActivity({ date: new Date(2026, 11, 3) }),
+              })}
+              onEdit={onEdit}
+              deleteDialogOpen={false}
+              onDeleteDialogOpenChange={vi.fn()}
+              onDeleteMenuClick={vi.fn()}
+              onDeleteConfirm={vi.fn()}
+            />
+          </tbody>
+        </table>,
+      );
+      expect(screen.getByText("Dec 3, 2026")).toBeDefined();
     });
   });
 });

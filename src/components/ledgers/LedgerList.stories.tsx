@@ -63,6 +63,23 @@ export const Populated: Story = {
   },
 };
 
+export const WithActivity: Story = {
+  args: {
+    isLoading: false,
+    ledgers: (Populated.args?.ledgers ?? []).map((ledger, index) =>
+      index === 1
+        ? ledger
+        : {
+            ...ledger,
+            lastActivity: {
+              date: new Date(2026, 11, 3 - index),
+              amount: index === 0 ? -42.17 : 300,
+            },
+          },
+    ),
+  },
+};
+
 export const LedgerWithoutCap: Story = {
   args: {
     isLoading: false,
