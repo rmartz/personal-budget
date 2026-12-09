@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeReconciliation, makeReconciliationResult } from "./fixtures";
 import {
+  hasEntries,
   matchesSaved,
   type ReconciliationEntryValues,
   toSaveReconciliationInput,
@@ -141,5 +142,28 @@ describe("matchesSaved", () => {
         makeReconciliation(),
       ),
     ).toBe(false);
+  });
+});
+
+describe("hasEntries", () => {
+  const blank: ReconciliationEntryValues = {
+    accountBalances: { "account-a": undefined },
+    alreadyInvestedThisMonth: 0,
+    expenseAmounts: {},
+    holdingBalances: {},
+  };
+
+  it("is false when nothing has been entered", () => {
+    expect(hasEntries(blank)).toBe(false);
+  });
+
+  it("is true once a balance is entered", () => {
+    expect(hasEntries({ ...blank, holdingBalances: { "holding-a": 0 } })).toBe(
+      true,
+    );
+  });
+
+  it("is true once an amount already invested is entered", () => {
+    expect(hasEntries({ ...blank, alreadyInvestedThisMonth: 40 })).toBe(true);
   });
 });

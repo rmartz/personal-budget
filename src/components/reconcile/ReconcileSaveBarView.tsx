@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
 
 export interface ReconcileSaveBarViewProps {
-  /** The entries differ from the month's saved reconciliation. */
+  /**
+   * Saving now would change what is stored: the entries or result differ from
+   * the saved month, or a never-saved month has values entered.
+   */
   hasUnsavedChanges?: boolean;
   /** Every value is entered, so a save includes the result. */
   isComplete?: boolean;
@@ -16,7 +19,7 @@ export interface ReconcileSaveBarViewProps {
   savedAt?: Date;
 }
 
-const savedAtFormat = new Intl.DateTimeFormat(undefined, {
+export const savedAtFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
 });
@@ -54,7 +57,7 @@ export function ReconcileSaveBarView({
       </div>
       <Button
         type="button"
-        disabled={isSaving || (!hasUnsavedChanges && savedAt !== undefined)}
+        disabled={isSaving || !hasUnsavedChanges}
         onClick={onSave}
       >
         {COPY.save}
