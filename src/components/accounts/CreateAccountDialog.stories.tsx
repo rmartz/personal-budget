@@ -59,13 +59,6 @@ export const LongTermForm: Story = {
   },
 };
 
-export const InvestmentForm: Story = {
-  args: {
-    name: "Vanguard Brokerage",
-    accountType: ReconciliationAccountTier.Investment,
-  },
-};
-
 export const ValidationErrors: Story = {
   args: {
     nameError: "Name is required.",
@@ -92,8 +85,9 @@ export const SubmitError: Story = {
 
 export const Submitting: Story = {
   args: {
-    name: "Vanguard Brokerage",
-    accountType: ReconciliationAccountTier.Investment,
+    name: "Chase Checking",
+    accountType: ReconciliationAccountTier.ShortTerm,
+    targetFloat: "2000",
     isSubmitting: true,
   },
 };
