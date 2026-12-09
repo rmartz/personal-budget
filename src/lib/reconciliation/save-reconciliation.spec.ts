@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeReconciliation, makeReconciliationResult } from "./fixtures";
 import {
-  entriesMatchSaved,
+  matchesSaved,
   type ReconciliationEntryValues,
   toSaveReconciliationInput,
 } from "./save-reconciliation";
@@ -44,17 +44,60 @@ describe("toSaveReconciliationInput", () => {
   });
 });
 
-describe("entriesMatchSaved", () => {
+describe("matchesSaved", () => {
+  const savedResult = makeReconciliation().result;
+
+  it("detects a result that changed with the entries unchanged", () => {
+    expect(
+      matchesSaved(
+        makeEntries(),
+        makeReconciliationResult({ recommendedInvestment: 999 }),
+        makeReconciliation(),
+      ),
+    ).toBe(false);
+  });
+
+  it("detects a result now complete that was saved without one", () => {
+    expect(
+      matchesSaved(
+        makeEntries(),
+        makeReconciliationResult(),
+        makeReconciliation({ result: undefined }),
+      ),
+    ).toBe(false);
+  });
+
+  it("matches a result whose holdings are listed in another order", () => {
+    const allocations = [
+      { accountId: "holding-a", allocatedAmount: 200 },
+      { accountId: "holding-b", allocatedAmount: 120 },
+    ];
+    expect(
+      matchesSaved(
+        makeEntries(),
+        makeReconciliationResult({
+          holdingAllocations: [...allocations].reverse(),
+        }),
+        makeReconciliation({
+          result: makeReconciliationResult({ holdingAllocations: allocations }),
+        }),
+      ),
+    ).toBe(true);
+  });
+
   it("matches the entries the month was saved with", () => {
-    expect(entriesMatchSaved(makeEntries(), makeReconciliation())).toBe(true);
+    expect(matchesSaved(makeEntries(), savedResult, makeReconciliation())).toBe(
+      true,
+    );
   });
 
   it("ignores blank values", () => {
     expect(
-      entriesMatchSaved(
+      matchesSaved(
         makeEntries({
           holdingBalances: { "holding-a": 6650, "holding-b": undefined },
         }),
+        savedResult,
         makeReconciliation(),
       ),
     ).toBe(true);
@@ -62,8 +105,9 @@ describe("entriesMatchSaved", () => {
 
   it("detects a changed amount", () => {
     expect(
-      entriesMatchSaved(
+      matchesSaved(
         makeEntries({ expenseAmounts: { "expense-a": 260 } }),
+        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
@@ -71,8 +115,9 @@ describe("entriesMatchSaved", () => {
 
   it("detects an added amount", () => {
     expect(
-      entriesMatchSaved(
+      matchesSaved(
         makeEntries({ accountBalances: { "account-a": 1500, "account-b": 5 } }),
+        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
@@ -80,8 +125,9 @@ describe("entriesMatchSaved", () => {
 
   it("detects a cleared amount", () => {
     expect(
-      entriesMatchSaved(
+      matchesSaved(
         makeEntries({ holdingBalances: { "holding-a": undefined } }),
+        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);
@@ -89,8 +135,9 @@ describe("entriesMatchSaved", () => {
 
   it("detects a changed amount already invested", () => {
     expect(
-      entriesMatchSaved(
+      matchesSaved(
         makeEntries({ alreadyInvestedThisMonth: 0 }),
+        savedResult,
         makeReconciliation(),
       ),
     ).toBe(false);

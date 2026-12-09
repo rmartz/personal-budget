@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -85,11 +86,12 @@ function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
+  render(
     <QueryClientProvider client={queryClient}>
       <ReconcilePage />
     </QueryClientProvider>,
   );
+  return queryClient;
 }
 
 function checkingInput(): HTMLInputElement {
@@ -155,6 +157,15 @@ describe("ReconcilePage", () => {
         ],
       ]);
     });
+  });
+
+  it("keeps the inputs when a later refetch fails", async () => {
+    const queryClient = renderPage();
+    await waitFor(checkingInput);
+    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
+    await act(() => queryClient.refetchQueries());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(checkingInput()).toBeDefined();
   });
 
   it("clears the entered values when the month changes", async () => {

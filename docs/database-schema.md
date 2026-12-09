@@ -65,22 +65,22 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       typicalAmount     number        Expected typical charge amount
 
   reconciliations/
-    {YYYY-MM}/                        One saved reconciliation per month (key validated by the rules)
-      savedAt           string        ISO 8601 timestamp of the last save
-      alreadyInvestedThisMonth number Contributions already made to holdings that month (>= 0)
-      accountBalances   map|absent    {reconciliationAccountId: number}  Entered cash-account balances
-      expenseAmounts    map|absent    {reconciliationExpenseId: number}  Entered expense amounts
-      holdingBalances   map|absent    {investmentAccountId: number}      Entered holding balances
-      result            object|absent Computed at save time; absent when the entries were incomplete
-        recommendedInvestment number  Still to invest (+ buy) or to sell (-), after posture
-        investmentMargin  number      Market movement against the ledgers' month-start investment portions
-        grossInvestmentTarget number  Sum of the ledgers' investment targets for the month
-        ledgerCash        number      Ledger cash portions earmarked in long-term cash
-        unallocatedCash   number      Long-term cash left after ledger earmarks (negative = shortfall)
-        cashBalances      object      {shortTerm, reserve, longTerm} entered balances per tier
-        tierTargets       object      {shortTerm, reserve, longTerm} target balance per tier
-        tierTransfers     array|absent [{amount, from, to}] tiers as in reconciliationAccounts
-        holdingAllocations map|absent {investmentAccountId: number} split of a recommended buy
+    {YYYY-MM}/                                  One saved reconciliation per month (key validated by the rules)
+      savedAt                     string        ISO 8601 timestamp of the last save
+      alreadyInvestedThisMonth    number        Contributions already made to holdings that month (>= 0)
+      accountBalances             map|absent    {reconciliationAccountId: number} entered cash-account balances
+      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered expense amounts
+      holdingBalances             map|absent    {investmentAccountId: number} entered holding balances
+      result                      object|absent Computed at save time; absent when the entries were incomplete
+        recommendedInvestment     number        Still to invest (+ buy) or to sell (-), after posture
+        investmentMargin          number        Market movement against the ledgers' month-start investment portions
+        grossInvestmentTarget     number        Sum of the ledgers' investment targets for the month
+        ledgerCash                number        Ledger cash portions earmarked in long-term cash
+        unallocatedCash           number        Long-term cash left after ledger earmarks (negative = shortfall)
+        cashBalances              object        {shortTerm, reserve, longTerm} entered balances per tier
+        tierTargets               object        {shortTerm, reserve, longTerm} target balance per tier
+        tierTransfers             array|absent  [{amount, from, to}], tiers as in reconciliationAccounts
+        holdingAllocations        map|absent    {investmentAccountId: number} split of a recommended buy
 ```
 
 ## Security Rules

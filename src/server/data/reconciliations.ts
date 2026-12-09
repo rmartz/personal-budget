@@ -25,7 +25,16 @@ export async function getReconciliation(
   if (!snapshot.exists()) {
     return undefined;
   }
-  return firebaseToReconciliation(month, snapshot.val());
+  // A malformed record reads as unsaved, so the month can still be reopened
+  // and saving overwrites it, rather than locking the month behind an error.
+  try {
+    return firebaseToReconciliation(month, snapshot.val());
+  } catch (error) {
+    console.warn(
+      `Ignoring malformed reconciliation "${month}": ${String(error)}`,
+    );
+    return undefined;
+  }
 }
 
 /** Saves the month's reconciliation, replacing any saved before. */
