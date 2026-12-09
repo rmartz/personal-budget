@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
-import { checkDataCompleteness } from "./data-completeness";
+import {
+  checkDataCompleteness,
+  findMissingExpenseIds,
+} from "./data-completeness";
 
 function makeAccount(id: string) {
   return {
@@ -152,5 +155,16 @@ describe("checkDataCompleteness — mixed missing inputs", () => {
     expect(result.isComplete).toBe(false);
     expect(result.missingAccountIds).toEqual(["a2"]);
     expect(result.missingExpenseIds).toEqual(["e2"]);
+  });
+});
+
+describe("findMissingExpenseIds", () => {
+  it("returns the ids of expenses with no entered amount", () => {
+    expect(
+      findMissingExpenseIds([makeExpense("e1"), makeExpense("e2")], {
+        e1: 0,
+        e2: undefined,
+      }),
+    ).toEqual(["e2"]);
   });
 });
