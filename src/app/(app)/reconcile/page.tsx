@@ -73,7 +73,13 @@ export default function ReconcilePage() {
         onHoldingBalanceChange={(holdingId, balance) => {
           setHoldingBalances((prev) => ({ ...prev, [holdingId]: balance }));
         }}
-        onMonthChange={setMonth}
+        onMonthChange={(nextMonth) => {
+          setMonth(nextMonth);
+          setAccountBalances({});
+          setExpenseAmounts({});
+          setHoldingBalances({});
+          setAlreadyInvested(undefined);
+        }}
         onNewExpense={() => {
           setExpenseDialogOpen(true);
         }}

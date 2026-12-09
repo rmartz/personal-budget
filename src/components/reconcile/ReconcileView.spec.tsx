@@ -121,9 +121,13 @@ describe("ReconcileView", () => {
     expect(screen.getByText(RECONCILE_RESULTS_VIEW_COPY.heading)).toBeDefined();
   });
 
-  it("shows only the loading message while data loads", () => {
+  it("shows the loading message while data loads", () => {
     renderView({ isLoading: true });
     expect(screen.getByText(RECONCILE_VIEW_COPY.loading)).toBeDefined();
+  });
+
+  it("hides the missing inputs while data loads", () => {
+    renderView({ isLoading: true });
     expect(
       screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.heading),
     ).toBeNull();

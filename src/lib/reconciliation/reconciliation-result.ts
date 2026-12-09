@@ -77,7 +77,10 @@ export interface ReconciliationResult {
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   missingHoldingIds: string[];
-  /** Present only when every balance and expense amount is entered. */
+  /**
+   * Present only when there is at least one cash account and every balance
+   * and expense amount is entered.
+   */
   result: ReconciliationResult | undefined;
 }
 
@@ -98,9 +101,11 @@ function sumTier(
  * month's contributions, with the ledgers' investment portions at the month's
  * start (month-end portion minus the month's target), so it reflects market
  * movement rather than this month's activity. The ledgers' investment target
- * is adjusted for posture and for contributions already made. A recommended
- * buy leaves cash (a sell adds to it) before the remaining cash is split into
- * tier targets.
+ * is adjusted for posture and for contributions already made. Contributions
+ * only reduce a buy, never deepen a sell: like
+ * `calculateAdjustedInvestmentRecommendation`, money already invested is not
+ * treated as a signal to withdraw. A recommended buy leaves cash (a sell adds
+ * to it) before the remaining cash is split into tier targets.
  */
 export function calculateReconciliation(
   inputs: ReconciliationInputs,
@@ -116,7 +121,11 @@ export function calculateReconciliation(
   const missingHoldingIds = inputs.holdings
     .filter((h) => holdingBalances[h.id] === undefined)
     .map((h) => h.id);
-  if (!completeness.isComplete || missingHoldingIds.length > 0) {
+  if (
+    accounts.length === 0 ||
+    !completeness.isComplete ||
+    missingHoldingIds.length > 0
+  ) {
     return { completeness, missingHoldingIds, result: undefined };
   }
 

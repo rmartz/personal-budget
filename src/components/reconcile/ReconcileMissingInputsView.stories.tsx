@@ -14,15 +14,11 @@ export default meta;
 
 type Story = StoryObj<typeof ReconcileMissingInputsView>;
 
-export const AccountsAndExpenses: Story = {
+export const AccountsExpensesAndHoldings: Story = {
   args: {
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
-      {
-        id: "a2",
-        name: "Brokerage",
-        tier: ReconciliationAccountTier.Investment,
-      },
+      { id: "a2", name: "Savings", tier: ReconciliationAccountTier.Reserve },
     ],
     completeness: {
       isComplete: false,
@@ -37,5 +33,23 @@ export const AccountsAndExpenses: Story = {
         typicalAmount: 1500,
       },
     ],
+    holdings: [
+      { currentPercent: 50, id: "h1", name: "Bonds", targetPercent: 40 },
+    ],
+    missingHoldingIds: ["h1"],
+  },
+};
+
+export const NoAccounts: Story = {
+  args: {
+    accounts: [],
+    completeness: {
+      isComplete: true,
+      missingAccountIds: [],
+      missingExpenseIds: [],
+    },
+    expenses: [],
+    holdings: [],
+    missingHoldingIds: [],
   },
 };

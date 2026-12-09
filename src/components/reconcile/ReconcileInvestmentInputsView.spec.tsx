@@ -71,6 +71,26 @@ describe("ReconcileInvestmentInputsView", () => {
     expect(onAlreadyInvestedChange).toHaveBeenCalledWith(undefined);
   });
 
+  it("ignores a negative amount already invested", () => {
+    const onAlreadyInvestedChange = vi.fn();
+    render(
+      <ReconcileInvestmentInputsView
+        alreadyInvested={50}
+        holdingBalances={{}}
+        holdings={holdings}
+        onAlreadyInvestedChange={onAlreadyInvestedChange}
+        onHoldingBalanceChange={() => undefined}
+      />,
+    );
+    fireEvent.change(
+      screen.getByLabelText(
+        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+      ),
+      { target: { value: "-100" } },
+    );
+    expect(onAlreadyInvestedChange).not.toHaveBeenCalled();
+  });
+
   it("shows the empty state when there are no holdings", () => {
     render(
       <ReconcileInvestmentInputsView

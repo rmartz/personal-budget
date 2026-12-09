@@ -101,6 +101,13 @@ describe("calculateReconciliation — incomplete inputs", () => {
     expect(outcome.missingHoldingIds).toEqual(["bonds"]);
   });
 
+  it("returns no result without any cash account", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({ accountBalances: {}, accounts: [] }),
+    );
+    expect(outcome.result).toBeUndefined();
+  });
+
   it("does not require a balance for an account outside the cash tiers", () => {
     const outcome = calculateReconciliation(
       makeInputs({
@@ -165,6 +172,23 @@ describe("calculateReconciliation — investment", () => {
     expect(
       resultOf({
         holdingBalances: { bonds: 150, stocks: 300 },
+        ledgers: [
+          {
+            cashBalance: 0,
+            investmentBalance: 300,
+            ledgerId: "ledger",
+            monthlyInvestmentTarget: -150,
+          },
+        ],
+      }).recommendedInvestment,
+    ).toBe(-150);
+  });
+
+  it("does not deepen a sell by contributions already made this month", () => {
+    expect(
+      resultOf({
+        alreadyInvestedThisMonth: 50,
+        holdingBalances: { bonds: 150, stocks: 350 },
         ledgers: [
           {
             cashBalance: 0,
