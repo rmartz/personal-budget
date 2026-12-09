@@ -143,12 +143,17 @@ describe("CreateAccountDialogView", () => {
     });
   });
 
-  describe("Investment accounts have no float field", () => {
-    it("does not render the target float field for investment type", () => {
-      renderView({ accountType: ReconciliationAccountTier.Investment });
-      expect(
-        screen.queryByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      ).toBeNull();
+  describe("Account type options", () => {
+    it("does not offer the investment tier", () => {
+      renderView();
+      const options = Array.from(
+        screen
+          .getByLabelText<HTMLSelectElement>(
+            CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+          )
+          .querySelectorAll("option"),
+      ).map((o) => o.value);
+      expect(options).not.toContain(ReconciliationAccountTier.Investment);
     });
 
     it("does not render the target float field when no type is selected", () => {

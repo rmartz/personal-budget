@@ -12,21 +12,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
 
 // ReconciliationAccountTier is a string enum, so its values double as the
 // <select> option values; this lookup narrows a raw option string back to the
-// enum without an unsound `as` assertion.
+// enum without an unsound `as` assertion. Only the cash tiers are offered:
+// investment holdings are managed on /investments.
 const TIERS_BY_VALUE: ReadonlyMap<string, ReconciliationAccountTier> = new Map(
-  Object.values(ReconciliationAccountTier).map((tier) => [tier, tier]),
+  [...CASH_TIERS].map((tier) => [tier, tier]),
 );
-
-const CASH_TIERS = new Set<ReconciliationAccountTier>([
-  ReconciliationAccountTier.LongTerm,
-  ReconciliationAccountTier.Reserve,
-  ReconciliationAccountTier.ShortTerm,
-]);
 
 export function isCashTier(tier: ReconciliationAccountTier): boolean {
   return CASH_TIERS.has(tier);
@@ -132,13 +128,6 @@ export function CreateAccountDialogView({
                 >
                   <option value="" disabled>
                     {CREATE_ACCOUNT_DIALOG_COPY.typePlaceholder}
-                  </option>
-                  <option value={ReconciliationAccountTier.Investment}>
-                    {
-                      CREATE_ACCOUNT_DIALOG_COPY.typeOptions[
-                        ReconciliationAccountTier.Investment
-                      ]
-                    }
                   </option>
                   <option value={ReconciliationAccountTier.LongTerm}>
                     {
