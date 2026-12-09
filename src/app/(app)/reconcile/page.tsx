@@ -133,7 +133,7 @@ export default function ReconcilePage() {
             saved === undefined
               ? hasEntries(entries)
               : !entriesMatchSaved(entries, saved),
-          isComplete: result !== undefined,
+          isComplete: (savedResult ?? result) !== undefined,
           isSaving: saveMutation.isPending,
           onSave: () => {
             saveMutation.mutate(toSaveReconciliationInput(entries, result));

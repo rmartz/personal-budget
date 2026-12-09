@@ -20,6 +20,12 @@ export function useSaveReconciliation(uid: string, month: string) {
       }
       return saveReconciliation(month, input);
     },
+    // A fetch of the month already in flight could land after the save and
+    // replace it in the cache with the record from before the save.
+    onMutate: () =>
+      queryClient.cancelQueries({
+        queryKey: savedReconciliationQueryKey(uid, month),
+      }),
     onSuccess: (saved) => {
       queryClient.setQueryData(
         savedReconciliationQueryKey(uid, saved.month),
