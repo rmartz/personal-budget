@@ -35,7 +35,9 @@ export function ReconcileMissingInputsView({
   return (
     <section role="status" className="space-y-3 text-sm">
       <h2 className="text-lg font-semibold">{COPY.heading}</h2>
-      <p className="text-muted-foreground">{COPY.body}</p>
+      <p className="text-muted-foreground">
+        {accounts.length === 0 ? COPY.noAccounts : COPY.body}
+      </p>
       {missingAccounts.length > 0 && (
         <div>
           <h3 className="font-medium">{COPY.accountsLabel}</h3>

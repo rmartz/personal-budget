@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
 import { useReconciliation } from "./use-reconciliation";
 
@@ -88,14 +89,10 @@ describe("useReconciliation", () => {
 
   it("computes the recommendation from the month's ledger figures", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue([
-      {
-        cashBalance: 100,
-        cashCap: 100,
+      makeLedgerMonthFigures({
         investmentBalance: 550,
-        ledgerId: "ledger",
-        ledgerName: "Ledger",
         monthlyInvestmentTarget: 250,
-      },
+      }),
     ]);
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
@@ -132,5 +129,26 @@ describe("useReconciliation", () => {
       { wrapper },
     );
     expect(result.current.error).toBe(error);
+  });
+
+  it("is loading while the ledger figures are pending", () => {
+    mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.isLoading).toBe(true);
+  });
+
+  it("surfaces a ledger figures error", async () => {
+    const error = new Error("figures failed");
+    mockGetLedgerMonthFigures.mockRejectedValue(error);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.error).toBe(error);
+    });
   });
 });

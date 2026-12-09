@@ -76,7 +76,10 @@ export function ReconcileInvestmentInputsView({
           className="w-36 text-right"
           value={alreadyInvested ?? ""}
           onChange={(e) => {
-            onAlreadyInvestedChange(parseAmount(e.target.value));
+            const amount = parseAmount(e.target.value);
+            if (amount === undefined || amount >= 0) {
+              onAlreadyInvestedChange(amount);
+            }
           }}
         />
       </div>

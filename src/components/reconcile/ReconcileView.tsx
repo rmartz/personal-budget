@@ -12,6 +12,7 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
+import { isReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-result";
 
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
@@ -99,7 +100,9 @@ export function ReconcileView({
               required
               value={month}
               onChange={(e) => {
-                if (e.target.value !== "") onMonthChange(e.target.value);
+                if (isReconciliationMonth(e.target.value)) {
+                  onMonthChange(e.target.value);
+                }
               }}
             />
           </div>

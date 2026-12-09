@@ -4,4 +4,5 @@ export const RECONCILE_MISSING_INPUTS_VIEW_COPY = {
   expensesLabel: "Expense amounts",
   heading: "Missing inputs",
   holdingsLabel: "Investment balances",
+  noAccounts: "Add a cash account on the Accounts page to start reconciling.",
 } as const;
