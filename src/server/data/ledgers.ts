@@ -23,13 +23,26 @@ function userRef(uid: string) {
   return getAdminDatabase().ref(`users/${uid}`);
 }
 
-export async function listLedgers(uid: string): Promise<BudgetLedger[]> {
+/**
+ * The stored ledger records alone, from one read of `budgetLedgers`. Callers
+ * that also need transactions read them once themselves and combine the two,
+ * so the transactions subtree is never read twice per request.
+ */
+export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   const snapshot = await userRef(uid).child("budgetLedgers").get();
   if (!snapshot.exists()) {
     return [];
   }
   const data = snapshot.val() as Record<string, unknown>;
   return parseCollection(data, firebaseToBudgetLedger);
+}
+
+/**
+ * The user's ledgers, for listing. Today these are the bare records; fields
+ * derived from transactions (#649) belong here, built on `listLedgerRecords`.
+ */
+export async function listLedgers(uid: string): Promise<BudgetLedger[]> {
+  return listLedgerRecords(uid);
 }
 
 export async function getLedger(
