@@ -70,10 +70,13 @@ export default function ReconcilePage() {
   // A saved month is a record of that month: while its entries are unchanged,
   // show the result it was saved with, even if today's accounts, ledgers or
   // posture would give a different one.
-  const savedResult =
-    saved !== undefined && entriesMatchSaved(entries, saved)
-      ? saved.result
-      : undefined;
+  const entriesUnchanged =
+    saved !== undefined && entriesMatchSaved(entries, saved);
+  const savedResult = entriesUnchanged ? saved.result : undefined;
+  // A month saved without a result has no figure to protect: once one can be
+  // computed, offer to store it.
+  const resultNowAvailable =
+    entriesUnchanged && saved.result === undefined && result !== undefined;
 
   const handleCreateExpense = async (data: CreateExpenseInput) => {
     if (authLoading || !user) throw new Error("User is not authenticated");
@@ -130,11 +133,10 @@ export default function ReconcilePage() {
         }
         saveBar={{
           hasUnsavedChanges:
-            saved === undefined
-              ? hasEntries(entries)
-              : !entriesMatchSaved(entries, saved),
+            saved === undefined ? hasEntries(entries) : !entriesUnchanged,
           isComplete: (savedResult ?? result) !== undefined,
           isSaving: saveMutation.isPending,
+          resultNowAvailable,
           onSave: () => {
             saveMutation.mutate(toSaveReconciliationInput(entries, result));
           },

@@ -13,6 +13,11 @@ export interface ReconcileSaveBarViewProps {
   /** Every value is entered, so a save includes the result. */
   isComplete?: boolean;
   isSaving?: boolean;
+  /**
+   * The month was saved without a result and its entries are unchanged, but a
+   * result can now be computed, so saving would store one.
+   */
+  resultNowAvailable?: boolean;
   onSave: () => void;
   saveFailed?: boolean;
   /** When the month was last saved; absent if it never was. */
@@ -29,16 +34,19 @@ export function ReconcileSaveBarView({
   isComplete = false,
   isSaving = false,
   onSave,
+  resultNowAvailable = false,
   saveFailed = false,
   savedAt,
 }: ReconcileSaveBarViewProps) {
   const status = isSaving
     ? COPY.saving
-    : hasUnsavedChanges
-      ? COPY.unsavedChanges
-      : savedAt !== undefined
-        ? COPY.saved(savedAtFormat.format(savedAt))
-        : COPY.notSaved;
+    : resultNowAvailable
+      ? COPY.resultNowAvailable
+      : hasUnsavedChanges
+        ? COPY.unsavedChanges
+        : savedAt !== undefined
+          ? COPY.saved(savedAtFormat.format(savedAt))
+          : COPY.notSaved;
 
   return (
     <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -57,7 +65,7 @@ export function ReconcileSaveBarView({
       </div>
       <Button
         type="button"
-        disabled={isSaving || !hasUnsavedChanges}
+        disabled={isSaving || !(hasUnsavedChanges || resultNowAvailable)}
         onClick={onSave}
       >
         {COPY.save}

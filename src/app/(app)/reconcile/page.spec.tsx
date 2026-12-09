@@ -261,6 +261,25 @@ describe("ReconcilePage", () => {
     ).toBeNull();
   });
 
+  it("offers to store a result for a month saved without one", async () => {
+    mockUseReconciliation.mockReturnValue(reconciliationState(true));
+    vi.mocked(getReconciliation).mockResolvedValue(
+      makeReconciliation({
+        accountBalances: {},
+        alreadyInvestedThisMonth: 0,
+        expenseAmounts: {},
+        holdingBalances: {},
+        result: undefined,
+      }),
+    );
+    renderPage();
+    await waitFor(() => {
+      expect(
+        screen.getByText(RECONCILE_SAVE_BAR_VIEW_COPY.resultNowAvailable),
+      ).toBeDefined();
+    });
+  });
+
   it("shows the month as saved once a save completes", async () => {
     mockUseReconciliation.mockReturnValue(reconciliationState(true));
     const savedAt = new Date("2026-12-08T15:00:00.000Z");
