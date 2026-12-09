@@ -26,6 +26,10 @@ export const UnsavedChanges: Story = {
   args: { hasUnsavedChanges: true, isComplete: true, savedAt },
 };
 
+export const ResultNowAvailable: Story = {
+  args: { isComplete: true, resultNowAvailable: true, savedAt },
+};
+
 export const Incomplete: Story = {
   args: { hasUnsavedChanges: true },
 };

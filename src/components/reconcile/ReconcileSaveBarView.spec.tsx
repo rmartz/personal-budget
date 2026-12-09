@@ -83,6 +83,32 @@ describe("ReconcileSaveBarView", () => {
     expect((saveButton() as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it("explains that a result can now be stored for a month saved without one", () => {
+    render(
+      <ReconcileSaveBarView
+        isComplete
+        onSave={vi.fn()}
+        resultNowAvailable
+        savedAt={new Date("2026-11-30T18:00:00.000Z")}
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toBe(
+      COPY.resultNowAvailable,
+    );
+  });
+
+  it("enables Save when a result can now be stored", () => {
+    render(
+      <ReconcileSaveBarView
+        isComplete
+        onSave={vi.fn()}
+        resultNowAvailable
+        savedAt={new Date("2026-11-30T18:00:00.000Z")}
+      />,
+    );
+    expect((saveButton() as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("disables Save for a never-saved month with nothing entered", () => {
     render(<ReconcileSaveBarView onSave={vi.fn()} />);
     expect((saveButton() as HTMLButtonElement).disabled).toBe(true);
