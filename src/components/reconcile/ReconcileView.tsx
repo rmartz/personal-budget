@@ -55,6 +55,11 @@ export interface ReconcileViewProps {
   onNewExpense?: () => void;
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /**
+   * The result shown is the one saved for the month, and today's accounts,
+   * ledgers or posture would give a different one.
+   */
+  resultChangedSinceSave?: boolean;
   /** Save state of the month's entries. */
   saveBar: ReconcileSaveBarViewProps;
 }
@@ -78,6 +83,7 @@ export function ReconcileView({
   onNewExpense,
   outcome,
   posture,
+  resultChangedSinceSave = false,
   saveBar,
 }: ReconcileViewProps) {
   const instanceId = useId();
@@ -108,6 +114,7 @@ export function ReconcileView({
                 variant="outline"
                 size="icon"
                 aria-label={RECONCILE_VIEW_COPY.previousMonth}
+                disabled={saveBar.isSaving === true}
                 onClick={() => {
                   onMonthChange(shiftReconciliationMonth(month, -1));
                 }}
@@ -125,6 +132,7 @@ export function ReconcileView({
                 variant="outline"
                 size="icon"
                 aria-label={RECONCILE_VIEW_COPY.nextMonth}
+                disabled={saveBar.isSaving === true}
                 onClick={() => {
                   onMonthChange(shiftReconciliationMonth(month, 1));
                 }}
@@ -192,11 +200,18 @@ export function ReconcileView({
               missingHoldingIds={outcome.missingHoldingIds}
             />
           ) : (
-            <ReconcileResultsView
-              holdings={holdings}
-              posture={posture}
-              result={outcome.result}
-            />
+            <div className="space-y-3">
+              {resultChangedSinceSave && (
+                <p className="text-sm text-muted-foreground">
+                  {RECONCILE_VIEW_COPY.resultChangedSinceSave}
+                </p>
+              )}
+              <ReconcileResultsView
+                holdings={holdings}
+                posture={posture}
+                result={outcome.result}
+              />
+            </div>
           )}
         </div>
       )}

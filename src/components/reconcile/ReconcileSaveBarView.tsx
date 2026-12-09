@@ -19,7 +19,7 @@ export interface ReconcileSaveBarViewProps {
   savedAt?: Date;
 }
 
-export const savedAtFormat = new Intl.DateTimeFormat(undefined, {
+const savedAtFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
 });

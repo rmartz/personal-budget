@@ -124,7 +124,8 @@ function canonicalJson(value: unknown): string {
   );
 }
 
-function sameResult(
+/** Whether two results are equal, however their keys and holdings are ordered. */
+export function sameResult(
   a: ReconciliationResult | undefined,
   b: ReconciliationResult | undefined,
 ): boolean {
@@ -139,21 +140,20 @@ function sameResult(
 }
 
 /**
- * Whether saving now would store what the month was saved with: the same
- * entries and the same result. The result also depends on accounts, ledgers
- * and posture, so it can go stale while the entries stay unchanged.
+ * Whether the entries are the ones the month was saved with. Only the entries
+ * count: a saved month is a record of that month, so a result that would
+ * differ today (accounts, ledgers or posture changed since) doesn't make it
+ * unsaved.
  */
-export function matchesSaved(
+export function entriesMatchSaved(
   entries: ReconciliationEntryValues,
-  result: ReconciliationResult | undefined,
-  saved: Pick<Reconciliation, keyof ReconciliationEntryValues | "result">,
+  saved: Pick<Reconciliation, keyof ReconciliationEntryValues>,
 ): boolean {
   const input = toSaveReconciliationInput(entries, undefined);
   return (
     input.alreadyInvestedThisMonth === saved.alreadyInvestedThisMonth &&
     sameAmounts(input.accountBalances, saved.accountBalances) &&
     sameAmounts(input.expenseAmounts, saved.expenseAmounts) &&
-    sameAmounts(input.holdingBalances, saved.holdingBalances) &&
-    sameResult(result, saved.result)
+    sameAmounts(input.holdingBalances, saved.holdingBalances)
   );
 }

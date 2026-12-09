@@ -1,10 +1,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconcileSaveBarView, savedAtFormat } from "./ReconcileSaveBarView";
+import { ReconcileSaveBarView } from "./ReconcileSaveBarView";
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
 
 afterEach(cleanup);
+
+// The component's own format, rebuilt here so the test controls its input.
+const savedAtFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 function saveButton() {
   return screen.getByRole("button", { name: COPY.save });
