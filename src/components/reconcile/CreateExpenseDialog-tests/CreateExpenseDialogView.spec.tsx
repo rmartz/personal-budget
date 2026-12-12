@@ -40,9 +40,7 @@ describe("CreateExpenseDialogView — opening the creation form", () => {
 
   it("renders the type field", () => {
     render(<CreateExpenseDialogView {...baseProps} />);
-    expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeLabel),
-    ).toBeDefined();
+    expect(screen.getByText(EXPENSE_TYPE_COPY.fieldLabel)).toBeDefined();
   });
 
   it("renders the monthly amount field", () => {
