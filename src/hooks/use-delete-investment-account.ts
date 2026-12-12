@@ -6,8 +6,9 @@ import { useState } from "react";
 import { deleteInvestmentAccount } from "@/services/investment-accounts";
 
 /**
- * Deletes a holding, then waits for the Investments page's figures to refetch so
- * the page never shows them stale.
+ * Deletes a holding, then waits for the Investments page's figures to refetch.
+ * A failed refetch doesn't reject: the save itself worked, and
+ * `useInvestmentsSummary` reports it as `refreshFailed`.
  */
 export function useDeleteInvestmentAccount(uid: string) {
   const queryClient = useQueryClient();

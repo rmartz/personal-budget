@@ -183,6 +183,18 @@ describe("InvestmentsView — load failure", () => {
   });
 });
 
+describe("InvestmentsView — refresh failure", () => {
+  it("says the figures may be out of date", () => {
+    render(<InvestmentsView {...makeProps({ refreshFailed: true })} />);
+    expect(screen.getByText(INVESTMENTS_VIEW_COPY.refreshFailed)).toBeDefined();
+  });
+
+  it("keeps showing the last good figures", () => {
+    render(<InvestmentsView {...makeProps({ refreshFailed: true })} />);
+    expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
+  });
+});
+
 describe("InvestmentsView — loading state", () => {
   it("does not render the title when isLoading is true", () => {
     render(<InvestmentsView {...makeProps({ isLoading: true })} />);

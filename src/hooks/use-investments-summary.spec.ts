@@ -126,6 +126,11 @@ describe("useInvestmentsSummary", () => {
     expect(result.current.loadFailed).toBe(false);
   });
 
+  it("reports a failed refresh when a refetch fails", async () => {
+    const { result } = await loadThenFailRefetch();
+    expect(result.current.refreshFailed).toBe(true);
+  });
+
   it("reports a failed load", async () => {
     vi.spyOn(investmentsService, "getInvestmentsSummary").mockRejectedValue(
       new Error("Investments request failed: 500"),

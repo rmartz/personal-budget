@@ -23,8 +23,15 @@ import type {
 export default function InvestmentsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
-  const { accounts, isLoading, ledgerFigures, loadFailed, posture, summary } =
-    useInvestmentsSummary(uid);
+  const {
+    accounts,
+    isLoading,
+    ledgerFigures,
+    loadFailed,
+    posture,
+    refreshFailed,
+    summary,
+  } = useInvestmentsSummary(uid);
   const { createOne } = useCreateInvestmentAccount(uid);
   const { updateOne } = useUpdateInvestmentAccount(uid);
   const { deleteOne } = useDeleteInvestmentAccount(uid);
@@ -71,6 +78,7 @@ export default function InvestmentsPage() {
         onPostureChange={(next) => void handlePostureChange(next)}
         posture={posture}
         postureError={postureError}
+        refreshFailed={refreshFailed}
         summary={summary}
       />
 
@@ -89,8 +97,9 @@ export default function InvestmentsPage() {
           onClose={() => {
             setEditing(undefined);
           }}
-          // Writes every field: if another tab has deleted the holding, a
-          // partial write would leave a record the schema can't parse.
+          // Writes every field: if another tab has deleted the holding, this
+          // restores it whole, where a partial write would leave a record the
+          // schema can't parse.
           onSubmit={(data: HoldingInput) =>
             updateOne(editing.id, {
               ...data,

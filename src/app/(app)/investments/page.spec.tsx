@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  INVESTMENTS_VIEW_COPY,
   POSTURE_CARD_COPY,
   TARGET_ALLOCATION_COPY,
 } from "@/components/investments/copy";
@@ -41,28 +42,68 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-/** Serves `before`, then `after` once the page refetches. */
-async function renderPage(
-  before: InvestmentAccount[],
-  after: InvestmentAccount[] = before,
-) {
-  const respondWith = (accounts: InvestmentAccount[]) => ({
+interface PageData {
+  accounts?: InvestmentAccount[];
+  posture?: Posture;
+}
+
+/**
+ * Serves `before`, then `after` once the page refetches. The refetch fails
+ * when `after` is undefined.
+ */
+async function renderPage(before: PageData, after: PageData | undefined) {
+  const respondWith = ({
+    accounts = [],
+    posture = Posture.Balanced,
+  }: PageData) => ({
     accounts,
     ledgerFigures: [],
-    posture: Posture.Balanced,
+    posture,
     summary: makeInvestmentsSummary(),
   });
-  vi.mocked(summaryService.getInvestmentsSummary)
-    .mockResolvedValueOnce(respondWith(before))
-    .mockResolvedValue(respondWith(after));
+  const request = vi
+    .mocked(summaryService.getInvestmentsSummary)
+    .mockResolvedValueOnce(respondWith(before));
+  if (after === undefined) {
+    request.mockRejectedValue(new Error("Investments request failed: 500"));
+  } else {
+    request.mockResolvedValue(respondWith(after));
+  }
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <InvestmentsPage />
     </QueryClientProvider>,
   );
   await screen.findByText(TARGET_ALLOCATION_COPY.addButton);
 }
 
+function addBonds() {
+  fireEvent.click(screen.getByText(TARGET_ALLOCATION_COPY.addButton));
+  fireEvent.change(screen.getByLabelText(HOLDING_DIALOG_COPY.nameLabel), {
+    target: { value: "Bonds" },
+  });
+  fireEvent.change(
+    screen.getByLabelText(HOLDING_DIALOG_COPY.targetPercentLabel),
+    { target: { value: "40" } },
+  );
+  fireEvent.click(screen.getByText(HOLDING_DIALOG_COPY.saveButton));
+}
+
+function deleteBonds() {
+  fireEvent.click(
+    screen.getByLabelText(TARGET_ALLOCATION_COPY.deleteLabel("Bonds")),
+  );
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: DELETE_HOLDING_DIALOG_COPY.confirmButton,
+    }),
+  );
+}
+
+const stocks = makeInvestmentAccount({ id: "stocks", name: "Stocks" });
 const bonds = makeInvestmentAccount({
   currentPercent: 12,
   id: "bonds",
@@ -70,25 +111,46 @@ const bonds = makeInvestmentAccount({
   targetPercent: 40,
 });
 
-describe("InvestmentsPage — holdings", () => {
-  it("shows a first holding that doesn't reach 100%", async () => {
-    await renderPage([], [bonds]);
-    fireEvent.click(screen.getByText(TARGET_ALLOCATION_COPY.addButton));
-    fireEvent.change(screen.getByLabelText(HOLDING_DIALOG_COPY.nameLabel), {
-      target: { value: "Bonds" },
+describe("InvestmentsPage — adding a holding", () => {
+  it("saves the entered values", async () => {
+    await renderPage({}, { accounts: [bonds] });
+    addBonds();
+    await waitFor(() => {
+      expect(accountsService.createInvestmentAccount).toHaveBeenCalledWith(
+        "uid-1",
+        { currentPercent: 0, name: "Bonds", targetPercent: 40 },
+      );
     });
-    fireEvent.change(
-      screen.getByLabelText(HOLDING_DIALOG_COPY.targetPercentLabel),
-      { target: { value: "40" } },
-    );
-    fireEvent.click(screen.getByText(HOLDING_DIALOG_COPY.saveButton));
+  });
+
+  it("shows a first holding that doesn't reach 100%", async () => {
+    await renderPage({}, { accounts: [bonds] });
+    addBonds();
     expect(
       await screen.findByText(TARGET_ALLOCATION_COPY.totalNotFull(40)),
     ).toBeDefined();
   });
 
-  it("writes every field of an edited holding", async () => {
-    await renderPage([bonds]);
+  it("says the figures are out of date when they can't be refreshed", async () => {
+    await renderPage({}, undefined);
+    addBonds();
+    expect(
+      await screen.findByText(INVESTMENTS_VIEW_COPY.refreshFailed),
+    ).toBeDefined();
+  });
+
+  it("closes the dialog when only the refresh fails", async () => {
+    await renderPage({}, undefined);
+    addBonds();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+});
+
+describe("InvestmentsPage — editing a holding", () => {
+  it("writes every field", async () => {
+    await renderPage({ accounts: [stocks, bonds] }, {});
     fireEvent.click(
       screen.getByLabelText(TARGET_ALLOCATION_COPY.editLabel("Bonds")),
     );
@@ -105,17 +167,23 @@ describe("InvestmentsPage — holdings", () => {
       );
     });
   });
+});
 
-  it("removes a deleted holding", async () => {
-    await renderPage([bonds], []);
-    fireEvent.click(
-      screen.getByLabelText(TARGET_ALLOCATION_COPY.deleteLabel("Bonds")),
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: DELETE_HOLDING_DIALOG_COPY.confirmButton,
-      }),
-    );
+describe("InvestmentsPage — deleting a holding", () => {
+  it("deletes the chosen holding", async () => {
+    await renderPage({ accounts: [stocks, bonds] }, { accounts: [stocks] });
+    deleteBonds();
+    await waitFor(() => {
+      expect(accountsService.deleteInvestmentAccount).toHaveBeenCalledWith(
+        "uid-1",
+        "bonds",
+      );
+    });
+  });
+
+  it("removes it from the page", async () => {
+    await renderPage({ accounts: [bonds] }, {});
+    deleteBonds();
     expect(
       await screen.findByText(TARGET_ALLOCATION_COPY.noHoldings),
     ).toBeDefined();
@@ -124,7 +192,7 @@ describe("InvestmentsPage — holdings", () => {
 
 describe("InvestmentsPage — posture", () => {
   it("saves the chosen posture", async () => {
-    await renderPage([]);
+    await renderPage({}, { posture: Posture.Conservative });
     fireEvent.click(screen.getByText(POSTURE_CARD_COPY.postureConservative));
     await waitFor(() => {
       expect(settingsService.updateUserSettings).toHaveBeenCalledWith("uid-1", {
@@ -133,11 +201,20 @@ describe("InvestmentsPage — posture", () => {
     });
   });
 
+  it("selects the saved posture", async () => {
+    await renderPage({}, { posture: Posture.Conservative });
+    const option = screen.getByText(POSTURE_CARD_COPY.postureConservative);
+    fireEvent.click(option);
+    await waitFor(() => {
+      expect(option.getAttribute("aria-pressed")).toBe("true");
+    });
+  });
+
   it("says when the posture couldn't be saved", async () => {
     vi.mocked(settingsService.updateUserSettings).mockRejectedValue(
       new Error("denied"),
     );
-    await renderPage([]);
+    await renderPage({}, {});
     fireEvent.click(screen.getByText(POSTURE_CARD_COPY.postureConservative));
     expect(await screen.findByText(POSTURE_CARD_COPY.saveError)).toBeDefined();
   });

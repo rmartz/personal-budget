@@ -115,18 +115,27 @@ describe("PostureCard — choosing a posture", () => {
     expect(onPostureChange).not.toHaveBeenCalled();
   });
 
-  it("disables the options while saving", () => {
+  it("ignores clicks while saving", () => {
+    const onPostureChange = vi.fn();
     render(
       <PostureCard
         isSaving
-        onPostureChange={vi.fn()}
+        onPostureChange={onPostureChange}
         posture={Posture.Balanced}
       />,
     );
-    expect(
-      screen.getByText(POSTURE_CARD_COPY.postureAggressive).closest("button")
-        ?.disabled,
-    ).toBe(true);
+    fireEvent.click(screen.getByText(POSTURE_CARD_COPY.postureAggressive));
+    expect(onPostureChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps keyboard focus on the chosen option while saving", () => {
+    const props = { onPostureChange: vi.fn(), posture: Posture.Balanced };
+    const { rerender } = render(<PostureCard {...props} />);
+    const option = screen.getByText(POSTURE_CARD_COPY.postureAggressive);
+    option.focus();
+    rerender(<PostureCard {...props} isSaving />);
+    expect(option.getAttribute("aria-disabled")).toBe("true");
+    expect(option.hasAttribute("disabled")).toBe(false);
   });
 
   it("shows why a choice couldn't be saved", () => {

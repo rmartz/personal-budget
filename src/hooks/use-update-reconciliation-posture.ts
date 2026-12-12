@@ -7,8 +7,9 @@ import type { Posture } from "@/lib/firebase/schema/investments";
 import { updateUserSettings } from "@/services/user-settings";
 
 /**
- * Saves the posture, then waits for the Investments page's figures to refetch so
- * the page never shows them stale.
+ * Saves the posture, then waits for the Investments page's figures to refetch.
+ * A failed refetch doesn't reject: the save itself worked, and
+ * `useInvestmentsSummary` reports it as `refreshFailed`.
  */
 export function useUpdateReconciliationPosture(uid: string) {
   const queryClient = useQueryClient();

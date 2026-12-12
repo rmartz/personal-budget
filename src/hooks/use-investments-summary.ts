@@ -29,7 +29,8 @@ function currentMonth(): string {
 /**
  * The Investments page's figures for the current local month, from
  * `/api/investments`. `loadFailed` is true only when no figures could be
- * loaded; a failed background refetch keeps the last good figures.
+ * loaded. A failed refetch keeps the last good figures and sets
+ * `refreshFailed`, since they may be out of date.
  */
 export function useInvestmentsSummary(uid: string) {
   const month = currentMonth();
@@ -43,5 +44,6 @@ export function useInvestmentsSummary(uid: string) {
     ...(data ?? NO_DATA),
     isLoading,
     loadFailed: error !== null && data === undefined,
+    refreshFailed: error !== null && data !== undefined,
   };
 }

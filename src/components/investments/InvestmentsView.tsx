@@ -30,6 +30,8 @@ export interface InvestmentsViewProps {
   onPostureChange: (posture: Posture) => void;
   posture: Posture;
   postureError?: string;
+  /** The figures shown are the last good ones and may be out of date. */
+  refreshFailed?: boolean;
   summary: InvestmentsSummary;
 }
 
@@ -45,6 +47,7 @@ export function InvestmentsView({
   onPostureChange,
   posture,
   postureError,
+  refreshFailed = false,
   summary,
 }: InvestmentsViewProps) {
   const hasLedgers = ledgerFigures.length > 0;
@@ -81,15 +84,23 @@ export function InvestmentsView({
 
       {loadFailed && (
         <Card>
-          <CardContent className="text-sm text-destructive">
+          <CardContent role="alert" className="pt-6 text-sm text-destructive">
             {INVESTMENTS_VIEW_COPY.loadFailed}
+          </CardContent>
+        </Card>
+      )}
+
+      {refreshFailed && (
+        <Card>
+          <CardContent role="alert" className="pt-6 text-sm text-destructive">
+            {INVESTMENTS_VIEW_COPY.refreshFailed}
           </CardContent>
         </Card>
       )}
 
       {!loadFailed && !hasLedgers && (
         <Card>
-          <CardContent className="text-sm">
+          <CardContent className="pt-6 text-sm">
             <Link href="/ledgers" className="text-primary hover:underline">
               {INVESTMENTS_VIEW_COPY.noLedgers}
             </Link>

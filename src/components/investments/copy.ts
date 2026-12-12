@@ -2,6 +2,8 @@ export const INVESTMENTS_VIEW_COPY = {
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   noLedgers:
     "No ledgers yet. Ledgers decide how much of your savings should be invested.",
+  refreshFailed:
+    "Couldn't refresh your figures, so they may be out of date. Reload the page to try again.",
   title: "Investments",
   titleSummary: (invested: string, numLedgers: number) =>
     `${invested} invested across ${String(numLedgers)} ${numLedgers === 1 ? "ledger" : "ledgers"}`,
@@ -28,30 +30,30 @@ export const RECOMMENDATION_CARD_COPY = {
     `Ledgers: buys ${buys} · sells ${sells}`,
   hold: "Nothing to buy or sell",
   notMarginAdjusted:
-    "Not adjusted for margin until investment balances are entered on Reconcile.",
+    "Not adjusted for margin until your holdings' balances are entered on Reconcile.",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
 } as const;
 
 export const TARGET_ALLOCATION_COPY = {
   addButton: "Add holding",
-  barLabel: (accountName: string) => `${accountName} target allocation`,
+  barLabel: (holdingName: string) => `${holdingName} target allocation`,
   deleteButton: "Delete",
-  deleteLabel: (accountName: string) => `Delete ${accountName}`,
+  deleteLabel: (holdingName: string) => `Delete ${holdingName}`,
   editButton: "Edit",
-  editLabel: (accountName: string) => `Edit ${accountName}`,
+  editLabel: (holdingName: string) => `Edit ${holdingName}`,
   noHoldings:
-    "No holdings yet. Add your first one to set how your investments should be split.",
+    "No holdings yet. A holding is something your invested money is in, such as a fund or a brokerage balance. Add your first one to set how your investments should be split.",
   title: "Target allocation",
   totalNotFull: (total: number) =>
     `Targets total ${String(total)}%. Adjust your holdings until they total 100%.`,
 } as const;
 
 export const HOLDING_SPLIT_COPY = {
-  columnAccount: "Account",
   columnAmount: "Buy",
+  columnHolding: "Holding",
   needsBalances:
-    "Enter your investment account balances on Reconcile to see how this month's buy splits across accounts.",
+    "Enter your holdings' balances on Reconcile to see how this month's buy splits across them.",
   noBuyThisMonth: "No buy to split this month.",
   title: "This month's split",
 } as const;

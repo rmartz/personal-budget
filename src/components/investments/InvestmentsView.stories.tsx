@@ -120,6 +120,10 @@ export const NoLedgers: Story = {
   },
 };
 
+export const RefreshFailed: Story = {
+  args: { ...base, refreshFailed: true },
+};
+
 export const LoadFailed: Story = {
   args: { ...base, loadFailed: true },
 };

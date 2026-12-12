@@ -7,8 +7,9 @@ import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { createInvestmentAccount } from "@/services/investment-accounts";
 
 /**
- * Adds a holding, then waits for the Investments page's figures to refetch so
- * the page never shows them stale.
+ * Adds a holding, then waits for the Investments page's figures to refetch.
+ * A failed refetch doesn't reject: the save itself worked, and
+ * `useInvestmentsSummary` reports it as `refreshFailed`.
  *
  * The schema requires `currentPercent`, but nothing displays it and users
  * aren't asked for it, so a new holding stores 0 until #668 derives it from

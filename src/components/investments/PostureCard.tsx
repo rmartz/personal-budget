@@ -59,7 +59,9 @@ export function PostureCard({
                 variant={value === posture ? "default" : "outline"}
                 aria-describedby={`posture-${value}-description`}
                 aria-pressed={value === posture}
+                className="aria-disabled:opacity-50"
                 disabled={isSaving}
+                focusableWhenDisabled
                 onClick={() => {
                   if (value !== posture) onPostureChange(value);
                 }}

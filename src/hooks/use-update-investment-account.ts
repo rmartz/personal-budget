@@ -7,8 +7,9 @@ import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { updateInvestmentAccount } from "@/services/investment-accounts";
 
 /**
- * Updates a holding, then waits for the Investments page's figures to refetch so
- * the page never shows them stale.
+ * Updates a holding, then waits for the Investments page's figures to refetch.
+ * A failed refetch doesn't reject: the save itself worked, and
+ * `useInvestmentsSummary` reports it as `refreshFailed`.
  */
 export function useUpdateInvestmentAccount(uid: string) {
   const queryClient = useQueryClient();
