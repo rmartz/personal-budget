@@ -155,4 +155,28 @@ describe("useCreateInvestmentAccount — investments summary", () => {
       ])?.accounts,
     ).toEqual([bonds]);
   });
+
+  it("shows the new holding once when a refetch already found it", async () => {
+    mockCreateInvestmentAccount.mockResolvedValue(bonds);
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ accounts: [bonds] }),
+    );
+    const { result } = renderHook(() => useCreateInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(queryClient),
+    });
+
+    await act(async () => {
+      await result.current.createOne({ name: "Roth IRA", targetPercent: 25 });
+    });
+
+    expect(
+      queryClient.getQueryData<InvestmentsSummaryData>([
+        "investments-summary",
+        "uid-1",
+        "2026-03",
+      ])?.accounts,
+    ).toEqual([bonds]);
+  });
 });

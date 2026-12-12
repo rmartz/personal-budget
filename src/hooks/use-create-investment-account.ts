@@ -34,7 +34,11 @@ export function useCreateInvestmentAccount(uid: string) {
         currentPercent: 0,
       });
       applyInvestmentsChange(queryClient, uid, ({ accounts }) => ({
-        accounts: [...accounts, created],
+        // A refetch already under way may have picked up the new holding.
+        accounts: [
+          ...accounts.filter((account) => account.id !== created.id),
+          created,
+        ],
       }));
       return created;
     } finally {

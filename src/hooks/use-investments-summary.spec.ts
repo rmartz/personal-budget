@@ -7,6 +7,7 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
+  makeInvestmentsSummaryData,
   makeLedgerMonthFigures,
 } from "@/lib/reconciliation/fixtures";
 import * as investmentsService from "@/services/investments-summary";
@@ -129,6 +130,26 @@ describe("useInvestmentsSummary", () => {
   it("reports a failed refresh when a refetch fails", async () => {
     const { result } = await loadThenFailRefetch();
     expect(result.current.refreshFailed).toBe(true);
+  });
+
+  it("reports a failed refresh before the retries finish", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retryDelay: 60_000 } },
+    });
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData(),
+    );
+    vi.spyOn(investmentsService, "getInvestmentsSummary").mockRejectedValue(
+      new Error("Investments request failed: 500"),
+    );
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: ({ children }: { children: React.ReactNode }) =>
+        createElement(QueryClientProvider, { client: queryClient }, children),
+    });
+    await waitFor(() => {
+      expect(result.current.refreshFailed).toBe(true);
+    });
   });
 
   it("reports a failed load", async () => {
