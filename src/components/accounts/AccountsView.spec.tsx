@@ -67,7 +67,13 @@ describe("AccountsView", () => {
       ],
     });
     expect(
-      screen.getByText("2 Short-term · 1 Reserve · 1 Investment"),
+      screen.getByText(
+        ACCOUNTS_PAGE_COPY.accountsSublabel([
+          { count: 2, tier: ReconciliationAccountTier.ShortTerm },
+          { count: 1, tier: ReconciliationAccountTier.Reserve },
+          { count: 1, tier: ReconciliationAccountTier.Investment },
+        ]),
+      ),
     ).toBeDefined();
   });
 

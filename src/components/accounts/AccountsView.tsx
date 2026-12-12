@@ -106,10 +106,10 @@ export function AccountsView({
                 {accounts.map((account) => (
                   <li
                     key={account.id}
-                    className="flex justify-between px-4 py-3 text-sm"
+                    className="flex justify-between gap-4 px-4 py-3 text-sm"
                   >
                     <span className="font-medium">{account.name}</span>
-                    <span className="text-muted-foreground">
+                    <span className="shrink-0 text-muted-foreground">
                       {ACCOUNTS_PAGE_COPY.accountDetail(
                         ACCOUNTS_PAGE_COPY.tierLabels[account.tier],
                         account.targetFloat === undefined
