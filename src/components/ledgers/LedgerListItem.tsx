@@ -22,15 +22,15 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  currencyFormatter,
+  dateFormatter,
+  signedCurrencyFormatter,
+} from "@/lib/formatters";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
 import { EditLedgerDialog } from "./EditLedgerDialog";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 export interface LedgerListItemViewProps {
   ledger: Ledger;
@@ -54,6 +54,13 @@ export function LedgerListItemView({
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
       : 0;
+  const activity = ledger.lastActivity;
+  const activityAmount = activity
+    ? signedCurrencyFormatter.format(activity.amount)
+    : undefined;
+  const activityDate = activity
+    ? dateFormatter.format(activity.date)
+    : undefined;
 
   return (
     <tr className="border-b last:border-b-0">
@@ -91,12 +98,25 @@ export function LedgerListItemView({
           ? ledger.goalsCount
           : LEDGER_LIST_ITEM_COPY.goalsNone}
       </td>
-      {/* TODO: Replace placeholder with real activity data (epic #18) */}
       <td
         className="px-4 py-3 text-right text-sm text-muted-foreground"
-        aria-label={LEDGER_LIST_ITEM_COPY.activityNoneAriaLabel}
+        aria-label={
+          activityAmount && activityDate
+            ? LEDGER_LIST_ITEM_COPY.activityAriaLabel(
+                activityAmount,
+                activityDate,
+              )
+            : LEDGER_LIST_ITEM_COPY.activityNoneAriaLabel
+        }
       >
-        {LEDGER_LIST_ITEM_COPY.activityNone}
+        {activityAmount && activityDate ? (
+          <div className="flex flex-col items-end">
+            <span className="font-mono text-foreground">{activityAmount}</span>
+            <span className="whitespace-nowrap text-xs">{activityDate}</span>
+          </div>
+        ) : (
+          LEDGER_LIST_ITEM_COPY.activityNone
+        )}
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-2">

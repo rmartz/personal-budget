@@ -60,6 +60,24 @@ export const WithNoGoals: Story = {
   },
 };
 
+export const WithActivity: Story = {
+  args: {
+    ledger: {
+      ...sampleLedger,
+      lastActivity: { date: new Date(2026, 11, 3), amount: -42.17 },
+    },
+  },
+};
+
+export const WithNoActivity: Story = {
+  args: {
+    ledger: {
+      ...sampleLedger,
+      lastActivity: undefined,
+    },
+  },
+};
+
 export const DeleteDialogOpen: Story = {
   args: {
     deleteDialogOpen: true,

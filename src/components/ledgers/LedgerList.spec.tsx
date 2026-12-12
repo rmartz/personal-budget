@@ -72,6 +72,35 @@ describe("LedgerList", () => {
     });
   });
 
+  describe("activity", () => {
+    it("shows each ledger's own last activity", () => {
+      const ledgers = [
+        makeLedger({ id: "1", name: "Everyday Spending" }),
+        makeLedger({
+          id: "2",
+          name: "Emergency Fund",
+          lastActivity: { date: new Date(2026, 11, 3), amount: 250 },
+        }),
+      ];
+      render(
+        <LedgerList
+          ledgers={ledgers}
+          isLoading={false}
+          onNewLedger={onNewLedger}
+          onEditLedger={onEditLedger}
+          onDeleteLedger={onDeleteLedger}
+        />,
+      );
+      const rowText = (name: string) =>
+        screen.getAllByRole("row").find((row) => row.textContent.includes(name))
+          ?.textContent;
+      expect([
+        rowText("Everyday Spending")?.includes("+$250.00"),
+        rowText("Emergency Fund")?.includes("+$250.00"),
+      ]).toEqual([false, true]);
+    });
+  });
+
   describe("populated state", () => {
     it("renders each ledger name", () => {
       const ledgers = [

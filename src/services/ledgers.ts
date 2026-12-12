@@ -1,4 +1,5 @@
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
+import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
 
 /**
@@ -18,12 +19,24 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function toLedger(stored: BudgetLedger): Ledger {
-  return { ...stored, cashBalance: 0, investmentBalance: 0 };
+/** A ledger as `GET /api/ledgers` serializes it: dates arrive as ISO strings. */
+interface LedgerResponse extends BudgetLedger {
+  cashBalance: number;
+  investmentBalance: number;
+  lastActivity?: Omit<LedgerActivity, "date"> & { date: string };
+}
+
+function toLedger({ lastActivity, ...stored }: LedgerResponse): Ledger {
+  return {
+    ...stored,
+    ...(lastActivity && {
+      lastActivity: { ...lastActivity, date: new Date(lastActivity.date) },
+    }),
+  };
 }
 
 export async function getLedgers(): Promise<Ledger[]> {
-  const { ledgers } = await requestJson<{ ledgers: BudgetLedger[] }>(
+  const { ledgers } = await requestJson<{ ledgers: LedgerResponse[] }>(
     "/api/ledgers",
   );
   return ledgers.map(toLedger);
@@ -34,7 +47,8 @@ export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {
     "/api/ledgers",
     { method: "POST", body: JSON.stringify(data) },
   );
-  return toLedger(ledger);
+  // A just-created ledger has no transactions yet.
+  return { ...ledger, cashBalance: 0, investmentBalance: 0 };
 }
 
 export async function updateLedger(
