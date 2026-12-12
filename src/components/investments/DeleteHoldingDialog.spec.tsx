@@ -65,6 +65,15 @@ describe("DeleteHoldingDialog", () => {
     ).toBe(true);
   });
 
+  it("ignores Escape while deleting", () => {
+    const { onClose } = renderDialog({
+      onConfirm: () => new Promise(() => undefined),
+    });
+    confirmDelete();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("shows an error when deleting fails", async () => {
     renderDialog({ onConfirm: vi.fn().mockRejectedValue(new Error("denied")) });
     confirmDelete();

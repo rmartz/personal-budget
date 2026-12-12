@@ -3,6 +3,12 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  makeInvestmentAccount,
+  makeInvestmentsSummaryData,
+} from "@/lib/reconciliation/fixtures";
+import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
+
 import { useCreateInvestmentAccount } from "./use-create-investment-account";
 
 const mockCreateInvestmentAccount = vi.fn();
@@ -99,10 +105,19 @@ describe("useCreateInvestmentAccount", () => {
 });
 
 describe("useCreateInvestmentAccount — investments summary", () => {
-  it("invalidates the user's summary after saving", async () => {
-    mockCreateInvestmentAccount.mockResolvedValue(undefined);
+  const bonds = makeInvestmentAccount({
+    id: "acct-1",
+    name: "Bonds",
+    targetPercent: 40,
+  });
+
+  it("refetches the computed figures", async () => {
+    mockCreateInvestmentAccount.mockResolvedValue(bonds);
     const queryClient = new QueryClient();
-    queryClient.setQueryData(["investments-summary", "uid-1", "2026-03"], {});
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ accounts: [] }),
+    );
     const { result } = renderHook(() => useCreateInvestmentAccount("uid-1"), {
       wrapper: makeWrapper(queryClient),
     });
@@ -115,5 +130,29 @@ describe("useCreateInvestmentAccount — investments summary", () => {
       queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
         ?.isInvalidated,
     ).toBe(true);
+  });
+
+  it("shows the new holding", async () => {
+    mockCreateInvestmentAccount.mockResolvedValue(bonds);
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ accounts: [] }),
+    );
+    const { result } = renderHook(() => useCreateInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(queryClient),
+    });
+
+    await act(async () => {
+      await result.current.createOne({ name: "Roth IRA", targetPercent: 25 });
+    });
+
+    expect(
+      queryClient.getQueryData<InvestmentsSummaryData>([
+        "investments-summary",
+        "uid-1",
+        "2026-03",
+      ])?.accounts,
+    ).toEqual([bonds]);
   });
 });

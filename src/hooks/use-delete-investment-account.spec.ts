@@ -3,6 +3,12 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  makeInvestmentAccount,
+  makeInvestmentsSummaryData,
+} from "@/lib/reconciliation/fixtures";
+import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
+
 import { useDeleteInvestmentAccount } from "./use-delete-investment-account";
 
 const mockDeleteInvestmentAccount = vi.fn();
@@ -81,10 +87,20 @@ describe("useDeleteInvestmentAccount", () => {
 });
 
 describe("useDeleteInvestmentAccount — investments summary", () => {
-  it("invalidates the user's summary after saving", async () => {
+  const stocks = makeInvestmentAccount({ id: "stocks" });
+  const bonds = makeInvestmentAccount({
+    id: "acct-1",
+    name: "Bonds",
+    targetPercent: 40,
+  });
+
+  it("refetches the computed figures", async () => {
     mockDeleteInvestmentAccount.mockResolvedValue(undefined);
     const queryClient = new QueryClient();
-    queryClient.setQueryData(["investments-summary", "uid-1", "2026-03"], {});
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ accounts: [stocks, bonds] }),
+    );
     const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"), {
       wrapper: makeWrapper(queryClient),
     });
@@ -97,5 +113,29 @@ describe("useDeleteInvestmentAccount — investments summary", () => {
       queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
         ?.isInvalidated,
     ).toBe(true);
+  });
+
+  it("removes the deleted holding", async () => {
+    mockDeleteInvestmentAccount.mockResolvedValue(undefined);
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ accounts: [stocks, bonds] }),
+    );
+    const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(queryClient),
+    });
+
+    await act(async () => {
+      await result.current.deleteOne("acct-1");
+    });
+
+    expect(
+      queryClient.getQueryData<InvestmentsSummaryData>([
+        "investments-summary",
+        "uid-1",
+        "2026-03",
+      ])?.accounts,
+    ).toEqual([stocks]);
   });
 });

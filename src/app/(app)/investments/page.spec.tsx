@@ -21,7 +21,7 @@ import {
 } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
-  makeInvestmentsSummary,
+  makeInvestmentsSummaryData,
 } from "@/lib/reconciliation/fixtures";
 import * as accountsService from "@/services/investment-accounts";
 import * as summaryService from "@/services/investments-summary";
@@ -38,6 +38,7 @@ vi.mock("@/services/user-settings");
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(accountsService.createInvestmentAccount).mockResolvedValue(bonds);
 });
 
 afterEach(cleanup);
@@ -52,15 +53,8 @@ interface PageData {
  * when `after` is undefined.
  */
 async function renderPage(before: PageData, after: PageData | undefined) {
-  const respondWith = ({
-    accounts = [],
-    posture = Posture.Balanced,
-  }: PageData) => ({
-    accounts,
-    ledgerFigures: [],
-    posture,
-    summary: makeInvestmentsSummary(),
-  });
+  const respondWith = (data: PageData) =>
+    makeInvestmentsSummaryData({ accounts: [], ledgerFigures: [], ...data });
   const request = vi
     .mocked(summaryService.getInvestmentsSummary)
     .mockResolvedValueOnce(respondWith(before));
@@ -139,12 +133,22 @@ describe("InvestmentsPage — adding a holding", () => {
     ).toBeDefined();
   });
 
-  it("closes the dialog when only the refresh fails", async () => {
-    await renderPage({}, undefined);
+  it("closes the dialog without waiting for the refresh", async () => {
+    await renderPage({}, {});
+    vi.mocked(summaryService.getInvestmentsSummary).mockReturnValue(
+      new Promise(() => undefined),
+    );
     addBonds();
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+  });
+
+  it("shows the new holding even when the refresh fails", async () => {
+    await renderPage({}, undefined);
+    addBonds();
+    await screen.findByText(INVESTMENTS_VIEW_COPY.refreshFailed);
+    expect(screen.getByText("Bonds")).toBeDefined();
   });
 });
 
@@ -201,13 +205,12 @@ describe("InvestmentsPage — posture", () => {
     });
   });
 
-  it("selects the saved posture", async () => {
-    await renderPage({}, { posture: Posture.Conservative });
+  it("selects the saved posture even when the refresh fails", async () => {
+    await renderPage({}, undefined);
     const option = screen.getByText(POSTURE_CARD_COPY.postureConservative);
     fireEvent.click(option);
-    await waitFor(() => {
-      expect(option.getAttribute("aria-pressed")).toBe("true");
-    });
+    await screen.findByText(INVESTMENTS_VIEW_COPY.refreshFailed);
+    expect(option.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("says when the posture couldn't be saved", async () => {

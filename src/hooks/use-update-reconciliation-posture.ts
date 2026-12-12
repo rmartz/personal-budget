@@ -6,10 +6,10 @@ import { useState } from "react";
 import type { Posture } from "@/lib/firebase/schema/investments";
 import { updateUserSettings } from "@/services/user-settings";
 
+import { applyInvestmentsChange } from "./apply-investments-change";
+
 /**
- * Saves the posture, then waits for the Investments page's figures to refetch.
- * A failed refetch doesn't reject: the save itself worked, and
- * `useInvestmentsSummary` reports it as `refreshFailed`.
+ * Saves the posture and shows the change on the Investments page.
  */
 export function useUpdateReconciliationPosture(uid: string) {
   const queryClient = useQueryClient();
@@ -22,9 +22,7 @@ export function useUpdateReconciliationPosture(uid: string) {
     setIsSubmitting(true);
     try {
       await updateUserSettings(uid, { reconciliationPosture: posture });
-      await queryClient.invalidateQueries({
-        queryKey: ["investments-summary", uid],
-      });
+      applyInvestmentsChange(queryClient, uid, () => ({ posture }));
     } finally {
       setIsSubmitting(false);
     }

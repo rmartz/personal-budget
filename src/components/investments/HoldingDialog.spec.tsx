@@ -49,6 +49,24 @@ describe("HoldingDialog — title", () => {
   });
 });
 
+describe("HoldingDialog — Escape", () => {
+  it("closes the dialog", () => {
+    const { onClose } = renderDialog();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("is ignored while saving", () => {
+    const { onClose } = renderDialog({
+      onSubmit: () => new Promise(() => undefined),
+    });
+    fill("Bonds", "40");
+    save();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
 describe("HoldingDialog — editing", () => {
   it("starts from the holding's name", () => {
     renderDialog({ holding: makeInvestmentAccount({ name: "Bonds" }) });

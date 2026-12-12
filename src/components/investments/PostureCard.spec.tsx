@@ -134,8 +134,9 @@ describe("PostureCard — choosing a posture", () => {
     const option = screen.getByText(POSTURE_CARD_COPY.postureAggressive);
     option.focus();
     rerender(<PostureCard {...props} isSaving />);
-    expect(option.getAttribute("aria-disabled")).toBe("true");
+    // happy-dom keeps focus on natively disabled buttons; browsers drop it.
     expect(option.hasAttribute("disabled")).toBe(false);
+    expect(document.activeElement).toBe(option);
   });
 
   it("shows why a choice couldn't be saved", () => {

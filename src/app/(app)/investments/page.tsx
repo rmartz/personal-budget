@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   DeleteHoldingDialog,
   HoldingDialog,
-  type HoldingInput,
   InvestmentsView,
 } from "@/components/investments";
 import { POSTURE_CARD_COPY } from "@/components/investments/copy";
@@ -100,7 +99,7 @@ export default function InvestmentsPage() {
           // Writes every field: if another tab has deleted the holding, this
           // restores it whole, where a partial write would leave a record the
           // schema can't parse.
-          onSubmit={(data: HoldingInput) =>
+          onSubmit={(data) =>
             updateOne(editing.id, {
               ...data,
               currentPercent: editing.currentPercent,

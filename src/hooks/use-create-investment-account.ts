@@ -6,10 +6,10 @@ import { useState } from "react";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { createInvestmentAccount } from "@/services/investment-accounts";
 
+import { applyInvestmentsChange } from "./apply-investments-change";
+
 /**
- * Adds a holding, then waits for the Investments page's figures to refetch.
- * A failed refetch doesn't reject: the save itself worked, and
- * `useInvestmentsSummary` reports it as `refreshFailed`.
+ * Adds a holding and shows the change on the Investments page.
  *
  * The schema requires `currentPercent`, but nothing displays it and users
  * aren't asked for it, so a new holding stores 0 until #668 derives it from
@@ -33,9 +33,9 @@ export function useCreateInvestmentAccount(uid: string) {
         ...data,
         currentPercent: 0,
       });
-      await queryClient.invalidateQueries({
-        queryKey: ["investments-summary", uid],
-      });
+      applyInvestmentsChange(queryClient, uid, ({ accounts }) => ({
+        accounts: [...accounts, created],
+      }));
       return created;
     } finally {
       setIsSubmitting(false);

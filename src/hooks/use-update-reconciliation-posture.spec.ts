@@ -4,6 +4,8 @@ import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
+import { makeInvestmentsSummaryData } from "@/lib/reconciliation/fixtures";
+import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
 
 import { useUpdateReconciliationPosture } from "./use-update-reconciliation-posture";
 
@@ -87,10 +89,13 @@ describe("useUpdateReconciliationPosture", () => {
 });
 
 describe("useUpdateReconciliationPosture — investments summary", () => {
-  it("invalidates the user's summary after saving", async () => {
+  it("refetches the computed figures", async () => {
     mockUpdateUserSettings.mockResolvedValue(undefined);
     const queryClient = new QueryClient();
-    queryClient.setQueryData(["investments-summary", "uid-1", "2026-03"], {});
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ posture: Posture.Balanced }),
+    );
     const { result } = renderHook(
       () => useUpdateReconciliationPosture("uid-1"),
       {
@@ -106,5 +111,32 @@ describe("useUpdateReconciliationPosture — investments summary", () => {
       queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
         ?.isInvalidated,
     ).toBe(true);
+  });
+
+  it("shows the new posture", async () => {
+    mockUpdateUserSettings.mockResolvedValue(undefined);
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData({ posture: Posture.Balanced }),
+    );
+    const { result } = renderHook(
+      () => useUpdateReconciliationPosture("uid-1"),
+      {
+        wrapper: makeWrapper(queryClient),
+      },
+    );
+
+    await act(async () => {
+      await result.current.setPosture(Posture.Conservative);
+    });
+
+    expect(
+      queryClient.getQueryData<InvestmentsSummaryData>([
+        "investments-summary",
+        "uid-1",
+        "2026-03",
+      ])?.posture,
+    ).toEqual(Posture.Conservative);
   });
 });

@@ -5,10 +5,10 @@ import { useState } from "react";
 
 import { deleteInvestmentAccount } from "@/services/investment-accounts";
 
+import { applyInvestmentsChange } from "./apply-investments-change";
+
 /**
- * Deletes a holding, then waits for the Investments page's figures to refetch.
- * A failed refetch doesn't reject: the save itself worked, and
- * `useInvestmentsSummary` reports it as `refreshFailed`.
+ * Deletes a holding and shows the change on the Investments page.
  */
 export function useDeleteInvestmentAccount(uid: string) {
   const queryClient = useQueryClient();
@@ -23,9 +23,9 @@ export function useDeleteInvestmentAccount(uid: string) {
     setIsDeleting(true);
     try {
       await deleteInvestmentAccount(uid, id);
-      await queryClient.invalidateQueries({
-        queryKey: ["investments-summary", uid],
-      });
+      applyInvestmentsChange(queryClient, uid, ({ accounts }) => ({
+        accounts: accounts.filter((account) => account.id !== id),
+      }));
     } finally {
       setIsDeleting(false);
     }
