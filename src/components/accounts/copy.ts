@@ -1,10 +1,22 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
+const TIER_LABELS = {
+  [ReconciliationAccountTier.Investment]: "Investment",
+  [ReconciliationAccountTier.LongTerm]: "Long-term",
+  [ReconciliationAccountTier.Reserve]: "Reserve",
+  [ReconciliationAccountTier.ShortTerm]: "Short-term",
+} as const;
+
 export const ACCOUNTS_PAGE_COPY = {
   accountDetail: (tierLabel: string, targetFloat: string | undefined) =>
     targetFloat === undefined ? tierLabel : `${tierLabel} · ${targetFloat}`,
   accountsLabel: "Accounts",
-  accountsSublabel: "Short-term · Reserve · Long-term · Investment",
+  accountsSublabel: (
+    typeCounts: { count: number; tier: ReconciliationAccountTier }[],
+  ) =>
+    typeCounts
+      .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
+      .join(" · "),
   addAccountButton: "+ Add account",
   configuredCount: (n: number) => `${String(n)} configured`,
   emptyStateBody:
@@ -13,16 +25,8 @@ export const ACCOUNTS_PAGE_COPY = {
   headerAddButton: "+",
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
   loading: "Loading accounts…",
-  recurringExpensesLabel: "Recurring expenses",
-  recurringExpensesSublabel: (missingCount: number) =>
-    `${String(missingCount)} missing this month`,
   setupSectionHeading: "SETUP",
-  tierLabels: {
-    [ReconciliationAccountTier.Investment]: "Investment",
-    [ReconciliationAccountTier.LongTerm]: "Long-term",
-    [ReconciliationAccountTier.Reserve]: "Reserve",
-    [ReconciliationAccountTier.ShortTerm]: "Short-term",
-  },
+  tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;
 

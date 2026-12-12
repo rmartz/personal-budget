@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { AccountsView } from "./AccountsView";
 
@@ -16,8 +15,6 @@ type Story = StoryObj<typeof AccountsView>;
 export const Empty: Story = {
   args: {
     accounts: [],
-    expenseAmounts: {},
-    expenses: [],
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddAccount: () => {},
   },
@@ -47,27 +44,6 @@ export const Populated: Story = {
         id: "4",
         name: "Fidelity 401k",
         tier: ReconciliationAccountTier.Investment,
-      },
-    ],
-    expenseAmounts: { "1": 2000 },
-    expenses: [
-      {
-        id: "1",
-        name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
-        typicalAmount: 2000,
-      },
-      {
-        id: "2",
-        name: "Internet",
-        type: ReconciliationExpenseType.StatementBalance,
-        typicalAmount: 60,
-      },
-      {
-        id: "3",
-        name: "Groceries",
-        type: ReconciliationExpenseType.RunningBalance,
-        typicalAmount: 600,
       },
     ],
     // eslint-disable-next-line @typescript-eslint/no-empty-function

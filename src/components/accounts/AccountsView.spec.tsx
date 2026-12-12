@@ -5,10 +5,6 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { AccountsView, type AccountsViewProps } from "./AccountsView";
@@ -27,27 +23,9 @@ function makeAccount(
   };
 }
 
-function makeExpense(
-  overrides: Partial<ReconciliationExpense> = {},
-): ReconciliationExpense {
-  return {
-    id: "expense-1",
-    name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
-    typicalAmount: 2000,
-    ...overrides,
-  };
-}
-
 function renderView(props: Partial<AccountsViewProps> = {}) {
   return render(
-    <AccountsView
-      accounts={[]}
-      expenseAmounts={{}}
-      expenses={[]}
-      onAddAccount={() => undefined}
-      {...props}
-    />,
+    <AccountsView accounts={[]} onAddAccount={() => undefined} {...props} />,
   );
 }
 
@@ -79,27 +57,25 @@ describe("AccountsView", () => {
     ).toBeDefined();
   });
 
-  it("shows the recurring expense count", () => {
+  it("counts only the account types the user has, most liquid first", () => {
     renderView({
-      expenses: [makeExpense({ id: "1" }), makeExpense({ id: "2" })],
-    });
-    expect(
-      screen.getByText(ACCOUNTS_PAGE_COPY.configuredCount(2)),
-    ).toBeDefined();
-  });
-
-  it("counts expenses without an amount this month as missing", () => {
-    renderView({
-      expenseAmounts: { "1": 150 },
-      expenses: [
-        makeExpense({ id: "1" }),
-        makeExpense({ id: "2" }),
-        makeExpense({ id: "3" }),
+      accounts: [
+        makeAccount({ id: "1", tier: ReconciliationAccountTier.Investment }),
+        makeAccount({ id: "2", tier: ReconciliationAccountTier.Reserve }),
+        makeAccount({ id: "3", tier: ReconciliationAccountTier.ShortTerm }),
+        makeAccount({ id: "4", tier: ReconciliationAccountTier.ShortTerm }),
       ],
     });
     expect(
-      screen.getByText(ACCOUNTS_PAGE_COPY.recurringExpensesSublabel(2)),
+      screen.getByText("2 Short-term · 1 Reserve · 1 Investment"),
     ).toBeDefined();
+  });
+
+  it("shows no type counts without accounts", () => {
+    const { container } = renderView({ accounts: [] });
+    expect(container.textContent).toContain(
+      `${ACCOUNTS_PAGE_COPY.configuredCount(0)}${ACCOUNTS_PAGE_COPY.emptyStateHeading}`,
+    );
   });
 
   it("lists each account with its tier", () => {
@@ -119,14 +95,6 @@ describe("AccountsView", () => {
     expect(list.textContent).toContain(
       ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.Investment],
     );
-  });
-
-  it("lists each recurring expense", () => {
-    renderView({ expenses: [makeExpense({ name: "Internet" })] });
-    const list = screen.getByRole("list", {
-      name: ACCOUNTS_PAGE_COPY.recurringExpensesLabel,
-    });
-    expect(list.textContent).toContain("Internet");
   });
 
   it("shows the empty state when there are no accounts", () => {
@@ -154,15 +122,6 @@ describe("AccountsView", () => {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
     expect(list.textContent).toContain(currencyFormatter.format(2000));
-  });
-
-  it("lists recurring expenses when there are no accounts", () => {
-    renderView({ accounts: [], expenses: [makeExpense()] });
-    expect(
-      screen.getByRole("list", {
-        name: ACCOUNTS_PAGE_COPY.recurringExpensesLabel,
-      }),
-    ).toBeDefined();
   });
 
   it("shows the loading message instead of the empty state while loading", () => {

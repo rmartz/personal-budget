@@ -1,35 +1,42 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
-import { findMissingExpenseIds } from "@/lib/reconciliation/data-completeness";
 
 import { ACCOUNTS_PAGE_COPY } from "./copy";
 import { SetupSummaryRow } from "./SetupSummaryRow";
 
+/** Most to least liquid: the order the account types are counted in. */
+const TIER_ORDER = [
+  ReconciliationAccountTier.ShortTerm,
+  ReconciliationAccountTier.Reserve,
+  ReconciliationAccountTier.LongTerm,
+  ReconciliationAccountTier.Investment,
+];
+
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
-  /** This month's entered expense amounts, keyed by expense id. */
-  expenseAmounts: Record<string, number | undefined>;
-  expenses: ReconciliationExpense[];
-  /** The accounts or expenses subscription failed. */
+  /** The accounts subscription failed. */
   hasError?: boolean;
-  /** The accounts or expenses are still loading. */
+  /** The accounts are still loading. */
   isLoading?: boolean;
   onAddAccount: () => void;
 }
 
 export function AccountsView({
   accounts,
-  expenseAmounts,
-  expenses,
   hasError = false,
   isLoading = false,
   onAddAccount,
 }: AccountsViewProps) {
-  const missingCount = findMissingExpenseIds(expenses, expenseAmounts).length;
+  const typeCounts = TIER_ORDER.map((tier) => ({
+    count: accounts.filter((account) => account.tier === tier).length,
+    tier,
+  })).filter(({ count }) => count > 0);
   const isReady = !isLoading && !hasError;
 
   return (
@@ -66,20 +73,15 @@ export function AccountsView({
             {ACCOUNTS_PAGE_COPY.setupSectionHeading}
           </h2>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <SetupSummaryRow
-              label={ACCOUNTS_PAGE_COPY.accountsLabel}
-              count={accounts.length}
-              sublabel={ACCOUNTS_PAGE_COPY.accountsSublabel}
-            />
-            <SetupSummaryRow
-              label={ACCOUNTS_PAGE_COPY.recurringExpensesLabel}
-              count={expenses.length}
-              sublabel={ACCOUNTS_PAGE_COPY.recurringExpensesSublabel(
-                missingCount,
-              )}
-            />
-          </div>
+          <SetupSummaryRow
+            label={ACCOUNTS_PAGE_COPY.accountsLabel}
+            count={accounts.length}
+            sublabel={
+              typeCounts.length > 0
+                ? ACCOUNTS_PAGE_COPY.accountsSublabel(typeCounts)
+                : undefined
+            }
+          />
 
           {accounts.length === 0 && (
             <div className="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center">
@@ -126,25 +128,6 @@ export function AccountsView({
                 {ACCOUNTS_PAGE_COPY.addAccountButton}
               </Button>
             </>
-          )}
-
-          {expenses.length > 0 && (
-            <ul
-              aria-label={ACCOUNTS_PAGE_COPY.recurringExpensesLabel}
-              className="divide-y rounded-lg border"
-            >
-              {expenses.map((expense) => (
-                <li
-                  key={expense.id}
-                  className="flex justify-between px-4 py-3 text-sm"
-                >
-                  <span className="font-medium">{expense.name}</span>
-                  <span className="text-muted-foreground">
-                    {currencyFormatter.format(expense.typicalAmount)}
-                  </span>
-                </li>
-              ))}
-            </ul>
           )}
         </section>
       )}
