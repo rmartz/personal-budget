@@ -212,8 +212,11 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 - **Never make a breaking schema change without a migration.** A breaking change is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
 - Before merging a breaking schema change, provide a migration script in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
 - Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and do not require a migration.
-- Security rules live only in `firebase/database.rules.json`; never edit them in the Firebase console. The `Database Rules` workflow deploys them to staging on merge to `main`, and production needs a manual, approved run. See [`docs/database-rules-deployment.md`](docs/database-rules-deployment.md).
 - Document the migration in `docs/database-schema.md` alongside the schema change, keeping its OKF frontmatter (see the Documentation section) accurate.
+
+## Firebase Security Rules
+
+- Security rules live only in `firebase/database.rules.json`; never edit them in the Firebase console. The `Database Rules` workflow deploys them to staging on merge to `main`, and production needs a manual, approved run. See [`docs/database-rules-deployment.md`](docs/database-rules-deployment.md).
 
 ## GitHub Issues
 

@@ -33,7 +33,20 @@ ignoring comments and key order, and lists the paths that differ. It leaves out
 the live values because this repo's Actions logs are public: look those up in the
 Firebase console.
 
+GitHub turns off scheduled workflows in a public repo after 60 days without
+activity, which stops the daily check until someone re-enables it.
+
 ## Deploying to production
+
+Merging to `main` puts the app's code in production straight away, but not the
+rules, so order the two:
+
+- **Rules that new code needs** (new access): merge them in their own PR and
+  deploy them to production before merging the code.
+- **Rules that remove access:** deploy them after the code that stopped using it
+  is live.
+
+Then, for each deploy:
 
 1. Confirm the staging deploy passed and the app works on
    `staging.budget.reedmartz.com`.
@@ -42,7 +55,8 @@ Firebase console.
    differ, which is expected before a deploy.
 3. Run it again with `action: deploy` and approve it.
 
-To undo a change, revert its PR and deploy again.
+To undo a change, revert its PR and deploy again. Always start a new
+run: re-running or approving an old one deploys the rules from that run's commit.
 
 ## Deploying by hand
 
@@ -74,13 +88,16 @@ production is not checked on a schedule.
 
 ## One-time setup
 
-Do this for each project. Set up the GitHub environment first, so production
-never accepts an unapproved run.
+Do this for each project. Until staging is set up, every staging run fails at
+the sign-in step. Set up the GitHub environment first, so production never
+accepts an unapproved run.
 
 1. In **Settings → Environments**, create `rules-staging` and
-   `rules-production`. Limit both to the `main` branch under **Deployment
-   branches and tags**. On `rules-production`, also add yourself as a **required
-   reviewer** and leave **Prevent self-review** off.
+   `rules-production`. GitHub creates a missing environment, unprotected, the
+   first time a run names it, so check the settings even if they already exist.
+   Limit both to the `main` branch under **Deployment branches and tags**. On
+   `rules-production`, also add yourself as a **required reviewer** and leave
+   **Prevent self-review** off.
 
 2. In [Cloud Shell](https://shell.cloud.google.com), as a project owner, set the
    project's values. For staging:
@@ -135,6 +152,9 @@ never accepts an unapproved run.
    echo "GCP_WORKLOAD_IDENTITY_PROVIDER=${POOL}/providers/personal-budget"
    echo "GCP_SERVICE_ACCOUNT=${SERVICE_ACCOUNT}"
    ```
+
+   A new service account can take a minute to become visible. If a binding
+   command says it does not exist, run that command again.
 
 4. Add the two printed values to the matching GitHub environment as environment
    **variables**. They are identifiers, not secrets.

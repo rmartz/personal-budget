@@ -15,7 +15,8 @@ const DATABASE_URL = "https://example-rtdb.firebaseio.com";
 const SOURCE = '// Owner only.\n{ "rules": { ".read": false } }';
 
 function stubFetch(...responses: Response[]) {
-  const fetchMock = vi.fn<typeof fetch>();
+  const fetchMock =
+    vi.fn<(url: URL, init?: RequestInit) => Promise<Response>>();
   for (const response of responses) fetchMock.mockResolvedValueOnce(response);
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -96,47 +97,53 @@ describe("parseArgs", () => {
 });
 
 describe("syncRules", () => {
-  it("only reads the live rules on check", async () => {
-    const fetchMock = stubFetch(Response.json({ rules: { ".read": true } }));
-    const drift = await syncRules({
-      action: "check",
-      databaseUrl: DATABASE_URL,
-      source: SOURCE,
-      token: "token",
-    });
+  const options = { databaseUrl: DATABASE_URL, source: SOURCE, token: "token" };
+
+  it("returns the drifted paths on check", async () => {
+    stubFetch(Response.json({ rules: { ".read": true } }));
+    const drift = await syncRules({ ...options, action: "check" });
     expect(drift).toEqual(["/rules/.read"]);
-    expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual([
-      undefined,
-    ]);
   });
 
-  it("uploads the source unchanged on deploy, then compares", async () => {
+  it("only reads the live rules, as strict JSON, on check", async () => {
+    const fetchMock = stubFetch(Response.json({ rules: { ".read": false } }));
+    await syncRules({ ...options, action: "check" });
+    expect(
+      fetchMock.mock.calls.map(([url, init]) => [
+        init?.method ?? "GET",
+        url.href,
+      ]),
+    ).toEqual([["GET", `${DATABASE_URL}/.settings/rules.json?format=strict`]]);
+  });
+
+  it("uploads the source unchanged on deploy", async () => {
     const fetchMock = stubFetch(
       Response.json({ status: "ok" }),
       Response.json({ rules: { ".read": false } }),
     );
-    const drift = await syncRules({
-      action: "deploy",
-      databaseUrl: DATABASE_URL,
-      source: SOURCE,
-      token: "token",
-    });
-    expect(drift).toEqual([]);
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+    await syncRules({ ...options, action: "deploy" });
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect({ url: url?.href, ...init }).toMatchObject({
+      url: `${DATABASE_URL}/.settings/rules.json`,
       method: "PUT",
       body: SOURCE,
+      headers: { Authorization: "Bearer token" },
     });
+  });
+
+  it("returns drift when the rules read back after a deploy differ", async () => {
+    stubFetch(
+      Response.json({ status: "ok" }),
+      Response.json({ rules: { ".read": true } }),
+    );
+    const drift = await syncRules({ ...options, action: "deploy" });
+    expect(drift).toEqual(["/rules/.read"]);
   });
 
   it("reports Firebase's error when the rules are rejected", async () => {
     stubFetch(Response.json({ error: "Line 2: bad rule" }, { status: 400 }));
-    await expect(
-      syncRules({
-        action: "deploy",
-        databaseUrl: DATABASE_URL,
-        source: SOURCE,
-        token: "token",
-      }),
-    ).rejects.toThrow("Line 2: bad rule");
+    await expect(syncRules({ ...options, action: "deploy" })).rejects.toThrow(
+      "Line 2: bad rule",
+    );
   });
 });
