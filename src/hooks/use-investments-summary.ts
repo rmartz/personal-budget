@@ -32,7 +32,8 @@ function currentMonth(): string {
  * loaded. A failed refetch keeps the last good figures and sets
  * `refreshFailed`, since they may be out of date. It is set from the first
  * failed attempt, without waiting for the retries, and stays set while a later
- * refetch is under way.
+ * refetch is under way. Saving a change clears it until that change's own
+ * refetch fails.
  */
 export function useInvestmentsSummary(uid: string) {
   const month = currentMonth();
