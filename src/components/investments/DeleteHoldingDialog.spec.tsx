@@ -74,6 +74,21 @@ describe("DeleteHoldingDialog", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("closes when deleting again works", async () => {
+    const { onClose } = renderDialog({
+      onConfirm: vi
+        .fn()
+        .mockRejectedValueOnce(new Error("denied"))
+        .mockResolvedValue(undefined),
+    });
+    confirmDelete();
+    await screen.findByText(DELETE_HOLDING_DIALOG_COPY.deleteError);
+    confirmDelete();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+  });
+
   it("shows an error when deleting fails", async () => {
     renderDialog({ onConfirm: vi.fn().mockRejectedValue(new Error("denied")) });
     confirmDelete();

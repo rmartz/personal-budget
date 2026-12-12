@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -62,7 +62,7 @@ async function loadThenFailRefetch() {
         ?.status,
     ).toBe("error");
   });
-  return { result };
+  return { queryClient, result, spy };
 }
 
 describe("useInvestmentsSummary", () => {
@@ -129,6 +129,18 @@ describe("useInvestmentsSummary", () => {
 
   it("reports a failed refresh when a refetch fails", async () => {
     const { result } = await loadThenFailRefetch();
+    expect(result.current.refreshFailed).toBe(true);
+  });
+
+  it("keeps reporting a failed refresh while the next refetch is under way", async () => {
+    const { queryClient, result, spy } = await loadThenFailRefetch();
+    spy.mockReturnValue(new Promise(() => undefined));
+    act(() => {
+      void queryClient.refetchQueries();
+    });
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(1);
+    });
     expect(result.current.refreshFailed).toBe(true);
   });
 

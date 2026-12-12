@@ -49,6 +49,24 @@ describe("HoldingDialog — title", () => {
   });
 });
 
+describe("HoldingDialog — retrying", () => {
+  it("closes when saving again works", async () => {
+    const { onClose } = renderDialog({
+      onSubmit: vi
+        .fn()
+        .mockRejectedValueOnce(new Error("denied"))
+        .mockResolvedValue(undefined),
+    });
+    fill("Bonds", "40");
+    save();
+    await screen.findByText(HOLDING_DIALOG_COPY.submitError);
+    save();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+  });
+});
+
 describe("HoldingDialog — Escape", () => {
   it("closes the dialog", () => {
     const { onClose } = renderDialog();

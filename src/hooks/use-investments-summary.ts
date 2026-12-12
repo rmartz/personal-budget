@@ -31,7 +31,8 @@ function currentMonth(): string {
  * `/api/investments`. `loadFailed` is true only when no figures could be
  * loaded. A failed refetch keeps the last good figures and sets
  * `refreshFailed`, since they may be out of date. It is set from the first
- * failed attempt, without waiting for the retries.
+ * failed attempt, without waiting for the retries, and stays set while a later
+ * refetch is under way.
  */
 export function useInvestmentsSummary(uid: string) {
   const month = currentMonth();
@@ -45,6 +46,6 @@ export function useInvestmentsSummary(uid: string) {
     ...(data ?? NO_DATA),
     isLoading,
     loadFailed: error !== null && data === undefined,
-    refreshFailed: failureCount > 0 && data !== undefined,
+    refreshFailed: (error !== null || failureCount > 0) && data !== undefined,
   };
 }
