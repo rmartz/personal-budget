@@ -33,6 +33,10 @@ ignoring comments and key order, and lists the paths that differ. It leaves out
 the live values because this repo's Actions logs are public: look those up in the
 Firebase console.
 
+If the daily check reports drift, look at the live rules in the Firebase console.
+Put any edit worth keeping in a PR, then run the workflow with
+`environment: staging` and `action: deploy`.
+
 GitHub turns off scheduled workflows in a public repo after 60 days without
 activity, which stops the daily check until someone re-enables it.
 
@@ -57,6 +61,8 @@ Then, for each deploy:
 
 To undo a change, revert its PR and deploy again. Always start a new
 run: re-running or approving an old one deploys the rules from that run's commit.
+First reject or cancel any production run still waiting for approval, because a
+new run of the same action can stay pending behind it.
 
 ## Deploying by hand
 

@@ -136,6 +136,8 @@ if (
     await main();
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
+    // A failed fetch keeps the reason (DNS, TLS, timeout) in its cause.
+    if (error instanceof Error && error.cause) console.error(error.cause);
     process.exitCode = 1;
   }
 }

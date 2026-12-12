@@ -1,6 +1,5 @@
 // Firebase Realtime Database security rules.
-// Deployed by the Database Rules workflow (docs/database-rules-deployment.md).
-// Firebase accepts JS-style // comments here.
+// Parsed by the Firebase CLI, which supports JS-style // comments.
 {
   "rules": {
     // Each user can only read and write data under their own UID path.
