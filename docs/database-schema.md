@@ -67,7 +67,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
 
 ## Security Rules
 
-All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`.
+All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`, and [Deploying the Database Rules](database-rules-deployment.md) for how it reaches each project.
 
 ## Design Notes
 
