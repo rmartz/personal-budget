@@ -1,5 +1,3 @@
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
 export const EXPENSES_VIEW_COPY = {
   addExpenseButton: "Add expense",
   deleteAriaLabel: (name: string) => `Delete ${name}`,
@@ -13,8 +11,4 @@ export const EXPENSES_VIEW_COPY = {
   loadError: "Couldn't load your expenses. Refresh the page to try again.",
   loading: "Loading expenses…",
   title: "Recurring expenses",
-  typeLabels: {
-    [ReconciliationExpenseType.RunningBalance]: "Running balance",
-    [ReconciliationExpenseType.StatementBalance]: "Statement",
-  },
 } as const;

@@ -9,6 +9,7 @@ import {
 import type { ExpensesViewProps } from "./ExpensesView";
 import { ExpensesView } from "./ExpensesView";
 import { EXPENSES_VIEW_COPY } from "./ExpensesView.copy";
+import { EXPENSE_TYPE_COPY } from "./ExpenseType.copy";
 
 afterEach(cleanup);
 
@@ -52,9 +53,7 @@ describe("ExpensesView — list", () => {
     expect(
       screen.getByText(
         EXPENSES_VIEW_COPY.expenseDetail(
-          EXPENSES_VIEW_COPY.typeLabels[
-            ReconciliationExpenseType.RunningBalance
-          ],
+          EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
           "$1,234.50",
         ),
       ),
@@ -73,9 +72,7 @@ describe("ExpensesView — list", () => {
     expect(
       screen.getByText(
         EXPENSES_VIEW_COPY.expenseDetail(
-          EXPENSES_VIEW_COPY.typeLabels[
-            ReconciliationExpenseType.StatementBalance
-          ],
+          EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
           "$70.00",
         ),
       ),

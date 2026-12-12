@@ -167,6 +167,15 @@ describe("seed-staging — data matches the Firebase schema", () => {
     }
   });
 
+  it("seeds the active account with an expense of each type", () => {
+    const types = Object.values(
+      dumpProfiles().active.reconciliationExpenses ?? {},
+    ).map((expense) => expense.type);
+    expect(new Set(types)).toEqual(
+      new Set(["running-balance", "statement-balance"]),
+    );
+  });
+
   it("is deterministic so re-running upserts identical nodes (no duplicates)", () => {
     expect(dumpProfiles()).toEqual(dumpProfiles());
   });

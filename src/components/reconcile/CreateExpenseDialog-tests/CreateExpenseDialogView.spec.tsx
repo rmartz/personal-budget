@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
@@ -82,14 +83,18 @@ describe("CreateExpenseDialogView — type selection", () => {
   it("renders the statement type button", () => {
     render(<CreateExpenseDialogView {...baseProps} />);
     expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeStatementBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+      ),
     ).toBeDefined();
   });
 
   it("renders the running balance type button", () => {
     render(<CreateExpenseDialogView {...baseProps} />);
     expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+      ),
     ).toBeDefined();
   });
 
@@ -99,7 +104,9 @@ describe("CreateExpenseDialogView — type selection", () => {
       <CreateExpenseDialogView {...baseProps} onTypeChange={onTypeChange} />,
     );
     fireEvent.click(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+      ),
     );
     expect(onTypeChange).toHaveBeenCalledWith(
       ReconciliationExpenseType.RunningBalance,
@@ -116,7 +123,9 @@ describe("CreateExpenseDialogView — type selection", () => {
       />,
     );
     fireEvent.click(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeStatementBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+      ),
     );
     expect(onTypeChange).toHaveBeenCalledWith(
       ReconciliationExpenseType.StatementBalance,

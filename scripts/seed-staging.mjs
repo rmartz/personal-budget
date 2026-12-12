@@ -148,6 +148,11 @@ function buildProfiles() {
         },
       },
       reconciliationExpenses: {
+        "card-charges": {
+          name: "Card charges not yet billed",
+          type: "running-balance",
+          typicalAmount: 650,
+        },
         electric: {
           name: "Electric Bill",
           type: "statement-balance",
@@ -155,7 +160,7 @@ function buildProfiles() {
         },
         rent: {
           name: "Rent",
-          type: "running-balance",
+          type: "statement-balance",
           typicalAmount: 1800,
         },
       },

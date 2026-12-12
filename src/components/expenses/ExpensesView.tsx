@@ -5,6 +5,7 @@ import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation
 import { currencyFormatter } from "@/lib/formatters";
 
 import { EXPENSES_VIEW_COPY } from "./ExpensesView.copy";
+import { EXPENSE_TYPE_COPY } from "./ExpenseType.copy";
 
 export interface ExpensesViewProps {
   expenses: ReconciliationExpense[];
@@ -70,7 +71,7 @@ export function ExpensesView({
                 <span className="font-medium break-words">{expense.name}</span>
                 <span className="text-xs text-muted-foreground">
                   {EXPENSES_VIEW_COPY.expenseDetail(
-                    EXPENSES_VIEW_COPY.typeLabels[expense.type],
+                    EXPENSE_TYPE_COPY.labels[expense.type],
                     currencyFormatter.format(expense.typicalAmount),
                   )}
                 </span>
