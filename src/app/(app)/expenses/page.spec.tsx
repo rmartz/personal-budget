@@ -76,6 +76,16 @@ describe("ExpensesPage", () => {
     );
   });
 
+  it("shows the loading message while the expenses load", () => {
+    mocks.useReconciliationExpenses.mockReturnValue({
+      error: undefined,
+      isLoading: true,
+      reconciliationExpenses: [],
+    });
+    render(<ExpensesPage />);
+    expect(screen.getByText(EXPENSES_VIEW_COPY.loading)).toBeDefined();
+  });
+
   it("creates the entered expense for the signed-in user", async () => {
     render(<ExpensesPage />);
     clickButton(EXPENSES_VIEW_COPY.addExpenseButton);
@@ -87,11 +97,12 @@ describe("ExpensesPage", () => {
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
       { target: { value: "70" } },
     );
+    clickButton(CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance);
     clickButton(CREATE_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
         name: "Internet",
-        type: ReconciliationExpenseType.StatementBalance,
+        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 70,
       });
     });
