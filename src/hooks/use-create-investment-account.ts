@@ -1,15 +1,25 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { createInvestmentAccount } from "@/services/investment-accounts";
 
+/**
+ * Adds a holding, then waits for the Investments page's figures to refetch so
+ * the page never shows them stale.
+ *
+ * The schema requires `currentPercent`, but nothing displays it and users
+ * aren't asked for it, so a new holding stores 0 until #668 derives it from
+ * reconciliation snapshots.
+ */
 export function useCreateInvestmentAccount(uid: string) {
+  const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const createOne = async (
-    data: Omit<InvestmentAccount, "id">,
+    data: Omit<InvestmentAccount, "currentPercent" | "id">,
   ): Promise<InvestmentAccount> => {
     if (!uid) {
       throw new Error(
@@ -18,7 +28,14 @@ export function useCreateInvestmentAccount(uid: string) {
     }
     setIsSubmitting(true);
     try {
-      return await createInvestmentAccount(uid, data);
+      const created = await createInvestmentAccount(uid, {
+        ...data,
+        currentPercent: 0,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["investments-summary", uid],
+      });
+      return created;
     } finally {
       setIsSubmitting(false);
     }

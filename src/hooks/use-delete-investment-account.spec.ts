@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useDeleteInvestmentAccount } from "./use-delete-investment-account";
@@ -10,6 +12,11 @@ vi.mock("@/services/investment-accounts", () => ({
     mockDeleteInvestmentAccount(...args) as Promise<void>,
 }));
 
+function makeWrapper(queryClient = new QueryClient()) {
+  return ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -18,7 +25,9 @@ afterEach(() => {
 describe("useDeleteInvestmentAccount", () => {
   it("calls deleteInvestmentAccount with the id", async () => {
     mockDeleteInvestmentAccount.mockResolvedValue(undefined);
-    const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"));
+    const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     await act(async () => {
       await result.current.deleteOne("acct-1");
@@ -35,7 +44,9 @@ describe("useDeleteInvestmentAccount", () => {
       }),
     );
 
-    const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"));
+    const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     let deletePromise!: Promise<void>;
     act(() => {
@@ -53,7 +64,9 @@ describe("useDeleteInvestmentAccount", () => {
   });
 
   it("throws and resets isDeleting when uid is empty", async () => {
-    const { result } = renderHook(() => useDeleteInvestmentAccount(""));
+    const { result } = renderHook(() => useDeleteInvestmentAccount(""), {
+      wrapper: makeWrapper(),
+    });
 
     await expect(
       act(async () => {
@@ -64,5 +77,25 @@ describe("useDeleteInvestmentAccount", () => {
     );
 
     expect(result.current.isDeleting).toBe(false);
+  });
+});
+
+describe("useDeleteInvestmentAccount — investments summary", () => {
+  it("invalidates the user's summary after saving", async () => {
+    mockDeleteInvestmentAccount.mockResolvedValue(undefined);
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(["investments-summary", "uid-1", "2026-03"], {});
+    const { result } = renderHook(() => useDeleteInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(queryClient),
+    });
+
+    await act(async () => {
+      await result.current.deleteOne("acct-1");
+    });
+
+    expect(
+      queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
+        ?.isInvalidated,
+    ).toBe(true);
   });
 });

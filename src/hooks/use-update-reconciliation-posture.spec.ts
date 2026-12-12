@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -12,6 +14,11 @@ vi.mock("@/services/user-settings", () => ({
     mockUpdateUserSettings(...args) as Promise<void>,
 }));
 
+function makeWrapper(queryClient = new QueryClient()) {
+  return ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -21,8 +28,9 @@ describe("useUpdateReconciliationPosture", () => {
   describe("setPosture", () => {
     it("calls updateUserSettings with the provided posture", async () => {
       mockUpdateUserSettings.mockResolvedValue(undefined);
-      const { result } = renderHook(() =>
-        useUpdateReconciliationPosture("uid-1"),
+      const { result } = renderHook(
+        () => useUpdateReconciliationPosture("uid-1"),
+        { wrapper: makeWrapper() },
       );
 
       await act(async () => {
@@ -42,8 +50,9 @@ describe("useUpdateReconciliationPosture", () => {
         }),
       );
 
-      const { result } = renderHook(() =>
-        useUpdateReconciliationPosture("uid-1"),
+      const { result } = renderHook(
+        () => useUpdateReconciliationPosture("uid-1"),
+        { wrapper: makeWrapper() },
       );
 
       let setPosturePromise!: Promise<void>;
@@ -62,7 +71,9 @@ describe("useUpdateReconciliationPosture", () => {
     });
 
     it("throws an error when uid is empty", async () => {
-      const { result } = renderHook(() => useUpdateReconciliationPosture(""));
+      const { result } = renderHook(() => useUpdateReconciliationPosture(""), {
+        wrapper: makeWrapper(),
+      });
 
       await expect(
         act(async () => {
@@ -72,5 +83,28 @@ describe("useUpdateReconciliationPosture", () => {
 
       expect(mockUpdateUserSettings).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("useUpdateReconciliationPosture — investments summary", () => {
+  it("invalidates the user's summary after saving", async () => {
+    mockUpdateUserSettings.mockResolvedValue(undefined);
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(["investments-summary", "uid-1", "2026-03"], {});
+    const { result } = renderHook(
+      () => useUpdateReconciliationPosture("uid-1"),
+      {
+        wrapper: makeWrapper(queryClient),
+      },
+    );
+
+    await act(async () => {
+      await result.current.setPosture(Posture.Conservative);
+    });
+
+    expect(
+      queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
+        ?.isInvalidated,
+    ).toBe(true);
   });
 });
