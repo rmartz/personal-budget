@@ -1,4 +1,7 @@
+"use client";
+
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter } from "@/lib/formatters";
@@ -10,6 +13,8 @@ import { LEDGER_DETAIL_COPY } from "./copy";
 export interface LedgerSummaryCardsProps {
   ledger: Ledger | undefined;
   transactions: BudgetLedgerTransaction[];
+  /** The ledger or its transactions are still loading. */
+  isLoading?: boolean;
   /** Break the balance down into cash and investments. */
   showSplit?: boolean;
 }
@@ -17,6 +22,7 @@ export interface LedgerSummaryCardsProps {
 export function LedgerSummaryCards({
   ledger,
   transactions,
+  isLoading = false,
   showSplit = false,
 }: LedgerSummaryCardsProps) {
   const cashBalance = ledger?.cashBalance ?? 0;
@@ -39,7 +45,11 @@ export function LedgerSummaryCards({
     .filter((tx) => tx.type === BudgetLedgerTransactionType.Expense)
     .reduce((sum, tx) => sum + tx.amount, 0);
 
-  return (
+  // Until the ledger is known it may have a split, so one placeholder stands in
+  // for the whole row instead of guessing the number of cards.
+  return isLoading ? (
+    <Skeleton className="h-36 w-full rounded-xl" />
+  ) : (
     <div
       className={cn(
         "grid grid-cols-1 gap-4",

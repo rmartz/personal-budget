@@ -17,7 +17,10 @@ export function useCreateLedger(uid: string) {
       }
       return createLedger(data);
     },
-    onSuccess: (ledger) => {
+    onSuccess: async (ledger) => {
+      // A list request already under way may predate the new ledger, and on a
+      // first load invalidating would join it rather than start another.
+      await queryClient.cancelQueries({ queryKey: ["ledgers", uid] });
       // Add it to the cached list so its own page can show it before the
       // refetch lands.
       queryClient.setQueryData<Ledger[]>(["ledgers", uid], (ledgers) =>

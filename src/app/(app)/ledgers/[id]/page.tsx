@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
+import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
   EditTransactionDialog,
@@ -77,12 +78,6 @@ export default function LedgerDetailPage() {
         }),
       }
     : undefined;
-  const isLoading = authLoading || ledgersLoading || txLoading || goalsLoading;
-  // A failed ledgers refetch still leaves the cached ledger to show.
-  const hasError =
-    (ledgersError !== null && ledger === undefined) ||
-    txError !== undefined ||
-    goalsError !== undefined;
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);
@@ -118,8 +113,13 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
-        hasError={hasError}
-        isLoading={isLoading}
+        // A failed ledgers refetch still leaves the cached ledger to show.
+        ledgerState={toLoadState(
+          ledgersLoading,
+          ledgersError !== null && ledger === undefined,
+        )}
+        transactionsState={toLoadState(txLoading, txError !== undefined)}
+        goalsState={toLoadState(goalsLoading, goalsError !== undefined)}
         onSaveLedger={handleSaveLedger}
         onAddExpense={() => {
           setExpenseDialogOpen(true);

@@ -8,6 +8,7 @@ import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
 
 import { useCreateLedger } from "./use-create-ledger";
+import { useLedgers } from "./use-ledgers";
 
 afterEach(() => {
   cleanup();
@@ -73,6 +74,29 @@ describe("useCreateLedger", () => {
       existing,
       created,
     ]);
+  });
+
+  it("does not keep a first load that predates the new ledger", async () => {
+    const created = makeLedger({ id: "new" });
+    vi.spyOn(ledgersService, "createLedger").mockResolvedValue(created);
+    const firstLoad = Promise.withResolvers<Ledger[]>();
+    vi.spyOn(ledgersService, "getLedgers")
+      .mockReturnValueOnce(firstLoad.promise)
+      .mockResolvedValue([created]);
+
+    const { result } = renderHook(
+      () => ({
+        create: useCreateLedger("uid-123"),
+        list: useLedgers("uid-123"),
+      }),
+      { wrapper: makeWrapper() },
+    );
+    await result.current.create.mutateAsync({ name: "Groceries" });
+    firstLoad.resolve([]);
+
+    await waitFor(() => {
+      expect(result.current.list.ledgers).toEqual([created]);
+    });
   });
 
   it("leaves a list that was never loaded unloaded", async () => {

@@ -1,76 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
-import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import type { Ledger } from "@/lib/types";
-
-import { LEDGER_DETAIL_COPY } from "./copy";
-import { LedgerDetailView } from "./LedgerDetailView";
+import { LEDGER_DETAIL_COPY } from "../copy";
+import { LedgerDetailView } from "../LedgerDetailView";
+import { baseProps, makeGoal, makeLedger, makeSimpleLedger } from "./fixtures";
 
 afterEach(cleanup);
 
-function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
-  return {
-    id: "ledger-1",
-    name: "Test Ledger",
-    cashBalance: 500,
-    investmentBalance: 200,
-    cashCap: 1000,
-    goalsCount: 0,
-    ...overrides,
-  };
-}
-
-/** A ledger with neither a cash cap nor an investment balance. */
-function makeSimpleLedger(overrides: Partial<Ledger> = {}): Ledger {
-  return makeLedger({ cashCap: undefined, investmentBalance: 0, ...overrides });
-}
-
-function makeTransaction(): BudgetLedgerTransaction {
-  return {
-    id: "tx-1",
-    ledgerId: "ledger-1",
-    date: new Date(2026, 4, 10),
-    description: "Paycheck",
-    amount: 300,
-    type: BudgetLedgerTransactionType.Deposit,
-  };
-}
-
-function makeGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
-  return {
-    id: "goal-1",
-    ledgerId: "ledger-1",
-    name: "Emergency Fund",
-    targetAmount: 5000,
-    fundedAmount: 1000,
-    priority: 1,
-    ...overrides,
-  };
-}
-
-const baseProps = {
-  transactions: [],
-  savingsGoals: [],
-  isLoading: false,
-  onSaveLedger: vi.fn().mockResolvedValue(undefined),
-  onAddExpense: vi.fn(),
-  onAddDeposit: vi.fn(),
-  onAddGoal: vi.fn(),
-  onDeleteTransaction: vi.fn(),
-  onEditTransaction: vi.fn(),
-  onDeleteGoal: vi.fn(),
-  onEditGoal: vi.fn().mockResolvedValue(undefined),
-  onReorderGoal: vi.fn().mockResolvedValue(undefined),
-};
-
-describe("LedgerDetailView", () => {
+describe("LedgerDetailView — content", () => {
   describe("breadcrumb", () => {
     it("renders a link back to /ledgers", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
@@ -217,105 +154,6 @@ describe("LedgerDetailView", () => {
       expect(
         screen.getByText(LEDGER_DETAIL_COPY.splitSectionTitle),
       ).toBeDefined();
-    });
-  });
-
-  describe("next steps", () => {
-    const nextSteps = () =>
-      screen.queryByText(LEDGER_DETAIL_COPY.nextStepsTitle);
-    const noTransactions = () =>
-      screen.queryByText(LEDGER_TRANSACTION_LIST_COPY.emptyStateMessage);
-    const noGoals = () =>
-      screen.queryByText(SAVINGS_GOAL_LIST_COPY.emptyStateMessage);
-
-    it("are shown for an empty ledger", () => {
-      render(<LedgerDetailView {...baseProps} ledger={makeSimpleLedger()} />);
-      expect(nextSteps()).not.toBeNull();
-    });
-
-    it("are not shown once the ledger has a goal", () => {
-      render(
-        <LedgerDetailView
-          {...baseProps}
-          ledger={makeSimpleLedger()}
-          savingsGoals={[makeGoal()]}
-        />,
-      );
-      expect(nextSteps()).toBeNull();
-    });
-
-    it("are not shown once the ledger has a transaction", () => {
-      render(
-        <LedgerDetailView
-          {...baseProps}
-          ledger={makeSimpleLedger()}
-          transactions={[makeTransaction()]}
-        />,
-      );
-      expect(nextSteps()).toBeNull();
-    });
-
-    it("leave an empty ledger with a cash cap as it was", () => {
-      render(
-        <LedgerDetailView
-          {...baseProps}
-          ledger={makeSimpleLedger({ cashCap: 500 })}
-        />,
-      );
-      expect([nextSteps(), noTransactions() === null]).toEqual([null, false]);
-    });
-
-    it("show no empty guidance while loading", () => {
-      render(
-        <LedgerDetailView
-          {...baseProps}
-          ledger={makeSimpleLedger()}
-          isLoading={true}
-        />,
-      );
-      expect([nextSteps(), noTransactions(), noGoals()]).toEqual([
-        null,
-        null,
-        null,
-      ]);
-    });
-
-    it("show no empty guidance when loading failed", () => {
-      render(
-        <LedgerDetailView
-          {...baseProps}
-          ledger={makeSimpleLedger()}
-          hasError={true}
-        />,
-      );
-      expect([nextSteps(), noTransactions(), noGoals()]).toEqual([
-        null,
-        null,
-        null,
-      ]);
-    });
-  });
-
-  describe("load error", () => {
-    it("is announced", () => {
-      render(
-        <LedgerDetailView {...baseProps} ledger={undefined} hasError={true} />,
-      );
-      expect(screen.getByRole("alert").textContent).toBe(
-        LEDGER_DETAIL_COPY.loadError,
-      );
-    });
-
-    it("keeps the data that did load", () => {
-      render(
-        <LedgerDetailView
-          {...baseProps}
-          ledger={makeSimpleLedger()}
-          savingsGoals={[makeGoal({ name: "Emergency Fund" })]}
-          hasError={true}
-        />,
-      );
-      expect(screen.getByText("Emergency Fund")).toBeDefined();
     });
   });
 });

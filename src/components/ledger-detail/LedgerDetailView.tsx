@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
@@ -16,15 +17,15 @@ import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { LEDGER_DETAIL_COPY } from "./copy";
 import { LedgerNextSteps } from "./LedgerNextSteps";
 import { LedgerSummaryCards } from "./LedgerSummaryCards";
+import type { LoadState } from "./load-state";
 
 export interface LedgerDetailViewProps {
   ledger: Ledger | undefined;
   transactions: BudgetLedgerTransaction[];
   savingsGoals: BudgetLedgerSavingsGoal[];
-  /** The ledger, its transactions or its goals failed to load. */
-  hasError?: boolean;
-  /** The ledger, its transactions or its goals are still loading. */
-  isLoading: boolean;
+  ledgerState: LoadState;
+  transactionsState: LoadState;
+  goalsState: LoadState;
   onSaveLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
   onAddExpense: () => void;
   onAddDeposit: () => void;
@@ -43,8 +44,9 @@ export function LedgerDetailView({
   ledger,
   transactions,
   savingsGoals,
-  hasError = false,
-  isLoading,
+  ledgerState,
+  transactionsState,
+  goalsState,
   onSaveLedger,
   onAddExpense,
   onAddDeposit,
@@ -55,15 +57,29 @@ export function LedgerDetailView({
   onEditGoal,
   onReorderGoal,
 }: LedgerDetailViewProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // A dialog returns focus to whatever had it when it opened. Saving a next step
+  // removes the next steps, so start from the heading, which stays.
+  const fromNextSteps = (openDialog: () => void) => () => {
+    headingRef.current?.focus();
+    openDialog();
+  };
+
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
+  const states = [ledgerState, transactionsState, goalsState];
+  const hasError = states.includes("error");
   const isEmpty = transactions.length === 0 && savingsGoals.length === 0;
   // A ledger with a split keeps its usual layout even when it is empty.
   const showNextSteps =
-    ledger !== undefined && isEmpty && !showSplit && !isLoading && !hasError;
+    ledger !== undefined &&
+    isEmpty &&
+    !showSplit &&
+    states.every((state) => state === "ready");
   // After a failed load an empty list may just be missing, so leave it out
   // rather than say there is nothing in it.
-  const showTransactions = !hasError || transactions.length > 0;
-  const showGoals = !hasError || savingsGoals.length > 0;
+  const showTransactions =
+    transactionsState !== "error" || transactions.length > 0;
+  const showGoals = goalsState !== "error" || savingsGoals.length > 0;
 
   const capPart =
     ledger?.cashCap !== undefined
@@ -73,6 +89,8 @@ export function LedgerDetailView({
   const summaryLine = showSplit
     ? LEDGER_DETAIL_COPY.headerSummary(capPart, goalsPart)
     : goalsPart;
+  const isSummaryLoading =
+    ledgerState === "loading" || goalsState === "loading";
 
   return (
     <div className="flex flex-col gap-6 px-4 py-8">
@@ -88,10 +106,23 @@ export function LedgerDetailView({
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl font-semibold tracking-tight outline-none"
+          >
             {ledger?.name ?? ""}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{summaryLine}</p>
+          {isSummaryLoading ? (
+            <Skeleton className="mt-1 h-5 w-40" />
+          ) : (
+            ledgerState === "ready" &&
+            showGoals && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {summaryLine}
+              </p>
+            )
+          )}
         </div>
         <div className="flex items-center gap-2">
           {ledger !== undefined && (
@@ -111,11 +142,16 @@ export function LedgerDetailView({
         </div>
       </div>
 
-      <LedgerSummaryCards
-        ledger={ledger}
-        transactions={transactions}
-        showSplit={showSplit}
-      />
+      {ledgerState !== "error" && showTransactions && (
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={transactions}
+          isLoading={
+            ledgerState === "loading" || transactionsState === "loading"
+          }
+          showSplit={showSplit}
+        />
+      )}
 
       {hasError && (
         <p role="alert" className="text-sm text-destructive">
@@ -125,9 +161,9 @@ export function LedgerDetailView({
 
       {showNextSteps ? (
         <LedgerNextSteps
-          onAddDeposit={onAddDeposit}
-          onAddExpense={onAddExpense}
-          onAddGoal={onAddGoal}
+          onAddDeposit={fromNextSteps(onAddDeposit)}
+          onAddExpense={fromNextSteps(onAddExpense)}
+          onAddGoal={fromNextSteps(onAddGoal)}
         />
       ) : (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_360px]">
@@ -135,7 +171,7 @@ export function LedgerDetailView({
             <LedgerTransactionListView
               ledgerName={ledger?.name ?? ""}
               transactions={transactions}
-              isLoading={isLoading}
+              isLoading={transactionsState === "loading"}
               onAddExpense={onAddExpense}
               onAddDeposit={onAddDeposit}
               onDeleteTransaction={onDeleteTransaction}
@@ -143,28 +179,28 @@ export function LedgerDetailView({
             />
           )}
 
-          {showGoals && (
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold tracking-tight">
-                  {LEDGER_DETAIL_COPY.goalsSectionTitle}
-                </h2>
-                <Button variant="outline" size="sm" onClick={onAddGoal}>
-                  {LEDGER_DETAIL_COPY.addGoalButton}
-                </Button>
-              </div>
-              {isLoading ? (
-                <Skeleton className="h-24 w-full" />
-              ) : (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold tracking-tight">
+                {LEDGER_DETAIL_COPY.goalsSectionTitle}
+              </h2>
+              <Button variant="outline" size="sm" onClick={onAddGoal}>
+                {LEDGER_DETAIL_COPY.addGoalButton}
+              </Button>
+            </div>
+            {goalsState === "loading" ? (
+              <Skeleton className="h-24 w-full" />
+            ) : (
+              showGoals && (
                 <SavingsGoalListView
                   goals={savingsGoals}
                   onDelete={onDeleteGoal}
                   onEdit={onEditGoal}
                   onReorder={onReorderGoal}
                 />
-              )}
-            </div>
-          )}
+              )
+            )}
+          </div>
         </div>
       )}
     </div>
