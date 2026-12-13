@@ -24,7 +24,10 @@ export function useCreateLedger(uid: string) {
       // Add it to the cached list so its own page can show it before the
       // refetch lands.
       queryClient.setQueryData<Ledger[]>(["ledgers", uid], (ledgers) =>
-        ledgers ? [...ledgers, ledger] : undefined,
+        // A refetch that finished first may already include it.
+        ledgers
+          ? [...ledgers.filter(({ id }) => id !== ledger.id), ledger]
+          : undefined,
       );
       void queryClient.invalidateQueries({ queryKey: ["ledgers", uid] });
     },

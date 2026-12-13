@@ -76,6 +76,20 @@ describe("useCreateLedger", () => {
     ]);
   });
 
+  it("does not add the new ledger twice when the list already has it", async () => {
+    const created = makeLedger({ id: "new" });
+    vi.spyOn(ledgersService, "createLedger").mockResolvedValue(created);
+    const queryClient = makeQueryClient();
+    queryClient.setQueryData(["ledgers", "uid-123"], [created]);
+
+    const { result } = renderHook(() => useCreateLedger("uid-123"), {
+      wrapper: makeWrapper(queryClient),
+    });
+    await result.current.mutateAsync({ name: "Groceries" });
+
+    expect(queryClient.getQueryData(["ledgers", "uid-123"])).toEqual([created]);
+  });
+
   it("does not keep a first load that predates the new ledger", async () => {
     const created = makeLedger({ id: "new" });
     vi.spyOn(ledgersService, "createLedger").mockResolvedValue(created);

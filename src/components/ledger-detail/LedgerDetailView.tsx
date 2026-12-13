@@ -60,9 +60,8 @@ export function LedgerDetailView({
   const headingRef = useRef<HTMLHeadingElement>(null);
   // A dialog returns focus to whatever had it when it opened. Saving a next step
   // removes the next steps, so start from the heading, which stays.
-  const fromNextSteps = (openDialog: () => void) => () => {
-    headingRef.current?.focus();
-    openDialog();
+  const focusHeading = () => {
+    headingRef.current?.focus({ preventScroll: true });
   };
 
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
@@ -75,6 +74,10 @@ export function LedgerDetailView({
     isEmpty &&
     !showSplit &&
     states.every((state) => state === "ready");
+  // The reads finish in any order. Until the last one does, a list that loaded
+  // empty may still give way to the next steps, so don't call it empty yet.
+  const mayShowNextSteps =
+    isEmpty && !showSplit && !hasError && states.includes("loading");
   // After a failed load an empty list may just be missing, so leave it out
   // rather than say there is nothing in it.
   const showTransactions =
@@ -83,7 +86,9 @@ export function LedgerDetailView({
 
   const capPart =
     ledger?.cashCap !== undefined
-      ? `Cash cap ${currencyFormatter.format(ledger.cashCap)}`
+      ? LEDGER_DETAIL_COPY.headerCashCap(
+          currencyFormatter.format(ledger.cashCap),
+        )
       : LEDGER_DETAIL_COPY.headerNoCashCap;
   const goalsPart = LEDGER_DETAIL_COPY.headerGoals(savingsGoals.length);
   const summaryLine = showSplit
@@ -161,9 +166,18 @@ export function LedgerDetailView({
 
       {showNextSteps ? (
         <LedgerNextSteps
-          onAddDeposit={fromNextSteps(onAddDeposit)}
-          onAddExpense={fromNextSteps(onAddExpense)}
-          onAddGoal={fromNextSteps(onAddGoal)}
+          onAddDeposit={() => {
+            focusHeading();
+            onAddDeposit();
+          }}
+          onAddExpense={() => {
+            focusHeading();
+            onAddExpense();
+          }}
+          onAddGoal={() => {
+            focusHeading();
+            onAddGoal();
+          }}
         />
       ) : (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_360px]">
@@ -171,7 +185,7 @@ export function LedgerDetailView({
             <LedgerTransactionListView
               ledgerName={ledger?.name ?? ""}
               transactions={transactions}
-              isLoading={transactionsState === "loading"}
+              isLoading={transactionsState === "loading" || mayShowNextSteps}
               onAddExpense={onAddExpense}
               onAddDeposit={onAddDeposit}
               onDeleteTransaction={onDeleteTransaction}
@@ -188,7 +202,7 @@ export function LedgerDetailView({
                 {LEDGER_DETAIL_COPY.addGoalButton}
               </Button>
             </div>
-            {goalsState === "loading" ? (
+            {goalsState === "loading" || mayShowNextSteps ? (
               <Skeleton className="h-24 w-full" />
             ) : (
               showGoals && (

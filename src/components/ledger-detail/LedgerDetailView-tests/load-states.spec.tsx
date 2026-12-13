@@ -115,7 +115,20 @@ describe("LedgerDetailView — next steps and load states", () => {
           ledgerState="loading"
         />,
       );
-      expect(screen.queryByText(/\$0\.00|active goal/)).toBeNull();
+      expect(screen.queryByText(/\$0\.00/)).toBeNull();
+    });
+
+    it("shows no goal count before the ledger is known", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={undefined}
+          ledgerState="loading"
+        />,
+      );
+      expect(
+        screen.queryByText(LEDGER_DETAIL_COPY.headerGoals(0), { exact: false }),
+      ).toBeNull();
     });
 
     it("does not say there are no goals while they load", () => {
@@ -124,6 +137,28 @@ describe("LedgerDetailView — next steps and load states", () => {
           {...baseProps}
           ledger={makeLedger()}
           goalsState="loading"
+        />,
+      );
+      expect(noGoals()).toBeNull();
+    });
+
+    it("does not say an empty ledger has no transactions while goals load", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeSimpleLedger()}
+          goalsState="loading"
+        />,
+      );
+      expect(noTransactions()).toBeNull();
+    });
+
+    it("does not say an empty ledger has no goals while transactions load", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeSimpleLedger()}
+          transactionsState="loading"
         />,
       );
       expect(noGoals()).toBeNull();
@@ -199,7 +234,9 @@ describe("LedgerDetailView — next steps and load states", () => {
           goalsState="error"
         />,
       );
-      expect(screen.queryByText(/active goal/)).toBeNull();
+      expect(
+        screen.queryByText(LEDGER_DETAIL_COPY.headerGoals(0), { exact: false }),
+      ).toBeNull();
     });
 
     it("keeps the goals section usable when only transactions failed", () => {

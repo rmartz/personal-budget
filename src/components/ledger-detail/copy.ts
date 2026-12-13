@@ -4,6 +4,7 @@ export const LEDGER_DETAIL_COPY = {
   addGoalButton: "+ Goal",
   breadcrumbParent: "Ledgers",
   goalsSectionTitle: "Goals in this ledger",
+  headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
     `${String(count)} active ${count === 1 ? "goal" : "goals"}`,
   headerNoCashCap: "No cash cap",
