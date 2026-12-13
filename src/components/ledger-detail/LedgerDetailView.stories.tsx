@@ -98,6 +98,34 @@ export const EmptyState: Story = {
   },
 };
 
+export const WithoutSplit: Story = {
+  args: {
+    ledger: { ...mockLedger, cashCap: undefined, investmentBalance: 0 },
+  },
+};
+
+export const NewLedger: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 0,
+      investmentBalance: 0,
+    },
+    transactions: [],
+    savingsGoals: [],
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    ledger: undefined,
+    transactions: [],
+    savingsGoals: [],
+    hasError: true,
+  },
+};
+
 export const Loading: Story = {
   args: {
     isLoading: true,

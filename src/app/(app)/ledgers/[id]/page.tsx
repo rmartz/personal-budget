@@ -35,14 +35,26 @@ export default function LedgerDetailPage() {
   const uid = user?.uid ?? "";
   const queryClient = useQueryClient();
 
-  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
-  const { transactions, isLoading: txLoading } = useTransactions(uid, id);
+  const {
+    ledgers,
+    isLoading: ledgersLoading,
+    error: ledgersError,
+  } = useLedgers(uid);
+  const {
+    transactions,
+    isLoading: txLoading,
+    error: txError,
+  } = useTransactions(uid, id);
   const { addExpense, isSubmitting: isExpenseSubmitting } =
     useCreateTransaction(uid, id);
   const { mutateAsync: createDeposit, isPending: isDepositPending } =
     useCreateDeposit(uid, id);
   const { mutate: deleteTransaction } = useDeleteTransaction(uid, id);
-  const { savingsGoals } = useSavingsGoals(uid, id);
+  const {
+    savingsGoals,
+    isLoading: goalsLoading,
+    error: goalsError,
+  } = useSavingsGoals(uid, id);
   const { editGoal, reorderGoal } = useUpdateSavingsGoal(uid, id);
   const { mutate: deleteGoal } = useDeleteSavingsGoal(uid, id);
   const { mutateAsync: updateTransaction, isPending: isUpdatePending } =
@@ -65,7 +77,12 @@ export default function LedgerDetailPage() {
         }),
       }
     : undefined;
-  const isLoading = authLoading || ledgersLoading || txLoading;
+  const isLoading = authLoading || ledgersLoading || txLoading || goalsLoading;
+  // A failed ledgers refetch still leaves the cached ledger to show.
+  const hasError =
+    (ledgersError !== null && ledger === undefined) ||
+    txError !== undefined ||
+    goalsError !== undefined;
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);
@@ -101,6 +118,7 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
+        hasError={hasError}
         isLoading={isLoading}
         onSaveLedger={handleSaveLedger}
         onAddExpense={() => {
