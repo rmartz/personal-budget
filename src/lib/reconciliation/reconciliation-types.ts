@@ -67,7 +67,7 @@ export interface ReconciliationResult {
   recommendedInvestment: number;
   tierTargets: TierTargets;
   tierTransfers: TierTransfer[];
-  /** Long-term cash left after ledger earmarks; zero when there is a gap. */
+  /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
   unallocatedCash: number;
 }
 

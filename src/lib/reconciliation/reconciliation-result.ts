@@ -15,7 +15,7 @@ import type {
   ReconciliationInputs,
   ReconciliationOutcome,
 } from "./reconciliation-types";
-import { calculateTierTargets } from "./tier-targets";
+import { calculateLongTermMinimum, calculateTierTargets } from "./tier-targets";
 import {
   calculateTierTransfers,
   type TierCurrentBalances,
@@ -130,6 +130,7 @@ export function calculateReconciliation(
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
   const availableCash = totalCash - recommendedInvestment;
   const ledgerCash = inputs.ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
+  const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);
   const tierTargets = calculateTierTargets({
     accounts,
     expenseAmounts: inputs.expenseAmounts,
@@ -137,12 +138,12 @@ export function calculateReconciliation(
       ...inputs.expenses,
       ...cardExpenses(inputs.cards, inputs.cardBalances),
     ],
-    ledgerCash,
+    longTermMinimum,
     totalCash: availableCash,
   });
   const cashGap = calculateCashGap({
     availableCash,
-    ledgerCash,
+    longTermMinimum,
     reserveTarget: tierTargets.reserve,
     shortTermTarget: tierTargets.shortTerm,
   });
@@ -176,7 +177,7 @@ export function calculateReconciliation(
         recommendedInvestment,
         targets: tierTargets,
       }),
-      unallocatedCash: cashGap > 0 ? 0 : tierTargets.longTerm - ledgerCash,
+      unallocatedCash: tierTargets.longTerm - longTermMinimum,
     },
   };
 }

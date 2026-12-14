@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 import { makeReconciliationResult } from "./fixtures";
+import { resultOf } from "./reconciliation-result-tests/fixtures";
+import { sameResult } from "./save-reconciliation";
 import { withCashGap } from "./saved-result";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
@@ -43,8 +45,34 @@ describe("withCashGap", () => {
     ).toMatchObject({ cashGap: 200, tierTargets: { longTerm: 500 } });
   });
 
-  it("keeps the saved figures of a month with enough cash", () => {
-    const saved = makeReconciliationResult();
-    expect(withCashGap(saved)).toEqual(saved);
+  it("matches today's result for the same balances when there is enough cash", () => {
+    // Saved when a reserve surplus went through long-term, unrounded.
+    const current = resultOf({
+      accountBalances: { checking: 1000.1, mm: 500, savings: 4000 },
+    });
+    const saved = {
+      ...current,
+      tierTransfers: [
+        { amount: 1599.9, from: LongTerm, to: ShortTerm },
+        { amount: 2000, from: Reserve, to: LongTerm },
+      ],
+    };
+    expect(sameResult(withCashGap(saved), current)).toBe(true);
+  });
+
+  it("limits transfers to the cash the saved buy left", () => {
+    expect(
+      withCashGap(
+        makeReconciliationResult({
+          cashBalances: { longTerm: 1000, reserve: 0, shortTerm: 1000 },
+          ledgerCash: 0,
+          recommendedInvestment: 600,
+          tierTargets: { longTerm: -4610, reserve: 4010, shortTerm: 2000 },
+        }),
+      ),
+    ).toMatchObject({
+      cashGap: 4610,
+      tierTransfers: [{ amount: 400, from: LongTerm, to: ShortTerm }],
+    });
   });
 });
