@@ -64,7 +64,7 @@ export function EditAccountDialogView({
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup>
+        <DialogPopup className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogTitle>{EDIT_ACCOUNT_DIALOG_COPY.title}</DialogTitle>
           <form
             noValidate
