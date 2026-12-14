@@ -1,4 +1,3 @@
-import type { QueryClient } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,12 +13,13 @@ import {
 import {
   checkingInput,
   enterChecking,
+  opened,
+  openMonth,
   reconciliationState,
-  renderPage,
+  refreshTo,
   rent,
-  result,
   saveButton,
-  savedMonth,
+  savedElsewhere,
 } from "./fixtures";
 
 const mockUseReconciliation = vi.fn();
@@ -44,13 +44,6 @@ vi.mock("@/services/reconciliations", () => ({
   saveReconciliation: vi.fn(),
 }));
 
-const opened: Reconciliation = { ...savedMonth, expenseAmounts: {}, result };
-const savedElsewhere: Reconciliation = {
-  ...opened,
-  accountBalances: { a1: 6200 },
-  savedAt: new Date(opened.savedAt.getTime() + 60_000),
-};
-
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue(reconciliationState(true));
   vi.mocked(getReconciliation).mockResolvedValue(opened);
@@ -60,18 +53,6 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
-
-async function openMonth(): Promise<QueryClient> {
-  const queryClient = renderPage();
-  await waitFor(checkingInput);
-  return queryClient;
-}
-
-/** Refreshes the saved month, as returning to the tab does. */
-async function refreshTo(queryClient: QueryClient, saved: Reconciliation) {
-  vi.mocked(getReconciliation).mockResolvedValue(saved);
-  await queryClient.refetchQueries({ queryKey: ["reconciliation"] });
-}
 
 function choose(name: string) {
   return screen.findByRole("button", { name });
@@ -105,6 +86,12 @@ describe("ReconcilePage — a month saved elsewhere after an edit here", () => {
     await editThenRefresh();
     await screen.findByText(COPY.heading);
     expect(checkingInput().value).toBe("5500");
+  });
+
+  it("can't be edited before choosing", async () => {
+    await editThenRefresh();
+    await screen.findByText(COPY.heading);
+    expect(checkingInput().closest("fieldset")?.disabled).toBe(true);
   });
 
   it("can't be saved before choosing", async () => {
@@ -183,11 +170,10 @@ describe("ReconcilePage — a month saved elsewhere after an edit here", () => {
     expect(await screen.findByDisplayValue("400")).toBeDefined();
   });
 
-  it("keeps asking while a typed number passes through the original", async () => {
+  it("can be edited again after choosing", async () => {
     await editThenRefresh();
-    await screen.findByText(COPY.heading);
-    enterChecking("5000");
-    expect(screen.getByText(COPY.heading)).toBeDefined();
+    fireEvent.click(await choose(COPY.actionKeepEdits));
+    expect(checkingInput().closest("fieldset")?.disabled).toBe(false);
   });
 });
 

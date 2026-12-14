@@ -8,6 +8,7 @@ import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 
 import { editedValues } from "./edited-values";
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 function makeExpense(
@@ -68,7 +69,7 @@ describe("editedValues", () => {
     [
       "the amount already invested",
       { alreadyInvestedThisMonth: 55 },
-      [COPY.alreadyInvested, 55, 11],
+      [RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel, 55, 11],
     ],
     ["a cleared value", { accountBalances: {} }, ["Checking", undefined, 10]],
   ])("lists %s", (_name, entries, expected) => {

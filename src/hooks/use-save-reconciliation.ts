@@ -49,7 +49,7 @@ export function useSaveReconciliation(uid: string, month: string) {
       } catch (error) {
         // The save can be stored although its response was lost, and trying
         // again is then refused as out of date. So check before calling it
-        // failed, and show the page whatever is saved now.
+        // failed: a stored one then updates the other pages like any save.
         const current = await loadCurrentCopy(month);
         if (
           current?.saved !== undefined &&

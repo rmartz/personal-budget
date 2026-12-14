@@ -101,6 +101,7 @@ export function ReconcileView({
   savedResultDifference,
 }: ReconcileViewProps) {
   const instanceId = useId();
+  const inputsHeadingId = `${instanceId}-inputs`;
   const monthLabelId = `${instanceId}-month`;
   const cashAccounts = accounts.filter((a) => CASH_TIERS.has(a.tier));
   // Investment-tier accounts are retired in favour of holdings (#663).
@@ -178,7 +179,7 @@ export function ReconcileView({
       {!isLoading && !hasError && (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <section className="space-y-6">
-            <h2 className="text-lg font-semibold">
+            <h2 id={inputsHeadingId} className="text-lg font-semibold">
               {RECONCILE_VIEW_COPY.inputsHeading}
             </h2>
             {hasInvestmentTierAccounts && (
@@ -186,30 +187,37 @@ export function ReconcileView({
                 {RECONCILE_VIEW_COPY.investmentTierNote}
               </p>
             )}
-            <ReconcileBalanceInputsView
-              accountBalances={accountBalances}
-              accounts={cashAccounts}
-              expenseAmounts={expenseAmounts}
-              expenses={expenses}
-              onAccountBalanceChange={onAccountBalanceChange}
-              onEditExpense={onEditExpense}
-              onExpenseAmountChange={onExpenseAmountChange}
-              savedExpenseAmounts={savedExpenseAmounts}
-            />
-            {cards.length > 0 && (
-              <ReconcileCardInputsView
-                cardBalances={cardBalances}
-                cards={cards}
-                onCardBalancesChange={onCardBalancesChange}
+            {/* While the user chooses which values to keep, they can't change. */}
+            <fieldset
+              aria-labelledby={inputsHeadingId}
+              className="min-w-0 space-y-6"
+              disabled={saveBar.savedElsewhere !== undefined}
+            >
+              <ReconcileBalanceInputsView
+                accountBalances={accountBalances}
+                accounts={cashAccounts}
+                expenseAmounts={expenseAmounts}
+                expenses={expenses}
+                onAccountBalanceChange={onAccountBalanceChange}
+                onEditExpense={onEditExpense}
+                onExpenseAmountChange={onExpenseAmountChange}
+                savedExpenseAmounts={savedExpenseAmounts}
               />
-            )}
-            <ReconcileInvestmentInputsView
-              alreadyInvested={alreadyInvested}
-              holdingBalances={holdingBalances}
-              holdings={holdings}
-              onAlreadyInvestedChange={onAlreadyInvestedChange}
-              onHoldingBalanceChange={onHoldingBalanceChange}
-            />
+              {cards.length > 0 && (
+                <ReconcileCardInputsView
+                  cardBalances={cardBalances}
+                  cards={cards}
+                  onCardBalancesChange={onCardBalancesChange}
+                />
+              )}
+              <ReconcileInvestmentInputsView
+                alreadyInvested={alreadyInvested}
+                holdingBalances={holdingBalances}
+                holdings={holdings}
+                onAlreadyInvestedChange={onAlreadyInvestedChange}
+                onHoldingBalanceChange={onHoldingBalanceChange}
+              />
+            </fieldset>
             <ReconcileSaveBarView {...saveBar} />
           </section>
 

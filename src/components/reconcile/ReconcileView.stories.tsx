@@ -155,6 +155,30 @@ export const SavedResultCanBeUpdated: Story = {
   },
 };
 
+export const SavedElsewhere: Story = {
+  args: {
+    ...Complete.args,
+    saveBar: {
+      hasUnsavedChanges: true,
+      isComplete: true,
+      onSave: () => undefined,
+      savedAt: new Date("2026-05-31T18:00:00.000Z"),
+      savedElsewhere: {
+        changes: [
+          {
+            entered: 5500,
+            id: "account-a1",
+            label: "Checking",
+            saved: 6200,
+          },
+        ],
+        onKeepEdits: () => undefined,
+        onUseSaved: () => undefined,
+      },
+    },
+  },
+};
+
 export const Loading: Story = {
   args: { ...MissingInputs.args, isLoading: true },
 };

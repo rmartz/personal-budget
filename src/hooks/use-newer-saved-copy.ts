@@ -1,20 +1,18 @@
 "use client";
 
-import { useState } from "react";
-
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 
 export interface NewerSavedCopyOptions {
   continueFromSaved: () => void;
   /** A value was edited and differs from the one in `saved`. */
   hasEdits: boolean;
+  /** `saved` is one this page saved, even if that seemed to fail. */
+  isOwnSave: boolean;
   /** The month's entries are loaded and no save of it is running. */
   isReady: boolean;
   /** What this page last saved for the month, if anything. */
   lastSaved: Reconciliation | undefined;
   loadSaved: () => void;
-  /** Identifies the user and month. */
-  monthKey: string;
   saved: Reconciliation | undefined;
   /** The saved copy the entries were last loaded from or saved as. */
   startedFrom: Reconciliation | undefined;
@@ -31,33 +29,23 @@ function isSameSave(
  * Handles a month being saved again after /reconcile loaded it. After this
  * page's own save, the entries carry on from the new copy. A copy saved
  * elsewhere replaces them, unless that would drop an edit. Then this returns
- * `true`, until the user chooses which values to keep.
+ * `true`: the page has to ask which values to keep, and hold them until then.
  */
 export function useNewerSavedCopy({
   continueFromSaved,
   hasEdits,
+  isOwnSave,
   isReady,
   lastSaved,
   loadSaved,
-  monthKey,
   saved,
   startedFrom,
 }: NewerSavedCopyOptions): boolean {
-  // What the user was last asked about. Once asked, only their choice settles
-  // it: a half-typed number can match either copy by chance.
-  const [askedKey, setAskedKey] = useState<string>();
-  const key = `${monthKey}:${startedFrom?.savedAt.toISOString() ?? ""}`;
-  const hasNewerCopy = isReady && !isSameSave(saved, startedFrom);
-
-  if (hasNewerCopy && askedKey !== key) {
-    if (lastSaved !== undefined && isSameSave(saved, lastSaved)) {
-      continueFromSaved();
-    } else if (hasEdits) {
-      setAskedKey(key);
-    } else {
-      loadSaved();
-    }
+  if (!isReady || isSameSave(saved, startedFrom)) return false;
+  if (isOwnSave || (lastSaved !== undefined && isSameSave(saved, lastSaved))) {
+    continueFromSaved();
+    return false;
   }
-
-  return hasNewerCopy && askedKey === key;
+  if (!hasEdits) loadSaved();
+  return hasEdits;
 }

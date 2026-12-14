@@ -1,9 +1,7 @@
-import type { QueryClient } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import {
   getReconciliation,
   ReconciliationConflictError,
@@ -13,11 +11,12 @@ import {
 import {
   checkingInput,
   enterChecking,
+  opened,
+  openMonth,
   reconciliationState,
-  renderPage,
-  result,
+  refreshTo,
   saveButton,
-  savedMonth,
+  savedElsewhere,
 } from "./fixtures";
 
 const mockUseReconciliation = vi.fn();
@@ -42,13 +41,6 @@ vi.mock("@/services/reconciliations", () => ({
   saveReconciliation: vi.fn(),
 }));
 
-const opened: Reconciliation = { ...savedMonth, expenseAmounts: {}, result };
-const savedElsewhere: Reconciliation = {
-  ...opened,
-  accountBalances: { a1: 6200 },
-  savedAt: new Date(opened.savedAt.getTime() + 60_000),
-};
-
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue(reconciliationState(true));
   vi.mocked(getReconciliation).mockResolvedValue(opened);
@@ -58,18 +50,6 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
-
-async function openMonth(): Promise<QueryClient> {
-  const queryClient = renderPage();
-  await waitFor(checkingInput);
-  return queryClient;
-}
-
-/** Refreshes the saved month, as returning to the tab does. */
-async function refreshTo(queryClient: QueryClient, saved: Reconciliation) {
-  vi.mocked(getReconciliation).mockResolvedValue(saved);
-  await queryClient.refetchQueries({ queryKey: ["reconciliation"] });
-}
 
 describe("ReconcilePage — a save that was stored but whose response was lost", () => {
   const stored = { ...savedElsewhere, accountBalances: { a1: 5500 } };
@@ -112,13 +92,53 @@ describe("ReconcilePage — a save that was stored but whose response was lost",
     });
   });
 
-  it("drops the error for good once a refresh finds it", async () => {
+  /** Saves 5500 as above, but checking what is stored fails too. */
+  async function saveAndLoseConnection() {
     const queryClient = await openMonth();
     enterChecking("5500");
     vi.mocked(saveReconciliation).mockRejectedValue(new Error("offline"));
     vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
     fireEvent.click(saveButton());
     await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.saveError);
+    return queryClient;
+  }
+
+  it.each([
+    ["changed again", "5700"],
+    ["changed back", "5000"],
+  ])("keeps a value %s before a refresh finds it", async (_name, value) => {
+    const queryClient = await saveAndLoseConnection();
+    enterChecking(value);
+    await refreshTo(queryClient, stored);
+    await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges);
+    expect(checkingInput().value).toBe(value);
+  });
+
+  it("isn't asked about when a refresh finds it", async () => {
+    const queryClient = await saveAndLoseConnection();
+    enterChecking("5700");
+    await refreshTo(queryClient, stored);
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+  });
+
+  it("is recognized after a second save fails", async () => {
+    const queryClient = await saveAndLoseConnection();
+    enterChecking("5700");
+    fireEvent.click(saveButton());
+    await waitFor(() => {
+      expect(saveReconciliation).toHaveBeenCalledTimes(2);
+    });
+    await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.saveError);
+    await refreshTo(queryClient, stored);
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+  });
+
+  it("drops the error for good once a refresh finds it", async () => {
+    const queryClient = await saveAndLoseConnection();
     await refreshTo(queryClient, stored);
     await waitFor(() => {
       expect(screen.queryByRole("alert")).toBeNull();

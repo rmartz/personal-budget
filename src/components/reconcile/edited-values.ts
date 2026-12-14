@@ -4,6 +4,7 @@ import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 /** A value edited on /reconcile; an amount is absent while it is blank. */
@@ -32,7 +33,10 @@ export interface EditedValuesOptions {
 
 type Copy = ReconciliationEntryValues | undefined;
 
-/** The values edited since `startedFrom` that differ from the ones in `saved`. */
+/**
+ * The values edited since `startedFrom` that differ from the ones in `saved`. A
+ * new kind of entry also has to be added to `keepEdits`, which merges them.
+ */
 export function editedValues({
   accounts,
   cards,
@@ -81,7 +85,7 @@ export function editedValues({
     })),
     {
       id: "already-invested",
-      label: COPY.alreadyInvested,
+      label: RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
       read: (copy: Copy) => copy?.alreadyInvestedThisMonth ?? 0,
     },
   ];

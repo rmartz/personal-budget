@@ -38,8 +38,10 @@ export default function ReconcilePage() {
     continueFromSaved,
     entries,
     isLoaded,
+    isOwnSave,
     keepEdits,
     loadSaved,
+    recordAttempt,
     reload,
     setAccountBalances,
     setAlreadyInvested,
@@ -60,6 +62,7 @@ export default function ReconcilePage() {
   const savedElsewhere = useNewerSavedCopy({
     continueFromSaved,
     hasEdits: changes.length > 0,
+    isOwnSave,
     isReady:
       isLoaded &&
       savedQuery.data !== undefined &&
@@ -68,7 +71,6 @@ export default function ReconcilePage() {
       reconciliation.error === undefined,
     lastSaved: saveMutation.data,
     loadSaved,
-    monthKey: `${uid}:${month}`,
     saved,
     startedFrom,
   });
@@ -100,17 +102,16 @@ export default function ReconcilePage() {
       expenses,
       entries.keptExpenseAmounts,
     );
-    saveMutation.mutate(
+    const input = toSaveReconciliationInput(
       {
-        input: toSaveReconciliationInput(
-          {
-            ...entries,
-            expenseAmounts: { ...entries.expenseAmounts, ...fixedAmounts },
-          },
-          result,
-        ),
-        replacesSavedAt: startedFrom?.savedAt,
+        ...entries,
+        expenseAmounts: { ...entries.expenseAmounts, ...fixedAmounts },
       },
+      result,
+    );
+    recordAttempt(input);
+    saveMutation.mutate(
+      { input, replacesSavedAt: startedFrom?.savedAt },
       {
         // Keep what was saved, in case an expense is later deleted or made
         // varying: its amount would then be compared with the saved one. Leave

@@ -11,6 +11,8 @@ import {
   keepGroupedAmountEdits,
 } from "@/lib/reconciliation/keep-edits";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
+import { wasSaveStored } from "@/lib/reconciliation/saved-month-status";
 
 export interface ReconciliationEntriesOptions {
   month: string;
@@ -46,10 +48,17 @@ export function useReconciliationEntries({
   const [loadedKey, setLoadedKey] = useState<string>();
   // The saved copy the inputs were last loaded from or saved as.
   const [startedFrom, setStartedFrom] = useState<Reconciliation>();
+  // What this page has tried to save over that copy.
+  const [attempts, setAttempts] = useState<SaveReconciliationInput[]>([]);
   const saved = savedQuery.data ?? undefined;
 
-  const loadSaved = () => {
+  const startFromSaved = () => {
     setStartedFrom(saved);
+    setAttempts([]);
+  };
+
+  const loadSaved = () => {
+    startFromSaved();
     setAccountBalances(saved?.accountBalances ?? {});
     setCardBalances(saved?.cardBalances ?? {});
     setExpenseAmounts(saved?.expenseAmounts ?? {});
@@ -92,9 +101,12 @@ export function useReconciliationEntries({
     ],
   );
 
-  /** Takes the newer saved values, except where an entry was edited. */
+  /**
+   * Takes the newer saved values, except where an entry was edited. A new kind
+   * of entry also has to be added to `editedValues`, which lists the edits.
+   */
   const keepEdits = () => {
-    setStartedFrom(saved);
+    startFromSaved();
     setAccountBalances(
       keepAmountEdits(
         accountBalances,
@@ -135,14 +147,25 @@ export function useReconciliationEntries({
     /** Undefined while blank; `entries` counts that as zero. */
     alreadyInvested,
     /** Keeps every value as it is, as entered over the latest saved copy. */
-    continueFromSaved: () => {
-      setStartedFrom(saved);
-    },
+    continueFromSaved: startFromSaved,
     entries,
     isLoaded,
+    /** The saved copy is one this page saved, even if that seemed to fail. */
+    isOwnSave:
+      saved !== undefined &&
+      attempts.some((input) =>
+        wasSaveStored(saved, {
+          input,
+          replacesSavedAt: startedFrom?.savedAt,
+        }),
+      ),
     keepEdits,
     /** Shows the saved values, dropping any edits. */
     loadSaved,
+    /** Notes what is about to be saved, for `isOwnSave`. */
+    recordAttempt: (input: SaveReconciliationInput) => {
+      setAttempts((prev) => [...prev, input]);
+    },
     /** Loads the month again, dropping any edits. */
     reload: () => {
       setLoadedKey(undefined);

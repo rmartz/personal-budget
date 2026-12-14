@@ -38,24 +38,20 @@ export function ReconcileSavedElsewhereView({
           <p className="text-muted-foreground">{COPY.savedAt(savedAt)}</p>
         )}
       </div>
-      {changes.length === 0 ? (
-        <p className="text-sm">{COPY.noChanges}</p>
-      ) : (
-        <div className="space-y-1 text-sm">
-          <p className="font-medium">{COPY.changesHeading}</p>
-          <ul className="list-disc pl-5">
-            {changes.map(({ entered, id, label, saved }) => (
-              <li key={id}>
-                {COPY.valueChange(
-                  label,
-                  formatAmount(entered),
-                  formatAmount(saved),
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="space-y-1 text-sm">
+        <p className="font-medium">{COPY.changesHeading}</p>
+        <ul className="list-disc pl-5">
+          {changes.map(({ entered, id, label, saved }) => (
+            <li key={id}>
+              {COPY.valueChange(
+                label,
+                formatAmount(entered),
+                formatAmount(saved),
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={onKeepEdits}>
           {COPY.actionKeepEdits}

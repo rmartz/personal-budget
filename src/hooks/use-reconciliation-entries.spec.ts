@@ -1,7 +1,10 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
+import {
+  makeReconciliation,
+  makeSaveReconciliationInput,
+} from "@/lib/reconciliation/fixtures";
 
 import { useReconciliationEntries } from "./use-reconciliation-entries";
 
@@ -140,5 +143,53 @@ describe("useReconciliationEntries — keeping edits over a newer copy", () => {
 
   it("starts from the newer copy", () => {
     expect(editThenKeep(editEachGroup).startedFrom).toEqual(newer);
+  });
+});
+
+describe("useReconciliationEntries — recognizing this page's own save", () => {
+  const opened = makeReconciliation();
+  const attempt = makeSaveReconciliationInput({ alreadyInvestedThisMonth: 41 });
+  /** The attempt, stored `minutes` after the copy the page opened. */
+  const storedAfter = (minutes: number) =>
+    makeReconciliation({
+      ...attempt,
+      savedAt: new Date(opened.savedAt.getTime() + minutes * 60_000),
+    });
+
+  function renderAttempt() {
+    const hook = renderHook(
+      (data: typeof opened) =>
+        useReconciliationEntries({
+          month: "2026-05",
+          savedQuery: { data, isFetching: false },
+          uid: "uid-1",
+        }),
+      { initialProps: opened },
+    );
+    act(() => {
+      hook.result.current.recordAttempt(attempt);
+    });
+    return hook;
+  }
+
+  it("recognizes a copy it tried to save", () => {
+    const { rerender, result } = renderAttempt();
+    rerender(storedAfter(1));
+    expect(result.current.isOwnSave).toBe(true);
+  });
+
+  it("forgets what it tried to save once another copy is loaded", () => {
+    const { rerender, result } = renderAttempt();
+    rerender(
+      makeReconciliation({
+        alreadyInvestedThisMonth: 42,
+        savedAt: new Date(opened.savedAt.getTime() + 60_000),
+      }),
+    );
+    act(() => {
+      result.current.loadSaved();
+    });
+    rerender(storedAfter(2));
+    expect(result.current.isOwnSave).toBe(false);
   });
 });

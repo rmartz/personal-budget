@@ -174,6 +174,11 @@ describe("ReconcilePage — an amount entered during a save", () => {
       expect(saveButton().disabled).toBe(false);
     });
     fireEvent.click(saveButton());
+    await waitFor(() => {
+      expect(saveReconciliation).toHaveBeenCalled();
+    });
+    // Another edit renders the page with the changed expense.
+    enterChecking("5001");
     fireEvent.change(await screen.findByDisplayValue("1800"), {
       target: { value: "1750" },
     });

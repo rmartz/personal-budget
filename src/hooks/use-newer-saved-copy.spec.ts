@@ -26,16 +26,16 @@ function renderNewerCopy(overrides: Partial<NewerSavedCopyOptions> = {}) {
   const options: NewerSavedCopyOptions = {
     continueFromSaved: vi.fn(settle),
     hasEdits: true,
+    isOwnSave: false,
     isReady: true,
     lastSaved: undefined,
     loadSaved: vi.fn(settle),
-    monthKey: "uid-1:2026-11",
     saved: newer,
     startedFrom: opened,
     ...overrides,
   };
-  const { rerender, result } = renderHook(() => useNewerSavedCopy(options));
-  return { options, rerender, result };
+  const { result } = renderHook(() => useNewerSavedCopy(options));
+  return { options, result };
 }
 
 describe("useNewerSavedCopy", () => {
@@ -61,18 +61,8 @@ describe("useNewerSavedCopy", () => {
     expect(options.continueFromSaved).toHaveBeenCalled();
   });
 
-  it("keeps asking when typing happens to leave no edit", () => {
-    const { options, rerender, result } = renderNewerCopy();
-    options.hasEdits = false;
-    rerender();
-    expect(result.current).toBe(true);
-  });
-
-  it("asks again about another month", () => {
-    const { options, rerender } = renderNewerCopy();
-    options.monthKey = "uid-2:2026-11";
-    options.hasEdits = false;
-    rerender();
-    expect(options.loadSaved).toHaveBeenCalled();
+  it("carries on from its own save that seemed to fail", () => {
+    const { options } = renderNewerCopy({ isOwnSave: true });
+    expect(options.continueFromSaved).toHaveBeenCalled();
   });
 });
