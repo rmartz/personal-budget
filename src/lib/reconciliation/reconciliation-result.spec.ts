@@ -286,6 +286,16 @@ describe("calculateReconciliation — cash", () => {
     ]);
   });
 
+  it("ignores an amount entered before an expense became NotSetAside", () => {
+    const noLongerSetAside: ReconciliationExpense = {
+      ...rent,
+      type: ReconciliationExpenseType.NotSetAside,
+    };
+    expect(resultOf({ expenses: [noLongerSetAside] })).toEqual(
+      resultOf({ expenseAmounts: {}, expenses: [] }),
+    );
+  });
+
   it("reports long-term cash left after the ledgers' cash portions", () => {
     expect(resultOf().unallocatedCash).toBe(4100);
   });
