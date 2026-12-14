@@ -4,6 +4,7 @@ import {
 } from "@/lib/firebase/schema/reconciliation-accounts";
 
 import { distributeInvestmentAllocation } from "./allocation-distribution";
+import { cardExpenses, missingCardIds } from "./card-expenses";
 import { calculateCashGap } from "./cash-gap";
 import { CASH_TIERS } from "./cash-tiers";
 import { checkDataCompleteness } from "./data-completeness";
@@ -57,6 +58,7 @@ export function calculateReconciliation(
   const missingHoldingIds = inputs.holdings
     .filter((h) => holdingBalances[h.id] === undefined)
     .map((h) => h.id);
+  const missingCards = missingCardIds(inputs.cards, inputs.cardBalances);
   const holdingsNeeded =
     inputs.holdings.length === 0 &&
     inputs.ledgers.some(
@@ -66,11 +68,13 @@ export function calculateReconciliation(
     accounts.length === 0 ||
     holdingsNeeded ||
     !completeness.isComplete ||
+    missingCards.length > 0 ||
     missingHoldingIds.length > 0
   ) {
     return {
       completeness,
       holdingsNeeded,
+      missingCardIds: missingCards,
       missingHoldingIds,
       result: undefined,
     };
@@ -129,7 +133,10 @@ export function calculateReconciliation(
   const tierTargets = calculateTierTargets({
     accounts,
     expenseAmounts: inputs.expenseAmounts,
-    expenses: inputs.expenses,
+    expenses: [
+      ...inputs.expenses,
+      ...cardExpenses(inputs.cards, inputs.cardBalances),
+    ],
     ledgerCash,
     totalCash: availableCash,
   });
@@ -143,6 +150,7 @@ export function calculateReconciliation(
   return {
     completeness,
     holdingsNeeded,
+    missingCardIds: missingCards,
     missingHoldingIds,
     result: {
       cashBalances,

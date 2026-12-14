@@ -180,9 +180,14 @@ function buildProfiles() {
           targetFloat: 10000,
         },
       },
+      creditCards: {
+        "chase-visa": { name: "Chase Visa" },
+        "store-card": { name: "Store Card" },
+      },
       reconciliationExpenses: {
-        "card-charges": {
-          name: "Card charges not yet billed",
+        // An older setting the app no longer offers, so its note can be seen.
+        "car-insurance": {
+          name: "Car Insurance",
           type: "running-balance",
           typicalAmount: 650,
         },
@@ -192,6 +197,7 @@ function buildProfiles() {
           typicalAmount: 120,
         },
         gym: {
+          cardId: "chase-visa",
           name: "Gym Membership",
           type: "not-set-aside",
           typicalAmount: 40,

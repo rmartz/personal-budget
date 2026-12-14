@@ -1,49 +1,59 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
+import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
 
 afterEach(cleanup);
 
+const cards = [{ id: "visa", name: "Visa" }];
+
 describe("CreateExpenseDialog — container integration", () => {
-  it("calls onSubmit prop with name, type, and typicalAmount when form is valid", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
+  it.each([
+    ["", undefined, ReconciliationExpenseType.StatementBalance],
+    ["visa", "visa", ReconciliationExpenseType.NotSetAside],
+  ])(
+    "submits the entered expense with the card choice %j",
+    async (choice, cardId, type) => {
+      const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
 
-    render(
-      <CreateExpenseDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={onSubmit}
-      />,
-    );
+      render(
+        <CreateExpenseDialog
+          cards={cards}
+          open={true}
+          onOpenChange={vi.fn()}
+          onSubmit={onSubmit}
+        />,
+      );
 
-    fireEvent.change(
-      screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
-      { target: { value: "Electric bill" } },
-    );
-    fireEvent.click(
-      screen.getByText(
-        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
-      ),
-    );
-    fireEvent.change(
-      screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
-      { target: { value: "120" } },
-    );
-    fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton));
-
-    await vi.waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith({
-        name: "Electric bill",
-        type: ReconciliationExpenseType.RunningBalance,
-        typicalAmount: 120,
+      fireEvent.change(
+        screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
+        { target: { value: "Electric bill" } },
+      );
+      fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
+        target: { value: choice },
       });
-    });
-  });
+      fireEvent.change(
+        screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
+        { target: { value: "120" } },
+      );
+      fireEvent.click(
+        screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton),
+      );
+
+      await vi.waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith({
+          cardId,
+          name: "Electric bill",
+          type,
+          typicalAmount: 120,
+        });
+      });
+    },
+  );
 
   it("shows name required error and does not call onSubmit when name is empty", async () => {
     const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
@@ -51,6 +61,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        cards={cards}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -75,6 +86,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        cards={cards}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -99,6 +111,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        cards={cards}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -127,6 +140,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        cards={cards}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -156,6 +170,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        cards={cards}
         open={true}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
@@ -184,6 +199,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        cards={cards}
         open={true}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}

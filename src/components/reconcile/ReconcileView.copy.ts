@@ -10,6 +10,6 @@ export const RECONCILE_VIEW_COPY = {
   pageHeading: "Reconcile",
   previousMonth: "Previous month",
   resultChangedSinceSave:
-    "Showing the result saved for this month. Your accounts, expenses, ledgers or settings have changed since.",
+    "Showing the result saved for this month. Your accounts, credit cards, expenses, ledgers or settings have changed since.",
   tagline: "Where the money is, and where it should go.",
 } as const;
