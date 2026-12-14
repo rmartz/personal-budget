@@ -14,15 +14,15 @@ import type { TestUserStart } from "@/lib/test-user/test-user-start";
 import { TEST_USER_COPY } from "./copy";
 
 export interface TestUserSignInViewProps {
-  hasError: boolean;
-  isPending: boolean;
+  hasError?: boolean;
+  isPending?: boolean;
   name: string;
   onStart: (start: TestUserStart) => void | Promise<void>;
 }
 
 export function TestUserSignInView({
-  hasError,
-  isPending,
+  hasError = false,
+  isPending = false,
   name,
   onStart,
 }: TestUserSignInViewProps) {

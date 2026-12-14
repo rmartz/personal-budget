@@ -106,9 +106,18 @@ describe("POST /api/test-user refuses when only one condition fails", () => {
       `https://${PRODUCTION}-default-rtdb.firebaseio.com`,
     ],
     ["NEXT_PUBLIC_FIREBASE_PROJECT_ID", PRODUCTION],
-  ])("%s points at production or is unset", async (key, productionValue) => {
+  ])("%s points at production", async (key, productionValue) => {
     vi.stubEnv(key, productionValue);
     await expectRefusal(await post(), "not-staging");
+  });
+
+  it.each([
+    "FIREBASE_CLIENT_EMAIL",
+    "FIREBASE_DATABASE_URL",
+    "FIREBASE_PROJECT_ID",
+    "NEXT_PUBLIC_FIREBASE_DATABASE_URL",
+    "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+  ])("%s is unset", async (key) => {
     vi.stubEnv(key, undefined);
     await expectRefusal(await post(), "not-staging");
   });

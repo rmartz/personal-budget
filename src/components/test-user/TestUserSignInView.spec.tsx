@@ -8,14 +8,7 @@ afterEach(cleanup);
 
 function renderView(props: { hasError?: boolean; isPending?: boolean } = {}) {
   const onStart = vi.fn();
-  render(
-    <TestUserSignInView
-      hasError={props.hasError ?? false}
-      isPending={props.isPending ?? false}
-      name="walk-1"
-      onStart={onStart}
-    />,
-  );
+  render(<TestUserSignInView name="walk-1" onStart={onStart} {...props} />);
   return onStart;
 }
 

@@ -1,8 +1,13 @@
 import { FirebaseAuthError } from "firebase-admin/auth";
 
-import { getAdminAuth, getAdminDatabase } from "@/lib/firebase/admin";
+import {
+  getAdminApp,
+  getAdminAuth,
+  getAdminDatabase,
+} from "@/lib/firebase/admin";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
 
+import { STAGING_DATABASE_URL } from "./gate";
 import { buildProfiles } from "./staging-profiles";
 
 // Firebase generates uids from letters and digits only, so no real account can
@@ -41,6 +46,12 @@ export async function provisionTestUser(
   name: string,
   start: TestUserStart,
 ): Promise<string> {
+  // The gate reads the environment, but the Admin app keeps the config it was
+  // created with, which an `.env.local` edit under a running server can outdate.
+  if (getAdminApp().options.databaseURL !== STAGING_DATABASE_URL) {
+    throw new Error("The Admin app is not on staging. Restart the dev server.");
+  }
+
   const uid = `${TEST_USER_UID_PREFIX}${name}`;
   await ensureTestUser(uid, name);
   if (start !== "keep") {

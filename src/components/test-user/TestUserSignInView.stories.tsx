@@ -6,8 +6,6 @@ const meta: Meta<typeof TestUserSignInView> = {
   component: TestUserSignInView,
   title: "TestUser/TestUserSignIn",
   args: {
-    hasError: false,
-    isPending: false,
     name: "walkthrough-1",
     onStart: () => undefined,
   },

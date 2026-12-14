@@ -1,7 +1,7 @@
 import { testUserNameFromHost } from "@/lib/test-user/test-user-host";
 
 const STAGING_PROJECT_ID = "personal-budget-staging-a99af";
-const STAGING_DATABASE_URL = `https://${STAGING_PROJECT_ID}-default-rtdb.firebaseio.com`;
+export const STAGING_DATABASE_URL = `https://${STAGING_PROJECT_ID}-default-rtdb.firebaseio.com`;
 
 export type TestUserRefusal =
   "cross-origin" | "not-development" | "not-staging" | "not-test-host";

@@ -179,6 +179,24 @@ describe("test user hosts", () => {
     );
   });
 
+  it("sends the signed-out root of a test host to its test user page", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await middleware(makeHostRequest("/", TEST_HOST));
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/test-user?next=%2F",
+    );
+  });
+
+  it.each([
+    ["/", "localhost:3000", "development"],
+    ["/", TEST_HOST, "production"],
+    ["/sign-in", TEST_HOST, "development"],
+  ])("serves %s on %s in %s as usual", async (pathname, host, nodeEnv) => {
+    vi.stubEnv("NODE_ENV", nodeEnv);
+    const response = await middleware(makeHostRequest(pathname, host));
+    expect(response.headers.get("location")).toBeNull();
+  });
+
   it("keeps plain localhost on the normal sign-in page under next dev", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const response = await middleware(

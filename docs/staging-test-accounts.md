@@ -26,7 +26,8 @@ other.
 2. Open the page you want to test at an address nobody else is using, such as
    `http://pr-700-review.localhost:3000/accounts`. The name is 1–63 lowercase
    letters, digits and hyphens.
-3. A signed-out address opens its test user page. Click one:
+3. When you are signed out, any page except the sign-in, sign-up and password reset
+   pages opens the address's test user page. Click one:
    - **Start with sample data** replaces the user's data with the `active` profile
      below.
    - **Start empty** clears the user's data.
@@ -34,8 +35,8 @@ other.
 
    You land on the page you asked for.
 
-To reset later, open `/test-user` at the same address and choose again. A reset
-changes only that address's user.
+To reset later, or after signing out, open `/test-user` at the same address and
+choose again. A reset changes only that address's user.
 
 Good to know:
 
@@ -77,7 +78,8 @@ The data shapes match the [Firebase Realtime Database Schema](database-schema.md
 Login is normally by **custom token** (the MCP test harness mints one via the Admin
 SDK — see [Testing the MCP server](mcp-server-testing.md)), so these accounts need
 **no shared password**. `STAGING_TEST_PASSWORD` is optional — set it only if you want
-to sign in as a test user by password (e.g. manual UI UAT); otherwise the seed assigns
+to sign in by password on the deployed staging site (locally, use a
+[local test user](#local-test-users)); otherwise the seed assigns
 each account a random throwaway that nobody reads.
 
 ## Running the seed

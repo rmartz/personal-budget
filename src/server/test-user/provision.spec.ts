@@ -2,12 +2,18 @@ import { FirebaseAuthError } from "firebase-admin/auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/firebase/admin", () => ({
+  getAdminApp: vi.fn(),
   getAdminAuth: vi.fn(),
   getAdminDatabase: vi.fn(),
 }));
 
-import { getAdminAuth, getAdminDatabase } from "@/lib/firebase/admin";
+import {
+  getAdminApp,
+  getAdminAuth,
+  getAdminDatabase,
+} from "@/lib/firebase/admin";
 
+import { STAGING_DATABASE_URL } from "./gate";
 import { provisionTestUser } from "./provision";
 import { buildProfiles } from "./staging-profiles";
 
@@ -16,11 +22,16 @@ const createUser = vi.fn();
 const ref = vi.fn();
 const set = vi.fn();
 
+function setAdminDatabaseUrl(databaseURL: string): void {
+  vi.mocked(getAdminApp).mockReturnValue({ options: { databaseURL } } as never);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   createCustomToken.mockResolvedValue("custom-token");
   createUser.mockResolvedValue({});
   ref.mockReturnValue({ set });
+  setAdminDatabaseUrl(STAGING_DATABASE_URL);
   vi.mocked(getAdminAuth).mockReturnValue({
     createCustomToken,
     createUser,
@@ -36,6 +47,16 @@ describe("provisionTestUser", () => {
     expect(createCustomToken).toHaveBeenCalledExactlyOnceWith(
       "local-test:walk-1",
     );
+  });
+
+  it("does nothing when the Admin app was created for another project", async () => {
+    setAdminDatabaseUrl("https://other-default-rtdb.firebaseio.com");
+    await expect(provisionTestUser("walk-1", "sample")).rejects.toThrow(
+      "not on staging",
+    );
+    expect(
+      [createUser, createCustomToken, ref].map((f) => f.mock.calls),
+    ).toEqual([[], [], []]);
   });
 
   it("creates the user without a password", async () => {
