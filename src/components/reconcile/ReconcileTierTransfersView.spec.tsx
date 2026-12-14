@@ -73,7 +73,7 @@ describe("ReconcileTierTransfersView — transfer display", () => {
         ]}
       />,
     );
-    expect(screen.getByText("$2,500")).toBeDefined();
+    expect(screen.getByText("$2,500.00")).toBeDefined();
   });
 
   it("renders one row per transfer", () => {
@@ -93,7 +93,7 @@ describe("ReconcileTierTransfersView — transfer display", () => {
         ]}
       />,
     );
-    expect(screen.getByText("$1,000")).toBeDefined();
-    expect(screen.getByText("$500")).toBeDefined();
+    expect(screen.getByText("$1,000.00")).toBeDefined();
+    expect(screen.getByText("$500.00")).toBeDefined();
   });
 });

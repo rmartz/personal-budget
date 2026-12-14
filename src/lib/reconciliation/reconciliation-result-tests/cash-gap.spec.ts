@@ -93,6 +93,38 @@ describe("calculateReconciliation — not enough cash", () => {
     ).toMatchObject({ cashGap: 100, recommendedInvestment: 300 });
   });
 
+  it.each([
+    ["a buy", 600, 4610, [{ amount: 400, from: LongTerm, to: ShortTerm }]],
+    [
+      "a sale",
+      -600,
+      3410,
+      [
+        { amount: 1000, from: LongTerm, to: ShortTerm },
+        { amount: 600, from: LongTerm, to: Reserve },
+      ],
+    ],
+  ])("limits transfers to the cash %s leaves", (_name, trade, gap, moves) => {
+    const result = resultOf({
+      ...withCash(1000, 0, 1000),
+      holdingBalances: { stocks: 1000 },
+      holdings: [{ id: "stocks", targetPercent: 100 }],
+      ledgers: [
+        {
+          cashBalance: 0,
+          investmentBalance: 1000 + trade,
+          ledgerId: "ledger",
+          monthlyInvestmentTarget: trade,
+        },
+      ],
+    });
+    expect(result).toMatchObject({
+      cashGap: gap,
+      recommendedInvestment: trade,
+      tierTransfers: moves,
+    });
+  });
+
   it("has no gap when there is enough cash", () => {
     expect(resultOf(withCash(1000, 0, 5010)).cashGap).toBe(0);
   });
@@ -102,5 +134,73 @@ describe("calculateReconciliation — not enough cash", () => {
       { amount: 1000, from: Reserve, to: ShortTerm },
       { amount: 990, from: Reserve, to: LongTerm },
     ]);
+  });
+});
+
+describe("calculateReconciliation — long-term float", () => {
+  function withFloat(targetFloat: number | undefined, longTerm: number) {
+    const inputs = withCash(2000, 4010, longTerm);
+    return resultOf({
+      ...inputs,
+      accounts: inputs.accounts?.map((a) =>
+        a.id === moneyMarket.id ? { ...a, targetFloat } : a,
+      ),
+    });
+  }
+
+  it("keeps a covered float out of unallocated cash", () => {
+    expect(withFloat(700, 1000)).toMatchObject({
+      cashGap: 0,
+      tierTargets: { longTerm: 1000 },
+      unallocatedCash: 300,
+    });
+  });
+
+  it("shows an uncovered float as a gap", () => {
+    expect(withFloat(700, 500)).toMatchObject({
+      cashGap: 200,
+      tierTargets: { longTerm: 700 },
+      unallocatedCash: 0,
+    });
+  });
+
+  it("leaves all long-term cash unallocated when none is set", () => {
+    expect(withFloat(undefined, 500)).toMatchObject({
+      cashGap: 0,
+      unallocatedCash: 500,
+    });
+  });
+
+  it("still gives up cash that the bills need", () => {
+    const inputs = withCash(1500, 4010, 700);
+    expect(
+      resultOf({
+        ...inputs,
+        accounts: inputs.accounts?.map((a) =>
+          a.id === moneyMarket.id ? { ...a, targetFloat: 700 } : a,
+        ),
+      }),
+    ).toMatchObject({
+      cashGap: 500,
+      tierTransfers: [{ amount: 500, from: LongTerm, to: ShortTerm }],
+    });
+  });
+});
+
+describe("calculateReconciliation — overspent ledgers", () => {
+  it("doesn't count the overspending as unallocated cash", () => {
+    expect(
+      resultOf({
+        ...withCash(2000, 4010, 0),
+        ledgers: [
+          {
+            cashBalance: -250,
+            investmentBalance: 0,
+            ledgerId: "ledger",
+            monthlyInvestmentTarget: 0,
+          },
+        ],
+      }),
+    ).toMatchObject({ cashGap: 0, unallocatedCash: 0 });
   });
 });

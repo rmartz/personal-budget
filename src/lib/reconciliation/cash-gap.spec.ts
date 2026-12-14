@@ -8,12 +8,11 @@ describe("calculateCashGap", () => {
     ["is zero when there is exactly enough", 1800, 300, 0],
     ["is zero when there is cash to spare", 5000, 300, 0],
     ["counts an overdrawn total as more to find", -200, 0, 1700],
-    ["needs nothing for ledgers that are overspent", 1000, -300, 500],
-  ])("%s", (_name, availableCash, ledgerCash, expected) => {
+  ])("%s", (_name, availableCash, longTermMinimum, expected) => {
     expect(
       calculateCashGap({
         availableCash,
-        ledgerCash,
+        longTermMinimum,
         reserveTarget: 500,
         shortTermTarget: 1000,
       }),
@@ -24,7 +23,7 @@ describe("calculateCashGap", () => {
     expect(
       calculateCashGap({
         availableCash: 0.3,
-        ledgerCash: 0,
+        longTermMinimum: 0,
         reserveTarget: 0.1,
         shortTermTarget: 0.2,
       }),

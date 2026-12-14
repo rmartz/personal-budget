@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 import { CreateAccountDialogView } from "./CreateAccountDialogView";
+import { TARGET_FLOAT_FIELD_COPY } from "./TargetFloatField.copy";
 
 const meta: Meta<typeof CreateAccountDialogView> = {
   component: CreateAccountDialogView,
@@ -55,7 +56,6 @@ export const LongTermForm: Story = {
   args: {
     name: "Money Market",
     accountType: ReconciliationAccountTier.LongTerm,
-    targetFloat: "50000",
   },
 };
 
@@ -70,7 +70,7 @@ export const TargetFloatError: Story = {
   args: {
     name: "Checking",
     accountType: ReconciliationAccountTier.ShortTerm,
-    targetFloatError: "Target float is required.",
+    targetFloatError: TARGET_FLOAT_FIELD_COPY.requiredError,
   },
 };
 

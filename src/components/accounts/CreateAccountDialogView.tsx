@@ -14,7 +14,9 @@ import { Select } from "@/components/ui/select";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
+import { AdvancedTargetFloat } from "./AdvancedTargetFloat";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
+import { TargetFloatField } from "./TargetFloatField";
 
 // ReconciliationAccountTier is a string enum, so its values double as the
 // <select> option values; this lookup narrows a raw option string back to the
@@ -23,10 +25,6 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
 const TIERS_BY_VALUE: ReadonlyMap<string, ReconciliationAccountTier> = new Map(
   [...CASH_TIERS].map((tier) => [tier, tier]),
 );
-
-export function isCashTier(tier: ReconciliationAccountTier): boolean {
-  return CASH_TIERS.has(tier);
-}
 
 export interface CreateAccountDialogViewProps {
   open: boolean;
@@ -61,7 +59,9 @@ export function CreateAccountDialogView({
   onSubmit,
   isSubmitting,
 }: CreateAccountDialogViewProps) {
-  const showTargetFloat = accountType !== undefined && isCashTier(accountType);
+  const showTargetFloat =
+    accountType === ReconciliationAccountTier.Reserve ||
+    accountType === ReconciliationAccountTier.ShortTerm;
 
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
@@ -162,39 +162,20 @@ export function CreateAccountDialogView({
                 )}
               </div>
               {showTargetFloat && (
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="create-account-target-float">
-                    {CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel}
-                  </Label>
-                  <Input
-                    id="create-account-target-float"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={targetFloat}
-                    onChange={(e) => {
-                      onTargetFloatChange(e.target.value);
-                    }}
-                    placeholder={
-                      CREATE_ACCOUNT_DIALOG_COPY.targetFloatPlaceholder
-                    }
-                    aria-invalid={targetFloatError !== undefined}
-                    aria-describedby={
-                      targetFloatError !== undefined
-                        ? "create-account-target-float-error"
-                        : undefined
-                    }
-                  />
-                  {targetFloatError !== undefined && (
-                    <p
-                      id="create-account-target-float-error"
-                      role="alert"
-                      className="text-sm text-destructive"
-                    >
-                      {targetFloatError}
-                    </p>
-                  )}
-                </div>
+                <TargetFloatField
+                  error={targetFloatError}
+                  id="create-account-target-float"
+                  onChange={onTargetFloatChange}
+                  value={targetFloat}
+                />
+              )}
+              {accountType === ReconciliationAccountTier.LongTerm && (
+                <AdvancedTargetFloat
+                  error={targetFloatError}
+                  id="create-account-target-float"
+                  onChange={onTargetFloatChange}
+                  value={targetFloat}
+                />
               )}
             </div>
             {submitError !== undefined && (
