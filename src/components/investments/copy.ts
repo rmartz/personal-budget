@@ -13,13 +13,13 @@ export const POSTURE_CARD_COPY = {
   margin: "Margin",
   postureAggressive: "Aggressive",
   postureAggressiveDescription:
-    "Always buy the full amount, but sell less when your investments are behind your ledgers.",
+    "Keep as much invested as possible. Buy the full amount your ledgers call for, even if that leaves you short of cash. Sell only when you need the cash, and only what your investments are ahead of your ledgers by.",
   postureBalanced: "Balanced",
   postureBalancedDescription:
-    "Buy less when your investments are ahead of your ledgers, and sell less when they are behind.",
+    "Buy less when your investments are ahead of your ledgers. Sell only when your ledgers call for it, and less when your investments are behind.",
   postureConservative: "Conservative",
   postureConservativeDescription:
-    "Buy less when your investments are ahead of your ledgers, but always sell the full amount.",
+    "Buy less when your investments are ahead of your ledgers. Sell everything they are ahead by, even if you don't need the cash, and never less than your ledgers call for.",
   saveError: "Failed to save your posture. Please try again.",
   title: "Posture",
 } as const;
