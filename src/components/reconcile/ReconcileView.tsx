@@ -52,6 +52,7 @@ export interface ReconcileViewProps {
   ) => void;
   onAlreadyInvestedChange: (amount: number | undefined) => void;
   onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
+  onEditExpense: (expense: ReconciliationExpense) => void;
   onExpenseAmountChange: (
     expenseId: string,
     amount: number | undefined,
@@ -67,8 +68,10 @@ export interface ReconcileViewProps {
   refreshFailed?: boolean;
   /** Save state of the month's entries. */
   saveBar: ReconcileSaveBarViewProps;
+  savedExpenseAmounts?: Record<string, number>;
   /** Set when the result is the saved one and today's would differ. */
   savedResultDifference?: SavedResultDifference;
+  showsSavedAmounts?: boolean;
 }
 
 export function ReconcileView({
@@ -88,6 +91,7 @@ export function ReconcileView({
   onAccountBalanceChange,
   onAlreadyInvestedChange,
   onCardBalancesChange,
+  onEditExpense,
   onExpenseAmountChange,
   onHoldingBalanceChange,
   onMonthChange,
@@ -96,7 +100,9 @@ export function ReconcileView({
   posture,
   refreshFailed = false,
   saveBar,
+  savedExpenseAmounts,
   savedResultDifference,
+  showsSavedAmounts = false,
 }: ReconcileViewProps) {
   const instanceId = useId();
   const monthLabelId = `${instanceId}-month`;
@@ -190,7 +196,10 @@ export function ReconcileView({
               expenseAmounts={expenseAmounts}
               expenses={expenses}
               onAccountBalanceChange={onAccountBalanceChange}
+              onEditExpense={onEditExpense}
               onExpenseAmountChange={onExpenseAmountChange}
+              savedExpenseAmounts={savedExpenseAmounts}
+              showsSavedAmounts={showsSavedAmounts}
             />
             {cards.length > 0 && (
               <ReconcileCardInputsView

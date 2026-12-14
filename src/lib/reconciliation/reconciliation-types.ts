@@ -35,6 +35,7 @@ export interface ReconciliationInputs {
   /** Entered card balances, keyed by card id. Money owed, never cash. */
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /** Entered expense amounts. A fixed expense's own amount is used instead. */
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** Entered actual balances of the holdings, keyed by holding id. */

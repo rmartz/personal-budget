@@ -146,6 +146,7 @@ describe("ExpensesPage", () => {
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
         cardId: "visa",
+        isFixed: true,
         name: "Internet",
         type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 70,
@@ -164,6 +165,7 @@ describe("ExpensesPage", () => {
     await waitFor(() => {
       expect(mocks.update).toHaveBeenCalledExactlyOnceWith("uid-1", "e1", {
         cardId: undefined,
+        isFixed: false,
         name: "Credit card",
         type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 900,

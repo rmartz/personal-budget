@@ -22,7 +22,9 @@ const baseProps = {
   typicalAmountError: undefined,
   submitError: undefined,
   onSubmit: vi.fn(),
+  isFixed: true,
   isSubmitting: false,
+  onIsFixedChange: vi.fn(),
 };
 
 describe("CreateExpenseDialogView — opening the creation form", () => {
