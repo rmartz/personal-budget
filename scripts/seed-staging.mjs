@@ -191,6 +191,11 @@ function buildProfiles() {
           type: "statement-balance",
           typicalAmount: 120,
         },
+        gym: {
+          name: "Gym Membership",
+          type: "not-set-aside",
+          typicalAmount: 40,
+        },
         rent: {
           name: "Rent",
           type: "statement-balance",

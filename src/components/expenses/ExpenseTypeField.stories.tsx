@@ -13,10 +13,14 @@ const meta: Meta<typeof ExpenseTypeField> = {
 export default meta;
 type Story = StoryObj<typeof ExpenseTypeField>;
 
-export const DueThisMonth: Story = {
+export const ShortTerm: Story = {
   args: { type: ReconciliationExpenseType.StatementBalance },
 };
 
-export const DueNextMonth: Story = {
+export const Reserve: Story = {
   args: { type: ReconciliationExpenseType.RunningBalance },
+};
+
+export const DontSetAside: Story = {
+  args: { type: ReconciliationExpenseType.NotSetAside },
 };

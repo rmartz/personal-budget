@@ -39,6 +39,12 @@ export const Populated: Story = {
         type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
+      {
+        id: "3",
+        name: "Streaming",
+        type: ReconciliationExpenseType.NotSetAside,
+        typicalAmount: 15,
+      },
     ],
   },
 };

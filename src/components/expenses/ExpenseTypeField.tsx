@@ -7,9 +7,10 @@ import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-
 
 import { EXPENSE_TYPE_COPY } from "./ExpenseType.copy";
 
-const TYPES_IN_DUE_ORDER = [
+const TYPE_ORDER = [
   ReconciliationExpenseType.StatementBalance,
   ReconciliationExpenseType.RunningBalance,
+  ReconciliationExpenseType.NotSetAside,
 ] as const;
 
 export interface ExpenseTypeFieldProps {
@@ -34,7 +35,7 @@ export function ExpenseTypeField({
         aria-labelledby={labelId}
         className="flex flex-col gap-3"
       >
-        {TYPES_IN_DUE_ORDER.map((option) => (
+        {TYPE_ORDER.map((option) => (
           <div key={option} className="flex flex-col items-start gap-1">
             <Button
               type="button"

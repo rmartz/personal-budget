@@ -48,32 +48,17 @@ describe("ExpensesView — list", () => {
     expect(names).toEqual(["Credit card", "Electric"]);
   });
 
-  it("shows the type and typical amount of a running-balance expense", () => {
-    renderView({ expenses: [makeExpense({ typicalAmount: 1234.5 })] });
+  it.each([
+    ReconciliationExpenseType.NotSetAside,
+    ReconciliationExpenseType.RunningBalance,
+    ReconciliationExpenseType.StatementBalance,
+  ])("shows the type and typical amount of a %s expense", (type) => {
+    renderView({ expenses: [makeExpense({ type, typicalAmount: 1234.5 })] });
     expect(
       screen.getByText(
         EXPENSES_VIEW_COPY.expenseDetail(
-          EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+          EXPENSE_TYPE_COPY.labels[type],
           "$1,234.50",
-        ),
-      ),
-    ).toBeDefined();
-  });
-
-  it("shows the type and typical amount of a statement expense", () => {
-    renderView({
-      expenses: [
-        makeExpense({
-          type: ReconciliationExpenseType.StatementBalance,
-          typicalAmount: 70,
-        }),
-      ],
-    });
-    expect(
-      screen.getByText(
-        EXPENSES_VIEW_COPY.expenseDetail(
-          EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
-          "$70.00",
         ),
       ),
     ).toBeDefined();

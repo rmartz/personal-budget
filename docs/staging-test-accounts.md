@@ -18,7 +18,7 @@ states. It never touches production — see [Safety](#safety).
 | Email                   | Profile                                                                                                                                                                                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                              |
-| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month), transactions, two savings goals, two annuities, reconciliation accounts + expenses (both types), two investment accounts and a Balanced posture. |
+| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month), transactions, two savings goals, two annuities, reconciliation accounts + expenses (every type), two investment accounts and a Balanced posture. |
 | `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                 |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
