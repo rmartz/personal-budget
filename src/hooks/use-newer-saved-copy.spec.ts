@@ -31,15 +31,16 @@ function makeOptions(
   overrides: Partial<NewerSavedCopyOptions> = {},
 ): NewerSavedCopyOptions {
   return {
+    continueFromSaved: vi.fn(),
     entries: edited,
     expenses: [],
     isReady: true,
     lastSaved: undefined,
     loadSaved: vi.fn(),
-    month: "2026-11",
+    monthKey: "uid-1:2026-11",
     saved: newer,
-    setStartedFrom: vi.fn(),
     startedFrom: opened,
+    wasSaveStored: false,
     ...overrides,
   };
 }
@@ -51,7 +52,7 @@ function renderNewerCopy(overrides: Partial<NewerSavedCopyOptions> = {}) {
     options.startedFrom = options.saved;
   };
   vi.mocked(options.loadSaved).mockImplementation(settle);
-  vi.mocked(options.setStartedFrom).mockImplementation(settle);
+  vi.mocked(options.continueFromSaved).mockImplementation(settle);
   const { rerender, result } = renderHook(() => useNewerSavedCopy(options));
   return { options, rerender, result };
 }
@@ -71,11 +72,24 @@ describe("useNewerSavedCopy", () => {
 
   it("carries on from this page's own save", () => {
     const { options } = renderNewerCopy({ lastSaved: newer });
-    expect(options.setStartedFrom).toHaveBeenCalledWith(newer);
+    expect(options.continueFromSaved).toHaveBeenCalled();
   });
 
   it("keeps edits made during this page's own save", () => {
     const { options } = renderNewerCopy({ lastSaved: newer });
+    expect(options.loadSaved).not.toHaveBeenCalled();
+  });
+
+  it("keeps later edits after its own save seemed to fail", () => {
+    const { options } = renderNewerCopy({ wasSaveStored: true });
+    expect(options.continueFromSaved).toHaveBeenCalled();
+  });
+
+  it("keeps a value put back after its own save seemed to fail", () => {
+    const { options } = renderNewerCopy({
+      entries: makeSaveReconciliationInput(),
+      wasSaveStored: true,
+    });
     expect(options.loadSaved).not.toHaveBeenCalled();
   });
 

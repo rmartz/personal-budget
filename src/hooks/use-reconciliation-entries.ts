@@ -136,6 +136,10 @@ export function useReconciliationEntries({
   return {
     /** Undefined while blank; `entries` counts that as zero. */
     alreadyInvested,
+    /** Keeps every value as it is, as entered over the latest saved copy. */
+    continueFromSaved: () => {
+      setStartedFrom(saved);
+    },
     entries,
     isLoaded,
     keepEdits,
@@ -150,7 +154,6 @@ export function useReconciliationEntries({
     setCardBalances,
     setExpenseAmounts,
     setHoldingBalances,
-    setStartedFrom,
     /** The saved copy these values started from, if there was one. */
     startedFrom,
   };

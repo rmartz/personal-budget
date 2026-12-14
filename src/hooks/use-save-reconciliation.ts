@@ -41,7 +41,7 @@ export function useSaveReconciliation(uid: string, month: string) {
       }
     },
     onSuccess: async (saved) => {
-      // The same goes for a fetch that started during the save.
+      // A fetch that started during the save could replace it in the same way.
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(
         savedReconciliationQueryKey(uid, saved.month),

@@ -8,6 +8,7 @@ import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconc
 import { enteredValuesMatch } from "@/lib/reconciliation/saved-month-status";
 
 export interface NewerSavedCopyOptions {
+  continueFromSaved: () => void;
   entries: ReconciliationEntryValues;
   expenses: ReconciliationExpense[];
   /** The month's entries are loaded and no save of it is running. */
@@ -15,11 +16,13 @@ export interface NewerSavedCopyOptions {
   /** What this page last saved for the month, if anything. */
   lastSaved: Reconciliation | undefined;
   loadSaved: () => void;
-  month: string;
+  /** Identifies the user and month. */
+  monthKey: string;
   saved: Reconciliation | undefined;
-  setStartedFrom: (saved: Reconciliation | undefined) => void;
   /** The saved copy the entries were last loaded from or saved as. */
   startedFrom: Reconciliation | undefined;
+  /** `saved` is a save by this page that seemed to fail. */
+  wasSaveStored: boolean;
 }
 
 function isSameSave(
@@ -36,29 +39,31 @@ function isSameSave(
  * `true`, until the user chooses which values to keep.
  */
 export function useNewerSavedCopy({
+  continueFromSaved,
   entries,
   expenses,
   isReady,
   lastSaved,
   loadSaved,
-  month,
+  monthKey,
   saved,
-  setStartedFrom,
   startedFrom,
+  wasSaveStored,
 }: NewerSavedCopyOptions): boolean {
   // What the user was last asked about. Once asked, only their choice settles
   // it: a half-typed number can match either copy by chance.
   const [askedKey, setAskedKey] = useState<string>();
-  const key = `${month}:${startedFrom?.savedAt.toISOString() ?? ""}`;
+  const key = `${monthKey}:${startedFrom?.savedAt.toISOString() ?? ""}`;
   const hasNewerCopy = isReady && !isSameSave(saved, startedFrom);
 
   if (hasNewerCopy && askedKey !== key) {
     if (lastSaved !== undefined && isSameSave(saved, lastSaved)) {
-      setStartedFrom(saved);
-    } else if (
-      enteredValuesMatch(entries, startedFrom, expenses) ||
-      enteredValuesMatch(entries, saved, expenses)
-    ) {
+      continueFromSaved();
+    } else if (enteredValuesMatch(entries, saved, expenses)) {
+      loadSaved();
+    } else if (wasSaveStored) {
+      continueFromSaved();
+    } else if (enteredValuesMatch(entries, startedFrom, expenses)) {
       loadSaved();
     } else {
       setAskedKey(key);

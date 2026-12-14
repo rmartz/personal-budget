@@ -61,6 +61,9 @@ export const SavedElsewhere: Story = {
     isComplete: true,
     savedAt,
     savedElsewhere: {
+      changes: [
+        { entered: 5500, id: "checking", label: "Checking", saved: 6300 },
+      ],
       onKeepEdits: () => undefined,
       onUseSaved: () => undefined,
     },

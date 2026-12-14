@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
+import { editedValues } from "@/components/reconcile/edited-values";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,7 +16,10 @@ import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { toSaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
-import { savedMonthStatus } from "@/lib/reconciliation/saved-month-status";
+import {
+  savedMonthStatus,
+  wasSaveStored,
+} from "@/lib/reconciliation/saved-month-status";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
@@ -34,6 +38,7 @@ export default function ReconcilePage() {
 
   const {
     alreadyInvested,
+    continueFromSaved,
     entries,
     isLoaded,
     keepEdits,
@@ -44,27 +49,29 @@ export default function ReconcilePage() {
     setCardBalances,
     setExpenseAmounts,
     setHoldingBalances,
-    setStartedFrom,
     startedFrom,
-  } = useReconciliationEntries({
-    month,
-    savedQuery,
-    uid,
-  });
+  } = useReconciliationEntries({ month, savedQuery, uid });
   const reconciliation = useReconciliation(uid, month, entries);
   const { expenses } = reconciliation;
   const { result } = reconciliation.outcome;
+  // A save whose response was lost isn't a failure once its copy turns up.
+  const saveWasStored =
+    saveMutation.isError && wasSaveStored(saved, saveMutation.variables);
+  const saveFailed = saveMutation.isError && !saveWasStored;
+  const saveConflicted =
+    saveFailed && saveMutation.error instanceof ReconciliationConflictError;
   const savedElsewhere = useNewerSavedCopy({
+    continueFromSaved,
     entries,
     expenses,
     isReady:
       isLoaded && savedQuery.data !== undefined && !saveMutation.isPending,
     lastSaved: saveMutation.data,
     loadSaved,
-    month,
+    monthKey: `${uid}:${month}`,
     saved,
-    setStartedFrom,
     startedFrom,
+    wasSaveStored: saveWasStored,
   });
   const refreshFailed =
     reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
@@ -81,8 +88,6 @@ export default function ReconcilePage() {
     saved,
   });
   const { savedResult } = status;
-  const saveConflicted =
-    saveMutation.error instanceof ReconciliationConflictError;
 
   const handleSave = () => {
     const fixedAmounts = withFixedAmounts(
@@ -176,10 +181,16 @@ export default function ReconcilePage() {
           resultNowAvailable: status.resultNowAvailable,
           onSave: handleSave,
           saveConflicted,
-          saveFailed: saveMutation.isError && !saveConflicted,
+          saveFailed: saveFailed && !saveConflicted,
           savedAt: saved?.savedAt,
           savedElsewhere: savedElsewhere
             ? {
+                changes: editedValues({
+                  ...reconciliation,
+                  entries,
+                  saved,
+                  startedFrom,
+                }),
                 onKeepEdits: () => {
                   keepEdits();
                   saveMutation.reset();

@@ -1,11 +1,7 @@
 type Amounts = Record<string, number | undefined>;
 
 /** An edited value: the entry if it differs from `startedFrom`, else `saved`. */
-export function keepEdit<T>(
-  entry: T,
-  startedFrom: NoInfer<T>,
-  saved: NoInfer<T>,
-): T {
+export function keepEdit<T>(entry: T, startedFrom: T, saved: T): T {
   return entry === startedFrom ? saved : entry;
 }
 

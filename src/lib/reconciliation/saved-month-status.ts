@@ -20,6 +20,12 @@ import {
  */
 export type SavedResultDifference = "canUpdate" | "differs" | "needsValues";
 
+export interface FailedSave {
+  input: ReconciliationEntryValues;
+  /** When the copy it would have replaced was saved. */
+  replacesSavedAt: Date | undefined;
+}
+
 /**
  * Whether the entered values are the saved ones, or blank if there are none. A
  * fixed expense's amount isn't entered on /reconcile, so it never counts.
@@ -39,6 +45,21 @@ export function enteredValuesMatch(
         ...saved,
         expenseAmounts: withoutFixedAmounts(saved.expenseAmounts, expenses),
       });
+}
+
+/**
+ * Whether `saved` holds what a failed save sent, so it was stored after all. Its
+ * response can be lost, and trying again is then refused as out of date.
+ */
+export function wasSaveStored(
+  saved: Reconciliation | undefined,
+  { input, replacesSavedAt }: FailedSave,
+): boolean {
+  return (
+    saved !== undefined &&
+    saved.savedAt.getTime() !== replacesSavedAt?.getTime() &&
+    entriesMatchSaved(input, saved)
+  );
 }
 
 export interface SavedMonthStatusOptions {

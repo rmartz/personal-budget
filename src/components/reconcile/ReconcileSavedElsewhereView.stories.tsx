@@ -5,7 +5,14 @@ import { ReconcileSavedElsewhereView } from "./ReconcileSavedElsewhereView";
 const meta: Meta<typeof ReconcileSavedElsewhereView> = {
   title: "Reconcile/ReconcileSavedElsewhereView",
   component: ReconcileSavedElsewhereView,
-  args: { onKeepEdits: () => undefined, onUseSaved: () => undefined },
+  args: {
+    changes: [
+      { entered: 5500, id: "checking", label: "Checking", saved: 6300 },
+      { entered: undefined, id: "gym", label: "Gym", saved: 45 },
+    ],
+    onKeepEdits: () => undefined,
+    onUseSaved: () => undefined,
+  },
 };
 
 export default meta;

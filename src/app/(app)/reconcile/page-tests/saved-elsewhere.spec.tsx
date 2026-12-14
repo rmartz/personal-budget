@@ -113,6 +113,14 @@ describe("ReconcilePage — a month saved elsewhere after an edit here", () => {
     expect(saveButton().disabled).toBe(true);
   });
 
+  it("shows what was changed here and what was saved", async () => {
+    await editThenRefresh();
+    await screen.findByText(COPY.heading);
+    expect(
+      screen.getByText(COPY.valueChange("Checking", "$5,500.00", "$6,200.00")),
+    ).toBeDefined();
+  });
+
   it("shows the saved values when chosen", async () => {
     await editThenRefresh();
     fireEvent.click(await choose(COPY.actionUseSaved));
@@ -234,6 +242,55 @@ describe("ReconcilePage — an edit made during a save", () => {
     enterChecking("5700");
     finishSave({ ...savedElsewhere, accountBalances: { a1: 5500 } });
     await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges);
+    expect(screen.queryByText(COPY.heading)).toBeNull();
+  });
+});
+
+describe("ReconcilePage — a save that was stored but whose response was lost", () => {
+  const stored = { ...savedElsewhere, accountBalances: { a1: 5500 } };
+
+  /** Saves 5500: it is stored, but the page only sees `error`. */
+  async function saveAndLoseResponse(error: Error) {
+    const queryClient = await openMonth();
+    enterChecking("5500");
+    vi.mocked(saveReconciliation).mockImplementation(() => {
+      vi.mocked(getReconciliation).mockResolvedValue(stored);
+      return Promise.reject(error);
+    });
+    fireEvent.click(saveButton());
+    return queryClient;
+  }
+
+  it("shows no error once the page refreshes", async () => {
+    const queryClient = await saveAndLoseResponse(new Error("offline"));
+    await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.saveError);
+    await refreshTo(queryClient, stored);
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+  });
+
+  it("shows no error when a second try is refused", async () => {
+    await saveAndLoseResponse(new ReconciliationConflictError());
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(true);
+      expect(
+        screen.queryByText(RECONCILE_SAVE_BAR_VIEW_COPY.saving),
+      ).toBeNull();
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("doesn't ask about a value changed since", async () => {
+    const queryClient = await saveAndLoseResponse(new Error("offline"));
+    await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.saveError);
+    enterChecking("5700");
+    await refreshTo(queryClient, stored);
+    await waitFor(() => {
+      expect(
+        screen.queryByText(RECONCILE_SAVE_BAR_VIEW_COPY.saveError),
+      ).toBeNull();
+    });
     expect(screen.queryByText(COPY.heading)).toBeNull();
   });
 });

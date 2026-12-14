@@ -8,11 +8,11 @@ import {
 
 describe("keepEdit", () => {
   it("keeps an edited value", () => {
-    expect(keepEdit<number>(3, 1, 2)).toBe(3);
+    expect(keepEdit(3, 1, 2)).toBe(3);
   });
 
   it("takes the saved value when it wasn't edited", () => {
-    expect(keepEdit<number>(1, 1, 2)).toBe(2);
+    expect(keepEdit(1, 1, 2)).toBe(2);
   });
 });
 

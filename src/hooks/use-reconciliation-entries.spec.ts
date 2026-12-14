@@ -70,41 +70,75 @@ describe("useReconciliationEntries", () => {
 });
 
 describe("useReconciliationEntries — keeping edits over a newer copy", () => {
-  const newer = {
-    ...saved,
-    accountBalances: { checking: 6200, savings: 900 },
-    savedAt: new Date(saved.savedAt.getTime() + 60_000),
-  };
+  const opened = makeReconciliation({
+    accountBalances: { edited: 10, other: 11 },
+    alreadyInvestedThisMonth: 12,
+    cardBalances: { visa: { statementBalance: 13, totalBalance: 14 } },
+    expenseAmounts: { edited: 15, other: 16 },
+    holdingBalances: { edited: 17, other: 18 },
+  });
+  const newer = makeReconciliation({
+    accountBalances: { edited: 20, other: 21 },
+    alreadyInvestedThisMonth: 22,
+    cardBalances: { visa: { statementBalance: 23, totalBalance: 24 } },
+    expenseAmounts: { edited: 25, other: 26 },
+    holdingBalances: { edited: 27, other: 28 },
+    savedAt: new Date(opened.savedAt.getTime() + 60_000),
+  });
 
-  /** Adds a savings balance, then keeps it over a newer saved copy. */
-  function editThenKeep() {
+  type Entries = ReturnType<typeof useReconciliationEntries>;
+
+  /** Makes the edit, then keeps it over the newer saved copy. */
+  function editThenKeep(edit: (entries: Entries) => void) {
     const { rerender, result } = renderHook(
-      (data: typeof newer | typeof saved) =>
+      (data: typeof opened) =>
         useReconciliationEntries({
           month: "2026-05",
           savedQuery: { data, isFetching: false },
           uid: "uid-1",
         }),
-      { initialProps: saved },
+      { initialProps: opened },
     );
     act(() => {
-      result.current.setAccountBalances((prev) => ({ ...prev, savings: 750 }));
+      edit(result.current);
     });
     rerender(newer);
     act(() => {
       result.current.keepEdits();
     });
-    return result;
+    return result.current;
   }
 
-  it("takes the newer values where nothing was edited", () => {
-    expect(editThenKeep().current.entries.accountBalances).toEqual({
-      checking: 6200,
-      savings: 750,
+  function editEachGroup(entries: Entries) {
+    entries.setAccountBalances((prev) => ({ ...prev, edited: 30 }));
+    entries.setCardBalances({
+      visa: { statementBalance: 33, totalBalance: 14 },
+    });
+    entries.setExpenseAmounts((prev) => ({ ...prev, edited: 35 }));
+    entries.setHoldingBalances((prev) => ({ ...prev, edited: 37 }));
+  }
+
+  it("keeps the edit in each group and takes every other newer value", () => {
+    expect(editThenKeep(editEachGroup).entries).toMatchObject({
+      accountBalances: { edited: 30, other: 21 },
+      alreadyInvestedThisMonth: 22,
+      cardBalances: { visa: { statementBalance: 33, totalBalance: 24 } },
+      expenseAmounts: { edited: 35, other: 26 },
+      holdingBalances: { edited: 37, other: 28 },
     });
   });
 
+  it.each([
+    ["edited", 32, 32],
+    ["cleared", undefined, 0],
+  ])("keeps an %s amount already invested", (_name, amount, expected) => {
+    const kept = editThenKeep((entries) => {
+      entries.setAlreadyInvested(amount);
+    });
+    expect(kept.entries.alreadyInvestedThisMonth).toBe(expected);
+  });
+
   it("starts from the newer copy", () => {
-    expect(editThenKeep().current.startedFrom).toEqual(newer);
+    expect(editThenKeep(editEachGroup).startedFrom).toEqual(newer);
   });
 });
