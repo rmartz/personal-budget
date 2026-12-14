@@ -22,13 +22,13 @@ function trade(overrides: Partial<TradeRecommendationInput>): number {
 
 describe("recommendTrade — Aggressive", () => {
   it.each([
-    ["ahead", 200, 0, 500],
-    ["behind", -200, 0, 500],
-    ["cash is short", 0, 900, 500],
-  ])("buys the full amount when %s", (_label, margin, cashGap, expected) => {
+    ["ahead", 200, 0],
+    ["behind", -200, 0],
+    ["cash is short", 0, 900],
+  ])("buys the full amount when %s", (_label, margin, cashGap) => {
     expect(
       trade({ cashGap, ledgerTarget: 500, margin, posture: Aggressive }),
-    ).toBe(expected);
+    ).toBe(500);
   });
 
   it.each([
@@ -122,6 +122,17 @@ describe("recommendTrade — Conservative", () => {
       }),
     ).toBe(-50);
   });
+});
+
+describe("recommendTrade — no ledgers", () => {
+  it.each([Aggressive, Balanced, Conservative])(
+    "recommends no %s trade",
+    (posture) => {
+      expect(
+        trade({ cashGap: 600, ledgerTarget: undefined, margin: 400, posture }),
+      ).toBe(0);
+    },
+  );
 });
 
 describe("recommendTrade — money already invested", () => {

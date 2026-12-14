@@ -69,6 +69,35 @@ describe("calculateReconciliation — sales by posture", () => {
     },
   );
 
+  it.each([Aggressive, Balanced, Conservative])(
+    "recommends no %s trade without ledgers, and still shows the cash gap",
+    (posture) => {
+      expect(
+        resultOf({
+          ...month({ ahead: 400, cashNeeded: 5200, posture }),
+          ledgers: [],
+        }),
+      ).toMatchObject({ cashGap: 200, recommendedInvestment: 0 });
+    },
+  );
+
+  it("follows the posture when the ledgers hold nothing in investments", () => {
+    expect(
+      resultOf({
+        ...month({ posture: Conservative }),
+        holdingBalances: { fund: 400 },
+        ledgers: [
+          {
+            cashBalance: 0,
+            investmentBalance: 0,
+            ledgerId: "ledger",
+            monthlyInvestmentTarget: 0,
+          },
+        ],
+      }).recommendedInvestment,
+    ).toBe(-400);
+  });
+
   it("counts the cash the ledgers hold toward an Aggressive sale", () => {
     expect(
       resultOf(

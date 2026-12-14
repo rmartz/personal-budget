@@ -145,7 +145,7 @@ export function calculateReconciliation(
   const recommendedInvestment = recommendTrade({
     alreadyInvestedThisMonth,
     cashGap: gapWith(totalCash),
-    ledgerTarget: grossInvestmentTarget,
+    ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,
   });
