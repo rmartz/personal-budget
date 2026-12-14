@@ -82,6 +82,23 @@ describe("ReconcileSavedElsewhereView", () => {
     expect(screen.getByText(heading)).toBeDefined();
   });
 
+  it.each([
+    ["the user's changes", false, COPY.actionKeepEdits],
+    ["every value here", true, COPY.actionKeepValues],
+  ])("offers to keep %s", (_name, saveUnconfirmed, label) => {
+    render(
+      <ReconcileSavedElsewhereView
+        changes={[]}
+        onKeepEdits={vi.fn()}
+        onUseSaved={vi.fn()}
+        saveUnconfirmed={saveUnconfirmed}
+      />,
+    );
+    expect(
+      screen.getAllByRole("button").map((button) => button.textContent),
+    ).toEqual([label, COPY.actionUseSaved]);
+  });
+
   describe("focus", () => {
     const page = (asking: boolean) => (
       <>

@@ -84,7 +84,7 @@ export function ReconcileSavedElsewhereView({
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={onKeepEdits}>
-          {COPY.actionKeepEdits}
+          {saveUnconfirmed ? COPY.actionKeepValues : COPY.actionKeepEdits}
         </Button>
         <Button type="button" variant="outline" onClick={onUseSaved}>
           {COPY.actionUseSaved}
