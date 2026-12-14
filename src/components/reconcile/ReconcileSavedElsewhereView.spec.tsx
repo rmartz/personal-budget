@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useLayoutEffect, useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { dateTimeFormatter } from "@/lib/formatters";
@@ -133,6 +134,28 @@ describe("ReconcileSavedElsewhereView", () => {
       screen.getByLabelText("Name").focus();
       rerender(dialogPage(true));
       expect(document.activeElement).toBe(screen.getByLabelText("Name"));
+    });
+
+    it("goes back to an input that was locked meanwhile", () => {
+      // Stands in for a browser, which drops a locked input's focus. The test
+      // DOM doesn't, and ignores blur() on a disabled input.
+      function LockingPage({ asking }: { asking: boolean }) {
+        const inputRef = useRef<HTMLInputElement>(null);
+        useLayoutEffect(() => {
+          if (asking) inputRef.current?.blur();
+        }, [asking]);
+        return (
+          <>
+            <input ref={inputRef} aria-label="Savings" />
+            {page(asking)}
+          </>
+        );
+      }
+      const { rerender } = render(<LockingPage asking={false} />);
+      screen.getByLabelText("Savings").focus();
+      rerender(<LockingPage asking />);
+      rerender(<LockingPage asking={false} />);
+      expect(document.activeElement).toBe(screen.getByLabelText("Savings"));
     });
 
     it("goes back to the input afterwards", () => {

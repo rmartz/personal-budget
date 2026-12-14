@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { currencyFormatter, dateTimeFormatter } from "@/lib/formatters";
@@ -37,8 +37,11 @@ export function ReconcileSavedElsewhereView({
 }: ReconcileSavedElsewhereViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Read while first rendering: by the time an effect runs, the input is locked
+  // and the browser has taken the focus from it.
+  const [previous] = useState(() => document.activeElement);
+
   useEffect(() => {
-    const previous = document.activeElement;
     // An open dialog keeps the focus: this is behind it.
     if (previous?.closest('[role="dialog"]')) return;
     // Not a button, so a key pressed while typing can't choose.
@@ -46,7 +49,7 @@ export function ReconcileSavedElsewhereView({
     return () => {
       if (previous instanceof HTMLElement) previous.focus();
     };
-  }, []);
+  }, [previous]);
 
   return (
     <div
