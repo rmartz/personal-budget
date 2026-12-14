@@ -16,6 +16,7 @@ import {
   enterChecking,
   reconciliationState,
   renderPage,
+  rent,
   result,
   saveButton,
   savedMonth,
@@ -121,7 +122,7 @@ describe("ReconcilePage — a month saved elsewhere after an edit here", () => {
   it("saves the edit over the newer copy when chosen", async () => {
     vi.mocked(saveReconciliation).mockResolvedValue(savedElsewhere);
     await editThenRefresh();
-    fireEvent.click(await choose(COPY.actionKeepEntries));
+    fireEvent.click(await choose(COPY.actionKeepEdits));
     fireEvent.click(saveButton());
     await waitFor(() => {
       expect(saveReconciliation).toHaveBeenCalledWith(
@@ -137,9 +138,38 @@ describe("ReconcilePage — a month saved elsewhere after an edit here", () => {
     enterChecking("6200");
     await refreshTo(queryClient, savedElsewhere);
     await waitFor(() => {
-      expect(saveButton().disabled).toBe(true);
+      expect(
+        screen.queryByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges),
+      ).toBeNull();
     });
     expect(screen.queryByText(COPY.heading)).toBeNull();
+  });
+
+  it("doesn't ask when only a fixed expense's saved amount is new", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      expenses: [rent],
+    });
+    vi.mocked(getReconciliation).mockResolvedValue(undefined);
+    const queryClient = await openMonth();
+    enterChecking("6200");
+    await refreshTo(queryClient, {
+      ...savedElsewhere,
+      expenseAmounts: { rent: 1900 },
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges),
+      ).toBeNull();
+    });
+    expect(screen.queryByText(COPY.heading)).toBeNull();
+  });
+
+  it("keeps asking while a typed number passes through the original", async () => {
+    await editThenRefresh();
+    await screen.findByText(COPY.heading);
+    enterChecking("5000");
+    expect(checkingInput().value).toBe("5000");
   });
 });
 

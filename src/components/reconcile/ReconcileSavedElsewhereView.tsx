@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 export interface ReconcileSavedElsewhereViewProps {
-  onKeepEntries: () => void;
+  onKeepEdits: () => void;
   onUseSaved: () => void;
   /** When the other copy was saved, ready to show. */
   savedAt?: string;
@@ -13,7 +13,7 @@ export interface ReconcileSavedElsewhereViewProps {
 
 /** Asks which values to keep when the month was saved elsewhere meanwhile. */
 export function ReconcileSavedElsewhereView({
-  onKeepEntries,
+  onKeepEdits,
   onUseSaved,
   savedAt,
 }: ReconcileSavedElsewhereViewProps) {
@@ -30,8 +30,8 @@ export function ReconcileSavedElsewhereView({
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" onClick={onKeepEntries}>
-          {COPY.actionKeepEntries}
+        <Button type="button" variant="outline" onClick={onKeepEdits}>
+          {COPY.actionKeepEdits}
         </Button>
         <Button type="button" variant="outline" onClick={onUseSaved}>
           {COPY.actionUseSaved}

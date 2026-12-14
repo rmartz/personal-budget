@@ -3,10 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
-import {
-  type ReconciliationEntriesOptions,
-  useReconciliationEntries,
-} from "./use-reconciliation-entries";
+import { useReconciliationEntries } from "./use-reconciliation-entries";
 
 const saved = makeReconciliation({
   accountBalances: { checking: 5000 },
@@ -17,8 +14,6 @@ function renderEntries(month: string, isFetching = false) {
   return renderHook(
     (props: { isFetching: boolean }) =>
       useReconciliationEntries({
-        isSaving: false,
-        lastSaved: undefined,
         month,
         savedQuery: { data: saved, isFetching: props.isFetching },
         uid: "uid-1",
@@ -74,57 +69,42 @@ describe("useReconciliationEntries", () => {
   });
 });
 
-describe("useReconciliationEntries — a newer saved copy", () => {
+describe("useReconciliationEntries — keeping edits over a newer copy", () => {
   const newer = {
     ...saved,
-    accountBalances: { checking: 6200 },
+    accountBalances: { checking: 6200, savings: 900 },
     savedAt: new Date(saved.savedAt.getTime() + 60_000),
   };
 
-  /** Edits the month, then gives the hook a newer saved copy. */
-  function editThenRefresh(
-    save: { isSaving?: boolean; lastSaved?: typeof newer } = {},
-  ) {
-    const options: ReconciliationEntriesOptions = {
-      isSaving: false,
-      lastSaved: undefined,
-      month: "2026-05",
-      savedQuery: { data: saved, isFetching: false },
-      uid: "uid-1",
-    };
-    const { rerender, result } = renderHook(useReconciliationEntries, {
-      initialProps: options,
-    });
+  /** Adds a savings balance, then keeps it over a newer saved copy. */
+  function editThenKeep() {
+    const { rerender, result } = renderHook(
+      (data: typeof newer | typeof saved) =>
+        useReconciliationEntries({
+          month: "2026-05",
+          savedQuery: { data, isFetching: false },
+          uid: "uid-1",
+        }),
+      { initialProps: saved },
+    );
     act(() => {
-      result.current.setAccountBalances({ checking: 5500 });
+      result.current.setAccountBalances((prev) => ({ ...prev, savings: 750 }));
     });
-    rerender({
-      ...options,
-      ...save,
-      savedQuery: { data: newer, isFetching: false },
+    rerender(newer);
+    act(() => {
+      result.current.keepEdits();
     });
     return result;
   }
 
-  it("asks about a copy saved elsewhere", () => {
-    expect(editThenRefresh().current.savedElsewhere).toBe(true);
+  it("takes the newer values where nothing was edited", () => {
+    expect(editThenKeep().current.entries.accountBalances).toEqual({
+      checking: 6200,
+      savings: 750,
+    });
   });
 
-  it("doesn't ask while a save is running", () => {
-    expect(editThenRefresh({ isSaving: true }).current.savedElsewhere).toBe(
-      false,
-    );
-  });
-
-  it("doesn't ask about this page's own save", () => {
-    expect(editThenRefresh({ lastSaved: newer }).current.savedElsewhere).toBe(
-      false,
-    );
-  });
-
-  it("starts from this page's own save afterwards", () => {
-    expect(
-      editThenRefresh({ lastSaved: newer }).current.startedFromSavedAt,
-    ).toEqual(newer.savedAt);
+  it("starts from the newer copy", () => {
+    expect(editThenKeep().current.startedFrom).toEqual(newer);
   });
 });

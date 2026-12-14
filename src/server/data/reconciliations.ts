@@ -61,10 +61,7 @@ export async function saveReconciliation(
   { replacesSavedAt, savedAt }: SaveReconciliationOptions,
 ): Promise<Reconciliation | undefined> {
   const reconciliation = { ...input, savedAt };
-  const { committed, snapshot } = await reconciliationRef(
-    uid,
-    month,
-  ).transaction((current: unknown) => {
+  const replaceCopy = (current: unknown) => {
     const stored =
       current === null ? undefined : storedReconciliation(month, current);
     if (stored?.savedAt.getTime() === replacesSavedAt?.getTime()) {
@@ -73,7 +70,13 @@ export async function saveReconciliation(
     // `null` can mean the record hasn't been read yet. Writing it back has the
     // database check it and, if there is a record, call this again with it.
     return current === null ? null : undefined;
-  });
+  };
+  // `false` keeps the values above to this call. By default, other reads on
+  // this server would see them before the database has accepted them.
+  const { committed, snapshot } = await reconciliationRef(
+    uid,
+    month,
+  ).transaction(replaceCopy, undefined, false);
   return committed && snapshot.exists()
     ? { ...reconciliation, month }
     : undefined;

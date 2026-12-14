@@ -166,7 +166,7 @@ describe("ReconcileSaveBarView", () => {
       <ReconcileSaveBarView
         hasUnsavedChanges
         onSave={vi.fn()}
-        savedElsewhere={{ onKeepEntries: vi.fn(), onUseSaved: vi.fn() }}
+        savedElsewhere={{ onKeepEdits: vi.fn(), onUseSaved: vi.fn() }}
       />,
     );
     expect((saveButton() as HTMLButtonElement).disabled).toBe(true);

@@ -10,7 +10,7 @@ describe("ReconcileSavedElsewhereView", () => {
   it("shows when the other copy was saved", () => {
     render(
       <ReconcileSavedElsewhereView
-        onKeepEntries={vi.fn()}
+        onKeepEdits={vi.fn()}
         onUseSaved={vi.fn()}
         savedAt="Nov 30"
       />,
@@ -18,25 +18,23 @@ describe("ReconcileSavedElsewhereView", () => {
     expect(screen.getByText(COPY.savedAt("Nov 30"))).toBeDefined();
   });
 
-  it("keeps the user's values", () => {
-    const onKeepEntries = vi.fn();
+  it("keeps the user's changes", () => {
+    const onKeepEdits = vi.fn();
     render(
       <ReconcileSavedElsewhereView
-        onKeepEntries={onKeepEntries}
+        onKeepEdits={onKeepEdits}
         onUseSaved={vi.fn()}
       />,
     );
-    fireEvent.click(
-      screen.getByRole("button", { name: COPY.actionKeepEntries }),
-    );
-    expect(onKeepEntries).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: COPY.actionKeepEdits }));
+    expect(onKeepEdits).toHaveBeenCalledTimes(1);
   });
 
   it("switches to the saved values", () => {
     const onUseSaved = vi.fn();
     render(
       <ReconcileSavedElsewhereView
-        onKeepEntries={vi.fn()}
+        onKeepEdits={vi.fn()}
         onUseSaved={onUseSaved}
       />,
     );

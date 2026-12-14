@@ -33,10 +33,11 @@ export function useSaveReconciliation(uid: string, month: string) {
     // A fetch of the month already in flight could land after the save and
     // replace it in the cache with the record from before the save.
     onMutate: () => queryClient.cancelQueries({ queryKey }),
-    onError: (error) => {
-      // Load the newer copy, so the page can show it.
+    onError: async (error) => {
+      // Load the newer copy before the save counts as finished, so it can't be
+      // tried again from the older one.
       if (error instanceof ReconciliationConflictError) {
-        void queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
       }
     },
     onSuccess: async (saved) => {

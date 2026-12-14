@@ -20,6 +20,27 @@ import {
  */
 export type SavedResultDifference = "canUpdate" | "differs" | "needsValues";
 
+/**
+ * Whether the entered values are the saved ones, or blank if there are none. A
+ * fixed expense's amount isn't entered on /reconcile, so it never counts.
+ */
+export function enteredValuesMatch(
+  entries: ReconciliationEntryValues,
+  saved: Reconciliation | undefined,
+  expenses: ReconciliationExpense[],
+): boolean {
+  const enteredValues = {
+    ...entries,
+    expenseAmounts: withoutFixedAmounts(entries.expenseAmounts, expenses),
+  };
+  return saved === undefined
+    ? !hasEntries(enteredValues)
+    : entriesMatchSaved(enteredValues, {
+        ...saved,
+        expenseAmounts: withoutFixedAmounts(saved.expenseAmounts, expenses),
+      });
+}
+
 export interface SavedMonthStatusOptions {
   currentMonth: string;
   entries: ReconciliationEntryValues;
@@ -47,20 +68,11 @@ export function savedMonthStatus({
   saved,
 }: SavedMonthStatusOptions) {
   const isCurrentMonth = month === currentMonth;
-  // A fixed expense's amount isn't entered here, so it is never an edit.
-  const enteredValues = {
-    ...entries,
-    expenseAmounts: withoutFixedAmounts(entries.expenseAmounts, expenses),
-  };
+  const valuesMatch = enteredValuesMatch(entries, saved, expenses);
   // A saved month is a record of that month: while its entries are unchanged,
   // show the result it was saved with, even if today's setup would give a
   // different one.
-  const entriesUnchanged =
-    saved !== undefined &&
-    entriesMatchSaved(enteredValues, {
-      ...saved,
-      expenseAmounts: withoutFixedAmounts(saved.expenseAmounts, expenses),
-    });
+  const entriesUnchanged = saved !== undefined && valuesMatch;
   const savedResult = entriesUnchanged ? saved.result : undefined;
   // Fixed expenses show the amounts the month was saved with, unless the result
   // shown was worked out from today's.
@@ -97,8 +109,7 @@ export function savedMonthStatus({
       expenses,
       showsSavedAmounts ? saved?.expenseAmounts : undefined,
     ),
-    hasUnsavedChanges:
-      saved === undefined ? hasEntries(enteredValues) : !entriesUnchanged,
+    hasUnsavedChanges: !valuesMatch,
     // A month saved without a result has no figure to protect: once one can be
     // computed, offer to store it.
     resultNowAvailable:

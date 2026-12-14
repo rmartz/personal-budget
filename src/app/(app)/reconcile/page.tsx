@@ -6,6 +6,7 @@ import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog"
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
+import { useNewerSavedCopy } from "@/hooks/use-newer-saved-copy";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationEntries } from "@/hooks/use-reconciliation-entries";
 import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
@@ -35,19 +36,17 @@ export default function ReconcilePage() {
     alreadyInvested,
     entries,
     isLoaded,
-    keepEntries,
+    keepEdits,
     loadSaved,
     reload,
-    savedElsewhere,
     setAccountBalances,
     setAlreadyInvested,
     setCardBalances,
     setExpenseAmounts,
     setHoldingBalances,
-    startedFromSavedAt,
+    setStartedFrom,
+    startedFrom,
   } = useReconciliationEntries({
-    isSaving: saveMutation.isPending,
-    lastSaved: saveMutation.data,
     month,
     savedQuery,
     uid,
@@ -55,6 +54,18 @@ export default function ReconcilePage() {
   const reconciliation = useReconciliation(uid, month, entries);
   const { expenses } = reconciliation;
   const { result } = reconciliation.outcome;
+  const savedElsewhere = useNewerSavedCopy({
+    entries,
+    expenses,
+    isReady:
+      isLoaded && savedQuery.data !== undefined && !saveMutation.isPending,
+    lastSaved: saveMutation.data,
+    loadSaved,
+    month,
+    saved,
+    setStartedFrom,
+    startedFrom,
+  });
   const refreshFailed =
     reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
   const status = savedMonthStatus({
@@ -88,7 +99,7 @@ export default function ReconcilePage() {
           },
           result,
         ),
-        replacesSavedAt: startedFromSavedAt,
+        replacesSavedAt: startedFrom?.savedAt,
       },
       {
         // Keep what was saved, in case an expense is later deleted or made
@@ -169,8 +180,8 @@ export default function ReconcilePage() {
           savedAt: saved?.savedAt,
           savedElsewhere: savedElsewhere
             ? {
-                onKeepEntries: () => {
-                  keepEntries();
+                onKeepEdits: () => {
+                  keepEdits();
                   saveMutation.reset();
                 },
                 onUseSaved: () => {

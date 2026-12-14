@@ -1,7 +1,7 @@
 export const RECONCILE_SAVED_ELSEWHERE_VIEW_COPY = {
-  actionKeepEntries: "Keep my values",
+  actionKeepEdits: "Keep my changes",
   actionUseSaved: "Use the saved values",
   heading: "This month was saved somewhere else",
-  hint: "It was saved in another tab or on another device after you opened it here. Keep your values to save them over that version, or use the saved values and lose your changes here.",
+  hint: "It was saved in another tab or on another device while you were changing values here. Keep your changes and take every other value from that version, or use that version and lose your changes.",
   savedAt: (when: string) => `Saved there ${when}`,
 } as const;

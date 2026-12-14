@@ -111,6 +111,16 @@ describe("saveReconciliation", () => {
     expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-11");
   });
 
+  it("keeps an unconfirmed save from other reads on the server", async () => {
+    storeRecord(null);
+    await save(undefined);
+    expect(transaction).toHaveBeenCalledWith(
+      expect.any(Function),
+      undefined,
+      false,
+    );
+  });
+
   it.each([
     ["a month that was never saved", null, undefined],
     [
@@ -119,6 +129,11 @@ describe("saveReconciliation", () => {
       older.savedAt,
     ],
     ["a malformed record", { savedAt: 5 }, undefined],
+    [
+      "a record with an unreadable save time",
+      { ...reconciliationToFirebase(older), savedAt: "yesterday" },
+      undefined,
+    ],
   ])("replaces %s", async (_name, stored, replacesSavedAt) => {
     const store = storeRecord(stored);
     await save(replacesSavedAt);
