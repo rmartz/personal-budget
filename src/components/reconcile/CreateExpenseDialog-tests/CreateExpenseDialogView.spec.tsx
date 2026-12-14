@@ -154,3 +154,17 @@ describe("CreateExpenseDialogView — submit", () => {
     expect(creatingBtn?.disabled).toBe(true);
   });
 });
+
+describe("CreateExpenseDialogView — amount label", () => {
+  it.each([
+    ["exact for a fixed expense", true, CREATE_EXPENSE_DIALOG_COPY.amountLabel],
+    [
+      "typical for a varying one",
+      false,
+      CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries,
+    ],
+  ])("calls the amount %s", (_name, isFixed, label) => {
+    render(<CreateExpenseDialogView {...baseProps} isFixed={isFixed} />);
+    expect(screen.getByLabelText(label)).toBeDefined();
+  });
+});

@@ -158,7 +158,7 @@ describe("ExpensesPage", () => {
     render(<ExpensesPage />);
     clickButton(EXPENSES_VIEW_COPY.editAriaLabel("Credit card"));
     fireEvent.change(
-      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabel),
+      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "900" } },
     );
     clickButton(EDIT_EXPENSE_DIALOG_COPY.submitButton);

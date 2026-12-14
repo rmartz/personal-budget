@@ -117,7 +117,9 @@ export function CreateExpenseDialogView({
                 htmlFor={amountInputId}
                 className="text-sm font-medium leading-none"
               >
-                {CREATE_EXPENSE_DIALOG_COPY.amountLabel}
+                {isFixed
+                  ? CREATE_EXPENSE_DIALOG_COPY.amountLabel
+                  : CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries}
               </label>
               <input
                 id={amountInputId}

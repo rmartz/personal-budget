@@ -103,7 +103,9 @@ export function EditExpenseDialogView({
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="edit-expense-amount">
-                  {EDIT_EXPENSE_DIALOG_COPY.amountLabel}
+                  {isFixed
+                    ? EDIT_EXPENSE_DIALOG_COPY.amountLabel
+                    : EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries}
                 </Label>
                 <Input
                   id="edit-expense-amount"

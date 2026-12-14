@@ -65,7 +65,7 @@ describe("EditExpenseDialog — validation", () => {
   it("shows amount error and does not call onSubmit when amount is invalid", () => {
     const { onSave } = renderExpenseContainer();
     fireEvent.change(
-      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabel),
+      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "-10" } },
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
@@ -90,7 +90,7 @@ describe("EditExpenseDialog — submit", () => {
       { target: { value: "Updated Gas" } },
     );
     fireEvent.change(
-      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabel),
+      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "95" } },
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
