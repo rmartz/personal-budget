@@ -89,8 +89,8 @@ export default function ReconcilePage() {
         : result === undefined
           ? "needsValues"
           : "canUpdate";
-  // With no entry edited, only offer to save once everything shown is current.
-  // Otherwise a click could replace newer values, saved elsewhere, with these.
+  // With no entry edited, don't offer to save while anything shown is being
+  // fetched again, or after that failed: a click could store older figures.
   const refreshFailed =
     reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
   const figuresAreCurrent =

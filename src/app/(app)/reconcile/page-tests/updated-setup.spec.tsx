@@ -1,3 +1,4 @@
+import { onlineManager } from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -62,6 +63,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  onlineManager.setOnline(true);
   vi.clearAllMocks();
 });
 
@@ -174,6 +176,20 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
       expect(saveButton().disabled).toBe(false);
     });
     vi.mocked(getReconciliation).mockReturnValue(new Promise(() => undefined));
+    act(() => {
+      void queryClient.refetchQueries();
+    });
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(true);
+    });
+  });
+
+  it("doesn't offer an update while that refresh waits for the network", async () => {
+    const queryClient = renderPage();
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(false);
+    });
+    onlineManager.setOnline(false);
     act(() => {
       void queryClient.refetchQueries();
     });
