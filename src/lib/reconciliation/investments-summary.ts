@@ -80,13 +80,13 @@ export function computeInvestmentsSummary({
     buysTotal: sum(targets.filter((t) => t > 0)),
     recommendation: saved && {
       change: saved.change,
-      holdingSplit: saved.result.holdingAllocations.map(
-        ({ accountId, allocatedAmount }) => ({
+      holdingSplit: saved.result.holdingAllocations
+        .filter(({ allocatedAmount }) => allocatedAmount > 0)
+        .map(({ accountId, allocatedAmount }) => ({
           accountId,
           accountName: nameById.get(accountId),
           amount: toCents(allocatedAmount),
-        }),
-      ),
+        })),
       margin: toCents(saved.result.investmentMargin),
       recommendedAmount: toCents(saved.result.recommendedInvestment),
     },

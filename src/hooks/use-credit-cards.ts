@@ -41,7 +41,7 @@ export function useCreditCards(
 ) {
   const queryClient = useQueryClient();
   const queryKey = creditCardsQueryKey(uid);
-  const { data, isPending, error } = useQuery({
+  const { data, error, isFetching, isPending, isRefetchError } = useQuery({
     queryKey,
     queryFn: () => getCreditCards(),
     enabled: uid.length > 0,
@@ -70,6 +70,8 @@ export function useCreditCards(
           ? (check.error ?? undefined)
           : undefined,
     isLoading: uid.length > 0 && (isPending || (isChecking && check.isPending)),
+    /** The cards may be out of date: a refetch is under way or has failed. */
+    isStale: isFetching || isRefetchError,
     /** Undefined until the cards load, to tell that apart from no cards. */
     loadedCards,
   };

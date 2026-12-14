@@ -21,7 +21,7 @@ export function reconciliationState(complete: boolean) {
     hasNoLedgers: false,
     holdings: [],
     isLoading: false,
-    isRefreshing: false,
+    isStale: false,
     loadedCards: [{ id: "visa", name: "Visa" }],
     outcome: {
       completeness: {

@@ -86,8 +86,11 @@ export function useReconciliation(
       holdingsQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
-    /** The figures shown may be out of date until a refetch finishes. */
-    isRefreshing: figuresQuery.isFetching,
+    /**
+     * The ledger figures or cards may be out of date. The rest update live, and
+     * a failed refetch of the ledger figures is an `error`.
+     */
+    isStale: figuresQuery.isFetching || cardsQuery.isStale,
     loadedCards,
     outcome,
     posture,

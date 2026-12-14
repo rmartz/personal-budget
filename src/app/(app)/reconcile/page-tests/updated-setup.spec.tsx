@@ -111,10 +111,10 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
     ).toBeDefined();
   });
 
-  it("doesn't offer an update from ledger figures still being refreshed", async () => {
+  it("doesn't offer an update from figures that may be out of date", async () => {
     mockUseReconciliation.mockReturnValue({
       ...reconciliationState(true),
-      isRefreshing: true,
+      isStale: true,
     });
     renderPage();
     expect((await waitFor(saveButton)).disabled).toBe(true);

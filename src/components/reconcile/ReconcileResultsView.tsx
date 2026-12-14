@@ -57,7 +57,8 @@ export function ReconcileResultsView({
     .map((a) => ({
       amount: a.allocatedAmount,
       id: a.accountId,
-      name: holdings.find((h) => h.id === a.accountId)?.name ?? a.accountId,
+      name:
+        holdings.find((h) => h.id === a.accountId)?.name ?? COPY.deletedHolding,
     }));
 
   return (

@@ -8,7 +8,7 @@ import { checking, moneyMarket, resultOf, savings } from "./fixtures";
 const { Aggressive, Balanced, Conservative } = Posture;
 
 /** $5,000 in cash, $1,000 invested by the ledgers, and no expenses. */
-function month({
+function makeMonthInputs({
   ahead = 0,
   cashNeeded = 5000,
   ledgerCash = 0,
@@ -62,7 +62,9 @@ describe("calculateReconciliation — sales by posture", () => {
   ])(
     "%s, needing $%d and ahead by $%d, trades %d and is short $%d",
     (posture, cashNeeded, ahead, recommendedInvestment, cashGap) => {
-      expect(resultOf(month({ ahead, cashNeeded, posture }))).toMatchObject({
+      expect(
+        resultOf(makeMonthInputs({ ahead, cashNeeded, posture })),
+      ).toMatchObject({
         cashGap,
         recommendedInvestment,
       });
@@ -74,7 +76,7 @@ describe("calculateReconciliation — sales by posture", () => {
     (posture) => {
       expect(
         resultOf({
-          ...month({ ahead: 400, cashNeeded: 5200, posture }),
+          ...makeMonthInputs({ ahead: 400, cashNeeded: 5200, posture }),
           ledgers: [],
         }),
       ).toMatchObject({ cashGap: 200, recommendedInvestment: 0 });
@@ -84,7 +86,7 @@ describe("calculateReconciliation — sales by posture", () => {
   it("follows the posture when the ledgers hold nothing in investments", () => {
     expect(
       resultOf({
-        ...month({ posture: Conservative }),
+        ...makeMonthInputs({ posture: Conservative }),
         holdingBalances: { fund: 400 },
         ledgers: [
           {
@@ -101,7 +103,7 @@ describe("calculateReconciliation — sales by posture", () => {
   it("counts the cash the ledgers hold toward an Aggressive sale", () => {
     expect(
       resultOf(
-        month({
+        makeMonthInputs({
           ahead: 400,
           cashNeeded: 5200,
           ledgerCash: 500,
@@ -115,7 +117,7 @@ describe("calculateReconciliation — sales by posture", () => {
     // $200 of cash to spare. The holdings haven't received the buy yet.
     expect(
       resultOf(
-        month({
+        makeMonthInputs({
           ahead: -300,
           cashNeeded: 4800,
           ledgerTarget: 300,

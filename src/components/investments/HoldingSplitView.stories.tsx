@@ -25,6 +25,10 @@ export const WithBuy: Story = {
   },
 };
 
+export const DeletedHolding: Story = {
+  args: { rows: [makeHoldingSplitRow({ accountName: undefined })] },
+};
+
 export const NoBuy: Story = {
   args: { rows: [] },
 };

@@ -13,7 +13,7 @@ export const POSTURE_CARD_COPY = {
   margin: "Margin",
   postureAggressive: "Aggressive",
   postureAggressiveDescription:
-    "Keep as much invested as possible. Buy the full amount your ledgers call for, even if that leaves you short of cash. Sell only when you need the cash, and only what your investments are ahead of your ledgers by.",
+    "Keep as much invested as possible. Buy the full amount your ledgers call for, even if that leaves you short of cash. Sell only as much as you need for cash, and never more than your investments are ahead of your ledgers by.",
   postureBalanced: "Balanced",
   postureBalancedDescription:
     "Buy less when your investments are ahead of your ledgers. Sell only when your ledgers call for it, and less when your investments are behind.",
@@ -62,7 +62,7 @@ export const HOLDING_SPLIT_COPY = {
   deletedHolding: "Deleted holding",
   noBuyThisMonth: "No buy to split this month.",
   notSaved:
-    "Save this month on Reconcile to see how its buy splits across your holdings.",
+    "Enter every value for this month on Reconcile and save it to see how the buy splits across your holdings.",
   title: "This month's split",
 } as const;
 

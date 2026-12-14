@@ -93,6 +93,26 @@ describe("useCreditCards", () => {
     });
   });
 
+  it("isn't stale once the cards load", async () => {
+    const { result } = renderCards();
+    await waitFor(() => {
+      expect(result.current.cards.loadedCards).toEqual([visa]);
+    });
+    expect(result.current.cards.isStale).toBe(false);
+  });
+
+  it("is stale after a refetch fails", async () => {
+    const { client, result } = renderCards();
+    await waitFor(() => {
+      expect(result.current.cards.loadedCards).toEqual([visa]);
+    });
+    vi.mocked(getCreditCards).mockRejectedValue(new Error("offline"));
+    await act(() => client.refetchQueries());
+    await waitFor(() => {
+      expect(result.current.cards.isStale).toBe(true);
+    });
+  });
+
   it.each([
     ["saving", "save", { input: { name: "Store card" } }],
     ["deleting", "remove", "visa"],

@@ -85,6 +85,19 @@ describe("computeInvestmentsSummary — saved month", () => {
     ).toEqual([{ accountId: "bonds", accountName: "Bonds", amount: 300 }]);
   });
 
+  it("leaves holdings with nothing to buy out of the split", () => {
+    expect(
+      summaryOf({
+        saved: {
+          change: undefined,
+          result: makeReconciliationResult({
+            holdingAllocations: [{ accountId: "gone", allocatedAmount: 0 }],
+          }),
+        },
+      }).recommendation?.holdingSplit,
+    ).toEqual([]);
+  });
+
   it("leaves a deleted holding in the split without a name", () => {
     expect(
       summaryOf({

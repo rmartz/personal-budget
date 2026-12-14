@@ -90,7 +90,7 @@ export default function ReconcilePage() {
   const savedResultDifference =
     savedResult === undefined || sameResult(result, savedResult)
       ? undefined
-      : month !== currentReconciliationMonth() || reconciliation.isRefreshing
+      : month !== currentReconciliationMonth() || reconciliation.isStale
         ? "differs"
         : result === undefined
           ? "needsValues"

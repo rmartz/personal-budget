@@ -121,7 +121,7 @@ export function InvestmentsView({
           <PostureCard
             error={postureError}
             isSaving={isSavingPosture}
-            margin={summary.recommendation?.margin}
+            margin={hasLedgers ? summary.recommendation?.margin : undefined}
             onPostureChange={onPostureChange}
             posture={posture}
           />

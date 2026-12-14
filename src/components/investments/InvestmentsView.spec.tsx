@@ -153,6 +153,19 @@ describe("InvestmentsView — no ledgers", () => {
     expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
   });
 
+  it("doesn't show a margin saved while there were ledgers", () => {
+    render(
+      <InvestmentsView
+        {...props}
+        summary={{
+          ...props.summary,
+          recommendation: makeSavedRecommendation({ margin: 215 }),
+        }}
+      />,
+    );
+    expect(screen.queryByText("$215.00")).toBeNull();
+  });
+
   it("hides the holding split", () => {
     render(<InvestmentsView {...props} />);
     expect(screen.queryByText(HOLDING_SPLIT_COPY.title)).toBeNull();

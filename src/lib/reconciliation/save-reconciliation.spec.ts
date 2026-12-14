@@ -167,6 +167,15 @@ describe("sameResult", () => {
     expect(sameResult(makeReconciliationResult(), undefined)).toBe(false);
   });
 
+  it("ignores a difference smaller than a cent", () => {
+    expect(
+      sameResult(
+        makeReconciliationResult({ grossInvestmentTarget: 464.59 }),
+        makeReconciliationResult({ grossInvestmentTarget: 464.59000000000003 }),
+      ),
+    ).toBe(true);
+  });
+
   it("ignores the order holdings are listed in", () => {
     const allocations = [
       { accountId: "holding-a", allocatedAmount: 200 },
