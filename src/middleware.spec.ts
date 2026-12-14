@@ -157,3 +157,61 @@ describe("all /api routes are excluded from the session redirect", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 });
+
+describe("test user hosts", () => {
+  const TEST_HOST = "walk-1.localhost:3000";
+
+  function makeHostRequest(pathname: string, host: string): NextRequest {
+    return new NextRequest(`http://localhost:3000${pathname}`, {
+      headers: { host },
+    });
+  }
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("sends a signed-out test host to its test user page under next dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await middleware(makeHostRequest("/ledgers", TEST_HOST));
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/test-user?next=%2Fledgers",
+    );
+  });
+
+  it("keeps plain localhost on the normal sign-in page under next dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await middleware(
+      makeHostRequest("/ledgers", "localhost:3000"),
+    );
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/sign-in?next=%2Fledgers",
+    );
+  });
+
+  it("keeps a test host on the normal sign-in page in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await middleware(makeHostRequest("/ledgers", TEST_HOST));
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/sign-in?next=%2Fledgers",
+    );
+  });
+
+  it.each([false, true])(
+    "opens the test user page under next dev when signed in is %s",
+    async (signedIn) => {
+      vi.stubEnv("NODE_ENV", "development");
+      setAuthenticated(signedIn);
+      const response = await middleware(
+        makeHostRequest("/test-user", TEST_HOST),
+      );
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
+
+  it("protects the test user path in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await middleware(makeHostRequest("/test-user", TEST_HOST));
+    expect(response.headers.get("location")).toContain("/sign-in");
+  });
+});

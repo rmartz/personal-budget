@@ -6,6 +6,10 @@ import {
   AUTHENTICATED_HOME_PATH,
   SESSION_COOKIE_NAME,
 } from "@/lib/auth-constants";
+import {
+  TEST_USER_PATH,
+  testUserNameFromHost,
+} from "@/lib/test-user/test-user-host";
 
 function isAuthRoute(pathname: string): boolean {
   return (
@@ -24,10 +28,23 @@ function isExcludedPath(pathname: string): boolean {
   );
 }
 
+// Under `next dev`, a signed-out `<name>.localhost` goes to its test user's page
+// instead of the sign-in form. A production build drops the branch.
+function signInPathFor(request: NextRequest): string {
+  return process.env.NODE_ENV === "development" &&
+    testUserNameFromHost(request.headers.get("host")) !== undefined
+    ? TEST_USER_PATH
+    : "/sign-in";
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (isExcludedPath(pathname)) {
+    return NextResponse.next();
+  }
+
+  if (process.env.NODE_ENV === "development" && pathname === TEST_USER_PATH) {
     return NextResponse.next();
   }
 
@@ -56,7 +73,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!isAuthenticated) {
-    const signInUrl = new URL("/sign-in", request.url);
+    const signInUrl = new URL(signInPathFor(request), request.url);
     signInUrl.searchParams.set(
       "next",
       request.nextUrl.pathname + request.nextUrl.search,
