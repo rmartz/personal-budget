@@ -9,14 +9,16 @@ import { toCents } from "./to-cents";
  */
 export type BuyFunding = "afterTransfers" | "covered" | "short";
 
+type TradeFigures = Pick<
+  ReconciliationResult,
+  "cashBalances" | "recommendedInvestment" | "tierTransfers"
+>;
+
 export function buyFunding({
   cashBalances,
   recommendedInvestment,
   tierTransfers,
-}: Pick<
-  ReconciliationResult,
-  "cashBalances" | "recommendedInvestment" | "tierTransfers"
->): BuyFunding {
+}: TradeFigures): BuyFunding {
   const missing = toCents(recommendedInvestment - cashBalances.longTerm);
   if (missing <= 0) return "covered";
 
@@ -25,4 +27,17 @@ export function buyFunding({
     .filter(({ to }) => to === ReconciliationAccountTier.LongTerm)
     .reduce((sum, { amount }) => sum + amount, 0);
   return toCents(missing - transferredIn) <= 0 ? "afterTransfers" : "short";
+}
+
+/** Whether the recommended transfers need cash the sale brings in. */
+export function transfersNeedSale({
+  cashBalances,
+  tierTransfers,
+}: Pick<TradeFigures, "cashBalances" | "tierTransfers">): boolean {
+  const transferredOut = tierTransfers
+    .filter(({ from }) => from === ReconciliationAccountTier.LongTerm)
+    .reduce((sum, { amount }) => sum + amount, 0);
+  return (
+    transferredOut > 0 && toCents(transferredOut - cashBalances.longTerm) > 0
+  );
 }

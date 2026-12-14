@@ -119,6 +119,31 @@ export const Sell: Story = {
   },
 };
 
+export const SellBeforeTransfers: Story = {
+  args: {
+    holdings,
+    posture: Posture.Aggressive,
+    result: {
+      cashBalances: { longTerm: 100, reserve: 2000, shortTerm: 0 },
+      cashGap: 0,
+      grossInvestmentTarget: 0,
+      holdingAllocations: [],
+      investmentMargin: 900,
+      ledgerCash: 0,
+      recommendedInvestment: -500,
+      tierTargets: { longTerm: 0, reserve: 2000, shortTerm: 600 },
+      tierTransfers: [
+        {
+          amount: 600,
+          from: ReconciliationAccountTier.LongTerm,
+          to: ReconciliationAccountTier.ShortTerm,
+        },
+      ],
+      unallocatedCash: 0,
+    },
+  },
+};
+
 export const CashGap: Story = {
   args: {
     holdings: [],

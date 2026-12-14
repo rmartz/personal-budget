@@ -28,6 +28,14 @@ export const NothingToMoveAfterBuy: Story = {
   args: { hasGap: true, trade: "buy", transfers: [] },
 };
 
+export const EmptyStateAfterSale: Story = {
+  args: { trade: "sell", transfers: [] },
+};
+
+export const NothingToMoveAfterSale: Story = {
+  args: { hasGap: true, trade: "sell", transfers: [] },
+};
+
 export const SingleTransfer: Story = {
   args: {
     transfers: [

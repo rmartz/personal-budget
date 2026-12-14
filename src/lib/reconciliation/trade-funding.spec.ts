@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
-import { buyFunding } from "./buy-funding";
+import { buyFunding, transfersNeedSale } from "./trade-funding";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 
@@ -51,5 +51,34 @@ describe("buyFunding", () => {
 
   it("ignores less than a cent", () => {
     expect(fundingWith(0.1, [0.2, 599.7])).toBe("afterTransfers");
+  });
+});
+
+describe("transfersNeedSale", () => {
+  it.each([
+    ["more than Long-term holds", 100, [400, 200], true],
+    ["exactly what Long-term holds", 600, [400, 200], false],
+    ["less than a cent more than Long-term holds", 0.3, [0.1, 0.2], false],
+    ["nothing while Long-term is overdrawn", -50, [], false],
+  ])("moving %s", (_name, longTerm, amounts, expected) => {
+    expect(
+      transfersNeedSale({
+        cashBalances: { longTerm, reserve: 0, shortTerm: 0 },
+        tierTransfers: amounts.map((amount) => ({
+          amount,
+          from: LongTerm,
+          to: ShortTerm,
+        })),
+      }),
+    ).toBe(expected);
+  });
+
+  it("ignores transfers from other tiers", () => {
+    expect(
+      transfersNeedSale({
+        cashBalances: { longTerm: 0, reserve: 500, shortTerm: 0 },
+        tierTransfers: [{ amount: 500, from: Reserve, to: ShortTerm }],
+      }),
+    ).toBe(false);
   });
 });

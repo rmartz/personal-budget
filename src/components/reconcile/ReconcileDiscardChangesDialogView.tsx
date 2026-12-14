@@ -2,7 +2,6 @@
 
 import {
   AlertDialogBackdrop,
-  AlertDialogClose,
   AlertDialogDescription,
   AlertDialogPopup,
   AlertDialogPortal,
@@ -38,13 +37,15 @@ export function ReconcileDiscardChangesDialogView({
       <AlertDialogPortal>
         {/* Above the question about a newer saved copy, so it can't be answered. */}
         <AlertDialogBackdrop className="z-50" />
-        <AlertDialogPopup>
+        <AlertDialogPopup className="w-[calc(100%-2rem)]">
           <AlertDialogTitle>{COPY.title}</AlertDialogTitle>
           <AlertDialogDescription>
             {COPY.description(month)}
           </AlertDialogDescription>
           <div className="mt-6 flex justify-end gap-3">
-            <AlertDialogClose>{COPY.actionStay}</AlertDialogClose>
+            <Button type="button" variant="outline" onClick={onStay}>
+              {COPY.actionStay}
+            </Button>
             <Button type="button" variant="destructive" onClick={onDiscard}>
               {COPY.actionDiscard}
             </Button>

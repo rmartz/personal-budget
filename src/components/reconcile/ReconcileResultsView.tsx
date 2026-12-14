@@ -5,8 +5,11 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
-import { buyFunding } from "@/lib/reconciliation/buy-funding";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import {
+  buyFunding,
+  transfersNeedSale,
+} from "@/lib/reconciliation/trade-funding";
 
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy";
 import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
@@ -27,6 +30,11 @@ export function ReconcileResultsView({
   const isSell = result.recommendedInvestment < 0;
   const isBuy = result.recommendedInvestment > 0;
   const tradeAmount = Math.abs(result.recommendedInvestment);
+  const tradeHint = isBuy
+    ? COPY.buyHint[buyFunding(result)]
+    : COPY.sellHint[
+        transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
+      ];
   const figures = [
     {
       label: isSell ? COPY.toSell : COPY.toInvest,
@@ -143,9 +151,7 @@ export function ReconcileResultsView({
         </table>
         {(isBuy || isSell) && (
           <p className="mt-2 text-sm text-muted-foreground">
-            {(isBuy ? COPY.buyHint[buyFunding(result)] : COPY.sellHint)(
-              currencyFormatter.format(tradeAmount),
-            )}
+            {tradeHint(currencyFormatter.format(tradeAmount))}
           </p>
         )}
         {hasGap && (

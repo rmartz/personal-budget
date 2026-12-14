@@ -113,7 +113,36 @@ describe("ReconcileResultsView", () => {
     );
     expect(
       screen.getByText(
-        RECONCILE_RESULTS_VIEW_COPY.sellHint(currencyFormatter.format(80)),
+        RECONCILE_RESULTS_VIEW_COPY.sellHint.inAnyOrder(
+          currencyFormatter.format(80),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says to sell before transfers that need the proceeds", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Aggressive}
+        result={makeResult({
+          cashBalances: { longTerm: 100, reserve: 2000, shortTerm: 0 },
+          recommendedInvestment: -500,
+          tierTransfers: [
+            {
+              amount: 600,
+              from: ReconciliationAccountTier.LongTerm,
+              to: ReconciliationAccountTier.ShortTerm,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.sellHint.beforeTransfers(
+          currencyFormatter.format(500),
+        ),
       ),
     ).toBeDefined();
   });
@@ -130,9 +159,9 @@ describe("ReconcileResultsView", () => {
     expect(
       [
         ...Object.values(RECONCILE_RESULTS_VIEW_COPY.buyHint),
-        RECONCILE_RESULTS_VIEW_COPY.sellHint,
+        ...Object.values(RECONCILE_RESULTS_VIEW_COPY.sellHint),
       ].map((hint) => screen.queryByText(hint(zero))),
-    ).toEqual([null, null, null, null]);
+    ).toEqual([null, null, null, null, null]);
   });
 
   it.each([
