@@ -5,6 +5,7 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
+import { buyFunding } from "@/lib/reconciliation/buy-funding";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy";
@@ -142,7 +143,7 @@ export function ReconcileResultsView({
         </table>
         {(isBuy || isSell) && (
           <p className="mt-2 text-sm text-muted-foreground">
-            {(isBuy ? COPY.buyHint : COPY.sellHint)(
+            {(isBuy ? COPY.buyHint[buyFunding(result)] : COPY.sellHint)(
               currencyFormatter.format(tradeAmount),
             )}
           </p>

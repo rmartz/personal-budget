@@ -77,7 +77,28 @@ describe("ReconcileResultsView", () => {
     );
     expect(
       screen.getByText(
-        RECONCILE_RESULTS_VIEW_COPY.buyHint(currencyFormatter.format(175)),
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.covered(
+          currencyFormatter.format(175),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says when the cash for a buy isn't there", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({
+          cashBalances: { longTerm: 100, reserve: 1000, shortTerm: 3000 },
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.short(
+          currencyFormatter.format(175),
+        ),
       ),
     ).toBeDefined();
   });
@@ -105,7 +126,13 @@ describe("ReconcileResultsView", () => {
         result={makeResult({ recommendedInvestment: 0 })}
       />,
     );
-    expect(screen.queryByText(/Long-term cash/)).toBeNull();
+    const zero = currencyFormatter.format(0);
+    expect(
+      [
+        ...Object.values(RECONCILE_RESULTS_VIEW_COPY.buyHint),
+        RECONCILE_RESULTS_VIEW_COPY.sellHint,
+      ].map((hint) => screen.queryByText(hint(zero))),
+    ).toEqual([null, null, null, null]);
   });
 
   it.each([

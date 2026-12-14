@@ -36,7 +36,8 @@ export function ReconcileDiscardChangesDialogView({
       }}
     >
       <AlertDialogPortal>
-        <AlertDialogBackdrop />
+        {/* Above the question about a newer saved copy, so it can't be answered. */}
+        <AlertDialogBackdrop className="z-50" />
         <AlertDialogPopup>
           <AlertDialogTitle>{COPY.title}</AlertDialogTitle>
           <AlertDialogDescription>

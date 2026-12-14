@@ -3,12 +3,18 @@ import { Posture } from "@/lib/firebase/schema/investments";
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
+  buyHint: {
+    afterTransfers: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
+    covered: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash. The targets are for after you invest it.`,
+    short: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash, but there won't be enough there for it, even after any transfers below. The targets are for after you invest it.`,
+  },
   current: "Current",
   deletedHolding: HOLDING_SPLIT_COPY.deletedHolding,
   gap: "Gap",
   gapHint: "The gap is how much more cash it would take to meet these targets.",
-  buyHint: (amount: string) =>
-    `The ${amount} to invest comes out of Long-term cash. The targets are for after you invest it.`,
   grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
   investmentMargin: "Investment margin",
