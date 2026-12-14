@@ -15,14 +15,12 @@ import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
+import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
 
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
 import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";
-import {
-  ReconcileOutcomeView,
-  type SavedResultDifference,
-} from "./ReconcileOutcomeView";
+import { ReconcileOutcomeView } from "./ReconcileOutcomeView";
 import {
   ReconcileSaveBarView,
   type ReconcileSaveBarViewProps,

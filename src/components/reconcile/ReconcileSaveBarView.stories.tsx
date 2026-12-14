@@ -45,3 +45,24 @@ export const Saving: Story = {
 export const SaveFailed: Story = {
   args: { hasUnsavedChanges: true, isComplete: true, saveFailed: true },
 };
+
+export const SaveConflicted: Story = {
+  args: {
+    hasUnsavedChanges: true,
+    isComplete: true,
+    saveConflicted: true,
+    savedAt,
+  },
+};
+
+export const SavedElsewhere: Story = {
+  args: {
+    hasUnsavedChanges: true,
+    isComplete: true,
+    savedAt,
+    savedElsewhere: {
+      onKeepEntries: () => undefined,
+      onUseSaved: () => undefined,
+    },
+  },
+};

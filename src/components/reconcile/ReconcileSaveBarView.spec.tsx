@@ -150,6 +150,28 @@ describe("ReconcileSaveBarView", () => {
     expect(screen.queryByText(COPY.incompleteNote)).toBeNull();
   });
 
+  it("explains that nothing was saved over a newer copy", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        onSave={vi.fn()}
+        saveConflicted
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toBe(COPY.saveConflict);
+  });
+
+  it("holds back Save until the user picks which values to keep", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        onSave={vi.fn()}
+        savedElsewhere={{ onKeepEntries: vi.fn(), onUseSaved: vi.fn() }}
+      />,
+    );
+    expect((saveButton() as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("shows a save error", () => {
     render(
       <ReconcileSaveBarView hasUnsavedChanges onSave={vi.fn()} saveFailed />,

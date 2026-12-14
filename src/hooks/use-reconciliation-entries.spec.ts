@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
-import { useReconciliationEntries } from "./use-reconciliation-entries";
+import {
+  type ReconciliationEntriesOptions,
+  useReconciliationEntries,
+} from "./use-reconciliation-entries";
 
 const saved = makeReconciliation({
   accountBalances: { checking: 5000 },
@@ -14,6 +17,8 @@ function renderEntries(month: string, isFetching = false) {
   return renderHook(
     (props: { isFetching: boolean }) =>
       useReconciliationEntries({
+        isSaving: false,
+        lastSaved: undefined,
         month,
         savedQuery: { data: saved, isFetching: props.isFetching },
         uid: "uid-1",
@@ -66,5 +71,60 @@ describe("useReconciliationEntries", () => {
   ])("%s saved expense amounts", (_name, month, kept) => {
     const { result } = renderEntries(month);
     expect(result.current.entries.keptExpenseAmounts).toEqual(kept);
+  });
+});
+
+describe("useReconciliationEntries — a newer saved copy", () => {
+  const newer = {
+    ...saved,
+    accountBalances: { checking: 6200 },
+    savedAt: new Date(saved.savedAt.getTime() + 60_000),
+  };
+
+  /** Edits the month, then gives the hook a newer saved copy. */
+  function editThenRefresh(
+    save: { isSaving?: boolean; lastSaved?: typeof newer } = {},
+  ) {
+    const options: ReconciliationEntriesOptions = {
+      isSaving: false,
+      lastSaved: undefined,
+      month: "2026-05",
+      savedQuery: { data: saved, isFetching: false },
+      uid: "uid-1",
+    };
+    const { rerender, result } = renderHook(useReconciliationEntries, {
+      initialProps: options,
+    });
+    act(() => {
+      result.current.setAccountBalances({ checking: 5500 });
+    });
+    rerender({
+      ...options,
+      ...save,
+      savedQuery: { data: newer, isFetching: false },
+    });
+    return result;
+  }
+
+  it("asks about a copy saved elsewhere", () => {
+    expect(editThenRefresh().current.savedElsewhere).toBe(true);
+  });
+
+  it("doesn't ask while a save is running", () => {
+    expect(editThenRefresh({ isSaving: true }).current.savedElsewhere).toBe(
+      false,
+    );
+  });
+
+  it("doesn't ask about this page's own save", () => {
+    expect(editThenRefresh({ lastSaved: newer }).current.savedElsewhere).toBe(
+      false,
+    );
+  });
+
+  it("starts from this page's own save afterwards", () => {
+    expect(
+      editThenRefresh({ lastSaved: newer }).current.startedFromSavedAt,
+    ).toEqual(newer.savedAt);
   });
 });

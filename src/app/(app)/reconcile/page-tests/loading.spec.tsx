@@ -36,6 +36,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
+  ReconciliationConflictError: class extends Error {},
   saveReconciliation: vi.fn(),
 }));
 
