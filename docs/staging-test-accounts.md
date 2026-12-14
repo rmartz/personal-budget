@@ -22,10 +22,12 @@ staging test user. Browsers keep cookies and Firebase's saved sign-in separate p
 host, so several addresses stay signed in side by side without affecting each
 other.
 
-1. Start the dev server with staging config in `.env.local` (`envctl config pull`).
+1. Start the dev server with the staging config in `.env.local`. Pull it with
+   `envctl config pull --env staging`: the default target has no Admin SDK
+   credentials, so the page would say the test user is not available.
 2. Open the page you want to test at an address nobody else is using, such as
    `http://pr-700-review.localhost:3000/accounts`. The name is 1–63 lowercase
-   letters, digits and hyphens.
+   letters, digits and hyphens, and can't start or end with a hyphen.
 3. When you are signed out, any page except the sign-in, sign-up and password reset
    pages opens the address's test user page. Click one:
    - **Start with sample data** replaces the user's data with the `active` profile
@@ -46,6 +48,8 @@ Good to know:
 - **The port isn't part of the user.** `a.localhost:3000` and `a.localhost:3021`
   are the same user, and share cookies. Choose a name that is yours, not only a
   port.
+- **Test users stay in staging** until someone deletes them. Any `local-test:` user
+  is safe to delete.
 - **Plain `localhost` is unchanged** and keeps the normal sign-in page.
 
 The user is a real staging account with the uid `local-test:<name>`, so database

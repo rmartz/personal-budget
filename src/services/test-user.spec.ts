@@ -34,12 +34,16 @@ describe("signInAsTestUser", () => {
     );
   });
 
-  it("signs in with the returned token and starts a server session", async () => {
+  it("signs in with the returned token", async () => {
     await signInAsTestUser("keep");
     expect(signInWithCustomToken).toHaveBeenCalledWith(
       "client-auth",
       "custom-token",
     );
+  });
+
+  it("starts a server session for the signed-in user", async () => {
+    await signInAsTestUser("keep");
     expect(establishServerSession).toHaveBeenCalledWith("test-user");
   });
 
