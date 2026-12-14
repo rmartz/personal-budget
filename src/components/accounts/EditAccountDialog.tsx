@@ -59,6 +59,11 @@ export function EditAccountDialog({
     setTargetFloatError(undefined);
   }
 
+  function handleTargetFloatChange(value: string) {
+    setTargetFloat(value);
+    setTargetFloatError(undefined);
+  }
+
   async function handleSubmit() {
     if (isSubmitting || account === undefined) return;
     setSubmitError(undefined);
@@ -101,7 +106,7 @@ export function EditAccountDialog({
       name={name}
       onNameChange={setName}
       targetFloat={targetFloat}
-      onTargetFloatChange={setTargetFloat}
+      onTargetFloatChange={handleTargetFloatChange}
       tier={tier}
       onTierChange={handleTierChange}
       savedTier={savedTier}

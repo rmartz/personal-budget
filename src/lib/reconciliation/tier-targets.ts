@@ -29,16 +29,13 @@ function sumFloats(
 
 /**
  * The least long-term cash should hold: its accounts' optional floats plus the
- * ledgers' cash portions. Overspent ledgers need no cash set aside.
+ * ledgers' cash portions.
  */
 export function calculateLongTermMinimum(
   accounts: ReconciliationAccount[],
   ledgerCash: number,
 ): number {
-  return (
-    sumFloats(accounts, ReconciliationAccountTier.LongTerm) +
-    Math.max(0, ledgerCash)
-  );
+  return sumFloats(accounts, ReconciliationAccountTier.LongTerm) + ledgerCash;
 }
 
 /**

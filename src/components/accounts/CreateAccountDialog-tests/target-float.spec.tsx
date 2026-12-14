@@ -85,6 +85,16 @@ describe("CreateAccountDialog — target float", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("collapses again once an invalid value is corrected", () => {
+    renderDialog(LongTerm);
+    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
+    fill(TARGET_FLOAT_FIELD_COPY.label, "abc");
+    clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
+    fill(TARGET_FLOAT_FIELD_COPY.label, "500");
+    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
+    expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
+  });
+
   it("clears the required error when the type changes to long-term", () => {
     renderDialog(ShortTerm);
     clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
