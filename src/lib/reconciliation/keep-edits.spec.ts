@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  keepAmountEdits,
-  keepEdit,
-  keepGroupedAmountEdits,
-} from "./keep-edits";
-
-describe("keepEdit", () => {
-  it("keeps an edited value", () => {
-    expect(keepEdit(3, 1, 2)).toBe(3);
-  });
-
-  it("takes the saved value when it wasn't edited", () => {
-    expect(keepEdit(1, 1, 2)).toBe(2);
-  });
-});
+import { keepAmountEdits, keepGroupedAmountEdits } from "./keep-edits";
 
 describe("keepAmountEdits", () => {
   it.each([

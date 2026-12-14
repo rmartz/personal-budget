@@ -30,7 +30,7 @@ export interface FailedSave {
  * Whether the entered values are the saved ones, or blank if there are none. A
  * fixed expense's amount isn't entered on /reconcile, so it never counts.
  */
-export function enteredValuesMatch(
+function enteredValuesMatch(
   entries: ReconciliationEntryValues,
   saved: Reconciliation | undefined,
   expenses: ReconciliationExpense[],

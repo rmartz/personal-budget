@@ -63,10 +63,10 @@ describe("savedMonthStatus", () => {
   });
 
   it.each([
-    ["an edited entry", { entries: editedEntries }, true],
-    ["no edit", {}, false],
-    ["entries in a never-saved month", { saved: undefined }, true],
-  ])("reports unsaved changes for %s", (_name, overrides, expected) => {
+    [true, "an edited entry", { entries: editedEntries }],
+    [false, "no edit", {}],
+    [true, "entries in a never-saved month", { saved: undefined }],
+  ])("gives hasUnsavedChanges %s for %s", (expected, _name, overrides) => {
     expect(savedMonthStatus(makeOptions(overrides)).hasUnsavedChanges).toBe(
       expected,
     );
@@ -152,20 +152,20 @@ describe("wasSaveStored", () => {
   const before = new Date("2026-11-01T00:00:00.000Z");
 
   it.each([
-    ["a newer copy with the same values", makeReconciliation(), before, true],
+    [true, "a newer copy with the same values", makeReconciliation()],
     [
+      false,
       "a newer copy with other values",
       makeReconciliation({ alreadyInvestedThisMonth: 1 }),
-      before,
-      false,
     ],
     [
+      false,
       "the copy it would have replaced",
       makeReconciliation({ savedAt: before }),
-      before,
-      false,
     ],
-  ])("recognizes %s", (_name, saved, replacesSavedAt, expected) => {
-    expect(wasSaveStored(saved, { input, replacesSavedAt })).toBe(expected);
+  ])("gives %s for %s", (expected, _name, saved) => {
+    expect(wasSaveStored(saved, { input, replacesSavedAt: before })).toBe(
+      expected,
+    );
   });
 });

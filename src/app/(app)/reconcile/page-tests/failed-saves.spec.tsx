@@ -112,7 +112,7 @@ describe("ReconcilePage — a save that was stored but whose response was lost",
     });
   });
 
-  it("drops the error once a refresh finds it", async () => {
+  it("drops the error for good once a refresh finds it", async () => {
     const queryClient = await openMonth();
     enterChecking("5500");
     vi.mocked(saveReconciliation).mockRejectedValue(new Error("offline"));
@@ -123,6 +123,8 @@ describe("ReconcilePage — a save that was stored but whose response was lost",
     await waitFor(() => {
       expect(screen.queryByRole("alert")).toBeNull();
     });
+    enterChecking("5700");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 

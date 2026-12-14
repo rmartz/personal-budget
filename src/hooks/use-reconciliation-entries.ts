@@ -8,7 +8,6 @@ import type {
 } from "@/lib/firebase/schema/reconciliations";
 import {
   keepAmountEdits,
-  keepEdit,
   keepGroupedAmountEdits,
 } from "@/lib/reconciliation/keep-edits";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
@@ -124,13 +123,12 @@ export function useReconciliationEntries({
         saved?.holdingBalances,
       ),
     );
-    setAlreadyInvested(
-      keepEdit(
-        alreadyInvested ?? 0,
-        startedFrom?.alreadyInvestedThisMonth ?? 0,
-        saved?.alreadyInvestedThisMonth ?? 0,
-      ),
-    );
+    // An edited amount stays as it is, blank included.
+    if (
+      (alreadyInvested ?? 0) === (startedFrom?.alreadyInvestedThisMonth ?? 0)
+    ) {
+      setAlreadyInvested(saved?.alreadyInvestedThisMonth);
+    }
   };
 
   return {

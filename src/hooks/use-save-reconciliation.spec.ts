@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  type QueryKey,
+} from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
@@ -39,6 +43,25 @@ function makeQueryClient() {
 function makeWrapper(queryClient: QueryClient) {
   return ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
+}
+
+/** Starts a fetch of the month; the returned function ends it with an old copy. */
+function startOlderFetch(queryClient: QueryClient, queryKey: QueryKey) {
+  let finish: () => void = () => undefined;
+  void queryClient
+    .query({
+      queryKey,
+      queryFn: () =>
+        new Promise((resolve) => {
+          finish = () => {
+            resolve(makeReconciliation({ alreadyInvestedThisMonth: 1 }));
+          };
+        }),
+    })
+    .catch(() => undefined);
+  return () => {
+    finish();
+  };
 }
 
 describe("useSaveReconciliation", () => {
@@ -148,17 +171,7 @@ describe("useSaveReconciliation", () => {
     let finishFetch: () => void = () => undefined;
     vi.spyOn(reconciliationsService, "saveReconciliation").mockImplementation(
       () => {
-        void queryClient
-          .query({
-            queryKey,
-            queryFn: () =>
-              new Promise((resolve) => {
-                finishFetch = () => {
-                  resolve(makeReconciliation({ alreadyInvestedThisMonth: 1 }));
-                };
-              }),
-          })
-          .catch(() => undefined);
+        finishFetch = startOlderFetch(queryClient, queryKey);
         return Promise.resolve(saved);
       },
     );
@@ -189,14 +202,16 @@ describe("useSaveReconciliation — a save that seems to fail", () => {
   const queryKey = savedReconciliationQueryKey("uid-1", "2026-09");
 
   /** Fails the save, with `current` then found as the month's saved copy. */
-  async function failSave(current: () => Promise<Reconciliation | undefined>) {
+  async function failSave(
+    current: (client: QueryClient) => Promise<Reconciliation | undefined>,
+  ) {
     vi.spyOn(reconciliationsService, "saveReconciliation").mockRejectedValue(
       new Error("timed out"),
     );
-    vi.spyOn(reconciliationsService, "getReconciliation").mockImplementation(
-      current,
-    );
     const queryClient = makeQueryClient();
+    vi.spyOn(reconciliationsService, "getReconciliation").mockImplementation(
+      () => current(queryClient),
+    );
     queryClient.setQueryData(queryKey, opened);
     const { result } = renderHook(
       () => useSaveReconciliation("uid-1", "2026-09"),
@@ -206,7 +221,7 @@ describe("useSaveReconciliation — a save that seems to fail", () => {
     await waitFor(() => {
       expect(result.current.isIdle || result.current.isPending).toBe(false);
     });
-    return { cached: queryClient.getQueryData(queryKey), result };
+    return { cached: queryClient.getQueryData(queryKey), queryClient, result };
   }
 
   const opened = makeReconciliation({
@@ -235,6 +250,17 @@ describe("useSaveReconciliation — a save that seems to fail", () => {
   it("loads the copy saved elsewhere", async () => {
     const { cached } = await failSave(() => Promise.resolve(elsewhere));
     expect(cached).toEqual(elsewhere);
+  });
+
+  it("keeps that copy when an older fetch finishes after it", async () => {
+    let finishFetch: () => void = () => undefined;
+    const { queryClient } = await failSave((client) => {
+      finishFetch = startOlderFetch(client, queryKey);
+      return Promise.resolve(elsewhere);
+    });
+    finishFetch();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(queryClient.getQueryData(queryKey)).toEqual(elsewhere);
   });
 
   it("leaves the loaded copy when the check fails too", async () => {

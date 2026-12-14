@@ -129,13 +129,13 @@ describe("useReconciliationEntries — keeping edits over a newer copy", () => {
   });
 
   it.each([
-    ["edited", 32, 32],
-    ["cleared", undefined, 0],
-  ])("keeps an %s amount already invested", (_name, amount, expected) => {
+    ["edited", 32],
+    ["cleared", undefined],
+  ])("keeps an %s amount already invested", (_name, amount) => {
     const kept = editThenKeep((entries) => {
       entries.setAlreadyInvested(amount);
     });
-    expect(kept.entries.alreadyInvestedThisMonth).toBe(expected);
+    expect(kept.alreadyInvested).toBe(amount);
   });
 
   it("starts from the newer copy", () => {

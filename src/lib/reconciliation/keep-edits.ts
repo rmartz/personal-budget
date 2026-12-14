@@ -1,10 +1,5 @@
 type Amounts = Record<string, number | undefined>;
 
-/** An edited value: the entry if it differs from `startedFrom`, else `saved`. */
-export function keepEdit<T>(entry: T, startedFrom: T, saved: T): T {
-  return entry === startedFrom ? saved : entry;
-}
-
 /**
  * The amounts in `saved`, with every edit made to `entries` since `startedFrom`.
  * An amount that was cleared stays blank.
@@ -18,7 +13,7 @@ export function keepAmountEdits(
   return Object.fromEntries(
     [...keys].map((key) => [
       key,
-      keepEdit(entries[key], startedFrom[key], saved[key]),
+      entries[key] === startedFrom[key] ? saved[key] : entries[key],
     ]),
   );
 }

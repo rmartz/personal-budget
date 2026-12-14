@@ -88,7 +88,8 @@ export default function ReconcilePage() {
   });
   const { savedResult } = status;
   const isConflict = saveMutation.error instanceof ReconciliationConflictError;
-  // Once the newer copy has loaded, the next edit answers the conflict.
+  // A failed save no longer matters once a newer copy has loaded. The next edit
+  // then answers a conflict.
   const hasNewerCopy =
     saved?.savedAt.getTime() !==
     saveMutation.variables?.replacesSavedAt?.getTime();
@@ -186,7 +187,7 @@ export default function ReconcilePage() {
           onSave: handleSave,
           saveConflicted:
             isConflict && !(hasNewerCopy && status.hasUnsavedChanges),
-          saveFailed: saveMutation.isError && !isConflict,
+          saveFailed: saveMutation.isError && !isConflict && !hasNewerCopy,
           savedAt: saved?.savedAt,
           savedElsewhere: savedElsewhere
             ? {

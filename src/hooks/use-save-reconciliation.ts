@@ -58,6 +58,8 @@ export function useSaveReconciliation(uid: string, month: string) {
           return current.saved;
         }
         if (current !== undefined) {
+          // As in `onSuccess`, an older fetch must not overwrite this copy.
+          await queryClient.cancelQueries({ queryKey });
           queryClient.setQueryData(queryKey, current.saved ?? null);
         }
         throw error;
