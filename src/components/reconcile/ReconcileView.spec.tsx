@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
@@ -34,6 +34,7 @@ const complete: ReconciliationOutcome = {
   missingHoldingIds: [],
   result: {
     cashBalances: { longTerm: 0, reserve: 0, shortTerm: 500 },
+    cashGap: 0,
     grossInvestmentTarget: 0,
     holdingAllocations: [],
     investmentMargin: 0,

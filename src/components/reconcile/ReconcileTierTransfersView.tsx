@@ -5,15 +5,20 @@ import type { TierTransfer } from "@/lib/reconciliation/tier-transfers";
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "./ReconcileTierTransfersView.copy";
 
 export interface ReconcileTierTransfersViewProps {
+  /** There isn't enough cash to reach every target. */
+  hasGap?: boolean;
   transfers: TierTransfer[];
 }
 
 export function ReconcileTierTransfersView({
+  hasGap = false,
   transfers,
 }: ReconcileTierTransfersViewProps) {
   return transfers.length === 0 ? (
     <p className="text-sm text-muted-foreground">
-      {RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState}
+      {hasGap
+        ? RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove
+        : RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState}
     </p>
   ) : (
     <ul className="space-y-2">

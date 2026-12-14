@@ -101,6 +101,7 @@ export const Complete: Story = {
       missingHoldingIds: [],
       result: {
         cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
+        cashGap: 0,
         grossInvestmentTarget: 400,
         holdingAllocations: [
           { accountId: "stocks", allocatedAmount: 0 },

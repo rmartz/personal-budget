@@ -7,6 +7,8 @@ export interface TierTargetInputs {
   accounts: ReconciliationAccount[];
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
+  /** The ledgers' cash portions, which long-term cash holds. */
+  ledgerCash: number;
   totalCash: number;
 }
 
@@ -20,7 +22,8 @@ export interface TierTargets {
  * Calculates the target balance for each cash account tier:
  *  - Short-term: sum of ShortTerm account targetFloats + StatementBalance expense amounts
  *  - Reserve: sum of Reserve account targetFloats + RunningBalance expense amounts
- *  - Long-term: totalCash − shortTerm − reserve (the remainder)
+ *  - Long-term: totalCash − shortTerm − reserve (the remainder), but never less
+ *    than the ledgers' cash or zero. `calculateCashGap` gives any shortfall.
  *
  * NotSetAside expenses are covered elsewhere and count toward no target.
  * For the others, uses the entered expenseAmount when available, falling back to typicalAmount.
@@ -29,6 +32,7 @@ export function calculateTierTargets({
   accounts,
   expenseAmounts,
   expenses,
+  ledgerCash,
   totalCash,
 }: TierTargetInputs): TierTargets {
   const shortTermFloat = accounts
@@ -49,7 +53,7 @@ export function calculateTierTargets({
 
   const shortTerm = shortTermFloat + statementBillsTotal;
   const reserve = reserveFloat + runningBillsTotal;
-  const longTerm = totalCash - shortTerm - reserve;
+  const longTerm = Math.max(totalCash - shortTerm - reserve, ledgerCash, 0);
 
   return { longTerm, reserve, shortTerm };
 }

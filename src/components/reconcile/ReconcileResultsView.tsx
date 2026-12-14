@@ -5,7 +5,7 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
-import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy";
 import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
@@ -21,6 +21,7 @@ export function ReconcileResultsView({
   posture,
   result,
 }: ReconcileResultsViewProps) {
+  const hasGap = result.cashGap > 0;
   const isSell = result.recommendedInvestment < 0;
   const figures = [
     {
@@ -122,13 +123,28 @@ export function ReconcileResultsView({
                 </td>
               </tr>
             ))}
+            {hasGap && (
+              <tr className="border-t font-medium text-destructive">
+                <td className="py-1">{COPY.gap}</td>
+                <td />
+                <td className="py-1 text-right tabular-nums">
+                  {currencyFormatter.format(-result.cashGap)}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
+        {hasGap && (
+          <p className="mt-2 text-sm text-muted-foreground">{COPY.gapHint}</p>
+        )}
       </div>
 
       <div>
         <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
-        <ReconcileTierTransfersView transfers={result.tierTransfers} />
+        <ReconcileTierTransfersView
+          hasGap={hasGap}
+          transfers={result.tierTransfers}
+        />
       </div>
     </section>
   );

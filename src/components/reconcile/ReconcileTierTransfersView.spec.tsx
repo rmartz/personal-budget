@@ -16,6 +16,13 @@ describe("ReconcileTierTransfersView — empty state", () => {
     ).toBeDefined();
   });
 
+  it("says there is nothing to move when cash is short", () => {
+    render(<ReconcileTierTransfersView hasGap transfers={[]} />);
+    expect(
+      screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove),
+    ).toBeDefined();
+  });
+
   it("does not show the empty state message when transfers are provided", () => {
     render(
       <ReconcileTierTransfersView

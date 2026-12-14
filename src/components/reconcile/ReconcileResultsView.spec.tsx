@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
-import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 import { ReconcileResultsView } from "./ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
@@ -17,6 +17,7 @@ function makeResult(
 ): ReconciliationResult {
   return {
     cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
+    cashGap: 0,
     grossInvestmentTarget: 210,
     holdingAllocations: [],
     investmentMargin: 35,
@@ -106,6 +107,31 @@ describe("ReconcileResultsView", () => {
     expect(row?.textContent).toBe(
       `${RECONCILE_RESULTS_VIEW_COPY.shortTerm}${currencyFormatter.format(3000)}${currencyFormatter.format(2600)}`,
     );
+  });
+
+  it("shows a cash gap as a negative row under the tiers", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ cashGap: 5010 })}
+      />,
+    );
+    const row = screen.getByText(RECONCILE_RESULTS_VIEW_COPY.gap).closest("tr");
+    expect(row?.textContent).toBe(
+      `${RECONCILE_RESULTS_VIEW_COPY.gap}${currencyFormatter.format(-5010)}`,
+    );
+  });
+
+  it("shows no gap row when there is enough cash", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ cashGap: 0 })}
+      />,
+    );
+    expect(screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.gap)).toBeNull();
   });
 
   it("lists the recommended transfers", () => {

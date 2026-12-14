@@ -12,7 +12,7 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
-import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";

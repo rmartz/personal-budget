@@ -30,6 +30,7 @@ describe("calculateTierTargets — short-term target", () => {
       ],
       expenseAmounts: {},
       expenses: [],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(1500);
@@ -43,6 +44,7 @@ describe("calculateTierTargets — short-term target", () => {
         makeExpense("e1", ReconciliationExpenseType.StatementBalance, 100),
         makeExpense("e2", ReconciliationExpenseType.StatementBalance, 90),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(200);
@@ -55,6 +57,7 @@ describe("calculateTierTargets — short-term target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.StatementBalance, 150),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(150);
@@ -67,6 +70,7 @@ describe("calculateTierTargets — short-term target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.RunningBalance, 500),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(0);
@@ -77,6 +81,7 @@ describe("calculateTierTargets — short-term target", () => {
       accounts: [makeAccount("a1", ReconciliationAccountTier.ShortTerm)],
       expenseAmounts: {},
       expenses: [],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(0);
@@ -92,6 +97,7 @@ describe("calculateTierTargets — reserve target", () => {
       ],
       expenseAmounts: {},
       expenses: [],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(5000);
@@ -105,6 +111,7 @@ describe("calculateTierTargets — reserve target", () => {
         makeExpense("e1", ReconciliationExpenseType.RunningBalance, 850),
         makeExpense("e2", ReconciliationExpenseType.RunningBalance, 420),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(1200);
@@ -117,6 +124,7 @@ describe("calculateTierTargets — reserve target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.RunningBalance, 600),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(600);
@@ -129,6 +137,7 @@ describe("calculateTierTargets — reserve target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.StatementBalance, 120),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(0);
@@ -144,6 +153,7 @@ describe("calculateTierTargets — long-term target", () => {
       ],
       expenseAmounts: {},
       expenses: [],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result.longTerm).toBe(6000);
@@ -154,9 +164,27 @@ describe("calculateTierTargets — long-term target", () => {
       accounts: [],
       expenseAmounts: {},
       expenses: [],
+      ledgerCash: 0,
       totalCash: 5000,
     });
     expect(result.longTerm).toBe(5000);
+  });
+});
+
+describe("calculateTierTargets — not enough cash", () => {
+  it.each([
+    ["is zero when the other targets take all the cash", 0, 0],
+    ["still covers the cash the ledgers hold", 250, 250],
+    ["is zero when the ledgers are overspent", -250, 0],
+  ])("long-term %s", (_name, ledgerCash, expected) => {
+    const result = calculateTierTargets({
+      accounts: [makeAccount("a1", ReconciliationAccountTier.ShortTerm, 2000)],
+      expenseAmounts: {},
+      expenses: [],
+      ledgerCash,
+      totalCash: 1000,
+    });
+    expect(result.longTerm).toBe(expected);
   });
 });
 
@@ -172,6 +200,7 @@ describe("calculateTierTargets — expenses that aren't set aside", () => {
         makeExpense("e1", ReconciliationExpenseType.NotSetAside, 250),
         makeExpense("e2", ReconciliationExpenseType.NotSetAside, 75),
       ],
+      ledgerCash: 0,
       totalCash: 10000,
     });
     expect(result).toEqual({ longTerm: 7000, reserve: 2000, shortTerm: 1000 });

@@ -1,94 +1,24 @@
-import type {
-  InvestmentAccount,
-  Posture,
-} from "@/lib/firebase/schema/investments";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
-import {
-  type AllocationResult,
-  distributeInvestmentAllocation,
-} from "./allocation-distribution";
+import { distributeInvestmentAllocation } from "./allocation-distribution";
+import { calculateCashGap } from "./cash-gap";
 import { CASH_TIERS } from "./cash-tiers";
-import {
-  checkDataCompleteness,
-  type DataCompletenessResult,
-} from "./data-completeness";
+import { checkDataCompleteness } from "./data-completeness";
 import { calculateInvestmentMargin } from "./investment-margin";
 import { calculateAdjustedInvestmentRecommendation } from "./investment-recommendation";
-import type { LedgerMonthFigures } from "./ledger-month-figures";
 import { applyPostureAdjustment } from "./posture-recommendation";
-import { calculateTierTargets, type TierTargets } from "./tier-targets";
+import type {
+  ReconciliationInputs,
+  ReconciliationOutcome,
+} from "./reconciliation-types";
+import { calculateTierTargets } from "./tier-targets";
 import {
   calculateTierTransfers,
   type TierCurrentBalances,
-  type TierTransfer,
 } from "./tier-transfers";
-
-/** One ledger's figures for the month, balances as of the month's end. */
-export type ReconciliationLedgerFigures = Pick<
-  LedgerMonthFigures,
-  "cashBalance" | "investmentBalance" | "ledgerId" | "monthlyInvestmentTarget"
->;
-
-/** An investment holding and its target share of the portfolio. */
-export type ReconciliationHolding = Pick<
-  InvestmentAccount,
-  "id" | "targetPercent"
->;
-
-export interface ReconciliationInputs {
-  /** Entered balances of the cash accounts, keyed by account id. */
-  accountBalances: Record<string, number | undefined>;
-  /** Accounts outside the cash tiers are ignored. */
-  accounts: ReconciliationAccount[];
-  /** Contributions already made to investment holdings this month. */
-  alreadyInvestedThisMonth: number;
-  expenseAmounts: Record<string, number | undefined>;
-  expenses: ReconciliationExpense[];
-  /** Entered actual balances of the holdings, keyed by holding id. */
-  holdingBalances: Record<string, number | undefined>;
-  holdings: ReconciliationHolding[];
-  ledgers: ReconciliationLedgerFigures[];
-  posture: Posture;
-}
-
-export interface ReconciliationResult {
-  /** Entered balances summed per cash tier. */
-  cashBalances: TierCurrentBalances;
-  /** Sum of every ledger's investment target for the month. */
-  grossInvestmentTarget: number;
-  /** How a recommended buy splits across holdings (empty for a sell). */
-  holdingAllocations: AllocationResult[];
-  /**
-   * Holdings balance less this month's contributions, minus the ledgers'
-   * month-start investment portions: the market movement.
-   */
-  investmentMargin: number;
-  /** Ledger cash portions at the month's end, earmarked in long-term cash. */
-  ledgerCash: number;
-  /** Still to invest this month (+ buy) or to sell (−), after posture. */
-  recommendedInvestment: number;
-  tierTargets: TierTargets;
-  tierTransfers: TierTransfer[];
-  /** Long-term cash left after ledger earmarks (negative is a shortfall). */
-  unallocatedCash: number;
-}
-
-export interface ReconciliationOutcome {
-  completeness: DataCompletenessResult;
-  /** The ledgers hold investment money but no holdings are set up. */
-  holdingsNeeded: boolean;
-  missingHoldingIds: string[];
-  /**
-   * Present only when there is at least one cash account, holdings exist for
-   * any ledger investment money, and every balance and amount is entered.
-   */
-  result: ReconciliationResult | undefined;
-}
 
 function sumTier(
   accounts: ReconciliationAccount[],
@@ -194,13 +124,21 @@ export function calculateReconciliation(
   };
   const totalCash =
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
+  const availableCash = totalCash - recommendedInvestment;
+  const ledgerCash = inputs.ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
   const tierTargets = calculateTierTargets({
     accounts,
     expenseAmounts: inputs.expenseAmounts,
     expenses: inputs.expenses,
-    totalCash: totalCash - recommendedInvestment,
+    ledgerCash,
+    totalCash: availableCash,
   });
-  const ledgerCash = inputs.ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
+  const cashGap = calculateCashGap({
+    availableCash,
+    ledgerCash,
+    reserveTarget: tierTargets.reserve,
+    shortTermTarget: tierTargets.shortTerm,
+  });
 
   return {
     completeness,
@@ -208,6 +146,7 @@ export function calculateReconciliation(
     missingHoldingIds,
     result: {
       cashBalances,
+      cashGap,
       grossInvestmentTarget,
       holdingAllocations:
         recommendedInvestment > 0
@@ -226,9 +165,10 @@ export function calculateReconciliation(
       tierTargets,
       tierTransfers: calculateTierTransfers({
         currentBalances: cashBalances,
+        recommendedInvestment,
         targets: tierTargets,
       }),
-      unallocatedCash: tierTargets.longTerm - ledgerCash,
+      unallocatedCash: cashGap > 0 ? 0 : tierTargets.longTerm - ledgerCash,
     },
   };
 }
