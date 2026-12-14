@@ -20,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof ReconcileSavedElsewhereView>;
 
 export const WithSaveTime: Story = {
-  args: { savedAt: "Nov 30, 2026, 6:00 PM" },
+  args: { savedAt: new Date("2026-11-30T18:00:00.000Z") },
 };
 
 export const WithoutSaveTime: Story = {};

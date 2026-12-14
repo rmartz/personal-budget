@@ -25,6 +25,7 @@ import {
   ReconcileSaveBarView,
   type ReconcileSaveBarViewProps,
 } from "./ReconcileSaveBarView";
+import { ReconcileSavedElsewhereView } from "./ReconcileSavedElsewhereView";
 import { RECONCILE_VIEW_COPY } from "./ReconcileView.copy";
 
 export interface ReconcileViewProps {
@@ -187,7 +188,9 @@ export function ReconcileView({
                 {RECONCILE_VIEW_COPY.investmentTierNote}
               </p>
             )}
-            {/* While the user chooses which values to keep, they can't change. */}
+            {saveBar.savedElsewhere !== undefined && (
+              <ReconcileSavedElsewhereView {...saveBar.savedElsewhere} />
+            )}
             <fieldset
               aria-labelledby={inputsHeadingId}
               className="min-w-0 space-y-6"

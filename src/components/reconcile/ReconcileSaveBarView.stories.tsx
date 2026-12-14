@@ -54,18 +54,3 @@ export const SaveConflicted: Story = {
     savedAt,
   },
 };
-
-export const SavedElsewhere: Story = {
-  args: {
-    hasUnsavedChanges: true,
-    isComplete: true,
-    savedAt,
-    savedElsewhere: {
-      changes: [
-        { entered: 5500, id: "checking", label: "Checking", saved: 6300 },
-      ],
-      onKeepEdits: () => undefined,
-      onUseSaved: () => undefined,
-    },
-  },
-};

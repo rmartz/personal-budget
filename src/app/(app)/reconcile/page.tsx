@@ -201,6 +201,7 @@ export default function ReconcilePage() {
                   loadSaved();
                   saveMutation.reset();
                 },
+                savedAt: saved?.savedAt,
               }
             : undefined,
         }}

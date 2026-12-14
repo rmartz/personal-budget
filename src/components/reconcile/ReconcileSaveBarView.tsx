@@ -1,12 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { dateTimeFormatter } from "@/lib/formatters";
 
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
-import {
-  ReconcileSavedElsewhereView,
-  type ReconcileSavedElsewhereViewProps,
-} from "./ReconcileSavedElsewhereView";
+import type { ReconcileSavedElsewhereViewProps } from "./ReconcileSavedElsewhereView";
 
 export interface ReconcileSaveBarViewProps {
   /**
@@ -36,15 +34,10 @@ export interface ReconcileSaveBarViewProps {
   savedAt?: Date;
   /**
    * The month was saved elsewhere after values were edited here, so the user
-   * has to choose which ones to keep before saving.
+   * has to choose which ones to keep before saving. `ReconcileView` asks.
    */
-  savedElsewhere?: Omit<ReconcileSavedElsewhereViewProps, "savedAt">;
+  savedElsewhere?: ReconcileSavedElsewhereViewProps;
 }
-
-const savedAtFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 export function ReconcileSaveBarView({
   canUpdateResult = false,
@@ -66,46 +59,36 @@ export function ReconcileSaveBarView({
       : hasUnsavedChanges
         ? COPY.unsavedChanges
         : savedAt !== undefined
-          ? COPY.saved(savedAtFormat.format(savedAt))
+          ? COPY.saved(dateTimeFormatter.format(savedAt))
           : COPY.notSaved;
 
   return (
-    <div className="space-y-3">
-      {savedElsewhere !== undefined && (
-        <ReconcileSavedElsewhereView
-          {...savedElsewhere}
-          savedAt={savedAt && savedAtFormat.format(savedAt)}
-        />
-      )}
-      <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <p role="status" className="text-sm font-medium">
-            {status}
+    <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-1">
+        <p role="status" className="text-sm font-medium">
+          {status}
+        </p>
+        {!isComplete && (
+          <p className="text-sm text-muted-foreground">{COPY.incompleteNote}</p>
+        )}
+        {saveFailed && canSave && !isSaving && (
+          <p role="alert" className="text-sm text-destructive">
+            {COPY.saveError}
           </p>
-          {!isComplete && (
-            <p className="text-sm text-muted-foreground">
-              {COPY.incompleteNote}
-            </p>
-          )}
-          {saveFailed && canSave && !isSaving && (
-            <p role="alert" className="text-sm text-destructive">
-              {COPY.saveError}
-            </p>
-          )}
-          {saveConflicted && savedElsewhere === undefined && !isSaving && (
-            <p role="alert" className="text-sm text-destructive">
-              {COPY.saveConflict}
-            </p>
-          )}
-        </div>
-        <Button
-          type="button"
-          disabled={isSaving || savedElsewhere !== undefined || !canSave}
-          onClick={onSave}
-        >
-          {COPY.save}
-        </Button>
+        )}
+        {saveConflicted && savedElsewhere === undefined && !isSaving && (
+          <p role="alert" className="text-sm text-destructive">
+            {COPY.saveConflict}
+          </p>
+        )}
       </div>
+      <Button
+        type="button"
+        disabled={isSaving || savedElsewhere !== undefined || !canSave}
+        onClick={onSave}
+      >
+        {COPY.save}
+      </Button>
     </div>
   );
 }

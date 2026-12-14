@@ -166,7 +166,7 @@ export const SavedElsewhere: Story = {
       savedElsewhere: {
         changes: [
           {
-            entered: 5500,
+            entered: 3000,
             id: "account-a1",
             label: "Checking",
             saved: 6200,
@@ -174,6 +174,7 @@ export const SavedElsewhere: Story = {
         ],
         onKeepEdits: () => undefined,
         onUseSaved: () => undefined,
+        savedAt: new Date("2026-05-31T18:00:00.000Z"),
       },
     },
   },

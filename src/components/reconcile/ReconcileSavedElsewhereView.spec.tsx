@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { dateTimeFormatter } from "@/lib/formatters";
+
 import { ReconcileSavedElsewhereView } from "./ReconcileSavedElsewhereView";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
@@ -8,15 +10,18 @@ afterEach(cleanup);
 
 describe("ReconcileSavedElsewhereView", () => {
   it("shows when the other copy was saved", () => {
+    const savedAt = new Date("2026-11-30T18:00:00.000Z");
     render(
       <ReconcileSavedElsewhereView
         changes={[]}
         onKeepEdits={vi.fn()}
         onUseSaved={vi.fn()}
-        savedAt="Nov 30"
+        savedAt={savedAt}
       />,
     );
-    expect(screen.getByText(COPY.savedAt("Nov 30"))).toBeDefined();
+    expect(
+      screen.getByText(COPY.savedAt(dateTimeFormatter.format(savedAt))),
+    ).toBeDefined();
   });
 
   it("keeps the user's changes", () => {

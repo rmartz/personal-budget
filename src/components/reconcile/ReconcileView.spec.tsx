@@ -266,21 +266,30 @@ describe("ReconcileView", () => {
     expect(screen.queryByText("Old brokerage")).toBeNull();
   });
 
-  it("locks the inputs while asking which values to keep", () => {
-    renderView({
-      saveBar: {
-        onSave: vi.fn(),
-        savedElsewhere: {
-          changes: [],
-          onKeepEdits: vi.fn(),
-          onUseSaved: vi.fn(),
-        },
+  describe("while asking which values to keep", () => {
+    const saveBar = {
+      onSave: vi.fn(),
+      savedElsewhere: {
+        changes: [],
+        onKeepEdits: vi.fn(),
+        onUseSaved: vi.fn(),
       },
-    });
-    expect(
+    };
+    const inputs = () =>
       screen.getByRole<HTMLFieldSetElement>("group", {
         name: RECONCILE_VIEW_COPY.inputsHeading,
-      }).disabled,
-    ).toBe(true);
+      });
+
+    it("locks the inputs", () => {
+      renderView({ saveBar });
+      expect(inputs().disabled).toBe(true);
+    });
+
+    it("asks above the inputs", () => {
+      renderView({ saveBar });
+      expect(inputs().previousElementSibling?.getAttribute("role")).toBe(
+        "alert",
+      );
+    });
   });
 });
