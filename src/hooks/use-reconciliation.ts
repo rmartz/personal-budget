@@ -76,6 +76,8 @@ export function useReconciliation(
       figuresQuery.error ??
       undefined,
     expenses,
+    /** The ledgers have loaded and there are none. */
+    hasNoLedgers: ledgers?.length === 0,
     holdings,
     isLoading:
       accountsQuery.isLoading ||
@@ -84,6 +86,8 @@ export function useReconciliation(
       holdingsQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
+    /** The figures shown may be out of date until a refetch finishes. */
+    isRefreshing: figuresQuery.isFetching,
     loadedCards,
     outcome,
     posture,

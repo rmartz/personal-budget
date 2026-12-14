@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  makeInvestmentsSummaryData,
   makeReconciliation,
   makeSaveReconciliationInput,
 } from "@/lib/reconciliation/fixtures";
@@ -62,6 +63,23 @@ describe("useSaveReconciliation", () => {
           savedReconciliationQueryKey("uid-1", "2026-09"),
         ),
       ).toEqual(saved);
+    });
+  });
+
+  it("drops the Investments page's figures from before the save", async () => {
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockResolvedValue(
+      makeReconciliation({ month: "2026-09" }),
+    );
+    const queryClient = makeQueryClient();
+    const queryKey = ["investments-summary", "uid-1", "2026-09"];
+    queryClient.setQueryData(queryKey, makeInvestmentsSummaryData());
+    const { result } = renderHook(
+      () => useSaveReconciliation("uid-1", "2026-09"),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    result.current.mutate(makeSaveReconciliationInput());
+    await waitFor(() => {
+      expect(queryClient.getQueryData(queryKey)).toBeUndefined();
     });
   });
 

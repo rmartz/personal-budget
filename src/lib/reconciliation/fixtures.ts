@@ -56,7 +56,7 @@ export function makeSavedRecommendation(
   overrides: Partial<SavedRecommendation> = {},
 ): SavedRecommendation {
   return {
-    changedSinceSave: false,
+    change: undefined,
     holdingSplit: [makeHoldingSplitRow()],
     margin: 85,
     recommendedAmount: 330,

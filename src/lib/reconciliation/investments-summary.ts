@@ -7,9 +7,15 @@ import type { LedgerMonthFigures } from "./ledger-month-figures";
 import type { ReconciliationResult } from "./reconciliation-types";
 import { toCents } from "./to-cents";
 
-/** A month's saved result, and whether today's setup would change it. */
+/**
+ * How today's setup compares with the one a month was saved with: it gives a
+ * different trade, margin or split, or it needs values that weren't entered.
+ */
+export type SetupChange = "different" | "incomplete";
+
+/** A month's saved result, and how today's setup would change it, if it would. */
 export interface SavedMonthResult {
-  changedSinceSave: boolean;
+  change: SetupChange | undefined;
   result: ReconciliationResult;
 }
 
@@ -22,17 +28,15 @@ export interface InvestmentsSummaryInput {
 
 export interface HoldingSplitRow {
   accountId: string;
-  accountName: string;
+  /** Undefined when the holding has been deleted since. */
+  accountName: string | undefined;
   amount: number;
 }
 
 /** What the month's saved reconciliation recommends. */
 export interface SavedRecommendation {
-  /**
-   * Today's accounts, holdings, ledgers, posture or calculation would give a
-   * different result from the saved one shown here.
-   */
-  changedSinceSave: boolean;
+  /** Undefined when today's setup would give these same figures. */
+  change: SetupChange | undefined;
   /** How the buy splits across holdings; empty when the month is not a buy. */
   holdingSplit: HoldingSplitRow[];
   margin: number;
@@ -75,11 +79,11 @@ export function computeInvestmentsSummary({
   return {
     buysTotal: sum(targets.filter((t) => t > 0)),
     recommendation: saved && {
-      changedSinceSave: saved.changedSinceSave,
+      change: saved.change,
       holdingSplit: saved.result.holdingAllocations.map(
         ({ accountId, allocatedAmount }) => ({
           accountId,
-          accountName: nameById.get(accountId) ?? accountId,
+          accountName: nameById.get(accountId),
           amount: toCents(allocatedAmount),
         }),
       ),

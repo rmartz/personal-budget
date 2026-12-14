@@ -4,13 +4,14 @@ import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
+import type { SetupChange } from "@/lib/reconciliation/investments-summary";
 
 import { RECOMMENDATION_CARD_COPY } from "./copy";
 
 export interface RecommendationCardProps {
   buysTotal: number;
-  /** Today's setup would give a different recommendation from the saved one. */
-  changedSinceSave?: boolean;
+  /** How today's setup would change the saved recommendation, if it would. */
+  change?: SetupChange;
   /**
    * The saved month's buy (positive) or sell (negative); undefined until the
    * month is saved with a complete result.
@@ -21,7 +22,7 @@ export interface RecommendationCardProps {
 
 export function RecommendationCard({
   buysTotal,
-  changedSinceSave = false,
+  change,
   recommendedAmount,
   sellsTotal,
 }: RecommendationCardProps) {
@@ -51,12 +52,12 @@ export function RecommendationCard({
             currencyFormatter.format(sellsTotal),
           )}
         </p>
-        {(isUnknown || changedSinceSave) && (
+        {(isUnknown || change !== undefined) && (
           <p className="text-sm">
             <Link href="/reconcile" className="text-primary hover:underline">
-              {isUnknown
+              {change === undefined
                 ? RECOMMENDATION_CARD_COPY.notSaved
-                : RECOMMENDATION_CARD_COPY.changedSinceSave}
+                : RECOMMENDATION_CARD_COPY.changed[change]}
             </Link>
           </p>
         )}

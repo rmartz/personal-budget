@@ -109,13 +109,13 @@ describe("InvestmentsView — saved month", () => {
       <InvestmentsView
         {...makeProps({
           summary: makeInvestmentsSummary({
-            recommendation: makeSavedRecommendation({ changedSinceSave: true }),
+            recommendation: makeSavedRecommendation({ change: "different" }),
           }),
         })}
       />,
     );
     expect(
-      screen.getByText(RECOMMENDATION_CARD_COPY.changedSinceSave),
+      screen.getByText(RECOMMENDATION_CARD_COPY.changed.different),
     ).toBeDefined();
   });
 });

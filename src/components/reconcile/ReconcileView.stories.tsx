@@ -141,20 +141,16 @@ export const Complete: Story = {
   },
 };
 
-export const SavedResultChanged: Story = {
-  args: { ...Complete.args, resultChangedSinceSave: true },
-};
-
 export const SavedResultCanBeUpdated: Story = {
   args: {
     ...Complete.args,
-    resultChangedSinceSave: true,
     saveBar: {
       canUpdateResult: true,
       isComplete: true,
       onSave: () => undefined,
       savedAt: new Date("2026-05-31T18:00:00.000Z"),
     },
+    savedResultDifference: "canUpdate",
   },
 };
 

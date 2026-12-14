@@ -70,16 +70,17 @@ describe("RecommendationCard — month not saved", () => {
 });
 
 describe("RecommendationCard — changed since the save", () => {
-  it("links to Reconcile to save again", () => {
-    render(<RecommendationCard {...makeProps({ changedSinceSave: true })} />);
-    const link = screen.getByText(RECOMMENDATION_CARD_COPY.changedSinceSave);
-    expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
-  });
+  it.each(["different", "incomplete"] as const)(
+    "links to Reconcile when today's setup is %s",
+    (change) => {
+      render(<RecommendationCard {...makeProps({ change })} />);
+      const link = screen.getByText(RECOMMENDATION_CARD_COPY.changed[change]);
+      expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
+    },
+  );
 
   it("says nothing when the saved month is up to date", () => {
-    render(<RecommendationCard {...makeProps({ changedSinceSave: false })} />);
-    expect(
-      screen.queryByText(RECOMMENDATION_CARD_COPY.changedSinceSave),
-    ).toBeNull();
+    render(<RecommendationCard {...makeProps({ change: undefined })} />);
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

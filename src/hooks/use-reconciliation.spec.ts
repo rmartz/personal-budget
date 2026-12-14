@@ -114,6 +114,35 @@ describe("useReconciliation", () => {
     });
   });
 
+  it("reports that there are no ledgers once they load", async () => {
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.hasNoLedgers).toBe(true);
+    });
+  });
+
+  it("doesn't report no ledgers while they load", () => {
+    mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.hasNoLedgers).toBe(false);
+  });
+
+  it("reports while the ledger figures are being fetched", () => {
+    mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.isRefreshing).toBe(true);
+  });
+
   it("computes the recommendation from the month's ledger figures", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue([
       makeLedgerMonthFigures({

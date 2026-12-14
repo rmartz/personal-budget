@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import {
@@ -79,7 +81,7 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
     fireEvent.click(await waitFor(saveButton));
     await waitFor(() => {
       expect(
-        screen.queryByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+        screen.queryByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers),
       ).toBeNull();
     });
   });
@@ -91,12 +93,29 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
         name: RECONCILE_VIEW_COPY.previousMonth,
       }),
     );
-    await screen.findByText(RECONCILE_VIEW_COPY.resultChangedSinceSave);
+    await screen.findByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers);
     expect(saveButton().disabled).toBe(true);
   });
 
   it("doesn't offer an update while today's result is incomplete", async () => {
     mockUseReconciliation.mockReturnValue(reconciliationState(false));
+    renderPage();
+    expect((await waitFor(saveButton)).disabled).toBe(true);
+  });
+
+  it("lists the values today's setup needs under the saved result's note", async () => {
+    mockUseReconciliation.mockReturnValue(reconciliationState(false));
+    renderPage();
+    expect(
+      await screen.findByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.heading),
+    ).toBeDefined();
+  });
+
+  it("doesn't offer an update from ledger figures still being refreshed", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      isRefreshing: true,
+    });
     renderPage();
     expect((await waitFor(saveButton)).disabled).toBe(true);
   });

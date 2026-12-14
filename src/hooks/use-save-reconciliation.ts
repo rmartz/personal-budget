@@ -31,6 +31,9 @@ export function useSaveReconciliation(uid: string, month: string) {
         savedReconciliationQueryKey(uid, saved.month),
         saved,
       );
+      // The Investments page shows the saved month. Drop its figures rather
+      // than mark them stale, so it can't show the ones from before the save.
+      queryClient.removeQueries({ queryKey: ["investments-summary", uid] });
     },
   });
 }

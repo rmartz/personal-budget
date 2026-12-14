@@ -8,6 +8,7 @@ import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "./ReconcileCardInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
+import { RECONCILE_OUTCOME_VIEW_COPY } from "./ReconcileOutcomeView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "./ReconcileSaveBarView.copy";
 import { ReconcileView, type ReconcileViewProps } from "./ReconcileView";
@@ -139,29 +140,18 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
-  it("notes a saved result that today's settings would change", () => {
-    renderView({ outcome: complete, resultChangedSinceSave: true });
+  it("passes on that the saved result differs from today's", () => {
+    renderView({ outcome: complete, savedResultDifference: "differs" });
     expect(
-      screen.getByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers),
     ).toBeDefined();
   });
 
-  it("says saving updates a result that can be updated", () => {
-    renderView({
-      outcome: complete,
-      resultChangedSinceSave: true,
-      saveBar: { canUpdateResult: true, onSave: () => undefined },
-    });
+  it("passes on that there are no ledgers", () => {
+    renderView({ hasNoLedgers: true, outcome: complete });
     expect(
-      screen.getByText(RECONCILE_VIEW_COPY.saveToUpdateResult),
+      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.noLedgers),
     ).toBeDefined();
-  });
-
-  it("omits the saved-result note by default", () => {
-    renderView({ outcome: complete });
-    expect(
-      screen.queryByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
-    ).toBeNull();
   });
 
   it("disables month steps while a save is in progress", () => {

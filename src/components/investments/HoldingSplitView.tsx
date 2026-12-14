@@ -47,7 +47,9 @@ export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.accountId} className="border-b last:border-b-0">
-                  <td className="px-4 py-2 font-medium">{row.accountName}</td>
+                  <td className="px-4 py-2 font-medium">
+                    {row.accountName ?? HOLDING_SPLIT_COPY.deletedHolding}
+                  </td>
                   <td className="px-4 py-2 text-right font-mono">
                     {currencyFormatter.format(row.amount)}
                   </td>

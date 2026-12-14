@@ -113,7 +113,7 @@ export function InvestmentsView({
           {hasLedgers && (
             <RecommendationCard
               buysTotal={summary.buysTotal}
-              changedSinceSave={summary.recommendation?.changedSinceSave}
+              change={summary.recommendation?.change}
               recommendedAmount={summary.recommendation?.recommendedAmount}
               sellsTotal={summary.sellsTotal}
             />

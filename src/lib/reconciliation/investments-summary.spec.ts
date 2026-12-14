@@ -57,7 +57,7 @@ describe("computeInvestmentsSummary — saved month", () => {
           makeLedgerMonthFigures({ monthlyInvestmentTarget: 900 }),
         ],
         saved: {
-          changedSinceSave: true,
+          change: "different",
           result: makeReconciliationResult({
             investmentMargin: 85,
             recommendedInvestment: -240,
@@ -65,7 +65,7 @@ describe("computeInvestmentsSummary — saved month", () => {
         },
       }).recommendation,
     ).toMatchObject({
-      changedSinceSave: true,
+      change: "different",
       margin: 85,
       recommendedAmount: -240,
     });
@@ -76,12 +76,25 @@ describe("computeInvestmentsSummary — saved month", () => {
       summaryOf({
         accounts: [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
         saved: {
-          changedSinceSave: false,
+          change: undefined,
           result: makeReconciliationResult({
             holdingAllocations: [{ accountId: "bonds", allocatedAmount: 300 }],
           }),
         },
       }).recommendation?.holdingSplit,
     ).toEqual([{ accountId: "bonds", accountName: "Bonds", amount: 300 }]);
+  });
+
+  it("leaves a deleted holding in the split without a name", () => {
+    expect(
+      summaryOf({
+        saved: {
+          change: undefined,
+          result: makeReconciliationResult({
+            holdingAllocations: [{ accountId: "gone", allocatedAmount: 60 }],
+          }),
+        },
+      }).recommendation?.holdingSplit,
+    ).toEqual([{ accountId: "gone", accountName: undefined, amount: 60 }]);
   });
 });

@@ -92,7 +92,7 @@ export const ChangedSinceSave: Story = {
   args: {
     ...base,
     summary: makeInvestmentsSummary({
-      recommendation: makeSavedRecommendation({ changedSinceSave: true }),
+      recommendation: makeSavedRecommendation({ change: "different" }),
     }),
   },
 };

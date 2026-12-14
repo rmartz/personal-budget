@@ -18,6 +18,15 @@ describe("HoldingSplitView", () => {
     expect(screen.getByText("Bonds")).toBeDefined();
   });
 
+  it("labels a holding deleted since the month was saved", () => {
+    render(
+      <HoldingSplitView
+        rows={[makeHoldingSplitRow({ accountName: undefined })]}
+      />,
+    );
+    expect(screen.getByText(HOLDING_SPLIT_COPY.deletedHolding)).toBeDefined();
+  });
+
   it("formats each amount as currency", () => {
     render(
       <HoldingSplitView rows={[makeHoldingSplitRow({ amount: 212.5 })]} />,

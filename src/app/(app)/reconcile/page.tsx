@@ -85,14 +85,16 @@ export default function ReconcilePage() {
   const entriesUnchanged =
     saved !== undefined && entriesMatchSaved(entries, saved);
   const savedResult = entriesUnchanged ? saved.result : undefined;
-  const resultChangedSinceSave =
-    savedResult !== undefined && !sameResult(result, savedResult);
   // The current month can still be updated to today's setup. Past months stay
   // as saved unless an entry is edited.
-  const canUpdateResult =
-    resultChangedSinceSave &&
-    result !== undefined &&
-    month === currentReconciliationMonth();
+  const savedResultDifference =
+    savedResult === undefined || sameResult(result, savedResult)
+      ? undefined
+      : month !== currentReconciliationMonth() || reconciliation.isRefreshing
+        ? "differs"
+        : result === undefined
+          ? "needsValues"
+          : "canUpdate";
   // A month saved without a result has no figure to protect: once one can be
   // computed, offer to store it.
   const resultNowAvailable =
@@ -118,6 +120,7 @@ export default function ReconcilePage() {
         hasError={
           reconciliation.error !== undefined || savedQuery.isLoadingError
         }
+        hasNoLedgers={reconciliation.hasNoLedgers}
         holdingBalances={holdingBalances}
         holdings={reconciliation.holdings}
         isLoading={reconciliation.isLoading || !isLoaded}
@@ -149,9 +152,8 @@ export default function ReconcilePage() {
             : { ...reconciliation.outcome, result: savedResult }
         }
         posture={reconciliation.posture}
-        resultChangedSinceSave={resultChangedSinceSave}
         saveBar={{
-          canUpdateResult,
+          canUpdateResult: savedResultDifference === "canUpdate",
           hasUnsavedChanges:
             saved === undefined ? hasEntries(entries) : !entriesUnchanged,
           isComplete: (savedResult ?? result) !== undefined,
@@ -163,6 +165,7 @@ export default function ReconcilePage() {
           saveFailed: saveMutation.isError,
           savedAt: saved?.savedAt,
         }}
+        savedResultDifference={savedResultDifference}
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}

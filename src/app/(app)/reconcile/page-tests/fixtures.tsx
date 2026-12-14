@@ -18,8 +18,10 @@ export function reconciliationState(complete: boolean) {
     cards: [],
     error: undefined,
     expenses: [],
+    hasNoLedgers: false,
     holdings: [],
     isLoading: false,
+    isRefreshing: false,
     loadedCards: [{ id: "visa", name: "Visa" }],
     outcome: {
       completeness: {

@@ -188,7 +188,7 @@ describe("getInvestmentsSummary — saved month", () => {
   it("shows the result saved on Reconcile", async () => {
     saveMonth("2026-12");
     expect(await recommendation()).toEqual({
-      changedSinceSave: false,
+      change: undefined,
       holdingSplit: [{ accountId: "fund", accountName: "Fund", amount: 120 }],
       margin: 80,
       recommendedAmount: 120,
@@ -199,9 +199,26 @@ describe("getInvestmentsSummary — saved month", () => {
     saveMonth("2026-12");
     stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
     expect(await recommendation()).toMatchObject({
-      changedSinceSave: true,
+      change: "different",
       recommendedAmount: 120,
     });
+  });
+
+  it("ignores a change that leaves the page's figures as they were", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/reconciliationAccounts"] = {
+      checking: { name: "Checking", targetFloat: 1300, tier: "short-term" },
+    };
+    expect((await recommendation())?.change).toBeUndefined();
+  });
+
+  it("says so when today's setup needs values the month doesn't have", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/reconciliationAccounts"] = {
+      checking: { name: "Checking", targetFloat: 1000, tier: "short-term" },
+      savings: { name: "Savings", targetFloat: 500, tier: "reserve" },
+    };
+    expect((await recommendation())?.change).toBe("incomplete");
   });
 
   it("doesn't fall back to an earlier month", async () => {

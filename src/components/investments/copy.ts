@@ -28,8 +28,12 @@ export const RECOMMENDATION_CARD_COPY = {
   buy: (amount: string) => `Buy ${amount}`,
   buysAndSells: (buys: string, sells: string) =>
     `Ledgers: buys ${buys} · sells ${sells}`,
-  changedSinceSave:
-    "This is from the month you saved. With your current setup and today's calculation, it would be different. Save the month again on Reconcile to update it.",
+  changed: {
+    different:
+      "This is from the month you saved. With your current setup and today's calculation, it would be different. Save the month again on Reconcile to update it.",
+    incomplete:
+      "This is from the month you saved. Your setup has changed since, so enter the missing values on Reconcile and save the month again to update it.",
+  },
   hold: "Nothing to buy or sell",
   notSaved:
     "Enter every value for this month on Reconcile and save it to see what to buy or sell.",
@@ -55,6 +59,7 @@ export const TARGET_ALLOCATION_COPY = {
 export const HOLDING_SPLIT_COPY = {
   columnAmount: "Buy",
   columnHolding: "Holding",
+  deletedHolding: "Deleted holding",
   noBuyThisMonth: "No buy to split this month.",
   notSaved:
     "Save this month on Reconcile to see how its buy splits across your holdings.",

@@ -26,10 +26,19 @@ export const NotSaved: Story = {
   args: { buysTotal: 450, recommendedAmount: undefined, sellsTotal: 120 },
 };
 
-export const ChangedSinceSave: Story = {
+export const Changed: Story = {
   args: {
     buysTotal: 450,
-    changedSinceSave: true,
+    change: "different",
+    recommendedAmount: 330,
+    sellsTotal: 120,
+  },
+};
+
+export const NeedsValues: Story = {
+  args: {
+    buysTotal: 450,
+    change: "incomplete",
     recommendedAmount: 330,
     sellsTotal: 120,
   },
