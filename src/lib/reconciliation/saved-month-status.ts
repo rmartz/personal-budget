@@ -48,15 +48,13 @@ export function enteredValuesMatch(
 }
 
 /**
- * Whether `saved` holds what a failed save sent, so it was stored after all. Its
- * response can be lost, and trying again is then refused as out of date.
+ * Whether `saved` holds what a failed save sent, so it was stored after all.
  */
 export function wasSaveStored(
-  saved: Reconciliation | undefined,
+  saved: Reconciliation,
   { input, replacesSavedAt }: FailedSave,
 ): boolean {
   return (
-    saved !== undefined &&
     saved.savedAt.getTime() !== replacesSavedAt?.getTime() &&
     entriesMatchSaved(input, saved)
   );

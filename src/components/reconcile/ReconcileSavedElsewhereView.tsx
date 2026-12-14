@@ -38,7 +38,9 @@ export function ReconcileSavedElsewhereView({
           <p className="text-muted-foreground">{COPY.savedAt(savedAt)}</p>
         )}
       </div>
-      {changes.length > 0 && (
+      {changes.length === 0 ? (
+        <p className="text-sm">{COPY.noChanges}</p>
+      ) : (
         <div className="space-y-1 text-sm">
           <p className="font-medium">{COPY.changesHeading}</p>
           <ul className="list-disc pl-5">

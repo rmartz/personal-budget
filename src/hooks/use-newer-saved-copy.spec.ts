@@ -1,14 +1,7 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
-import {
-  makeReconciliation,
-  makeSaveReconciliationInput,
-} from "@/lib/reconciliation/fixtures";
+import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
 import {
   type NewerSavedCopyOptions,
@@ -19,40 +12,28 @@ afterEach(cleanup);
 
 const opened = makeReconciliation();
 const newer = makeReconciliation({
-  accountBalances: { "account-a": 6200 },
   savedAt: new Date(opened.savedAt.getTime() + 60_000),
 });
-const edited = makeSaveReconciliationInput({
-  accountBalances: { "account-a": 5500 },
-});
 
-/** An edited month that was then saved elsewhere. */
-function makeOptions(
-  overrides: Partial<NewerSavedCopyOptions> = {},
-): NewerSavedCopyOptions {
-  return {
-    continueFromSaved: vi.fn(),
-    entries: edited,
-    expenses: [],
-    isReady: true,
-    lastSaved: undefined,
-    loadSaved: vi.fn(),
-    monthKey: "uid-1:2026-11",
-    saved: newer,
-    startedFrom: opened,
-    wasSaveStored: false,
-    ...overrides,
-  };
-}
-
-/** Renders the hook as if its calls had taken effect, so it settles. */
+/**
+ * Renders the hook for an edited month that was then saved elsewhere. Its calls
+ * take effect as on the page, so it settles.
+ */
 function renderNewerCopy(overrides: Partial<NewerSavedCopyOptions> = {}) {
-  const options = makeOptions(overrides);
   const settle = () => {
     options.startedFrom = options.saved;
   };
-  vi.mocked(options.loadSaved).mockImplementation(settle);
-  vi.mocked(options.continueFromSaved).mockImplementation(settle);
+  const options: NewerSavedCopyOptions = {
+    continueFromSaved: vi.fn(settle),
+    hasEdits: true,
+    isReady: true,
+    lastSaved: undefined,
+    loadSaved: vi.fn(settle),
+    monthKey: "uid-1:2026-11",
+    saved: newer,
+    startedFrom: opened,
+    ...overrides,
+  };
   const { rerender, result } = renderHook(() => useNewerSavedCopy(options));
   return { options, rerender, result };
 }
@@ -60,6 +41,11 @@ function renderNewerCopy(overrides: Partial<NewerSavedCopyOptions> = {}) {
 describe("useNewerSavedCopy", () => {
   it("asks when the newer copy would drop an edit", () => {
     expect(renderNewerCopy().result.current).toBe(true);
+  });
+
+  it("loads the newer copy when there is no edit to drop", () => {
+    const { options } = renderNewerCopy({ hasEdits: false });
+    expect(options.loadSaved).toHaveBeenCalled();
   });
 
   it("doesn't ask when the month hasn't been saved again", () => {
@@ -75,69 +61,18 @@ describe("useNewerSavedCopy", () => {
     expect(options.continueFromSaved).toHaveBeenCalled();
   });
 
-  it("keeps edits made during this page's own save", () => {
-    const { options } = renderNewerCopy({ lastSaved: newer });
-    expect(options.loadSaved).not.toHaveBeenCalled();
-  });
-
-  it("keeps later edits after its own save seemed to fail", () => {
-    const { options } = renderNewerCopy({ wasSaveStored: true });
-    expect(options.continueFromSaved).toHaveBeenCalled();
-  });
-
-  it("keeps a value put back after its own save seemed to fail", () => {
-    const { options } = renderNewerCopy({
-      entries: makeSaveReconciliationInput(),
-      wasSaveStored: true,
-    });
-    expect(options.loadSaved).not.toHaveBeenCalled();
-  });
-
-  const rent: ReconciliationExpense = {
-    id: "rent",
-    isFixed: true,
-    name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
-    typicalAmount: 1800,
-  };
-
-  it.each([
-    ["nothing was edited", { entries: makeSaveReconciliationInput() }],
-    [
-      "the same values were entered",
-      {
-        entries: makeSaveReconciliationInput({
-          accountBalances: newer.accountBalances,
-        }),
-      },
-    ],
-    [
-      "only a fixed expense's amount differs",
-      {
-        entries: makeSaveReconciliationInput({ expenseAmounts: {} }),
-        expenses: [rent],
-        saved: {
-          ...opened,
-          expenseAmounts: { rent: 1800 },
-          savedAt: newer.savedAt,
-        },
-        startedFrom: undefined,
-      },
-    ],
-  ])("loads the newer copy when %s", (_name, overrides) => {
-    const { options } = renderNewerCopy(overrides);
-    expect(options.loadSaved).toHaveBeenCalled();
-  });
-
-  it.each([
-    ["the original values", opened],
-    ["the newer ones", newer],
-  ])("keeps asking when typing passes through %s", (_name, copy) => {
+  it("keeps asking when typing happens to leave no edit", () => {
     const { options, rerender, result } = renderNewerCopy();
-    options.entries = makeSaveReconciliationInput({
-      accountBalances: copy.accountBalances,
-    });
+    options.hasEdits = false;
     rerender();
     expect(result.current).toBe(true);
+  });
+
+  it("asks again about another month", () => {
+    const { options, rerender } = renderNewerCopy();
+    options.monthKey = "uid-2:2026-11";
+    options.hasEdits = false;
+    rerender();
+    expect(options.loadSaved).toHaveBeenCalled();
   });
 });

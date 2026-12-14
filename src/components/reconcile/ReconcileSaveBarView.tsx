@@ -58,6 +58,7 @@ export function ReconcileSaveBarView({
   savedAt,
   savedElsewhere,
 }: ReconcileSaveBarViewProps) {
+  const canSave = hasUnsavedChanges || resultNowAvailable || canUpdateResult;
   const status = isSaving
     ? COPY.saving
     : resultNowAvailable
@@ -86,7 +87,7 @@ export function ReconcileSaveBarView({
               {COPY.incompleteNote}
             </p>
           )}
-          {saveFailed && !isSaving && (
+          {saveFailed && canSave && !isSaving && (
             <p role="alert" className="text-sm text-destructive">
               {COPY.saveError}
             </p>
@@ -99,11 +100,7 @@ export function ReconcileSaveBarView({
         </div>
         <Button
           type="button"
-          disabled={
-            isSaving ||
-            savedElsewhere !== undefined ||
-            !(hasUnsavedChanges || resultNowAvailable || canUpdateResult)
-          }
+          disabled={isSaving || savedElsewhere !== undefined || !canSave}
           onClick={onSave}
         >
           {COPY.save}

@@ -16,10 +16,7 @@ import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { toSaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
-import {
-  savedMonthStatus,
-  wasSaveStored,
-} from "@/lib/reconciliation/saved-month-status";
+import { savedMonthStatus } from "@/lib/reconciliation/saved-month-status";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
@@ -54,24 +51,26 @@ export default function ReconcilePage() {
   const reconciliation = useReconciliation(uid, month, entries);
   const { expenses } = reconciliation;
   const { result } = reconciliation.outcome;
-  // A save whose response was lost isn't a failure once its copy turns up.
-  const saveWasStored =
-    saveMutation.isError && wasSaveStored(saved, saveMutation.variables);
-  const saveFailed = saveMutation.isError && !saveWasStored;
-  const saveConflicted =
-    saveFailed && saveMutation.error instanceof ReconciliationConflictError;
+  const changes = editedValues({
+    ...reconciliation,
+    entries,
+    saved,
+    startedFrom,
+  });
   const savedElsewhere = useNewerSavedCopy({
     continueFromSaved,
-    entries,
-    expenses,
+    hasEdits: changes.length > 0,
     isReady:
-      isLoaded && savedQuery.data !== undefined && !saveMutation.isPending,
+      isLoaded &&
+      savedQuery.data !== undefined &&
+      !saveMutation.isPending &&
+      !reconciliation.isLoading &&
+      reconciliation.error === undefined,
     lastSaved: saveMutation.data,
     loadSaved,
     monthKey: `${uid}:${month}`,
     saved,
     startedFrom,
-    wasSaveStored: saveWasStored,
   });
   const refreshFailed =
     reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
@@ -88,6 +87,11 @@ export default function ReconcilePage() {
     saved,
   });
   const { savedResult } = status;
+  const isConflict = saveMutation.error instanceof ReconciliationConflictError;
+  // Once the newer copy has loaded, the next edit answers the conflict.
+  const hasNewerCopy =
+    saved?.savedAt.getTime() !==
+    saveMutation.variables?.replacesSavedAt?.getTime();
 
   const handleSave = () => {
     const fixedAmounts = withFixedAmounts(
@@ -180,17 +184,13 @@ export default function ReconcilePage() {
           isSaving: saveMutation.isPending,
           resultNowAvailable: status.resultNowAvailable,
           onSave: handleSave,
-          saveConflicted,
-          saveFailed: saveFailed && !saveConflicted,
+          saveConflicted:
+            isConflict && !(hasNewerCopy && status.hasUnsavedChanges),
+          saveFailed: saveMutation.isError && !isConflict,
           savedAt: saved?.savedAt,
           savedElsewhere: savedElsewhere
             ? {
-                changes: editedValues({
-                  ...reconciliation,
-                  entries,
-                  saved,
-                  startedFrom,
-                }),
+                changes,
                 onKeepEdits: () => {
                   keepEdits();
                   saveMutation.reset();

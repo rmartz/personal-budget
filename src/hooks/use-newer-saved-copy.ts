@@ -2,15 +2,12 @@
 
 import { useState } from "react";
 
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
-import { enteredValuesMatch } from "@/lib/reconciliation/saved-month-status";
 
 export interface NewerSavedCopyOptions {
   continueFromSaved: () => void;
-  entries: ReconciliationEntryValues;
-  expenses: ReconciliationExpense[];
+  /** A value was edited and differs from the one in `saved`. */
+  hasEdits: boolean;
   /** The month's entries are loaded and no save of it is running. */
   isReady: boolean;
   /** What this page last saved for the month, if anything. */
@@ -21,8 +18,6 @@ export interface NewerSavedCopyOptions {
   saved: Reconciliation | undefined;
   /** The saved copy the entries were last loaded from or saved as. */
   startedFrom: Reconciliation | undefined;
-  /** `saved` is a save by this page that seemed to fail. */
-  wasSaveStored: boolean;
 }
 
 function isSameSave(
@@ -40,15 +35,13 @@ function isSameSave(
  */
 export function useNewerSavedCopy({
   continueFromSaved,
-  entries,
-  expenses,
+  hasEdits,
   isReady,
   lastSaved,
   loadSaved,
   monthKey,
   saved,
   startedFrom,
-  wasSaveStored,
 }: NewerSavedCopyOptions): boolean {
   // What the user was last asked about. Once asked, only their choice settles
   // it: a half-typed number can match either copy by chance.
@@ -59,14 +52,10 @@ export function useNewerSavedCopy({
   if (hasNewerCopy && askedKey !== key) {
     if (lastSaved !== undefined && isSameSave(saved, lastSaved)) {
       continueFromSaved();
-    } else if (enteredValuesMatch(entries, saved, expenses)) {
-      loadSaved();
-    } else if (wasSaveStored) {
-      continueFromSaved();
-    } else if (enteredValuesMatch(entries, startedFrom, expenses)) {
-      loadSaved();
-    } else {
+    } else if (hasEdits) {
       setAskedKey(key);
+    } else {
+      loadSaved();
     }
   }
 

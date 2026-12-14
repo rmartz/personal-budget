@@ -165,7 +165,6 @@ describe("wasSaveStored", () => {
       before,
       false,
     ],
-    ["no saved copy", undefined, undefined, false],
   ])("recognizes %s", (_name, saved, replacesSavedAt, expected) => {
     expect(wasSaveStored(saved, { input, replacesSavedAt })).toBe(expected);
   });

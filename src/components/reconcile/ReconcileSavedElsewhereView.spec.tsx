@@ -61,4 +61,15 @@ describe("ReconcileSavedElsewhereView", () => {
       COPY.valueChange("Checking", here, there),
     );
   });
+
+  it("says when no change differs any more", () => {
+    render(
+      <ReconcileSavedElsewhereView
+        changes={[]}
+        onKeepEdits={vi.fn()}
+        onUseSaved={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(COPY.noChanges)).toBeDefined();
+  });
 });

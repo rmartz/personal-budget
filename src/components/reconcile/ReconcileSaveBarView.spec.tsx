@@ -182,4 +182,9 @@ describe("ReconcileSaveBarView", () => {
     );
     expect(screen.getByRole("alert").textContent).toBe(COPY.saveError);
   });
+
+  it("drops a save error once there is nothing to save", () => {
+    render(<ReconcileSaveBarView onSave={vi.fn()} saveFailed />);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

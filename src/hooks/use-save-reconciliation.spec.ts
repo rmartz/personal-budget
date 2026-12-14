@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import {
   makeInvestmentsSummaryData,
   makeReconciliation,
@@ -12,7 +13,6 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import * as investmentsService from "@/services/investments-summary";
 import * as reconciliationsService from "@/services/reconciliations";
-import { ReconciliationConflictError } from "@/services/reconciliations";
 
 import { useInvestmentsSummary } from "./use-investments-summary";
 import { useSaveReconciliation } from "./use-save-reconciliation";
@@ -141,32 +141,35 @@ describe("useSaveReconciliation", () => {
     });
   });
 
-  const failures: [string, Error, boolean][] = [
-    [
-      "loads the month again after a conflict",
-      new ReconciliationConflictError("2026-09"),
-      true,
-    ],
-    ["doesn't after another error", new Error("offline"), false],
-  ];
-  it.each(failures)("%s", async (_name, error, isInvalidated) => {
-    vi.spyOn(reconciliationsService, "saveReconciliation").mockRejectedValue(
-      error,
-    );
+  it("keeps the save when an older fetch finishes after it", async () => {
+    const saved = makeReconciliation({ month: "2026-09" });
     const queryClient = makeQueryClient();
     const queryKey = savedReconciliationQueryKey("uid-1", "2026-09");
-    queryClient.setQueryData(queryKey, makeReconciliation());
+    let finishFetch: () => void = () => undefined;
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockImplementation(
+      () => {
+        void queryClient
+          .query({
+            queryKey,
+            queryFn: () =>
+              new Promise((resolve) => {
+                finishFetch = () => {
+                  resolve(makeReconciliation({ alreadyInvestedThisMonth: 1 }));
+                };
+              }),
+          })
+          .catch(() => undefined);
+        return Promise.resolve(saved);
+      },
+    );
     const { result } = renderHook(
       () => useSaveReconciliation("uid-1", "2026-09"),
       { wrapper: makeWrapper(queryClient) },
     );
-    result.current.mutate(variables);
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true);
-    });
-    expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(
-      isInvalidated,
-    );
+    await result.current.mutateAsync(variables);
+    finishFetch();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(queryClient.getQueryData(queryKey)).toEqual(saved);
   });
 
   it("rejects without a user", async () => {
@@ -179,5 +182,65 @@ describe("useSaveReconciliation", () => {
       expect(result.current.isError).toBe(true);
     });
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("useSaveReconciliation — a save that seems to fail", () => {
+  const queryKey = savedReconciliationQueryKey("uid-1", "2026-09");
+
+  /** Fails the save, with `current` then found as the month's saved copy. */
+  async function failSave(current: () => Promise<Reconciliation | undefined>) {
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockRejectedValue(
+      new Error("timed out"),
+    );
+    vi.spyOn(reconciliationsService, "getReconciliation").mockImplementation(
+      current,
+    );
+    const queryClient = makeQueryClient();
+    queryClient.setQueryData(queryKey, opened);
+    const { result } = renderHook(
+      () => useSaveReconciliation("uid-1", "2026-09"),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    result.current.mutate(variables);
+    await waitFor(() => {
+      expect(result.current.isIdle || result.current.isPending).toBe(false);
+    });
+    return { cached: queryClient.getQueryData(queryKey), result };
+  }
+
+  const opened = makeReconciliation({
+    alreadyInvestedThisMonth: 1,
+    month: "2026-09",
+    savedAt: variables.replacesSavedAt,
+  });
+  const stored = makeReconciliation({ month: "2026-09" });
+  const elsewhere = { ...stored, alreadyInvestedThisMonth: 2 };
+
+  it("succeeds when it was stored after all", async () => {
+    const { result } = await failSave(() => Promise.resolve(stored));
+    expect(result.current.data).toEqual(stored);
+  });
+
+  it.each([
+    ["nothing new is stored", () => Promise.resolve(opened)],
+    ["the month was saved elsewhere", () => Promise.resolve(elsewhere)],
+    ["the month isn't saved", () => Promise.resolve(undefined)],
+    ["the check fails too", () => Promise.reject(new Error("offline"))],
+  ])("fails when %s", async (_name, current) => {
+    const { result } = await failSave(current);
+    expect(result.current.isError).toBe(true);
+  });
+
+  it("loads the copy saved elsewhere", async () => {
+    const { cached } = await failSave(() => Promise.resolve(elsewhere));
+    expect(cached).toEqual(elsewhere);
+  });
+
+  it("leaves the loaded copy when the check fails too", async () => {
+    const { cached } = await failSave(() =>
+      Promise.reject(new Error("offline")),
+    );
+    expect(cached).toEqual(opened);
   });
 });

@@ -24,3 +24,7 @@ export const WithSaveTime: Story = {
 };
 
 export const WithoutSaveTime: Story = {};
+
+export const NoChangesLeft: Story = {
+  args: { changes: [] },
+};
