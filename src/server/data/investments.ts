@@ -11,8 +11,12 @@ import {
   type InvestmentsSummaryData,
 } from "@/lib/reconciliation/investments-summary";
 import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import { sameResult } from "@/lib/reconciliation/save-reconciliation";
 
 import { listLedgerMonthFigures } from "./ledger-figures";
+import { getReconciliationSetup } from "./reconciliation-setup";
+import { getReconciliation } from "./reconciliations";
 
 /**
  * Server-side investments data access over the Firebase Admin SDK, shared by
@@ -49,29 +53,44 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
 }
 
 /**
- * The Investments page's figures for a month: the investment accounts, each
- * ledger's month figures, the posture, and the engine's summary of them.
- * Saved reconciliations aren't read here yet (#706), so margin and the holding
- * split stay unavailable.
+ * The Investments page's figures for a month (a validated `YYYY-MM`): the
+ * investment accounts, each ledger's month figures, the posture, and the
+ * result saved on Reconcile. The saved entries are run through the engine with
+ * today's setup only to tell whether the saved result is out of date, as
+ * /reconcile does.
  */
 export async function getInvestmentsSummary(
   uid: string,
+  month: string,
   bounds: MonthBounds,
 ): Promise<InvestmentsSummaryData> {
-  const [accounts, ledgerFigures, posture] = await Promise.all([
+  const [accounts, ledgerFigures, posture, reconciliation] = await Promise.all([
     listInvestmentAccounts(uid),
     listLedgerMonthFigures(uid, bounds),
     getReconciliationPosture(uid),
+    getReconciliation(uid, month),
   ]);
+  const result = reconciliation?.result;
+  const today =
+    result &&
+    calculateReconciliation({
+      ...reconciliation,
+      ...(await getReconciliationSetup(uid)),
+      holdings: accounts,
+      ledgers: ledgerFigures,
+      posture,
+    }).result;
   return {
     accounts,
     ledgerFigures,
     posture,
     summary: computeInvestmentsSummary({
-      accountBalances: undefined,
       accounts,
       ledgerFigures,
-      posture,
+      saved: result && {
+        changedSinceSave: !sameResult(today, result),
+        result,
+      },
     }),
   };
 }

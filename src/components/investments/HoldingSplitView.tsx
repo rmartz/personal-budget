@@ -9,7 +9,7 @@ import type { HoldingSplitRow } from "@/lib/reconciliation/investments-summary";
 import { HOLDING_SPLIT_COPY } from "./copy";
 
 export interface HoldingSplitViewProps {
-  /** Undefined until actual investment-account balances are known. */
+  /** Undefined until the month is saved with a complete result. */
   rows: HoldingSplitRow[] | undefined;
 }
 
@@ -25,7 +25,7 @@ export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
         {rows === undefined ? (
           <p className="px-4 pb-4 text-sm">
             <Link href="/reconcile" className="text-primary hover:underline">
-              {HOLDING_SPLIT_COPY.needsBalances}
+              {HOLDING_SPLIT_COPY.notSaved}
             </Link>
           </p>
         ) : rows.length === 0 ? (

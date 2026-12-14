@@ -22,10 +22,14 @@ export const Hold: Story = {
   args: { buysTotal: 0, recommendedAmount: 0, sellsTotal: 0 },
 };
 
-export const MarginPending: Story = {
+export const NotSaved: Story = {
+  args: { buysTotal: 450, recommendedAmount: undefined, sellsTotal: 120 },
+};
+
+export const ChangedSinceSave: Story = {
   args: {
     buysTotal: 450,
-    marginPending: true,
+    changedSinceSave: true,
     recommendedAmount: 330,
     sellsTotal: 120,
   },

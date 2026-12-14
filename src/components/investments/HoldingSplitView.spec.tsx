@@ -31,10 +31,10 @@ describe("HoldingSplitView", () => {
   });
 });
 
-describe("HoldingSplitView — without account balances", () => {
-  it("links to Reconcile to enter balances", () => {
+describe("HoldingSplitView — month not saved", () => {
+  it("links to Reconcile to save it", () => {
     render(<HoldingSplitView rows={undefined} />);
-    const link = screen.getByText(HOLDING_SPLIT_COPY.needsBalances);
+    const link = screen.getByText(HOLDING_SPLIT_COPY.notSaved);
     expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
   });
 });

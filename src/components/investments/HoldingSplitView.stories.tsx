@@ -29,6 +29,6 @@ export const NoBuy: Story = {
   args: { rows: [] },
 };
 
-export const NeedsBalances: Story = {
+export const NotSaved: Story = {
   args: { rows: undefined },
 };
