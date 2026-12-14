@@ -11,7 +11,7 @@ import type {
   InvestmentsSummaryData,
 } from "./investments-summary";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
-import type { ReconciliationResult } from "./reconciliation-result";
+import type { ReconciliationResult } from "./reconciliation-types";
 import type { SaveReconciliationInput } from "./save-reconciliation";
 
 export function makeInvestmentAccount(
@@ -83,6 +83,7 @@ export function makeReconciliationResult(
 ): ReconciliationResult {
   return {
     cashBalances: { longTerm: 12000, reserve: 3000, shortTerm: 1500 },
+    cashGap: 0,
     grossInvestmentTarget: 450,
     holdingAllocations: [{ accountId: "holding-a", allocatedAmount: 320 }],
     investmentMargin: 85,

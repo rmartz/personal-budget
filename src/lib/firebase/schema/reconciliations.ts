@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { withCashGap } from "@/lib/reconciliation/saved-result";
 
 import { ReconciliationAccountTier } from "./reconciliation-accounts";
 
@@ -28,6 +29,8 @@ const tierTransferSchema = z.object({
 // RTDB drops empty objects and arrays, so every collection is optional here.
 const FirebaseReconciliationResultSchema = z.object({
   cashBalances: tierAmountsSchema,
+  // Absent on months saved before the gap was stored.
+  cashGap: z.number().optional(),
   grossInvestmentTarget: z.number(),
   holdingAllocations: amountsSchema.optional(),
   investmentMargin: z.number(),
@@ -74,6 +77,7 @@ function resultToFirebase(
 ): FirebaseReconciliationResult {
   return {
     cashBalances: result.cashBalances,
+    cashGap: result.cashGap,
     grossInvestmentTarget: result.grossInvestmentTarget,
     holdingAllocations: Object.fromEntries(
       result.holdingAllocations.map((a) => [a.accountId, a.allocatedAmount]),
@@ -90,7 +94,7 @@ function resultToFirebase(
 function firebaseToResult(
   result: FirebaseReconciliationResult,
 ): ReconciliationResult {
-  return {
+  const saved = {
     cashBalances: result.cashBalances,
     grossInvestmentTarget: result.grossInvestmentTarget,
     holdingAllocations: Object.entries(result.holdingAllocations ?? {}).map(
@@ -103,6 +107,9 @@ function firebaseToResult(
     tierTransfers: result.tierTransfers ?? [],
     unallocatedCash: result.unallocatedCash,
   };
+  return result.cashGap === undefined
+    ? withCashGap(saved)
+    : { ...saved, cashGap: result.cashGap };
 }
 
 export function reconciliationToFirebase(

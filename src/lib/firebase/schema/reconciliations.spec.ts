@@ -92,6 +92,35 @@ describe("firebaseToReconciliation", () => {
     });
   });
 
+  it("reads back the saved cash gap", () => {
+    const stored = reconciliationToFirebase(
+      makeReconciliation({ result: makeReconciliationResult({ cashGap: 75 }) }),
+    );
+    expect(firebaseToReconciliation("2026-09", stored).result?.cashGap).toBe(
+      75,
+    );
+  });
+
+  it("works out the gap of a month saved before it was stored", () => {
+    const parsed = firebaseToReconciliation("2026-11", {
+      alreadyInvestedThisMonth: 0,
+      result: {
+        cashBalances: { longTerm: 0, reserve: 0, shortTerm: 1000 },
+        grossInvestmentTarget: 0,
+        investmentMargin: 0,
+        ledgerCash: 0,
+        recommendedInvestment: 0,
+        tierTargets: { longTerm: -5010, reserve: 4010, shortTerm: 2000 },
+        unallocatedCash: -5010,
+      },
+      savedAt: "2026-11-30T18:00:00.000Z",
+    });
+    expect(parsed.result).toMatchObject({
+      cashGap: 5010,
+      tierTargets: { longTerm: 0 },
+    });
+  });
+
   it("leaves the result absent when none was saved", () => {
     const parsed = firebaseToReconciliation("2026-11", {
       accountBalances: { "account-a": 900 },

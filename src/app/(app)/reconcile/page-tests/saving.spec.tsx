@@ -10,10 +10,8 @@ import {
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
-import {
-  calculateReconciliation,
-  type ReconciliationInputs,
-} from "@/lib/reconciliation/reconciliation-result";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 import {
   getReconciliation,
   saveReconciliation,

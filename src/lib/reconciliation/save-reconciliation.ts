@@ -6,7 +6,7 @@ import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import type {
   ReconciliationInputs,
   ReconciliationResult,
-} from "./reconciliation-result";
+} from "./reconciliation-types";
 
 /**
  * Input contract for saving a month's reconciliation through the HTTP
@@ -31,6 +31,7 @@ const tierAmountsSchema = z.object({
 
 const resultSchema = z.object({
   cashBalances: tierAmountsSchema,
+  cashGap: z.number().nonnegative(),
   grossInvestmentTarget: z.number(),
   holdingAllocations: z.array(
     z.object({ accountId: idSchema, allocatedAmount: z.number() }),

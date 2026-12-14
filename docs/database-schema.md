@@ -76,7 +76,8 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
         investmentMargin          number        Market movement against the ledgers' month-start investment portions
         grossInvestmentTarget     number        Sum of the ledgers' investment targets for the month
         ledgerCash                number        Ledger cash portions earmarked in long-term cash
-        unallocatedCash           number        Long-term cash left after ledger earmarks (negative = shortfall)
+        cashGap                   number|absent Cash still missing after the recommended trade (>= 0); absent on months saved before it was stored
+        unallocatedCash           number        Long-term cash left after ledger earmarks; 0 when there is a gap
         cashBalances              object        {shortTerm, reserve, longTerm} entered balances per tier
         tierTargets               object        {shortTerm, reserve, longTerm} target balance per tier
         tierTransfers             array|absent  [{amount, from, to}], tiers as in reconciliationAccounts
@@ -94,6 +95,6 @@ All paths under `/users/{uid}/` are readable and writable only by the authentica
 
 - `budgetLedgerTransactions` and `budgetLedgerSavingsGoals` are nested under the ledger ID to keep related data co-located and to enable efficient Firebase queries scoped to a single ledger.
 - `annuities`, `investmentAccounts`, `reconciliationAccounts`, and `reconciliationExpenses` are flat (not nested under another entity) because they are independent domain objects.
-- `reconciliations` is keyed by month rather than a push id, so saving a month overwrites it and the saved months read back in order as history (net worth and allocation over time). The app reads and writes it only through `/api/reconciliations/{month}`. Collections that are empty are dropped by RTDB and read back as empty. Adding it needed no migration.
+- `reconciliations` is keyed by month rather than a push id, so saving a month overwrites it and the saved months read back in order as history (net worth and allocation over time). The app reads and writes it only through `/api/reconciliations/{month}`. Collections that are empty are dropped by RTDB and read back as empty. Adding it needed no migration. `result.cashGap` was added later, also without one: a result without it can hold a negative long-term target or `unallocatedCash`, and the reader works out the gap from those figures.
 - A saved reconciliation keys its balances by account, expense and holding id only; it does not copy names, tiers, expense types or holding details. `expenseAmounts` can include an amount entered before its expense became `not-set-aside`, which counts toward no target, so take the targets from `result.tierTargets` rather than adding up the amounts. A month whose accounts were later renamed, re-tiered or deleted can be broken down by tier only through `result.cashBalances`, which only complete saves carry. A record without `result` is a partial save, and history charts should skip it.
 - Optional fields that Firebase cannot store as `undefined` are written as `null` in the Firebase layer and converted back to `undefined` in the domain layer by the serialization helpers.
