@@ -34,7 +34,8 @@ function sumTier(
 
 /**
  * Runs a month's reconciliation from the entered balances and amounts. A fixed
- * expense counts at its current amount, whatever `expenseAmounts` has for it.
+ * expense counts at its `keptExpenseAmounts` or current amount, whatever
+ * `expenseAmounts` has for it.
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
@@ -52,6 +53,7 @@ export function calculateReconciliation(
   const expenseAmounts = withFixedAmounts(
     inputs.expenseAmounts,
     inputs.expenses,
+    inputs.keptExpenseAmounts,
   );
   const completeness = checkDataCompleteness({
     accountBalances,

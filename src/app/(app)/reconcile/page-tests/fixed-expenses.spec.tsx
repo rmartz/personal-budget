@@ -158,6 +158,14 @@ describe("ReconcilePage — a fixed expense changed since the month was saved", 
     ).toBeNull();
   });
 
+  it("doesn't keep the saved amount for the result", async () => {
+    renderPage();
+    await waitFor(checkingInput);
+    expect(mockUseReconciliation.mock.lastCall?.[2]).toMatchObject({
+      keptExpenseAmounts: undefined,
+    });
+  });
+
   it("uses the current amount when the month is updated", async () => {
     renderPage();
     await waitFor(() => {
@@ -175,16 +183,61 @@ describe("ReconcilePage — a fixed expense changed since the month was saved", 
     enterChecking("5100");
     expect(screen.getByText(COPY.savedAs("$1,800.00"))).toBeDefined();
   });
+});
 
-  it("leaves a past month as it was saved", async () => {
+describe("ReconcilePage — a fixed expense changed since a past month was saved", () => {
+  async function openPastMonth() {
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", {
         name: RECONCILE_VIEW_COPY.previousMonth,
       }),
     );
-    await waitFor(rentRow);
+    await waitFor(checkingInput);
+  }
+
+  beforeEach(() => {
+    vi.mocked(getReconciliation).mockResolvedValue(savedMonth);
+  });
+
+  it("doesn't offer to save the month unedited", async () => {
+    await openPastMonth();
     expect(saveButton().disabled).toBe(true);
+  });
+
+  it("still shows the saved amount once another value is edited", async () => {
+    await openPastMonth();
+    enterChecking("5100");
+    expect(rentRow()).toContain(`$1,800.00${COPY.editButton}`);
+  });
+
+  it("works out the result from the saved amount", async () => {
+    await openPastMonth();
+    expect(mockUseReconciliation.mock.lastCall?.[2]).toMatchObject({
+      keptExpenseAmounts: { rent: 1800 },
+    });
+  });
+
+  it("saves the same amount again", async () => {
+    await openPastMonth();
+    enterChecking("5100");
+    fireEvent.click(saveButton());
+    await waitFor(() => {
+      expect(savedAmounts()).toEqual({ rent: 1800 });
+    });
+  });
+
+  it("uses the current amount when none was saved", async () => {
+    vi.mocked(getReconciliation).mockResolvedValue({
+      ...savedMonth,
+      expenseAmounts: {},
+    });
+    await openPastMonth();
+    enterChecking("5100");
+    fireEvent.click(saveButton());
+    await waitFor(() => {
+      expect(savedAmounts()).toEqual({ rent: 1900 });
+    });
   });
 });
 
