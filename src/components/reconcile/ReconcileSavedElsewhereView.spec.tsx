@@ -103,6 +103,21 @@ describe("ReconcileSavedElsewhereView", () => {
       expect(document.activeElement).toBe(screen.getByRole("alert"));
     });
 
+    it("stays in an open dialog", () => {
+      const dialogPage = (asking: boolean) => (
+        <>
+          <div role="dialog">
+            <input aria-label="Name" />
+          </div>
+          {page(asking)}
+        </>
+      );
+      const { rerender } = render(dialogPage(false));
+      screen.getByLabelText("Name").focus();
+      rerender(dialogPage(true));
+      expect(document.activeElement).toBe(screen.getByLabelText("Name"));
+    });
+
     it("goes back to the input afterwards", () => {
       const { rerender } = render(page(false));
       screen.getByLabelText("Checking").focus();

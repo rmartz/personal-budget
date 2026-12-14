@@ -94,11 +94,14 @@ export function keepEdits({
     unconfirmedSave?.fixedExpenseIds.includes(id) === true &&
     amount === startedFrom?.expenseAmounts[id];
   const newer = savedValues(saved);
+  const { amount: invested } = entered.alreadyInvested;
+  // A saved month stores a blank one as 0, so the two only differ without one.
+  const changedInvested =
+    startedFrom === undefined
+      ? invested !== undefined
+      : (invested ?? 0) !== startedFrom.alreadyInvestedThisMonth;
   const isInvestedEdited =
-    base === undefined
-      ? "amount" in entered.alreadyInvested
-      : (entered.alreadyInvested.amount ?? 0) !==
-        (base.alreadyInvested.amount ?? 0);
+    base === undefined ? "amount" in entered.alreadyInvested : changedInvested;
   return {
     accountBalances: keepAmountEdits(
       entered.accountBalances,

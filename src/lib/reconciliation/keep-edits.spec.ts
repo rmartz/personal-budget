@@ -103,6 +103,17 @@ describe("keepEdits", () => {
   });
 });
 
+describe("keepEdits — in a month never saved before", () => {
+  it.each([
+    ["keeps a 0", { amount: 0 }, 0],
+    ["takes the newer amount for a blank", {}, 22],
+  ])("%s already invested", (_name, alreadyInvested, expected) => {
+    expect(
+      keep({ alreadyInvested }, { startedFrom: undefined }).alreadyInvested,
+    ).toEqual({ amount: expected });
+  });
+});
+
 describe("keepEdits — after an unconfirmed save", () => {
   const unconfirmedSave = { fixedExpenseIds: ["rent"] };
 
@@ -111,7 +122,7 @@ describe("keepEdits — after an unconfirmed save", () => {
       ...savedValues(opened),
       cardBalances: {
         ...opened.cardBalances,
-        ...{ amex: { totalBalance: 29 } },
+        amex: { totalBalance: 29 },
       },
     });
   });

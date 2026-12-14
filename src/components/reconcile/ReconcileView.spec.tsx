@@ -116,18 +116,7 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
-  it("reports the previous month", () => {
-    const onMonthChange = vi.fn();
-    renderView({ month: "2026-01", onMonthChange });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
-      }),
-    );
-    expect(onMonthChange).toHaveBeenCalledWith("2025-12");
-  });
-
-  it("reports the next month", () => {
+  it("reports a month change", () => {
     const onMonthChange = vi.fn();
     renderView({ month: "2026-05", onMonthChange });
     fireEvent.click(

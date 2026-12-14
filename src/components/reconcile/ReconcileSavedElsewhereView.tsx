@@ -26,7 +26,7 @@ function formatAmount(amount: number | undefined): string {
 /**
  * Asks which values to keep when the saved month is newer than the values here.
  * The inputs are locked until the user chooses, so this stays in view while
- * scrolling and holds the focus, then gives it back.
+ * scrolling and takes the focus, then gives it back.
  */
 export function ReconcileSavedElsewhereView({
   changes,
@@ -39,6 +39,8 @@ export function ReconcileSavedElsewhereView({
 
   useEffect(() => {
     const previous = document.activeElement;
+    // An open dialog keeps the focus: this is behind it.
+    if (previous?.closest('[role="dialog"]')) return;
     // Not a button, so a key pressed while typing can't choose.
     containerRef.current?.focus();
     return () => {
