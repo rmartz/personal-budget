@@ -45,6 +45,9 @@ export function useReconciliation(
   const holdings = holdingsQuery.accounts;
   const { posture } = postureQuery;
   const ledgers = figuresQuery.data;
+  // Not react-query's own `isLoading`, which is false while a first load waits
+  // for the network and would make "not loaded" look like "no ledgers".
+  const figuresLoading = uid.length > 0 && figuresQuery.isPending;
 
   const outcome = useMemo(
     () =>
@@ -75,7 +78,7 @@ export function useReconciliation(
       expensesQuery.isLoading ||
       holdingsQuery.isLoading ||
       postureQuery.isLoading ||
-      figuresQuery.isLoading,
+      figuresLoading,
     outcome,
     posture,
   };

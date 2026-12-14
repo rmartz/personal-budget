@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -60,6 +64,7 @@ vi.mock("@/services/ledger-figures", () => ({
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+  onlineManager.setOnline(true);
 });
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -133,6 +138,15 @@ describe("useReconciliation", () => {
 
   it("is loading while the ledger figures are pending", () => {
     mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.isLoading).toBe(true);
+  });
+
+  it("stays loading while the ledger figures wait for the network", () => {
+    onlineManager.setOnline(false);
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
