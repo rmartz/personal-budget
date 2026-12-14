@@ -84,6 +84,32 @@ describe("ReconcileResultsView", () => {
     ).toBeDefined();
   });
 
+  it("says to make the transfers that pay for a buy first", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({
+          cashBalances: { longTerm: 100, reserve: 1000, shortTerm: 3000 },
+          tierTransfers: [
+            {
+              amount: 75,
+              from: ReconciliationAccountTier.ShortTerm,
+              to: ReconciliationAccountTier.LongTerm,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.afterTransfers(
+          currencyFormatter.format(175),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
   it("says when the cash for a buy isn't there", () => {
     render(
       <ReconcileResultsView
@@ -147,12 +173,15 @@ describe("ReconcileResultsView", () => {
     ).toBeDefined();
   });
 
-  it("doesn't mention a trade when there is none", () => {
+  it.each([
+    ["there is none", 0],
+    ["it is under a cent", 1e-13],
+  ])("doesn't mention a trade when %s", (_name, recommendedInvestment) => {
     render(
       <ReconcileResultsView
         holdings={holdings}
         posture={Posture.Balanced}
-        result={makeResult({ recommendedInvestment: 0 })}
+        result={makeResult({ recommendedInvestment })}
       />,
     );
     const zero = currencyFormatter.format(0);
@@ -161,7 +190,7 @@ describe("ReconcileResultsView", () => {
         ...Object.values(RECONCILE_RESULTS_VIEW_COPY.buyHint),
         ...Object.values(RECONCILE_RESULTS_VIEW_COPY.sellHint),
       ].map((hint) => screen.queryByText(hint(zero))),
-    ).toEqual([null, null, null, null, null]);
+    ).toEqual([null, null, null, null, null, null]);
   });
 
   it.each([

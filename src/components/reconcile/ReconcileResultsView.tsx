@@ -6,6 +6,7 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
 import {
   buyFunding,
   transfersNeedSale,
@@ -27,9 +28,11 @@ export function ReconcileResultsView({
   result,
 }: ReconcileResultsViewProps) {
   const hasGap = result.cashGap > 0;
-  const isSell = result.recommendedInvestment < 0;
-  const isBuy = result.recommendedInvestment > 0;
-  const tradeAmount = Math.abs(result.recommendedInvestment);
+  // Older saved months can hold a fraction of a cent, which isn't a trade.
+  const trade = toCents(result.recommendedInvestment);
+  const isSell = trade < 0;
+  const isBuy = trade > 0;
+  const tradeAmount = Math.abs(trade);
   const tradeHint = isBuy
     ? COPY.buyHint[buyFunding(result)]
     : COPY.sellHint[

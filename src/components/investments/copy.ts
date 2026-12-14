@@ -19,7 +19,7 @@ export const POSTURE_CARD_COPY = {
     "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell only when your ledgers call for it, and less when your investments are behind.",
   postureConservative: "Conservative",
   postureConservativeDescription:
-    "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell everything they are ahead by, counting this month's ledger activity, even if you don't need the cash, and never less than your ledgers call for.",
+    "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell everything your investments are ahead by, counting this month's ledger activity, even if you don't need the cash, and never less than your ledgers call for.",
   saveError: "Failed to save your posture. Please try again.",
   title: "Posture",
 } as const;

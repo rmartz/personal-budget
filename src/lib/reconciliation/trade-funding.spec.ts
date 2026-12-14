@@ -28,7 +28,7 @@ describe("buyFunding", () => {
   });
 
   it("is short when the transfers don't reach the buy", () => {
-    expect(fundingWith(100, [499.99])).toBe("short");
+    expect(fundingWith(100, [499.99])).toBe("shortAfterTransfers");
   });
 
   it("is short when nothing can be moved", () => {
@@ -36,7 +36,7 @@ describe("buyFunding", () => {
   });
 
   it("counts an overdrawn Long-term against the transfers", () => {
-    expect(fundingWith(-50, [600])).toBe("short");
+    expect(fundingWith(-50, [600])).toBe("shortAfterTransfers");
   });
 
   it("ignores transfers between other tiers", () => {
