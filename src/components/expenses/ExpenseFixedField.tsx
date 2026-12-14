@@ -20,6 +20,7 @@ export function ExpenseFixedField({
   onIsFixedChange,
 }: ExpenseFixedFieldProps) {
   const inputId = useId();
+  const hint = isFixed ? COPY.hintFixed : COPY.hintVaries;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -37,7 +38,7 @@ export function ExpenseFixedField({
         <Label htmlFor={inputId}>{COPY.label}</Label>
       </div>
       <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">
-        {isOnCard ? COPY.hintOnCard : COPY.hint}
+        {isOnCard ? COPY.hintOnCard : hint}
       </p>
     </div>
   );

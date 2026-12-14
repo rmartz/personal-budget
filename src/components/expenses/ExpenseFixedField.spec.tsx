@@ -19,12 +19,13 @@ describe("ExpenseFixedField", () => {
   });
 
   it.each([
-    ["on a card", true, EXPENSE_FIXED_FIELD_COPY.hintOnCard],
-    ["not on a card", false, EXPENSE_FIXED_FIELD_COPY.hint],
-  ])("explains the setting for an expense %s", (_name, isOnCard, hint) => {
+    ["a fixed expense", true, false, EXPENSE_FIXED_FIELD_COPY.hintFixed],
+    ["a varying expense", false, false, EXPENSE_FIXED_FIELD_COPY.hintVaries],
+    ["an expense on a card", true, true, EXPENSE_FIXED_FIELD_COPY.hintOnCard],
+  ])("explains the setting for %s", (_name, isFixed, isOnCard, hint) => {
     render(
       <ExpenseFixedField
-        isFixed
+        isFixed={isFixed}
         isOnCard={isOnCard}
         onIsFixedChange={vi.fn()}
       />,

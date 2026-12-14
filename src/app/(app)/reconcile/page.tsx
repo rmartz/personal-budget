@@ -131,9 +131,17 @@ export default function ReconcilePage() {
       ),
       {
         // Keep what was saved, in case an expense is later deleted or made
-        // varying: its amount would then be compared with the saved one.
+        // varying: its amount would then be compared with the saved one. Leave
+        // any amount entered during the save.
         onSuccess: () => {
-          setExpenseAmounts((prev) => ({ ...prev, ...fixedAmounts }));
+          setExpenseAmounts((prev) => ({
+            ...prev,
+            ...Object.fromEntries(
+              Object.entries(fixedAmounts).filter(
+                ([id]) => prev[id] === entries.expenseAmounts[id],
+              ),
+            ),
+          }));
         },
       },
     );
