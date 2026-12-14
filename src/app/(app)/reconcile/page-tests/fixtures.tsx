@@ -16,12 +16,13 @@ export function reconciliationState(complete: boolean) {
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
     cards: [],
+    cardsRefreshFailed: false,
     error: undefined,
     expenses: [],
     hasNoLedgers: false,
     holdings: [],
     isLoading: false,
-    isStale: false,
+    isRefreshing: false,
     loadedCards: [{ id: "visa", name: "Visa" }],
     outcome: {
       completeness: {

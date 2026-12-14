@@ -90,11 +90,16 @@ export default function ReconcilePage() {
   const savedResultDifference =
     savedResult === undefined || sameResult(result, savedResult)
       ? undefined
-      : month !== currentReconciliationMonth() || reconciliation.isStale
+      : month !== currentReconciliationMonth()
         ? "differs"
         : result === undefined
           ? "needsValues"
           : "canUpdate";
+  // Not from figures that may be out of date: that would store a worse result.
+  const canUpdateResult =
+    savedResultDifference === "canUpdate" &&
+    !reconciliation.isRefreshing &&
+    !reconciliation.cardsRefreshFailed;
   // A month saved without a result has no figure to protect: once one can be
   // computed, offer to store it.
   const resultNowAvailable =
@@ -115,6 +120,7 @@ export default function ReconcilePage() {
         alreadyInvested={alreadyInvested}
         cardBalances={cardBalances}
         cards={reconciliation.cards}
+        cardsRefreshFailed={reconciliation.cardsRefreshFailed}
         expenseAmounts={expenseAmounts}
         expenses={reconciliation.expenses}
         hasError={
@@ -153,7 +159,7 @@ export default function ReconcilePage() {
         }
         posture={reconciliation.posture}
         saveBar={{
-          canUpdateResult: savedResultDifference === "canUpdate",
+          canUpdateResult,
           hasUnsavedChanges:
             saved === undefined ? hasEntries(entries) : !entriesUnchanged,
           isComplete: (savedResult ?? result) !== undefined,

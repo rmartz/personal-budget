@@ -33,6 +33,10 @@ export const NoBuy: Story = {
   args: { rows: [] },
 };
 
+export const NoTargets: Story = {
+  args: { isBuy: true, rows: [] },
+};
+
 export const NotSaved: Story = {
   args: { rows: undefined },
 };

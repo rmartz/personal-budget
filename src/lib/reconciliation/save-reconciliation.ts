@@ -158,7 +158,7 @@ function canonicalJson(
 
 /**
  * Whether two results are equal to the cent, however their keys and holdings
- * are ordered.
+ * are ordered. A holding with nothing to buy counts the same as no holding.
  */
 export function sameResult(
   a: ReconciliationResult | undefined,
@@ -167,9 +167,9 @@ export function sameResult(
   const byHolding = (result: ReconciliationResult | undefined) =>
     result && {
       ...result,
-      holdingAllocations: [...result.holdingAllocations].sort((x, y) =>
-        x.accountId.localeCompare(y.accountId),
-      ),
+      holdingAllocations: result.holdingAllocations
+        .filter(({ allocatedAmount }) => toCents(allocatedAmount) !== 0)
+        .sort((x, y) => x.accountId.localeCompare(y.accountId)),
     };
   return (
     canonicalJson(byHolding(a), toCents) ===

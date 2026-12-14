@@ -105,6 +105,16 @@ describe("ReconcileOutcomeView — saved result unlike today's", () => {
     ).toBeDefined();
   });
 
+  it("asks for a reload when the cards couldn't be refreshed", () => {
+    renderView({
+      cardsRefreshFailed: true,
+      savedResultDifference: "canUpdate",
+    });
+    expect(
+      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.cardsRefreshFailed),
+    ).toBeDefined();
+  });
+
   it("doesn't suggest saving a result that can't be updated", () => {
     renderView({ savedResultDifference: "differs" });
     expect(

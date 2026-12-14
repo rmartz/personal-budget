@@ -35,6 +35,7 @@ export interface ReconcileViewProps {
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  cardsRefreshFailed?: boolean;
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** Loading any of the data failed. */
@@ -76,6 +77,7 @@ export function ReconcileView({
   alreadyInvested,
   cardBalances,
   cards,
+  cardsRefreshFailed = false,
   expenseAmounts,
   expenses,
   hasError = false,
@@ -210,6 +212,7 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accounts={cashAccounts}
             cards={cards}
+            cardsRefreshFailed={cardsRefreshFailed}
             expenses={expenses}
             hasNoLedgers={hasNoLedgers}
             holdings={holdings}

@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+import {
+  makeInvestmentAccount,
+  makeReconciliationResult,
+} from "@/lib/reconciliation/fixtures";
 
 import { ReconcileOutcomeView } from "./ReconcileOutcomeView";
 
@@ -26,7 +29,9 @@ export const Current: Story = {
     ],
     cards: [],
     expenses: [],
-    holdings: [],
+    holdings: [
+      makeInvestmentAccount({ id: "holding-a", name: "Total market" }),
+    ],
     outcome: {
       completeness: {
         isComplete: true,
@@ -70,6 +75,10 @@ export const SavedResultDiffers: Story = {
 
 export const SavedResultCanBeUpdated: Story = {
   args: { ...Current.args, savedResultDifference: "canUpdate" },
+};
+
+export const CardsRefreshFailed: Story = {
+  args: { ...SavedResultCanBeUpdated.args, cardsRefreshFailed: true },
 };
 
 export const SavedResultNeedsValues: Story = {

@@ -38,6 +38,11 @@ describe("HoldingSplitView", () => {
     render(<HoldingSplitView rows={[]} />);
     expect(screen.getByText(HOLDING_SPLIT_COPY.noBuyThisMonth)).toBeDefined();
   });
+
+  it("asks for targets when there is a buy that couldn't be split", () => {
+    render(<HoldingSplitView isBuy rows={[]} />);
+    expect(screen.getByText(HOLDING_SPLIT_COPY.noTargets)).toBeDefined();
+  });
 });
 
 describe("HoldingSplitView — month not saved", () => {

@@ -60,7 +60,7 @@ export function useCreditCards(
 
   // Not react-query's own `isLoading`, which is false while a first load waits
   // for the network and would make "not loaded" look like "no cards". A failed
-  // refetch isn't reported either: the cards loaded before it still show.
+  // refetch isn't an `error`, because the cards loaded before it still show.
   return {
     creditCards: data ?? NO_CARDS,
     error:
@@ -70,10 +70,11 @@ export function useCreditCards(
           ? (check.error ?? undefined)
           : undefined,
     isLoading: uid.length > 0 && (isPending || (isChecking && check.isPending)),
-    /** The cards may be out of date: a refetch is under way or has failed. */
-    isStale: isFetching || isRefetchError,
+    isFetching,
     /** Undefined until the cards load, to tell that apart from no cards. */
     loadedCards,
+    /** The latest refetch failed, so the cards may be out of date. */
+    refreshFailed: isRefetchError,
   };
 }
 

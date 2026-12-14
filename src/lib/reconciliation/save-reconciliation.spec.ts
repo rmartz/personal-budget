@@ -176,6 +176,17 @@ describe("sameResult", () => {
     ).toBe(true);
   });
 
+  it("ignores a holding with nothing to buy", () => {
+    expect(
+      sameResult(
+        makeReconciliationResult({
+          holdingAllocations: [{ accountId: "gone", allocatedAmount: 0 }],
+        }),
+        makeReconciliationResult({ holdingAllocations: [] }),
+      ),
+    ).toBe(true);
+  });
+
   it("ignores the order holdings are listed in", () => {
     const allocations = [
       { accountId: "holding-a", allocatedAmount: 200 },

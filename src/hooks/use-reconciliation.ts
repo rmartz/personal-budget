@@ -67,6 +67,7 @@ export function useReconciliation(
   return {
     accounts,
     cards,
+    cardsRefreshFailed: cardsQuery.refreshFailed,
     error:
       accountsQuery.error ??
       cardsQuery.error ??
@@ -86,11 +87,8 @@ export function useReconciliation(
       holdingsQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
-    /**
-     * The ledger figures or cards may be out of date. The rest update live, and
-     * a failed refetch of the ledger figures is an `error`.
-     */
-    isStale: figuresQuery.isFetching || cardsQuery.isStale,
+    /** The ledger figures or cards are being fetched. The rest update live. */
+    isRefreshing: figuresQuery.isFetching || cardsQuery.isFetching,
     loadedCards,
     outcome,
     posture,

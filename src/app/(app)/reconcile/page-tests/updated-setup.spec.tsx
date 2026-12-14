@@ -111,10 +111,30 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
     ).toBeDefined();
   });
 
-  it("doesn't offer an update from figures that may be out of date", async () => {
+  it("waits for a refresh before offering an update", async () => {
     mockUseReconciliation.mockReturnValue({
       ...reconciliationState(true),
-      isStale: true,
+      isRefreshing: true,
+    });
+    renderPage();
+    expect((await waitFor(saveButton)).disabled).toBe(true);
+  });
+
+  it("keeps listing the values needed during a refresh", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(false),
+      isRefreshing: true,
+    });
+    renderPage();
+    expect(
+      await screen.findByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.heading),
+    ).toBeDefined();
+  });
+
+  it("doesn't offer an update when the cards couldn't be refreshed", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      cardsRefreshFailed: true,
     });
     renderPage();
     expect((await waitFor(saveButton)).disabled).toBe(true);

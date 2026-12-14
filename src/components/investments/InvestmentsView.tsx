@@ -137,7 +137,10 @@ export function InvestmentsView({
             onEdit={onEditHolding}
           />
           {hasLedgers && hasAccounts && (
-            <HoldingSplitView rows={summary.recommendation?.holdingSplit} />
+            <HoldingSplitView
+              isBuy={(summary.recommendation?.recommendedAmount ?? 0) > 0}
+              rows={summary.recommendation?.holdingSplit}
+            />
           )}
         </div>
       )}
