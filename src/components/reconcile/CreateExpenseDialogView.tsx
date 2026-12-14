@@ -60,7 +60,7 @@ export function CreateExpenseDialogView({
         onOpenChange(isOpen);
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{CREATE_EXPENSE_DIALOG_COPY.title}</DialogTitle>
         </DialogHeader>

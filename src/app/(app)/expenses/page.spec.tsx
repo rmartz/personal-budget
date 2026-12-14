@@ -99,13 +99,13 @@ describe("ExpensesPage", () => {
       { target: { value: "70" } },
     );
     clickButton(
-      EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+      EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.NotSetAside],
     );
     clickButton(CREATE_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
         name: "Internet",
-        type: ReconciliationExpenseType.RunningBalance,
+        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 70,
       });
     });
