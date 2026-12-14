@@ -67,6 +67,67 @@ describe("ReconcileResultsView", () => {
     );
   });
 
+  it("says a buy comes out of Long-term cash", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult()}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.buyHint(currencyFormatter.format(175)),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says a sale goes into Long-term cash", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ recommendedInvestment: -80 })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.sellHint(currencyFormatter.format(80)),
+      ),
+    ).toBeDefined();
+  });
+
+  it("doesn't mention a trade when there is none", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ recommendedInvestment: 0 })}
+      />,
+    );
+    expect(screen.queryByText(/Long-term cash/)).toBeNull();
+  });
+
+  it.each([
+    ["buy", 175],
+    ["sell", -80],
+    ["none", 0],
+  ] as const)(
+    "explains an empty transfer list when the trade is %s",
+    (trade, recommendedInvestment) => {
+      render(
+        <ReconcileResultsView
+          holdings={holdings}
+          posture={Posture.Balanced}
+          result={makeResult({ recommendedInvestment })}
+        />,
+      );
+      expect(
+        screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState[trade]),
+      ).toBeDefined();
+    },
+  );
+
   it("shows the unallocated cash", () => {
     render(
       <ReconcileResultsView

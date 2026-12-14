@@ -7,6 +7,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   deletedHolding: HOLDING_SPLIT_COPY.deletedHolding,
   gap: "Gap",
   gapHint: "The gap is how much more cash it would take to meet these targets.",
+  buyHint: (amount: string) =>
+    `The ${amount} to invest comes out of Long-term cash. The targets are for after you invest it.`,
   grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
   investmentMargin: "Investment margin",
@@ -19,6 +21,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     [Posture.Conservative]: "Conservative",
   },
   reserve: "Reserve",
+  sellHint: (amount: string) =>
+    `The ${amount} you sell goes into Long-term cash. The targets are for after you sell it.`,
   shortTerm: "Short-term",
   target: "Target",
   tier: "Tier",

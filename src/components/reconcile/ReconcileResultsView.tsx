@@ -24,10 +24,12 @@ export function ReconcileResultsView({
 }: ReconcileResultsViewProps) {
   const hasGap = result.cashGap > 0;
   const isSell = result.recommendedInvestment < 0;
+  const isBuy = result.recommendedInvestment > 0;
+  const tradeAmount = Math.abs(result.recommendedInvestment);
   const figures = [
     {
       label: isSell ? COPY.toSell : COPY.toInvest,
-      value: Math.abs(result.recommendedInvestment),
+      value: tradeAmount,
     },
     { label: COPY.grossInvestmentTarget, value: result.grossInvestmentTarget },
     { label: COPY.investmentMargin, value: result.investmentMargin },
@@ -138,6 +140,13 @@ export function ReconcileResultsView({
             )}
           </tbody>
         </table>
+        {(isBuy || isSell) && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {(isBuy ? COPY.buyHint : COPY.sellHint)(
+              currencyFormatter.format(tradeAmount),
+            )}
+          </p>
+        )}
         {hasGap && (
           <p className="mt-2 text-sm text-muted-foreground">{COPY.gapHint}</p>
         )}
@@ -147,6 +156,7 @@ export function ReconcileResultsView({
         <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
         <ReconcileTierTransfersView
           hasGap={hasGap}
+          trade={isBuy ? "buy" : isSell ? "sell" : "none"}
           transfers={result.tierTransfers}
         />
       </div>
