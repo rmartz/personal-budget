@@ -112,6 +112,17 @@ describe("updateReconciliationAccount", () => {
     });
     expect(update).toHaveBeenCalledWith(mockRef, { targetFloat: 3000 });
   });
+
+  it("removes the stored target float when it is explicitly undefined", async () => {
+    await updateReconciliationAccount("uid-1", "account-1", {
+      targetFloat: undefined,
+      tier: ReconciliationAccountTier.Investment,
+    });
+    expect(update).toHaveBeenCalledWith(mockRef, {
+      targetFloat: null,
+      tier: ReconciliationAccountTier.Investment,
+    });
+  });
 });
 
 describe("deleteReconciliationAccount", () => {
