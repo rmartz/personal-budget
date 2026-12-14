@@ -13,7 +13,7 @@ export const POSTURE_CARD_COPY = {
   margin: "Margin",
   postureAggressive: "Aggressive",
   postureAggressiveDescription:
-    "Always buy and sell the full amount your ledgers call for.",
+    "Always buy the full amount, but sell less when your investments are behind your ledgers.",
   postureBalanced: "Balanced",
   postureBalancedDescription:
     "Buy less when your investments are ahead of your ledgers, and sell less when they are behind.",
