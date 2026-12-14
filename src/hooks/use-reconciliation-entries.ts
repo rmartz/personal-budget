@@ -7,12 +7,13 @@ import type {
   Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
 import {
-  keepAmountEdits,
-  keepGroupedAmountEdits,
+  type EnteredValues,
+  keepEdits,
+  savedValues,
+  toEntryValues,
+  type UnconfirmedSave,
 } from "@/lib/reconciliation/keep-edits";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
-import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
-import { wasSaveStored } from "@/lib/reconciliation/saved-month-status";
 
 export interface ReconciliationEntriesOptions {
   month: string;
@@ -29,41 +30,26 @@ export function useReconciliationEntries({
   savedQuery,
   uid,
 }: ReconciliationEntriesOptions) {
-  const [accountBalances, setAccountBalances] = useState<
-    Record<string, number | undefined>
-  >({});
-  const [cardBalances, setCardBalances] = useState<
-    Record<string, CardBalances | undefined>
-  >({});
-  const [expenseAmounts, setExpenseAmounts] = useState<
-    Record<string, number | undefined>
-  >({});
-  const [holdingBalances, setHoldingBalances] = useState<
-    Record<string, number | undefined>
-  >({});
-  const [alreadyInvested, setAlreadyInvested] = useState<number | undefined>(
-    undefined,
+  const [entered, setEntered] = useState<EnteredValues>(() =>
+    savedValues(undefined),
   );
   // The `uid:month` whose saved entries have been loaded into the inputs.
   const [loadedKey, setLoadedKey] = useState<string>();
   // The saved copy the inputs were last loaded from or saved as.
   const [startedFrom, setStartedFrom] = useState<Reconciliation>();
-  // What this page has tried to save over that copy.
-  const [attempts, setAttempts] = useState<SaveReconciliationInput[]>([]);
+  const [unconfirmedSave, setUnconfirmedSave] = useState<UnconfirmedSave>();
   const saved = savedQuery.data ?? undefined;
 
-  const startFromSaved = () => {
+  /** Keeps every value as it is, as entered over the latest saved copy. */
+  const continueFromSaved = () => {
     setStartedFrom(saved);
-    setAttempts([]);
+    setUnconfirmedSave(undefined);
   };
 
+  /** Shows the saved values, dropping any edits. */
   const loadSaved = () => {
-    startFromSaved();
-    setAccountBalances(saved?.accountBalances ?? {});
-    setCardBalances(saved?.cardBalances ?? {});
-    setExpenseAmounts(saved?.expenseAmounts ?? {});
-    setHoldingBalances(saved?.holdingBalances ?? {});
-    setAlreadyInvested(saved?.alreadyInvestedThisMonth);
+    continueFromSaved();
+    setEntered(savedValues(saved));
   };
 
   // Load a month's saved entries (blank if never saved) once each time the
@@ -83,98 +69,61 @@ export function useReconciliationEntries({
   const keptExpenseAmounts = isPastMonth ? saved?.expenseAmounts : undefined;
 
   const entries = useMemo(
-    () => ({
-      accountBalances,
-      alreadyInvestedThisMonth: alreadyInvested ?? 0,
-      cardBalances,
-      expenseAmounts,
-      holdingBalances,
-      keptExpenseAmounts,
-    }),
-    [
-      accountBalances,
-      alreadyInvested,
-      cardBalances,
-      expenseAmounts,
-      holdingBalances,
-      keptExpenseAmounts,
-    ],
+    () => ({ ...toEntryValues(entered), keptExpenseAmounts }),
+    [entered, keptExpenseAmounts],
   );
-
-  /**
-   * Takes the newer saved values, except where an entry was edited. A new kind
-   * of entry also has to be added to `editedValues`, which lists the edits.
-   */
-  const keepEdits = () => {
-    startFromSaved();
-    setAccountBalances(
-      keepAmountEdits(
-        accountBalances,
-        startedFrom?.accountBalances,
-        saved?.accountBalances,
-      ),
-    );
-    setCardBalances(
-      keepGroupedAmountEdits(
-        cardBalances,
-        startedFrom?.cardBalances,
-        saved?.cardBalances,
-      ),
-    );
-    setExpenseAmounts(
-      keepAmountEdits(
-        expenseAmounts,
-        startedFrom?.expenseAmounts,
-        saved?.expenseAmounts,
-      ),
-    );
-    setHoldingBalances(
-      keepAmountEdits(
-        holdingBalances,
-        startedFrom?.holdingBalances,
-        saved?.holdingBalances,
-      ),
-    );
-    // An edited amount stays as it is, blank included.
-    if (
-      (alreadyInvested ?? 0) === (startedFrom?.alreadyInvestedThisMonth ?? 0)
-    ) {
-      setAlreadyInvested(saved?.alreadyInvestedThisMonth);
-    }
-  };
+  const kept = keepEdits({ entered, saved, startedFrom, unconfirmedSave });
 
   return {
     /** Undefined while blank; `entries` counts that as zero. */
-    alreadyInvested,
-    /** Keeps every value as it is, as entered over the latest saved copy. */
-    continueFromSaved: startFromSaved,
+    alreadyInvested: entered.alreadyInvested.amount,
+    continueFromSaved,
     entries,
     isLoaded,
-    /** The saved copy is one this page saved, even if that seemed to fail. */
-    isOwnSave:
-      saved !== undefined &&
-      attempts.some((input) =>
-        wasSaveStored(saved, {
-          input,
-          replacesSavedAt: startedFrom?.savedAt,
-        }),
-      ),
-    keepEdits,
-    /** Shows the saved values, dropping any edits. */
-    loadSaved,
-    /** Notes what is about to be saved, for `isOwnSave`. */
-    recordAttempt: (input: SaveReconciliationInput) => {
-      setAttempts((prev) => [...prev, input]);
+    /** Takes the newer saved values, except where an entry was edited. */
+    keepEdits: () => {
+      continueFromSaved();
+      setEntered(kept);
     },
+    /** What `keepEdits` would give. */
+    keptEntries: toEntryValues(kept),
+    loadSaved,
+    /** Notes a save that failed but may still have been stored. */
+    markSaveUnconfirmed: setUnconfirmedSave,
     /** Loads the month again, dropping any edits. */
     reload: () => {
       setLoadedKey(undefined);
     },
-    setAccountBalances,
-    setAlreadyInvested,
-    setCardBalances,
-    setExpenseAmounts,
-    setHoldingBalances,
+    saveUnconfirmed: unconfirmedSave !== undefined,
+    setAlreadyInvested: (amount: number | undefined) => {
+      setEntered((prev) => ({ ...prev, alreadyInvested: { amount } }));
+    },
+    /** With `unlessChangedFrom`, leaves any amount that isn't the one in it. */
+    setAmounts: (
+      group: "accountBalances" | "expenseAmounts" | "holdingBalances",
+      amounts: Record<string, number | undefined>,
+      unlessChangedFrom?: Record<string, number | undefined>,
+    ) => {
+      setEntered((prev) => ({
+        ...prev,
+        [group]: {
+          ...prev[group],
+          ...Object.fromEntries(
+            Object.entries(amounts).filter(
+              ([id]) =>
+                unlessChangedFrom === undefined ||
+                prev[group][id] === unlessChangedFrom[id],
+            ),
+          ),
+        },
+      }));
+    },
+    setCardBalances: (cardId: string, balances: CardBalances) => {
+      setEntered((prev) => ({
+        ...prev,
+        cardBalances: { ...prev.cardBalances, [cardId]: balances },
+      }));
+    },
     /** The saved copy these values started from, if there was one. */
     startedFrom,
   };

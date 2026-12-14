@@ -8,6 +8,7 @@ import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "./ReconcileCardInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "./ReconcileMonthPickerView.copy";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "./ReconcileOutcomeView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "./ReconcileSaveBarView.copy";
@@ -96,7 +97,8 @@ describe("ReconcileView", () => {
   it("shows the selected month", () => {
     renderView({ month: "2026-05" });
     expect(
-      screen.getByLabelText(RECONCILE_VIEW_COPY.monthLabel).textContent,
+      screen.getByLabelText(RECONCILE_MONTH_PICKER_VIEW_COPY.monthLabel)
+        .textContent,
     ).toBe("2026-05");
   });
 
@@ -118,7 +120,9 @@ describe("ReconcileView", () => {
     const onMonthChange = vi.fn();
     renderView({ month: "2026-01", onMonthChange });
     fireEvent.click(
-      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.previousMonth }),
+      screen.getByRole("button", {
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
+      }),
     );
     expect(onMonthChange).toHaveBeenCalledWith("2025-12");
   });
@@ -127,7 +131,9 @@ describe("ReconcileView", () => {
     const onMonthChange = vi.fn();
     renderView({ month: "2026-05", onMonthChange });
     fireEvent.click(
-      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
+      screen.getByRole("button", {
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
+      }),
     );
     expect(onMonthChange).toHaveBeenCalledWith("2026-06");
   });
@@ -166,7 +172,7 @@ describe("ReconcileView", () => {
     renderView({ saveBar: { isSaving: true, onSave: () => undefined } });
     expect(
       screen.getByRole<HTMLButtonElement>("button", {
-        name: RECONCILE_VIEW_COPY.nextMonth,
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
       }).disabled,
     ).toBe(true);
   });
@@ -267,13 +273,10 @@ describe("ReconcileView", () => {
   });
 
   describe("while asking which values to keep", () => {
-    const saveBar = {
-      onSave: vi.fn(),
-      savedElsewhere: {
-        changes: [],
-        onKeepEdits: vi.fn(),
-        onUseSaved: vi.fn(),
-      },
+    const savedElsewhere = {
+      changes: [],
+      onKeepEdits: vi.fn(),
+      onUseSaved: vi.fn(),
     };
     const inputs = () =>
       screen.getByRole<HTMLFieldSetElement>("group", {
@@ -281,12 +284,24 @@ describe("ReconcileView", () => {
       });
 
     it("locks the inputs", () => {
-      renderView({ saveBar });
+      renderView({ savedElsewhere });
       expect(inputs().disabled).toBe(true);
     });
 
+    it("turns Save off", () => {
+      renderView({
+        saveBar: { hasUnsavedChanges: true, onSave: vi.fn() },
+        savedElsewhere,
+      });
+      expect(
+        screen
+          .getByRole("button", { name: RECONCILE_SAVE_BAR_VIEW_COPY.save })
+          .hasAttribute("disabled"),
+      ).toBe(true);
+    });
+
     it("asks above the inputs", () => {
-      renderView({ saveBar });
+      renderView({ savedElsewhere });
       expect(inputs().previousElementSibling?.getAttribute("role")).toBe(
         "alert",
       );

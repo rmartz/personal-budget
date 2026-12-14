@@ -66,4 +66,49 @@ describe("ReconcileSavedElsewhereView", () => {
       COPY.valueChange("Checking", here, there),
     );
   });
+
+  it.each([
+    ["the month was saved elsewhere", false, COPY.heading],
+    ["a save couldn't be confirmed", true, COPY.headingUnconfirmed],
+  ])("says when %s", (_name, saveUnconfirmed, heading) => {
+    render(
+      <ReconcileSavedElsewhereView
+        changes={[]}
+        onKeepEdits={vi.fn()}
+        onUseSaved={vi.fn()}
+        saveUnconfirmed={saveUnconfirmed}
+      />,
+    );
+    expect(screen.getByText(heading)).toBeDefined();
+  });
+
+  describe("focus", () => {
+    const page = (asking: boolean) => (
+      <>
+        <input aria-label="Checking" />
+        {asking && (
+          <ReconcileSavedElsewhereView
+            changes={[]}
+            onKeepEdits={vi.fn()}
+            onUseSaved={vi.fn()}
+          />
+        )}
+      </>
+    );
+
+    it("moves from an input to the question", () => {
+      const { rerender } = render(page(false));
+      screen.getByLabelText("Checking").focus();
+      rerender(page(true));
+      expect(document.activeElement).toBe(screen.getByRole("alert"));
+    });
+
+    it("goes back to the input afterwards", () => {
+      const { rerender } = render(page(false));
+      screen.getByLabelText("Checking").focus();
+      rerender(page(true));
+      rerender(page(false));
+      expect(document.activeElement).toBe(screen.getByLabelText("Checking"));
+    });
+  });
 });

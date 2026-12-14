@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { dateTimeFormatter } from "@/lib/formatters";
 
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
-import type { ReconcileSavedElsewhereViewProps } from "./ReconcileSavedElsewhereView";
 
 export interface ReconcileSaveBarViewProps {
   /**
@@ -21,6 +20,8 @@ export interface ReconcileSaveBarViewProps {
   /** Every value is entered, so a save includes the result. */
   isComplete?: boolean;
   isSaving?: boolean;
+  /** The user has to choose which values to keep before saving. */
+  mustChoose?: boolean;
   /**
    * The month was saved without a result and its entries are unchanged, but a
    * result can now be computed, so saving would store one.
@@ -32,11 +33,6 @@ export interface ReconcileSaveBarViewProps {
   saveFailed?: boolean;
   /** When the month was last saved; absent if it never was. */
   savedAt?: Date;
-  /**
-   * The month was saved elsewhere after values were edited here, so the user
-   * has to choose which ones to keep before saving. `ReconcileView` asks.
-   */
-  savedElsewhere?: ReconcileSavedElsewhereViewProps;
 }
 
 export function ReconcileSaveBarView({
@@ -44,12 +40,12 @@ export function ReconcileSaveBarView({
   hasUnsavedChanges = false,
   isComplete = false,
   isSaving = false,
+  mustChoose = false,
   onSave,
   resultNowAvailable = false,
   saveConflicted = false,
   saveFailed = false,
   savedAt,
-  savedElsewhere,
 }: ReconcileSaveBarViewProps) {
   const canSave = hasUnsavedChanges || resultNowAvailable || canUpdateResult;
   const status = isSaving
@@ -76,7 +72,7 @@ export function ReconcileSaveBarView({
             {COPY.saveError}
           </p>
         )}
-        {saveConflicted && savedElsewhere === undefined && !isSaving && (
+        {saveConflicted && !mustChoose && !isSaving && (
           <p role="alert" className="text-sm text-destructive">
             {COPY.saveConflict}
           </p>
@@ -84,7 +80,7 @@ export function ReconcileSaveBarView({
       </div>
       <Button
         type="button"
-        disabled={isSaving || savedElsewhere !== undefined || !canSave}
+        disabled={isSaving || mustChoose || !canSave}
         onClick={onSave}
       >
         {COPY.save}

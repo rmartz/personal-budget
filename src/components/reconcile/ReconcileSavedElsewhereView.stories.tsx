@@ -24,3 +24,10 @@ export const WithSaveTime: Story = {
 };
 
 export const WithoutSaveTime: Story = {};
+
+export const SaveUnconfirmed: Story = {
+  args: {
+    savedAt: new Date("2026-11-30T18:00:00.000Z"),
+    saveUnconfirmed: true,
+  },
+};

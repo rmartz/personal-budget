@@ -4,10 +4,8 @@ import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 
 export interface NewerSavedCopyOptions {
   continueFromSaved: () => void;
-  /** A value was edited and differs from the one in `saved`. */
+  /** Loading `saved` would drop a value the user entered. */
   hasEdits: boolean;
-  /** `saved` is one this page saved, even if that seemed to fail. */
-  isOwnSave: boolean;
   /** The month's entries are loaded and no save of it is running. */
   isReady: boolean;
   /** What this page last saved for the month, if anything. */
@@ -34,7 +32,6 @@ function isSameSave(
 export function useNewerSavedCopy({
   continueFromSaved,
   hasEdits,
-  isOwnSave,
   isReady,
   lastSaved,
   loadSaved,
@@ -42,7 +39,7 @@ export function useNewerSavedCopy({
   startedFrom,
 }: NewerSavedCopyOptions): boolean {
   if (!isReady || isSameSave(saved, startedFrom)) return false;
-  if (isOwnSave || (lastSaved !== undefined && isSameSave(saved, lastSaved))) {
+  if (lastSaved !== undefined && isSameSave(saved, lastSaved)) {
     continueFromSaved();
     return false;
   }

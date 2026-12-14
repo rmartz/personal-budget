@@ -7,7 +7,7 @@ import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconc
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
-/** A value edited on /reconcile; an amount is absent while it is blank. */
+/** A value that differs from the saved one; an amount is absent while blank. */
 export interface EditedValue {
   entered: number | undefined;
   id: string;
@@ -23,20 +23,16 @@ interface Named {
 export interface EditedValuesOptions {
   accounts: Named[];
   cards: Named[];
+  /** The values keeping the user's edits would give. */
   entries: ReconciliationEntryValues;
   expenses: ReconciliationExpense[];
   holdings: Named[];
   saved: Reconciliation | undefined;
-  /** The saved copy the entries were edited from. */
-  startedFrom: Reconciliation | undefined;
 }
 
 type Copy = ReconciliationEntryValues | undefined;
 
-/**
- * The values edited since `startedFrom` that differ from the ones in `saved`. A
- * new kind of entry also has to be added to `keepEdits`, which merges them.
- */
+/** The values in `entries` that differ from the ones in `saved`. */
 export function editedValues({
   accounts,
   cards,
@@ -44,7 +40,6 @@ export function editedValues({
   expenses,
   holdings,
   saved,
-  startedFrom,
 }: EditedValuesOptions): EditedValue[] {
   const enteredExpenses = expenses.filter(
     (expense) =>
@@ -95,16 +90,6 @@ export function editedValues({
       id,
       label,
       saved: read(saved),
-      startedFrom: read(startedFrom),
     }))
-    .filter(
-      (value) =>
-        value.entered !== value.startedFrom && value.entered !== value.saved,
-    )
-    .map(({ entered, id, label, saved: savedAmount }) => ({
-      entered,
-      id,
-      label,
-      saved: savedAmount,
-    }));
+    .filter((value) => value.entered !== value.saved);
 }

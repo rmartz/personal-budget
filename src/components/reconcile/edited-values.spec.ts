@@ -43,7 +43,6 @@ function changesFor(
     expenses,
     holdings: [{ id: "fund", name: "Index fund" }],
     saved,
-    startedFrom: opened,
   }).map(({ entered, label, saved: savedAmount }) => [
     label,
     entered,
@@ -51,41 +50,52 @@ function changesFor(
   ]);
 }
 
-describe("editedValues", () => {
-  it.each([
-    ["an account", { accountBalances: { checking: 50 } }, ["Checking", 50, 10]],
-    ["an expense", { expenseAmounts: { electric: 51 } }, ["Electric", 51, 14]],
+// Every kind of entry has to be listed, or a difference would go unseen.
+const CHANGED: Record<
+  keyof ReconciliationEntryValues,
+  [Partial<ReconciliationEntryValues>, unknown[][]]
+> = {
+  accountBalances: [
+    { accountBalances: { checking: 50 } },
+    [["Checking", 50, 10]],
+  ],
+  alreadyInvestedThisMonth: [
+    { alreadyInvestedThisMonth: 55 },
+    [[RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel, 55, 11]],
+  ],
+  cardBalances: [
+    { cardBalances: { visa: { statementBalance: 52, totalBalance: 53 } } },
     [
-      "a card's statement balance",
-      { cardBalances: { visa: { statementBalance: 52, totalBalance: 13 } } },
       [COPY.statementBalance("Visa"), 52, 12],
-    ],
-    [
-      "a card's total balance",
-      { cardBalances: { visa: { statementBalance: 12, totalBalance: 53 } } },
       [COPY.totalBalance("Visa"), 53, 13],
     ],
-    ["a holding", { holdingBalances: { fund: 54 } }, ["Index fund", 54, 15]],
-    [
-      "the amount already invested",
-      { alreadyInvestedThisMonth: 55 },
-      [RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel, 55, 11],
-    ],
-    ["a cleared value", { accountBalances: {} }, ["Checking", undefined, 10]],
-  ])("lists %s", (_name, entries, expected) => {
-    expect(changesFor(entries)).toEqual([expected]);
+  ],
+  expenseAmounts: [
+    { expenseAmounts: { electric: 51 } },
+    [["Electric", 51, 14]],
+  ],
+  holdingBalances: [
+    { holdingBalances: { fund: 54 } },
+    [["Index fund", 54, 15]],
+  ],
+};
+
+describe("editedValues", () => {
+  it.each(Object.entries(CHANGED))(
+    "lists %s",
+    (_group, [entries, expected]) => {
+      expect(changesFor(entries)).toEqual(expected);
+    },
+  );
+
+  it("lists a cleared value", () => {
+    expect(changesFor({ accountBalances: {} })).toEqual([
+      ["Checking", undefined, 10],
+    ]);
   });
 
-  const newer = { ...opened, accountBalances: { checking: 20 } };
-
-  it("leaves out a value changed only elsewhere", () => {
-    expect(changesFor({}, newer)).toEqual([]);
-  });
-
-  it("leaves out an edit that matches the newer copy", () => {
-    expect(changesFor({ accountBalances: { checking: 20 } }, newer)).toEqual(
-      [],
-    );
+  it("leaves out values that are the same", () => {
+    expect(changesFor({})).toEqual([]);
   });
 
   it.each([

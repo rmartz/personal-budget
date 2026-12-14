@@ -10,7 +10,6 @@ import {
 import {
   savedMonthStatus,
   type SavedMonthStatusOptions,
-  wasSaveStored,
 } from "./saved-month-status";
 
 const todaysResult = makeReconciliationResult({ recommendedInvestment: 875 });
@@ -144,28 +143,5 @@ describe("savedMonthStatus — a fixed expense changed since the save", () => {
         makeOptions({ ...rentChanged, result: makeReconciliationResult() }),
       ).canUpdateResult,
     ).toBe(true);
-  });
-});
-
-describe("wasSaveStored", () => {
-  const input = makeSaveReconciliationInput();
-  const before = new Date("2026-11-01T00:00:00.000Z");
-
-  it.each([
-    [true, "a newer copy with the same values", makeReconciliation()],
-    [
-      false,
-      "a newer copy with other values",
-      makeReconciliation({ alreadyInvestedThisMonth: 1 }),
-    ],
-    [
-      false,
-      "the copy it would have replaced",
-      makeReconciliation({ savedAt: before }),
-    ],
-  ])("gives %s for %s", (expected, _name, saved) => {
-    expect(wasSaveStored(saved, { input, replacesSavedAt: before })).toBe(
-      expected,
-    );
   });
 });

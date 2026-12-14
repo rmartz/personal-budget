@@ -163,19 +163,19 @@ export const SavedElsewhere: Story = {
       isComplete: true,
       onSave: () => undefined,
       savedAt: new Date("2026-05-31T18:00:00.000Z"),
-      savedElsewhere: {
-        changes: [
-          {
-            entered: 3000,
-            id: "account-a1",
-            label: "Checking",
-            saved: 6200,
-          },
-        ],
-        onKeepEdits: () => undefined,
-        onUseSaved: () => undefined,
-        savedAt: new Date("2026-05-31T18:00:00.000Z"),
-      },
+    },
+    savedElsewhere: {
+      changes: [
+        {
+          entered: 3000,
+          id: "account-a1",
+          label: "Checking",
+          saved: 6200,
+        },
+      ],
+      onKeepEdits: () => undefined,
+      onUseSaved: () => undefined,
+      savedAt: new Date("2026-05-31T18:00:00.000Z"),
     },
   },
 };

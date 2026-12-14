@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { Button } from "@/components/ui/button";
 import { currencyFormatter, dateTimeFormatter } from "@/lib/formatters";
 
@@ -7,12 +9,14 @@ import type { EditedValue } from "./edited-values";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 export interface ReconcileSavedElsewhereViewProps {
-  /** The user's changes that differ from the saved values. */
+  /** The values the user can keep, which differ from the saved ones. */
   changes: EditedValue[];
   onKeepEdits: () => void;
   onUseSaved: () => void;
   /** When the other copy was saved. */
   savedAt?: Date;
+  /** A save from here failed but may still be what was saved. */
+  saveUnconfirmed?: boolean;
 }
 
 function formatAmount(amount: number | undefined): string {
@@ -20,23 +24,42 @@ function formatAmount(amount: number | undefined): string {
 }
 
 /**
- * Asks which values to keep when the month was saved elsewhere meanwhile. Stays
- * in view while scrolling, since the inputs are locked until the user chooses.
+ * Asks which values to keep when the saved month is newer than the values here.
+ * The inputs are locked until the user chooses, so this stays in view while
+ * scrolling and holds the focus, then gives it back.
  */
 export function ReconcileSavedElsewhereView({
   changes,
   onKeepEdits,
   onUseSaved,
   savedAt,
+  saveUnconfirmed = false,
 }: ReconcileSavedElsewhereViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previous = document.activeElement;
+    // Not a button, so a key pressed while typing can't choose.
+    containerRef.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, []);
+
   return (
     <div
+      ref={containerRef}
       role="alert"
+      tabIndex={-1}
       className="sticky top-4 z-10 max-h-[75dvh] space-y-3 overflow-y-auto rounded-md border border-destructive bg-background p-3"
     >
       <div className="space-y-1 text-sm">
-        <p className="font-medium">{COPY.heading}</p>
-        <p className="text-muted-foreground">{COPY.hint}</p>
+        <p className="font-medium">
+          {saveUnconfirmed ? COPY.headingUnconfirmed : COPY.heading}
+        </p>
+        <p className="text-muted-foreground">
+          {saveUnconfirmed ? COPY.hintUnconfirmed : COPY.hint}
+        </p>
         {savedAt !== undefined && (
           <p className="text-muted-foreground">
             {COPY.savedAt(dateTimeFormatter.format(savedAt))}

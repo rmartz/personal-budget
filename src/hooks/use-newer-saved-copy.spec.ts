@@ -26,7 +26,6 @@ function renderNewerCopy(overrides: Partial<NewerSavedCopyOptions> = {}) {
   const options: NewerSavedCopyOptions = {
     continueFromSaved: vi.fn(settle),
     hasEdits: true,
-    isOwnSave: false,
     isReady: true,
     lastSaved: undefined,
     loadSaved: vi.fn(settle),
@@ -58,11 +57,6 @@ describe("useNewerSavedCopy", () => {
 
   it("carries on from this page's own save", () => {
     const { options } = renderNewerCopy({ lastSaved: newer });
-    expect(options.continueFromSaved).toHaveBeenCalled();
-  });
-
-  it("carries on from its own save that seemed to fail", () => {
-    const { options } = renderNewerCopy({ isOwnSave: true });
     expect(options.continueFromSaved).toHaveBeenCalled();
   });
 });
