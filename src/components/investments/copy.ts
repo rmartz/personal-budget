@@ -32,7 +32,7 @@ export const RECOMMENDATION_CARD_COPY = {
     different:
       "This is from the month you saved. With your current setup and today's calculation, it would be different. Save the month again on Reconcile to update it.",
     incomplete:
-      "This is from the month you saved. Your setup has changed since, so enter the missing values on Reconcile and save the month again to update it.",
+      "This is from the month you saved. Your setup has changed since. Open Reconcile to see what it needs, then save the month again to update it.",
   },
   hold: "Nothing to buy or sell",
   notSaved:

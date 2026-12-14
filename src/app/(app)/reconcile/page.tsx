@@ -95,15 +95,19 @@ export default function ReconcilePage() {
         : result === undefined
           ? "needsValues"
           : "canUpdate";
-  // Not from figures that may be out of date: that would store a worse result.
+  // With no entry edited, only offer to store a result worked out from current
+  // figures: one from older figures could be worse than what is saved.
+  const figuresAreCurrent =
+    !reconciliation.isRefreshing && !reconciliation.cardsRefreshFailed;
   const canUpdateResult =
-    savedResultDifference === "canUpdate" &&
-    !reconciliation.isRefreshing &&
-    !reconciliation.cardsRefreshFailed;
+    savedResultDifference === "canUpdate" && figuresAreCurrent;
   // A month saved without a result has no figure to protect: once one can be
   // computed, offer to store it.
   const resultNowAvailable =
-    entriesUnchanged && saved.result === undefined && result !== undefined;
+    entriesUnchanged &&
+    saved.result === undefined &&
+    result !== undefined &&
+    figuresAreCurrent;
 
   const handleCreateExpense = async (data: CreateExpenseInput) => {
     if (authLoading || !user) throw new Error("User is not authenticated");

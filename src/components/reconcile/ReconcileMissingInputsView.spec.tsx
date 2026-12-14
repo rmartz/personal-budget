@@ -189,6 +189,28 @@ describe("ReconcileMissingInputsView", () => {
     ).toBeDefined();
   });
 
+  it("doesn't ask for values when none are missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={[]}
+        holdings={[]}
+        holdingsNeeded
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.body),
+    ).toBeNull();
+  });
+
   it("prompts to add a cash account when there are none", () => {
     render(
       <ReconcileMissingInputsView

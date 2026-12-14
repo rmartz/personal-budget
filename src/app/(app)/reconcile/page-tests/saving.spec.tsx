@@ -220,6 +220,28 @@ describe("ReconcilePage — saving a month", () => {
     });
   });
 
+  it("waits for a refresh before offering to store a result", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      isRefreshing: true,
+    });
+    vi.mocked(getReconciliation).mockResolvedValue(
+      makeReconciliation({
+        accountBalances: {},
+        alreadyInvestedThisMonth: 0,
+        cardBalances: {},
+        expenseAmounts: {},
+        holdingBalances: {},
+        result: undefined,
+      }),
+    );
+    renderPage();
+    const save = await screen.findByRole<HTMLButtonElement>("button", {
+      name: RECONCILE_SAVE_BAR_VIEW_COPY.save,
+    });
+    expect(save.disabled).toBe(true);
+  });
+
   it("shows the month as saved once a save completes", async () => {
     mockUseReconciliation.mockReturnValue(reconciliationState(true));
     const savedAt = new Date("2026-12-08T15:00:00.000Z");
