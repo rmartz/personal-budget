@@ -28,8 +28,6 @@ export interface ReconcileBalanceInputsViewProps {
   ) => void;
   /** The amounts the month was saved with; absent if it never was. */
   savedExpenseAmounts?: Record<string, number>;
-  /** Show fixed expenses at their saved amounts instead of today's. */
-  showsSavedAmounts?: boolean;
 }
 
 export function ReconcileBalanceInputsView({
@@ -41,7 +39,6 @@ export function ReconcileBalanceInputsView({
   onEditExpense,
   onExpenseAmountChange,
   savedExpenseAmounts,
-  showsSavedAmounts = false,
 }: ReconcileBalanceInputsViewProps) {
   const instanceId = useId();
   // Expenses that aren't set aside don't affect the targets, so need no amount.
@@ -108,6 +105,7 @@ export function ReconcileBalanceInputsView({
               return hasFixedAmount(expense) ? (
                 <ReconcileFixedExpenseView
                   key={expense.id}
+                  amount={currentValue ?? expense.typicalAmount}
                   currentAmount={expense.typicalAmount}
                   isSaved={savedExpenseAmounts !== undefined}
                   name={expense.name}
@@ -115,7 +113,6 @@ export function ReconcileBalanceInputsView({
                     onEditExpense(expense);
                   }}
                   savedAmount={savedExpenseAmounts?.[expense.id]}
-                  showsSavedAmount={showsSavedAmounts}
                 />
               ) : (
                 <li key={expense.id} className="flex items-center gap-3">

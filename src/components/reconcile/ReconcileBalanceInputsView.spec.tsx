@@ -164,13 +164,12 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
     expect(onEditExpense).toHaveBeenCalledExactlyOnceWith(rent);
   });
 
-  it("shows the amount a saved month has", () => {
+  it("shows the amount the month counts", () => {
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
         expenses={[rent]}
-        savedExpenseAmounts={{ rent: 1800 }}
-        showsSavedAmounts
+        expenseAmounts={{ rent: 1800 }}
       />,
     );
     expect(screen.getByText("$1,800.00")).toBeDefined();

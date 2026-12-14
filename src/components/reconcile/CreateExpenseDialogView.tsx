@@ -148,6 +148,7 @@ export function CreateExpenseDialogView({
 
             <ExpenseFixedField
               isFixed={isFixed}
+              isOnCard={cardId !== undefined}
               onIsFixedChange={onIsFixedChange}
             />
 

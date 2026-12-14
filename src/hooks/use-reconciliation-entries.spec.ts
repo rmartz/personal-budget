@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
@@ -27,6 +27,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
 });
 
@@ -39,6 +40,12 @@ describe("useReconciliationEntries", () => {
   it("waits for a refetch before loading the saved values", () => {
     const { result } = renderEntries("2026-05", true);
     expect(result.current.isLoaded).toBe(false);
+  });
+
+  it("loads the saved values once the refetch ends", () => {
+    const { rerender, result } = renderEntries("2026-05", true);
+    rerender({ isFetching: false });
+    expect(result.current.entries.accountBalances).toEqual({ checking: 5000 });
   });
 
   it("drops edits when the month is loaded again", () => {

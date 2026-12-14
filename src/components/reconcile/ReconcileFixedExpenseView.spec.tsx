@@ -14,6 +14,7 @@ function renderExpense(props: Partial<ReconcileFixedExpenseViewProps> = {}) {
   render(
     <ul>
       <ReconcileFixedExpenseView
+        amount={1900}
         currentAmount={1900}
         name="Rent"
         onEdit={onEdit}
@@ -24,12 +25,10 @@ function renderExpense(props: Partial<ReconcileFixedExpenseViewProps> = {}) {
   return onEdit;
 }
 
-const savedMonth = { isSaved: true, savedAmount: 1800 };
-
 describe("ReconcileFixedExpenseView", () => {
-  it("shows the amount", () => {
-    renderExpense();
-    expect(screen.getByText("$1,900.00")).toBeDefined();
+  it("shows the amount the month counts", () => {
+    renderExpense({ amount: 1800 });
+    expect(screen.getByText("$1,800.00")).toBeDefined();
   });
 
   it("has no input", () => {
@@ -45,25 +44,20 @@ describe("ReconcileFixedExpenseView", () => {
     expect(onEdit).toHaveBeenCalledOnce();
   });
 
-  it("shows the saved amount when the month is shown as saved", () => {
-    renderExpense({ ...savedMonth, showsSavedAmount: true });
-    expect(screen.getByText("$1,800.00")).toBeDefined();
-  });
-
   it.each([
     [
       "the expense's amount beside the saved one",
-      true,
+      1800,
       COPY.expenseNow("$1,900.00"),
     ],
-    ["the saved amount beside the expense's", false, COPY.savedAs("$1,800.00")],
-  ])("notes %s when they differ", (_name, showsSavedAmount, note) => {
-    renderExpense({ ...savedMonth, showsSavedAmount });
+    ["the saved amount beside the expense's", 1900, COPY.savedAs("$1,800.00")],
+  ])("notes %s when they differ", (_name, amount, note) => {
+    renderExpense({ amount, isSaved: true, savedAmount: 1800 });
     expect(screen.getByText(note)).toBeDefined();
   });
 
   it("notes an expense the saved month doesn't have", () => {
-    renderExpense({ isSaved: true, showsSavedAmount: true });
+    renderExpense({ isSaved: true });
     expect(screen.getByText(COPY.notSaved)).toBeDefined();
   });
 

@@ -18,3 +18,7 @@ export const SameEveryMonth: Story = {
 export const Varies: Story = {
   args: { ...SameEveryMonth.args, isFixed: false },
 };
+
+export const ChargedToCard: Story = {
+  args: { ...SameEveryMonth.args, isOnCard: true },
+};

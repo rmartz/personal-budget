@@ -71,7 +71,6 @@ export interface ReconcileViewProps {
   savedExpenseAmounts?: Record<string, number>;
   /** Set when the result is the saved one and today's would differ. */
   savedResultDifference?: SavedResultDifference;
-  showsSavedAmounts?: boolean;
 }
 
 export function ReconcileView({
@@ -102,7 +101,6 @@ export function ReconcileView({
   saveBar,
   savedExpenseAmounts,
   savedResultDifference,
-  showsSavedAmounts = false,
 }: ReconcileViewProps) {
   const instanceId = useId();
   const monthLabelId = `${instanceId}-month`;
@@ -199,7 +197,6 @@ export function ReconcileView({
               onEditExpense={onEditExpense}
               onExpenseAmountChange={onExpenseAmountChange}
               savedExpenseAmounts={savedExpenseAmounts}
-              showsSavedAmounts={showsSavedAmounts}
             />
             {cards.length > 0 && (
               <ReconcileCardInputsView

@@ -76,7 +76,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       alreadyInvestedThisMonth    number        Contributions already made to holdings that month (>= 0)
       accountBalances             map|absent    {reconciliationAccountId: number} entered cash-account balances
       cardBalances                map|absent    {creditCardId: {statementBalance, totalBalance}} entered card balances, money owed positive; either is absent while blank
-      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered expense amounts, and fixed expenses' amounts at the time of the save
+      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered expense amounts, and the amounts used for fixed expenses (see `isFixed` below)
       holdingBalances             map|absent    {investmentAccountId: number} entered holding balances
       result                      object|absent Computed at save time; absent when the entries were incomplete
         recommendedInvestment     number        Still to invest (+ buy) or to sell (-), after posture

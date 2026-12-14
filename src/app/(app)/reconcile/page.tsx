@@ -12,6 +12,7 @@ import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
 import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
+  fixedAmountsChanged,
   withFixedAmounts,
   withoutFixedAmounts,
 } from "@/lib/reconciliation/fixed-expenses";
@@ -72,12 +73,18 @@ export default function ReconcilePage() {
   const showsSavedAmounts =
     isPastMonth ||
     (entriesUnchanged && (savedResult !== undefined || result === undefined));
+  const expenseAmounts = withFixedAmounts(
+    entries.expenseAmounts,
+    expenses,
+    showsSavedAmounts ? saved?.expenseAmounts : undefined,
+  );
+  const isCurrentMonth = month === currentReconciliationMonth();
   // The current month can still be updated to today's setup. Past months stay
   // as saved unless an entry is edited.
   const savedResultDifference =
     savedResult === undefined || sameResult(result, savedResult)
       ? undefined
-      : month !== currentReconciliationMonth()
+      : !isCurrentMonth
         ? "differs"
         : result === undefined
           ? "needsValues"
@@ -90,8 +97,16 @@ export default function ReconcilePage() {
     !refreshFailed &&
     !reconciliation.isRefreshing &&
     savedQuery.fetchStatus === "idle";
+  // Fixed amounts can change without changing the result, as when a bill is
+  // split in two, or before the month has one.
+  const canUpdateFixedAmounts =
+    isCurrentMonth &&
+    entriesUnchanged &&
+    (result !== undefined || saved.result === undefined) &&
+    fixedAmountsChanged(saved.expenseAmounts, expenses);
   const canUpdateResult =
-    savedResultDifference === "canUpdate" && figuresAreCurrent;
+    (savedResultDifference === "canUpdate" || canUpdateFixedAmounts) &&
+    figuresAreCurrent;
   // A month saved without a result has no figure to protect: once one can be
   // computed, offer to store it.
   const resultNowAvailable =
@@ -101,18 +116,26 @@ export default function ReconcilePage() {
     figuresAreCurrent;
 
   const handleSave = () => {
-    const amounts = withFixedAmounts(
-      entries.expenseAmounts,
+    const fixedAmounts = withFixedAmounts(
+      {},
       expenses,
       entries.keptExpenseAmounts,
     );
-    // Keep what is saved, in case an expense is later deleted or made varying.
-    setExpenseAmounts(amounts);
     saveMutation.mutate(
       toSaveReconciliationInput(
-        { ...entries, expenseAmounts: amounts },
+        {
+          ...entries,
+          expenseAmounts: { ...entries.expenseAmounts, ...fixedAmounts },
+        },
         result,
       ),
+      {
+        // Keep what was saved, in case an expense is later deleted or made
+        // varying: its amount would then be compared with the saved one.
+        onSuccess: () => {
+          setExpenseAmounts((prev) => ({ ...prev, ...fixedAmounts }));
+        },
+      },
     );
   };
 
@@ -126,7 +149,7 @@ export default function ReconcilePage() {
         alreadyInvested={alreadyInvested}
         cardBalances={entries.cardBalances}
         cards={reconciliation.cards}
-        expenseAmounts={entries.expenseAmounts}
+        expenseAmounts={expenseAmounts}
         expenses={expenses}
         hasError={
           reconciliation.error !== undefined || savedQuery.isLoadingError
@@ -178,7 +201,6 @@ export default function ReconcilePage() {
         }}
         savedExpenseAmounts={saved?.expenseAmounts}
         savedResultDifference={savedResultDifference}
-        showsSavedAmounts={showsSavedAmounts}
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}

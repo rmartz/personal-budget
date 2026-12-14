@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import {
+  fixedAmountsChanged,
   hasFixedAmount,
   withFixedAmounts,
   withoutFixedAmounts,
@@ -33,14 +34,20 @@ const electric = makeExpense({
 describe("hasFixedAmount", () => {
   it.each([
     ["a fixed expense", {}, true],
-    ["a fixed expense counted in Reserve", { type: "running-balance" }, true],
+    [
+      "a fixed expense counted in Reserve",
+      { type: ReconciliationExpenseType.RunningBalance },
+      true,
+    ],
     ["a varying expense", { isFixed: false }, false],
     ["an expense saved before the setting", { isFixed: undefined }, false],
-    ["an expense charged to a card", { type: "not-set-aside" }, false],
+    [
+      "an expense charged to a card",
+      { type: ReconciliationExpenseType.NotSetAside },
+      false,
+    ],
   ])("for %s", (_name, overrides, expected) => {
-    expect(
-      hasFixedAmount(makeExpense(overrides as Partial<ReconciliationExpense>)),
-    ).toBe(expected);
+    expect(hasFixedAmount(makeExpense(overrides))).toBe(expected);
   });
 });
 
@@ -86,5 +93,19 @@ describe("withoutFixedAmounts", () => {
         makeExpense(),
       ]),
     ).toEqual({ electric: 95 });
+  });
+});
+
+describe("fixedAmountsChanged", () => {
+  it.each([
+    ["the saved amount is the same", { rent: 1800 }, false],
+    ["the saved amount differs", { rent: 1700 }, true],
+    ["no amount was saved", {}, true],
+  ])("when %s", (_name, savedAmounts: Record<string, number>, expected) => {
+    expect(fixedAmountsChanged(savedAmounts, [makeExpense()])).toBe(expected);
+  });
+
+  it("ignores varying expenses", () => {
+    expect(fixedAmountsChanged({ electric: 95 }, [electric])).toBe(false);
   });
 });

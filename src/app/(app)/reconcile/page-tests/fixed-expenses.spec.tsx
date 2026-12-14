@@ -20,7 +20,12 @@ import {
   saveReconciliation,
 } from "@/services/reconciliations";
 
-import { checkingInput, reconciliationState, renderPage } from "./fixtures";
+import {
+  checkingInput,
+  reconciliationState,
+  renderPage,
+  result,
+} from "./fixtures";
 
 const mockUseReconciliation = vi.fn();
 
@@ -181,7 +186,56 @@ describe("ReconcilePage — a fixed expense changed since the month was saved", 
     renderPage();
     await waitFor(checkingInput);
     enterChecking("5100");
-    expect(screen.getByText(COPY.savedAs("$1,800.00"))).toBeDefined();
+    expect(rentRow()).toContain(`$1,900.00${COPY.editButton}`);
+  });
+});
+
+describe("ReconcilePage — fixed amounts changed but not the result", () => {
+  it.each([
+    ["a month saved with a result", result, true],
+    ["a month saved without one", undefined, false],
+  ])("can update %s", async (_name, savedResult, isComplete) => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(isComplete),
+      expenses: [rent],
+    });
+    vi.mocked(getReconciliation).mockResolvedValue({
+      ...savedMonth,
+      result: savedResult,
+    });
+    renderPage();
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(false);
+    });
+  });
+});
+
+describe("ReconcilePage — an expense that stops or starts being fixed", () => {
+  it("doesn't count as an unsaved change after a failed save", async () => {
+    vi.mocked(getReconciliation).mockResolvedValue(savedMonth);
+    vi.mocked(saveReconciliation).mockImplementation(() => {
+      mockUseReconciliation.mockReturnValue(reconciliationState(true));
+      return Promise.reject(new Error("offline"));
+    });
+    renderPage();
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(false);
+    });
+    fireEvent.click(saveButton());
+    await screen.findByText(RECONCILE_SAVE_BAR_VIEW_COPY.saveError);
+    expect(
+      screen.queryByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges),
+    ).toBeNull();
+  });
+
+  it("starts a varying expense's input from the saved amount", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      expenses: [{ ...rent, isFixed: false }],
+    });
+    vi.mocked(getReconciliation).mockResolvedValue(savedMonth);
+    renderPage();
+    expect(await screen.findByDisplayValue("1800")).toBeDefined();
   });
 });
 
@@ -197,7 +251,9 @@ describe("ReconcilePage — a fixed expense changed since a past month was saved
   }
 
   beforeEach(() => {
-    vi.mocked(getReconciliation).mockResolvedValue(savedMonth);
+    vi.mocked(getReconciliation).mockImplementation((month) =>
+      Promise.resolve({ ...savedMonth, month }),
+    );
   });
 
   it("doesn't offer to save the month unedited", async () => {

@@ -18,7 +18,12 @@ export default meta;
 type Story = StoryObj<typeof ReconcileFixedExpenseView>;
 
 export const NeverSaved: Story = {
-  args: { currentAmount: 1800, name: "Rent", onEdit: () => undefined },
+  args: {
+    amount: 1800,
+    currentAmount: 1800,
+    name: "Rent",
+    onEdit: () => undefined,
+  },
 };
 
 export const ChangedSinceSaved: Story = {
@@ -27,14 +32,13 @@ export const ChangedSinceSaved: Story = {
     currentAmount: 1900,
     isSaved: true,
     savedAmount: 1800,
-    showsSavedAmount: true,
   },
 };
 
 export const UpdatingSavedMonth: Story = {
-  args: { ...ChangedSinceSaved.args, showsSavedAmount: false },
+  args: { ...ChangedSinceSaved.args, amount: 1900 },
 };
 
 export const AddedSinceSaved: Story = {
-  args: { ...ChangedSinceSaved.args, savedAmount: undefined },
+  args: { ...ChangedSinceSaved.args, amount: 1900, savedAmount: undefined },
 };

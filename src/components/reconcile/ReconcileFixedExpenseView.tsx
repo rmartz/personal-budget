@@ -7,43 +7,42 @@ import { toCents } from "@/lib/reconciliation/to-cents";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "./ReconcileFixedExpenseView.copy";
 
 export interface ReconcileFixedExpenseViewProps {
+  /** The amount the month counts: the saved one or the expense's. */
+  amount: number;
   /** The expense's amount today. */
   currentAmount: number;
+  /** The month has been saved. */
+  isSaved?: boolean;
   name: string;
   onEdit: () => void;
   /** The amount the month was saved with, if it has one. */
   savedAmount?: number;
-  /** The month has been saved. */
-  isSaved?: boolean;
-  /** Show the saved amount, because the month is shown as it was saved. */
-  showsSavedAmount?: boolean;
+}
+
+function savedMonthNote(
+  amount: number,
+  currentAmount: number,
+  savedAmount: number | undefined,
+): string | undefined {
+  if (savedAmount === undefined) return COPY.notSaved;
+  if (toCents(savedAmount) === toCents(currentAmount)) return undefined;
+  return toCents(amount) === toCents(savedAmount)
+    ? COPY.expenseNow(currencyFormatter.format(currentAmount))
+    : COPY.savedAs(currencyFormatter.format(savedAmount));
 }
 
 /** An expense that is the same every month: its amount, with no input. */
 export function ReconcileFixedExpenseView({
+  amount,
   currentAmount,
   isSaved = false,
   name,
   onEdit,
   savedAmount,
-  showsSavedAmount = false,
 }: ReconcileFixedExpenseViewProps) {
-  const current = currencyFormatter.format(currentAmount);
-  const saved =
-    savedAmount === undefined
-      ? undefined
-      : currencyFormatter.format(savedAmount);
-  const differs =
-    savedAmount !== undefined &&
-    toCents(savedAmount) !== toCents(currentAmount);
-  const note =
-    isSaved && saved === undefined
-      ? COPY.notSaved
-      : differs && saved !== undefined
-        ? showsSavedAmount
-          ? COPY.expenseNow(current)
-          : COPY.savedAs(saved)
-        : undefined;
+  const note = isSaved
+    ? savedMonthNote(amount, currentAmount, savedAmount)
+    : undefined;
 
   return (
     <li className="flex items-center gap-3">
@@ -54,7 +53,7 @@ export function ReconcileFixedExpenseView({
         )}
       </div>
       <span className="text-sm tabular-nums">
-        {showsSavedAmount ? (saved ?? current) : current}
+        {currencyFormatter.format(amount)}
       </span>
       <Button
         type="button"

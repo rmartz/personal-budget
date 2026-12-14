@@ -133,9 +133,8 @@ export const FixedAndVaryingExpenses: Story = {
 export const FixedExpenseChangedSinceSaved: Story = {
   args: {
     ...FixedAndVaryingExpenses.args,
-    expenseAmounts: { electric: 115 },
+    expenseAmounts: { electric: 115, rent: 1800 },
     savedExpenseAmounts: { electric: 115, rent: 1800 },
-    showsSavedAmounts: true,
   },
 };
 
