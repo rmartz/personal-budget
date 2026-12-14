@@ -147,6 +147,13 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
+  it("passes on that the figures couldn't be refreshed", () => {
+    renderView({ outcome: complete, refreshFailed: true });
+    expect(
+      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.refreshFailed),
+    ).toBeDefined();
+  });
+
   it("passes on that there are no ledgers", () => {
     renderView({ hasNoLedgers: true, outcome: complete });
     expect(

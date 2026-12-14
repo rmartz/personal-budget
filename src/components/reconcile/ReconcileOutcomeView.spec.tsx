@@ -69,10 +69,10 @@ describe("ReconcileOutcomeView", () => {
     ).toBeNull();
   });
 
-  it("asks for a reload when the cards couldn't be refreshed", () => {
-    renderView({ cardsRefreshFailed: true });
+  it("asks for a reload when the figures couldn't be refreshed", () => {
+    renderView({ refreshFailed: true });
     expect(screen.getByRole("alert").textContent).toBe(
-      RECONCILE_OUTCOME_VIEW_COPY.cardsRefreshFailed,
+      RECONCILE_OUTCOME_VIEW_COPY.refreshFailed,
     );
   });
 
@@ -112,9 +112,9 @@ describe("ReconcileOutcomeView — saved result unlike today's", () => {
     ).toBeDefined();
   });
 
-  it("doesn't suggest saving when the cards couldn't be refreshed", () => {
+  it("doesn't suggest saving when the figures couldn't be refreshed", () => {
     renderView({
-      cardsRefreshFailed: true,
+      refreshFailed: true,
       savedResultDifference: "canUpdate",
     });
     expect(

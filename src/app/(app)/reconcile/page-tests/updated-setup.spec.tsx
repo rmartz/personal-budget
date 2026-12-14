@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
@@ -138,5 +144,41 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
     });
     renderPage();
     expect((await waitFor(saveButton)).disabled).toBe(true);
+  });
+
+  it("doesn't offer an update when the saved month couldn't be refreshed", async () => {
+    const queryClient = renderPage();
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(false);
+    });
+    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
+    await act(() => queryClient.refetchQueries());
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(true);
+    });
+  });
+
+  it("says when the saved month couldn't be refreshed", async () => {
+    const queryClient = renderPage();
+    await waitFor(saveButton);
+    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
+    await act(() => queryClient.refetchQueries());
+    expect(
+      await screen.findByText(RECONCILE_OUTCOME_VIEW_COPY.refreshFailed),
+    ).toBeDefined();
+  });
+
+  it("doesn't offer an update while the saved month is being refreshed", async () => {
+    const queryClient = renderPage();
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(false);
+    });
+    vi.mocked(getReconciliation).mockReturnValue(new Promise(() => undefined));
+    act(() => {
+      void queryClient.refetchQueries();
+    });
+    await waitFor(() => {
+      expect(saveButton().disabled).toBe(true);
+    });
   });
 });

@@ -87,8 +87,11 @@ export function useReconciliation(
       holdingsQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
-    /** The ledger figures or cards are being fetched. The rest update live. */
-    isRefreshing: figuresQuery.isFetching || cardsQuery.isFetching,
+    /**
+     * A fetch of the ledger figures or cards is under way, or waiting for the
+     * network. The rest update live.
+     */
+    isRefreshing: figuresQuery.fetchStatus !== "idle" || cardsQuery.isFetching,
     loadedCards,
     outcome,
     posture,

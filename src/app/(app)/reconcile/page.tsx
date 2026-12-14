@@ -95,10 +95,14 @@ export default function ReconcilePage() {
         : result === undefined
           ? "needsValues"
           : "canUpdate";
-  // With no entry edited, only offer to store a result worked out from current
-  // figures: one from older figures could be worse than what is saved.
+  // With no entry edited, only offer to save once everything shown is current.
+  // Otherwise a click could replace newer values, saved elsewhere, with these.
+  const refreshFailed =
+    reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
   const figuresAreCurrent =
-    !reconciliation.isRefreshing && !reconciliation.cardsRefreshFailed;
+    !refreshFailed &&
+    !reconciliation.isRefreshing &&
+    savedQuery.fetchStatus === "idle";
   const canUpdateResult =
     savedResultDifference === "canUpdate" && figuresAreCurrent;
   // A month saved without a result has no figure to protect: once one can be
@@ -124,7 +128,6 @@ export default function ReconcilePage() {
         alreadyInvested={alreadyInvested}
         cardBalances={cardBalances}
         cards={reconciliation.cards}
-        cardsRefreshFailed={reconciliation.cardsRefreshFailed}
         expenseAmounts={expenseAmounts}
         expenses={reconciliation.expenses}
         hasError={
@@ -162,6 +165,7 @@ export default function ReconcilePage() {
             : { ...reconciliation.outcome, result: savedResult }
         }
         posture={reconciliation.posture}
+        refreshFailed={refreshFailed}
         saveBar={{
           canUpdateResult,
           hasUnsavedChanges:

@@ -24,13 +24,13 @@ export type SavedResultDifference = "canUpdate" | "differs" | "needsValues";
 export interface ReconcileOutcomeViewProps {
   accounts: ReconciliationAccount[];
   cards: CreditCard[];
-  /** The cards may be out of date, so today's result may be too. */
-  cardsRefreshFailed?: boolean;
   expenses: ReconciliationExpense[];
   hasNoLedgers?: boolean;
   holdings: InvestmentAccount[];
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /** The saved month or the cards may be out of date. */
+  refreshFailed?: boolean;
   /** Set when the result is the saved one and today's would differ. */
   savedResultDifference?: SavedResultDifference;
 }
@@ -39,27 +39,27 @@ export interface ReconcileOutcomeViewProps {
 export function ReconcileOutcomeView({
   accounts,
   cards,
-  cardsRefreshFailed = false,
   expenses,
   hasNoLedgers = false,
   holdings,
   outcome,
   posture,
+  refreshFailed = false,
   savedResultDifference,
 }: ReconcileOutcomeViewProps) {
   const { result } = outcome;
 
   return (
     <div className="space-y-3">
-      {cardsRefreshFailed && (
+      {refreshFailed && (
         <p role="alert" className="text-sm text-destructive">
-          {COPY.cardsRefreshFailed}
+          {COPY.refreshFailed}
         </p>
       )}
       {savedResultDifference !== undefined && (
         <div className="text-sm text-muted-foreground">
           <p>{COPY.savedResultDiffers}</p>
-          {savedResultDifference === "canUpdate" && !cardsRefreshFailed && (
+          {savedResultDifference === "canUpdate" && !refreshFailed && (
             <p>{COPY.saveToUpdate}</p>
           )}
         </div>

@@ -145,6 +145,15 @@ describe("useReconciliation", () => {
     expect(result.current.isRefreshing).toBe(true);
   });
 
+  it("reports a refresh while the ledger figures wait for the network", () => {
+    onlineManager.setOnline(false);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.isRefreshing).toBe(true);
+  });
+
   it("reports a refresh while the cards are being fetched", async () => {
     mockCards.mockReturnValue({
       creditCards: [],

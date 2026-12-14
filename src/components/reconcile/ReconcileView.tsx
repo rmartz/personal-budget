@@ -35,7 +35,6 @@ export interface ReconcileViewProps {
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
-  cardsRefreshFailed?: boolean;
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** Loading any of the data failed. */
@@ -65,6 +64,7 @@ export interface ReconcileViewProps {
   onNewExpense?: () => void;
   outcome: ReconciliationOutcome;
   posture: Posture;
+  refreshFailed?: boolean;
   /** Save state of the month's entries. */
   saveBar: ReconcileSaveBarViewProps;
   /** Set when the result is the saved one and today's would differ. */
@@ -77,7 +77,6 @@ export function ReconcileView({
   alreadyInvested,
   cardBalances,
   cards,
-  cardsRefreshFailed = false,
   expenseAmounts,
   expenses,
   hasError = false,
@@ -95,6 +94,7 @@ export function ReconcileView({
   onNewExpense,
   outcome,
   posture,
+  refreshFailed = false,
   saveBar,
   savedResultDifference,
 }: ReconcileViewProps) {
@@ -212,12 +212,12 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accounts={cashAccounts}
             cards={cards}
-            cardsRefreshFailed={cardsRefreshFailed}
             expenses={expenses}
             hasNoLedgers={hasNoLedgers}
             holdings={holdings}
             outcome={outcome}
             posture={posture}
+            refreshFailed={refreshFailed}
             savedResultDifference={savedResultDifference}
           />
         </div>

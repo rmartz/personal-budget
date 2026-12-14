@@ -77,8 +77,8 @@ export const SavedResultCanBeUpdated: Story = {
   args: { ...Current.args, savedResultDifference: "canUpdate" },
 };
 
-export const CardsRefreshFailed: Story = {
-  args: { ...SavedResultCanBeUpdated.args, cardsRefreshFailed: true },
+export const RefreshFailed: Story = {
+  args: { ...SavedResultCanBeUpdated.args, refreshFailed: true },
 };
 
 export const SavedResultNeedsValues: Story = {

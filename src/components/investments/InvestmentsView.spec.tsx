@@ -139,6 +139,25 @@ describe("InvestmentsView — no investment accounts", () => {
   });
 });
 
+describe("InvestmentsView — buy that can't be split", () => {
+  it("asks for holdings' targets", () => {
+    const props = makeProps();
+    render(
+      <InvestmentsView
+        {...props}
+        summary={{
+          ...props.summary,
+          recommendation: makeSavedRecommendation({
+            holdingSplit: [],
+            recommendedAmount: 300,
+          }),
+        }}
+      />,
+    );
+    expect(screen.getByText(HOLDING_SPLIT_COPY.noTargets)).toBeDefined();
+  });
+});
+
 describe("InvestmentsView — no ledgers", () => {
   const props = makeProps({ ledgerFigures: [] });
 

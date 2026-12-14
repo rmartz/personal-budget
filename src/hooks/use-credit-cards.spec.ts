@@ -71,6 +71,20 @@ describe("useCreditCards", () => {
     });
   });
 
+  it("counts a refetch waiting for the network as fetching", async () => {
+    const { client, result } = renderCards();
+    await waitFor(() => {
+      expect(result.current.cards.loadedCards).toEqual([visa]);
+    });
+    onlineManager.setOnline(false);
+    act(() => {
+      void client.invalidateQueries();
+    });
+    await waitFor(() => {
+      expect(result.current.cards.isFetching).toBe(true);
+    });
+  });
+
   it("reports an error when the first load fails", async () => {
     const error = new Error("offline");
     vi.mocked(getCreditCards).mockRejectedValue(error);
