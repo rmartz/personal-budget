@@ -81,6 +81,24 @@ describe("AccountsPage", () => {
     });
   });
 
+  it("closes the edit dialog once the changes are saved", async () => {
+    render(<AccountsPage />);
+    clickButton(ACCOUNTS_PAGE_COPY.editAriaLabel("Checking"));
+    clickButton(EDIT_ACCOUNT_DIALOG_COPY.submitButton);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+
+  it("closes the delete dialog once the account is deleted", async () => {
+    render(<AccountsPage />);
+    clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Checking"));
+    clickButton(DELETE_ACCOUNT_DIALOG_COPY.confirmButton);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+
   it("shows an error in the dialog when the delete fails", async () => {
     mocks.remove.mockRejectedValue(new Error("network"));
     render(<AccountsPage />);

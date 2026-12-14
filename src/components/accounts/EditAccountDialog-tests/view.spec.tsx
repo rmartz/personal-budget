@@ -108,11 +108,25 @@ function changeType(tier: ReconciliationAccountTier) {
 }
 
 describe("EditAccountDialogView — type field", () => {
-  it("offers the same types as the create dialog", () => {
+  it("offers only the cash types for a cash account", () => {
     render(<EditAccountDialogView {...baseProps} />);
-    expect(
-      Array.from(getTypeSelect().options, (option) => option.value).sort(),
-    ).toEqual(Object.keys(CREATE_ACCOUNT_DIALOG_COPY.typeOptions).sort());
+    expect(Array.from(getTypeSelect().options, (o) => o.value)).toEqual([
+      ReconciliationAccountTier.LongTerm,
+      ReconciliationAccountTier.Reserve,
+      ReconciliationAccountTier.ShortTerm,
+    ]);
+  });
+
+  it("also offers Investment for an Investment account, even with another type chosen", () => {
+    render(
+      <EditAccountDialogView
+        {...baseProps}
+        savedTier={ReconciliationAccountTier.Investment}
+      />,
+    );
+    expect(Array.from(getTypeSelect().options, (o) => o.value)).toContain(
+      ReconciliationAccountTier.Investment,
+    );
   });
 
   it("shows an Investment account's type", () => {

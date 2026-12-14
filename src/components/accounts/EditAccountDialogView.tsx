@@ -17,8 +17,7 @@ import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import { ACCOUNTS_PAGE_COPY, CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
 
-/** The types the create dialog offers, so both dialogs offer the same ones. */
-const TYPE_OPTIONS: Partial<Record<ReconciliationAccountTier, string>> =
+const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
   CREATE_ACCOUNT_DIALOG_COPY.typeOptions;
 
 export interface EditAccountDialogViewProps {
@@ -31,7 +30,7 @@ export interface EditAccountDialogViewProps {
   onTargetFloatChange: (value: string) => void;
   onTierChange: (value: ReconciliationAccountTier) => void;
   open: boolean;
-  /** The saved type, always offered even if new accounts can't use it. */
+  /** The account's current type, always offered. */
   savedTier: ReconciliationAccountTier;
   submitError: string | undefined;
   targetFloat: string;
@@ -56,8 +55,9 @@ export function EditAccountDialogView({
   tier,
 }: EditAccountDialogViewProps) {
   const showTargetFloat = CASH_TIERS.has(tier);
+  // Investment is being retired, so only an account that has it can keep it.
   const tierOptions = Object.values(ReconciliationAccountTier).filter(
-    (option) => TYPE_OPTIONS[option] !== undefined || option === savedTier,
+    (option) => CASH_TIERS.has(option) || option === savedTier,
   );
 
   return (
@@ -118,7 +118,7 @@ export function EditAccountDialogView({
                 >
                   {tierOptions.map((option) => (
                     <option key={option} value={option}>
-                      {TYPE_OPTIONS[option] ??
+                      {TYPE_LABELS[option] ??
                         ACCOUNTS_PAGE_COPY.tierLabels[option]}
                     </option>
                   ))}

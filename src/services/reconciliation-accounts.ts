@@ -52,26 +52,20 @@ export async function createReconciliationAccount(
   return { id: newRef.key, ...data };
 }
 
-/**
- * Updates the given fields of an account. Passing `targetFloat: undefined`
- * removes the stored float, for an account changed to a type that has none.
- */
 export async function updateReconciliationAccount(
   uid: string,
   id: string,
   data: Partial<Omit<ReconciliationAccount, "id">>,
 ): Promise<void> {
-  const updates: Partial<Omit<FirebaseReconciliationAccount, "targetFloat">> & {
-    targetFloat?: number | null;
-  } = {};
+  const updates: Partial<FirebaseReconciliationAccount> = {};
   if (data.name !== undefined) {
     updates.name = data.name;
   }
   if (data.tier !== undefined) {
     updates.tier = data.tier;
   }
-  if ("targetFloat" in data) {
-    updates.targetFloat = data.targetFloat ?? null;
+  if (data.targetFloat !== undefined) {
+    updates.targetFloat = data.targetFloat;
   }
   await update(reconciliationAccountRef(uid, id), updates);
 }
