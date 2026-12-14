@@ -40,19 +40,6 @@ describe("LedgerList", () => {
         screen.getByText(LEDGERS_PAGE_COPY.emptyStateMessage),
       ).toBeDefined();
     });
-
-    it("renders the New Ledger button in empty state", () => {
-      render(
-        <LedgerList
-          ledgers={[]}
-          isLoading={false}
-          onNewLedger={onNewLedger}
-          onEditLedger={onEditLedger}
-          onDeleteLedger={onDeleteLedger}
-        />,
-      );
-      expect(screen.getByText(LEDGERS_PAGE_COPY.newLedgerButton)).toBeDefined();
-    });
   });
 
   describe("empty state guidance", () => {

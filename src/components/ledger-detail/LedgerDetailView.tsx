@@ -138,12 +138,17 @@ export function LedgerDetailView({
               onSave={onSaveLedger}
             />
           )}
-          <Button variant="outline" onClick={onAddExpense}>
-            {LEDGER_DETAIL_COPY.addExpenseButton}
-          </Button>
-          <Button onClick={onAddDeposit}>
-            {LEDGER_DETAIL_COPY.addDepositButton}
-          </Button>
+          {/* The next steps offer these same actions. */}
+          {!showNextSteps && (
+            <>
+              <Button variant="outline" onClick={onAddExpense}>
+                {LEDGER_DETAIL_COPY.addExpenseButton}
+              </Button>
+              <Button onClick={onAddDeposit}>
+                {LEDGER_DETAIL_COPY.addDepositButton}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 

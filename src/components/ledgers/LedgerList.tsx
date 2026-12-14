@@ -42,6 +42,7 @@ export function LedgerList({
   );
   const totalBalance = totalCash + totalInvested;
 
+  const showEmptyState = !isLoading && !hasError && ledgers.length === 0;
   const showSplit = ledgers.some(hasInvestmentSplit);
 
   const summaryLine = LEDGERS_PAGE_COPY.headerSummary(
@@ -66,9 +67,12 @@ export function LedgerList({
           <Button variant="outline" onClick={() => {}}>
             {LEDGERS_PAGE_COPY.importButton}
           </Button>
-          <Button onClick={onNewLedger}>
-            {LEDGERS_PAGE_COPY.newLedgerButton}
-          </Button>
+          {/* The empty state has its own create button. */}
+          {!showEmptyState && (
+            <Button onClick={onNewLedger}>
+              {LEDGERS_PAGE_COPY.newLedgerButton}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -85,7 +89,7 @@ export function LedgerList({
         <p role="alert" className="text-sm text-destructive">
           {LEDGERS_PAGE_COPY.loadError}
         </p>
-      ) : ledgers.length === 0 ? (
+      ) : showEmptyState ? (
         /* Empty state */
         <div className="flex flex-col items-center gap-4 py-8 text-center">
           <div>
