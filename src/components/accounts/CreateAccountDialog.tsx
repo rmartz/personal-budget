@@ -63,6 +63,11 @@ export function CreateAccountDialog({
     setTargetFloatError(undefined);
   }
 
+  function handleTargetFloatChange(value: string) {
+    setTargetFloat(value);
+    setTargetFloatError(undefined);
+  }
+
   async function handleSubmit() {
     if (isSubmitting) return;
     setSubmitError(undefined);
@@ -119,7 +124,7 @@ export function CreateAccountDialog({
       accountType={accountType}
       onAccountTypeChange={handleAccountTypeChange}
       targetFloat={targetFloat}
-      onTargetFloatChange={setTargetFloat}
+      onTargetFloatChange={handleTargetFloatChange}
       nameError={nameError}
       accountTypeError={accountTypeError}
       targetFloatError={targetFloatError}

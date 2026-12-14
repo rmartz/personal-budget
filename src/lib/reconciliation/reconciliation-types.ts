@@ -56,7 +56,10 @@ export interface ReconciliationResult {
    * month-start investment portions: the market movement.
    */
   investmentMargin: number;
-  /** Ledger cash portions at the month's end, earmarked in long-term cash. */
+  /**
+   * Ledger cash portions at the month's end, earmarked in long-term cash. An
+   * overspent ledger counts as zero.
+   */
   ledgerCash: number;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
   recommendedInvestment: number;
