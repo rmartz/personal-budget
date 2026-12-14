@@ -220,9 +220,12 @@ export function ReconcileView({
           ) : (
             <div className="space-y-3">
               {resultChangedSinceSave && (
-                <p className="text-sm text-muted-foreground">
-                  {RECONCILE_VIEW_COPY.resultChangedSinceSave}
-                </p>
+                <div className="text-sm text-muted-foreground">
+                  <p>{RECONCILE_VIEW_COPY.resultChangedSinceSave}</p>
+                  {saveBar.canUpdateResult && (
+                    <p>{RECONCILE_VIEW_COPY.saveToUpdateResult}</p>
+                  )}
+                </div>
               )}
               <ReconcileResultsView
                 holdings={holdings}

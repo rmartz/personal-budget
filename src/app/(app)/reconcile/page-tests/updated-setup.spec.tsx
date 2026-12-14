@@ -1,0 +1,103 @@
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
+import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
+import {
+  makeReconciliation,
+  makeReconciliationResult,
+} from "@/lib/reconciliation/fixtures";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  getReconciliation,
+  saveReconciliation,
+} from "@/services/reconciliations";
+
+import { reconciliationState, renderPage, result } from "./fixtures";
+
+const mockUseReconciliation = vi.fn();
+
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),
+}));
+
+vi.mock("@/hooks/use-reconciliation", () => ({
+  useReconciliation: (...args: unknown[]): unknown =>
+    mockUseReconciliation(...args),
+}));
+
+vi.mock("@/services/reconciliation-expenses", () => ({
+  createReconciliationExpense: vi.fn(),
+}));
+
+vi.mock("@/services/reconciliations", () => ({
+  getReconciliation: vi.fn(),
+  saveReconciliation: vi.fn(),
+}));
+
+/** The month as saved, with no entries edited and a result unlike today's. */
+const savedMonth = makeReconciliation({
+  accountBalances: {},
+  alreadyInvestedThisMonth: 0,
+  cardBalances: {},
+  expenseAmounts: {},
+  holdingBalances: {},
+  month: currentReconciliationMonth(),
+  result: makeReconciliationResult({ recommendedInvestment: 320 }),
+});
+
+beforeEach(() => {
+  mockUseReconciliation.mockReturnValue(reconciliationState(true));
+  vi.mocked(getReconciliation).mockResolvedValue(savedMonth);
+  vi.mocked(saveReconciliation).mockResolvedValue({ ...savedMonth, result });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+function saveButton() {
+  return screen.getByRole<HTMLButtonElement>("button", {
+    name: RECONCILE_SAVE_BAR_VIEW_COPY.save,
+  });
+}
+
+describe("ReconcilePage — today's setup would change a saved month", () => {
+  it("saves today's result for the current month", async () => {
+    renderPage();
+    fireEvent.click(await waitFor(saveButton));
+    await waitFor(() => {
+      expect(vi.mocked(saveReconciliation).mock.lastCall?.[1].result).toEqual(
+        result,
+      );
+    });
+  });
+
+  it("drops the note once the month is updated", async () => {
+    renderPage();
+    fireEvent.click(await waitFor(saveButton));
+    await waitFor(() => {
+      expect(
+        screen.queryByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+      ).toBeNull();
+    });
+  });
+
+  it("leaves a past month as it was saved", async () => {
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: RECONCILE_VIEW_COPY.previousMonth,
+      }),
+    );
+    await screen.findByText(RECONCILE_VIEW_COPY.resultChangedSinceSave);
+    expect(saveButton().disabled).toBe(true);
+  });
+
+  it("doesn't offer an update while today's result is incomplete", async () => {
+    mockUseReconciliation.mockReturnValue(reconciliationState(false));
+    renderPage();
+    expect((await waitFor(saveButton)).disabled).toBe(true);
+  });
+});

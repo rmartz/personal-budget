@@ -146,6 +146,17 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
+  it("says saving updates a result that can be updated", () => {
+    renderView({
+      outcome: complete,
+      resultChangedSinceSave: true,
+      saveBar: { canUpdateResult: true, onSave: () => undefined },
+    });
+    expect(
+      screen.getByText(RECONCILE_VIEW_COPY.saveToUpdateResult),
+    ).toBeDefined();
+  });
+
   it("omits the saved-result note by default", () => {
     renderView({ outcome: complete });
     expect(
