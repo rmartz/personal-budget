@@ -21,28 +21,6 @@ export interface TradeRecommendationInput {
 }
 
 /**
- * How far investments are ahead of the ledgers' month-end investment portions,
- * before the recommended trade. Below zero means behind.
- *
- * The margin is measured from the month's start, so this takes off the trade
- * the ledgers call for and adds back contributions that went toward it.
- * Contributions beyond that are left out: over-investing isn't a reason to sell.
- */
-function amountAhead({
-  alreadyInvestedThisMonth,
-  ledgerTarget,
-  margin,
-}: Pick<TradeRecommendationInput, "alreadyInvestedThisMonth" | "margin"> & {
-  ledgerTarget: number;
-}): number {
-  const contributed = Math.min(
-    alreadyInvestedThisMonth,
-    Math.max(0, ledgerTarget),
-  );
-  return toCents(margin - ledgerTarget + contributed);
-}
-
-/**
  * The month's recommended trade under a posture: still to buy (+) or to sell
  * (−), in whole cents.
  *
@@ -55,7 +33,11 @@ function amountAhead({
  * - Conservative buys less when ahead. It sells everything ahead, and never
  *   less than the ledgers call for.
  *
- * Money already invested reduces a buy and never causes a sale by itself.
+ * "Ahead" is how far investments would be above the ledgers' month-end
+ * investment portions had nothing been invested yet this month. Money already
+ * invested only reduces a buy, to zero at most: nobody is told to undo a
+ * purchase they just made. A gain held back this way counts as ahead next month.
+ *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */
 export function recommendTrade({
@@ -69,10 +51,9 @@ export function recommendTrade({
 
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
-  const ahead = Math.max(
-    0,
-    amountAhead({ alreadyInvestedThisMonth, ledgerTarget, margin }),
-  );
+  // The margin is measured from the month's start, without contributions, so
+  // take off the trade the ledgers call for.
+  const ahead = Math.max(0, toCents(margin - ledgerTarget));
   const buyOffset = posture === Posture.Aggressive ? 0 : Math.max(0, margin);
   const buy = toCents(
     Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),

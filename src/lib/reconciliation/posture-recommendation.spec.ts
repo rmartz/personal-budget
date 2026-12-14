@@ -112,16 +112,24 @@ describe("recommendTrade — Conservative", () => {
     );
   });
 
-  it("sells a gain made after the month's buy", () => {
-    expect(
-      trade({
-        alreadyInvestedThisMonth: 300,
-        ledgerTarget: 300,
-        margin: 50,
-        posture: Conservative,
-      }),
-    ).toBe(-50);
-  });
+  it.each([
+    ["buys what the gain leaves", 250, 0, 50],
+    ["does nothing once more than that is invested", 250, 200, 0],
+    ["sells a gain bigger than the buy", 400, 0, -100],
+    ["sells the same gain after investing", 400, 200, -100],
+  ])(
+    "%s when the ledgers call for $300",
+    (_label, margin, invested, expected) => {
+      expect(
+        trade({
+          alreadyInvestedThisMonth: invested,
+          ledgerTarget: 300,
+          margin,
+          posture: Conservative,
+        }),
+      ).toBe(expected);
+    },
+  );
 });
 
 describe("recommendTrade — no ledgers", () => {
