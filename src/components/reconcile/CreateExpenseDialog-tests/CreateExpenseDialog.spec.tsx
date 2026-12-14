@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
+import { CreateExpenseDialog } from "../CreateExpenseDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
 
 afterEach(cleanup);
@@ -17,7 +18,6 @@ describe("CreateExpenseDialog — container integration", () => {
   ])(
     "submits the entered expense with the card choice %j",
     async (choice, cardId, type) => {
-      const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
       const onSubmit = vi.fn().mockResolvedValue(undefined);
 
       render(
@@ -55,8 +55,7 @@ describe("CreateExpenseDialog — container integration", () => {
     },
   );
 
-  it("shows name required error and does not call onSubmit when name is empty", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
+  it("shows name required error and does not call onSubmit when name is empty", () => {
     const onSubmit = vi.fn();
 
     render(
@@ -80,8 +79,7 @@ describe("CreateExpenseDialog — container integration", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows amount invalid error and does not call onSubmit when amount is invalid", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
+  it("shows amount invalid error and does not call onSubmit when amount is invalid", () => {
     const onSubmit = vi.fn();
 
     render(
@@ -105,8 +103,7 @@ describe("CreateExpenseDialog — container integration", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows amount invalid error and does not call onSubmit when amount is zero", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
+  it("shows amount invalid error and does not call onSubmit when amount is zero", () => {
     const onSubmit = vi.fn();
 
     render(
@@ -134,8 +131,7 @@ describe("CreateExpenseDialog — container integration", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows amount invalid error and does not call onSubmit when amount is negative", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
+  it("shows amount invalid error and does not call onSubmit when amount is negative", () => {
     const onSubmit = vi.fn();
 
     render(
@@ -164,7 +160,6 @@ describe("CreateExpenseDialog — container integration", () => {
   });
 
   it("calls onOpenChange with false after a successful submit", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const onOpenChange = vi.fn();
 
@@ -193,7 +188,6 @@ describe("CreateExpenseDialog — container integration", () => {
   });
 
   it("shows submit error and does not call onOpenChange when onSubmit rejects", async () => {
-    const { CreateExpenseDialog } = await import("../CreateExpenseDialog");
     const onSubmit = vi.fn().mockRejectedValue(new Error("network error"));
     const onOpenChange = vi.fn();
 

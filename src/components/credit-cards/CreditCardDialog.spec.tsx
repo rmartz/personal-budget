@@ -86,4 +86,24 @@ describe("CreditCardDialog", () => {
       COPY.submitError,
     );
   });
+
+  it("ignores submitting and closing while it saves", () => {
+    const onSubmit = vi.fn().mockReturnValue(new Promise(() => undefined));
+    const { onOpenChange } = renderDialog({ onSubmit });
+    enterName("Visa");
+    submit();
+    fireEvent.submit(document.querySelector("form")!);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("drops the typed name when cancelled", () => {
+    renderDialog({ card: { id: "visa", name: "Visa" } });
+    enterName("Amex");
+    fireEvent.click(screen.getByRole("button", { name: COPY.cancelButton }));
+    expect(screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).value).toBe(
+      "Visa",
+    );
+  });
 });
