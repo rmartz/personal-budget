@@ -20,6 +20,7 @@ import {
   calculateTierTransfers,
   type TierCurrentBalances,
 } from "./tier-transfers";
+import { toCents } from "./to-cents";
 
 function sumTier(
   accounts: ReconciliationAccount[],
@@ -62,7 +63,9 @@ export function calculateReconciliation(
   const holdingsNeeded =
     inputs.holdings.length === 0 &&
     inputs.ledgers.some(
-      (l) => l.investmentBalance !== 0 || l.monthlyInvestmentTarget !== 0,
+      (l) =>
+        toCents(l.investmentBalance) !== 0 ||
+        toCents(l.monthlyInvestmentTarget) !== 0,
     );
   if (
     accounts.length === 0 ||
@@ -129,7 +132,11 @@ export function calculateReconciliation(
   const totalCash =
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
   const availableCash = totalCash - recommendedInvestment;
-  const ledgerCash = inputs.ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
+  // One ledger's overspending doesn't free up cash another holds.
+  const ledgerCash = inputs.ledgers.reduce(
+    (sum, l) => sum + Math.max(0, l.cashBalance),
+    0,
+  );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);
   const tierTargets = calculateTierTargets({
     accounts,

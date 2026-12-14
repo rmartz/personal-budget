@@ -188,19 +188,34 @@ describe("calculateReconciliation — long-term float", () => {
 });
 
 describe("calculateReconciliation — overspent ledgers", () => {
-  it("doesn't count the overspending as unallocated cash", () => {
-    expect(
-      resultOf({
-        ...withCash(2000, 4010, 0),
-        ledgers: [
-          {
-            cashBalance: -250,
-            investmentBalance: 0,
-            ledgerId: "ledger",
-            monthlyInvestmentTarget: 0,
-          },
-        ],
-      }),
-    ).toMatchObject({ cashGap: 0, unallocatedCash: 0 });
+  function withLedgerCash(longTerm: number, cashBalances: number[]) {
+    return resultOf({
+      ...withCash(2000, 4010, longTerm),
+      ledgers: cashBalances.map((cashBalance, index) => ({
+        cashBalance,
+        investmentBalance: 0,
+        ledgerId: `ledger-${String(index)}`,
+        monthlyInvestmentTarget: 0,
+      })),
+    });
+  }
+
+  it("doesn't count overspending as unallocated cash", () => {
+    expect(withLedgerCash(800, [-100, 500])).toMatchObject({
+      cashGap: 0,
+      ledgerCash: 500,
+      unallocatedCash: 300,
+    });
+  });
+
+  it("doesn't lower the cash another ledger needs", () => {
+    expect(withLedgerCash(400, [-100, 500]).cashGap).toBe(100);
+  });
+
+  it("needs nothing when every ledger is overspent", () => {
+    expect(withLedgerCash(0, [-250])).toMatchObject({
+      cashGap: 0,
+      unallocatedCash: 0,
+    });
   });
 });

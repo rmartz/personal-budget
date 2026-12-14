@@ -43,6 +43,25 @@ describe("calculateReconciliation — incomplete inputs", () => {
     expect(outcome.holdingsNeeded).toBe(true);
   });
 
+  it("ignores less than a cent of investment money", () => {
+    // What replaying a ledger's transactions can leave when it is all spent.
+    const outcome = calculateReconciliation(
+      makeInputs({
+        holdingBalances: {},
+        holdings: [],
+        ledgers: [
+          {
+            cashBalance: 0,
+            investmentBalance: 1.1368683772161603e-13,
+            ledgerId: "ledger",
+            monthlyInvestmentTarget: 0,
+          },
+        ],
+      }),
+    );
+    expect(outcome.holdingsNeeded).toBe(false);
+  });
+
   it("returns no result when the ledgers' investment money has no holdings", () => {
     const outcome = calculateReconciliation(
       makeInputs({ holdingBalances: {}, holdings: [] }),

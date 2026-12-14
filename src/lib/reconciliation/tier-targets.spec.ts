@@ -219,13 +219,4 @@ describe("calculateLongTermMinimum", () => {
       ),
     ).toBe(950);
   });
-
-  it("needs nothing for ledgers that are overspent", () => {
-    expect(
-      calculateLongTermMinimum(
-        [makeAccount("a1", ReconciliationAccountTier.LongTerm, 700)],
-        -250,
-      ),
-    ).toBe(700);
-  });
 });

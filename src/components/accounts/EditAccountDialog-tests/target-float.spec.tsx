@@ -65,6 +65,14 @@ describe("EditAccountDialog — target float", () => {
     });
   });
 
+  it("clears the error once an invalid value is corrected", () => {
+    renderDialog(LongTerm, 750);
+    fill(TARGET_FLOAT_FIELD_COPY.label, "-5");
+    save();
+    fill(TARGET_FLOAT_FIELD_COPY.label, "5");
+    expect(screen.queryByText(TARGET_FLOAT_FIELD_COPY.invalidError)).toBeNull();
+  });
+
   it("collapses the field on a long-term account without one", () => {
     renderDialog(LongTerm);
     expect(floatInput()).toBeNull();
