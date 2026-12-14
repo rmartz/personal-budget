@@ -4,7 +4,6 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 
 import { makeReconciliationResult } from "./fixtures";
 import { resultOf } from "./reconciliation-result-tests/fixtures";
-import { sameResult } from "./save-reconciliation";
 import { withCashGap } from "./saved-result";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
@@ -52,12 +51,25 @@ describe("withCashGap", () => {
     });
     const saved = {
       ...current,
+      cashGap: undefined,
       tierTransfers: [
         { amount: 1599.9, from: LongTerm, to: ShortTerm },
         { amount: 2000, from: Reserve, to: LongTerm },
       ],
     };
-    expect(sameResult(withCashGap(saved), current)).toBe(true);
+    expect(withCashGap(saved)).toEqual(current);
+  });
+
+  it("leaves out a long-term float, which the saved result didn't count", () => {
+    expect(
+      withCashGap(
+        makeReconciliationResult({
+          ledgerCash: 500,
+          tierTargets: { longTerm: 2000, reserve: 0, shortTerm: 0 },
+          unallocatedCash: 0,
+        }),
+      ).unallocatedCash,
+    ).toBe(1500);
   });
 
   it("limits transfers to the cash the saved buy left", () => {
