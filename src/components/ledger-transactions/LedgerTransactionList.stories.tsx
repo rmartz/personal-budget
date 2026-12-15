@@ -98,7 +98,7 @@ export const Overspent: Story = {
 export const WithGoalPurchase: Story = {
   args: {
     isLoading: false,
-    goalLinks: { "tx-2": { goalId: "vacation", goalName: "Vacation" } },
+    goalNames: { vacation: "Vacation" },
     transactions: [
       {
         id: "tx-1",
@@ -115,6 +115,7 @@ export const WithGoalPurchase: Story = {
         date: new Date("2024-01-05T00:00:00.000Z"),
         amount: 400,
         description: "Airfare",
+        goalId: "vacation",
       },
       {
         id: "tx-3",

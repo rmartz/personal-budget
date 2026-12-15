@@ -29,6 +29,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -40,6 +41,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -51,6 +53,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -62,6 +65,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -73,6 +77,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{}}
         progress={makeProgress()}
         purchases={[
           { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
@@ -86,6 +91,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{}}
         progress={makeProgress()}
         purchases={[{ id: "p1", amount: 640, date: "2026-03-09" }]}
       />,
@@ -97,19 +103,14 @@ describe("GoalPurchaseSummary", () => {
 });
 
 describe("GoalPurchaseSummary — purchase notes", () => {
-  it("shows each purchase's note", () => {
+  it("shows the note of each purchase's ledger expense", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
+        purchaseNotes={{ t1: "Airfare" }}
         progress={makeProgress()}
         purchases={[
-          {
-            id: "p1",
-            amount: 640,
-            date: "2026-03-09",
-            description: "Airfare",
-            transactionId: "t1",
-          },
+          { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
         ]}
       />,
     );
@@ -122,6 +123,7 @@ describe("GoalPurchaseSummary — still funded beyond the ledger's cash", () => 
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={ledgerCashBalance}
+        purchaseNotes={{}}
         progress={makeProgress({ fundedAvailable: 474.5 })}
         purchases={[]}
       />,
@@ -136,5 +138,10 @@ describe("GoalPurchaseSummary — still funded beyond the ledger's cash", () => 
   it("adds nothing when the cash covers what is still funded", () => {
     renderWithCash(474.5);
     expect(screen.queryByText(COPY.fundedBeyondCash("$474.50"))).toBeNull();
+  });
+
+  it("counts an overspent ledger as having no cash", () => {
+    renderWithCash(-50);
+    expect(screen.getByText(COPY.fundedBeyondCash("$0.00"))).toBeDefined();
   });
 });

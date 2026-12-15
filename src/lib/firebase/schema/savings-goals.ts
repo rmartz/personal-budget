@@ -3,7 +3,6 @@ import { z } from "zod";
 const FirebaseSavingsGoalPurchaseSchema = z.object({
   amount: z.number(),
   date: z.string(),
-  description: z.string().optional(),
   transactionId: z.string().optional(),
 });
 
@@ -29,8 +28,6 @@ export interface SavingsGoalPurchase {
   amount: number;
   /** The calendar day of the purchase, as `YYYY-MM-DD`. */
   date: string;
-  /** What was bought: the description of its ledger expense. */
-  description?: string;
   /** The ledger expense that recorded the purchase, when there is one. */
   transactionId?: string;
 }
@@ -58,9 +55,6 @@ export function savingsGoalPurchaseToFirebase(
   return {
     amount: purchase.amount,
     date: purchase.date,
-    ...(purchase.description !== undefined
-      ? { description: purchase.description }
-      : {}),
     ...(purchase.transactionId !== undefined
       ? { transactionId: purchase.transactionId }
       : {}),
@@ -106,9 +100,6 @@ export function firebaseToBudgetLedgerSavingsGoal(
         id: purchaseId,
         amount: purchase.amount,
         date: purchase.date,
-        ...(purchase.description !== undefined
-          ? { description: purchase.description }
-          : {}),
         ...(purchase.transactionId !== undefined
           ? { transactionId: purchase.transactionId }
           : {}),

@@ -103,7 +103,7 @@ describe("updateTransactionAndGoalPurchase", () => {
     );
   });
 
-  it("gives the purchase the expense's amount, day and description", async () => {
+  it("gives the purchase the expense's amount and day", async () => {
     await updateTransactionAndGoalPurchase(
       "uid-1",
       "ledger-1",
@@ -117,12 +117,7 @@ describe("updateTransactionAndGoalPurchase", () => {
         date: "2026-03-09",
         transactionId: "txn-air",
       }),
-    ).toEqual({
-      amount: 710,
-      date: "2026-04-01",
-      description: "Airfare, rebooked",
-      transactionId: "txn-air",
-    });
+    ).toEqual({ amount: 710, date: "2026-04-01", transactionId: "txn-air" });
   });
 
   it("never recreates a purchase removed meanwhile", async () => {

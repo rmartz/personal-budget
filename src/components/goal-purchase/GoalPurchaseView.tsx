@@ -19,6 +19,8 @@ export interface GoalPurchaseViewProps {
   ledgerCashBalance: number;
   ledgerName: string;
   monthlyAllocation: number;
+  /** Each linked expense's description, keyed by transaction id. */
+  purchaseNotes: Partial<Record<string, string>>;
   referenceDate: Date;
   siblingGoals: BudgetLedgerSavingsGoal[];
   onComplete: () => Promise<void> | void;
@@ -30,6 +32,7 @@ export function GoalPurchaseView({
   ledgerCashBalance,
   ledgerName,
   monthlyAllocation,
+  purchaseNotes,
   referenceDate,
   siblingGoals,
   onComplete,
@@ -67,6 +70,7 @@ export function GoalPurchaseView({
       <GoalPurchaseSummary
         ledgerCashBalance={ledgerCashBalance}
         progress={progress}
+        purchaseNotes={purchaseNotes}
         purchases={goal.purchases}
       />
 

@@ -12,6 +12,8 @@ export interface GoalPurchaseSummaryProps {
   /** The ledger's cash, to flag a still-funded amount that exceeds it. */
   ledgerCashBalance: number;
   progress: GoalProgress;
+  /** Each linked expense's description, keyed by transaction id. */
+  purchaseNotes: Partial<Record<string, string>>;
   purchases: SavingsGoalPurchase[];
 }
 
@@ -31,50 +33,53 @@ function formatPurchaseDay(day: string): string {
 export function GoalPurchaseSummary({
   ledgerCashBalance,
   progress,
+  purchaseNotes,
   purchases,
 }: GoalPurchaseSummaryProps) {
-  const isFundedBeyondCash = progress.fundedAvailable > ledgerCashBalance;
-  const spent = currencyFormatter.format(progress.spentAmount);
-  const funded = currencyFormatter.format(progress.fundedAvailable);
-  const leftToFund = currencyFormatter.format(progress.leftToFund);
+  // An overspent ledger has no cash to spend, not a negative amount of it.
+  const availableCash = Math.max(0, ledgerCashBalance);
+  const figures = [
+    { label: COPY.spentLabel, value: progress.spentAmount },
+    {
+      label: COPY.fundedLabel,
+      value: progress.fundedAvailable,
+      // Spending all of it now would draw on investments or overspend.
+      warning:
+        progress.fundedAvailable > availableCash
+          ? COPY.fundedBeyondCash(currencyFormatter.format(availableCash))
+          : undefined,
+    },
+    { label: COPY.leftToFundLabel, value: progress.leftToFund },
+  ];
+  const rows = purchases.map((purchase) => ({
+    ...purchase,
+    note:
+      purchase.transactionId === undefined
+        ? undefined
+        : purchaseNotes[purchase.transactionId],
+  }));
 
   return (
     <Card>
       <CardContent className="pt-6">
         <dl className="grid grid-cols-3 gap-4">
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-muted-foreground">{COPY.spentLabel}</dt>
-            <dd className="font-mono text-lg font-semibold tabular-nums">
-              {spent}
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-muted-foreground">
-              {COPY.fundedLabel}
-            </dt>
-            <dd className="font-mono text-lg font-semibold tabular-nums">
-              {isFundedBeyondCash ? (
-                <InfoTooltip
-                  className="text-amber-700 dark:text-amber-400"
-                  label={COPY.fundedBeyondCash(
-                    currencyFormatter.format(ledgerCashBalance),
-                  )}
-                >
-                  {funded}
-                </InfoTooltip>
-              ) : (
-                funded
-              )}
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-muted-foreground">
-              {COPY.leftToFundLabel}
-            </dt>
-            <dd className="font-mono text-lg font-semibold tabular-nums">
-              {leftToFund}
-            </dd>
-          </div>
+          {figures.map((figure) => (
+            <div key={figure.label} className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">{figure.label}</dt>
+              <dd className="font-mono text-lg font-semibold tabular-nums">
+                {figure.warning === undefined ? (
+                  currencyFormatter.format(figure.value)
+                ) : (
+                  <InfoTooltip
+                    className="text-amber-700 dark:text-amber-400"
+                    label={figure.warning}
+                  >
+                    {currencyFormatter.format(figure.value)}
+                  </InfoTooltip>
+                )}
+              </dd>
+            </div>
+          ))}
         </dl>
       </CardContent>
       <CardHeader className="pb-2">
@@ -83,13 +88,13 @@ export function GoalPurchaseSummary({
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        {purchases.length === 0 ? (
+        {rows.length === 0 ? (
           <p className="px-4 pb-3 text-sm text-muted-foreground">
             {COPY.emptyPurchases}
           </p>
         ) : (
           <ul>
-            {purchases.map((purchase) => (
+            {rows.map((purchase) => (
               <li
                 key={purchase.id}
                 className="flex items-center justify-between gap-4 border-t px-4 py-2 text-sm"
@@ -100,8 +105,8 @@ export function GoalPurchaseSummary({
                       ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
                       : formatPurchaseDay(purchase.date)}
                   </span>
-                  {purchase.description !== undefined && (
-                    <span className="truncate">{purchase.description}</span>
+                  {purchase.note !== undefined && (
+                    <span className="truncate">{purchase.note}</span>
                   )}
                 </span>
                 <span className="shrink-0 font-mono tabular-nums">

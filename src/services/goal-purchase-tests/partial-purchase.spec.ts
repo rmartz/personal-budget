@@ -99,7 +99,6 @@ describe("purchaseGoal (not the final purchase)", () => {
     expect(capturedUpdater()(storedGoal)?.purchases?.["purchase-new"]).toEqual({
       amount: 640,
       date: "2026-03-09",
-      description: "Airfare",
       transactionId: "txn-new",
     });
   });
@@ -123,6 +122,15 @@ describe("purchaseGoal (not the final purchase)", () => {
     expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
       path: "users/uid-1/budgetLedgerSavingsGoals/ledger-1/goal-1",
     });
+  });
+
+  it("names the goal on the expense", async () => {
+    vi.mocked(runTransaction).mockResolvedValue(committed(true));
+
+    await recordPartialPurchase();
+
+    const payload = vi.mocked(set).mock.calls[0]?.[1] as { goalId?: string };
+    expect(payload.goalId).toBe("goal-1");
   });
 
   it("removes the expense again when the goal no longer exists", async () => {

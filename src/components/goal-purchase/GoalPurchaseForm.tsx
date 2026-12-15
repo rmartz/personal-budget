@@ -67,7 +67,9 @@ export function GoalPurchaseForm({
   const isFinalPurchase =
     finalPurchaseChoice ??
     (defaultAmount > 0 && parseFloat(amountStr) >= defaultAmount);
-  const exceedsCash = parseFloat(amountStr) > ledgerCashBalance;
+  // An overspent ledger has no cash to spend, not a negative amount of it.
+  const availableCash = Math.max(0, ledgerCashBalance);
+  const exceedsCash = parseFloat(amountStr) > availableCash;
 
   async function handleSubmit() {
     if (isSubmitting) return;
@@ -210,9 +212,7 @@ export function GoalPurchaseForm({
         </span>
       </div>
 
-      {exceedsCash && (
-        <GoalPurchaseWarning ledgerCashBalance={ledgerCashBalance} />
-      )}
+      {exceedsCash && <GoalPurchaseWarning ledgerCashBalance={availableCash} />}
 
       {submitError !== undefined && (
         <p role="alert" className="text-sm text-destructive">

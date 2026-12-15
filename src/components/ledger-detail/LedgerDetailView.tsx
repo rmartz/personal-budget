@@ -11,7 +11,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import { transactionGoalLinks } from "@/lib/goal-purchase-links";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
@@ -189,7 +188,9 @@ export function LedgerDetailView({
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_360px]">
           {showTransactions && (
             <LedgerTransactionListView
-              goalLinks={transactionGoalLinks(savingsGoals)}
+              goalNames={Object.fromEntries(
+                savingsGoals.map((goal) => [goal.id, goal.name]),
+              )}
               ledgerName={ledger?.name ?? ""}
               transactions={transactions}
               isLoading={transactionsState === "loading" || mayShowNextSteps}

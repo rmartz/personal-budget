@@ -105,6 +105,9 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerCashBalance={ledgerCashBalance}
         ledgerName={ledgerName}
         monthlyAllocation={monthlyAllocation}
+        purchaseNotes={Object.fromEntries(
+          transactions.map((tx) => [tx.id, tx.description]),
+        )}
         referenceDate={referenceDate}
         siblingGoals={siblings}
         onComplete={handleComplete}

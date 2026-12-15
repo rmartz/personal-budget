@@ -54,6 +54,7 @@ export function buildProfiles() {
             date: "2026-03-09T12:00:00.000Z",
             amount: 400,
             description: "Airfare",
+            goalId: "vacation",
           },
         },
         "long-term": {
@@ -97,7 +98,6 @@ export function buildProfiles() {
               airfare: {
                 amount: 400,
                 date: "2026-03-09",
-                description: "Airfare",
                 transactionId: "tx-2",
               },
             },

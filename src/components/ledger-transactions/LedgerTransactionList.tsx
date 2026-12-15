@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter, dateFormatter } from "@/lib/formatters";
-import type { TransactionGoalLink } from "@/lib/goal-purchase-links";
 import { cn } from "@/lib/utils";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
@@ -18,8 +17,8 @@ import { DeleteTransactionDialog } from "./DeleteTransactionDialog";
 import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
-  /** The goal each expense recorded as a goal purchase belongs to. */
-  goalLinks?: Partial<Record<string, TransactionGoalLink>>;
+  /** The names of the ledger's open goals, keyed by goal id. */
+  goalNames?: Partial<Record<string, string>>;
   ledgerName: string;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
@@ -30,7 +29,7 @@ export interface LedgerTransactionListViewProps {
 }
 
 export function LedgerTransactionListView({
-  goalLinks = {},
+  goalNames = {},
   ledgerName,
   transactions,
   isLoading,
@@ -39,30 +38,28 @@ export function LedgerTransactionListView({
   onDeleteTransaction,
   onEditTransaction,
 }: LedgerTransactionListViewProps) {
-  const [pendingDeleteId, setPendingDeleteId] = useState<string | undefined>(
-    undefined,
-  );
-
   const rows = computeRunningBalances(transactions).map((tx) => ({
     ...tx,
-    goalLink: goalLinks[tx.id],
+    // A goal purchase whose goal has closed keeps its mark, without a name.
+    goalLink:
+      tx.goalId === undefined
+        ? undefined
+        : { goalId: tx.goalId, goalName: goalNames[tx.goalId] },
   }));
+  // Kept once the dialog closes, so its text holds while it animates out.
+  const [deleteTarget, setDeleteTarget] = useState<(typeof rows)[number]>();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  function handleDeleteClick(id: string) {
-    setPendingDeleteId(id);
+  function handleDeleteClick(row: (typeof rows)[number]) {
+    setDeleteTarget(row);
+    setIsDeleteOpen(true);
   }
 
   function handleDeleteConfirm() {
-    if (pendingDeleteId !== undefined) {
-      onDeleteTransaction(pendingDeleteId);
+    if (deleteTarget !== undefined) {
+      onDeleteTransaction(deleteTarget.id);
     }
-    setPendingDeleteId(undefined);
-  }
-
-  function handleDialogOpenChange(open: boolean) {
-    if (!open) {
-      setPendingDeleteId(undefined);
-    }
+    setIsDeleteOpen(false);
   }
 
   return (
@@ -140,17 +137,23 @@ export function LedgerTransactionListView({
                   </td>
                   <td className="px-4 py-3 text-sm">
                     {tx.description}
-                    {tx.goalLink !== undefined && (
-                      <Link
-                        href={`/goals/${tx.goalLink.goalId}/purchase`}
-                        className="mt-0.5 flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
-                      >
-                        <Target aria-hidden="true" className="size-3" />
-                        {LEDGER_TRANSACTION_LIST_COPY.goalLinkLabel(
-                          tx.goalLink.goalName,
-                        )}
-                      </Link>
-                    )}
+                    {tx.goalLink !== undefined &&
+                      (tx.goalLink.goalName !== undefined ? (
+                        <Link
+                          href={`/goals/${tx.goalLink.goalId}/purchase`}
+                          className="mt-0.5 flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
+                        >
+                          <Target aria-hidden="true" className="size-3" />
+                          {LEDGER_TRANSACTION_LIST_COPY.goalLinkLabel(
+                            tx.goalLink.goalName,
+                          )}
+                        </Link>
+                      ) : (
+                        <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                          <Target aria-hidden="true" className="size-3" />
+                          {LEDGER_TRANSACTION_LIST_COPY.closedGoalLabel}
+                        </span>
+                      ))}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-sm">
                     {tx.type === BudgetLedgerTransactionType.Expense && "−"}
@@ -183,7 +186,7 @@ export function LedgerTransactionListView({
                         size="icon-sm"
                         aria-label={`${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: ${tx.description}`}
                         onClick={() => {
-                          handleDeleteClick(tx.id);
+                          handleDeleteClick(tx);
                         }}
                       >
                         <Trash2
@@ -201,14 +204,11 @@ export function LedgerTransactionListView({
       )}
 
       <DeleteTransactionDialog
-        goalName={
-          pendingDeleteId === undefined
-            ? undefined
-            : goalLinks[pendingDeleteId]?.goalName
-        }
-        open={pendingDeleteId !== undefined}
+        goalName={deleteTarget?.goalLink?.goalName}
+        isGoalPurchase={deleteTarget?.goalLink !== undefined}
+        open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
-        onOpenChange={handleDialogOpenChange}
+        onOpenChange={setIsDeleteOpen}
       />
     </div>
   );

@@ -22,6 +22,7 @@ describe("DeleteTransactionDialog", () => {
     render(
       <DeleteTransactionDialog
         goalName="Vacation"
+        isGoalPurchase
         open
         onConfirm={vi.fn()}
         onOpenChange={vi.fn()}
@@ -29,6 +30,20 @@ describe("DeleteTransactionDialog", () => {
     );
     expect(
       screen.getByText(COPY.deleteGoalPurchaseDescription("Vacation")),
+    ).toBeDefined();
+  });
+
+  it("says when the expense's goal has closed", () => {
+    render(
+      <DeleteTransactionDialog
+        isGoalPurchase
+        open
+        onConfirm={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.deleteClosedGoalPurchaseDescription),
     ).toBeDefined();
   });
 

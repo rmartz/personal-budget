@@ -51,6 +51,20 @@ describe("GoalPurchaseForm — cash warning", () => {
     expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();
   });
 
+  it("counts an overspent ledger as having no cash", () => {
+    renderForm(-50);
+    enterAmount("10");
+    expect(
+      screen.getByText(GOAL_PURCHASE_WARNING_COPY.description("$0.00")),
+    ).toBeDefined();
+  });
+
+  it("stays quiet for a zero amount on an overspent ledger", () => {
+    renderForm(-50);
+    enterAmount("0");
+    expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();
+  });
+
   it("stays quiet before an amount is entered", () => {
     renderForm(0);
     expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();

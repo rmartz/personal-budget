@@ -115,6 +115,21 @@ describe("purchaseGoal (final purchase)", () => {
       expect(payload.description).toBe("New Laptop");
     });
 
+    it("names the goal on the expense", async () => {
+      vi.mocked(push).mockReturnValue({ key: "txn-new" } as never);
+      vi.mocked(set).mockResolvedValue(undefined);
+
+      await purchaseGoal("uid-1", makeGoal({ id: "goal-laptop" }), {
+        amount: 1500,
+        date: new Date("2024-06-15T00:00:00.000Z"),
+        description: "Laptop",
+        isFinalPurchase: true,
+      });
+
+      const payload = vi.mocked(set).mock.calls[0]?.[1] as { goalId?: string };
+      expect(payload.goalId).toBe("goal-laptop");
+    });
+
     it("writes the transaction to the goal's ledger path", async () => {
       const newRef = { key: "txn-new" };
       vi.mocked(push).mockReturnValue(newRef as never);

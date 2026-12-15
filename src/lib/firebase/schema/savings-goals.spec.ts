@@ -49,19 +49,6 @@ describe("budgetLedgerSavingsGoalToFirebase purchases", () => {
     });
     expect("purchases" in result).toBe(false);
   });
-
-  it("stores a purchase's description", () => {
-    const result = budgetLedgerSavingsGoalToFirebase({
-      name: "Trip",
-      targetAmount: 3000,
-      fundedAmount: 1200,
-      priority: 1,
-      purchases: [
-        { id: "p1", amount: 640, date: "2026-03-09", description: "Airfare" },
-      ],
-    });
-    expect(result.purchases?.["p1"]?.description).toBe("Airfare");
-  });
 });
 
 describe("firebaseToBudgetLedgerSavingsGoal purchases", () => {
@@ -90,19 +77,6 @@ describe("firebaseToBudgetLedgerSavingsGoal purchases", () => {
       priority: 1,
     });
     expect(result.purchases).toEqual([]);
-  });
-
-  it("reads a purchase's description", () => {
-    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
-      name: "Trip",
-      targetAmount: 3000,
-      fundedAmount: 1200,
-      priority: 1,
-      purchases: {
-        p1: { amount: 640, date: "2026-03-09", description: "Airfare" },
-      },
-    });
-    expect(result.purchases[0]?.description).toBe("Airfare");
   });
 });
 

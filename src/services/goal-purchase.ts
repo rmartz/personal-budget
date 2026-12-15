@@ -60,7 +60,6 @@ async function addPurchaseToGoal(
   purchase: {
     amount: number;
     date: string;
-    description: string;
     transactionId: string;
   },
 ): Promise<void> {
@@ -107,6 +106,7 @@ export async function purchaseGoal(
     date: data.date,
     amount: data.amount,
     description,
+    goalId: goal.id,
   });
   try {
     if (data.isFinalPurchase) {
@@ -115,7 +115,6 @@ export async function purchaseGoal(
       await addPurchaseToGoal(uid, goal, {
         amount: data.amount,
         date: purchaseDay(data.date),
-        description,
         transactionId: transaction.id,
       });
     }
@@ -166,7 +165,7 @@ async function linkedPurchasePaths(
 
 /**
  * Saves an edited ledger transaction, and gives any goal purchase linked to
- * it the same amount, date and description.
+ * it the same amount and date.
  */
 export async function updateTransactionAndGoalPurchase(
   uid: string,
@@ -190,7 +189,6 @@ export async function updateTransactionAndGoalPurchase(
                 ...current,
                 amount: data.amount,
                 date: purchaseDay(data.date),
-                description: data.description,
               },
       ),
     ),

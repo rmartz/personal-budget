@@ -9,7 +9,11 @@ import { LedgerTransactionListView } from "../LedgerTransactionList";
 
 afterEach(cleanup);
 
-function makeExpense(id: string, description: string): BudgetLedgerTransaction {
+function makeExpense(
+  id: string,
+  description: string,
+  goalId?: string,
+): BudgetLedgerTransaction {
   return {
     id,
     ledgerId: "ledger-1",
@@ -17,27 +21,37 @@ function makeExpense(id: string, description: string): BudgetLedgerTransaction {
     date: new Date("2026-03-09T12:00:00.000Z"),
     amount: 400,
     description,
+    ...(goalId !== undefined ? { goalId } : {}),
   };
 }
 
-function renderList(onDeleteTransaction = vi.fn()) {
+function renderList() {
   render(
     <LedgerTransactionListView
       ledgerName="Travel"
       transactions={[
-        makeExpense("tx-air", "Airfare"),
+        makeExpense("tx-air", "Airfare", "vacation"),
+        makeExpense("tx-sofa", "Sofa", "furniture"),
         makeExpense("tx-food", "Groceries"),
       ]}
-      goalLinks={{ "tx-air": { goalId: "vacation", goalName: "Vacation" } }}
+      goalNames={{ vacation: "Vacation" }}
       isLoading={false}
       onAddExpense={vi.fn()}
-      onDeleteTransaction={onDeleteTransaction}
+      onDeleteTransaction={vi.fn()}
     />,
   );
 }
 
+function openDelete(description: string) {
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: `${COPY.deleteButtonLabel}: ${description}`,
+    }),
+  );
+}
+
 describe("LedgerTransactionListView — goal purchases", () => {
-  it("links an expense recorded for a goal to that goal", () => {
+  it("links an expense recorded for an open goal to that goal", () => {
     renderList();
     expect(
       screen
@@ -46,30 +60,35 @@ describe("LedgerTransactionListView — goal purchases", () => {
     ).toBe("/goals/vacation/purchase");
   });
 
-  it("marks only the expenses that came from a goal", () => {
+  it("links only expenses whose goal is still open", () => {
     renderList();
     expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
+  it("still marks an expense whose goal has closed", () => {
+    renderList();
+    expect(screen.getByText(COPY.closedGoalLabel)).toBeDefined();
+  });
+
   it("names the goal when deleting one of its expenses", () => {
     renderList();
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: `${COPY.deleteButtonLabel}: Airfare`,
-      }),
-    );
+    openDelete("Airfare");
     expect(
       screen.getByText(COPY.deleteGoalPurchaseDescription("Vacation")),
     ).toBeDefined();
   });
 
+  it("says the goal has closed when deleting an expense of a closed goal", () => {
+    renderList();
+    openDelete("Sofa");
+    expect(
+      screen.getByText(COPY.deleteClosedGoalPurchaseDescription),
+    ).toBeDefined();
+  });
+
   it("gives the usual warning when deleting an expense entered directly", () => {
     renderList();
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: `${COPY.deleteButtonLabel}: Groceries`,
-      }),
-    );
+    openDelete("Groceries");
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });
 });
