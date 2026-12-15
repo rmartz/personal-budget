@@ -109,8 +109,8 @@ export const Overspent: Story = {
 };
 
 /**
- * An overspend and the deposit that covered it, on one day: the expense's row
- * shows the passing negative total.
+ * An expense larger than the balance and a same-day deposit that covers it:
+ * the expense's row shows the passing negative total.
  */
 export const SameDay: Story = {
   args: {

@@ -39,7 +39,7 @@ describe("compareLedgerTransactions", () => {
     ).toEqual(["-Nb", "-Na"]);
   });
 
-  it("keeps an expense entered before a same-day deposit first", () => {
+  it("lists a same-day expense with the earlier key first", () => {
     expect(
       order([
         makeTransaction({ id: "-Na", order: "l" }),

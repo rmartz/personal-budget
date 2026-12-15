@@ -5,7 +5,7 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
-import { calculateLedgerBalance, groupLedgerDays } from "./ledger-balance";
+import { calculateLedgerBalance, groupLedgerDays } from "../ledger-balance";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},
@@ -48,8 +48,18 @@ describe("calculateLedgerBalance — balances settle once per day", () => {
     });
   }
 
-  it("gives the same balance whichever of a same-day pair was entered first", () => {
-    expect(settle("V", "l")).toEqual(settle("l", "V"));
+  it("refills cash with no buy when the expense was entered first", () => {
+    expect(settle("V", "l")).toEqual({
+      cashBalance: 1000,
+      investmentBalance: 0,
+    });
+  });
+
+  it("refills cash with no buy when the deposit was entered first", () => {
+    expect(settle("l", "V")).toEqual({
+      cashBalance: 1000,
+      investmentBalance: 0,
+    });
   });
 
   it("never sells investments on a day that nets positive", () => {

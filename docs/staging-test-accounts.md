@@ -51,10 +51,14 @@ Good to know:
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
 - **Plain `localhost` is unchanged** and keeps the normal sign-in page.
+- **The sample data has no saved month,** so `/investments` shows targets only
+  until you save one on `/reconcile`. A save with only some holding balances
+  entered counts, so saving a month with one holding left blank, or with every
+  balance at 0, reaches the partial and targets-only states of the current
+  allocation.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
-  a day never changes a balance. This matters when checking an overspent
-  ledger's repayment.
+  a day never changes a balance.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from

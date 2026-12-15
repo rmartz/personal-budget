@@ -2,13 +2,19 @@
 
 import { TriangleAlert } from "lucide-react";
 
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
+import {
+  type CalendarDay,
+  calendarDayMonth,
+  todayCalendarDay,
+} from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { currencyFormatter } from "@/lib/formatters";
+import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
+import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -38,9 +44,14 @@ export function LedgerSummaryCards({
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
 
   const thisMonth = calendarDayMonth(todayCalendarDay());
-  const thisMonthTx = transactions.filter(
-    (tx) => calendarDayMonth(tx.date) === thisMonth,
-  );
+  const isThisMonth = (date: CalendarDay) =>
+    calendarDayMonth(date) === thisMonth;
+  const thisMonthTx = transactions.filter((tx) => isThisMonth(tx.date));
+  const { cashChange, investmentChange } = calculateLedgerPeriodChange({
+    cashCap: ledger?.cashCap,
+    inPeriod: isThisMonth,
+    transactions,
+  });
   const monthlyDeposits = thisMonthTx
     .filter((tx) => tx.type === BudgetLedgerTransactionType.Deposit)
     .reduce((sum, tx) => sum + tx.amount, 0);
@@ -107,7 +118,14 @@ export function LedgerSummaryCards({
               </p>
               <p className="font-mono text-lg font-semibold">{cashPercent}%</p>
               <p className="font-mono text-sm text-muted-foreground">
-                {currencyFormatter.format(cashBalance)}
+                {currencyFormatter.format(cashBalance)}{" "}
+                <span data-testid="cash-month-change">
+                  <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>
+                    {LEDGER_DETAIL_COPY.monthChange(
+                      signedCurrencyFormatter.format(cashChange),
+                    )}
+                  </InfoTooltip>
+                </span>
               </p>
             </div>
             <div>
@@ -118,7 +136,14 @@ export function LedgerSummaryCards({
                 {investedPercent}%
               </p>
               <p className="font-mono text-sm text-muted-foreground">
-                {currencyFormatter.format(investmentBalance)}
+                {currencyFormatter.format(investmentBalance)}{" "}
+                <span data-testid="invested-month-change">
+                  <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>
+                    {LEDGER_DETAIL_COPY.monthChange(
+                      signedCurrencyFormatter.format(investmentChange),
+                    )}
+                  </InfoTooltip>
+                </span>
               </p>
             </div>
           </div>

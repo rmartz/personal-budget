@@ -80,10 +80,7 @@ export function computeMonthlyDepositRate(
 
   if (deposits.length === 0) return 0;
 
-  const totalCashDeposits = sumCashAdded(
-    transactions.filter(isInWindow),
-    cashCap,
-  );
+  const cashAdded = sumCashAdded(transactions.filter(isInWindow), cashCap);
 
   const earliestDeposit = deposits.reduce((earliest, tx) =>
     tx.date < earliest.date ? tx : earliest,
@@ -94,7 +91,7 @@ export function computeMonthlyDepositRate(
 
   const monthsElapsed = Math.max(1, refMonths - startMonths);
 
-  return totalCashDeposits / monthsElapsed;
+  return cashAdded / monthsElapsed;
 }
 
 /**

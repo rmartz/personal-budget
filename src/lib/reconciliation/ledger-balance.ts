@@ -109,11 +109,11 @@ export function isOverspent(cashBalance: number): boolean {
  * in. The investment balance never goes below zero. Nothing is clamped, so
  * the total always equals deposits minus expenses.
  *
- * @param startingCashBalance - Initial cash balance before replaying
+ * @param startingCashBalance - Initial cash balance before settling
  *   transactions. Defaults to 0. Pass a non-zero value to continue from an
  *   arbitrary balance, e.g. when chaining multi-period calculations.
  * @param startingInvestmentBalance - Initial investment balance before
- *   replaying transactions. Defaults to 0. Pass a non-zero value to continue
+ *   settling transactions. Defaults to 0. Pass a non-zero value to continue
  *   from an arbitrary balance, e.g. when chaining multi-period calculations.
  */
 export function calculateLedgerBalance({

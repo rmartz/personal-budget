@@ -4,9 +4,9 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import { type OrderKey, orderKeyBetween } from "./order-key";
 
 /**
- * The order a ledger's transactions replay and display in: by calendar day,
- * then by `order` key, then by id so equal keys still sort the same way every
- * time.
+ * The order a ledger's transactions display in: by calendar day, then by
+ * `order` key, then by id so equal keys still sort the same way every time.
+ * Balances depend only on the day; within a day they settle on the net.
  */
 export function compareLedgerTransactions(
   a: BudgetLedgerTransaction,
