@@ -198,13 +198,13 @@ describe("purchaseGoal on a multi-purchase goal", () => {
 });
 
 describe("purchaseGoal on a single-purchase goal", () => {
-  it("closes the goal", async () => {
+  it("closes the goal on the day of the purchase", async () => {
     vi.mocked(runTransaction).mockResolvedValue(committed(true));
 
     await recordPurchase();
 
     const goals = capturedUpdater()(storedGoals({ kind: "single" }));
-    expect(goals?.["goal-1"]?.closedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(goals?.["goal-1"]?.closedAt).toBe("2026-03-09");
   });
 
   it("keeps the purchase on the closed goal", async () => {

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { GoalKindField } from "@/components/savings-goals";
-import type {
-  BudgetLedgerSavingsGoal,
-  SavingsGoalKind,
+import {
+  type BudgetLedgerSavingsGoal,
+  isGoalOpen,
+  type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
@@ -50,6 +51,7 @@ export function GoalPurchaseView({
   onSubmit,
 }: GoalPurchaseViewProps) {
   const progress = computeGoalProgress(goal);
+  const isOpen = isGoalOpen(goal);
   // Bumped once a purchase is recorded, so the form starts afresh and blank.
   // Keyed on this rather than the goal's purchases, which change before the
   // save is confirmed.
@@ -88,7 +90,9 @@ export function GoalPurchaseView({
               currencyFormatter.format(goal.targetAmount),
             )}
           </p>
-          {goal.closedAt === undefined && goal.kind === "multi" && (
+          {/* A single-purchase goal closes on its purchase; once reopened
+              with purchases, it can also be closed by hand. */}
+          {isOpen && (goal.kind === "multi" || goal.purchases.length > 0) && (
             <CloseGoalDialog
               goalName={goal.name}
               unspentAmount={progress.fundedAvailable}
@@ -115,7 +119,7 @@ export function GoalPurchaseView({
         )}
       </div>
 
-      {goal.closedAt !== undefined && (
+      {!isOpen && goal.closedAt !== undefined && (
         <ClosedGoalNotice closedAt={goal.closedAt} onReopen={onReopen} />
       )}
 
@@ -126,7 +130,7 @@ export function GoalPurchaseView({
         purchases={goal.purchases}
       />
 
-      {goal.closedAt === undefined && (
+      {isOpen && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <GoalPurchaseForm
             key={formKey}

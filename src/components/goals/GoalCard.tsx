@@ -4,7 +4,10 @@ import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isGoalOpen,
+} from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
@@ -19,6 +22,7 @@ export interface GoalCardProps {
 export function GoalCard({ goal, ledgerName }: GoalCardProps) {
   const { coveredAmount, isFullyFunded, spentAmount } =
     computeGoalProgress(goal);
+  const isOpen = isGoalOpen(goal);
 
   return (
     <Link href={`/goals/${goal.id}/purchase`} className="block">
@@ -32,7 +36,7 @@ export function GoalCard({ goal, ledgerName }: GoalCardProps) {
                   formatCalendarDay(goal.closedAt),
                 ).toUpperCase()}
           </span>
-          {goal.closedAt === undefined && (
+          {isOpen && (
             <span className="shrink-0 text-xs text-muted-foreground">
               {isFullyFunded
                 ? GOALS_LIST_COPY.etaFunded
@@ -43,14 +47,14 @@ export function GoalCard({ goal, ledgerName }: GoalCardProps) {
 
         <p className="text-base font-semibold leading-snug">{goal.name}</p>
 
-        {isFullyFunded && goal.closedAt === undefined && (
+        {isFullyFunded && isOpen && (
           <span className="inline-flex w-fit items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
             {GOAL_CARD_COPY.fullyFunded}
           </span>
         )}
 
-        {goal.closedAt === undefined ? (
+        {isOpen ? (
           <GoalProgressBar
             fundedAmount={coveredAmount}
             spentAmount={spentAmount}

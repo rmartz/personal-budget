@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "./copy";
 
 export interface DeleteTransactionDialogProps {
-  /** The open goal the transaction was a purchase for, when there is one. */
+  /** The goal the transaction was a purchase for, when there is one. */
   goalName?: string;
   /** Whether the transaction was a purchase for a goal since deleted. */
   isGoalDeleted?: boolean;

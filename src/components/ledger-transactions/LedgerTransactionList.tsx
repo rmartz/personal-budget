@@ -18,7 +18,7 @@ import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
   /**
-   * The names of the ledger's open goals, keyed by goal id. Leave it out
+   * The names of the ledger's goals, open and closed, keyed by goal id. Leave it out
    * until the goals have loaded: a goal missing from it is taken as deleted.
    */
   goalNames?: Partial<Record<string, string>>;

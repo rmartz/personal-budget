@@ -19,8 +19,12 @@ const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   fundedAmount: z.number().default(0),
   priority: z.number(),
   purchases: z.record(z.string(), FirebaseSavingsGoalPurchaseSchema).optional(),
-  kind: z.enum(SAVINGS_GOAL_KINDS).default("single"),
-  closedAt: z.string().optional(),
+  // Absent on goals saved before kinds existed; see the converter.
+  kind: z.enum(SAVINGS_GOAL_KINDS).optional(),
+  closedAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 export type FirebaseSavingsGoalPurchase = z.infer<
@@ -118,7 +122,11 @@ export function firebaseToBudgetLedgerSavingsGoal(
     targetAmount: parsed.targetAmount,
     fundedAmount: parsed.fundedAmount,
     priority: parsed.priority,
-    kind: parsed.kind,
+    // A goal saved before kinds existed stayed open across purchases, so one
+    // with purchases reads as multi-purchase.
+    kind:
+      parsed.kind ??
+      (Object.keys(parsed.purchases ?? {}).length > 0 ? "multi" : "single"),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
     purchases: Object.entries(parsed.purchases ?? {})
       .map(([purchaseId, purchase]) => ({

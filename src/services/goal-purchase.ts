@@ -14,13 +14,8 @@ import {
   type FirebaseBudgetLedgerSavingsGoal,
   type FirebaseSavingsGoalPurchase,
   isGoalOpen,
-  type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
-import {
-  canSwitchGoalKind,
-  closeGoalAmong,
-  reopenGoalAmong,
-} from "@/lib/goal-closing";
+import { closeGoalAmong } from "@/lib/goal-closing";
 
 import { changeLedgerGoals } from "./savings-goals";
 import {
@@ -54,7 +49,7 @@ function goalRef(uid: string, ledgerId: string, goalId: string) {
 }
 
 /** The local calendar day of `date`, as `YYYY-MM-DD`. */
-function purchaseDay(date: Date): string {
+export function purchaseDay(date: Date): string {
   const year = String(date.getFullYear()).padStart(4, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -107,8 +102,9 @@ export async function purchaseGoal(
         ],
       };
       const withPurchase = goals.map((g) => (g.id === goal.id ? purchased : g));
+      // A single-purchase goal closes on the day of its purchase.
       return purchased.kind === "single"
-        ? closeGoalAmong(withPurchase, goal.id, purchaseDay(new Date()))
+        ? closeGoalAmong(withPurchase, goal.id, day)
         : withPurchase;
     });
     if (!saved) {
@@ -129,50 +125,6 @@ export async function purchaseGoal(
       );
     }
     throw err;
-  }
-}
-
-/**
- * Closes a goal without recording another purchase. Its unspent funding goes
- * to the ledger's other open goals.
- */
-export async function closeGoal(
-  uid: string,
-  goal: BudgetLedgerSavingsGoal,
-): Promise<void> {
-  await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-    closeGoalAmong(goals, goal.id, purchaseDay(new Date())),
-  );
-}
-
-/** Reopens a closed goal, funded only for what it spent. */
-export async function reopenGoal(
-  uid: string,
-  goal: BudgetLedgerSavingsGoal,
-): Promise<void> {
-  await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-    reopenGoalAmong(goals, goal.id),
-  );
-}
-
-/**
- * Makes a goal single- or multi-purchase. Refused for a goal that has
- * purchases becoming single-purchase (see `canSwitchGoalKind`).
- */
-export async function setGoalKind(
-  uid: string,
-  goal: BudgetLedgerSavingsGoal,
-  kind: SavingsGoalKind,
-): Promise<void> {
-  const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) => {
-    const current = goals.find((g) => g.id === goal.id);
-    if (current === undefined || !canSwitchGoalKind(current, kind)) {
-      return undefined;
-    }
-    return goals.map((g) => (g.id === goal.id ? { ...g, kind } : g));
-  });
-  if (!saved) {
-    throw new Error(`Savings goal ${goal.id} cannot become ${kind}`);
   }
 }
 

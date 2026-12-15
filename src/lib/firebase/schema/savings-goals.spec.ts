@@ -155,13 +155,34 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
 });
 
 describe("firebaseToBudgetLedgerSavingsGoal kind and closing", () => {
-  it("reads a goal stored without a kind as single-purchase", () => {
+  it("reads a goal stored without a kind or purchases as single-purchase", () => {
     const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
       name: "Laptop",
       targetAmount: 1500,
       priority: 1,
     });
     expect(result.kind).toBe("single");
+  });
+
+  it("reads a goal stored with purchases but no kind as multi-purchase", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Trip",
+      targetAmount: 3000,
+      priority: 1,
+      purchases: { p1: { amount: 400, date: "2026-03-09" } },
+    });
+    expect(result.kind).toBe("multi");
+  });
+
+  it("rejects a closing day that is not a calendar day", () => {
+    expect(() =>
+      firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+        name: "Laptop",
+        targetAmount: 1500,
+        priority: 1,
+        closedAt: "yesterday",
+      }),
+    ).toThrow();
   });
 
   it("reads a goal stored without closedAt as open", () => {

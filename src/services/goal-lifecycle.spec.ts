@@ -20,7 +20,7 @@ import type {
   FirebaseBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
 
-import { closeGoal, reopenGoal, setGoalKind } from "../goal-purchase";
+import { closeGoal, reopenGoal, setGoalKind } from "./goal-lifecycle";
 
 type StoredGoals = Record<string, FirebaseBudgetLedgerSavingsGoal>;
 type GoalsUpdater = (
@@ -92,7 +92,23 @@ describe("closeGoal", () => {
   });
 });
 
+describe("closeGoal refused", () => {
+  it("fails when the goal is no longer open", async () => {
+    resolves(false);
+    await expect(closeGoal("uid-1", goal)).rejects.toThrow(
+      "Savings goal goal-1 is no longer open",
+    );
+  });
+});
+
 describe("reopenGoal", () => {
+  it("fails when the goal is no longer closed", async () => {
+    resolves(false);
+    await expect(reopenGoal("uid-1", goal)).rejects.toThrow(
+      "Savings goal goal-1 is no longer closed",
+    );
+  });
+
   it("clears the goal's closing day", async () => {
     resolves(true);
     await reopenGoal("uid-1", goal);

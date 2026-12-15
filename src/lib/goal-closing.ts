@@ -20,15 +20,21 @@ function fundingRoomCents(goal: BudgetLedgerSavingsGoal): number {
 }
 
 /**
- * Splits `amount` across `goals` by the ledger's funding priority (the Zipf
+ * Flows money that is in the ledger into its goals' funding: the one place
+ * that decides how such money is shared. Closing a goal sends its unspent
+ * funding here, and deposits (#763) and other sources are meant to as well.
+ *
+ * `amount` is split across `goals` by the ledger's funding priority (the Zipf
  * weights of `allocateDeposit`), never giving a goal more than it needs to
  * reach its target. What a full goal would have taken goes to the others by
- * the same weights; what no goal can take is left out.
+ * the same weights; what no goal can take stays as unassigned ledger cash.
+ * Pure: it reads nothing and writes nothing.
  *
+ * @param goals - The ledger's open goals.
  * @returns The amount each goal receives, keyed by goal id. Goals that get
  *   nothing are left out.
  */
-export function redistributeFunding(
+export function reflowToLedgerGoals(
   goals: BudgetLedgerSavingsGoal[],
   amount: number,
   random: () => number = Math.random,
@@ -75,7 +81,7 @@ function renumberOpenGoals(
 /**
  * Closes a goal among its ledger's goals. The goal keeps funding only for
  * what it spent; the rest of its funding goes to the ledger's other open
- * goals (see `redistributeFunding`), whose priorities close up the gap.
+ * goals (see `reflowToLedgerGoals`), whose priorities close up the gap.
  *
  * @param closedAt - The calendar day of closing, as `YYYY-MM-DD`.
  * @returns Every goal of the ledger after closing, or `undefined` when the
@@ -97,7 +103,7 @@ export function closeGoalAmong(
     fundedAmount: Math.min(goal.fundedAmount, spentAmount),
   };
   const open = renumberOpenGoals(goals.filter((g) => g.id !== goalId));
-  const shares = redistributeFunding(open, fundedAvailable, random);
+  const shares = reflowToLedgerGoals(open, fundedAvailable, random);
   const funded = open.map((g) => ({
     ...g,
     fundedAmount: (toCents(g.fundedAmount) + toCents(shares[g.id] ?? 0)) / 100,
@@ -111,8 +117,9 @@ export function closeGoalAmong(
 }
 
 /**
- * Reopens a closed goal as the ledger's lowest-priority open goal. Its funding
- * is left as it closed: only what it spent.
+ * Reopens a closed goal as the ledger's lowest-priority open goal, funded at
+ * most for what it spent. Its purchases may have shrunk since it closed (an
+ * expense edited or deleted from the ledger), so this is checked again here.
  *
  * @returns Every goal of the ledger after reopening, or `undefined` when the
  *   goal is missing or already open.
@@ -127,6 +134,10 @@ export function reopenGoalAmong(
   const open = renumberOpenGoals(goals);
   const reopened: BudgetLedgerSavingsGoal = {
     ...goal,
+    fundedAmount: Math.min(
+      goal.fundedAmount,
+      computeGoalProgress(goal).spentAmount,
+    ),
     priority: open.length + 1,
   };
   delete reopened.closedAt;

@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
+import { allocateDeposit } from "./goal-allocation";
 import {
   canSwitchGoalKind,
   closeGoalAmong,
-  redistributeFunding,
+  reflowToLedgerGoals,
   reopenGoalAmong,
 } from "./goal-closing";
 
@@ -33,9 +34,24 @@ function byId(goals: BudgetLedgerSavingsGoal[] | undefined, id: string) {
   return goal;
 }
 
-describe("redistributeFunding", () => {
+describe("reflowToLedgerGoals", () => {
+  it("allocates as a deposit of the same amount would", () => {
+    const goals = [
+      makeGoal({ id: "a", priority: 1, targetAmount: 5000 }),
+      makeGoal({ id: "b", priority: 2, targetAmount: 5000 }),
+      makeGoal({ id: "c", priority: 3, targetAmount: 5000 }),
+    ];
+    const deposit = allocateDeposit(goals, 50000, noRandom);
+    const reflowed = reflowToLedgerGoals(goals, 500, noRandom);
+    expect(
+      Object.fromEntries(
+        Object.entries(reflowed).map(([id, amount]) => [id, amount * 100]),
+      ),
+    ).toEqual(deposit);
+  });
+
   it("splits the amount by priority, as a deposit would be", () => {
-    const result = redistributeFunding(
+    const result = reflowToLedgerGoals(
       [makeGoal({ id: "a", priority: 1 }), makeGoal({ id: "b", priority: 2 })],
       300,
       noRandom,
@@ -44,7 +60,7 @@ describe("redistributeFunding", () => {
   });
 
   it("gives a goal no more than it needs to reach its target", () => {
-    const result = redistributeFunding(
+    const result = reflowToLedgerGoals(
       [
         makeGoal({ id: "a", priority: 1, targetAmount: 50 }),
         makeGoal({ id: "b", priority: 2 }),
@@ -56,7 +72,7 @@ describe("redistributeFunding", () => {
   });
 
   it("leaves out what no goal can take", () => {
-    const result = redistributeFunding(
+    const result = reflowToLedgerGoals(
       [makeGoal({ id: "a", targetAmount: 120, fundedAmount: 100 })],
       300,
       noRandom,
@@ -65,7 +81,7 @@ describe("redistributeFunding", () => {
   });
 
   it("gives nothing to a goal that is already fully funded", () => {
-    const result = redistributeFunding(
+    const result = reflowToLedgerGoals(
       [makeGoal({ id: "a", targetAmount: 100, fundedAmount: 100 })],
       300,
       noRandom,
@@ -76,7 +92,7 @@ describe("redistributeFunding", () => {
   it("counts repaying a goal's overspending towards what it can take", () => {
     // $80 funded, $100 spent, $100 target: $20 repays the spending, so the
     // goal takes $20 to reach its target.
-    const result = redistributeFunding(
+    const result = reflowToLedgerGoals(
       [
         makeGoal({
           id: "a",
@@ -92,7 +108,7 @@ describe("redistributeFunding", () => {
   });
 
   it("gives every cent when the goals can take it all", () => {
-    const result = redistributeFunding(
+    const result = reflowToLedgerGoals(
       [
         makeGoal({ id: "a", priority: 1 }),
         makeGoal({ id: "b", priority: 2 }),
@@ -203,9 +219,22 @@ describe("reopenGoalAmong", () => {
     expect(byId(result, "trip").priority).toBe(3);
   });
 
-  it("keeps the funding it closed with", () => {
-    const result = reopenGoalAmong([closed], "trip");
+  it("keeps funding for what it spent", () => {
+    const spent = {
+      ...closed,
+      purchases: [{ id: "p", amount: 400, date: "2026-03-09" }],
+    };
+    const result = reopenGoalAmong([spent], "trip");
     expect(byId(result, "trip").fundedAmount).toBe(400);
+  });
+
+  it("drops funding for purchases removed since it closed", () => {
+    const shrunk = {
+      ...closed,
+      purchases: [{ id: "p", amount: 150, date: "2026-03-09" }],
+    };
+    const result = reopenGoalAmong([shrunk], "trip");
+    expect(byId(result, "trip").fundedAmount).toBe(150);
   });
 
   it("refuses a goal that is open", () => {
