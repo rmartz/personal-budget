@@ -142,6 +142,7 @@ describe("calculateReconciliation — trade breakdown", () => {
       ledgerTarget: 0,
       margin: 400,
       posture: Aggressive,
+      rule: "aggressiveSale",
     });
   });
 });

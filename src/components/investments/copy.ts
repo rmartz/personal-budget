@@ -46,8 +46,7 @@ export const RECOMMENDATION_CARD_COPY = {
     "Enter every value for this month on Reconcile and save it to see what to buy or sell.",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
-  unexplained:
-    "This month was saved before the app kept how its recommendation was worked out, so there is no explanation to show.",
+  unexplained: "There is no explanation saved for this month.",
   unknown: "Not known yet",
 } as const;
 
@@ -65,10 +64,10 @@ export const TRADE_EXPLANATION_COPY = {
   cashCovered: "You aren't short of cash.",
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
   ledgersBuy: (amount: string) =>
-    `Your ledgers ask to buy ${amount} this month.`,
-  ledgersNone: "Your ledgers ask for no buys or sells this month.",
+    `Altogether, your ledgers ask to buy ${amount} this month.`,
+  ledgersNone: "Altogether, your ledgers ask for no buys or sells this month.",
   ledgersSell: (amount: string) =>
-    `Your ledgers ask to sell ${amount} this month.`,
+    `Altogether, your ledgers ask to sell ${amount} this month.`,
   marginAhead: (amount: string) =>
     `Before this month's trades, your investments were ${amount} ahead of your ledgers' invested balances.`,
   marginBehind: (amount: string) =>

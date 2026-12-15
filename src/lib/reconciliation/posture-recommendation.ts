@@ -20,6 +20,19 @@ export interface TradeRecommendationInput {
   posture: Posture;
 }
 
+/** Which posture rule decided a trade; see `recommendTrade`. */
+export const TRADE_RULES = [
+  "aggressiveBuy",
+  "aggressiveSale",
+  "balancedBuy",
+  "balancedNone",
+  "balancedSale",
+  "conservativeBuy",
+  "conservativeSale",
+  "noLedgers",
+] as const;
+export type TradeRule = (typeof TRADE_RULES)[number];
+
 /**
  * A month's recommended trade and the figures it was worked out from, in whole
  * cents, so the trade can be explained with the calculation's own numbers.
@@ -43,6 +56,8 @@ export interface TradeBreakdown {
    */
   margin: number;
   posture: Posture;
+  /** The branch of the posture's rule that decided the trade. */
+  rule: TradeRule;
 }
 
 /**
@@ -82,7 +97,7 @@ export function recommendTrade({
     posture,
   };
   if (exactLedgerTarget === undefined) {
-    return { ...figures, ahead: 0, amount: 0 };
+    return { ...figures, ahead: 0, amount: 0, rule: "noLedgers" };
   }
 
   // Float dust must not decide whether the ledgers call for a buy or a sale.
@@ -95,15 +110,33 @@ export function recommendTrade({
     Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),
   );
 
-  const amount =
+  const sell =
+    posture === Posture.Aggressive
+      ? toCents(Math.min(cashGap, ahead))
+      : posture === Posture.Conservative
+        ? Math.max(ahead, -ledgerTarget, 0)
+        : -toCents(Math.min(0, ledgerTarget - Math.min(0, margin)));
+  const rule: TradeRule =
     posture === Posture.Aggressive
       ? ledgerTarget > 0
-        ? buy
-        : 0 - Math.min(cashGap, ahead)
+        ? "aggressiveBuy"
+        : "aggressiveSale"
       : posture === Posture.Conservative
-        ? buy - Math.max(ahead, -ledgerTarget, 0)
-        : ledgerTarget < 0
-          ? toCents(Math.min(0, ledgerTarget - Math.min(0, margin)))
-          : buy;
-  return { ...figures, ahead, amount, ledgerTarget };
+        ? ledgerTarget > 0
+          ? "conservativeBuy"
+          : "conservativeSale"
+        : ledgerTarget > 0
+          ? "balancedBuy"
+          : ledgerTarget < 0
+            ? "balancedSale"
+            : "balancedNone";
+  const amount =
+    rule === "aggressiveBuy" ||
+    rule === "balancedBuy" ||
+    rule === "balancedNone"
+      ? buy
+      : rule === "conservativeBuy" || rule === "conservativeSale"
+        ? buy - sell
+        : 0 - sell;
+  return { ...figures, ahead, amount, ledgerTarget, rule };
 }

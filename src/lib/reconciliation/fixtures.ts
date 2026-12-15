@@ -64,6 +64,7 @@ export function makeTradeBreakdown(
     ledgerTarget: 450,
     margin: 120,
     posture: Posture.Balanced,
+    rule: "balancedBuy",
     ...overrides,
   };
 }

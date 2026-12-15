@@ -2,7 +2,7 @@ import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   firebaseToInvestmentAccount,
   type InvestmentAccount,
-  Posture,
+  type Posture,
 } from "@/lib/firebase/schema/investments";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToUserSettings } from "@/lib/firebase/schema/user-settings";
@@ -58,18 +58,15 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
 
 /**
  * The trade's figures as the Investments page explains them: the cash gap is
- * shown only for an Aggressive month the ledgers call for no buy in, so it is
- * otherwise taken as unchanged.
+ * shown only for Aggressive's sale rule, so it is otherwise taken as unchanged.
  */
 function explainedTrade(
   today: TradeBreakdown | undefined,
   saved: TradeBreakdown,
 ): TradeBreakdown | undefined {
-  const showsCashGap =
-    today?.posture === Posture.Aggressive &&
-    today.ledgerTarget !== undefined &&
-    today.ledgerTarget <= 0;
-  return today && !showsCashGap ? { ...today, cashGap: saved.cashGap } : today;
+  return today && today.rule !== "aggressiveSale"
+    ? { ...today, cashGap: saved.cashGap }
+    : today;
 }
 
 /**

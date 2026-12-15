@@ -207,17 +207,53 @@ describe("recommendTrade — breakdown", () => {
       ledgerTarget: 600,
       margin: 750,
       posture: Conservative,
+      rule: "conservativeBuy",
     });
   });
 
-  it("has no ledger target or amount ahead without ledgers", () => {
-    const breakdown = recommendTrade({
+  const withoutLedgers = () =>
+    recommendTrade({
       alreadyInvestedThisMonth: 0,
       cashGap: 0,
       ledgerTarget: undefined,
       margin: 400,
       posture: Balanced,
     });
-    expect([breakdown.ledgerTarget, breakdown.ahead]).toEqual([undefined, 0]);
+
+  it("has no ledger target without ledgers", () => {
+    expect(withoutLedgers().ledgerTarget).toBeUndefined();
+  });
+
+  it("has nothing ahead without ledgers", () => {
+    expect(withoutLedgers().ahead).toBe(0);
+  });
+
+  it.each([
+    [Aggressive, 500, "aggressiveBuy"],
+    [Aggressive, 0, "aggressiveSale"],
+    [Aggressive, -100, "aggressiveSale"],
+    [Balanced, 500, "balancedBuy"],
+    [Balanced, 0, "balancedNone"],
+    [Balanced, -100, "balancedSale"],
+    [Conservative, 500, "conservativeBuy"],
+    [Conservative, 0, "conservativeSale"],
+    [Conservative, -100, "conservativeSale"],
+  ] as const)(
+    "names the %s rule for a ledger target of %d",
+    (posture, ledgerTarget, rule) => {
+      expect(
+        recommendTrade({
+          alreadyInvestedThisMonth: 0,
+          cashGap: 0,
+          ledgerTarget,
+          margin: 0,
+          posture,
+        }).rule,
+      ).toBe(rule);
+    },
+  );
+
+  it("names no rule but the lack of ledgers without them", () => {
+    expect(withoutLedgers().rule).toBe("noLedgers");
   });
 });

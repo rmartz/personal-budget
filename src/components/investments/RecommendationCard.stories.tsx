@@ -31,6 +31,7 @@ export const Sell: Story = {
       amount: -240,
       ledgerTarget: -240,
       margin: 0,
+      rule: "balancedSale",
     }),
   },
 };
@@ -40,7 +41,12 @@ export const Hold: Story = {
     buysTotal: 0,
     recommendedAmount: 0,
     sellsTotal: 0,
-    trade: makeTradeBreakdown({ amount: 0, ledgerTarget: 0, margin: 0 }),
+    trade: makeTradeBreakdown({
+      amount: 0,
+      ledgerTarget: 0,
+      margin: 0,
+      rule: "balancedNone",
+    }),
   },
 };
 
@@ -68,6 +74,7 @@ export const BalancedSaleLessBehind: Story = {
       amount: -200,
       ledgerTarget: -300,
       margin: -100,
+      rule: "balancedSale",
     }),
   },
 };
@@ -83,6 +90,7 @@ export const AggressiveBuy: Story = {
       ledgerTarget: 500,
       margin: 400,
       posture: Posture.Aggressive,
+      rule: "aggressiveBuy",
     }),
   },
 };
@@ -99,6 +107,7 @@ export const AggressiveCashSale: Story = {
       ledgerTarget: 0,
       margin: 400,
       posture: Posture.Aggressive,
+      rule: "aggressiveSale",
     }),
   },
 };
@@ -114,6 +123,7 @@ export const AggressiveHold: Story = {
       ledgerTarget: 0,
       margin: 400,
       posture: Posture.Aggressive,
+      rule: "aggressiveSale",
     }),
   },
 };
@@ -128,6 +138,7 @@ export const ConservativeBuy: Story = {
       ledgerTarget: 500,
       margin: 200,
       posture: Posture.Conservative,
+      rule: "conservativeBuy",
     }),
   },
 };
@@ -143,6 +154,7 @@ export const ConservativeSellsGain: Story = {
       ledgerTarget: 150,
       margin: 400,
       posture: Posture.Conservative,
+      rule: "conservativeBuy",
     }),
   },
 };
@@ -158,6 +170,7 @@ export const ConservativeSellsAhead: Story = {
       ledgerTarget: 0,
       margin: 400,
       posture: Posture.Conservative,
+      rule: "conservativeSale",
     }),
   },
 };
@@ -172,6 +185,7 @@ export const ConservativeHold: Story = {
       ledgerTarget: 0,
       margin: -100,
       posture: Posture.Conservative,
+      rule: "conservativeSale",
     }),
   },
 };

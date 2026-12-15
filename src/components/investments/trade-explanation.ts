@@ -1,4 +1,3 @@
-import { Posture } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 
@@ -40,38 +39,37 @@ function aheadSentence({ ahead, alreadyInvestedThisMonth }: TradeBreakdown) {
 }
 
 /**
- * The posture's own steps: the figures its rule turns on, then the rule and
- * what it leads to. Follows `recommendTrade`'s branches.
+ * The figures the rule that decided the trade turns on, then the rule and what
+ * it leads to.
  */
-function ruleSentences(trade: TradeBreakdown, ledgerTarget: number): string[] {
+function ruleSentences(trade: TradeBreakdown): string[] {
   const result = outcome(trade.amount);
-  if (trade.posture === Posture.Aggressive) {
-    return ledgerTarget > 0
-      ? [COPY.rule.aggressiveBuy(result)]
-      : [
-          trade.cashGap > 0
-            ? COPY.cashShort(money(trade.cashGap))
-            : COPY.cashCovered,
-          aheadSentence(trade),
-          COPY.rule.aggressiveSale(result),
-        ];
+  switch (trade.rule) {
+    case "aggressiveBuy":
+      return [COPY.rule.aggressiveBuy(result)];
+    case "aggressiveSale":
+      return [
+        trade.cashGap > 0
+          ? COPY.cashShort(money(trade.cashGap))
+          : COPY.cashCovered,
+        aheadSentence(trade),
+        COPY.rule.aggressiveSale(result),
+      ];
+    case "conservativeBuy":
+    case "conservativeSale":
+      return [aheadSentence(trade), COPY.rule[trade.rule](result)];
+    case "balancedBuy":
+    case "balancedNone":
+    case "balancedSale":
+      return [COPY.rule[trade.rule](result)];
+    case "noLedgers":
+      return [];
   }
-  if (trade.posture === Posture.Conservative) {
-    return [
-      aheadSentence(trade),
-      ledgerTarget > 0
-        ? COPY.rule.conservativeBuy(result)
-        : COPY.rule.conservativeSale(result),
-    ];
-  }
-  if (ledgerTarget > 0) return [COPY.rule.balancedBuy(result)];
-  if (ledgerTarget < 0) return [COPY.rule.balancedSale(result)];
-  return [COPY.rule.balancedNone(result)];
 }
 
 /**
  * How a saved trade was reached under its posture, sentence by sentence, from
- * the figures `recommendTrade` worked it out with.
+ * the figures and rule `recommendTrade` worked it out with.
  */
 export function explainTrade(trade: TradeBreakdown): string[] {
   const { alreadyInvestedThisMonth, ledgerTarget, margin } = trade;
@@ -82,6 +80,6 @@ export function explainTrade(trade: TradeBreakdown): string[] {
     ...(alreadyInvestedThisMonth > 0
       ? [COPY.alreadyInvested(money(alreadyInvestedThisMonth))]
       : []),
-    ...ruleSentences(trade, ledgerTarget),
+    ...ruleSentences(trade),
   ];
 }

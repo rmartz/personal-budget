@@ -58,6 +58,8 @@ const savedSummary = makeInvestmentsSummary({
         amount: 90,
       }),
     ],
+    // The ledgers net out to a $330 buy: $450 bought, $120 sold.
+    trade: makeTradeBreakdown({ ledgerTarget: 330, margin: 0 }),
   }),
   totalInvested: 8550,
 });
@@ -121,6 +123,7 @@ export const NetSell: Story = {
           ledgerTarget: -240,
           margin: 0,
           posture: Posture.Conservative,
+          rule: "conservativeSale",
         }),
       }),
       sellsTotal: 240,

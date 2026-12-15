@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import {
+  TRADE_RULES,
+  type TradeBreakdown,
+} from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { withCashGap } from "@/lib/reconciliation/saved-result";
 
@@ -37,6 +40,7 @@ const tradeSchema = z.object({
   ledgerTarget: z.number().optional(),
   margin: z.number(),
   posture: z.enum(Posture),
+  rule: z.enum(TRADE_RULES),
 });
 
 // RTDB drops empty objects and arrays, so every collection is optional here.

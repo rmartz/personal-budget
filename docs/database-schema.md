@@ -99,6 +99,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
         holdingAllocations        map|absent    {investmentAccountId: number} split of a recommended buy
         trade                     object|absent The figures `recommendedInvestment` was worked out from, in cents; absent on months saved before it was stored
           posture                 string        The posture the trade was worked out under, as in settings/reconciliationPosture
+          rule                    string        The posture rule's branch that decided the trade: "aggressiveBuy" | "aggressiveSale" | "balancedBuy" | "balancedNone" | "balancedSale" | "conservativeBuy" | "conservativeSale" | "noLedgers"
           amount                  number        Same as recommendedInvestment
           ledgerTarget            number|absent What the ledgers call for (+ buy, - sell); absent when there were no ledgers
           margin                  number        investmentMargin: ahead (+) or behind (-) before this month's trades

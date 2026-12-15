@@ -243,6 +243,7 @@ describe("getInvestmentsSummary — saved month", () => {
         ledgerTarget: 200,
         margin: 80,
         posture: Posture.Balanced,
+        rule: "balancedBuy",
       },
     });
   });
