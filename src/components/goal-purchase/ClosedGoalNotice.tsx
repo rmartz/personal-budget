@@ -37,7 +37,7 @@ export function ClosedGoalNotice({
 
   return (
     <Card>
-      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+      <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
         <div className="flex flex-col gap-1">
           <p className="font-medium">
             {COPY.closedOn(formatCalendarDay(closedAt))}
