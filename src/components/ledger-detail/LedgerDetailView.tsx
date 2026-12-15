@@ -188,9 +188,13 @@ export function LedgerDetailView({
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_360px]">
           {showTransactions && (
             <LedgerTransactionListView
-              goalNames={Object.fromEntries(
-                savingsGoals.map((goal) => [goal.id, goal.name]),
-              )}
+              goalNames={
+                goalsState === "ready"
+                  ? Object.fromEntries(
+                      savingsGoals.map((goal) => [goal.id, goal.name]),
+                    )
+                  : undefined
+              }
               ledgerName={ledger?.name ?? ""}
               transactions={transactions}
               isLoading={transactionsState === "loading" || mayShowNextSteps}

@@ -43,7 +43,6 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
           {purchaseId}/
             amount        number      Amount spent
             date          string      Calendar day of the purchase, "YYYY-MM-DD"
-|absent  Optional. What was bought: a copy of its ledger expense's description, kept in step when the expense is edited
             transactionId string|absent  Optional. The ledger expense in budgetLedgerTransactions/{ledgerId} that recorded it
 
   annuities/

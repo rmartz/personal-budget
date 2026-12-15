@@ -17,7 +17,10 @@ import { DeleteTransactionDialog } from "./DeleteTransactionDialog";
 import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
-  /** The names of the ledger's open goals, keyed by goal id. */
+  /**
+   * The names of the ledger's open goals, keyed by goal id. Leave it out
+   * until the goals have loaded: a goal missing from it is taken as closed.
+   */
   goalNames?: Partial<Record<string, string>>;
   ledgerName: string;
   transactions: BudgetLedgerTransaction[];
@@ -29,7 +32,7 @@ export interface LedgerTransactionListViewProps {
 }
 
 export function LedgerTransactionListView({
-  goalNames = {},
+  goalNames,
   ledgerName,
   transactions,
   isLoading,
@@ -44,7 +47,12 @@ export function LedgerTransactionListView({
     goalLink:
       tx.goalId === undefined
         ? undefined
-        : { goalId: tx.goalId, goalName: goalNames[tx.goalId] },
+        : {
+            goalId: tx.goalId,
+            goalName: goalNames?.[tx.goalId],
+            isGoalClosed:
+              goalNames !== undefined && goalNames[tx.goalId] === undefined,
+          },
   }));
   // Kept once the dialog closes, so its text holds while it animates out.
   const [deleteTarget, setDeleteTarget] = useState<(typeof rows)[number]>();
@@ -151,7 +159,9 @@ export function LedgerTransactionListView({
                       ) : (
                         <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                           <Target aria-hidden="true" className="size-3" />
-                          {LEDGER_TRANSACTION_LIST_COPY.closedGoalLabel}
+                          {tx.goalLink.isGoalClosed
+                            ? LEDGER_TRANSACTION_LIST_COPY.closedGoalLabel
+                            : LEDGER_TRANSACTION_LIST_COPY.goalPurchaseLabel}
                         </span>
                       ))}
                   </td>
@@ -205,7 +215,7 @@ export function LedgerTransactionListView({
 
       <DeleteTransactionDialog
         goalName={deleteTarget?.goalLink?.goalName}
-        isGoalPurchase={deleteTarget?.goalLink !== undefined}
+        isGoalClosed={deleteTarget?.goalLink?.isGoalClosed ?? false}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

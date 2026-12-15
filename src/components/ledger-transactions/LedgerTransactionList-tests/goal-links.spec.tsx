@@ -92,3 +92,28 @@ describe("LedgerTransactionListView — goal purchases", () => {
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });
 });
+
+describe("LedgerTransactionListView — before the goals have loaded", () => {
+  function renderWithoutGoals() {
+    render(
+      <LedgerTransactionListView
+        ledgerName="Travel"
+        transactions={[makeExpense("tx-air", "Airfare", "vacation")]}
+        isLoading={false}
+        onAddExpense={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    );
+  }
+
+  it("marks a goal purchase without calling its goal closed", () => {
+    renderWithoutGoals();
+    expect(screen.getByText(COPY.goalPurchaseLabel)).toBeDefined();
+  });
+
+  it("gives the usual warning when deleting it", () => {
+    renderWithoutGoals();
+    openDelete("Airfare");
+    expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+});

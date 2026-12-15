@@ -106,7 +106,9 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerName={ledgerName}
         monthlyAllocation={monthlyAllocation}
         purchaseNotes={Object.fromEntries(
-          transactions.map((tx) => [tx.id, tx.description]),
+          transactions
+            .filter((tx) => tx.goalId === goal.id)
+            .map((tx) => [tx.id, tx.description]),
         )}
         referenceDate={referenceDate}
         siblingGoals={siblings}

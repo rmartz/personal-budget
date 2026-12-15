@@ -22,7 +22,6 @@ describe("DeleteTransactionDialog", () => {
     render(
       <DeleteTransactionDialog
         goalName="Vacation"
-        isGoalPurchase
         open
         onConfirm={vi.fn()}
         onOpenChange={vi.fn()}
@@ -36,7 +35,7 @@ describe("DeleteTransactionDialog", () => {
   it("says when the expense's goal has closed", () => {
     render(
       <DeleteTransactionDialog
-        isGoalPurchase
+        isGoalClosed
         open
         onConfirm={vi.fn()}
         onOpenChange={vi.fn()}

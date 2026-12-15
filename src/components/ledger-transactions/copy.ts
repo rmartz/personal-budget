@@ -22,6 +22,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   emptyStateMessage:
     "No transactions yet. Record your first transaction to get started.",
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
+  goalPurchaseLabel: "Goal purchase",
   title: "Transaction History",
   typeDeposit: "Deposit",
   typeExpense: "Expense",

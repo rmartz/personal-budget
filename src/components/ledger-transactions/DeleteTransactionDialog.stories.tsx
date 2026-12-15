@@ -15,7 +15,7 @@ type Story = StoryObj<typeof DeleteTransactionDialog>;
 export const Default: Story = {};
 
 export const GoalPurchase: Story = {
-  args: { goalName: "Vacation", isGoalPurchase: true },
+  args: { goalName: "Vacation" },
 };
 
-export const ClosedGoalPurchase: Story = { args: { isGoalPurchase: true } };
+export const ClosedGoalPurchase: Story = { args: { isGoalClosed: true } };

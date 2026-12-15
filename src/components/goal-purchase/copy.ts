@@ -13,7 +13,7 @@ export const GOAL_PURCHASE_VIEW_COPY = {
 export const GOAL_PURCHASE_SUMMARY_COPY = {
   emptyPurchases: "Nothing spent on this goal yet.",
   fundedBeyondCash: (cash: string) =>
-    `More than the ledger's ${cash} in cash. The rest is invested, so spending all of it now would leave the ledger overspent until a deposit repays it.`,
+    `More than the ledger's ${cash} in cash. Spending all of it now would draw on the ledger's investments, if it has any, and leave it overspent for whatever they can't cover.`,
   fundedLabel: "Still funded",
   leftToFundLabel: "Left to fund",
   purchasesTitle: "Purchases so far",
@@ -53,7 +53,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
 
 export const GOAL_PURCHASE_WARNING_COPY = {
   description: (cash: string) =>
-    `This ledger has ${cash} in cash. The rest of this purchase comes from its investments, and whatever they can't cover leaves the ledger overspent until a deposit repays it.`,
+    `This ledger has ${cash} in cash. The rest of this purchase draws on its investments, if it has any, and whatever they can't cover leaves the ledger overspent until a deposit repays it.`,
   title: "Not enough cash for this purchase",
 } as const;
 
