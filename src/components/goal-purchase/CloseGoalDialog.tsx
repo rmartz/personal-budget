@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { COMPLETE_GOAL_DIALOG_COPY as COPY } from "@/components/goal-purchase/copy";
+import { CLOSE_GOAL_DIALOG_COPY as COPY } from "@/components/goal-purchase/copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -14,17 +14,21 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { currencyFormatter } from "@/lib/formatters";
 
-export interface CompleteGoalDialogProps {
+export interface CloseGoalDialogProps {
   goalName: string;
-  onComplete: () => Promise<void> | void;
+  /** Funding the goal has not spent, which closing gives to other goals. */
+  unspentAmount: number;
+  onClose: () => Promise<void> | void;
 }
 
 /** Closes a goal without recording another purchase, after asking first. */
-export function CompleteGoalDialog({
+export function CloseGoalDialog({
   goalName,
-  onComplete,
-}: CompleteGoalDialogProps) {
+  unspentAmount,
+  onClose,
+}: CloseGoalDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
@@ -34,7 +38,7 @@ export function CompleteGoalDialog({
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
-      await onComplete();
+      await onClose();
       setOpen(false);
     } catch {
       setSubmitError(COPY.submitError);
@@ -61,6 +65,8 @@ export function CompleteGoalDialog({
           <AlertDialogTitle>{COPY.title}</AlertDialogTitle>
           <AlertDialogDescription>
             {COPY.description(goalName)}
+            {unspentAmount > 0 &&
+              ` ${COPY.releasedFunding(currencyFormatter.format(unspentAmount))}`}
           </AlertDialogDescription>
           {submitError !== undefined && (
             <p role="alert" className="mt-3 text-sm text-destructive">

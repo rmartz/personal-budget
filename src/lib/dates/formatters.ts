@@ -1,3 +1,5 @@
+import { parseUtcIsoDay } from "@/lib/dates/iso-day";
+
 /**
  * Display formatters for dates. Every `Intl.DateTimeFormat` lives here (the
  * `local/no-ad-hoc-date-format` lint rule keeps them out of other files), so
@@ -41,3 +43,8 @@ export const utcLongMonthYearFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
   year: "numeric",
 });
+
+/** A `YYYY-MM-DD` day for display, such as "Mar 1, 2026". It has no timezone, so it is formatted as UTC. */
+export function formatCalendarDay(day: string): string {
+  return utcDayFormatter.format(parseUtcIsoDay(day));
+}

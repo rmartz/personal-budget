@@ -1,7 +1,7 @@
-export type { CompleteGoalDialogProps } from "@/components/goal-purchase/CompleteGoalDialog";
-export { CompleteGoalDialog } from "@/components/goal-purchase/CompleteGoalDialog";
-export type { FinalPurchaseFieldProps } from "@/components/goal-purchase/FinalPurchaseField";
-export { FinalPurchaseField } from "@/components/goal-purchase/FinalPurchaseField";
+export type { ClosedGoalNoticeProps } from "@/components/goal-purchase/ClosedGoalNotice";
+export { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
+export type { CloseGoalDialogProps } from "@/components/goal-purchase/CloseGoalDialog";
+export { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
 export type { GoalPurchaseFormProps } from "@/components/goal-purchase/GoalPurchaseForm";
 export { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 export type {

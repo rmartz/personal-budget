@@ -3,7 +3,7 @@
 import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "@/components/goal-purchase/copy";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { parseUtcIsoDay, utcDayFormatter } from "@/lib/dates";
+import { formatCalendarDay } from "@/lib/dates";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import type { GoalProgress } from "@/lib/goal-progress";
@@ -22,11 +22,6 @@ export interface GoalPurchaseSummaryProps {
   /** Each linked expense's summary and notes, keyed by transaction id. */
   purchaseEntries: Partial<Record<string, PurchaseEntry>>;
   purchases: SavingsGoalPurchase[];
-}
-
-/** A `YYYY-MM-DD` day for display; it has no timezone, so format it as UTC. */
-function formatPurchaseDay(day: string): string {
-  return utcDayFormatter.format(parseUtcIsoDay(day));
 }
 
 /** What has been spent on a goal, what is currently funded and what is left of its target. */
@@ -113,8 +108,8 @@ export function GoalPurchaseSummary({
                   )}
                   <span className="text-xs text-muted-foreground">
                     {purchase.transactionId === undefined
-                      ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
-                      : formatPurchaseDay(purchase.date)}
+                      ? COPY.unlinkedPurchase(formatCalendarDay(purchase.date))
+                      : formatCalendarDay(purchase.date)}
                   </span>
                   {purchase.entry?.notes !== undefined && (
                     <p className="whitespace-pre-line text-xs text-muted-foreground">

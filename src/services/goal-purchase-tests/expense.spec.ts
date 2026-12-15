@@ -17,7 +17,7 @@ import { getDatabase, push, ref, remove, set } from "firebase/database";
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { completeGoal, purchaseGoal } from "@/services/goal-purchase";
+import { purchaseGoal } from "@/services/goal-purchase";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };
@@ -32,21 +32,27 @@ function makeGoal(
     targetAmount: 1500,
     fundedAmount: 1500,
     priority: 1,
+    kind: "single",
     purchases: [],
     ...overrides,
   };
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  const { runTransaction } = await import("firebase/database");
   vi.mocked(getDatabase).mockReturnValue(mockDb as never);
   vi.mocked(ref).mockReturnValue(mockRef as never);
+  vi.mocked(runTransaction).mockResolvedValue({
+    committed: true,
+    snapshot: { exists: () => true },
+  } as never);
 });
 
 afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("purchaseGoal (final purchase)", () => {
+describe("purchaseGoal expense", () => {
   describe("creates an expense transaction on the goal's ledger", () => {
     it("pushes a transaction with type Expense to firebase", async () => {
       const newRef = { key: "txn-new" };
@@ -60,7 +66,6 @@ describe("purchaseGoal (final purchase)", () => {
         amount: 1499.99,
         date: purchaseDate,
         description: "Studio Display",
-        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -87,7 +92,6 @@ describe("purchaseGoal (final purchase)", () => {
         amount: 1500,
         date: new Date("2024-06-15T00:00:00.000Z"),
         description: "",
-        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -106,7 +110,6 @@ describe("purchaseGoal (final purchase)", () => {
         amount: 1500,
         date: new Date("2024-06-15T00:00:00.000Z"),
         description: "   ",
-        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -122,7 +125,6 @@ describe("purchaseGoal (final purchase)", () => {
         amount: 1500,
         date: new Date("2024-06-15T00:00:00.000Z"),
         description: "Laptop",
-        isFinalPurchase: true,
       });
 
       const payload = vi.mocked(set).mock.calls[0]?.[1] as { goalId?: string };
@@ -140,7 +142,6 @@ describe("purchaseGoal (final purchase)", () => {
         amount: 500,
         date: new Date("2024-01-01T00:00:00.000Z"),
         description: "Vacation",
-        isFinalPurchase: true,
       });
 
       expect(ref).toHaveBeenCalledWith(
@@ -150,30 +151,8 @@ describe("purchaseGoal (final purchase)", () => {
     });
   });
 
-  describe("removes the savings goal after recording the expense", () => {
-    it("calls runTransaction to delete and reorder the goal", async () => {
-      const { runTransaction } = await import("firebase/database");
-
-      const newRef = { key: "txn-new" };
-      vi.mocked(push).mockReturnValue(newRef as never);
-      vi.mocked(set).mockResolvedValue(undefined);
-      vi.mocked(runTransaction).mockResolvedValue(undefined as never);
-
-      const goal = makeGoal({ id: "goal-1", ledgerId: "ledger-1" });
-
-      await purchaseGoal("uid-1", goal, {
-        amount: 1500,
-        date: new Date("2024-06-01T00:00:00.000Z"),
-        description: "New laptop",
-        isFinalPurchase: true,
-      });
-
-      expect(runTransaction).toHaveBeenCalled();
-    });
-  });
-
   describe("compensates on partial failure", () => {
-    it("deletes the transaction and rethrows if deleteSavingsGoalAndReorder fails", async () => {
+    it("deletes the transaction and rethrows if the goal update fails", async () => {
       const { runTransaction } = await import("firebase/database");
 
       const newRef = { key: "txn-comp" };
@@ -189,7 +168,6 @@ describe("purchaseGoal (final purchase)", () => {
           amount: 1500,
           date: new Date("2024-06-01T00:00:00.000Z"),
           description: "New laptop",
-          isFinalPurchase: true,
         }),
       ).rejects.toThrow("delete failed");
 
@@ -213,7 +191,6 @@ describe("purchaseGoal (final purchase)", () => {
         amount: 1500,
         date: new Date("2024-06-01T00:00:00.000Z"),
         description: "New laptop",
-        isFinalPurchase: true,
       }).catch((e: unknown) => e);
 
       expect(thrown).toBeInstanceOf(AggregateError);
@@ -223,31 +200,6 @@ describe("purchaseGoal (final purchase)", () => {
       );
       expect(aggregate.errors).toContain(deletionErr);
       expect(aggregate.errors).toContain(rollbackErr);
-    });
-  });
-});
-
-describe("completeGoal", () => {
-  it("records no expense", async () => {
-    const { runTransaction } = await import("firebase/database");
-    vi.mocked(runTransaction).mockResolvedValue(undefined as never);
-
-    await completeGoal("uid-1", makeGoal());
-
-    expect(set).not.toHaveBeenCalled();
-  });
-
-  it("deletes the goal from its ledger's goals", async () => {
-    const { runTransaction } = await import("firebase/database");
-    vi.mocked(runTransaction).mockResolvedValue(undefined as never);
-    vi.mocked(ref).mockImplementation(
-      (_db, path) => ({ path: path ?? "" }) as never,
-    );
-
-    await completeGoal("uid-1", makeGoal({ ledgerId: "ledger-9" }));
-
-    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
-      path: "users/uid-1/budgetLedgerSavingsGoals/ledger-9",
     });
   });
 });

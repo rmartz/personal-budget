@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  COMPLETE_GOAL_DIALOG_COPY,
+  CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
   GOAL_PURCHASE_SUMMARY_COPY,
   GOAL_PURCHASE_VIEW_COPY,
@@ -25,6 +25,7 @@ function makeGoal(
     targetAmount: 5000,
     fundedAmount: 1000,
     priority: 1,
+    kind: "single",
     purchases: [],
     ...overrides,
   };
@@ -42,7 +43,9 @@ describe("GoalPurchaseView — header", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
-          onComplete={vi.fn()}
+          onClose={vi.fn()}
+          onKindChange={vi.fn()}
+          onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -63,7 +66,9 @@ describe("GoalPurchaseView — header", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
-          onComplete={vi.fn()}
+          onClose={vi.fn()}
+          onKindChange={vi.fn()}
+          onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -88,7 +93,9 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
-          onComplete={vi.fn()}
+          onClose={vi.fn()}
+          onKindChange={vi.fn()}
+          onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -107,7 +114,9 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
-          onComplete={vi.fn()}
+          onClose={vi.fn()}
+          onKindChange={vi.fn()}
+          onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -126,7 +135,9 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
-          onComplete={vi.fn()}
+          onClose={vi.fn()}
+          onKindChange={vi.fn()}
+          onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -143,7 +154,9 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
-          onComplete={vi.fn()}
+          onClose={vi.fn()}
+          onKindChange={vi.fn()}
+          onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -153,6 +166,7 @@ describe("GoalPurchaseView — panels", () => {
 });
 
 const partlySpentGoal = makeGoal({
+  kind: "multi",
   targetAmount: 3000,
   fundedAmount: 2500,
   purchases: [
@@ -170,7 +184,9 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
-      onComplete={vi.fn()}
+      onClose={vi.fn()}
+      onKindChange={vi.fn()}
+      onReopen={vi.fn()}
       onSubmit={vi.fn()}
     />,
   );
@@ -199,11 +215,11 @@ describe("GoalPurchaseView — a partly bought goal", () => {
     ).toBe("$2,500.00");
   });
 
-  it("offers to mark the goal done", () => {
+  it("offers to close the goal", () => {
     renderPartlySpent();
     expect(
       screen.getByRole("button", {
-        name: COMPLETE_GOAL_DIALOG_COPY.triggerButton,
+        name: CLOSE_GOAL_DIALOG_COPY.triggerButton,
       }),
     ).toBeDefined();
   });
@@ -220,7 +236,9 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
-        onComplete={vi.fn()}
+        onClose={vi.fn()}
+        onKindChange={vi.fn()}
+        onReopen={vi.fn()}
         onSubmit={vi.fn().mockResolvedValue(undefined)}
       />,
     );
@@ -249,7 +267,9 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
-        onComplete={vi.fn()}
+        onClose={vi.fn()}
+        onKindChange={vi.fn()}
+        onReopen={vi.fn()}
         onSubmit={vi.fn().mockRejectedValue(new Error("offline"))}
       />,
     );

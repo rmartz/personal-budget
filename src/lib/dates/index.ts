@@ -1,6 +1,7 @@
 export {
   dateFormatter,
   dateTimeFormatter,
+  formatCalendarDay,
   monthYearFormatter,
   utcDayFormatter,
   utcLongMonthYearFormatter,
