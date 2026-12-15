@@ -1,9 +1,6 @@
 export { Button, buttonVariants } from "./button";
 export type {} from "./button";
 
-export { InfoTooltip } from "./info-tooltip";
-export type { InfoTooltipProps } from "./info-tooltip";
-
 export { Input } from "./input";
 export type { InputProps } from "./input";
 

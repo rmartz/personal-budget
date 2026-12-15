@@ -2,8 +2,8 @@
 
 import { TriangleAlert } from "lucide-react";
 
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Card } from "@/components/ui/card";
-import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";

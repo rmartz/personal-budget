@@ -182,10 +182,11 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 
 ### Hover Information
 
-- Show every piece of hover-only information with `InfoTooltip` (`src/components/ui/info-tooltip.tsx`).
+- Show every piece of hover-only information with `InfoTooltip` (`src/components/info-tooltip/`). The ShadCN `Tooltip` parts in `src/components/ui/tooltip.tsx` are the primitive behind it; don't use them directly for information.
 - It must show immediately: no hover delay. It also opens on keyboard focus, and on tap for touch screens, which have no hover.
 - It must always have a visible cue that more information is available. `InfoTooltip` gives its text a dotted underline and an info icon; don't restyle that away.
 - Never use a bare `title` attribute for information. It shows only after a delay, has no visual cue, and never appears on touch screens.
+- An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
 
 ### Component Structure
 

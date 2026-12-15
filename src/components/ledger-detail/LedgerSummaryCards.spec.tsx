@@ -130,10 +130,9 @@ describe("LedgerSummaryCards", () => {
       date: lastMonth,
       id: "tx-0",
     });
-    // The change's own text, without the tooltip's screen-reader label.
+    // The change and, after it, the tooltip's screen-reader label.
     const changeText = (testId: string) =>
-      screen.getByTestId(testId).querySelector("button")?.firstChild
-        ?.textContent;
+      screen.getByTestId(testId).textContent;
 
     it("shows a buy as a rise in invested", () => {
       render(
@@ -146,7 +145,7 @@ describe("LedgerSummaryCards", () => {
           showSplit={true}
         />,
       );
-      expect(changeText("invested-month-change")).toBe(
+      expect(changeText("invested-month-change")).toContain(
         LEDGER_DETAIL_COPY.monthChange("+$1,500.00"),
       );
     });
@@ -166,7 +165,7 @@ describe("LedgerSummaryCards", () => {
           showSplit={true}
         />,
       );
-      expect(changeText("invested-month-change")).toBe(
+      expect(changeText("invested-month-change")).toContain(
         LEDGER_DETAIL_COPY.monthChange("-$300.00"),
       );
     });
@@ -186,7 +185,7 @@ describe("LedgerSummaryCards", () => {
           showSplit={true}
         />,
       );
-      expect(changeText("cash-month-change")).toBe(
+      expect(changeText("cash-month-change")).toContain(
         LEDGER_DETAIL_COPY.monthChange("-$3,200.00"),
       );
     });
@@ -206,7 +205,7 @@ describe("LedgerSummaryCards", () => {
           showSplit={true}
         />,
       );
-      expect(changeText("invested-month-change")).toBe(
+      expect(changeText("invested-month-change")).toContain(
         LEDGER_DETAIL_COPY.monthChange("$0.00"),
       );
     });
@@ -238,7 +237,7 @@ describe("LedgerSummaryCards", () => {
           showSplit={true}
         />,
       );
-      expect(changeText("cash-month-change")).toBe(
+      expect(changeText("cash-month-change")).toContain(
         LEDGER_DETAIL_COPY.monthChange("-$300.00"),
       );
     });
