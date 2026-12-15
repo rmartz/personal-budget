@@ -5,6 +5,7 @@ import {
 } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
 
 import {
   groupLedgerDays,
@@ -68,7 +69,10 @@ function sumCashAdded(
  *
  * The sum is the cash each day added, settling the history a day at a time
  * through the ledger's balance rules: a day's expenses net against its
- * deposits. When `cashCap` is provided, only what stayed in cash counts, so a
+ * deposits. Goal purchases (`isGoalPurchase`) are left out of the rate, both
+ * the sum and the window's start, so a ledger whose goals are being bought
+ * as planned doesn't project a rate near zero; the ledger's balances still
+ * count them. When `cashCap` is provided, only what stayed in cash counts, so a
  * persistently-high cash balance does not overstate the projected rate. Omit
  * `cashCap` (or pass `undefined`) for ledgers with no cash cap, in which case
  * a day's whole positive net counts. Either way, a day that repays overspent
@@ -80,11 +84,8 @@ export function computeMonthlyDepositRate(
   cashCap?: number,
 ): number {
   const referenceDay = calendarDayOf(referenceDate);
-  const isInWindow = (tx: BudgetLedgerTransaction): boolean =>
-    tx.date <= referenceDay;
-
   const { cashAdded, firstDay } = sumCashAdded(
-    transactions.filter(isInWindow),
+    transactions.filter((tx) => tx.date <= referenceDay && !isGoalPurchase(tx)),
     cashCap,
   );
 
