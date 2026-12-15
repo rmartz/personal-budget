@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "./copy";
-import { EditSavingsGoalDialog } from "./EditSavingsGoalDialog";
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "../copy";
+import { EditSavingsGoalDialog } from "../EditSavingsGoalDialog";
 
 afterEach(cleanup);
 
@@ -107,6 +107,7 @@ describe("EditSavingsGoalDialog", () => {
         expect(onSave).toHaveBeenCalledWith(goal.id, {
           name: "New Name",
           targetAmount: goal.targetAmount,
+          ledgerId: goal.ledgerId,
         });
       });
     });
@@ -127,6 +128,7 @@ describe("EditSavingsGoalDialog", () => {
         expect(onSave).toHaveBeenCalledWith(goal.id, {
           name: goal.name,
           targetAmount: 7500,
+          ledgerId: goal.ledgerId,
         });
       });
     });

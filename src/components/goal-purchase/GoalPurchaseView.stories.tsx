@@ -6,7 +6,17 @@ import { GoalPurchaseView } from "./GoalPurchaseView";
 const meta: Meta<typeof GoalPurchaseView> = {
   component: GoalPurchaseView,
   title: "GoalPurchase/GoalPurchaseView",
-  args: { onComplete: fn(), onSubmit: fn() },
+  args: {
+    ledgers: [
+      { id: "ledger-1", name: "Tech Fund" },
+      { id: "ledger-2", name: "Travel" },
+    ],
+    onComplete: fn(),
+    onDeletePurchase: fn(),
+    onEditGoal: fn(),
+    onEditPurchase: fn(),
+    onSubmit: fn(),
+  },
 };
 
 export default meta;

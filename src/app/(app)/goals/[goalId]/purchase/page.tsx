@@ -6,14 +6,18 @@ import { use, useMemo } from "react";
 import { GoalPurchaseView } from "@/components/goal-purchase";
 import { GOAL_PURCHASE_PAGE_COPY } from "@/components/goal-purchase/copy";
 import type { PurchaseFormData } from "@/components/goal-purchase/GoalPurchaseForm";
+import type { EditSavingsGoalData } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
+import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useLedgers } from "@/hooks/use-ledgers";
 import { useSavingsGoal } from "@/hooks/use-savings-goal";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
+import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { completeGoal, purchaseGoal } from "@/services/goal-purchase";
+import { editSavingsGoal } from "@/services/savings-goals";
 
 interface GoalPurchasePageProps {
   params: Promise<{ goalId: string }>;
@@ -33,6 +37,14 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const ledgerId = goal?.ledgerId ?? "";
   const { savingsGoals: siblingGoals } = useSavingsGoals(uid, ledgerId);
   const { transactions, isLoading: transactionsLoading } = useTransactions(
+    uid,
+    ledgerId,
+  );
+  const { mutateAsync: updateTransaction } = useUpdateTransaction(
+    uid,
+    ledgerId,
+  );
+  const { mutateAsync: deleteTransaction } = useDeleteTransaction(
     uid,
     ledgerId,
   );
@@ -92,6 +104,11 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     if (data.isFinalPurchase) router.push("/goals");
   }
 
+  async function handleEditGoal(_id: string, data: EditSavingsGoalData) {
+    if (!goal) return;
+    await editSavingsGoal(uid, goal, data);
+  }
+
   async function handleComplete() {
     if (!goal) return;
     await completeGoal(uid, goal);
@@ -104,6 +121,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         goal={goal}
         ledgerCashBalance={ledgerCashBalance}
         ledgerName={ledgerName}
+        ledgers={ledgers.map(({ id, name }) => ({ id, name }))}
         monthlyAllocation={monthlyAllocation}
         purchaseEntries={Object.fromEntries(
           transactions
@@ -116,6 +134,9 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         referenceDate={referenceDate}
         siblingGoals={siblings}
         onComplete={handleComplete}
+        onDeletePurchase={deleteTransaction}
+        onEditGoal={handleEditGoal}
+        onEditPurchase={(id, data) => updateTransaction({ id, data })}
         onSubmit={handleSubmit}
       />
     </div>

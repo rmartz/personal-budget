@@ -3,8 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { GoalProgress } from "@/lib/goal-progress";
 
-import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
-import type { PurchaseEntry } from "./GoalPurchaseSummary";
+import {
+  GOAL_PURCHASE_ROW_COPY,
+  GOAL_PURCHASE_SUMMARY_COPY as COPY,
+} from "./copy";
+import type { PurchaseEntry } from "./GoalPurchaseRow";
 import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
 
 afterEach(cleanup);
@@ -125,7 +128,7 @@ describe("GoalPurchaseSummary", () => {
       />,
     );
     expect(screen.getByRole("listitem").textContent).toBe(
-      `${COPY.unlinkedPurchase("Mar 9, 2026")}$640.00`,
+      `${GOAL_PURCHASE_ROW_COPY.unlinkedPurchase("Mar 9, 2026")}$640.00`,
     );
   });
 });

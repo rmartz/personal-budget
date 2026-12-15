@@ -12,26 +12,37 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "./copy";
+import { GoalFormField } from "./GoalFormField";
+import { GoalLedgerField, type GoalLedgerOption } from "./GoalLedgerField";
+
+export interface EditSavingsGoalData {
+  name: string;
+  targetAmount: number;
+  /** The goal's ledger: its own unless it was moved to another. */
+  ledgerId: string;
+}
 
 export interface EditSavingsGoalDialogProps {
   goal: BudgetLedgerSavingsGoal;
-  onSave: (
-    id: string,
-    data: { name: string; targetAmount: number },
-  ) => Promise<void>;
+  /** Ledgers the goal can move to; leave out to keep the goal where it is. */
+  ledgers?: GoalLedgerOption[];
+  /** Name the trigger "Edit goal" in words rather than with an icon only. */
+  showTriggerLabel?: boolean;
+  onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;
 }
 
 export function EditSavingsGoalDialog({
   goal,
+  ledgers,
+  showTriggerLabel = false,
   onSave,
 }: EditSavingsGoalDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(goal.name);
+  const [ledgerId, setLedgerId] = useState(goal.ledgerId);
   const [targetAmountRaw, setTargetAmountRaw] = useState(
     String(goal.targetAmount),
   );
@@ -43,12 +54,11 @@ export function EditSavingsGoalDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const nameInputId = `edit-goal-name-${goal.id}`;
-  const nameErrorId = `edit-goal-name-error-${goal.id}`;
   const targetAmountInputId = `edit-goal-target-${goal.id}`;
-  const targetAmountErrorId = `edit-goal-target-error-${goal.id}`;
 
   const resetForm = () => {
     setName(goal.name);
+    setLedgerId(goal.ledgerId);
     setTargetAmountRaw(String(goal.targetAmount));
     setIsSubmitting(false);
     setNameError(undefined);
@@ -99,7 +109,11 @@ export function EditSavingsGoalDialog({
 
     setIsSubmitting(true);
     try {
-      await onSave(goal.id, { name: trimmedName, targetAmount: parsedTarget });
+      await onSave(goal.id, {
+        name: trimmedName,
+        targetAmount: parsedTarget,
+        ledgerId,
+      });
       resetForm();
       setOpen(false);
     } catch {
@@ -113,14 +127,19 @@ export function EditSavingsGoalDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`${EDIT_SAVINGS_GOAL_DIALOG_COPY.editButton} ${goal.name}`}
-          />
+          showTriggerLabel ? (
+            <Button type="button" variant="outline" />
+          ) : (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`${EDIT_SAVINGS_GOAL_DIALOG_COPY.editButton} ${goal.name}`}
+            />
+          )
         }
       >
         <Pencil aria-hidden="true" />
+        {showTriggerLabel && EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -133,66 +152,34 @@ export function EditSavingsGoalDialog({
           noValidate
           className="flex flex-col gap-4"
         >
-          <div className="flex flex-col gap-1">
-            <Label htmlFor={nameInputId}>
-              {EDIT_SAVINGS_GOAL_DIALOG_COPY.nameLabel}
-            </Label>
-            <Input
-              id={nameInputId}
-              type="text"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-              }}
-              placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.namePlaceholder}
-              aria-invalid={nameError !== undefined}
-              aria-describedby={
-                nameError !== undefined ? nameErrorId : undefined
-              }
+          <GoalFormField
+            id={nameInputId}
+            label={EDIT_SAVINGS_GOAL_DIALOG_COPY.nameLabel}
+            type="text"
+            value={name}
+            onValueChange={setName}
+            placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.namePlaceholder}
+            error={nameError}
+          />
+          <GoalFormField
+            id={targetAmountInputId}
+            label={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={targetAmountRaw}
+            onValueChange={setTargetAmountRaw}
+            placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder}
+            error={targetAmountError}
+          />
+          {ledgers !== undefined && (
+            <GoalLedgerField
+              ledgers={ledgers}
+              value={ledgerId}
+              isLocked={goal.purchases.length > 0}
+              onChange={setLedgerId}
             />
-            {nameError !== undefined && (
-              <p
-                id={nameErrorId}
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {nameError}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor={targetAmountInputId}>
-              {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
-            </Label>
-            <Input
-              id={targetAmountInputId}
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={targetAmountRaw}
-              onChange={(e) => {
-                setTargetAmountRaw(e.target.value);
-              }}
-              placeholder={
-                EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder
-              }
-              aria-invalid={targetAmountError !== undefined}
-              aria-describedby={
-                targetAmountError !== undefined
-                  ? targetAmountErrorId
-                  : undefined
-              }
-            />
-            {targetAmountError !== undefined && (
-              <p
-                id={targetAmountErrorId}
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {targetAmountError}
-              </p>
-            )}
-          </div>
+          )}
           {submitError !== undefined && (
             <p role="alert" className="text-sm text-destructive">
               {submitError}

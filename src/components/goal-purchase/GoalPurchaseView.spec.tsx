@@ -39,11 +39,15 @@ describe("GoalPurchaseView — header", () => {
           goal={makeGoal({ name: "New Laptop" })}
           ledgerCashBalance={10000}
           ledgerName="Tech Fund"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onComplete={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -60,11 +64,15 @@ describe("GoalPurchaseView — header", () => {
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerCashBalance={20000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onComplete={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -85,11 +93,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onComplete={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -104,11 +116,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onComplete={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -123,11 +139,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
           onComplete={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -140,11 +160,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onComplete={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -167,11 +191,15 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
       ledgerName="Travel"
+      ledgers={[]}
       purchaseEntries={{}}
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
       onComplete={vi.fn()}
+      onDeletePurchase={vi.fn()}
+      onEditGoal={vi.fn()}
+      onEditPurchase={vi.fn()}
       onSubmit={vi.fn()}
     />,
   );
@@ -217,11 +245,15 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
+        ledgers={[]}
         purchaseEntries={{}}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
         onComplete={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
         onSubmit={vi.fn().mockResolvedValue(undefined)}
       />,
     );
@@ -246,11 +278,15 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
+        ledgers={[]}
         purchaseEntries={{}}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
         onComplete={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
         onSubmit={vi.fn().mockRejectedValue(new Error("offline"))}
       />,
     );

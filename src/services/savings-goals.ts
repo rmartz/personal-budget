@@ -114,3 +114,63 @@ export async function deleteSavingsGoalAndReorder(
     return updated;
   });
 }
+
+export interface EditSavingsGoalInput {
+  name: string;
+  targetAmount: number;
+  /** The ledger the goal belongs to; a different one moves the goal there. */
+  ledgerId: string;
+}
+
+/**
+ * Saves a goal's name and target, and moves it to another ledger when
+ * `data.ledgerId` differs from its own. A moved goal keeps its funding and
+ * goes last in the new ledger's priorities; the goals left behind close up.
+ * A goal with purchases can't move: their expenses stay in its ledger.
+ */
+export async function editSavingsGoal(
+  uid: string,
+  goal: BudgetLedgerSavingsGoal,
+  data: EditSavingsGoalInput,
+): Promise<void> {
+  if (data.ledgerId === goal.ledgerId) {
+    await updateSavingsGoal(uid, goal.ledgerId, goal.id, {
+      name: data.name,
+      targetAmount: data.targetAmount,
+    });
+    return;
+  }
+  const [stayingGoals, destinationGoals] = await Promise.all([
+    getSavingsGoals(uid, goal.ledgerId),
+    getSavingsGoals(uid, data.ledgerId),
+  ]);
+  // Move what is stored, not what the caller last saw.
+  const stored = stayingGoals.find((g) => g.id === goal.id);
+  if (stored === undefined) {
+    throw new Error(`Savings goal ${goal.id} no longer exists`);
+  }
+  if (stored.purchases.length > 0) {
+    throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
+  }
+  const remaining = stayingGoals
+    .filter((g) => g.id !== goal.id)
+    .sort((a, b) => a.priority - b.priority);
+  const goalsPath = "budgetLedgerSavingsGoals";
+  // One multi-path write, so the goal is never in both ledgers or neither.
+  await update(ref(db(), `users/${uid}`), {
+    [`${goalsPath}/${goal.ledgerId}/${goal.id}`]: null,
+    [`${goalsPath}/${data.ledgerId}/${goal.id}`]:
+      budgetLedgerSavingsGoalToFirebase({
+        ...stored,
+        name: data.name,
+        targetAmount: data.targetAmount,
+        priority: destinationGoals.length + 1,
+      }),
+    ...Object.fromEntries(
+      remaining.map((g, index) => [
+        `${goalsPath}/${goal.ledgerId}/${g.id}/priority`,
+        index + 1,
+      ]),
+    ),
+  });
+}

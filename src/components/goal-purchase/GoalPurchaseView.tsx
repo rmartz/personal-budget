@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import type { EditTransactionInput } from "@/components/ledger-transactions";
+import {
+  type EditSavingsGoalData,
+  EditSavingsGoalDialog,
+  type GoalLedgerOption,
+} from "@/components/savings-goals";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
@@ -11,20 +17,30 @@ import { CompleteGoalDialog } from "./CompleteGoalDialog";
 import { GOAL_PURCHASE_VIEW_COPY } from "./copy";
 import type { PurchaseFormData } from "./GoalPurchaseForm";
 import { GoalPurchaseForm } from "./GoalPurchaseForm";
-import type { PurchaseEntry } from "./GoalPurchaseSummary";
-import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
+import { GoalPurchaseHistory } from "./GoalPurchaseHistory";
+import type { PurchaseEntry } from "./GoalPurchaseRow";
 import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
 export interface GoalPurchaseViewProps {
   goal: BudgetLedgerSavingsGoal;
   ledgerCashBalance: number;
   ledgerName: string;
+  /** Ledgers the goal can move to, its own included. */
+  ledgers: GoalLedgerOption[];
   monthlyAllocation: number;
   /** Each linked expense's summary and notes, keyed by transaction id. */
   purchaseEntries: Partial<Record<string, PurchaseEntry>>;
   referenceDate: Date;
   siblingGoals: BudgetLedgerSavingsGoal[];
   onComplete: () => Promise<void> | void;
+  onEditGoal: (id: string, data: EditSavingsGoalData) => Promise<void>;
+  /** Deletes a purchase's ledger expense, and the purchase with it. */
+  onDeletePurchase: (transactionId: string) => Promise<void>;
+  /** Saves a purchase's ledger expense; the purchase follows it. */
+  onEditPurchase: (
+    transactionId: string,
+    data: EditTransactionInput,
+  ) => Promise<void>;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
 }
 
@@ -32,11 +48,15 @@ export function GoalPurchaseView({
   goal,
   ledgerCashBalance,
   ledgerName,
+  ledgers,
   monthlyAllocation,
   purchaseEntries,
   referenceDate,
   siblingGoals,
   onComplete,
+  onDeletePurchase,
+  onEditGoal,
+  onEditPurchase,
   onSubmit,
 }: GoalPurchaseViewProps) {
   const progress = computeGoalProgress(goal);
@@ -64,15 +84,26 @@ export function GoalPurchaseView({
               currencyFormatter.format(goal.targetAmount),
             )}
           </p>
-          <CompleteGoalDialog goalName={goal.name} onComplete={onComplete} />
+          <div className="flex flex-wrap gap-2">
+            <EditSavingsGoalDialog
+              goal={goal}
+              ledgers={ledgers}
+              showTriggerLabel
+              onSave={onEditGoal}
+            />
+            <CompleteGoalDialog goalName={goal.name} onComplete={onComplete} />
+          </div>
         </div>
       </div>
 
-      <GoalPurchaseSummary
+      <GoalPurchaseHistory
+        goalName={goal.name}
         ledgerCashBalance={ledgerCashBalance}
         progress={progress}
         purchaseEntries={purchaseEntries}
         purchases={goal.purchases}
+        onDeletePurchase={onDeletePurchase}
+        onEditPurchase={onEditPurchase}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

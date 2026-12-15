@@ -1,0 +1,107 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
+import type { GoalProgress } from "@/lib/goal-progress";
+
+import { GOAL_PURCHASE_ROW_COPY as COPY } from "./copy";
+import { GoalPurchaseHistory } from "./GoalPurchaseHistory";
+
+afterEach(cleanup);
+
+const PROGRESS: GoalProgress = {
+  coveredAmount: 500,
+  fundedAvailable: 100,
+  isFullyFunded: false,
+  leftToFund: 2500,
+  leftToSpend: 2600,
+  remainingTarget: 2600,
+  spentAmount: 400,
+};
+
+function renderHistory() {
+  const onEditPurchase = vi.fn().mockResolvedValue(undefined);
+  const onDeletePurchase = vi.fn().mockResolvedValue(undefined);
+  render(
+    <GoalPurchaseHistory
+      goalName="Vacation"
+      ledgerCashBalance={5000}
+      progress={PROGRESS}
+      purchaseEntries={{
+        "tx-1": { description: "Airfare", notes: "Seat 14A" },
+      }}
+      purchases={[
+        { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
+      ]}
+      onDeletePurchase={onDeletePurchase}
+      onEditPurchase={onEditPurchase}
+    />,
+  );
+  return { onDeletePurchase, onEditPurchase };
+}
+
+describe("GoalPurchaseHistory — editing a purchase", () => {
+  it("opens the edit dialog on the purchase's amount", () => {
+    renderHistory();
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.editButtonLabel("Airfare") }),
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+      ).value,
+    ).toBe("400");
+  });
+
+  it("saves the edit to the purchase's expense", async () => {
+    const { onEditPurchase } = renderHistory();
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.editButtonLabel("Airfare") }),
+    );
+    fireEvent.change(
+      screen.getByLabelText(EDIT_TRANSACTION_DIALOG_COPY.amountLabel),
+      { target: { value: "450" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: EDIT_TRANSACTION_DIALOG_COPY.submitButton,
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(onEditPurchase).toHaveBeenCalledWith("tx-1", {
+        date: new Date("2026-03-09T00:00:00"),
+        amount: 450,
+        description: "Airfare",
+        notes: "Seat 14A",
+      });
+    });
+  });
+});
+
+describe("GoalPurchaseHistory — deleting a purchase", () => {
+  it("asks before deleting, naming the goal", () => {
+    renderHistory();
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteButtonLabel("Airfare") }),
+    );
+    expect(
+      screen.getByText(
+        LEDGER_TRANSACTION_LIST_COPY.deleteGoalPurchaseDescription("Vacation"),
+      ),
+    ).toBeDefined();
+  });
+
+  it("deletes the purchase's expense once confirmed", () => {
+    const { onDeletePurchase } = renderHistory();
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteButtonLabel("Airfare") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton,
+      }),
+    );
+    expect(onDeletePurchase).toHaveBeenCalledWith("tx-1");
+  });
+});
