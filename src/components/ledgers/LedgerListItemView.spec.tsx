@@ -119,6 +119,31 @@ describe("LedgerListItemView", () => {
       open.mockRestore();
     });
 
+    it("leaves a middle click on the name link to the browser", () => {
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      renderRow(makeLedger());
+      fireEvent(
+        screen.getByRole("link"),
+        new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+      );
+      expect(open).not.toHaveBeenCalled();
+      open.mockRestore();
+    });
+
+    it("does not open the ledger from a click that ends a text selection", () => {
+      const getSelection = vi
+        .spyOn(window, "getSelection")
+        .mockReturnValue({ toString: () => "$150.00" } as Selection);
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(screen.getByText("$150.00"));
+      expect(onLinkClick).not.toHaveBeenCalled();
+      getSelection.mockRestore();
+    });
+
     it("does not open the ledger when a row action is clicked", () => {
       renderRow(makeLedger());
       const onLinkClick = vi.fn((event: Event) => {
