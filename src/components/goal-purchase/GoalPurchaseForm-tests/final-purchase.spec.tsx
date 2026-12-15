@@ -102,7 +102,21 @@ describe("GoalPurchaseForm — default amount", () => {
     ).toBe("");
   });
 
-  it("leaves the amount empty and the goal open when asked to start blank", () => {
+  it("leaves the amount empty when asked to start blank", () => {
+    render(
+      <GoalPurchaseForm
+        ledgerName="Travel"
+        defaultAmount={640}
+        startBlank
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.amountLabel).value,
+    ).toBe("");
+  });
+
+  it("leaves the goal open when asked to start blank", () => {
     render(
       <GoalPurchaseForm
         ledgerName="Travel"
@@ -112,5 +126,18 @@ describe("GoalPurchaseForm — default amount", () => {
       />,
     );
     expect(finalPurchaseBox().checked).toBe(false);
+  });
+
+  it("ticks the final purchase when a blank form is given what is left", () => {
+    render(
+      <GoalPurchaseForm
+        ledgerName="Travel"
+        defaultAmount={640}
+        startBlank
+        onSubmit={vi.fn()}
+      />,
+    );
+    enterAmount("640");
+    expect(finalPurchaseBox().checked).toBe(true);
   });
 });

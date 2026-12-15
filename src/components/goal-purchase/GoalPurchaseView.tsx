@@ -37,9 +37,9 @@ export function GoalPurchaseView({
   onSubmit,
 }: GoalPurchaseViewProps) {
   const progress = computeGoalProgress(goal);
-  // Bumped once a purchase is recorded, so the form starts afresh, pre-filled
-  // with what is now left to spend. Keyed on this rather than the goal's
-  // purchases, which change before the save is confirmed.
+  // Bumped once a purchase is recorded, so the form starts afresh and blank.
+  // Keyed on this rather than the goal's purchases, which change before the
+  // save is confirmed.
   const [formKey, setFormKey] = useState(0);
   const hasInsufficientCash = progress.leftToSpend > ledgerCashBalance;
 

@@ -28,6 +28,16 @@ export const HighValueGoal: Story = {
   },
 };
 
+export const AfterAPurchase: Story = {
+  args: {
+    ledgerName: "Travel",
+    defaultAmount: 640,
+    startBlank: true,
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSubmit: () => {},
+  },
+};
+
 export const NothingLeftToSpend: Story = {
   args: {
     ledgerName: "Travel",

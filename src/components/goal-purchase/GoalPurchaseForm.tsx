@@ -18,7 +18,10 @@ export interface PurchaseFormData {
 }
 
 export interface GoalPurchaseFormProps {
-  /** Pre-filled amount: what is left of the goal's target to spend. */
+  /**
+   * What is left of the goal's target to spend: the pre-filled amount, and
+   * the amount at which the purchase is taken as the final one.
+   */
   defaultAmount: number;
   ledgerName: string;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
