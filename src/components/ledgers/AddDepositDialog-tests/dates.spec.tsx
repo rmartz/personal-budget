@@ -70,4 +70,44 @@ describe("AddDepositDialog — dates", () => {
       else process.env["TZ"] = originalTZ;
     }
   });
+
+  it("submits the local day on a New York evening without shifting it", async () => {
+    const originalTZ = process.env["TZ"];
+    process.env["TZ"] = "America/New_York";
+    // 9pm on Dec 15 in New York, already Dec 16 in UTC.
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-12-16T02:00:00Z"),
+    });
+    try {
+      const mockSubmit = vi.fn().mockResolvedValue(undefined);
+      render(
+        <AddDepositDialog
+          open={true}
+          onSubmit={mockSubmit}
+          onOpenChange={vi.fn()}
+          isSubmitting={false}
+        />,
+      );
+      fireEvent.change(
+        screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.amountLabel),
+        { target: { value: "150.00" } },
+      );
+      fireEvent.change(
+        screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        { target: { value: "Paycheck" } },
+      );
+      fireEvent.submit(document.querySelector("form")!);
+
+      await waitFor(() => {
+        expect(mockSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({ date: "2026-12-15" }),
+        );
+      });
+    } finally {
+      vi.useRealTimers();
+      if (originalTZ === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = originalTZ;
+    }
+  });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   budgetLedgerTransactionToFirebase,
@@ -25,6 +25,29 @@ describe("budgetLedgerTransactionToFirebase", () => {
       description: "Test expense",
     });
     expect(result.type).toBe("expense");
+  });
+
+  it("stores the picked day unchanged on a New York evening", () => {
+    const originalTZ = process.env["TZ"];
+    process.env["TZ"] = "America/New_York";
+    // 9pm on Dec 15 in New York, already Dec 16 in UTC.
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-12-16T02:00:00Z"),
+    });
+    try {
+      const result = budgetLedgerTransactionToFirebase({
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2026-12-15",
+        amount: 100,
+        description: "Paycheck",
+      });
+      expect(result.date).toBe("2026-12-15");
+    } finally {
+      vi.useRealTimers();
+      if (originalTZ === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = originalTZ;
+    }
   });
 
   it("throws on a date that is not a calendar day", () => {
