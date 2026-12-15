@@ -18,32 +18,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
+import { currencyFormatter } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
-interface TransactionWithBalance extends BudgetLedgerTransaction {
-  runningBalance: number;
-}
-
-function computeRunningBalances(
-  transactions: BudgetLedgerTransaction[],
-): TransactionWithBalance[] {
-  const sorted = [...transactions].sort(compareLedgerTransactions);
-  let balance = 0;
-  return sorted.map((tx) => {
-    balance =
-      tx.type === BudgetLedgerTransactionType.Deposit
-        ? balance + tx.amount
-        : balance - tx.amount;
-    return { ...tx, runningBalance: balance };
-  });
-}
+import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
   ledgerName: string;
@@ -165,7 +144,12 @@ export function LedgerTransactionListView({
                     {tx.type === BudgetLedgerTransactionType.Expense && "−"}
                     {currencyFormatter.format(tx.amount)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-sm">
+                  <td
+                    className={cn(
+                      "px-4 py-3 text-right font-mono text-sm",
+                      tx.runningBalance < 0 && "text-destructive",
+                    )}
+                  >
                     {currencyFormatter.format(tx.runningBalance)}
                   </td>
                   <td className="px-4 py-3 text-right">

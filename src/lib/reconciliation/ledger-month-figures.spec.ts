@@ -220,3 +220,45 @@ describe("calculateLedgerMonthFigures — month boundaries", () => {
     },
   );
 });
+
+describe("calculateLedgerMonthFigures — overspent ledgers", () => {
+  // $100 cash and $50 invested before December; $200 spent, then $250
+  // deposited in December (issue #715's worked example).
+  const transactions = [
+    makeTransaction({ amount: 150, date: "2026-11-10" }),
+    makeTransaction({
+      id: "tx-2",
+      amount: 200,
+      date: "2026-12-05",
+      type: BudgetLedgerTransactionType.Expense,
+    }),
+    makeTransaction({
+      id: "tx-3",
+      amount: 250,
+      date: "2026-12-20",
+    }),
+  ];
+  const ledger = { id: "ledger-1", name: "Primary", cashCap: 100 };
+
+  it("ends the month with cash repaid and filled to the cap", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ ledger, transactions }),
+    );
+    expect(figures.cashBalance).toBe(100);
+  });
+
+  it("counts only the investment movement in the month's target", () => {
+    // $50 sold to cover the expense, then $100 bought from the deposit.
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ ledger, transactions }),
+    );
+    expect(figures.monthlyInvestmentTarget).toBe(50);
+  });
+
+  it("carries an overspent month-end cash balance", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ ledger, transactions: transactions.slice(0, 2) }),
+    );
+    expect(figures.cashBalance).toBe(-50);
+  });
+});
