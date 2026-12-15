@@ -47,7 +47,7 @@ export const RECOMMENDATION_CARD_COPY = {
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
   unexplained:
-    "Save this month again on Reconcile to see how this was worked out.",
+    "This month was saved before the app kept how its recommendation was worked out, so there is no explanation to show.",
   unknown: "Not known yet",
 } as const;
 
@@ -58,8 +58,10 @@ export const RECOMMENDATION_CARD_COPY = {
 export const TRADE_EXPLANATION_COPY = {
   aheadAfterLedgers: (amount: string) =>
     `Counting this month's ledger buys and sells, your investments are ${amount} ahead.`,
+  aheadBeforeInvesting: (amount: string) =>
+    `Counting this month's ledger buys and sells, but not what you've already invested, your investments are ${amount} ahead.`,
   alreadyInvested: (amount: string) =>
-    `You've already invested ${amount} this month.`,
+    `You've already invested ${amount} this month. That money comes off a buy and is never sold back this month.`,
   cashCovered: "You aren't short of cash.",
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
   ledgersBuy: (amount: string) =>
@@ -77,6 +79,8 @@ export const TRADE_EXPLANATION_COPY = {
     "There were no ledgers when this month was saved, so there is nothing to buy or sell.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
+  notAheadBeforeInvesting:
+    "Counting this month's ledger buys and sells, but not what you've already invested, your investments aren't ahead.",
   outcome: {
     buy: (amount: string) => `buy ${amount}`,
     hold: "there is nothing to buy or sell",

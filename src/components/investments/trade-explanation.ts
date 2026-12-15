@@ -24,8 +24,20 @@ function outcome(amount: number): string {
   return COPY.outcome.hold;
 }
 
-const aheadSentence = (ahead: number) =>
-  ahead > 0 ? COPY.aheadAfterLedgers(money(ahead)) : COPY.notAheadAfterLedgers;
+/**
+ * How far investments are ahead once the ledgers' month counts. The figure
+ * leaves out money already invested this month, so say so when there is some.
+ */
+function aheadSentence({ ahead, alreadyInvestedThisMonth }: TradeBreakdown) {
+  if (alreadyInvestedThisMonth > 0) {
+    return ahead > 0
+      ? COPY.aheadBeforeInvesting(money(ahead))
+      : COPY.notAheadBeforeInvesting;
+  }
+  return ahead > 0
+    ? COPY.aheadAfterLedgers(money(ahead))
+    : COPY.notAheadAfterLedgers;
+}
 
 /**
  * The posture's own steps: the figures its rule turns on, then the rule and
@@ -40,13 +52,13 @@ function ruleSentences(trade: TradeBreakdown, ledgerTarget: number): string[] {
           trade.cashGap > 0
             ? COPY.cashShort(money(trade.cashGap))
             : COPY.cashCovered,
-          aheadSentence(trade.ahead),
+          aheadSentence(trade),
           COPY.rule.aggressiveSale(result),
         ];
   }
   if (trade.posture === Posture.Conservative) {
     return [
-      aheadSentence(trade.ahead),
+      aheadSentence(trade),
       ledgerTarget > 0
         ? COPY.rule.conservativeBuy(result)
         : COPY.rule.conservativeSale(result),

@@ -103,10 +103,11 @@ describe("RecommendationCard — explanation", () => {
     expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
   });
 
-  it("asks to save again when the month has no breakdown", () => {
+  it("says when the month was saved without a breakdown", () => {
     render(<RecommendationCard {...makeProps({ trade: undefined })} />);
-    const link = screen.getByText(RECOMMENDATION_CARD_COPY.unexplained);
-    expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
+    expect(
+      screen.getByText(RECOMMENDATION_CARD_COPY.unexplained).closest("a"),
+    ).toBeNull();
   });
 
   it("explains nothing until the month is saved", () => {

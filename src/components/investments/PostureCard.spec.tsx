@@ -72,12 +72,15 @@ describe("PostureCard — expanding", () => {
     );
     fireEvent.click(option(POSTURE_CARD_COPY.change));
     expect(
-      [
-        POSTURE_CARD_COPY.postureConservative,
-        POSTURE_CARD_COPY.postureBalanced,
-        POSTURE_CARD_COPY.postureAggressive,
-      ].map((label) => option(label).textContent),
-    ).toEqual(["Conservative", "Balanced", "Aggressive"]);
+      screen
+        .getAllByRole("button")
+        .filter((button) => button.hasAttribute("aria-pressed"))
+        .map((button) => button.textContent),
+    ).toEqual([
+      POSTURE_CARD_COPY.postureConservative,
+      POSTURE_CARD_COPY.postureBalanced,
+      POSTURE_CARD_COPY.postureAggressive,
+    ]);
   });
 
   it("collapses again when done", () => {

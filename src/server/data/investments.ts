@@ -2,7 +2,7 @@ import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   firebaseToInvestmentAccount,
   type InvestmentAccount,
-  type Posture,
+  Posture,
 } from "@/lib/firebase/schema/investments";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToUserSettings } from "@/lib/firebase/schema/user-settings";
@@ -13,6 +13,7 @@ import {
   type SetupChange,
 } from "@/lib/reconciliation/investments-summary";
 import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { sameResult } from "@/lib/reconciliation/save-reconciliation";
@@ -56,6 +57,22 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
 }
 
 /**
+ * The trade's figures as the Investments page explains them: the cash gap is
+ * shown only for an Aggressive month the ledgers call for no buy in, so it is
+ * otherwise taken as unchanged.
+ */
+function explainedTrade(
+  today: TradeBreakdown | undefined,
+  saved: TradeBreakdown,
+): TradeBreakdown | undefined {
+  const showsCashGap =
+    today?.posture === Posture.Aggressive &&
+    today.ledgerTarget !== undefined &&
+    today.ledgerTarget <= 0;
+  return today && !showsCashGap ? { ...today, cashGap: saved.cashGap } : today;
+}
+
+/**
  * Compares only the figures the Investments page shows. A month saved before
  * its trade breakdown was stored has none to compare.
  */
@@ -72,7 +89,9 @@ function setupChange(
       holdingAllocations,
       investmentMargin,
       recommendedInvestment,
-      ...(saved.trade !== undefined ? { trade } : {}),
+      ...(saved.trade !== undefined
+        ? { trade: explainedTrade(trade, saved.trade) }
+        : {}),
     },
     saved,
   )

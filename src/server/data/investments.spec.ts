@@ -285,6 +285,14 @@ describe("getInvestmentsSummary — saved month", () => {
     expect((await recommendation())?.change).toBeUndefined();
   });
 
+  it("ignores a cash gap the Balanced explanation doesn't show", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/reconciliationAccounts"] = {
+      checking: { name: "Checking", targetFloat: 2500, tier: "short-term" },
+    };
+    expect((await recommendation())?.change).toBeUndefined();
+  });
+
   // Checking holds $500 beyond its float, so $550 rent leaves a $50 gap, which
   // Aggressive covers from the holdings' $80 gain.
   it("says so when a fixed expense rises and now calls for a sale", async () => {

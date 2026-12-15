@@ -147,6 +147,21 @@ export const ConservativeSellsGain: Story = {
   },
 };
 
+export const ConservativeSellsAhead: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: -400,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      ahead: 400,
+      amount: -400,
+      ledgerTarget: 0,
+      margin: 400,
+      posture: Posture.Conservative,
+    }),
+  },
+};
+
 export const ConservativeHold: Story = {
   args: {
     buysTotal: 0,

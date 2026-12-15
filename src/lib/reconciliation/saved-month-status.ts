@@ -81,8 +81,13 @@ export function savedMonthStatus({
     (entriesUnchanged && (savedResult !== undefined || result === undefined));
   // The current month can still be updated to today's setup. Past months stay
   // as saved unless an entry is edited.
+  // A month saved before its trade breakdown was kept has none to compare.
+  const comparableResult =
+    result && savedResult?.trade === undefined
+      ? { ...result, trade: undefined }
+      : result;
   const savedResultDifference: SavedResultDifference | undefined =
-    savedResult === undefined || sameResult(result, savedResult)
+    savedResult === undefined || sameResult(comparableResult, savedResult)
       ? undefined
       : !isCurrentMonth
         ? "differs"

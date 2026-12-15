@@ -44,18 +44,17 @@ export function RecommendationCard({
       : amount < 0
         ? RECOMMENDATION_CARD_COPY.sell(magnitude)
         : RECOMMENDATION_CARD_COPY.hold;
-  const explanation =
-    !isUnknown && trade !== undefined
-      ? explainTrade(trade).join(" ")
-      : undefined;
+  const explanation = isUnknown
+    ? undefined
+    : trade === undefined
+      ? RECOMMENDATION_CARD_COPY.unexplained
+      : explainTrade(trade).join(" ");
   const reconcileNote =
     change !== undefined
       ? RECOMMENDATION_CARD_COPY.changed[change]
       : isUnknown
         ? RECOMMENDATION_CARD_COPY.notSaved
-        : trade === undefined
-          ? RECOMMENDATION_CARD_COPY.unexplained
-          : undefined;
+        : undefined;
 
   return (
     <Card className="flex flex-col gap-2 p-4">

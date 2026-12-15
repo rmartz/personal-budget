@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import {
   makeReconciliation,
   makeReconciliationResult,
   makeSaveReconciliationInput,
+  makeTradeBreakdown,
 } from "./fixtures";
 import {
   savedMonthStatus,
@@ -44,6 +46,23 @@ describe("savedMonthStatus", () => {
       undefined,
       "when today's is the same",
       { result: makeReconciliationResult() },
+    ],
+    [
+      undefined,
+      "when only today's trade breakdown is new",
+      { result: makeReconciliationResult({ trade: makeTradeBreakdown() }) },
+    ],
+    [
+      "canUpdate",
+      "when today's trade breakdown differs from the saved one",
+      {
+        result: makeReconciliationResult({
+          trade: makeTradeBreakdown({ posture: Posture.Conservative }),
+        }),
+        saved: makeReconciliation({
+          result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+        }),
+      },
     ],
   ])("gives %s as the difference %s", (difference, _name, overrides) => {
     expect(savedMonthStatus(makeOptions(overrides)).savedResultDifference).toBe(
