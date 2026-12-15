@@ -213,4 +213,31 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
       expect(amountField().value).toBe("500");
     });
   });
+
+  it("keeps the entered amount when the save fails", async () => {
+    render(
+      <GoalPurchaseView
+        goal={partlySpentGoal}
+        ledgerCashBalance={1000}
+        ledgerName="Travel"
+        monthlyAllocation={500}
+        referenceDate={referenceDate}
+        siblingGoals={[]}
+        onComplete={vi.fn()}
+        onSubmit={vi.fn().mockRejectedValue(new Error("offline"))}
+      />,
+    );
+    const amountField = (): HTMLInputElement =>
+      screen.getByLabelText<HTMLInputElement>(
+        GOAL_PURCHASE_FORM_COPY.amountLabel,
+      );
+    fireEvent.change(amountField(), { target: { value: "120" } });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: GOAL_PURCHASE_FORM_COPY.submitButton,
+      }),
+    );
+    await screen.findByText(GOAL_PURCHASE_FORM_COPY.submitError);
+    expect(amountField().value).toBe("120");
+  });
 });
