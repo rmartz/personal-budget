@@ -119,4 +119,94 @@ describe("LedgerSummaryCards", () => {
     render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
     expect(screen.queryByTestId("overspent-notice")).toBeNull();
   });
+
+  describe("this month's change in cash and invested", () => {
+    const now = new Date();
+    const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+    const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const cappedLedger: Ledger = { ...ledger, cashCap: 3200 };
+    const fullDeposit = makeTransaction({
+      amount: 5000,
+      date: lastMonth,
+      id: "tx-0",
+    });
+    const changeText = (testId: string) =>
+      screen.getByTestId(testId).textContent;
+
+    it("shows a buy as a rise in invested", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({ amount: 1500, date: thisMonth }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("invested-month-change")).toBe(
+        LEDGER_DETAIL_COPY.monthChange("+$1,500.00"),
+      );
+    });
+
+    it("shows a sale as a fall in invested", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({
+              amount: 3500,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("invested-month-change")).toBe(
+        LEDGER_DETAIL_COPY.monthChange("-$300.00"),
+      );
+    });
+
+    it("shows the cash spent before a sale as a fall in cash", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({
+              amount: 3500,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("cash-month-change")).toBe(
+        LEDGER_DETAIL_COPY.monthChange("-$3,200.00"),
+      );
+    });
+
+    it("shows no change in invested when the month stays within cash", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({
+              amount: 200,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("invested-month-change")).toBe(
+        LEDGER_DETAIL_COPY.monthChange("$0.00"),
+      );
+    });
+  });
 });
