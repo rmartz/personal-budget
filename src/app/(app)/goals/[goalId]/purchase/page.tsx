@@ -14,9 +14,9 @@ import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
+import { editSavingsGoal } from "@/services/goal-edit";
 import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
 import { purchaseGoal } from "@/services/goal-purchase";
-import { editSavingsGoal } from "@/services/savings-goals";
 
 interface GoalPurchasePageProps {
   params: Promise<{ goalId: string }>;

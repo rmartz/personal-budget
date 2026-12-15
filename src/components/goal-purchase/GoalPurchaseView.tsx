@@ -157,6 +157,7 @@ export function GoalPurchaseView({
 
       <GoalPurchaseHistory
         goalName={goal.name}
+        isReadOnly={!isOpen}
         ledgerCashBalance={ledgerCashBalance}
         progress={progress}
         purchaseEntries={purchaseEntries}

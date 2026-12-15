@@ -32,6 +32,11 @@ export interface GoalPurchaseHistoryProps extends Omit<
   "onDeletePurchase" | "onEditPurchase" | "purchaseEntries"
 > {
   goalName: string;
+  /**
+   * Offers no edit or delete, for a closed goal: changing its purchases would
+   * leave its funding out of step until it is reopened.
+   */
+  isReadOnly?: boolean;
   /** Each linked expense, keyed by transaction id. */
   purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   /** Deletes a purchase's ledger expense, and the purchase with it. */
@@ -50,6 +55,7 @@ export interface GoalPurchaseHistoryProps extends Omit<
  */
 export function GoalPurchaseHistory({
   goalName,
+  isReadOnly = false,
   purchaseEntries,
   onDeletePurchase,
   onEditPurchase,
@@ -96,12 +102,20 @@ export function GoalPurchaseHistory({
       <GoalPurchaseSummary
         {...summaryProps}
         purchaseEntries={purchaseEntries}
-        onDeletePurchase={(purchase) => {
-          setDeleting(select(purchase));
-        }}
-        onEditPurchase={(purchase) => {
-          setEditing(select(purchase));
-        }}
+        onDeletePurchase={
+          isReadOnly
+            ? undefined
+            : (purchase) => {
+                setDeleting(select(purchase));
+              }
+        }
+        onEditPurchase={
+          isReadOnly
+            ? undefined
+            : (purchase) => {
+                setEditing(select(purchase));
+              }
+        }
       />
       {deleteError && (
         <p role="alert" className="text-sm text-destructive">

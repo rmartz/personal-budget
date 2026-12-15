@@ -118,6 +118,37 @@ describe("moveGoal", () => {
     });
   });
 
+  it("keeps the goal's kind and fields the app does not know", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      bike: { ...makeStoredGoal({ kind: "single" }), note: "kept" } as never,
+    };
+    expect(moved(goals)["to"]?.["bike"]).toMatchObject({
+      kind: "single",
+      note: "kept",
+    });
+  });
+
+  it("leaves a goal it cannot read as stored", () => {
+    const unreadable = { name: "Broken" } as never;
+    const goals = makeGoals();
+    goals["from"] = {
+      bike: makeStoredGoal({ priority: 2 }),
+      broken: unreadable,
+      tent: makeStoredGoal({ priority: 3 }),
+    };
+    expect(moved(goals)["from"]?.["broken"]).toEqual({ name: "Broken" });
+  });
+
+  it("places the goal by the new ledger's readable goals only", () => {
+    const goals = makeGoals();
+    goals["to"] = {
+      roof: makeStoredGoal({ priority: 1 }),
+      broken: { name: "Broken", priority: "high" } as never,
+    };
+    expect(moved(goals)["to"]?.["bike"]?.priority).toBe(2);
+  });
+
   it("refuses to move a goal with purchases", () => {
     const goals = makeGoals();
     goals["from"] = {

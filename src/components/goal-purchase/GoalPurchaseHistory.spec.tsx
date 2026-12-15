@@ -24,12 +24,14 @@ const PROGRESS: GoalProgress = {
 };
 
 function renderHistory({
+  isReadOnly = false,
   onEditPurchase = vi.fn().mockResolvedValue(undefined),
   onDeletePurchase = vi.fn().mockResolvedValue(undefined),
 } = {}) {
   render(
     <GoalPurchaseHistory
       goalName="Vacation"
+      isReadOnly={isReadOnly}
       ledgerCashBalance={5000}
       progress={PROGRESS}
       purchaseEntries={{
@@ -89,6 +91,13 @@ describe("GoalPurchaseHistory — editing a purchase", () => {
 });
 
 describe("GoalPurchaseHistory — deleting a purchase", () => {
+  it("offers no edit or delete when read-only", () => {
+    renderHistory({ isReadOnly: true });
+    expect(
+      screen.queryByRole("button", { name: COPY.editButtonLabel("Airfare") }),
+    ).toBeNull();
+  });
+
   it("asks before deleting, naming the goal", () => {
     renderHistory();
     fireEvent.click(

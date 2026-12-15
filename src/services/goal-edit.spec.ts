@@ -15,11 +15,11 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import { ref, runTransaction, update } from "firebase/database";
+import { ref, runTransaction } from "firebase/database";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-import { editSavingsGoal } from "../savings-goals";
+import { editSavingsGoal } from "./goal-edit";
 
 function makeGoal(
   overrides: Partial<BudgetLedgerSavingsGoal> = {},
@@ -62,15 +62,31 @@ afterEach(() => {
 
 describe("editSavingsGoal", () => {
   it("updates the name and target in place when the ledger is unchanged", async () => {
+    const written = storeGoals({
+      bike: { name: "Bike", targetAmount: 800, priority: 1, note: "kept" },
+    });
     await editSavingsGoal("uid-1", makeGoal(), {
       name: "E-bike",
       targetAmount: 1500,
       ledgerId: "from",
     });
-    expect(update).toHaveBeenCalledWith(
-      { path: "users/uid-1/budgetLedgerSavingsGoals/from/bike" },
-      { name: "E-bike", targetAmount: 1500 },
-    );
+    expect(written()).toMatchObject({
+      bike: { name: "E-bike", targetAmount: 1500, note: "kept" },
+    });
+  });
+
+  it("writes nothing for a goal deleted or moved before an in-place edit", async () => {
+    const written = storeGoals({
+      roof: { name: "Roof", targetAmount: 9000, priority: 1 },
+    });
+    await expect(
+      editSavingsGoal("uid-1", makeGoal(), {
+        name: "E-bike",
+        targetAmount: 1500,
+        ledgerId: "from",
+      }),
+    ).rejects.toThrow("no longer exists");
+    expect(written()).toBeUndefined();
   });
 
   it("moves the goal to the other ledger in one transaction", async () => {

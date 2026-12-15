@@ -38,3 +38,5 @@ export default meta;
 type Story = StoryObj<typeof GoalPurchaseHistory>;
 
 export const Default: Story = {};
+
+export const ReadOnly: Story = { args: { isReadOnly: true } };

@@ -17,6 +17,7 @@ import {
   CLOSE_GOAL_DIALOG_COPY,
   CLOSED_GOAL_NOTICE_COPY,
   GOAL_PURCHASE_FORM_COPY,
+  GOAL_PURCHASE_ROW_COPY,
   GOAL_PURCHASE_VIEW_COPY,
 } from "../copy";
 import type { GoalPurchaseViewProps } from "../GoalPurchaseView";
@@ -180,5 +181,36 @@ describe("GoalPurchaseView — switching kind", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       GOAL_PURCHASE_VIEW_COPY.kindError,
     );
+  });
+});
+
+describe("GoalPurchaseView — purchase edits", () => {
+  function renderWithExpense(closedAt?: string) {
+    renderView({
+      goal: makeGoal({
+        ...(closedAt !== undefined ? { closedAt } : {}),
+        purchases: [
+          { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
+        ],
+      }),
+      purchaseEntries: {
+        "tx-1": {
+          amount: 400,
+          date: new Date(2026, 2, 9),
+          description: "Hotel",
+        },
+      },
+    });
+  }
+  const editHotel = { name: GOAL_PURCHASE_ROW_COPY.editButtonLabel("Hotel") };
+
+  it("are offered on an open goal", () => {
+    renderWithExpense();
+    expect(screen.getByRole("button", editHotel)).toBeDefined();
+  });
+
+  it("are not offered on a closed goal", () => {
+    renderWithExpense("2026-03-20");
+    expect(screen.queryByRole("button", editHotel)).toBeNull();
   });
 });
