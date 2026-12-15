@@ -47,17 +47,13 @@ describe("GoalPurchaseForm — cash warning", () => {
   it("stays quiet for a purchase the cash covers, even when the goal needs more", () => {
     renderForm(1000);
     enterAmount("250");
-    expect(
-      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$1,000.00")),
-    ).toBeNull();
+    expect(document.getElementById("purchase-amount-warning")).toBeNull();
   });
 
   it("stays quiet for a purchase of exactly the ledger's cash", () => {
     renderForm(1000);
     enterAmount("1000");
-    expect(
-      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$1,000.00")),
-    ).toBeNull();
+    expect(document.getElementById("purchase-amount-warning")).toBeNull();
   });
 
   it("counts an overspent ledger as having no cash", () => {
@@ -71,15 +67,11 @@ describe("GoalPurchaseForm — cash warning", () => {
   it("stays quiet for a zero amount on an overspent ledger", () => {
     renderForm(-50);
     enterAmount("0");
-    expect(
-      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$0.00")),
-    ).toBeNull();
+    expect(document.getElementById("purchase-amount-warning")).toBeNull();
   });
 
   it("stays quiet before an amount is entered", () => {
     renderForm(0);
-    expect(
-      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$0.00")),
-    ).toBeNull();
+    expect(document.getElementById("purchase-amount-warning")).toBeNull();
   });
 });

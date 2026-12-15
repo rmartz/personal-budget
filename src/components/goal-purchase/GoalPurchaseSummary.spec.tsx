@@ -75,6 +75,20 @@ describe("GoalPurchaseSummary", () => {
     expect(figure(COPY.remainingTargetLabel)).toBe("-$150.00");
   });
 
+  it("marks a negative remaining target in red", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress({ remainingTarget: -150 })}
+        purchases={[]}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.remainingTargetLabel).nextElementSibling?.className,
+    ).toContain("text-destructive");
+  });
+
   it("says when nothing has been spent", () => {
     render(
       <GoalPurchaseSummary

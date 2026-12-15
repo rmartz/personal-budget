@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import type { GoalProgress } from "@/lib/goal-progress";
+import { cn } from "@/lib/utils";
 
 import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
 
@@ -35,7 +36,7 @@ function formatPurchaseDay(day: string): string {
   return purchaseDayFormatter.format(new Date(`${day}T00:00:00Z`));
 }
 
-/** What has been spent on a goal, what is still funded and what is left. */
+/** What has been spent on a goal, what is currently funded and what is left of its target. */
 export function GoalPurchaseSummary({
   ledgerCashBalance,
   progress,
@@ -73,7 +74,12 @@ export function GoalPurchaseSummary({
           {figures.map((figure) => (
             <div key={figure.label} className="flex flex-col gap-0.5">
               <dt className="text-xs text-muted-foreground">{figure.label}</dt>
-              <dd className="font-mono text-lg font-semibold tabular-nums">
+              <dd
+                className={cn(
+                  "font-mono text-lg font-semibold tabular-nums",
+                  figure.value < 0 && "text-destructive",
+                )}
+              >
                 {figure.warning === undefined ? (
                   currencyFormatter.format(figure.value)
                 ) : (

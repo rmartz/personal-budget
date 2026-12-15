@@ -112,9 +112,7 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(
-        screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$5,000.00")),
-      ).toBeNull();
+      expect(document.getElementById("purchase-amount-warning")).toBeNull();
     });
   });
 
@@ -165,9 +163,7 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
 describe("GoalPurchaseView — a partly bought goal", () => {
   it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
     renderPartlySpent(1000);
-    expect(
-      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$1,000.00")),
-    ).toBeNull();
+    expect(document.getElementById("purchase-amount-warning")).toBeNull();
   });
 
   it("pre-fills the form with what is left to spend", () => {

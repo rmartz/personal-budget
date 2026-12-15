@@ -145,6 +145,11 @@ export function LedgerTransactionListView({
                   </td>
                   <td className="px-4 py-3 text-sm">
                     {tx.description}
+                    {tx.notes !== undefined && (
+                      <p className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">
+                        {tx.notes}
+                      </p>
+                    )}
                     {tx.goalLink !== undefined &&
                       (tx.goalLink.goalName !== undefined ? (
                         <Link

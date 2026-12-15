@@ -16,7 +16,11 @@ export function GoalPurchaseWarning({
   ledgerCashBalance,
 }: GoalPurchaseWarningProps) {
   return (
-    <p id={id} className="text-xs text-amber-700 dark:text-amber-400">
+    <p
+      id={id}
+      role="status"
+      className="text-xs text-amber-700 dark:text-amber-400"
+    >
       {GOAL_PURCHASE_WARNING_COPY.message(
         currencyFormatter.format(ledgerCashBalance),
       )}

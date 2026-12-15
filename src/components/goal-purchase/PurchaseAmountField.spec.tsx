@@ -20,7 +20,7 @@ describe("PurchaseAmountField", () => {
     ).toBeDefined();
   });
 
-  it("shows only the validation error when there is one", () => {
+  it("shows the validation error instead of the warning", () => {
     render(
       <PurchaseAmountField
         availableCash={100}
@@ -30,7 +30,9 @@ describe("PurchaseAmountField", () => {
       />,
     );
     expect(
-      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$100.00")),
-    ).toBeNull();
+      screen
+        .getByLabelText(GOAL_PURCHASE_FORM_COPY.amountLabel)
+        .getAttribute("aria-describedby"),
+    ).toBe("purchase-amount-error");
   });
 });
