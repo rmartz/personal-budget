@@ -100,7 +100,7 @@ All paths under `/users/{uid}/` are readable and writable only by the authentica
 
 ## Design Notes
 
-- Whether a breaking change to this schema needs a migration depends on the launch status in the "Firebase Schema Migrations" section of [`AGENTS.md`](../AGENTS.md). Until launch, stored data is ephemeral and the seed profiles in `src/server/test-user/staging-profiles.ts` are updated to the new shape instead. The notes below that say a change needed no migration describe changes that left existing data readable.
+Whether a breaking change to this schema needs a migration depends on the launch status in the "Firebase Schema Migrations" section of [`AGENTS.md`](../AGENTS.md). Until launch, stored data is ephemeral and a breaking change updates the seed profiles in `src/server/test-user/staging-profiles.ts` to the new shape instead.
 
 - `budgetLedgerTransactions` and `budgetLedgerSavingsGoals` are nested under the ledger ID to keep related data co-located and to enable efficient Firebase queries scoped to a single ledger.
 - `annuities`, `creditCards`, `investmentAccounts`, `reconciliationAccounts`, and `reconciliationExpenses` are flat (not nested under another entity) because they are independent domain objects.
