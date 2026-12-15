@@ -73,7 +73,10 @@ export function LedgerSummaryCards({
           {currencyFormatter.format(totalBalance)}
         </p>
         {overspent > 0 && (
-          <p className="mt-2 flex items-start gap-1.5 text-sm text-destructive">
+          <p
+            className="mt-2 flex items-start gap-1.5 text-sm text-destructive"
+            data-testid="overspent-notice"
+          >
             <TriangleAlert
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0"

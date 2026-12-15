@@ -3,17 +3,13 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { currencyFormatter } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 import { LEDGERS_PAGE_COPY } from "./copy";
 import { LedgerListItem } from "./LedgerListItem";
 import { LedgerListMobileItem } from "./LedgerListMobileItem";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 interface LedgerListProps {
   ledgers: Ledger[];

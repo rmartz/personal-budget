@@ -158,7 +158,8 @@ describe("LedgerListItemView", () => {
 
     it("shows the negative cash balance with its sign", () => {
       renderRow(makeLedger({ cashBalance: -42.5, investmentBalance: 0 }));
-      expect(screen.getAllByText("-$42.50").length).toBeGreaterThan(0);
+      const cashCell = within(screen.getByRole("row")).getAllByRole("cell")[1];
+      expect(cashCell?.textContent).toBe("-$42.50");
     });
 
     it("does not label a ledger that is not overspent", () => {
