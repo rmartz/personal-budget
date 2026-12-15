@@ -1,34 +1,33 @@
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
-  balanceCents,
-  groupLedgerDays,
-} from "@/lib/reconciliation/ledger-balance";
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
+import { balanceCents } from "@/lib/reconciliation/ledger-balance";
 
 export interface TransactionWithBalance extends BudgetLedgerTransaction {
-  /**
-   * The ledger's total balance at the end of the day, on the day's last row
-   * only. Balances settle once per day, so there is no balance between two
-   * transactions on the same day.
-   */
-  runningBalance: number | undefined;
+  runningBalance: number;
 }
 
 /**
- * A ledger's transactions in display order, each day's last row carrying the
- * ledger's total balance at the end of that day. Nothing is clamped, so the
- * last row's balance is the ledger's total, overspent or not.
+ * A ledger's transactions in display order (`compareLedgerTransactions`), each
+ * with the ledger's total balance (cash plus invested) just after it. The
+ * total is deposits minus expenses so far, so per-day settlement, which only
+ * decides the cash/invested split, never changes it; a row can show a passing
+ * negative within a day. Nothing is clamped, so the last row's balance is the
+ * ledger's total, overspent or not.
  */
 export function computeRunningBalances(
   transactions: BudgetLedgerTransaction[],
 ): TransactionWithBalance[] {
   let balance = 0;
-  return groupLedgerDays(transactions).flatMap((day) => {
-    balance = balanceCents(balance + day.net);
-    const endOfDay = balance;
-    return day.transactions.map((tx, index) => ({
-      ...tx,
-      runningBalance:
-        index === day.transactions.length - 1 ? endOfDay : undefined,
-    }));
+  return [...transactions].sort(compareLedgerTransactions).map((tx) => {
+    balance = balanceCents(
+      balance +
+        (tx.type === BudgetLedgerTransactionType.Deposit
+          ? tx.amount
+          : -tx.amount),
+    );
+    return { ...tx, runningBalance: balance };
   });
 }

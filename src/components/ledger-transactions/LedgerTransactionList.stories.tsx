@@ -109,8 +109,8 @@ export const Overspent: Story = {
 };
 
 /**
- * An overspend and the deposit that covered it, on one day: balances settle
- * once per day, so only the day's last row shows a balance.
+ * An overspend and the deposit that covered it, on one day: the expense's row
+ * shows the passing negative total.
  */
 export const SameDay: Story = {
   args: {

@@ -65,22 +65,6 @@ describe("LedgerTransactionListView — narrow rows", () => {
     expect(cellsOf(1)[column]?.className).toContain("whitespace-nowrap");
   });
 
-  it("leaves the balance blank on a day's earlier rows", () => {
-    renderList([
-      makeTransaction({ order: "V" }),
-      makeTransaction({
-        id: "-Nb",
-        type: BudgetLedgerTransactionType.Deposit,
-        amount: 2000,
-        order: "l",
-      }),
-    ]);
-    expect([cellsOf(1)[4]?.textContent, cellsOf(2)[4]?.textContent]).toEqual([
-      "",
-      "$500.00",
-    ]);
-  });
-
   it("lets the description wrap", () => {
     renderList([makeTransaction()]);
     expect(cellsOf(1)[2]?.className).not.toContain("whitespace-nowrap");

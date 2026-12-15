@@ -153,13 +153,10 @@ export function LedgerTransactionListView({
                     <td
                       className={cn(
                         "whitespace-nowrap px-4 py-3 text-right font-mono text-sm",
-                        tx.runningBalance !== undefined &&
-                          tx.runningBalance < 0 &&
-                          "text-destructive",
+                        tx.runningBalance < 0 && "text-destructive",
                       )}
                     >
-                      {tx.runningBalance !== undefined &&
-                        formatCurrency(tx.runningBalance)}
+                      {formatCurrency(tx.runningBalance)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1">
