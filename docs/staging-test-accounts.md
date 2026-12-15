@@ -56,6 +56,10 @@ Good to know:
   entered counts, so saving a month with one holding left blank, or with every
   balance at 0, reaches the partial and targets-only states of the current
   allocation.
+- **Date a deposit a day or more after an expense** to see it applied after that
+  expense. Deposits are stored at UTC midnight and expenses at local midnight
+  (#659), so a deposit and an expense both dated "today" can replay deposit first.
+  This matters when checking an overspent ledger's repayment.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
