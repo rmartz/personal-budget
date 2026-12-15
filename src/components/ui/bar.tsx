@@ -3,7 +3,11 @@ import { cn } from "@/lib/utils";
 export interface BarProps {
   value: number;
   className?: string;
-  /** A tick at this percentage, such as a target to compare `value` with. */
+  /**
+   * A tick at this percentage, such as a target to compare `value` with. Its
+   * background-coloured sides keep it visible over the filled bar and the
+   * empty track alike.
+   */
   marker?: number;
   "aria-label"?: string;
 }
@@ -37,7 +41,7 @@ export function Bar({
         <div
           data-testid="bar-marker"
           aria-hidden="true"
-          className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground"
+          className="absolute inset-y-0 box-content w-0.5 -translate-x-1/2 border-x-2 border-background bg-foreground"
           style={{ left: `${clamp(marker)}%` }}
         />
       )}

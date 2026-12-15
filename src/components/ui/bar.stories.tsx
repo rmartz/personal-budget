@@ -17,3 +17,7 @@ export const Default: Story = {
 export const WithMarker: Story = {
   args: { marker: 60, value: 72.5 },
 };
+
+export const MarkerOverEmptyTrack: Story = {
+  args: { marker: 60, value: 35 },
+};
