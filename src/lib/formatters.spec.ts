@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { currencyFormatter } from "./formatters";
+import { currencyFormatter } from "@/lib/formatters";
 
 describe("currencyFormatter — shared USD formatter", () => {
   it("formats a whole dollar amount in en-US USD style", () => {

@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { CompleteGoalDialog } from "@/components/goal-purchase/CompleteGoalDialog";
+import { GOAL_PURCHASE_VIEW_COPY } from "@/components/goal-purchase/copy";
+import type { PurchaseFormData } from "@/components/goal-purchase/GoalPurchaseForm";
+import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import type { PurchaseEntry } from "@/components/goal-purchase/GoalPurchaseSummary";
+import { GoalPurchaseSummary } from "@/components/goal-purchase/GoalPurchaseSummary";
+import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
-import { CompleteGoalDialog } from "./CompleteGoalDialog";
-import { GOAL_PURCHASE_VIEW_COPY } from "./copy";
-import type { PurchaseFormData } from "./GoalPurchaseForm";
-import { GoalPurchaseForm } from "./GoalPurchaseForm";
-import type { PurchaseEntry } from "./GoalPurchaseSummary";
-import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
-import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
 export interface GoalPurchaseViewProps {
   goal: BudgetLedgerSavingsGoal;

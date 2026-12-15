@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { FinalPurchaseField } from "./FinalPurchaseField";
+import { FinalPurchaseField } from "@/components/goal-purchase/FinalPurchaseField";
 
 const meta: Meta<typeof FinalPurchaseField> = {
   title: "GoalPurchase/FinalPurchaseField",

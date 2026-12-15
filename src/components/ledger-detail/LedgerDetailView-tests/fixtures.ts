@@ -1,14 +1,13 @@
 import { screen } from "@testing-library/react";
 import { vi } from "vitest";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { Ledger } from "@/lib/types";
-
-import { LEDGER_DETAIL_COPY } from "../copy";
 
 export function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
   return {

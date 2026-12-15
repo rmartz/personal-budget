@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -12,8 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "./NewSavingsGoalDialog.copy";
 
 export interface NewSavingsGoalDialogViewProps {
   open: boolean;

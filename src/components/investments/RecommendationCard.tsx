@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 
+import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { SetupChange } from "@/lib/reconciliation/investments-summary";
-
-import { RECOMMENDATION_CARD_COPY } from "./copy";
 
 export interface RecommendationCardProps {
   buysTotal: number;

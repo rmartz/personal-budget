@@ -1,9 +1,8 @@
 import { z } from "zod";
 
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { withCashGap } from "@/lib/reconciliation/saved-result";
-
-import { ReconciliationAccountTier } from "./reconciliation-accounts";
 
 /**
  * A month's saved reconciliation: the values entered on /reconcile and, when

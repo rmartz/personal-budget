@@ -1,8 +1,7 @@
 "use client";
 
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { Label } from "@/components/ui/label";
-
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
 
 export interface FinalPurchaseFieldProps {
   /** Whether the purchase is the final one, which closes the goal. */

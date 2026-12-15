@@ -6,6 +6,8 @@ import storybook from "eslint-plugin-storybook";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+import { localPlugin } from "./eslint-rules/index.ts";
+
 // `no-restricted-syntax` selectors that statically enforce prose conventions
 // from CLAUDE.md. ESLint does not merge this rule's array across config
 // objects — the last matching config wins — so the test-file block below must
@@ -68,7 +70,12 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
-    files: ["scripts/**/*.{ts,tsx}", "src/**/*.{ts,tsx}", "*.{ts,tsx}"],
+    files: [
+      "eslint-rules/**/*.ts",
+      "scripts/**/*.{ts,tsx}",
+      "src/**/*.{ts,tsx}",
+      "*.{ts,tsx}",
+    ],
     extends: [
       ...tseslint.configs.strictTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
@@ -100,6 +107,14 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-import-type-side-effects": "error",
       "no-restricted-syntax": ["error", ...noRestrictedSyntax],
+    },
+  },
+  // This repository's own rules (eslint-rules/, registered as `local/*`).
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/no-relative-imports": "error",
     },
   },
   // Test files get the general selectors plus the Vitest test-only conventions.

@@ -2,10 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ReconcileSavedElsewhereView } from "@/components/reconcile/ReconcileSavedElsewhereView";
+import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
 import { dateTimeFormatter } from "@/lib/formatters";
-
-import { ReconcileSavedElsewhereView } from "./ReconcileSavedElsewhereView";
-import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 afterEach(cleanup);
 

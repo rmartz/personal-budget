@@ -4,11 +4,11 @@ import {
   makeInvestmentAccount,
   makeLedgerMonthFigures,
   makeReconciliationResult,
-} from "./fixtures";
+} from "@/lib/reconciliation/fixtures";
 import {
   computeInvestmentsSummary,
   type InvestmentsSummaryInput,
-} from "./investments-summary";
+} from "@/lib/reconciliation/investments-summary";
 
 function summaryOf(overrides: Partial<InvestmentsSummaryInput> = {}) {
   return computeInvestmentsSummary({

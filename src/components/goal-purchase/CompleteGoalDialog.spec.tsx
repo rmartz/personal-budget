@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CompleteGoalDialog } from "./CompleteGoalDialog";
-import { COMPLETE_GOAL_DIALOG_COPY as COPY } from "./copy";
+import { CompleteGoalDialog } from "@/components/goal-purchase/CompleteGoalDialog";
+import { COMPLETE_GOAL_DIALOG_COPY as COPY } from "@/components/goal-purchase/copy";
 
 afterEach(cleanup);
 

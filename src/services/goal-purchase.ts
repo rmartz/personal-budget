@@ -15,13 +15,12 @@ import {
   type FirebaseSavingsGoalPurchase,
   savingsGoalPurchaseToFirebase,
 } from "@/lib/firebase/schema/savings-goals";
-
-import { deleteSavingsGoalAndReorder } from "./savings-goals";
+import { deleteSavingsGoalAndReorder } from "@/services/savings-goals";
 import {
   createTransaction,
   deleteTransaction,
   updateTransaction,
-} from "./transactions";
+} from "@/services/transactions";
 
 export interface PurchaseGoalInput {
   amount: number;

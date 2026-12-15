@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { NewSavingsGoalDialog } from "../NewSavingsGoalDialog";
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "../NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 
 afterEach(cleanup);
 

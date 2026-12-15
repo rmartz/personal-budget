@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { CompleteGoalDialog } from "./CompleteGoalDialog";
+import { CompleteGoalDialog } from "@/components/goal-purchase/CompleteGoalDialog";
 
 const meta: Meta<typeof CompleteGoalDialog> = {
   component: CompleteGoalDialog,

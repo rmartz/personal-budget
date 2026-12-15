@@ -3,10 +3,9 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
+import { ROOT_LAYOUT_COPY } from "@/app/layout.copy";
+import { Providers } from "@/app/providers";
 import { NumberInputScrollGuard } from "@/components/app-shell";
-
-import { ROOT_LAYOUT_COPY } from "./layout.copy";
-import { Providers } from "./providers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

@@ -3,12 +3,11 @@
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
+import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import { Card } from "@/components/ui/card";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "./copy";
-import { GoalProgressBar } from "./GoalProgressBar";
 
 export interface GoalCardProps {
   goal: BudgetLedgerSavingsGoal;

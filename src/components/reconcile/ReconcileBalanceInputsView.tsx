@@ -2,15 +2,14 @@
 
 import { useId } from "react";
 
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
-
-import { RECONCILE_BALANCE_INPUTS_COPY } from "./ReconcileBalanceInputsView.copy";
-import { ReconcileFixedExpenseView } from "./ReconcileFixedExpenseView";
 
 export interface ReconcileBalanceInputsViewProps {
   accounts: ReconciliationAccount[];

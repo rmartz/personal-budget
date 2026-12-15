@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -9,10 +12,6 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "./ReconcileBalanceInputsView.copy";
-import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "./ReconcileFixedExpenseView.copy";
 
 afterEach(cleanup);
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { RecommendationCard } from "./RecommendationCard";
+import { RecommendationCard } from "@/components/investments/RecommendationCard";
 
 const meta: Meta<typeof RecommendationCard> = {
   component: RecommendationCard,

@@ -1,11 +1,10 @@
 "use client";
 
+import { POSTURE_CARD_COPY } from "@/components/investments/copy";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { POSTURE_CARD_COPY } from "./copy";
 
 export interface PostureCardProps {
   /** Why the last choice couldn't be saved. */

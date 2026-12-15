@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
 import {
   makeReconciliation,
   makeReconciliationResult,
   makeSaveReconciliationInput,
-} from "./fixtures";
+} from "@/lib/reconciliation/fixtures";
 import {
   savedMonthStatus,
   type SavedMonthStatusOptions,
-} from "./saved-month-status";
+} from "@/lib/reconciliation/saved-month-status";
 
 const todaysResult = makeReconciliationResult({ recommendedInvestment: 875 });
 

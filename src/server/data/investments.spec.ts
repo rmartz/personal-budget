@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
-vi.mock("./ledger-figures", () => ({
+vi.mock("@/server/data/ledger-figures", () => ({
   listLedgerMonthFigures: vi.fn(),
 }));
 
@@ -21,13 +21,12 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
-
 import {
   getInvestmentsSummary,
   getReconciliationPosture,
   listInvestmentAccounts,
-} from "./investments";
-import { listLedgerMonthFigures } from "./ledger-figures";
+} from "@/server/data/investments";
+import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
 let stored: Record<string, unknown> = {};
 

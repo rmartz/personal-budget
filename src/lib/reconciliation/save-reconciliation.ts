@@ -5,12 +5,11 @@ import type {
   CardBalances,
   Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
-
 import type {
   ReconciliationInputs,
   ReconciliationResult,
-} from "./reconciliation-types";
-import { toCents } from "./to-cents";
+} from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * Input contract for saving a month's reconciliation through the HTTP

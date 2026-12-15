@@ -16,10 +16,12 @@ import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { sameResult } from "@/lib/reconciliation/save-reconciliation";
-
-import { listLedgerMonthFigures } from "./ledger-figures";
-import { getReconciliationSetup } from "./reconciliation-setup";
-import { getReconciliation, listHoldingSnapshots } from "./reconciliations";
+import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { getReconciliationSetup } from "@/server/data/reconciliation-setup";
+import {
+  getReconciliation,
+  listHoldingSnapshots,
+} from "@/server/data/reconciliations";
 
 /**
  * Server-side investments data access over the Firebase Admin SDK, shared by

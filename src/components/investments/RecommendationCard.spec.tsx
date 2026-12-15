@@ -1,11 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { RECOMMENDATION_CARD_COPY } from "./copy";
+import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
 import {
   RecommendationCard,
   type RecommendationCardProps,
-} from "./RecommendationCard";
+} from "@/components/investments/RecommendationCard";
 
 afterEach(cleanup);
 

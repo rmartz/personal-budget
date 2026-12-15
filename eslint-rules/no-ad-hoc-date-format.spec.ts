@@ -1,0 +1,69 @@
+import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
+import { ruleTester } from "./rule-tester.ts";
+
+const declare = "declare const d: Date; declare const s: string;";
+
+ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
+  valid: [
+    `${declare} const y = d.getFullYear() * 12 + d.getMonth();`,
+    `${declare} const later = new Date(d.getTime() + 1000);`,
+    `${declare} const first = new Date(d.getFullYear(), d.getMonth(), 1);`,
+    "const now = new Date();",
+    "const n = 1234; n.toLocaleString();",
+    "const fmt = new Intl.NumberFormat('en-US');",
+    "declare const o: { toISOString(): string }; o.toISOString();",
+  ],
+  invalid: [
+    {
+      code: `${declare} d.toISOString().slice(0, 10);`,
+      errors: [
+        {
+          messageId: "format",
+          data: { datesModule: "@/lib/dates", method: "toISOString" },
+        },
+      ],
+    },
+    {
+      code: `${declare} d.toLocaleDateString("en-US");`,
+      errors: [
+        {
+          messageId: "format",
+          data: { datesModule: "@/lib/dates", method: "toLocaleDateString" },
+        },
+      ],
+    },
+    {
+      code: `${declare} d.toLocaleString();`,
+      errors: [
+        {
+          messageId: "format",
+          data: { datesModule: "@/lib/dates", method: "toLocaleString" },
+        },
+      ],
+    },
+    {
+      code: "const fmt = new Intl.DateTimeFormat('en-US', { month: 'short' });",
+      errors: [{ messageId: "intl" }],
+    },
+    {
+      code: `${declare} new Date(s);`,
+      errors: [{ messageId: "parse" }],
+    },
+    {
+      code: `${declare} new Date(\`\${s}T00:00:00\`);`,
+      errors: [{ messageId: "parse" }],
+    },
+    {
+      code: `${declare} Date.parse(s);`,
+      errors: [{ messageId: "parse" }],
+    },
+    {
+      code: `${declare} const m = String(d.getMonth() + 1).padStart(2, "0");`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      code: `${declare} const key = \`\${d.getUTCFullYear()}-\${d.getUTCMonth()}\`;`,
+      errors: [{ messageId: "parts" }, { messageId: "parts" }],
+    },
+  ],
+});
