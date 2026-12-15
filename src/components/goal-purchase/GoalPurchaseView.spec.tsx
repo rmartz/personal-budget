@@ -77,7 +77,7 @@ describe("GoalPurchaseView — header", () => {
 
 describe("GoalPurchaseView — panels", () => {
   describe("renders the warning panel", () => {
-    it("shows the cash warning when the ledger cannot cover what is left of the target", () => {
+    it("shows the cash warning when the pre-filled purchase exceeds the ledger's cash", () => {
       render(
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 5000 })}
@@ -93,7 +93,7 @@ describe("GoalPurchaseView — panels", () => {
       expect(screen.getByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeDefined();
     });
 
-    it("hides the cash warning when the ledger covers what is left of the target", () => {
+    it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
       render(
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 5000 })}
@@ -153,7 +153,7 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
 }
 
 describe("GoalPurchaseView — a partly bought goal", () => {
-  it("hides the cash warning when the ledger covers what is left to spend", () => {
+  it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
     renderPartlySpent(1000);
     expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();
   });

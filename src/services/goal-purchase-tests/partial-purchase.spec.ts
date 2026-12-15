@@ -99,6 +99,7 @@ describe("purchaseGoal (not the final purchase)", () => {
     expect(capturedUpdater()(storedGoal)?.purchases?.["purchase-new"]).toEqual({
       amount: 640,
       date: "2026-03-09",
+      description: "Airfare",
       transactionId: "txn-new",
     });
   });

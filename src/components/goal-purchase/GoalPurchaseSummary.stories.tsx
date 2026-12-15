@@ -12,6 +12,7 @@ type Story = StoryObj<typeof GoalPurchaseSummary>;
 
 export const NothingSpent: Story = {
   args: {
+    ledgerCashBalance: 10000,
     progress: {
       coveredAmount: 1200,
       fundedAvailable: 1200,
@@ -26,6 +27,7 @@ export const NothingSpent: Story = {
 
 export const PartlySpent: Story = {
   args: {
+    ledgerCashBalance: 10000,
     progress: {
       coveredAmount: 1200,
       fundedAvailable: 474.5,
@@ -35,14 +37,27 @@ export const PartlySpent: Story = {
       spentAmount: 725.5,
     },
     purchases: [
-      { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
-      { id: "p2", amount: 85.5, date: "2026-04-02", transactionId: "t2" },
+      {
+        id: "p1",
+        amount: 640,
+        date: "2026-03-09",
+        description: "Airfare",
+        transactionId: "t1",
+      },
+      {
+        id: "p2",
+        amount: 85.5,
+        date: "2026-04-02",
+        description: "Airport transfer",
+        transactionId: "t2",
+      },
     ],
   },
 };
 
 export const SpentBeyondFunding: Story = {
   args: {
+    ledgerCashBalance: 10000,
     progress: {
       coveredAmount: 900,
       fundedAvailable: 0,
@@ -53,6 +68,29 @@ export const SpentBeyondFunding: Story = {
     },
     purchases: [
       { id: "p1", amount: 900, date: "2026-03-09", transactionId: "t1" },
+    ],
+  },
+};
+
+export const FundedBeyondCash: Story = {
+  args: {
+    ledgerCashBalance: 200,
+    progress: {
+      coveredAmount: 1200,
+      fundedAvailable: 474.5,
+      isFullyFunded: false,
+      leftToFund: 1800,
+      leftToSpend: 0,
+      spentAmount: 725.5,
+    },
+    purchases: [
+      {
+        id: "p1",
+        amount: 725.5,
+        date: "2026-03-09",
+        description: "Airfare",
+        transactionId: "t1",
+      },
     ],
   },
 };

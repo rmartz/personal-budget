@@ -1,29 +1,25 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Target, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
-import {
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogRoot,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter, dateFormatter } from "@/lib/formatters";
+import type { TransactionGoalLink } from "@/lib/goal-purchase-links";
 import { cn } from "@/lib/utils";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
+import { DeleteTransactionDialog } from "./DeleteTransactionDialog";
 import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
+  /** The goal each expense recorded as a goal purchase belongs to. */
+  goalLinks?: Partial<Record<string, TransactionGoalLink>>;
   ledgerName: string;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
@@ -34,6 +30,7 @@ export interface LedgerTransactionListViewProps {
 }
 
 export function LedgerTransactionListView({
+  goalLinks = {},
   ledgerName,
   transactions,
   isLoading,
@@ -46,7 +43,10 @@ export function LedgerTransactionListView({
     undefined,
   );
 
-  const transactionsWithBalance = computeRunningBalances(transactions);
+  const rows = computeRunningBalances(transactions).map((tx) => ({
+    ...tx,
+    goalLink: goalLinks[tx.id],
+  }));
 
   function handleDeleteClick(id: string) {
     setPendingDeleteId(id);
@@ -128,7 +128,7 @@ export function LedgerTransactionListView({
               </tr>
             </thead>
             <tbody>
-              {transactionsWithBalance.map((tx) => (
+              {rows.map((tx) => (
                 <tr key={tx.id} className="border-b last:border-b-0">
                   <td className="px-4 py-3 text-sm text-muted-foreground">
                     {dateFormatter.format(tx.date)}
@@ -138,7 +138,20 @@ export function LedgerTransactionListView({
                       ? LEDGER_TRANSACTION_LIST_COPY.typeDeposit
                       : LEDGER_TRANSACTION_LIST_COPY.typeExpense}
                   </td>
-                  <td className="px-4 py-3 text-sm">{tx.description}</td>
+                  <td className="px-4 py-3 text-sm">
+                    {tx.description}
+                    {tx.goalLink !== undefined && (
+                      <Link
+                        href={`/goals/${tx.goalLink.goalId}/purchase`}
+                        className="mt-0.5 flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
+                      >
+                        <Target aria-hidden="true" className="size-3" />
+                        {LEDGER_TRANSACTION_LIST_COPY.goalLinkLabel(
+                          tx.goalLink.goalName,
+                        )}
+                      </Link>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-right font-mono text-sm">
                     {tx.type === BudgetLedgerTransactionType.Expense && "−"}
                     {currencyFormatter.format(tx.amount)}
@@ -187,30 +200,16 @@ export function LedgerTransactionListView({
         </Card>
       )}
 
-      <AlertDialogRoot
+      <DeleteTransactionDialog
+        goalName={
+          pendingDeleteId === undefined
+            ? undefined
+            : goalLinks[pendingDeleteId]?.goalName
+        }
         open={pendingDeleteId !== undefined}
+        onConfirm={handleDeleteConfirm}
         onOpenChange={handleDialogOpenChange}
-      >
-        <AlertDialogPortal>
-          <AlertDialogBackdrop />
-          <AlertDialogPopup>
-            <AlertDialogTitle>
-              {LEDGER_TRANSACTION_LIST_COPY.deleteConfirmTitle}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {LEDGER_TRANSACTION_LIST_COPY.deleteConfirmDescription}
-            </AlertDialogDescription>
-            <div className="mt-6 flex justify-end gap-3">
-              <AlertDialogClose>
-                {LEDGER_TRANSACTION_LIST_COPY.deleteCancelButton}
-              </AlertDialogClose>
-              <Button variant="destructive" onClick={handleDeleteConfirm}>
-                {LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton}
-              </Button>
-            </div>
-          </AlertDialogPopup>
-        </AlertDialogPortal>
-      </AlertDialogRoot>
+      />
     </div>
   );
 }

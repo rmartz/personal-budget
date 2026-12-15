@@ -12,7 +12,6 @@ import { GOAL_PURCHASE_VIEW_COPY } from "./copy";
 import type { PurchaseFormData } from "./GoalPurchaseForm";
 import { GoalPurchaseForm } from "./GoalPurchaseForm";
 import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
-import { GoalPurchaseWarning } from "./GoalPurchaseWarning";
 import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
 export interface GoalPurchaseViewProps {
@@ -41,7 +40,6 @@ export function GoalPurchaseView({
   // Keyed on this rather than the goal's purchases, which change before the
   // save is confirmed.
   const [formKey, setFormKey] = useState(0);
-  const hasInsufficientCash = progress.leftToSpend > ledgerCashBalance;
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,12 +64,17 @@ export function GoalPurchaseView({
         </div>
       </div>
 
-      <GoalPurchaseSummary progress={progress} purchases={goal.purchases} />
+      <GoalPurchaseSummary
+        ledgerCashBalance={ledgerCashBalance}
+        progress={progress}
+        purchases={goal.purchases}
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <GoalPurchaseForm
           key={formKey}
           defaultAmount={progress.leftToSpend}
+          ledgerCashBalance={ledgerCashBalance}
           ledgerName={ledgerName}
           startBlank={formKey > 0}
           onSubmit={async (data) => {
@@ -80,15 +83,12 @@ export function GoalPurchaseView({
           }}
         />
 
-        <div className="flex flex-col gap-4">
-          {hasInsufficientCash && <GoalPurchaseWarning />}
-          <GoalSiblingProjections
-            monthlyAllocation={monthlyAllocation}
-            purchasedGoal={goal}
-            referenceDate={referenceDate}
-            siblingGoals={siblingGoals}
-          />
-        </div>
+        <GoalSiblingProjections
+          monthlyAllocation={monthlyAllocation}
+          purchasedGoal={goal}
+          referenceDate={referenceDate}
+          siblingGoals={siblingGoals}
+        />
       </div>
     </div>
   );

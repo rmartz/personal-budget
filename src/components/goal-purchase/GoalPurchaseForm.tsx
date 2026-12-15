@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { GOAL_PURCHASE_FORM_COPY } from "./copy";
+import { FinalPurchaseField } from "./FinalPurchaseField";
+import { GoalPurchaseWarning } from "./GoalPurchaseWarning";
 
 export interface PurchaseFormData {
   amount: number;
@@ -23,6 +25,8 @@ export interface GoalPurchaseFormProps {
    * the amount at which the purchase is taken as the final one.
    */
   defaultAmount: number;
+  /** The ledger's cash, to warn when the purchase would take more. */
+  ledgerCashBalance: number;
   ledgerName: string;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
   /**
@@ -41,6 +45,7 @@ function localDateString(d: Date): string {
 
 export function GoalPurchaseForm({
   defaultAmount,
+  ledgerCashBalance,
   ledgerName,
   onSubmit,
   startBlank = false,
@@ -62,6 +67,7 @@ export function GoalPurchaseForm({
   const isFinalPurchase =
     finalPurchaseChoice ??
     (defaultAmount > 0 && parseFloat(amountStr) >= defaultAmount);
+  const exceedsCash = parseFloat(amountStr) > ledgerCashBalance;
 
   async function handleSubmit() {
     if (isSubmitting) return;
@@ -190,28 +196,10 @@ export function GoalPurchaseForm({
         />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <input
-            id="purchase-final"
-            type="checkbox"
-            checked={isFinalPurchase}
-            aria-describedby="purchase-final-hint"
-            className="size-4 accent-primary"
-            onChange={(e) => {
-              setFinalPurchaseChoice(e.target.checked);
-            }}
-          />
-          <Label htmlFor="purchase-final">
-            {GOAL_PURCHASE_FORM_COPY.finalPurchaseLabel}
-          </Label>
-        </div>
-        <p id="purchase-final-hint" className="text-xs text-muted-foreground">
-          {isFinalPurchase
-            ? GOAL_PURCHASE_FORM_COPY.finalPurchaseHint
-            : GOAL_PURCHASE_FORM_COPY.partialPurchaseHint}
-        </p>
-      </div>
+      <FinalPurchaseField
+        checked={isFinalPurchase}
+        onCheckedChange={setFinalPurchaseChoice}
+      />
 
       <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
         <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
@@ -221,6 +209,10 @@ export function GoalPurchaseForm({
           )}
         </span>
       </div>
+
+      {exceedsCash && (
+        <GoalPurchaseWarning ledgerCashBalance={ledgerCashBalance} />
+      )}
 
       {submitError !== undefined && (
         <p role="alert" className="text-sm text-destructive">

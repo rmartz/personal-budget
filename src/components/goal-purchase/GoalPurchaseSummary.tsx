@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
@@ -8,6 +9,8 @@ import type { GoalProgress } from "@/lib/goal-progress";
 import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
 
 export interface GoalPurchaseSummaryProps {
+  /** The ledger's cash, to flag a still-funded amount that exceeds it. */
+  ledgerCashBalance: number;
   progress: GoalProgress;
   purchases: SavingsGoalPurchase[];
 }
@@ -26,27 +29,52 @@ function formatPurchaseDay(day: string): string {
 
 /** What has been spent on a goal, what is still funded and what is left. */
 export function GoalPurchaseSummary({
+  ledgerCashBalance,
   progress,
   purchases,
 }: GoalPurchaseSummaryProps) {
-  const figures = [
-    { label: COPY.spentLabel, value: progress.spentAmount },
-    { label: COPY.fundedLabel, value: progress.fundedAvailable },
-    { label: COPY.leftToFundLabel, value: progress.leftToFund },
-  ];
+  const isFundedBeyondCash = progress.fundedAvailable > ledgerCashBalance;
+  const spent = currencyFormatter.format(progress.spentAmount);
+  const funded = currencyFormatter.format(progress.fundedAvailable);
+  const leftToFund = currencyFormatter.format(progress.leftToFund);
 
   return (
     <Card>
       <CardContent className="pt-6">
         <dl className="grid grid-cols-3 gap-4">
-          {figures.map((figure) => (
-            <div key={figure.label} className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground">{figure.label}</dt>
-              <dd className="font-mono text-lg font-semibold tabular-nums">
-                {currencyFormatter.format(figure.value)}
-              </dd>
-            </div>
-          ))}
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-xs text-muted-foreground">{COPY.spentLabel}</dt>
+            <dd className="font-mono text-lg font-semibold tabular-nums">
+              {spent}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-xs text-muted-foreground">
+              {COPY.fundedLabel}
+            </dt>
+            <dd className="font-mono text-lg font-semibold tabular-nums">
+              {isFundedBeyondCash ? (
+                <InfoTooltip
+                  className="text-amber-700 dark:text-amber-400"
+                  label={COPY.fundedBeyondCash(
+                    currencyFormatter.format(ledgerCashBalance),
+                  )}
+                >
+                  {funded}
+                </InfoTooltip>
+              ) : (
+                funded
+              )}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-xs text-muted-foreground">
+              {COPY.leftToFundLabel}
+            </dt>
+            <dd className="font-mono text-lg font-semibold tabular-nums">
+              {leftToFund}
+            </dd>
+          </div>
         </dl>
       </CardContent>
       <CardHeader className="pb-2">
@@ -64,14 +92,19 @@ export function GoalPurchaseSummary({
             {purchases.map((purchase) => (
               <li
                 key={purchase.id}
-                className="flex items-center justify-between border-t px-4 py-2 text-sm"
+                className="flex items-center justify-between gap-4 border-t px-4 py-2 text-sm"
               >
-                <span className="text-muted-foreground">
-                  {purchase.transactionId === undefined
-                    ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
-                    : formatPurchaseDay(purchase.date)}
+                <span className="flex min-w-0 items-baseline gap-3">
+                  <span className="shrink-0 text-muted-foreground">
+                    {purchase.transactionId === undefined
+                      ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
+                      : formatPurchaseDay(purchase.date)}
+                  </span>
+                  {purchase.description !== undefined && (
+                    <span className="truncate">{purchase.description}</span>
+                  )}
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="shrink-0 font-mono tabular-nums">
                   {currencyFormatter.format(purchase.amount)}
                 </span>
               </li>

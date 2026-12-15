@@ -13,6 +13,7 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the amount label", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -28,6 +29,7 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the date label", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -41,6 +43,7 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the note label", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -54,6 +57,7 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the ledger name in the expense note", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Travel Fund"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -67,6 +71,7 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the formatted default amount in the expense note", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Travel Fund"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -78,6 +83,7 @@ describe("GoalPurchaseForm — fields", () => {
     it("updates the expense note preview when the user edits the amount", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Travel Fund"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -97,6 +103,7 @@ describe("GoalPurchaseForm — actions", () => {
     it("renders a Cancel link pointing to /goals", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -114,6 +121,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -133,6 +141,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -159,6 +168,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -181,6 +191,7 @@ describe("GoalPurchaseForm — actions", () => {
     it("shows an amount error when amount is cleared and submit is clicked", async () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={vi.fn()}
@@ -206,6 +217,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -232,6 +244,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -255,6 +268,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockRejectedValue(new Error("network error"));
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -279,6 +293,7 @@ describe("GoalPurchaseForm — actions", () => {
         .mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}
@@ -309,6 +324,7 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockReturnValue(deferred);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
           defaultAmount={5000}
           onSubmit={onSubmit}

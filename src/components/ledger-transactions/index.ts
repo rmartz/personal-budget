@@ -4,6 +4,8 @@ export type {
 } from "./AddExpenseDialog";
 export { AddExpenseDialog } from "./AddExpenseDialog";
 export { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
+export type { DeleteTransactionDialogProps } from "./DeleteTransactionDialog";
+export { DeleteTransactionDialog } from "./DeleteTransactionDialog";
 export type {
   EditTransactionDialogProps,
   EditTransactionDialogViewProps,

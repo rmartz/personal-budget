@@ -94,3 +94,36 @@ export const Overspent: Story = {
     ],
   },
 };
+
+export const WithGoalPurchase: Story = {
+  args: {
+    isLoading: false,
+    goalLinks: { "tx-2": { goalId: "vacation", goalName: "Vacation" } },
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: new Date("2024-01-01T00:00:00.000Z"),
+        amount: 2500,
+        description: "January paycheck",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: new Date("2024-01-05T00:00:00.000Z"),
+        amount: 400,
+        description: "Airfare",
+      },
+      {
+        id: "tx-3",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: new Date("2024-01-10T00:00:00.000Z"),
+        amount: 120.5,
+        description: "Grocery run",
+      },
+    ],
+  },
+};

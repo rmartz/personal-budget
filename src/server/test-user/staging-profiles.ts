@@ -97,6 +97,7 @@ export function buildProfiles() {
               airfare: {
                 amount: 400,
                 date: "2026-03-09",
+                description: "Airfare",
                 transactionId: "tx-2",
               },
             },

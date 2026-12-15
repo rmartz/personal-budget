@@ -12,6 +12,8 @@ export const GOAL_PURCHASE_VIEW_COPY = {
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
   emptyPurchases: "Nothing spent on this goal yet.",
+  fundedBeyondCash: (cash: string) =>
+    `More than the ledger's ${cash} in cash. The rest is invested, so spending all of it now would leave the ledger overspent until a deposit repays it.`,
   fundedLabel: "Still funded",
   leftToFundLabel: "Left to fund",
   purchasesTitle: "Purchases so far",
@@ -50,9 +52,9 @@ export const GOAL_PURCHASE_FORM_COPY = {
 } as const;
 
 export const GOAL_PURCHASE_WARNING_COPY = {
-  description:
-    "This ledger does not have enough cash for what is left of this goal. A purchase beyond its cash comes from its investments, and whatever they can't cover leaves the ledger overspent until a deposit repays it.",
-  title: "Not enough cash to finish this goal",
+  description: (cash: string) =>
+    `This ledger has ${cash} in cash. The rest of this purchase comes from its investments, and whatever they can't cover leaves the ledger overspent until a deposit repays it.`,
+  title: "Not enough cash for this purchase",
 } as const;
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {

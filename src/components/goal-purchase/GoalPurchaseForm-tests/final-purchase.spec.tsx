@@ -9,6 +9,7 @@ afterEach(cleanup);
 function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
   render(
     <GoalPurchaseForm
+      ledgerCashBalance={10000}
       ledgerName="Travel"
       defaultAmount={640}
       onSubmit={onSubmit}
@@ -92,6 +93,7 @@ describe("GoalPurchaseForm — default amount", () => {
   it("leaves the amount empty when nothing is left to spend", () => {
     render(
       <GoalPurchaseForm
+        ledgerCashBalance={10000}
         ledgerName="Travel"
         defaultAmount={0}
         onSubmit={vi.fn()}
@@ -105,6 +107,7 @@ describe("GoalPurchaseForm — default amount", () => {
   it("leaves the amount empty when asked to start blank", () => {
     render(
       <GoalPurchaseForm
+        ledgerCashBalance={10000}
         ledgerName="Travel"
         defaultAmount={640}
         startBlank
@@ -119,6 +122,7 @@ describe("GoalPurchaseForm — default amount", () => {
   it("leaves the goal open when asked to start blank", () => {
     render(
       <GoalPurchaseForm
+        ledgerCashBalance={10000}
         ledgerName="Travel"
         defaultAmount={640}
         startBlank
@@ -131,6 +135,7 @@ describe("GoalPurchaseForm — default amount", () => {
   it("ticks the final purchase when a blank form is given what is left", () => {
     render(
       <GoalPurchaseForm
+        ledgerCashBalance={10000}
         ledgerName="Travel"
         defaultAmount={640}
         startBlank
