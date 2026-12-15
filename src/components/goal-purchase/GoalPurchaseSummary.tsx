@@ -8,12 +8,18 @@ import type { GoalProgress } from "@/lib/goal-progress";
 
 import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
 
+/** What a purchase's ledger expense says about it. */
+export interface PurchaseEntry {
+  description: string;
+  notes?: string;
+}
+
 export interface GoalPurchaseSummaryProps {
   /** The ledger's cash, to flag a still-funded amount that exceeds it. */
   ledgerCashBalance: number;
   progress: GoalProgress;
-  /** Each linked expense's description, keyed by transaction id. */
-  purchaseNotes: Partial<Record<string, string>>;
+  /** Each linked expense's summary and notes, keyed by transaction id. */
+  purchaseEntries: Partial<Record<string, PurchaseEntry>>;
   purchases: SavingsGoalPurchase[];
 }
 
@@ -33,7 +39,7 @@ function formatPurchaseDay(day: string): string {
 export function GoalPurchaseSummary({
   ledgerCashBalance,
   progress,
-  purchaseNotes,
+  purchaseEntries,
   purchases,
 }: GoalPurchaseSummaryProps) {
   // An overspent ledger has no cash to spend, not a negative amount of it.
@@ -49,14 +55,15 @@ export function GoalPurchaseSummary({
           ? COPY.fundedBeyondCash(currencyFormatter.format(availableCash))
           : undefined,
     },
-    { label: COPY.leftToFundLabel, value: progress.leftToFund },
+    // Negative once more has been spent than the target.
+    { label: COPY.remainingTargetLabel, value: progress.remainingTarget },
   ];
   const rows = purchases.map((purchase) => ({
     ...purchase,
-    note:
+    entry:
       purchase.transactionId === undefined
         ? undefined
-        : purchaseNotes[purchase.transactionId],
+        : purchaseEntries[purchase.transactionId],
   }));
 
   return (
@@ -97,18 +104,25 @@ export function GoalPurchaseSummary({
             {rows.map((purchase) => (
               <li
                 key={purchase.id}
-                className="flex items-center justify-between gap-4 border-t px-4 py-2 text-sm"
+                className="flex items-start justify-between gap-4 border-t px-4 py-2 text-sm"
               >
-                <span className="flex min-w-0 items-baseline gap-3">
-                  <span className="shrink-0 text-muted-foreground">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  {purchase.entry !== undefined && (
+                    <span className="truncate font-medium">
+                      {purchase.entry.description}
+                    </span>
+                  )}
+                  <span className="text-xs text-muted-foreground">
                     {purchase.transactionId === undefined
                       ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
                       : formatPurchaseDay(purchase.date)}
                   </span>
-                  {purchase.note !== undefined && (
-                    <span className="truncate">{purchase.note}</span>
+                  {purchase.entry?.notes !== undefined && (
+                    <p className="whitespace-pre-line text-xs text-muted-foreground">
+                      {purchase.entry.notes}
+                    </p>
                   )}
-                </span>
+                </div>
                 <span className="shrink-0 font-mono tabular-nums">
                   {currencyFormatter.format(purchase.amount)}
                 </span>

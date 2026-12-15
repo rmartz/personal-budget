@@ -7,13 +7,17 @@ import { GoalPurchaseWarning } from "./GoalPurchaseWarning";
 afterEach(cleanup);
 
 describe("GoalPurchaseWarning", () => {
-  it("says there is not enough cash for the purchase", () => {
+  it("says there is not enough cash and how much the ledger has", () => {
     render(<GoalPurchaseWarning ledgerCashBalance={1100} />);
-    expect(screen.getByText(COPY.title)).toBeDefined();
+    expect(screen.getByText(COPY.message("$1,100.00"))).toBeDefined();
   });
 
-  it("says how much cash the ledger has", () => {
-    render(<GoalPurchaseWarning ledgerCashBalance={1100} />);
-    expect(screen.getByText(COPY.description("$1,100.00"))).toBeDefined();
+  it("takes the id the amount input points at", () => {
+    render(
+      <GoalPurchaseWarning id="amount-warning" ledgerCashBalance={1100} />,
+    );
+    expect(screen.getByText(COPY.message("$1,100.00")).id).toBe(
+      "amount-warning",
+    );
   });
 });

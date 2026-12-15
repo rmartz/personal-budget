@@ -39,7 +39,7 @@ describe("GoalPurchaseView — header", () => {
           goal={makeGoal({ name: "New Laptop" })}
           ledgerCashBalance={10000}
           ledgerName="Tech Fund"
-          purchaseNotes={{}}
+          purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -60,7 +60,7 @@ describe("GoalPurchaseView — header", () => {
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerCashBalance={20000}
           ledgerName="Primary"
-          purchaseNotes={{}}
+          purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -85,7 +85,7 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
           ledgerName="Primary"
-          purchaseNotes={{}}
+          purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -93,7 +93,9 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.getByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeDefined();
+      expect(
+        screen.getByText(GOAL_PURCHASE_WARNING_COPY.message("$0.00")),
+      ).toBeDefined();
     });
 
     it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
@@ -102,7 +104,7 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
           ledgerName="Primary"
-          purchaseNotes={{}}
+          purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -110,7 +112,9 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();
+      expect(
+        screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$5,000.00")),
+      ).toBeNull();
     });
   });
 
@@ -121,7 +125,7 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
-          purchaseNotes={{}}
+          purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
@@ -148,7 +152,7 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
       ledgerName="Travel"
-      purchaseNotes={{}}
+      purchaseEntries={{}}
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
@@ -161,7 +165,9 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
 describe("GoalPurchaseView — a partly bought goal", () => {
   it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
     renderPartlySpent(1000);
-    expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();
+    expect(
+      screen.queryByText(GOAL_PURCHASE_WARNING_COPY.message("$1,000.00")),
+    ).toBeNull();
   });
 
   it("pre-fills the form with what is left to spend", () => {
@@ -198,7 +204,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
@@ -227,7 +233,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}

@@ -11,6 +11,7 @@ import { CompleteGoalDialog } from "./CompleteGoalDialog";
 import { GOAL_PURCHASE_VIEW_COPY } from "./copy";
 import type { PurchaseFormData } from "./GoalPurchaseForm";
 import { GoalPurchaseForm } from "./GoalPurchaseForm";
+import type { PurchaseEntry } from "./GoalPurchaseSummary";
 import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
 import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
@@ -19,8 +20,8 @@ export interface GoalPurchaseViewProps {
   ledgerCashBalance: number;
   ledgerName: string;
   monthlyAllocation: number;
-  /** Each linked expense's description, keyed by transaction id. */
-  purchaseNotes: Partial<Record<string, string>>;
+  /** Each linked expense's summary and notes, keyed by transaction id. */
+  purchaseEntries: Partial<Record<string, PurchaseEntry>>;
   referenceDate: Date;
   siblingGoals: BudgetLedgerSavingsGoal[];
   onComplete: () => Promise<void> | void;
@@ -32,7 +33,7 @@ export function GoalPurchaseView({
   ledgerCashBalance,
   ledgerName,
   monthlyAllocation,
-  purchaseNotes,
+  purchaseEntries,
   referenceDate,
   siblingGoals,
   onComplete,
@@ -70,7 +71,7 @@ export function GoalPurchaseView({
       <GoalPurchaseSummary
         ledgerCashBalance={ledgerCashBalance}
         progress={progress}
-        purchaseNotes={purchaseNotes}
+        purchaseEntries={purchaseEntries}
         purchases={goal.purchases}
       />
 

@@ -124,6 +124,36 @@ describe("purchaseGoal (not the final purchase)", () => {
     });
   });
 
+  it("writes trimmed notes on the expense", async () => {
+    vi.mocked(runTransaction).mockResolvedValue(committed(true));
+
+    await purchaseGoal("uid-1", makeGoal(), {
+      amount: 640,
+      date: new Date(2026, 2, 9),
+      description: "Airfare",
+      isFinalPurchase: false,
+      notes: "  Booking ref QX4T7B  ",
+    });
+
+    const payload = vi.mocked(set).mock.calls[0]?.[1] as { notes?: string };
+    expect(payload.notes).toBe("Booking ref QX4T7B");
+  });
+
+  it("leaves blank notes off the expense", async () => {
+    vi.mocked(runTransaction).mockResolvedValue(committed(true));
+
+    await purchaseGoal("uid-1", makeGoal(), {
+      amount: 640,
+      date: new Date(2026, 2, 9),
+      description: "Airfare",
+      isFinalPurchase: false,
+      notes: "   ",
+    });
+
+    const payload = vi.mocked(set).mock.calls[0]?.[1] as object;
+    expect("notes" in payload).toBe(false);
+  });
+
   it("names the goal on the expense", async () => {
     vi.mocked(runTransaction).mockResolvedValue(committed(true));
 

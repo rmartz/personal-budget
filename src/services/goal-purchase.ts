@@ -26,7 +26,10 @@ import {
 export interface PurchaseGoalInput {
   amount: number;
   date: Date;
+  /** A short label for the expense; the goal's name when blank. */
   description: string;
+  /** Longer detail for the expense, left off when blank. */
+  notes?: string;
   /** Close the goal with this purchase instead of keeping it open. */
   isFinalPurchase: boolean;
 }
@@ -107,6 +110,9 @@ export async function purchaseGoal(
     amount: data.amount,
     description,
     goalId: goal.id,
+    ...(data.notes !== undefined && data.notes.trim() !== ""
+      ? { notes: data.notes.trim() }
+      : {}),
   });
   try {
     if (data.isFinalPurchase) {

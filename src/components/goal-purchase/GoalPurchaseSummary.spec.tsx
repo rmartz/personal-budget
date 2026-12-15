@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { GoalProgress } from "@/lib/goal-progress";
 
 import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
+import type { PurchaseEntry } from "./GoalPurchaseSummary";
 import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
 
 afterEach(cleanup);
@@ -14,7 +15,8 @@ function makeProgress(overrides: Partial<GoalProgress> = {}): GoalProgress {
     fundedAvailable: 474.5,
     isFullyFunded: false,
     leftToFund: 1800,
-    leftToSpend: 0,
+    leftToSpend: 2274.5,
+    remainingTarget: 2274.5,
     spentAmount: 725.5,
     ...overrides,
   };
@@ -29,7 +31,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -37,11 +39,11 @@ describe("GoalPurchaseSummary", () => {
     expect(figure(COPY.spentLabel)).toBe("$725.50");
   });
 
-  it("shows what is still funded", () => {
+  it("shows what is currently funded", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -49,23 +51,35 @@ describe("GoalPurchaseSummary", () => {
     expect(figure(COPY.fundedLabel)).toBe("$474.50");
   });
 
-  it("shows what is left to fund", () => {
+  it("shows what is left of the target after spending", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
     );
-    expect(figure(COPY.leftToFundLabel)).toBe("$1,800.00");
+    expect(figure(COPY.remainingTargetLabel)).toBe("$2,274.50");
+  });
+
+  it("shows a negative remaining target once spending passes it", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress({ remainingTarget: -150 })}
+        purchases={[]}
+      />,
+    );
+    expect(figure(COPY.remainingTargetLabel)).toBe("-$150.00");
   });
 
   it("says when nothing has been spent", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress()}
         purchases={[]}
       />,
@@ -77,7 +91,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress()}
         purchases={[
           { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
@@ -91,7 +105,7 @@ describe("GoalPurchaseSummary", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress()}
         purchases={[{ id: "p1", amount: 640, date: "2026-03-09" }]}
       />,
@@ -102,19 +116,28 @@ describe("GoalPurchaseSummary", () => {
   });
 });
 
-describe("GoalPurchaseSummary — purchase notes", () => {
-  it("shows the note of each purchase's ledger expense", () => {
+describe("GoalPurchaseSummary — purchase summaries and notes", () => {
+  function renderWithEntry(entry: PurchaseEntry) {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
-        purchaseNotes={{ t1: "Airfare" }}
+        purchaseEntries={{ t1: entry }}
         progress={makeProgress()}
         purchases={[
           { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
         ]}
       />,
     );
+  }
+
+  it("titles each purchase with its ledger expense's summary", () => {
+    renderWithEntry({ description: "Airfare" });
     expect(screen.getByText("Airfare")).toBeDefined();
+  });
+
+  it("shows the expense's notes under the title", () => {
+    renderWithEntry({ description: "Airfare", notes: "Booking ref QX4T7B" });
+    expect(screen.getByText("Booking ref QX4T7B")).toBeDefined();
   });
 });
 
@@ -123,7 +146,7 @@ describe("GoalPurchaseSummary — still funded beyond the ledger's cash", () => 
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={ledgerCashBalance}
-        purchaseNotes={{}}
+        purchaseEntries={{}}
         progress={makeProgress({ fundedAvailable: 474.5 })}
         purchases={[]}
       />,

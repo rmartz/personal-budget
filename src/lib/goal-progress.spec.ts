@@ -79,3 +79,25 @@ describe("computeGoalProgress", () => {
     expect(progress.isFullyFunded).toBe(false);
   });
 });
+
+describe("computeGoalProgress remaining target", () => {
+  it("is the target less what was spent", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      purchases: [makePurchase(700)],
+    });
+
+    expect(progress.remainingTarget).toBe(2300);
+  });
+
+  it("goes negative once spending passes the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 3000,
+      purchases: [makePurchase(3150.4)],
+    });
+
+    expect(progress.remainingTarget).toBe(-150.4);
+  });
+});

@@ -39,20 +39,6 @@ describe("GoalPurchaseForm — fields", () => {
     });
   });
 
-  describe("renders the note field", () => {
-    it("shows the note label", () => {
-      render(
-        <GoalPurchaseForm
-          ledgerCashBalance={10000}
-          ledgerName="Primary"
-          defaultAmount={5000}
-          onSubmit={vi.fn()}
-        />,
-      );
-      expect(screen.getByText(GOAL_PURCHASE_FORM_COPY.noteLabel)).toBeDefined();
-    });
-  });
-
   describe("renders the expense note", () => {
     it("shows the ledger name in the expense note", () => {
       render(
@@ -224,7 +210,7 @@ describe("GoalPurchaseForm — actions", () => {
         />,
       );
       fireEvent.change(
-        screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.noteLabel),
+        screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.summaryLabel),
         { target: { value: "Studio Display refurb" } },
       );
       fireEvent.click(

@@ -107,3 +107,37 @@ describe("budget ledger transaction goalId", () => {
     expect(result.goalId).toBe("vacation");
   });
 });
+
+describe("budget ledger transaction notes", () => {
+  it("stores the notes of an expense", () => {
+    const result = budgetLedgerTransactionToFirebase({
+      type: BudgetLedgerTransactionType.Expense,
+      date: new Date("2026-03-09T12:00:00.000Z"),
+      amount: 400,
+      description: "Airfare",
+      notes: "Booking ref QX4T7B",
+    });
+    expect(result.notes).toBe("Booking ref QX4T7B");
+  });
+
+  it("omits notes for an expense without them", () => {
+    const result = budgetLedgerTransactionToFirebase({
+      type: BudgetLedgerTransactionType.Expense,
+      date: new Date("2026-03-09T12:00:00.000Z"),
+      amount: 40,
+      description: "Groceries",
+    });
+    expect("notes" in result).toBe(false);
+  });
+
+  it("reads the notes of an expense", () => {
+    const result = firebaseToBudgetLedgerTransaction("tx-2", "ledger-1", {
+      type: "expense",
+      date: "2026-03-09T12:00:00.000Z",
+      amount: 400,
+      description: "Airfare",
+      notes: "Booking ref QX4T7B",
+    });
+    expect(result.notes).toBe("Booking ref QX4T7B");
+  });
+});

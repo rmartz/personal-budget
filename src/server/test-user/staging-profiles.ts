@@ -55,6 +55,7 @@ export function buildProfiles() {
             amount: 400,
             description: "Airfare",
             goalId: "vacation",
+            notes: "Lisbon, return. Booking ref QX4T7B",
           },
         },
         "long-term": {

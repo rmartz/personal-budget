@@ -10,6 +10,8 @@ export interface GoalProgress {
   leftToFund: number;
   /** What is left of the target to spend. */
   leftToSpend: number;
+  /** The target less what was spent; negative once spending passes it. */
+  remainingTarget: number;
   /** Total of the goal's purchases. */
   spentAmount: number;
 }
@@ -45,6 +47,7 @@ export function computeGoalProgress(
     isFullyFunded: goal.targetAmount > 0 && coveredAmount >= goal.targetAmount,
     leftToFund: Math.max(0, roundCents(goal.targetAmount - coveredAmount)),
     leftToSpend: Math.max(0, roundCents(goal.targetAmount - spentAmount)),
+    remainingTarget: roundCents(goal.targetAmount - spentAmount),
     spentAmount,
   };
 }

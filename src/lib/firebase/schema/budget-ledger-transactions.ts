@@ -11,6 +11,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   amount: z.number(),
   description: z.string(),
   goalId: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<
@@ -26,6 +27,8 @@ export interface BudgetLedgerTransaction {
   description: string;
   /** The savings goal this expense was a purchase for, when it was one. */
   goalId?: string;
+  /** Longer detail kept with the expense, such as a receipt or booking reference. */
+  notes?: string;
 }
 
 export function budgetLedgerTransactionToFirebase(
@@ -37,6 +40,7 @@ export function budgetLedgerTransactionToFirebase(
     amount: transaction.amount,
     description: transaction.description,
     ...(transaction.goalId !== undefined ? { goalId: transaction.goalId } : {}),
+    ...(transaction.notes !== undefined ? { notes: transaction.notes } : {}),
   };
 }
 
@@ -54,5 +58,6 @@ export function firebaseToBudgetLedgerTransaction(
     amount: parsed.amount,
     description: parsed.description,
     ...(parsed.goalId !== undefined ? { goalId: parsed.goalId } : {}),
+    ...(parsed.notes !== undefined ? { notes: parsed.notes } : {}),
   };
 }
