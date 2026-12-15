@@ -6,46 +6,39 @@ import {
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 import {
-  applyLedgerTransaction,
-  sortLedgerTransactions,
+  groupLedgerDays,
+  settleLedgerDay,
 } from "./reconciliation/ledger-balance";
 
 /**
- * Sums the cash each in-window deposit added to the ledger, by replaying the
- * transactions in the same order and through the same rules the ledger
- * balance uses (`sortLedgerTransactions` / `applyLedgerTransaction`).
+ * Sums the cash the given transactions added to the ledger, settling them one
+ * calendar day at a time exactly as the ledger balance does
+ * (`groupLedgerDays` / `settleLedgerDay`).
  *
- * When `cashCap` is undefined, every deposit flows entirely into cash. When a
- * cap is set, only the part of each deposit that stayed in cash counts, not
- * what overflowed into investments. A deposit that repays an overspent
- * (negative) cash balance counts only what it adds above zero: repaying the
- * overspending leaves nothing for the ledger's goals.
- *
- * `inWindowIds` restricts the accumulation to deposits within the projection
- * window, while the replay processes every transaction passed in so the
- * running balance reflects all activity preceding each in-window deposit.
+ * Only a day that nets positive adds cash. When `cashCap` is undefined, its
+ * whole net flows into cash. When a cap is set, only the part that stayed in
+ * cash counts, not what overflowed into investments. A day that repays an
+ * overspent (negative) cash balance counts only what it adds above zero:
+ * repaying the overspending leaves nothing for the ledger's goals. A day that
+ * nets negative adds nothing, even when it has a deposit.
  */
-function sumWindowedCashDeposits(
+function sumCashAdded(
   transactions: BudgetLedgerTransaction[],
-  inWindowIds: Set<string>,
   cashCap: number | undefined,
 ): number {
   let balance = { cashBalance: 0, investmentBalance: 0 };
-  let windowedCash = 0;
+  let cashAdded = 0;
 
-  for (const tx of sortLedgerTransactions(transactions)) {
-    const next = applyLedgerTransaction(balance, tx, cashCap);
-    if (
-      tx.type === BudgetLedgerTransactionType.Deposit &&
-      inWindowIds.has(tx.id)
-    ) {
-      windowedCash +=
+  for (const day of groupLedgerDays(transactions)) {
+    const next = settleLedgerDay(balance, day.net, cashCap);
+    if (day.net > 0) {
+      cashAdded +=
         Math.max(0, next.cashBalance) - Math.max(0, balance.cashBalance);
     }
     balance = next;
   }
 
-  return windowedCash;
+  return cashAdded;
 }
 
 /**
@@ -64,13 +57,13 @@ function sumWindowedCashDeposits(
  * calendar day of `referenceDate`: a deposit dated "today" is always included,
  * whatever the caller's UTC offset.
  *
- * When `cashCap` is provided, the rate reflects only the part of each deposit
- * that stayed in cash, derived by replaying the full transaction history
- * through the ledger's balance rules, so a persistently-high cash balance does
- * not overstate the projected rate. Omit `cashCap` (or pass `undefined`) for
- * ledgers with no cash cap, in which case deposits contribute their full
- * amount. Either way, a deposit that repays overspent cash counts only what it
- * adds above zero.
+ * The sum is the cash each day added, settling the history a day at a time
+ * through the ledger's balance rules: a day's expenses net against its
+ * deposits. When `cashCap` is provided, only what stayed in cash counts, so a
+ * persistently-high cash balance does not overstate the projected rate. Omit
+ * `cashCap` (or pass `undefined`) for ledgers with no cash cap, in which case
+ * a day's whole positive net counts. Either way, a day that repays overspent
+ * cash counts only what it adds above zero.
  */
 export function computeMonthlyDepositRate(
   transactions: BudgetLedgerTransaction[],
@@ -87,10 +80,8 @@ export function computeMonthlyDepositRate(
 
   if (deposits.length === 0) return 0;
 
-  const inWindowIds = new Set(deposits.map((tx) => tx.id));
-  const totalCashDeposits = sumWindowedCashDeposits(
+  const totalCashDeposits = sumCashAdded(
     transactions.filter(isInWindow),
-    inWindowIds,
     cashCap,
   );
 

@@ -165,28 +165,6 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     expect(result.cashBalance).toBe(1000);
     expect(result.investmentBalance).toBe(300);
   });
-
-  it("replays same-day transactions in the order they were entered", () => {
-    // The cash is full, an overspend takes it to -$200, then a deposit covers
-    // it, all on one day, in that order: the deposit repays the $200 and
-    // refills the cash. Replaying the deposit first would send it all to
-    // investment and leave the cash empty.
-    const result = calculateLedgerBalance({
-      cashCap: 1000,
-      startingCashBalance: 1000,
-      transactions: [
-        {
-          ...makeDeposit(1200, 0),
-          order: "l",
-        },
-        {
-          ...makeExpense(1200, 0),
-          order: "V",
-        },
-      ],
-    });
-    expect(result).toEqual({ cashBalance: 1000, investmentBalance: 0 });
-  });
 });
 
 describe("calculateLedgerBalance — timezones", () => {

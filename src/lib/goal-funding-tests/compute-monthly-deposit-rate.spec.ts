@@ -256,6 +256,22 @@ describe("computeMonthlyDepositRate", () => {
       expect(computeMonthlyDepositRate(transactions, REF_DATE, 500)).toBe(140);
     });
 
+    it("nets a day's expenses against its deposits", () => {
+      // Jan: a $600 deposit and, entered after it, a $100 expense. The day adds
+      // $500 to cash whatever the entry order. $500 over 5 months → $100/month.
+      const transactions = [
+        makeTransaction({ amount: 600, date: "2025-01-01", order: "V" }),
+        makeTransaction({
+          id: "tx-expense",
+          type: BudgetLedgerTransactionType.Expense,
+          amount: 100,
+          date: "2025-01-01",
+          order: "l",
+        }),
+      ];
+      expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(100);
+    });
+
     it("behaves identically to no cashCap when cashCap is undefined", () => {
       // $600 deposit, Jan to Jun = 5 months → $120/month with or without cap
       const transactions = [

@@ -51,9 +51,10 @@ Good to know:
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
 - **Plain `localhost` is unchanged** and keeps the normal sign-in page.
-- **Transactions on the same day apply in the order they were entered**, so a
-  deposit entered after an expense on the same day applies after it. This
-  matters when checking an overspent ledger's repayment.
+- **Balances settle once per day**: a day's deposits and expenses net out before
+  the ledger's cash and investments change, so the order of transactions within
+  a day never changes a balance. This matters when checking an overspent
+  ledger's repayment.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
@@ -75,11 +76,11 @@ with a distinct, recognizable data profile. It never touches production — see
 [`src/server/test-user/staging-profiles.ts`](../src/server/test-user/staging-profiles.ts),
 which the local test users share.
 
-| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                          |
-| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month and an expense larger than its cash, refilled by a deposit entered after it the same day), transactions, two savings goals, two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
-| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                                                                                                                                                                             |
+| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                               |
+| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it), transactions, two savings goals, two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
+| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                                                                                                                                                                  |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin

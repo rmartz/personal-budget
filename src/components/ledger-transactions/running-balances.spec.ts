@@ -51,19 +51,20 @@ describe("computeRunningBalances", () => {
     );
   });
 
-  it("keeps same-day transactions in their order, as the balance does", () => {
-    const sameDay = [
-      makeTransaction({ order: "l" }),
+  it("shows the balance only on each day's last row", () => {
+    const rows = computeRunningBalances([
+      ...overspent,
       makeTransaction({
         amount: 40,
-        id: "tx-expense",
-        order: "V",
+        id: "tx-later",
+        order: "l",
         type: BudgetLedgerTransactionType.Expense,
       }),
-    ];
-    expect(computeRunningBalances(sameDay).map((tx) => tx.id)).toEqual([
-      "tx-expense",
-      "tx-1",
+    ]);
+    expect(rows.map((tx) => [tx.id, tx.runningBalance])).toEqual([
+      ["tx-expense", -25],
+      ["tx-1", undefined],
+      ["tx-later", 35],
     ]);
   });
 });

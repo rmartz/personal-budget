@@ -108,6 +108,48 @@ export const Overspent: Story = {
   },
 };
 
+/**
+ * An overspend and the deposit that covered it, on one day: balances settle
+ * once per day, so only the day's last row shows a balance.
+ */
+export const SameDay: Story = {
+  args: {
+    isLoading: false,
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2026-12-01",
+        amount: 1000,
+        description: "Paycheck",
+        createdAt: new Date("2026-12-01T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2026-12-02",
+        amount: 1200,
+        description: "Emergency repair",
+        createdAt: new Date("2026-12-02T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-3",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2026-12-02",
+        amount: 1200,
+        description: "Cover the repair",
+        createdAt: new Date("2026-12-02T12:05:00.000Z"),
+        order: "l",
+      },
+    ],
+  },
+};
+
 /** How many lines an element's text is laid out on. */
 function lineCount(element: Element): number {
   const range = document.createRange();

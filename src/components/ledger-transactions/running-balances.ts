@@ -1,32 +1,34 @@
-import {
-  type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   balanceCents,
-  sortLedgerTransactions,
+  groupLedgerDays,
 } from "@/lib/reconciliation/ledger-balance";
 
 export interface TransactionWithBalance extends BudgetLedgerTransaction {
-  runningBalance: number;
+  /**
+   * The ledger's total balance at the end of the day, on the day's last row
+   * only. Balances settle once per day, so there is no balance between two
+   * transactions on the same day.
+   */
+  runningBalance: number | undefined;
 }
 
 /**
- * A ledger's transactions in the order its balance replays them, each with
- * the ledger's total balance just after it. Nothing is clamped, so the last
- * row's balance is the ledger's total, overspent or not.
+ * A ledger's transactions in display order, each day's last row carrying the
+ * ledger's total balance at the end of that day. Nothing is clamped, so the
+ * last row's balance is the ledger's total, overspent or not.
  */
 export function computeRunningBalances(
   transactions: BudgetLedgerTransaction[],
 ): TransactionWithBalance[] {
   let balance = 0;
-  return sortLedgerTransactions(transactions).map((tx) => {
-    balance = balanceCents(
-      balance +
-        (tx.type === BudgetLedgerTransactionType.Deposit
-          ? tx.amount
-          : -tx.amount),
-    );
-    return { ...tx, runningBalance: balance };
+  return groupLedgerDays(transactions).flatMap((day) => {
+    balance = balanceCents(balance + day.net);
+    const endOfDay = balance;
+    return day.transactions.map((tx, index) => ({
+      ...tx,
+      runningBalance:
+        index === day.transactions.length - 1 ? endOfDay : undefined,
+    }));
   });
 }

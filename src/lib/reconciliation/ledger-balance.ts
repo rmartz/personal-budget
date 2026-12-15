@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
@@ -18,11 +19,36 @@ export interface LedgerBalanceResult {
   investmentBalance: number;
 }
 
-/** A ledger's transactions in replay order (`compareLedgerTransactions`). */
-export function sortLedgerTransactions(
+/** One calendar day of a ledger's transactions. */
+export interface LedgerDay {
+  date: CalendarDay;
+  /** The day's deposits minus its expenses, to the cent. */
+  net: number;
+  /** The day's transactions, in `compareLedgerTransactions` order. */
+  transactions: BudgetLedgerTransaction[];
+}
+
+/**
+ * Groups a ledger's transactions by calendar day, days in order. Balances
+ * settle once per day on the day's net, so the order of transactions within a
+ * day never changes a balance; it only orders the rows shown.
+ */
+export function groupLedgerDays(
   transactions: BudgetLedgerTransaction[],
-): BudgetLedgerTransaction[] {
-  return [...transactions].sort(compareLedgerTransactions);
+): LedgerDay[] {
+  const days: LedgerDay[] = [];
+  for (const tx of [...transactions].sort(compareLedgerTransactions)) {
+    const signed =
+      tx.type === BudgetLedgerTransactionType.Deposit ? tx.amount : -tx.amount;
+    const day = days.at(-1);
+    if (day?.date === tx.date) {
+      day.net = toCents(day.net + signed);
+      day.transactions.push(tx);
+    } else {
+      days.push({ date: tx.date, net: toCents(signed), transactions: [tx] });
+    }
+  }
+  return days;
 }
 
 /**
@@ -34,18 +60,22 @@ export function balanceCents(amount: number): number {
 }
 
 /**
- * Applies one transaction to a ledger's cash and investment balances, each
- * rounded to whole cents.
+ * Settles one day's net on a ledger's cash and investment balances, each
+ * rounded to whole cents. A positive net is deposited (repaying overspent
+ * cash, filling cash to the cap, overflowing to investment); a negative net
+ * is spent (from cash, then investment, then overspending cash); zero changes
+ * nothing.
  */
-export function applyLedgerTransaction(
+export function settleLedgerDay(
   balance: LedgerBalanceResult,
-  tx: BudgetLedgerTransaction,
+  net: number,
   cashCap: number | undefined,
 ): LedgerBalanceResult {
+  if (net === 0) return balance;
   const next =
-    tx.type === BudgetLedgerTransactionType.Deposit
-      ? applyDepositSplit({ ...balance, cashCap, depositAmount: tx.amount })
-      : applyExpenseDeduction({ ...balance, expenseAmount: tx.amount });
+    net > 0
+      ? applyDepositSplit({ ...balance, cashCap, depositAmount: net })
+      : applyExpenseDeduction({ ...balance, expenseAmount: -net });
   return {
     cashBalance: balanceCents(next.cashBalance),
     investmentBalance: balanceCents(next.investmentBalance),
@@ -66,16 +96,18 @@ export function isOverspent(cashBalance: number): boolean {
 }
 
 /**
- * Computes the cash and investment balance of a ledger by replaying its
- * transactions in `compareLedgerTransactions` order. Every transaction
- * passed in counts, including any dated after today.
+ * Computes the cash and investment balance of a ledger by settling its
+ * transactions one calendar day at a time (`groupLedgerDays`,
+ * `settleLedgerDay`). Every transaction passed in counts, including any dated
+ * after today.
  *
- * Deposits repay any negative cash, then fill the cash portion up to the cash
- * cap; any amount above the cap overflows into the investment portion.
- * Expenses deduct from cash first, then from investment; whatever is left
- * makes the cash balance negative. The investment balance never goes below
- * zero. Nothing is clamped, so the total always equals deposits minus
- * expenses.
+ * A day that nets positive repays any negative cash, then fills the cash
+ * portion up to the cash cap; any amount above the cap overflows into the
+ * investment portion. A day that nets negative deducts from cash first, then
+ * from investment; whatever is left makes the cash balance negative. So a
+ * same-day deposit funds a same-day expense whatever order they were entered
+ * in. The investment balance never goes below zero. Nothing is clamped, so
+ * the total always equals deposits minus expenses.
  *
  * @param startingCashBalance - Initial cash balance before replaying
  *   transactions. Defaults to 0. Pass a non-zero value to continue from an
@@ -90,8 +122,8 @@ export function calculateLedgerBalance({
   startingInvestmentBalance = 0,
   transactions,
 }: LedgerBalanceInput): LedgerBalanceResult {
-  return sortLedgerTransactions(transactions).reduce<LedgerBalanceResult>(
-    (balance, tx) => applyLedgerTransaction(balance, tx, cashCap),
+  return groupLedgerDays(transactions).reduce<LedgerBalanceResult>(
+    (balance, day) => settleLedgerDay(balance, day.net, cashCap),
     {
       cashBalance: startingCashBalance,
       investmentBalance: startingInvestmentBalance,
