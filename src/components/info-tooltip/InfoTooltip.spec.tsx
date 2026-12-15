@@ -17,12 +17,12 @@ const LABEL = "Change this month";
 const popupText = () =>
   document.querySelector('[data-slot="tooltip-content"]')?.textContent;
 
-// A touch click: a click event that says it came from a touch pointer.
+// A tap: a touch pointerdown, then the click it produces, which may not say
+// which pointer made it.
 async function tap(element: HTMLElement) {
-  const click = new MouseEvent("click", { bubbles: true, cancelable: true });
-  Object.defineProperty(click, "pointerType", { value: "touch" });
   await act(async () => {
-    fireEvent(element, click);
+    fireEvent.pointerDown(element, { pointerType: "touch" });
+    fireEvent.click(element);
     await Promise.resolve();
   });
 }
@@ -83,7 +83,9 @@ describe("InfoTooltip", () => {
   it("stays open when clicked with a mouse", async () => {
     const trigger = renderTooltip();
     await act(async () => {
+      fireEvent.pointerDown(trigger, { pointerType: "mouse" });
       fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger, { pointerType: "mouse" });
       fireEvent.click(trigger);
       await Promise.resolve();
     });

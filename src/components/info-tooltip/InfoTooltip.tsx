@@ -1,7 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import {
   Tooltip,
@@ -30,15 +30,20 @@ export function InfoTooltip({ children, className, label }: InfoTooltipProps) {
   // closes it again; a mouse click keeps it open, as hovering already opened
   // it. Pressing outside or Escape closes it either way.
   const [open, setOpen] = useState(false);
+  // The kind of pointer that started the current click. Read from
+  // pointerdown, because not every browser says on the click itself.
+  const pointerType = useRef("");
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
-        delay={0}
         closeOnClick={false}
-        onClick={(event) => {
-          const isTap =
-            "pointerType" in event.nativeEvent &&
-            event.nativeEvent.pointerType === "touch";
+        onPointerDown={(event) => {
+          pointerType.current = event.pointerType;
+        }}
+        onClick={() => {
+          const isTap = pointerType.current === "touch";
+          // A keyboard click has no pointerdown, so it must not reuse this.
+          pointerType.current = "";
           setOpen((wasOpen) => (isTap ? !wasOpen : true));
         }}
         className={cn(
