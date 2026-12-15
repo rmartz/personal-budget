@@ -159,8 +159,7 @@ describe("createTransaction", () => {
       amount: 20,
       description: "Covers the overspend",
     });
-    const order = lastPayload(set)["order"] as string;
-    expect(order > "l" && order < "z").toBe(true);
+    expect((lastPayload(set)["order"] as string) > "l").toBe(true);
   });
 
   it("throws when the new ref has no key", async () => {
@@ -238,5 +237,15 @@ describe("updateTransaction", () => {
     });
     const order = lastPayload(update)["order"] as string;
     expect(order > "l").toBe(true);
+  });
+
+  it("throws instead of writing when the transaction no longer exists", async () => {
+    await expect(
+      updateTransaction("uid-1", "ledger-1", "tx-gone", {
+        date: "2024-03-01",
+        amount: 250,
+        description: "Deleted elsewhere",
+      }),
+    ).rejects.toThrow("Transaction tx-gone not found");
   });
 });

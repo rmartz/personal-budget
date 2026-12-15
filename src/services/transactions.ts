@@ -68,6 +68,8 @@ export async function createTransaction(
 /**
  * Saves the edited fields. A transaction moved to another day also gets an
  * order key after the rest of that day; one that keeps its day keeps its key.
+ * Throws when the transaction no longer exists, rather than writing a partial
+ * record.
  */
 export async function updateTransaction(
   uid: string,
@@ -78,11 +80,14 @@ export async function updateTransaction(
   const date = calendarDaySchema.parse(data.date);
   const existing = await getTransactions(uid, ledgerId);
   const current = existing.find((tx) => tx.id === id);
+  if (!current) {
+    throw new Error(`Transaction ${id} not found`);
+  }
   await update(transactionRef(uid, ledgerId, id), {
     date,
     amount: data.amount,
     description: data.description,
-    ...(current?.date === date
+    ...(current.date === date
       ? {}
       : { order: orderKeyAtEndOfDay(existing, date, id) }),
   });

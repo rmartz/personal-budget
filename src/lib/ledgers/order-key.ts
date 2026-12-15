@@ -8,6 +8,8 @@ import { z } from "zod";
  */
 export type OrderKey = string;
 
+// In ASCII order, so keys compare correctly as plain strings (JS `<` and RTDB
+// `orderByChild` alike).
 const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 const ORDER_KEY_PATTERN = /^[0-9A-Za-z]*[1-9A-Za-z]$/;
