@@ -45,8 +45,8 @@ export const GOAL_PURCHASE_FORM_COPY = {
   partialPurchaseHint:
     "The goal stays open for more purchases. Mark it done when you're finished.",
   submitButton: "Record purchase",
-  submitFinalButton: "Record and close goal",
   submitError: "Something went wrong. Please try again.",
+  submitFinalButton: "Record and close goal",
 } as const;
 
 export const GOAL_PURCHASE_WARNING_COPY = {

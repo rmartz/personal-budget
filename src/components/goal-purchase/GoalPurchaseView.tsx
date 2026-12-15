@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
@@ -36,11 +37,11 @@ export function GoalPurchaseView({
   onSubmit,
 }: GoalPurchaseViewProps) {
   const progress = computeGoalProgress(goal);
-  const leftToSpend = Math.max(
-    0,
-    Math.round((goal.targetAmount - progress.spentAmount) * 100) / 100,
-  );
-  const hasInsufficientCash = leftToSpend > ledgerCashBalance;
+  // Bumped once a purchase is recorded, so the form starts afresh, pre-filled
+  // with what is now left to spend. Keyed on this rather than the goal's
+  // purchases, which change before the save is confirmed.
+  const [formKey, setFormKey] = useState(0);
+  const hasInsufficientCash = progress.leftToSpend > ledgerCashBalance;
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,12 +68,13 @@ export function GoalPurchaseView({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <GoalPurchaseForm
-          // Start a fresh form, pre-filled with what is left to spend, after
-          // each recorded purchase.
-          key={goal.purchases.map((purchase) => purchase.id).join()}
-          defaultAmount={leftToSpend}
+          key={formKey}
+          defaultAmount={progress.leftToSpend}
           ledgerName={ledgerName}
-          onSubmit={onSubmit}
+          onSubmit={async (data) => {
+            await onSubmit(data);
+            setFormKey((key) => key + 1);
+          }}
         />
 
         <div className="flex flex-col gap-4">

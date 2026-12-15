@@ -18,6 +18,7 @@ export function GoalProgressBar({
   targetAmount,
 }: GoalProgressBarProps) {
   const isFullyFunded = targetAmount > 0 && fundedAmount >= targetAmount;
+  const isFullySpent = targetAmount > 0 && spentAmount >= targetAmount;
   const progressPercent = isFullyFunded
     ? 100
     : targetAmount > 0
@@ -49,9 +50,11 @@ export function GoalProgressBar({
               : "text-muted-foreground"
           }
         >
-          {isFullyFunded
-            ? GOALS_LIST_COPY.readyToPurchase
-            : GOAL_CARD_COPY.toGoLabel(currencyFormatter.format(amountToGo))}
+          {isFullySpent
+            ? GOAL_CARD_COPY.fullySpent
+            : isFullyFunded
+              ? GOALS_LIST_COPY.readyToPurchase
+              : GOAL_CARD_COPY.toGoLabel(currencyFormatter.format(amountToGo))}
         </span>
       </div>
 

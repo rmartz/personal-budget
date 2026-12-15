@@ -190,15 +190,20 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
 });
 
 describe("SavingsGoalListView — purchases", () => {
-  it("shows a goal's spending beyond its funding as funded", () => {
+  function renderGoal(fundedAmount: number, spent: number) {
     render(
       <SavingsGoalListView
         goals={[
           makeSavingsGoal({
             targetAmount: 3000,
-            fundedAmount: 400,
+            fundedAmount,
             purchases: [
-              { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t" },
+              {
+                id: "p1",
+                amount: spent,
+                date: "2026-03-09",
+                transactionId: "t",
+              },
             ],
           }),
         ]}
@@ -207,6 +212,15 @@ describe("SavingsGoalListView — purchases", () => {
         onReorder={vi.fn().mockResolvedValue(undefined)}
       />,
     );
+  }
+
+  it("shows the funding, spent or not, as funded", () => {
+    renderGoal(900, 640);
+    expect(screen.getByText("$900.00")).toBeDefined();
+  });
+
+  it("shows spending beyond the funding as funded", () => {
+    renderGoal(400, 640);
     expect(screen.getByText("$640.00")).toBeDefined();
   });
 });

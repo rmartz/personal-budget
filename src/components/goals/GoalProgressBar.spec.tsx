@@ -159,4 +159,15 @@ describe("GoalProgressBar — fully funded indicator", () => {
       screen.queryByText(GOAL_CARD_COPY.spentLabel("$0.00", "$1,200.00")),
     ).toBeNull();
   });
+
+  it("says a fully spent goal is ready to mark done", () => {
+    render(
+      <GoalProgressBar
+        fundedAmount={3000}
+        spentAmount={3000}
+        targetAmount={3000}
+      />,
+    );
+    expect(screen.getByText(GOAL_CARD_COPY.fullySpent)).toBeDefined();
+  });
 });

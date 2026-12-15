@@ -46,10 +46,12 @@ export function buildProfiles() {
             amount: 1500,
             description: "Initial funding",
           },
-          // The first purchase towards the Vacation goal, linked from it.
+          // The first purchase towards the Vacation goal, linked from it. At
+          // noon UTC it falls on Mar 9 in every US timezone, as the purchase
+          // does.
           "tx-2": {
             type: "expense",
-            date: "2026-03-09T00:00:00.000Z",
+            date: "2026-03-09T12:00:00.000Z",
             amount: 400,
             description: "Airfare",
           },

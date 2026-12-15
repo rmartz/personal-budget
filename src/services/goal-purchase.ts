@@ -200,6 +200,7 @@ export async function deleteTransactionAndGoalPurchase(
   transactionId: string,
 ): Promise<void> {
   const paths = await linkedPurchasePaths(uid, ledgerId, transactionId);
+  // The transaction path mirrors `transactionRef` in ./transactions.
   await update(ref(db(), `users/${uid}`), {
     [`budgetLedgerTransactions/${ledgerId}/${transactionId}`]: null,
     ...Object.fromEntries(

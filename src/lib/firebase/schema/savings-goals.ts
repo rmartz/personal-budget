@@ -39,7 +39,9 @@ export interface BudgetLedgerSavingsGoal {
   targetAmount: number;
   /**
    * Everything set aside for the goal so far, including what has since been
-   * spent on it. See `computeGoalProgress` for the derived figures.
+   * spent on it. Spending beyond it is repaid by later funding before that
+   * funding counts towards the target. See `computeGoalProgress` for the
+   * derived figures.
    */
   fundedAmount: number;
   priority: number;

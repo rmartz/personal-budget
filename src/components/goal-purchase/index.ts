@@ -1,5 +1,9 @@
+export type { CompleteGoalDialogProps } from "./CompleteGoalDialog";
+export { CompleteGoalDialog } from "./CompleteGoalDialog";
 export type { GoalPurchaseFormProps } from "./GoalPurchaseForm";
 export { GoalPurchaseForm } from "./GoalPurchaseForm";
+export type { GoalPurchaseSummaryProps } from "./GoalPurchaseSummary";
+export { GoalPurchaseSummary } from "./GoalPurchaseSummary";
 export type { GoalPurchaseViewProps } from "./GoalPurchaseView";
 export { GoalPurchaseView } from "./GoalPurchaseView";
 export { GoalPurchaseWarning } from "./GoalPurchaseWarning";

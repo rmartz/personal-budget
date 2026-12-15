@@ -65,3 +65,11 @@ export const PartlySpent: Story = {
     targetAmount: 3000,
   },
 };
+
+export const FullySpent: Story = {
+  args: {
+    fundedAmount: 3000,
+    spentAmount: 3000,
+    targetAmount: 3000,
+  },
+};

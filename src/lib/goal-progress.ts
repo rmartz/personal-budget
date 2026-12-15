@@ -8,6 +8,8 @@ export interface GoalProgress {
   isFullyFunded: boolean;
   /** What still has to be set aside before the target is reached. */
   leftToFund: number;
+  /** What is left of the target to spend. */
+  leftToSpend: number;
   /** Total of the goal's purchases. */
   spentAmount: number;
 }
@@ -23,7 +25,9 @@ function roundCents(value: number): number {
  * purchase moves money from "funded" to "spent" without changing what is left
  * to fund. A purchase larger than the funding so far uses up the target as if
  * it had been funded: the rest was paid from the ledger's other cash, and the
- * goal does not ask for that money again.
+ * goal does not ask for that money again. Funding added later repays that
+ * spending first: it counts towards the target only once `fundedAmount`
+ * passes what was spent.
  */
 export function computeGoalProgress(
   goal: Pick<
@@ -40,6 +44,7 @@ export function computeGoalProgress(
     fundedAvailable: roundCents(coveredAmount - spentAmount),
     isFullyFunded: goal.targetAmount > 0 && coveredAmount >= goal.targetAmount,
     leftToFund: Math.max(0, roundCents(goal.targetAmount - coveredAmount)),
+    leftToSpend: Math.max(0, roundCents(goal.targetAmount - spentAmount)),
     spentAmount,
   };
 }

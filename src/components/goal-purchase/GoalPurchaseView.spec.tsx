@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -182,5 +182,35 @@ describe("GoalPurchaseView — a partly bought goal", () => {
         name: COMPLETE_GOAL_DIALOG_COPY.triggerButton,
       }),
     ).toBeDefined();
+  });
+});
+
+describe("GoalPurchaseView — after a purchase is recorded", () => {
+  it("starts a fresh form once the purchase is saved", async () => {
+    render(
+      <GoalPurchaseView
+        goal={partlySpentGoal}
+        ledgerCashBalance={1000}
+        ledgerName="Travel"
+        monthlyAllocation={500}
+        referenceDate={referenceDate}
+        siblingGoals={[]}
+        onComplete={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+    const amountField = (): HTMLInputElement =>
+      screen.getByLabelText<HTMLInputElement>(
+        GOAL_PURCHASE_FORM_COPY.amountLabel,
+      );
+    fireEvent.change(amountField(), { target: { value: "120" } });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: GOAL_PURCHASE_FORM_COPY.submitButton,
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(amountField().value).toBe("500");
+    });
   });
 });

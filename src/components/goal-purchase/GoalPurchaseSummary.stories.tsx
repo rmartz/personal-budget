@@ -17,6 +17,7 @@ export const NothingSpent: Story = {
       fundedAvailable: 1200,
       isFullyFunded: false,
       leftToFund: 1800,
+      leftToSpend: 0,
       spentAmount: 0,
     },
     purchases: [],
@@ -30,6 +31,7 @@ export const PartlySpent: Story = {
       fundedAvailable: 474.5,
       isFullyFunded: false,
       leftToFund: 1800,
+      leftToSpend: 0,
       spentAmount: 725.5,
     },
     purchases: [
@@ -46,6 +48,7 @@ export const SpentBeyondFunding: Story = {
       fundedAvailable: 0,
       isFullyFunded: false,
       leftToFund: 2100,
+      leftToSpend: 0,
       spentAmount: 900,
     },
     purchases: [
