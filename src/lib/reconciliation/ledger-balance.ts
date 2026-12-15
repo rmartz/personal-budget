@@ -18,10 +18,9 @@ export interface LedgerBalanceResult {
 }
 
 /**
- * Orders a ledger's transactions for replay: by calendar day, expenses before
- * deposits on the same day, then by id for a stable order. Expenses go first
- * so a same-day deposit repays any overspending and refills cash to its cap
- * before overflowing to investments; the total is the same either way.
+ * Orders a ledger's transactions for replay: by calendar day, deposits before
+ * expenses on the same day (so a same-day deposit funds a same-day expense),
+ * then by id for a stable order.
  */
 export function sortLedgerTransactions(
   transactions: BudgetLedgerTransaction[],
@@ -29,7 +28,7 @@ export function sortLedgerTransactions(
   const dayOf = (d: Date) =>
     new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const typeRank = (tx: BudgetLedgerTransaction) =>
-    tx.type === BudgetLedgerTransactionType.Expense ? 0 : 1;
+    tx.type === BudgetLedgerTransactionType.Deposit ? 0 : 1;
   return [...transactions].sort((a, b) => {
     const dateDiff = dayOf(a.date) - dayOf(b.date);
     if (dateDiff !== 0) return dateDiff;

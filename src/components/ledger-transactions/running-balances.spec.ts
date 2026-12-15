@@ -49,19 +49,19 @@ describe("computeRunningBalances", () => {
     );
   });
 
-  it("puts a same-day expense before a deposit, as the balance does", () => {
+  it("puts a same-day deposit before an expense, as the balance does", () => {
     const sameDay = [
-      makeTransaction({ date: new Date(2026, 11, 2, 9) }),
       makeTransaction({
         amount: 40,
-        date: new Date(2026, 11, 2, 18),
+        date: new Date(2026, 11, 2, 9),
         id: "tx-expense",
         type: BudgetLedgerTransactionType.Expense,
       }),
+      makeTransaction({ date: new Date(2026, 11, 2, 18) }),
     ];
     expect(computeRunningBalances(sameDay).map((tx) => tx.id)).toEqual([
-      "tx-expense",
       "tx-1",
+      "tx-expense",
     ]);
   });
 });
