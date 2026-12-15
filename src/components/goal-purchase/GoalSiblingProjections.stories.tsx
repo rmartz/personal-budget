@@ -61,15 +61,6 @@ export const NoAllocation: Story = {
   },
 };
 
-export const NoSiblings: Story = {
-  args: {
-    monthlyAllocation: 400,
-    purchasedGoal,
-    referenceDate,
-    siblingGoals: [],
-  },
-};
-
 export const WithFundedSibling: Story = {
   args: {
     monthlyAllocation: 400,

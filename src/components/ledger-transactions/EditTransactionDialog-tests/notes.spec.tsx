@@ -31,6 +31,18 @@ describe("EditTransactionDialog — notes", () => {
     expect(notesField().value).toBe("Booking ref QX4T7B");
   });
 
+  it("submits cleared notes as blank, so they are removed", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderDialog(onSubmit);
+    fireEvent.change(notesField(), { target: { value: "  " } });
+    fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ notes: "" }),
+      );
+    });
+  });
+
   it("saves edited notes", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderDialog(onSubmit);

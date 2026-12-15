@@ -24,12 +24,12 @@ export function GoalSiblingProjections({
   const unfundedSiblingGoals = siblingGoals.filter(
     (g) => computeGoalProgress(g).leftToFund > 0,
   );
-  const allGoalsBeforePurchase = [...unfundedSiblingGoals, purchasedGoal];
-  const priorShares = computeZipfShares(allGoalsBeforePurchase);
-  const newShares = computeZipfShares(unfundedSiblingGoals);
   // Nothing to project without another open goal to fund. The parent would
   // have to repeat the funded-goal filter to know, so the card decides.
   if (unfundedSiblingGoals.length === 0) return null;
+  const allGoalsBeforePurchase = [...unfundedSiblingGoals, purchasedGoal];
+  const priorShares = computeZipfShares(allGoalsBeforePurchase);
+  const newShares = computeZipfShares(unfundedSiblingGoals);
 
   return (
     <Card>
