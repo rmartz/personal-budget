@@ -75,7 +75,10 @@ export async function updateTransaction(
   uid: string,
   ledgerId: string,
   id: string,
-  data: Pick<BudgetLedgerTransaction, "date" | "amount" | "description">,
+  data: Pick<
+    BudgetLedgerTransaction,
+    "date" | "amount" | "description" | "notes"
+  >,
 ): Promise<void> {
   const date = calendarDaySchema.parse(data.date);
   const existing = await getTransactions(uid, ledgerId);
@@ -90,6 +93,10 @@ export async function updateTransaction(
     ...(current.date === date
       ? {}
       : { order: orderKeyAtEndOfDay(existing, date, id) }),
+    // Left alone when not given; a blank value removes the notes.
+    ...(data.notes !== undefined
+      ? { notes: data.notes.trim() === "" ? null : data.notes.trim() }
+      : {}),
   });
 }
 

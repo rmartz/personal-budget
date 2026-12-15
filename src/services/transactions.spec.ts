@@ -249,3 +249,32 @@ describe("updateTransaction", () => {
     ).rejects.toThrow("Transaction tx-gone not found");
   });
 });
+
+describe("updateTransaction notes", () => {
+  async function updateWithNotes(notes: string | undefined) {
+    vi.mocked(update).mockResolvedValue(undefined);
+    mockStored({ "tx-1": storedRecord("2024-03-01", "V") });
+    await updateTransaction("uid-1", "ledger-1", "tx-1", {
+      date: "2024-03-01",
+      amount: 250,
+      description: "Airfare",
+      ...(notes !== undefined ? { notes } : {}),
+    });
+    return vi.mocked(update).mock.calls[0]![1] as Record<string, unknown>;
+  }
+
+  it("writes trimmed notes", async () => {
+    const payload = await updateWithNotes("  Booking ref QX4T7B  ");
+    expect(payload["notes"]).toBe("Booking ref QX4T7B");
+  });
+
+  it("removes the notes when they are cleared", async () => {
+    const payload = await updateWithNotes("   ");
+    expect(payload["notes"]).toBeNull();
+  });
+
+  it("leaves the notes alone when none are given", async () => {
+    const payload = await updateWithNotes(undefined);
+    expect("notes" in payload).toBe(false);
+  });
+});

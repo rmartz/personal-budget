@@ -15,6 +15,8 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   description: z.string(),
   createdAt: z.iso.datetime(),
   order: orderKeySchema,
+  goalId: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<
@@ -36,6 +38,10 @@ export interface BudgetLedgerTransaction {
    * date changes, to sort after the rest of the day.
    */
   order: OrderKey;
+  /** The savings goal this expense was a purchase for, when it was one. */
+  goalId?: string;
+  /** Longer detail kept with the expense, such as a receipt or booking reference. */
+  notes?: string;
 }
 
 /** A transaction as the user enters it, before it is saved. */
@@ -58,6 +64,8 @@ export function budgetLedgerTransactionToFirebase(
     description: transaction.description,
     createdAt: transaction.createdAt.toISOString(),
     order: orderKeySchema.parse(transaction.order),
+    ...(transaction.goalId !== undefined ? { goalId: transaction.goalId } : {}),
+    ...(transaction.notes !== undefined ? { notes: transaction.notes } : {}),
   };
 }
 
@@ -76,5 +84,7 @@ export function firebaseToBudgetLedgerTransaction(
     description: parsed.description,
     createdAt: new Date(parsed.createdAt),
     order: parsed.order,
+    ...(parsed.goalId !== undefined ? { goalId: parsed.goalId } : {}),
+    ...(parsed.notes !== undefined ? { notes: parsed.notes } : {}),
   };
 }

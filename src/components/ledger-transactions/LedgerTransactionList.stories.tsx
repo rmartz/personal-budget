@@ -200,3 +200,43 @@ export const Narrow: Story = {
     await expect(cells.map(lineCount)).toEqual(cells.map(() => 1));
   },
 };
+
+export const WithGoalPurchase: Story = {
+  args: {
+    isLoading: false,
+    goalNames: { vacation: "Vacation" },
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2024-01-01",
+        amount: 2500,
+        description: "January paycheck",
+        createdAt: new Date("2024-01-01T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2024-01-05",
+        amount: 400,
+        description: "Airfare",
+        goalId: "vacation",
+        createdAt: new Date("2024-01-05T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-3",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2024-01-10",
+        amount: 120.5,
+        description: "Grocery run",
+        createdAt: new Date("2024-01-10T12:00:00.000Z"),
+        order: "V",
+      },
+    ],
+  },
+};

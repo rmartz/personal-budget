@@ -52,6 +52,18 @@ export function buildProfiles() {
             createdAt: "2026-01-01T12:00:00.000Z",
             order: "V",
           },
+          // The first purchase towards the Vacation goal, linked from it, on
+          // the purchase's day.
+          "tx-2": {
+            type: "expense",
+            date: "2026-03-09",
+            amount: 400,
+            description: "Airfare",
+            createdAt: "2026-03-09T12:00:00.000Z",
+            order: "V",
+            goalId: "vacation",
+            notes: "Lisbon, return. Booking ref QX4T7B",
+          },
         },
         "long-term": {
           "tx-1": {
@@ -107,11 +119,19 @@ export function buildProfiles() {
             fundedAmount: 1500,
             priority: 1,
           },
+          // Partly bought: $400 of its $900 funding is spent on airfare.
           vacation: {
             name: "Vacation",
             targetAmount: 3000,
-            fundedAmount: 500,
+            fundedAmount: 900,
             priority: 2,
+            purchases: {
+              airfare: {
+                amount: 400,
+                date: "2026-03-09",
+                transactionId: "tx-2",
+              },
+            },
           },
         },
       },

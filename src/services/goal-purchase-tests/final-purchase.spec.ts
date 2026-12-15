@@ -19,7 +19,7 @@ import { getDatabase, push, ref, remove, set } from "firebase/database";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-import { purchaseGoal } from "./goal-purchase";
+import { completeGoal, purchaseGoal } from "../goal-purchase";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };
@@ -34,6 +34,7 @@ function makeGoal(
     targetAmount: 1500,
     fundedAmount: 1500,
     priority: 1,
+    purchases: [],
     ...overrides,
   };
 }
@@ -47,7 +48,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("purchaseGoal", () => {
+describe("purchaseGoal (final purchase)", () => {
   describe("creates an expense transaction on the goal's ledger", () => {
     it("pushes a transaction with type Expense to firebase", async () => {
       const newRef = { key: "txn-new" };
@@ -61,6 +62,7 @@ describe("purchaseGoal", () => {
         amount: 1499.99,
         date: purchaseDate,
         description: "Studio Display",
+        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -87,6 +89,7 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: "2024-06-15",
         description: "",
+        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -105,11 +108,27 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: "2024-06-15",
         description: "   ",
+        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
       const payload = setCall[1] as { description: string };
       expect(payload.description).toBe("New Laptop");
+    });
+
+    it("names the goal on the expense", async () => {
+      vi.mocked(push).mockReturnValue({ key: "txn-new" } as never);
+      vi.mocked(set).mockResolvedValue(undefined);
+
+      await purchaseGoal("uid-1", makeGoal({ id: "goal-laptop" }), {
+        amount: 1500,
+        date: "2024-06-15",
+        description: "Laptop",
+        isFinalPurchase: true,
+      });
+
+      const payload = vi.mocked(set).mock.calls[0]?.[1] as { goalId?: string };
+      expect(payload.goalId).toBe("goal-laptop");
     });
 
     it("writes the transaction to the goal's ledger path", async () => {
@@ -123,6 +142,7 @@ describe("purchaseGoal", () => {
         amount: 500,
         date: "2024-01-01",
         description: "Vacation",
+        isFinalPurchase: true,
       });
 
       expect(ref).toHaveBeenCalledWith(
@@ -147,6 +167,7 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: "2024-06-01",
         description: "New laptop",
+        isFinalPurchase: true,
       });
 
       expect(runTransaction).toHaveBeenCalled();
@@ -170,6 +191,7 @@ describe("purchaseGoal", () => {
           amount: 1500,
           date: "2024-06-01",
           description: "New laptop",
+          isFinalPurchase: true,
         }),
       ).rejects.toThrow("delete failed");
 
@@ -193,15 +215,41 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: "2024-06-01",
         description: "New laptop",
+        isFinalPurchase: true,
       }).catch((e: unknown) => e);
 
       expect(thrown).toBeInstanceOf(AggregateError);
       const aggregate = thrown as AggregateError;
       expect(aggregate.message).toBe(
-        "Goal deletion failed and transaction rollback also failed",
+        "Goal update failed and transaction rollback also failed",
       );
       expect(aggregate.errors).toContain(deletionErr);
       expect(aggregate.errors).toContain(rollbackErr);
+    });
+  });
+});
+
+describe("completeGoal", () => {
+  it("records no expense", async () => {
+    const { runTransaction } = await import("firebase/database");
+    vi.mocked(runTransaction).mockResolvedValue(undefined as never);
+
+    await completeGoal("uid-1", makeGoal());
+
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it("deletes the goal from its ledger's goals", async () => {
+    const { runTransaction } = await import("firebase/database");
+    vi.mocked(runTransaction).mockResolvedValue(undefined as never);
+    vi.mocked(ref).mockImplementation(
+      (_db, path) => ({ path: path ?? "" }) as never,
+    );
+
+    await completeGoal("uid-1", makeGoal({ ledgerId: "ledger-9" }));
+
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
+      path: "users/uid-1/budgetLedgerSavingsGoals/ledger-9",
     });
   });
 });

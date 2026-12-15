@@ -30,6 +30,7 @@ export function makeGoal(
     targetAmount: 1000,
     fundedAmount: 0,
     priority: 1,
+    purchases: [],
     ...overrides,
   };
 }
