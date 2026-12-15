@@ -272,6 +272,24 @@ describe("computeMonthlyDepositRate", () => {
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(100);
     });
 
+    it("starts the window at the first day that added cash", () => {
+      // Jan 2: a $100 deposit and a $150 expense net -$50, adding no cash.
+      // Mar 2: a $260 deposit repays the $50 and adds $210. The window runs
+      // from March, not January: $210 over 3 months → $70/month.
+      const transactions = [
+        makeTransaction({ amount: 100, date: "2025-01-02", order: "V" }),
+        makeTransaction({
+          id: "tx-expense",
+          type: BudgetLedgerTransactionType.Expense,
+          amount: 150,
+          date: "2025-01-02",
+          order: "l",
+        }),
+        makeTransaction({ id: "tx-2", amount: 260, date: "2025-03-02" }),
+      ];
+      expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(70);
+    });
+
     it("behaves identically to no cashCap when cashCap is undefined", () => {
       // $600 deposit, Jan to Jun = 5 months → $120/month with or without cap
       const transactions = [

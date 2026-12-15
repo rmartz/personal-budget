@@ -1,8 +1,9 @@
-import { calendarDayMonthIndex, calendarDayOf } from "@/lib/calendar-day";
 import {
-  type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
+  type CalendarDay,
+  calendarDayMonthIndex,
+  calendarDayOf,
+} from "@/lib/calendar-day";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 import {
@@ -21,37 +22,45 @@ import {
  * overspent (negative) cash balance counts only what it adds above zero:
  * repaying the overspending leaves nothing for the ledger's goals. A day that
  * nets negative adds nothing, even when it has a deposit.
+ *
+ * Also returns the first day that added cash, which starts the averaging
+ * window, or undefined when no day did.
  */
 function sumCashAdded(
   transactions: BudgetLedgerTransaction[],
   cashCap: number | undefined,
-): number {
+): { cashAdded: number; firstDay: CalendarDay | undefined } {
   let balance = { cashBalance: 0, investmentBalance: 0 };
   let cashAdded = 0;
+  let firstDay: CalendarDay | undefined;
 
   for (const day of groupLedgerDays(transactions)) {
     const next = settleLedgerDay(balance, day.net, cashCap);
-    if (day.net > 0) {
-      cashAdded +=
-        Math.max(0, next.cashBalance) - Math.max(0, balance.cashBalance);
+    const added =
+      Math.max(0, next.cashBalance) - Math.max(0, balance.cashBalance);
+    if (added > 0) {
+      cashAdded += added;
+      firstDay ??= day.date;
     }
     balance = next;
   }
 
-  return cashAdded;
+  return { cashAdded, firstDay };
 }
 
 /**
  * Computes the average monthly deposit amount from a transaction history.
  *
- * The time window runs from the calendar month of the earliest deposit to the
- * calendar month of the reference date (exclusive of the start month — e.g.
- * January to June yields 5 months). The window is clamped to a minimum of 1
- * month so a single-month history still yields a meaningful rate.
+ * The time window runs from the calendar month of the first day that added
+ * cash to the calendar month of the reference date (exclusive of the start
+ * month — e.g. January to June yields 5 months). A deposit whose day netted
+ * nothing into cash does not start the window, so it cannot dilute the rate.
+ * The window is clamped to a minimum of 1 month so a single-month history
+ * still yields a meaningful rate. With no day that added cash, the rate is 0.
  *
- * Only deposits on or before `referenceDate` are included — future-dated
+ * Only transactions on or before `referenceDate` are included — future-dated
  * entries (possible via the deposit dialog) are excluded from both the sum
- * and the earliest-deposit anchor, so they cannot inflate the projected rate.
+ * and the window's start, so they cannot inflate the projected rate.
  *
  * Transaction dates are calendar days, so they are compared with the local
  * calendar day of `referenceDate`: a deposit dated "today" is always included,
@@ -74,20 +83,15 @@ export function computeMonthlyDepositRate(
   const isInWindow = (tx: BudgetLedgerTransaction): boolean =>
     tx.date <= referenceDay;
 
-  const deposits = transactions.filter(
-    (tx) => tx.type === BudgetLedgerTransactionType.Deposit && isInWindow(tx),
+  const { cashAdded, firstDay } = sumCashAdded(
+    transactions.filter(isInWindow),
+    cashCap,
   );
 
-  if (deposits.length === 0) return 0;
-
-  const cashAdded = sumCashAdded(transactions.filter(isInWindow), cashCap);
-
-  const earliestDeposit = deposits.reduce((earliest, tx) =>
-    tx.date < earliest.date ? tx : earliest,
-  );
+  if (firstDay === undefined) return 0;
 
   const refMonths = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
-  const startMonths = calendarDayMonthIndex(earliestDeposit.date);
+  const startMonths = calendarDayMonthIndex(firstDay);
 
   const monthsElapsed = Math.max(1, refMonths - startMonths);
 
