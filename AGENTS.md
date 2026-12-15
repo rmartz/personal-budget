@@ -215,10 +215,24 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 
 ## Firebase Schema Migrations
 
-- **Never make a breaking schema change without a migration.** A breaking change is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
+**Launch status: pre-launch.** Change this line to `launched` in the PR that first stores real user data in production. It is the one marker of which rules below apply.
+
+- A **breaking change** is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
+- Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and never require a migration.
+- Every breaking change, before or after launch, documents the new shape in `docs/database-schema.md`, keeping its OKF frontmatter (see the Documentation section) accurate.
+
+### Pre-launch
+
+- **All stored data is ephemeral**, in staging and production alike. A breaking change may drop or reshape existing data without a migration script. A migration is allowed but not required.
+- **Keep the test fixtures working.** Update the sample data the `/test-user` page and `scripts/seed-staging.mjs` load (`src/server/test-user/staging-profiles.ts`), and any other seed or fixture data, to the new shape in the same PR.
+
+### From launch
+
+Once real user data is stored in production:
+
+- **Never make a breaking schema change without a migration.**
 - Before merging a breaking schema change, provide a migration script in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
-- Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and do not require a migration.
-- Document the migration in `docs/database-schema.md` alongside the schema change, keeping its OKF frontmatter (see the Documentation section) accurate.
+- Document the migration in `docs/database-schema.md` alongside the schema change.
 
 ## GitHub Issues
 
