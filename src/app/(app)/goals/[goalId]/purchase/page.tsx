@@ -1,12 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { use, useMemo, useState } from "react";
 
 import { GoalPurchaseView } from "@/components/goal-purchase";
 import { GOAL_PURCHASE_PAGE_COPY } from "@/components/goal-purchase/copy";
-import type { PurchaseFormData } from "@/components/goal-purchase/GoalPurchaseForm";
-import type { EditSavingsGoalData } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useLedgers } from "@/hooks/use-ledgers";
@@ -14,9 +11,11 @@ import { useSavingsGoal } from "@/hooks/use-savings-goal";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
+import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
-import { completeGoal, purchaseGoal } from "@/services/goal-purchase";
+import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
+import { purchaseGoal } from "@/services/goal-purchase";
 import { editSavingsGoal } from "@/services/savings-goals";
 
 interface GoalPurchasePageProps {
@@ -25,7 +24,6 @@ interface GoalPurchasePageProps {
 
 export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const { goalId } = use(params);
-  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const {
@@ -98,24 +96,9 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     referenceDate,
     budgetLedger.cashCap,
   );
-  const siblings = siblingGoals.filter((g) => g.id !== goal.id);
-
-  async function handleSubmit(data: PurchaseFormData) {
-    if (!goal) return;
-    await purchaseGoal(uid, goal, data);
-    if (data.isFinalPurchase) router.push("/goals");
-  }
-
-  async function handleEditGoal(_id: string, data: EditSavingsGoalData) {
-    if (!goal) return;
-    await editSavingsGoal(uid, goal, data);
-  }
-
-  async function handleComplete() {
-    if (!goal) return;
-    await completeGoal(uid, goal);
-    router.push("/goals");
-  }
+  const siblings = siblingGoals.filter(
+    (g) => g.id !== goal.id && isGoalOpen(g),
+  );
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -140,11 +123,13 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         )}
         referenceDate={referenceDate}
         siblingGoals={siblings}
-        onComplete={handleComplete}
+        onClose={() => closeGoal(uid, goal)}
         onDeletePurchase={deleteTransaction}
-        onEditGoal={handleEditGoal}
+        onEditGoal={(_id, data) => editSavingsGoal(uid, goal, data)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
-        onSubmit={handleSubmit}
+        onKindChange={(kind) => setGoalKind(uid, goal, kind)}
+        onReopen={() => reopenGoal(uid, goal)}
+        onSubmit={(data) => purchaseGoal(uid, goal, data)}
       />
     </div>
   );

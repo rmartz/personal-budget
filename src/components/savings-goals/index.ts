@@ -9,17 +9,16 @@ export type {
   EditSavingsGoalDialogProps,
 } from "./EditSavingsGoalDialog";
 export { EditSavingsGoalDialog } from "./EditSavingsGoalDialog";
+export type { GoalKindFieldProps } from "./GoalKindField";
+export { GoalKindField } from "./GoalKindField";
+export { GOAL_KIND_FIELD_COPY } from "./GoalKindField.copy";
 export type { GoalLedgerFieldProps, GoalLedgerOption } from "./GoalLedgerField";
 export { GoalLedgerField } from "./GoalLedgerField";
-export type {
-  NewSavingsGoalDialogProps,
-  NewSavingsGoalDialogViewProps,
-} from "./NewSavingsGoalDialog";
-export {
-  NewSavingsGoalDialog,
-  NewSavingsGoalDialogView,
-} from "./NewSavingsGoalDialog";
+export type { NewSavingsGoalDialogProps } from "./NewSavingsGoalDialog";
+export { NewSavingsGoalDialog } from "./NewSavingsGoalDialog";
 export { NEW_SAVINGS_GOAL_DIALOG_COPY } from "./NewSavingsGoalDialog.copy";
+export type { NewSavingsGoalDialogViewProps } from "./NewSavingsGoalDialogView";
+export { NewSavingsGoalDialogView } from "./NewSavingsGoalDialogView";
 export type { SavingsGoalListViewProps } from "./SavingsGoalList";
 export { SavingsGoalListView } from "./SavingsGoalList";
 export type { SavingsGoalListItemViewProps } from "./SavingsGoalListItem";

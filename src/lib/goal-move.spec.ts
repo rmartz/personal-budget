@@ -85,6 +85,39 @@ describe("moveGoal", () => {
     expect(moved()["to"]?.["deck"]?.priority).toBe(2);
   });
 
+  it("closes up only the open goals left behind", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      bike: makeStoredGoal({ priority: 2 }),
+      done: makeStoredGoal({ priority: 1, closedAt: "2026-02-01" }),
+      tent: makeStoredGoal({ priority: 3 }),
+    };
+    const from = moved(goals)["from"];
+    expect([from?.["done"]?.priority, from?.["tent"]?.priority]).toEqual([
+      1, 1,
+    ]);
+  });
+
+  it("goes after the new ledger's open goals, ignoring closed ones", () => {
+    const goals = makeGoals();
+    goals["to"] = {
+      roof: makeStoredGoal({ priority: 1 }),
+      done: makeStoredGoal({ priority: 7, closedAt: "2026-02-01" }),
+    };
+    expect(moved(goals)["to"]?.["bike"]?.priority).toBe(2);
+  });
+
+  it("moves a closed goal without making it open or changing its priority", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      bike: makeStoredGoal({ priority: 9, closedAt: "2026-02-01" }),
+    };
+    expect(moved(goals)["to"]?.["bike"]).toMatchObject({
+      closedAt: "2026-02-01",
+      priority: 9,
+    });
+  });
+
   it("refuses to move a goal with purchases", () => {
     const goals = makeGoals();
     goals["from"] = {

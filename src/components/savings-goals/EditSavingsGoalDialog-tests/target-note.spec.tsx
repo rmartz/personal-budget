@@ -16,6 +16,7 @@ const GOAL: BudgetLedgerSavingsGoal = {
   targetAmount: 3000,
   fundedAmount: 900,
   priority: 1,
+  kind: "multi",
   purchases: [
     { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
   ],

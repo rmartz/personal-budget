@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
 
 import { GOAL_PURCHASE_ROW_COPY as COPY } from "./copy";
 
@@ -24,18 +24,6 @@ export interface GoalPurchaseRowProps {
   onDelete?: (purchase: SavingsGoalPurchase, entry: PurchaseEntry) => void;
 }
 
-const purchaseDayFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
-/** A `YYYY-MM-DD` day for display; it has no timezone, so format it as UTC. */
-function formatPurchaseDay(day: string): string {
-  return purchaseDayFormatter.format(new Date(`${day}T00:00:00Z`));
-}
-
 /** One purchase made towards a goal, with its edit and delete actions. */
 export function GoalPurchaseRow({
   purchase,
@@ -43,7 +31,7 @@ export function GoalPurchaseRow({
   onEdit,
   onDelete,
 }: GoalPurchaseRowProps) {
-  const label = entry?.description ?? formatPurchaseDay(purchase.date);
+  const label = entry?.description ?? formatCalendarDay(purchase.date);
 
   return (
     <li className="flex items-start justify-between gap-4 border-t px-4 py-2 text-sm">
@@ -53,8 +41,8 @@ export function GoalPurchaseRow({
         )}
         <span className="text-xs text-muted-foreground">
           {purchase.transactionId === undefined
-            ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
-            : formatPurchaseDay(purchase.date)}
+            ? COPY.unlinkedPurchase(formatCalendarDay(purchase.date))
+            : formatCalendarDay(purchase.date)}
         </span>
         {entry?.notes !== undefined && (
           <p className="whitespace-pre-line text-xs text-muted-foreground">
