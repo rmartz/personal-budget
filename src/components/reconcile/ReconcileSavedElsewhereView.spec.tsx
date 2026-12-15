@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ReconcileSavedElsewhereView } from "@/components/reconcile/ReconcileSavedElsewhereView";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
-import { dateTimeFormatter } from "@/lib/formatters";
+import { dateTimeFormatter } from "@/lib/dates";
 
 afterEach(cleanup);
 
@@ -138,7 +138,11 @@ describe("ReconcileSavedElsewhereView", () => {
     it("goes back to an input that was locked meanwhile", () => {
       // Stands in for a browser, which drops a locked input's focus. The test
       // DOM doesn't, and ignores blur() on a disabled input.
-      function LockingPage({ asking }: { asking: boolean }) {
+      interface LockingPageProps {
+        asking: boolean;
+      }
+
+      function LockingPage({ asking }: LockingPageProps) {
         const inputRef = useRef<HTMLInputElement>(null);
         useLayoutEffect(() => {
           if (asking) inputRef.current?.blur();

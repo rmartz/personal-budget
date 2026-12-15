@@ -53,20 +53,20 @@ export function makeGoal(
 }
 
 export const baseProps = {
-  transactions: [] as BudgetLedgerTransaction[],
-  savingsGoals: [] as BudgetLedgerSavingsGoal[],
-  ledgerState: "ready",
-  transactionsState: "ready",
   goalsState: "ready",
-  onSaveLedger: vi.fn().mockResolvedValue(undefined),
-  onAddExpense: vi.fn(),
+  ledgerState: "ready",
   onAddDeposit: vi.fn(),
+  onAddExpense: vi.fn(),
   onAddGoal: vi.fn(),
-  onDeleteTransaction: vi.fn(),
-  onEditTransaction: vi.fn(),
   onDeleteGoal: vi.fn(),
+  onDeleteTransaction: vi.fn(),
   onEditGoal: vi.fn().mockResolvedValue(undefined),
+  onEditTransaction: vi.fn(),
   onReorderGoal: vi.fn().mockResolvedValue(undefined),
+  onSaveLedger: vi.fn().mockResolvedValue(undefined),
+  savingsGoals: [] as BudgetLedgerSavingsGoal[],
+  transactions: [] as BudgetLedgerTransaction[],
+  transactionsState: "ready",
 } as const;
 
 export const nextSteps = () =>

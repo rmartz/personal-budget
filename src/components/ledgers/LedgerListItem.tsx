@@ -24,11 +24,8 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  currencyFormatter,
-  dateFormatter,
-  signedCurrencyFormatter,
-} from "@/lib/formatters";
+import { dateFormatter } from "@/lib/dates";
+import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";

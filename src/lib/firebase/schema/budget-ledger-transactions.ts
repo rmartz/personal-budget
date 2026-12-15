@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
+
 export enum BudgetLedgerTransactionType {
   Deposit = "deposit",
   Expense = "expense",
@@ -36,7 +38,7 @@ export function budgetLedgerTransactionToFirebase(
 ): FirebaseBudgetLedgerTransaction {
   return {
     type: transaction.type,
-    date: transaction.date.toISOString(),
+    date: formatIsoTimestamp(transaction.date),
     amount: transaction.amount,
     description: transaction.description,
     ...(transaction.goalId !== undefined ? { goalId: transaction.goalId } : {}),
@@ -54,7 +56,7 @@ export function firebaseToBudgetLedgerTransaction(
     id,
     ledgerId,
     type: parsed.type,
-    date: new Date(parsed.date),
+    date: parseIsoTimestamp(parsed.date),
     amount: parsed.amount,
     description: parsed.description,
     ...(parsed.goalId !== undefined ? { goalId: parsed.goalId } : {}),

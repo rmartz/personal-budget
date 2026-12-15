@@ -30,9 +30,40 @@ const noRestrictedSyntax = [
       "No IIFEs. Extract a named helper, or compute the value with a plain expression.",
   },
   {
+    // "Never use a bare `title` attribute for information" — on a DOM element
+    // it shows late, has no visual cue and never shows on touch. (A `title`
+    // prop on a component, such as a dialog's heading, is fine.)
+    selector:
+      "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^[a-z]/] > JSXAttribute[name.name='title']",
+    message:
+      "No bare `title` attribute for information. Use `InfoTooltip` (src/components/info-tooltip/).",
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
+  },
+];
+
+// Story-file superset: the general selectors plus "the only default export is
+// the required `export default meta`".
+const storyNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
+    message: "A story file's only default export is `export default meta`.",
+  },
+];
+
+// `no-restricted-imports` likewise does not merge across config objects, so
+// the story block repeats the general paths.
+const restrictedImportPaths = [
+  {
+    // Hover information goes through InfoTooltip, which owns the no-delay,
+    // focus/tap and visible-cue requirements.
+    name: "@/components/ui/tooltip",
+    message:
+      "Show hover information with `InfoTooltip` (src/components/info-tooltip/), not the tooltip primitive.",
   },
 ];
 
@@ -97,7 +128,12 @@ export default tseslint.config(
   // strictTypeChecked preset above). The CLAUDE.md prose for these rules is
   // deliberately kept brief: the rule is the source of truth.
   {
-    files: ["scripts/**/*.{ts,tsx}", "src/**/*.{ts,tsx}", "*.{ts,tsx}"],
+    files: [
+      "eslint-rules/**/*.ts",
+      "scripts/**/*.{ts,tsx}",
+      "src/**/*.{ts,tsx}",
+      "*.{ts,tsx}",
+    ],
     rules: {
       // "Use module-level `import type`." Auto-fixes value imports of
       // type-only bindings into a separate `import type` statement.
@@ -109,12 +145,124 @@ export default tseslint.config(
       "no-restricted-syntax": ["error", ...noRestrictedSyntax],
     },
   },
-  // This repository's own rules (eslint-rules/, registered as `local/*`).
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: restrictedImportPaths }],
+      // "Named exports, not default exports" — Next.js special files and the
+      // story `meta` (blocks below) are the exceptions.
+      "no-restricted-exports": [
+        "error",
+        {
+          restrictDefaultExports: {
+            defaultFrom: true,
+            direct: true,
+            named: true,
+            namedFrom: true,
+            namespaceFrom: true,
+          },
+        },
+      ],
+    },
+  },
+  {
+    // Next.js requires a default export from its special route files
+    // (`page.dev.tsx` is the dev-only page extension; see next.config.ts), and
+    // Redux slice files keep their reducer as the default export.
+    files: [
+      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.tsx",
+      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.dev.tsx",
+      "src/**/*-slice.ts",
+    ],
+    rules: {
+      "no-restricted-exports": "off",
+    },
+  },
+  {
+    files: ["src/components/info-tooltip/**"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
+  {
+    // Stories render from mock fixtures alone: no Firebase, data services or
+    // runtime providers (types and the plain schema enums are fine).
+    files: ["src/**/*.stories.tsx"],
+    rules: {
+      "no-restricted-exports": "off",
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: restrictedImportPaths,
+          patterns: [
+            {
+              regex:
+                "^(firebase|firebase-admin|@tanstack/react-query|react-redux|next/navigation)(/.*)?$|^@/(services|hooks|store)(/.*)?$",
+              allowTypeImports: true,
+              message:
+                "Stories use mock fixtures only: no Firebase, data services, hooks, stores or router.",
+            },
+          ],
+        },
+      ],
+      "no-restricted-syntax": ["error", ...storyNoRestrictedSyntax],
+    },
+  },
+  // This repository's own rules (eslint-rules/, registered as `local/*`). Each
+  // one turns a piece of recurring review feedback into a lint error: see
+  // "Preventing Recurrence" in AGENTS.md before adding prose for a pattern a
+  // rule could catch instead.
+  {
+    files: [
+      "eslint-rules/**/*.ts",
+      "scripts/**/*.{ts,tsx}",
+      "src/**/*.{ts,tsx}",
+      "*.{ts,tsx}",
+    ],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/alphabetical-members": "error",
+      "local/component-props-interface": "error",
+      "local/no-capitalized-jsx-helper": "error",
+      "local/no-immediate-return": "error",
+      "local/no-nullish-string-conversion": "error",
+      "local/no-screaming-case-jsx": "error",
+    },
+  },
   {
     files: ["src/**/*.{ts,tsx}"],
     plugins: { local: localPlugin },
     rules: {
+      "local/no-ad-hoc-date-format": "error",
       "local/no-relative-imports": "error",
+    },
+  },
+  {
+    // The dates module is where date formatting and parsing lives; tests,
+    // stories and fixtures build known instants from literal inputs.
+    files: [
+      "src/lib/dates/**",
+      "src/**/*.spec.{ts,tsx}",
+      "src/**/*.stories.tsx",
+      "src/**/*-tests/**",
+      "src/**/fixtures.ts",
+    ],
+    rules: {
+      "local/no-ad-hoc-date-format": "off",
+    },
+  },
+  {
+    files: ["src/**/copy.ts", "src/**/*.copy.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/copy-file-exports": "error",
+    },
+  },
+  {
+    files: ["src/**/*.spec.{ts,tsx}"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/require-rtl-cleanup": "error",
     },
   },
   // Test files get the general selectors plus the Vitest test-only conventions.
@@ -129,6 +277,20 @@ export default tseslint.config(
     ],
     rules: {
       "no-restricted-syntax": ["error", ...testNoRestrictedSyntax],
+    },
+  },
+  {
+    // "Use the `.spec.ts` / `.spec.tsx` extension (not `.test.ts`)."
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...testNoRestrictedSyntax,
+        {
+          selector: "Program",
+          message: "Name test files `*.spec.ts(x)`, not `*.test.ts(x)`.",
+        },
+      ],
     },
   },
   {

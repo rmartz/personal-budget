@@ -15,6 +15,7 @@ export function buildProfiles() {
   const now = new Date();
   const thisMonth = new Date(
     Date.UTC(now.getFullYear(), now.getMonth(), 1),
+    // eslint-disable-next-line local/no-ad-hoc-date-format -- this file must stay import-free (see above), so it cannot use @/lib/dates.
   ).toISOString();
   return {
     new: {},

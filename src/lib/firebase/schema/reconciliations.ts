@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { withCashGap } from "@/lib/reconciliation/saved-result";
@@ -138,7 +139,7 @@ export function reconciliationToFirebase(
     ...(reconciliation.result !== undefined
       ? { result: resultToFirebase(reconciliation.result) }
       : {}),
-    savedAt: reconciliation.savedAt.toISOString(),
+    savedAt: formatIsoTimestamp(reconciliation.savedAt),
   };
 }
 
@@ -157,6 +158,6 @@ export function firebaseToReconciliation(
     ...(parsed.result !== undefined
       ? { result: firebaseToResult(parsed.result) }
       : {}),
-    savedAt: new Date(parsed.savedAt),
+    savedAt: parseIsoTimestamp(parsed.savedAt),
   };
 }

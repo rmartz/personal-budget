@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialogView";
+import { formatLocalIsoDay, parseLocalIsoDay } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 export type EditTransactionInput = Pick<
@@ -25,13 +26,6 @@ export interface EditTransactionDialogProps {
   initialNotes?: string;
 }
 
-function toDateInputValue(date: Date): string {
-  const year = String(date.getFullYear()).padStart(4, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export function EditTransactionDialog({
   open,
   onOpenChange,
@@ -42,7 +36,7 @@ export function EditTransactionDialog({
   initialDescription,
   initialNotes = "",
 }: EditTransactionDialogProps) {
-  const [date, setDate] = useState(() => toDateInputValue(initialDate));
+  const [date, setDate] = useState(() => formatLocalIsoDay(initialDate));
   const [amount, setAmount] = useState(() => String(initialAmount));
   const [description, setDescription] = useState(initialDescription);
   const [notes, setNotes] = useState(initialNotes);
@@ -54,7 +48,7 @@ export function EditTransactionDialog({
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const resetForm = () => {
-    setDate(toDateInputValue(initialDate));
+    setDate(formatLocalIsoDay(initialDate));
     setAmount(String(initialAmount));
     setDescription(initialDescription);
     setNotes(initialNotes);
@@ -90,7 +84,7 @@ export function EditTransactionDialog({
       setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateRequiredError);
       valid = false;
     } else {
-      parsedDate = new Date(date + "T00:00:00");
+      parsedDate = parseLocalIsoDay(date);
       if (isNaN(parsedDate.getTime())) {
         setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
         valid = false;
