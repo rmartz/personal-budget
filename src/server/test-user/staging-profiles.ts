@@ -62,9 +62,9 @@ export function buildProfiles() {
             createdAt: "2026-01-10T12:00:00.000Z",
             order: "V",
           },
-          // An overspend and the deposit that covered it, entered in that
-          // order on one day: the expense replays first, so the deposit
-          // refills cash rather than going to investment.
+          // An expense larger than the ledger's cash, then a deposit, entered
+          // in that order on one day: the expense replays first, so the
+          // deposit refills cash rather than going to investment.
           "tx-3": {
             type: "expense",
             date: "2026-03-02",
