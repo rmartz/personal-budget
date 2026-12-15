@@ -11,8 +11,7 @@ import { toCents } from "./to-cents";
 
 /**
  * How today's setup compares with the one a month was saved with: it gives a
- * different trade, margin or split, it needs values that weren't entered, or
- * it gives the same figures but the month was saved without its explanation.
+ * different trade, margin or split, or it needs values that weren't entered.
  */
 export type SetupChange = "different" | "incomplete";
 
