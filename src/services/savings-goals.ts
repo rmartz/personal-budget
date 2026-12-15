@@ -117,7 +117,7 @@ export async function changeLedgerGoals(
       if (next === undefined) return undefined;
       return Object.fromEntries(
         next.map((goal) => [goal.id, budgetLedgerSavingsGoalToFirebase(goal)]),
-      ) as Record<string, FirebaseBudgetLedgerSavingsGoal>;
+      );
     },
   );
   return result.committed && result.snapshot.exists();

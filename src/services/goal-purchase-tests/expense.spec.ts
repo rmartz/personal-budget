@@ -169,7 +169,7 @@ describe("purchaseGoal expense", () => {
           amount: 1500,
           date: new Date("2024-06-01T00:00:00.000Z"),
           description: "New laptop",
-          }),
+        }),
       ).rejects.toThrow("delete failed");
 
       expect(remove).toHaveBeenCalled();
@@ -204,4 +204,3 @@ describe("purchaseGoal expense", () => {
     });
   });
 });
-

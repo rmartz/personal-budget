@@ -1,7 +1,7 @@
 export const LEDGER_TRANSACTION_LIST_COPY = {
   addDepositButton: "Add Deposit",
   addExpenseButton: "Add Expense",
-  closedGoalLabel: "Goal purchase · goal closed",
+  deletedGoalLabel: "Goal purchase · goal deleted",
   columnActions: "Actions",
   columnAmount: "Amount",
   columnBalance: "Balance",
@@ -10,8 +10,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   columnType: "Type",
   deleteButtonLabel: "Delete transaction",
   deleteCancelButton: "Cancel",
-  deleteClosedGoalPurchaseDescription:
-    "This expense was a purchase for a goal that is now closed. This action cannot be undone.",
+  deleteDeletedGoalPurchaseDescription:
+    "This expense was a purchase for a goal that has since been deleted. This action cannot be undone.",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
     "This transaction will be permanently deleted. This action cannot be undone.",

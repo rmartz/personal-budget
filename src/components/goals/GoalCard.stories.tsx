@@ -72,3 +72,20 @@ export const UnfundedHighPriority: Story = {
     ledgerName: "Travel",
   },
 };
+
+export const Closed: Story = {
+  args: {
+    goal: {
+      id: "goal-5",
+      ledgerId: "ledger-1",
+      name: "Concert tickets",
+      targetAmount: 150,
+      fundedAmount: 150,
+      priority: 1,
+      kind: "single" as const,
+      closedAt: "2026-02-20",
+      purchases: [{ id: "p1", amount: 150, date: "2026-02-20" }],
+    },
+    ledgerName: "Emergency Fund",
+  },
+};

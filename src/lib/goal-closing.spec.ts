@@ -36,10 +36,7 @@ function byId(goals: BudgetLedgerSavingsGoal[] | undefined, id: string) {
 describe("redistributeFunding", () => {
   it("splits the amount by priority, as a deposit would be", () => {
     const result = redistributeFunding(
-      [
-        makeGoal({ id: "a", priority: 1 }),
-        makeGoal({ id: "b", priority: 2 }),
-      ],
+      [makeGoal({ id: "a", priority: 1 }), makeGoal({ id: "b", priority: 2 })],
       300,
       noRandom,
     );

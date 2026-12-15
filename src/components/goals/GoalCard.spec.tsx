@@ -198,3 +198,32 @@ describe("GoalCard — purchases", () => {
     ).toBeDefined();
   });
 });
+
+describe("GoalCard — a closed goal", () => {
+  const closed = makeGoal({
+    closedAt: "2026-02-20",
+    fundedAmount: 5000,
+    targetAmount: 5000,
+  });
+
+  it("says when it closed in place of its priority", () => {
+    render(<GoalCard goal={closed} ledgerName="Primary" />);
+    expect(
+      screen.getByText(
+        new RegExp(GOAL_CARD_COPY.closedLabel("Feb 20, 2026").toUpperCase()),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says what it spent instead of its funding", () => {
+    render(<GoalCard goal={closed} ledgerName="Primary" />);
+    expect(
+      screen.getByText(GOAL_CARD_COPY.closedSpentLabel("$0.00", "$5,000.00")),
+    ).toBeDefined();
+  });
+
+  it("shows no funding badge", () => {
+    render(<GoalCard goal={closed} ledgerName="Primary" />);
+    expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
+  });
+});
