@@ -55,15 +55,25 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
   }).reconciliationPosture;
 }
 
-/** Compares only the figures the Investments page shows. */
+/**
+ * Compares only the figures the Investments page shows. A month saved before
+ * its trade breakdown was stored has none to compare.
+ */
 function setupChange(
   today: ReconciliationResult | undefined,
   saved: ReconciliationResult,
 ): SetupChange | undefined {
   if (today === undefined) return "incomplete";
-  const { holdingAllocations, investmentMargin, recommendedInvestment } = today;
+  const { holdingAllocations, investmentMargin, recommendedInvestment, trade } =
+    today;
   return sameResult(
-    { ...saved, holdingAllocations, investmentMargin, recommendedInvestment },
+    {
+      ...saved,
+      holdingAllocations,
+      investmentMargin,
+      recommendedInvestment,
+      ...(saved.trade !== undefined ? { trade } : {}),
+    },
     saved,
   )
     ? undefined

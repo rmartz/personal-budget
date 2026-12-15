@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type {
   CardBalances,
@@ -59,6 +60,17 @@ const resultSchema = z.object({
       to: z.enum(ReconciliationAccountTier),
     }),
   ),
+  trade: z
+    .object({
+      ahead: z.number().nonnegative(),
+      alreadyInvestedThisMonth: z.number().nonnegative(),
+      amount: z.number(),
+      cashGap: z.number().nonnegative(),
+      ledgerTarget: z.number().optional(),
+      margin: z.number(),
+      posture: z.enum(Posture),
+    })
+    .optional(),
   unallocatedCash: z.number(),
 });
 

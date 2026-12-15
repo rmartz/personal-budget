@@ -21,8 +21,33 @@ export interface TradeRecommendationInput {
 }
 
 /**
+ * A month's recommended trade and the figures it was worked out from, in whole
+ * cents, so the trade can be explained with the calculation's own numbers.
+ */
+export interface TradeBreakdown {
+  /**
+   * How far investments would be above the ledgers' month-end investment
+   * portions had nothing been invested yet this month; zero when not ahead.
+   */
+  ahead: number;
+  alreadyInvestedThisMonth: number;
+  /** Still to buy (+) or to sell (−). */
+  amount: number;
+  /** Cash missing before any trade. */
+  cashGap: number;
+  /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */
+  ledgerTarget?: number;
+  /**
+   * Holdings less this month's contributions, minus the ledgers' month-start
+   * investment portions: ahead (+) or behind (−) before this month's trades.
+   */
+  margin: number;
+  posture: Posture;
+}
+
+/**
  * The month's recommended trade under a posture: still to buy (+) or to sell
- * (−), in whole cents.
+ * (−), in whole cents, with the figures behind it.
  *
  * - Aggressive buys all the ledgers call for, even if that leaves cash short,
  *   and never sells in a month they call for a buy, even once it is made. In
@@ -49,8 +74,16 @@ export function recommendTrade({
   ledgerTarget: exactLedgerTarget,
   margin,
   posture,
-}: TradeRecommendationInput): number {
-  if (exactLedgerTarget === undefined) return 0;
+}: TradeRecommendationInput): TradeBreakdown {
+  const figures = {
+    alreadyInvestedThisMonth: toCents(alreadyInvestedThisMonth),
+    cashGap: toCents(cashGap),
+    margin: toCents(margin),
+    posture,
+  };
+  if (exactLedgerTarget === undefined) {
+    return { ...figures, ahead: 0, amount: 0 };
+  }
 
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
@@ -62,13 +95,15 @@ export function recommendTrade({
     Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),
   );
 
-  if (posture === Posture.Aggressive) {
-    return ledgerTarget > 0 ? buy : 0 - Math.min(cashGap, ahead);
-  }
-  if (posture === Posture.Conservative) {
-    return buy - Math.max(ahead, -ledgerTarget, 0);
-  }
-  return ledgerTarget < 0
-    ? toCents(Math.min(0, ledgerTarget - Math.min(0, margin)))
-    : buy;
+  const amount =
+    posture === Posture.Aggressive
+      ? ledgerTarget > 0
+        ? buy
+        : 0 - Math.min(cashGap, ahead)
+      : posture === Posture.Conservative
+        ? buy - Math.max(ahead, -ledgerTarget, 0)
+        : ledgerTarget < 0
+          ? toCents(Math.min(0, ledgerTarget - Math.min(0, margin)))
+          : buy;
+  return { ...figures, ahead, amount, ledgerTarget };
 }

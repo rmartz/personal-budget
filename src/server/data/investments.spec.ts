@@ -234,8 +234,37 @@ describe("getInvestmentsSummary — saved month", () => {
     expect(await recommendation()).toEqual({
       change: undefined,
       holdingSplit: [{ accountId: "fund", accountName: "Fund", amount: 120 }],
-      margin: 80,
       recommendedAmount: 120,
+      trade: {
+        ahead: 0,
+        alreadyInvestedThisMonth: 0,
+        amount: 120,
+        cashGap: 0,
+        ledgerTarget: 200,
+        margin: 80,
+        posture: Posture.Balanced,
+      },
+    });
+  });
+
+  it("says so when the posture changes but the trade doesn't", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/settings/reconciliationPosture"] = "conservative";
+    expect(await recommendation()).toMatchObject({
+      change: "different",
+      recommendedAmount: 120,
+    });
+  });
+
+  it("doesn't flag a month saved before its breakdown was stored", async () => {
+    saveMonth("2026-12");
+    const saved = stored["users/uid-1/reconciliations/2026-12"] as {
+      result: { trade?: unknown };
+    };
+    delete saved.result.trade;
+    expect(await recommendation()).toMatchObject({
+      change: undefined,
+      trade: undefined,
     });
   });
 

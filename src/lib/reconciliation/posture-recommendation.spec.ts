@@ -17,7 +17,7 @@ function trade(overrides: Partial<TradeRecommendationInput>): number {
     margin: 0,
     posture: Balanced,
     ...overrides,
-  });
+  }).amount;
 }
 
 describe("recommendTrade — Aggressive", () => {
@@ -187,4 +187,37 @@ describe("recommendTrade — money already invested", () => {
       ).toBe(-150);
     },
   );
+});
+
+describe("recommendTrade — breakdown", () => {
+  it("returns the figures the trade was worked out from, in cents", () => {
+    expect(
+      recommendTrade({
+        alreadyInvestedThisMonth: 100.004,
+        cashGap: 250.001,
+        ledgerTarget: 600.002,
+        margin: 750.003,
+        posture: Conservative,
+      }),
+    ).toEqual({
+      ahead: 150,
+      alreadyInvestedThisMonth: 100,
+      amount: -150,
+      cashGap: 250,
+      ledgerTarget: 600,
+      margin: 750,
+      posture: Conservative,
+    });
+  });
+
+  it("has no ledger target or amount ahead without ledgers", () => {
+    const breakdown = recommendTrade({
+      alreadyInvestedThisMonth: 0,
+      cashGap: 0,
+      ledgerTarget: undefined,
+      margin: 400,
+      posture: Balanced,
+    });
+    expect([breakdown.ledgerTarget, breakdown.ahead]).toEqual([undefined, 0]);
+  });
 });
