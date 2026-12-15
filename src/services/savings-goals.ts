@@ -16,6 +16,7 @@ import {
   budgetLedgerSavingsGoalToFirebase,
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
+  isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 
 function db() {
@@ -87,30 +88,56 @@ export async function deleteSavingsGoal(
   await remove(savingsGoalRef(uid, ledgerId, id));
 }
 
+/**
+ * Rewrites a ledger's goals in one transaction: `change` gets every goal of
+ * the ledger as stored and returns them all as they should be, or `undefined`
+ * to leave them untouched.
+ *
+ * @returns Whether a change was saved: false when `change` declined, or when
+ *   the ledger has no goals.
+ */
+export async function changeLedgerGoals(
+  uid: string,
+  ledgerId: string,
+  change: (
+    goals: BudgetLedgerSavingsGoal[],
+  ) => BudgetLedgerSavingsGoal[] | undefined,
+): Promise<boolean> {
+  const result = await runTransaction(
+    savingsGoalsRef(uid, ledgerId),
+    (current) => {
+      // A null may only mean nothing is cached yet: writing it back makes
+      // Firebase retry with the stored goals.
+      if (current === null) return current;
+      const goals = Object.entries(current as Record<string, unknown>).map(
+        ([goalId, entry]) =>
+          firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry),
+      );
+      const next = change(goals);
+      if (next === undefined) return undefined;
+      return Object.fromEntries(
+        next.map((goal) => [goal.id, budgetLedgerSavingsGoalToFirebase(goal)]),
+      ) as Record<string, FirebaseBudgetLedgerSavingsGoal>;
+    },
+  );
+  return result.committed && result.snapshot.exists();
+}
+
+/**
+ * Deletes a goal, and closes up the priorities of the ledger's open goals.
+ * Closed goals keep theirs, which no longer count.
+ */
 export async function deleteSavingsGoalAndReorder(
   uid: string,
   ledgerId: string,
   id: string,
 ): Promise<void> {
-  await runTransaction(savingsGoalsRef(uid, ledgerId), (current) => {
-    if (current === null) {
-      return current;
-    }
-    const data = current as Record<string, FirebaseBudgetLedgerSavingsGoal>;
-    const remaining = Object.entries(data)
-      .filter(([goalId]) => goalId !== id)
-      .map(([goalId, entry]) =>
-        firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry),
-      )
-      .sort((a, b) => a.priority - b.priority);
-
-    const updated: Record<string, FirebaseBudgetLedgerSavingsGoal> = {};
-    remaining.forEach((goal, index) => {
-      updated[goal.id] = budgetLedgerSavingsGoalToFirebase({
-        ...goal,
-        priority: index + 1,
-      });
-    });
-    return updated;
+  await changeLedgerGoals(uid, ledgerId, (goals) => {
+    const others = goals.filter((goal) => goal.id !== id);
+    const open = others
+      .filter(isGoalOpen)
+      .sort((a, b) => a.priority - b.priority)
+      .map((goal, index) => ({ ...goal, priority: index + 1 }));
+    return [...others.filter((goal) => !isGoalOpen(goal)), ...open];
   });
 }

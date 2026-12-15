@@ -71,6 +71,7 @@ describe("getSavingsGoals", () => {
       targetAmount: 5000,
       fundedAmount: 1000,
       priority: 1,
+      kind: "single",
       purchases: [],
     });
   });
@@ -87,6 +88,7 @@ describe("createSavingsGoal", () => {
       targetAmount: 2000,
       fundedAmount: 0,
       priority: 2,
+      kind: "single",
       purchases: [],
     });
 
@@ -104,6 +106,7 @@ describe("createSavingsGoal", () => {
         targetAmount: 2000,
         fundedAmount: 0,
         priority: 2,
+        kind: "single",
         purchases: [],
       }),
     ).rejects.toThrow("Failed to generate savings goal key");
