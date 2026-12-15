@@ -130,8 +130,10 @@ describe("LedgerSummaryCards", () => {
       date: lastMonth,
       id: "tx-0",
     });
+    // The change's own text, without the tooltip's screen-reader label.
     const changeText = (testId: string) =>
-      screen.getByTestId(testId).firstChild?.textContent;
+      screen.getByTestId(testId).querySelector("button")?.firstChild
+        ?.textContent;
 
     it("shows a buy as a rise in invested", () => {
       render(

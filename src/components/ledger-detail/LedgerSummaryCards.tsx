@@ -3,6 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -114,17 +115,12 @@ export function LedgerSummaryCards({
               <p className="font-mono text-lg font-semibold">{cashPercent}%</p>
               <p className="font-mono text-sm text-muted-foreground">
                 {currencyFormatter.format(cashBalance)}{" "}
-                <span
-                  data-testid="cash-month-change"
-                  title={LEDGER_DETAIL_COPY.monthChangeHint}
-                >
-                  {LEDGER_DETAIL_COPY.monthChange(
-                    signedCurrencyFormatter.format(cashChange),
-                  )}
-                  <span className="sr-only">
-                    {" "}
-                    {LEDGER_DETAIL_COPY.monthChangeHint}
-                  </span>
+                <span data-testid="cash-month-change">
+                  <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>
+                    {LEDGER_DETAIL_COPY.monthChange(
+                      signedCurrencyFormatter.format(cashChange),
+                    )}
+                  </InfoTooltip>
                 </span>
               </p>
             </div>
@@ -137,17 +133,12 @@ export function LedgerSummaryCards({
               </p>
               <p className="font-mono text-sm text-muted-foreground">
                 {currencyFormatter.format(investmentBalance)}{" "}
-                <span
-                  data-testid="invested-month-change"
-                  title={LEDGER_DETAIL_COPY.monthChangeHint}
-                >
-                  {LEDGER_DETAIL_COPY.monthChange(
-                    signedCurrencyFormatter.format(investmentChange),
-                  )}
-                  <span className="sr-only">
-                    {" "}
-                    {LEDGER_DETAIL_COPY.monthChangeHint}
-                  </span>
+                <span data-testid="invested-month-change">
+                  <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>
+                    {LEDGER_DETAIL_COPY.monthChange(
+                      signedCurrencyFormatter.format(investmentChange),
+                    )}
+                  </InfoTooltip>
                 </span>
               </p>
             </div>
