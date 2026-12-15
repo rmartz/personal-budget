@@ -52,8 +52,11 @@ export const TARGET_ALLOCATION_COPY = {
         : `${String(Math.abs(deviation))} pts ${deviation > 0 ? "over" : "under"} target`
     }`,
   currentBarLabel: (holdingName: string) => `${holdingName} current allocation`,
+  currentOnly: (percent: number) => `Now ${String(percent)}%`,
   currentSource: (month: string) =>
     `Current shares come from the holding balances you saved on Reconcile for ${month}.`,
+  currentSourcePartial: (month: string) =>
+    `Current shares come from the holding balances you saved on Reconcile for ${month}. Not every holding has a balance for that month, so the shares cover only the ones that do and aren't compared with targets.`,
   deleteButton: "Delete",
   deleteLabel: (holdingName: string) => `Delete ${holdingName}`,
   editButton: "Edit",

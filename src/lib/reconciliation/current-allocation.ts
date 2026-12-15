@@ -17,6 +17,12 @@ export interface CurrentShare {
 }
 
 export interface CurrentAllocation {
+  /**
+   * False when a holding has no balance saved for the month, so the shares
+   * cover only some of today's holdings and can't be set against targets that
+   * cover all of them.
+   */
+  complete: boolean;
   /** `YYYY-MM` the balances were saved for. */
   month: string;
   /**
@@ -27,6 +33,28 @@ export interface CurrentAllocation {
 }
 
 const roundTenth = (value: number) => Math.round(value * 10) / 10;
+
+const holds = (snapshot: HoldingSnapshot, account: InvestmentAccount) =>
+  snapshot.holdingBalances[account.id] !== undefined;
+
+/**
+ * The saved month to take today's holdings' current shares from: the latest
+ * one with a balance for every one of them, or else the latest with a balance
+ * for any of them, such as when a holding has been added since. A later month
+ * saved with only some balances entered doesn't hide an earlier complete one.
+ */
+export function pickHoldingSnapshot(
+  snapshots: HoldingSnapshot[],
+  accounts: InvestmentAccount[],
+): HoldingSnapshot | undefined {
+  const latestFirst = snapshots.toSorted((a, b) =>
+    b.month.localeCompare(a.month),
+  );
+  return (
+    latestFirst.find((s) => accounts.every((a) => holds(s, a))) ??
+    latestFirst.find((s) => accounts.some((a) => holds(s, a)))
+  );
+}
 
 /**
  * Each holding's share of the invested balance, from the balances saved for a
@@ -48,6 +76,7 @@ export function computeCurrentAllocation(
   const total = held.reduce((sum, { balance }) => sum + balance, 0);
   if (total <= 0) return undefined;
   return {
+    complete: held.length === accounts.length,
     month: snapshot.month,
     shares: Object.fromEntries(
       held.map(({ account, balance }) => {

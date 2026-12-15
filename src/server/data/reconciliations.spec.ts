@@ -12,8 +12,8 @@ import {
 } from "@/lib/reconciliation/fixtures";
 
 import {
-  getLatestHoldingSnapshot,
   getReconciliation,
+  listHoldingSnapshots,
   saveReconciliation,
 } from "./reconciliations";
 
@@ -174,7 +174,7 @@ describe("saveReconciliation", () => {
   });
 });
 
-describe("getLatestHoldingSnapshot", () => {
+describe("listHoldingSnapshots", () => {
   const endAt = vi.fn();
   const orderByKey = vi.fn();
 
@@ -198,27 +198,27 @@ describe("getLatestHoldingSnapshot", () => {
 
   it("reads the caller's months up to the month asked for", async () => {
     storeMonths({});
-    await getLatestHoldingSnapshot("uid-1", "2026-11");
+    await listHoldingSnapshots("uid-1", "2026-11");
     expect(endAt).toHaveBeenCalledWith("2026-11");
   });
 
-  it("returns undefined when no month was saved", async () => {
+  it("returns nothing when no month was saved", async () => {
     storeMonths({});
-    expect(await getLatestHoldingSnapshot("uid-1", "2026-11")).toBeUndefined();
+    expect(await listHoldingSnapshots("uid-1", "2026-11")).toEqual([]);
   });
 
-  it("returns the latest month's holding balances", async () => {
+  it("returns each month's holding balances", async () => {
     storeMonths({ "2026-09": { stocks: 100 }, "2026-10": { stocks: 250 } });
-    expect(await getLatestHoldingSnapshot("uid-1", "2026-11")).toEqual({
-      holdingBalances: { stocks: 250 },
-      month: "2026-10",
-    });
+    expect(await listHoldingSnapshots("uid-1", "2026-11")).toEqual([
+      { holdingBalances: { stocks: 100 }, month: "2026-09" },
+      { holdingBalances: { stocks: 250 }, month: "2026-10" },
+    ]);
   });
 
-  it("skips a later month saved without holding balances", async () => {
+  it("skips a month saved without holding balances", async () => {
     storeMonths({ "2026-09": { stocks: 100 }, "2026-10": {} });
-    expect((await getLatestHoldingSnapshot("uid-1", "2026-11"))?.month).toBe(
-      "2026-09",
-    );
+    expect(
+      (await listHoldingSnapshots("uid-1", "2026-11")).map((s) => s.month),
+    ).toEqual(["2026-09"]);
   });
 });

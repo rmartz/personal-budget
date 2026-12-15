@@ -29,31 +29,27 @@ export async function getReconciliation(
 }
 
 /**
- * The holding balances saved for the latest month up to `month` that has any,
- * partial saves included. Undefined when no such month has been saved.
+ * The holding balances saved for each month up to `month`, partial saves
+ * included, skipping months saved without any.
  */
-export async function getLatestHoldingSnapshot(
+export async function listHoldingSnapshots(
   uid: string,
   month: string,
-): Promise<HoldingSnapshot | undefined> {
+): Promise<HoldingSnapshot[]> {
   const snapshot = await getAdminDatabase()
     .ref(`users/${uid}/reconciliations`)
     .orderByKey()
     .endAt(month)
     .get();
-  if (!snapshot.exists()) return undefined;
+  if (!snapshot.exists()) return [];
   const records = snapshot.val() as Record<string, unknown>;
-  const latest = Object.keys(records)
-    .sort()
-    .reverse()
-    .map((key) => storedReconciliation(key, records[key]))
-    .find(
-      (saved) =>
-        saved !== undefined && Object.keys(saved.holdingBalances).length > 0,
-    );
-  return (
-    latest && { holdingBalances: latest.holdingBalances, month: latest.month }
-  );
+  return Object.entries(records).flatMap(([key, value]) => {
+    const saved = storedReconciliation(key, value);
+    return saved === undefined ||
+      Object.keys(saved.holdingBalances).length === 0
+      ? []
+      : [{ holdingBalances: saved.holdingBalances, month: key }];
+  });
 }
 
 // A malformed record reads as unsaved, so the month can still be reopened and

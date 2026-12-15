@@ -141,27 +141,28 @@ describe("getInvestmentsSummary", () => {
     expect(posture).toBe(Posture.Aggressive);
   });
 
-  it("returns the latest holding balances saved up to the month", async () => {
-    const save = (month: string, stocks: number) => {
+  it("picks the saved holding balances against today's holdings", async () => {
+    stored["users/uid-1/investmentAccounts"] = {
+      bonds: { name: "Bonds", targetPercent: 40 },
+      stocks: { name: "Stocks", targetPercent: 60 },
+    };
+    const save = (month: string, holdingBalances: Record<string, number>) => {
       stored[`users/uid-1/reconciliations/${month}`] = reconciliationToFirebase(
         {
-          ...makeReconciliation({ holdingBalances: { stocks } }),
+          ...makeReconciliation({ holdingBalances }),
           savedAt: new Date(`${month}-10T12:00:00Z`),
         },
       );
     };
-    save("2026-10", 100);
-    save("2026-11", 200);
-    save("2027-01", 300);
+    save("2026-10", { bonds: 40, stocks: 60 });
+    save("2026-11", { stocks: 200 });
+    save("2027-01", { bonds: 1, stocks: 1 });
     const { holdingSnapshot } = await getInvestmentsSummary(
       "uid-1",
       "2026-12",
       DECEMBER,
     );
-    expect(holdingSnapshot).toEqual({
-      holdingBalances: { stocks: 200 },
-      month: "2026-11",
-    });
+    expect(holdingSnapshot?.month).toBe("2026-10");
   });
 });
 

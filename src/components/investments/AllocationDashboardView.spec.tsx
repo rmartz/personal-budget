@@ -143,51 +143,56 @@ describe("AllocationDashboardView — target total", () => {
 describe("AllocationDashboardView — current allocation", () => {
   const stocks = makeInvestmentAccount({ id: "stocks", name: "Stocks" });
   const bonds = makeInvestmentAccount({ id: "bonds", name: "Bonds" });
-  const allocation = {
-    month: "2026-10",
-    shares: { stocks: { deviation: 7.5, percent: 67.5 } },
+  const shares = {
+    bonds: { deviation: -7.5, percent: 32.5 },
+    stocks: { deviation: 7.5, percent: 67.5 },
   };
 
-  function renderCurrent() {
+  function renderCurrent(complete: boolean) {
     render(
       <AllocationDashboardView
         {...handlers}
         accounts={[stocks, bonds]}
-        allocation={allocation}
+        allocation={{ complete, month: "2026-10", shares }}
       />,
     );
   }
 
+  it("titles the card as current against target", () => {
+    renderCurrent(true);
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.titleWithCurrent),
+    ).toBeDefined();
+  });
+
   it("says which month the current shares come from", () => {
-    renderCurrent();
+    renderCurrent(true);
     expect(
       screen.getByText(TARGET_ALLOCATION_COPY.currentSource("October 2026")),
     ).toBeDefined();
   });
 
-  it("shows a holding's current share and deviation", () => {
-    renderCurrent();
+  it("compares each share with its target", () => {
+    renderCurrent(true);
     expect(
       screen.getByText(TARGET_ALLOCATION_COPY.current(67.5, 7.5)),
     ).toBeDefined();
   });
 
-  it("charts the current share", () => {
-    renderCurrent();
+  it("explains shares that cover only some holdings", () => {
+    renderCurrent(false);
     expect(
-      screen
-        .getByRole("progressbar", {
-          name: TARGET_ALLOCATION_COPY.currentBarLabel("Stocks"),
-        })
-        .getAttribute("aria-valuenow"),
-    ).toBe("67.5");
+      screen.getByText(
+        TARGET_ALLOCATION_COPY.currentSourcePartial("October 2026"),
+      ),
+    ).toBeDefined();
   });
 
-  it("says a holding had no balance that month", () => {
-    renderCurrent();
+  it("doesn't compare shares that cover only some holdings", () => {
+    renderCurrent(false);
     expect(
-      screen.getByText(TARGET_ALLOCATION_COPY.noBalance("October 2026")),
-    ).toBeDefined();
+      screen.queryByText(TARGET_ALLOCATION_COPY.current(67.5, 7.5)),
+    ).toBeNull();
   });
 
   it("shows targets only without a saved month", () => {

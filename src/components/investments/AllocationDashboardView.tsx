@@ -1,6 +1,5 @@
 "use client";
 
-import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,12 +10,10 @@ import {
 } from "@/components/ui/card";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { validateAllocationRatios } from "@/lib/reconciliation/allocation-validation";
-import type {
-  CurrentAllocation,
-  CurrentShare,
-} from "@/lib/reconciliation/current-allocation";
+import type { CurrentAllocation } from "@/lib/reconciliation/current-allocation";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
+import { AllocationRow } from "./AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "./copy";
 
 export interface AllocationDashboardViewProps {
@@ -50,7 +47,9 @@ export function AllocationDashboardView({
         </CardTitle>
         {month !== undefined && (
           <CardDescription>
-            {TARGET_ALLOCATION_COPY.currentSource(month)}
+            {allocation?.complete === false
+              ? TARGET_ALLOCATION_COPY.currentSourcePartial(month)
+              : TARGET_ALLOCATION_COPY.currentSource(month)}
           </CardDescription>
         )}
       </CardHeader>
@@ -64,6 +63,7 @@ export function AllocationDashboardView({
             <AllocationRow
               key={account.id}
               account={account}
+              compareWithTarget={allocation?.complete ?? false}
               month={month}
               onDelete={onDelete}
               onEdit={onEdit}
@@ -88,76 +88,5 @@ export function AllocationDashboardView({
         </Button>
       </CardContent>
     </Card>
-  );
-}
-
-interface AllocationRowProps {
-  account: InvestmentAccount;
-  /** The month the current shares come from; undefined when there are none. */
-  month: string | undefined;
-  onDelete: (account: InvestmentAccount) => void;
-  onEdit: (account: InvestmentAccount) => void;
-  share: CurrentShare | undefined;
-}
-
-function AllocationRow({
-  account,
-  month,
-  onDelete,
-  onEdit,
-  share,
-}: AllocationRowProps) {
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="min-w-0 font-medium break-words">{account.name}</span>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="font-mono text-xs text-muted-foreground">
-            {account.targetPercent}%
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={TARGET_ALLOCATION_COPY.editLabel(account.name)}
-            onClick={() => {
-              onEdit(account);
-            }}
-          >
-            {TARGET_ALLOCATION_COPY.editButton}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={TARGET_ALLOCATION_COPY.deleteLabel(account.name)}
-            onClick={() => {
-              onDelete(account);
-            }}
-          >
-            {TARGET_ALLOCATION_COPY.deleteButton}
-          </Button>
-        </div>
-      </div>
-      {share === undefined ? (
-        <Bar
-          value={account.targetPercent}
-          aria-label={TARGET_ALLOCATION_COPY.barLabel(account.name)}
-        />
-      ) : (
-        <Bar
-          value={share.percent}
-          marker={account.targetPercent}
-          aria-label={TARGET_ALLOCATION_COPY.currentBarLabel(account.name)}
-        />
-      )}
-      {month !== undefined && (
-        <p className="text-xs text-muted-foreground">
-          {share === undefined
-            ? TARGET_ALLOCATION_COPY.noBalance(month)
-            : TARGET_ALLOCATION_COPY.current(share.percent, share.deviation)}
-        </p>
-      )}
-    </div>
   );
 }

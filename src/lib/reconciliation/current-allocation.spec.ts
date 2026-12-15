@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { computeCurrentAllocation } from "./current-allocation";
+import {
+  computeCurrentAllocation,
+  pickHoldingSnapshot,
+} from "./current-allocation";
 import { makeInvestmentAccount } from "./fixtures";
 
 const stocks = makeInvestmentAccount({ id: "stocks", targetPercent: 60 });
@@ -70,5 +73,76 @@ describe("computeCurrentAllocation", () => {
 
   it("is undefined when today's holdings held nothing that month", () => {
     expect(allocationOf({ deleted: 5000, stocks: 0 })).toBeUndefined();
+  });
+});
+
+describe("computeCurrentAllocation — completeness", () => {
+  it("is complete when every holding had a balance", () => {
+    expect(allocationOf({ bonds: 1, stocks: 1 })?.complete).toBe(true);
+  });
+
+  it("is incomplete when a holding had no balance", () => {
+    expect(allocationOf({ stocks: 1 })?.complete).toBe(false);
+  });
+
+  it("is on target when the share equals the target", () => {
+    expect(
+      allocationOf({ bonds: 4000, stocks: 6000 })?.shares["stocks"]?.deviation,
+    ).toBe(0);
+  });
+});
+
+describe("pickHoldingSnapshot", () => {
+  const month = (m: string, holdingBalances: Record<string, number>) => ({
+    holdingBalances,
+    month: m,
+  });
+
+  it("takes the latest month with every holding's balance", () => {
+    expect(
+      pickHoldingSnapshot(
+        [
+          month("2026-10", { bonds: 1, stocks: 1 }),
+          month("2026-09", { bonds: 1, stocks: 1 }),
+        ],
+        [stocks, bonds],
+      )?.month,
+    ).toBe("2026-10");
+  });
+
+  it("passes over a later month saved with only some balances", () => {
+    expect(
+      pickHoldingSnapshot(
+        [
+          month("2026-09", { bonds: 1, stocks: 1 }),
+          month("2026-10", { stocks: 1 }),
+        ],
+        [stocks, bonds],
+      )?.month,
+    ).toBe("2026-09");
+  });
+
+  it("falls back to the latest month with any of today's holdings", () => {
+    expect(
+      pickHoldingSnapshot(
+        [month("2026-09", { stocks: 1 }), month("2026-10", { bonds: 1 })],
+        [stocks, bonds],
+      )?.month,
+    ).toBe("2026-10");
+  });
+
+  it("passes over a month holding only deleted holdings", () => {
+    expect(
+      pickHoldingSnapshot(
+        [month("2026-09", { stocks: 1 }), month("2026-10", { deleted: 1 })],
+        [stocks, bonds],
+      )?.month,
+    ).toBe("2026-09");
+  });
+
+  it("is undefined when no month held today's holdings", () => {
+    expect(
+      pickHoldingSnapshot([month("2026-10", { deleted: 1 })], [stocks]),
+    ).toBeUndefined();
   });
 });

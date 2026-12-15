@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase/schema/investments";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToUserSettings } from "@/lib/firebase/schema/user-settings";
+import { pickHoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import {
   computeInvestmentsSummary,
   type InvestmentsSummaryData,
@@ -18,7 +19,7 @@ import { sameResult } from "@/lib/reconciliation/save-reconciliation";
 
 import { listLedgerMonthFigures } from "./ledger-figures";
 import { getReconciliationSetup } from "./reconciliation-setup";
-import { getLatestHoldingSnapshot, getReconciliation } from "./reconciliations";
+import { getReconciliation, listHoldingSnapshots } from "./reconciliations";
 
 /**
  * Server-side investments data access over the Firebase Admin SDK, shared by
@@ -71,21 +72,22 @@ function setupChange(
 
 /**
  * The Investments page's figures for a month (a validated `YYYY-MM`): the
- * investment accounts, the latest holding balances saved up to that month,
- * each ledger's month figures, the posture, and the result saved on Reconcile. The saved entries are run through the engine with
- * today's setup only to tell whether the saved figures are out of date, which
- * is right for the current month only: a past month keeps its fixed expenses'
- * saved amounts, and this doesn't.
+ * investment accounts, the holding balances saved up to that month that their
+ * current shares come from (see `pickHoldingSnapshot`), each ledger's month
+ * figures, the posture, and the result saved on Reconcile. The saved entries
+ * are run through the engine with today's setup only to tell whether the
+ * saved figures are out of date, which is right for the current month only: a
+ * past month keeps its fixed expenses' saved amounts, and this doesn't.
  */
 export async function getInvestmentsSummary(
   uid: string,
   month: string,
   bounds: MonthBounds,
 ): Promise<InvestmentsSummaryData> {
-  const [accounts, holdingSnapshot, ledgerFigures, posture, reconciliation] =
+  const [accounts, holdingSnapshots, ledgerFigures, posture, reconciliation] =
     await Promise.all([
       listInvestmentAccounts(uid),
-      getLatestHoldingSnapshot(uid, month),
+      listHoldingSnapshots(uid, month),
       listLedgerMonthFigures(uid, bounds),
       getReconciliationPosture(uid),
       getReconciliation(uid, month),
@@ -102,7 +104,7 @@ export async function getInvestmentsSummary(
     }).result;
   return {
     accounts,
-    holdingSnapshot,
+    holdingSnapshot: pickHoldingSnapshot(holdingSnapshots, accounts),
     ledgerFigures,
     posture,
     summary: computeInvestmentsSummary({
