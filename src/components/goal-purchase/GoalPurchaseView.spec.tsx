@@ -186,7 +186,7 @@ describe("GoalPurchaseView — a partly bought goal", () => {
 });
 
 describe("GoalPurchaseView — after a purchase is recorded", () => {
-  it("starts a fresh form once the purchase is saved", async () => {
+  it("starts a blank form once the purchase is saved", async () => {
     render(
       <GoalPurchaseView
         goal={partlySpentGoal}
@@ -210,7 +210,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
       }),
     );
     await vi.waitFor(() => {
-      expect(amountField().value).toBe("500");
+      expect(amountField().value).toBe("");
     });
   });
 

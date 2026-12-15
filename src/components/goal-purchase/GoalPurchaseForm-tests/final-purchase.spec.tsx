@@ -101,4 +101,16 @@ describe("GoalPurchaseForm — default amount", () => {
       screen.getByLabelText<HTMLInputElement>(COPY.amountLabel).value,
     ).toBe("");
   });
+
+  it("leaves the amount empty and the goal open when asked to start blank", () => {
+    render(
+      <GoalPurchaseForm
+        ledgerName="Travel"
+        defaultAmount={640}
+        startBlank
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(finalPurchaseBox().checked).toBe(false);
+  });
 });

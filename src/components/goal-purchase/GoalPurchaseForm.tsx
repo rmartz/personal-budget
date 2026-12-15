@@ -22,6 +22,11 @@ export interface GoalPurchaseFormProps {
   defaultAmount: number;
   ledgerName: string;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
+  /**
+   * Leave the amount empty instead of pre-filling what is left. Used after a
+   * purchase is recorded, so a second click cannot close the goal by accident.
+   */
+  startBlank?: boolean;
 }
 
 function localDateString(d: Date): string {
@@ -35,9 +40,10 @@ export function GoalPurchaseForm({
   defaultAmount,
   ledgerName,
   onSubmit,
+  startBlank = false,
 }: GoalPurchaseFormProps) {
   const [amountStr, setAmountStr] = useState(
-    defaultAmount > 0 ? String(defaultAmount) : "",
+    !startBlank && defaultAmount > 0 ? String(defaultAmount) : "",
   );
   const [dateStr, setDateStr] = useState(localDateString(new Date()));
   const [description, setDescription] = useState("");

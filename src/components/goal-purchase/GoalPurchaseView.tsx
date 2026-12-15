@@ -66,11 +66,14 @@ export function GoalPurchaseView({
         </div>
       </div>
 
+      <GoalPurchaseSummary progress={progress} purchases={goal.purchases} />
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <GoalPurchaseForm
           key={formKey}
           defaultAmount={progress.leftToSpend}
           ledgerName={ledgerName}
+          startBlank={formKey > 0}
           onSubmit={async (data) => {
             await onSubmit(data);
             setFormKey((key) => key + 1);
@@ -78,7 +81,6 @@ export function GoalPurchaseView({
         />
 
         <div className="flex flex-col gap-4">
-          <GoalPurchaseSummary progress={progress} purchases={goal.purchases} />
           {hasInsufficientCash && <GoalPurchaseWarning />}
           <GoalSiblingProjections
             monthlyAllocation={monthlyAllocation}

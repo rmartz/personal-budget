@@ -37,7 +37,7 @@ export function GoalPurchaseSummary({
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="pt-6">
         <dl className="grid grid-cols-3 gap-4">
           {figures.map((figure) => (
             <div key={figure.label} className="flex flex-col gap-0.5">
