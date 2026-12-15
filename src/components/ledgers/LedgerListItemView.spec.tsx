@@ -35,7 +35,10 @@ function makeActivity(overrides: Partial<LedgerActivity> = {}): LedgerActivity {
   return { date: new Date(2026, 10, 15), amount: 120, ...overrides };
 }
 
-function renderRow(ledger: Ledger, { showSplit = false } = {}) {
+function renderRow(
+  ledger: Ledger,
+  { deleteDialogOpen = false, showSplit = false } = {},
+) {
   render(
     <table>
       <tbody>
@@ -43,7 +46,7 @@ function renderRow(ledger: Ledger, { showSplit = false } = {}) {
           ledger={ledger}
           showSplit={showSplit}
           onEdit={vi.fn().mockResolvedValue(undefined)}
-          deleteDialogOpen={false}
+          deleteDialogOpen={deleteDialogOpen}
           onDeleteDialogOpenChange={vi.fn()}
           onDeleteMenuClick={vi.fn()}
           onDeleteConfirm={vi.fn()}
@@ -75,6 +78,45 @@ describe("LedgerListItemView", () => {
       screen.getByRole("link").addEventListener("click", onLinkClick);
       fireEvent.click(screen.getByText("$150.00"));
       expect(onLinkClick).toHaveBeenCalledOnce();
+    });
+
+    it("passes a Cmd-click on a cell through to the link", () => {
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: MouseEvent) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(screen.getByText("$150.00"), { metaKey: true });
+      expect(onLinkClick.mock.calls[0]?.[0].metaKey).toBe(true);
+    });
+
+    it("does not open the ledger from a click inside the delete dialog", () => {
+      renderRow(makeLedger(), { deleteDialogOpen: true });
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen
+        .getByRole("link", { hidden: true })
+        .addEventListener("click", onLinkClick);
+      fireEvent.click(
+        screen.getByText(LEDGER_LIST_ITEM_COPY.deleteConfirmTitle),
+      );
+      expect(onLinkClick).not.toHaveBeenCalled();
+    });
+
+    it("opens the ledger in a new tab on a middle click", () => {
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      renderRow(makeLedger({ id: "ledger-7" }));
+      fireEvent(
+        screen.getByText("$150.00"),
+        new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+      );
+      expect(open).toHaveBeenCalledWith(
+        expect.stringContaining("/ledgers/ledger-7"),
+        "_blank",
+        "noopener",
+      );
+      open.mockRestore();
     });
 
     it("does not open the ledger when a row action is clicked", () => {
