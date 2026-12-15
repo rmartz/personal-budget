@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -104,5 +105,56 @@ export const Overspent: Story = {
         order: "V",
       },
     ],
+  },
+};
+
+/** How many lines an element's text is laid out on. */
+function lineCount(element: Element): number {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return new Set(
+    Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+  ).size;
+}
+
+/** A phone-width column: amounts and dates stay on one line. */
+export const Narrow: Story = {
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    isLoading: false,
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2026-12-13",
+        amount: 1500,
+        description: "Transmission repair at the dealership",
+        createdAt: new Date("2026-12-13T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2026-12-14",
+        amount: 250,
+        description: "Paycheck",
+        createdAt: new Date("2026-12-14T12:00:00.000Z"),
+        order: "V",
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const cells = Array.from(
+      canvasElement.querySelectorAll("tbody tr td:nth-child(-n+5)"),
+    ).filter((_cell, index) => index % 5 !== 2);
+    await expect(cells.map(lineCount)).toEqual(cells.map(() => 1));
   },
 };
