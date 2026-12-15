@@ -169,10 +169,10 @@ describe("calculateLedgerPeriodChange", () => {
     expect(change.cashChange).toBe(200);
   });
 
-  it("settles a same-day overspend and its deposit as one net", () => {
-    // Cash is full; a $1,200 expense and the $1,200 deposit covering it, on
-    // one day, net to zero: no sale and no buy, whatever the entry order.
-    const change = calculateLedgerPeriodChange({
+  // Cash is full; a $1,200 expense and the $1,200 deposit covering it, on one
+  // day, net to zero: no sale and no buy, whatever the entry order.
+  function sameDayChange(expenseOrder: string, depositOrder: string) {
+    return calculateLedgerPeriodChange({
       cashCap: 500,
       inPeriod,
       transactions: [
@@ -180,13 +180,28 @@ describe("calculateLedgerPeriodChange", () => {
         makeTransaction({
           amount: 1200,
           id: "tx-expense",
-          order: "V",
+          order: expenseOrder,
           type: BudgetLedgerTransactionType.Expense,
         }),
-        makeTransaction({ amount: 1200, order: "l" }),
+        makeTransaction({ amount: 1200, order: depositOrder }),
       ],
     });
-    expect(change).toEqual({ cashChange: 0, investmentChange: 0 });
+  }
+
+  it("settles a same-day pair entered expense first as one net", () => {
+    expect(sameDayChange("V", "l")).toEqual({
+      cashChange: 0,
+      investmentChange: 0,
+    });
+  });
+
+  it("settles a same-day pair entered deposit first as one net", () => {
+    // Applied one at a time, the deposit would overflow $1,200 into
+    // investment and the expense would then sell $700 of it.
+    expect(sameDayChange("l", "V")).toEqual({
+      cashChange: 0,
+      investmentChange: 0,
+    });
   });
 
   it("keeps every deposit in cash when the ledger has no cash cap", () => {

@@ -34,7 +34,7 @@ export interface LedgerPeriodChange {
  * the period's days made to each balance. The figures therefore reconcile
  * with the ledger's balances: the cash and invested changes add up to the
  * period's deposits minus expenses, and each is the period's step in that
- * balance's replay.
+ * balance's settlement.
  */
 export function calculateLedgerPeriodChange({
   cashCap,
