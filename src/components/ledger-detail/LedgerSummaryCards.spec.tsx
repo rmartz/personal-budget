@@ -221,5 +221,34 @@ describe("LedgerSummaryCards", () => {
         LEDGER_DETAIL_COPY.monthChangeHint,
       );
     });
+
+    it("shows an overspend this month as a fall in cash", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={{ ...cappedLedger, cashBalance: -300, investmentBalance: 0 }}
+          transactions={[
+            makeTransaction({
+              amount: 300,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("cash-month-change")).toBe(
+        LEDGER_DETAIL_COPY.monthChange("-$300.00"),
+      );
+    });
+
+    it("shows no change without a cash / invested split", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[makeTransaction({ date: thisMonth })]}
+        />,
+      );
+      expect(screen.queryByTestId("cash-month-change")).toBeNull();
+    });
   });
 });

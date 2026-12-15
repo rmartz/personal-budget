@@ -70,6 +70,14 @@ export const Overspent: Story = {
       investmentBalance: 0,
       cashCap: 5000,
     },
+    transactions: [
+      makeTransaction({
+        amount: 25,
+        date: firstOfThisMonth,
+        description: "Coffee",
+        type: BudgetLedgerTransactionType.Expense,
+      }),
+    ],
   },
 };
 

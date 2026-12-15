@@ -134,4 +134,45 @@ describe("calculateLedgerPeriodChange", () => {
       ),
     });
   });
+
+  it("counts an overspend in the period as a fall in cash", () => {
+    const change = calculateLedgerPeriodChange({
+      cashCap: 1000,
+      inPeriod,
+      transactions: [
+        earlierDeposit,
+        makeTransaction({
+          amount: 800,
+          type: BudgetLedgerTransactionType.Expense,
+        }),
+      ],
+    });
+    expect(change.cashChange).toBe(-800);
+  });
+
+  it("counts a deposit that repays overspent cash as a rise in cash", () => {
+    const change = calculateLedgerPeriodChange({
+      cashCap: 1000,
+      inPeriod,
+      transactions: [
+        makeTransaction({
+          amount: 300,
+          date: new Date(2026, 10, 5),
+          id: "tx-0",
+          type: BudgetLedgerTransactionType.Expense,
+        }),
+        makeTransaction({ amount: 200 }),
+      ],
+    });
+    expect(change.cashChange).toBe(200);
+  });
+
+  it("keeps every deposit in cash when the ledger has no cash cap", () => {
+    const change = calculateLedgerPeriodChange({
+      cashCap: undefined,
+      inPeriod,
+      transactions: [earlierDeposit, makeTransaction({ amount: 5000 })],
+    });
+    expect(change.investmentChange).toBe(0);
+  });
 });
