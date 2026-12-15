@@ -41,9 +41,13 @@ describe("AllocationRow — targets only", () => {
     ).toBe("40");
   });
 
-  it("says nothing about a current share", () => {
+  it("has no current-share bar", () => {
     renderRow();
-    expect(screen.queryByText(/Now /)).toBeNull();
+    expect(
+      screen.queryByRole("progressbar", {
+        name: TARGET_ALLOCATION_COPY.currentBarLabel("Bonds"),
+      }),
+    ).toBeNull();
   });
 });
 

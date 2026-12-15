@@ -140,6 +140,18 @@ describe("pickHoldingSnapshot", () => {
     ).toBe("2026-09");
   });
 
+  it("passes over a month whose balances total nothing", () => {
+    expect(
+      pickHoldingSnapshot(
+        [
+          month("2026-09", { bonds: 1, stocks: 1 }),
+          month("2026-10", { bonds: 0, stocks: 0 }),
+        ],
+        [stocks, bonds],
+      )?.month,
+    ).toBe("2026-09");
+  });
+
   it("is undefined when no month held today's holdings", () => {
     expect(
       pickHoldingSnapshot([month("2026-10", { deleted: 1 })], [stocks]),

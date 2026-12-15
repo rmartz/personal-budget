@@ -37,19 +37,28 @@ const roundTenth = (value: number) => Math.round(value * 10) / 10;
 const holds = (snapshot: HoldingSnapshot, account: InvestmentAccount) =>
   snapshot.holdingBalances[account.id] !== undefined;
 
+// A month whose balances for today's holdings total nothing has no shares.
+const holdsAnything = (
+  snapshot: HoldingSnapshot,
+  accounts: InvestmentAccount[],
+) =>
+  accounts.reduce((sum, a) => sum + (snapshot.holdingBalances[a.id] ?? 0), 0) >
+  0;
+
 /**
  * The saved month to take today's holdings' current shares from: the latest
  * one with a balance for every one of them, or else the latest with a balance
  * for any of them, such as when a holding has been added since. A later month
- * saved with only some balances entered doesn't hide an earlier complete one.
+ * saved with only some balances entered doesn't hide an earlier complete one,
+ * and a month whose balances for today's holdings total nothing is passed over.
  */
 export function pickHoldingSnapshot(
   snapshots: HoldingSnapshot[],
   accounts: InvestmentAccount[],
 ): HoldingSnapshot | undefined {
-  const latestFirst = snapshots.toSorted((a, b) =>
-    b.month.localeCompare(a.month),
-  );
+  const latestFirst = snapshots
+    .filter((s) => holdsAnything(s, accounts))
+    .toSorted((a, b) => b.month.localeCompare(a.month));
   return (
     latestFirst.find((s) => accounts.every((a) => holds(s, a))) ??
     latestFirst.find((s) => accounts.some((a) => holds(s, a)))
