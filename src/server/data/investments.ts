@@ -71,8 +71,8 @@ function explainedTrade(
 
 /**
  * Compares only the figures the Investments page shows. A month saved before
- * its trade breakdown was stored counts as different, so it can be saved again
- * to keep one.
+ * its trade breakdown was stored is "unexplained" when its figures are still
+ * the same, so it can be saved again to keep one.
  */
 function setupChange(
   today: ReconciliationResult | undefined,
@@ -81,18 +81,20 @@ function setupChange(
   if (today === undefined) return "incomplete";
   const { holdingAllocations, investmentMargin, recommendedInvestment, trade } =
     today;
-  return sameResult(
+  const sameFigures = sameResult(
     {
       ...saved,
       holdingAllocations,
       investmentMargin,
       recommendedInvestment,
-      trade: saved.trade ? explainedTrade(trade, saved.trade) : trade,
+      trade: saved.trade ? explainedTrade(trade, saved.trade) : undefined,
     },
     saved,
-  )
-    ? undefined
-    : "different";
+  );
+  if (!sameFigures) return "different";
+  return saved.trade === undefined && trade !== undefined
+    ? "unexplained"
+    : undefined;
 }
 
 /**

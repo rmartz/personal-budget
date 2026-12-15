@@ -48,7 +48,7 @@ describe("savedMonthStatus", () => {
       { result: makeReconciliationResult() },
     ],
     [
-      "canUpdate",
+      undefined,
       "when the current month was saved without a trade breakdown",
       { result: makeReconciliationResult({ trade: makeTradeBreakdown() }) },
     ],
@@ -87,6 +87,23 @@ describe("savedMonthStatus", () => {
         .canUpdateResult,
     ).toBe(isCurrent);
   });
+
+  it.each([
+    [true, "the current month", {}],
+    [false, "a past month", { currentMonth: "2026-12" }],
+  ])(
+    "gives canUpdateResult %s to keep a breakdown missing from %s",
+    (expected, _name, overrides) => {
+      expect(
+        savedMonthStatus(
+          makeOptions({
+            result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+            ...overrides,
+          }),
+        ).canUpdateResult,
+      ).toBe(expected);
+    },
+  );
 
   it.each([
     [true, "an edited entry", { entries: editedEntries }],

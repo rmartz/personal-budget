@@ -28,6 +28,7 @@ export const Sell: Story = {
     recommendedAmount: -240,
     sellsTotal: 240,
     trade: makeTradeBreakdown({
+      ahead: 240,
       amount: -240,
       ledgerTarget: -240,
       margin: 0,
@@ -71,6 +72,7 @@ export const BalancedSaleLessBehind: Story = {
     recommendedAmount: -200,
     sellsTotal: 300,
     trade: makeTradeBreakdown({
+      ahead: 200,
       amount: -200,
       ledgerTarget: -300,
       margin: -100,
@@ -192,6 +194,15 @@ export const ConservativeHold: Story = {
 
 export const NoBreakdown: Story = {
   args: { buysTotal: 450, recommendedAmount: 330, sellsTotal: 120 },
+};
+
+export const SavedWithoutBreakdown: Story = {
+  args: {
+    buysTotal: 450,
+    change: "unexplained",
+    recommendedAmount: 330,
+    sellsTotal: 120,
+  },
 };
 
 export const NotSaved: Story = {

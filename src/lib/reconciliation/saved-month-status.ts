@@ -79,10 +79,9 @@ export function savedMonthStatus({
   const showsSavedAmounts =
     month < currentMonth ||
     (entriesUnchanged && (savedResult !== undefined || result === undefined));
-  // A past month saved before its trade breakdown was kept has none to compare.
-  // The current month can be saved again to keep one.
+  // A month saved before its trade breakdown was kept has none to compare.
   const comparableResult =
-    result && !isCurrentMonth && savedResult?.trade === undefined
+    result && savedResult?.trade === undefined
       ? { ...result, trade: undefined }
       : result;
   // The current month can still be updated to today's setup. Past months stay
@@ -102,12 +101,22 @@ export function savedMonthStatus({
     entriesUnchanged &&
     (result !== undefined || saved.result === undefined) &&
     fixedAmountsChanged(saved.expenseAmounts, expenses);
+  // The current month, saved before its trade breakdown was kept, can be saved
+  // again to keep one, though its figures are the same.
+  const canKeepBreakdown =
+    isCurrentMonth &&
+    savedResult !== undefined &&
+    savedResult.trade === undefined &&
+    result?.trade !== undefined &&
+    savedResultDifference === undefined;
 
   return {
     // With no entry edited, only offer to save once everything shown is
     // current. Otherwise a click could replace newer values with these.
     canUpdateResult:
-      (savedResultDifference === "canUpdate" || canUpdateFixedAmounts) &&
+      (savedResultDifference === "canUpdate" ||
+        canUpdateFixedAmounts ||
+        canKeepBreakdown) &&
       figuresAreCurrent,
     /** The amounts to show, fixed expenses included. */
     expenseAmounts: withFixedAmounts(

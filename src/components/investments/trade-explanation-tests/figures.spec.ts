@@ -49,8 +49,20 @@ describe("explainTrade — where investments stood", () => {
 
   it("leaves out money already invested when there is none", () => {
     expect(
-      explainTrade(makeTradeBreakdown({ alreadyInvestedThisMonth: 0 })),
-    ).toHaveLength(3);
+      explainTrade(
+        makeTradeBreakdown({
+          alreadyInvestedThisMonth: 0,
+          amount: 330,
+          ledgerTarget: 450,
+          margin: 120,
+          rule: "balancedBuy",
+        }),
+      ),
+    ).toEqual([
+      COPY.ledgersBuy("$450.00"),
+      COPY.marginAhead("$120.00"),
+      COPY.rule.balancedBuy(COPY.outcome.buy("$330.00")),
+    ]);
   });
 });
 

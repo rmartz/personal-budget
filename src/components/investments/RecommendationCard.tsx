@@ -44,11 +44,12 @@ export function RecommendationCard({
       : amount < 0
         ? RECOMMENDATION_CARD_COPY.sell(magnitude)
         : RECOMMENDATION_CARD_COPY.hold;
-  const explanation = isUnknown
-    ? undefined
-    : trade === undefined
-      ? RECOMMENDATION_CARD_COPY.unexplained
-      : explainTrade(trade).join(" ");
+  const explanation =
+    isUnknown || change === "unexplained"
+      ? undefined
+      : trade === undefined
+        ? RECOMMENDATION_CARD_COPY.unexplained
+        : explainTrade(trade).join(" ");
   const reconcileNote =
     change !== undefined
       ? RECOMMENDATION_CARD_COPY.changed[change]

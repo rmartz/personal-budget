@@ -74,7 +74,7 @@ describe("RecommendationCard — month not saved", () => {
 });
 
 describe("RecommendationCard — changed since the save", () => {
-  it.each(["different", "incomplete"] as const)(
+  it.each(["different", "incomplete", "unexplained"] as const)(
     "links to Reconcile when today's setup is %s",
     (change) => {
       render(<RecommendationCard {...makeProps({ change })} />);
@@ -82,6 +82,15 @@ describe("RecommendationCard — changed since the save", () => {
       expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
     },
   );
+
+  it("leaves out the missing-explanation note when the link covers it", () => {
+    render(
+      <RecommendationCard
+        {...makeProps({ change: "unexplained", trade: undefined })}
+      />,
+    );
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.unexplained)).toBeNull();
+  });
 
   it("says nothing when the saved month is up to date", () => {
     render(<RecommendationCard {...makeProps({ change: undefined })} />);
