@@ -55,6 +55,20 @@ describe("LedgerListItemView", () => {
         screen.getByRole("link", { name: "Vacation" }).getAttribute("href"),
       ).toBe("/ledgers/ledger-7");
     });
+
+    it("has one link per row, so the row's actions are not inside it", () => {
+      renderRow(makeLedger());
+      expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    it("keeps the row's actions outside the link", () => {
+      renderRow(makeLedger());
+      const link = screen.getByRole("link");
+      const menu = screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      });
+      expect(link.contains(menu)).toBe(false);
+    });
   });
 
   describe("split cells", () => {

@@ -161,16 +161,16 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     expect(result.investmentBalance).toBe(300);
   });
 
-  it("applies deposits before expenses on the same day so the deposit funds the expense", () => {
-    // Deposit 500 and spend 200 on the same day (daysAgo = 0).
-    // Even though the expense appears first in the array, the deposit must be
-    // processed first so the expense can be deducted from the resulting balance.
+  it("applies expenses before deposits on the same day so the deposit refills cash", () => {
+    // Deposit 500 and spend 200 on the same day with a 400 cap. The deposit is
+    // listed first, but the expense is applied first: cash goes to -200, then
+    // the whole deposit fits under the cap. Applying the deposit first would
+    // instead invest 100 and leave 200 cash.
     const result = calculateLedgerBalance({
-      cashCap: 1000,
-      transactions: [makeExpense(200, 0), makeDeposit(500, 0)],
+      cashCap: 400,
+      transactions: [makeDeposit(500, 0), makeExpense(200, 0)],
     });
-    expect(result.cashBalance).toBe(300);
-    expect(result.investmentBalance).toBe(0);
+    expect(result).toEqual({ cashBalance: 300, investmentBalance: 0 });
   });
 });
 
@@ -210,6 +210,15 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
       ],
     });
     expect(result).toEqual({ cashBalance: 100, investmentBalance: 100 });
+  });
+
+  it("a same-day deposit repays the overspending and fills cash before investing", () => {
+    // -$150 cash with a $1,000 cap: $1,150 of a $2,000 deposit goes to cash.
+    const result = calculateLedgerBalance({
+      cashCap: 1000,
+      transactions: [makeDeposit(2000, 0), makeExpense(150, 0)],
+    });
+    expect(result).toEqual({ cashBalance: 1000, investmentBalance: 850 });
   });
 
   it("keeps the total equal to deposits minus expenses", () => {

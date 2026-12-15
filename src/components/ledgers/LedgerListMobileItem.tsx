@@ -29,10 +29,12 @@ export function LedgerListMobileItem({
       ? (ledger.cashBalance / ledger.cashCap) * 100
       : 0;
 
+  // The name link stretches over the whole item (its ::after fills the
+  // relative <li>), so tapping anywhere opens the ledger.
   return (
     <li
       className={cn(
-        "flex items-center justify-between px-4 py-3",
+        "relative flex items-center justify-between px-4 py-3 hover:bg-muted/50",
         !isLast && "border-b",
       )}
     >
@@ -40,7 +42,7 @@ export function LedgerListMobileItem({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/ledgers/${ledger.id}`}
-            className="font-medium hover:underline"
+            className="font-medium after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
             {ledger.name}
           </Link>

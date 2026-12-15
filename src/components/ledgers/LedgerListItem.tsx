@@ -62,10 +62,16 @@ export function LedgerListItemView({
     : undefined;
 
   return (
-    <tr className="border-b last:border-b-0">
+    // The name link stretches over the whole row (its ::after fills the
+    // relative <tr>), so clicking anywhere opens the ledger; the actions cell
+    // sits above it.
+    <tr className="relative border-b last:border-b-0 hover:bg-muted/50">
       <td className="w-[30%] px-4 py-3 font-medium">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/ledgers/${ledger.id}`} className="hover:underline">
+          <Link
+            href={`/ledgers/${ledger.id}`}
+            className="after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+          >
             {ledger.name}
           </Link>
           {overspent && <OverspentLabel />}
@@ -138,7 +144,7 @@ export function LedgerListItemView({
           LEDGER_LIST_ITEM_COPY.activityNone
         )}
       </td>
-      <td className="px-4 py-3">
+      <td className="relative z-10 px-4 py-3">
         <div className="flex items-center justify-end gap-2">
           <EditLedgerDialog
             ledgerId={ledger.id}

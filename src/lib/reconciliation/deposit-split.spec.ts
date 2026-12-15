@@ -115,4 +115,14 @@ describe("applyDepositSplit — overspent cash", () => {
     });
     expect(result).toEqual({ cashBalance: -30, investmentBalance: 0 });
   });
+
+  it("puts the overspending plus the cap into cash before investing", () => {
+    const result = applyDepositSplit({
+      cashBalance: -150,
+      cashCap: 1000,
+      depositAmount: 2000,
+      investmentBalance: 0,
+    });
+    expect(result).toEqual({ cashBalance: 1000, investmentBalance: 850 });
+  });
 });

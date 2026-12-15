@@ -29,6 +29,13 @@ function renderItem(ledger: Ledger) {
 }
 
 describe("LedgerListMobileItem", () => {
+  it("links to the ledger's page with one link for the whole item", () => {
+    renderItem(makeLedger({ id: "ledger-7" }));
+    expect(
+      screen.getAllByRole("link").map((l) => l.getAttribute("href")),
+    ).toEqual(["/ledgers/ledger-7"]);
+  });
+
   it("shows the ledger's cash", () => {
     renderItem(makeLedger());
     expect(
