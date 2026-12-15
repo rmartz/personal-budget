@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { Ledger } from "@/lib/types";
 
-import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
+import {
+  LEDGER_LIST_ITEM_COPY,
+  LEDGERS_PAGE_COPY,
+  OVERSPENT_LABEL_COPY,
+} from "./copy";
 import { LedgerListItemView } from "./LedgerListItem";
 
 afterEach(cleanup);
@@ -143,6 +147,23 @@ describe("LedgerListItemView", () => {
         }),
       );
       expect(screen.getByText("Dec 3, 2026")).toBeDefined();
+    });
+  });
+
+  describe("overspent ledger", () => {
+    it("labels an overspent ledger in words", () => {
+      renderRow(makeLedger({ cashBalance: -42.5, investmentBalance: 0 }));
+      expect(screen.getByText(OVERSPENT_LABEL_COPY.label)).toBeDefined();
+    });
+
+    it("shows the negative cash balance with its sign", () => {
+      renderRow(makeLedger({ cashBalance: -42.5, investmentBalance: 0 }));
+      expect(screen.getAllByText("-$42.50").length).toBeGreaterThan(0);
+    });
+
+    it("does not label a ledger that is not overspent", () => {
+      renderRow(makeLedger({ cashBalance: 0 }));
+      expect(screen.queryByText(OVERSPENT_LABEL_COPY.label)).toBeNull();
     });
   });
 });

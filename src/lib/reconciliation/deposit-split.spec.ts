@@ -84,3 +84,35 @@ describe("applyDepositSplit — cash at or above cap", () => {
     expect(result.investmentBalance).toBe(150);
   });
 });
+
+describe("applyDepositSplit — overspent cash", () => {
+  it("repays negative cash first when there is no cap", () => {
+    const result = applyDepositSplit({
+      cashBalance: -25,
+      cashCap: undefined,
+      depositAmount: 100,
+      investmentBalance: 0,
+    });
+    expect(result).toEqual({ cashBalance: 75, investmentBalance: 0 });
+  });
+
+  it("repays negative cash, fills to the cap, then invests the rest", () => {
+    const result = applyDepositSplit({
+      cashBalance: -50,
+      cashCap: 100,
+      depositAmount: 250,
+      investmentBalance: 0,
+    });
+    expect(result).toEqual({ cashBalance: 100, investmentBalance: 100 });
+  });
+
+  it("leaves cash negative when the deposit does not cover the overspending", () => {
+    const result = applyDepositSplit({
+      cashBalance: -50,
+      cashCap: 100,
+      depositAmount: 20,
+      investmentBalance: 0,
+    });
+    expect(result).toEqual({ cashBalance: -30, investmentBalance: 0 });
+  });
+});

@@ -58,7 +58,7 @@ describe("computeMonthlyDepositRate", () => {
         makeTransaction({
           id: "tx-expense",
           type: BudgetLedgerTransactionType.Expense,
-          amount: 999,
+          amount: 500,
           date: new Date("2025-02-01"),
         }),
         makeTransaction({
@@ -68,6 +68,36 @@ describe("computeMonthlyDepositRate", () => {
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(240);
+    });
+  });
+
+  describe("overspent ledgers", () => {
+    it("counts only what a deposit adds after repaying overspent cash", () => {
+      // A $100 expense overspends to -$100; a $600 deposit repays it and adds
+      // $500 above zero. Window: Jan to Jun = 5 months → $100/month.
+      const transactions = [
+        makeTransaction({
+          id: "tx-expense",
+          type: BudgetLedgerTransactionType.Expense,
+          amount: 100,
+          date: new Date("2025-01-01"),
+        }),
+        makeTransaction({ amount: 600, date: new Date("2025-01-15") }),
+      ];
+      expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(100);
+    });
+
+    it("is zero while deposits only reduce the overspending", () => {
+      const transactions = [
+        makeTransaction({
+          id: "tx-expense",
+          type: BudgetLedgerTransactionType.Expense,
+          amount: 1000,
+          date: new Date("2025-01-01"),
+        }),
+        makeTransaction({ amount: 600, date: new Date("2025-03-01") }),
+      ];
+      expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(0);
     });
   });
 
