@@ -14,11 +14,13 @@ export interface PurchaseFormData {
   amount: number;
   date: Date;
   description: string;
+  isFinalPurchase: boolean;
 }
 
 export interface GoalPurchaseFormProps {
+  /** Pre-filled amount: what is left of the goal's target to spend. */
+  defaultAmount: number;
   ledgerName: string;
-  targetAmount: number;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
 }
 
@@ -30,13 +32,16 @@ function localDateString(d: Date): string {
 }
 
 export function GoalPurchaseForm({
+  defaultAmount,
   ledgerName,
-  targetAmount,
   onSubmit,
 }: GoalPurchaseFormProps) {
-  const [amountStr, setAmountStr] = useState(String(targetAmount));
+  const [amountStr, setAmountStr] = useState(
+    defaultAmount > 0 ? String(defaultAmount) : "",
+  );
   const [dateStr, setDateStr] = useState(localDateString(new Date()));
   const [description, setDescription] = useState("");
+  const [isFinalPurchase, setIsFinalPurchase] = useState(false);
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,6 +76,7 @@ export function GoalPurchaseForm({
         amount,
         date,
         description,
+        isFinalPurchase,
       });
     } catch {
       setSubmitError(GOAL_PURCHASE_FORM_COPY.submitError);
@@ -168,13 +174,34 @@ export function GoalPurchaseForm({
         />
       </div>
 
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <input
+            id="purchase-final"
+            type="checkbox"
+            checked={isFinalPurchase}
+            aria-describedby="purchase-final-hint"
+            className="size-4 accent-primary"
+            onChange={(e) => {
+              setIsFinalPurchase(e.target.checked);
+            }}
+          />
+          <Label htmlFor="purchase-final">
+            {GOAL_PURCHASE_FORM_COPY.finalPurchaseLabel}
+          </Label>
+        </div>
+        <p id="purchase-final-hint" className="text-xs text-muted-foreground">
+          {isFinalPurchase
+            ? GOAL_PURCHASE_FORM_COPY.finalPurchaseHint
+            : GOAL_PURCHASE_FORM_COPY.partialPurchaseHint}
+        </p>
+      </div>
+
       <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
         <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
         <span className="font-mono font-medium text-foreground">
           {currencyFormatter.format(
-            Number.isFinite(parseFloat(amountStr))
-              ? parseFloat(amountStr)
-              : targetAmount,
+            Number.isFinite(parseFloat(amountStr)) ? parseFloat(amountStr) : 0,
           )}
         </span>
       </div>
@@ -193,7 +220,9 @@ export function GoalPurchaseForm({
           {GOAL_PURCHASE_FORM_COPY.cancelButton}
         </Link>
         <Button type="submit" disabled={isSubmitting}>
-          {GOAL_PURCHASE_FORM_COPY.submitButton}
+          {isFinalPurchase
+            ? GOAL_PURCHASE_FORM_COPY.submitFinalButton
+            : GOAL_PURCHASE_FORM_COPY.submitButton}
         </Button>
       </div>
     </form>

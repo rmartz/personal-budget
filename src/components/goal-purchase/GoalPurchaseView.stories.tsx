@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 
 import { GoalPurchaseView } from "./GoalPurchaseView";
 
 const meta: Meta<typeof GoalPurchaseView> = {
   component: GoalPurchaseView,
   title: "GoalPurchase/GoalPurchaseView",
+  args: { onComplete: fn(), onSubmit: fn() },
 };
 
 export default meta;
@@ -17,6 +19,7 @@ const baseGoal = {
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
+  purchases: [],
 };
 
 const siblingGoals = [
@@ -27,6 +30,7 @@ const siblingGoals = [
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,
+    purchases: [],
   },
   {
     id: "goal-3",
@@ -35,6 +39,7 @@ const siblingGoals = [
     targetAmount: 350,
     fundedAmount: 100,
     priority: 3,
+    purchases: [],
   },
 ];
 
@@ -48,8 +53,6 @@ export const NoSiblings: Story = {
     monthlyAllocation: 400,
     referenceDate,
     siblingGoals: [],
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onSubmit: () => {},
   },
 };
 
@@ -61,8 +64,6 @@ export const WithSiblings: Story = {
     monthlyAllocation: 400,
     referenceDate,
     siblingGoals,
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onSubmit: () => {},
   },
 };
 
@@ -74,7 +75,30 @@ export const InsufficientCash: Story = {
     monthlyAllocation: 400,
     referenceDate,
     siblingGoals,
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onSubmit: () => {},
+  },
+};
+
+export const PartlySpent: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Trip to Lisbon",
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      purchases: [
+        {
+          id: "p1",
+          amount: 640,
+          date: "2026-03-09",
+          transactionId: "txn-1",
+        },
+        { id: "p2", amount: 85.5, date: "2026-04-02", transactionId: "txn-2" },
+      ],
+    },
+    ledgerCashBalance: 2000,
+    ledgerName: "Travel",
+    monthlyAllocation: 400,
+    referenceDate,
+    siblingGoals,
   },
 };

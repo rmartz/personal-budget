@@ -18,7 +18,7 @@ import { getDatabase, push, ref, remove, set } from "firebase/database";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-import { purchaseGoal } from "./goal-purchase";
+import { purchaseGoal } from "../goal-purchase";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };
@@ -33,6 +33,7 @@ function makeGoal(
     targetAmount: 1500,
     fundedAmount: 1500,
     priority: 1,
+    purchases: [],
     ...overrides,
   };
 }
@@ -46,7 +47,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("purchaseGoal", () => {
+describe("purchaseGoal (final purchase)", () => {
   describe("creates an expense transaction on the goal's ledger", () => {
     it("pushes a transaction with type Expense to firebase", async () => {
       const newRef = { key: "txn-new" };
@@ -60,6 +61,7 @@ describe("purchaseGoal", () => {
         amount: 1499.99,
         date: purchaseDate,
         description: "Studio Display",
+        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -86,6 +88,7 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: new Date("2024-06-15T00:00:00.000Z"),
         description: "",
+        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -104,6 +107,7 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: new Date("2024-06-15T00:00:00.000Z"),
         description: "   ",
+        isFinalPurchase: true,
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -122,6 +126,7 @@ describe("purchaseGoal", () => {
         amount: 500,
         date: new Date("2024-01-01T00:00:00.000Z"),
         description: "Vacation",
+        isFinalPurchase: true,
       });
 
       expect(ref).toHaveBeenCalledWith(
@@ -146,6 +151,7 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: new Date("2024-06-01T00:00:00.000Z"),
         description: "New laptop",
+        isFinalPurchase: true,
       });
 
       expect(runTransaction).toHaveBeenCalled();
@@ -169,6 +175,7 @@ describe("purchaseGoal", () => {
           amount: 1500,
           date: new Date("2024-06-01T00:00:00.000Z"),
           description: "New laptop",
+          isFinalPurchase: true,
         }),
       ).rejects.toThrow("delete failed");
 
@@ -192,12 +199,13 @@ describe("purchaseGoal", () => {
         amount: 1500,
         date: new Date("2024-06-01T00:00:00.000Z"),
         description: "New laptop",
+        isFinalPurchase: true,
       }).catch((e: unknown) => e);
 
       expect(thrown).toBeInstanceOf(AggregateError);
       const aggregate = thrown as AggregateError;
       expect(aggregate.message).toBe(
-        "Goal deletion failed and transaction rollback also failed",
+        "Goal update failed and transaction rollback also failed",
       );
       expect(aggregate.errors).toContain(deletionErr);
       expect(aggregate.errors).toContain(rollbackErr);

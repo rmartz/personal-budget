@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { monthYearFormatter } from "@/lib/formatters";
 import { computeGoalEtaFromShare, computeZipfShares } from "@/lib/goal-funding";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 import { GOAL_SIBLING_PROJECTIONS_COPY } from "./copy";
 
@@ -20,13 +21,10 @@ export function GoalSiblingProjections({
   referenceDate,
   siblingGoals,
 }: GoalSiblingProjectionsProps) {
-  const allGoalsBeforePurchase = [
-    ...siblingGoals.filter((g) => g.fundedAmount < g.targetAmount),
-    purchasedGoal,
-  ];
   const unfundedSiblingGoals = siblingGoals.filter(
-    (g) => g.fundedAmount < g.targetAmount,
+    (g) => computeGoalProgress(g).leftToFund > 0,
   );
+  const allGoalsBeforePurchase = [...unfundedSiblingGoals, purchasedGoal];
   const priorShares = computeZipfShares(allGoalsBeforePurchase);
   const newShares = computeZipfShares(unfundedSiblingGoals);
 

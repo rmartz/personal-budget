@@ -18,6 +18,7 @@ function makeGoal(
     targetAmount: 1000,
     fundedAmount: 0,
     priority: 1,
+    purchases: [],
     ...overrides,
   };
 }
@@ -26,6 +27,7 @@ const purchasedGoal = makeGoal({
   id: "purchased",
   name: "Studio Display",
   priority: 1,
+  purchases: [],
 });
 
 const referenceDate = new Date(2025, 5, 1);
@@ -93,6 +95,7 @@ describe("GoalSiblingProjections — table", () => {
               id: "g2",
               name: "Vacation",
               priority: 2,
+              purchases: [],
               targetAmount: 600,
               fundedAmount: 0,
             }),
@@ -123,6 +126,7 @@ describe("GoalSiblingProjections — table", () => {
               id: "g2",
               name: "Vacation",
               priority: 2,
+              purchases: [],
               targetAmount: 600,
               fundedAmount: 0,
             }),
@@ -130,6 +134,7 @@ describe("GoalSiblingProjections — table", () => {
               id: "g3",
               name: "Already Funded",
               priority: 3,
+              purchases: [],
               targetAmount: 500,
               fundedAmount: 500,
             }),
@@ -163,6 +168,7 @@ describe("GoalSiblingProjections — table", () => {
         id: "purchased",
         name: "Studio Display",
         priority: 1,
+        purchases: [],
         targetAmount: 1000,
         fundedAmount: 1000,
       });
@@ -176,6 +182,7 @@ describe("GoalSiblingProjections — table", () => {
               id: "g2",
               name: "Vacation",
               priority: 2,
+              purchases: [],
               targetAmount: 600,
               fundedAmount: 0,
             }),

@@ -2,11 +2,19 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as goalPurchaseService from "@/services/goal-purchase";
 import * as transactionsService from "@/services/transactions";
 
 import { useDeleteTransaction } from "./use-delete-transaction";
+
+beforeEach(() => {
+  vi.spyOn(
+    goalPurchaseService,
+    "syncGoalPurchaseWithTransaction",
+  ).mockResolvedValue(undefined);
+});
 
 afterEach(() => {
   cleanup();
@@ -53,6 +61,31 @@ describe("useDeleteTransaction", () => {
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
+    });
+  });
+
+  it("brings a goal purchase linked to the transaction in line", async () => {
+    vi.spyOn(transactionsService, "deleteTransaction").mockResolvedValue(
+      undefined,
+    );
+    const syncSpy = vi.mocked(
+      goalPurchaseService.syncGoalPurchaseWithTransaction,
+    );
+
+    const { result } = renderHook(
+      () => useDeleteTransaction("uid-123", "ledger-abc"),
+      { wrapper: makeWrapper() },
+    );
+
+    result.current.mutate("tx-xyz");
+
+    await waitFor(() => {
+      expect(syncSpy).toHaveBeenCalledWith(
+        "uid-123",
+        "ledger-abc",
+        "tx-xyz",
+        undefined,
+      );
     });
   });
 

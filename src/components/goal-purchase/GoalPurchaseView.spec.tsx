@@ -20,6 +20,7 @@ function makeGoal(
     targetAmount: 5000,
     fundedAmount: 1000,
     priority: 1,
+    purchases: [],
     ...overrides,
   };
 }
@@ -35,13 +36,13 @@ describe("GoalPurchaseView — header", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
+          onComplete={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.getByText(/New Laptop/)).toBeDefined();
-      expect(
-        screen.getByText(GOAL_PURCHASE_VIEW_COPY.headerPrefix),
-      ).toBeDefined();
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        `${GOAL_PURCHASE_VIEW_COPY.headerPrefix} · New Laptop`,
+      );
     });
   });
 
@@ -55,6 +56,7 @@ describe("GoalPurchaseView — header", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
+          onComplete={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -78,6 +80,7 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
+          onComplete={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -93,6 +96,7 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
+          onComplete={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );
@@ -110,6 +114,7 @@ describe("GoalPurchaseView — panels", () => {
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
+          onComplete={vi.fn()}
           onSubmit={vi.fn()}
         />,
       );

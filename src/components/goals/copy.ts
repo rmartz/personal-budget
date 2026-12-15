@@ -22,5 +22,7 @@ export const GOAL_CARD_COPY = {
   fundedLabel: (percent: number) => `${String(percent)}% funded`,
   ofTarget: (target: string) => `of ${target}`,
   priorityLabel: (n: number) => `P${String(n)}`,
+  spentLabel: (spent: string, stillFunded: string) =>
+    `${spent} spent · ${stillFunded} still funded`,
   toGoLabel: (amount: string) => `${amount} to go`,
 } as const;

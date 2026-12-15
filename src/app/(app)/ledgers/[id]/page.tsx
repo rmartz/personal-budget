@@ -100,6 +100,7 @@ export default function LedgerDetailPage() {
       targetAmount,
       fundedAmount: 0,
       priority: savingsGoals.length + 1,
+      purchases: [],
     });
   };
 

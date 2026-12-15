@@ -1,0 +1,45 @@
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+
+export interface GoalProgress {
+  /** What the goal has used of its target: funded so far, or spent if more. */
+  coveredAmount: number;
+  /** Set aside for the goal and not yet spent. */
+  fundedAvailable: number;
+  isFullyFunded: boolean;
+  /** What still has to be set aside before the target is reached. */
+  leftToFund: number;
+  /** Total of the goal's purchases. */
+  spentAmount: number;
+}
+
+function roundCents(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * Derives a goal's figures from its stored target, funding and purchases.
+ *
+ * `fundedAmount` counts everything set aside for the goal, spent or not, so a
+ * purchase moves money from "funded" to "spent" without changing what is left
+ * to fund. A purchase larger than the funding so far uses up the target as if
+ * it had been funded: the rest was paid from the ledger's other cash, and the
+ * goal does not ask for that money again.
+ */
+export function computeGoalProgress(
+  goal: Pick<
+    BudgetLedgerSavingsGoal,
+    "fundedAmount" | "purchases" | "targetAmount"
+  >,
+): GoalProgress {
+  const spentAmount = roundCents(
+    goal.purchases.reduce((sum, purchase) => sum + purchase.amount, 0),
+  );
+  const coveredAmount = Math.max(goal.fundedAmount, spentAmount);
+  return {
+    coveredAmount,
+    fundedAvailable: roundCents(coveredAmount - spentAmount),
+    isFullyFunded: goal.targetAmount > 0 && coveredAmount >= goal.targetAmount,
+    leftToFund: Math.max(0, roundCents(goal.targetAmount - coveredAmount)),
+    spentAmount,
+  };
+}

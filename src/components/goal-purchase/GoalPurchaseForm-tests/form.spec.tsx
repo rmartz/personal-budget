@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { currencyFormatter } from "@/lib/formatters";
 
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
-import { GoalPurchaseForm } from "./GoalPurchaseForm";
+import { GOAL_PURCHASE_FORM_COPY } from "../copy";
+import { GoalPurchaseForm } from "../GoalPurchaseForm";
 
 afterEach(cleanup);
 
@@ -14,7 +14,7 @@ describe("GoalPurchaseForm — fields", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -29,7 +29,7 @@ describe("GoalPurchaseForm — fields", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -42,7 +42,7 @@ describe("GoalPurchaseForm — fields", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -55,7 +55,7 @@ describe("GoalPurchaseForm — fields", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Travel Fund"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -64,11 +64,11 @@ describe("GoalPurchaseForm — fields", () => {
       ).toBeDefined();
     });
 
-    it("shows the formatted targetAmount in the expense note by default", () => {
+    it("shows the formatted default amount in the expense note", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Travel Fund"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -79,7 +79,7 @@ describe("GoalPurchaseForm — fields", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Travel Fund"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -98,7 +98,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -109,13 +109,13 @@ describe("GoalPurchaseForm — actions", () => {
     });
   });
 
-  describe("Mark purchased button calls onSubmit", () => {
+  describe("Record purchase button calls onSubmit", () => {
     it("calls onSubmit when the submit button is clicked", async () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -134,7 +134,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -160,7 +160,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -182,7 +182,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -207,7 +207,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -233,7 +233,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -256,7 +256,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -280,7 +280,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -310,7 +310,7 @@ describe("GoalPurchaseForm — actions", () => {
       render(
         <GoalPurchaseForm
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
