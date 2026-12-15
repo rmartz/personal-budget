@@ -3,15 +3,24 @@ import { cn } from "@/lib/utils";
 export interface BarProps {
   value: number;
   className?: string;
+  /** A tick at this percentage, such as a target to compare `value` with. */
+  marker?: number;
   "aria-label"?: string;
 }
 
-export function Bar({ value, className, "aria-label": ariaLabel }: BarProps) {
-  const clampedValue = Math.min(100, Math.max(0, value));
+const clamp = (percent: number) => Math.min(100, Math.max(0, percent));
+
+export function Bar({
+  value,
+  className,
+  marker,
+  "aria-label": ariaLabel,
+}: BarProps) {
+  const clampedValue = clamp(value);
   return (
     <div
       className={cn(
-        "h-2 w-full overflow-hidden rounded-full bg-muted",
+        "relative h-2 w-full overflow-hidden rounded-full bg-muted",
         className,
       )}
     >
@@ -24,6 +33,14 @@ export function Bar({ value, className, "aria-label": ariaLabel }: BarProps) {
         aria-valuemin={0}
         aria-valuemax={100}
       />
+      {marker !== undefined && (
+        <div
+          data-testid="bar-marker"
+          aria-hidden="true"
+          className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground"
+          style={{ left: `${clamp(marker)}%` }}
+        />
+      )}
     </div>
   );
 }

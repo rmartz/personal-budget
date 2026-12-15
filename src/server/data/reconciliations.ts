@@ -4,6 +4,7 @@ import {
   type Reconciliation,
   reconciliationToFirebase,
 } from "@/lib/firebase/schema/reconciliations";
+import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
 
 /**
@@ -25,6 +26,34 @@ export async function getReconciliation(
   return snapshot.exists()
     ? storedReconciliation(month, snapshot.val())
     : undefined;
+}
+
+/**
+ * The holding balances saved for the latest month up to `month` that has any,
+ * partial saves included. Undefined when no such month has been saved.
+ */
+export async function getLatestHoldingSnapshot(
+  uid: string,
+  month: string,
+): Promise<HoldingSnapshot | undefined> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/reconciliations`)
+    .orderByKey()
+    .endAt(month)
+    .get();
+  if (!snapshot.exists()) return undefined;
+  const records = snapshot.val() as Record<string, unknown>;
+  const latest = Object.keys(records)
+    .sort()
+    .reverse()
+    .map((key) => storedReconciliation(key, records[key]))
+    .find(
+      (saved) =>
+        saved !== undefined && Object.keys(saved.holdingBalances).length > 0,
+    );
+  return (
+    latest && { holdingBalances: latest.holdingBalances, month: latest.month }
+  );
 }
 
 // A malformed record reads as unsaved, so the month can still be reopened and

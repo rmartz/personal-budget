@@ -56,3 +56,32 @@ export const WithTargets: Story = {
     ],
   },
 };
+
+export const WithCurrentAllocation: Story = {
+  args: {
+    accounts: [
+      makeInvestmentAccount({
+        id: "acc-stocks",
+        name: "Stocks",
+        targetPercent: 60,
+      }),
+      makeInvestmentAccount({
+        id: "acc-bonds",
+        name: "Bonds",
+        targetPercent: 30,
+      }),
+      makeInvestmentAccount({
+        id: "acc-intl",
+        name: "International",
+        targetPercent: 10,
+      }),
+    ],
+    allocation: {
+      month: "2026-11",
+      shares: {
+        "acc-bonds": { deviation: -2.5, percent: 27.5 },
+        "acc-stocks": { deviation: 12.5, percent: 72.5 },
+      },
+    },
+  },
+};

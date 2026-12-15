@@ -46,16 +46,6 @@ describe("AllocationDashboardView — accounts", () => {
     expect(getByText("70%")).toBeDefined();
   });
 
-  it("does not render the stored current percent", () => {
-    const accounts = [
-      makeInvestmentAccount({ currentPercent: 65, targetPercent: 70 }),
-    ];
-    const { queryByText } = render(
-      <AllocationDashboardView {...handlers} accounts={accounts} />,
-    );
-    expect(queryByText("65%")).toBeNull();
-  });
-
   it("renders one target bar per account", () => {
     const accounts = [
       makeInvestmentAccount({ id: "a", name: "Stocks" }),
@@ -147,5 +137,61 @@ describe("AllocationDashboardView — target total", () => {
     expect(
       screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(0)),
     ).toBeNull();
+  });
+});
+
+describe("AllocationDashboardView — current allocation", () => {
+  const stocks = makeInvestmentAccount({ id: "stocks", name: "Stocks" });
+  const bonds = makeInvestmentAccount({ id: "bonds", name: "Bonds" });
+  const allocation = {
+    month: "2026-10",
+    shares: { stocks: { deviation: 7.5, percent: 67.5 } },
+  };
+
+  function renderCurrent() {
+    render(
+      <AllocationDashboardView
+        {...handlers}
+        accounts={[stocks, bonds]}
+        allocation={allocation}
+      />,
+    );
+  }
+
+  it("says which month the current shares come from", () => {
+    renderCurrent();
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.currentSource("October 2026")),
+    ).toBeDefined();
+  });
+
+  it("shows a holding's current share and deviation", () => {
+    renderCurrent();
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.current(67.5, 7.5)),
+    ).toBeDefined();
+  });
+
+  it("charts the current share", () => {
+    renderCurrent();
+    expect(
+      screen
+        .getByRole("progressbar", {
+          name: TARGET_ALLOCATION_COPY.currentBarLabel("Stocks"),
+        })
+        .getAttribute("aria-valuenow"),
+    ).toBe("67.5");
+  });
+
+  it("says a holding had no balance that month", () => {
+    renderCurrent();
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.noBalance("October 2026")),
+    ).toBeDefined();
+  });
+
+  it("shows targets only without a saved month", () => {
+    render(<AllocationDashboardView {...handlers} accounts={[stocks]} />);
+    expect(screen.getByText(TARGET_ALLOCATION_COPY.title)).toBeDefined();
   });
 });

@@ -11,7 +11,11 @@ import {
   makeSaveReconciliationInput,
 } from "@/lib/reconciliation/fixtures";
 
-import { getReconciliation, saveReconciliation } from "./reconciliations";
+import {
+  getLatestHoldingSnapshot,
+  getReconciliation,
+  saveReconciliation,
+} from "./reconciliations";
 
 const get = vi.fn();
 const transaction = vi.fn();
@@ -167,5 +171,54 @@ describe("saveReconciliation", () => {
   ])("returns undefined when %s", async (_name, stored) => {
     storeRecord(stored);
     expect(await save(older.savedAt)).toBeUndefined();
+  });
+});
+
+describe("getLatestHoldingSnapshot", () => {
+  const endAt = vi.fn();
+  const orderByKey = vi.fn();
+
+  function storeMonths(months: Record<string, Record<string, number>>) {
+    ref.mockReturnValue({ orderByKey });
+    orderByKey.mockReturnValue({ endAt });
+    endAt.mockReturnValue({ get });
+    get.mockResolvedValue({
+      exists: () => Object.keys(months).length > 0,
+      val: () =>
+        Object.fromEntries(
+          Object.entries(months).map(([month, holdingBalances]) => [
+            month,
+            reconciliationToFirebase(
+              makeReconciliation({ holdingBalances, month }),
+            ),
+          ]),
+        ),
+    });
+  }
+
+  it("reads the caller's months up to the month asked for", async () => {
+    storeMonths({});
+    await getLatestHoldingSnapshot("uid-1", "2026-11");
+    expect(endAt).toHaveBeenCalledWith("2026-11");
+  });
+
+  it("returns undefined when no month was saved", async () => {
+    storeMonths({});
+    expect(await getLatestHoldingSnapshot("uid-1", "2026-11")).toBeUndefined();
+  });
+
+  it("returns the latest month's holding balances", async () => {
+    storeMonths({ "2026-09": { stocks: 100 }, "2026-10": { stocks: 250 } });
+    expect(await getLatestHoldingSnapshot("uid-1", "2026-11")).toEqual({
+      holdingBalances: { stocks: 250 },
+      month: "2026-10",
+    });
+  });
+
+  it("skips a later month saved without holding balances", async () => {
+    storeMonths({ "2026-09": { stocks: 100 }, "2026-10": {} });
+    expect((await getLatestHoldingSnapshot("uid-1", "2026-11"))?.month).toBe(
+      "2026-09",
+    );
   });
 });

@@ -18,7 +18,7 @@ import { sameResult } from "@/lib/reconciliation/save-reconciliation";
 
 import { listLedgerMonthFigures } from "./ledger-figures";
 import { getReconciliationSetup } from "./reconciliation-setup";
-import { getReconciliation } from "./reconciliations";
+import { getLatestHoldingSnapshot, getReconciliation } from "./reconciliations";
 
 /**
  * Server-side investments data access over the Firebase Admin SDK, shared by
@@ -71,8 +71,8 @@ function setupChange(
 
 /**
  * The Investments page's figures for a month (a validated `YYYY-MM`): the
- * investment accounts, each ledger's month figures, the posture, and the
- * result saved on Reconcile. The saved entries are run through the engine with
+ * investment accounts, the latest holding balances saved up to that month,
+ * each ledger's month figures, the posture, and the result saved on Reconcile. The saved entries are run through the engine with
  * today's setup only to tell whether the saved figures are out of date, which
  * is right for the current month only: a past month keeps its fixed expenses'
  * saved amounts, and this doesn't.
@@ -82,12 +82,14 @@ export async function getInvestmentsSummary(
   month: string,
   bounds: MonthBounds,
 ): Promise<InvestmentsSummaryData> {
-  const [accounts, ledgerFigures, posture, reconciliation] = await Promise.all([
-    listInvestmentAccounts(uid),
-    listLedgerMonthFigures(uid, bounds),
-    getReconciliationPosture(uid),
-    getReconciliation(uid, month),
-  ]);
+  const [accounts, holdingSnapshot, ledgerFigures, posture, reconciliation] =
+    await Promise.all([
+      listInvestmentAccounts(uid),
+      getLatestHoldingSnapshot(uid, month),
+      listLedgerMonthFigures(uid, bounds),
+      getReconciliationPosture(uid),
+      getReconciliation(uid, month),
+    ]);
   const result = reconciliation?.result;
   const today =
     result &&
@@ -100,6 +102,7 @@ export async function getInvestmentsSummary(
     }).result;
   return {
     accounts,
+    holdingSnapshot,
     ledgerFigures,
     posture,
     summary: computeInvestmentsSummary({
