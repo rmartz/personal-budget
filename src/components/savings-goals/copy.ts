@@ -11,6 +11,12 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   targetAmountInvalid: "Target amount must be a positive number.",
   targetAmountLabel: "Target Amount",
   targetAmountPlaceholder: "e.g. 5000",
+  targetOutcome: {
+    "fully-funded":
+      "That's no more than is already funded, so the goal will be fully funded.",
+    "ready-to-close":
+      "That's no more than is already spent, so the goal will be ready to close.",
+  },
 } as const;
 
 export const GOAL_LEDGER_FIELD_COPY = {

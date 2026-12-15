@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { targetChangeOutcome } from "@/lib/goal-progress";
 
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "./copy";
 import { GoalFormField } from "./GoalFormField";
@@ -55,6 +56,19 @@ export function EditSavingsGoalDialog({
 
   const nameInputId = `edit-goal-name-${goal.id}`;
   const targetAmountInputId = `edit-goal-target-${goal.id}`;
+
+  // Say what a changed target would make of the goal before it is saved.
+  const typedTarget = Number(targetAmountRaw);
+  const outcome =
+    targetAmountRaw.trim() !== "" &&
+    typedTarget > 0 &&
+    typedTarget !== goal.targetAmount
+      ? targetChangeOutcome(goal, typedTarget)
+      : undefined;
+  const targetNote =
+    outcome === undefined
+      ? undefined
+      : EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome];
 
   const resetForm = () => {
     setName(goal.name);
@@ -172,6 +186,9 @@ export function EditSavingsGoalDialog({
             placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder}
             error={targetAmountError}
           />
+          {targetNote !== undefined && (
+            <p className="-mt-2 text-xs text-muted-foreground">{targetNote}</p>
+          )}
           {ledgers !== undefined && (
             <GoalLedgerField
               ledgers={ledgers}
