@@ -125,11 +125,16 @@ describe("setGoalKind", () => {
     expect(goals?.["goal-1"]?.kind).toBe("single");
   });
 
-  it("declines single-purchase for a goal with purchases", async () => {
+  it("fails when the goal can no longer take the kind", async () => {
     resolves(false);
     await expect(setGoalKind("uid-1", goal, "single")).rejects.toThrow(
       "Savings goal goal-1 cannot become single",
     );
+  });
+
+  it("leaves the goals untouched when a goal with purchases would become single-purchase", async () => {
+    resolves(false);
+    await expect(setGoalKind("uid-1", goal, "single")).rejects.toThrow();
     expect(capturedUpdater()(stored())).toBeUndefined();
   });
 });

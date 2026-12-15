@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals/GoalKindField.copy";
+import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 import {

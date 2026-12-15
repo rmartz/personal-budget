@@ -89,6 +89,18 @@ describe("reflowToLedgerGoals", () => {
     expect(result).toEqual({});
   });
 
+  it("gives nothing to a closed goal that is short of its target", () => {
+    const result = reflowToLedgerGoals(
+      [
+        makeGoal({ id: "done", closedAt: "2026-01-01", priority: 1 }),
+        makeGoal({ id: "open", priority: 2, targetAmount: 100 }),
+      ],
+      300,
+      noRandom,
+    );
+    expect(result).toEqual({ open: 100 });
+  });
+
   it("counts repaying a goal's overspending towards what it can take", () => {
     // $80 funded, $100 spent, $100 target: $20 repays the spending, so the
     // goal takes $20 to reach its target.

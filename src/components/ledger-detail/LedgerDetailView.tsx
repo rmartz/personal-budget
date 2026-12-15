@@ -72,7 +72,7 @@ export function LedgerDetailView({
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
   const states = [ledgerState, transactionsState, goalsState];
   const hasError = states.includes("error");
-  const isEmpty = transactions.length === 0 && savingsGoals.length === 0;
+  const isEmpty = transactions.length === 0 && openGoals.length === 0;
   // A ledger with a split keeps its usual layout even when it is empty.
   const showNextSteps =
     ledger !== undefined &&

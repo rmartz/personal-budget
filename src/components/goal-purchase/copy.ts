@@ -28,7 +28,7 @@ export const CLOSE_GOAL_DIALOG_COPY = {
   description: (goalName: string) =>
     `${goalName} will close and move to Completed Goals. Its purchases stay in the ledger, and you can reopen it later.`,
   releasedFunding: (amount: string) =>
-    `Its ${amount} of unspent funding goes to this ledger's other open goals.`,
+    `Its ${amount} of unspent funding is released to the ledger. The other open goals take what they need, by priority, and the rest stays as unassigned cash.`,
   submitError: "Something went wrong. Please try again.",
   title: "Close this goal?",
   triggerButton: "Close goal",

@@ -28,9 +28,9 @@ function fundingRoomCents(goal: BudgetLedgerSavingsGoal): number {
  * weights of `allocateDeposit`), never giving a goal more than it needs to
  * reach its target. What a full goal would have taken goes to the others by
  * the same weights; what no goal can take stays as unassigned ledger cash.
- * Pure: it reads nothing and writes nothing.
+ * Closed goals never take funding. Pure: it reads nothing and writes nothing.
  *
- * @param goals - The ledger's open goals.
+ * @param goals - The ledger's goals; closed ones are skipped.
  * @returns The amount each goal receives, keyed by goal id. Goals that get
  *   nothing are left out.
  */
@@ -41,9 +41,10 @@ export function reflowToLedgerGoals(
 ): Record<string, number> {
   const addedCents: Record<string, number> = {};
   let remainingCents = toCents(amount);
+  const openGoals = goals.filter(isGoalOpen);
 
   while (remainingCents > 0) {
-    const recipients = goals.filter(
+    const recipients = openGoals.filter(
       (goal) => fundingRoomCents(goal) - (addedCents[goal.id] ?? 0) > 0,
     );
     if (recipients.length === 0) break;
