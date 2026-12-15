@@ -4,6 +4,8 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
+import { compareLedgerTransactions } from "./transaction-order";
+
 /** A ledger's most recent transaction, as shown in the ledger list. */
 export interface LedgerActivity {
   /** The transaction's calendar day, as `YYYY-MM-DD`. */
@@ -13,38 +15,30 @@ export interface LedgerActivity {
 }
 
 /**
- * Derive each ledger's latest activity from its transactions. Ledgers with no
- * transactions have no entry. Transactions on the same day go to the higher
- * id: push keys sort by creation time, making that the one entered last.
+ * Derive each ledger's latest activity from its transactions: the one that
+ * sorts last in `compareLedgerTransactions` order, matching the bottom row of
+ * the ledger's transaction list. Ledgers with no transactions have no entry.
  */
 export function latestActivityByLedger(
   transactions: BudgetLedgerTransaction[],
 ): Record<string, LedgerActivity> {
-  const latest: Record<string, { id: string; activity: LedgerActivity }> = {};
+  const latest: Record<string, BudgetLedgerTransaction> = {};
   for (const tx of transactions) {
     const current = latest[tx.ledgerId];
-    if (
-      current &&
-      (current.activity.date > tx.date ||
-        (current.activity.date === tx.date && current.id > tx.id))
-    ) {
-      continue;
+    if (!current || compareLedgerTransactions(tx, current) > 0) {
+      latest[tx.ledgerId] = tx;
     }
-    latest[tx.ledgerId] = {
-      id: tx.id,
-      activity: {
+  }
+  return Object.fromEntries(
+    Object.entries(latest).map(([ledgerId, tx]) => [
+      ledgerId,
+      {
         date: tx.date,
         amount:
           tx.type === BudgetLedgerTransactionType.Deposit
             ? tx.amount
             : -tx.amount,
       },
-    };
-  }
-  return Object.fromEntries(
-    Object.entries(latest).map(([ledgerId, { activity }]) => [
-      ledgerId,
-      activity,
     ]),
   );
 }

@@ -19,7 +19,8 @@ export interface LedgerBalanceResult {
 
 /**
  * Computes the cash and investment balance of a ledger by replaying its
- * transactions in `compareLedgerTransactions` order.
+ * transactions in `compareLedgerTransactions` order. Every transaction
+ * passed in counts, including any dated after today.
  *
  * Deposits fill the cash portion up to the cash cap; any amount above the cap
  * overflows into the investment portion. Expenses deduct from cash first; when

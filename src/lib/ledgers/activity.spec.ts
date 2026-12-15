@@ -63,6 +63,18 @@ describe("latestActivityByLedger", () => {
     expect(result["ledger-1"]?.amount).toBe(40);
   });
 
+  it("picks a same-day expense over a deposit entered after it", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({
+        id: "-Na",
+        type: BudgetLedgerTransactionType.Expense,
+        amount: 5,
+      }),
+      makeTransaction({ id: "-Nb", amount: 40 }),
+    ]);
+    expect(result["ledger-1"]?.amount).toBe(-5);
+  });
+
   it("picks a later day over a higher id", () => {
     const result = latestActivityByLedger([
       makeTransaction({ id: "-Nb", date: "2026-11-01", amount: 5 }),
