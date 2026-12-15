@@ -33,6 +33,14 @@ export const TRADE_RULES = [
 ] as const;
 export type TradeRule = (typeof TRADE_RULES)[number];
 
+/** Only a trade with no ledgers has no ledger target. */
+export function ruleMatchesLedgers({
+  ledgerTarget,
+  rule,
+}: Pick<TradeBreakdown, "ledgerTarget" | "rule">): boolean {
+  return (ledgerTarget === undefined) === (rule === "noLedgers");
+}
+
 /**
  * A month's recommended trade and the figures it was worked out from, in whole
  * cents, so the trade can be explained with the calculation's own numbers.
@@ -110,33 +118,35 @@ export function recommendTrade({
     Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),
   );
 
-  const sell =
-    posture === Posture.Aggressive
-      ? toCents(Math.min(cashGap, ahead))
-      : posture === Posture.Conservative
-        ? Math.max(ahead, -ledgerTarget, 0)
-        : -toCents(Math.min(0, ledgerTarget - Math.min(0, margin)));
-  const rule: TradeRule =
-    posture === Posture.Aggressive
-      ? ledgerTarget > 0
-        ? "aggressiveBuy"
-        : "aggressiveSale"
-      : posture === Posture.Conservative
-        ? ledgerTarget > 0
-          ? "conservativeBuy"
-          : "conservativeSale"
-        : ledgerTarget > 0
-          ? "balancedBuy"
-          : ledgerTarget < 0
-            ? "balancedSale"
-            : "balancedNone";
-  const amount =
-    rule === "aggressiveBuy" ||
-    rule === "balancedBuy" ||
-    rule === "balancedNone"
-      ? buy
-      : rule === "conservativeBuy" || rule === "conservativeSale"
-        ? buy - sell
-        : 0 - sell;
+  const { amount, rule } = decide();
   return { ...figures, ahead, amount, ledgerTarget, rule };
+
+  // Each posture's rule, and the trade it leads to.
+  function decide(): { amount: number; rule: TradeRule } {
+    switch (posture) {
+      case Posture.Aggressive:
+        return ledgerTarget > 0
+          ? { amount: buy, rule: "aggressiveBuy" }
+          : {
+              amount: 0 - toCents(Math.min(cashGap, ahead)),
+              rule: "aggressiveSale",
+            };
+      case Posture.Conservative:
+        return {
+          amount: buy - Math.max(ahead, -ledgerTarget, 0),
+          rule: ledgerTarget > 0 ? "conservativeBuy" : "conservativeSale",
+        };
+      case Posture.Balanced:
+        return ledgerTarget > 0
+          ? { amount: buy, rule: "balancedBuy" }
+          : ledgerTarget < 0
+            ? {
+                amount: toCents(
+                  Math.min(0, ledgerTarget - Math.min(0, margin)),
+                ),
+                rule: "balancedSale",
+              }
+            : { amount: 0, rule: "balancedNone" };
+    }
+  }
 }

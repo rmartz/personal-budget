@@ -60,7 +60,7 @@ export const TRADE_EXPLANATION_COPY = {
   aheadBeforeInvesting: (amount: string) =>
     `Counting this month's ledger buys and sells, but not what you've already invested, your investments are ${amount} ahead.`,
   alreadyInvested: (amount: string) =>
-    `You've already invested ${amount} this month. That money comes off a buy and is never sold back this month.`,
+    `You've already invested ${amount} this month.`,
   cashCovered: "You aren't short of cash.",
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
   ledgersBuy: (amount: string) =>
@@ -91,13 +91,13 @@ export const TRADE_EXPLANATION_COPY = {
     aggressiveSale: (outcome: string) =>
       `Aggressive sells only to cover cash you're short, and no more than your investments are ahead, so ${outcome}.`,
     balancedBuy: (outcome: string) =>
-      `Balanced buys what your ledgers ask, less how far your investments are ahead and anything already invested this month, so ${outcome}.`,
+      `Balanced buys what your ledgers ask, less how far your investments were ahead before this month's trades and anything already invested this month, so ${outcome}.`,
     balancedNone: (outcome: string) =>
       `Balanced buys or sells only when your ledgers ask, so ${outcome}.`,
     balancedSale: (outcome: string) =>
       `Balanced sells what your ledgers ask, less how far your investments are behind, so ${outcome}.`,
     conservativeBuy: (outcome: string) =>
-      `Conservative buys what your ledgers ask, less how far your investments are ahead and anything already invested this month, then sells anything still ahead, so ${outcome}.`,
+      `Conservative buys what your ledgers ask, less how far your investments were ahead before this month's trades and anything already invested this month, then sells anything still ahead, so ${outcome}.`,
     conservativeSale: (outcome: string) =>
       `Conservative sells everything your investments are ahead, and never less than your ledgers ask, so ${outcome}.`,
   },

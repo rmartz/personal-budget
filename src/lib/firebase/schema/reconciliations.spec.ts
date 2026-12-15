@@ -146,7 +146,10 @@ describe("firebaseToReconciliation", () => {
     const stored = reconciliationToFirebase(
       makeReconciliation({
         result: makeReconciliationResult({
-          trade: makeTradeBreakdown({ ledgerTarget: undefined }),
+          trade: makeTradeBreakdown({
+            ledgerTarget: undefined,
+            rule: "noLedgers",
+          }),
         }),
       }),
     );
@@ -162,6 +165,19 @@ describe("firebaseToReconciliation", () => {
       result: { ...stored.result, trade: { posture: "reckless" } },
     });
     expect(parsed.result?.trade).toBeUndefined();
+  });
+
+  it("drops a trade breakdown whose rule doesn't fit its ledgers", () => {
+    const stored = reconciliationToFirebase(
+      makeReconciliation({
+        result: makeReconciliationResult({
+          trade: makeTradeBreakdown({ rule: "noLedgers" }),
+        }),
+      }),
+    );
+    expect(
+      firebaseToReconciliation("2026-09", stored).result?.trade,
+    ).toBeUndefined();
   });
 
   it("leaves the result absent when none was saved", () => {

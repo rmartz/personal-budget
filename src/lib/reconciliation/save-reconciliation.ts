@@ -7,7 +7,7 @@ import type {
   Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
 
-import { TRADE_RULES } from "./posture-recommendation";
+import { ruleMatchesLedgers, TRADE_RULES } from "./posture-recommendation";
 import type {
   ReconciliationInputs,
   ReconciliationResult,
@@ -72,6 +72,7 @@ const resultSchema = z.object({
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
     })
+    .refine(ruleMatchesLedgers)
     .optional(),
   unallocatedCash: z.number(),
 });

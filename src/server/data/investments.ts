@@ -71,7 +71,8 @@ function explainedTrade(
 
 /**
  * Compares only the figures the Investments page shows. A month saved before
- * its trade breakdown was stored has none to compare.
+ * its trade breakdown was stored counts as different, so it can be saved again
+ * to keep one.
  */
 function setupChange(
   today: ReconciliationResult | undefined,
@@ -86,9 +87,7 @@ function setupChange(
       holdingAllocations,
       investmentMargin,
       recommendedInvestment,
-      ...(saved.trade !== undefined
-        ? { trade: explainedTrade(trade, saved.trade) }
-        : {}),
+      trade: saved.trade ? explainedTrade(trade, saved.trade) : trade,
     },
     saved,
   )

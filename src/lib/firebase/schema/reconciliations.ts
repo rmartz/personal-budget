@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  ruleMatchesLedgers,
   TRADE_RULES,
   type TradeBreakdown,
 } from "@/lib/reconciliation/posture-recommendation";
@@ -32,16 +33,18 @@ const tierTransferSchema = z.object({
 });
 
 // RTDB drops an undefined field, so no ledgers reads back as an absent target.
-const tradeSchema = z.object({
-  ahead: z.number(),
-  alreadyInvestedThisMonth: z.number(),
-  amount: z.number(),
-  cashGap: z.number(),
-  ledgerTarget: z.number().optional(),
-  margin: z.number(),
-  posture: z.enum(Posture),
-  rule: z.enum(TRADE_RULES),
-});
+const tradeSchema = z
+  .object({
+    ahead: z.number(),
+    alreadyInvestedThisMonth: z.number(),
+    amount: z.number(),
+    cashGap: z.number(),
+    ledgerTarget: z.number().optional(),
+    margin: z.number(),
+    posture: z.enum(Posture),
+    rule: z.enum(TRADE_RULES),
+  })
+  .refine(ruleMatchesLedgers);
 
 // RTDB drops empty objects and arrays, so every collection is optional here.
 const FirebaseReconciliationResultSchema = z.object({

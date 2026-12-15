@@ -257,14 +257,14 @@ describe("getInvestmentsSummary — saved month", () => {
     });
   });
 
-  it("doesn't flag a month saved before its breakdown was stored", async () => {
+  it("asks to save again a month saved before its breakdown was stored", async () => {
     saveMonth("2026-12");
     const saved = stored["users/uid-1/reconciliations/2026-12"] as {
       result: { trade?: unknown };
     };
     delete saved.result.trade;
     expect(await recommendation()).toMatchObject({
-      change: undefined,
+      change: "different",
       trade: undefined,
     });
   });

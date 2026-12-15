@@ -48,9 +48,17 @@ describe("savedMonthStatus", () => {
       { result: makeReconciliationResult() },
     ],
     [
-      undefined,
-      "when only today's trade breakdown is new",
+      "canUpdate",
+      "when the current month was saved without a trade breakdown",
       { result: makeReconciliationResult({ trade: makeTradeBreakdown() }) },
+    ],
+    [
+      undefined,
+      "when a past month was saved without a trade breakdown",
+      {
+        currentMonth: "2026-12",
+        result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+      },
     ],
     [
       "canUpdate",
