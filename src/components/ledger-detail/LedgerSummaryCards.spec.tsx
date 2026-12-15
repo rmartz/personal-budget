@@ -117,8 +117,9 @@ describe("LedgerSummaryCards", () => {
 
   it("has no overspent notice when cash is not negative", () => {
     render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
+    const noticeStart = LEDGER_DETAIL_COPY.overspentNotice("").split(".")[0];
     expect(
-      screen.queryByText(LEDGER_DETAIL_COPY.overspentNotice("$0.00")),
+      screen.queryByText((text) => text.startsWith(noticeStart ?? "")),
     ).toBeNull();
   });
 });

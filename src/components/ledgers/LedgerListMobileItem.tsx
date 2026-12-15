@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
+import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +23,7 @@ export function LedgerListMobileItem({
   isLast = false,
 }: LedgerListMobileItemProps) {
   const ledgerTotal = ledger.cashBalance + ledger.investmentBalance;
-  const isOverspent = ledger.cashBalance < 0;
+  const overspent = isOverspent(ledger.cashBalance);
   const capUsagePercent =
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
@@ -41,7 +44,7 @@ export function LedgerListMobileItem({
           >
             {ledger.name}
           </Link>
-          {isOverspent && <OverspentLabel />}
+          {overspent && <OverspentLabel />}
         </div>
         <span className="font-mono text-xs text-muted-foreground">
           {LEDGER_LIST_MOBILE_ITEM_COPY.cash(
@@ -64,7 +67,7 @@ export function LedgerListMobileItem({
         <span
           className={cn(
             "font-mono text-sm font-medium",
-            ledgerTotal < 0 && "text-destructive",
+            overspent && "text-destructive",
           )}
         >
           {currencyFormatter.format(ledgerTotal)}

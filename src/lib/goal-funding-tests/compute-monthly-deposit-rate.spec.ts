@@ -50,8 +50,9 @@ describe("computeMonthlyDepositRate", () => {
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(900);
     });
 
-    it("ignores expense amounts but uses all deposit dates for the window", () => {
-      // Deposits: Jan $600 + Apr $600 = $1200; expenses excluded from total.
+    it("counts deposits in full when expenses don't overspend the ledger", () => {
+      // Deposits: Jan $600 + Apr $600 = $1200; the $500 expense never takes
+      // cash below zero, so it doesn't reduce what the deposits add.
       // Window: Jan to Jun = 5 months → $240/month
       const transactions = [
         makeTransaction({ amount: 600, date: new Date("2025-01-01") }),

@@ -18,6 +18,7 @@ import {
   dateFormatter,
   signedCurrencyFormatter,
 } from "@/lib/formatters";
+import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ export function LedgerListItemView({
   onDeleteConfirm,
 }: LedgerListItemViewProps) {
   const totalBalance = ledger.cashBalance + ledger.investmentBalance;
-  const isOverspent = ledger.cashBalance < 0;
+  const overspent = isOverspent(ledger.cashBalance);
   const capUsagePercent =
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
@@ -67,13 +68,13 @@ export function LedgerListItemView({
           <Link href={`/ledgers/${ledger.id}`} className="hover:underline">
             {ledger.name}
           </Link>
-          {isOverspent && <OverspentLabel />}
+          {overspent && <OverspentLabel />}
         </div>
       </td>
       <td
         className={cn(
           "px-4 py-3 text-right font-mono text-sm",
-          isOverspent && "text-destructive",
+          overspent && "text-destructive",
         )}
       >
         {currencyFormatter.format(ledger.cashBalance)}
@@ -107,7 +108,7 @@ export function LedgerListItemView({
       <td
         className={cn(
           "px-4 py-3 text-right font-mono text-sm",
-          totalBalance < 0 && "text-destructive",
+          overspent && "text-destructive",
         )}
       >
         {currencyFormatter.format(totalBalance)}

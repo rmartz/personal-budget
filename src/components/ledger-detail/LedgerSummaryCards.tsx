@@ -67,7 +67,7 @@ export function LedgerSummaryCards({
         <p
           className={cn(
             "mt-2 font-mono text-3xl font-semibold",
-            totalBalance < 0 && "text-destructive",
+            overspent > 0 && "text-destructive",
           )}
         >
           {currencyFormatter.format(totalBalance)}

@@ -3,6 +3,7 @@ import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger
 
 import { applyDepositSplit } from "./deposit-split";
 import { applyExpenseDeduction } from "./expense-deduction";
+import { toCents } from "./to-cents";
 
 export interface LedgerBalanceInput {
   cashCap: number | undefined;
@@ -37,23 +38,44 @@ export function sortLedgerTransactions(
   });
 }
 
-/** Applies one transaction to a ledger's cash and investment balances. */
+/**
+ * Rounds to whole cents and turns -0 into 0, so float dust left by spending
+ * exactly what was deposited never reads as overspent (or as "-$0.00").
+ */
+export function balanceCents(amount: number): number {
+  return toCents(amount) || 0;
+}
+
+/**
+ * Applies one transaction to a ledger's cash and investment balances, each
+ * rounded to whole cents.
+ */
 export function applyLedgerTransaction(
   balance: LedgerBalanceResult,
   tx: BudgetLedgerTransaction,
   cashCap: number | undefined,
 ): LedgerBalanceResult {
-  return tx.type === BudgetLedgerTransactionType.Deposit
-    ? applyDepositSplit({ ...balance, cashCap, depositAmount: tx.amount })
-    : applyExpenseDeduction({ ...balance, expenseAmount: tx.amount });
+  const next =
+    tx.type === BudgetLedgerTransactionType.Deposit
+      ? applyDepositSplit({ ...balance, cashCap, depositAmount: tx.amount })
+      : applyExpenseDeduction({ ...balance, expenseAmount: tx.amount });
+  return {
+    cashBalance: balanceCents(next.cashBalance),
+    investmentBalance: balanceCents(next.investmentBalance),
+  };
 }
 
 /**
- * How far a ledger is overspent: the amount its cash is below zero, or 0 when
- * it is not overspent.
+ * How far a ledger is overspent: the amount its cash is below zero, to the
+ * cent, or 0 when it is not overspent.
  */
 export function overspentAmount(cashBalance: number): number {
-  return Math.max(0, -cashBalance);
+  return Math.max(0, -balanceCents(cashBalance));
+}
+
+/** Whether a ledger's cash is below zero, to the cent. */
+export function isOverspent(cashBalance: number): boolean {
+  return overspentAmount(cashBalance) > 0;
 }
 
 /**

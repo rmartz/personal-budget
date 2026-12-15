@@ -226,6 +226,20 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
   });
 });
 
+describe("calculateLedgerBalance — float dust", () => {
+  it("leaves exactly zero cash after spending exactly what was deposited", () => {
+    const result = calculateLedgerBalance({
+      cashCap: undefined,
+      transactions: [
+        makeDeposit(10.1, 3),
+        makeDeposit(20.2, 2),
+        makeExpense(30.3, 1),
+      ],
+    });
+    expect(Object.is(result.cashBalance, 0)).toBe(true);
+  });
+});
+
 describe("overspentAmount", () => {
   it("is how far cash is below zero", () => {
     expect(overspentAmount(-42.5)).toBe(42.5);
@@ -233,5 +247,9 @@ describe("overspentAmount", () => {
 
   it("is zero when cash is not negative", () => {
     expect(overspentAmount(10)).toBe(0);
+  });
+
+  it("is zero when cash is below zero only by float dust", () => {
+    expect(overspentAmount(-3.552713678800501e-15)).toBe(0);
   });
 });

@@ -2,7 +2,10 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { sortLedgerTransactions } from "@/lib/reconciliation/ledger-balance";
+import {
+  balanceCents,
+  sortLedgerTransactions,
+} from "@/lib/reconciliation/ledger-balance";
 
 export interface TransactionWithBalance extends BudgetLedgerTransaction {
   runningBalance: number;
@@ -18,8 +21,12 @@ export function computeRunningBalances(
 ): TransactionWithBalance[] {
   let balance = 0;
   return sortLedgerTransactions(transactions).map((tx) => {
-    balance +=
-      tx.type === BudgetLedgerTransactionType.Deposit ? tx.amount : -tx.amount;
+    balance = balanceCents(
+      balance +
+        (tx.type === BudgetLedgerTransactionType.Deposit
+          ? tx.amount
+          : -tx.amount),
+    );
     return { ...tx, runningBalance: balance };
   });
 }
