@@ -17,6 +17,7 @@ import {
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
+import { moveGoal, type StoredGoalsByLedger } from "@/lib/goal-move";
 
 function db() {
   return getDatabase(getClientApp());
@@ -140,37 +141,30 @@ export async function editSavingsGoal(
     });
     return;
   }
-  const [stayingGoals, destinationGoals] = await Promise.all([
-    getSavingsGoals(uid, goal.ledgerId),
-    getSavingsGoals(uid, data.ledgerId),
-  ]);
-  // Move what is stored, not what the caller last saw.
-  const stored = stayingGoals.find((g) => g.id === goal.id);
-  if (stored === undefined) {
-    throw new Error(`Savings goal ${goal.id} no longer exists`);
-  }
-  if (stored.purchases.length > 0) {
-    throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
-  }
-  const remaining = stayingGoals
-    .filter((g) => g.id !== goal.id)
-    .sort((a, b) => a.priority - b.priority);
-  const goalsPath = "budgetLedgerSavingsGoals";
-  // One multi-path write, so the goal is never in both ledgers or neither.
-  await update(ref(db(), `users/${uid}`), {
-    [`${goalsPath}/${goal.ledgerId}/${goal.id}`]: null,
-    [`${goalsPath}/${data.ledgerId}/${goal.id}`]:
-      budgetLedgerSavingsGoalToFirebase({
-        ...stored,
+  let failure: "has-purchases" | "missing" | undefined;
+  // One transaction over every ledger's goals: the goal is never in both
+  // ledgers or neither, and a purchase recorded meanwhile stops the move.
+  const result = await runTransaction(
+    ref(db(), `users/${uid}/budgetLedgerSavingsGoals`),
+    (current: StoredGoalsByLedger | null) => {
+      // A null may only mean nothing is cached yet: write it back so Firebase
+      // retries with what is stored.
+      if (current === null) return current;
+      const moved = moveGoal(current, {
+        goalId: goal.id,
+        fromLedgerId: goal.ledgerId,
+        toLedgerId: data.ledgerId,
         name: data.name,
         targetAmount: data.targetAmount,
-        priority: destinationGoals.length + 1,
-      }),
-    ...Object.fromEntries(
-      remaining.map((g, index) => [
-        `${goalsPath}/${goal.ledgerId}/${g.id}/priority`,
-        index + 1,
-      ]),
-    ),
-  });
+      });
+      failure = moved.ok ? undefined : moved.reason;
+      return moved.ok ? moved.goals : undefined;
+    },
+  );
+  if (failure === "has-purchases") {
+    throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
+  }
+  if (!result.committed || failure === "missing") {
+    throw new Error(`Savings goal ${goal.id} no longer exists`);
+  }
 }

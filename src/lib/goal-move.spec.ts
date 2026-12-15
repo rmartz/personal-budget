@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+
+import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+
+import { type GoalMove, moveGoal, type StoredGoalsByLedger } from "./goal-move";
+
+function makeStoredGoal(
+  overrides: Partial<FirebaseBudgetLedgerSavingsGoal> = {},
+): FirebaseBudgetLedgerSavingsGoal {
+  return {
+    name: "Goal",
+    targetAmount: 1000,
+    fundedAmount: 0,
+    priority: 1,
+    ...overrides,
+  };
+}
+
+function makeGoals(): StoredGoalsByLedger {
+  return {
+    from: {
+      car: makeStoredGoal({ name: "Car", priority: 1 }),
+      bike: makeStoredGoal({ name: "Bike", priority: 2, fundedAmount: 120 }),
+      tent: makeStoredGoal({ name: "Tent", priority: 3 }),
+    },
+    to: {
+      roof: makeStoredGoal({ name: "Roof", priority: 1 }),
+      deck: makeStoredGoal({ name: "Deck", priority: 2 }),
+    },
+  };
+}
+
+const MOVE: GoalMove = {
+  goalId: "bike",
+  fromLedgerId: "from",
+  toLedgerId: "to",
+  name: "E-bike",
+  targetAmount: 1500,
+};
+
+function moved(goals = makeGoals(), move = MOVE): StoredGoalsByLedger {
+  const result = moveGoal(goals, move);
+  if (!result.ok) throw new Error(result.reason);
+  return result.goals;
+}
+
+describe("moveGoal", () => {
+  it("removes the goal from its old ledger", () => {
+    expect(moved()["from"]?.["bike"]).toBeUndefined();
+  });
+
+  it("puts the goal last in the new ledger", () => {
+    expect(moved()["to"]?.["bike"]?.priority).toBe(3);
+  });
+
+  it("goes after the lowest priority when the new ledger has gaps", () => {
+    const goals = makeGoals();
+    goals["to"] = { roof: makeStoredGoal({ priority: 4 }) };
+    expect(moved(goals)["to"]?.["bike"]?.priority).toBe(5);
+  });
+
+  it("goes first in a ledger with no goals", () => {
+    const goals = makeGoals();
+    goals["to"] = undefined;
+    expect(moved(goals)["to"]?.["bike"]?.priority).toBe(1);
+  });
+
+  it("saves the new name and target", () => {
+    expect(moved()["to"]?.["bike"]).toMatchObject({
+      name: "E-bike",
+      targetAmount: 1500,
+    });
+  });
+
+  it("keeps the goal's funding", () => {
+    expect(moved()["to"]?.["bike"]?.fundedAmount).toBe(120);
+  });
+
+  it("closes up the priorities of the goals left behind", () => {
+    const from = moved()["from"];
+    expect([from?.["car"]?.priority, from?.["tent"]?.priority]).toEqual([1, 2]);
+  });
+
+  it("leaves the new ledger's goals as they were", () => {
+    expect(moved()["to"]?.["deck"]?.priority).toBe(2);
+  });
+
+  it("refuses to move a goal with purchases", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      bike: makeStoredGoal({
+        purchases: { p1: { amount: 50, date: "2026-03-09" } },
+      }),
+    };
+    expect(moveGoal(goals, MOVE)).toEqual({
+      ok: false,
+      reason: "has-purchases",
+    });
+  });
+
+  it("reports a goal that is gone", () => {
+    expect(moveGoal(makeGoals(), { ...MOVE, goalId: "boat" })).toEqual({
+      ok: false,
+      reason: "missing",
+    });
+  });
+});

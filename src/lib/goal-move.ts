@@ -1,0 +1,64 @@
+import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+
+/** Every ledger's goals, as stored: ledger id → goal id → goal. */
+export type StoredGoalsByLedger = Record<
+  string,
+  Record<string, FirebaseBudgetLedgerSavingsGoal> | undefined
+>;
+
+export interface GoalMove {
+  goalId: string;
+  fromLedgerId: string;
+  toLedgerId: string;
+  name: string;
+  targetAmount: number;
+}
+
+export type GoalMoveResult =
+  | { ok: true; goals: StoredGoalsByLedger }
+  | { ok: false; reason: "has-purchases" | "missing" };
+
+/**
+ * Moves a goal to the end of another ledger's priorities, with its new name
+ * and target, and closes up the priorities of the goals it leaves behind. A
+ * goal with purchases stays put: their expenses are in its ledger.
+ */
+export function moveGoal(
+  goals: StoredGoalsByLedger,
+  move: GoalMove,
+): GoalMoveResult {
+  const fromGoals = goals[move.fromLedgerId] ?? {};
+  const goal = fromGoals[move.goalId];
+  if (goal === undefined) return { ok: false, reason: "missing" };
+  if (Object.keys(goal.purchases ?? {}).length > 0) {
+    return { ok: false, reason: "has-purchases" };
+  }
+
+  const staying = Object.entries(fromGoals)
+    .filter(([id]) => id !== move.goalId)
+    .sort(([, a], [, b]) => a.priority - b.priority)
+    .map(([id, g], index) => [id, { ...g, priority: index + 1 }] as const);
+  const toGoals = goals[move.toLedgerId] ?? {};
+  // After the lowest priority, even if earlier deletes left gaps.
+  const lastPriority = Math.max(
+    0,
+    ...Object.values(toGoals).map((g) => g.priority),
+  );
+
+  return {
+    ok: true,
+    goals: {
+      ...goals,
+      [move.fromLedgerId]: Object.fromEntries(staying),
+      [move.toLedgerId]: {
+        ...toGoals,
+        [move.goalId]: {
+          ...goal,
+          name: move.name,
+          targetAmount: move.targetAmount,
+          priority: lastPriority + 1,
+        },
+      },
+    },
+  };
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { use, useMemo } from "react";
+import { use, useMemo, useState } from "react";
 
 import { GoalPurchaseView } from "@/components/goal-purchase";
 import { GOAL_PURCHASE_PAGE_COPY } from "@/components/goal-purchase/copy";
@@ -49,14 +49,16 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     ledgerId,
   );
   const referenceDate = useMemo(() => new Date(), []);
+  // Once shown, the page stays up while a moved goal's new ledger loads, so
+  // the edit dialog and any half-typed purchase aren't thrown away.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const isLoading =
+    authLoading || goalLoading || ledgersLoading || transactionsLoading;
+  if (!hasLoaded && !isLoading) {
+    setHasLoaded(true);
+  }
 
-  if (
-    authLoading ||
-    goalLoading ||
-    ledgersLoading ||
-    transactionsLoading ||
-    !user
-  ) {
+  if ((!hasLoaded && isLoading) || !user) {
     return null;
   }
 

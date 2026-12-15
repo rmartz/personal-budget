@@ -15,7 +15,7 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import { get, ref, update } from "firebase/database";
+import { ref, runTransaction, update } from "firebase/database";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -25,47 +25,31 @@ function makeGoal(
   overrides: Partial<BudgetLedgerSavingsGoal> = {},
 ): BudgetLedgerSavingsGoal {
   return {
-    id: "goal-2",
+    id: "bike",
     ledgerId: "from",
     name: "Bike",
     targetAmount: 800,
     fundedAmount: 120,
-    priority: 2,
+    priority: 1,
     purchases: [],
     ...overrides,
   };
 }
 
-const storedGoals: Record<string, Record<string, unknown>> = {
-  from: {
-    "goal-1": { name: "Car", targetAmount: 5000, priority: 1 },
-    "goal-2": {
-      name: "Bike",
-      targetAmount: 800,
-      fundedAmount: 120,
-      priority: 2,
-    },
-    "goal-3": { name: "Tent", targetAmount: 300, priority: 3 },
-  },
-  to: {
-    "goal-9": { name: "Roof", targetAmount: 9000, priority: 1 },
-  },
-};
+/** Runs the transaction's update on `stored` and returns what it wrote. */
+function storeGoals(stored: unknown) {
+  let written: unknown;
+  vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+    written = apply(stored);
+    return Promise.resolve({ committed: written !== undefined } as never);
+  });
+  return () => written;
+}
 
 beforeEach(() => {
   vi.mocked(ref).mockImplementation(
     (_db, path) => ({ path: path ?? "" }) as never,
   );
-  vi.mocked(get).mockImplementation((target) => {
-    const ledgerId = (target as unknown as { path: string }).path
-      .split("/")
-      .pop();
-    const value = ledgerId === undefined ? undefined : storedGoals[ledgerId];
-    return Promise.resolve({
-      exists: () => value !== undefined,
-      val: () => value,
-    } as never);
-  });
 });
 
 afterEach(() => {
@@ -80,45 +64,38 @@ describe("editSavingsGoal", () => {
       ledgerId: "from",
     });
     expect(update).toHaveBeenCalledWith(
-      { path: "users/uid-1/budgetLedgerSavingsGoals/from/goal-2" },
+      { path: "users/uid-1/budgetLedgerSavingsGoals/from/bike" },
       { name: "E-bike", targetAmount: 1500 },
     );
   });
 
-  it("moves the goal last in the new ledger and closes up the old one", async () => {
+  it("moves the goal to the other ledger in one transaction", async () => {
+    const written = storeGoals({
+      from: { bike: { name: "Bike", targetAmount: 800, priority: 1 } },
+      to: { roof: { name: "Roof", targetAmount: 9000, priority: 1 } },
+    });
     await editSavingsGoal("uid-1", makeGoal(), {
       name: "E-bike",
       targetAmount: 1500,
       ledgerId: "to",
     });
-    expect(update).toHaveBeenCalledWith(
-      { path: "users/uid-1" },
-      {
-        "budgetLedgerSavingsGoals/from/goal-2": null,
-        "budgetLedgerSavingsGoals/to/goal-2": {
-          name: "E-bike",
-          targetAmount: 1500,
-          fundedAmount: 120,
-          priority: 2,
-        },
-        "budgetLedgerSavingsGoals/from/goal-1/priority": 1,
-        "budgetLedgerSavingsGoals/from/goal-3/priority": 2,
-      },
-    );
+    expect(written()).toMatchObject({
+      from: {},
+      to: { bike: { name: "E-bike", targetAmount: 1500, priority: 2 } },
+    });
   });
 
-  it("refuses to move a goal that has purchases", async () => {
-    vi.mocked(get).mockResolvedValue({
-      exists: () => true,
-      val: () => ({
-        "goal-2": {
+  it("refuses to move a goal whose stored record has purchases", async () => {
+    storeGoals({
+      from: {
+        bike: {
           name: "Bike",
           targetAmount: 800,
           priority: 1,
           purchases: { p1: { amount: 50, date: "2026-03-09" } },
         },
-      }),
-    } as never);
+      },
+    });
     await expect(
       editSavingsGoal("uid-1", makeGoal(), {
         name: "Bike",
@@ -126,6 +103,5 @@ describe("editSavingsGoal", () => {
         ledgerId: "to",
       }),
     ).rejects.toThrow("has purchases");
-    expect(update).not.toHaveBeenCalled();
   });
 });
