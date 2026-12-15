@@ -50,6 +50,10 @@ describe("EditSavingsGoalDialog — target note", () => {
 
   it("says nothing while the target stays above the funding", () => {
     typeTarget("2000");
-    expect(screen.queryByText(COPY.targetOutcome["fully-funded"])).toBeNull();
+    expect(
+      Object.values(COPY.targetOutcome).filter(
+        (note) => screen.queryByText(note) !== null,
+      ),
+    ).toEqual([]);
   });
 });

@@ -41,7 +41,10 @@ function storeGoals(stored: unknown) {
   let written: unknown;
   vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
     written = apply(stored);
-    return Promise.resolve({ committed: written !== undefined } as never);
+    return Promise.resolve({
+      committed: written !== undefined,
+      snapshot: { exists: () => written !== undefined && written !== null },
+    } as never);
   });
   return () => written;
 }
@@ -103,5 +106,16 @@ describe("editSavingsGoal", () => {
         ledgerId: "to",
       }),
     ).rejects.toThrow("has purchases");
+  });
+
+  it("reports a goal that is gone when nothing is stored", async () => {
+    storeGoals(null);
+    await expect(
+      editSavingsGoal("uid-1", makeGoal(), {
+        name: "Bike",
+        targetAmount: 800,
+        ledgerId: "to",
+      }),
+    ).rejects.toThrow("no longer exists");
   });
 });

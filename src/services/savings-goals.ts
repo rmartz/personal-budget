@@ -164,7 +164,7 @@ export async function editSavingsGoal(
   if (failure === "has-purchases") {
     throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
   }
-  if (!result.committed || failure === "missing") {
+  if (!result.committed || failure === "missing" || !result.snapshot.exists()) {
     throw new Error(`Savings goal ${goal.id} no longer exists`);
   }
 }
