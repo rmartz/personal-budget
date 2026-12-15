@@ -77,7 +77,12 @@ export function ReconcileOutcomeView({
       )}
       {result !== undefined && (
         <ReconcileResultsView
-          estimatedBillCount={outcome.estimatedExpenseIds.length}
+          // Today's estimates don't describe a saved result that differs.
+          estimatedBillCount={
+            savedResultDifference === undefined
+              ? outcome.estimatedExpenseIds.length
+              : 0
+          }
           holdings={holdings}
           posture={savedResultDifference === undefined ? posture : undefined}
           result={result}

@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { currencyFormatter } from "@/lib/formatters";
+
 import { ReconcileBalanceInputsView } from "../ReconcileBalanceInputsView";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "../ReconcileBalanceInputsView.copy";
 import { baseProps, makeExpense } from "./fixtures";
@@ -19,7 +21,7 @@ describe("ReconcileBalanceInputsView — estimated bills", () => {
       screen.getByLabelText<HTMLInputElement>(
         RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
       ).placeholder,
-    ).toBe("$85.00");
+    ).toBe(currencyFormatter.format(85));
   });
 
   it("marks a bill with no amount entered as estimated", () => {

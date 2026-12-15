@@ -57,10 +57,13 @@ describe("ReconcileOutcomeView", () => {
     ).toBeDefined();
   });
 
-  it("says nothing about estimates when every bill is entered", () => {
-    renderView();
+  it("says nothing about today's estimates beside a saved result that differs", () => {
+    renderView({
+      outcome: { ...outcome, estimatedExpenseIds: ["power"] },
+      savedResultDifference: "canUpdate",
+    });
     expect(
-      screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(0)),
+      screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(1)),
     ).toBeNull();
   });
 
