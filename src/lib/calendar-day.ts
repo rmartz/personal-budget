@@ -45,23 +45,33 @@ export function todayCalendarDay(): CalendarDay {
   return calendarDayOf(new Date());
 }
 
-/**
- * Local midnight of `day`, for formatting with a local `Intl.DateTimeFormat`.
- * Never store or compare the result: compare the `CalendarDay` itself.
- */
-export function calendarDayToLocalDate(day: CalendarDay): Date {
+// A calendar day has no timezone, so it is formatted as UTC midnight in UTC:
+// the result never depends on the reader's zone.
+const calendarDayFormatter = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/** A calendar day for display, e.g. "Dec 3, 2026". */
+export function formatCalendarDay(day: CalendarDay): string {
   const [year, month, date] = day.split("-").map(Number) as [
     number,
     number,
     number,
   ];
-  const local = new Date(0);
-  local.setFullYear(year, month - 1, date);
-  local.setHours(0, 0, 0, 0);
-  return local;
+  const utc = new Date(0);
+  utc.setUTCFullYear(year, month - 1, date);
+  return calendarDayFormatter.format(utc);
 }
 
 /** The `YYYY-MM` month a calendar day falls in. */
 export function calendarDayMonth(day: CalendarDay): string {
   return day.slice(0, 7);
+}
+
+/** Months since year 0 of the month a calendar day falls in. */
+export function calendarDayMonthIndex(day: CalendarDay): number {
+  return Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
 }

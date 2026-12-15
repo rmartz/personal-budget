@@ -19,8 +19,7 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
 }
 
 export async function getLedgers(): Promise<Ledger[]> {
-  const { ledgers } = await requestJson<{ ledgers: Ledger[] }>("/api/ledgers");
-  return ledgers;
+  return (await requestJson<{ ledgers: Ledger[] }>("/api/ledgers")).ledgers;
 }
 
 export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {

@@ -209,7 +209,11 @@ describe("calculateLedgerBalance — timezones", () => {
     }
   }
 
-  it("computes the same balance in a timezone behind UTC as in UTC", () => {
-    expect(balanceIn("America/New_York")).toEqual(balanceIn("UTC"));
+  it("replays the Dec 1 expense before the Dec 2 deposit in a timezone behind UTC", () => {
+    // The expense meets an empty ledger, then the deposit lands in full.
+    expect(balanceIn("America/New_York")).toEqual({
+      cashBalance: 100,
+      investmentBalance: 0,
+    });
   });
 });

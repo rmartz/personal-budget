@@ -1,4 +1,4 @@
-import { calendarDayOf, calendarDayToLocalDate } from "@/lib/calendar-day";
+import { calendarDayMonthIndex, calendarDayOf } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -117,8 +117,7 @@ export function computeMonthlyDepositRate(
   );
 
   const refMonths = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
-  const start = calendarDayToLocalDate(earliestDeposit.date);
-  const startMonths = start.getFullYear() * 12 + start.getMonth();
+  const startMonths = calendarDayMonthIndex(earliestDeposit.date);
 
   const monthsElapsed = Math.max(1, refMonths - startMonths);
 

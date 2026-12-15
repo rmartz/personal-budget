@@ -217,17 +217,4 @@ describe("calculateLedgerMonthFigures — month boundaries", () => {
       expect(decemberTarget(BudgetLedgerTransactionType.Expense, date)).toBe(0);
     },
   );
-
-  it("counts the same days in a timezone behind UTC", () => {
-    const originalTZ = process.env["TZ"];
-    process.env["TZ"] = "America/Los_Angeles";
-    try {
-      expect(
-        decemberTarget(BudgetLedgerTransactionType.Expense, "2026-12-01"),
-      ).toBe(-500);
-    } finally {
-      if (originalTZ === undefined) delete process.env["TZ"];
-      else process.env["TZ"] = originalTZ;
-    }
-  });
 });

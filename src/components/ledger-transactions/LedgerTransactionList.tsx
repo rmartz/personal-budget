@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { calendarDayToLocalDate } from "@/lib/calendar-day";
+import { formatCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
@@ -25,12 +25,6 @@ import { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-});
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
 });
 
 interface TransactionWithBalance extends BudgetLedgerTransaction {
@@ -159,7 +153,7 @@ export function LedgerTransactionListView({
               {transactionsWithBalance.map((tx) => (
                 <tr key={tx.id} className="border-b last:border-b-0">
                   <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {dateFormatter.format(calendarDayToLocalDate(tx.date))}
+                    {formatCalendarDay(tx.date)}
                   </td>
                   <td className="px-4 py-3 text-sm">
                     {tx.type === BudgetLedgerTransactionType.Deposit

@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   calendarDayMonth,
+  calendarDayMonthIndex,
   calendarDayOf,
   calendarDaySchema,
-  calendarDayToLocalDate,
+  formatCalendarDay,
   isCalendarDay,
   todayCalendarDay,
 } from "./calendar-day";
@@ -31,6 +32,14 @@ describe("calendarDaySchema", () => {
     expect(calendarDaySchema.safeParse("2026-12-03T05:00:00Z").success).toBe(
       false,
     );
+  });
+});
+
+describe("calendarDayMonthIndex", () => {
+  it("counts a year as twelve months", () => {
+    expect(
+      calendarDayMonthIndex("2026-01-31") - calendarDayMonthIndex("2025-01-01"),
+    ).toBe(12);
   });
 });
 
@@ -67,16 +76,7 @@ describe("in a timezone behind UTC", () => {
     expect(todayCalendarDay()).toBe("2026-12-14");
   });
 
-  it("calendarDayToLocalDate formats as the same day", () => {
-    const formatted = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-    }).format(calendarDayToLocalDate("2026-12-03"));
-    expect(formatted).toBe("Dec 3, 2026");
-  });
-
-  it("calendarDayToLocalDate round-trips through calendarDayOf", () => {
-    expect(calendarDayOf(calendarDayToLocalDate("2026-03-08"))).toBe(
-      "2026-03-08",
-    );
+  it("formatCalendarDay shows the same day", () => {
+    expect(formatCalendarDay("2026-12-03")).toBe("Dec 3, 2026");
   });
 });
