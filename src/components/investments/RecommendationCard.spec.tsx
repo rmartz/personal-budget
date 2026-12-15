@@ -6,6 +6,8 @@ import {
   RecommendationCard,
   type RecommendationCardProps,
 } from "@/components/investments/RecommendationCard";
+import { explainTrade } from "@/components/investments/trade-explanation";
+import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
@@ -16,6 +18,7 @@ function makeProps(
     buysTotal: 450,
     recommendedAmount: 330,
     sellsTotal: 120,
+    trade: makeTradeBreakdown(),
     ...overrides,
   };
 }
@@ -82,5 +85,41 @@ describe("RecommendationCard — changed since the save", () => {
   it("says nothing when the saved month is up to date", () => {
     render(<RecommendationCard {...makeProps({ change: undefined })} />);
     expect(screen.queryByRole("link")).toBeNull();
+  });
+});
+
+describe("RecommendationCard — explanation", () => {
+  it("explains how the saved trade was reached", () => {
+    const trade = makeTradeBreakdown({
+      ahead: 150,
+      amount: 0,
+      ledgerTarget: 600,
+      margin: 750,
+    });
+    render(
+      <RecommendationCard {...makeProps({ recommendedAmount: 0, trade })} />,
+    );
+    expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
+  });
+
+  it("shows the recommendation without an explanation when there is no breakdown", () => {
+    const { container } = render(
+      <RecommendationCard {...makeProps({ trade: undefined })} />,
+    );
+    expect(
+      Array.from(container.querySelectorAll("p"), (p) => p.textContent),
+    ).toEqual([
+      RECOMMENDATION_CARD_COPY.buy("$330.00"),
+      RECOMMENDATION_CARD_COPY.buysAndSells("$450.00", "$120.00"),
+    ]);
+  });
+
+  it("explains nothing until the month is saved", () => {
+    render(
+      <RecommendationCard {...makeProps({ recommendedAmount: undefined })} />,
+    );
+    expect(
+      screen.queryByText(explainTrade(makeTradeBreakdown()).join(" ")),
+    ).toBeNull();
   });
 });

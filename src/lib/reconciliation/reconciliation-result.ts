@@ -155,13 +155,14 @@ export function calculateReconciliation(
     });
   };
 
-  const recommendedInvestment = recommendTrade({
+  const trade = recommendTrade({
     alreadyInvestedThisMonth,
     cashGap: gapWith(totalCash),
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,
   });
+  const recommendedInvestment = trade.amount;
   const availableCash = totalCash - recommendedInvestment;
   const tierTargets = targetsWith(availableCash);
   const cashGap = gapWith(availableCash);
@@ -195,6 +196,7 @@ export function calculateReconciliation(
         recommendedInvestment,
         targets: tierTargets,
       }),
+      trade,
       unallocatedCash: tierTargets.longTerm - longTermMinimum,
     },
   };

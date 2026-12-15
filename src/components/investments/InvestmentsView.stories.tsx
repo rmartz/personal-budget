@@ -8,6 +8,7 @@ import {
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
   makeSavedRecommendation,
+  makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof InvestmentsView> = {
@@ -56,7 +57,8 @@ const savedSummary = makeInvestmentsSummary({
         amount: 90,
       }),
     ],
-    margin: 0,
+    // The ledgers net out to a $330 buy: $450 bought, $120 sold.
+    trade: makeTradeBreakdown({ ledgerTarget: 330, margin: 0 }),
   }),
   totalInvested: 8550,
 });
@@ -114,8 +116,37 @@ export const NetSell: Story = {
       recommendation: makeSavedRecommendation({
         holdingSplit: [],
         recommendedAmount: -240,
+        trade: makeTradeBreakdown({
+          ahead: 240,
+          amount: -240,
+          ledgerTarget: -240,
+          margin: 0,
+          posture: Posture.Conservative,
+          rule: "conservativeSale",
+        }),
       }),
       sellsTotal: 240,
+    }),
+  },
+};
+
+/** The ledgers ask for a buy, but investments are already further ahead. */
+export const AheadOfLedgers: Story = {
+  args: {
+    ...base,
+    summary: makeInvestmentsSummary({
+      buysTotal: 600,
+      recommendation: makeSavedRecommendation({
+        holdingSplit: [],
+        recommendedAmount: 0,
+        trade: makeTradeBreakdown({
+          ahead: 150,
+          amount: 0,
+          ledgerTarget: 600,
+          margin: 750,
+        }),
+      }),
+      sellsTotal: 0,
     }),
   },
 };

@@ -11,6 +11,7 @@ import type {
   SavedRecommendation,
 } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
 
@@ -50,14 +51,31 @@ export function makeHoldingSplitRow(
   };
 }
 
+/** A Balanced buy of $330: the ledgers' $450, less $120 ahead. */
+export function makeTradeBreakdown(
+  overrides: Partial<TradeBreakdown> = {},
+): TradeBreakdown {
+  return {
+    ahead: 0,
+    alreadyInvestedThisMonth: 0,
+    amount: 330,
+    cashGap: 0,
+    ledgerTarget: 450,
+    margin: 120,
+    posture: Posture.Balanced,
+    rule: "balancedBuy",
+    ...overrides,
+  };
+}
+
 export function makeSavedRecommendation(
   overrides: Partial<SavedRecommendation> = {},
 ): SavedRecommendation {
   return {
     change: undefined,
     holdingSplit: [makeHoldingSplitRow()],
-    margin: 85,
     recommendedAmount: 330,
+    trade: makeTradeBreakdown(),
     ...overrides,
   };
 }

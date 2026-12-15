@@ -4,6 +4,7 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -39,9 +40,13 @@ export interface SavedRecommendation {
   change: SetupChange | undefined;
   /** How the buy splits across holdings; empty when the month is not a buy. */
   holdingSplit: HoldingSplitRow[];
-  margin: number;
   /** Still to buy (positive) or to sell (negative). */
   recommendedAmount: number;
+  /**
+   * The figures the trade was worked out from; absent on months saved before
+   * they were stored.
+   */
+  trade: TradeBreakdown | undefined;
 }
 
 export interface InvestmentsSummary {
@@ -92,8 +97,8 @@ export function computeInvestmentsSummary({
           accountName: nameById.get(accountId),
           amount: toCents(allocatedAmount),
         })),
-      margin: toCents(saved.result.investmentMargin),
       recommendedAmount: toCents(saved.result.recommendedInvestment),
+      trade: saved.result.trade,
     },
     sellsTotal: sum(targets.filter((t) => t < 0).map((t) => -t)),
     totalInvested: sum(ledgerFigures.map((f) => f.investmentBalance)),
