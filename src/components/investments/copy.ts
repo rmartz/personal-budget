@@ -40,15 +40,12 @@ export const RECOMMENDATION_CARD_COPY = {
       "This is from the month you saved. With your current setup and today's calculation, it would be different. Save the month again on Reconcile to update it.",
     incomplete:
       "This is from the month you saved. Your setup has changed since. Open Reconcile to see what it needs, then save the month again to update it.",
-    unexplained:
-      "This month was saved before the explanation was kept. Save the month again on Reconcile to see how this was worked out.",
   },
   hold: "Nothing to buy or sell",
   notSaved:
     "Enter every value for this month on Reconcile and save it to see what to buy or sell.",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
-  unexplained: "There is no explanation saved for this month.",
   unknown: "Not known yet",
 } as const;
 

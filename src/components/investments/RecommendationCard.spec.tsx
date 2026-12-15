@@ -74,7 +74,7 @@ describe("RecommendationCard — month not saved", () => {
 });
 
 describe("RecommendationCard — changed since the save", () => {
-  it.each(["different", "incomplete", "unexplained"] as const)(
+  it.each(["different", "incomplete"] as const)(
     "links to Reconcile when today's setup is %s",
     (change) => {
       render(<RecommendationCard {...makeProps({ change })} />);
@@ -82,15 +82,6 @@ describe("RecommendationCard — changed since the save", () => {
       expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
     },
   );
-
-  it("leaves out the missing-explanation note when the link covers it", () => {
-    render(
-      <RecommendationCard
-        {...makeProps({ change: "unexplained", trade: undefined })}
-      />,
-    );
-    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.unexplained)).toBeNull();
-  });
 
   it("says nothing when the saved month is up to date", () => {
     render(<RecommendationCard {...makeProps({ change: undefined })} />);
@@ -112,11 +103,16 @@ describe("RecommendationCard — explanation", () => {
     expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
   });
 
-  it("says when the month was saved without a breakdown", () => {
-    render(<RecommendationCard {...makeProps({ trade: undefined })} />);
+  it("shows the recommendation without an explanation when there is no breakdown", () => {
+    const { container } = render(
+      <RecommendationCard {...makeProps({ trade: undefined })} />,
+    );
     expect(
-      screen.getByText(RECOMMENDATION_CARD_COPY.unexplained).closest("a"),
-    ).toBeNull();
+      Array.from(container.querySelectorAll("p"), (p) => p.textContent),
+    ).toEqual([
+      RECOMMENDATION_CARD_COPY.buy("$330.00"),
+      RECOMMENDATION_CARD_COPY.buysAndSells("$450.00", "$120.00"),
+    ]);
   });
 
   it("explains nothing until the month is saved", () => {

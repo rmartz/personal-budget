@@ -196,15 +196,6 @@ export const NoBreakdown: Story = {
   args: { buysTotal: 450, recommendedAmount: 330, sellsTotal: 120 },
 };
 
-export const SavedWithoutBreakdown: Story = {
-  args: {
-    buysTotal: 450,
-    change: "unexplained",
-    recommendedAmount: 330,
-    sellsTotal: 120,
-  },
-};
-
 export const NotSaved: Story = {
   args: { buysTotal: 450, recommendedAmount: undefined, sellsTotal: 120 },
 };

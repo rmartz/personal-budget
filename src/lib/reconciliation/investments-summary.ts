@@ -14,7 +14,7 @@ import { toCents } from "./to-cents";
  * different trade, margin or split, it needs values that weren't entered, or
  * it gives the same figures but the month was saved without its explanation.
  */
-export type SetupChange = "different" | "incomplete" | "unexplained";
+export type SetupChange = "different" | "incomplete";
 
 /** A month's saved result, and how today's setup would change it, if it would. */
 export interface SavedMonthResult {

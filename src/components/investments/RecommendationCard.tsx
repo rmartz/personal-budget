@@ -45,11 +45,9 @@ export function RecommendationCard({
         ? RECOMMENDATION_CARD_COPY.sell(magnitude)
         : RECOMMENDATION_CARD_COPY.hold;
   const explanation =
-    isUnknown || change === "unexplained"
+    isUnknown || trade === undefined
       ? undefined
-      : trade === undefined
-        ? RECOMMENDATION_CARD_COPY.unexplained
-        : explainTrade(trade).join(" ");
+      : explainTrade(trade).join(" ");
   const reconcileNote =
     change !== undefined
       ? RECOMMENDATION_CARD_COPY.changed[change]

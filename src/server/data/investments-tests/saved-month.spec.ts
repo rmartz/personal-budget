@@ -128,11 +128,12 @@ describe("getInvestmentsSummary — saved month", () => {
     });
   });
 
-  it("asks to save again a month saved before its breakdown was stored", async () => {
+  it("shows a month saved without its breakdown as it was saved", async () => {
     saveMonth("2026-12");
     dropSavedTrade();
     expect(await recommendation()).toMatchObject({
-      change: "unexplained",
+      change: undefined,
+      recommendedAmount: 120,
       trade: undefined,
     });
   });

@@ -88,27 +88,15 @@ describe("savedMonthStatus", () => {
     ).toBe(isCurrent);
   });
 
-  it.each([
-    [true, "the current month", {}],
-    [false, "a past month", { currentMonth: "2026-12" }],
-    [
-      false,
-      "the current month while its figures load",
-      { figuresAreCurrent: false },
-    ],
-  ])(
-    "gives canUpdateResult %s to keep a breakdown missing from %s",
-    (expected, _name, overrides) => {
-      expect(
-        savedMonthStatus(
-          makeOptions({
-            result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
-            ...overrides,
-          }),
-        ).canUpdateResult,
-      ).toBe(expected);
-    },
-  );
+  it("doesn't offer to save again only to add a missing breakdown", () => {
+    expect(
+      savedMonthStatus(
+        makeOptions({
+          result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+        }),
+      ).canUpdateResult,
+    ).toBe(false);
+  });
 
   it.each([
     [true, "an edited entry", { entries: editedEntries }],
