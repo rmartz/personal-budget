@@ -24,7 +24,7 @@ describe("computeMonthlyDepositRate", () => {
   });
 
   describe("computes deposit rate over the correct time window", () => {
-    it("divides total deposits by calendar months from first deposit to reference", () => {
+    it("divides the cash added by calendar months from the first day that added cash to the reference", () => {
       // Jan to Jun = 5 calendar months; total = $1500 → $300/month
       const transactions = [
         makeTransaction({ amount: 600, date: "2025-01-01" }),
