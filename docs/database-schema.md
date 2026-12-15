@@ -31,7 +31,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
         amount          number        Transaction amount; sign is not enforced by the schema layer
         description     string        Free-text description
         goalId          string|absent  Optional. The savings goal in budgetLedgerSavingsGoals/{ledgerId} this expense was a purchase for; set on every goal purchase, the final one included, and kept after the goal closes
-        notes           string|absent  Optional. Longer detail kept with the expense, such as a booking reference; description stays the short label. Set from a goal purchase's notes, absent when blank
+        notes           string|absent  Optional. Longer detail kept with the expense, such as a booking reference; description stays the short label. Set from a goal purchase's notes and editable from the ledger's edit dialog; absent when blank, and removed when cleared
 
   budgetLedgerSavingsGoals/
     {ledgerId}/

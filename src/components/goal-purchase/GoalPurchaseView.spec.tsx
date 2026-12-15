@@ -133,6 +133,23 @@ describe("GoalPurchaseView — panels", () => {
       );
       expect(screen.getByText(/Sibling Goals/i)).toBeDefined();
     });
+
+    it("leaves the panel out when the ledger has no other open goals", () => {
+      render(
+        <GoalPurchaseView
+          goal={makeGoal()}
+          ledgerCashBalance={10000}
+          ledgerName="Primary"
+          purchaseEntries={{}}
+          monthlyAllocation={500}
+          referenceDate={referenceDate}
+          siblingGoals={[]}
+          onComplete={vi.fn()}
+          onSubmit={vi.fn()}
+        />,
+      );
+      expect(screen.queryByText(/Sibling Goals/i)).toBeNull();
+    });
   });
 });
 

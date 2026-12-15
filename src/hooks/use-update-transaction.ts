@@ -7,7 +7,7 @@ import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
 
 type UpdateTransactionInput = Pick<
   BudgetLedgerTransaction,
-  "date" | "amount" | "description"
+  "date" | "amount" | "description" | "notes"
 >;
 
 interface UpdateTransactionArgs {

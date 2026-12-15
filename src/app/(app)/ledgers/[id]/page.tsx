@@ -171,6 +171,7 @@ export default function LedgerDetailPage() {
           initialDate={editingTransaction.date}
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
+          initialNotes={editingTransaction.notes}
         />
       )}
     </>

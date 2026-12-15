@@ -39,7 +39,7 @@ describe("GoalSiblingProjections — structure", () => {
           monthlyAllocation={500}
           purchasedGoal={purchasedGoal}
           referenceDate={referenceDate}
-          siblingGoals={[]}
+          siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
         />,
       );
       expect(
@@ -55,7 +55,7 @@ describe("GoalSiblingProjections — structure", () => {
           monthlyAllocation={500}
           purchasedGoal={purchasedGoal}
           referenceDate={referenceDate}
-          siblingGoals={[]}
+          siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
         />,
       );
       expect(
@@ -219,8 +219,8 @@ describe("GoalSiblingProjections — table", () => {
     });
   });
 
-  describe("hides the table when there are no sibling goals", () => {
-    it("does not render column headers when siblingGoals is empty", () => {
+  describe("hides the card when there are no sibling goals", () => {
+    it("renders nothing when siblingGoals is empty", () => {
       render(
         <GoalSiblingProjections
           monthlyAllocation={500}
@@ -230,7 +230,7 @@ describe("GoalSiblingProjections — table", () => {
         />,
       );
       expect(
-        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.columnGoal),
+        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
       ).toBeNull();
     });
   });
@@ -259,7 +259,7 @@ describe("GoalSiblingProjections — table", () => {
       expect(screen.getByText("Still Saving")).toBeDefined();
     });
 
-    it("hides the table entirely when all sibling goals are fully funded", () => {
+    it("hides the whole card when all sibling goals are fully funded", () => {
       render(
         <GoalSiblingProjections
           monthlyAllocation={500}
@@ -275,9 +275,8 @@ describe("GoalSiblingProjections — table", () => {
           ]}
         />,
       );
-      // No unfunded siblings — table headers should be hidden
       expect(
-        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.columnGoal),
+        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
       ).toBeNull();
     });
   });

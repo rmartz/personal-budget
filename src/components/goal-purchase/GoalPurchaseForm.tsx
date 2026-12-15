@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { GOAL_PURCHASE_FORM_COPY } from "./copy";
@@ -182,7 +183,7 @@ export function GoalPurchaseForm({
             <Label htmlFor="purchase-notes">
               {GOAL_PURCHASE_FORM_COPY.notesLabel}
             </Label>
-            <textarea
+            <Textarea
               id="purchase-notes"
               rows={4}
               placeholder={GOAL_PURCHASE_FORM_COPY.notesPlaceholder}
@@ -190,7 +191,6 @@ export function GoalPurchaseForm({
               onChange={(e) => {
                 setNotes(e.target.value);
               }}
-              className="flex w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
 
