@@ -121,6 +121,10 @@ export function LedgerSummaryCards({
                   {LEDGER_DETAIL_COPY.monthChange(
                     signedCurrencyFormatter.format(cashChange),
                   )}
+                  <span className="sr-only">
+                    {" "}
+                    {LEDGER_DETAIL_COPY.monthChangeHint}
+                  </span>
                 </span>
               </p>
             </div>
@@ -140,6 +144,10 @@ export function LedgerSummaryCards({
                   {LEDGER_DETAIL_COPY.monthChange(
                     signedCurrencyFormatter.format(investmentChange),
                   )}
+                  <span className="sr-only">
+                    {" "}
+                    {LEDGER_DETAIL_COPY.monthChangeHint}
+                  </span>
                 </span>
               </p>
             </div>

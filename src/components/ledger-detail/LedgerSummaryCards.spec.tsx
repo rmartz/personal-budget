@@ -131,7 +131,7 @@ describe("LedgerSummaryCards", () => {
       id: "tx-0",
     });
     const changeText = (testId: string) =>
-      screen.getByTestId(testId).textContent;
+      screen.getByTestId(testId).firstChild?.textContent;
 
     it("shows a buy as a rise in invested", () => {
       render(
@@ -206,6 +206,19 @@ describe("LedgerSummaryCards", () => {
       );
       expect(changeText("invested-month-change")).toBe(
         LEDGER_DETAIL_COPY.monthChange("$0.00"),
+      );
+    });
+
+    it("labels the change as this month's for screen readers", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[fullDeposit]}
+          showSplit={true}
+        />,
+      );
+      expect(screen.getByTestId("cash-month-change").textContent).toContain(
+        LEDGER_DETAIL_COPY.monthChangeHint,
       );
     });
   });
