@@ -128,7 +128,12 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
             .filter((tx) => tx.goalId === goal.id)
             .map((tx) => [
               tx.id,
-              { description: tx.description, notes: tx.notes },
+              {
+                amount: tx.amount,
+                date: tx.date,
+                description: tx.description,
+                notes: tx.notes,
+              },
             ]),
         )}
         referenceDate={referenceDate}

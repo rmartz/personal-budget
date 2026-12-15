@@ -9,22 +9,31 @@ import {
 } from "@/components/ledger-transactions";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 
+import { GOAL_PURCHASE_HISTORY_COPY as COPY } from "./copy";
 import type { PurchaseEntry } from "./GoalPurchaseRow";
 import {
   GoalPurchaseSummary,
   type GoalPurchaseSummaryProps,
 } from "./GoalPurchaseSummary";
 
+/** A purchase's ledger expense: the record its edits start from. */
+export interface PurchaseExpense extends PurchaseEntry {
+  amount: number;
+  date: Date;
+}
+
 interface PurchaseSelection {
-  purchase: SavingsGoalPurchase & { transactionId: string };
-  entry: PurchaseEntry;
+  transactionId: string;
+  expense: PurchaseExpense;
 }
 
 export interface GoalPurchaseHistoryProps extends Omit<
   GoalPurchaseSummaryProps,
-  "onDeletePurchase" | "onEditPurchase"
+  "onDeletePurchase" | "onEditPurchase" | "purchaseEntries"
 > {
   goalName: string;
+  /** Each linked expense, keyed by transaction id. */
+  purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   /** Deletes a purchase's ledger expense, and the purchase with it. */
   onDeletePurchase: (transactionId: string) => Promise<void>;
   /** Saves a purchase's ledger expense; the purchase follows it. */
@@ -34,17 +43,6 @@ export interface GoalPurchaseHistoryProps extends Omit<
   ) => Promise<void>;
 }
 
-/** A purchase without a ledger expense can't be changed from here. */
-function toSelection(
-  purchase: SavingsGoalPurchase,
-  entry: PurchaseEntry,
-): PurchaseSelection | undefined {
-  const { transactionId } = purchase;
-  return transactionId === undefined
-    ? undefined
-    : { purchase: { ...purchase, transactionId }, entry };
-}
-
 /**
  * A goal's figures and purchases, where each purchase can be edited or
  * deleted. Both go through the purchase's ledger expense, so the goal and the
@@ -52,6 +50,7 @@ function toSelection(
  */
 export function GoalPurchaseHistory({
   goalName,
+  purchaseEntries,
   onDeletePurchase,
   onEditPurchase,
   ...summaryProps
@@ -59,12 +58,34 @@ export function GoalPurchaseHistory({
   const [editing, setEditing] = useState<PurchaseSelection | undefined>();
   const [deleting, setDeleting] = useState<PurchaseSelection | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
+
+  // Edits start from the expense, not the goal's copy of its amount and date:
+  // the expense is what the ledger counts.
+  const select = (purchase: SavingsGoalPurchase) => {
+    const { transactionId } = purchase;
+    const expense =
+      transactionId === undefined ? undefined : purchaseEntries[transactionId];
+    return transactionId === undefined || expense === undefined
+      ? undefined
+      : { transactionId, expense };
+  };
+
+  const handleDelete = async (selection: PurchaseSelection) => {
+    setDeleting(undefined);
+    setDeleteError(false);
+    try {
+      await onDeletePurchase(selection.transactionId);
+    } catch {
+      setDeleteError(true);
+    }
+  };
 
   const handleEdit = async (data: EditTransactionInput) => {
     if (editing === undefined) return;
     setIsSaving(true);
     try {
-      await onEditPurchase(editing.purchase.transactionId, data);
+      await onEditPurchase(editing.transactionId, data);
     } finally {
       setIsSaving(false);
     }
@@ -74,13 +95,19 @@ export function GoalPurchaseHistory({
     <>
       <GoalPurchaseSummary
         {...summaryProps}
-        onDeletePurchase={(purchase, entry) => {
-          setDeleting(toSelection(purchase, entry));
+        purchaseEntries={purchaseEntries}
+        onDeletePurchase={(purchase) => {
+          setDeleting(select(purchase));
         }}
-        onEditPurchase={(purchase, entry) => {
-          setEditing(toSelection(purchase, entry));
+        onEditPurchase={(purchase) => {
+          setEditing(select(purchase));
         }}
       />
+      {deleteError && (
+        <p role="alert" className="text-sm text-destructive">
+          {COPY.deleteError}
+        </p>
+      )}
       {editing !== undefined && (
         <EditTransactionDialog
           open={true}
@@ -89,21 +116,17 @@ export function GoalPurchaseHistory({
           }}
           onSubmit={handleEdit}
           isSubmitting={isSaving}
-          // A purchase day is a local calendar day, as the form recorded it.
-          initialDate={new Date(`${editing.purchase.date}T00:00:00`)}
-          initialAmount={editing.purchase.amount}
-          initialDescription={editing.entry.description}
-          initialNotes={editing.entry.notes}
+          initialDate={editing.expense.date}
+          initialAmount={editing.expense.amount}
+          initialDescription={editing.expense.description}
+          initialNotes={editing.expense.notes}
         />
       )}
       <DeleteTransactionDialog
         goalName={goalName}
         open={deleting !== undefined}
         onConfirm={() => {
-          if (deleting !== undefined) {
-            void onDeletePurchase(deleting.purchase.transactionId);
-          }
-          setDeleting(undefined);
+          if (deleting !== undefined) void handleDelete(deleting);
         }}
         onOpenChange={(open) => {
           if (!open) setDeleting(undefined);

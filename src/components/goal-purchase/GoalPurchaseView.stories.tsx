@@ -112,10 +112,16 @@ export const PartlySpent: Story = {
     ledgerName: "Travel",
     purchaseEntries: {
       "txn-1": {
+        amount: 640,
+        date: new Date(2026, 2, 9),
         description: "Airfare",
         notes: "Lisbon, return. Booking ref QX4T7B",
       },
-      "txn-2": { description: "Airport transfer" },
+      "txn-2": {
+        amount: 85.5,
+        date: new Date(2026, 3, 2),
+        description: "Airport transfer",
+      },
     },
     monthlyAllocation: 400,
     referenceDate,

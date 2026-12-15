@@ -19,7 +19,12 @@ const meta: Meta<typeof GoalPurchaseHistory> = {
       spentAmount: 400,
     },
     purchaseEntries: {
-      "tx-1": { description: "Airfare", notes: "Booking ref QX4T7B" },
+      "tx-1": {
+        amount: 400,
+        date: new Date(2026, 2, 9),
+        description: "Airfare",
+        notes: "Booking ref QX4T7B",
+      },
     },
     purchases: [
       { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },

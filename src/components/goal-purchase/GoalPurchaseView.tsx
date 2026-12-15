@@ -17,8 +17,10 @@ import { CompleteGoalDialog } from "./CompleteGoalDialog";
 import { GOAL_PURCHASE_VIEW_COPY } from "./copy";
 import type { PurchaseFormData } from "./GoalPurchaseForm";
 import { GoalPurchaseForm } from "./GoalPurchaseForm";
-import { GoalPurchaseHistory } from "./GoalPurchaseHistory";
-import type { PurchaseEntry } from "./GoalPurchaseRow";
+import {
+  GoalPurchaseHistory,
+  type PurchaseExpense,
+} from "./GoalPurchaseHistory";
 import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
 export interface GoalPurchaseViewProps {
@@ -28,8 +30,8 @@ export interface GoalPurchaseViewProps {
   /** Ledgers the goal can move to, its own included. */
   ledgers: GoalLedgerOption[];
   monthlyAllocation: number;
-  /** Each linked expense's summary and notes, keyed by transaction id. */
-  purchaseEntries: Partial<Record<string, PurchaseEntry>>;
+  /** Each linked expense, keyed by transaction id. */
+  purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   referenceDate: Date;
   siblingGoals: BudgetLedgerSavingsGoal[];
   onComplete: () => Promise<void> | void;

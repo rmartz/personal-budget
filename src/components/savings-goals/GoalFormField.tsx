@@ -1,8 +1,12 @@
+"use client";
+
+import type { ComponentPropsWithoutRef } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface GoalFormFieldProps extends Omit<
-  React.ComponentPropsWithoutRef<typeof Input>,
+  ComponentPropsWithoutRef<typeof Input>,
   "id" | "onChange"
 > {
   id: string;

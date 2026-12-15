@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 import {
@@ -226,6 +227,15 @@ describe("GoalPurchaseView — a partly bought goal", () => {
       screen.getByText(GOAL_PURCHASE_SUMMARY_COPY.spentLabel).nextElementSibling
         ?.textContent,
     ).toBe("$2,500.00");
+  });
+
+  it("offers to edit the goal", () => {
+    renderPartlySpent();
+    expect(
+      screen.getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+      }),
+    ).toBeDefined();
   });
 
   it("offers to mark the goal done", () => {

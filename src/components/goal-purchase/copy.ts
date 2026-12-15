@@ -20,6 +20,10 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
   spentLabel: "Spent so far",
 } as const;
 
+export const GOAL_PURCHASE_HISTORY_COPY = {
+  deleteError: "The purchase couldn't be deleted. Please try again.",
+} as const;
+
 export const GOAL_PURCHASE_ROW_COPY = {
   deleteButtonLabel: (purchase: string) => `Delete purchase: ${purchase}`,
   editButtonLabel: (purchase: string) => `Edit purchase: ${purchase}`,

@@ -5,7 +5,10 @@ import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
 import type { GoalProgress } from "@/lib/goal-progress";
 
-import { GOAL_PURCHASE_ROW_COPY as COPY } from "./copy";
+import {
+  GOAL_PURCHASE_HISTORY_COPY,
+  GOAL_PURCHASE_ROW_COPY as COPY,
+} from "./copy";
 import { GoalPurchaseHistory } from "./GoalPurchaseHistory";
 
 afterEach(cleanup);
@@ -20,16 +23,22 @@ const PROGRESS: GoalProgress = {
   spentAmount: 400,
 };
 
-function renderHistory() {
-  const onEditPurchase = vi.fn().mockResolvedValue(undefined);
-  const onDeletePurchase = vi.fn().mockResolvedValue(undefined);
+function renderHistory({
+  onEditPurchase = vi.fn().mockResolvedValue(undefined),
+  onDeletePurchase = vi.fn().mockResolvedValue(undefined),
+} = {}) {
   render(
     <GoalPurchaseHistory
       goalName="Vacation"
       ledgerCashBalance={5000}
       progress={PROGRESS}
       purchaseEntries={{
-        "tx-1": { description: "Airfare", notes: "Seat 14A" },
+        "tx-1": {
+          amount: 400,
+          date: new Date(2026, 2, 9),
+          description: "Airfare",
+          notes: "Seat 14A",
+        },
       }}
       purchases={[
         { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
@@ -42,7 +51,7 @@ function renderHistory() {
 }
 
 describe("GoalPurchaseHistory — editing a purchase", () => {
-  it("opens the edit dialog on the purchase's amount", () => {
+  it("opens the edit dialog on the expense's amount", () => {
     renderHistory();
     fireEvent.click(
       screen.getByRole("button", { name: COPY.editButtonLabel("Airfare") }),
@@ -103,5 +112,37 @@ describe("GoalPurchaseHistory — deleting a purchase", () => {
       }),
     );
     expect(onDeletePurchase).toHaveBeenCalledWith("tx-1");
+  });
+});
+
+describe("GoalPurchaseHistory — failures", () => {
+  it("keeps the edit dialog open when saving fails", async () => {
+    renderHistory({ onEditPurchase: vi.fn().mockRejectedValue(new Error()) });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.editButtonLabel("Airfare") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: EDIT_TRANSACTION_DIALOG_COPY.submitButton,
+      }),
+    );
+    expect(
+      await screen.findByText(EDIT_TRANSACTION_DIALOG_COPY.submitError),
+    ).toBeDefined();
+  });
+
+  it("says when a delete fails", async () => {
+    renderHistory({ onDeletePurchase: vi.fn().mockRejectedValue(new Error()) });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteButtonLabel("Airfare") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton,
+      }),
+    );
+    expect(
+      await screen.findByText(GOAL_PURCHASE_HISTORY_COPY.deleteError),
+    ).toBeDefined();
   });
 });

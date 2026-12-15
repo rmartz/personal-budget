@@ -4,7 +4,10 @@ export type { FinalPurchaseFieldProps } from "./FinalPurchaseField";
 export { FinalPurchaseField } from "./FinalPurchaseField";
 export type { GoalPurchaseFormProps } from "./GoalPurchaseForm";
 export { GoalPurchaseForm } from "./GoalPurchaseForm";
-export type { GoalPurchaseHistoryProps } from "./GoalPurchaseHistory";
+export type {
+  GoalPurchaseHistoryProps,
+  PurchaseExpense,
+} from "./GoalPurchaseHistory";
 export { GoalPurchaseHistory } from "./GoalPurchaseHistory";
 export type { GoalPurchaseRowProps, PurchaseEntry } from "./GoalPurchaseRow";
 export { GoalPurchaseRow } from "./GoalPurchaseRow";
