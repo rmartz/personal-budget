@@ -3,7 +3,10 @@ import {
   calendarDayMonthIndex,
   calendarDayOf,
 } from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
 
@@ -11,18 +14,30 @@ import {
   groupLedgerDays,
   settleLedgerDay,
 } from "./reconciliation/ledger-balance";
+import { toCents } from "./reconciliation/to-cents";
+
+/** Whether an expense bought one of the ledger's goals; deposits never do. */
+function isGoalPurchaseExpense(tx: BudgetLedgerTransaction): boolean {
+  return tx.type === BudgetLedgerTransactionType.Expense && isGoalPurchase(tx);
+}
 
 /**
- * Sums the cash the given transactions added to the ledger, settling them one
- * calendar day at a time exactly as the ledger balance does
+ * Sums the cash the given transactions added to the ledger for its goals,
+ * settling them one calendar day at a time as the ledger balance does
  * (`groupLedgerDays` / `settleLedgerDay`).
  *
- * Only a day that nets positive adds cash. When `cashCap` is undefined, its
- * whole net flows into cash. When a cap is set, only the part that stayed in
- * cash counts, not what overflowed into investments. A day that repays an
- * overspent (negative) cash balance counts only what it adds above zero:
- * repaying the overspending leaves nothing for the ledger's goals. A day that
- * nets negative adds nothing, even when it has a deposit.
+ * The replay follows the real ledger, goal purchases included, so the cash
+ * cap's headroom is the ledger's real headroom. Each day is credited with
+ * what settling its net without goal purchases would add to that real cash:
+ * a goal purchase doesn't reduce the day it falls on, and the room it frees
+ * under the cap is there for later deposits.
+ *
+ * Only a day whose net without goal purchases is positive adds cash. When
+ * `cashCap` is undefined, that whole net flows into cash. When a cap is set,
+ * only the part that stays in cash counts, not what overflows into
+ * investments. A day that repays an overspent (negative) cash balance counts
+ * only what it adds above zero: repaying the overspending leaves nothing for
+ * the ledger's goals.
  *
  * Also returns the first day that added cash, which starts the averaging
  * window, or undefined when no day did.
@@ -36,14 +51,21 @@ function sumCashAdded(
   let firstDay: CalendarDay | undefined;
 
   for (const day of groupLedgerDays(transactions)) {
-    const next = settleLedgerDay(balance, day.net, cashCap);
+    const goalPurchases = day.transactions
+      .filter(isGoalPurchaseExpense)
+      .reduce((sum, tx) => sum + tx.amount, 0);
+    const credited = settleLedgerDay(
+      balance,
+      toCents(day.net + goalPurchases),
+      cashCap,
+    );
     const added =
-      Math.max(0, next.cashBalance) - Math.max(0, balance.cashBalance);
+      Math.max(0, credited.cashBalance) - Math.max(0, balance.cashBalance);
     if (added > 0) {
       cashAdded += added;
       firstDay ??= day.date;
     }
-    balance = next;
+    balance = settleLedgerDay(balance, day.net, cashCap);
   }
 
   return { cashAdded, firstDay };
@@ -85,7 +107,7 @@ export function computeMonthlyDepositRate(
 ): number {
   const referenceDay = calendarDayOf(referenceDate);
   const { cashAdded, firstDay } = sumCashAdded(
-    transactions.filter((tx) => tx.date <= referenceDay && !isGoalPurchase(tx)),
+    transactions.filter((tx) => tx.date <= referenceDay),
     cashCap,
   );
 

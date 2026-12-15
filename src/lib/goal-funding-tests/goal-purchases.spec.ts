@@ -41,13 +41,33 @@ describe("computeMonthlyDepositRate — goal purchases", () => {
   });
 
   it("starts the window on a day a goal purchase would have netted negative", () => {
-    // Jan 2: $100 in and a $150 goal purchase still adds $100 to the rate, so
-    // the window starts in January. Mar 2 adds $260. $360 over 5 months.
+    // Jan 2: $100 in and a $150 goal purchase still adds $100, so the window
+    // starts in January. The purchase leaves cash at -$50, so Mar 2's $260
+    // repays that first and adds $210. $310 over 5 months.
     const transactions = [
       makeTransaction({ amount: 100, date: "2025-01-02" }),
       makeExpense("tx-goal", 150, "2025-01-02"),
       makeTransaction({ amount: 260, date: "2025-03-02", id: "tx-2" }),
     ];
-    expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(72);
+    expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(62);
+  });
+
+  it("counts the cap room a goal purchase frees for later deposits", () => {
+    // Cap $1,000. Jan fills cash; a Feb goal purchase spends $800 of it, so
+    // Mar's $500 stays in cash. $1,500 over 5 months → $300/month.
+    const transactions = [
+      makeTransaction({ amount: 1000, date: "2025-01-02" }),
+      makeExpense("tx-goal", 800, "2025-02-02"),
+      makeTransaction({ amount: 500, date: "2025-03-02", id: "tx-2" }),
+    ];
+    expect(computeMonthlyDepositRate(transactions, REF_DATE, 1000)).toBe(300);
+  });
+
+  it("never treats a deposit as a goal purchase", () => {
+    // A deposit linked to a goal (say, a refund) still counts.
+    const transactions = [
+      makeTransaction({ amount: 600, date: "2025-01-02", id: "tx-goal" }),
+    ];
+    expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(120);
   });
 });
