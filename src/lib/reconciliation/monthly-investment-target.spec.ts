@@ -18,6 +18,7 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     date: calendarDayOf(date),
     amount,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
   };
 }
 
@@ -31,6 +32,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     date: calendarDayOf(date),
     amount,
     description: "expense",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
   };
 }
 

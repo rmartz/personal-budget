@@ -23,6 +23,7 @@ describe("useCreateTransaction", () => {
           date: "2024-03-15",
           amount: 42.5,
           description: "Groceries",
+          createdAt: new Date("2026-01-01T12:00:00.000Z"),
         });
 
       const { result } = renderHook(() =>

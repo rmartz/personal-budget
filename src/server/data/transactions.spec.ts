@@ -35,6 +35,7 @@ describe("listAllTransactions", () => {
     date: "2026-01-15",
     amount: 250,
     description: "Paycheck",
+    createdAt: "2026-01-01T12:00:00.000Z",
   };
 
   it("reads every ledger's transactions in one query", async () => {
@@ -96,6 +97,7 @@ describe("listTransactions", () => {
           date: "2026-01-15",
           amount: 250,
           description: "Paycheck",
+          createdAt: "2026-01-01T12:00:00.000Z",
         },
       }),
     });
@@ -107,6 +109,7 @@ describe("listTransactions", () => {
         date: "2026-01-15",
         amount: 250,
         description: "Paycheck",
+        createdAt: new Date("2026-01-01T12:00:00.000Z"),
       },
     ]);
   });
@@ -120,6 +123,7 @@ describe("listTransactions", () => {
           date: "2026-01-16",
           amount: 40,
           description: "Groceries",
+          createdAt: "2026-01-01T12:00:00.000Z",
         },
         "tx-bad": { invalid: true },
       }),
@@ -146,6 +150,7 @@ describe("getTransaction", () => {
         date: "2026-02-01",
         amount: 12.5,
         description: "Coffee",
+        createdAt: "2026-01-01T12:00:00.000Z",
       }),
     });
     expect(await getTransaction("uid-1", "ledger-a", "tx-a")).toEqual({
@@ -155,6 +160,7 @@ describe("getTransaction", () => {
       date: "2026-02-01",
       amount: 12.5,
       description: "Coffee",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
     });
   });
 });

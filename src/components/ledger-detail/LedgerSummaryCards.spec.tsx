@@ -26,6 +26,7 @@ function makeTransaction(
     ledgerId: "ledger-1",
     date: todayCalendarDay(),
     description: "Paycheck",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     amount: 70,
     type: BudgetLedgerTransactionType.Deposit,
     ...overrides,

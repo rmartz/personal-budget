@@ -102,6 +102,7 @@ describe("listLedgers", () => {
     date: "2026-12-01",
     amount,
     description: "Paycheck",
+    createdAt: "2026-01-01T12:00:00.000Z",
   });
 
   it("overflows a capped ledger's deposits past the cap into investment", async () => {
@@ -121,6 +122,7 @@ describe("listLedgers", () => {
           date: "2026-12-02",
           amount: 150,
           description: "Plumber",
+          createdAt: "2026-01-01T12:00:00.000Z",
         },
       },
     });
@@ -152,6 +154,7 @@ describe("listLedgers", () => {
             date: "2026-12-03",
             amount: 42,
             description: "Groceries",
+            createdAt: "2026-01-01T12:00:00.000Z",
           },
         },
       }),
@@ -203,6 +206,7 @@ describe("getLedgerBalance", () => {
             date: "2026-01-15",
             amount: 500,
             description: "Paycheck",
+            createdAt: "2026-01-01T12:00:00.000Z",
           },
         }),
       });

@@ -14,7 +14,7 @@ const listTransactionsTool = defineTool({
   name: "list_transactions",
   title: "List transactions",
   description:
-    "List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD.",
+    "List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered, and orders transactions on the same day.",
   inputSchema: listSchema,
   scopes: [TRANSACTIONS_READ],
   handler: (ctx, { ledgerId }) =>

@@ -18,6 +18,7 @@ function makeTransaction(
     date: "2026-12-03",
     amount: 100,
     description: "Paycheck",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     ...overrides,
   };
 }
@@ -60,19 +61,24 @@ describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
     expect(screen.getByText("Dec 3, 2026")).toBeDefined();
   });
 
-  it("lists a same-day deposit and expense in replay order", () => {
+  it("lists same-day transactions in the order they were entered", () => {
     renderList([
       makeTransaction({
         id: "-Na",
+        description: "Paycheck",
+        createdAt: new Date("2026-12-03T18:05:00.000Z"),
+      }),
+      makeTransaction({
+        id: "-Nb",
         type: BudgetLedgerTransactionType.Expense,
         description: "Groceries",
+        createdAt: new Date("2026-12-03T18:00:00.000Z"),
       }),
-      makeTransaction({ id: "-Nb", description: "Paycheck" }),
     ]);
     const descriptions = screen
       .getAllByRole("row")
       .slice(1)
       .map((row) => row.querySelectorAll("td")[2]?.textContent);
-    expect(descriptions).toEqual(["Paycheck", "Groceries"]);
+    expect(descriptions).toEqual(["Groceries", "Paycheck"]);
   });
 });

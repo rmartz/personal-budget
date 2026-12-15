@@ -17,6 +17,7 @@ function makeTransaction(
     date: "2026-11-01",
     amount: 42,
     description: "Paycheck",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     ...overrides,
   };
 }
@@ -63,14 +64,19 @@ describe("latestActivityByLedger", () => {
     expect(result["ledger-1"]?.amount).toBe(40);
   });
 
-  it("picks a same-day expense over a deposit entered after it", () => {
+  it("picks the same-day transaction entered last", () => {
     const result = latestActivityByLedger([
       makeTransaction({
         id: "-Na",
         type: BudgetLedgerTransactionType.Expense,
         amount: 5,
+        createdAt: new Date("2026-11-01T18:05:00.000Z"),
       }),
-      makeTransaction({ id: "-Nb", amount: 40 }),
+      makeTransaction({
+        id: "-Nb",
+        amount: 40,
+        createdAt: new Date("2026-11-01T18:00:00.000Z"),
+      }),
     ]);
     expect(result["ledger-1"]?.amount).toBe(-5);
   });

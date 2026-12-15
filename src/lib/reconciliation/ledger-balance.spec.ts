@@ -18,6 +18,7 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     date: calendarDayOf(date),
     amount,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
   };
 }
 
@@ -31,6 +32,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     date: calendarDayOf(date),
     amount,
     description: "expense",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
   };
 }
 
@@ -163,16 +165,25 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     expect(result.investmentBalance).toBe(300);
   });
 
-  it("applies deposits before expenses on the same day so the deposit funds the expense", () => {
-    // Deposit 500 and spend 200 on the same day (daysAgo = 0).
-    // Even though the expense appears first in the array, the deposit must be
-    // processed first so the expense can be deducted from the resulting balance.
+  it("replays same-day transactions in the order they were entered", () => {
+    // The cash is full, an overspend empties it, then a deposit covers it,
+    // all on one day. Replaying the deposit first would send it to
+    // investment and leave the cash empty.
     const result = calculateLedgerBalance({
       cashCap: 1000,
-      transactions: [makeExpense(200, 0), makeDeposit(500, 0)],
+      startingCashBalance: 1000,
+      transactions: [
+        {
+          ...makeDeposit(1200, 0),
+          createdAt: new Date("2026-12-15T18:05:00.000Z"),
+        },
+        {
+          ...makeExpense(1200, 0),
+          createdAt: new Date("2026-12-15T18:00:00.000Z"),
+        },
+      ],
     });
-    expect(result.cashBalance).toBe(300);
-    expect(result.investmentBalance).toBe(0);
+    expect(result).toEqual({ cashBalance: 1000, investmentBalance: 200 });
   });
 });
 
@@ -187,6 +198,7 @@ describe("calculateLedgerBalance — timezones", () => {
       date: "2026-12-01",
       amount: 50,
       description: "expense",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
     },
     {
       id: "-Nb",
@@ -195,6 +207,7 @@ describe("calculateLedgerBalance — timezones", () => {
       date: "2026-12-02",
       amount: 100,
       description: "deposit",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
     },
   ];
 

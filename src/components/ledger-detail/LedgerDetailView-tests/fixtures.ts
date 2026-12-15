@@ -33,6 +33,7 @@ export function makeTransaction(): BudgetLedgerTransaction {
     ledgerId: "ledger-1",
     date: "2026-05-10",
     description: "Paycheck",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     amount: 300,
     type: BudgetLedgerTransactionType.Deposit,
   };

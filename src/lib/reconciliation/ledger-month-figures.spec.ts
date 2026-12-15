@@ -26,6 +26,7 @@ function makeTransaction(
     date: "2026-12-05",
     amount: 100,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     ...overrides,
   };
 }

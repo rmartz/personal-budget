@@ -14,6 +14,7 @@ export function makeTransaction(
     date: "2025-01-01",
     amount: 500,
     description: "Test deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     ...overrides,
   };
 }

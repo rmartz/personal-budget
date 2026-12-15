@@ -10,8 +10,9 @@
 export function buildProfiles() {
   // The Investments page summarizes the current month, so one deposit is dated
   // the 1st of the local month the seed runs (the page asks for the browser's
-  // local month). Transaction dates are YYYY-MM-DD calendar days. Re-running
-  // in a later month moves it.
+  // local month). Transaction dates are YYYY-MM-DD calendar days, and each
+  // transaction's createdAt is noon UTC on its day. Re-running in a later
+  // month moves it.
   const now = new Date();
   const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
   return {
@@ -29,12 +30,14 @@ export function buildProfiles() {
             date: "2026-01-05",
             amount: 300,
             description: "Monthly set-aside",
+            createdAt: "2026-01-05T12:00:00.000Z",
           },
           "tx-2": {
             type: "expense",
             date: "2026-02-14",
             amount: 180,
             description: "Oil change + tires",
+            createdAt: "2026-02-14T12:00:00.000Z",
           },
         },
         "emergency-fund": {
@@ -43,6 +46,7 @@ export function buildProfiles() {
             date: "2026-01-01",
             amount: 1500,
             description: "Initial funding",
+            createdAt: "2026-01-01T12:00:00.000Z",
           },
         },
         "long-term": {
@@ -51,12 +55,14 @@ export function buildProfiles() {
             date: "2026-01-10",
             amount: 3000,
             description: "Opening balance",
+            createdAt: "2026-01-10T12:00:00.000Z",
           },
           "tx-2": {
             type: "deposit",
             date: thisMonth,
             amount: 600,
             description: "Monthly contribution",
+            createdAt: `${thisMonth}T12:00:00.000Z`,
           },
         },
       },

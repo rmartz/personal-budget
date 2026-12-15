@@ -14,6 +14,7 @@ import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
   firebaseToBudgetLedgerTransaction,
+  type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 
@@ -46,14 +47,15 @@ export async function getTransactions(
 export async function createTransaction(
   uid: string,
   ledgerId: string,
-  data: Omit<BudgetLedgerTransaction, "id" | "ledgerId">,
+  data: NewBudgetLedgerTransaction,
 ): Promise<BudgetLedgerTransaction> {
   const newRef = push(transactionsRef(uid, ledgerId));
   if (!newRef.key) {
     throw new Error("Failed to generate transaction key");
   }
-  await set(newRef, budgetLedgerTransactionToFirebase(data));
-  return { id: newRef.key, ledgerId, ...data };
+  const transaction = { ...data, createdAt: new Date() };
+  await set(newRef, budgetLedgerTransactionToFirebase(transaction));
+  return { id: newRef.key, ledgerId, ...transaction };
 }
 
 export async function updateTransaction(

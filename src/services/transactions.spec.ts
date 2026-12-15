@@ -61,6 +61,7 @@ describe("getTransactions", () => {
           date: "2024-03-01",
           amount: 50,
           description: "Coffee",
+          createdAt: "2026-01-01T12:00:00.000Z",
         },
       }),
     } as never);
@@ -73,6 +74,7 @@ describe("getTransactions", () => {
       type: BudgetLedgerTransactionType.Expense,
       amount: 50,
       description: "Coffee",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
     });
     expect(result[0]!.date).toBe("2024-03-01");
   });
@@ -95,6 +97,28 @@ describe("createTransaction", () => {
     expect(push).toHaveBeenCalledWith(mockRef);
     expect(result.id).toBe("tx-new");
     expect(result.amount).toBe(1000);
+  });
+
+  it("stamps the time it was entered on the stored record", async () => {
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-12-15T23:04:05.678Z"),
+    });
+    try {
+      vi.mocked(push).mockReturnValue({ key: "tx-new" } as never);
+      vi.mocked(set).mockResolvedValue(undefined);
+      await createTransaction("uid-1", "ledger-1", {
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2026-12-15",
+        amount: 20,
+        description: "Lunch",
+      });
+      expect(vi.mocked(set).mock.lastCall?.[1]).toMatchObject({
+        createdAt: "2026-12-15T23:04:05.678Z",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("throws when the new ref has no key", async () => {

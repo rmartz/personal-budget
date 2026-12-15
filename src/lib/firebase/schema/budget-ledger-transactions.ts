@@ -12,6 +12,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   date: calendarDaySchema,
   amount: z.number(),
   description: z.string(),
+  createdAt: z.iso.datetime(),
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<
@@ -26,7 +27,18 @@ export interface BudgetLedgerTransaction {
   date: CalendarDay;
   amount: number;
   description: string;
+  /**
+   * When the transaction was entered, set once on save. Orders transactions
+   * that share a `date`.
+   */
+  createdAt: Date;
 }
+
+/** A transaction as the user enters it, before it is saved. */
+export type NewBudgetLedgerTransaction = Omit<
+  BudgetLedgerTransaction,
+  "id" | "ledgerId" | "createdAt"
+>;
 
 /** Throws when `date` is not a `YYYY-MM-DD` calendar day. */
 export function budgetLedgerTransactionToFirebase(
@@ -37,6 +49,7 @@ export function budgetLedgerTransactionToFirebase(
     date: calendarDaySchema.parse(transaction.date),
     amount: transaction.amount,
     description: transaction.description,
+    createdAt: transaction.createdAt.toISOString(),
   };
 }
 
@@ -53,5 +66,6 @@ export function firebaseToBudgetLedgerTransaction(
     date: parsed.date,
     amount: parsed.amount,
     description: parsed.description,
+    createdAt: new Date(parsed.createdAt),
   };
 }

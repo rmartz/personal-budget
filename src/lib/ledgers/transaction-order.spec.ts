@@ -17,6 +17,7 @@ function makeTransaction(
     date: "2026-12-03",
     amount: 100,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
     ...overrides,
   };
 }
@@ -34,25 +35,55 @@ describe("compareLedgerTransactions", () => {
     ).toEqual(["-Nb", "-Na"]);
   });
 
-  it("puts a same-day deposit before an expense entered earlier", () => {
+  it("keeps an expense entered before a same-day deposit first", () => {
+    expect(
+      order([
+        makeTransaction({
+          id: "-Nb",
+          createdAt: new Date("2026-12-03T18:00:00.500Z"),
+        }),
+        makeTransaction({
+          id: "-Nz",
+          type: BudgetLedgerTransactionType.Expense,
+          createdAt: new Date("2026-12-03T18:00:00.499Z"),
+        }),
+      ]),
+    ).toEqual(["-Nz", "-Nb"]);
+  });
+
+  it("puts a transaction backdated to a day at the end of that day", () => {
     expect(
       order([
         makeTransaction({
           id: "-Na",
-          type: BudgetLedgerTransactionType.Expense,
+          date: "2026-12-03",
+          createdAt: new Date("2026-12-03T10:00:00.000Z"),
         }),
-        makeTransaction({ id: "-Nb" }),
+        makeTransaction({
+          id: "-Nb",
+          date: "2026-12-04",
+          createdAt: new Date("2026-12-04T10:00:00.000Z"),
+        }),
+        makeTransaction({
+          id: "-Nc",
+          date: "2026-12-03",
+          createdAt: new Date("2026-12-05T10:00:00.000Z"),
+        }),
       ]),
-    ).toEqual(["-Nb", "-Na"]);
+    ).toEqual(["-Na", "-Nc", "-Nb"]);
   });
 
-  it("keeps same-day transactions of one type in entry order", () => {
-    expect(
-      order([
-        makeTransaction({ id: "-Nc" }),
-        makeTransaction({ id: "-Na" }),
-        makeTransaction({ id: "-Nb" }),
-      ]),
-    ).toEqual(["-Na", "-Nb", "-Nc"]);
+  it("sorts transactions entered at the same instant the same way every time", () => {
+    const createdAt = new Date("2026-12-03T18:00:00.000Z");
+    const first = makeTransaction({ id: "-Nb", createdAt });
+    const second = makeTransaction({
+      id: "-Na",
+      type: BudgetLedgerTransactionType.Expense,
+      createdAt,
+    });
+    expect([order([first, second]), order([second, first])]).toEqual([
+      ["-Na", "-Nb"],
+      ["-Na", "-Nb"],
+    ]);
   });
 });
