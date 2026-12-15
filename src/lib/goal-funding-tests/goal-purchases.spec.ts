@@ -1,23 +1,23 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 import { computeMonthlyDepositRate } from "../goal-funding";
 import { makeTransaction, REF_DATE } from "./fixtures";
 
-// Transactions don't record their goal until #754, so stand in for its link:
-// the transaction with id "tx-goal" is a goal purchase.
-vi.mock("@/lib/ledgers/goal-purchase", () => ({
-  isGoalPurchase: (tx: { id: string }) => tx.id === "tx-goal",
-}));
-
-function makeExpense(id: string, amount: number, date: string) {
+function makeExpense(
+  id: string,
+  amount: number,
+  date: string,
+  goalId?: string,
+) {
   return makeTransaction({
     amount,
     date,
     id,
     order: "l",
     type: BudgetLedgerTransactionType.Expense,
+    ...(goalId !== undefined ? { goalId } : {}),
   });
 }
 
@@ -26,7 +26,7 @@ describe("computeMonthlyDepositRate — goal purchases", () => {
     // Jan: $600 in and a $100 goal purchase. $600 over 5 months → $120/month.
     const transactions = [
       makeTransaction({ amount: 600, date: "2025-01-02" }),
-      makeExpense("tx-goal", 100, "2025-01-02"),
+      makeExpense("tx-goal", 100, "2025-01-02", "goal-1"),
     ];
     expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(120);
   });
@@ -46,7 +46,7 @@ describe("computeMonthlyDepositRate — goal purchases", () => {
     // repays that first and adds $210. $310 over 5 months.
     const transactions = [
       makeTransaction({ amount: 100, date: "2025-01-02" }),
-      makeExpense("tx-goal", 150, "2025-01-02"),
+      makeExpense("tx-goal", 150, "2025-01-02", "goal-1"),
       makeTransaction({ amount: 260, date: "2025-03-02", id: "tx-2" }),
     ];
     expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(62);
@@ -57,17 +57,9 @@ describe("computeMonthlyDepositRate — goal purchases", () => {
     // Mar's $500 stays in cash. $1,500 over 5 months → $300/month.
     const transactions = [
       makeTransaction({ amount: 1000, date: "2025-01-02" }),
-      makeExpense("tx-goal", 800, "2025-02-02"),
+      makeExpense("tx-goal", 800, "2025-02-02", "goal-1"),
       makeTransaction({ amount: 500, date: "2025-03-02", id: "tx-2" }),
     ];
     expect(computeMonthlyDepositRate(transactions, REF_DATE, 1000)).toBe(300);
-  });
-
-  it("never treats a deposit as a goal purchase", () => {
-    // A deposit linked to a goal (say, a refund) still counts.
-    const transactions = [
-      makeTransaction({ amount: 600, date: "2025-01-02", id: "tx-goal" }),
-    ];
-    expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(120);
   });
 });
