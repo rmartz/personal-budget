@@ -19,8 +19,8 @@ function makeProgress(overrides: Partial<GoalProgress> = {}): GoalProgress {
   };
 }
 
-function figure(label: string): string | null {
-  return screen.getByText(label).nextElementSibling?.textContent ?? null;
+function figure(label: string): string | undefined {
+  return screen.getByText(label).nextElementSibling?.textContent ?? undefined;
 }
 
 describe("GoalPurchaseSummary", () => {
@@ -63,8 +63,8 @@ describe("GoalPurchaseSummary", () => {
         purchases={[{ id: "p1", amount: 640, date: "2026-03-09" }]}
       />,
     );
-    expect(screen.getByRole("listitem").textContent).toContain(
-      COPY.unlinkedPurchase,
+    expect(screen.getByRole("listitem").textContent).toBe(
+      `${COPY.unlinkedPurchase("Mar 9, 2026")}$640.00`,
     );
   });
 });

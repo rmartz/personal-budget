@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-import { GOAL_PURCHASE_VIEW_COPY, GOAL_PURCHASE_WARNING_COPY } from "./copy";
+import {
+  COMPLETE_GOAL_DIALOG_COPY,
+  GOAL_PURCHASE_FORM_COPY,
+  GOAL_PURCHASE_SUMMARY_COPY,
+  GOAL_PURCHASE_VIEW_COPY,
+  GOAL_PURCHASE_WARNING_COPY,
+} from "./copy";
 import { GoalPurchaseView } from "./GoalPurchaseView";
 
 afterEach(cleanup);
@@ -71,7 +77,7 @@ describe("GoalPurchaseView — header", () => {
 
 describe("GoalPurchaseView — panels", () => {
   describe("renders the warning panel", () => {
-    it("shows the insufficient cash warning when ledger balance is below target", () => {
+    it("shows the cash warning when the ledger cannot cover what is left of the target", () => {
       render(
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 5000 })}
@@ -87,7 +93,7 @@ describe("GoalPurchaseView — panels", () => {
       expect(screen.getByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeDefined();
     });
 
-    it("hides the insufficient cash warning when ledger balance meets the target", () => {
+    it("hides the cash warning when the ledger covers what is left of the target", () => {
       render(
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 5000 })}
@@ -120,5 +126,61 @@ describe("GoalPurchaseView — panels", () => {
       );
       expect(screen.getByText(/Sibling Goals/i)).toBeDefined();
     });
+  });
+});
+
+const partlySpentGoal = makeGoal({
+  targetAmount: 3000,
+  fundedAmount: 2500,
+  purchases: [
+    { id: "p1", amount: 2500, date: "2026-03-09", transactionId: "t" },
+  ],
+});
+
+function renderPartlySpent(ledgerCashBalance = 1000) {
+  render(
+    <GoalPurchaseView
+      goal={partlySpentGoal}
+      ledgerCashBalance={ledgerCashBalance}
+      ledgerName="Travel"
+      monthlyAllocation={500}
+      referenceDate={referenceDate}
+      siblingGoals={[]}
+      onComplete={vi.fn()}
+      onSubmit={vi.fn()}
+    />,
+  );
+}
+
+describe("GoalPurchaseView — a partly bought goal", () => {
+  it("hides the cash warning when the ledger covers what is left to spend", () => {
+    renderPartlySpent(1000);
+    expect(screen.queryByText(GOAL_PURCHASE_WARNING_COPY.title)).toBeNull();
+  });
+
+  it("pre-fills the form with what is left to spend", () => {
+    renderPartlySpent();
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        GOAL_PURCHASE_FORM_COPY.amountLabel,
+      ).value,
+    ).toBe("500");
+  });
+
+  it("shows what has been spent", () => {
+    renderPartlySpent();
+    expect(
+      screen.getByText(GOAL_PURCHASE_SUMMARY_COPY.spentLabel).nextElementSibling
+        ?.textContent,
+    ).toBe("$2,500.00");
+  });
+
+  it("offers to mark the goal done", () => {
+    renderPartlySpent();
+    expect(
+      screen.getByRole("button", {
+        name: COMPLETE_GOAL_DIALOG_COPY.triggerButton,
+      }),
+    ).toBeDefined();
   });
 });

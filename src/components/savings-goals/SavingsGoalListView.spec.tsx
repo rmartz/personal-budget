@@ -188,3 +188,25 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
     });
   });
 });
+
+describe("SavingsGoalListView — purchases", () => {
+  it("shows a goal's spending beyond its funding as funded", () => {
+    render(
+      <SavingsGoalListView
+        goals={[
+          makeSavingsGoal({
+            targetAmount: 3000,
+            fundedAmount: 400,
+            purchases: [
+              { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t" },
+            ],
+          }),
+        ]}
+        onDelete={vi.fn()}
+        onEdit={vi.fn().mockResolvedValue(undefined)}
+        onReorder={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+    expect(screen.getByText("$640.00")).toBeDefined();
+  });
+});

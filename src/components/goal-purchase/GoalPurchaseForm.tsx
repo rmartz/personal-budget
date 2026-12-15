@@ -41,11 +41,18 @@ export function GoalPurchaseForm({
   );
   const [dateStr, setDateStr] = useState(localDateString(new Date()));
   const [description, setDescription] = useState("");
-  const [isFinalPurchase, setIsFinalPurchase] = useState(false);
+  // Paying what is left of the goal closes it, unless the user says otherwise.
+  const [finalPurchaseChoice, setFinalPurchaseChoice] = useState<
+    boolean | undefined
+  >();
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
+
+  const isFinalPurchase =
+    finalPurchaseChoice ??
+    (defaultAmount > 0 && parseFloat(amountStr) >= defaultAmount);
 
   async function handleSubmit() {
     if (isSubmitting) return;
@@ -183,7 +190,7 @@ export function GoalPurchaseForm({
             aria-describedby="purchase-final-hint"
             className="size-4 accent-primary"
             onChange={(e) => {
-              setIsFinalPurchase(e.target.checked);
+              setFinalPurchaseChoice(e.target.checked);
             }}
           />
           <Label htmlFor="purchase-final">

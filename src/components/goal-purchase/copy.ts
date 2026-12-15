@@ -16,7 +16,7 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
   leftToFundLabel: "Left to fund",
   purchasesTitle: "Purchases so far",
   spentLabel: "Spent so far",
-  unlinkedPurchase: "Not in the ledger",
+  unlinkedPurchase: (day: string) => `${day} · Not in the ledger`,
 } as const;
 
 export const COMPLETE_GOAL_DIALOG_COPY = {
@@ -36,10 +36,10 @@ export const GOAL_PURCHASE_FORM_COPY = {
   cancelButton: "Cancel",
   dateError: "Please enter a valid date.",
   dateLabel: "Date",
-  finalPurchaseHint: "The goal closes once this purchase is recorded.",
-  finalPurchaseLabel: "This is the final purchase",
   expenseNote: (ledgerName: string) =>
     `Will record an expense in ${ledgerName}`,
+  finalPurchaseHint: "The goal closes once this purchase is recorded.",
+  finalPurchaseLabel: "This is the final purchase",
   noteLabel: "Note",
   notePlaceholder: "e.g. Studio Display refurb…",
   partialPurchaseHint:
@@ -51,8 +51,8 @@ export const GOAL_PURCHASE_FORM_COPY = {
 
 export const GOAL_PURCHASE_WARNING_COPY = {
   description:
-    "This ledger does not have enough cash to cover this purchase. The difference comes from its investments, and whatever they can't cover leaves the ledger overspent until a deposit repays it.",
-  title: "Insufficient cash in ledger",
+    "This ledger does not have enough cash for what is left of this goal. A purchase beyond its cash comes from its investments, and whatever they can't cover leaves the ledger overspent until a deposit repays it.",
+  title: "Not enough cash to finish this goal",
 } as const;
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {
@@ -62,5 +62,5 @@ export const GOAL_SIBLING_PROJECTIONS_COPY = {
   etaPlaceholder: "—",
   footer:
     "Recalculated using current Zipf weights and the ledger's monthly allocation.",
-  title: "Sibling Goals · Projected Funding Once Done",
+  title: "Sibling Goals · Projected Funding Once This Goal Is Done",
 } as const;

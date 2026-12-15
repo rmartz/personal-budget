@@ -17,9 +17,38 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
   return onSubmit;
 }
 
+function enterAmount(amount: string) {
+  fireEvent.change(screen.getByLabelText(COPY.amountLabel), {
+    target: { value: amount },
+  });
+}
+
+function finalPurchaseBox(): HTMLInputElement {
+  return screen.getByLabelText<HTMLInputElement>(COPY.finalPurchaseLabel);
+}
+
 describe("GoalPurchaseForm — final purchase", () => {
-  it("keeps the goal open by default", async () => {
+  it("is ticked when the amount pays what is left", () => {
+    renderForm();
+    expect(finalPurchaseBox().checked).toBe(true);
+  });
+
+  it("is not ticked when the amount pays only part of what is left", () => {
+    renderForm();
+    enterAmount("200");
+    expect(finalPurchaseBox().checked).toBe(false);
+  });
+
+  it("keeps the user's choice when the amount changes", () => {
+    renderForm();
+    fireEvent.click(finalPurchaseBox());
+    enterAmount("700");
+    expect(finalPurchaseBox().checked).toBe(false);
+  });
+
+  it("keeps the goal open for a partial purchase", async () => {
     const onSubmit = renderForm();
+    enterAmount("200");
     fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -28,9 +57,8 @@ describe("GoalPurchaseForm — final purchase", () => {
     });
   });
 
-  it("closes the goal when marked as the final purchase", async () => {
+  it("closes the goal with a final purchase", async () => {
     const onSubmit = renderForm();
-    fireEvent.click(screen.getByLabelText(COPY.finalPurchaseLabel));
     fireEvent.click(
       screen.getByRole("button", { name: COPY.submitFinalButton }),
     );
@@ -43,12 +71,12 @@ describe("GoalPurchaseForm — final purchase", () => {
 
   it("explains that the goal stays open", () => {
     renderForm();
+    enterAmount("200");
     expect(screen.getByText(COPY.partialPurchaseHint)).toBeDefined();
   });
 
   it("explains that a final purchase closes the goal", () => {
     renderForm();
-    fireEvent.click(screen.getByLabelText(COPY.finalPurchaseLabel));
     expect(screen.getByText(COPY.finalPurchaseHint)).toBeDefined();
   });
 });

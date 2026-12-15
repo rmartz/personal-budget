@@ -27,7 +27,6 @@ const purchasedGoal = makeGoal({
   id: "purchased",
   name: "Studio Display",
   priority: 1,
-  purchases: [],
 });
 
 const referenceDate = new Date(2025, 5, 1);
@@ -95,7 +94,6 @@ describe("GoalSiblingProjections — table", () => {
               id: "g2",
               name: "Vacation",
               priority: 2,
-              purchases: [],
               targetAmount: 600,
               fundedAmount: 0,
             }),
@@ -126,7 +124,6 @@ describe("GoalSiblingProjections — table", () => {
               id: "g2",
               name: "Vacation",
               priority: 2,
-              purchases: [],
               targetAmount: 600,
               fundedAmount: 0,
             }),
@@ -134,7 +131,6 @@ describe("GoalSiblingProjections — table", () => {
               id: "g3",
               name: "Already Funded",
               priority: 3,
-              purchases: [],
               targetAmount: 500,
               fundedAmount: 500,
             }),
@@ -168,7 +164,6 @@ describe("GoalSiblingProjections — table", () => {
         id: "purchased",
         name: "Studio Display",
         priority: 1,
-        purchases: [],
         targetAmount: 1000,
         fundedAmount: 1000,
       });
@@ -182,7 +177,6 @@ describe("GoalSiblingProjections — table", () => {
               id: "g2",
               name: "Vacation",
               priority: 2,
-              purchases: [],
               targetAmount: 600,
               fundedAmount: 0,
             }),
@@ -285,6 +279,29 @@ describe("GoalSiblingProjections — table", () => {
       expect(
         screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.columnGoal),
       ).toBeNull();
+    });
+  });
+
+  describe("omits sibling goals that purchases have paid for", () => {
+    it("does not render a row for a sibling whose purchases reached its target", () => {
+      render(
+        <GoalSiblingProjections
+          monthlyAllocation={500}
+          purchasedGoal={purchasedGoal}
+          referenceDate={referenceDate}
+          siblingGoals={[
+            makeGoal({
+              id: "g2",
+              name: "Paid Off",
+              targetAmount: 600,
+              fundedAmount: 0,
+              purchases: [{ id: "p1", amount: 600, date: "2025-05-01" }],
+            }),
+            makeGoal({ id: "g3", name: "Still Saving", priority: 2 }),
+          ]}
+        />,
+      );
+      expect(screen.queryByText("Paid Off")).toBeNull();
     });
   });
 });

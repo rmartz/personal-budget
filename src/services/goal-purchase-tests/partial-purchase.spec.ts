@@ -27,7 +27,7 @@ import type {
   FirebaseBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
 
-import { completeGoal, purchaseGoal } from "../goal-purchase";
+import { purchaseGoal } from "../goal-purchase";
 
 type GoalUpdater = (
   current: FirebaseBudgetLedgerSavingsGoal | null,
@@ -142,15 +142,5 @@ describe("purchaseGoal (not the final purchase)", () => {
     await recordPartialPurchase();
 
     expect(capturedUpdater()(null)).toBeNull();
-  });
-});
-
-describe("completeGoal", () => {
-  it("deletes the goal without recording an expense", async () => {
-    vi.mocked(runTransaction).mockResolvedValue(committed(false));
-
-    await completeGoal("uid-1", makeGoal());
-
-    expect(set).not.toHaveBeenCalled();
   });
 });

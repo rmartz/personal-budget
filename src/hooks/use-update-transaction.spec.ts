@@ -2,19 +2,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as goalPurchaseService from "@/services/goal-purchase";
-import * as transactionsService from "@/services/transactions";
 
 import { useUpdateTransaction } from "./use-update-transaction";
-
-beforeEach(() => {
-  vi.spyOn(
-    goalPurchaseService,
-    "syncGoalPurchaseWithTransaction",
-  ).mockResolvedValue(undefined);
-});
 
 afterEach(() => {
   cleanup();
@@ -36,9 +28,9 @@ const sampleData = {
 };
 
 describe("useUpdateTransaction", () => {
-  it("calls updateTransaction with the uid, ledgerId, id, and data", async () => {
+  it("calls updateTransactionAndGoalPurchase with the uid, ledgerId, id, and data", async () => {
     const spy = vi
-      .spyOn(transactionsService, "updateTransaction")
+      .spyOn(goalPurchaseService, "updateTransactionAndGoalPurchase")
       .mockResolvedValue(undefined);
 
     const { result } = renderHook(
@@ -59,9 +51,10 @@ describe("useUpdateTransaction", () => {
   });
 
   it("reports success after the mutation resolves", async () => {
-    vi.spyOn(transactionsService, "updateTransaction").mockResolvedValue(
-      undefined,
-    );
+    vi.spyOn(
+      goalPurchaseService,
+      "updateTransactionAndGoalPurchase",
+    ).mockResolvedValue(undefined);
 
     const { result } = renderHook(
       () => useUpdateTransaction("uid-123", "ledger-abc"),
@@ -75,31 +68,11 @@ describe("useUpdateTransaction", () => {
     });
   });
 
-  it("brings a goal purchase linked to the transaction in line", async () => {
-    vi.spyOn(transactionsService, "updateTransaction").mockResolvedValue(
-      undefined,
-    );
-    const syncSpy = vi.mocked(
-      goalPurchaseService.syncGoalPurchaseWithTransaction,
-    );
-
-    const { result } = renderHook(
-      () => useUpdateTransaction("uid-123", "ledger-abc"),
-      { wrapper: makeWrapper() },
-    );
-
-    result.current.mutate({ id: "tx-xyz", data: sampleData });
-
-    await waitFor(() => {
-      expect(syncSpy).toHaveBeenCalledWith("uid-123", "ledger-abc", "tx-xyz", {
-        amount: 250,
-        date: sampleData.date,
-      });
-    });
-  });
-
   it("rejects with an error when uid is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "updateTransaction");
+    const spy = vi.spyOn(
+      goalPurchaseService,
+      "updateTransactionAndGoalPurchase",
+    );
 
     const { result } = renderHook(
       () => useUpdateTransaction("", "ledger-abc"),
@@ -115,7 +88,10 @@ describe("useUpdateTransaction", () => {
   });
 
   it("rejects with an error when ledgerId is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "updateTransaction");
+    const spy = vi.spyOn(
+      goalPurchaseService,
+      "updateTransactionAndGoalPurchase",
+    );
 
     const { result } = renderHook(() => useUpdateTransaction("uid-123", ""), {
       wrapper: makeWrapper(),

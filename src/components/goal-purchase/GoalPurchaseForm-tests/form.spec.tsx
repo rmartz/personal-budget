@@ -109,7 +109,7 @@ describe("GoalPurchaseForm — actions", () => {
     });
   });
 
-  describe("Record purchase button calls onSubmit", () => {
+  describe("submit button calls onSubmit", () => {
     it("calls onSubmit when the submit button is clicked", async () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
@@ -121,7 +121,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -217,7 +217,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -239,7 +239,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -262,7 +262,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -285,7 +285,7 @@ describe("GoalPurchaseForm — actions", () => {
         />,
       );
       const button = screen.getByRole("button", {
-        name: GOAL_PURCHASE_FORM_COPY.submitButton,
+        name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
       });
       fireEvent.click(button);
       await vi.waitFor(() => {
@@ -315,7 +315,7 @@ describe("GoalPurchaseForm — actions", () => {
         />,
       );
       const button = screen.getByRole("button", {
-        name: GOAL_PURCHASE_FORM_COPY.submitButton,
+        name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
       });
       fireEvent.click(button);
       await vi.waitFor(() => {

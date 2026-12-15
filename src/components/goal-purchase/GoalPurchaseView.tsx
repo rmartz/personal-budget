@@ -69,7 +69,7 @@ export function GoalPurchaseView({
         <GoalPurchaseForm
           // Start a fresh form, pre-filled with what is left to spend, after
           // each recorded purchase.
-          key={goal.purchases.length}
+          key={goal.purchases.map((purchase) => purchase.id).join()}
           defaultAmount={leftToSpend}
           ledgerName={ledgerName}
           onSubmit={onSubmit}

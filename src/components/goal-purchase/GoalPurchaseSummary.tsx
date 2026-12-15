@@ -67,9 +67,9 @@ export function GoalPurchaseSummary({
                 className="flex items-center justify-between border-t px-4 py-2 text-sm"
               >
                 <span className="text-muted-foreground">
-                  {formatPurchaseDay(purchase.date)}
-                  {purchase.transactionId === undefined &&
-                    ` · ${COPY.unlinkedPurchase}`}
+                  {purchase.transactionId === undefined
+                    ? COPY.unlinkedPurchase(formatPurchaseDay(purchase.date))
+                    : formatPurchaseDay(purchase.date)}
                 </span>
                 <span className="font-mono tabular-nums">
                   {currencyFormatter.format(purchase.amount)}
