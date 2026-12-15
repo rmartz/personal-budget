@@ -91,6 +91,11 @@ describe("savedMonthStatus", () => {
   it.each([
     [true, "the current month", {}],
     [false, "a past month", { currentMonth: "2026-12" }],
+    [
+      false,
+      "the current month while its figures load",
+      { figuresAreCurrent: false },
+    ],
   ])(
     "gives canUpdateResult %s to keep a breakdown missing from %s",
     (expected, _name, overrides) => {
