@@ -2,7 +2,7 @@
 
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 
 import { Bar } from "@/components/ui/bar";
 import {
@@ -38,6 +38,20 @@ export interface LedgerListItemViewProps {
   onDeleteConfirm: () => void;
 }
 
+/**
+ * Opens the ledger when a click lands on the row outside its controls, by
+ * clicking the row's one link. Clicks in the actions cell are left alone, and
+ * clicks from portalled dialogs and menus, which bubble through React but are
+ * outside the row's DOM, are ignored.
+ */
+function openLedgerFromRow(event: MouseEvent<HTMLTableRowElement>) {
+  const row = event.currentTarget;
+  const target = event.target;
+  if (!(target instanceof Element) || !row.contains(target)) return;
+  if (target.closest("a, button, input, [data-row-actions]")) return;
+  row.querySelector("a")?.click();
+}
+
 export function LedgerListItemView({
   ledger,
   showSplit = false,
@@ -62,16 +76,13 @@ export function LedgerListItemView({
     : undefined;
 
   return (
-    // The name link stretches over the whole row (its ::after fills the
-    // relative <tr>), so clicking anywhere opens the ledger; the actions cell
-    // sits above it.
-    <tr className="relative border-b last:border-b-0 hover:bg-muted/50">
+    <tr
+      className="cursor-pointer border-b last:border-b-0 hover:bg-muted/50"
+      onClick={openLedgerFromRow}
+    >
       <td className="w-[30%] px-4 py-3 font-medium">
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/ledgers/${ledger.id}`}
-            className="after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-          >
+          <Link href={`/ledgers/${ledger.id}`} className="hover:underline">
             {ledger.name}
           </Link>
           {overspent && <OverspentLabel />}
@@ -144,7 +155,7 @@ export function LedgerListItemView({
           LEDGER_LIST_ITEM_COPY.activityNone
         )}
       </td>
-      <td className="relative z-10 px-4 py-3">
+      <td className="px-4 py-3" data-row-actions>
         <div className="flex items-center justify-end gap-2">
           <EditLedgerDialog
             ledgerId={ledger.id}

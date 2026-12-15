@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LedgerActivity } from "@/lib/ledgers/activity";
@@ -59,6 +65,30 @@ describe("LedgerListItemView", () => {
     it("has one link per row, so the row's actions are not inside it", () => {
       renderRow(makeLedger());
       expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    it("opens the ledger when a cell outside the name is clicked", () => {
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(screen.getByText("$150.00"));
+      expect(onLinkClick).toHaveBeenCalledOnce();
+    });
+
+    it("does not open the ledger when a row action is clicked", () => {
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+        }),
+      );
+      expect(onLinkClick).not.toHaveBeenCalled();
     });
 
     it("keeps the row's actions outside the link", () => {
