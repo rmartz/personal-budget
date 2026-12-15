@@ -16,6 +16,7 @@ function makeEntry(
     amount: 100,
     description: "Test deposit",
     createdAt: new Date("2024-03-15T18:04:05.123Z"),
+    order: "V",
     ...overrides,
   };
 }
@@ -27,6 +28,7 @@ function makeRecord(overrides: Record<string, unknown> = {}) {
     amount: 100,
     description: "Test",
     createdAt: "2024-06-01T09:30:00.250Z",
+    order: "V",
     ...overrides,
   };
 }
@@ -44,6 +46,19 @@ describe("budgetLedgerTransactionToFirebase", () => {
       makeEntry({ createdAt: new Date("2024-03-15T18:04:05.123Z") }),
     );
     expect(result.createdAt).toBe("2024-03-15T18:04:05.123Z");
+  });
+
+  it("stores the order key", () => {
+    const result = budgetLedgerTransactionToFirebase(
+      makeEntry({ order: "a1" }),
+    );
+    expect(result.order).toBe("a1");
+  });
+
+  it("throws on an order key that is not an order key", () => {
+    expect(() =>
+      budgetLedgerTransactionToFirebase(makeEntry({ order: "" })),
+    ).toThrow();
   });
 
   it("preserves enum value", () => {
@@ -109,6 +124,25 @@ describe("firebaseToBudgetLedgerTransaction", () => {
     expect(result.createdAt.getTime()).toBe(
       Date.parse("2024-06-01T09:30:00.250Z"),
     );
+  });
+
+  it("reads the order key", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "txn-1",
+      "ledger-1",
+      makeRecord({ order: "a1" }),
+    );
+    expect(result.order).toBe("a1");
+  });
+
+  it("rejects a record without an order key", () => {
+    expect(() =>
+      firebaseToBudgetLedgerTransaction(
+        "txn-1",
+        "ledger-1",
+        makeRecord({ order: undefined }),
+      ),
+    ).toThrow();
   });
 
   it("rejects a record without an entry time", () => {

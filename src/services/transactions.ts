@@ -17,6 +17,7 @@ import {
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
 
 function db() {
   return getDatabase(getClientApp());
@@ -44,30 +45,46 @@ export async function getTransactions(
   );
 }
 
+/** Saves the transaction after the rest of its day. */
 export async function createTransaction(
   uid: string,
   ledgerId: string,
   data: NewBudgetLedgerTransaction,
 ): Promise<BudgetLedgerTransaction> {
+  const existing = await getTransactions(uid, ledgerId);
   const newRef = push(transactionsRef(uid, ledgerId));
   if (!newRef.key) {
     throw new Error("Failed to generate transaction key");
   }
-  const transaction = { ...data, createdAt: new Date() };
+  const transaction = {
+    ...data,
+    createdAt: new Date(),
+    order: orderKeyAtEndOfDay(existing, data.date),
+  };
   await set(newRef, budgetLedgerTransactionToFirebase(transaction));
   return { id: newRef.key, ledgerId, ...transaction };
 }
 
+/**
+ * Saves the edited fields. A transaction moved to another day also gets an
+ * order key after the rest of that day; one that keeps its day keeps its key.
+ */
 export async function updateTransaction(
   uid: string,
   ledgerId: string,
   id: string,
   data: Pick<BudgetLedgerTransaction, "date" | "amount" | "description">,
 ): Promise<void> {
+  const date = calendarDaySchema.parse(data.date);
+  const existing = await getTransactions(uid, ledgerId);
+  const current = existing.find((tx) => tx.id === id);
   await update(transactionRef(uid, ledgerId, id), {
-    date: calendarDaySchema.parse(data.date),
+    date,
     amount: data.amount,
     description: data.description,
+    ...(current?.date === date
+      ? {}
+      : { order: orderKeyAtEndOfDay(existing, date, id) }),
   });
 }
 

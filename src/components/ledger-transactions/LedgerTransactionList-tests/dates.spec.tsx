@@ -19,6 +19,7 @@ function makeTransaction(
     amount: 100,
     description: "Paycheck",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     ...overrides,
   };
 }
@@ -66,13 +67,13 @@ describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
       makeTransaction({
         id: "-Na",
         description: "Paycheck",
-        createdAt: new Date("2026-12-03T18:05:00.000Z"),
+        order: "l",
       }),
       makeTransaction({
         id: "-Nb",
         type: BudgetLedgerTransactionType.Expense,
         description: "Groceries",
-        createdAt: new Date("2026-12-03T18:00:00.000Z"),
+        order: "V",
       }),
     ]);
     const descriptions = screen

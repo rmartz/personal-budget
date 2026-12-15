@@ -43,6 +43,7 @@ export const Populated: Story = {
         amount: 2500,
         description: "January paycheck",
         createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
       },
       {
         id: "tx-2",
@@ -52,6 +53,7 @@ export const Populated: Story = {
         amount: 120.5,
         description: "Grocery run",
         createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
       },
       {
         id: "tx-3",
@@ -61,6 +63,7 @@ export const Populated: Story = {
         amount: 850,
         description: "Rent",
         createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
       },
       {
         id: "tx-4",
@@ -70,6 +73,7 @@ export const Populated: Story = {
         amount: 200,
         description: "Side project income",
         createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
       },
     ],
   },

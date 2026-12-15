@@ -10,9 +10,10 @@
 export function buildProfiles() {
   // The Investments page summarizes the current month, so one deposit is dated
   // the 1st of the local month the seed runs (the page asks for the browser's
-  // local month). Transaction dates are YYYY-MM-DD calendar days, and each
-  // transaction's createdAt is noon UTC on its day. Re-running in a later
-  // month moves it.
+  // local month). Re-running in a later month moves it. Transaction dates are
+  // YYYY-MM-DD calendar days, and each transaction's createdAt is noon UTC on
+  // its day. Each is the only transaction on its day in its ledger, so each
+  // has the first order key, "V".
   const now = new Date();
   const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
   return {
@@ -31,6 +32,7 @@ export function buildProfiles() {
             amount: 300,
             description: "Monthly set-aside",
             createdAt: "2026-01-05T12:00:00.000Z",
+            order: "V",
           },
           "tx-2": {
             type: "expense",
@@ -38,6 +40,7 @@ export function buildProfiles() {
             amount: 180,
             description: "Oil change + tires",
             createdAt: "2026-02-14T12:00:00.000Z",
+            order: "V",
           },
         },
         "emergency-fund": {
@@ -47,6 +50,7 @@ export function buildProfiles() {
             amount: 1500,
             description: "Initial funding",
             createdAt: "2026-01-01T12:00:00.000Z",
+            order: "V",
           },
         },
         "long-term": {
@@ -56,6 +60,7 @@ export function buildProfiles() {
             amount: 3000,
             description: "Opening balance",
             createdAt: "2026-01-10T12:00:00.000Z",
+            order: "V",
           },
           "tx-2": {
             type: "deposit",
@@ -63,6 +68,7 @@ export function buildProfiles() {
             amount: 600,
             description: "Monthly contribution",
             createdAt: `${thisMonth}T12:00:00.000Z`,
+            order: "V",
           },
         },
       },

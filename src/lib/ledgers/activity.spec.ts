@@ -18,6 +18,7 @@ function makeTransaction(
     amount: 42,
     description: "Paycheck",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     ...overrides,
   };
 }
@@ -70,12 +71,12 @@ describe("latestActivityByLedger", () => {
         id: "-Na",
         type: BudgetLedgerTransactionType.Expense,
         amount: 5,
-        createdAt: new Date("2026-11-01T18:05:00.000Z"),
+        order: "l",
       }),
       makeTransaction({
         id: "-Nb",
         amount: 40,
-        createdAt: new Date("2026-11-01T18:00:00.000Z"),
+        order: "V",
       }),
     ]);
     expect(result["ledger-1"]?.amount).toBe(-5);

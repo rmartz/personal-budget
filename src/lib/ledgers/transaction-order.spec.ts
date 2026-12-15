@@ -5,7 +5,10 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
-import { compareLedgerTransactions } from "./transaction-order";
+import {
+  compareLedgerTransactions,
+  orderKeyAtEndOfDay,
+} from "./transaction-order";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},
@@ -18,6 +21,7 @@ function makeTransaction(
     amount: 100,
     description: "deposit",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     ...overrides,
   };
 }
@@ -38,52 +42,76 @@ describe("compareLedgerTransactions", () => {
   it("keeps an expense entered before a same-day deposit first", () => {
     expect(
       order([
-        makeTransaction({
-          id: "-Nb",
-          createdAt: new Date("2026-12-03T18:00:00.500Z"),
-        }),
+        makeTransaction({ id: "-Na", order: "l" }),
         makeTransaction({
           id: "-Nz",
           type: BudgetLedgerTransactionType.Expense,
-          createdAt: new Date("2026-12-03T18:00:00.499Z"),
+          order: "V",
         }),
       ]),
-    ).toEqual(["-Nz", "-Nb"]);
+    ).toEqual(["-Nz", "-Na"]);
   });
 
-  it("puts a transaction backdated to a day at the end of that day", () => {
+  it("orders by order key, not by when the transaction was entered", () => {
     expect(
       order([
         makeTransaction({
           id: "-Na",
-          date: "2026-12-03",
+          order: "l",
           createdAt: new Date("2026-12-03T10:00:00.000Z"),
         }),
         makeTransaction({
           id: "-Nb",
-          date: "2026-12-04",
-          createdAt: new Date("2026-12-04T10:00:00.000Z"),
-        }),
-        makeTransaction({
-          id: "-Nc",
-          date: "2026-12-03",
-          createdAt: new Date("2026-12-05T10:00:00.000Z"),
+          order: "V",
+          createdAt: new Date("2026-12-03T11:00:00.000Z"),
         }),
       ]),
-    ).toEqual(["-Na", "-Nc", "-Nb"]);
+    ).toEqual(["-Nb", "-Na"]);
   });
 
-  it("sorts transactions entered at the same instant the same way every time", () => {
-    const createdAt = new Date("2026-12-03T18:00:00.000Z");
-    const first = makeTransaction({ id: "-Nb", createdAt });
+  it("breaks a tie between equal order keys by id, whatever the input order", () => {
+    const first = makeTransaction({ id: "-Nb", order: "V" });
     const second = makeTransaction({
       id: "-Na",
       type: BudgetLedgerTransactionType.Expense,
-      createdAt,
+      order: "V",
     });
     expect([order([first, second]), order([second, first])]).toEqual([
       ["-Na", "-Nb"],
       ["-Na", "-Nb"],
     ]);
+  });
+});
+
+describe("orderKeyAtEndOfDay", () => {
+  it("sorts after every key on the day", () => {
+    const key = orderKeyAtEndOfDay(
+      [
+        makeTransaction({ id: "-Na", order: "V" }),
+        makeTransaction({ id: "-Nb", order: "l" }),
+      ],
+      "2026-12-03",
+    );
+    expect(key > "l").toBe(true);
+  });
+
+  it("ignores transactions on other days", () => {
+    const key = orderKeyAtEndOfDay(
+      [makeTransaction({ id: "-Na", date: "2026-12-04", order: "z" })],
+      "2026-12-03",
+    );
+    expect(key < "z").toBe(true);
+  });
+
+  it("ignores the transaction being placed", () => {
+    const key = orderKeyAtEndOfDay(
+      [
+        makeTransaction({ id: "-Na", order: "V" }),
+        makeTransaction({ id: "-Nb", order: "z" }),
+      ],
+      "2026-12-03",
+      "-Nb",
+    );
+    expect(key > "V" && key < "z").toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("firebase/database", () => ({
+  get: vi.fn(() => Promise.resolve({ exists: () => false })),
   getDatabase: vi.fn(),
   push: vi.fn(),
   ref: vi.fn(),

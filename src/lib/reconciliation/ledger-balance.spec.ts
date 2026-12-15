@@ -19,6 +19,7 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     amount,
     description: "deposit",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 
@@ -33,6 +34,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     amount,
     description: "expense",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 
@@ -167,7 +169,7 @@ describe("calculateLedgerBalance — mixed transactions", () => {
 
   it("replays same-day transactions in the order they were entered", () => {
     // The cash is full, an overspend empties it, then a deposit covers it,
-    // all on one day. Replaying the deposit first would send it to
+    // all on one day, in that order. Replaying the deposit first would send it to
     // investment and leave the cash empty.
     const result = calculateLedgerBalance({
       cashCap: 1000,
@@ -175,11 +177,11 @@ describe("calculateLedgerBalance — mixed transactions", () => {
       transactions: [
         {
           ...makeDeposit(1200, 0),
-          createdAt: new Date("2026-12-15T18:05:00.000Z"),
+          order: "l",
         },
         {
           ...makeExpense(1200, 0),
-          createdAt: new Date("2026-12-15T18:00:00.000Z"),
+          order: "V",
         },
       ],
     });
@@ -199,6 +201,7 @@ describe("calculateLedgerBalance — timezones", () => {
       amount: 50,
       description: "expense",
       createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
     },
     {
       id: "-Nb",
@@ -208,6 +211,7 @@ describe("calculateLedgerBalance — timezones", () => {
       amount: 100,
       description: "deposit",
       createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
     },
   ];
 

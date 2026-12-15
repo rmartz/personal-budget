@@ -21,6 +21,7 @@ function makeDeposit(ledgerId: string, amount: number) {
     amount,
     description: "deposit",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 

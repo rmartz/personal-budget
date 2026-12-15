@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
+import { type OrderKey, orderKeySchema } from "@/lib/ledgers/order-key";
 
 export enum BudgetLedgerTransactionType {
   Deposit = "deposit",
@@ -13,6 +14,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   amount: z.number(),
   description: z.string(),
   createdAt: z.iso.datetime(),
+  order: orderKeySchema,
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<
@@ -27,20 +29,25 @@ export interface BudgetLedgerTransaction {
   date: CalendarDay;
   amount: number;
   description: string;
-  /**
-   * When the transaction was entered, set once on save. Orders transactions
-   * that share a `date`.
-   */
+  /** When the transaction was entered, set once on save. */
   createdAt: Date;
+  /**
+   * Orders transactions that share a `date`. Set on save, and again when the
+   * date changes, to sort after the rest of the day.
+   */
+  order: OrderKey;
 }
 
 /** A transaction as the user enters it, before it is saved. */
 export type NewBudgetLedgerTransaction = Omit<
   BudgetLedgerTransaction,
-  "id" | "ledgerId" | "createdAt"
+  "id" | "ledgerId" | "createdAt" | "order"
 >;
 
-/** Throws when `date` is not a `YYYY-MM-DD` calendar day. */
+/**
+ * Throws when `date` is not a `YYYY-MM-DD` calendar day or `order` is not an
+ * order key.
+ */
 export function budgetLedgerTransactionToFirebase(
   transaction: Omit<BudgetLedgerTransaction, "id" | "ledgerId">,
 ): FirebaseBudgetLedgerTransaction {
@@ -50,6 +57,7 @@ export function budgetLedgerTransactionToFirebase(
     amount: transaction.amount,
     description: transaction.description,
     createdAt: transaction.createdAt.toISOString(),
+    order: orderKeySchema.parse(transaction.order),
   };
 }
 
@@ -67,5 +75,6 @@ export function firebaseToBudgetLedgerTransaction(
     amount: parsed.amount,
     description: parsed.description,
     createdAt: new Date(parsed.createdAt),
+    order: parsed.order,
   };
 }

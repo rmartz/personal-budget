@@ -97,6 +97,7 @@ describe("useTransactions", () => {
                 amount: 50,
                 description: "Coffee",
                 createdAt: "2026-01-01T12:00:00.000Z",
+                order: "V",
               },
             }),
           });
@@ -117,6 +118,7 @@ describe("useTransactions", () => {
         amount: 50,
         description: "Coffee",
         createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
       });
       expect(result.current.transactions[0]!.date).toBe("2024-03-01");
     });

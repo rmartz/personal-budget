@@ -36,9 +36,32 @@ import {
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };
 
+function storedRecord(date: string, order: string) {
+  return {
+    type: BudgetLedgerTransactionType.Expense,
+    date,
+    amount: 10,
+    description: "Stored",
+    createdAt: "2026-01-01T12:00:00.000Z",
+    order,
+  };
+}
+
+function mockStored(records: Record<string, unknown>) {
+  vi.mocked(get).mockResolvedValue({
+    exists: () => true,
+    val: () => records,
+  } as never);
+}
+
+function lastPayload(mock: typeof set | typeof update) {
+  return vi.mocked(mock).mock.lastCall?.[1] as Record<string, unknown>;
+}
+
 beforeEach(() => {
   vi.mocked(getDatabase).mockReturnValue(mockDb as never);
   vi.mocked(ref).mockReturnValue(mockRef as never);
+  vi.mocked(get).mockResolvedValue({ exists: () => false } as never);
 });
 
 afterEach(() => {
@@ -62,6 +85,7 @@ describe("getTransactions", () => {
           amount: 50,
           description: "Coffee",
           createdAt: "2026-01-01T12:00:00.000Z",
+          order: "V",
         },
       }),
     } as never);
@@ -75,6 +99,7 @@ describe("getTransactions", () => {
       amount: 50,
       description: "Coffee",
       createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
     });
     expect(result[0]!.date).toBe("2024-03-01");
   });
@@ -121,6 +146,23 @@ describe("createTransaction", () => {
     }
   });
 
+  it("orders the new transaction after the rest of its day", async () => {
+    mockStored({
+      "tx-a": storedRecord("2026-12-15", "l"),
+      "tx-b": storedRecord("2026-12-16", "z"),
+    });
+    vi.mocked(push).mockReturnValue({ key: "tx-new" } as never);
+    vi.mocked(set).mockResolvedValue(undefined);
+    await createTransaction("uid-1", "ledger-1", {
+      type: BudgetLedgerTransactionType.Deposit,
+      date: "2026-12-15",
+      amount: 20,
+      description: "Covers the overspend",
+    });
+    const order = lastPayload(set)["order"] as string;
+    expect(order > "l" && order < "z").toBe(true);
+  });
+
   it("throws when the new ref has no key", async () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
     await expect(
@@ -144,6 +186,7 @@ describe("deleteTransaction", () => {
 
 describe("updateTransaction", () => {
   it("calls update on the transaction ref with the partial payload", async () => {
+    mockStored({ "tx-1": storedRecord("2024-03-01", "V") });
     vi.mocked(update).mockResolvedValue(undefined);
     const date = "2024-03-01";
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
@@ -163,6 +206,7 @@ describe("updateTransaction", () => {
   });
 
   it("does not include a type field in the update payload", async () => {
+    mockStored({ "tx-1": storedRecord("2024-03-01", "V") });
     vi.mocked(update).mockResolvedValue(undefined);
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
       date: "2024-03-01",
@@ -179,5 +223,20 @@ describe("updateTransaction", () => {
       "description",
     ]);
     expect(payload["type"]).toBeUndefined();
+  });
+
+  it("moves a transaction given a new day to the end of that day", async () => {
+    mockStored({
+      "tx-1": storedRecord("2024-03-01", "z"),
+      "tx-2": storedRecord("2024-03-02", "l"),
+    });
+    vi.mocked(update).mockResolvedValue(undefined);
+    await updateTransaction("uid-1", "ledger-1", "tx-1", {
+      date: "2024-03-02",
+      amount: 250,
+      description: "Moved",
+    });
+    const order = lastPayload(update)["order"] as string;
+    expect(order > "l").toBe(true);
   });
 });

@@ -34,6 +34,7 @@ export function makeTransaction(): BudgetLedgerTransaction {
     date: "2026-05-10",
     description: "Paycheck",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     amount: 300,
     type: BudgetLedgerTransactionType.Deposit,
   };

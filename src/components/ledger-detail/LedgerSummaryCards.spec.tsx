@@ -27,6 +27,7 @@ function makeTransaction(
     date: todayCalendarDay(),
     description: "Paycheck",
     createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     amount: 70,
     type: BudgetLedgerTransactionType.Deposit,
     ...overrides,
