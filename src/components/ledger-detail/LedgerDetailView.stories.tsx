@@ -19,7 +19,7 @@ const mockTransactions: BudgetLedgerTransaction[] = [
   {
     id: "tx-1",
     ledgerId: "ledger-1",
-    date: new Date("2026-05-01"),
+    date: "2026-05-01",
     description: "Groceries",
     amount: 120,
     type: BudgetLedgerTransactionType.Expense,
@@ -27,7 +27,7 @@ const mockTransactions: BudgetLedgerTransaction[] = [
   {
     id: "tx-2",
     ledgerId: "ledger-1",
-    date: new Date("2026-05-10"),
+    date: "2026-05-10",
     description: "Paycheck",
     amount: 3000,
     type: BudgetLedgerTransactionType.Deposit,

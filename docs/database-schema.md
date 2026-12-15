@@ -27,7 +27,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
     {ledgerId}/
       {transactionId}/
         type            string        "deposit" | "expense"
-        date            string        ISO 8601 timestamp
+        date            string        Picked calendar day, "YYYY-MM-DD" (no time or timezone)
         amount          number        Transaction amount; sign is not enforced by the schema layer
         description     string        Free-text description
 
@@ -109,4 +109,5 @@ Whether a breaking change to this schema needs a migration depends on the launch
 - `creditCards`, `cardId` and `cardBalances` were added without a migration. Expenses saved before them keep their type: `running-balance`, or `not-set-aside` without a `cardId`, still counts as it did until the user edits the expense. The app no longer writes either.
 - `isFixed` was added without a migration. Saving the current month again stores a fixed expense's current amount. A past month keeps the amount it was saved with, however often it is saved, and takes the current one only if it has none.
 - A saved reconciliation keys its balances by account, card, expense and holding id only; it does not copy names, tiers, expense types or holding details. `expenseAmounts` can include an amount entered before its expense became `not-set-aside`, which counts toward no target, so take the targets from `result.tierTargets` rather than adding up the amounts. A month whose accounts were later renamed, re-tiered or deleted can be broken down by tier only through `result.cashBalances`, which only complete saves carry. A record without `result` is a partial save, and history charts should skip it.
+- A transaction's `date` is the calendar day the user picked, stored as `YYYY-MM-DD`, so it reads as the same day in every timezone and sorts and compares as a string. It used to be an ISO timestamp: deposits stored UTC midnight and expenses the browser's local midnight, so dates shifted a day depending on timezone (#659). The change needed no migration because no real data was stored yet; the reader rejects the old timestamps, so re-seed a staging test user (`/test-user`) that still has them. Transactions on the same day order deposits before expenses, then by entry order (push ids sort by creation time).
 - Optional fields that Firebase cannot store as `undefined` are written as `null` in the Firebase layer and converted back to `undefined` in the domain layer by the serialization helpers.

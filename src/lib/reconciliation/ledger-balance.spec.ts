@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { calendarDayOf } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -14,7 +15,7 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `deposit-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Deposit,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "deposit",
   };
@@ -27,7 +28,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `expense-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Expense,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "expense",
   };
@@ -172,5 +173,43 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     });
     expect(result.cashBalance).toBe(300);
     expect(result.investmentBalance).toBe(0);
+  });
+});
+
+describe("calculateLedgerBalance — timezones", () => {
+  // From #659: at UTC-5, a $50 expense on Dec 1 and a $100 deposit on Dec 2
+  // used to replay in a different order in the browser than on the server.
+  const transactions: BudgetLedgerTransaction[] = [
+    {
+      id: "-Na",
+      ledgerId: "ledger-1",
+      type: BudgetLedgerTransactionType.Expense,
+      date: "2026-12-01",
+      amount: 50,
+      description: "expense",
+    },
+    {
+      id: "-Nb",
+      ledgerId: "ledger-1",
+      type: BudgetLedgerTransactionType.Deposit,
+      date: "2026-12-02",
+      amount: 100,
+      description: "deposit",
+    },
+  ];
+
+  function balanceIn(timeZone: string) {
+    const originalTZ = process.env["TZ"];
+    process.env["TZ"] = timeZone;
+    try {
+      return calculateLedgerBalance({ cashCap: undefined, transactions });
+    } finally {
+      if (originalTZ === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = originalTZ;
+    }
+  }
+
+  it("computes the same balance in a timezone behind UTC as in UTC", () => {
+    expect(balanceIn("America/New_York")).toEqual(balanceIn("UTC"));
   });
 });

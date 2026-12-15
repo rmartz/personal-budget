@@ -6,13 +6,18 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  type CalendarDay,
+  isCalendarDay,
+  todayCalendarDay,
+} from "@/lib/calendar-day";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { GOAL_PURCHASE_FORM_COPY } from "./copy";
 
 export interface PurchaseFormData {
   amount: number;
-  date: Date;
+  date: CalendarDay;
   description: string;
 }
 
@@ -22,20 +27,13 @@ export interface GoalPurchaseFormProps {
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
 }
 
-function localDateString(d: Date): string {
-  const year = String(d.getFullYear());
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export function GoalPurchaseForm({
   ledgerName,
   targetAmount,
   onSubmit,
 }: GoalPurchaseFormProps) {
   const [amountStr, setAmountStr] = useState(String(targetAmount));
-  const [dateStr, setDateStr] = useState(localDateString(new Date()));
+  const [dateStr, setDateStr] = useState(todayCalendarDay);
   const [description, setDescription] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
@@ -55,8 +53,7 @@ export function GoalPurchaseForm({
       setAmountError(undefined);
     }
 
-    const date = new Date(`${dateStr}T00:00:00`);
-    if (!dateStr || isNaN(date.getTime())) {
+    if (!isCalendarDay(dateStr)) {
       setDateError(GOAL_PURCHASE_FORM_COPY.dateError);
       valid = false;
     } else {
@@ -69,7 +66,7 @@ export function GoalPurchaseForm({
     try {
       await onSubmit({
         amount,
-        date,
+        date: dateStr,
         description,
       });
     } catch {

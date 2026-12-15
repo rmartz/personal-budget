@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { GOAL_PURCHASE_FORM_COPY } from "./copy";
@@ -228,7 +229,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
     });
 
-    it("passes a Date object for the purchase date to onSubmit", async () => {
+    it("passes today's local calendar day as the purchase date to onSubmit", async () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
@@ -248,7 +249,7 @@ describe("GoalPurchaseForm — actions", () => {
       const callArg = (vi.mocked(onSubmit).mock.calls[0] ?? [])[0] as {
         date: unknown;
       };
-      expect(callArg.date).toBeInstanceOf(Date);
+      expect(callArg.date).toBe(todayCalendarDay());
     });
 
     it("shows an error message when onSubmit rejects", async () => {

@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
+
 import { AddExpenseDialog } from "./AddExpenseDialog";
 import { ADD_EXPENSE_DIALOG_COPY } from "./AddExpenseDialog.copy";
 
@@ -64,9 +66,36 @@ describe("AddExpenseDialog — Form fields: date (defaults to today), amount (re
         isSubmitting={false}
       />,
     );
-    const today = new Date().toISOString().split("T")[0];
     const dateInput = screen.getByLabelText(ADD_EXPENSE_DIALOG_COPY.dateLabel);
-    expect((dateInput as HTMLInputElement).value).toBe(today);
+    expect((dateInput as HTMLInputElement).value).toBe(todayCalendarDay());
+  });
+
+  it("defaults the date to the local day in a timezone behind UTC", () => {
+    const originalTZ = process.env["TZ"];
+    process.env["TZ"] = "America/Los_Angeles";
+    // 7pm on Dec 14 in Los Angeles, already Dec 15 in UTC.
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-12-15T03:00:00Z"),
+    });
+    try {
+      render(
+        <AddExpenseDialog
+          open={true}
+          onSubmit={vi.fn()}
+          onClose={vi.fn()}
+          isSubmitting={false}
+        />,
+      );
+      const dateInput = screen.getByLabelText(
+        ADD_EXPENSE_DIALOG_COPY.dateLabel,
+      );
+      expect((dateInput as HTMLInputElement).value).toBe("2026-12-14");
+    } finally {
+      vi.useRealTimers();
+      if (originalTZ === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = originalTZ;
+    }
   });
 
   it("renders the amount field", () => {
@@ -236,7 +265,7 @@ describe("AddExpenseDialog — Submitting persists the transaction via the servi
     fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(mockSubmit).toHaveBeenCalledWith({
-        date: new Date("2024-03-15T00:00:00"),
+        date: "2024-03-15",
         amount: 42.5,
         description: "Coffee",
       });

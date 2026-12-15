@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
+
 export enum BudgetLedgerTransactionType {
   Deposit = "deposit",
   Expense = "expense",
@@ -7,7 +9,7 @@ export enum BudgetLedgerTransactionType {
 
 const FirebaseBudgetLedgerTransactionSchema = z.object({
   type: z.enum(BudgetLedgerTransactionType),
-  date: z.string(),
+  date: calendarDaySchema,
   amount: z.number(),
   description: z.string(),
 });
@@ -20,17 +22,19 @@ export interface BudgetLedgerTransaction {
   id: string;
   ledgerId: string;
   type: BudgetLedgerTransactionType;
-  date: Date;
+  /** The calendar day the user picked, as `YYYY-MM-DD`. */
+  date: CalendarDay;
   amount: number;
   description: string;
 }
 
+/** Throws when `date` is not a `YYYY-MM-DD` calendar day. */
 export function budgetLedgerTransactionToFirebase(
   transaction: Omit<BudgetLedgerTransaction, "id" | "ledgerId">,
 ): FirebaseBudgetLedgerTransaction {
   return {
     type: transaction.type,
-    date: transaction.date.toISOString(),
+    date: calendarDaySchema.parse(transaction.date),
     amount: transaction.amount,
     description: transaction.description,
   };
@@ -46,7 +50,7 @@ export function firebaseToBudgetLedgerTransaction(
     id,
     ledgerId,
     type: parsed.type,
-    date: new Date(parsed.date),
+    date: parsed.date,
     amount: parsed.amount,
     description: parsed.description,
   };

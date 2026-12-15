@@ -58,7 +58,7 @@ describe("getTransactions", () => {
       val: () => ({
         "tx-1": {
           type: BudgetLedgerTransactionType.Expense,
-          date: "2024-03-01T00:00:00.000Z",
+          date: "2024-03-01",
           amount: 50,
           description: "Coffee",
         },
@@ -74,7 +74,7 @@ describe("getTransactions", () => {
       amount: 50,
       description: "Coffee",
     });
-    expect(result[0]!.date).toBeInstanceOf(Date);
+    expect(result[0]!.date).toBe("2024-03-01");
   });
 });
 
@@ -84,7 +84,7 @@ describe("createTransaction", () => {
     vi.mocked(push).mockReturnValue(newRef as never);
     vi.mocked(set).mockResolvedValue(undefined);
 
-    const date = new Date("2024-03-01T00:00:00.000Z");
+    const date = "2024-03-01";
     const result = await createTransaction("uid-1", "ledger-1", {
       type: BudgetLedgerTransactionType.Deposit,
       date,
@@ -102,7 +102,7 @@ describe("createTransaction", () => {
     await expect(
       createTransaction("uid-1", "ledger-1", {
         type: BudgetLedgerTransactionType.Deposit,
-        date: new Date(),
+        date: "2024-03-01",
         amount: 100,
         description: "Test",
       }),
@@ -121,7 +121,7 @@ describe("deleteTransaction", () => {
 describe("updateTransaction", () => {
   it("calls update on the transaction ref with the partial payload", async () => {
     vi.mocked(update).mockResolvedValue(undefined);
-    const date = new Date("2024-03-01T00:00:00.000Z");
+    const date = "2024-03-01";
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
       date,
       amount: 250,
@@ -132,7 +132,7 @@ describe("updateTransaction", () => {
       "users/uid-1/budgetLedgerTransactions/ledger-1/tx-1",
     );
     expect(update).toHaveBeenCalledWith(mockRef, {
-      date: "2024-03-01T00:00:00.000Z",
+      date: "2024-03-01",
       amount: 250,
       description: "Updated coffee",
     });
@@ -141,7 +141,7 @@ describe("updateTransaction", () => {
   it("does not include a type field in the update payload", async () => {
     vi.mocked(update).mockResolvedValue(undefined);
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
-      date: new Date("2024-03-01T00:00:00.000Z"),
+      date: "2024-03-01",
       amount: 250,
       description: "Updated coffee",
     });

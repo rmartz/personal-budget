@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -5,31 +6,27 @@ import {
 
 /** A ledger's most recent transaction, as shown in the ledger list. */
 export interface LedgerActivity {
-  date: Date;
+  /** The transaction's calendar day, as `YYYY-MM-DD`. */
+  date: CalendarDay;
   /** Signed: positive for a deposit, negative for an expense. */
   amount: number;
 }
 
 /**
  * Derive each ledger's latest activity from its transactions. Ledgers with no
- * transactions have no entry. Transactions with an equal timestamp (e.g. two
- * entered for the same day) go to the higher id: push keys sort by creation
- * time, making that the one entered last. Transactions with an unparseable
- * date are ignored.
+ * transactions have no entry. Transactions on the same day go to the higher
+ * id: push keys sort by creation time, making that the one entered last.
  */
 export function latestActivityByLedger(
   transactions: BudgetLedgerTransaction[],
 ): Record<string, LedgerActivity> {
   const latest: Record<string, { id: string; activity: LedgerActivity }> = {};
   for (const tx of transactions) {
-    const time = tx.date.getTime();
-    if (Number.isNaN(time)) continue;
     const current = latest[tx.ledgerId];
-    const currentTime = current?.activity.date.getTime();
     if (
       current &&
-      currentTime !== undefined &&
-      (currentTime > time || (currentTime === time && current.id > tx.id))
+      (current.activity.date > tx.date ||
+        (current.activity.date === tx.date && current.id > tx.id))
     ) {
       continue;
     }

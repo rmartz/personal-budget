@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { Ledger } from "@/lib/types";
@@ -23,7 +24,7 @@ function makeTransaction(
   return {
     id: "tx-1",
     ledgerId: "ledger-1",
-    date: new Date(),
+    date: todayCalendarDay(),
     description: "Paycheck",
     amount: 70,
     type: BudgetLedgerTransactionType.Deposit,
@@ -80,7 +81,7 @@ describe("LedgerSummaryCards", () => {
     render(
       <LedgerSummaryCards
         ledger={ledger}
-        transactions={[makeTransaction({ date: new Date(2020, 0, 15) })]}
+        transactions={[makeTransaction({ date: "2020-01-15" })]}
       />,
     );
     expect(rowText(LEDGER_DETAIL_COPY.monthDepositsLabel)).toContain("$0.00");

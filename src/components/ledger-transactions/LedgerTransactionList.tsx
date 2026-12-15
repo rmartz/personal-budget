@@ -15,8 +15,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { calendarDayToLocalDate } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
 
@@ -38,9 +40,7 @@ interface TransactionWithBalance extends BudgetLedgerTransaction {
 function computeRunningBalances(
   transactions: BudgetLedgerTransaction[],
 ): TransactionWithBalance[] {
-  const sorted = [...transactions].sort(
-    (a, b) => a.date.getTime() - b.date.getTime(),
-  );
+  const sorted = [...transactions].sort(compareLedgerTransactions);
   let balance = 0;
   return sorted.map((tx) => {
     balance =
@@ -159,7 +159,7 @@ export function LedgerTransactionListView({
               {transactionsWithBalance.map((tx) => (
                 <tr key={tx.id} className="border-b last:border-b-0">
                   <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {dateFormatter.format(tx.date)}
+                    {dateFormatter.format(calendarDayToLocalDate(tx.date))}
                   </td>
                   <td className="px-4 py-3 text-sm">
                     {tx.type === BudgetLedgerTransactionType.Deposit

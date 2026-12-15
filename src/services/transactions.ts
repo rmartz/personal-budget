@@ -8,6 +8,7 @@ import {
   update,
 } from "firebase/database";
 
+import { calendarDaySchema } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import {
   type BudgetLedgerTransaction,
@@ -62,7 +63,7 @@ export async function updateTransaction(
   data: Pick<BudgetLedgerTransaction, "date" | "amount" | "description">,
 ): Promise<void> {
   await update(transactionRef(uid, ledgerId, id), {
-    date: data.date.toISOString(),
+    date: calendarDaySchema.parse(data.date),
     amount: data.amount,
     description: data.description,
   });

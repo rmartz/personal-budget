@@ -32,7 +32,7 @@ afterEach(() => {
 describe("listAllTransactions", () => {
   const storedDeposit = {
     type: BudgetLedgerTransactionType.Deposit,
-    date: "2026-01-15T00:00:00.000Z",
+    date: "2026-01-15",
     amount: 250,
     description: "Paycheck",
   };
@@ -93,7 +93,7 @@ describe("listTransactions", () => {
       val: () => ({
         "tx-a": {
           type: BudgetLedgerTransactionType.Deposit,
-          date: "2026-01-15T00:00:00.000Z",
+          date: "2026-01-15",
           amount: 250,
           description: "Paycheck",
         },
@@ -104,7 +104,7 @@ describe("listTransactions", () => {
         id: "tx-a",
         ledgerId: "ledger-a",
         type: BudgetLedgerTransactionType.Deposit,
-        date: new Date("2026-01-15T00:00:00.000Z"),
+        date: "2026-01-15",
         amount: 250,
         description: "Paycheck",
       },
@@ -117,7 +117,7 @@ describe("listTransactions", () => {
       val: () => ({
         "tx-good": {
           type: BudgetLedgerTransactionType.Expense,
-          date: "2026-01-16T00:00:00.000Z",
+          date: "2026-01-16",
           amount: 40,
           description: "Groceries",
         },
@@ -143,7 +143,7 @@ describe("getTransaction", () => {
       exists: () => true,
       val: () => ({
         type: BudgetLedgerTransactionType.Expense,
-        date: "2026-02-01T00:00:00.000Z",
+        date: "2026-02-01",
         amount: 12.5,
         description: "Coffee",
       }),
@@ -152,7 +152,7 @@ describe("getTransaction", () => {
       id: "tx-a",
       ledgerId: "ledger-a",
       type: BudgetLedgerTransactionType.Expense,
-      date: new Date("2026-02-01T00:00:00.000Z"),
+      date: "2026-02-01",
       amount: 12.5,
       description: "Coffee",
     });

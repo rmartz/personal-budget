@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { calendarDayOf } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -14,7 +15,7 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `deposit-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Deposit,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "deposit",
   };
@@ -27,7 +28,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `expense-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Expense,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "expense",
   };

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { todayCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 import { ADD_DEPOSIT_DIALOG_COPY } from "./AddDepositDialog.copy";
@@ -183,9 +184,7 @@ export function AddDepositDialog({
   onOpenChange,
   isSubmitting,
 }: AddDepositDialogProps) {
-  const today = new Date().toISOString().slice(0, 10);
-
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(todayCalendarDay);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
@@ -195,7 +194,7 @@ export function AddDepositDialog({
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const handleClose = () => {
-    setDate(today);
+    setDate(todayCalendarDay());
     setAmount("");
     setDescription("");
     setAmountError(undefined);
@@ -230,7 +229,7 @@ export function AddDepositDialog({
 
     try {
       await onSubmit({
-        date: new Date(date),
+        date,
         amount: parsedAmount,
         description: description.trim(),
       });

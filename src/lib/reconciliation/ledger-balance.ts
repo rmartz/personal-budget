@@ -1,5 +1,6 @@
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 
 import { applyDepositSplit } from "./deposit-split";
 import { applyExpenseDeduction } from "./expense-deduction";
@@ -18,7 +19,7 @@ export interface LedgerBalanceResult {
 
 /**
  * Computes the cash and investment balance of a ledger by replaying its
- * transactions in chronological order.
+ * transactions in `compareLedgerTransactions` order.
  *
  * Deposits fill the cash portion up to the cash cap; any amount above the cap
  * overflows into the investment portion. Expenses deduct from cash first; when
@@ -37,25 +38,7 @@ export function calculateLedgerBalance({
   startingInvestmentBalance = 0,
   transactions,
 }: LedgerBalanceInput): LedgerBalanceResult {
-  const dayOf = (d: Date) =>
-    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const sorted = [...transactions].sort((a, b) => {
-    const dateDiff = dayOf(a.date) - dayOf(b.date);
-    if (dateDiff !== 0) return dateDiff;
-    // Same day: deposits before expenses so same-day deposits can fund same-day expenses
-    if (
-      a.type === BudgetLedgerTransactionType.Deposit &&
-      b.type === BudgetLedgerTransactionType.Expense
-    )
-      return -1;
-    if (
-      a.type === BudgetLedgerTransactionType.Expense &&
-      b.type === BudgetLedgerTransactionType.Deposit
-    )
-      return 1;
-    // Same type, same day: stable ordering by id
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
+  const sorted = [...transactions].sort(compareLedgerTransactions);
 
   return sorted.reduce<LedgerBalanceResult>(
     (balance, tx) => {

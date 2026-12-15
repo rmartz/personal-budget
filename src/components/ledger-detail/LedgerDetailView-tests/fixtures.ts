@@ -31,7 +31,7 @@ export function makeTransaction(): BudgetLedgerTransaction {
   return {
     id: "tx-1",
     ledgerId: "ledger-1",
-    date: new Date(2026, 4, 10),
+    date: "2026-05-10",
     description: "Paycheck",
     amount: 300,
     type: BudgetLedgerTransactionType.Deposit,

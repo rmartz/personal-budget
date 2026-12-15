@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -6,7 +7,8 @@ import { createTransaction, deleteTransaction } from "./transactions";
 
 export interface PurchaseGoalInput {
   amount: number;
-  date: Date;
+  /** The picked calendar day, as `YYYY-MM-DD`. */
+  date: CalendarDay;
   description: string;
 }
 

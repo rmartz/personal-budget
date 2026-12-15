@@ -1,8 +1,10 @@
+import { calendarDayOf, calendarDayToLocalDate } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 
 import { applyDepositSplit } from "./reconciliation/deposit-split";
 import { applyExpenseDeduction } from "./reconciliation/expense-deduction";
@@ -30,22 +32,7 @@ function sumWindowedCashDeposits(
   inWindowIds: Set<string>,
   cashCap: number | undefined,
 ): number {
-  const sorted = [...transactions].sort((a, b) => {
-    const dateDiff = a.date.getTime() - b.date.getTime();
-    if (dateDiff !== 0) return dateDiff;
-    // Same day: deposits before expenses so same-day deposits fund same-day expenses
-    if (
-      a.type === BudgetLedgerTransactionType.Deposit &&
-      b.type === BudgetLedgerTransactionType.Expense
-    )
-      return -1;
-    if (
-      a.type === BudgetLedgerTransactionType.Expense &&
-      b.type === BudgetLedgerTransactionType.Deposit
-    )
-      return 1;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
+  const sorted = [...transactions].sort(compareLedgerTransactions);
 
   let cashBalance = 0;
   let investmentBalance = 0;
@@ -86,21 +73,13 @@ function sumWindowedCashDeposits(
  * January to June yields 5 months). The window is clamped to a minimum of 1
  * month so a single-month history still yields a meaningful rate.
  *
- * The earliest deposit's month is read with UTC getters (deposit dates are
- * stored as UTC midnight), matching the filter above, while the reference
- * month uses local getters since `referenceDate` carries a local time. Reading
- * the deposit with local getters would, in negative-offset timezones, place a
- * UTC-midnight first-of-month date in the previous month and inflate the
- * window by one month.
- *
  * Only deposits on or before `referenceDate` are included — future-dated
  * entries (possible via the deposit dialog) are excluded from both the sum
  * and the earliest-deposit anchor, so they cannot inflate the projected rate.
  *
- * Deposit dates are stored as UTC midnight (from ISO date strings), while
- * `referenceDate` carries a local time component. The comparison is
- * normalised to UTC midnight of the local calendar day so that a deposit
- * dated "today" is always included regardless of the caller's UTC offset.
+ * Transaction dates are calendar days, so they are compared with the local
+ * calendar day of `referenceDate`: a deposit dated "today" is always included,
+ * whatever the caller's UTC offset.
  *
  * When `cashCap` is provided, the rate reflects only the exact cash-allocated
  * portion of each deposit — derived by replaying the full transaction history
@@ -116,17 +95,9 @@ export function computeMonthlyDepositRate(
   referenceDate: Date = new Date(),
   cashCap?: number,
 ): number {
-  const refDayUTC = Date.UTC(
-    referenceDate.getFullYear(),
-    referenceDate.getMonth(),
-    referenceDate.getDate(),
-  );
+  const referenceDay = calendarDayOf(referenceDate);
   const isInWindow = (tx: BudgetLedgerTransaction): boolean =>
-    Date.UTC(
-      tx.date.getUTCFullYear(),
-      tx.date.getUTCMonth(),
-      tx.date.getUTCDate(),
-    ) <= refDayUTC;
+    tx.date <= referenceDay;
 
   const deposits = transactions.filter(
     (tx) => tx.type === BudgetLedgerTransactionType.Deposit && isInWindow(tx),
@@ -146,9 +117,8 @@ export function computeMonthlyDepositRate(
   );
 
   const refMonths = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
-  const startMonths =
-    earliestDeposit.date.getUTCFullYear() * 12 +
-    earliestDeposit.date.getUTCMonth();
+  const start = calendarDayToLocalDate(earliestDeposit.date);
+  const startMonths = start.getFullYear() * 12 + start.getMonth();
 
   const monthsElapsed = Math.max(1, refMonths - startMonths);
 

@@ -99,7 +99,7 @@ describe("listLedgers", () => {
 
   const deposit = (amount: number) => ({
     type: BudgetLedgerTransactionType.Deposit,
-    date: "2026-12-01T00:00:00.000Z",
+    date: "2026-12-01",
     amount,
     description: "Paycheck",
   });
@@ -118,7 +118,7 @@ describe("listLedgers", () => {
         "tx-a": deposit(800),
         "tx-b": {
           type: BudgetLedgerTransactionType.Expense,
-          date: "2026-12-02T00:00:00.000Z",
+          date: "2026-12-02",
           amount: 150,
           description: "Plumber",
         },
@@ -149,7 +149,7 @@ describe("listLedgers", () => {
         "ledger-a": {
           "tx-a": {
             type: BudgetLedgerTransactionType.Expense,
-            date: "2026-12-03T00:00:00.000Z",
+            date: "2026-12-03",
             amount: 42,
             description: "Groceries",
           },
@@ -158,7 +158,7 @@ describe("listLedgers", () => {
     });
     const [ledger] = await listLedgers("uid-1");
     expect(ledger?.lastActivity).toEqual({
-      date: new Date("2026-12-03T00:00:00.000Z"),
+      date: "2026-12-03",
       amount: -42,
     });
   });
@@ -200,7 +200,7 @@ describe("getLedgerBalance", () => {
         val: () => ({
           "tx-a": {
             type: BudgetLedgerTransactionType.Deposit,
-            date: "2026-01-15T00:00:00.000Z",
+            date: "2026-01-15",
             amount: 500,
             description: "Paycheck",
           },

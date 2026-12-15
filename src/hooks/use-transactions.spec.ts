@@ -93,7 +93,7 @@ describe("useTransactions", () => {
             val: () => ({
               "tx-1": {
                 type: BudgetLedgerTransactionType.Expense,
-                date: "2024-03-01T00:00:00.000Z",
+                date: "2024-03-01",
                 amount: 50,
                 description: "Coffee",
               },
@@ -116,7 +116,7 @@ describe("useTransactions", () => {
         amount: 50,
         description: "Coffee",
       });
-      expect(result.current.transactions[0]!.date).toBeInstanceOf(Date);
+      expect(result.current.transactions[0]!.date).toBe("2024-03-01");
     });
 
     it("unsubscribes on unmount", () => {

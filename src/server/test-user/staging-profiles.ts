@@ -9,13 +9,11 @@
  */
 export function buildProfiles() {
   // The Investments page summarizes the current month, so one deposit is dated
-  // in the local month the seed runs (the page asks for the browser's local
-  // month), on the 1st at UTC midnight as deposits are stored. Re-running in a
-  // later month moves it.
+  // the 1st of the local month the seed runs (the page asks for the browser's
+  // local month). Transaction dates are YYYY-MM-DD calendar days. Re-running
+  // in a later month moves it.
   const now = new Date();
-  const thisMonth = new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), 1),
-  ).toISOString();
+  const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
   return {
     new: {},
     active: {
@@ -28,13 +26,13 @@ export function buildProfiles() {
         "car-maintenance": {
           "tx-1": {
             type: "deposit",
-            date: "2026-01-05T00:00:00.000Z",
+            date: "2026-01-05",
             amount: 300,
             description: "Monthly set-aside",
           },
           "tx-2": {
             type: "expense",
-            date: "2026-02-14T00:00:00.000Z",
+            date: "2026-02-14",
             amount: 180,
             description: "Oil change + tires",
           },
@@ -42,7 +40,7 @@ export function buildProfiles() {
         "emergency-fund": {
           "tx-1": {
             type: "deposit",
-            date: "2026-01-01T00:00:00.000Z",
+            date: "2026-01-01",
             amount: 1500,
             description: "Initial funding",
           },
@@ -50,7 +48,7 @@ export function buildProfiles() {
         "long-term": {
           "tx-1": {
             type: "deposit",
-            date: "2026-01-10T00:00:00.000Z",
+            date: "2026-01-10",
             amount: 3000,
             description: "Opening balance",
           },

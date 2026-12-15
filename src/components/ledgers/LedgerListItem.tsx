@@ -23,6 +23,7 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { calendarDayToLocalDate } from "@/lib/calendar-day";
 import {
   currencyFormatter,
   dateFormatter,
@@ -63,7 +64,7 @@ export function LedgerListItemView({
     ? signedCurrencyFormatter.format(activity.amount)
     : undefined;
   const activityDate = activity
-    ? dateFormatter.format(activity.date)
+    ? dateFormatter.format(calendarDayToLocalDate(activity.date))
     : undefined;
 
   return (

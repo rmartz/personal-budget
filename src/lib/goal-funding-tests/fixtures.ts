@@ -11,7 +11,7 @@ export function makeTransaction(
     id: "tx-1",
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Deposit,
-    date: new Date("2025-01-01"), // Jan 1, 2025 UTC midnight (matches production)
+    date: "2025-01-01",
     amount: 500,
     description: "Test deposit",
     ...overrides,

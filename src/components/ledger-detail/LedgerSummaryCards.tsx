@@ -2,6 +2,7 @@
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter } from "@/lib/formatters";
@@ -32,11 +33,9 @@ export function LedgerSummaryCards({
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
 
-  const now = new Date();
+  const thisMonth = calendarDayMonth(todayCalendarDay());
   const thisMonthTx = transactions.filter(
-    (tx) =>
-      tx.date.getFullYear() === now.getFullYear() &&
-      tx.date.getMonth() === now.getMonth(),
+    (tx) => calendarDayMonth(tx.date) === thisMonth,
   );
   const monthlyDeposits = thisMonthTx
     .filter((tx) => tx.type === BudgetLedgerTransactionType.Deposit)

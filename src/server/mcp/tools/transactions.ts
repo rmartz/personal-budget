@@ -13,7 +13,8 @@ const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 const listTransactionsTool = defineTool({
   name: "list_transactions",
   title: "List transactions",
-  description: "List all transactions for a budget ledger.",
+  description:
+    "List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD.",
   inputSchema: listSchema,
   scopes: [TRANSACTIONS_READ],
   handler: (ctx, { ledgerId }) =>
