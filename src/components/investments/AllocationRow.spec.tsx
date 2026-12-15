@@ -63,6 +63,13 @@ describe("AllocationRow — with a current share", () => {
     ).toBe("32.5");
   });
 
+  it("labels the target", () => {
+    renderRow({ month: "October 2026", share });
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.targetLabel(40)),
+    ).toBeDefined();
+  });
+
   it("marks the target on the bar", () => {
     renderRow({ month: "October 2026", share });
     expect(screen.getByTestId("bar-marker").style.left).toBe("40%");
