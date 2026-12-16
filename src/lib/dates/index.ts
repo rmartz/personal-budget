@@ -13,5 +13,10 @@ export {
   todayCalendarDay,
 } from "@/lib/calendar-day";
 export { dateTimeFormatter, monthYearFormatter } from "@/lib/dates/formatters";
-export { formatIsoMonthLong, formatLocalIsoMonth } from "@/lib/dates/months";
+export {
+  formatIsoMonthLong,
+  formatLocalIsoMonth,
+  isIsoMonth,
+  shiftIsoMonth,
+} from "@/lib/dates/months";
 export { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates/timestamps";

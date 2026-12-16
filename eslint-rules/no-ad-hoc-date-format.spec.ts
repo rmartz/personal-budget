@@ -14,9 +14,19 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
     "declare const o: { toISOString(): string }; o.toISOString();",
     // Arithmetic on parts that never becomes a string.
     `${declare} const months = d.getFullYear() + d.getMonth();`,
-    `${declare} const n = (d.getMonth() + 1).toFixed(0);`,
     // `.toString()` on something other than a date part.
     `${declare} const t = d.getTime().toString();`,
+    // A difference of two parts is a duration, not a date.
+    `${declare} declare const start: Date; const label = \`\${d.getFullYear() - start.getFullYear()} years\`;`,
+    // A comparison of a part is a boolean, not a date.
+    `${declare} const flag = \`\${d.getMonth() === 0}\`;`,
+    // A part kept in a `const` that never reaches a string.
+    `${declare} const m = d.getMonth(); const next = m + 1;`,
+    // A tagged template may take a date as a value.
+    `${declare} declare function tag(parts: TemplateStringsArray, value: Date): string; tag\`\${d}\`;`,
+    // Not followed: a helper or an array join (documented gaps).
+    `${declare} declare function pad(n: number): string; const m = \`\${pad(d.getMonth())}\`;`,
+    `${declare} const key = [d.getFullYear(), d.getMonth()].join("-");`,
   ],
   invalid: [
     {
@@ -88,6 +98,70 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
     {
       code: `${declare} const m = d.getMonth().toString();`,
       errors: [{ messageId: "parts" }],
+    },
+    {
+      // A string on the left of `+`.
+      code: `${declare} const m = "-" + d.getMonth();`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      code: `${declare} const m = String(1 + d.getMonth());`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      code: `${declare} const m = (d.getMonth() + 1).toFixed(0);`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      code: `${declare} const ms = \`\${d.getMilliseconds()}\`;`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      code: `${declare} let key = ""; key += d.getMonth();`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      // A part kept in a `const`, then written into a string.
+      code: `${declare} const y = d.getFullYear(); const m = d.getMonth() + 1; const key = \`\${y}-\${m}\`;`,
+      errors: [{ messageId: "parts" }, { messageId: "parts" }],
+    },
+    {
+      code: `${declare} d.toString();`,
+      errors: [
+        {
+          messageId: "format",
+          data: { datesModule: "@/lib/dates", method: "toString" },
+        },
+      ],
+    },
+    {
+      code: `${declare} d.toUTCString(); d.toTimeString(); d.toJSON();`,
+      errors: [
+        { messageId: "format" },
+        { messageId: "format" },
+        { messageId: "format" },
+      ],
+    },
+    {
+      code: `${declare} const a = \`\${d}\`; const b = String(d); const c = d + "";`,
+      errors: [
+        { messageId: "coerce" },
+        { messageId: "coerce" },
+        { messageId: "coerce" },
+      ],
+    },
+    {
+      code: `${declare} let t = ""; t += d;`,
+      errors: [{ messageId: "coerce" }],
+    },
+    {
+      // Called without `new`.
+      code: "const fmt = Intl.DateTimeFormat('en-US');",
+      errors: [{ messageId: "intl" }],
+    },
+    {
+      code: "const rel = new Intl.RelativeTimeFormat('en-US');",
+      errors: [{ messageId: "intl" }],
     },
     {
       // `.toString()` after arithmetic.

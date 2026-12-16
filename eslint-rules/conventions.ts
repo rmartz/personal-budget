@@ -146,7 +146,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "src/**/*.spec.{ts,tsx}",
       "src/**/*.stories.tsx",
       "src/**/*-tests/**",
-      "src/**/fixtures.ts",
+      "src/**/fixtures.{ts,tsx}",
       "src/server/test-user/staging-profiles.ts",
     ],
     rules: {
@@ -154,7 +154,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
-    // Transitional: open PR #790 rewrites the lines around this file's
+    // Transitional (#804): open PR #790 rewrites the lines around this file's
     // `createdAt` timestamp. Move it onto `@/lib/dates` and drop this block
     // once #790 merges.
     files: ["src/lib/firebase/schema/budget-ledger-transactions.ts"],

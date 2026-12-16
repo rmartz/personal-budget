@@ -1,4 +1,8 @@
-import { formatIsoMonthLong, formatLocalIsoMonth } from "@/lib/dates";
+import {
+  formatIsoMonthLong,
+  formatLocalIsoMonth,
+  shiftIsoMonth,
+} from "@/lib/dates";
 
 /** Returns the local calendar month of `now` as `YYYY-MM`. */
 export function currentReconciliationMonth(now: Date = new Date()): string {
@@ -7,10 +11,7 @@ export function currentReconciliationMonth(now: Date = new Date()): string {
 
 /** Moves a `YYYY-MM` month by `delta` months, across year boundaries. */
 export function shiftReconciliationMonth(month: string, delta: number): string {
-  const [year, monthNumber] = month.split("-").map(Number);
-  return formatLocalIsoMonth(
-    new Date(year ?? 0, (monthNumber ?? 1) - 1 + delta, 1),
-  );
+  return shiftIsoMonth(month, delta);
 }
 
 /** Writes a `YYYY-MM` month out in full, such as "November 2026". */
