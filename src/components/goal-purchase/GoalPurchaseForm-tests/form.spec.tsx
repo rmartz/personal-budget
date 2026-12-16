@@ -116,7 +116,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitButton,
         }),
       );
       await vi.waitFor(() => {
@@ -216,7 +216,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitButton,
         }),
       );
       await vi.waitFor(() => {
@@ -239,7 +239,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitButton,
         }),
       );
       await vi.waitFor(() => {
@@ -263,7 +263,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitButton,
         }),
       );
       await vi.waitFor(() => {
@@ -287,7 +287,7 @@ describe("GoalPurchaseForm — actions", () => {
         />,
       );
       const button = screen.getByRole("button", {
-        name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
+        name: GOAL_PURCHASE_FORM_COPY.submitButton,
       });
       fireEvent.click(button);
       await vi.waitFor(() => {
@@ -318,7 +318,7 @@ describe("GoalPurchaseForm — actions", () => {
         />,
       );
       const button = screen.getByRole("button", {
-        name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
+        name: GOAL_PURCHASE_FORM_COPY.submitButton,
       });
       fireEvent.click(button);
       await vi.waitFor(() => {

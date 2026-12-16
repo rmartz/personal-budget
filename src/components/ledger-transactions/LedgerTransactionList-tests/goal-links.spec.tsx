@@ -53,7 +53,7 @@ function openDelete(description: string) {
 }
 
 describe("LedgerTransactionListView — goal purchases", () => {
-  it("links an expense recorded for an open goal to that goal", () => {
+  it("links an expense recorded for a goal to that goal", () => {
     renderList();
     expect(
       screen
@@ -62,14 +62,14 @@ describe("LedgerTransactionListView — goal purchases", () => {
     ).toBe("/goals/vacation/purchase");
   });
 
-  it("links only expenses whose goal is still open", () => {
+  it("links only expenses whose goal is still there", () => {
     renderList();
     expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
-  it("still marks an expense whose goal has closed", () => {
+  it("still marks an expense whose goal was deleted", () => {
     renderList();
-    expect(screen.getByText(COPY.closedGoalLabel)).toBeDefined();
+    expect(screen.getByText(COPY.deletedGoalLabel)).toBeDefined();
   });
 
   it("names the goal when deleting one of its expenses", () => {
@@ -80,11 +80,11 @@ describe("LedgerTransactionListView — goal purchases", () => {
     ).toBeDefined();
   });
 
-  it("says the goal has closed when deleting an expense of a closed goal", () => {
+  it("says the goal was deleted when deleting an expense of a deleted goal", () => {
     renderList();
     openDelete("Sofa");
     expect(
-      screen.getByText(COPY.deleteClosedGoalPurchaseDescription),
+      screen.getByText(COPY.deleteDeletedGoalPurchaseDescription),
     ).toBeDefined();
   });
 
@@ -108,7 +108,7 @@ describe("LedgerTransactionListView — before the goals have loaded", () => {
     );
   }
 
-  it("marks a goal purchase without calling its goal closed", () => {
+  it("marks a goal purchase without calling its goal deleted", () => {
     renderWithoutGoals();
     expect(screen.getByText(COPY.goalPurchaseLabel)).toBeDefined();
   });

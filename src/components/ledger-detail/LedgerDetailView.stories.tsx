@@ -46,6 +46,7 @@ const mockGoals: BudgetLedgerSavingsGoal[] = [
     targetAmount: 10000,
     fundedAmount: 3200,
     priority: 1,
+    kind: "single",
     purchases: [],
   },
   {
@@ -55,6 +56,7 @@ const mockGoals: BudgetLedgerSavingsGoal[] = [
     targetAmount: 2000,
     fundedAmount: 500,
     priority: 2,
+    kind: "single",
     purchases: [],
   },
 ];

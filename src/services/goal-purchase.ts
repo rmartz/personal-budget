@@ -14,10 +14,11 @@ import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
   type FirebaseSavingsGoalPurchase,
-  savingsGoalPurchaseToFirebase,
+  isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import { closeGoalAmong } from "@/lib/goal-closing";
 
-import { deleteSavingsGoalAndReorder } from "./savings-goals";
+import { changeLedgerGoals } from "./savings-goals";
 import {
   createTransaction,
   deleteTransaction,
@@ -32,8 +33,6 @@ export interface PurchaseGoalInput {
   description: string;
   /** Longer detail for the expense, left off when blank. */
   notes?: string;
-  /** Close the goal with this purchase instead of keeping it open. */
-  isFinalPurchase: boolean;
 }
 
 function db() {
@@ -51,45 +50,12 @@ function goalRef(uid: string, ledgerId: string, goalId: string) {
   );
 }
 
-async function addPurchaseToGoal(
-  uid: string,
-  goal: BudgetLedgerSavingsGoal,
-  purchase: {
-    amount: number;
-    date: CalendarDay;
-    transactionId: string;
-  },
-): Promise<void> {
-  const purchaseId = push(goalRef(uid, goal.ledgerId, goal.id)).key;
-  if (!purchaseId) {
-    throw new Error("Failed to generate goal purchase key");
-  }
-  const result = await runTransaction(
-    goalRef(uid, goal.ledgerId, goal.id),
-    (current: FirebaseBudgetLedgerSavingsGoal | null) => {
-      // Never write a purchase into a goal that is gone: it would leave a
-      // partial record behind. A null may only mean nothing is cached yet, so
-      // write it back and let Firebase retry with the stored goal.
-      if (current === null) return current;
-      return {
-        ...current,
-        purchases: {
-          ...current.purchases,
-          [purchaseId]: savingsGoalPurchaseToFirebase(purchase),
-        },
-      };
-    },
-  );
-  if (!result.snapshot.exists()) {
-    throw new Error(`Savings goal ${goal.id} no longer exists`);
-  }
-}
-
 /**
- * Records a purchase towards a goal as an expense in the goal's ledger. A
- * final purchase closes the goal; any other keeps it open and adds the
- * purchase, linked to the expense, to the goal's purchases. The expense is
- * removed again if the goal cannot be updated.
+ * Records a purchase towards a goal as an expense in the goal's ledger, and
+ * adds it, linked to the expense, to the goal's purchases. A single-purchase
+ * goal then closes (see `closeGoalAmong`); a multi-purchase goal stays open.
+ * The expense is removed again if the goal cannot be updated, including when
+ * it has closed or gone meanwhile.
  */
 export async function purchaseGoal(
   uid: string,
@@ -109,14 +75,33 @@ export async function purchaseGoal(
       : {}),
   });
   try {
-    if (data.isFinalPurchase) {
-      await deleteSavingsGoalAndReorder(uid, goal.ledgerId, goal.id);
-    } else {
-      await addPurchaseToGoal(uid, goal, {
-        amount: data.amount,
-        date: data.date,
-        transactionId: transaction.id,
-      });
+    const purchaseId = push(goalRef(uid, goal.ledgerId, goal.id)).key;
+    if (!purchaseId) {
+      throw new Error("Failed to generate goal purchase key");
+    }
+    const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) => {
+      const current = goals.find((g) => g.id === goal.id);
+      if (current === undefined || !isGoalOpen(current)) return undefined;
+      const purchased: BudgetLedgerSavingsGoal = {
+        ...current,
+        purchases: [
+          ...current.purchases,
+          {
+            id: purchaseId,
+            amount: data.amount,
+            date: data.date,
+            transactionId: transaction.id,
+          },
+        ],
+      };
+      const withPurchase = goals.map((g) => (g.id === goal.id ? purchased : g));
+      // A single-purchase goal closes on the day of its purchase.
+      return purchased.kind === "single"
+        ? closeGoalAmong(withPurchase, goal.id, data.date)
+        : withPurchase;
+    });
+    if (!saved) {
+      throw new Error(`Savings goal ${goal.id} is no longer open`);
     }
   } catch (err) {
     let rollbackErr: unknown;
@@ -134,14 +119,6 @@ export async function purchaseGoal(
     }
     throw err;
   }
-}
-
-/** Closes a goal without recording another purchase. */
-export async function completeGoal(
-  uid: string,
-  goal: BudgetLedgerSavingsGoal,
-): Promise<void> {
-  await deleteSavingsGoalAndReorder(uid, goal.ledgerId, goal.id);
 }
 
 /** Paths, under the ledger's goals, of the purchases linked to a transaction. */

@@ -18,7 +18,7 @@ describe("currencyFormatter — shared USD formatter", () => {
 
 describe("formatCurrency", () => {
   it("writes a negative amount with a true minus sign", () => {
-    expect(formatCurrency(-1500)).toBe("\u2212$1,500.00");
+    expect(formatCurrency(-1500)).toBe("−$1,500.00");
   });
 
   it("writes a positive amount unsigned", () => {
