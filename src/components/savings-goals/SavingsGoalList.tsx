@@ -38,6 +38,8 @@ export function SavingsGoalListView({
       ) : (
         // On the ledger page the goals sit in a 360px column, narrower than
         // the table, so it scrolls inside its card like the transactions do.
+        // The actions column stays pinned to the card's right edge, so edit
+        // and delete show without scrolling (#826).
         <Card className="overflow-hidden">
           <div className="relative overflow-x-auto">
             <table className="w-full">
@@ -58,7 +60,9 @@ export function SavingsGoalListView({
                   <th className="px-4 py-3">
                     {SAVINGS_GOAL_LIST_COPY.columnProgress}
                   </th>
-                  <th className="px-4 py-3">
+                  {/* Opaque, so scrolled cells don't show through: the card
+                      colour with the header row's tint laid over it. */}
+                  <th className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] bg-linear-to-r from-muted/50 to-muted/50 px-4 py-3">
                     {SAVINGS_GOAL_LIST_COPY.columnActions}
                   </th>
                 </tr>

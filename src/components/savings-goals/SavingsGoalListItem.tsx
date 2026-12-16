@@ -106,7 +106,8 @@ export function SavingsGoalListItemView({
           </span>
         </div>
       </td>
-      <td className="px-4 py-3">
+      {/* Pinned to the right edge of the scrolling goals table (#826). */}
+      <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] px-4 py-3">
         <div className="flex items-center gap-1">
           {!isFirst && prevGoalId !== undefined && (
             <Button
