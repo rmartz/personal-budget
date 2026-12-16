@@ -74,3 +74,20 @@ describe("withSettingsRecorded", () => {
     ).toEqual({ "2026-04-01": { priority: 1, targetAmount: 900 } });
   });
 });
+
+describe("withSettingsRecorded — two changes on one day", () => {
+  it("keeps the settings from before the first for earlier days", () => {
+    const original = { priority: 3, targetAmount: 900 };
+    const closedUp = withSettingsRecorded(
+      original,
+      { ...original, priority: 2 },
+      "2026-02-01",
+    );
+    const reordered = withSettingsRecorded(
+      closedUp,
+      { ...closedUp, priority: 1 },
+      "2026-02-01",
+    );
+    expect(goalSettingsOn(reordered, "2026-01-31")).toEqual(original);
+  });
+});

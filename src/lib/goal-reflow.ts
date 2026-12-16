@@ -27,6 +27,12 @@ export interface ReflowRecipient {
   priority: number;
   /** What the goal can still take before its funding reaches its target. */
   roomCents: number;
+  /**
+   * Whether the goal closes, moves out or is deleted that day. Its siblings'
+   * priorities close up the same day, so the next one may share its number;
+   * the closing goal ranks ahead of it, keeping the order from before.
+   */
+  isClosing?: boolean;
 }
 
 /**
@@ -38,7 +44,8 @@ export interface ReflowRecipient {
  * weights of `allocateDeposit`), never giving a goal more than its room.
  * Weights go by rank among the recipients, not by the priority numbers
  * themselves: a gap left by a goal that isn't taking funding that day
- * changes nothing, and equal priorities share a rank. What
+ * changes nothing, and equal priorities share a rank, unless one of them is
+ * closing that day (`isClosing`), which ranks first. What
  * a full goal would have taken goes to the others by the same weights; what
  * no goal can take is left over, as unassigned ledger money. Pure and
  * deterministic.
@@ -50,12 +57,13 @@ export function reflowToLedgerGoals(
   recipients: ReflowRecipient[],
   amountCents: number,
 ): Record<string, number> {
-  const priorities = [...new Set(recipients.map((r) => r.priority))].sort(
-    (a, b) => a - b,
-  );
+  // Rank by priority, a closing goal before an open one with the same number.
+  const rankKey = (r: ReflowRecipient) =>
+    r.priority * 2 + (r.isClosing ? 0 : 1);
+  const keys = [...new Set(recipients.map(rankKey))].sort((a, b) => a - b);
   const ranked = recipients.map((r) => ({
     ...r,
-    priority: priorities.indexOf(r.priority) + 1,
+    priority: keys.indexOf(rankKey(r)) + 1,
   }));
   const added: Record<string, number> = {};
   let remaining = amountCents;

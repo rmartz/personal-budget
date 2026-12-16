@@ -101,6 +101,7 @@ export function computeLedgerGoalFunding(
         return {
           id: goal.id,
           priority: settings.priority,
+          isClosing: closingToday.includes(goal.id),
           roomCents: Math.max(
             0,
             dollarsToWholeCents(settings.targetAmount) -

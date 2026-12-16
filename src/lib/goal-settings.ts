@@ -1,4 +1,4 @@
-import { type CalendarDay, dayAfter } from "@/lib/calendar-day";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { SavingsGoalSettings } from "@/lib/firebase/schema/savings-goals";
 
 /** A goal, stored or not, with the settings that steer its funding. */
@@ -53,15 +53,4 @@ export function withSettingsRecorded<T extends GoalWithSettings>(
       },
     },
   };
-}
-
-/**
- * The day a ledger's open goals take the priorities closed up around a goal
- * that closes, moves or is deleted on `closingDay`: the day after. The goal
- * still takes part in that day's funding at its old priority
- * (`computeLedgerGoalFunding`), so closing up the gap that same day would
- * give it a rank shared with a sibling and re-split the day's deposits.
- */
-export function closeUpDay(closingDay: CalendarDay): CalendarDay {
-  return dayAfter(closingDay);
 }

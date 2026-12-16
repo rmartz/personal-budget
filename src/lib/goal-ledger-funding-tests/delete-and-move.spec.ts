@@ -142,8 +142,8 @@ describe("computeLedgerGoalFunding — a goal that moved through the ledger", ()
 
 describe("computeLedgerGoalFunding — the day a goal leaves", () => {
   it("splits that day's deposits as they were split before it left", () => {
-    // Bike moved out on 05-04 with the 300 it held; Tent's priority closes up
-    // from 05-05 (`closeUpDay`).
+    // Bike moved out on 05-04 with the 300 it held, and Tent's priority closed
+    // up to Bike's that day: Bike, closing, ranks ahead of it.
     const { funded } = computeLedgerGoalFunding(
       [
         makeGoal({ id: "car", priority: 1, targetAmount: 5000 }),
@@ -158,7 +158,7 @@ describe("computeLedgerGoalFunding — the day a goal leaves", () => {
           id: "tent",
           priority: 2,
           targetAmount: 5000,
-          priorSettings: { "2026-05-05": { priority: 3, targetAmount: 5000 } },
+          priorSettings: { "2026-05-04": { priority: 3, targetAmount: 5000 } },
         }),
       ],
       [
@@ -170,5 +170,38 @@ describe("computeLedgerGoalFunding — the day a goal leaves", () => {
       ],
     );
     expect(funded).toEqual({ car: 600, "bike-old": 300, tent: 200 });
+  });
+});
+
+describe("computeLedgerGoalFunding — a goal changed again the day another closes", () => {
+  it("leaves earlier days' funding as it was", () => {
+    // Trip closed on 02-01, Buffer closed up to its priority that day, and
+    // then Car and Buffer swapped places the same day.
+    const { funded } = computeLedgerGoalFunding(
+      [
+        makeGoal({
+          id: "car",
+          priority: 3,
+          targetAmount: 5000,
+          priorSettings: { "2026-02-01": { priority: 1, targetAmount: 5000 } },
+        }),
+        makeGoal({
+          id: "trip",
+          priority: 2,
+          targetAmount: 5000,
+          closedAt: "2026-02-01",
+        }),
+        makeGoal({
+          id: "buffer",
+          priority: 1,
+          targetAmount: 5000,
+          priorSettings: { "2026-02-01": { priority: 3, targetAmount: 5000 } },
+        }),
+      ],
+      [makeDeposit("2026-01-05", 1100)],
+    );
+    // January splits 600/300/200 by the old order; Trip's 300 comes back on
+    // 02-01 by the new one, Buffer first: 200 to Buffer, 100 to Car.
+    expect(funded).toEqual({ car: 700, trip: 0, buffer: 400 });
   });
 });

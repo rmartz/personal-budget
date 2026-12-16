@@ -121,3 +121,17 @@ describe("isGoalOpenOn", () => {
     ).toBe(false);
   });
 });
+
+describe("reflowToLedgerGoals — a goal closing that day", () => {
+  it("ranks it ahead of an open goal with the same priority", () => {
+    expect(
+      reflowToLedgerGoals(
+        [
+          { id: "open", priority: 2, roomCents: 100_000 },
+          { id: "closing", priority: 2, roomCents: 100_000, isClosing: true },
+        ],
+        900,
+      ),
+    ).toEqual({ closing: 600, open: 300 });
+  });
+});
