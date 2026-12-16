@@ -43,6 +43,7 @@ function makeGoals(): StoredGoalsByLedger {
 const MOVE: GoalMove = {
   goalId: "bike",
   movedAt: "2026-05-04",
+  tombstoneId: "bike-old",
   fromLedgerId: "from",
   toLedgerId: "to",
   name: "E-bike",
@@ -89,6 +90,15 @@ describe("moveGoal", () => {
 
   it("drops the closed periods it had in its old ledger", () => {
     expect(moved()["to"]?.["bike"]?.closedPeriods).toBeUndefined();
+  });
+
+  it("leaves its history in its old ledger as a goal deleted on the day it moved", () => {
+    expect(moved()["from"]?.["bike-old"]).toMatchObject({
+      name: "Bike",
+      createdAt: "2026-01-01",
+      closedAt: "2026-05-04",
+      deletedAt: "2026-05-04",
+    });
   });
 
   it("drops the settings history it had in its old ledger", () => {

@@ -16,6 +16,11 @@ export interface GoalMove {
   goalId: string;
   /** The calendar day of the move: the goal is funded in its new ledger from then on. */
   movedAt: CalendarDay;
+  /**
+   * The id the goal leaves behind in its old ledger, as a deleted goal that
+   * keeps that ledger's history (see `moveGoal`).
+   */
+  tombstoneId: string;
   fromLedgerId: string;
   toLedgerId: string;
   name: string;
@@ -65,11 +70,13 @@ function openGoals(
  * priority, which no longer counts. A goal with purchases stays put: their
  * expenses are in its ledger. Goals the app can't read are left as stored.
  *
- * Its funding is derived from its ledger, so the goal leaves its funding
- * behind and starts again in the new ledger on `movedAt`, as a new goal
- * would. Its earlier closed periods and settings belong to the old ledger and
- * are dropped. The goals left behind take their new priorities from
- * `movedAt` on.
+ * Its funding is derived from its ledger. The old ledger keeps the goal's
+ * history as a deleted goal under `tombstoneId`, closed on `movedAt`, so the
+ * funding it held there before the move stays as it was; the goal itself
+ * starts in the new ledger on `movedAt` with no closed periods or settings
+ * history. Carrying its funding across is the caller's: a transfer out of
+ * the old ledger and in to the new one (`isGoalTransferIn`). The goals left
+ * behind take their new priorities from `movedAt` on.
  */
 export function moveGoal(
   goals: StoredGoalsByLedger,
@@ -111,6 +118,11 @@ export function moveGoal(
       [move.fromLedgerId]: {
         ...Object.fromEntries(staying),
         ...Object.fromEntries(renumbered),
+        [move.tombstoneId]: {
+          ...goal,
+          closedAt: goal.closedAt ?? move.movedAt,
+          deletedAt: move.movedAt,
+        },
       },
       [move.toLedgerId]: {
         ...toGoals,

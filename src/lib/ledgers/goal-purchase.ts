@@ -8,10 +8,21 @@ import {
  * goals: an expense that names its goal in `goalId`. Goal funding's deposit
  * rate leaves these out, so fulfilling goals does not drag the projected rate
  * toward zero; balances still count them. A deposit is never one, even with a
- * `goalId`.
+ * `goalId` (see `isGoalTransferIn`).
  */
 export function isGoalPurchase(tx: BudgetLedgerTransaction): boolean {
   return (
     tx.type === BudgetLedgerTransactionType.Expense && tx.goalId !== undefined
+  );
+}
+
+/**
+ * Whether a transaction is a deposit that brought a savings goal's funding
+ * into the ledger: a deposit that names its goal in `goalId`. Moving a goal
+ * to another ledger records one, and its funding goes to that goal alone.
+ */
+export function isGoalTransferIn(tx: BudgetLedgerTransaction): boolean {
+  return (
+    tx.type === BudgetLedgerTransactionType.Deposit && tx.goalId !== undefined
   );
 }

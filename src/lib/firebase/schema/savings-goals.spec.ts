@@ -111,6 +111,7 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
       kind: "multi" as const,
       createdAt: "2026-01-10",
       closedAt: "2026-04-02",
+      deletedAt: "2026-04-02",
       closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-03-01" }],
       priorSettings: { "2026-03-15": { priority: 2, targetAmount: 40000 } },
       purchases: [],
@@ -129,6 +130,7 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect(result.priority).toBe(original.priority);
     expect(result.kind).toBe("multi");
     expect(result.closedAt).toBe("2026-04-02");
+    expect(result.deletedAt).toBe("2026-04-02");
   });
 
   it("ignores a fundedAmount stored before funding was derived", () => {

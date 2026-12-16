@@ -38,7 +38,10 @@ export interface BudgetLedgerTransaction {
    * date changes, to sort after the rest of the day.
    */
   order: OrderKey;
-  /** The savings goal this expense was a purchase for, when it was one. */
+  /**
+   * The savings goal an expense was a purchase for, or a deposit brought
+   * funding into the ledger for (`isGoalPurchase`, `isGoalTransferIn`).
+   */
   goalId?: string;
   /** Longer detail kept with the expense, such as a receipt or booking reference. */
   notes?: string;

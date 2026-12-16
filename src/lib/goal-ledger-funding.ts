@@ -1,8 +1,9 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type {
-  BudgetLedgerSavingsGoal,
-  FundedSavingsGoal,
+import {
+  type BudgetLedgerSavingsGoal,
+  type FundedSavingsGoal,
+  isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
 import { inCents, ledgerEventDays } from "@/lib/goal-ledger-events";
 import { isGoalOpenOn, reflowToLedgerGoals } from "@/lib/goal-reflow";
@@ -43,8 +44,11 @@ export interface LedgerGoalFunding {
  * Each day, in order:
  * 1. A goal whose target came down that day below its funding keeps only its
  *    new target (or what it spent, if more); the rest comes back to the
- *    ledger as a deposit would (step 2).
- * 2. The day's net, leaving out purchases for `goals` (`isGoalPurchase`; a
+ *    ledger as a deposit would (step 3).
+ * 2. Each goal transfer in (`isGoalTransferIn`), a moved goal's funding
+ *    arriving with it, funds that goal up to its target; the rest comes in
+ *    as a deposit would (step 3).
+ * 3. The day's net, leaving out purchases for `goals` (`isGoalPurchase`; a
  *    purchase for any other goal is a plain expense), settles on
  *    the ledger's unassigned money. The whole deposit counts, whether the
  *    cash cap keeps it in cash or sends it to investments. A positive net
@@ -53,11 +57,11 @@ export interface LedgerGoalFunding {
  *    that day (`isGoalOpenOn`), or closing that day, through
  *    `reflowToLedgerGoals`, and what they can't take stays unassigned. A negative net comes out of unassigned
  *    money.
- * 3. Each goal purchase spends its goal's unspent funding. Whatever the
+ * 4. Each goal purchase spends its goal's unspent funding. Whatever the
  *    funding can't cover comes out of unassigned money, and the goal's
  *    funding rises to match its purchases, so later funding is never asked to
  *    pay for that purchase a second time.
- * 4. Each goal closing that day keeps funding only for what it spent; the
+ * 5. Each goal closing that day keeps funding only for what it spent; the
  *    rest comes back to the ledger as a deposit would, refilling unassigned
  *    money below zero before the goals still open take it.
  *
@@ -138,6 +142,21 @@ export function computeLedgerGoalFunding(
       }
     }
 
+    for (const { goalId, cents } of day.transfersIn) {
+      const goal = goals.find((g) => g.id === goalId);
+      const room =
+        goal === undefined
+          ? 0
+          : Math.max(
+              0,
+              inCents(goalSettingsOn(goal, day.date).targetAmount) -
+                (funded.get(goalId) ?? 0),
+            );
+      const kept = Math.min(cents, room);
+      funded.set(goalId, (funded.get(goalId) ?? 0) + kept);
+      if (cents > kept) fundGoals(day.date, cents - kept);
+    }
+
     if (day.netCents > 0) {
       // A goal closing today still takes today's deposits: they come before
       // its purchase, and its closing gives back what it doesn't spend.
@@ -177,6 +196,7 @@ export function computeLedgerGoalFunding(
 /**
  * Gives each goal its funding, derived from its own ledger's transactions
  * (`computeLedgerGoalFunding`). Goals and transactions may span ledgers.
+ * Deleted goals take part in the replay but are left out of the result.
  */
 export function withGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
@@ -192,8 +212,7 @@ export function withGoalFunding(
       ).funded,
     );
   }
-  return goals.map((goal) => ({
-    ...goal,
-    fundedAmount: funded[goal.id] ?? 0,
-  }));
+  return goals
+    .filter((goal) => !isGoalDeleted(goal))
+    .map((goal) => ({ ...goal, fundedAmount: funded[goal.id] ?? 0 }));
 }

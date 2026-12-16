@@ -46,6 +46,8 @@ const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   closedPeriods: z
     .record(z.string(), FirebaseSavingsGoalClosedPeriodSchema)
     .optional(),
+  // A deleted goal is kept, hidden, so its past funding still replays.
+  deletedAt: calendarDaySchema.optional(),
   // Keyed by the calendar day each change took effect; see `goalSettingsOn`.
   priorSettings: z
     .record(calendarDaySchema, FirebaseSavingsGoalSettingsSchema)
@@ -117,6 +119,12 @@ export interface BudgetLedgerSavingsGoal {
    * its `priority` is no longer meaningful.
    */
   closedAt?: string;
+  /**
+   * The calendar day the goal was deleted. A deleted goal is kept, closed and
+   * hidden from every read the app shows, so the funding it held before that
+   * day stays as it was (see `isGoalDeleted`).
+   */
+  deletedAt?: CalendarDay;
 }
 
 /**
@@ -131,6 +139,13 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    * `computeGoalProgress` for the derived figures.
    */
   fundedAmount: number;
+}
+
+/** Whether the goal was deleted: kept only for its ledger's history. */
+export function isGoalDeleted(
+  goal: Pick<BudgetLedgerSavingsGoal, "deletedAt">,
+) {
+  return goal.deletedAt !== undefined;
 }
 
 /** Whether the goal is still open: taking funding and purchases. */
@@ -160,6 +175,7 @@ export function budgetLedgerSavingsGoalToFirebase(
     kind: goal.kind,
     ...(goal.createdAt !== undefined ? { createdAt: goal.createdAt } : {}),
     ...(goal.closedAt !== undefined ? { closedAt: goal.closedAt } : {}),
+    ...(goal.deletedAt !== undefined ? { deletedAt: goal.deletedAt } : {}),
     ...(goal.closedPeriods.length > 0
       ? {
           closedPeriods: Object.fromEntries(
@@ -203,6 +219,7 @@ export function firebaseToBudgetLedgerSavingsGoal(
       parsed.kind ??
       (Object.keys(parsed.purchases ?? {}).length > 0 ? "multi" : "single"),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
+    ...(parsed.deletedAt !== undefined ? { deletedAt: parsed.deletedAt } : {}),
     closedPeriods: Object.values(parsed.closedPeriods ?? {}).sort((a, b) =>
       a.closedAt.localeCompare(b.closedAt),
     ),

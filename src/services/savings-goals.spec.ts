@@ -20,7 +20,6 @@ import {
   getDatabase,
   push,
   ref,
-  remove,
   runTransaction,
   set,
 } from "firebase/database";
@@ -29,7 +28,7 @@ import { todayCalendarDay } from "@/lib/calendar-day";
 import {
   changeLedgerGoals,
   createSavingsGoal,
-  deleteSavingsGoal,
+  deleteSavingsGoalAndReorder,
   getSavingsGoals,
   updateSavingsGoal,
 } from "@/services/savings-goals";
@@ -173,14 +172,6 @@ describe("updateSavingsGoal", () => {
   });
 });
 
-describe("deleteSavingsGoal", () => {
-  it("calls remove on the goal ref", async () => {
-    vi.mocked(remove).mockResolvedValue(undefined);
-    await deleteSavingsGoal("uid-1", "ledger-1", "goal-1");
-    expect(remove).toHaveBeenCalledWith(mockRef);
-  });
-});
-
 describe("changeLedgerGoals", () => {
   type Updater = (
     current: Record<string, unknown> | null,
@@ -250,5 +241,47 @@ describe("changeLedgerGoals", () => {
     expect(await changeLedgerGoals("uid-1", "ledger-1", () => undefined)).toBe(
       false,
     );
+  });
+});
+
+describe("deleteSavingsGoalAndReorder", () => {
+  type GoalsUpdater = (
+    current: Record<string, unknown> | null,
+  ) => Record<string, Record<string, unknown>> | null | undefined;
+
+  const stored = {
+    trip: { name: "Trip", targetAmount: 3000, priority: 1, kind: "multi" },
+    buffer: { name: "Buffer", targetAmount: 900, priority: 2, kind: "multi" },
+  };
+
+  async function deleteTrip(): Promise<GoalsUpdater> {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: true,
+      snapshot: { exists: () => true },
+    } as never);
+    await deleteSavingsGoalAndReorder("uid-1", "ledger-1", "trip");
+    return vi.mocked(runTransaction).mock.calls[0]?.[1] as GoalsUpdater;
+  }
+
+  it("keeps the goal, deleted and closed as of today", async () => {
+    const updater = await deleteTrip();
+    expect(updater(stored)?.["trip"]).toMatchObject({
+      closedAt: todayCalendarDay(),
+      deletedAt: todayCalendarDay(),
+    });
+  });
+
+  it("keeps the day a closed goal closed", async () => {
+    const updater = await deleteTrip();
+    expect(
+      updater({ trip: { ...stored.trip, closedAt: "2026-01-02" } })?.["trip"]?.[
+        "closedAt"
+      ],
+    ).toBe("2026-01-02");
+  });
+
+  it("closes up the open goals' priorities", async () => {
+    const updater = await deleteTrip();
+    expect(updater(stored)?.["buffer"]?.["priority"]).toBe(1);
   });
 });
