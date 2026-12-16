@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
+import {
+  makeClosedMonth,
+  makeReconciliation,
+} from "@/lib/reconciliation/fixtures";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import {
   getReconciliation,
   patchReconciliation,
@@ -31,6 +35,12 @@ describe("getReconciliation", () => {
 
   it("returns the inputs with their update time as a date", async () => {
     const reconciliation = makeReconciliation();
+    fetchMock.mockResolvedValue(jsonResponse({ outcome: {}, reconciliation }));
+    expect(await getReconciliation("2026-11")).toEqual(reconciliation);
+  });
+
+  it("returns a closed month with its close time as a date", async () => {
+    const reconciliation = makeReconciliation({ closed: makeClosedMonth() });
     fetchMock.mockResolvedValue(jsonResponse({ outcome: {}, reconciliation }));
     expect(await getReconciliation("2026-11")).toEqual(reconciliation);
   });
@@ -75,5 +85,12 @@ describe("patchReconciliation", () => {
   it("throws on a failed response", async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 400));
     await expect(patchReconciliation("2026-10", {})).rejects.toThrow("400");
+  });
+
+  it("throws MonthClosedError for a closed month", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ error: "closed" }, 409));
+    await expect(patchReconciliation("2026-10", {})).rejects.toBeInstanceOf(
+      MonthClosedError,
+    );
   });
 });

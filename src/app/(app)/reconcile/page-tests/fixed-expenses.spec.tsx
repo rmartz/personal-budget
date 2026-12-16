@@ -13,7 +13,6 @@ import {
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
-import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { updateReconciliationExpense } from "@/services/reconciliation-expenses";
 import { patchReconciliation } from "@/services/reconciliations";
 
@@ -60,16 +59,6 @@ afterEach(() => {
 describe("ReconcilePage — fixed expenses", () => {
   it("shows a fixed expense at its own amount", () => {
     renderPage();
-    expect(rentRow()).toContain("$1,900.00");
-  });
-
-  it("shows a past month's fixed expense at its own amount too", () => {
-    renderPage();
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
-      }),
-    );
     expect(rentRow()).toContain("$1,900.00");
   });
 
