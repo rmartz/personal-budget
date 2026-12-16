@@ -1,13 +1,18 @@
+import { getDatabase, ref, runTransaction } from "firebase/database";
+
 import { todayCalendarDay } from "@/lib/calendar-day";
+import { getClientApp } from "@/lib/firebase/client";
 import type {
   BudgetLedgerSavingsGoal,
   SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
+import { canSwitchGoalKind, closeGoalAmong } from "@/lib/goal-closing";
+import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
-  canSwitchGoalKind,
-  closeGoalAmong,
-  reopenGoalAmong,
-} from "@/lib/goal-closing";
+  type CancelledPurchase,
+  type GoalReopenResult,
+  reopenGoalCancellingPurchase,
+} from "@/lib/goal-reopen";
 import { changeLedgerGoals } from "@/services/savings-goals";
 
 /**
@@ -28,19 +33,41 @@ export async function closeGoal(
 }
 
 /**
- * Reopens a closed goal: it fills again from today (see `reopenGoalAmong`). Refused for a goal
- * that has reopened or gone meanwhile.
+ * Reopens a closed goal: it fills again from today. A single-purchase goal's
+ * purchase is cancelled with it, its expense removed from the ledger, all in
+ * one transaction over the user's data (`reopenGoalCancellingPurchase`).
+ * Refused for a goal that has reopened or gone meanwhile.
+ *
+ * @returns The cancelled purchase's details, to record it again, if any.
  */
 export async function reopenGoal(
   uid: string,
   goal: BudgetLedgerSavingsGoal,
-): Promise<void> {
-  const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-    reopenGoalAmong(goals, goal.id, todayCalendarDay()),
+): Promise<CancelledPurchase | undefined> {
+  const reopenedAt = todayCalendarDay();
+  let outcome: GoalReopenResult | undefined;
+  const result = await runTransaction(
+    ref(getDatabase(getClientApp()), `users/${uid}`),
+    (current: StoredUserData | null) => {
+      // A null may only mean nothing is cached yet: write it back so
+      // Firebase retries with what is stored.
+      if (current === null) return current;
+      outcome = reopenGoalCancellingPurchase(current, {
+        ledgerId: goal.ledgerId,
+        goalId: goal.id,
+        reopenedAt,
+      });
+      return outcome.ok ? outcome.data : undefined;
+    },
+    // Not applied locally: a first pass on an empty cache would briefly show
+    // the user's data as gone, unmounting the page and the purchase it hands
+    // back to refill the form.
+    { applyLocally: false },
   );
-  if (!saved) {
+  if (!result.committed || outcome?.ok !== true) {
     throw new Error(`Savings goal ${goal.id} is no longer closed`);
   }
+  return outcome.cancelled;
 }
 
 /**
