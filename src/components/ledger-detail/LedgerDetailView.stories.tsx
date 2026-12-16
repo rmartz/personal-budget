@@ -152,17 +152,51 @@ export const Loading: Story = {
   },
 };
 
-export const Mobile: Story = {
-  parameters: {
-    viewport: { defaultViewport: "mobile1" },
-  },
-};
-
 /** On main the two columns widened the page at tablet widths (#802). */
 async function expectPageWithinViewport(canvasElement: HTMLElement) {
   const page = canvasElement.ownerDocument.documentElement;
   await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
 }
+
+/**
+ * The goals table is wider than its 360px column. It scrolls inside its card,
+ * so scrolled to the end, the last goal action is inside the card (#798).
+ */
+async function expectGoalActionsReachable(canvasElement: HTMLElement) {
+  // The transaction table comes first, then the goals table.
+  const goalsTable = canvasElement.querySelectorAll("table")[1];
+  const scroller = goalsTable.parentElement;
+  const lastAction = goalsTable.querySelector("tbody tr td:last-child");
+  if (scroller === null || lastAction === null) {
+    throw new Error("Expected a goals table with an actions column");
+  }
+  // A card that hides its overflow can be scrolled from script but not by the user.
+  await expect(getComputedStyle(scroller).overflowX).toBe("auto");
+  scroller.scrollLeft = scroller.scrollWidth;
+  await expect(lastAction.getBoundingClientRect().right).toBeLessThanOrEqual(
+    scroller.getBoundingClientRect().right + 1,
+  );
+}
+
+/** At phone width both tables scroll inside their cards (#798). */
+export const Mobile: Story = {
+  globals: { viewport: { value: "phone375" } },
+  parameters: {
+    viewport: {
+      options: {
+        phone375: {
+          name: "Phone (375px)",
+          styles: { height: "812px", width: "375px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
+    await expectGoalActionsReachable(canvasElement);
+  },
+};
 
 /** Below 1024px the goals stack under the transactions, so both tables get the full width. */
 export const Tablet: Story = {
@@ -216,5 +250,26 @@ export const SmallDesktop: Story = {
   },
   play: async ({ canvasElement }) => {
     await expectPageWithinViewport(canvasElement);
+    await expectGoalActionsReachable(canvasElement);
+  },
+};
+
+/** At 1280px the goals column is still 360px, narrower than its table. */
+export const Desktop: Story = {
+  globals: { viewport: { value: "desktop1280" } },
+  parameters: {
+    viewport: {
+      options: {
+        desktop1280: {
+          name: "Desktop (1280px)",
+          styles: { height: "800px", width: "1280px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
+    await expectGoalActionsReachable(canvasElement);
   },
 };

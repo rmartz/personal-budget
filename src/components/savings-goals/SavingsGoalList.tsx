@@ -36,8 +36,11 @@ export function SavingsGoalListView({
           {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
         </p>
       ) : (
+        // On the ledger page the goals sit in a 360px column, narrower than
+        // the table, so it scrolls inside its card like the transactions do.
         <Card className="overflow-hidden">
-          <table className="w-full">
+          <div className="relative overflow-x-auto">
+            <table className="w-full">
             <thead>
               <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 <th className="px-4 py-3 text-center">
@@ -83,7 +86,8 @@ export function SavingsGoalListView({
                 );
               })}
             </tbody>
-          </table>
+            </table>
+          </div>
         </Card>
       )}
     </div>
