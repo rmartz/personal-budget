@@ -46,7 +46,7 @@ describe("useUpdateSavingsGoal", () => {
       );
     });
 
-    it("rejects when the goal was deleted or moved meanwhile", async () => {
+    it("rejects when editSavingsGoal rejects", async () => {
       mockEditSavingsGoal.mockRejectedValue(
         new Error("Savings goal goal-1 no longer exists"),
       );

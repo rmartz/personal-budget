@@ -75,7 +75,7 @@ describe("editSavingsGoal", () => {
     });
   });
 
-  it("writes nothing for a goal deleted or moved before an in-place edit", async () => {
+  it("writes nothing for a goal no longer stored before an in-place edit", async () => {
     const written = storeGoals({
       roof: { name: "Roof", targetAmount: 9000, priority: 1 },
     });

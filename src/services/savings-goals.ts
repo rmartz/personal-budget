@@ -63,7 +63,7 @@ export async function createSavingsGoal(
  * Changes a goal's name, target or priority. A new target or priority applies
  * from today on (see `changeLedgerGoals`). Refused for a goal deleted or moved
  * away meanwhile: a deleted goal is kept, hidden, for its ledger's history,
- * and must not take edits made before it went.
+ * and takes no edits once deleted.
  */
 export async function updateSavingsGoal(
   uid: string,
