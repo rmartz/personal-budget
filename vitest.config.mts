@@ -11,13 +11,15 @@ import path from "path";
 // prop defaults, silently skipping those components (react/react#37406).
 const reactCompiler = babel({ presets: [reactCompilerPreset()] });
 
-// The headless projects run in `vmThreads`: each worker thread sets up its
+// The headless projects run in `vmForks`: each worker process sets up its
 // environment (happy-dom) once and runs every file in a fresh VM context, so
 // module state and `vi.mock` calls stay isolated per file. The default `forks`
 // pool spawns a process and builds happy-dom again for every file, which cost
 // over a minute of CI time (#785). `isolate: false` was faster too but let
-// module mocks leak between files, failing dozens of tests.
-const headlessPool = "vmThreads";
+// module mocks leak between files, failing dozens of tests. `vmThreads` is as
+// fast, but setting `process.env.TZ` has no effect in a worker thread, so the
+// timezone specs would silently test only the machine's own timezone.
+const headlessPool = "vmForks";
 
 export default defineConfig({
   test: {
