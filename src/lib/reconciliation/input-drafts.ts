@@ -20,8 +20,8 @@ export type Draft = DraftState & {
 /** The edits of each month, keyed by `YYYY-MM`, then by field. */
 export type MonthDrafts = Record<string, Record<InputFieldKey, Draft>>;
 
-/** How the month's edits stand, for its one status line. */
-export type SaveStatus = "failed" | "idle" | "saved" | "saving";
+/** How the month's edits stand, for its status announcement. */
+export type SaveStatus = "idle" | "saved" | "saving";
 
 export type SendPatch = (
   month: string,

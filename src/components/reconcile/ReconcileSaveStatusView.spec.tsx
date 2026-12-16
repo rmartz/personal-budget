@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   ReconcileSaveStatusView,
@@ -11,41 +11,26 @@ import { dateTimeFormatter } from "@/lib/dates";
 afterEach(cleanup);
 
 function renderStatus(props: Partial<ReconcileSaveStatusViewProps> = {}) {
-  const onRetry = vi.fn();
-  render(
-    <ReconcileSaveStatusView onRetry={onRetry} status="idle" {...props} />,
-  );
-  return onRetry;
+  render(<ReconcileSaveStatusView status="idle" {...props} />);
 }
 
 describe("ReconcileSaveStatusView", () => {
   it.each([
     ["saving", COPY.saving],
     ["saved", COPY.saved],
-  ] as const)("says when it is %s", (status, text) => {
+  ] as const)("announces when it is %s", (status, text) => {
     renderStatus({ status });
     expect(screen.getByRole("status").textContent).toBe(text);
   });
 
-  it("says nothing about saving before anything is edited", () => {
+  it("announces nothing before anything is edited", () => {
     renderStatus();
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
-  it("says when a save failed", () => {
-    renderStatus({ status: "failed" });
-    expect(screen.getByRole("alert").textContent).toContain(COPY.saveFailed);
-  });
-
-  it("retries a failed save", () => {
-    const onRetry = renderStatus({ status: "failed" });
-    fireEvent.click(screen.getByRole("button", { name: COPY.retry }));
-    expect(onRetry).toHaveBeenCalledOnce();
-  });
-
-  it("offers no retry while nothing failed", () => {
+  it("keeps the announcement for screen readers only", () => {
     renderStatus({ status: "saved" });
-    expect(screen.queryByRole("button", { name: COPY.retry })).toBeNull();
+    expect(screen.getByRole("status").className).toContain("sr-only");
   });
 
   it("says when the inputs were last updated", () => {

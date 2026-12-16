@@ -83,7 +83,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       onMonthChange={() => undefined}
       outcome={incomplete}
       posture={Posture.Balanced}
-      saveStatus={{ onRetry: () => undefined, status: "idle" }}
+      saveStatus={{ status: "idle" }}
       {...props}
     />,
   );
@@ -131,7 +131,7 @@ describe("ReconcileView", () => {
   });
 
   it("shows how the month's inputs are saving", () => {
-    renderView({ saveStatus: { onRetry: () => undefined, status: "saving" } });
+    renderView({ saveStatus: { status: "saving" } });
     expect(
       screen.getByText(RECONCILE_SAVE_STATUS_VIEW_COPY.saving),
     ).toBeDefined();

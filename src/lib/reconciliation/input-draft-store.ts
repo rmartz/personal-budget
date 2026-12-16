@@ -81,9 +81,10 @@ export class InputDraftStore {
     }
   }
 
-  /** Sends every month's failed edits again. */
-  retry(): void {
+  /** Sends the failed edits of `month`, or of every month, again. */
+  retry(only?: string): void {
     for (const [month, drafts] of Object.entries(this.snapshot.drafts)) {
+      if (only !== undefined && month !== only) continue;
       if (!Object.values(drafts).some((d) => d.status === "failed")) continue;
       this.setDrafts(
         month,

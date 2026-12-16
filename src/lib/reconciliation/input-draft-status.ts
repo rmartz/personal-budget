@@ -9,22 +9,39 @@ import type {
 } from "@/lib/reconciliation/input-fields";
 
 /**
- * The month's status line: a failure in any month first, since a month left
- * behind has no other place to show one, then a save under way.
+ * What the month's status announces: a save under way, else that its edits
+ * are saved. A failure is left to its toast (`saveFailures`), so it is not
+ * announced twice.
  */
 export function saveStatus(
   snapshot: InputDraftSnapshot,
   month: string,
 ): SaveStatus {
-  const failed = Object.values(snapshot.drafts).some((drafts) =>
-    Object.values(drafts).some((d) => d.status === "failed"),
-  );
-  if (failed) return "failed";
   const drafts = Object.values(snapshot.drafts[month] ?? {});
   if (drafts.some((d) => d.status === "pending" || d.status === "saving")) {
     return "saving";
   }
+  if (drafts.some((d) => d.status === "failed")) return "idle";
   return snapshot.savedMonths.has(month) ? "saved" : "idle";
+}
+
+/**
+ * Each month with edits that couldn't be stored, the month shown or not, with
+ * those edits' numbers: a new failure changes them, so it shows again.
+ */
+export function saveFailures(
+  snapshot: InputDraftSnapshot,
+): Record<string, number[]> {
+  return Object.fromEntries(
+    Object.entries(snapshot.drafts)
+      .map(([month, drafts]): [string, number[]] => [
+        month,
+        Object.values(drafts)
+          .filter((d) => d.status === "failed")
+          .map((d) => d.edit),
+      ])
+      .filter(([, edits]) => edits.length > 0),
+  );
 }
 
 /**

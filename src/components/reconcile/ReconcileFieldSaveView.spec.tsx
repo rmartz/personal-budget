@@ -41,7 +41,7 @@ describe("ReconcileFieldSaveView", () => {
     expect(mark().childElementCount).toBe(0);
   });
 
-  it("is not a live region, so the status line makes the one announcement", () => {
+  it("is not a live region, so the status makes the one announcement", () => {
     render(
       <ReconcileFieldSaveView id={ID} save={{ edit: 1, state: "saved" }} />,
     );

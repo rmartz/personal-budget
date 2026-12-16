@@ -15,8 +15,8 @@ export interface ReconcileFieldSaveViewProps {
 /**
  * The mark beside one input: a spinner while its edit saves, "Saved" for a
  * moment once stored, or an error mark if it couldn't be. It keeps its width
- * when empty, so the input never shifts. The status line under Inputs makes
- * the one announcement, so this is not a live region.
+ * when empty, so the input never shifts. It is not a live region: the status
+ * under Inputs announces a save, and a failure's toast announces that.
  */
 export function ReconcileFieldSaveView({
   id,

@@ -6,6 +6,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ROOT_LAYOUT_COPY } from "@/app/layout.copy";
 import { Providers } from "@/app/providers";
 import { NumberInputScrollGuard } from "@/components/app-shell";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
       <body className="flex min-h-full flex-col">
         <NumberInputScrollGuard />
         <Providers>{children}</Providers>
+        <Toaster />
       </body>
     </html>
   );

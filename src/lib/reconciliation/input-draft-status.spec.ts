@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   draftValues,
   fieldSaves,
+  saveFailures,
   saveStatus,
 } from "@/lib/reconciliation/input-draft-status";
 import type {
@@ -104,21 +105,37 @@ describe("saveStatus", () => {
     expect(saveStatus(makeSnapshot({}, [EARLIER]), MONTH)).toBe("idle");
   });
 
-  it("is failed over a save under way", () => {
+  it("is idle, not saved, while an edit of the month couldn't be stored", () => {
+    const snapshot = makeSnapshot(
+      { [MONTH]: { [CHECKING]: makeDraft(1500, { status: "failed" }) } },
+      [MONTH],
+    );
+    expect(saveStatus(snapshot, MONTH)).toBe("idle");
+  });
+
+  it("is saving while another edit is sent despite a failed one", () => {
     const snapshot = makeSnapshot({
       [MONTH]: {
         [CHECKING]: makeDraft(1500, { status: "failed" }),
         [SAVINGS]: makeDraft(1500, { status: "saving" }),
       },
     });
-    expect(saveStatus(snapshot, MONTH)).toBe("failed");
+    expect(saveStatus(snapshot, MONTH)).toBe("saving");
   });
+});
 
-  it("is failed while another month's edit couldn't be stored", () => {
+describe("saveFailures", () => {
+  it("gives each month's failed edits, the month shown or not", () => {
     const snapshot = makeSnapshot({
       [EARLIER]: { [CHECKING]: makeDraft(1500, { status: "failed" }) },
+      [MONTH]: { [SAVINGS]: makeDraft(1500, { status: "saving" }) },
     });
-    expect(saveStatus(snapshot, MONTH)).toBe("failed");
+    expect(saveFailures(snapshot)).toEqual({ [EARLIER]: [1] });
+  });
+
+  it("is empty with no failed edits", () => {
+    const snapshot = makeSnapshot({ [MONTH]: { [CHECKING]: makeDraft(1500) } });
+    expect(saveFailures(snapshot)).toEqual({});
   });
 });
 

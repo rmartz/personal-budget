@@ -82,7 +82,6 @@ export default function ReconcilePage() {
         posture={reconciliation.posture}
         refreshFailed={reconciliation.cardsRefreshFailed}
         saveStatus={{
-          onRetry: inputs.retry,
           status: inputs.saveStatus,
           updatedAt: inputs.updatedAt,
         }}

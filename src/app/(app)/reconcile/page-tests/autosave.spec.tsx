@@ -164,45 +164,11 @@ describe("ReconcilePage — saving as values are entered", () => {
     enterChecking("5200");
     fireEvent.blur(checkingInput());
     expect(
-      // The status line, not the mark beside the input, which also says it.
+      // The status announcement, not the mark beside the input, which also says it.
       await screen.findByText(RECONCILE_SAVE_STATUS_VIEW_COPY.saved, {
         selector: "[role=status]",
       }),
     ).toBeDefined();
-  });
-
-  it("offers a retry when a save fails", async () => {
-    vi.mocked(patchReconciliation).mockRejectedValue(new Error("offline"));
-    renderPage();
-    enterChecking("5200");
-    fireEvent.blur(checkingInput());
-    expect((await screen.findByRole("alert")).textContent).toContain(
-      RECONCILE_SAVE_STATUS_VIEW_COPY.saveFailed,
-    );
-  });
-
-  it("sends a failed value again on retry", async () => {
-    vi.mocked(patchReconciliation).mockRejectedValueOnce(new Error("offline"));
-    renderPage();
-    enterChecking("5200");
-    fireEvent.blur(checkingInput());
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: RECONCILE_SAVE_STATUS_VIEW_COPY.retry,
-      }),
-    );
-    expect(vi.mocked(patchReconciliation).mock.calls[1]?.[1]).toEqual({
-      accountBalances: { a1: 5200 },
-    });
-  });
-
-  it("keeps a value that failed to save in its input", async () => {
-    vi.mocked(patchReconciliation).mockRejectedValue(new Error("offline"));
-    renderPage();
-    enterChecking("5200");
-    fireEvent.blur(checkingInput());
-    await screen.findByRole("alert");
-    expect(checkingInput().value).toBe("5200");
   });
 
   it("saves a waiting value before changing month", () => {

@@ -82,7 +82,7 @@ export const MissingInputs: Story = {
       result: undefined,
     },
     posture: Posture.Balanced,
-    saveStatus: { onRetry: () => undefined, status: "saving" },
+    saveStatus: { status: "saving" },
   },
 };
 
@@ -135,7 +135,6 @@ export const Complete: Story = {
       },
     },
     saveStatus: {
-      onRetry: () => undefined,
       status: "saved",
       updatedAt: new Date("2026-05-31T18:00:00.000Z"),
     },
@@ -147,8 +146,7 @@ export const SaveFailed: Story = {
     ...Complete.args,
     fieldSaves: { "expenseAmounts/rent": { edit: 2, state: "failed" } },
     saveStatus: {
-      onRetry: () => undefined,
-      status: "failed",
+      status: "idle",
       updatedAt: new Date("2026-05-31T18:00:00.000Z"),
     },
   },

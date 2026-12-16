@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   draftValues,
+  saveFailures,
   saveStatus,
 } from "@/lib/reconciliation/input-draft-status";
 import {
@@ -215,7 +216,7 @@ describe("InputDraftStore — failures", () => {
     store.edit(MONTH, CHECKING, 1500);
     store.flush(MONTH);
     await flushPromises();
-    expect(saveStatus(store.getSnapshot(), MONTH)).toBe("failed");
+    expect(saveFailures(store.getSnapshot())).toEqual({ [MONTH]: [1] });
   });
 
   it("sends a failed edit again on retry", async () => {
@@ -246,6 +247,23 @@ describe("InputDraftStore — failures", () => {
       { accountBalances: { checking: 1500 } },
       { keepalive: false },
     );
+  });
+
+  it("retries only the month named", async () => {
+    const send = vi
+      .fn<SendPatch>()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(storedAt);
+    const store = new InputDraftStore(send);
+    store.edit("2026-11", CHECKING, 1);
+    store.edit(MONTH, CHECKING, 2);
+    store.flush();
+    await flushPromises();
+    store.retry("2026-11");
+    expect(send.mock.calls.slice(2).map(([month]) => month)).toEqual([
+      "2026-11",
+    ]);
   });
 
   it("sends an edit being sent again as the page goes away", () => {

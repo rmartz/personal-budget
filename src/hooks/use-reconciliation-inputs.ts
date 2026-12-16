@@ -1,13 +1,21 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
+import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   draftValues,
   fieldSaves,
+  saveFailures,
   saveStatus,
 } from "@/lib/reconciliation/input-draft-status";
 import { InputDraftStore } from "@/lib/reconciliation/input-draft-store";
@@ -53,6 +61,15 @@ export function useReconciliationInputs(uid: string, month: string) {
     store.settle(month, updatedAt);
   }, [month, snapshot, store, updatedAt]);
 
+  const failures = useMemo(() => saveFailures(snapshot), [snapshot]);
+  const retryMonth = useCallback(
+    (m: string) => {
+      store.retry(m);
+    },
+    [store],
+  );
+  useSaveFailureToasts(failures, retryMonth);
+
   // Send what is waiting as the page goes away, in a request that outlives it.
   useEffect(() => {
     const onPageHide = () => {
@@ -85,10 +102,6 @@ export function useReconciliationInputs(uid: string, month: string) {
     /** Sends every month's waiting edits now, before changing month. */
     flushAll: () => {
       store.flush();
-    },
-    /** Sends every month's failed edits again. */
-    retry: () => {
-      store.retry();
     },
     saveStatus: saveStatus(snapshot, month),
     setAlreadyInvested: (amount: number | undefined) => {
