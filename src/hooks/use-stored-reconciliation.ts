@@ -7,8 +7,8 @@ import {
 } from "@/lib/firebase/schema/reconciliations";
 import { getReconciliation } from "@/services/reconciliations";
 
-// A malformed record reads as blank, as it does on the server, so entering
-// values writes over it field by field.
+// A malformed record reads as blank, as it does on the server, rather than
+// locking the month behind an error.
 function parseStored(month: string, data: unknown): Reconciliation | null {
   if (data === null) return null;
   try {

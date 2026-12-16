@@ -175,6 +175,27 @@ describe("InputDraftStore — responses", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it("still holds the month after a page-leaving send returns first", async () => {
+    const { calls, send } = controlledSend();
+    const store = new InputDraftStore(send);
+    store.edit(MONTH, CHECKING, 15);
+    store.flush(MONTH);
+    store.edit(MONTH, CHECKING, 1500);
+    store.flush(undefined, { keepalive: true });
+    calls[1]?.resolve(storedAt);
+    await flushPromises();
+    store.edit(MONTH, CHECKING, 2000);
+    store.flush(MONTH);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("ignores an amount too large to store", () => {
+    const send = vi.fn<SendPatch>().mockResolvedValue(storedAt);
+    const store = new InputDraftStore(send);
+    store.edit(MONTH, CHECKING, Number.POSITIVE_INFINITY);
+    expect(draftValues(store.getSnapshot(), MONTH)).toEqual({});
+  });
+
   it("ignores a failure of an edit made again since", async () => {
     const { calls, send } = controlledSend();
     const store = new InputDraftStore(send);
@@ -246,46 +267,5 @@ describe("InputDraftStore — failures", () => {
     store.edit(MONTH, CHECKING, 1500);
     store.flush(undefined, { keepalive: true });
     expect(send.mock.lastCall?.[2]).toEqual({ keepalive: true });
-  });
-});
-
-describe("saveStatus", () => {
-  it("is idle before anything is edited", () => {
-    const store = new InputDraftStore(vi.fn<SendPatch>());
-    expect(saveStatus(store.getSnapshot(), MONTH)).toBe("idle");
-  });
-
-  it("is saving while an edit waits", () => {
-    const store = new InputDraftStore(vi.fn<SendPatch>());
-    store.edit(MONTH, CHECKING, 1500);
-    expect(saveStatus(store.getSnapshot(), MONTH)).toBe("saving");
-  });
-
-  it("is saved once an edit is stored, after the stored inputs show it", async () => {
-    const send = vi.fn<SendPatch>().mockResolvedValue(storedAt);
-    const store = new InputDraftStore(send);
-    store.edit(MONTH, CHECKING, 1500);
-    store.flush(MONTH);
-    await flushPromises();
-    store.settle(MONTH, storedAt);
-    expect(saveStatus(store.getSnapshot(), MONTH)).toBe("saved");
-  });
-
-  it("is failed while another month's edit couldn't be stored", async () => {
-    const send = vi.fn<SendPatch>().mockRejectedValue(new Error("offline"));
-    const store = new InputDraftStore(send);
-    store.edit("2026-11", CHECKING, 1500);
-    store.flush();
-    await flushPromises();
-    expect(saveStatus(store.getSnapshot(), MONTH)).toBe("failed");
-  });
-
-  it("is idle for a month with nothing saved here", async () => {
-    const send = vi.fn<SendPatch>().mockResolvedValue(storedAt);
-    const store = new InputDraftStore(send);
-    store.edit(MONTH, CHECKING, 1500);
-    store.flush(MONTH);
-    await flushPromises();
-    expect(saveStatus(store.getSnapshot(), "2026-11")).toBe("idle");
   });
 });

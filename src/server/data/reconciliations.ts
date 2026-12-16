@@ -55,7 +55,8 @@ export async function listHoldingSnapshots(
 }
 
 // A malformed record reads as blank rather than locking the month behind an
-// error; entering values then writes over it field by field.
+// error. It stays blank until the record is cleared: writing single fields
+// doesn't repair it.
 function storedReconciliation(
   month: string,
   data: unknown,

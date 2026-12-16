@@ -227,4 +227,20 @@ describe("ReconcilePage — saving as values are entered", () => {
       { keepalive: true },
     );
   });
+
+  it("sends a failed value again on leaving the page", async () => {
+    vi.useFakeTimers();
+    vi.mocked(patchReconciliation).mockRejectedValueOnce(new Error("offline"));
+    renderPage();
+    enterChecking("5200");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS);
+    });
+    cleanup();
+    expect(patchReconciliation).toHaveBeenLastCalledWith(
+      month,
+      { accountBalances: { a1: 5200 } },
+      { keepalive: true },
+    );
+  });
 });

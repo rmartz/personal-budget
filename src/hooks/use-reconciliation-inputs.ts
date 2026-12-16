@@ -60,7 +60,8 @@ export function useReconciliationInputs(uid: string, month: string) {
     window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener("pagehide", onPageHide);
-      store.flush();
+      // Leaving the page is the last chance for failed edits too.
+      store.flush(undefined, { keepalive: true });
       store.dispose();
     };
   }, [store]);

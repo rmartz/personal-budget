@@ -78,6 +78,8 @@ export class InputDraftStore {
 
   /** Records an edit of one field and sends it once typing pauses. */
   edit(month: string, key: InputFieldKey, value: number | undefined): void {
+    // An amount too large to store would be sent as `null` and clear the field.
+    if (value !== undefined && !Number.isFinite(value)) return;
     this.edits += 1;
     this.setDrafts(month, {
       ...this.snapshot.drafts[month],
@@ -143,7 +145,9 @@ export class InputDraftStore {
 
   // A page going away can't wait for the request out, so `keepalive` sends at
   // once, failed edits too as it is their last chance; otherwise the edits
-  // wait for the request out to return.
+  // wait for the request out to return. That one case can still land out of
+  // order (a field edited again and the page closed before its last save
+  // returns), which is accepted as rare.
   private sendWaiting(month: string, keepalive: boolean): void {
     if (this.sending.has(month) && !keepalive) return;
     const drafts = this.snapshot.drafts[month] ?? {};
@@ -157,7 +161,8 @@ export class InputDraftStore {
       waiting.map(([key, draft]) => [key, draft.value]),
     );
     this.update(month, sent, { status: "saving" });
-    this.sending.add(month);
+    // A page-leaving send is never waited on, so it doesn't hold the month.
+    if (!keepalive) this.sending.add(month);
     void this.deliver(month, values, sent, keepalive);
   }
 
@@ -178,6 +183,7 @@ export class InputDraftStore {
     } catch {
       this.update(month, sent, { status: "failed" });
     }
+    if (keepalive) return;
     this.sending.delete(month);
     // Send what was edited meanwhile, unless typing is still going on.
     if (!this.timers.has(month)) this.sendWaiting(month, false);
