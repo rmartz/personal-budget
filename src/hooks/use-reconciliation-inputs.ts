@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+
+import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
+import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import {
+  draftValues,
+  InputDraftStore,
+  saveStatus,
+} from "@/lib/reconciliation/input-draft-store";
+import {
+  ALREADY_INVESTED_KEY,
+  type AmountGroup,
+  amountKey,
+  type CardBalanceField,
+  cardBalanceKey,
+  shownInputs,
+} from "@/lib/reconciliation/input-fields";
+import { patchReconciliation } from "@/services/reconciliations";
+
+const CARD_FIELDS: CardBalanceField[] = ["statementBalance", "totalBalance"];
+
+/**
+ * The month's inputs on /reconcile. Each edit shows at once and is saved on its
+ * own after typing pauses, on `flush` (blur, month change) and when the page is
+ * hidden. The stored inputs update live, so a value entered elsewhere shows
+ * here unless this page has an edit of the same field still unsaved.
+ */
+export function useReconciliationInputs(uid: string, month: string) {
+  const stored = useStoredReconciliation(uid, month);
+  const [store] = useState(
+    () =>
+      new InputDraftStore((m, patch, options) =>
+        patchReconciliation(m, patch, options),
+      ),
+  );
+  const snapshot = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getSnapshot,
+  );
+  const storedInputs = stored.data ?? undefined;
+  const updatedAt = storedInputs?.updatedAt;
+
+  useEffect(() => {
+    store.settle(month, updatedAt);
+  }, [month, snapshot, store, updatedAt]);
+
+  // Send what is waiting as the page goes away, in a request that outlives it.
+  useEffect(() => {
+    const onPageHide = () => {
+      store.flush(undefined, { keepalive: true });
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      store.flush();
+      store.dispose();
+    };
+  }, [store]);
+
+  const shown = useMemo(
+    () => shownInputs(storedInputs, draftValues(snapshot, month)),
+    [month, snapshot, storedInputs],
+  );
+
+  return {
+    error: stored.error,
+    /** The month's inputs have loaded, or it has none. */
+    isLoaded: stored.data !== undefined,
+    /** Sends this month's waiting edits now. */
+    flush: () => {
+      store.flush(month);
+    },
+    /** Sends every month's waiting edits now, before changing month. */
+    flushAll: () => {
+      store.flush();
+    },
+    retry: () => {
+      store.retry(month);
+    },
+    saveStatus: saveStatus(snapshot, month),
+    setAlreadyInvested: (amount: number | undefined) => {
+      store.edit(month, ALREADY_INVESTED_KEY, amount);
+    },
+    setAmount: (group: AmountGroup, id: string, amount: number | undefined) => {
+      store.edit(month, amountKey(group, id), amount);
+    },
+    /** Saves only the balance that changed, so the other is left as stored. */
+    setCardBalances: (cardId: string, balances: CardBalances) => {
+      for (const field of CARD_FIELDS) {
+        if (balances[field] !== shown.cardBalances[cardId]?.[field]) {
+          store.edit(month, cardBalanceKey(cardId, field), balances[field]);
+        }
+      }
+    },
+    shown,
+    updatedAt,
+  };
+}

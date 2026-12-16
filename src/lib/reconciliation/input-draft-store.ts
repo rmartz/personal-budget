@@ -1,0 +1,239 @@
+import {
+  type InputFieldKey,
+  type InputValues,
+  toPatch,
+} from "@/lib/reconciliation/input-fields";
+import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
+
+/**
+ * Where an edit is: waiting to be sent, being sent, refused or lost, or
+ * stored at `storedAt` but not yet seen in the month's stored inputs.
+ */
+export type DraftState =
+  | { status: "failed" }
+  | { status: "pending" }
+  | { status: "saving" }
+  | { status: "stored"; storedAt: Date };
+
+export type Draft = DraftState & {
+  /** Which edit of the field this is; a response for an older one is ignored. */
+  edit: number;
+  value: number | undefined;
+};
+
+/** The edits of each month, keyed by `YYYY-MM`, then by field. */
+export type MonthDrafts = Record<string, Record<InputFieldKey, Draft>>;
+
+/** How the month's edits stand, for its one status line. */
+export type SaveStatus = "failed" | "idle" | "saved" | "saving";
+
+export type SendPatch = (
+  month: string,
+  patch: ReconciliationPatch,
+  options: { keepalive: boolean },
+) => Promise<Date>;
+
+export interface InputDraftSnapshot {
+  drafts: MonthDrafts;
+  /** Months with an edit stored since the page opened. */
+  savedMonths: ReadonlySet<string>;
+}
+
+/** How long typing must pause before the month's edits are sent. */
+export const SAVE_DEBOUNCE_MS = 800;
+
+/**
+ * The edits made on /reconcile that the month's stored inputs don't show yet.
+ * Each edit is held as a draft over the stored value and sent after typing
+ * pauses, or at once on `flush` (blur, month change, page hide). One request
+ * carries every waiting field of a month. A draft stays shown until the stored
+ * inputs catch up with it (`settle`), so nothing flickers back to the old
+ * value, and a newer edit of the same field always wins over a late response.
+ */
+export class InputDraftStore {
+  private snapshot: InputDraftSnapshot = {
+    drafts: {},
+    savedMonths: new Set(),
+  };
+  private readonly listeners = new Set<() => void>();
+  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private edits = 0;
+
+  constructor(
+    private readonly send: SendPatch,
+    private readonly debounceMs = SAVE_DEBOUNCE_MS,
+  ) {}
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  getSnapshot = (): InputDraftSnapshot => this.snapshot;
+
+  /** Records an edit of one field and sends it once typing pauses. */
+  edit(month: string, key: InputFieldKey, value: number | undefined): void {
+    this.edits += 1;
+    this.setDrafts(month, {
+      ...this.snapshot.drafts[month],
+      [key]: { edit: this.edits, status: "pending", value },
+    });
+    this.clearTimer(month);
+    this.timers.set(
+      month,
+      setTimeout(() => {
+        this.flush(month);
+      }, this.debounceMs),
+    );
+  }
+
+  /** Sends the waiting edits of `month`, or of every month, now. */
+  flush(month?: string, { keepalive = false } = {}): void {
+    const months =
+      month === undefined ? Object.keys(this.snapshot.drafts) : [month];
+    for (const m of months) {
+      this.clearTimer(m);
+      this.sendWaiting(m, keepalive);
+    }
+  }
+
+  /** Sends the month's failed edits again. */
+  retry(month: string): void {
+    const drafts = this.snapshot.drafts[month] ?? {};
+    this.setDrafts(
+      month,
+      mapDrafts(drafts, (draft) =>
+        draft.status === "failed" ? { ...draft, status: "pending" } : draft,
+      ),
+    );
+    this.flush(month);
+  }
+
+  /**
+   * Drops the month's stored drafts that the stored inputs, last written at
+   * `updatedAt`, now show.
+   */
+  settle(month: string, updatedAt: Date | undefined): void {
+    const drafts = this.snapshot.drafts[month];
+    if (drafts === undefined || updatedAt === undefined) return;
+    const kept = Object.fromEntries(
+      Object.entries(drafts).filter(
+        ([, draft]) =>
+          draft.status !== "stored" ||
+          draft.storedAt.getTime() > updatedAt.getTime(),
+      ),
+    );
+    if (Object.keys(kept).length < Object.keys(drafts).length) {
+      this.setDrafts(month, kept);
+    }
+  }
+
+  /** Stops waiting timers; waiting edits stay unsent. */
+  dispose(): void {
+    for (const timer of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
+  }
+
+  private sendWaiting(month: string, keepalive: boolean): void {
+    const drafts = this.snapshot.drafts[month] ?? {};
+    const waiting = Object.entries(drafts).filter(
+      ([, draft]) => draft.status === "pending",
+    );
+    if (waiting.length === 0) return;
+    const sent = new Map(waiting.map(([key, draft]) => [key, draft.edit]));
+    const values: InputValues = Object.fromEntries(
+      waiting.map(([key, draft]) => [key, draft.value]),
+    );
+    this.update(month, sent, { status: "saving" });
+    void this.deliver(month, values, sent, keepalive);
+  }
+
+  private async deliver(
+    month: string,
+    values: InputValues,
+    sent: Map<InputFieldKey, number>,
+    keepalive: boolean,
+  ): Promise<void> {
+    try {
+      const storedAt = await this.send(month, toPatch(values), { keepalive });
+      this.update(month, sent, { status: "stored", storedAt });
+      this.snapshot = {
+        ...this.snapshot,
+        savedMonths: new Set([...this.snapshot.savedMonths, month]),
+      };
+      this.emit();
+    } catch {
+      this.update(month, sent, { status: "failed" });
+    }
+  }
+
+  // Moves each sent field to `state`, unless it has been edited again since.
+  private update(
+    month: string,
+    sent: Map<InputFieldKey, number>,
+    state: DraftState,
+  ): void {
+    const drafts = this.snapshot.drafts[month] ?? {};
+    this.setDrafts(
+      month,
+      mapDrafts(drafts, (draft, key) =>
+        sent.get(key) === draft.edit ? { ...draft, ...state } : draft,
+      ),
+    );
+  }
+
+  private setDrafts(month: string, drafts: Record<InputFieldKey, Draft>) {
+    this.snapshot = {
+      ...this.snapshot,
+      drafts: { ...this.snapshot.drafts, [month]: drafts },
+    };
+    this.emit();
+  }
+
+  private clearTimer(month: string): void {
+    const timer = this.timers.get(month);
+    if (timer !== undefined) clearTimeout(timer);
+    this.timers.delete(month);
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) listener();
+  }
+}
+
+function mapDrafts(
+  drafts: Record<InputFieldKey, Draft>,
+  map: (draft: Draft, key: InputFieldKey) => Draft,
+): Record<InputFieldKey, Draft> {
+  return Object.fromEntries(
+    Object.entries(drafts).map(([key, draft]) => [key, map(draft, key)]),
+  );
+}
+
+/** The month's status line: a failure first, then a save under way. */
+export function saveStatus(
+  snapshot: InputDraftSnapshot,
+  month: string,
+): SaveStatus {
+  const drafts = Object.values(snapshot.drafts[month] ?? {});
+  if (drafts.some((d) => d.status === "failed")) return "failed";
+  if (drafts.some((d) => d.status === "pending" || d.status === "saving")) {
+    return "saving";
+  }
+  return snapshot.savedMonths.has(month) ? "saved" : "idle";
+}
+
+/** The month's edits by field, for laying over its stored inputs. */
+export function draftValues(
+  snapshot: InputDraftSnapshot,
+  month: string,
+): InputValues {
+  return Object.fromEntries(
+    Object.entries(snapshot.drafts[month] ?? {}).map(([key, draft]) => [
+      key,
+      draft.value,
+    ]),
+  );
+}

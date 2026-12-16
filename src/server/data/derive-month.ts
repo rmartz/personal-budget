@@ -8,9 +8,9 @@ import type {
   LedgerMonthFigures,
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
+import { storedEntries } from "@/lib/reconciliation/reconciliation-patch";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 import {
   getReconciliationPosture,
   listInvestmentAccounts,
@@ -19,41 +19,28 @@ import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 import { getReconciliationSetup } from "@/server/data/reconciliation-setup";
 import { getReconciliation } from "@/server/data/reconciliations";
 
-/** A month's stored entries, worked through with today's setup. */
+/** A month's stored inputs, worked through with today's setup. */
 export interface DerivedMonth {
   /** There is at least one cash account to enter a balance for. */
   hasCashAccounts: boolean;
   holdings: InvestmentAccount[];
+  /** The month's stored inputs; absent if none have been entered. */
+  inputs: Reconciliation | undefined;
   ledgerFigures: LedgerMonthFigures[];
   outcome: ReconciliationOutcome;
   posture: Posture;
 }
 
-/** The month's stored entries as the engine takes them; blank if none. */
-function storedEntries(
-  stored: Reconciliation | undefined,
-): ReconciliationEntryValues {
-  return {
-    accountBalances: stored?.accountBalances ?? {},
-    alreadyInvestedThisMonth: stored?.alreadyInvestedThisMonth ?? 0,
-    cardBalances: stored?.cardBalances ?? {},
-    expenseAmounts: stored?.expenseAmounts ?? {},
-    holdingBalances: stored?.holdingBalances ?? {},
-  };
-}
-
 /**
- * Works out a month (a validated `YYYY-MM` and its bounds) from the entries
+ * Works out a month (a validated `YYYY-MM` and its bounds) from the inputs
  * stored for it and today's setup: cash accounts, cards, expenses, holdings,
  * posture and the ledgers' figures for the month. It runs the same
- * `calculateReconciliation` that /reconcile runs in the browser. A stored
- * result is never read: a change to the setup shows at once, without saving
- * the month again.
+ * `calculateReconciliation` that /reconcile runs in the browser over the same
+ * inputs, so both show the same result. No result is stored: a change to an
+ * input or to the setup shows at once.
  *
- * Fixed expenses count at their current amounts. /reconcile keeps a past
- * month's saved amounts instead, so for a past month the two can differ until
- * past months are kept as fixed history (PR D of #771). Investments asks only
- * for the current month.
+ * Fixed expenses count at their current amounts, past months included, until
+ * past months are kept as fixed history (#775).
  */
 export async function deriveMonth(
   uid: string,
@@ -77,6 +64,7 @@ export async function deriveMonth(
   return {
     hasCashAccounts: setup.accounts.some((a) => CASH_TIERS.has(a.tier)),
     holdings,
+    inputs: stored,
     ledgerFigures,
     outcome,
     posture,

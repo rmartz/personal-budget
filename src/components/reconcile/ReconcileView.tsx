@@ -8,13 +8,9 @@ import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileI
 import { ReconcileMonthPickerView } from "@/components/reconcile/ReconcileMonthPickerView";
 import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
 import {
-  ReconcileSaveBarView,
-  type ReconcileSaveBarViewProps,
-} from "@/components/reconcile/ReconcileSaveBarView";
-import {
-  ReconcileSavedElsewhereView,
-  type ReconcileSavedElsewhereViewProps,
-} from "@/components/reconcile/ReconcileSavedElsewhereView";
+  ReconcileSaveStatusView,
+  type ReconcileSaveStatusViewProps,
+} from "@/components/reconcile/ReconcileSaveStatusView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -27,7 +23,6 @@ import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
 
 export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
@@ -42,7 +37,7 @@ export interface ReconcileViewProps {
   hasNoLedgers?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
-  /** Accounts, cards, expenses, ledgers, posture or the saved month are still loading. */
+  /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
   isLoading?: boolean;
   /** `YYYY-MM` */
   month: string;
@@ -61,21 +56,15 @@ export interface ReconcileViewProps {
     holdingId: string,
     balance: number | undefined,
   ) => void;
+  /** Focus left the inputs, so the edits made in them can be saved now. */
+  onInputsBlur?: () => void;
   onMonthChange: (month: string) => void;
   onNewExpense?: () => void;
   outcome: ReconciliationOutcome;
   posture: Posture;
   refreshFailed?: boolean;
-  /** Save state of the month's entries. */
-  saveBar: Omit<ReconcileSaveBarViewProps, "mustChoose">;
-  /**
-   * Set while the user has to choose between the values here and a newer saved
-   * copy. The inputs and Save are off until then.
-   */
-  savedElsewhere?: ReconcileSavedElsewhereViewProps;
-  savedExpenseAmounts?: Record<string, number>;
-  /** Set when the result is the saved one and today's would differ. */
-  savedResultDifference?: SavedResultDifference;
+  /** How the month's inputs are saving. */
+  saveStatus: ReconcileSaveStatusViewProps;
 }
 
 export function ReconcileView({
@@ -98,15 +87,13 @@ export function ReconcileView({
   onEditExpense,
   onExpenseAmountChange,
   onHoldingBalanceChange,
+  onInputsBlur,
   onMonthChange,
   onNewExpense,
   outcome,
   posture,
   refreshFailed = false,
-  saveBar,
-  savedElsewhere,
-  savedExpenseAmounts,
-  savedResultDifference,
+  saveStatus,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
   const cashAccounts = accounts.filter((a) => CASH_TIERS.has(a.tier));
@@ -126,8 +113,6 @@ export function ReconcileView({
         </div>
         <div className="flex items-end gap-2">
           <ReconcileMonthPickerView
-            disabled={saveBar.isSaving}
-            hasUnsavedChanges={saveBar.hasUnsavedChanges}
             month={month}
             onMonthChange={onMonthChange}
           />
@@ -154,21 +139,21 @@ export function ReconcileView({
       {!isLoading && !hasError && (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <section className="space-y-6">
-            <h2 id={inputsHeadingId} className="text-lg font-semibold">
-              {RECONCILE_VIEW_COPY.inputsHeading}
-            </h2>
+            <div>
+              <h2 id={inputsHeadingId} className="text-lg font-semibold">
+                {RECONCILE_VIEW_COPY.inputsHeading}
+              </h2>
+              <ReconcileSaveStatusView {...saveStatus} />
+            </div>
             {hasInvestmentTierAccounts && (
               <p className="text-sm text-muted-foreground">
                 {RECONCILE_VIEW_COPY.investmentTierNote}
               </p>
             )}
-            {savedElsewhere !== undefined && (
-              <ReconcileSavedElsewhereView {...savedElsewhere} />
-            )}
             <fieldset
               aria-labelledby={inputsHeadingId}
               className="min-w-0 space-y-6"
-              disabled={savedElsewhere !== undefined}
+              onBlur={onInputsBlur}
             >
               <ReconcileBalanceInputsView
                 accountBalances={accountBalances}
@@ -178,7 +163,6 @@ export function ReconcileView({
                 onAccountBalanceChange={onAccountBalanceChange}
                 onEditExpense={onEditExpense}
                 onExpenseAmountChange={onExpenseAmountChange}
-                savedExpenseAmounts={savedExpenseAmounts}
               />
               {cards.length > 0 && (
                 <ReconcileCardInputsView
@@ -195,10 +179,6 @@ export function ReconcileView({
                 onHoldingBalanceChange={onHoldingBalanceChange}
               />
             </fieldset>
-            <ReconcileSaveBarView
-              {...saveBar}
-              mustChoose={savedElsewhere !== undefined}
-            />
           </section>
 
           <ReconcileOutcomeView
@@ -209,7 +189,6 @@ export function ReconcileView({
             outcome={outcome}
             posture={posture}
             refreshFailed={refreshFailed}
-            savedResultDifference={savedResultDifference}
           />
         </div>
       )}
