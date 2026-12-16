@@ -86,8 +86,9 @@ export function isIdentifier(node: TSESTree.Node, name: string): boolean {
 }
 
 /**
- * True when `node`'s value is written into a string: a template literal slot
- * (not a tagged template's), a `String()` argument, the receiver of a
+ * True when `node`'s value is written into a string or rendered as text: a
+ * template literal slot (not a tagged template's), a JSX child (not an
+ * attribute, so `key={d.getFullYear()}` is fine), a `String()` argument, the receiver of a
  * number's `.toString()`, `.toFixed()`, `.toPrecision()` or
  * `.toLocaleString()`, or the right side of a `+=` onto a string.
  */
@@ -116,6 +117,11 @@ export function isStringSlot(
         NUMBER_TO_STRING.has(method)
       );
     }
+    case AST_NODE_TYPES.JSXExpressionContainer:
+      return (
+        parent.parent.type === AST_NODE_TYPES.JSXElement ||
+        parent.parent.type === AST_NODE_TYPES.JSXFragment
+      );
     case AST_NODE_TYPES.TemplateLiteral:
       return parent.parent.type !== AST_NODE_TYPES.TaggedTemplateExpression;
     default:

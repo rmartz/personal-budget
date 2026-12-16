@@ -26,7 +26,8 @@ interface NoAdHocDateFormatOptions {
  * one module (exempt from this rule), so flags elsewhere: `Date` string
  * methods (`toISOString`, `toLocaleDateString`, …), `Intl.DateTimeFormat`,
  * `Date.parse`, `new Date(someString)`, a `Date` coerced to a string, and
- * date parts (`getFullYear()`, …) written into a string, directly or through
+ * date parts (`getFullYear()`, …) written into a string or rendered as JSX
+ * text, directly or through
  * one variable assigned once (`const m = d.getMonth() + 1; \`${m}\``).
  *
  * It catches drift, not deliberate evasion: parts passed through a helper

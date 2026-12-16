@@ -23,6 +23,11 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
     `${declare} declare const start: Date; const months = (d.getFullYear() - start.getFullYear()) * 12 + d.getMonth() - start.getMonth(); const label = \`\${months} months\`;`,
     // A variable assigned again is not followed.
     `${declare} let m = d.getMonth(); m = 3; const label = \`\${m}\`;`,
+    // A part in a JSX attribute is a value, not rendered text.
+    {
+      code: `${declare} const row = <li key={d.getFullYear()} />;`,
+      filename: "react.tsx",
+    },
     // `new Date` from a number or another date is not parsing.
     `${declare} const a = new Date(1000); const b = new Date(d);`,
     // A comparison of a part is a boolean, not a date.
@@ -183,6 +188,12 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
       // A `let` assigned only at its declaration.
       code: `${declare} let m = d.getMonth(); const label = \`\${m}\`;`,
       errors: [{ messageId: "parts" }],
+    },
+    {
+      // Parts rendered as JSX text, directly or through a variable.
+      code: `${declare} const m = d.getMonth() + 1; const label = <span>{m}/{d.getDate()}</span>;`,
+      filename: "react.tsx",
+      errors: [{ messageId: "parts" }, { messageId: "parts" }],
     },
     {
       code: `${declare} const json = JSON.stringify(d);`,
