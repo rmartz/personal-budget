@@ -109,17 +109,16 @@ export function LedgerDetailView({
           {LEDGER_DETAIL_COPY.breadcrumbParent}
         </Link>
         {" / "}
-        <span>{ledger?.name ?? ""}</span>
+        <span className="wrap-anywhere">{ledger?.name ?? ""}</span>
       </nav>
 
-      {/* Header */}
-      {/* At phone width the actions wrap below the title instead of overflowing. */}
+      {/* Header: at phone width the actions wrap below the title. */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-2xl font-semibold tracking-tight outline-none"
+            className="text-2xl font-semibold tracking-tight wrap-anywhere outline-none"
           >
             {ledger?.name ?? ""}
           </h1>
