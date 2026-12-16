@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -151,5 +152,26 @@ export const Loading: Story = {
 export const Mobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
+  },
+};
+
+// Between 768px and about 1000px the two columns used to widen the page
+// (#802); the transaction table now scrolls inside its card instead.
+export const Tablet: Story = {
+  parameters: {
+    viewport: {
+      defaultViewport: "tablet820",
+      options: {
+        tablet820: {
+          name: "Tablet (820px)",
+          styles: { height: "1180px", width: "820px" },
+          type: "tablet",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = canvasElement.ownerDocument.documentElement;
+    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
   },
 };
