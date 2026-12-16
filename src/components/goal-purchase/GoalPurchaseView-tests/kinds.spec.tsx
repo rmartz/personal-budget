@@ -16,6 +16,7 @@ import {
 } from "@/components/goal-purchase/copy";
 import type { GoalPurchaseViewProps } from "@/components/goal-purchase/GoalPurchaseView";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY,
   GOAL_KIND_FIELD_COPY,
@@ -212,5 +213,22 @@ describe("GoalPurchaseView — purchase edits", () => {
   it("are not offered on a closed goal", () => {
     renderWithExpense("2026-03-20");
     expect(screen.queryByRole("button", editHotel)).toBeNull();
+  });
+});
+
+describe("GoalPurchaseView — a target above the ledger's cash cap", () => {
+  const warning = GOAL_CASH_CAP_WARNING_COPY.label("$500.00");
+
+  it("warns on an open goal", () => {
+    renderView({ ledgerCashCap: 500 });
+    expect(screen.queryByText(warning)).not.toBeNull();
+  });
+
+  it("doesn't warn on a closed goal", () => {
+    renderView({
+      goal: makeGoal({ closedAt: "2026-03-10" }),
+      ledgerCashCap: 500,
+    });
+    expect(screen.queryByText(warning)).toBeNull();
   });
 });

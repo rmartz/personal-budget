@@ -87,6 +87,19 @@ export const WithSiblings: Story = {
   },
 };
 
+export const TargetAboveCashCap: Story = {
+  args: {
+    goal: baseGoal,
+    ledgerCashBalance: 2000,
+    ledgerCashCap: 500,
+    ledgerName: "Tech Fund",
+    purchaseEntries: {},
+    monthlyAllocation: 400,
+    referenceDate,
+    siblingGoals: [],
+  },
+};
+
 export const InsufficientCash: Story = {
   args: {
     goal: baseGoal,

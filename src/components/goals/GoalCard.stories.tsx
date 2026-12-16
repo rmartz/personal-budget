@@ -28,6 +28,14 @@ export const PartiallyFunded: Story = {
   },
 };
 
+export const TargetAboveCashCap: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    ledgerCashCap: 5000,
+    ledgerName: "Primary",
+  },
+};
+
 export const MostlyFunded: Story = {
   args: {
     goal: { ...baseGoal, fundedAmount: 9000 },

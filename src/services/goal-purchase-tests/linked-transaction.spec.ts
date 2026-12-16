@@ -143,6 +143,30 @@ describe("updateTransactionAndGoalPurchase", () => {
     ).toBe("2026-04-01");
   });
 
+  it("keeps the closing day of a single-purchase goal closed by hand later", async () => {
+    const updater = await editAirfare();
+
+    expect(
+      updater({
+        kind: "single",
+        closedAt: "2026-03-20",
+        purchases: { airfare },
+      })?.closedAt,
+    ).toBe("2026-03-20");
+  });
+
+  it("keeps the closing day when another purchase that day may have closed the goal", async () => {
+    const updater = await editAirfare();
+
+    expect(
+      updater({
+        kind: "single",
+        closedAt: "2026-03-09",
+        purchases: { airfare, hotel: { ...hotel, date: "2026-03-09" } },
+      })?.closedAt,
+    ).toBe("2026-03-09");
+  });
+
   it("keeps a closed multi-purchase goal's closing day", async () => {
     const updater = await editAirfare();
 

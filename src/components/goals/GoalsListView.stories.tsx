@@ -45,6 +45,7 @@ export const Loading: Story = {
 export const PartiallyFunded: Story = {
   args: {
     ledgerNames,
+    ledgerCashCaps: { "ledger-1": 5000 },
     isLoading: false,
     goals: [
       {

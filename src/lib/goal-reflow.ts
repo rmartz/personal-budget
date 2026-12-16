@@ -35,7 +35,10 @@ export interface ReflowRecipient {
  * funding of a closing goal both come through here.
  *
  * `amountCents` is split across `recipients` by funding priority (the Zipf
- * weights of `allocateDeposit`), never giving a goal more than its room. What
+ * weights of `allocateDeposit`), never giving a goal more than its room.
+ * Weights go by rank among the recipients, not by the priority numbers
+ * themselves: a gap left by a goal that isn't taking funding that day
+ * changes nothing, and equal priorities share a rank. What
  * a full goal would have taken goes to the others by the same weights; what
  * no goal can take is left over, as unassigned ledger money. Pure and
  * deterministic.
@@ -47,12 +50,19 @@ export function reflowToLedgerGoals(
   recipients: ReflowRecipient[],
   amountCents: number,
 ): Record<string, number> {
+  const priorities = [...new Set(recipients.map((r) => r.priority))].sort(
+    (a, b) => a - b,
+  );
+  const ranked = recipients.map((r) => ({
+    ...r,
+    priority: priorities.indexOf(r.priority) + 1,
+  }));
   const added: Record<string, number> = {};
   let remaining = amountCents;
   const roomLeft = (r: ReflowRecipient) => r.roomCents - (added[r.id] ?? 0);
 
   while (remaining > 0) {
-    const open = recipients.filter((r) => roomLeft(r) > 0);
+    const open = ranked.filter((r) => roomLeft(r) > 0);
     if (open.length === 0) break;
 
     const shares = allocateDeposit(open, remaining);

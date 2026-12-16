@@ -1,7 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import {
+  GOAL_CARD_COPY,
+  GOAL_CASH_CAP_WARNING_COPY,
+  GOALS_LIST_COPY,
+} from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -225,5 +229,25 @@ describe("GoalCard — a closed goal", () => {
   it("shows no funding badge", () => {
     render(<GoalCard goal={closed} ledgerName="Primary" />);
     expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
+  });
+});
+
+describe("GoalCard — a target above the ledger's cash cap", () => {
+  const warning = GOAL_CASH_CAP_WARNING_COPY.label("$500.00");
+
+  it("warns when the target is above the ledger's cash cap", () => {
+    render(
+      <GoalCard goal={makeGoal()} ledgerCashCap={500} ledgerName="Primary" />,
+    );
+    expect(screen.queryByText(warning)).not.toBeNull();
+  });
+
+  it("doesn't warn when the target is within the ledger's cash cap", () => {
+    render(
+      <GoalCard goal={makeGoal()} ledgerCashCap={9000} ledgerName="Primary" />,
+    );
+    expect(
+      screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
+    ).toBeNull();
   });
 });

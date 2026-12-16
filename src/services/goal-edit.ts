@@ -19,8 +19,9 @@ export interface EditSavingsGoalInput {
 
 /**
  * Saves a goal's name and target, and moves it to another ledger when
- * `data.ledgerId` differs from its own. A moved goal keeps its funding and
- * goes last in the new ledger's priorities; the goals left behind close up.
+ * `data.ledgerId` differs from its own. A moved goal goes last in the new
+ * ledger's priorities and is funded there from the day of the move (see
+ * `moveGoal`); the goals left behind close up.
  * A goal with purchases can't move: their expenses stay in its ledger.
  */
 export async function editSavingsGoal(

@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOALS_LIST_COPY } from "@/components/goals/copy";
+import {
+  GOAL_CASH_CAP_WARNING_COPY,
+  GOALS_LIST_COPY,
+} from "@/components/goals/copy";
 import { GoalsListView } from "@/components/goals/GoalsListView";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -289,5 +292,21 @@ describe("GoalsListView — completed goals", () => {
     expect(
       screen.getByText(GOALS_LIST_COPY.completedEmptyMessage),
     ).toBeDefined();
+  });
+});
+
+describe("GoalsListView — ledger cash caps", () => {
+  it("warns on a goal whose target is above its own ledger's cash cap", () => {
+    render(
+      <GoalsListView
+        goals={[makeGoal()]}
+        ledgerNames={ledgerNames}
+        ledgerCashCaps={{ "ledger-1": 500, "ledger-2": 9000 }}
+        isLoading={false}
+      />,
+    );
+    expect(
+      screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$500.00")),
+    ).not.toBeNull();
   });
 });

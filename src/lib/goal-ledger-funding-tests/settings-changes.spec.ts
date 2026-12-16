@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
+  makeExpense,
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
@@ -60,6 +61,21 @@ describe("computeLedgerGoalFunding — settings changes", () => {
       [makeDeposit("2026-01-05", 300)],
     );
     expect(funded).toEqual({ trip: 50, buffer: 250 });
+  });
+
+  it("refills unassigned money below zero before giving a lowered target's excess on", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [
+        makeGoal({
+          id: "trip",
+          targetAmount: 50,
+          priorSettings: { "2026-02-01": { priority: 1, targetAmount: 1000 } },
+        }),
+        makeGoal({ id: "buffer", priority: 2 }),
+      ],
+      [makeDeposit("2026-01-05", 300), makeExpense("2026-01-10", 100)],
+    );
+    expect(funded["buffer"]).toBe(150);
   });
 
   it("keeps what a lowered-target goal already spent", () => {

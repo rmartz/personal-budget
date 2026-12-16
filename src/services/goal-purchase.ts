@@ -144,11 +144,41 @@ async function linkedPurchases(
 }
 
 /**
+ * Whether a goal closed when `purchaseId` was recorded, so its closing day
+ * should follow that purchase to `newDate`: a single-purchase goal closed on
+ * the day of this, its latest, purchase. A goal closed by hand, or on another
+ * purchase, keeps its closing day, as does one whose purchase would move to
+ * before the goal last reopened.
+ */
+function closedByPurchase(
+  goal: Partial<FirebaseBudgetLedgerSavingsGoal>,
+  purchaseId: string,
+  newDate: CalendarDay,
+): boolean {
+  const purchase = goal.purchases?.[purchaseId];
+  if (
+    goal.kind !== "single" ||
+    purchase === undefined ||
+    goal.closedAt !== purchase.date
+  ) {
+    return false;
+  }
+  const isLatest = Object.entries(goal.purchases ?? {}).every(
+    ([id, other]) => id === purchaseId || other.date < purchase.date,
+  );
+  const lastReopened = Object.values(goal.closedPeriods ?? {})
+    .map((period) => period.reopenedAt)
+    .sort()
+    .at(-1);
+  return isLatest && (lastReopened === undefined || newDate >= lastReopened);
+}
+
+/**
  * Saves an edited ledger transaction, and gives any goal purchase linked to
- * it the same amount and date. A closed single-purchase goal closed on the day
- * of its purchase, so its closing day moves with the purchase: goal funding
- * replays by date, and a stale closing day would give the goal's funding away
- * before (or after) the purchase it was for.
+ * it the same amount and date. A single-purchase goal that closed on its
+ * purchase keeps closing on that purchase's day (`closedByPurchase`): goal
+ * funding replays by date, and a stale closing day would give the goal's
+ * funding away before (or after) the purchase it was for.
  */
 export async function updateTransactionAndGoalPurchase(
   uid: string,
@@ -179,7 +209,7 @@ export async function updateTransactionAndGoalPurchase(
                 date: data.date,
               },
             },
-            ...(current.kind === "single" && current.closedAt !== undefined
+            ...(closedByPurchase(current, purchaseId, data.date)
               ? { closedAt: data.date }
               : {}),
           };

@@ -50,6 +50,28 @@ describe("reflowToLedgerGoals", () => {
     expect(result).toEqual({});
   });
 
+  it("weights goals by their rank, so a gap in priorities changes nothing", () => {
+    const result = reflowToLedgerGoals(
+      [
+        makeRecipient({ id: "a", priority: 2 }),
+        makeRecipient({ id: "b", priority: 5 }),
+      ],
+      30_000,
+    );
+    expect(result).toEqual({ a: 20_000, b: 10_000 });
+  });
+
+  it("weights goals with equal priorities equally", () => {
+    const result = reflowToLedgerGoals(
+      [
+        makeRecipient({ id: "a", priority: 1 }),
+        makeRecipient({ id: "b", priority: 1 }),
+      ],
+      30_000,
+    );
+    expect(result).toEqual({ a: 15_000, b: 15_000 });
+  });
+
   it("gives every cent when the goals can take it all", () => {
     const result = reflowToLedgerGoals(
       [

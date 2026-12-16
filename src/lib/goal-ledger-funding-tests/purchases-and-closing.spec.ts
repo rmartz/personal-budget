@@ -92,6 +92,17 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
     );
     expect(funded["trip"]).toBe(200);
   });
+
+  it("nets a purchase for a goal not in the ledger against the same day's deposit", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [trip],
+      [
+        makeDeposit("2026-01-03", 300),
+        makeGoalPurchase("gone", "2026-01-03", 100),
+      ],
+    );
+    expect(funded["trip"]).toBe(200);
+  });
 });
 
 describe("computeLedgerGoalFunding — closing", () => {
@@ -122,6 +133,14 @@ describe("computeLedgerGoalFunding — closing", () => {
       [deposit, makeGoalPurchase("trip", "2026-02-01", 400)],
     );
     expect(unassigned).toBe(500);
+  });
+
+  it("refills unassigned money below zero before the open goals take a release", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [{ ...trip, closedAt: "2026-01-10" }, buffer],
+      [makeDeposit("2026-01-02", 300), makeExpense("2026-01-05", 200)],
+    );
+    expect(funded["buffer"]).toBe(100);
   });
 
   it("re-flows the difference when a closed goal's purchase shrinks", () => {
