@@ -64,8 +64,11 @@ describe("firebaseToClosedMonth", () => {
   });
 
   it("refuses a snapshot without its outcome", () => {
-    const { outcome: _outcome, ...rest } =
-      closedMonthToFirebase(makeClosedMonth());
-    expect(() => firebaseToClosedMonth(rest)).toThrow();
+    expect(() =>
+      firebaseToClosedMonth({
+        ...closedMonthToFirebase(makeClosedMonth()),
+        outcome: undefined,
+      }),
+    ).toThrow();
   });
 });
