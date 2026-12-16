@@ -50,6 +50,7 @@ export default function ReconcilePage() {
         expenseAmounts={withFixedAmounts(shown.expenseAmounts, expenses)}
         expenses={expenses}
         fieldSaves={inputs.fieldSaves}
+        onRetrySave={inputs.retry}
         hasError={
           reconciliation.error !== undefined || inputs.error !== undefined
         }

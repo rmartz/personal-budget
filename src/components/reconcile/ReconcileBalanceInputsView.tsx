@@ -26,6 +26,8 @@ export interface ReconcileBalanceInputsViewProps {
   expenseAmounts: Record<string, number | undefined>;
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave?: () => void;
   onAccountBalanceChange: (
     accountId: string,
     balance: number | undefined,
@@ -43,6 +45,7 @@ export function ReconcileBalanceInputsView({
   expenses,
   expenseAmounts,
   fieldSaves = {},
+  onRetrySave,
   onAccountBalanceChange,
   onEditExpense,
   onExpenseAmountChange,
@@ -97,6 +100,8 @@ export function ReconcileBalanceInputsView({
                   />
                   <ReconcileFieldSaveView
                     id={`${inputId}-save`}
+                    label={account.name}
+                    onRetry={onRetrySave}
                     save={fieldSaves[amountKey("accountBalances", account.id)]}
                   />
                 </li>
@@ -163,6 +168,8 @@ export function ReconcileBalanceInputsView({
                   />
                   <ReconcileFieldSaveView
                     id={`${inputId}-save`}
+                    label={expense.name}
+                    onRetry={onRetrySave}
                     save={fieldSaves[amountKey("expenseAmounts", expense.id)]}
                   />
                 </li>

@@ -32,6 +32,8 @@ export interface ReconcileCardInputsViewProps {
   cards: CreditCard[];
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave?: () => void;
   onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
 }
 
@@ -39,6 +41,7 @@ export function ReconcileCardInputsView({
   cardBalances,
   cards,
   fieldSaves = {},
+  onRetrySave,
   onCardBalancesChange,
 }: ReconcileCardInputsViewProps) {
   const instanceId = useId();
@@ -77,6 +80,8 @@ export function ReconcileCardInputsView({
                 />
                 <ReconcileFieldSaveView
                   id={`${instanceId}-${card.id}-${field.key}-save`}
+                  label={field.ariaLabel(card.name)}
+                  onRetry={onRetrySave}
                   save={fieldSaves[cardBalanceKey(card.id, field.key)]}
                 />
               </div>

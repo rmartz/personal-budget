@@ -64,6 +64,8 @@ export interface ReconcileViewProps {
   onInputsBlur?: () => void;
   onMonthChange: (month: string) => void;
   onNewExpense?: () => void;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave: () => void;
   outcome: ReconciliationOutcome;
   posture: Posture;
   refreshFailed?: boolean;
@@ -95,6 +97,7 @@ export function ReconcileView({
   onInputsBlur,
   onMonthChange,
   onNewExpense,
+  onRetrySave,
   outcome,
   posture,
   refreshFailed = false,
@@ -166,6 +169,7 @@ export function ReconcileView({
                 expenseAmounts={expenseAmounts}
                 expenses={expenses}
                 fieldSaves={fieldSaves}
+                onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
                 onEditExpense={onEditExpense}
                 onExpenseAmountChange={onExpenseAmountChange}
@@ -175,12 +179,14 @@ export function ReconcileView({
                   cardBalances={cardBalances}
                   cards={cards}
                   fieldSaves={fieldSaves}
+                  onRetrySave={onRetrySave}
                   onCardBalancesChange={onCardBalancesChange}
                 />
               )}
               <ReconcileInvestmentInputsView
                 alreadyInvested={alreadyInvested}
                 fieldSaves={fieldSaves}
+                onRetrySave={onRetrySave}
                 holdingBalances={holdingBalances}
                 holdings={holdings}
                 onAlreadyInvestedChange={onAlreadyInvestedChange}

@@ -64,6 +64,7 @@ export const MissingInputs: Story = {
     month: "2026-05",
     onAccountBalanceChange: () => undefined,
     onAlreadyInvestedChange: () => undefined,
+    onRetrySave: () => undefined,
     onCardBalancesChange: () => undefined,
     onEditExpense: () => undefined,
     onExpenseAmountChange: () => undefined,

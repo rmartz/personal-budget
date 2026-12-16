@@ -60,6 +60,18 @@ describe("useSaveFailureToasts", () => {
     expect(showSaveFailureToast).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps the toast when a failure is no longer one", () => {
+    const { rerender } = renderToasts({ [MARCH]: [3, 4] });
+    rerender({ current: { [MARCH]: [4] } });
+    expect(showSaveFailureToast).toHaveBeenCalledOnce();
+  });
+
+  it("doesn't take the toast away when a failure is no longer one", () => {
+    const { rerender } = renderToasts({ [MARCH]: [3, 4] });
+    rerender({ current: { [MARCH]: [4] } });
+    expect(dismissSaveFailureToast).not.toHaveBeenCalled();
+  });
+
   it("takes the old toast away when showing a new failure", () => {
     const { rerender } = renderToasts({ [MARCH]: [3] });
     rerender({ current: { [MARCH]: [3, 4] } });

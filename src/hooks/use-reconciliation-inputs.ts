@@ -103,6 +103,10 @@ export function useReconciliationInputs(uid: string, month: string) {
     flushAll: () => {
       store.flush();
     },
+    /** Resends this month's failed edits, as its toast's Retry does. */
+    retry: () => {
+      retryMonth(month);
+    },
     saveStatus: saveStatus(snapshot, month),
     setAlreadyInvested: (amount: number | undefined) => {
       store.edit(month, ALREADY_INVESTED_KEY, amount);

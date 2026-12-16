@@ -114,6 +114,8 @@ describe("ReconcilePage — the mark beside each input", () => {
     vi.mocked(patchReconciliation).mockRejectedValue(new Error("offline"));
     renderPage();
     await enterAndSave();
-    expect(checkingMark()).toBe(COPY.failed);
+    // Its only text: the retry button beside it is named by aria-label.
+    const id = checkingInput().getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(id)?.textContent).toBe(COPY.failed);
   });
 });

@@ -16,6 +16,7 @@ import {
   storedMonth,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
+import { RECONCILE_FIELD_SAVE_VIEW_COPY as FIELD_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { SAVE_FAILURE_TOAST_COPY as COPY } from "@/components/reconcile/save-failure-toast.copy";
 import { Toaster } from "@/components/ui/sonner";
@@ -51,6 +52,7 @@ vi.mock("@/services/reconciliations", () => ({
 const month = currentReconciliationMonth();
 const failedText = COPY.failed(formatIsoMonthLong(month));
 const savedAt = new Date("2026-12-12T09:00:00.000Z");
+const retryChecking = FIELD_COPY.retry("Checking");
 
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue(reconciliationState(false));
@@ -111,13 +113,28 @@ describe("ReconcilePage — a save that fails", () => {
     expect(screen.getByText(failedText)).toBeDefined();
   });
 
+  it("sends the month's failed value again from the field's mark", async () => {
+    vi.mocked(patchReconciliation)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(savedAt);
+    renderPage();
+    enterAndSave();
+    fireEvent.click(await screen.findByRole("button", { name: retryChecking }));
+    expect(vi.mocked(patchReconciliation).mock.calls[1]).toEqual([
+      month,
+      { accountBalances: { a1: 5200 } },
+      { keepalive: false },
+    ]);
+  });
+
+  // Retried from the mark, so it is the page, not Sonner, that closes it.
   it("takes the toast away once the month saves", async () => {
     vi.mocked(patchReconciliation)
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValue(savedAt);
     renderPage();
     enterAndSave();
-    fireEvent.click(await screen.findByRole("button", { name: COPY.retry }));
+    fireEvent.click(await screen.findByRole("button", { name: retryChecking }));
     await waitFor(() => {
       expect(screen.queryByText(failedText)).toBeNull();
     });
@@ -139,7 +156,7 @@ describe("ReconcilePage — a save that fails", () => {
     renderPage();
     await enterAndLeaveMonth();
     fireEvent.click(await screen.findByRole("button", { name: COPY.retry }));
-    expect(vi.mocked(patchReconciliation).mock.lastCall?.[0]).toBe(month);
+    expect(vi.mocked(patchReconciliation).mock.calls[1]?.[0]).toBe(month);
   });
 });
 

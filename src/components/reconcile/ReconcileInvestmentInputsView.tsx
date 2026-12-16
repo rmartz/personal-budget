@@ -22,6 +22,8 @@ export interface ReconcileInvestmentInputsViewProps {
   alreadyInvested: number | undefined;
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave?: () => void;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
   onAlreadyInvestedChange: (amount: number | undefined) => void;
@@ -34,6 +36,7 @@ export interface ReconcileInvestmentInputsViewProps {
 export function ReconcileInvestmentInputsView({
   alreadyInvested,
   fieldSaves = {},
+  onRetrySave,
   holdingBalances,
   holdings,
   onAlreadyInvestedChange,
@@ -74,6 +77,8 @@ export function ReconcileInvestmentInputsView({
               />
               <ReconcileFieldSaveView
                 id={`${instanceId}-holding-${holding.id}-save`}
+                label={holding.name}
+                onRetry={onRetrySave}
                 save={fieldSaves[amountKey("holdingBalances", holding.id)]}
               />
             </li>
@@ -101,6 +106,8 @@ export function ReconcileInvestmentInputsView({
         />
         <ReconcileFieldSaveView
           id={`${alreadyInvestedId}-save`}
+          label={COPY.alreadyInvestedLabel}
+          onRetry={onRetrySave}
           save={fieldSaves[ALREADY_INVESTED_KEY]}
         />
       </div>
