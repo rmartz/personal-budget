@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
+import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
@@ -114,6 +115,11 @@ export default function LedgerDetailPage() {
 
   if (authLoading || !user) {
     return null;
+  }
+
+  // Only a list that loaded without error can say the ledger isn't there.
+  if (!ledgersLoading && ledgersError === null && budgetLedger === undefined) {
+    return <LedgerNotFound />;
   }
 
   return (

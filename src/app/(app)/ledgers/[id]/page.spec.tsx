@@ -3,7 +3,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LedgerDetailPage from "@/app/(app)/ledgers/[id]/page";
-import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import {
+  LEDGER_DETAIL_COPY,
+  LEDGER_NOT_FOUND_COPY,
+} from "@/components/ledger-detail/copy";
 
 const ready = { isLoading: false, error: undefined };
 const reads = vi.hoisted(() => ({
@@ -92,5 +95,44 @@ describe("LedgerDetailPage", () => {
     reads.ledgers = { ...reads.ledgers, error: new Error("500") };
     renderPage();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  describe("a ledger ID that matches no ledger", () => {
+    const notFound = () =>
+      screen.queryByRole("heading", { name: LEDGER_NOT_FOUND_COPY.title });
+    const otherLedger = {
+      id: "ledger-2",
+      name: "Groceries",
+      cashBalance: 0,
+      investmentBalance: 0,
+    };
+
+    it("says the ledger was not found once the ledgers loaded", () => {
+      reads.ledgers = { ledgers: [otherLedger], isLoading: false, error: null };
+      renderPage();
+      expect(notFound()).not.toBeNull();
+    });
+
+    it("offers no deposit, expense or goal actions", () => {
+      reads.ledgers = { ledgers: [otherLedger], isLoading: false, error: null };
+      renderPage();
+      expect(screen.queryAllByRole("button")).toEqual([]);
+    });
+
+    it("waits while the ledgers load", () => {
+      reads.ledgers = { ledgers: [], isLoading: true, error: null };
+      renderPage();
+      expect(notFound()).toBeNull();
+    });
+
+    it("leaves the message out when loading failed", () => {
+      reads.ledgers = {
+        ledgers: [otherLedger],
+        isLoading: false,
+        error: new Error("500"),
+      };
+      renderPage();
+      expect(notFound()).toBeNull();
+    });
   });
 });
