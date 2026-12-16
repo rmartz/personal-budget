@@ -25,6 +25,16 @@ function wrapperName(type: TSESTree.TSTypeReference): string | undefined {
     : undefined;
 }
 
+/** `Readonly<Props>` → `Props`: strips the props wrappers. */
+function unwrapProps(type: TSESTree.TypeNode): TSESTree.TypeNode {
+  if (type.type !== AST_NODE_TYPES.TSTypeReference) return type;
+  const name = wrapperName(type);
+  const [inner] = type.typeArguments?.params ?? [];
+  return name !== undefined && PROPS_WRAPPERS.has(name) && inner !== undefined
+    ? unwrapProps(inner)
+    : type;
+}
+
 function hasInlineLiteral(type: TSESTree.TypeNode): boolean {
   if (type.type === AST_NODE_TYPES.TSTypeLiteral) return true;
   // `Readonly<{ title: string }>` is still an inline type, but a named
@@ -75,12 +85,13 @@ export const componentPropsInterface = createRule({
       const type = paramAnnotation(named.fn.params[0]);
       if (type === undefined) return;
       const data = { name: named.id.name };
+      const unwrapped = unwrapProps(type);
       if (hasInlineLiteral(type))
         context.report({ node: type, messageId: "inline", data });
       else if (
-        type.type === AST_NODE_TYPES.TSTypeReference &&
-        type.typeName.type === AST_NODE_TYPES.Identifier &&
-        type.typeName.name === "Props"
+        unwrapped.type === AST_NODE_TYPES.TSTypeReference &&
+        unwrapped.typeName.type === AST_NODE_TYPES.Identifier &&
+        unwrapped.typeName.name === "Props"
       )
         context.report({ node: type, messageId: "bareProps", data });
     }

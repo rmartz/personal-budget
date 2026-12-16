@@ -96,7 +96,7 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 Every piece of review feedback is two tasks: fix this instance, and stop the next one. The feedback may come from a person, the `/review` skill, a bot, or a CI failure. After the fix, climb this ladder and take the **highest rung that fits**. Settle on a lower rung only when every rung above it doesn't fit.
 
 1. **Make it unrepresentable.** Change a type or API so the mistake doesn't compile. Examples: a union instead of a loose `string`, a required field, or one named module that owns the operation.
-2. **Enable an existing lint rule.** Core ESLint, typescript-eslint or an installed plugin may already catch it. A `no-restricted-syntax` selector or a `no-restricted-imports` entry in `eslint-rules/conventions.ts` covers most "never do X (here)" feedback in a few lines.
+2. **Enable an existing lint rule.** Core ESLint, typescript-eslint or an installed plugin may already catch it. A `no-restricted-syntax` selector or a `no-restricted-imports` entry in `eslint-rules/restrictions.ts` covers most "never do X (here)" feedback in a few lines.
 3. **Write a custom ESLint rule** in `eslint-rules/` (see [its AGENTS.md](eslint-rules/AGENTS.md)). **Strongly favored** whenever the pattern shows in the syntax tree or the types but no existing rule fits. A rule is usually well under 100 lines plus a `RuleTester` spec. It runs in the editor, in pre-commit and in CI, and when the fix is mechanical it fixes the code too. Don't settle for prose because a rule looks like effort.
 4. **Add another automated check**, for what ESLint can't see (file layout, config files, cross-file invariants): a test that pins the behavior, a `scripts/` check, or a `repo-hygiene` check.
 5. **Write it down.** Add or sharpen a directive in this file only for what needs judgment, such as naming quality, when to split a component, or test design. Prose is the last resort, because it only works when someone notices, every time.
@@ -131,8 +131,8 @@ When you add a rule or check:
 - Add a barrel `index.ts` when a component or module directory exposes a public API or already
   follows a barrel pattern; do not require one for every directory (e.g. ShadCN-generated
   `src/components/ui/` has no barrel by convention).
-- Use named exports, not default exports (except for Next.js pages, Redux slices, and
-  Storybook story files, where the only allowed default export is the required
+- Use named exports, not default exports (except for Next.js special route files such as
+  pages and layouts, Redux slices, and Storybook story files, where the only allowed default export is the required
   `export default meta`; stories and components must remain named exports). ESLint-enforced
   (`no-restricted-exports`, with the exceptions scoped in `eslint-rules/conventions.ts`).
 
@@ -140,13 +140,13 @@ When you add a rule or check:
 
 - **Favor type inference.** Explicit generic type arguments (for example, `someFn<Foo>(...)`) are a code smell when TypeScript can infer them.
 - **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe). Do not assign a value to a variable only to immediately return it on the next line — return the expression directly instead.
-- **Inside `src/`, import through the `@/` alias, never a relative path** (`local/no-relative-imports`, auto-fixes). Stylesheets such as `./globals.css` are the exception. Code outside `src/` (`eslint-rules/`, `scripts/`) has no alias and keeps relative imports.
+- **Inside `src/`, import through the `@/` alias, never a relative path** (`local/no-relative-imports`, auto-fixes). Stylesheets such as `./globals.css` are the exception, as is a path that leaves `src/`. Code outside `src/` (`eslint-rules/`, `scripts/`) has no alias and keeps relative imports.
 - **No IIFEs** (ESLint-enforced). Extract the logic into a named helper function, or compute the value with a plain expression.
 - **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. Dynamic `await import("…")` for services that require conditional loading (e.g., Sentry instrumentation) remains acceptable — only the inline type form is blocked.
 - **No unnecessary helpers.** Do not extract logic into a helper function unless it separates significant logic or belongs in a different module. Three similar lines is better than a premature abstraction.
 - **Alphabetical ordering** applies wherever sequence has no semantic value, to minimize merge conflicts:
   - **Import statements** — enforced automatically by ESLint (`simple-import-sort`). Run `pnpm lint --fix` to auto-correct.
-  - **Enum members and `as const` objects** — enforced by `local/alphabetical-members`, which offers the sort as an editor suggestion rather than an auto-fix. Exempt: enums with any implicit, numeric or computed member (their order sets their values) and objects with a spread. Where order is meaningful at runtime (`Object.values` building a dropdown), disable the rule on that line with a reason.
+  - **Enum members and `as const` objects** — enforced by `local/alphabetical-members`, which offers the sort as an editor suggestion rather than an auto-fix. Exempt: enums with any implicit, numeric or computed member (their order sets their values), and objects with a spread or a computed key. Where order is meaningful at runtime (`Object.values` building a dropdown), disable the rule on that line with a reason.
   - **Re-exports in barrel files** — enforced automatically by ESLint alongside import statements.
 - **Default fixed value-sets to a structural type, not an `enum`.** For a fixed set of named values use a string union (`type Tier = "investment" | "reserve"`), or an `as const` array when you also need the values at runtime for validation/iteration (`const TIERS = ["investment", "reserve"] as const; type Tier = (typeof TIERS)[number]`). Both stay **structural**, so serialized/wire strings — Firebase documents, query params, API payloads — assign without a cast and emit ~no runtime. A string `enum` is **nominal**: it rejects the underlying literal and forces a cast at every serialization boundary, and a plain `enum` ships a runtime object (`const enum` is unavailable under `isolatedModules`). The deciding question is the serialization boundary: a value that crosses a wire/persistence boundary with no converter seam → structural union / `as const`; an **internal-only** set you iterate as a unit and never serialize raw → an `enum` is fine. An enum already isolated behind a converter seam (`{domain}ToFirebase()` / `firebaseTo{Domain}()`) also stays — the seam centralizes the boundary; the `src/lib/firebase/schema/` enums sit here deliberately and should not be churned. Export any enum you keep from the module barrel.
 

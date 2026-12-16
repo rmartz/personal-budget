@@ -102,15 +102,28 @@ export function returnsJsx(fn: FunctionNode): boolean {
   return jsxReturns(fn).length > 0;
 }
 
+const COMPONENT_WRAPPERS = new Set(["forwardRef", "memo"]);
+
+/** True for `memo(…)`, `forwardRef(…)`, or the same through `React.`. */
+function isComponentWrapper(node: TSESTree.CallExpression): boolean {
+  const { callee } = node;
+  const name =
+    callee.type === AST_NODE_TYPES.MemberExpression ? callee.property : callee;
+  return (
+    name.type === AST_NODE_TYPES.Identifier && COMPONENT_WRAPPERS.has(name.name)
+  );
+}
+
 /**
  * Unwraps a wrapper call like `memo(() => …)` or `forwardRef(function …)` to
  * the function it wraps, so wrapped components are checked like bare ones.
+ * Any other call (`rows.map((row) => <li />)`) defines no function.
  */
 export function unwrapFunction(
   node: TSESTree.Node | null | undefined,
 ): FunctionNode | undefined {
   if (isFunctionNode(node)) return node;
-  if (node?.type === AST_NODE_TYPES.CallExpression)
+  if (node?.type === AST_NODE_TYPES.CallExpression && isComponentWrapper(node))
     return unwrapFunction(node.arguments[0]);
   return undefined;
 }

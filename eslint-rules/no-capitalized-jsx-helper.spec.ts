@@ -14,6 +14,11 @@ ruleTester.run("no-capitalized-jsx-helper", noCapitalizedJsxHelper, {
       filename,
     },
     {
+      // An array of elements built with map is not a function.
+      code: "declare const rows: { name: string }[]; const Items = rows.map((row, index) => <li key={index}>{row.name}</li>);",
+      filename,
+    },
+    {
       // A forwardRef render function takes `(props, ref)`, also inside memo.
       code: "import { forwardRef, memo } from 'react'; interface InputProps { a: number } const Input = memo(forwardRef<HTMLInputElement, InputProps>((props, ref) => <input ref={ref} />));",
       filename,

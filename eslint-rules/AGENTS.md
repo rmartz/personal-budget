@@ -2,7 +2,8 @@
 
 This directory is the `local` ESLint plugin: rules written for this repository,
 registered in `index.ts` and enabled in `conventions.ts` (which `/eslint.config.js`
-spreads in) as `local/<rule-name>`.
+spreads in) as `local/<rule-name>`. The `no-restricted-syntax` selectors and
+`no-restricted-imports` paths those blocks use live in `restrictions.ts`.
 A rule here is the favored way to stop a recurring review comment (see
 "Preventing Recurrence" in the root `AGENTS.md`).
 

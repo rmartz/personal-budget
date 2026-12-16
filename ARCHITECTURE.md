@@ -189,7 +189,7 @@ Flat config (`eslint.config.js`) with:
 - `react-hooks` plugin (rules-of-hooks + exhaustive-deps as errors)
 - `eslint-plugin-storybook` flat/recommended
 - `no-restricted-syntax` / `no-restricted-imports` / `no-restricted-exports` entries that enforce AGENTS.md conventions
-- The `local` plugin from `eslint-rules/`: rules written for this repo (relative imports, nullish `String()`, JSX naming, props interfaces, alphabetical members, copy files, test cleanup). Each one replaces a convention that review used to catch by hand; see "Preventing Recurrence" in AGENTS.md
+- The `local` plugin from `eslint-rules/`: rules written for this repo (relative imports, spurious variables, nullish `String()`, JSX naming, props interfaces, alphabetical members, copy files, test cleanup). Each one replaces a convention that review used to catch by hand; see "Preventing Recurrence" in AGENTS.md
 - Relaxed rules for test files (`*.spec.ts(x)`) and story files (`*.stories.tsx`)
 - Ignored: `dist/`, `node_modules/`, `.next/`, `storybook-static/`, `.storybook/`, `src/components/ui/`
 

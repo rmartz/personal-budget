@@ -16,11 +16,9 @@ import {
  * `local/*` rules, then the test-file overrides that must win over both.
  */
 export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
-  // Static enforcement of the prose code-style conventions in AGENTS.md that
-  // were previously only caught by eye in /review. No new dependency — every
-  // rule is core ESLint or typescript-eslint (already installed via the
-  // strictTypeChecked preset above). The AGENTS.md prose for these rules is
-  // deliberately kept brief: the rule is the source of truth.
+  // Core ESLint and typescript-eslint rules that enforce the prose code-style
+  // conventions in AGENTS.md, which review used to catch by eye. The AGENTS.md
+  // prose points at these rules: the rule is the source of truth.
   {
     files: [
       "eslint-rules/**/*.ts",
@@ -64,8 +62,10 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     // (`page.dev.tsx` is the dev-only page extension; see next.config.ts), and
     // Redux slice files keep their reducer as the default export.
     files: [
-      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.tsx",
-      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.dev.tsx",
+      "src/app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.tsx",
+      "src/app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.dev.tsx",
+      // Metadata files (icons, images, sitemap, robots, manifest).
+      "src/app/**/{apple-icon,icon,manifest,opengraph-image,robots,sitemap,twitter-image}.{ts,tsx}",
       "src/**/*-slice.ts",
     ],
     rules: {

@@ -10,6 +10,8 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
     "const options = { title: 't', body: 'b' };",
     // A spread makes order meaningful.
     "const base = { a: 1 }; const COPY = { z: 1, ...base, b: 2 } as const;",
+    // Integer keys in numeric order, the order JS iterates them.
+    'const STATUS_LABELS = { 9: "nine", 10: "ten" } as const;',
     // Implicit numeric values: order sets the values.
     "enum Level { Low, Medium, High }",
     // A member derived from another: order sets the values.
