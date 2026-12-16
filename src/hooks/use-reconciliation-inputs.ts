@@ -11,6 +11,7 @@ import {
 
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
+import { useWarnBeforeUnload } from "@/hooks/use-warn-before-unload";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   draftValues,
@@ -69,6 +70,8 @@ export function useReconciliationInputs(uid: string, month: string) {
     [store],
   );
   useSaveFailureToasts(failures, retryMonth);
+  // A failed edit would be lost with the page, so leaving asks first.
+  useWarnBeforeUnload(Object.keys(failures).length > 0);
 
   // Send what is waiting as the page goes away, in a request that outlives it.
   useEffect(() => {
