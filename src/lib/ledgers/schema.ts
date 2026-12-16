@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { calendarDaySchema } from "@/lib/dates";
+import { calendarDaySchema, isTodaySomewhere } from "@/lib/dates";
 
 /**
  * Shared input contracts for ledger writes, validated identically at every
@@ -44,6 +44,14 @@ export const updateLedgerSchema = z
       error: "changedOn is required when changing the cash cap",
       path: ["changedOn"],
     },
+  )
+  // A change dated in the past would re-split days already settled, and one
+  // dated in the future would refuse every change until that day.
+  .refine(
+    (data) =>
+      data.changedOn === undefined ||
+      isTodaySomewhere(data.changedOn, new Date()),
+    { error: "changedOn must be today", path: ["changedOn"] },
   );
 
 export type CreateLedgerBody = z.infer<typeof createLedgerSchema>;

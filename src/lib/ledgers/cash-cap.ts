@@ -1,4 +1,4 @@
-import type { CalendarDay } from "@/lib/calendar-day";
+import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import {
   settingsInForceBefore,

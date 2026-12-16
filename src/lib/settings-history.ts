@@ -1,4 +1,4 @@
-import type { CalendarDay } from "@/lib/calendar-day";
+import type { CalendarDay } from "@/lib/dates";
 
 /**
  * A dated history of settings: under the day of each change, the settings in

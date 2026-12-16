@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createLedgerSchema,
@@ -44,6 +44,14 @@ describe("createLedgerSchema", () => {
 });
 
 describe("updateLedgerSchema", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-03-05T12:00:00.000Z") });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("accepts a partial update with one field", () => {
     const result = updateLedgerSchema.safeParse({ name: "Rent" });
     expect(result.success).toBe(true);
@@ -66,6 +74,22 @@ describe("updateLedgerSchema", () => {
     const result = updateLedgerSchema.safeParse({
       cashCap: 500,
       changedOn: "2026-3-5",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a cash cap change dated in the past", () => {
+    const result = updateLedgerSchema.safeParse({
+      cashCap: 500,
+      changedOn: "2026-03-01",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a cash cap change dated in the future", () => {
+    const result = updateLedgerSchema.safeParse({
+      cashCap: 500,
+      changedOn: "2026-03-09",
     });
     expect(result.success).toBe(false);
   });
