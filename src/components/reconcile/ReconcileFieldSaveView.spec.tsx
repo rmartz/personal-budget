@@ -16,7 +16,7 @@ function mark() {
 }
 
 describe("ReconcileFieldSaveView", () => {
-  it("shows a still mark labelled as not saved yet while waiting", () => {
+  it("shows a still dot labelled as not saved yet while waiting", () => {
     render(
       <ReconcileFieldSaveView
         id={ID}
@@ -25,7 +25,19 @@ describe("ReconcileFieldSaveView", () => {
       />,
     );
     const icon = screen.getByRole("img", { name: COPY.pending });
-    expect(icon.getAttribute("class")).not.toContain("animate-spin");
+    expect(icon.innerHTML).not.toContain("animate-spin");
+  });
+
+  it("keeps the waiting dot in the spinner's slot, so nothing shifts", () => {
+    render(
+      <ReconcileFieldSaveView
+        id={ID}
+        label={LABEL}
+        save={{ edit: 1, state: "pending" }}
+      />,
+    );
+    const icon = screen.getByRole("img", { name: COPY.pending });
+    expect(icon.classList.contains("size-4")).toBe(true);
   });
 
   it("shows a spinner labelled as saving", () => {
