@@ -167,6 +167,23 @@ export const LargeBalancesTablet: Story = {
   },
 };
 
+/** At phone width the cards stack, and the same balances still fit. */
+export const LargeBalancesPhone: Story = {
+  ...LargeBalancesTablet,
+  globals: { viewport: { value: "phone375" } },
+  parameters: {
+    viewport: {
+      options: {
+        phone375: {
+          name: "Phone (375px)",
+          styles: { height: "812px", width: "375px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+};
+
 export const MonthWithoutMovement: Story = {
   args: {
     ledger: {
