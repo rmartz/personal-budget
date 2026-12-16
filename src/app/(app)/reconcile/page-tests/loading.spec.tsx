@@ -17,6 +17,7 @@ import {
   currentReconciliationMonth,
   shiftReconciliationMonth,
 } from "@/lib/reconciliation/reconciliation-month";
+import { patchReconciliation } from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
 const mockUseStoredReconciliation = vi.fn();
@@ -124,6 +125,35 @@ describe("ReconcilePage — loading a month", () => {
     const { rerender } = renderPage();
     mockUseStoredReconciliation.mockReturnValue(
       storedState({ ...storedMonth, accountBalances: { a1: 6200 } }),
+    );
+    rerender();
+    expect(checkingInput().value).toBe("6200");
+  });
+
+  it("shows a value entered elsewhere over one saved here once stored", async () => {
+    const storedAt = new Date("2026-12-12T09:00:00.000Z");
+    vi.mocked(patchReconciliation).mockResolvedValue(storedAt);
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
+    const { rerender } = renderPage();
+    fireEvent.change(checkingInput(), { target: { value: "5200" } });
+    fireEvent.blur(checkingInput());
+    await waitFor(() => {
+      expect(patchReconciliation).toHaveBeenCalledOnce();
+    });
+    mockUseStoredReconciliation.mockReturnValue(
+      storedState({
+        ...storedMonth,
+        accountBalances: { a1: 5200 },
+        updatedAt: storedAt,
+      }),
+    );
+    rerender();
+    mockUseStoredReconciliation.mockReturnValue(
+      storedState({
+        ...storedMonth,
+        accountBalances: { a1: 6200 },
+        updatedAt: new Date("2026-12-12T10:00:00.000Z"),
+      }),
     );
     rerender();
     expect(checkingInput().value).toBe("6200");

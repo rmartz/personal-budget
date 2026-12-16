@@ -9,8 +9,8 @@ import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
-import type { ReconciliationEntryValues } from "@/lib/reconciliation/reconciliation-patch";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 /**

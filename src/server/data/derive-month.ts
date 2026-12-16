@@ -8,9 +8,9 @@ import type {
   LedgerMonthFigures,
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
-import { storedEntries } from "@/lib/reconciliation/reconciliation-patch";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
+import { storedEntries } from "@/lib/reconciliation/stored-entries";
 import {
   getReconciliationPosture,
   listInvestmentAccounts,

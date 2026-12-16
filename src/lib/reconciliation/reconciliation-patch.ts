@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
-
 /**
  * Input contract for `PATCH /api/reconciliations/{month}`: the inputs that
  * changed, each set to its new value or to `null` to clear it. Fields not named
@@ -41,29 +38,6 @@ export const reconciliationPatchSchema = z
   .strict();
 
 export type ReconciliationPatch = z.infer<typeof reconciliationPatchSchema>;
-
-/** The values entered on /reconcile, as the engine takes them. */
-export type ReconciliationEntryValues = Pick<
-  ReconciliationInputs,
-  | "accountBalances"
-  | "alreadyInvestedThisMonth"
-  | "cardBalances"
-  | "expenseAmounts"
-  | "holdingBalances"
->;
-
-/** A month's stored inputs as the engine takes them; blank if none. */
-export function storedEntries(
-  stored: Reconciliation | undefined,
-): ReconciliationEntryValues {
-  return {
-    accountBalances: stored?.accountBalances ?? {},
-    alreadyInvestedThisMonth: stored?.alreadyInvestedThisMonth ?? 0,
-    cardBalances: stored?.cardBalances ?? {},
-    expenseAmounts: stored?.expenseAmounts ?? {},
-    holdingBalances: stored?.holdingBalances ?? {},
-  };
-}
 
 /**
  * The patch as RTDB paths under the month's record, for one multi-path update:
