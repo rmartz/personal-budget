@@ -92,7 +92,7 @@ describe("A delete action is available on each goal row", () => {
   });
 });
 
-describe("A confirmation dialog warns the user that funded progress will be lost", () => {
+describe("A confirmation dialog explains where the goal's funding goes", () => {
   it("shows the confirmation dialog title when delete is selected", async () => {
     const goal = makeSavingsGoal();
     render(
@@ -125,7 +125,7 @@ describe("A confirmation dialog warns the user that funded progress will be lost
     ).toBeDefined();
   });
 
-  it("shows a warning about funded progress being lost in the dialog", async () => {
+  it("says where the goal's funding goes in the dialog", async () => {
     const goal = makeSavingsGoal({ fundedAmount: 1000 });
     render(
       <table>

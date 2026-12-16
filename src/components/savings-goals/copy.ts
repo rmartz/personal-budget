@@ -45,7 +45,7 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
-    "This will permanently delete this savings goal. Any funded progress will be lost and cannot be recovered.",
+    "This removes the savings goal. Its unspent funding goes to the ledger's other open goals from today, and its purchases stay in the ledger. This can't be undone.",
   deleteConfirmTitle: "Delete savings goal?",
   deleteMenuLabel: "Delete",
   fundedLabel: "Funded",

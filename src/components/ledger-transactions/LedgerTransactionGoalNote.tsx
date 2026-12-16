@@ -27,7 +27,7 @@ export function LedgerTransactionGoalNote({
     <>
       {isGoalTransfer && (
         <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-          <ArrowLeftRight aria-hidden="true" className="size-3" />
+          <ArrowLeftRight aria-hidden="true" className="size-3 shrink-0" />
           {LEDGER_TRANSACTION_LIST_COPY.goalTransferLabel}
         </span>
       )}
@@ -37,12 +37,12 @@ export function LedgerTransactionGoalNote({
             href={`/goals/${goalLink.goalId}/purchase`}
             className="mt-0.5 flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
           >
-            <Target aria-hidden="true" className="size-3" />
+            <Target aria-hidden="true" className="size-3 shrink-0" />
             {LEDGER_TRANSACTION_LIST_COPY.goalLinkLabel(goalLink.goalName)}
           </Link>
         ) : (
           <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-            <Target aria-hidden="true" className="size-3" />
+            <Target aria-hidden="true" className="size-3 shrink-0" />
             {goalLink.isGoalDeleted
               ? LEDGER_TRANSACTION_LIST_COPY.deletedGoalLabel
               : LEDGER_TRANSACTION_LIST_COPY.goalPurchaseLabel}

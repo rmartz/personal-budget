@@ -65,6 +65,16 @@ Good to know:
   data's $600 ledger buys, holdings totalling $2,750 put investments ahead
   (Balanced recommends nothing) and $1,500 puts them behind. Change the posture
   on `/investments` and re-save to see each posture's explanation.
+- **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
+  change shows on the goals at once. Closing, deleting or moving a goal uses up
+  one of the sample data's open goals, so reset with **Start with sample data**
+  between such tries. A multi-purchase goal closes from **Close goal** on its
+  page (`/goals/<id>/purchase`); a single-purchase goal closes when its purchase
+  is recorded. Moving a goal is in **Edit goal** on that page, which has the
+  Ledger field.
+- **To see the cash-cap warning locally,** move the sample data's Three-month
+  buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
+  The test-user page offers only the sample data, not the seeded `edge` profile.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
