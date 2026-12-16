@@ -113,10 +113,11 @@ describe("useLiveBackedQuery", () => {
     expect(client.getQueryData(queryKey)).toEqual(["live"]);
   });
 
-  it("refetches the static data once the live layer fails", async () => {
+  it("refetches the static data on focus or reconnect while the live layer fails", async () => {
     const load = vi
       .fn<() => Promise<string[]>>()
       .mockResolvedValueOnce(["static"])
+      .mockResolvedValueOnce(["on error"])
       .mockResolvedValue(["fresh"]);
     mockLive.mockReturnValue(pendingLive);
     const { client, queryKey, rerender, result } = renderQuery(load);
@@ -135,6 +136,10 @@ describe("useLiveBackedQuery", () => {
       isLoading: false,
     });
     rerender();
+    // The live error itself refetches once; wait for that load to land.
+    await waitFor(() => {
+      expect(result.current.data).toEqual(["on error"]);
+    });
     // What a window focus or reconnect does: refetch the queries that are stale.
     await client.refetchQueries({ queryKey, stale: true });
     await waitFor(() => {
