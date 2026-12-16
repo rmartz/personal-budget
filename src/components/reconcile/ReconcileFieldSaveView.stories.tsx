@@ -25,6 +25,15 @@ export const Idle: Story = {
   args: {},
 };
 
+export const Pending: Story = {
+  args: { save: { edit: 1, state: "pending" } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("img", { name: COPY.pending }),
+    ).toBeVisible();
+  },
+};
+
 export const Saving: Story = {
   args: { save: { edit: 1, state: "saving" } },
 };

@@ -11,7 +11,10 @@ import {
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
-import { SAVED_MARK_MS } from "@/lib/reconciliation/input-draft-store";
+import {
+  SAVE_DEBOUNCE_MS,
+  SAVED_MARK_MS,
+} from "@/lib/reconciliation/input-draft-store";
 import { patchReconciliation } from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
@@ -74,13 +77,52 @@ async function enterAndSave() {
 }
 
 describe("ReconcilePage — the mark beside each input", () => {
-  it("shows a field saving while its edit is sent", () => {
+  it("shows a field waiting while typing hasn't paused", () => {
+    renderPage();
+    enterChecking("5200");
+    expect(checkingMark()).toBe(COPY.pending);
+  });
+
+  it("keeps a field waiting when typed again before it is sent", () => {
+    renderPage();
+    enterChecking("5200");
+    act(() => {
+      vi.advanceTimersByTime(SAVE_DEBOUNCE_MS - 1);
+    });
+    enterChecking("5250");
+    act(() => {
+      vi.advanceTimersByTime(SAVE_DEBOUNCE_MS - 1);
+    });
+    expect(checkingMark()).toBe(COPY.pending);
+  });
+
+  it("shows a cleared field waiting too", () => {
+    renderPage();
+    enterChecking("");
+    expect(checkingMark()).toBe(COPY.pending);
+  });
+
+  it("shows a field saving once typing pauses and its edit is sent", () => {
     vi.mocked(patchReconciliation).mockReturnValue(
       new Promise(() => undefined),
     );
     renderPage();
     enterChecking("5200");
+    act(() => {
+      vi.advanceTimersByTime(SAVE_DEBOUNCE_MS);
+    });
     expect(checkingMark()).toBe(COPY.saving);
+  });
+
+  it("shows an edit typed during a save waiting behind it", () => {
+    vi.mocked(patchReconciliation).mockReturnValue(
+      new Promise(() => undefined),
+    );
+    renderPage();
+    enterChecking("5200");
+    fireEvent.blur(checkingInput());
+    enterChecking("5250");
+    expect(checkingMark()).toBe(COPY.pending);
   });
 
   it("shows a field saved once its edit is stored", async () => {

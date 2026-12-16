@@ -35,7 +35,7 @@ function makeSnapshot(
 
 describe("fieldSaves", () => {
   it.each([
-    ["pending", "saving"],
+    ["pending", "pending"],
     ["saving", "saving"],
     ["failed", "failed"],
   ] as const)("marks a %s edit as %s", (status, state) => {
@@ -69,7 +69,7 @@ describe("fieldSaves", () => {
       [MONTH],
       { [MONTH]: { [CHECKING]: 4 } },
     );
-    expect(fieldSaves(snapshot, MONTH)[CHECKING]?.state).toBe("saving");
+    expect(fieldSaves(snapshot, MONTH)[CHECKING]?.state).toBe("pending");
   });
 
   it("leaves out other months' fields", () => {

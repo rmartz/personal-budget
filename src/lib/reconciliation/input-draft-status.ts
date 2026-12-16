@@ -45,12 +45,14 @@ export function saveFailures(
 }
 
 /**
- * How one field's latest edit is saving, for the mark beside it. `edit` tells
- * one edit's mark from the next.
+ * How one field's latest edit is saving, for the mark beside it: `pending`
+ * while it waits to be sent (typing has not paused, or the month's last save
+ * is still out), `saving` once sent. `edit` tells one edit's mark from the
+ * next.
  */
 export interface FieldSave {
   edit: number;
-  state: "failed" | "saved" | "saving";
+  state: "failed" | "pending" | "saved" | "saving";
 }
 
 /** Where a field's draft stands, for its mark. */
@@ -58,15 +60,18 @@ function draftSaveState(draft: Draft): FieldSave["state"] {
   switch (draft.status) {
     case "failed":
       return "failed";
+    case "pending":
+      return "pending";
+    case "saving":
+      return "saving";
     case "stored":
       return "saved";
-    default:
-      return "saving";
   }
 }
 
 /**
- * The month's fields with an edit saving, refused, or just saved, by field.
+ * The month's fields with an edit waiting, saving, refused, or just saved, by
+ * field.
  * An edit counts as saved once it is stored, and stays so for a moment after
  * the stored inputs catch up with it.
  */

@@ -1,6 +1,11 @@
 "use client";
 
-import { CheckIcon, CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
+import {
+  CheckIcon,
+  CircleAlertIcon,
+  CircleDashedIcon,
+  LoaderCircleIcon,
+} from "lucide-react";
 
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { Button } from "@/components/ui/button";
@@ -18,7 +23,8 @@ export interface ReconcileFieldSaveViewProps {
 }
 
 /**
- * The mark beside one input: a spinner while its edit saves, "Saved" for a
+ * The mark beside one input: a dashed circle while its edit waits to be sent,
+ * a spinner while it saves, "Saved" for a
  * moment once stored, or, if it couldn't be, an error mark that retries the
  * month's failed edits when pressed. It keeps its width
  * when empty, so the input never shifts. It is not a live region: the status
@@ -35,6 +41,13 @@ export function ReconcileFieldSaveView({
       id={id}
       className="flex w-14 shrink-0 items-center text-xs text-muted-foreground"
     >
+      {save?.state === "pending" && (
+        <CircleDashedIcon
+          role="img"
+          aria-label={COPY.pending}
+          className="size-4"
+        />
+      )}
       {save?.state === "saving" && (
         <LoaderCircleIcon
           role="img"
