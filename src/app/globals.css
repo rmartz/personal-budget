@@ -42,6 +42,17 @@
   --ring: oklch(0.6 0.13 258);
 }
 
+/* Toasts sit above the bottom navigation, which shows below the md width. */
+:root {
+  --toast-offset-bottom: 5rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --toast-offset-bottom: 1.5rem;
+  }
+}
+
 @theme {
   /* A field's "Saved" mark: shown, then faded out by the time it is removed. */
   --animate-save-fade: save-fade 2s ease-in forwards;

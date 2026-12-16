@@ -36,7 +36,10 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
       <body className="flex min-h-full flex-col">
         <NumberInputScrollGuard />
         <Providers>{children}</Providers>
-        <Toaster />
+        <Toaster
+          mobileOffset={{ bottom: "var(--toast-offset-bottom)" }}
+          offset={{ bottom: "var(--toast-offset-bottom)" }}
+        />
       </body>
     </html>
   );

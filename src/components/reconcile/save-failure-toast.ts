@@ -20,7 +20,15 @@ export function showSaveFailureToast(
   });
 }
 
-/** Takes away a failure toast, if it still shows. */
+/**
+ * Takes away a failure toast, if it still shows. Sonner adds a toast on a
+ * timeout but applies a dismissal on the next frame, so a toast dismissed in
+ * the tick it was shown (as when a save fails while the page is leaving) can
+ * be added after its dismissal and never go. Dismissing on a later timeout
+ * keeps the two in order.
+ */
 export function dismissSaveFailureToast(id: string | number) {
-  toast.dismiss(id);
+  setTimeout(() => {
+    toast.dismiss(id);
+  }, 0);
 }
