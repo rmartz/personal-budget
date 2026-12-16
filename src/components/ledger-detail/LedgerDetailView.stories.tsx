@@ -156,7 +156,13 @@ export const Mobile: Story = {
 };
 
 // Between 768px and about 1000px the two columns used to widen the page
-// (#802); the transaction table now scrolls inside its card instead.
+// (#802). Tablets now stack them, and from 1024px the transaction table
+// scrolls inside its narrower column instead of widening the page.
+async function expectPageWithinViewport(canvasElement: HTMLElement) {
+  const page = canvasElement.ownerDocument.documentElement;
+  await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+}
+
 export const Tablet: Story = {
   parameters: {
     viewport: {
@@ -171,7 +177,31 @@ export const Tablet: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    const page = canvasElement.ownerDocument.documentElement;
-    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+    await expectPageWithinViewport(canvasElement);
+  },
+};
+
+// Six-figure amounts widen the no-wrap columns past the 600px column.
+export const SmallDesktop: Story = {
+  args: {
+    transactions: mockTransactions.map((tx) => ({
+      ...tx,
+      amount: tx.amount * 1000,
+    })),
+  },
+  parameters: {
+    viewport: {
+      defaultViewport: "desktop1024",
+      options: {
+        desktop1024: {
+          name: "Small desktop (1024px)",
+          styles: { height: "768px", width: "1024px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
   },
 };
