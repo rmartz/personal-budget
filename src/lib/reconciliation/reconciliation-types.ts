@@ -10,6 +10,7 @@ import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { AllocationResult } from "./allocation-distribution";
 import type { DataCompletenessResult } from "./data-completeness";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
+import type { TradeBreakdown } from "./posture-recommendation";
 import type { TierTargets } from "./tier-targets";
 import type { TierCurrentBalances, TierTransfer } from "./tier-transfers";
 
@@ -76,12 +77,22 @@ export interface ReconciliationResult {
   recommendedInvestment: number;
   tierTargets: TierTargets;
   tierTransfers: TierTransfer[];
+  /**
+   * The figures `recommendedInvestment` was worked out from, under the posture
+   * of the save; absent on months saved before it was stored.
+   */
+  trade?: TradeBreakdown;
   /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
   unallocatedCash: number;
 }
 
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
+  /**
+   * Variable expenses with no amount entered, counted at their expected amount
+   * (`typicalAmount`).
+   */
+  estimatedExpenseIds: string[];
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded: boolean;
   /** Cards with either balance still to enter. */
@@ -89,7 +100,8 @@ export interface ReconciliationOutcome {
   missingHoldingIds: string[];
   /**
    * Present only when there is at least one cash account, holdings exist for
-   * any ledger investment money, and every balance and amount is entered.
+   * any ledger investment money, and every account, card and holding balance
+   * is entered. Expense amounts are never needed.
    */
   result: ReconciliationResult | undefined;
 }
