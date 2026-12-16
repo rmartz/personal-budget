@@ -39,9 +39,11 @@ export function SavingsGoalListView({
         // On the ledger page the goals sit in a 360px column, narrower than
         // the table, so it scrolls inside its card like the transactions do.
         // The actions column stays pinned to the card's right edge, so edit
-        // and delete show without scrolling (#826).
+        // and delete show without scrolling (#826). The scroll padding, about
+        // that column's width, scrolls a focused control (such as a cash cap
+        // warning) clear of it.
         <Card className="overflow-hidden">
-          <div className="relative overflow-x-auto">
+          <div className="relative scroll-pr-44 overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
