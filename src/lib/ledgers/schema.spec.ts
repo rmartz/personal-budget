@@ -50,8 +50,29 @@ describe("updateLedgerSchema", () => {
   });
 
   it("accepts clearing the cash cap with null", () => {
-    const result = updateLedgerSchema.safeParse({ cashCap: null });
+    const result = updateLedgerSchema.safeParse({
+      cashCap: null,
+      changedOn: "2026-03-05",
+    });
     expect(result.success).toBe(true);
+  });
+
+  it("rejects a cash cap change without the day it is made", () => {
+    const result = updateLedgerSchema.safeParse({ cashCap: 500 });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a change day that is not a calendar day", () => {
+    const result = updateLedgerSchema.safeParse({
+      cashCap: 500,
+      changedOn: "2026-3-5",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects an update with only a change day", () => {
+    const result = updateLedgerSchema.safeParse({ changedOn: "2026-03-05" });
+    expect(result.success).toBe(false);
   });
 
   it("rejects an empty update object", () => {
