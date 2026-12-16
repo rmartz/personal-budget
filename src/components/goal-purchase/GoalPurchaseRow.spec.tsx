@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GOAL_PURCHASE_ROW_COPY as COPY } from "@/components/goal-purchase/copy";
+import {
+  GoalPurchaseRow,
+  type PurchaseEntry,
+} from "@/components/goal-purchase/GoalPurchaseRow";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-
-import { GOAL_PURCHASE_ROW_COPY as COPY } from "./copy";
-import { GoalPurchaseRow, type PurchaseEntry } from "./GoalPurchaseRow";
 
 afterEach(cleanup);
 

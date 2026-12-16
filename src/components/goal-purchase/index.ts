@@ -1,23 +1,26 @@
-export type { ClosedGoalNoticeProps } from "./ClosedGoalNotice";
-export { ClosedGoalNotice } from "./ClosedGoalNotice";
-export type { CloseGoalDialogProps } from "./CloseGoalDialog";
-export { CloseGoalDialog } from "./CloseGoalDialog";
-export type { GoalPurchaseFormProps } from "./GoalPurchaseForm";
-export { GoalPurchaseForm } from "./GoalPurchaseForm";
+export type { ClosedGoalNoticeProps } from "@/components/goal-purchase/ClosedGoalNotice";
+export { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
+export type { CloseGoalDialogProps } from "@/components/goal-purchase/CloseGoalDialog";
+export { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
+export type { GoalPurchaseFormProps } from "@/components/goal-purchase/GoalPurchaseForm";
+export { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 export type {
   GoalPurchaseHistoryProps,
   PurchaseExpense,
-} from "./GoalPurchaseHistory";
-export { GoalPurchaseHistory } from "./GoalPurchaseHistory";
-export type { GoalPurchaseRowProps, PurchaseEntry } from "./GoalPurchaseRow";
-export { GoalPurchaseRow } from "./GoalPurchaseRow";
-export type { GoalPurchaseSummaryProps } from "./GoalPurchaseSummary";
-export { GoalPurchaseSummary } from "./GoalPurchaseSummary";
-export type { GoalPurchaseViewProps } from "./GoalPurchaseView";
-export { GoalPurchaseView } from "./GoalPurchaseView";
-export type { GoalPurchaseWarningProps } from "./GoalPurchaseWarning";
-export { GoalPurchaseWarning } from "./GoalPurchaseWarning";
-export type { GoalSiblingProjectionsProps } from "./GoalSiblingProjections";
-export { GoalSiblingProjections } from "./GoalSiblingProjections";
-export type { PurchaseAmountFieldProps } from "./PurchaseAmountField";
-export { PurchaseAmountField } from "./PurchaseAmountField";
+} from "@/components/goal-purchase/GoalPurchaseHistory";
+export { GoalPurchaseHistory } from "@/components/goal-purchase/GoalPurchaseHistory";
+export type {
+  GoalPurchaseRowProps,
+  PurchaseEntry,
+} from "@/components/goal-purchase/GoalPurchaseRow";
+export { GoalPurchaseRow } from "@/components/goal-purchase/GoalPurchaseRow";
+export type { GoalPurchaseSummaryProps } from "@/components/goal-purchase/GoalPurchaseSummary";
+export { GoalPurchaseSummary } from "@/components/goal-purchase/GoalPurchaseSummary";
+export type { GoalPurchaseViewProps } from "@/components/goal-purchase/GoalPurchaseView";
+export { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
+export type { GoalPurchaseWarningProps } from "@/components/goal-purchase/GoalPurchaseWarning";
+export { GoalPurchaseWarning } from "@/components/goal-purchase/GoalPurchaseWarning";
+export type { GoalSiblingProjectionsProps } from "@/components/goal-purchase/GoalSiblingProjections";
+export { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
+export type { PurchaseAmountFieldProps } from "@/components/goal-purchase/PurchaseAmountField";
+export { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";

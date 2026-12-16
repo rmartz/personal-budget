@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GoalFormField } from "./GoalFormField";
+import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 
 afterEach(cleanup);
 

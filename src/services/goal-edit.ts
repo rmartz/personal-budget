@@ -3,8 +3,7 @@ import { getDatabase, ref, runTransaction } from "firebase/database";
 import { getClientApp } from "@/lib/firebase/client";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { moveGoal, type StoredGoalsByLedger } from "@/lib/goal-move";
-
-import { changeLedgerGoals } from "./savings-goals";
+import { changeLedgerGoals } from "@/services/savings-goals";
 
 function db() {
   return getDatabase(getClientApp());

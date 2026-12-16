@@ -2,11 +2,10 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 
+import { GOAL_PURCHASE_ROW_COPY as COPY } from "@/components/goal-purchase/copy";
 import { Button } from "@/components/ui/button";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
-
-import { GOAL_PURCHASE_ROW_COPY as COPY } from "./copy";
 
 /** What a purchase's ledger expense says about it. */
 export interface PurchaseEntry {

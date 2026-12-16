@@ -3,6 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
+import { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
+import { GOAL_PURCHASE_VIEW_COPY } from "@/components/goal-purchase/copy";
+import type { PurchaseFormData } from "@/components/goal-purchase/GoalPurchaseForm";
+import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import {
+  GoalPurchaseHistory,
+  type PurchaseExpense,
+} from "@/components/goal-purchase/GoalPurchaseHistory";
+import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 import type { EditTransactionInput } from "@/components/ledger-transactions";
 import {
   type EditSavingsGoalData,
@@ -17,17 +27,6 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
-import { ClosedGoalNotice } from "./ClosedGoalNotice";
-import { CloseGoalDialog } from "./CloseGoalDialog";
-import { GOAL_PURCHASE_VIEW_COPY } from "./copy";
-import type { PurchaseFormData } from "./GoalPurchaseForm";
-import { GoalPurchaseForm } from "./GoalPurchaseForm";
-import {
-  GoalPurchaseHistory,
-  type PurchaseExpense,
-} from "./GoalPurchaseHistory";
-import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
 export interface GoalPurchaseViewProps {
   goal: BudgetLedgerSavingsGoal;

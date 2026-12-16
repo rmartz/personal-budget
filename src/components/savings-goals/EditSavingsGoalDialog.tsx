@@ -3,6 +3,12 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
+import { GoalFormField } from "@/components/savings-goals/GoalFormField";
+import {
+  GoalLedgerField,
+  type GoalLedgerOption,
+} from "@/components/savings-goals/GoalLedgerField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,10 +20,6 @@ import {
 } from "@/components/ui/dialog";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { targetChangeOutcome } from "@/lib/goal-progress";
-
-import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "./copy";
-import { GoalFormField } from "./GoalFormField";
-import { GoalLedgerField, type GoalLedgerOption } from "./GoalLedgerField";
 
 export interface EditSavingsGoalData {
   name: string;

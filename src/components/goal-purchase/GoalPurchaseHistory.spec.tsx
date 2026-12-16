@@ -1,15 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions";
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
-import type { GoalProgress } from "@/lib/goal-progress";
-
 import {
   GOAL_PURCHASE_HISTORY_COPY,
   GOAL_PURCHASE_ROW_COPY as COPY,
-} from "./copy";
-import { GoalPurchaseHistory } from "./GoalPurchaseHistory";
+} from "@/components/goal-purchase/copy";
+import { GoalPurchaseHistory } from "@/components/goal-purchase/GoalPurchaseHistory";
+import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
+import type { GoalProgress } from "@/lib/goal-progress";
 
 afterEach(cleanup);
 

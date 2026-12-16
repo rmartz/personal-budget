@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { type GoalMove, moveGoal, type StoredGoalsByLedger } from "./goal-move";
+import {
+  type GoalMove,
+  moveGoal,
+  type StoredGoalsByLedger,
+} from "@/lib/goal-move";
 
 function makeStoredGoal(
   overrides: Partial<FirebaseBudgetLedgerSavingsGoal> = {},

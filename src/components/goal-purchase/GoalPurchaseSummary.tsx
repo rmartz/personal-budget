@@ -1,14 +1,16 @@
 "use client";
 
+import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "@/components/goal-purchase/copy";
+import {
+  GoalPurchaseRow,
+  type PurchaseEntry,
+} from "@/components/goal-purchase/GoalPurchaseRow";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import type { GoalProgress } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
-
-import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
-import { GoalPurchaseRow, type PurchaseEntry } from "./GoalPurchaseRow";
 
 export interface GoalPurchaseSummaryProps {
   /** The ledger's cash, to flag a still-funded amount that exceeds it. */

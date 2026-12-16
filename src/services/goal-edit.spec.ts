@@ -18,8 +18,7 @@ vi.mock("@/lib/firebase/client", () => ({
 import { ref, runTransaction } from "firebase/database";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { editSavingsGoal } from "./goal-edit";
+import { editSavingsGoal } from "@/services/goal-edit";
 
 function makeGoal(
   overrides: Partial<BudgetLedgerSavingsGoal> = {},

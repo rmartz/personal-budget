@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY } from "@/components/savings-goals/copy";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY } from "../copy";
-import { EditSavingsGoalDialog } from "../EditSavingsGoalDialog";
 
 afterEach(cleanup);
 

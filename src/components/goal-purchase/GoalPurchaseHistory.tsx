@@ -2,19 +2,18 @@
 
 import { useState } from "react";
 
+import { GOAL_PURCHASE_HISTORY_COPY as COPY } from "@/components/goal-purchase/copy";
+import type { PurchaseEntry } from "@/components/goal-purchase/GoalPurchaseRow";
+import {
+  GoalPurchaseSummary,
+  type GoalPurchaseSummaryProps,
+} from "@/components/goal-purchase/GoalPurchaseSummary";
 import {
   DeleteTransactionDialog,
   EditTransactionDialog,
   type EditTransactionInput,
 } from "@/components/ledger-transactions";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-
-import { GOAL_PURCHASE_HISTORY_COPY as COPY } from "./copy";
-import type { PurchaseEntry } from "./GoalPurchaseRow";
-import {
-  GoalPurchaseSummary,
-  type GoalPurchaseSummaryProps,
-} from "./GoalPurchaseSummary";
 
 /** A purchase's ledger expense: the record its edits start from. */
 export interface PurchaseExpense extends PurchaseEntry {

@@ -2,10 +2,9 @@
 
 import { useId } from "react";
 
+import { GOAL_LEDGER_FIELD_COPY as COPY } from "@/components/savings-goals/copy";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-
-import { GOAL_LEDGER_FIELD_COPY as COPY } from "./copy";
 
 /** A ledger a goal can belong to. */
 export interface GoalLedgerOption {

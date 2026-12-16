@@ -1,13 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
 import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY,
   GOAL_LEDGER_FIELD_COPY,
-} from "../copy";
-import { EditSavingsGoalDialog } from "../EditSavingsGoalDialog";
+} from "@/components/savings-goals/copy";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 

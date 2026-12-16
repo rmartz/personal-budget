@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_LEDGER_FIELD_COPY as COPY } from "./copy";
-import { GoalLedgerField } from "./GoalLedgerField";
+import { GOAL_LEDGER_FIELD_COPY as COPY } from "@/components/savings-goals/copy";
+import { GoalLedgerField } from "@/components/savings-goals/GoalLedgerField";
 
 afterEach(cleanup);
 

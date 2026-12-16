@@ -1,14 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { GoalProgress } from "@/lib/goal-progress";
-
 import {
   GOAL_PURCHASE_ROW_COPY,
   GOAL_PURCHASE_SUMMARY_COPY as COPY,
-} from "./copy";
-import type { PurchaseEntry } from "./GoalPurchaseRow";
-import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
+} from "@/components/goal-purchase/copy";
+import type { PurchaseEntry } from "@/components/goal-purchase/GoalPurchaseRow";
+import { GoalPurchaseSummary } from "@/components/goal-purchase/GoalPurchaseSummary";
+import type { GoalProgress } from "@/lib/goal-progress";
 
 afterEach(cleanup);
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { GoalLedgerField } from "./GoalLedgerField";
+import { GoalLedgerField } from "@/components/savings-goals/GoalLedgerField";
 
 const meta: Meta<typeof GoalLedgerField> = {
   component: GoalLedgerField,
