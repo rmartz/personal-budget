@@ -83,10 +83,10 @@ export function buildProfiles() {
       },
       investmentAccounts: {
         "us-stocks": {
-          name: "US Stocks (VTI)",
+          name: "US Stocks",
           targetPercent: 60,
         },
-        bonds: { name: "Bonds (BND)", targetPercent: 40 },
+        bonds: { name: "Bonds", targetPercent: 40 },
       },
       settings: { reconciliationPosture: "balanced" },
       budgetLedgerSavingsGoals: {

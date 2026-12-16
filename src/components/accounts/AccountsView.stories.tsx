@@ -42,7 +42,7 @@ export const Populated: Story = {
       },
       {
         id: "4",
-        name: "Infidelity 401k",
+        name: "Employer 401k",
         tier: ReconciliationAccountTier.Investment,
       },
     ],

@@ -18,7 +18,7 @@ export const WithBuy: Story = {
       makeHoldingSplitRow({ amount: 240 }),
       makeHoldingSplitRow({
         accountId: "acct-bonds",
-        accountName: "Bonds (BND)",
+        accountName: "Bonds",
         amount: 90,
       }),
     ],

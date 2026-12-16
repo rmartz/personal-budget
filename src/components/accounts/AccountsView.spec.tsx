@@ -95,7 +95,7 @@ describe("AccountsView", () => {
       accounts: [
         makeAccount({
           id: "1",
-          name: "Infidelity 401k",
+          name: "Employer 401k",
           tier: ReconciliationAccountTier.Investment,
         }),
       ],
@@ -103,7 +103,7 @@ describe("AccountsView", () => {
     const list = screen.getByRole("list", {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
-    expect(list.textContent).toContain("Infidelity 401k");
+    expect(list.textContent).toContain("Employer 401k");
     expect(list.textContent).toContain(
       ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.Investment],
     );

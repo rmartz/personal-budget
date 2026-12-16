@@ -29,7 +29,7 @@ const accounts = [
   }),
   makeInvestmentAccount({
     id: "acct-bonds",
-    name: "Bonds (BND)",
+    name: "Bonds",
     targetPercent: 15,
   }),
 ];
