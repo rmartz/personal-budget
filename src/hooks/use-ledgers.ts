@@ -13,6 +13,9 @@ export function ledgersQueryKey(uid: string) {
 /**
  * Refetch a user's ledgers. A change to any ledger's transactions changes its
  * balance in the list, so every transaction write calls this once it lands.
+ * Callers don't wait for it: the pages that write also show the list's query,
+ * so the refetch starts at once, and a slow or failing `/api/ledgers` (with
+ * its retries) must not hold up the write.
  */
 export function invalidateLedgers(
   queryClient: QueryClient,

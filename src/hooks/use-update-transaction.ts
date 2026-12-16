@@ -28,8 +28,9 @@ export function useUpdateTransaction(uid: string, ledgerId: string) {
       await updateTransactionAndGoalPurchase(uid, ledgerId, id, data);
     },
     // Settled, not success: when a linked goal purchase fails to follow, the
-    // transaction itself has still changed. Returned, so the mutation settles
-    // once the list holds the new balance.
-    onSettled: () => invalidateLedgers(queryClient, uid),
+    // transaction itself has still changed.
+    onSettled: () => {
+      void invalidateLedgers(queryClient, uid);
+    },
   });
 }

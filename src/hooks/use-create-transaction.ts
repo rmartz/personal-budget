@@ -24,8 +24,7 @@ export function useCreateTransaction(uid: string, ledgerId: string) {
         amount: data.amount,
         description: data.description,
       });
-      // Wait for the list's new balance, so it is never shown stale.
-      await invalidateLedgers(queryClient, uid);
+      void invalidateLedgers(queryClient, uid);
     } finally {
       setIsSubmitting(false);
     }

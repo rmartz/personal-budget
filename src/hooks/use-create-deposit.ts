@@ -26,7 +26,8 @@ export function useCreateDeposit(uid: string, ledgerId: string) {
         type: BudgetLedgerTransactionType.Deposit,
       });
     },
-    // Returned, so the mutation settles once the list holds the new balance.
-    onSuccess: () => invalidateLedgers(queryClient, uid),
+    onSuccess: () => {
+      void invalidateLedgers(queryClient, uid);
+    },
   });
 }

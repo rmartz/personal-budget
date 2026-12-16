@@ -100,14 +100,20 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));
 
   // A purchase adds an expense, and moving a goal transfers its funding, so
-  // both change ledger balances in the Ledgers list.
+  // both change ledger balances in the Ledgers list. The list refreshes even
+  // after a failure: a purchase whose rollback failed keeps its expense.
   const handlePurchase = async (data: PurchaseGoalInput): Promise<void> => {
-    await purchaseGoal(uid, goal, data);
-    await invalidateLedgers(queryClient, uid);
+    try {
+      await purchaseGoal(uid, goal, data);
+    } finally {
+      void invalidateLedgers(queryClient, uid);
+    }
   };
   const handleEditGoal = async (data: EditSavingsGoalInput): Promise<void> => {
     await editSavingsGoal(uid, goal, data);
-    await invalidateLedgers(queryClient, uid);
+    if (data.ledgerId !== goal.ledgerId) {
+      void invalidateLedgers(queryClient, uid);
+    }
   };
 
   return (
