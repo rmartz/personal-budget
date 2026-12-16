@@ -98,6 +98,7 @@ describe("moveGoal", () => {
       createdAt: "2026-01-01",
       closedAt: "2026-05-04",
       deletedAt: "2026-05-04",
+      movedGoalId: "bike",
     });
   });
 

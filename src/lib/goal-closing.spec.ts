@@ -60,6 +60,24 @@ describe("closeGoalAmong", () => {
     expect(byId(result, "later").priority).toBe(2);
   });
 
+  it("closes a goal no earlier than the day it was last reopened", () => {
+    const reopened = makeGoal({
+      closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-03-01" }],
+    });
+    expect(
+      byId(closeGoalAmong([reopened], "goal-1", "2026-01-15"), "goal-1")
+        .closedAt,
+    ).toBe("2026-03-01");
+  });
+
+  it("closes a goal no earlier than the day it was created", () => {
+    const created = makeGoal({ createdAt: "2026-04-01" });
+    expect(
+      byId(closeGoalAmong([created], "goal-1", "2026-01-15"), "goal-1")
+        .closedAt,
+    ).toBe("2026-04-01");
+  });
+
   it("refuses a goal that is already closed", () => {
     const closed = { ...trip, closedAt: "2026-02-01" };
     expect(closeGoalAmong([closed], "trip", "2026-04-01")).toBeUndefined();

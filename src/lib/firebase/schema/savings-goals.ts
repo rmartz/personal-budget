@@ -48,6 +48,7 @@ const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
     .optional(),
   // A deleted goal is kept, hidden, so its past funding still replays.
   deletedAt: calendarDaySchema.optional(),
+  movedGoalId: z.string().optional(),
   // Keyed by the calendar day each change took effect; see `goalSettingsOn`.
   priorSettings: z
     .record(calendarDaySchema, FirebaseSavingsGoalSettingsSchema)
@@ -125,6 +126,13 @@ export interface BudgetLedgerSavingsGoal {
    * day stays as it was (see `isGoalDeleted`).
    */
   deletedAt?: CalendarDay;
+  /**
+   * On the record a goal leaves behind when it moves to another ledger: the
+   * goal's own id, which this ledger's transactions from before the move
+   * still name. Between its `createdAt` and `deletedAt`, those transactions
+   * belong to this record (`ledgerEventDays`).
+   */
+  movedGoalId?: string;
 }
 
 /**
@@ -176,6 +184,9 @@ export function budgetLedgerSavingsGoalToFirebase(
     ...(goal.createdAt !== undefined ? { createdAt: goal.createdAt } : {}),
     ...(goal.closedAt !== undefined ? { closedAt: goal.closedAt } : {}),
     ...(goal.deletedAt !== undefined ? { deletedAt: goal.deletedAt } : {}),
+    ...(goal.movedGoalId !== undefined
+      ? { movedGoalId: goal.movedGoalId }
+      : {}),
     ...(goal.closedPeriods.length > 0
       ? {
           closedPeriods: Object.fromEntries(
@@ -220,6 +231,9 @@ export function firebaseToBudgetLedgerSavingsGoal(
       (Object.keys(parsed.purchases ?? {}).length > 0 ? "multi" : "single"),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
     ...(parsed.deletedAt !== undefined ? { deletedAt: parsed.deletedAt } : {}),
+    ...(parsed.movedGoalId !== undefined
+      ? { movedGoalId: parsed.movedGoalId }
+      : {}),
     closedPeriods: Object.values(parsed.closedPeriods ?? {}).sort((a, b) =>
       a.closedAt.localeCompare(b.closedAt),
     ),

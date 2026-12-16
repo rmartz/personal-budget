@@ -20,7 +20,10 @@ function renumberOpenGoals(
  * up the gap in priorities. Its unspent funding flows to them on `closedAt`
  * as the ledger is replayed (`computeLedgerGoalFunding`).
  *
- * @param closedAt - The calendar day of closing, as `YYYY-MM-DD`.
+ * @param closedAt - The calendar day of closing, as `YYYY-MM-DD`. A day
+ *   before the goal was created or last reopened, such as a backdated
+ *   purchase's, closes it on that later day instead: closing never reaches
+ *   back past the time the goal was last open.
  * @returns Every goal of the ledger after closing, or `undefined` when the
  *   goal is missing or already closed.
  */
@@ -31,10 +34,17 @@ export function closeGoalAmong(
 ): BudgetLedgerSavingsGoal[] | undefined {
   const goal = goals.find((g) => g.id === goalId);
   if (goal === undefined || !isGoalOpen(goal)) return undefined;
+  const closingDay = [
+    goal.createdAt,
+    ...goal.closedPeriods.map((period) => period.reopenedAt),
+  ].reduce<CalendarDay>(
+    (latest, day) => (day !== undefined && day > latest ? day : latest),
+    closedAt,
+  );
 
   return [
     ...goals.filter((g) => g.id !== goalId && !isGoalOpen(g)),
-    { ...goal, closedAt },
+    { ...goal, closedAt: closingDay },
     ...renumberOpenGoals(goals.filter((g) => g.id !== goalId)),
   ];
 }

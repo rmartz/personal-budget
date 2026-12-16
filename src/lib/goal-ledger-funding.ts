@@ -5,9 +5,10 @@ import {
   type FundedSavingsGoal,
   isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
-import { inCents, ledgerEventDays } from "@/lib/goal-ledger-events";
+import { ledgerEventDays } from "@/lib/goal-ledger-events";
 import { isGoalOpenOn, reflowToLedgerGoals } from "@/lib/goal-reflow";
 import { goalSettingsOn } from "@/lib/goal-settings";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /** What a day's deposits offered the ledger's goals. */
 export interface GoalInflow {
@@ -37,9 +38,9 @@ export interface LedgerGoalFunding {
  * calendar day at a time, as its balance is (`groupLedgerDays`). It settles
  * each day's net on unassigned money rather than through `settleLedgerDay`:
  * the whole deposit funds goals, so how the cash cap splits it between cash
- * and investments doesn't change funding. Nothing is
- * stored, so editing or deleting any past transaction, or closing a goal,
- * re-derives every goal's funding.
+ * and investments doesn't change funding. Nothing is stored, so editing or
+ * deleting any past transaction, or closing a goal, re-derives every goal's
+ * funding.
  *
  * Each day, in order:
  * 1. A goal whose target came down that day below its funding keeps only its
@@ -49,14 +50,14 @@ export interface LedgerGoalFunding {
  *    arriving with it, funds that goal up to its target; the rest comes in
  *    as a deposit would (step 3).
  * 3. The day's net, leaving out purchases for `goals` (`isGoalPurchase`; a
- *    purchase for any other goal is a plain expense), settles on
- *    the ledger's unassigned money. The whole deposit counts, whether the
- *    cash cap keeps it in cash or sends it to investments. A positive net
- *    first refills unassigned money that is below zero (an overspent ledger,
- *    or spending that ate into goal money); the rest flows to the goals open
+ *    purchase for any other goal is a plain expense), settles on the
+ *    ledger's unassigned money. The whole deposit counts, whether the cash
+ *    cap keeps it in cash or sends it to investments. A positive net first
+ *    refills unassigned money that is below zero (an overspent ledger, or
+ *    spending that ate into goal money); the rest flows to the goals open
  *    that day (`isGoalOpenOn`), or closing that day, through
- *    `reflowToLedgerGoals`, and what they can't take stays unassigned. A negative net comes out of unassigned
- *    money.
+ *    `reflowToLedgerGoals`, and what they can't take stays unassigned. A
+ *    negative net comes out of unassigned money.
  * 4. Each goal purchase spends its goal's unspent funding. Whatever the
  *    funding can't cover comes out of unassigned money, and the goal's
  *    funding rises to match its purchases, so later funding is never asked to
@@ -67,8 +68,9 @@ export interface LedgerGoalFunding {
  *
  * Each day uses the priorities and targets in force that day
  * (`goalSettingsOn`): a change applies from its day on, the whole of that
- * day included, and never rewrites funding before it. Unassigned money is never handed out later: a new goal,
- * or one whose target went up, fills only from later deposits and closings.
+ * day included, and never rewrites funding before it. Unassigned money is
+ * never handed out later: a new goal, or one whose target went up, fills
+ * only from later deposits and closings.
  *
  * @param goals - The ledger's goals, open and closed.
  * @param transactions - The ledger's transactions, all of them.
@@ -101,7 +103,8 @@ export function computeLedgerGoalFunding(
           priority: settings.priority,
           roomCents: Math.max(
             0,
-            inCents(settings.targetAmount) - (funded.get(goal.id) ?? 0),
+            dollarsToWholeCents(settings.targetAmount) -
+              (funded.get(goal.id) ?? 0),
           ),
         };
       });
@@ -132,7 +135,7 @@ export function computeLedgerGoalFunding(
   for (const day of ledgerEventDays(goals, transactions)) {
     for (const goal of goals) {
       const keep = Math.max(
-        inCents(goalSettingsOn(goal, day.date).targetAmount),
+        dollarsToWholeCents(goalSettingsOn(goal, day.date).targetAmount),
         spent.get(goal.id) ?? 0,
       );
       const excess = (funded.get(goal.id) ?? 0) - keep;
@@ -149,7 +152,7 @@ export function computeLedgerGoalFunding(
           ? 0
           : Math.max(
               0,
-              inCents(goalSettingsOn(goal, day.date).targetAmount) -
+              dollarsToWholeCents(goalSettingsOn(goal, day.date).targetAmount) -
                 (funded.get(goalId) ?? 0),
             );
       const kept = Math.min(cents, room);
@@ -212,6 +215,17 @@ export function withGoalFunding(
       ).funded,
     );
   }
+  return shownWithFunding(goals, funded);
+}
+
+/**
+ * The goals the app shows, each with its replayed funding: deleted goals take
+ * part in the replay but are left out here.
+ */
+export function shownWithFunding(
+  goals: BudgetLedgerSavingsGoal[],
+  funded: Record<string, number>,
+): FundedSavingsGoal[] {
   return goals
     .filter((goal) => !isGoalDeleted(goal))
     .map((goal) => ({ ...goal, fundedAmount: funded[goal.id] ?? 0 }));

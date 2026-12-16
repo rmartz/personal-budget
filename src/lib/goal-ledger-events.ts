@@ -3,11 +3,7 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { isGoalPurchase, isGoalTransferIn } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
-
-/** An amount in dollars as a whole number of cents. */
-export function inCents(amount: number): number {
-  return Math.round(amount * 100);
-}
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 export interface LedgerEventDay {
   date: CalendarDay;
@@ -27,6 +23,32 @@ function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
       .map((period) => period.closedAt),
     ...(goal.closedAt !== undefined ? [goal.closedAt] : []),
   ];
+}
+
+/**
+ * The goal among `goals` that a transaction naming `goalId` on `date` belongs
+ * to, if any. A goal that moved here later doesn't own a transfer from before
+ * it arrived; a goal that moved away left a record (`movedGoalId`) that owns
+ * this ledger's transactions from while it was here.
+ */
+function goalHolding(
+  goals: BudgetLedgerSavingsGoal[],
+  goalId: string,
+  date: CalendarDay,
+  { fromCreation }: { fromCreation: boolean },
+): string | undefined {
+  const goal = goals.find((candidate) => candidate.id === goalId);
+  if (
+    goal !== undefined &&
+    (!fromCreation || goal.createdAt === undefined || goal.createdAt <= date)
+  )
+    return goal.id;
+  return goals.find(
+    (candidate) =>
+      candidate.movedGoalId === goalId &&
+      (candidate.createdAt === undefined || candidate.createdAt <= date) &&
+      (candidate.deletedAt === undefined || date <= candidate.deletedAt),
+  )?.id;
 }
 
 /**
@@ -54,32 +76,30 @@ export function ledgerEventDays(
     return day;
   };
 
-  const goalIds = new Set(goals.map((goal) => goal.id));
   for (const ledgerDay of groupLedgerDays(transactions)) {
     const day = dayOf(ledgerDay.date);
     for (const tx of ledgerDay.transactions) {
-      // A purchase for a goal not among `goals` stays in the day's net, as
-      // the plain expense it now is.
-      if (
-        isGoalPurchase(tx) &&
-        tx.goalId !== undefined &&
-        goalIds.has(tx.goalId)
-      ) {
-        day.purchases.push({ goalId: tx.goalId, cents: inCents(tx.amount) });
+      if (tx.goalId === undefined) continue;
+      const cents = dollarsToWholeCents(tx.amount);
+      // A purchase or transfer in that no goal here owns stays in the day's
+      // net, as the plain expense or deposit it now is.
+      if (isGoalPurchase(tx)) {
+        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
+          fromCreation: false,
+        });
+        if (goalId !== undefined) day.purchases.push({ goalId, cents });
       }
-      // Likewise a transfer in for a goal not among `goals` is a plain deposit.
-      if (
-        isGoalTransferIn(tx) &&
-        tx.goalId !== undefined &&
-        goalIds.has(tx.goalId)
-      ) {
-        day.transfersIn.push({ goalId: tx.goalId, cents: inCents(tx.amount) });
+      if (isGoalTransferIn(tx)) {
+        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
+          fromCreation: true,
+        });
+        if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
       }
     }
     // The ledger's own daily net, with the goal purchases added back and the
     // goal transfers in taken out: they settle on their own in the replay.
     day.netCents =
-      inCents(ledgerDay.net) +
+      dollarsToWholeCents(ledgerDay.net) +
       day.purchases.reduce((sum, purchase) => sum + purchase.cents, 0) -
       day.transfersIn.reduce((sum, transfer) => sum + transfer.cents, 0);
   }

@@ -122,6 +122,7 @@ export function moveGoal(
           ...goal,
           closedAt: goal.closedAt ?? move.movedAt,
           deletedAt: move.movedAt,
+          movedGoalId: move.goalId,
         },
       },
       [move.toLedgerId]: {

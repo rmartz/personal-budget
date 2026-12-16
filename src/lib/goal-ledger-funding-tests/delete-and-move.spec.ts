@@ -90,3 +90,52 @@ describe("computeLedgerGoalFunding — moved goals", () => {
     expect(funded["tent"]).toBe(100);
   });
 });
+
+describe("computeLedgerGoalFunding — a goal that moved through the ledger", () => {
+  // The bike arrived on 05-01 with 300 and moved on to a third ledger on 06-01.
+  const passedThrough = makeGoal({
+    id: "bike-here",
+    movedGoalId: "bike",
+    priority: 2,
+    createdAt: "2026-05-01",
+    closedAt: "2026-06-01",
+    deletedAt: "2026-06-01",
+  });
+  const roof = makeGoal({ id: "roof", priority: 1 });
+  const transfers = [
+    makeDeposit("2026-05-01", 300, {
+      goalId: "bike",
+      transferId: "bike-there",
+    }),
+    {
+      ...makeGoalPurchase("bike-here", "2026-06-01", 300),
+      transferId: "bike-here",
+    },
+  ];
+
+  it("keeps what it brought with it after it moves on", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [roof, passedThrough],
+      transfers,
+    );
+    expect(funded).toEqual({ roof: 0, "bike-here": 300 });
+  });
+
+  it("funds it only with what it brings when it moves back", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [
+        roof,
+        passedThrough,
+        makeGoal({ id: "bike", priority: 2, createdAt: "2026-07-01" }),
+      ],
+      [
+        ...transfers,
+        makeDeposit("2026-07-01", 300, {
+          goalId: "bike",
+          transferId: "bike-last",
+        }),
+      ],
+    );
+    expect(funded).toEqual({ roof: 0, "bike-here": 300, bike: 300 });
+  });
+});

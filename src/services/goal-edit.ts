@@ -105,7 +105,9 @@ export async function editSavingsGoal(
  * Records a moving goal's unspent funding leaving its old ledger and arriving
  * in its new one on `date`: an expense against the goal's old-ledger record
  * (`tombstoneId`), which uses up its funding there, and a deposit for the goal
- * in the new ledger, which funds it alone (`isGoalTransferIn`).
+ * in the new ledger, which funds it alone (`isGoalTransferIn`). The two share
+ * a `transferId` (`isGoalTransfer`), and the amount is fixed at the move:
+ * later edits to the old ledger don't change it.
  *
  * @returns The transactions written, none when there is no unspent funding.
  */
@@ -124,6 +126,7 @@ async function transferFunding(
     amount,
     description: GOAL_MOVE_COPY.transferOut(data.name),
     goalId: tombstoneId,
+    transferId: tombstoneId,
   });
   try {
     const into = await createTransaction(uid, data.ledgerId, {
@@ -132,6 +135,7 @@ async function transferFunding(
       amount,
       description: GOAL_MOVE_COPY.transferIn(data.name),
       goalId: goal.id,
+      transferId: tombstoneId,
     });
     return [
       { id: out.id, ledgerId: goal.ledgerId },

@@ -26,3 +26,13 @@ export function isGoalTransferIn(tx: BudgetLedgerTransaction): boolean {
     tx.type === BudgetLedgerTransactionType.Deposit && tx.goalId !== undefined
   );
 }
+
+/**
+ * Whether a transaction is half of a moved goal's funding transfer: the
+ * expense that took it out of the old ledger, or the deposit that brought it
+ * in to the new one. The two share a `transferId` and are never edited or
+ * deleted apart, so neither ledger gains or loses goal money on its own.
+ */
+export function isGoalTransfer(tx: BudgetLedgerTransaction): boolean {
+  return tx.transferId !== undefined && tx.goalId !== undefined;
+}
