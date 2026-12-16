@@ -12,6 +12,8 @@ vi.mock("@/components/reconcile/save-failure-toast", () => ({
   showSaveFailureToast: vi.fn(),
 }));
 
+const TOAST_ID = 41;
+
 const MARCH = "2026-03";
 
 afterEach(() => {
@@ -20,6 +22,7 @@ afterEach(() => {
 });
 
 function renderToasts(failures: Record<string, number[]>) {
+  vi.mocked(showSaveFailureToast).mockReturnValue(TOAST_ID);
   const retry = vi.fn();
   const hook = renderHook(
     ({ current }: { current: Record<string, number[]> }) => {
@@ -57,15 +60,28 @@ describe("useSaveFailureToasts", () => {
     expect(showSaveFailureToast).toHaveBeenCalledTimes(2);
   });
 
+  it("takes the old toast away when showing a new failure", () => {
+    const { rerender } = renderToasts({ [MARCH]: [3] });
+    rerender({ current: { [MARCH]: [3, 4] } });
+    expect(dismissSaveFailureToast).toHaveBeenCalledExactlyOnceWith(TOAST_ID);
+  });
+
+  it("shows it again when a retry fails again", () => {
+    const { rerender } = renderToasts({ [MARCH]: [3] });
+    rerender({ current: {} });
+    rerender({ current: { [MARCH]: [3] } });
+    expect(showSaveFailureToast).toHaveBeenCalledTimes(2);
+  });
+
   it("takes the toast away once the month has no failures", () => {
     const { rerender } = renderToasts({ [MARCH]: [3] });
     rerender({ current: {} });
-    expect(dismissSaveFailureToast).toHaveBeenCalledExactlyOnceWith(MARCH);
+    expect(dismissSaveFailureToast).toHaveBeenCalledExactlyOnceWith(TOAST_ID);
   });
 
   it("takes every toast away on leaving the page", () => {
     const { unmount } = renderToasts({ [MARCH]: [3] });
     unmount();
-    expect(dismissSaveFailureToast).toHaveBeenCalledExactlyOnceWith(MARCH);
+    expect(dismissSaveFailureToast).toHaveBeenCalledExactlyOnceWith(TOAST_ID);
   });
 });

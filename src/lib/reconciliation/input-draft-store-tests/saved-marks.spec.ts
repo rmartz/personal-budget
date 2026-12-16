@@ -1,15 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { fieldSaves } from "@/lib/reconciliation/input-draft-status";
 import {
   InputDraftStore,
   SAVED_MARK_MS,
 } from "@/lib/reconciliation/input-draft-store";
+import {
+  CHECKING,
+  fakeStoreTimers,
+  MONTH,
+  storedAt,
+} from "@/lib/reconciliation/input-draft-store-tests/fixtures";
 import type { SendPatch } from "@/lib/reconciliation/input-drafts";
 
-const MONTH = "2026-12";
-const CHECKING = "accountBalances/checking";
-const storedAt = new Date("2026-12-12T09:00:00.000Z");
+fakeStoreTimers();
 
 // An edit of checking, stored, and seen in the stored inputs.
 async function savedStore() {
@@ -21,14 +25,6 @@ async function savedStore() {
   store.settle(MONTH, storedAt);
   return store;
 }
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 describe("InputDraftStore — saved marks", () => {
   it("marks a field saved once the stored inputs catch up with it", async () => {

@@ -50,6 +50,7 @@ vi.mock("@/services/reconciliations", () => ({
 
 const month = currentReconciliationMonth();
 const failedText = COPY.failed(formatIsoMonthLong(month));
+const savedAt = new Date("2026-12-12T09:00:00.000Z");
 
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue(reconciliationState(false));
@@ -85,7 +86,9 @@ describe("ReconcilePage — a save that fails", () => {
   });
 
   it("sends the month's failed value again on retry", async () => {
-    vi.mocked(patchReconciliation).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(patchReconciliation)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(savedAt);
     renderPage();
     enterAndSave();
     fireEvent.click(await screen.findByRole("button", { name: COPY.retry }));
@@ -96,10 +99,22 @@ describe("ReconcilePage — a save that fails", () => {
     ]);
   });
 
+  it("shows the toast again when a retry fails again", async () => {
+    vi.mocked(patchReconciliation).mockRejectedValue(new Error("offline"));
+    renderPage();
+    enterAndSave();
+    fireEvent.click(await screen.findByRole("button", { name: COPY.retry }));
+    // Past the time Sonner takes to remove the toast Retry closed.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    expect(screen.getByText(failedText)).toBeDefined();
+  });
+
   it("takes the toast away once the month saves", async () => {
     vi.mocked(patchReconciliation)
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValue(new Date("2026-12-12T09:00:00.000Z"));
+      .mockResolvedValue(savedAt);
     renderPage();
     enterAndSave();
     fireEvent.click(await screen.findByRole("button", { name: COPY.retry }));
@@ -108,20 +123,35 @@ describe("ReconcilePage — a save that fails", () => {
     });
   });
 
-  it("keeps naming a month left behind, and retries that month", async () => {
-    vi.mocked(patchReconciliation).mockRejectedValueOnce(new Error("offline"));
+  it("still names a month left behind", async () => {
+    vi.mocked(patchReconciliation)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(savedAt);
     renderPage();
-    enterChecking("5200");
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
-        }),
-      );
-      await Promise.resolve();
-    });
+    await enterAndLeaveMonth();
     expect(await screen.findByText(failedText)).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: COPY.retry }));
+  });
+
+  it("retries the month left behind", async () => {
+    vi.mocked(patchReconciliation)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(savedAt);
+    renderPage();
+    await enterAndLeaveMonth();
+    fireEvent.click(await screen.findByRole("button", { name: COPY.retry }));
     expect(vi.mocked(patchReconciliation).mock.lastCall?.[0]).toBe(month);
   });
 });
+
+// Enters Checking and moves to the next month at once, which saves it.
+async function enterAndLeaveMonth() {
+  enterChecking("5200");
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
+      }),
+    );
+    await Promise.resolve();
+  });
+}
