@@ -18,8 +18,7 @@ export function useDeleteTransaction(uid: string, ledgerId: string) {
       // A goal purchase linked to this expense goes with it.
       await deleteTransactionAndGoalPurchase(uid, ledgerId, transactionId);
     },
-    onSuccess: () => {
-      void invalidateLedgers(queryClient, uid);
-    },
+    // Returned, so the mutation settles once the list holds the new balance.
+    onSuccess: () => invalidateLedgers(queryClient, uid),
   });
 }

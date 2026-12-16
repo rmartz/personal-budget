@@ -17,7 +17,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function makeWrapper(queryClient = new QueryClient()) {
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+}
+
+function makeWrapper(queryClient = makeQueryClient()) {
   return ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
 }
@@ -68,7 +74,7 @@ describe("useCreateTransaction", () => {
     vi.spyOn(transactionsService, "createTransaction").mockResolvedValue(
       makeExpense(),
     );
-    const queryClient = new QueryClient();
+    const queryClient = makeQueryClient();
     queryClient.setQueryData(ledgersQueryKey("uid-123"), []);
 
     const { result } = renderHook(
