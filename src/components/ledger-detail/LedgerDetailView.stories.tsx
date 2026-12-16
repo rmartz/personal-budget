@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -155,18 +156,17 @@ export const Mobile: Story = {
   },
 };
 
-// Between 768px and about 1000px the two columns used to widen the page
-// (#802). Tablets now stack them, and from 1024px the transaction table
-// scrolls inside its narrower column instead of widening the page.
+/** On main the two columns widened the page at tablet widths (#802). */
 async function expectPageWithinViewport(canvasElement: HTMLElement) {
   const page = canvasElement.ownerDocument.documentElement;
   await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
 }
 
+/** Below 1024px the goals stack under the transactions, so both tables get the full width. */
 export const Tablet: Story = {
+  globals: { viewport: { value: "tablet820" } },
   parameters: {
     viewport: {
-      defaultViewport: "tablet820",
       options: {
         tablet820: {
           name: "Tablet (820px)",
@@ -178,10 +178,21 @@ export const Tablet: Story = {
   },
   play: async ({ canvasElement }) => {
     await expectPageWithinViewport(canvasElement);
+    const transactionTable = canvasElement.querySelector("table");
+    const goalsHeading = within(canvasElement).getByRole("heading", {
+      name: LEDGER_DETAIL_COPY.goalsSectionTitle,
+    });
+    await expect(goalsHeading.getBoundingClientRect().top).toBeGreaterThan(
+      transactionTable?.getBoundingClientRect().bottom ?? Infinity,
+    );
   },
 };
 
-// Six-figure amounts widen the no-wrap columns past the 600px column.
+/**
+ * From 1024px the transaction column is about 600px wide. Large amounts make
+ * the table wider than that, and it scrolls inside its card instead of
+ * widening the page.
+ */
 export const SmallDesktop: Story = {
   args: {
     transactions: mockTransactions.map((tx) => ({
@@ -189,9 +200,9 @@ export const SmallDesktop: Story = {
       amount: tx.amount * 1000,
     })),
   },
+  globals: { viewport: { value: "desktop1024" } },
   parameters: {
     viewport: {
-      defaultViewport: "desktop1024",
       options: {
         desktop1024: {
           name: "Small desktop (1024px)",
