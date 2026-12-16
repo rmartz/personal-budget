@@ -125,6 +125,14 @@ describe("editSavingsGoal", () => {
     });
   });
 
+  it("waits for the server before showing the move", async () => {
+    storeGoals(stored);
+    await editSavingsGoal("uid-1", makeGoal(), move);
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[2]).toEqual({
+      applyLocally: false,
+    });
+  });
+
   it("moves the goal to the other ledger", async () => {
     const written = storeGoals(stored);
     await editSavingsGoal("uid-1", makeGoal(), move);

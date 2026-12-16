@@ -4,6 +4,7 @@ import { copyFileExports } from "./copy-file-exports.ts";
 import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
 import { noCapitalizedJsxHelper } from "./no-capitalized-jsx-helper.ts";
 import { noImmediateReturn } from "./no-immediate-return.ts";
+import { noLocalUserTransaction } from "./no-local-user-transaction.ts";
 import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
 import { noRelativeImports } from "./no-relative-imports.ts";
 import { noScreamingCaseJsx } from "./no-screaming-case-jsx.ts";
@@ -19,6 +20,7 @@ export const localPlugin = {
     "no-ad-hoc-date-format": noAdHocDateFormat,
     "no-capitalized-jsx-helper": noCapitalizedJsxHelper,
     "no-immediate-return": noImmediateReturn,
+    "no-local-user-transaction": noLocalUserTransaction,
     "no-nullish-string-conversion": noNullishStringConversion,
     "no-relative-imports": noRelativeImports,
     "no-screaming-case-jsx": noScreamingCaseJsx,

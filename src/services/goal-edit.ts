@@ -76,6 +76,9 @@ export async function editSavingsGoal(
       failure = moved.ok ? undefined : moved.reason;
       return moved.ok ? moved.data : undefined;
     },
+    // Not applied locally: a first pass on an empty cache would briefly show
+    // the user's data as gone, unmounting the goal page and its state.
+    { applyLocally: false },
   );
   if (failure === "has-purchases") {
     throw new Error(`Savings goal ${goal.id} has purchases and can't move`);

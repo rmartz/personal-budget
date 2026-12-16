@@ -129,6 +129,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     plugins: { local: localPlugin },
     rules: {
       "local/no-ad-hoc-date-format": "error",
+      "local/no-local-user-transaction": "error",
       "local/no-relative-imports": [
         "error",
         { aliasRoot: path.join(import.meta.dirname, "..", "src") },
