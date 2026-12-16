@@ -7,10 +7,10 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 
 export interface ReconcileMissingInputsViewProps {
-  accounts: ReconciliationAccount[];
-  cards: CreditCard[];
+  accounts: Pick<ReconciliationAccount, "id" | "name">[];
+  cards: Pick<CreditCard, "id" | "name">[];
   completeness: DataCompletenessResult;
-  holdings: InvestmentAccount[];
+  holdings: Pick<InvestmentAccount, "id" | "name">[];
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded?: boolean;
   missingCardIds: string[];

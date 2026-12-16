@@ -17,7 +17,7 @@ import {
 export interface ReconcileResultsViewProps {
   /** Bills counted at their expected amount because none was entered. */
   estimatedBillCount?: number;
-  holdings: InvestmentAccount[];
+  holdings: Pick<InvestmentAccount, "id" | "name">[];
   posture: Posture;
   result: ReconciliationResult;
 }

@@ -14,10 +14,10 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileOutcomeViewProps {
-  accounts: ReconciliationAccount[];
-  cards: CreditCard[];
+  accounts: Pick<ReconciliationAccount, "id" | "name">[];
+  cards: Pick<CreditCard, "id" | "name">[];
   hasNoLedgers?: boolean;
-  holdings: InvestmentAccount[];
+  holdings: Pick<InvestmentAccount, "id" | "name">[];
   outcome: ReconciliationOutcome;
   posture: Posture;
   /** The month's inputs or the cards may be out of date. */

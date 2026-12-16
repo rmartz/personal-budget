@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
 import { Posture } from "@/lib/firebase/schema/investments";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   makeInvestmentAccount,
   makeReconciliationResult,
@@ -23,7 +22,6 @@ export const Current: Story = {
       {
         id: "savings",
         name: "Savings",
-        tier: ReconciliationAccountTier.Reserve,
       },
     ],
     cards: [],

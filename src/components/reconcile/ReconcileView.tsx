@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
+import { ReconcileClosedMonthView } from "@/components/reconcile/ReconcileClosedMonthView";
 import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
 import { ReconcileMonthPickerView } from "@/components/reconcile/ReconcileMonthPickerView";
 import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
@@ -13,6 +14,7 @@ import {
 } from "@/components/reconcile/ReconcileSaveStatusView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Button } from "@/components/ui/button";
+import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
@@ -32,6 +34,8 @@ export interface ReconcileViewProps {
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /** The month as it closed, shown read-only in place of the inputs. */
+  closedMonth?: ClosedMonth;
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** How each input's latest edit is saving, by field key. */
@@ -43,6 +47,11 @@ export interface ReconcileViewProps {
   holdings: InvestmentAccount[];
   /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
   isLoading?: boolean;
+  /**
+   * The month has ended in every timezone, so it is read-only: as it closed,
+   * or with nothing entered if `closedMonth` is absent.
+   */
+  isMonthOver?: boolean;
   /** `YYYY-MM` */
   month: string;
   onAccountBalanceChange: (
@@ -79,6 +88,7 @@ export function ReconcileView({
   alreadyInvested,
   cardBalances,
   cards,
+  closedMonth,
   expenseAmounts,
   expenses,
   fieldSaves,
@@ -87,6 +97,7 @@ export function ReconcileView({
   holdingBalances,
   holdings,
   isLoading = false,
+  isMonthOver = false,
   month,
   onAccountBalanceChange,
   onAlreadyInvestedChange,
@@ -144,7 +155,11 @@ export function ReconcileView({
         </p>
       )}
 
-      {!isLoading && !hasError && (
+      {!isLoading && !hasError && isMonthOver && (
+        <ReconcileClosedMonthView closed={closedMonth} month={month} />
+      )}
+
+      {!isLoading && !hasError && !isMonthOver && (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <section className="space-y-6">
             <div>
