@@ -173,6 +173,21 @@ describe("InvestmentsView — previewing each posture's trade", () => {
     ).toBeDefined();
   });
 
+  it("shows no trades while balances are missing", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({
+            recommendation: { missing: "balances" },
+          }),
+        })}
+      />,
+    );
+    expect(
+      screen.queryByText(RECOMMENDATION_CARD_COPY.buy("$640.00")),
+    ).toBeNull();
+  });
+
   it("shows no trades without ledgers", () => {
     render(<InvestmentsView {...makeProps({ ledgerFigures: [], summary })} />);
     expect(

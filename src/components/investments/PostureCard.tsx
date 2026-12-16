@@ -101,8 +101,8 @@ export function PostureCard({
                   variant={value === posture ? "default" : "outline"}
                   aria-describedby={
                     tradeByPosture === undefined
-                      ? `posture-${value}-description`
-                      : `posture-${value}-trade posture-${value}-description`
+                      ? `${optionsId}-${value}-description`
+                      : `${optionsId}-${value}-trade ${optionsId}-${value}-description`
                   }
                   aria-pressed={value === posture}
                   className="aria-disabled:opacity-50"
@@ -116,7 +116,7 @@ export function PostureCard({
                 </Button>
                 {tradeByPosture !== undefined && (
                   <span
-                    id={`posture-${value}-trade`}
+                    id={`${optionsId}-${value}-trade`}
                     className="text-sm font-medium tabular-nums"
                   >
                     {tradeHeadline(tradeByPosture[value])}
@@ -124,7 +124,7 @@ export function PostureCard({
                 )}
               </div>
               <p
-                id={`posture-${value}-description`}
+                id={`${optionsId}-${value}-description`}
                 className="text-xs text-muted-foreground"
               >
                 {POSTURES[value].description}

@@ -56,7 +56,9 @@ function storedEntries(
  * the month again.
  *
  * It works the month out under every posture, not only the chosen one, so
- * the posture picker can show what each would recommend.
+ * the posture picker can show what each would recommend. Each runs the whole
+ * engine from the exact entries, so a posture's preview is the very trade it
+ * recommends once chosen, to the cent.
  *
  * Fixed expenses count at their current amounts. /reconcile keeps a past
  * month's saved amounts instead, so for a past month the two can differ until
