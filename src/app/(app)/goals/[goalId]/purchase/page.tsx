@@ -8,7 +8,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { useLedgers } from "@/hooks/use-ledgers";
-import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
@@ -29,29 +28,27 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     goal,
     inflows,
     ledgerGoals,
+    fundedLedgerId,
+    transactions,
     isLoading: goalLoading,
     error: goalError,
   } = useFundedSavingsGoal(uid, goalId);
   const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
-  const ledgerId = goal?.ledgerId ?? "";
-  const { transactions, isLoading: transactionsLoading } = useTransactions(
-    uid,
-    ledgerId,
-  );
+  // The transactions shown, and the ledger they come from, which holds at
+  // a moved goal's old ledger until its new one loads.
   const { mutateAsync: updateTransaction } = useUpdateTransaction(
     uid,
-    ledgerId,
+    fundedLedgerId,
   );
   const { mutateAsync: deleteTransaction } = useDeleteTransaction(
     uid,
-    ledgerId,
+    fundedLedgerId,
   );
   const referenceDate = useMemo(() => new Date(), []);
   // Once shown, the page stays up while a moved goal's new ledger loads, so
   // the edit dialog and any half-typed purchase aren't thrown away.
   const [hasLoaded, setHasLoaded] = useState(false);
-  const isLoading =
-    authLoading || goalLoading || ledgersLoading || transactionsLoading;
+  const isLoading = authLoading || goalLoading || ledgersLoading;
   if (!hasLoaded && !isLoading) {
     setHasLoaded(true);
   }
@@ -74,7 +71,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     return null;
   }
 
-  const budgetLedger = ledgers.find((l) => l.id === goal.ledgerId);
+  const budgetLedger = ledgers.find((l) => l.id === fundedLedgerId);
 
   if (budgetLedger === undefined) {
     return (

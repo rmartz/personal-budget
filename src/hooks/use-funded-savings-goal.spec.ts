@@ -68,12 +68,14 @@ describe("useFundedSavingsGoal", () => {
 
   describe("while a moved goal's new ledger loads", () => {
     const moved = { ...goal, ledgerId: "ledger-2" };
+    const oldTransactions = [{ id: "tx-1", amount: 250 }];
 
     function renderMoved() {
       reads.found = { goal, ...ready };
       reads.ledger = {
         savingsGoals: [{ ...goal, fundedAmount: 250 }],
         inflows: [],
+        transactions: oldTransactions,
         ...ready,
       };
       const hook = renderHook(() => useFundedSavingsGoal("uid-1", "goal-1"));
@@ -145,7 +147,29 @@ describe("useFundedSavingsGoal", () => {
         ...ready,
       };
       hook.rerender();
-      expect(hook.result.current.goal?.ledgerId).toBe("ledger-2");
+      expect(hook.result.current.goal?.fundedAmount).toBe(400);
+    });
+
+    it("keeps giving the old ledger's transactions", () => {
+      const { result } = renderMoved();
+      expect(result.current.transactions).toBe(oldTransactions);
+    });
+
+    it("gives the old ledger as the one its figures come from", () => {
+      const { result } = renderMoved();
+      expect(result.current.fundedLedgerId).toBe("ledger-1");
+    });
+
+    it("gives the new ledger as the one its figures come from once it arrives", () => {
+      const hook = renderMoved();
+      reads.ledger = {
+        savingsGoals: [{ ...moved, fundedAmount: 400 }],
+        inflows: [],
+        transactions: [],
+        ...ready,
+      };
+      hook.rerender();
+      expect(hook.result.current.fundedLedgerId).toBe("ledger-2");
     });
 
     it("stops giving the goal once it is deleted", () => {
