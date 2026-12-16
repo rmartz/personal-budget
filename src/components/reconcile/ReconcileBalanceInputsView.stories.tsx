@@ -107,6 +107,13 @@ export const FullyPopulated: Story = {
   },
 };
 
+export const SomeBillsEstimated: Story = {
+  args: {
+    ...FullyPopulated.args,
+    expenseAmounts: { "1": 115 },
+  },
+};
+
 export const FixedAndVaryingExpenses: Story = {
   args: {
     ...baseProps,

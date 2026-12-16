@@ -55,6 +55,10 @@ export const DeletedHolding: Story = {
   args: { ...Buy.args, holdings: [] },
 };
 
+export const EstimatedBills: Story = {
+  args: { ...Buy.args, estimatedBillCount: 2 },
+};
+
 export const BuyAfterTransfers: Story = {
   args: {
     holdings,

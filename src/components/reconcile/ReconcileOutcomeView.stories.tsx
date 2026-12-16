@@ -27,7 +27,6 @@ export const Current: Story = {
       },
     ],
     cards: [],
-    expenses: [],
     holdings: [
       makeInvestmentAccount({ id: "holding-a", name: "Total market" }),
     ],
@@ -35,8 +34,8 @@ export const Current: Story = {
       completeness: {
         isComplete: true,
         missingAccountIds: [],
-        missingExpenseIds: [],
       },
+      estimatedExpenseIds: [],
       holdingsNeeded: false,
       missingCardIds: [],
       missingHoldingIds: [],
@@ -54,8 +53,8 @@ export const NoLedgers: Story = {
       completeness: {
         isComplete: true,
         missingAccountIds: [],
-        missingExpenseIds: [],
       },
+      estimatedExpenseIds: [],
       holdingsNeeded: false,
       missingCardIds: [],
       missingHoldingIds: [],
@@ -64,6 +63,23 @@ export const NoLedgers: Story = {
         holdingAllocations: [],
         recommendedInvestment: 0,
       }),
+    },
+  },
+};
+
+export const EstimatedBills: Story = {
+  args: {
+    ...Current.args,
+    outcome: {
+      completeness: {
+        isComplete: true,
+        missingAccountIds: [],
+      },
+      estimatedExpenseIds: ["power", "water"],
+      holdingsNeeded: false,
+      missingCardIds: [],
+      missingHoldingIds: [],
+      result: makeReconciliationResult(),
     },
   },
 };
@@ -87,8 +103,8 @@ export const SavedResultNeedsValues: Story = {
       completeness: {
         isComplete: false,
         missingAccountIds: ["savings"],
-        missingExpenseIds: [],
       },
+      estimatedExpenseIds: [],
       holdingsNeeded: false,
       missingCardIds: [],
       missingHoldingIds: [],

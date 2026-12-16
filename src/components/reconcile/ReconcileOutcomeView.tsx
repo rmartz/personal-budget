@@ -11,14 +11,12 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
 
 export interface ReconcileOutcomeViewProps {
   accounts: ReconciliationAccount[];
   cards: CreditCard[];
-  expenses: ReconciliationExpense[];
   hasNoLedgers?: boolean;
   holdings: InvestmentAccount[];
   outcome: ReconciliationOutcome;
@@ -33,7 +31,6 @@ export interface ReconcileOutcomeViewProps {
 export function ReconcileOutcomeView({
   accounts,
   cards,
-  expenses,
   hasNoLedgers = false,
   holdings,
   outcome,
@@ -63,7 +60,6 @@ export function ReconcileOutcomeView({
           accounts={accounts}
           cards={cards}
           completeness={outcome.completeness}
-          expenses={expenses}
           holdings={holdings}
           holdingsNeeded={outcome.holdingsNeeded}
           isUpdate={savedResultDifference === "needsValues"}
@@ -80,6 +76,12 @@ export function ReconcileOutcomeView({
       )}
       {result !== undefined && (
         <ReconcileResultsView
+          // Today's estimates don't describe a saved result that differs.
+          estimatedBillCount={
+            savedResultDifference === undefined
+              ? outcome.estimatedExpenseIds.length
+              : 0
+          }
           holdings={holdings}
           posture={savedResultDifference === undefined ? posture : undefined}
           result={result}

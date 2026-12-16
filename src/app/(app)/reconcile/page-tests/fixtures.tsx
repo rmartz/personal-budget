@@ -40,8 +40,8 @@ export function reconciliationState(complete: boolean) {
       completeness: {
         isComplete: complete,
         missingAccountIds: complete ? [] : ["a1"],
-        missingExpenseIds: [],
       },
+      estimatedExpenseIds: [],
       holdingsNeeded: false,
       missingCardIds: [],
       missingHoldingIds: [],

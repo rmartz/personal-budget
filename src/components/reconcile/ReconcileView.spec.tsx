@@ -23,8 +23,8 @@ const incomplete: ReconciliationOutcome = {
   completeness: {
     isComplete: false,
     missingAccountIds: ["a1"],
-    missingExpenseIds: [],
   },
+  estimatedExpenseIds: [],
   holdingsNeeded: false,
   missingCardIds: [],
   missingHoldingIds: [],
@@ -35,8 +35,8 @@ const complete: ReconciliationOutcome = {
   completeness: {
     isComplete: true,
     missingAccountIds: [],
-    missingExpenseIds: [],
   },
+  estimatedExpenseIds: [],
   holdingsNeeded: false,
   missingCardIds: [],
   missingHoldingIds: [],
