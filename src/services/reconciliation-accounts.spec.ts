@@ -50,7 +50,7 @@ describe("getReconciliationAccounts", () => {
     const accounts = [
       {
         id: "account-1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         targetFloat: 2000,
         tier: ReconciliationAccountTier.ShortTerm,
       },

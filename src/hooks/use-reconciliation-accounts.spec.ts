@@ -66,7 +66,7 @@ describe("useReconciliationAccounts", () => {
       const loaded = [
         {
           id: "account-1",
-          name: "Chase Checking",
+          name: "Pursue Checking",
           targetFloat: 2000,
           tier: ReconciliationAccountTier.ShortTerm,
         },
@@ -111,7 +111,7 @@ describe("useReconciliationAccounts", () => {
             exists: () => true,
             val: () => ({
               "account-1": {
-                name: "Chase Checking",
+                name: "Pursue Checking",
                 tier: ReconciliationAccountTier.ShortTerm,
                 targetFloat: 2000,
               },
@@ -131,7 +131,7 @@ describe("useReconciliationAccounts", () => {
 
       expect(result.current.reconciliationAccounts[0]).toMatchObject({
         id: "account-1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         tier: ReconciliationAccountTier.ShortTerm,
         targetFloat: 2000,
       });
