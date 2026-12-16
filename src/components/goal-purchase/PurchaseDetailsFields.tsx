@@ -1,3 +1,5 @@
+"use client";
+
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

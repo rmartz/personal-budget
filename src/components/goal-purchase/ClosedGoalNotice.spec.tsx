@@ -58,7 +58,11 @@ describe("ClosedGoalNotice — reopening cancels a purchase", () => {
 
   it("asks before reopening", () => {
     renderNotice();
-    fireEvent.click(screen.getByRole("button", { name: COPY.reopenButton }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: REOPEN_GOAL_DIALOG_COPY.triggerButton,
+      }),
+    );
     expect(
       screen.getByText(REOPEN_GOAL_DIALOG_COPY.description("$150.00")),
     ).toBeDefined();

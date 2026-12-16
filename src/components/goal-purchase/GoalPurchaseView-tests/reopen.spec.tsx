@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  CLOSED_GOAL_NOTICE_COPY,
   GOAL_PURCHASE_FORM_COPY,
   REOPEN_GOAL_DIALOG_COPY,
 } from "@/components/goal-purchase/copy";
@@ -67,7 +66,7 @@ async function reopen() {
   const props = makeProps();
   const { rerender } = render(<GoalPurchaseView {...props} />);
   fireEvent.click(
-    screen.getByRole("button", { name: CLOSED_GOAL_NOTICE_COPY.reopenButton }),
+    screen.getByRole("button", { name: REOPEN_GOAL_DIALOG_COPY.triggerButton }),
   );
   fireEvent.click(
     screen.getByRole("button", {
@@ -89,7 +88,7 @@ describe("GoalPurchaseView — reopening a single-purchase goal", () => {
     render(<GoalPurchaseView {...makeProps()} />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: CLOSED_GOAL_NOTICE_COPY.reopenButton,
+        name: REOPEN_GOAL_DIALOG_COPY.triggerButton,
       }),
     );
     expect(

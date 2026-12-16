@@ -6,11 +6,16 @@ import type {
   BudgetLedgerSavingsGoal,
   SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
-import { canSwitchGoalKind, closeGoalAmong } from "@/lib/goal-closing";
+import {
+  canSwitchGoalKind,
+  closeGoalAmong,
+  reopenGoalAmong,
+} from "@/lib/goal-closing";
 import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
   type CancelledPurchase,
   type GoalReopenResult,
+  purchaseCancelledOnReopen,
   reopenGoalCancellingPurchase,
 } from "@/lib/goal-reopen";
 import { changeLedgerGoals } from "@/services/savings-goals";
@@ -33,10 +38,11 @@ export async function closeGoal(
 }
 
 /**
- * Reopens a closed goal: it fills again from today. A single-purchase goal's
- * purchase is cancelled with it, its expense removed from the ledger, all in
- * one transaction over the user's data (`reopenGoalCancellingPurchase`).
- * Refused for a goal that has reopened or gone meanwhile.
+ * Reopens a closed goal: it fills again from today (see `reopenGoalAmong`).
+ * A single-purchase goal's purchase is cancelled with it, its expense removed
+ * from the ledger, all in one transaction over the user's data
+ * (`reopenGoalCancellingPurchase`). Refused for a goal that has reopened or
+ * gone meanwhile.
  *
  * @returns The cancelled purchase's details, to record it again, if any.
  */
@@ -45,10 +51,20 @@ export async function reopenGoal(
   goal: BudgetLedgerSavingsGoal,
 ): Promise<CancelledPurchase | undefined> {
   const reopenedAt = todayCalendarDay();
+  if (purchaseCancelledOnReopen(goal) === undefined) {
+    // Nothing to cancel: only the ledger's goals change.
+    const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
+      reopenGoalAmong(goals, goal.id, reopenedAt),
+    );
+    if (!saved) throw new Error(`Savings goal ${goal.id} can't be reopened`);
+    return undefined;
+  }
   let outcome: GoalReopenResult | undefined;
   const result = await runTransaction(
     ref(getDatabase(getClientApp()), `users/${uid}`),
     (current: StoredUserData | null) => {
+      // Each pass decides afresh: an earlier pass's outcome is stale.
+      outcome = undefined;
       // A null may only mean nothing is cached yet: write it back so
       // Firebase retries with what is stored.
       if (current === null) return current;
@@ -65,7 +81,7 @@ export async function reopenGoal(
     { applyLocally: false },
   );
   if (!result.committed || outcome?.ok !== true) {
-    throw new Error(`Savings goal ${goal.id} is no longer closed`);
+    throw new Error(`Savings goal ${goal.id} can't be reopened`);
   }
   return outcome.cancelled;
 }
