@@ -28,6 +28,12 @@ describe("getGoogleSignInErrorMessage", () => {
     ).toBe(GOOGLE_SIGN_IN_COPY.errorUnauthorizedDomain);
   });
 
+  it("explains a disabled account", () => {
+    expect(getGoogleSignInErrorMessage({ code: "auth/user-disabled" })).toBe(
+      GOOGLE_SIGN_IN_COPY.errorAccountDisabled,
+    );
+  });
+
   it("explains an account that exists with a different credential", () => {
     expect(
       getGoogleSignInErrorMessage({

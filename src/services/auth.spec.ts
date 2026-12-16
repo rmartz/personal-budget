@@ -258,7 +258,7 @@ describe("auth service", () => {
       };
       vi.mocked(signInWithPopup).mockResolvedValue(mockResult as never);
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
-      vi.mocked(firebaseSignOut).mockRejectedValue(
+      vi.mocked(firebaseSignOut).mockRejectedValueOnce(
         new Error("sign-out failed"),
       );
 
