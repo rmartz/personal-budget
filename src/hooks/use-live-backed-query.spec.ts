@@ -168,17 +168,49 @@ describe("useLiveBackedQuery", () => {
     expect(result.current.data).toEqual([]);
   });
 
-  it("keeps a null live value over the static data", async () => {
-    mockLive.mockReturnValue({
-      data: null,
-      error: undefined,
-      isLoading: false,
-    });
-    const { result } = renderQuery(() => Promise.resolve(["static"]));
+  it("shows a null static value over the last live value once live fails", async () => {
+    mockLive.mockReturnValue(pendingLive);
+    const { rerender, result } = renderQuery(() => Promise.resolve(null));
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
     });
-    expect(result.current.data).toBeNull();
+    // The live layer fails holding an older value; the record is now gone.
+    mockLive.mockReturnValue({
+      data: ["old"],
+      error: new Error("permission denied"),
+      isLoading: false,
+    });
+    rerender();
+    await waitFor(() => {
+      expect(result.current.data).toBeNull();
+    });
+  });
+
+  it("refetches the static data when the live layer fails over a warm cache", async () => {
+    const load = vi.fn(() => Promise.resolve(["fresh"]));
+    mockLive.mockReturnValue(pendingLive);
+    const client = new QueryClient();
+    client.setQueryData(["items"], ["cached"]);
+    const { rerender, result } = renderHook(
+      () =>
+        useLiveBackedQuery({
+          load,
+          parse: () => [],
+          path: "users/u/items",
+          queryKey: ["items"],
+        }),
+      { wrapper: makeWrapper(client) },
+    );
+    expect(load).not.toHaveBeenCalled();
+    mockLive.mockReturnValue({
+      data: undefined,
+      error: new Error("permission denied"),
+      isLoading: false,
+    });
+    rerender();
+    await waitFor(() => {
+      expect(result.current.data).toEqual(["fresh"]);
+    });
   });
 
   it("writes the live data under the new key when the path changes", async () => {
@@ -245,17 +277,22 @@ describe("useLiveBackedQuery", () => {
     expect(result.current.error).toBeUndefined();
   });
 
-  it("hides a static load error while the live data is available", async () => {
+  it("clears a failed static load once the live data arrives", async () => {
+    mockLive.mockReturnValue(pendingLive);
+    const { client, queryKey, rerender, result } = renderQuery(() =>
+      Promise.reject(new Error("request failed")),
+    );
+    await waitFor(() => {
+      expect(client.getQueryState(queryKey)?.status).toBe("error");
+    });
     mockLive.mockReturnValue({
       data: ["live"],
       error: undefined,
       isLoading: false,
     });
-    const { client, queryKey, result } = renderQuery(() =>
-      Promise.reject(new Error("request failed")),
-    );
+    rerender();
     await waitFor(() => {
-      expect(client.getQueryData(queryKey)).toEqual(["live"]);
+      expect(result.current.data).toEqual(["live"]);
     });
     expect(result.current.error).toBeUndefined();
   });

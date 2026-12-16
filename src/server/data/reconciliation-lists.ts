@@ -11,7 +11,7 @@ import {
 
 /**
  * Server-side reconciliation account and expense reads over the Firebase Admin
- * SDK — the shared layer HTTP endpoints and MCP tools call. Scoped to a `uid`
+ * SDK — the shared layer HTTP endpoints and, later, MCP tools call. Scoped to a `uid`
  * derived once from a verified identity, so a caller only ever reaches its own
  * subtree.
  */

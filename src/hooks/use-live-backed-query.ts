@@ -19,8 +19,9 @@ export interface LiveBackedQueryOptions<T> {
  * Loads data from its static endpoint and keeps an RTDB subscription to the
  * same data as a live layer on top. The live value supersedes the static one
  * as soon as it arrives, and is written into the query cache so a later mount
- * starts from the latest value seen rather than the first static load. While
- * the live layer reports an error, the static load refetches as usual.
+ * starts from the latest value seen rather than the first static load. When
+ * the live layer reports an error, the static load refetches once, and then
+ * as usual on focus or reconnect.
  *
  * The result is loading while neither source has data and one is still
  * loading, and reports an error only once both have settled without data.
@@ -60,6 +61,16 @@ export function useLiveBackedQuery<T>({
       queryClient.setQueryData(queryKey, live.data);
     }
   }, [live.data, path, queryClient, queryKey]);
+
+  // Lowering `staleTime` doesn't fetch by itself, so when the live layer fails
+  // load the static value now: a warm cache may hold an old live value. A load
+  // already in flight is reused, not restarted.
+  const { refetch } = loaded;
+  useEffect(() => {
+    if (path !== undefined && live.error !== undefined) {
+      void refetch({ cancelRefetch: false });
+    }
+  }, [live.error, path, refetch]);
 
   // A failed subscription keeps its last value, so while it reports an error
   // prefer the static value, which a refetch can bring up to date. The cache
