@@ -14,7 +14,7 @@ import {
   moveGoal,
   type StoredGoalsByLedger,
 } from "@/lib/goal-move";
-import { GOAL_MOVE_COPY } from "@/lib/goal-move.copy";
+import { GOAL_MOVE_COPY } from "@/lib/goal-move-with-funding.copy";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
 

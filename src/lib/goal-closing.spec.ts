@@ -206,6 +206,16 @@ describe("purchaseClosingDay", () => {
     ).toBe("2026-03-12");
   });
 
+  it("leaves a deleted goal's closing day where it was", () => {
+    expect(
+      purchaseClosingDay(
+        { ...bought, deletedAt: "2026-04-01" },
+        "p1",
+        "2026-06-01",
+      ),
+    ).toBeUndefined();
+  });
+
   it("leaves a goal closed by hand on another day", () => {
     expect(
       purchaseClosingDay(

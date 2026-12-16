@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
+import {
+  computeGoalProgress,
+  isTargetAboveCashCap,
+  targetChangeOutcome,
+} from "@/lib/goal-progress";
 
 function makePurchase(amount: number, id = "p1"): SavingsGoalPurchase {
   return { id, amount, date: "2026-03-09", transactionId: `txn-${id}` };
@@ -133,5 +137,19 @@ describe("targetChangeOutcome", () => {
     expect(
       targetChangeOutcome({ fundedAmount: 0, purchases: [] }, 100),
     ).toBeUndefined();
+  });
+});
+
+describe("isTargetAboveCashCap", () => {
+  it("warns about a target above the cash cap", () => {
+    expect(isTargetAboveCashCap(5001, 5000)).toBe(true);
+  });
+
+  it("doesn't warn about a target equal to the cash cap", () => {
+    expect(isTargetAboveCashCap(5000, 5000)).toBe(false);
+  });
+
+  it("doesn't warn when the ledger has no cash cap", () => {
+    expect(isTargetAboveCashCap(5000, undefined)).toBe(false);
   });
 });

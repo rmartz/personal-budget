@@ -115,8 +115,8 @@ function closingDayFrom(
  * The day a goal that closed when `purchaseId` was recorded should now close,
  * following that purchase to `newDate`: a single-purchase goal closed on the
  * day of this, its latest, purchase (no earlier than it was created or last
- * reopened, `closingDayFrom`). `undefined` for a goal closed by hand, or on
- * another purchase, which keeps its closing day.
+ * reopened, `closingDayFrom`). `undefined` for a goal closed by hand, on
+ * another purchase, or since deleted, which keeps its closing day.
  */
 export function purchaseClosingDay(
   goal: Partial<FirebaseBudgetLedgerSavingsGoal>,
@@ -124,7 +124,14 @@ export function purchaseClosingDay(
   newDate: CalendarDay,
 ): CalendarDay | undefined {
   const purchase = goal.purchases?.[purchaseId];
-  if (goal.kind !== "single" || purchase === undefined) return undefined;
+  // A deleted goal stays closed where it was: it must never take funding
+  // after it was deleted.
+  if (
+    goal.kind !== "single" ||
+    purchase === undefined ||
+    goal.deletedAt !== undefined
+  )
+    return undefined;
   const periods = Object.values(goal.closedPeriods ?? {});
   const isLatest = Object.entries(goal.purchases ?? {}).every(
     ([id, other]) => id === purchaseId || other.date < purchase.date,

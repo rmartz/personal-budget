@@ -36,6 +36,23 @@ export interface ReflowRecipient {
 }
 
 /**
+ * Each goal with its rank in place of its priority: 1 for the highest
+ * priority, counting distinct priorities only, so gaps change nothing and
+ * equal priorities share a rank, unless one is closing that day
+ * (`isClosing`), which ranks first. Funding is weighted by rank.
+ */
+export function rankedByPriority<
+  T extends Pick<ReflowRecipient, "isClosing" | "priority">,
+>(goals: T[]): T[] {
+  const rankKey = (goal: T) => goal.priority * 2 + (goal.isClosing ? 0 : 1);
+  const keys = [...new Set(goals.map(rankKey))].sort((a, b) => a - b);
+  return goals.map((goal) => ({
+    ...goal,
+    priority: keys.indexOf(rankKey(goal)) + 1,
+  }));
+}
+
+/**
  * Flows money into goals' funding: the one place that decides how money that
  * comes to a ledger is shared among its goals. Deposits and the unspent
  * funding of a closing goal both come through here.
@@ -57,14 +74,7 @@ export function reflowToLedgerGoals(
   recipients: ReflowRecipient[],
   amountCents: number,
 ): Record<string, number> {
-  // Rank by priority, a closing goal before an open one with the same number.
-  const rankKey = (r: ReflowRecipient) =>
-    r.priority * 2 + (r.isClosing ? 0 : 1);
-  const keys = [...new Set(recipients.map(rankKey))].sort((a, b) => a - b);
-  const ranked = recipients.map((r) => ({
-    ...r,
-    priority: keys.indexOf(rankKey(r)) + 1,
-  }));
+  const ranked = rankedByPriority(recipients);
   const added: Record<string, number> = {};
   let remaining = amountCents;
   const roomLeft = (r: ReflowRecipient) => r.roomCents - (added[r.id] ?? 0);

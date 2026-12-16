@@ -2,6 +2,7 @@ import { calendarDayMonthIndex, calendarDayOf } from "@/lib/calendar-day";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { GoalInflow } from "@/lib/goal-ledger-funding";
 import { computeGoalProgress } from "@/lib/goal-progress";
+import { rankedByPriority } from "@/lib/goal-reflow";
 
 /**
  * Computes the average monthly amount a ledger's deposits offer its goals,
@@ -45,7 +46,8 @@ export function computeMonthlyDepositRate(
 
 /**
  * Computes the Zipf weight for each goal in the set, normalised so all shares
- * sum to 1. The harmonic sum is computed once for the entire set, making this
+ * sum to 1. Weights go by rank (`rankedByPriority`), as the ledger's replay
+ * funds goals, so gaps in the priority numbers change nothing. The harmonic sum is computed once for the entire set, making this
  * O(n) regardless of how many per-goal projections are subsequently derived.
  *
  * Returns an empty Map when the harmonic sum is 0, which occurs when `goals`
@@ -54,9 +56,10 @@ export function computeMonthlyDepositRate(
 export function computeZipfShares(
   goals: Pick<FundedSavingsGoal, "id" | "priority">[],
 ): Map<string, number> {
-  const harmonic = goals.reduce((sum, g) => sum + 1 / g.priority, 0);
+  const ranked = rankedByPriority(goals);
+  const harmonic = ranked.reduce((sum, g) => sum + 1 / g.priority, 0);
   if (harmonic === 0) return new Map();
-  return new Map(goals.map((g) => [g.id, 1 / g.priority / harmonic]));
+  return new Map(ranked.map((g) => [g.id, 1 / g.priority / harmonic]));
 }
 
 /**
