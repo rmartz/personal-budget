@@ -29,6 +29,21 @@ function renderForm(defaultAmount: number, startBlank = false) {
 }
 
 describe("GoalPurchaseForm — pre-filled amount", () => {
+  it("pre-fills what is left to spend", () => {
+    const { amountField } = renderForm(640);
+    expect(amountField().value).toBe("640");
+  });
+
+  it("leaves the amount empty when nothing is left to spend", () => {
+    const { amountField } = renderForm(0);
+    expect(amountField().value).toBe("");
+  });
+
+  it("leaves the amount empty when asked to start blank", () => {
+    const { amountField } = renderForm(640, true);
+    expect(amountField().value).toBe("");
+  });
+
   it("follows what is left of the goal until the user types", () => {
     const { amountField, changeDefault } = renderForm(2550);
     changeDefault(3050);
