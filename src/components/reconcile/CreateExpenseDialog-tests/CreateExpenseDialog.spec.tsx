@@ -10,12 +10,12 @@ import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
 
 afterEach(cleanup);
 
-const cards = [{ id: "visa", name: "Visa" }];
+const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 describe("CreateExpenseDialog — container integration", () => {
   it.each([
     ["", undefined, ReconciliationExpenseType.StatementBalance],
-    ["visa", "visa", ReconciliationExpenseType.NotSetAside],
+    ["rewards", "rewards", ReconciliationExpenseType.NotSetAside],
   ])(
     "submits the entered expense with the card choice %j",
     async (choice, cardId, type) => {

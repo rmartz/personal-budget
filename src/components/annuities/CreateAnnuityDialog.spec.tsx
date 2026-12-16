@@ -336,7 +336,7 @@ describe("CreateAnnuityDialog integration", () => {
 
     fireEvent.change(
       screen.getByLabelText(CREATE_ANNUITY_DIALOG_COPY.nameLabel),
-      { target: { value: "Netflix" } },
+      { target: { value: "Webflix" } },
     );
     fireEvent.change(
       screen.getByLabelText(CREATE_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
@@ -351,7 +351,7 @@ describe("CreateAnnuityDialog integration", () => {
         durationMonths: undefined,
         monthlyAmount: 15.99,
         monthlyMode: AnnuityMonthlyMode.Flat,
-        name: "Netflix",
+        name: "Webflix",
         presentValue: undefined,
       });
     });

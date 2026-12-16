@@ -35,7 +35,7 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
     isLoading: false,
     reconciliationExpenses: [
       {
-        cardId: "visa",
+        cardId: "rewards",
         id: "e1",
         name: "Streaming",
         type: ReconciliationExpenseType.NotSetAside,
@@ -53,7 +53,7 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.list.mockResolvedValue([{ id: "visa", name: "Visa" }]);
+  mocks.list.mockResolvedValue([{ id: "rewards", name: "Rewards Card" }]);
 });
 
 afterEach(cleanup);
@@ -92,17 +92,17 @@ describe("CreditCardSection", () => {
   });
 
   it("renames the chosen card", async () => {
-    await renderAndClick(CREDIT_CARD_LIST_COPY.editAriaLabel("Visa"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.editAriaLabel("Rewards Card"));
     enterNameAndSave("Travel card");
     await waitFor(() => {
-      expect(mocks.update).toHaveBeenCalledExactlyOnceWith("visa", {
+      expect(mocks.update).toHaveBeenCalledExactlyOnceWith("rewards", {
         name: "Travel card",
       });
     });
   });
 
   it("lists only the card's own expenses before deleting it", async () => {
-    await renderAndClick(CREDIT_CARD_LIST_COPY.deleteAriaLabel("Visa"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.deleteAriaLabel("Rewards Card"));
     const dialog = screen.getByRole("dialog");
     expect(
       [...dialog.querySelectorAll("li")].map((item) => item.textContent),
@@ -110,14 +110,14 @@ describe("CreditCardSection", () => {
   });
 
   it("deletes the chosen card once confirmed", async () => {
-    await renderAndClick(CREDIT_CARD_LIST_COPY.deleteAriaLabel("Visa"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.deleteAriaLabel("Rewards Card"));
     fireEvent.click(
       screen.getByRole("button", {
         name: DELETE_CREDIT_CARD_DIALOG_COPY.confirmButton,
       }),
     );
     await waitFor(() => {
-      expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("visa");
+      expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("rewards");
     });
   });
 });

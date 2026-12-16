@@ -29,7 +29,7 @@ function makeAccount(
 ): ReconciliationAccount {
   return {
     id: "account-1",
-    name: "Chase Checking",
+    name: "Pursue Checking",
     tier: ReconciliationAccountTier.ShortTerm,
     targetFloat: 2000,
     ...overrides,
@@ -147,7 +147,7 @@ describe("EditAccountDialog — submit", () => {
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("account-42", {
-        name: "Chase Checking",
+        name: "Pursue Checking",
         targetFloat: 1000,
         tier: ReconciliationAccountTier.Reserve,
       });
@@ -164,7 +164,7 @@ describe("EditAccountDialog — submit", () => {
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("account-1", {
-        name: "Chase Checking",
+        name: "Pursue Checking",
         targetFloat: undefined,
         tier: ReconciliationAccountTier.Investment,
       });

@@ -35,17 +35,17 @@ export const AccountsOnly: Story = {
     accounts: [
       {
         id: "1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         tier: ReconciliationAccountTier.ShortTerm,
       },
       {
         id: "2",
-        name: "Ally Savings",
+        name: "Alley Savings",
         tier: ReconciliationAccountTier.Reserve,
       },
       {
         id: "3",
-        name: "Vanguard Brokerage",
+        name: "Rearguard Brokerage",
         tier: ReconciliationAccountTier.Investment,
       },
     ],
@@ -80,12 +80,12 @@ export const FullyPopulated: Story = {
     accounts: [
       {
         id: "1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         tier: ReconciliationAccountTier.ShortTerm,
       },
       {
         id: "2",
-        name: "Ally Savings",
+        name: "Alley Savings",
         tier: ReconciliationAccountTier.Reserve,
       },
     ],

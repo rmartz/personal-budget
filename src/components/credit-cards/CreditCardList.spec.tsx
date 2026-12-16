@@ -6,12 +6,12 @@ import { CREDIT_CARD_LIST_COPY as COPY } from "./CreditCardList.copy";
 
 afterEach(cleanup);
 
-const visa = { id: "visa", name: "Visa" };
+const rewards = { id: "rewards", name: "Rewards Card" };
 
 function renderList(props: Partial<CreditCardListProps> = {}) {
   render(
     <CreditCardList
-      cards={[visa]}
+      cards={[rewards]}
       onAddCard={vi.fn()}
       onDeleteCard={vi.fn()}
       onEditCard={vi.fn()}
@@ -23,7 +23,7 @@ function renderList(props: Partial<CreditCardListProps> = {}) {
 describe("CreditCardList", () => {
   it("lists the cards", () => {
     renderList();
-    expect(screen.getByRole("listitem").textContent).toContain("Visa");
+    expect(screen.getByRole("listitem").textContent).toContain("Rewards Card");
   });
 
   it("shows the empty state when there are no cards", () => {
@@ -52,18 +52,20 @@ describe("CreditCardList", () => {
     const onEditCard = vi.fn();
     renderList({ onEditCard });
     fireEvent.click(
-      screen.getByRole("button", { name: COPY.editAriaLabel("Visa") }),
+      screen.getByRole("button", { name: COPY.editAriaLabel("Rewards Card") }),
     );
-    expect(onEditCard).toHaveBeenCalledExactlyOnceWith(visa);
+    expect(onEditCard).toHaveBeenCalledExactlyOnceWith(rewards);
   });
 
   it("calls onDeleteCard with the row's card", () => {
     const onDeleteCard = vi.fn();
     renderList({ onDeleteCard });
     fireEvent.click(
-      screen.getByRole("button", { name: COPY.deleteAriaLabel("Visa") }),
+      screen.getByRole("button", {
+        name: COPY.deleteAriaLabel("Rewards Card"),
+      }),
     );
-    expect(onDeleteCard).toHaveBeenCalledExactlyOnceWith(visa);
+    expect(onDeleteCard).toHaveBeenCalledExactlyOnceWith(rewards);
   });
 
   it.each([

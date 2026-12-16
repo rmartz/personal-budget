@@ -14,7 +14,7 @@ const baseProps = {
   name: "",
   onNameChange: vi.fn(),
   cardId: undefined,
-  cards: [{ id: "visa", name: "Visa" }],
+  cards: [{ id: "rewards", name: "Rewards Card" }],
   onCardIdChange: vi.fn(),
   typicalAmount: "",
   onTypicalAmountChange: vi.fn(),
@@ -84,9 +84,9 @@ describe("CreateExpenseDialogView — card field", () => {
       />,
     );
     fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "visa" },
+      target: { value: "rewards" },
     });
-    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("visa");
+    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
   });
 });
 

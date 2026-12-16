@@ -38,7 +38,7 @@ export const EmptyForm: Story = {};
 
 export const ShortTermForm: Story = {
   args: {
-    name: "Chase Checking",
+    name: "Pursue Checking",
     accountType: ReconciliationAccountTier.ShortTerm,
     targetFloat: "2000",
   },
@@ -76,7 +76,7 @@ export const TargetFloatError: Story = {
 
 export const SubmitError: Story = {
   args: {
-    name: "Chase Checking",
+    name: "Pursue Checking",
     accountType: ReconciliationAccountTier.ShortTerm,
     targetFloat: "2000",
     submitError: "Failed to add account. Please try again.",
@@ -85,7 +85,7 @@ export const SubmitError: Story = {
 
 export const Submitting: Story = {
   args: {
-    name: "Chase Checking",
+    name: "Pursue Checking",
     accountType: ReconciliationAccountTier.ShortTerm,
     targetFloat: "2000",
     isSubmitting: true,

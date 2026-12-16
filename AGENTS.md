@@ -213,6 +213,7 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 - Use `describe`/`it` from Vitest, not `test` (ESLint-enforced).
 - Test fixture generators use `make{DomainName}()` (e.g., `makeUser()`, `makeSession()`).
 - When splitting large test files, organize into `{module}-tests/` directories.
+- Sample and test data uses generic or parody names, never real company names.
 
 ### Test Design
 

@@ -26,7 +26,7 @@ function makeExpense(
 const opened = makeReconciliation({
   accountBalances: { checking: 10 },
   alreadyInvestedThisMonth: 11,
-  cardBalances: { visa: { statementBalance: 12, totalBalance: 13 } },
+  cardBalances: { rewards: { statementBalance: 12, totalBalance: 13 } },
   expenseAmounts: { electric: 14 },
   holdingBalances: { fund: 15 },
 });
@@ -38,7 +38,7 @@ function changesFor(
 ) {
   return editedValues({
     accounts: [{ id: "checking", name: "Checking" }],
-    cards: [{ id: "visa", name: "Visa" }],
+    cards: [{ id: "rewards", name: "Rewards Card" }],
     entries: { ...opened, ...entries },
     expenses,
     holdings: [{ id: "fund", name: "Index fund" }],
@@ -64,10 +64,10 @@ const CHANGED: Record<
     [[RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel, 55, 11]],
   ],
   cardBalances: [
-    { cardBalances: { visa: { statementBalance: 52, totalBalance: 53 } } },
+    { cardBalances: { rewards: { statementBalance: 52, totalBalance: 53 } } },
     [
-      [COPY.statementBalance("Visa"), 52, 12],
-      [COPY.totalBalance("Visa"), 53, 13],
+      [COPY.statementBalance("Rewards Card"), 52, 12],
+      [COPY.totalBalance("Rewards Card"), 53, 13],
     ],
   ],
   expenseAmounts: [

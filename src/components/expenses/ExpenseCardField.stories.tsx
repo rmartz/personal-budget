@@ -17,7 +17,7 @@ export const NotCharged: Story = {
   args: {
     cardId: undefined,
     cards: [
-      { id: "visa", name: "Visa" },
+      { id: "rewards", name: "Rewards Card" },
       { id: "store", name: "Store card" },
     ],
     onCardIdChange: () => undefined,
@@ -25,7 +25,7 @@ export const NotCharged: Story = {
 };
 
 export const ChargedToCard: Story = {
-  args: { ...NotCharged.args, cardId: "visa" },
+  args: { ...NotCharged.args, cardId: "rewards" },
 };
 
 export const ReplacesOlderSetting: Story = {
