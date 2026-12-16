@@ -118,11 +118,12 @@ export default function LedgerDetailPage() {
   }
 
   // Only a list that loaded without error can say the ledger isn't there.
-  if (!ledgersLoading && ledgersError === null && budgetLedger === undefined) {
-    return <LedgerNotFound />;
-  }
+  const isMissing =
+    !ledgersLoading && ledgersError === null && budgetLedger === undefined;
 
-  return (
+  return isMissing ? (
+    <LedgerNotFound />
+  ) : (
     <>
       <LedgerDetailView
         ledger={ledger}

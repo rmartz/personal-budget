@@ -10,6 +10,7 @@ import {
 
 const ready = { isLoading: false, error: undefined };
 const reads = vi.hoisted(() => ({
+  auth: {},
   goals: {},
   ledgers: {},
   transactions: {},
@@ -17,7 +18,7 @@ const reads = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "ledger-1" }) }));
 vi.mock("@/hooks/use-auth", () => ({
-  useAuth: () => ({ user: { uid: "uid-1" }, loading: false }),
+  useAuth: () => reads.auth,
 }));
 vi.mock("@/hooks/use-ledgers", () => ({ useLedgers: () => reads.ledgers }));
 vi.mock("@/hooks/use-savings-goals", () => ({
@@ -29,6 +30,7 @@ vi.mock("@/hooks/use-transactions", () => ({
 
 afterEach(cleanup);
 beforeEach(() => {
+  reads.auth = { user: { uid: "uid-1" }, loading: false };
   reads.ledgers = {
     ledgers: [
       {
@@ -116,7 +118,19 @@ describe("LedgerDetailPage", () => {
     it("offers no deposit, expense or goal actions", () => {
       reads.ledgers = { ledgers: [otherLedger], isLoading: false, error: null };
       renderPage();
-      expect(screen.queryAllByRole("button")).toEqual([]);
+      const actions = [
+        LEDGER_DETAIL_COPY.addDepositButton,
+        LEDGER_DETAIL_COPY.addExpenseButton,
+        LEDGER_DETAIL_COPY.addGoalButton,
+      ].filter((name) => screen.queryByRole("button", { name }) !== null);
+      expect(actions).toEqual([]);
+    });
+
+    it("waits while signing in, before the ledgers query can run", () => {
+      reads.auth = { user: undefined, loading: true };
+      reads.ledgers = { ledgers: [], isLoading: false, error: null };
+      renderPage();
+      expect(notFound()).toBeNull();
     });
 
     it("waits while the ledgers load", () => {
@@ -125,7 +139,17 @@ describe("LedgerDetailPage", () => {
       expect(notFound()).toBeNull();
     });
 
-    it("leaves the message out when loading failed", () => {
+    it("leaves the message out when the first load failed", () => {
+      reads.ledgers = {
+        ledgers: [],
+        isLoading: false,
+        error: new Error("500"),
+      };
+      renderPage();
+      expect(notFound()).toBeNull();
+    });
+
+    it("leaves the message out when a refetch failed", () => {
       reads.ledgers = {
         ledgers: [otherLedger],
         isLoading: false,
