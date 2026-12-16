@@ -70,6 +70,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       cards={[]}
       expenseAmounts={{}}
       expenses={[]}
+      fieldSaves={{}}
       holdingBalances={{}}
       holdings={[]}
       month="2026-05"

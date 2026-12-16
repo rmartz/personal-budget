@@ -7,6 +7,7 @@ import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   draftValues,
+  fieldSaves,
   saveStatus,
 } from "@/lib/reconciliation/input-draft-status";
 import { InputDraftStore } from "@/lib/reconciliation/input-draft-store";
@@ -73,6 +74,8 @@ export function useReconciliationInputs(uid: string, month: string) {
 
   return {
     error: stored.error,
+    /** How each field's latest edit is saving, by field key. */
+    fieldSaves: fieldSaves(snapshot, month),
     /** The month's inputs have loaded, or it has none. */
     isLoaded: stored.data !== undefined,
     /** Sends this month's waiting edits now. */

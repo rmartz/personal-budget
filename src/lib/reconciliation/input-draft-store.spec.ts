@@ -7,8 +7,8 @@ import {
 import {
   InputDraftStore,
   SAVE_DEBOUNCE_MS,
-  type SendPatch,
 } from "@/lib/reconciliation/input-draft-store";
+import type { SendPatch } from "@/lib/reconciliation/input-drafts";
 
 const MONTH = "2026-12";
 const CHECKING = "accountBalances/checking";

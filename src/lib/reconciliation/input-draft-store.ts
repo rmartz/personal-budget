@@ -1,46 +1,21 @@
 import {
+  type Draft,
+  type DraftState,
+  type InputDraftSnapshot,
+  mapDrafts,
+  type SendPatch,
+} from "@/lib/reconciliation/input-drafts";
+import {
   type InputFieldKey,
   type InputValues,
   toPatch,
 } from "@/lib/reconciliation/input-fields";
-import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
-
-/**
- * Where an edit is: waiting to be sent, being sent, refused or lost, or
- * stored at `storedAt` but not yet seen in the month's stored inputs.
- */
-export type DraftState =
-  | { status: "failed" }
-  | { status: "pending" }
-  | { status: "saving" }
-  | { status: "stored"; storedAt: Date };
-
-export type Draft = DraftState & {
-  /** Which edit of the field this is; a response for an older one is ignored. */
-  edit: number;
-  value: number | undefined;
-};
-
-/** The edits of each month, keyed by `YYYY-MM`, then by field. */
-export type MonthDrafts = Record<string, Record<InputFieldKey, Draft>>;
-
-/** How the month's edits stand, for its one status line. */
-export type SaveStatus = "failed" | "idle" | "saved" | "saving";
-
-export type SendPatch = (
-  month: string,
-  patch: ReconciliationPatch,
-  options: { keepalive: boolean },
-) => Promise<Date>;
-
-export interface InputDraftSnapshot {
-  drafts: MonthDrafts;
-  /** Months with an edit stored since the page opened. */
-  savedMonths: ReadonlySet<string>;
-}
 
 /** How long typing must pause before the month's edits are sent. */
 export const SAVE_DEBOUNCE_MS = 800;
+
+/** How long a field shows that its edit was saved. */
+export const SAVED_MARK_MS = 2000;
 
 /**
  * The edits made on /reconcile that the month's stored inputs don't show yet.
@@ -53,10 +28,12 @@ export const SAVE_DEBOUNCE_MS = 800;
 export class InputDraftStore {
   private snapshot: InputDraftSnapshot = {
     drafts: {},
+    justSaved: {},
     savedMonths: new Set(),
   };
   private readonly listeners = new Set<() => void>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly markTimers = new Set<ReturnType<typeof setTimeout>>();
   // Months with a request out. A month sends one request at a time, so its
   // writes are stored in the order they were made.
   private readonly sending = new Set<string>();
@@ -125,22 +102,39 @@ export class InputDraftStore {
   settle(month: string, updatedAt: Date | undefined): void {
     const drafts = this.snapshot.drafts[month];
     if (drafts === undefined || updatedAt === undefined) return;
-    const kept = Object.fromEntries(
-      Object.entries(drafts).filter(
-        ([, draft]) =>
-          draft.status !== "stored" ||
-          draft.storedAt.getTime() > updatedAt.getTime(),
+    const caughtUp = new Map(
+      Object.entries(drafts)
+        .filter(
+          ([, draft]) =>
+            draft.status === "stored" &&
+            draft.storedAt.getTime() <= updatedAt.getTime(),
+        )
+        .map(([key, draft]) => [key, draft.edit]),
+    );
+    if (caughtUp.size === 0) return;
+    this.setJustSaved(month, {
+      ...this.snapshot.justSaved[month],
+      ...Object.fromEntries(caughtUp),
+    });
+    this.setDrafts(
+      month,
+      Object.fromEntries(
+        Object.entries(drafts).filter(([key]) => !caughtUp.has(key)),
       ),
     );
-    if (Object.keys(kept).length < Object.keys(drafts).length) {
-      this.setDrafts(month, kept);
-    }
+    const timer = setTimeout(() => {
+      this.markTimers.delete(timer);
+      this.clearMarks(month, caughtUp);
+    }, SAVED_MARK_MS);
+    this.markTimers.add(timer);
   }
 
   /** Stops waiting timers; waiting edits stay unsent. */
   dispose(): void {
     for (const timer of this.timers.values()) clearTimeout(timer);
     this.timers.clear();
+    for (const timer of this.markTimers) clearTimeout(timer);
+    this.markTimers.clear();
   }
 
   // A page going away can't wait for the request out, so `keepalive` sends at
@@ -214,6 +208,25 @@ export class InputDraftStore {
     this.emit();
   }
 
+  // Drops the marks of `marked`, unless the field has been saved again since.
+  private clearMarks(month: string, marked: Map<InputFieldKey, number>): void {
+    const marks = this.snapshot.justSaved[month] ?? {};
+    this.setJustSaved(
+      month,
+      Object.fromEntries(
+        Object.entries(marks).filter(([key, edit]) => marked.get(key) !== edit),
+      ),
+    );
+  }
+
+  private setJustSaved(month: string, marks: Record<InputFieldKey, number>) {
+    this.snapshot = {
+      ...this.snapshot,
+      justSaved: { ...this.snapshot.justSaved, [month]: marks },
+    };
+    this.emit();
+  }
+
   private clearTimer(month: string): void {
     const timer = this.timers.get(month);
     if (timer !== undefined) clearTimeout(timer);
@@ -223,13 +236,4 @@ export class InputDraftStore {
   private emit(): void {
     for (const listener of this.listeners) listener();
   }
-}
-
-function mapDrafts(
-  drafts: Record<InputFieldKey, Draft>,
-  map: (draft: Draft, key: InputFieldKey) => Draft,
-): Record<InputFieldKey, Draft> {
-  return Object.fromEntries(
-    Object.entries(drafts).map(([key, draft]) => [key, map(draft, key)]),
-  );
 }

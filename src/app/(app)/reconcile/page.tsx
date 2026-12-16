@@ -49,6 +49,7 @@ export default function ReconcilePage() {
         cards={reconciliation.cards}
         expenseAmounts={withFixedAmounts(shown.expenseAmounts, expenses)}
         expenses={expenses}
+        fieldSaves={inputs.fieldSaves}
         hasError={
           reconciliation.error !== undefined || inputs.error !== undefined
         }

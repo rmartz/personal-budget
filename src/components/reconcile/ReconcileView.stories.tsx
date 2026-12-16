@@ -58,6 +58,7 @@ export const MissingInputs: Story = {
     cards: [{ id: "rewards", name: "Rewards Card" }],
     expenseAmounts: {},
     expenses,
+    fieldSaves: { "accountBalances/checking": { edit: 1, state: "saving" } },
     holdingBalances: { stocks: 8400 },
     holdings,
     month: "2026-05",
@@ -144,6 +145,7 @@ export const Complete: Story = {
 export const SaveFailed: Story = {
   args: {
     ...Complete.args,
+    fieldSaves: { "expenseAmounts/rent": { edit: 2, state: "failed" } },
     saveStatus: {
       onRetry: () => undefined,
       status: "failed",

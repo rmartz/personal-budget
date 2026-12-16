@@ -42,6 +42,21 @@
   --ring: oklch(0.6 0.13 258);
 }
 
+@theme {
+  /* A field's "Saved" mark: shown, then faded out by the time it is removed. */
+  --animate-save-fade: save-fade 2s ease-in forwards;
+
+  @keyframes save-fade {
+    0%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

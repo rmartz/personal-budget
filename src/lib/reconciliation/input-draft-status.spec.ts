@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   draftValues,
+  fieldSaves,
   saveStatus,
 } from "@/lib/reconciliation/input-draft-status";
 import type {
@@ -9,7 +10,7 @@ import type {
   DraftState,
   InputDraftSnapshot,
   MonthDrafts,
-} from "@/lib/reconciliation/input-draft-store";
+} from "@/lib/reconciliation/input-drafts";
 
 const MONTH = "2026-12";
 const EARLIER = "2026-11";
@@ -26,9 +27,57 @@ function makeDraft(
 function makeSnapshot(
   drafts: MonthDrafts,
   savedMonths: string[] = [],
+  justSaved: InputDraftSnapshot["justSaved"] = {},
 ): InputDraftSnapshot {
-  return { drafts, savedMonths: new Set(savedMonths) };
+  return { drafts, justSaved, savedMonths: new Set(savedMonths) };
 }
+
+describe("fieldSaves", () => {
+  it.each([
+    ["pending", "saving"],
+    ["saving", "saving"],
+    ["failed", "failed"],
+  ] as const)("marks a %s edit as %s", (status, state) => {
+    const snapshot = makeSnapshot({
+      [MONTH]: { [CHECKING]: makeDraft(1500, { status }) },
+    });
+    expect(fieldSaves(snapshot, MONTH)).toEqual({
+      [CHECKING]: { edit: 1, state },
+    });
+  });
+
+  it("marks a stored edit as saved", () => {
+    const snapshot = makeSnapshot({
+      [MONTH]: {
+        [CHECKING]: makeDraft(1500, { status: "stored", storedAt: new Date() }),
+      },
+    });
+    expect(fieldSaves(snapshot, MONTH)[CHECKING]?.state).toBe("saved");
+  });
+
+  it("marks a field just caught up with as saved", () => {
+    const snapshot = makeSnapshot({}, [MONTH], { [MONTH]: { [CHECKING]: 4 } });
+    expect(fieldSaves(snapshot, MONTH)).toEqual({
+      [CHECKING]: { edit: 4, state: "saved" },
+    });
+  });
+
+  it("marks a field edited again after its save by its new edit", () => {
+    const snapshot = makeSnapshot(
+      { [MONTH]: { [CHECKING]: makeDraft(1600) } },
+      [MONTH],
+      { [MONTH]: { [CHECKING]: 4 } },
+    );
+    expect(fieldSaves(snapshot, MONTH)[CHECKING]?.state).toBe("saving");
+  });
+
+  it("leaves out other months' fields", () => {
+    const snapshot = makeSnapshot({
+      [EARLIER]: { [CHECKING]: makeDraft(1500, { status: "failed" }) },
+    });
+    expect(fieldSaves(snapshot, MONTH)).toEqual({});
+  });
+});
 
 describe("saveStatus", () => {
   it("is idle with no edits and nothing saved", () => {

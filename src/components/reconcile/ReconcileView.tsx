@@ -22,6 +22,8 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
+import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
+import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileViewProps {
@@ -32,6 +34,8 @@ export interface ReconcileViewProps {
   cards: CreditCard[];
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
+  /** How each input's latest edit is saving, by field key. */
+  fieldSaves: Record<InputFieldKey, FieldSave>;
   /** Loading any of the data failed. */
   hasError?: boolean;
   hasNoLedgers?: boolean;
@@ -75,6 +79,7 @@ export function ReconcileView({
   cards,
   expenseAmounts,
   expenses,
+  fieldSaves,
   hasError = false,
   hasNoLedgers = false,
   holdingBalances,
@@ -160,6 +165,7 @@ export function ReconcileView({
                 accounts={cashAccounts}
                 expenseAmounts={expenseAmounts}
                 expenses={expenses}
+                fieldSaves={fieldSaves}
                 onAccountBalanceChange={onAccountBalanceChange}
                 onEditExpense={onEditExpense}
                 onExpenseAmountChange={onExpenseAmountChange}
@@ -168,11 +174,13 @@ export function ReconcileView({
                 <ReconcileCardInputsView
                   cardBalances={cardBalances}
                   cards={cards}
+                  fieldSaves={fieldSaves}
                   onCardBalancesChange={onCardBalancesChange}
                 />
               )}
               <ReconcileInvestmentInputsView
                 alreadyInvested={alreadyInvested}
+                fieldSaves={fieldSaves}
                 holdingBalances={holdingBalances}
                 holdings={holdings}
                 onAlreadyInvestedChange={onAlreadyInvestedChange}

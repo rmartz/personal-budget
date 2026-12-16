@@ -164,7 +164,10 @@ describe("ReconcilePage — saving as values are entered", () => {
     enterChecking("5200");
     fireEvent.blur(checkingInput());
     expect(
-      await screen.findByText(RECONCILE_SAVE_STATUS_VIEW_COPY.saved),
+      // The status line, not the mark beside the input, which also says it.
+      await screen.findByText(RECONCILE_SAVE_STATUS_VIEW_COPY.saved, {
+        selector: "[role=status]",
+      }),
     ).toBeDefined();
   });
 
