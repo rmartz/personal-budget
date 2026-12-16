@@ -165,9 +165,9 @@ async function expectPageWithinViewport(canvasElement: HTMLElement) {
 async function expectGoalActionsReachable(canvasElement: HTMLElement) {
   // The transaction table comes first, then the goals table.
   const goalsTable = canvasElement.querySelectorAll("table")[1];
-  const scroller = goalsTable.parentElement;
-  const lastAction = goalsTable.querySelector("tbody tr td:last-child");
-  if (scroller === null || lastAction === null) {
+  const scroller = goalsTable?.parentElement;
+  const lastAction = goalsTable?.querySelector("tbody tr td:last-child");
+  if (!scroller || !lastAction) {
     throw new Error("Expected a goals table with an actions column");
   }
   // A card that hides its overflow can be scrolled from script but not by the user.
