@@ -111,13 +111,13 @@ describe("getInvestmentsSummary — recommendation", () => {
     storeEntries("2026-12", {
       result: makeReconciliationResult({ recommendedInvestment: 999 }),
     });
-    expect((await recommendation())?.recommendedAmount).toBe(120);
+    expect(await recommendation()).toMatchObject({ recommendedAmount: 120 });
   });
 
   it("follows today's posture", async () => {
     storeEntries("2026-12");
     stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
-    expect((await recommendation())?.recommendedAmount).toBe(200);
+    expect(await recommendation()).toMatchObject({ recommendedAmount: 200 });
   });
 
   it("follows today's ledger figures", async () => {
@@ -129,7 +129,7 @@ describe("getInvestmentsSummary — recommendation", () => {
         monthlyInvestmentTarget: 500,
       }),
     ]);
-    expect((await recommendation())?.recommendedAmount).toBe(420);
+    expect(await recommendation()).toMatchObject({ recommendedAmount: 420 });
   });
 
   it("splits the buy across today's holdings", async () => {
@@ -138,41 +138,53 @@ describe("getInvestmentsSummary — recommendation", () => {
       fund: { name: "Fund", targetPercent: 50 },
     };
     storeEntries("2026-12", { holdingBalances: { bonds: 0, fund: 1080 } });
-    expect((await recommendation())?.holdingSplit).toEqual([
-      { accountId: "bonds", accountName: "Bonds", amount: 120 },
-    ]);
+    expect(await recommendation()).toMatchObject({
+      holdingSplit: [{ accountId: "bonds", accountName: "Bonds", amount: 120 }],
+    });
   });
 
   it.each([
     ["a cash account", { accountBalances: {} }],
     ["a holding", { holdingBalances: {} }],
   ])(
-    "has no recommendation while %s balance is missing",
+    "asks for balances while %s balance is missing",
     async (_label, entries) => {
       storeEntries("2026-12", entries);
-      expect(await recommendation()).toBeUndefined();
+      expect(await recommendation()).toEqual({ missing: "balances" });
     },
   );
 
-  it("has no recommendation while a card balance is missing", async () => {
+  it("asks for balances while a card balance is missing", async () => {
     stored["users/uid-1/creditCards"] = { visa: { name: "Card" } };
     storeEntries("2026-12", {
       cardBalances: { visa: { statementBalance: 100 } },
     });
-    expect(await recommendation()).toBeUndefined();
+    expect(await recommendation()).toEqual({ missing: "balances" });
   });
 
-  it("has no recommendation when a holding is added after the month's entries", async () => {
+  it("asks for balances when a holding is added after the month's entries", async () => {
     storeEntries("2026-12");
     stored["users/uid-1/investmentAccounts"] = {
       bonds: { name: "Bonds", targetPercent: 40 },
       fund: { name: "Fund", targetPercent: 60 },
     };
-    expect(await recommendation()).toBeUndefined();
+    expect(await recommendation()).toEqual({ missing: "balances" });
   });
 
   it("doesn't fall back to an earlier month's entries", async () => {
     storeEntries("2026-11");
-    expect(await recommendation()).toBeUndefined();
+    expect(await recommendation()).toEqual({ missing: "balances" });
+  });
+
+  it("asks for a cash account when there are none", async () => {
+    storeEntries("2026-12");
+    delete stored["users/uid-1/reconciliationAccounts"];
+    expect(await recommendation()).toEqual({ missing: "cashAccounts" });
+  });
+
+  it("asks for a holding when the ledgers invest but there are none", async () => {
+    storeEntries("2026-12");
+    delete stored["users/uid-1/investmentAccounts"];
+    expect(await recommendation()).toEqual({ missing: "holdings" });
   });
 });

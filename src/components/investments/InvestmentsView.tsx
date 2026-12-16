@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
 import { INVESTMENTS_VIEW_COPY } from "@/components/investments/copy";
 import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
-import { MissingBalancesCard } from "@/components/investments/MissingBalancesCard";
+import { MissingInputsCard } from "@/components/investments/MissingInputsCard";
 import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
 import { PostureCard } from "@/components/investments/PostureCard";
 import { RecommendationCard } from "@/components/investments/RecommendationCard";
@@ -128,9 +128,10 @@ export function InvestmentsView({
 
       {!loadFailed &&
         hasLedgers &&
-        (recommendation === undefined ? (
-          <MissingBalancesCard
+        ("missing" in recommendation ? (
+          <MissingInputsCard
             buysTotal={summary.buysTotal}
+            missing={recommendation.missing}
             sellsTotal={summary.sellsTotal}
           />
         ) : (
@@ -151,7 +152,7 @@ export function InvestmentsView({
             onDelete={onDeleteHolding}
             onEdit={onEditHolding}
           />
-          {hasLedgers && hasAccounts && recommendation !== undefined && (
+          {hasLedgers && hasAccounts && !("missing" in recommendation) && (
             <HoldingSplitView
               isBuy={recommendation.recommendedAmount > 0}
               rows={recommendation.holdingSplit}

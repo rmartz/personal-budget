@@ -5,17 +5,27 @@ import type {
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
-import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface InvestmentsSummaryInput {
   accounts: InvestmentAccount[];
+  /** There is at least one cash account to enter a balance for. */
+  hasCashAccounts: boolean;
   ledgerFigures: LedgerMonthFigures[];
-  /**
-   * The month's result, derived from its stored entries and today's setup;
-   * undefined while a required balance is missing.
-   */
-  result: ReconciliationResult | undefined;
+  /** The month's outcome, derived from its stored entries and today's setup. */
+  outcome: Pick<ReconciliationOutcome, "holdingsNeeded" | "result">;
+}
+
+/**
+ * What the month needs before it has a recommendation: a cash account, a
+ * holding for the ledgers' investment money, or this month's balances.
+ */
+export type MissingInput = "balances" | "cashAccounts" | "holdings";
+
+/** Stands in for the recommendation until the month has what it needs. */
+export interface MissingRecommendation {
+  missing: MissingInput;
 }
 
 export interface HoldingSplitRow {
@@ -36,8 +46,7 @@ export interface Recommendation {
 
 export interface InvestmentsSummary {
   buysTotal: number;
-  /** Undefined while a required balance for the month is missing. */
-  recommendation: Recommendation | undefined;
+  recommendation: Recommendation | MissingRecommendation;
   sellsTotal: number;
   totalInvested: number;
 }
@@ -57,13 +66,14 @@ export interface InvestmentsSummaryData {
 
 /**
  * The Investments page's figures: the ledgers' aggregate buys and sells, and
- * the recommendation from the month's result. The split names each holding
- * from `accounts`, which the result was derived from.
+ * the recommendation from the month's outcome, or what it still needs. The
+ * split names each holding from `accounts`, which the outcome was derived from.
  */
 export function computeInvestmentsSummary({
   accounts,
+  hasCashAccounts,
   ledgerFigures,
-  result,
+  outcome: { holdingsNeeded, result },
 }: InvestmentsSummaryInput): InvestmentsSummary {
   const sum = (values: number[]) =>
     toCents(values.reduce((total, value) => total + value, 0));
@@ -72,18 +82,33 @@ export function computeInvestmentsSummary({
 
   return {
     buysTotal: sum(targets.filter((t) => t > 0)),
-    recommendation: result && {
-      holdingSplit: result.holdingAllocations.flatMap(
-        ({ accountId, allocatedAmount }) => {
-          const accountName = nameById.get(accountId);
-          return allocatedAmount > 0 && accountName !== undefined
-            ? [{ accountId, accountName, amount: toCents(allocatedAmount) }]
-            : [];
-        },
-      ),
-      recommendedAmount: toCents(result.recommendedInvestment),
-      trade: result.trade,
-    },
+    recommendation:
+      result === undefined
+        ? {
+            missing: !hasCashAccounts
+              ? "cashAccounts"
+              : holdingsNeeded
+                ? "holdings"
+                : "balances",
+          }
+        : {
+            holdingSplit: result.holdingAllocations.flatMap(
+              ({ accountId, allocatedAmount }) => {
+                const accountName = nameById.get(accountId);
+                return allocatedAmount > 0 && accountName !== undefined
+                  ? [
+                      {
+                        accountId,
+                        accountName,
+                        amount: toCents(allocatedAmount),
+                      },
+                    ]
+                  : [];
+              },
+            ),
+            recommendedAmount: toCents(result.recommendedInvestment),
+            trade: result.trade,
+          },
     sellsTotal: sum(targets.filter((t) => t < 0).map((t) => -t)),
     totalInvested: sum(ledgerFigures.map((f) => f.investmentBalance)),
   };

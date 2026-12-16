@@ -5,7 +5,7 @@ import {
   HOLDING_SPLIT_COPY,
   INVESTMENTS_VIEW_COPY,
   LEDGER_INVESTMENT_TABLE_COPY,
-  MISSING_BALANCES_CARD_COPY,
+  MISSING_INPUTS_CARD_COPY,
   POSTURE_CARD_COPY,
   RECOMMENDATION_CARD_COPY,
   TARGET_ALLOCATION_COPY,
@@ -120,12 +120,14 @@ describe("InvestmentsView — recommendation", () => {
 
 describe("InvestmentsView — balances missing", () => {
   const props = makeProps({
-    summary: makeInvestmentsSummary({ recommendation: undefined }),
+    summary: makeInvestmentsSummary({
+      recommendation: { missing: "balances" },
+    }),
   });
 
   it("links to Reconcile to enter them", () => {
     render(<InvestmentsView {...props} />);
-    const link = screen.getByText(MISSING_BALANCES_CARD_COPY.title);
+    const link = screen.getByText(MISSING_INPUTS_CARD_COPY.balances.title);
     expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
   });
 
@@ -173,7 +175,9 @@ describe("InvestmentsView — current allocation", () => {
 describe("InvestmentsView — no investment accounts", () => {
   const props = makeProps({
     accounts: [],
-    summary: makeInvestmentsSummary({ recommendation: makeRecommendation() }),
+    summary: makeInvestmentsSummary({
+      recommendation: { missing: "holdings" },
+    }),
   });
 
   it("offers to add the first holding", () => {
@@ -181,9 +185,11 @@ describe("InvestmentsView — no investment accounts", () => {
     expect(screen.getByText(TARGET_ALLOCATION_COPY.noHoldings)).toBeDefined();
   });
 
-  it("still shows the ledgers' recommendation", () => {
+  it("asks for a holding in place of the recommendation", () => {
     render(<InvestmentsView {...props} />);
-    expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
+    expect(
+      screen.getByText(MISSING_INPUTS_CARD_COPY.holdings.title),
+    ).toBeDefined();
   });
 
   it("hides the holding split", () => {

@@ -10,14 +10,25 @@ import {
   computeInvestmentsSummary,
   type InvestmentsSummaryInput,
 } from "@/lib/reconciliation/investments-summary";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 function summaryOf(overrides: Partial<InvestmentsSummaryInput> = {}) {
   return computeInvestmentsSummary({
     accounts: [],
+    hasCashAccounts: true,
     ledgerFigures: [],
-    result: undefined,
+    outcome: { holdingsNeeded: false, result: undefined },
     ...overrides,
   });
+}
+
+/** The recommendation worked out from `result`, with the holdings named. */
+function recommendationOf(
+  result: ReconciliationResult,
+  accounts: InvestmentsSummaryInput["accounts"] = [],
+) {
+  return summaryOf({ accounts, outcome: { holdingsNeeded: false, result } })
+    .recommendation;
 }
 
 describe("computeInvestmentsSummary — ledger totals", () => {
@@ -44,62 +55,77 @@ describe("computeInvestmentsSummary — ledger totals", () => {
   it("sums negative ledger targets as sells", () => {
     expect(summaryOf({ ledgerFigures }).sellsTotal).toBe(150);
   });
+});
 
-  it("recommends nothing without a result", () => {
-    expect(summaryOf({ ledgerFigures }).recommendation).toBeUndefined();
+describe("computeInvestmentsSummary — missing inputs", () => {
+  it("asks for this month's balances when none of the setup is missing", () => {
+    expect(summaryOf().recommendation).toEqual({ missing: "balances" });
+  });
+
+  it("asks for a holding when the ledgers invest but there are none", () => {
+    expect(
+      summaryOf({ outcome: { holdingsNeeded: true, result: undefined } })
+        .recommendation,
+    ).toEqual({ missing: "holdings" });
+  });
+
+  it("asks for a cash account before anything else", () => {
+    expect(
+      summaryOf({
+        hasCashAccounts: false,
+        outcome: { holdingsNeeded: true, result: undefined },
+      }).recommendation,
+    ).toEqual({ missing: "cashAccounts" });
   });
 });
 
 describe("computeInvestmentsSummary — recommendation", () => {
   it("takes the recommended amount from the result", () => {
     expect(
-      summaryOf({
-        ledgerFigures: [
-          makeLedgerMonthFigures({ monthlyInvestmentTarget: 900 }),
-        ],
-        result: makeReconciliationResult({ recommendedInvestment: -240 }),
-      }).recommendation,
+      recommendationOf(
+        makeReconciliationResult({ recommendedInvestment: -240 }),
+      ),
     ).toMatchObject({ recommendedAmount: -240 });
   });
 
   it("takes the trade breakdown from the result", () => {
     const trade = makeTradeBreakdown({ amount: -240, ledgerTarget: -240 });
-    expect(
-      summaryOf({
-        result: makeReconciliationResult({ trade }),
-      }).recommendation?.trade,
-    ).toEqual(trade);
+    expect(recommendationOf(makeReconciliationResult({ trade }))).toMatchObject(
+      { trade },
+    );
   });
 
   it("names the holdings a buy is split across", () => {
     expect(
-      summaryOf({
-        accounts: [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
-        result: makeReconciliationResult({
+      recommendationOf(
+        makeReconciliationResult({
           holdingAllocations: [{ accountId: "bonds", allocatedAmount: 300 }],
         }),
-      }).recommendation?.holdingSplit,
-    ).toEqual([{ accountId: "bonds", accountName: "Bonds", amount: 300 }]);
+        [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
+      ),
+    ).toMatchObject({
+      holdingSplit: [{ accountId: "bonds", accountName: "Bonds", amount: 300 }],
+    });
   });
 
   it("leaves holdings with nothing to buy out of the split", () => {
     expect(
-      summaryOf({
-        accounts: [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
-        result: makeReconciliationResult({
+      recommendationOf(
+        makeReconciliationResult({
           holdingAllocations: [{ accountId: "bonds", allocatedAmount: 0 }],
         }),
-      }).recommendation?.holdingSplit,
-    ).toEqual([]);
+        [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
+      ),
+    ).toMatchObject({ holdingSplit: [] });
   });
 
   it("leaves a holding that isn't in the accounts out of the split", () => {
     expect(
-      summaryOf({
-        result: makeReconciliationResult({
+      recommendationOf(
+        makeReconciliationResult({
           holdingAllocations: [{ accountId: "gone", allocatedAmount: 60 }],
         }),
-      }).recommendation?.holdingSplit,
-    ).toEqual([]);
+      ),
+    ).toMatchObject({ holdingSplit: [] });
   });
 });

@@ -84,7 +84,7 @@ export function makeInvestmentsSummary(
 ): InvestmentsSummary {
   return {
     buysTotal: 450,
-    recommendation: undefined,
+    recommendation: { missing: "balances" },
     sellsTotal: 120,
     totalInvested: 6400,
     ...overrides,

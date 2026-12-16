@@ -143,7 +143,14 @@ export const AheadOfLedgers: Story = {
 };
 
 export const NoInvestmentAccounts: Story = {
-  args: { ...base, accounts: [] },
+  args: {
+    ...base,
+    accounts: [],
+    summary: makeInvestmentsSummary({
+      recommendation: { missing: "holdings" },
+      totalInvested: 8550,
+    }),
+  },
 };
 
 export const NoLedgers: Story = {

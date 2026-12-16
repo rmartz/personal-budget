@@ -23,7 +23,13 @@ export async function getInvestmentsSummary(
     deriveMonth(uid, month, bounds),
     listHoldingSnapshots(uid, month),
   ]);
-  const { holdings: accounts, ledgerFigures, outcome, posture } = derived;
+  const {
+    hasCashAccounts,
+    holdings: accounts,
+    ledgerFigures,
+    outcome,
+    posture,
+  } = derived;
   return {
     accounts,
     holdingSnapshot: pickHoldingSnapshot(holdingSnapshots, accounts),
@@ -31,8 +37,9 @@ export async function getInvestmentsSummary(
     posture,
     summary: computeInvestmentsSummary({
       accounts,
+      hasCashAccounts,
       ledgerFigures,
-      result: outcome.result,
+      outcome,
     }),
   };
 }

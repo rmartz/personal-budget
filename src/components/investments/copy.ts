@@ -40,10 +40,22 @@ export const RECOMMENDATION_CARD_COPY = {
   title: "Recommended this month",
 } as const;
 
-export const MISSING_BALANCES_CARD_COPY = {
-  description:
-    "Your cash account, card and holding balances for this month decide what to buy or sell.",
-  title: "Enter this month's balances",
+export const MISSING_INPUTS_CARD_COPY = {
+  balances: {
+    description:
+      "Enter and save your cash account, card and holding balances for this month on Reconcile to see what to buy or sell.",
+    title: "Enter this month's balances",
+  },
+  cashAccounts: {
+    description:
+      "Add your cash accounts on the Accounts page, then enter this month's balances on Reconcile to see what to buy or sell.",
+    title: "Add a cash account",
+  },
+  holdings: {
+    description:
+      "Your ledgers hold money to invest. Add a holding below for it, then enter this month's balances on Reconcile to see what to buy or sell.",
+    title: "Add a holding",
+  },
 } as const;
 
 /**
