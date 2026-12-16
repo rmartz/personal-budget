@@ -8,51 +8,36 @@ import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
-/**
- * How today's setup compares with the one a month was saved with: it gives a
- * different trade, margin or split, or it needs values that weren't entered.
- */
-export type SetupChange = "different" | "incomplete";
-
-/** A month's saved result, and how today's setup would change it, if it would. */
-export interface SavedMonthResult {
-  change: SetupChange | undefined;
-  result: ReconciliationResult;
-}
-
 export interface InvestmentsSummaryInput {
   accounts: InvestmentAccount[];
   ledgerFigures: LedgerMonthFigures[];
-  /** Undefined until the month is saved with a complete result. */
-  saved: SavedMonthResult | undefined;
+  /**
+   * The month's result, derived from its stored entries and today's setup;
+   * undefined while a required balance is missing.
+   */
+  result: ReconciliationResult | undefined;
 }
 
 export interface HoldingSplitRow {
   accountId: string;
-  /** Undefined when the holding has been deleted since. */
-  accountName: string | undefined;
+  accountName: string;
   amount: number;
 }
 
-/** What the month's saved reconciliation recommends. */
-export interface SavedRecommendation {
-  /** Undefined when today's setup would give these same figures. */
-  change: SetupChange | undefined;
+/** What the month's entries and today's setup recommend. */
+export interface Recommendation {
   /** How the buy splits across holdings; empty when the month is not a buy. */
   holdingSplit: HoldingSplitRow[];
   /** Still to buy (positive) or to sell (negative). */
   recommendedAmount: number;
-  /**
-   * The figures the trade was worked out from; absent on months saved before
-   * they were stored.
-   */
+  /** The figures the trade was worked out from. */
   trade: TradeBreakdown | undefined;
 }
 
 export interface InvestmentsSummary {
   buysTotal: number;
-  /** Undefined until the month is saved with a complete result. */
-  recommendation: SavedRecommendation | undefined;
+  /** Undefined while a required balance for the month is missing. */
+  recommendation: Recommendation | undefined;
   sellsTotal: number;
   totalInvested: number;
 }
@@ -61,8 +46,8 @@ export interface InvestmentsSummary {
 export interface InvestmentsSummaryData {
   accounts: InvestmentAccount[];
   /**
-   * The latest saved holding balances, from which each holding's current
-   * share is worked out; absent until a month is saved with any.
+   * The latest stored holding balances, from which each holding's current
+   * share is worked out; absent until a month has any.
    */
   holdingSnapshot?: HoldingSnapshot;
   ledgerFigures: LedgerMonthFigures[];
@@ -72,14 +57,13 @@ export interface InvestmentsSummaryData {
 
 /**
  * The Investments page's figures: the ledgers' aggregate buys and sells, and
- * the recommendation saved on Reconcile. The trade depends on cash, holdings'
- * balances and money already invested, so it is never worked out here: until
- * the month is saved, it isn't known.
+ * the recommendation from the month's result. The split names each holding
+ * from `accounts`, which the result was derived from.
  */
 export function computeInvestmentsSummary({
   accounts,
   ledgerFigures,
-  saved,
+  result,
 }: InvestmentsSummaryInput): InvestmentsSummary {
   const sum = (values: number[]) =>
     toCents(values.reduce((total, value) => total + value, 0));
@@ -88,17 +72,17 @@ export function computeInvestmentsSummary({
 
   return {
     buysTotal: sum(targets.filter((t) => t > 0)),
-    recommendation: saved && {
-      change: saved.change,
-      holdingSplit: saved.result.holdingAllocations
-        .filter(({ allocatedAmount }) => allocatedAmount > 0)
-        .map(({ accountId, allocatedAmount }) => ({
-          accountId,
-          accountName: nameById.get(accountId),
-          amount: toCents(allocatedAmount),
-        })),
-      recommendedAmount: toCents(saved.result.recommendedInvestment),
-      trade: saved.result.trade,
+    recommendation: result && {
+      holdingSplit: result.holdingAllocations.flatMap(
+        ({ accountId, allocatedAmount }) => {
+          const accountName = nameById.get(accountId);
+          return allocatedAmount > 0 && accountName !== undefined
+            ? [{ accountId, accountName, amount: toCents(allocatedAmount) }]
+            : [];
+        },
+      ),
+      recommendedAmount: toCents(result.recommendedInvestment),
+      trade: result.trade,
     },
     sellsTotal: sum(targets.filter((t) => t < 0).map((t) => -t)),
     totalInvested: sum(ledgerFigures.map((f) => f.investmentBalance)),

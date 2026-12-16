@@ -15,7 +15,7 @@ function summaryOf(overrides: Partial<InvestmentsSummaryInput> = {}) {
   return computeInvestmentsSummary({
     accounts: [],
     ledgerFigures: [],
-    saved: undefined,
+    result: undefined,
     ...overrides,
   });
 }
@@ -45,34 +45,28 @@ describe("computeInvestmentsSummary — ledger totals", () => {
     expect(summaryOf({ ledgerFigures }).sellsTotal).toBe(150);
   });
 
-  it("recommends nothing until the month is saved", () => {
+  it("recommends nothing without a result", () => {
     expect(summaryOf({ ledgerFigures }).recommendation).toBeUndefined();
   });
 });
 
-describe("computeInvestmentsSummary — saved month", () => {
-  it("takes the recommendation from the saved result", () => {
+describe("computeInvestmentsSummary — recommendation", () => {
+  it("takes the recommended amount from the result", () => {
     expect(
       summaryOf({
         ledgerFigures: [
           makeLedgerMonthFigures({ monthlyInvestmentTarget: 900 }),
         ],
-        saved: {
-          change: "different",
-          result: makeReconciliationResult({ recommendedInvestment: -240 }),
-        },
+        result: makeReconciliationResult({ recommendedInvestment: -240 }),
       }).recommendation,
-    ).toMatchObject({ change: "different", recommendedAmount: -240 });
+    ).toMatchObject({ recommendedAmount: -240 });
   });
 
-  it("takes the trade breakdown from the saved result", () => {
+  it("takes the trade breakdown from the result", () => {
     const trade = makeTradeBreakdown({ amount: -240, ledgerTarget: -240 });
     expect(
       summaryOf({
-        saved: {
-          change: undefined,
-          result: makeReconciliationResult({ trade }),
-        },
+        result: makeReconciliationResult({ trade }),
       }).recommendation?.trade,
     ).toEqual(trade);
   });
@@ -81,12 +75,9 @@ describe("computeInvestmentsSummary — saved month", () => {
     expect(
       summaryOf({
         accounts: [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
-        saved: {
-          change: undefined,
-          result: makeReconciliationResult({
-            holdingAllocations: [{ accountId: "bonds", allocatedAmount: 300 }],
-          }),
-        },
+        result: makeReconciliationResult({
+          holdingAllocations: [{ accountId: "bonds", allocatedAmount: 300 }],
+        }),
       }).recommendation?.holdingSplit,
     ).toEqual([{ accountId: "bonds", accountName: "Bonds", amount: 300 }]);
   });
@@ -94,26 +85,21 @@ describe("computeInvestmentsSummary — saved month", () => {
   it("leaves holdings with nothing to buy out of the split", () => {
     expect(
       summaryOf({
-        saved: {
-          change: undefined,
-          result: makeReconciliationResult({
-            holdingAllocations: [{ accountId: "gone", allocatedAmount: 0 }],
-          }),
-        },
+        accounts: [makeInvestmentAccount({ id: "bonds", name: "Bonds" })],
+        result: makeReconciliationResult({
+          holdingAllocations: [{ accountId: "bonds", allocatedAmount: 0 }],
+        }),
       }).recommendation?.holdingSplit,
     ).toEqual([]);
   });
 
-  it("leaves a deleted holding in the split without a name", () => {
+  it("leaves a holding that isn't in the accounts out of the split", () => {
     expect(
       summaryOf({
-        saved: {
-          change: undefined,
-          result: makeReconciliationResult({
-            holdingAllocations: [{ accountId: "gone", allocatedAmount: 60 }],
-          }),
-        },
+        result: makeReconciliationResult({
+          holdingAllocations: [{ accountId: "gone", allocatedAmount: 60 }],
+        }),
       }).recommendation?.holdingSplit,
-    ).toEqual([{ accountId: "gone", accountName: undefined, amount: 60 }]);
+    ).toEqual([]);
   });
 });

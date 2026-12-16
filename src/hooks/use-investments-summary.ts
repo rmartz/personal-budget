@@ -18,7 +18,7 @@ const NO_DATA: InvestmentsSummaryData = {
   summary: computeInvestmentsSummary({
     accounts: [],
     ledgerFigures: [],
-    saved: undefined,
+    result: undefined,
   }),
 };
 
