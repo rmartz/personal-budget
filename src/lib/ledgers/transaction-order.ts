@@ -1,7 +1,6 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { type OrderKey, orderKeyBetween } from "./order-key";
+import { type OrderKey, orderKeyBetween } from "@/lib/ledgers/order-key";
 
 /**
  * The order a ledger's transactions display in: by calendar day, then by

@@ -7,12 +7,11 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
-
 import {
   groupLedgerDays,
   settleLedgerDay,
-} from "./reconciliation/ledger-balance";
-import { toCents } from "./reconciliation/to-cents";
+} from "@/lib/reconciliation/ledger-balance";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * Sums the cash the given transactions added to the ledger for its goals,

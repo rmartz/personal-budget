@@ -4,11 +4,10 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-
 import {
   compareLedgerTransactions,
   orderKeyAtEndOfDay,
-} from "./transaction-order";
+} from "@/lib/ledgers/transaction-order";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},

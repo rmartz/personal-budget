@@ -1,8 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { calculateLedgerBalance } from "./ledger-balance";
-import { calculateMonthlyInvestmentTarget } from "./monthly-investment-target";
+import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
+import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 

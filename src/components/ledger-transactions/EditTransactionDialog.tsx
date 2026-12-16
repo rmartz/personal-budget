@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
+import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialogView";
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { EDIT_TRANSACTION_DIALOG_COPY } from "./EditTransactionDialog.copy";
-import { EditTransactionDialogView } from "./EditTransactionDialogView";
 
 export type EditTransactionInput = Pick<
   BudgetLedgerTransaction,

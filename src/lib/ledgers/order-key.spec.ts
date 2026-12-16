@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isOrderKey, orderKeyBetween } from "./order-key";
+import { isOrderKey, orderKeyBetween } from "@/lib/ledgers/order-key";
 
 function isBetween(key: string, before?: string, after?: string): boolean {
   return (

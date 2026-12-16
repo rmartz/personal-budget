@@ -3,6 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -17,8 +18,6 @@ import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-import { LEDGER_DETAIL_COPY } from "./copy";
 
 export interface LedgerSummaryCardsProps {
   ledger: Ledger | undefined;

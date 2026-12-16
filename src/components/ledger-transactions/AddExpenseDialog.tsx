@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
-
-import { ADD_EXPENSE_DIALOG_COPY } from "./AddExpenseDialog.copy";
 
 export interface AddExpenseInput {
   date: CalendarDay;

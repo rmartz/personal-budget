@@ -1,12 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { LedgerTransactionListView } from "../LedgerTransactionList";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},

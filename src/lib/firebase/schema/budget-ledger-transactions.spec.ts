@@ -5,7 +5,7 @@ import {
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
   firebaseToBudgetLedgerTransaction,
-} from "./budget-ledger-transactions";
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 
 function makeEntry(
   overrides: Partial<Omit<BudgetLedgerTransaction, "id" | "ledgerId">> = {},

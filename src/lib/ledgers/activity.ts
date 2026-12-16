@@ -3,8 +3,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { compareLedgerTransactions } from "./transaction-order";
+import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 
 /** A ledger's most recent transaction, as shown in the ledger list. */
 export interface LedgerActivity {

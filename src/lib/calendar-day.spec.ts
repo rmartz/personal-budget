@@ -8,7 +8,7 @@ import {
   formatCalendarDay,
   isCalendarDay,
   todayCalendarDay,
-} from "./calendar-day";
+} from "@/lib/calendar-day";
 
 describe("isCalendarDay", () => {
   it.each(["2026-12-03", "2024-02-29", "0026-01-01"])("accepts %j", (day) => {

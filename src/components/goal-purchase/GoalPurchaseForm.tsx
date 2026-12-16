@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
+import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,9 +16,6 @@ import {
   todayCalendarDay,
 } from "@/lib/calendar-day";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
-import { PurchaseAmountField } from "./PurchaseAmountField";
 
 export interface PurchaseFormData {
   amount: number;

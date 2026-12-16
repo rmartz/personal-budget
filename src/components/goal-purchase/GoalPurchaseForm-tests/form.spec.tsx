@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
+import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import { todayCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { GOAL_PURCHASE_FORM_COPY } from "../copy";
-import { GoalPurchaseForm } from "../GoalPurchaseForm";
 
 afterEach(cleanup);
 

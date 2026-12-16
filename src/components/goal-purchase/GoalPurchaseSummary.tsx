@@ -1,5 +1,6 @@
 "use client";
 
+import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "@/components/goal-purchase/copy";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
@@ -7,8 +8,6 @@ import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import type { GoalProgress } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
-
-import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
 
 /** What a purchase's ledger expense says about it. */
 export interface PurchaseEntry {
