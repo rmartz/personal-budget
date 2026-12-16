@@ -48,6 +48,34 @@ export function cashCapBefore(
   ).cashCap;
 }
 
+/** A recorded change to a ledger's cash cap (absent: no cap). */
+export interface CashCapChange {
+  /** The day the change takes effect, that whole day included. */
+  day: CalendarDay;
+  cashCap: number | undefined;
+  previousCashCap: number | undefined;
+}
+
+/**
+ * The ledger's recorded cash cap changes, in day order. Each `priorSettings`
+ * key is a change, holding the cap from before it; the cap it set is the next
+ * key's entry, or the current cap for the latest key. The cap a ledger was
+ * created with is not a change.
+ */
+export function cashCapChanges(ledger: LedgerCashCaps): CashCapChange[] {
+  const prior = ledger.priorSettings ?? {};
+  const days = Object.keys(prior).sort();
+  return days.flatMap((day, index) => {
+    const previousCashCap = prior[day]?.cashCap;
+    const nextDay = days[index + 1];
+    const cashCap =
+      nextDay === undefined ? ledger.cashCap : prior[nextDay]?.cashCap;
+    return cashCap === previousCashCap
+      ? []
+      : [{ day, cashCap, previousCashCap }];
+  });
+}
+
 /**
  * The day a cash cap change made on `day` takes effect: `day`, or the latest
  * recorded change if that is later. Clients in different timezones can date
