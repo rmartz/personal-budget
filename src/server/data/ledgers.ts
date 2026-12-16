@@ -13,7 +13,7 @@ import {
   latestActivityByLedger,
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
-import { withCashCapRecorded } from "@/lib/ledgers/cash-cap";
+import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
 import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
@@ -155,16 +155,17 @@ export async function updateLedger(
     // before it keep settling with that cap. Only that day's entry is
     // written, so the rest of the history is never rewritten.
     const before = await getLedger(uid, id);
-    const recorded =
-      before &&
-      withCashCapRecorded(
+    if (before) {
+      const day = cashCapChangeDay(before, input.changedOn);
+      const recorded = withCashCapRecorded(
         before,
         { ...before, cashCap: input.cashCap ?? undefined },
-        input.changedOn,
-      ).priorSettings?.[input.changedOn];
-    if (recorded) {
-      updates[`priorSettings/${input.changedOn}`] =
-        budgetLedgerSettingsToFirebase(recorded);
+        day,
+      ).priorSettings?.[day];
+      if (recorded) {
+        updates[`priorSettings/${day}`] =
+          budgetLedgerSettingsToFirebase(recorded);
+      }
     }
   }
   await userRef(uid).child(`budgetLedgers/${id}`).update(updates);

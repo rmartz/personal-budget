@@ -41,7 +41,11 @@ export async function updateLedger(
     {
       method: "PATCH",
       // A new cash cap applies from today, in the user's timezone, on.
-      body: JSON.stringify({ ...data, changedOn: todayCalendarDay() }),
+      body: JSON.stringify(
+        data.cashCap === undefined
+          ? data
+          : { ...data, changedOn: todayCalendarDay() },
+      ),
     },
   );
 }

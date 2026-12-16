@@ -97,4 +97,10 @@ describe("updateLedger", () => {
       changedOn: "2026-03-05",
     });
   });
+
+  it("sends no change day with a name-only edit", async () => {
+    await updateLedger("ledger-1", { name: "Renamed" });
+    const init = fetchMock.mock.calls[0]?.[1] as { body: string };
+    expect(JSON.parse(init.body)).toEqual({ name: "Renamed" });
+  });
 });

@@ -11,8 +11,6 @@ vi.mock("@/server/data/ledgers", () => ({
 }));
 
 import { PATCH } from "@/app/api/ledgers/[id]/route";
-import { todayCalendarDay } from "@/lib/dates";
-import { CashCapChangeOrderError } from "@/lib/ledgers/cash-cap";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { getLedger, updateLedger } from "@/server/data/ledgers";
 
@@ -27,12 +25,10 @@ function makeRequest(body: string): NextRequest {
   });
 }
 
-const capChange = JSON.stringify({
-  cashCap: 500,
-  changedOn: todayCalendarDay(),
-});
+const capChange = JSON.stringify({ cashCap: 500, changedOn: "2026-03-05" });
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-03-05T12:00:00.000Z") });
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
   vi.mocked(getLedger).mockResolvedValue({
     cashCap: 200,
@@ -42,6 +38,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -50,7 +47,7 @@ describe("PATCH /api/ledgers/[id]", () => {
     await PATCH(makeRequest(capChange), context("savings"));
     expect(updateLedger).toHaveBeenCalledExactlyOnceWith("uid-1", "savings", {
       cashCap: 500,
-      changedOn: todayCalendarDay(),
+      changedOn: "2026-03-05",
     });
   });
 
@@ -59,14 +56,6 @@ describe("PATCH /api/ledgers/[id]", () => {
       makeRequest(JSON.stringify({ cashCap: 500 })),
       context("savings"),
     );
-    expect(response.status).toBe(400);
-  });
-
-  it("returns 400 for a change dated before a recorded change", async () => {
-    vi.mocked(updateLedger).mockRejectedValue(
-      new CashCapChangeOrderError("2026-03-04", "2026-03-05"),
-    );
-    const response = await PATCH(makeRequest(capChange), context("savings"));
     expect(response.status).toBe(400);
   });
 });

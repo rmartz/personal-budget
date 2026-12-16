@@ -49,25 +49,27 @@ export function cashCapBefore(
 }
 
 /**
- * A cash cap change dated before a change already recorded. Recording it
- * would put the caps out of order and rewrite days already settled.
+ * The day a cash cap change made on `day` takes effect: `day`, or the latest
+ * recorded change if that is later. Clients in different timezones can date
+ * the same moment a day apart, so a change can arrive dated before one
+ * already recorded; it then takes effect with that change, as a second
+ * change that day would, and the history stays in order.
  */
-export class CashCapChangeOrderError extends Error {
-  constructor(day: CalendarDay, latest: CalendarDay) {
-    super(
-      `A cash cap change on ${day} can't come before the change on ${latest}`,
-    );
-    this.name = "CashCapChangeOrderError";
-  }
+export function cashCapChangeDay(
+  ledger: LedgerCashCaps,
+  day: CalendarDay,
+): CalendarDay {
+  const latest = Object.keys(ledger.priorSettings ?? {})
+    .sort()
+    .at(-1);
+  return latest !== undefined && latest > day ? latest : day;
 }
 
 /**
  * The ledger as `after` says, recording in its `priorSettings` the cap
  * `before` had if `after` changes it on `day`. The new cap applies from that
- * day on; several changes on one day keep the cap from before the first.
- * Every write of a ledger's cash cap goes through this. Throws
- * `CashCapChangeOrderError` for a change dated before the latest recorded
- * one.
+ * day on (`cashCapChangeDay`); several changes on one day keep the cap from
+ * before the first. Every write of a ledger's cash cap goes through this.
  */
 export function withCashCapRecorded<T extends LedgerCashCaps>(
   before: LedgerCashCaps,
@@ -75,18 +77,12 @@ export function withCashCapRecorded<T extends LedgerCashCaps>(
   day: CalendarDay,
 ): T & Pick<LedgerCashCaps, "priorSettings"> {
   if (before.cashCap === after.cashCap) return after;
-  const latest = Object.keys(before.priorSettings ?? {})
-    .sort()
-    .at(-1);
-  if (latest !== undefined && day < latest) {
-    throw new CashCapChangeOrderError(day, latest);
-  }
   return {
     ...after,
     priorSettings: withPriorSettings(
       after.priorSettings,
       { cashCap: before.cashCap },
-      day,
+      cashCapChangeDay(before, day),
     ),
   };
 }

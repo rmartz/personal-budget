@@ -6,7 +6,6 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { CashCapChangeOrderError } from "@/lib/ledgers/cash-cap";
 import {
   createLedger,
   deleteLedger,
@@ -314,19 +313,20 @@ describe("updateLedger", () => {
     });
   });
 
-  it("refuses a cap change dated before a recorded change", async () => {
+  it("records a change dated before a recorded one under that change", async () => {
     storeLedger({
       name: "Savings",
       cashCap: 500,
       priorSettings: { "2026-03-05": { cashCap: 200 } },
     });
-    await expect(
-      updateLedger("uid-1", "ledger-a", {
-        cashCap: 800,
-        changedOn: "2026-03-04",
-      }),
-    ).rejects.toThrow(CashCapChangeOrderError);
-    expect(update).not.toHaveBeenCalled();
+    await updateLedger("uid-1", "ledger-a", {
+      cashCap: 800,
+      changedOn: "2026-03-04",
+    });
+    expect(update).toHaveBeenCalledWith({
+      cashCap: 800,
+      "priorSettings/2026-03-05": { cashCap: 200 },
+    });
   });
 
   it("refuses a cap change without the day it is made", async () => {

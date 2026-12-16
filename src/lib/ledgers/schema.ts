@@ -45,10 +45,12 @@ export const updateLedgerSchema = z
       path: ["changedOn"],
     },
   )
-  // A change dated in the past would re-split days already settled, and one
-  // dated in the future would refuse every change until that day.
+  // The server can't know the user's timezone, so this bounds a change's
+  // date to about a day either side: it can't reach further back into days
+  // already settled, or further ahead.
   .refine(
     (data) =>
+      data.cashCap === undefined ||
       data.changedOn === undefined ||
       isTodaySomewhere(data.changedOn, new Date()),
     { error: "changedOn must be today", path: ["changedOn"] },
