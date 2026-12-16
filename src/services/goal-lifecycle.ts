@@ -52,10 +52,15 @@ export async function reopenGoal(
 ): Promise<CancelledPurchase | undefined> {
   const reopenedAt = todayCalendarDay();
   if (purchaseCancelledOnReopen(goal) === undefined) {
-    // Nothing to cancel: only the ledger's goals change.
-    const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-      reopenGoalAmong(goals, goal.id, reopenedAt),
-    );
+    // Nothing to cancel: only the ledger's goals change. Refused if the
+    // stored goal has a purchase this copy hadn't caught up with.
+    const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) => {
+      const current = goals.find((g) => g.id === goal.id);
+      if (current === undefined || purchaseCancelledOnReopen(current)) {
+        return undefined;
+      }
+      return reopenGoalAmong(goals, goal.id, reopenedAt);
+    });
     if (!saved) throw new Error(`Savings goal ${goal.id} can't be reopened`);
     return undefined;
   }

@@ -209,6 +209,7 @@ describe("reopenGoal", () => {
       "Savings goal goal-1 can't be reopened",
     );
   });
+
   it("fails when a later pass finds nothing stored", async () => {
     vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
       apply(closedSingle);
@@ -223,9 +224,22 @@ describe("reopenGoal", () => {
   it("reopens a goal with nothing to cancel among its ledger's goals alone", async () => {
     resolves(true);
     await reopenGoal("uid-1", { ...goal, closedAt: "2026-03-09" });
-    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).not.toEqual({
-      path: "users/uid-1",
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
+      path: "users/uid-1/budgetLedgerSavingsGoals/ledger-1",
     });
+  });
+
+  it("refuses a goal stored with a purchase its copy didn't show", async () => {
+    resolves(true);
+    await reopenGoal("uid-1", { ...goal, closedAt: "2026-03-09" });
+    const goals = capturedUpdater()(
+      stored({
+        kind: "single",
+        closedAt: "2026-03-09",
+        purchases: { p: { amount: 400, date: "2026-03-09" } },
+      }),
+    );
+    expect(goals).toBeUndefined();
   });
 
   it("clears a goal's closing when there is nothing to cancel", async () => {
