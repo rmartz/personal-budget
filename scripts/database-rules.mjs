@@ -103,6 +103,18 @@ export async function syncRules({ action, databaseUrl, source, token }) {
   return diffRules(expected, JSON.parse(live));
 }
 
+/** Throws, naming only the paths, when the live rules differ from the repo. */
+export function assertNoDrift(environment, drift) {
+  if (drift.length > 0) {
+    // Paths only: this runs in a public repo's logs, and the live value of a
+    // rule that is too open would advertise the hole.
+    throw new Error(
+      `${environment} rules differ from firebase/database.rules.json at:\n` +
+        drift.map((path) => `  ${path}`).join("\n"),
+    );
+  }
+}
+
 async function main() {
   const { action, environment } = parseArgs(process.argv.slice(2));
   const token = process.env.GOOGLE_OAUTH_ACCESS_TOKEN;
@@ -117,14 +129,7 @@ async function main() {
     token,
   });
 
-  if (drift.length > 0) {
-    // Paths only: this runs in a public repo's logs, and the live value of a
-    // rule that is too open would advertise the hole.
-    throw new Error(
-      `${environment} rules differ from firebase/database.rules.json at:\n` +
-        drift.map((path) => `  ${path}`).join("\n"),
-    );
-  }
+  assertNoDrift(environment, drift);
   console.log(`${environment} rules match firebase/database.rules.json`);
 }
 

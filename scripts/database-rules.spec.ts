@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  assertNoDrift,
   diffRules,
   parseArgs,
   parseRules,
@@ -54,6 +55,23 @@ describe("diffRules", () => {
       "/rules/extra",
       "/rules/users",
     ]);
+  });
+});
+
+describe("assertNoDrift", () => {
+  it("passes when nothing differs", () => {
+    expect(() => {
+      assertNoDrift("staging", []);
+    }).not.toThrow();
+  });
+
+  it("fails naming each drifted path", () => {
+    expect(() => {
+      assertNoDrift("staging", ["/rules/.read", "/rules/users"]);
+    }).toThrow(
+      "staging rules differ from firebase/database.rules.json at:\n" +
+        "  /rules/.read\n  /rules/users",
+    );
   });
 });
 

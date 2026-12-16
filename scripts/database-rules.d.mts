@@ -22,4 +22,6 @@ export function parseArgs(argv: string[]): {
   environment: "staging" | "production";
 };
 
+export function assertNoDrift(environment: string, drift: string[]): void;
+
 export function syncRules(options: SyncRulesOptions): Promise<string[]>;
