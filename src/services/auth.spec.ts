@@ -9,7 +9,7 @@ import {
   updateDisplayName,
   updateEmail as serviceUpdateEmail,
   updatePassword as serviceUpdatePassword,
-} from "./auth";
+} from "@/services/auth";
 
 vi.mock("firebase/auth", () => ({
   signInWithEmailAndPassword: vi.fn(),

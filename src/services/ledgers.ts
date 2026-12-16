@@ -18,15 +18,8 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function toLedger(stored: BudgetLedger): Ledger {
-  return { ...stored, cashBalance: 0, investmentBalance: 0 };
-}
-
 export async function getLedgers(): Promise<Ledger[]> {
-  const { ledgers } = await requestJson<{ ledgers: BudgetLedger[] }>(
-    "/api/ledgers",
-  );
-  return ledgers.map(toLedger);
+  return (await requestJson<{ ledgers: Ledger[] }>("/api/ledgers")).ledgers;
 }
 
 export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {
@@ -34,7 +27,8 @@ export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {
     "/api/ledgers",
     { method: "POST", body: JSON.stringify(data) },
   );
-  return toLedger(ledger);
+  // A just-created ledger has no transactions yet.
+  return { ...ledger, cashBalance: 0, investmentBalance: 0 };
 }
 
 export async function updateLedger(

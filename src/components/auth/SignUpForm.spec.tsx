@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOOGLE_SIGN_IN_COPY } from "./GoogleSignIn.copy";
-import { SignUpFormView } from "./SignUpForm";
-import { SIGN_UP_FORM_COPY } from "./SignUpForm.copy";
+import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
+import { SignUpFormView } from "@/components/auth/SignUpForm";
+import { SIGN_UP_FORM_COPY } from "@/components/auth/SignUpForm.copy";
 
 afterEach(cleanup);
 

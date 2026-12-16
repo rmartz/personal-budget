@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
-import { CreateExpenseDialogView } from "../CreateExpenseDialogView";
+import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
 
 afterEach(cleanup);
 
@@ -13,15 +12,18 @@ const baseProps = {
   onOpenChange: vi.fn(),
   name: "",
   onNameChange: vi.fn(),
-  type: ReconciliationExpenseType.StatementBalance,
-  onTypeChange: vi.fn(),
+  cardId: undefined,
+  cards: [{ id: "rewards", name: "Rewards Card" }],
+  onCardIdChange: vi.fn(),
   typicalAmount: "",
   onTypicalAmountChange: vi.fn(),
   nameError: undefined,
   typicalAmountError: undefined,
   submitError: undefined,
   onSubmit: vi.fn(),
+  isFixed: true,
   isSubmitting: false,
+  onIsFixedChange: vi.fn(),
 };
 
 describe("CreateExpenseDialogView — opening the creation form", () => {
@@ -34,13 +36,6 @@ describe("CreateExpenseDialogView — opening the creation form", () => {
     render(<CreateExpenseDialogView {...baseProps} />);
     expect(
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
-    ).toBeDefined();
-  });
-
-  it("renders the type field", () => {
-    render(<CreateExpenseDialogView {...baseProps} />);
-    expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeLabel),
     ).toBeDefined();
   });
 
@@ -78,49 +73,19 @@ describe("CreateExpenseDialogView — name field", () => {
   });
 });
 
-describe("CreateExpenseDialogView — type selection", () => {
-  it("renders the statement type button", () => {
-    render(<CreateExpenseDialogView {...baseProps} />);
-    expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeStatementBalance),
-    ).toBeDefined();
-  });
-
-  it("renders the running balance type button", () => {
-    render(<CreateExpenseDialogView {...baseProps} />);
-    expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance),
-    ).toBeDefined();
-  });
-
-  it("calls onTypeChange when running balance type is selected", () => {
-    const onTypeChange = vi.fn();
-    render(
-      <CreateExpenseDialogView {...baseProps} onTypeChange={onTypeChange} />,
-    );
-    fireEvent.click(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance),
-    );
-    expect(onTypeChange).toHaveBeenCalledWith(
-      ReconciliationExpenseType.RunningBalance,
-    );
-  });
-
-  it("calls onTypeChange when statement type is selected", () => {
-    const onTypeChange = vi.fn();
+describe("CreateExpenseDialogView — card field", () => {
+  it("reports the chosen card", () => {
+    const onCardIdChange = vi.fn();
     render(
       <CreateExpenseDialogView
         {...baseProps}
-        type={ReconciliationExpenseType.RunningBalance}
-        onTypeChange={onTypeChange}
+        onCardIdChange={onCardIdChange}
       />,
     );
-    fireEvent.click(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeStatementBalance),
-    );
-    expect(onTypeChange).toHaveBeenCalledWith(
-      ReconciliationExpenseType.StatementBalance,
-    );
+    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
+      target: { value: "rewards" },
+    });
+    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
   });
 });
 
@@ -186,5 +151,19 @@ describe("CreateExpenseDialogView — submit", () => {
       .getByText(CREATE_EXPENSE_DIALOG_COPY.creatingButton)
       .closest("button");
     expect(creatingBtn?.disabled).toBe(true);
+  });
+});
+
+describe("CreateExpenseDialogView — amount label", () => {
+  it.each([
+    ["exact for a fixed expense", true, CREATE_EXPENSE_DIALOG_COPY.amountLabel],
+    [
+      "typical for a varying one",
+      false,
+      CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries,
+    ],
+  ])("calls the amount %s", (_name, isFixed, label) => {
+    render(<CreateExpenseDialogView {...baseProps} isFixed={isFixed} />);
+    expect(screen.getByLabelText(label)).toBeDefined();
   });
 });

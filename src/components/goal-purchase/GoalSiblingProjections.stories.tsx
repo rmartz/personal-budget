@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { GoalSiblingProjections } from "./GoalSiblingProjections";
+import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 
 const meta: Meta<typeof GoalSiblingProjections> = {
   component: GoalSiblingProjections,
@@ -15,20 +15,24 @@ const referenceDate = new Date(2025, 5, 1);
 const purchasedGoal = {
   id: "goal-1",
   ledgerId: "ledger-1",
-  name: "Studio Display",
+  name: "Monitor",
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
+  kind: "single" as const,
+  purchases: [],
 };
 
 const siblingGoals = [
   {
     id: "goal-2",
     ledgerId: "ledger-1",
-    name: "MacBook Pro",
+    name: "Laptop",
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,
+    kind: "single" as const,
+    purchases: [],
   },
   {
     id: "goal-3",
@@ -37,6 +41,8 @@ const siblingGoals = [
     targetAmount: 350,
     fundedAmount: 100,
     priority: 3,
+    kind: "single" as const,
+    purchases: [],
   },
 ];
 
@@ -58,15 +64,6 @@ export const NoAllocation: Story = {
   },
 };
 
-export const NoSiblings: Story = {
-  args: {
-    monthlyAllocation: 400,
-    purchasedGoal,
-    referenceDate,
-    siblingGoals: [],
-  },
-};
-
 export const WithFundedSibling: Story = {
   args: {
     monthlyAllocation: 400,
@@ -77,10 +74,12 @@ export const WithFundedSibling: Story = {
       {
         id: "goal-4",
         ledgerId: "ledger-1",
-        name: "AirPods (Funded)",
+        name: "Headphones (Funded)",
         targetAmount: 200,
         fundedAmount: 200,
         priority: 4,
+        kind: "single" as const,
+        purchases: [],
       },
     ],
   },

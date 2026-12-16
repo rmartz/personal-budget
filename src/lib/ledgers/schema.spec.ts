@@ -4,7 +4,7 @@ import {
   createLedgerSchema,
   ledgerIdSchema,
   updateLedgerSchema,
-} from "./schema";
+} from "@/lib/ledgers/schema";
 
 describe("ledgerIdSchema", () => {
   it("accepts a valid key", () => {
@@ -57,5 +57,12 @@ describe("updateLedgerSchema", () => {
   it("rejects an empty update object", () => {
     const result = updateLedgerSchema.safeParse({});
     expect(result.success).toBe(false);
+  });
+
+  it("reports the empty-update message on an empty update object", () => {
+    const result = updateLedgerSchema.safeParse({});
+    expect(result.error?.issues[0]?.message).toBe(
+      "At least one field must be provided",
+    );
   });
 });

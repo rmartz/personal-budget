@@ -8,9 +8,8 @@ import {
   updateLedgerSchema,
 } from "@/lib/ledgers/schema";
 import * as ledgers from "@/server/data/ledgers";
-
-import { defineTool } from "../define-tool";
-import { LEDGERS_READ, LEDGERS_WRITE } from "../scopes";
+import { defineTool } from "@/server/mcp/define-tool";
+import { LEDGERS_READ, LEDGERS_WRITE } from "@/server/mcp/scopes";
 
 const idSchema = z.object({ id: ledgerIdSchema });
 const updateSchema = z.object({ id: ledgerIdSchema, ...ledgerUpdateFields });
@@ -18,7 +17,8 @@ const updateSchema = z.object({ id: ledgerIdSchema, ...ledgerUpdateFields });
 const listLedgersTool = defineTool({
   name: "list_ledgers",
   title: "List ledgers",
-  description: "List all budget ledgers for the authenticated user.",
+  description:
+    "List all budget ledgers for the authenticated user, each with its computed cashBalance and investmentBalance (as get_ledger_balance returns them). Each ledger with transactions includes lastActivity: its most recent transaction's date (a YYYY-MM-DD calendar day) and signed amount (positive for a deposit, negative for an expense).",
   inputSchema: z.object({}),
   scopes: [LEDGERS_READ],
   handler: (ctx) => ledgers.listLedgers(ctx.uid),
@@ -37,7 +37,7 @@ const getLedgerBalanceTool = defineTool({
   name: "get_ledger_balance",
   title: "Get ledger balance",
   description:
-    "Get a budget ledger's computed cash and investment balance by replaying its transactions.",
+    "Get a budget ledger's computed cash and investment balance by settling its transactions one day at a time (a day's deposits net against its expenses). cashBalance is negative when the ledger is overspent; investmentBalance is never negative.",
   inputSchema: idSchema,
   scopes: [LEDGERS_READ],
   handler: (ctx, { id }) => ledgers.getLedgerBalance(ctx.uid, id),

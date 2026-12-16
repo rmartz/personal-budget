@@ -6,10 +6,16 @@ import {
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  latestActivityByLedger,
+  type LedgerActivity,
+} from "@/lib/ledgers/activity";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput, UpdateLedgerInput } from "@/lib/types";
-
-import { listTransactions } from "./transactions";
+import {
+  listAllTransactions,
+  listTransactions,
+} from "@/server/data/transactions";
 
 /**
  * Server-side ledger data access over the Firebase Admin SDK — the single layer
@@ -23,13 +29,51 @@ function userRef(uid: string) {
   return getAdminDatabase().ref(`users/${uid}`);
 }
 
-export async function listLedgers(uid: string): Promise<BudgetLedger[]> {
+/**
+ * The stored ledger records alone, from one read of `budgetLedgers`. Callers
+ * that also need transactions read them once themselves and combine the two,
+ * so the transactions subtree is never read twice per request.
+ */
+export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   const snapshot = await userRef(uid).child("budgetLedgers").get();
   if (!snapshot.exists()) {
     return [];
   }
   const data = snapshot.val() as Record<string, unknown>;
   return parseCollection(data, firebaseToBudgetLedger);
+}
+
+export interface LedgerSummary extends BudgetLedger {
+  cashBalance: number;
+  investmentBalance: number;
+  /** The ledger's most recent transaction; absent when it has none. */
+  lastActivity?: LedgerActivity;
+}
+
+/**
+ * The user's ledgers, for listing, each with fields derived from its
+ * transactions. Reads the ledger records and the transactions subtree once.
+ */
+export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
+  const [ledgers, transactions] = await Promise.all([
+    listLedgerRecords(uid),
+    listAllTransactions(uid),
+  ]);
+  const activity = latestActivityByLedger(transactions);
+  const transactionsByLedger = Map.groupBy(transactions, (tx) => tx.ledgerId);
+  return ledgers.map((ledger) => {
+    const { cashBalance, investmentBalance } = calculateLedgerBalance({
+      cashCap: ledger.cashCap,
+      transactions: transactionsByLedger.get(ledger.id) ?? [],
+    });
+    const lastActivity = activity[ledger.id];
+    return {
+      ...ledger,
+      cashBalance,
+      investmentBalance,
+      ...(lastActivity && { lastActivity }),
+    };
+  });
 }
 
 export async function getLedger(

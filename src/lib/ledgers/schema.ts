@@ -30,7 +30,7 @@ export const ledgerUpdateFields = {
 export const updateLedgerSchema = z
   .object(ledgerUpdateFields)
   .refine((data) => Object.keys(data).length > 0, {
-    message: "At least one field must be provided",
+    error: "At least one field must be provided",
   });
 
 export type CreateLedgerBody = z.infer<typeof createLedgerSchema>;

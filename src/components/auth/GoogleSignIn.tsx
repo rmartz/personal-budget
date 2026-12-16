@@ -1,8 +1,7 @@
 "use client";
 
+import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 import { Button } from "@/components/ui/button";
-
-import { GOOGLE_SIGN_IN_COPY } from "./GoogleSignIn.copy";
 
 export interface GoogleSignInProps {
   disabled?: boolean;

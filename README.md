@@ -25,7 +25,8 @@ A template repository for building Next.js applications with Firebase, deployed 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) v24+
-- [pnpm](https://pnpm.io/) v10+
+- [pnpm](https://pnpm.io/) v12+ (pnpm 10 fails here: it can't switch itself to the
+  pinned pnpm 12)
 - A [Firebase project](https://console.firebase.google.com/) with Realtime Database enabled, and in Authentication:
   - the **Email/Password** and **Google** sign-in providers enabled (Sign-in method)
   - every host the app is served from listed under Settings → Authorized domains (`localhost` is listed by default). An entry also authorizes its subdomains, so one entry for your preview parent domain covers every per-PR preview host. Google sign-in shows an "isn't available on this address" error on any other host.

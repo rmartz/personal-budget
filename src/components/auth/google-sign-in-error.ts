@@ -1,5 +1,5 @@
-import { getFirebaseErrorCode } from "./firebase-error-code";
-import { GOOGLE_SIGN_IN_COPY } from "./GoogleSignIn.copy";
+import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
+import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 
 // Maps a failed Google popup sign-in to the message to show. Returns undefined
 // when the person closed or replaced the popup themselves, which is not an

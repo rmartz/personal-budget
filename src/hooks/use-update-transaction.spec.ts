@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as transactionsService from "@/services/transactions";
-
-import { useUpdateTransaction } from "./use-update-transaction";
+import { useUpdateTransaction } from "@/hooks/use-update-transaction";
+import * as goalPurchaseService from "@/services/goal-purchase";
 
 afterEach(() => {
   cleanup();
@@ -22,15 +21,15 @@ function makeWrapper() {
 }
 
 const sampleData = {
-  date: new Date("2024-03-15T00:00:00.000Z"),
+  date: "2024-03-15",
   amount: 250,
   description: "Updated coffee",
 };
 
 describe("useUpdateTransaction", () => {
-  it("calls updateTransaction with the uid, ledgerId, id, and data", async () => {
+  it("calls updateTransactionAndGoalPurchase with the uid, ledgerId, id, and data", async () => {
     const spy = vi
-      .spyOn(transactionsService, "updateTransaction")
+      .spyOn(goalPurchaseService, "updateTransactionAndGoalPurchase")
       .mockResolvedValue(undefined);
 
     const { result } = renderHook(
@@ -51,9 +50,10 @@ describe("useUpdateTransaction", () => {
   });
 
   it("reports success after the mutation resolves", async () => {
-    vi.spyOn(transactionsService, "updateTransaction").mockResolvedValue(
-      undefined,
-    );
+    vi.spyOn(
+      goalPurchaseService,
+      "updateTransactionAndGoalPurchase",
+    ).mockResolvedValue(undefined);
 
     const { result } = renderHook(
       () => useUpdateTransaction("uid-123", "ledger-abc"),
@@ -68,7 +68,10 @@ describe("useUpdateTransaction", () => {
   });
 
   it("rejects with an error when uid is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "updateTransaction");
+    const spy = vi.spyOn(
+      goalPurchaseService,
+      "updateTransactionAndGoalPurchase",
+    );
 
     const { result } = renderHook(
       () => useUpdateTransaction("", "ledger-abc"),
@@ -84,7 +87,10 @@ describe("useUpdateTransaction", () => {
   });
 
   it("rejects with an error when ledgerId is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "updateTransaction");
+    const spy = vi.spyOn(
+      goalPurchaseService,
+      "updateTransactionAndGoalPurchase",
+    );
 
     const { result } = renderHook(() => useUpdateTransaction("uid-123", ""), {
       wrapper: makeWrapper(),

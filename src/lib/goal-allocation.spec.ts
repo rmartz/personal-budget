@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { allocateDeposit } from "./goal-allocation";
+import { allocateDeposit } from "@/lib/goal-allocation";
 
 function makeGoal(
   overrides: Partial<BudgetLedgerSavingsGoal> = {},
@@ -14,6 +13,8 @@ function makeGoal(
     targetAmount: 1000,
     fundedAmount: 0,
     priority: 1,
+    kind: "single",
+    purchases: [],
     ...overrides,
   };
 }

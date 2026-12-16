@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getFirebaseErrorCode } from "./firebase-error-code";
+import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
 
 describe("getFirebaseErrorCode", () => {
   it("returns the code of a Firebase error", () => {

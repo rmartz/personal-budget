@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { AnnuityListView } from "@/components/annuities/AnnuityListView";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { AnnuityListView } from "./AnnuityListView";
 
 const meta: Meta<typeof AnnuityListView> = {
   component: AnnuityListView,
@@ -38,7 +37,7 @@ export const PopulatedFlatRate: Story = {
     annuities: [
       {
         id: "1",
-        name: "Netflix",
+        name: "Webflix",
         monthlyAmount: 15.99,
         startDate: new Date("2024-01-01"),
         durationMonths: undefined,
@@ -46,7 +45,7 @@ export const PopulatedFlatRate: Story = {
       },
       {
         id: "2",
-        name: "Spotify",
+        name: "Tunify",
         monthlyAmount: 9.99,
         startDate: new Date("2024-03-01"),
         durationMonths: undefined,
@@ -90,7 +89,7 @@ export const PopulatedMixed: Story = {
     annuities: [
       {
         id: "1",
-        name: "Netflix",
+        name: "Webflix",
         monthlyAmount: 15.99,
         startDate: new Date("2024-01-01"),
         durationMonths: undefined,

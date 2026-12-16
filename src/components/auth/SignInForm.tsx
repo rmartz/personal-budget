@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
+import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,9 +16,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { GoogleSignIn } from "./GoogleSignIn";
-import { SIGN_IN_FORM_COPY } from "./SignInForm.copy";
 
 export interface SignInFormViewProps {
   isLoading: boolean;

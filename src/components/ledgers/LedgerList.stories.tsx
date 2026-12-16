@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerList } from "./LedgerList";
+import { LedgerList } from "@/components/ledgers/LedgerList";
 
 const meta: Meta<typeof LedgerList> = {
   component: LedgerList,
@@ -31,6 +31,36 @@ export const Loading: Story = {
   },
 };
 
+export const LoadError: Story = {
+  args: {
+    ledgers: [],
+    hasError: true,
+    isLoading: false,
+  },
+};
+
+export const WithoutSplit: Story = {
+  args: {
+    isLoading: false,
+    ledgers: [
+      {
+        id: "1",
+        name: "Everyday Spending",
+        cashBalance: 1250.0,
+        investmentBalance: 0,
+        goalsCount: 1,
+      },
+      {
+        id: "2",
+        name: "Vacation",
+        cashBalance: 300.5,
+        investmentBalance: 0,
+        goalsCount: 0,
+      },
+    ],
+  },
+};
+
 export const Populated: Story = {
   args: {
     isLoading: false,
@@ -58,6 +88,40 @@ export const Populated: Story = {
         cashBalance: 300.5,
         investmentBalance: 1200.0,
         goalsCount: 1,
+      },
+    ],
+  },
+};
+
+export const WithActivity: Story = {
+  args: {
+    isLoading: false,
+    ledgers: (Populated.args?.ledgers ?? []).map((ledger, index) =>
+      index === 1
+        ? ledger
+        : {
+            ...ledger,
+            lastActivity: {
+              date: index === 0 ? "2026-12-03" : "2026-12-01",
+              amount: index === 0 ? -42.17 : 300,
+            },
+          },
+    ),
+  },
+};
+
+export const WithOverspentLedger: Story = {
+  args: {
+    isLoading: false,
+    ledgers: [
+      ...(Populated.args?.ledgers ?? []),
+      {
+        id: "4",
+        name: "Dining Out",
+        cashCap: 300,
+        cashBalance: -42.5,
+        investmentBalance: 0,
+        goalsCount: 0,
       },
     ],
   },
@@ -99,6 +163,14 @@ export const Mobile: Story = {
         name: "Emergency Fund",
         cashCap: undefined,
         cashBalance: 8500.75,
+        investmentBalance: 0,
+        goalsCount: 0,
+      },
+      {
+        id: "3",
+        name: "Dining Out",
+        cashCap: 300,
+        cashBalance: -42.5,
         investmentBalance: 0,
         goalsCount: 0,
       },

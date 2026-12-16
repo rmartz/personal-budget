@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { NewAnnuityDialogView } from "./NewAnnuityDialog";
+import { NewAnnuityDialogView } from "@/components/annuities/NewAnnuityDialog";
 
 const meta: Meta<typeof NewAnnuityDialogView> = {
   component: NewAnnuityDialogView,
@@ -84,7 +84,7 @@ export const Submitting: Story = {
     open: true,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onOpenChange: () => {},
-    name: "Netflix",
+    name: "Webflix",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onNameChange: () => {},
     monthlyAmount: "15.99",
@@ -107,7 +107,7 @@ export const WithSubmitError: Story = {
     open: true,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onOpenChange: () => {},
-    name: "Netflix",
+    name: "Webflix",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onNameChange: () => {},
     monthlyAmount: "15.99",

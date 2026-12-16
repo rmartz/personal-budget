@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { calendarDayOf } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { calculateMonthlyInvestmentTarget } from "./monthly-investment-target";
+import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
 function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
   const date = new Date();
@@ -14,9 +14,11 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `deposit-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Deposit,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 
@@ -27,9 +29,11 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `expense-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Expense,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "expense",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 

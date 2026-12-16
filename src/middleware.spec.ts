@@ -1,10 +1,9 @@
-import type { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { verifySessionCookie } from "@/lib/auth/verify-session-cookie";
 import { SESSION_COOKIE_NAME } from "@/lib/auth-constants";
-
-import { config, middleware } from "./middleware";
+import { config, middleware } from "@/middleware";
 
 // Session-cookie verification (X.509 keys, signature) is exercised in
 // verify-session-cookie.spec.ts / x509-spki.spec.ts. Here we mock it to a
@@ -18,18 +17,12 @@ function setAuthenticated(value: boolean): void {
 }
 
 function makeRequest(pathname: string, sessionCookie?: string): NextRequest {
-  return {
-    url: `https://example.com${pathname}`,
-    nextUrl: new URL(`https://example.com${pathname}`),
-    cookies: {
-      get(name: string) {
-        if (name === SESSION_COOKIE_NAME && sessionCookie !== undefined) {
-          return { value: sessionCookie };
-        }
-        return undefined;
-      },
-    },
-  } as NextRequest;
+  return new NextRequest(`https://example.com${pathname}`, {
+    headers:
+      sessionCookie === undefined
+        ? {}
+        : { cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },
+  });
 }
 
 beforeEach(() => {
@@ -119,6 +112,15 @@ describe("middleware", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
   });
+
+  it("passes the request's session cookie value to verifySessionCookie", async () => {
+    await middleware(makeRequest("/ledgers", "session-cookie"));
+
+    expect(verifySessionCookie).toHaveBeenLastCalledWith(
+      "session-cookie",
+      process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"],
+    );
+  });
 });
 
 describe("/api/auth and sub-paths are excluded from the session check", () => {
@@ -152,5 +154,81 @@ describe("all /api routes are excluded from the session redirect", () => {
     const response = await middleware(makeRequest("/api/mcp"));
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
+  });
+});
+
+describe("test user hosts", () => {
+  const TEST_HOST = "walk-1.localhost:3000";
+
+  function makeHostRequest(pathname: string, host: string): NextRequest {
+    return new NextRequest(`http://localhost:3000${pathname}`, {
+      headers: { host },
+    });
+  }
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("sends a signed-out test host to its test user page under next dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await middleware(makeHostRequest("/ledgers", TEST_HOST));
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/test-user?next=%2Fledgers",
+    );
+  });
+
+  it("sends the signed-out root of a test host to its test user page", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await middleware(makeHostRequest("/", TEST_HOST));
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/test-user?next=%2F",
+    );
+  });
+
+  it.each([
+    ["/", "localhost:3000", "development"],
+    ["/", TEST_HOST, "production"],
+    ["/sign-in", TEST_HOST, "development"],
+  ])("serves %s on %s in %s as usual", async (pathname, host, nodeEnv) => {
+    vi.stubEnv("NODE_ENV", nodeEnv);
+    const response = await middleware(makeHostRequest(pathname, host));
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("keeps plain localhost on the normal sign-in page under next dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await middleware(
+      makeHostRequest("/ledgers", "localhost:3000"),
+    );
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/sign-in?next=%2Fledgers",
+    );
+  });
+
+  it("keeps a test host on the normal sign-in page in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await middleware(makeHostRequest("/ledgers", TEST_HOST));
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/sign-in?next=%2Fledgers",
+    );
+  });
+
+  it.each([false, true])(
+    "opens the test user page under next dev when signed in is %s",
+    async (signedIn) => {
+      vi.stubEnv("NODE_ENV", "development");
+      setAuthenticated(signedIn);
+      const response = await middleware(
+        makeHostRequest("/test-user", TEST_HOST),
+      );
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
+
+  it("protects the test user path in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await middleware(makeHostRequest("/test-user", TEST_HOST));
+    expect(response.headers.get("location")).toContain("/sign-in");
   });
 });

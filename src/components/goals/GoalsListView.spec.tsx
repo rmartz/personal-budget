@@ -1,10 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GoalsListView } from "@/components/goals/GoalsListView";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { GOALS_LIST_COPY } from "./copy";
-import { GoalsListView } from "./GoalsListView";
 
 afterEach(cleanup);
 
@@ -18,6 +23,8 @@ function makeGoal(
     targetAmount: 5000,
     fundedAmount: 1000,
     priority: 1,
+    kind: "single",
+    purchases: [],
     ...overrides,
   };
 }
@@ -155,6 +162,27 @@ describe("GoalsListView — fullyFundedCount", () => {
   });
 });
 
+describe("GoalsListView — fullyFundedCount with purchases", () => {
+  it("counts a goal whose purchases reached its target", () => {
+    const { container } = render(
+      <GoalsListView
+        goals={[
+          makeGoal({
+            targetAmount: 1000,
+            fundedAmount: 200,
+            purchases: [{ id: "p1", amount: 1000, date: "2026-03-09" }],
+          }),
+        ]}
+        ledgerNames={ledgerNames}
+        isLoading={false}
+      />,
+    );
+    expect(
+      container.querySelector("p.text-muted-foreground")?.textContent,
+    ).toContain(GOALS_LIST_COPY.fullyFundedCount(1));
+  });
+});
+
 describe("GoalsListView — populated state", () => {
   describe("renders a card for each goal", () => {
     it("renders goal names for all goals", () => {
@@ -192,5 +220,73 @@ describe("GoalsListView — populated state", () => {
       );
       expect(screen.queryByText(GOALS_LIST_COPY.emptyStateMessage)).toBeNull();
     });
+  });
+});
+
+describe("GoalsListView — completed goals", () => {
+  const goals = [
+    makeGoal({ id: "open", name: "Emergency Fund" }),
+    makeGoal({ id: "early", name: "Concert", closedAt: "2026-02-20" }),
+    makeGoal({ id: "late", name: "Laptop", closedAt: "2026-03-05" }),
+  ];
+
+  function renderGoals() {
+    render(
+      <GoalsListView
+        goals={goals}
+        ledgerNames={ledgerNames}
+        isLoading={false}
+      />,
+    );
+  }
+
+  /** Opens Completed Goals, and returns its panel. */
+  function openCompletedTab(): HTMLElement {
+    const tab = screen.getByRole("tab", {
+      name: GOALS_LIST_COPY.completedTab(2),
+    });
+    fireEvent.click(tab);
+    const panel = document.getElementById(
+      tab.getAttribute("aria-controls") ?? "",
+    );
+    if (panel === null) throw new Error("No Completed Goals panel");
+    return panel;
+  }
+
+  it("lists only open goals at first", () => {
+    renderGoals();
+    expect(screen.queryByText("Concert")).toBeNull();
+  });
+
+  it("counts only open goals in the summary", () => {
+    renderGoals();
+    expect(
+      screen.getByText(GOALS_LIST_COPY.goalCount(1), { exact: false }),
+    ).toBeDefined();
+  });
+
+  it("lists closed goals under Completed Goals, latest first", () => {
+    renderGoals();
+    const links = within(openCompletedTab()).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/goals/late/purchase",
+      "/goals/early/purchase",
+    ]);
+  });
+
+  it("says when no goal has closed yet", () => {
+    render(
+      <GoalsListView
+        goals={[makeGoal()]}
+        ledgerNames={ledgerNames}
+        isLoading={false}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("tab", { name: GOALS_LIST_COPY.completedTab(0) }),
+    );
+    expect(
+      screen.getByText(GOALS_LIST_COPY.completedEmptyMessage),
+    ).toBeDefined();
   });
 });

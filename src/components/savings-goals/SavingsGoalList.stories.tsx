@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { SavingsGoalListView } from "./SavingsGoalList";
+import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 
 const meta: Meta<typeof SavingsGoalListView> = {
   component: SavingsGoalListView,
@@ -34,6 +34,8 @@ export const PartiallyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 3500,
         priority: 1,
+        kind: "single",
+        purchases: [],
       },
       {
         id: "goal-2",
@@ -42,6 +44,8 @@ export const PartiallyFunded: Story = {
         targetAmount: 2000,
         fundedAmount: 750,
         priority: 2,
+        kind: "single",
+        purchases: [],
       },
       {
         id: "goal-3",
@@ -50,6 +54,8 @@ export const PartiallyFunded: Story = {
         targetAmount: 15000,
         fundedAmount: 1000,
         priority: 3,
+        kind: "single",
+        purchases: [],
       },
     ],
   },
@@ -67,6 +73,8 @@ export const FullyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 10000,
         priority: 1,
+        kind: "single",
+        purchases: [],
       },
       {
         id: "goal-2",
@@ -75,6 +83,8 @@ export const FullyFunded: Story = {
         targetAmount: 2000,
         fundedAmount: 2000,
         priority: 2,
+        kind: "single",
+        purchases: [],
       },
     ],
   },

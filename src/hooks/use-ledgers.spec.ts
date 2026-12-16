@@ -1,16 +1,20 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useLedgers } from "@/hooks/use-ledgers";
 import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
-
-import { useLedgers } from "./use-ledgers";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  onlineManager.setOnline(true);
 });
 
 function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
@@ -46,6 +50,23 @@ describe("useLedgers", () => {
       await waitFor(() => {
         expect(spy).toHaveBeenCalledWith();
       });
+    });
+  });
+
+  describe("isLoading", () => {
+    it("is false when uid is empty", () => {
+      const { result } = renderHook(() => useLedgers(""), {
+        wrapper: makeWrapper(),
+      });
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    it("stays true while the first load waits for the network", () => {
+      onlineManager.setOnline(false);
+      const { result } = renderHook(() => useLedgers("uid-123"), {
+        wrapper: makeWrapper(),
+      });
+      expect(result.current.isLoading).toBe(true);
     });
   });
 

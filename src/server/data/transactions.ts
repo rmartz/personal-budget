@@ -31,6 +31,30 @@ export async function listTransactions(
   );
 }
 
+/**
+ * Every transaction across all of the user's ledgers, from one read of
+ * `budgetLedgerTransactions`. Malformed records are skipped, as are ledger
+ * nodes that are not objects.
+ */
+export async function listAllTransactions(
+  uid: string,
+): Promise<BudgetLedgerTransaction[]> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/budgetLedgerTransactions`)
+    .get();
+  if (!snapshot.exists()) {
+    return [];
+  }
+  const data = snapshot.val() as Record<string, unknown>;
+  return Object.entries(data).flatMap(([ledgerId, entries]) =>
+    entries !== null && typeof entries === "object"
+      ? parseCollection(entries as Record<string, unknown>, (id, entry) =>
+          firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+        )
+      : [],
+  );
+}
+
 export async function getTransaction(
   uid: string,
   ledgerId: string,

@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 
 const meta: Meta<typeof ReconcileBalanceInputsView> = {
   component: ReconcileBalanceInputsView,
@@ -17,6 +16,7 @@ const baseProps = {
   accountBalances: {},
   expenseAmounts: {},
   onAccountBalanceChange: () => undefined,
+  onEditExpense: () => undefined,
   onExpenseAmountChange: () => undefined,
 };
 
@@ -34,17 +34,17 @@ export const AccountsOnly: Story = {
     accounts: [
       {
         id: "1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         tier: ReconciliationAccountTier.ShortTerm,
       },
       {
         id: "2",
-        name: "Ally Savings",
+        name: "Alley Savings",
         tier: ReconciliationAccountTier.Reserve,
       },
       {
         id: "3",
-        name: "Vanguard Brokerage",
+        name: "Rearguard Brokerage",
         tier: ReconciliationAccountTier.Investment,
       },
     ],
@@ -79,12 +79,12 @@ export const FullyPopulated: Story = {
     accounts: [
       {
         id: "1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         tier: ReconciliationAccountTier.ShortTerm,
       },
       {
         id: "2",
-        name: "Ally Savings",
+        name: "Alley Savings",
         tier: ReconciliationAccountTier.Reserve,
       },
     ],
@@ -104,5 +104,57 @@ export const FullyPopulated: Story = {
       },
     ],
     expenseAmounts: { "1": 115, "2": 830 },
+  },
+};
+
+export const SomeBillsEstimated: Story = {
+  args: {
+    ...FullyPopulated.args,
+    expenseAmounts: { "1": 115 },
+  },
+};
+
+export const FixedAndVaryingExpenses: Story = {
+  args: {
+    ...baseProps,
+    accounts: [],
+    expenses: [
+      {
+        id: "rent",
+        isFixed: true,
+        name: "Rent",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 1900,
+      },
+      {
+        id: "electric",
+        name: "Electric bill",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 120,
+      },
+    ],
+  },
+};
+
+export const FixedExpenseChangedSinceSaved: Story = {
+  args: {
+    ...FixedAndVaryingExpenses.args,
+    expenseAmounts: { electric: 115, rent: 1800 },
+    savedExpenseAmounts: { electric: 115, rent: 1800 },
+  },
+};
+
+export const OnlyExpensesNotSetAside: Story = {
+  args: {
+    ...baseProps,
+    accounts: [],
+    expenses: [
+      {
+        id: "1",
+        name: "Streaming",
+        type: ReconciliationExpenseType.NotSetAside,
+        typicalAmount: 15,
+      },
+    ],
   },
 };

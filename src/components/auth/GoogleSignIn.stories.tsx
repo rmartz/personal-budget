@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { GoogleSignIn } from "./GoogleSignIn";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 
 const meta: Meta<typeof GoogleSignIn> = {
   component: GoogleSignIn,

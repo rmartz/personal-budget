@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { getGoogleSignInErrorMessage } from "./google-sign-in-error";
-import { GOOGLE_SIGN_IN_COPY } from "./GoogleSignIn.copy";
+import { getGoogleSignInErrorMessage } from "@/components/auth/google-sign-in-error";
+import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 
 describe("getGoogleSignInErrorMessage", () => {
   it("returns undefined when the popup was closed by the user", () => {

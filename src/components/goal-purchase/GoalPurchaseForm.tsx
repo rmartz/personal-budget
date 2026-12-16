@@ -3,44 +3,64 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
+import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  type CalendarDay,
+  isCalendarDay,
+  todayCalendarDay,
+} from "@/lib/calendar-day";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
 
 export interface PurchaseFormData {
   amount: number;
-  date: Date;
+  date: CalendarDay;
   description: string;
+  notes: string;
 }
 
 export interface GoalPurchaseFormProps {
+  /** Whether recording the purchase closes the goal: a single-purchase goal. */
+  closesGoal?: boolean;
+  /** What is left of the goal's target to spend: the pre-filled amount. */
+  defaultAmount: number;
+  /** The ledger's cash, to warn when the purchase would take more. */
+  ledgerCashBalance: number;
   ledgerName: string;
-  targetAmount: number;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
-}
-
-function localDateString(d: Date): string {
-  const year = String(d.getFullYear());
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  /**
+   * Leave the amount empty instead of pre-filling what is left. Used after a
+   * purchase is recorded, so a second click cannot record it again.
+   */
+  startBlank?: boolean;
 }
 
 export function GoalPurchaseForm({
+  closesGoal = false,
+  defaultAmount,
+  ledgerCashBalance,
   ledgerName,
-  targetAmount,
   onSubmit,
+  startBlank = false,
 }: GoalPurchaseFormProps) {
-  const [amountStr, setAmountStr] = useState(String(targetAmount));
-  const [dateStr, setDateStr] = useState(localDateString(new Date()));
+  const [amountStr, setAmountStr] = useState(
+    !startBlank && defaultAmount > 0 ? String(defaultAmount) : "",
+  );
+  const [dateStr, setDateStr] = useState(todayCalendarDay);
   const [description, setDescription] = useState("");
+  const [notes, setNotes] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
+
+  // An overspent ledger has no cash to spend, not a negative amount of it.
+  const availableCash = Math.max(0, ledgerCashBalance);
 
   async function handleSubmit() {
     if (isSubmitting) return;
@@ -55,8 +75,7 @@ export function GoalPurchaseForm({
       setAmountError(undefined);
     }
 
-    const date = new Date(`${dateStr}T00:00:00`);
-    if (!dateStr || isNaN(date.getTime())) {
+    if (!isCalendarDay(dateStr)) {
       setDateError(GOAL_PURCHASE_FORM_COPY.dateError);
       valid = false;
     } else {
@@ -69,8 +88,9 @@ export function GoalPurchaseForm({
     try {
       await onSubmit({
         amount,
-        date,
+        date: dateStr,
         description,
+        notes,
       });
     } catch {
       setSubmitError(GOAL_PURCHASE_FORM_COPY.submitError);
@@ -80,122 +100,124 @@ export function GoalPurchaseForm({
   }
 
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void handleSubmit();
-      }}
-    >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="purchase-amount">
-          {GOAL_PURCHASE_FORM_COPY.amountLabel}
-        </Label>
-        <div className="relative">
-          <span className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm text-muted-foreground">
-            {GOAL_PURCHASE_FORM_COPY.amountPrefix}
-          </span>
-          <Input
-            id="purchase-amount"
-            type="number"
-            min="0.01"
-            step={0.01}
-            value={amountStr}
-            onChange={(e) => {
-              setAmountStr(e.target.value);
+    <Card>
+      <CardHeader>
+        <CardTitle>{GOAL_PURCHASE_FORM_COPY.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form
+          noValidate
+          className="flex flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSubmit();
+          }}
+        >
+          <PurchaseAmountField
+            availableCash={availableCash}
+            error={amountError}
+            onChange={(value) => {
+              setAmountStr(value);
               setAmountError(undefined);
             }}
-            className="pl-6"
-            aria-invalid={amountError !== undefined}
-            aria-describedby={
-              amountError !== undefined ? "purchase-amount-error" : undefined
-            }
+            value={amountStr}
           />
-        </div>
-        {amountError !== undefined && (
-          <p
-            id="purchase-amount-error"
-            role="alert"
-            className="text-xs text-destructive"
-          >
-            {amountError}
-          </p>
-        )}
-      </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="purchase-date">
-          {GOAL_PURCHASE_FORM_COPY.dateLabel}
-        </Label>
-        <Input
-          id="purchase-date"
-          type="date"
-          value={dateStr}
-          onChange={(e) => {
-            setDateStr(e.target.value);
-            setDateError(undefined);
-          }}
-          aria-invalid={dateError !== undefined}
-          aria-describedby={
-            dateError !== undefined ? "purchase-date-error" : undefined
-          }
-        />
-        {dateError !== undefined && (
-          <p
-            id="purchase-date-error"
-            role="alert"
-            className="text-xs text-destructive"
-          >
-            {dateError}
-          </p>
-        )}
-      </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="purchase-date">
+              {GOAL_PURCHASE_FORM_COPY.dateLabel}
+            </Label>
+            <Input
+              id="purchase-date"
+              type="date"
+              value={dateStr}
+              onChange={(e) => {
+                setDateStr(e.target.value);
+                setDateError(undefined);
+              }}
+              aria-invalid={dateError !== undefined}
+              aria-describedby={
+                dateError !== undefined ? "purchase-date-error" : undefined
+              }
+            />
+            {dateError !== undefined && (
+              <p
+                id="purchase-date-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
+                {dateError}
+              </p>
+            )}
+          </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="purchase-note">
-          {GOAL_PURCHASE_FORM_COPY.noteLabel}
-        </Label>
-        <textarea
-          id="purchase-note"
-          rows={3}
-          placeholder={GOAL_PURCHASE_FORM_COPY.notePlaceholder}
-          value={description}
-          onChange={(e) => {
-            setDescription(e.target.value);
-          }}
-          className="flex w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        />
-      </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="purchase-summary">
+              {GOAL_PURCHASE_FORM_COPY.summaryLabel}
+            </Label>
+            <Input
+              id="purchase-summary"
+              placeholder={GOAL_PURCHASE_FORM_COPY.summaryPlaceholder}
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value);
+              }}
+            />
+          </div>
 
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-        <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
-        <span className="font-mono font-medium text-foreground">
-          {currencyFormatter.format(
-            Number.isFinite(parseFloat(amountStr))
-              ? parseFloat(amountStr)
-              : targetAmount,
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="purchase-notes">
+              {GOAL_PURCHASE_FORM_COPY.notesLabel}
+            </Label>
+            <Textarea
+              id="purchase-notes"
+              rows={4}
+              placeholder={GOAL_PURCHASE_FORM_COPY.notesPlaceholder}
+              value={notes}
+              onChange={(e) => {
+                setNotes(e.target.value);
+              }}
+            />
+          </div>
+
+          {closesGoal && (
+            <p className="text-xs text-muted-foreground">
+              {GOAL_PURCHASE_FORM_COPY.closesGoalHint}
+            </p>
           )}
-        </span>
-      </div>
 
-      {submitError !== undefined && (
-        <p role="alert" className="text-sm text-destructive">
-          {submitError}
-        </p>
-      )}
+          <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+            <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
+            <span className="font-mono font-medium text-foreground">
+              {currencyFormatter.format(
+                Number.isFinite(parseFloat(amountStr))
+                  ? parseFloat(amountStr)
+                  : 0,
+              )}
+            </span>
+          </div>
 
-      <div className="flex items-center justify-between">
-        <Link
-          href="/goals"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {GOAL_PURCHASE_FORM_COPY.cancelButton}
-        </Link>
-        <Button type="submit" disabled={isSubmitting}>
-          {GOAL_PURCHASE_FORM_COPY.submitButton}
-        </Button>
-      </div>
-    </form>
+          {submitError !== undefined && (
+            <p role="alert" className="text-sm text-destructive">
+              {submitError}
+            </p>
+          )}
+
+          <div className="flex items-center justify-between">
+            <Link
+              href="/goals"
+              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              {GOAL_PURCHASE_FORM_COPY.cancelButton}
+            </Link>
+            <Button type="submit" disabled={isSubmitting}>
+              {closesGoal
+                ? GOAL_PURCHASE_FORM_COPY.submitClosingButton
+                : GOAL_PURCHASE_FORM_COPY.submitButton}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

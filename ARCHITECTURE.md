@@ -56,7 +56,8 @@ project-root/
 ├── tsconfig.json
 ├── next.config.ts
 ├── vitest.config.mts
-├── eslint.config.js            # Flat config with typescript-eslint + react-hooks + storybook
+├── eslint.config.js            # Flat config with typescript-eslint + react-hooks + storybook; conventions from eslint-rules/conventions.ts
+├── eslint-rules/               # This repo's own ESLint rules (the `local` plugin), with RuleTester specs
 ├── postcss.config.mjs
 └── .prettierignore
 ```
@@ -108,9 +109,10 @@ When using Realtime Database, separate public and private data at the path level
 
 ### Real-Time Updates (Realtime Database)
 
-- Clients subscribe to Firebase RTDB paths via `onValue`, through the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`) that the per-domain hooks wrap
+- UI reads should go through the server data layer (`src/server/data/*`) behind an `/api/*` endpoint, with a client RTDB subscription only as a live layer on top of that static load. Hooks not yet moved to this pattern still subscribe directly with a bare `useRealtimeSubscription`
+- `useLiveBackedQuery` (`src/hooks/use-live-backed-query.ts`) runs both: it loads the static endpoint through TanStack Query and subscribes with the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`, `onValue`), and the live value supersedes the static one once it arrives. If the subscription fails, the hook prefers the static value instead, since a failed subscription keeps its last value. The reconciliation account and expense hooks use it
 - Server pre-computes per-user state and writes it to per-user paths — clients never need to derive state
-- TanStack Query caches Firebase data; mutations invalidate the cache
+- TanStack Query caches the data; `useLiveBackedQuery` loads each key once while the live layer is healthy (when it reports an error, the hook refetches once and then as usual on focus or reconnect), and writes every live value into its cache entry, so a remount starts from the latest value. Writes still made through the client SDK need no invalidation, since the live layer reports them; mutations through API routes invalidate the cache
 
 ### Environment Variables
 
@@ -134,7 +136,7 @@ Three test projects in `vitest.config.mts`:
     projects: [
       {
         // Unit tests (actions, services, utilities)
-        test: { name: "node", environment: "node", include: ["src/**/*.spec.ts"] },
+        test: { name: "node", environment: "node", include: ["eslint-rules/**/*.spec.ts", "scripts/**/*.spec.ts", "src/**/*.spec.ts"] },
       },
       {
         // Hook tests (require React context)
@@ -184,10 +186,12 @@ The file extension convention (`.spec.ts` vs `.spec.tsx`) determines which proje
 
 Flat config (`eslint.config.js`) with:
 
-- `typescript-eslint` strict + stylistic type-checked rules for `src/**/*.{ts,tsx}`
+- `typescript-eslint` strict + stylistic type-checked rules for TypeScript in `src/`, `scripts/`, `eslint-rules/` and the repo root
 - `react-hooks` plugin (rules-of-hooks + exhaustive-deps as errors)
 - `eslint-plugin-storybook` flat/recommended
-- Relaxed rules for test files (`*.test.ts`) and story files (`*.stories.tsx`)
+- `no-restricted-syntax` / `no-restricted-imports` / `no-restricted-exports` entries that enforce AGENTS.md conventions
+- The `local` plugin from `eslint-rules/`: rules written for this repo (relative imports, spurious variables, nullish `String()`, JSX naming, props interfaces, alphabetical members, copy files, test cleanup). Each one replaces a convention that review used to catch by hand; see "Preventing Recurrence" in AGENTS.md
+- Relaxed rules for test files (`*.spec.ts(x)`) and story files (`*.stories.tsx`)
 - Ignored: `dist/`, `node_modules/`, `.next/`, `storybook-static/`, `.storybook/`, `src/components/ui/`
 
 ## CI/CD Pipeline
@@ -267,7 +271,7 @@ Root Layout → Providers ("use client") → QueryClientProvider → AuthProvide
 Firebase RTDB push → onValue callback → TanStack Query cache update → React re-render
 ```
 
-No polling needed for subscribed paths. Mutations go through API routes, which write to Firebase, which triggers the push.
+No polling needed for subscribed paths. Mutations write to Firebase (through API routes or, for now, the client SDK), which triggers the push.
 
 ## Authentication Pattern
 
@@ -277,7 +281,8 @@ Firebase Auth with email/password, using an HttpOnly session cookie for server-s
 2. **Sign-in / Sign-up** — `src/services/auth.ts` wraps Firebase SDK calls (`signIn`, `signUp`, `sendPasswordReset`, `signOut`). After a successful sign-in, the client posts the Firebase ID token to `POST /api/auth/session`, then `router.replace`s to `postAuthPath(next)` (`src/lib/auth/post-auth-path.ts`: same-origin paths only; an absent, off-site or `/` target goes to `AUTHENTICATED_HOME_PATH`). Sign-up always lands on `AUTHENTICATED_HOME_PATH`.
 3. **Session cookie** — `POST /api/auth/session` exchanges the ID token for a Firebase session cookie (via Admin SDK `createSessionCookie`) and sets it as an HttpOnly, Secure, SameSite=Strict cookie. `DELETE /api/auth/session` clears it.
 4. **Middleware** — `src/middleware.ts` runs on the Edge Runtime (Next.js middleware is always Edge; `export const runtime` is ignored). It reads the session cookie and verifies it as an RS256 JWT using the Web Crypto API against Firebase's public JWKS endpoint (`https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com`). No Node.js built-ins are required. Unauthenticated users are redirected to `/sign-in`; authenticated users visiting `/` or auth pages are redirected to `AUTHENTICATED_HOME_PATH` (`/ledgers`).
-5. **Data access** — All RTDB paths are scoped to the authenticated user's `uid`, enforced by Firebase security rules.
+5. **Local test users** — under `next dev` only, a signed-out `<name>.localhost` is sent to `/test-user` instead of the landing page or `/sign-in`. See [Staging Test Accounts](docs/staging-test-accounts.md#local-test-users).
+6. **Data access** — All RTDB paths are scoped to the authenticated user's `uid`, enforced by Firebase security rules.
 
 ## Key Packages
 

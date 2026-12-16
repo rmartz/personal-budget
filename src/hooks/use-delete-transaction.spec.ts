@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as transactionsService from "@/services/transactions";
-
-import { useDeleteTransaction } from "./use-delete-transaction";
+import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
+import * as goalPurchaseService from "@/services/goal-purchase";
 
 afterEach(() => {
   cleanup();
@@ -22,9 +21,9 @@ function makeWrapper() {
 }
 
 describe("useDeleteTransaction", () => {
-  it("calls deleteTransaction with the uid, ledgerId, and transaction id", async () => {
+  it("calls deleteTransactionAndGoalPurchase with the uid, ledgerId, and transaction id", async () => {
     const spy = vi
-      .spyOn(transactionsService, "deleteTransaction")
+      .spyOn(goalPurchaseService, "deleteTransactionAndGoalPurchase")
       .mockResolvedValue(undefined);
 
     const { result } = renderHook(
@@ -40,9 +39,10 @@ describe("useDeleteTransaction", () => {
   });
 
   it("reports success after the mutation resolves", async () => {
-    vi.spyOn(transactionsService, "deleteTransaction").mockResolvedValue(
-      undefined,
-    );
+    vi.spyOn(
+      goalPurchaseService,
+      "deleteTransactionAndGoalPurchase",
+    ).mockResolvedValue(undefined);
 
     const { result } = renderHook(
       () => useDeleteTransaction("uid-123", "ledger-abc"),
@@ -57,7 +57,10 @@ describe("useDeleteTransaction", () => {
   });
 
   it("rejects with an error when uid is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "deleteTransaction");
+    const spy = vi.spyOn(
+      goalPurchaseService,
+      "deleteTransactionAndGoalPurchase",
+    );
 
     const { result } = renderHook(
       () => useDeleteTransaction("", "ledger-abc"),
@@ -73,7 +76,10 @@ describe("useDeleteTransaction", () => {
   });
 
   it("rejects with an error when ledgerId is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "deleteTransaction");
+    const spy = vi.spyOn(
+      goalPurchaseService,
+      "deleteTransactionAndGoalPurchase",
+    );
 
     const { result } = renderHook(() => useDeleteTransaction("uid-123", ""), {
       wrapper: makeWrapper(),

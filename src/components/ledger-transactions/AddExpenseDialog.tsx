@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,11 +13,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { ADD_EXPENSE_DIALOG_COPY } from "./AddExpenseDialog.copy";
+import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 
 export interface AddExpenseInput {
-  date: Date;
+  date: CalendarDay;
   amount: number;
   description: string;
 }
@@ -28,17 +28,13 @@ export interface AddExpenseDialogProps {
   isSubmitting: boolean;
 }
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export function AddExpenseDialog({
   open,
   onSubmit,
   onClose,
   isSubmitting,
 }: AddExpenseDialogProps) {
-  const [date, setDate] = useState(todayIso);
+  const [date, setDate] = useState(todayCalendarDay);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
@@ -55,7 +51,7 @@ export function AddExpenseDialog({
   const descriptionErrorId = `${baseId}-description-error`;
 
   const handleClose = () => {
-    setDate(todayIso());
+    setDate(todayCalendarDay());
     setAmount("");
     setDescription("");
     setAmountError(undefined);
@@ -93,7 +89,7 @@ export function AddExpenseDialog({
 
     try {
       await onSubmit({
-        date: new Date(date + "T00:00:00"),
+        date,
         amount: parseFloat(amount),
         description: description.trim(),
       });

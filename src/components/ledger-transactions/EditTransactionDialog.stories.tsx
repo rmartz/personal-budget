@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { EditTransactionDialog } from "./EditTransactionDialog";
+import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
 
 const meta: Meta<typeof EditTransactionDialog> = {
   component: EditTransactionDialog,
@@ -10,7 +10,7 @@ const meta: Meta<typeof EditTransactionDialog> = {
     isSubmitting: false,
     onOpenChange: () => undefined,
     onSubmit: () => Promise.resolve(),
-    initialDate: new Date("2024-03-15T00:00:00"),
+    initialDate: "2024-03-15",
     initialAmount: 42.5,
     initialDescription: "Coffee",
   },
@@ -20,6 +20,14 @@ export default meta;
 type Story = StoryObj<typeof EditTransactionDialog>;
 
 export const Default: Story = {};
+
+export const WithNotes: Story = {
+  args: {
+    initialAmount: 400,
+    initialDescription: "Airfare",
+    initialNotes: "Lisbon, return. Booking ref QX4T7B",
+  },
+};
 
 export const Deposit: Story = {
   args: {
