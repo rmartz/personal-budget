@@ -1,8 +1,9 @@
 "use client";
 
-import { CheckIcon, CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
+import { CheckIcon, CircleAlertIcon } from "lucide-react";
 
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
+import { SaveDotRing } from "@/components/reconcile/SaveDotRing";
 import { Button } from "@/components/ui/button";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 
@@ -18,8 +19,8 @@ export interface ReconcileFieldSaveViewProps {
 }
 
 /**
- * The mark beside one input: a small dot while its edit waits to be sent,
- * a spinner while it saves, "Saved" for a
+ * The mark beside one input: a ring of dots that pulse while its edit waits to
+ * be sent and chase round while it saves, "Saved" for a
  * moment once stored, or, if it couldn't be, an error mark that retries the
  * month's failed edits when pressed. It keeps its width
  * when empty, so the input never shifts. It is not a live region: the status
@@ -36,21 +37,12 @@ export function ReconcileFieldSaveView({
       id={id}
       className="flex w-14 shrink-0 items-center text-xs text-muted-foreground"
     >
-      {save?.state === "pending" && (
-        // A dot half the spinner's size, centred where the spinner will be.
-        <span
-          role="img"
-          aria-label={COPY.pending}
-          className="grid size-4 place-items-center"
-        >
-          <span className="size-2 rounded-full bg-current" />
-        </span>
-      )}
-      {save?.state === "saving" && (
-        <LoaderCircleIcon
-          role="img"
-          aria-label={COPY.saving}
-          className="size-4 motion-safe:animate-spin"
+      {(save?.state === "pending" || save?.state === "saving") && (
+        // One element for both, so going from waiting to saving changes only
+        // its motion.
+        <SaveDotRing
+          label={save.state === "pending" ? COPY.pending : COPY.saving}
+          motion={save.state === "pending" ? "pulse" : "chase"}
         />
       )}
       {save?.state === "saved" && (

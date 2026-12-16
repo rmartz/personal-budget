@@ -16,7 +16,7 @@ function mark() {
 }
 
 describe("ReconcileFieldSaveView", () => {
-  it("shows a still dot labelled as not saved yet while waiting", () => {
+  it("shows a pulsing ring labelled as not saved yet while waiting", () => {
     render(
       <ReconcileFieldSaveView
         id={ID}
@@ -24,23 +24,11 @@ describe("ReconcileFieldSaveView", () => {
         save={{ edit: 1, state: "pending" }}
       />,
     );
-    const icon = screen.getByRole("img", { name: COPY.pending });
-    expect(icon.innerHTML).not.toContain("animate-spin");
+    const ring = screen.getByRole("img", { name: COPY.pending });
+    expect(ring.innerHTML).toContain("animate-save-pulse");
   });
 
-  it("keeps the waiting dot in the spinner's slot, so nothing shifts", () => {
-    render(
-      <ReconcileFieldSaveView
-        id={ID}
-        label={LABEL}
-        save={{ edit: 1, state: "pending" }}
-      />,
-    );
-    const icon = screen.getByRole("img", { name: COPY.pending });
-    expect(icon.classList.contains("size-4")).toBe(true);
-  });
-
-  it("shows a spinner labelled as saving", () => {
+  it("shows a chasing ring labelled as saving", () => {
     render(
       <ReconcileFieldSaveView
         id={ID}
@@ -48,7 +36,27 @@ describe("ReconcileFieldSaveView", () => {
         save={{ edit: 1, state: "saving" }}
       />,
     );
-    expect(screen.getByRole("img", { name: COPY.saving })).toBeDefined();
+    const ring = screen.getByRole("img", { name: COPY.saving });
+    expect(ring.innerHTML).toContain("animate-save-chase");
+  });
+
+  it("keeps the same ring from waiting to saving, so nothing jumps", () => {
+    const { rerender } = render(
+      <ReconcileFieldSaveView
+        id={ID}
+        label={LABEL}
+        save={{ edit: 1, state: "pending" }}
+      />,
+    );
+    const waiting = screen.getByRole("img", { name: COPY.pending });
+    rerender(
+      <ReconcileFieldSaveView
+        id={ID}
+        label={LABEL}
+        save={{ edit: 1, state: "saving" }}
+      />,
+    );
+    expect(screen.getByRole("img", { name: COPY.saving })).toBe(waiting);
   });
 
   it("says the edit was saved", () => {

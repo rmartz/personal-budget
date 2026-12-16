@@ -66,6 +66,31 @@
       opacity: 0;
     }
   }
+
+  /* A field's dotted ring: every dot pulses together while its edit waits. */
+  --animate-save-pulse: save-pulse 1.6s ease-in-out infinite;
+
+  @keyframes save-pulse {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  /* ...and each dot fades in turn while it saves, a trail around the ring. */
+  --animate-save-chase: save-chase 0.8s linear infinite;
+
+  @keyframes save-chase {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.15;
+    }
+  }
 }
 
 @theme inline {
