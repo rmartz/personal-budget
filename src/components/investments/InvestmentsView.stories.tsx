@@ -24,7 +24,7 @@ const accounts = [
   makeInvestmentAccount(),
   makeInvestmentAccount({
     id: "acct-intl",
-    name: "Intl Stocks (VXUS)",
+    name: "Intl Stocks",
     targetPercent: 25,
   }),
   makeInvestmentAccount({
@@ -54,7 +54,7 @@ const savedSummary = makeInvestmentsSummary({
       makeHoldingSplitRow({ amount: 240 }),
       makeHoldingSplitRow({
         accountId: "acct-intl",
-        accountName: "Intl Stocks (VXUS)",
+        accountName: "Intl Stocks",
         amount: 90,
       }),
     ],

@@ -75,10 +75,10 @@ describe("EditAccountDialogView — name field", () => {
     fireEvent.change(
       screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.nameLabel),
       {
-        target: { value: "BOFA Checking" },
+        target: { value: "Bank Account" },
       },
     );
-    expect(onNameChange).toHaveBeenCalledWith("BOFA Checking");
+    expect(onNameChange).toHaveBeenCalledWith("Bank Account");
   });
 
   it("shows nameError when provided", () => {
