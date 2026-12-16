@@ -28,6 +28,12 @@ describe("getGoogleSignInErrorMessage", () => {
     ).toBe(GOOGLE_SIGN_IN_COPY.errorUnauthorizedDomain);
   });
 
+  it("explains that new accounts cannot be created", () => {
+    expect(
+      getGoogleSignInErrorMessage({ code: "auth/admin-restricted-operation" }),
+    ).toBe(GOOGLE_SIGN_IN_COPY.errorNewAccountsClosed);
+  });
+
   it("explains a disabled account", () => {
     expect(getGoogleSignInErrorMessage({ code: "auth/user-disabled" })).toBe(
       GOOGLE_SIGN_IN_COPY.errorAccountDisabled,

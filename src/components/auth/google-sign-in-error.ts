@@ -11,6 +11,8 @@ export function getGoogleSignInErrorMessage(err: unknown): string | undefined {
       return undefined;
     case "auth/account-exists-with-different-credential":
       return GOOGLE_SIGN_IN_COPY.errorAccountExistsWithDifferentCredential;
+    case "auth/admin-restricted-operation":
+      return GOOGLE_SIGN_IN_COPY.errorNewAccountsClosed;
     case "auth/user-disabled":
       return GOOGLE_SIGN_IN_COPY.errorAccountDisabled;
     case "auth/popup-blocked":

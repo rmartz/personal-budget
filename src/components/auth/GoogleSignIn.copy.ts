@@ -6,6 +6,8 @@ export const GOOGLE_SIGN_IN_COPY = {
   errorAccountExistsWithDifferentCredential:
     "An account already exists for this email. Sign in the way you did before.",
   errorDefault: "Google sign-in failed. Please try again.",
+  errorNewAccountsClosed:
+    "New accounts can't be created here right now. Sign in with an existing account.",
   errorPopupBlocked:
     "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.",
   errorUnauthorizedDomain:
