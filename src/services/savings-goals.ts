@@ -6,6 +6,7 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
+  type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
   isGoalDeleted,
   isGoalOpen,
@@ -15,6 +16,7 @@ import {
   rewriteLedgerGoals,
   type StoredLedgerGoals,
 } from "@/lib/goal-ledger-rewrite";
+import { nextOpenPriority } from "@/lib/goal-move";
 
 function db() {
   return getDatabase(getClientApp());
@@ -61,14 +63,11 @@ export async function createSavingsGoal(
   let goal: BudgetLedgerSavingsGoal | undefined;
   const result = await runTransaction(
     goalsRef,
-    (current: Record<string, unknown> | null) => {
+    (current: Record<string, FirebaseBudgetLedgerSavingsGoal> | null) => {
       // A null is an empty ledger, or nothing cached yet; if goals are
       // stored, Firebase retries with them.
       const stored = current ?? {};
-      const open = parseCollection(stored, (goalId, entry) =>
-        firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry),
-      ).filter(isGoalOpen);
-      goal = { ...created, id, ledgerId, priority: open.length + 1 };
+      goal = { ...created, id, ledgerId, priority: nextOpenPriority(stored) };
       return { ...stored, [id]: budgetLedgerSavingsGoalToFirebase(goal) };
     },
     // Not applied locally: a first pass on an empty cache would briefly show
