@@ -103,4 +103,21 @@ describe("reopenGoalCancellingPurchase — ranks", () => {
     );
     expect(fundingOf(again)).toEqual(fundingOf(bought(deposits)));
   });
+
+  it("restores every goal's funding when the purchase is recorded again weeks after the reopen", () => {
+    const deposits = {
+      "2026-02-01": 300,
+      "2026-03-01": 300,
+      "2026-04-10": 300,
+      "2026-05-01": 300,
+    };
+    const { data, cancelled } = reopenConcert(bought(deposits), "2026-04-01");
+    const again = recordConcert(
+      data,
+      cancelled,
+      { purchaseId: "p2", transactionId: "tx-again" },
+      "2026-04-20",
+    );
+    expect(fundingOf(again)).toEqual(fundingOf(bought(deposits)));
+  });
 });

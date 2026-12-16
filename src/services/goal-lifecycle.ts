@@ -42,7 +42,8 @@ export async function closeGoal(
  * A single-purchase goal's purchase is undone with it instead: the purchase,
  * its expense and the closing it caused are removed, all in one transaction
  * over the user's data (`reopenGoalCancellingPurchase`). Refused for a goal
- * that has reopened or gone meanwhile.
+ * that has reopened or gone meanwhile, and for one stored with a purchase to
+ * cancel that `goal` didn't show yet.
  *
  * @returns The cancelled purchase's details, to record it again, if any.
  */

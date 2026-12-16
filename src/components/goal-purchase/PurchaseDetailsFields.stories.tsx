@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseDetailsFields } from "@/components/goal-purchase/PurchaseDetailsFields";
 
 const meta: Meta<typeof PurchaseDetailsFields> = {
@@ -23,5 +24,5 @@ type Story = StoryObj<typeof PurchaseDetailsFields>;
 export const Default: Story = {};
 
 export const DateError: Story = {
-  args: { date: "", dateError: "Pick the day you bought it." },
+  args: { date: "", dateError: GOAL_PURCHASE_FORM_COPY.dateError },
 };
