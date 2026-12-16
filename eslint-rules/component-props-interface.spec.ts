@@ -6,6 +6,11 @@ const filename = "react.tsx";
 ruleTester.run("component-props-interface", componentPropsInterface, {
   valid: [
     {
+      // A named interface with an inline type argument is still named.
+      code: "interface TableProps<T> { rows: T[] } function Table({ rows }: TableProps<{ id: string }>) { return <p>{rows.length}</p>; }",
+      filename,
+    },
+    {
       code: "interface RowProps { a: number } function Row({ a }: RowProps) { return <p>{a}</p>; }",
       filename,
     },

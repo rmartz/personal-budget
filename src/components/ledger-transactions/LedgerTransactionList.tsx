@@ -10,10 +10,9 @@ import { computeRunningBalances } from "@/components/ledger-transactions/running
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { dateFormatter } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { currencyFormatter } from "@/lib/formatters";
+import { currencyFormatter, dateFormatter } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 export interface LedgerTransactionListViewProps {

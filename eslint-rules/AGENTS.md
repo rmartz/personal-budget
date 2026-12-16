@@ -1,7 +1,8 @@
 # Local ESLint Rules
 
 This directory is the `local` ESLint plugin: rules written for this repository,
-registered in `index.ts` and enabled in `/eslint.config.js` as `local/<rule-name>`.
+registered in `index.ts` and enabled in `conventions.ts` (which `/eslint.config.js`
+spreads in) as `local/<rule-name>`.
 A rule here is the favored way to stop a recurring review comment (see
 "Preventing Recurrence" in the root `AGENTS.md`).
 
@@ -9,14 +10,14 @@ A rule here is the favored way to stop a recurring review comment (see
 
 - One rule per file, `<rule-name>.ts`, exporting a camelCase constant built with
   `createRule` (`create-rule.ts`), with its spec beside it as `<rule-name>.spec.ts`.
-  Register it in `index.ts` (alphabetical) and enable it in `/eslint.config.js`,
+  Register it in `index.ts` (alphabetical) and enable it in `conventions.ts`,
   scoped with `files`.
 - Name the rule for what it forbids or requires: usually `no-…` or `require-…`, or the convention it keeps (`alphabetical-members`). The rule's
   doc comment says **why** the pattern is a problem; its message says what to do
   instead, in one or two sentences.
 - Prefer the syntax tree; reach for type information
   (`ESLintUtils.getParserServices`) only when the syntax alone would misfire,
-  such as `toLocaleString()` on a `Date` versus on a number.
+  such as `String(x)`, which is only a problem when `x` may be nullish.
 - Add an auto-fix (`fixable: "code"`) whenever the correction is mechanical and
   safe. Skip the fix, but still report, when it could lose a comment or change
   behavior; offer it as an editor suggestion (`hasSuggestions`) instead when a
@@ -41,4 +42,4 @@ A rule here is the favored way to stop a recurring review comment (see
 
 - Fix every existing violation in the PR that enables the rule, so `pnpm lint`
   stays at zero warnings. Run `pnpm exec eslint --fix .` for rules with an auto-fix.
-- Then trim the root `AGENTS.md` prose the rule enforces to a pointer naming it.
+- Then point the root `AGENTS.md` prose at the rule, trimming what the rule fully covers.

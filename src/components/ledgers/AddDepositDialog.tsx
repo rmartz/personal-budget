@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatUtcIsoDay, parseUtcIsoDay } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 type DepositInput = Omit<BudgetLedgerTransaction, "id" | "ledgerId" | "type">;
@@ -183,7 +182,7 @@ export function AddDepositDialog({
   onOpenChange,
   isSubmitting,
 }: AddDepositDialogProps) {
-  const today = formatUtcIsoDay(new Date());
+  const today = new Date().toISOString().slice(0, 10);
 
   const [date, setDate] = useState(today);
   const [amount, setAmount] = useState("");
@@ -230,7 +229,7 @@ export function AddDepositDialog({
 
     try {
       await onSubmit({
-        date: parseUtcIsoDay(date),
+        date: new Date(date),
         amount: parsedAmount,
         description: description.trim(),
       });

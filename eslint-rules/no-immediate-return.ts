@@ -3,13 +3,33 @@ import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import { createRule } from "./create-rule.ts";
 
+/** True when `node` is or contains an object literal (`[{ a: 1 }]`, `f ? { a: 1 } : o`). */
+function containsObjectLiteral(
+  node: TSESTree.Node,
+  visitorKeys: Readonly<Record<string, readonly string[] | undefined>>,
+): boolean {
+  if (node.type === AST_NODE_TYPES.ObjectExpression) return true;
+  return (visitorKeys[node.type] ?? []).some((key) => {
+    const child: unknown = node[key as keyof TSESTree.Node];
+    const children: unknown[] = Array.isArray(child) ? child : [child];
+    return children.some(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        "type" in item &&
+        containsObjectLiteral(item as TSESTree.Node, visitorKeys),
+    );
+  });
+}
+
 /**
  * "No spurious variables": a variable assigned only to be returned on the next
  * line is noise — return the expression directly. Leaves an annotated variable
  * alone (`const x: Foo = …` can be there for its type check), and only
- * auto-fixes when no comment would be lost. An object literal is reported but
- * not fixed: returned directly it becomes subject to excess-property checks
- * against the return type, which the variable avoided.
+ * auto-fixes when no comment would be lost. An initializer that contains an
+ * object literal anywhere is reported but not fixed: returned directly, the
+ * literal becomes subject to excess-property checks against the return type,
+ * which the variable avoided.
  */
 export const noImmediateReturn = createRule({
   name: "no-immediate-return",
@@ -67,7 +87,7 @@ export const noImmediateReturn = createRule({
           data: { name: declarator.id.name },
           fix:
             lostComments.length > 0 ||
-            init.type === AST_NODE_TYPES.ObjectExpression
+            containsObjectLiteral(init, sourceCode.visitorKeys)
               ? undefined
               : (fixer) =>
                   fixer.replaceTextRange(

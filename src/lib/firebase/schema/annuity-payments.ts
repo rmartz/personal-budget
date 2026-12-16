@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
-
 const FirebaseAnnuityPaymentSchema = z.object({
   amount: z.number(),
   date: z.string(),
@@ -25,7 +23,7 @@ export function annuityPaymentToFirebase(
 ): FirebaseAnnuityPayment {
   return {
     amount: payment.amount,
-    date: formatIsoTimestamp(payment.date),
+    date: payment.date.toISOString(),
     ...(payment.notes !== undefined && { notes: payment.notes }),
   };
 }
@@ -40,7 +38,7 @@ export function firebaseToAnnuityPayment(
     id,
     annuityId,
     amount: parsed.amount,
-    date: parseIsoTimestamp(parsed.date),
+    date: new Date(parsed.date),
     notes: parsed.notes,
   };
 }

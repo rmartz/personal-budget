@@ -35,16 +35,20 @@ export const requireRtlCleanup = createRule({
   create(context) {
     let renderImport: TSESTree.ImportDeclaration | undefined;
     let cleansUp = false;
+    // The local names `cleanup` is bound to (`import { cleanup as rtlCleanup }`).
+    const cleanupNames = new Set(["cleanup"]);
     return {
       CallExpression(node) {
+        const [first] = node.arguments;
         if (
           isCall(node, "afterEach") &&
-          node.arguments[0]?.type === AST_NODE_TYPES.Identifier &&
-          node.arguments[0].name === "cleanup"
+          first?.type === AST_NODE_TYPES.Identifier &&
+          cleanupNames.has(first.name)
         )
           cleansUp = true;
         if (
-          isCall(node, "cleanup") &&
+          node.callee.type === AST_NODE_TYPES.Identifier &&
+          cleanupNames.has(node.callee.name) &&
           context.sourceCode
             .getAncestors(node)
             .some((ancestor) => isCall(ancestor, "afterEach"))
@@ -52,6 +56,14 @@ export const requireRtlCleanup = createRule({
           cleansUp = true;
       },
       ImportDeclaration(node) {
+        if (node.source.value === "@testing-library/react")
+          for (const specifier of node.specifiers)
+            if (
+              specifier.type === AST_NODE_TYPES.ImportSpecifier &&
+              specifier.imported.type === AST_NODE_TYPES.Identifier &&
+              specifier.imported.name === "cleanup"
+            )
+              cleanupNames.add(specifier.local.name);
         if (
           node.source.value === "@testing-library/react" &&
           node.specifiers.some(

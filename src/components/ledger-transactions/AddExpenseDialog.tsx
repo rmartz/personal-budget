@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatUtcIsoDay, parseLocalIsoDay } from "@/lib/dates";
 
 export interface AddExpenseInput {
   date: Date;
@@ -29,7 +28,7 @@ export interface AddExpenseDialogProps {
 }
 
 function todayIso(): string {
-  return formatUtcIsoDay(new Date());
+  return new Date().toISOString().slice(0, 10);
 }
 
 export function AddExpenseDialog({
@@ -93,7 +92,7 @@ export function AddExpenseDialog({
 
     try {
       await onSubmit({
-        date: parseLocalIsoDay(date),
+        date: new Date(date + "T00:00:00"),
         amount: parseFloat(amount),
         description: description.trim(),
       });

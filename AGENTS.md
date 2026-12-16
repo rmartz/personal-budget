@@ -95,8 +95,8 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 
 Every piece of review feedback is two tasks: fix this instance, and stop the next one. The feedback may come from a person, the `/review` skill, a bot, or a CI failure. After the fix, climb this ladder and take the **highest rung that fits**. Settle on a lower rung only when every rung above it doesn't fit.
 
-1. **Make it unrepresentable.** Change a type or API so the mistake doesn't compile. Examples: a union instead of a loose `string`, a required field, or one named module that owns the operation (as `@/lib/dates` owns date formatting).
-2. **Enable an existing lint rule.** Core ESLint, typescript-eslint or an installed plugin may already catch it. A `no-restricted-syntax` selector or a `no-restricted-imports` entry in `eslint.config.js` covers most "never do X (here)" feedback in a few lines.
+1. **Make it unrepresentable.** Change a type or API so the mistake doesn't compile. Examples: a union instead of a loose `string`, a required field, or one named module that owns the operation.
+2. **Enable an existing lint rule.** Core ESLint, typescript-eslint or an installed plugin may already catch it. A `no-restricted-syntax` selector or a `no-restricted-imports` entry in `eslint-rules/conventions.ts` covers most "never do X (here)" feedback in a few lines.
 3. **Write a custom ESLint rule** in `eslint-rules/` (see [its AGENTS.md](eslint-rules/AGENTS.md)). **Strongly favored** whenever the pattern shows in the syntax tree or the types but no existing rule fits. A rule is usually well under 100 lines plus a `RuleTester` spec. It runs in the editor, in pre-commit and in CI, and when the fix is mechanical it fixes the code too. Don't settle for prose because a rule looks like effort.
 4. **Add another automated check**, for what ESLint can't see (file layout, config files, cross-file invariants): a test that pins the behavior, a `scripts/` check, or a `repo-hygiene` check.
 5. **Write it down.** Add or sharpen a directive in this file only for what needs judgment, such as naming quality, when to split a component, or test design. Prose is the last resort, because it only works when someone notices, every time.
@@ -107,8 +107,8 @@ When you add a rule or check:
 
 - **Give the rule its own PR** unless it is small and its fixes touch only files the reviewed PR already changes; don't let a review grow a feature PR. If it can't be done now, open a `Tech Debt` issue with the rule ready to enable. Don't fall back to prose.
 - **Fix every existing violation in the PR that enables the rule**, using the rule's auto-fix where it has one, so `pnpm lint` stays at zero warnings. If the violations are too many or too risky to fix in scope, open a `Tech Debt` issue with the rule ready to enable.
-- **Scope exceptions in config** (`files` / `ignores` in `eslint.config.js`), not with blanket disables. Give a single justified exception `// eslint-disable-next-line <rule> -- <reason>`.
-- **Trim the prose the rule now enforces** in this file to a short pointer naming the rule: the rule is the source of truth.
+- **Scope exceptions in config** (`files` / `ignores` in `eslint-rules/conventions.ts`), not with blanket disables. Give a single justified exception `// eslint-disable-next-line <rule> -- <reason>`.
+- **Point the prose at the rule** that now enforces it, and trim what the rule fully covers: the rule is the source of truth. Keep the parts it can't check.
 - **Report the rung in your reply to the feedback**: the rule or check that now prevents it, or why none fits.
 
 ## TypeScript
@@ -134,14 +134,13 @@ When you add a rule or check:
 - Use named exports, not default exports (except for Next.js pages, Redux slices, and
   Storybook story files, where the only allowed default export is the required
   `export default meta`; stories and components must remain named exports). ESLint-enforced
-  (`no-restricted-exports`, with the exceptions scoped in `eslint.config.js`).
+  (`no-restricted-exports`, with the exceptions scoped in `eslint-rules/conventions.ts`).
 
 ## Code Conventions
 
 - **Favor type inference.** Explicit generic type arguments (for example, `someFn<Foo>(...)`) are a code smell when TypeScript can infer them.
-- **No spurious variables** (`local/no-immediate-return`, auto-fixes). Do not assign a value to a variable only to immediately return it on the next line — return the expression directly instead.
+- **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe). Do not assign a value to a variable only to immediately return it on the next line — return the expression directly instead.
 - **Inside `src/`, import through the `@/` alias, never a relative path** (`local/no-relative-imports`, auto-fixes). Stylesheets such as `./globals.css` are the exception. Code outside `src/` (`eslint-rules/`, `scripts/`) has no alias and keeps relative imports.
-- **Format and parse dates only through the named formatters and parsers in `@/lib/dates`** (`local/no-ad-hoc-date-format`). That covers `toISOString`, `toLocale*String`, `Intl.DateTimeFormat`, `new Date(someString)`, and date parts spliced into a string. When you need a new format, add a named function there, saying whether it reads the local or the UTC calendar. Tests, stories and fixtures may build instants from literals.
 - **No IIFEs** (ESLint-enforced). Extract the logic into a named helper function, or compute the value with a plain expression.
 - **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. Dynamic `await import("…")` for services that require conditional loading (e.g., Sentry instrumentation) remains acceptable — only the inline type form is blocked.
 - **No unnecessary helpers.** Do not extract logic into a helper function unless it separates significant logic or belongs in a different module. Three similar lines is better than a premature abstraction.
@@ -225,7 +224,7 @@ When you add a rule or check:
 
 - Story files are co-located with their component: `ComponentName.stories.tsx`.
 - When adding or modifying a UI component, add or update its Storybook story to cover key visual states.
-- Stories should use mock data fixtures — never import from Firebase or depend on runtime providers (QueryClient, Redux store, Next.js router). ESLint blocks value imports of those, and of `@/services`, `@/hooks` and `@/store`, in story files.
+- Stories should use mock data fixtures — never import from Firebase or depend on runtime providers (QueryClient, Redux store, Next.js router). In story files ESLint blocks value imports of the `firebase` and `firebase-admin` SDKs, those providers, `@/services`, `@/hooks` and `@/store`; the schema types and enums in `@/lib/firebase` stay importable.
 - Components that are too hook-dependent to render in isolation should use a presentational split: extract rendering into a `ComponentNameView` that accepts callbacks, and keep the original as a thin wrapper that wires up hooks.
 
 ## Component Tests

@@ -37,13 +37,19 @@ function isReactRenderType(type: ts.Type): boolean {
   );
 }
 
-/** True for `forwardRef(…)` or `React.forwardRef(…)`, whose render takes `(props, ref)`. */
+/**
+ * True for `forwardRef(…)` or `React.forwardRef(…)`, whose render takes
+ * `(props, ref)`, also inside another wrapper such as `memo(forwardRef(…))`.
+ */
 function isForwardRefCall(node: TSESTree.Node | null | undefined): boolean {
   if (node?.type !== AST_NODE_TYPES.CallExpression) return false;
   const { callee } = node;
   const name =
     callee.type === AST_NODE_TYPES.MemberExpression ? callee.property : callee;
-  return name.type === AST_NODE_TYPES.Identifier && name.name === "forwardRef";
+  return (
+    (name.type === AST_NODE_TYPES.Identifier && name.name === "forwardRef") ||
+    isForwardRefCall(node.arguments[0])
+  );
 }
 
 /**

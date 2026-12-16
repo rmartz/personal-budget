@@ -1,4 +1,3 @@
-import { parseIsoTimestamp } from "@/lib/dates";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
@@ -31,10 +30,7 @@ function toLedger({ lastActivity, ...stored }: LedgerResponse): Ledger {
   return {
     ...stored,
     ...(lastActivity && {
-      lastActivity: {
-        ...lastActivity,
-        date: parseIsoTimestamp(lastActivity.date),
-      },
+      lastActivity: { ...lastActivity, date: new Date(lastActivity.date) },
     }),
   };
 }

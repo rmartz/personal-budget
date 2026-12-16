@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CLOSED_GOAL_NOTICE_COPY as COPY } from "@/components/goal-purchase/copy";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatCalendarDay } from "@/lib/dates";
+import { formatCalendarDay } from "@/lib/formatters";
 
 export interface ClosedGoalNoticeProps {
   /** The day the goal closed, as `YYYY-MM-DD`. */

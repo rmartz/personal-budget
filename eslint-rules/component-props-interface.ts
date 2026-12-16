@@ -14,11 +14,29 @@ function paramAnnotation(
     : undefined;
 }
 
+/** Utility types that only wrap the props, so an inline literal inside is still inline props. */
+const PROPS_WRAPPERS = new Set(["PropsWithChildren", "Readonly"]);
+
+function wrapperName(type: TSESTree.TSTypeReference): string | undefined {
+  const { typeName } = type;
+  if (typeName.type === AST_NODE_TYPES.Identifier) return typeName.name;
+  return typeName.type === AST_NODE_TYPES.TSQualifiedName
+    ? typeName.right.name
+    : undefined;
+}
+
 function hasInlineLiteral(type: TSESTree.TypeNode): boolean {
   if (type.type === AST_NODE_TYPES.TSTypeLiteral) return true;
-  // `Readonly<{ title: string }>` is still an inline type.
-  if (type.type === AST_NODE_TYPES.TSTypeReference)
-    return type.typeArguments?.params.some(hasInlineLiteral) ?? false;
+  // `Readonly<{ title: string }>` is still an inline type, but a named
+  // interface's own type argument (`TableProps<{ id: string }>`) is not.
+  if (type.type === AST_NODE_TYPES.TSTypeReference) {
+    const name = wrapperName(type);
+    return (
+      name !== undefined &&
+      PROPS_WRAPPERS.has(name) &&
+      (type.typeArguments?.params.some(hasInlineLiteral) ?? false)
+    );
+  }
   return (
     (type.type === AST_NODE_TYPES.TSIntersectionType ||
       type.type === AST_NODE_TYPES.TSUnionType) &&

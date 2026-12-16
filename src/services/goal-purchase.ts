@@ -7,7 +7,6 @@ import {
   update,
 } from "firebase/database";
 
-import { formatLocalIsoDay } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
@@ -48,6 +47,14 @@ function goalRef(uid: string, ledgerId: string, goalId: string) {
   );
 }
 
+/** The local calendar day of `date`, as `YYYY-MM-DD`. */
+export function purchaseDay(date: Date): string {
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 /**
  * Records a purchase towards a goal as an expense in the goal's ledger, and
  * adds it, linked to the expense, to the goal's purchases. A single-purchase
@@ -72,7 +79,7 @@ export async function purchaseGoal(
       ? { notes: data.notes.trim() }
       : {}),
   });
-  const day = formatLocalIsoDay(data.date);
+  const day = purchaseDay(data.date);
   try {
     const purchaseId = push(goalRef(uid, goal.ledgerId, goal.id)).key;
     if (!purchaseId) {
@@ -164,7 +171,7 @@ export async function updateTransactionAndGoalPurchase(
             : {
                 ...current,
                 amount: data.amount,
-                date: formatLocalIsoDay(data.date),
+                date: purchaseDay(data.date),
               },
       ),
     ),

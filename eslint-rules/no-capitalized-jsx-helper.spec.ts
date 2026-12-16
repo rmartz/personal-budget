@@ -14,7 +14,11 @@ ruleTester.run("no-capitalized-jsx-helper", noCapitalizedJsxHelper, {
       filename,
     },
     {
-      // A forwardRef render function takes `(props, ref)`.
+      // A forwardRef render function takes `(props, ref)`, also inside memo.
+      code: "import { forwardRef, memo } from 'react'; interface InputProps { a: number } const Input = memo(forwardRef<HTMLInputElement, InputProps>((props, ref) => <input ref={ref} />));",
+      filename,
+    },
+    {
       code: "import { forwardRef } from 'react'; interface InputProps { a: number } const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => <input ref={ref} />);",
       filename,
     },

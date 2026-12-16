@@ -1,4 +1,3 @@
-import { formatLocalIsoDay } from "@/lib/dates";
 import type {
   BudgetLedgerSavingsGoal,
   SavingsGoalKind,
@@ -8,6 +7,7 @@ import {
   closeGoalAmong,
   reopenGoalAmong,
 } from "@/lib/goal-closing";
+import { purchaseDay } from "@/services/goal-purchase";
 import { changeLedgerGoals } from "@/services/savings-goals";
 
 /**
@@ -20,7 +20,7 @@ export async function closeGoal(
   goal: BudgetLedgerSavingsGoal,
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-    closeGoalAmong(goals, goal.id, formatLocalIsoDay(new Date())),
+    closeGoalAmong(goals, goal.id, purchaseDay(new Date())),
   );
   if (!saved) {
     throw new Error(`Savings goal ${goal.id} is no longer open`);

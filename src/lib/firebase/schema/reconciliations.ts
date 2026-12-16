@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
@@ -177,7 +176,7 @@ export function reconciliationToFirebase(
     ...(reconciliation.result !== undefined
       ? { result: resultToFirebase(reconciliation.result) }
       : {}),
-    savedAt: formatIsoTimestamp(reconciliation.savedAt),
+    savedAt: reconciliation.savedAt.toISOString(),
   };
 }
 
@@ -196,6 +195,6 @@ export function firebaseToReconciliation(
     ...(parsed.result !== undefined
       ? { result: firebaseToResult(parsed.result) }
       : {}),
-    savedAt: parseIsoTimestamp(parsed.savedAt),
+    savedAt: new Date(parsed.savedAt),
   };
 }

@@ -8,7 +8,6 @@ import {
   update,
 } from "firebase/database";
 
-import { formatIsoTimestamp } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import {
   type BudgetLedgerTransaction,
@@ -66,7 +65,7 @@ export async function updateTransaction(
   >,
 ): Promise<void> {
   await update(transactionRef(uid, ledgerId, id), {
-    date: formatIsoTimestamp(data.date),
+    date: data.date.toISOString(),
     amount: data.amount,
     description: data.description,
     // Left alone when not given; a blank value removes the notes.

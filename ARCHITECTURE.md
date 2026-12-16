@@ -34,7 +34,6 @@ project-root/
 │   │   ├── {feature}/          # Feature-specific components with co-located stories and tests
 │   │   └── {shared}/           # Shared components
 │   ├── lib/
-│   │   ├── dates/              # Named date formatters and parsers (the only place dates are formatted)
 │   │   ├── firebase/           # Firebase Admin + client SDK wrappers
 │   │   │   ├── admin.ts        # Server-side Firebase Admin initialization
 │   │   │   ├── client.ts       # Client-side Firebase SDK initialization
@@ -57,7 +56,7 @@ project-root/
 ├── tsconfig.json
 ├── next.config.ts
 ├── vitest.config.mts
-├── eslint.config.js            # Flat config with typescript-eslint + react-hooks + storybook + local rules
+├── eslint.config.js            # Flat config with typescript-eslint + react-hooks + storybook; conventions from eslint-rules/conventions.ts
 ├── eslint-rules/               # This repo's own ESLint rules (the `local` plugin), with RuleTester specs
 ├── postcss.config.mjs
 └── .prettierignore
@@ -136,7 +135,7 @@ Three test projects in `vitest.config.mts`:
     projects: [
       {
         // Unit tests (actions, services, utilities)
-        test: { name: "node", environment: "node", include: ["src/**/*.spec.ts"] },
+        test: { name: "node", environment: "node", include: ["eslint-rules/**/*.spec.ts", "scripts/**/*.spec.ts", "src/**/*.spec.ts"] },
       },
       {
         // Hook tests (require React context)
@@ -190,7 +189,7 @@ Flat config (`eslint.config.js`) with:
 - `react-hooks` plugin (rules-of-hooks + exhaustive-deps as errors)
 - `eslint-plugin-storybook` flat/recommended
 - `no-restricted-syntax` / `no-restricted-imports` / `no-restricted-exports` entries that enforce AGENTS.md conventions
-- The `local` plugin from `eslint-rules/`: rules written for this repo (relative imports, ad hoc date formatting, nullish `String()`, JSX naming, props interfaces, alphabetical members, copy files, test cleanup). Each one replaces a convention that review used to catch by hand; see "Preventing Recurrence" in AGENTS.md
+- The `local` plugin from `eslint-rules/`: rules written for this repo (relative imports, nullish `String()`, JSX naming, props interfaces, alphabetical members, copy files, test cleanup). Each one replaces a convention that review used to catch by hand; see "Preventing Recurrence" in AGENTS.md
 - Relaxed rules for test files (`*.spec.ts(x)`) and story files (`*.stories.tsx`)
 - Ignored: `dist/`, `node_modules/`, `.next/`, `storybook-static/`, `.storybook/`, `src/components/ui/`
 

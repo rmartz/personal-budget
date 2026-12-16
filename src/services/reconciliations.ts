@@ -1,4 +1,3 @@
-import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
 
@@ -17,7 +16,7 @@ function reconciliationUrl(month: string): string {
 }
 
 function fromJson({ savedAt, ...rest }: ReconciliationJson): Reconciliation {
-  return { ...rest, savedAt: parseIsoTimestamp(savedAt) };
+  return { ...rest, savedAt: new Date(savedAt) };
 }
 
 /** The month's saved reconciliation, or `undefined` if it was never saved. */
@@ -57,10 +56,7 @@ export async function saveReconciliation(
   const response = await fetch(reconciliationUrl(month), {
     body: JSON.stringify({
       ...input,
-      replacesSavedAt:
-        replacesSavedAt === undefined
-          ? null
-          : formatIsoTimestamp(replacesSavedAt),
+      replacesSavedAt: replacesSavedAt?.toISOString() ?? null,
     }),
     headers: { "Content-Type": "application/json" },
     method: "PUT",

@@ -31,6 +31,12 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
       output: null,
     },
     {
+      // Also when the object literal is nested in the initializer.
+      code: "interface Foo { a: number } function f(flag: boolean, o: Foo): Foo {\n  const v = flag ? { a: 1, extra: 2 } : o;\n  return v;\n}",
+      errors: [{ messageId: "immediate" }],
+      output: null,
+    },
+    {
       // A comment outside the expression would be lost: reported, not fixed.
       code: "function f() {\n  // the sum\n  const x = 1 + 2;\n  // done\n  return x;\n}",
       errors: [{ messageId: "immediate" }],

@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { formatLocalIsoDay, parseLocalIsoDay } from "@/lib/dates";
 import { currencyFormatter } from "@/lib/formatters";
 
 export interface PurchaseFormData {
@@ -36,6 +35,13 @@ export interface GoalPurchaseFormProps {
   startBlank?: boolean;
 }
 
+function localDateString(d: Date): string {
+  const year = String(d.getFullYear());
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function GoalPurchaseForm({
   closesGoal = false,
   defaultAmount,
@@ -47,7 +53,7 @@ export function GoalPurchaseForm({
   const [amountStr, setAmountStr] = useState(
     !startBlank && defaultAmount > 0 ? String(defaultAmount) : "",
   );
-  const [dateStr, setDateStr] = useState(formatLocalIsoDay(new Date()));
+  const [dateStr, setDateStr] = useState(localDateString(new Date()));
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>();
@@ -71,7 +77,7 @@ export function GoalPurchaseForm({
       setAmountError(undefined);
     }
 
-    const date = parseLocalIsoDay(dateStr);
+    const date = new Date(`${dateStr}T00:00:00`);
     if (!dateStr || isNaN(date.getTime())) {
       setDateError(GOAL_PURCHASE_FORM_COPY.dateError);
       valid = false;

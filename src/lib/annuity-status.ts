@@ -1,5 +1,4 @@
 import { calculateRemainingPrincipal } from "@/lib/annuity-math";
-import { formatLocalIsoMonth } from "@/lib/dates";
 import {
   type Annuity,
   AnnuityMonthlyMode,
@@ -13,7 +12,9 @@ interface AnnuityPaymentLike {
 function countDistinctMonths(payments: AnnuityPaymentLike[]): number {
   const seen = new Set<string>();
   for (const payment of payments) {
-    seen.add(formatLocalIsoMonth(payment.date));
+    seen.add(
+      `${String(payment.date.getFullYear())}-${String(payment.date.getMonth())}`,
+    );
   }
   return seen.size;
 }
