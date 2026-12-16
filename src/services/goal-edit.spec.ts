@@ -89,6 +89,26 @@ describe("editSavingsGoal", () => {
     expect(written()).toBeUndefined();
   });
 
+  it("writes nothing for a goal deleted before an in-place edit", async () => {
+    const written = storeGoals({
+      bike: {
+        name: "Bike",
+        targetAmount: 800,
+        priority: 1,
+        closedAt: "2026-03-09",
+        deletedAt: "2026-03-09",
+      },
+    });
+    await expect(
+      editSavingsGoal("uid-1", makeGoal(), {
+        name: "E-bike",
+        targetAmount: 1500,
+        ledgerId: "from",
+      }),
+    ).rejects.toThrow("no longer exists");
+    expect(written()).toBeUndefined();
+  });
+
   const stored = {
     budgetLedgerSavingsGoals: {
       from: { bike: { name: "Bike", targetAmount: 800, priority: 1 } },
