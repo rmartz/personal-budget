@@ -1,5 +1,5 @@
-import type {
-  InvestmentAccount,
+import {
+  type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
@@ -29,6 +29,11 @@ export interface DerivedMonth {
   ledgerFigures: LedgerMonthFigures[];
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /**
+   * The trade the month would recommend under each posture: to buy (+) or to
+   * sell (−). Absent while the month has no recommendation.
+   */
+  tradeByPosture?: Record<Posture, number>;
 }
 
 /**
@@ -38,6 +43,11 @@ export interface DerivedMonth {
  * `calculateReconciliation` that /reconcile runs in the browser over the same
  * inputs, so both show the same result. No result is stored: a change to an
  * input or to the setup shows at once.
+ *
+ * It works the month out under every posture, not only the chosen one, so
+ * the posture picker can show what each would recommend. Each runs the whole
+ * engine from the exact entries, so a posture's preview is the very trade it
+ * recommends once chosen, to the cent.
  *
  * Fixed expenses count at their current amounts, past months included, until
  * past months are kept as fixed history (#775).
@@ -54,19 +64,37 @@ export async function deriveMonth(
     getReconciliationSetup(uid),
     getReconciliation(uid, month),
   ]);
-  const outcome = calculateReconciliation({
-    ...setup,
-    ...storedEntries(stored),
-    holdings,
-    ledgers: ledgerFigures,
-    posture,
-  });
+  const outcomeUnder = (p: Posture) =>
+    calculateReconciliation({
+      ...setup,
+      ...storedEntries(stored),
+      holdings,
+      ledgers: ledgerFigures,
+      posture: p,
+    });
+  const outcomes: Record<Posture, ReconciliationOutcome> = {
+    [Posture.Aggressive]: outcomeUnder(Posture.Aggressive),
+    [Posture.Balanced]: outcomeUnder(Posture.Balanced),
+    [Posture.Conservative]: outcomeUnder(Posture.Conservative),
+  };
+  const aggressive = outcomes[Posture.Aggressive].result;
+  const balanced = outcomes[Posture.Balanced].result;
+  const conservative = outcomes[Posture.Conservative].result;
   return {
     hasCashAccounts: setup.accounts.some((a) => CASH_TIERS.has(a.tier)),
     holdings,
     inputs: stored,
     ledgerFigures,
-    outcome,
+    outcome: outcomes[posture],
     posture,
+    ...(aggressive && balanced && conservative
+      ? {
+          tradeByPosture: {
+            [Posture.Aggressive]: aggressive.recommendedInvestment,
+            [Posture.Balanced]: balanced.recommendedInvestment,
+            [Posture.Conservative]: conservative.recommendedInvestment,
+          },
+        }
+      : {}),
   };
 }
