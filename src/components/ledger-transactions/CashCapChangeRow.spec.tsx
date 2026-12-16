@@ -5,6 +5,13 @@ import { CashCapChangeRow } from "@/components/ledger-transactions/CashCapChange
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 
+const changed: CashCapChange = {
+  day: "2026-03-05",
+  kind: "changed",
+  cashCap: 2000,
+  previousCashCap: 250,
+};
+
 function renderRow(change: CashCapChange) {
   render(
     <table>
@@ -19,7 +26,7 @@ afterEach(cleanup);
 
 describe("CashCapChangeRow", () => {
   it("names the new cap when one cap replaces another", () => {
-    renderRow({ day: "2026-03-05", cashCap: 2000, previousCashCap: 250 });
+    renderRow(changed);
     expect(
       screen.getByText(
         LEDGER_TRANSACTION_LIST_COPY.cashCapChanged("$2,000.00"),
@@ -28,26 +35,31 @@ describe("CashCapChangeRow", () => {
   });
 
   it("says a cap was set when the ledger had none", () => {
-    renderRow({ day: "2026-03-05", cashCap: 300, previousCashCap: undefined });
+    renderRow({ day: "2026-03-05", kind: "set", cashCap: 300 });
     expect(
       screen.getByText(LEDGER_TRANSACTION_LIST_COPY.cashCapSet("$300.00")),
     ).toBeDefined();
   });
 
   it("says the cap was removed", () => {
-    renderRow({ day: "2026-03-05", cashCap: undefined, previousCashCap: 300 });
+    renderRow({ day: "2026-03-05", kind: "removed", previousCashCap: 300 });
     expect(
       screen.getByText(LEDGER_TRANSACTION_LIST_COPY.cashCapRemoved),
     ).toBeDefined();
   });
 
   it("shows the day the change takes effect", () => {
-    renderRow({ day: "2026-03-05", cashCap: 2000, previousCashCap: 250 });
+    renderRow(changed);
     expect(screen.getByText("Mar 5, 2026")).toBeDefined();
   });
 
-  it("spans every column", () => {
-    renderRow({ day: "2026-03-05", cashCap: 2000, previousCashCap: 250 });
-    expect(screen.getByRole("cell").getAttribute("colspan")).toBe("6");
+  it("labels the row with one header cell across every column", () => {
+    renderRow(changed);
+    expect(screen.getByRole("rowheader").getAttribute("colspan")).toBe("6");
+  });
+
+  it("keeps the day and the change apart when read aloud", () => {
+    renderRow(changed);
+    expect(screen.getByRole("rowheader").textContent).toContain("2026 ");
   });
 });

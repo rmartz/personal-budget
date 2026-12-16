@@ -119,9 +119,31 @@ describe("cashCapChangeDay", () => {
 describe("cashCapChanges", () => {
   it("lists each change with the cap it set and the cap it replaced", () => {
     expect(cashCapChanges(ledger)).toEqual([
-      { day: "2026-03-05", cashCap: 250, previousCashCap: 100 },
-      { day: "2026-03-08", cashCap: 600, previousCashCap: 250 },
+      {
+        day: "2026-03-05",
+        kind: "changed",
+        cashCap: 250,
+        previousCashCap: 100,
+      },
+      {
+        day: "2026-03-08",
+        kind: "changed",
+        cashCap: 600,
+        previousCashCap: 250,
+      },
     ]);
+  });
+
+  it("leaves out a day whose changes cancel out", () => {
+    expect(
+      cashCapChanges({
+        cashCap: 300,
+        priorSettings: {
+          "2026-04-02": { cashCap: 300 },
+          "2026-04-03": { cashCap: 300 },
+        },
+      }),
+    ).toEqual([]);
   });
 
   it("lists a cap added to a ledger that had none", () => {
@@ -130,9 +152,7 @@ describe("cashCapChanges", () => {
         cashCap: 300,
         priorSettings: { "2026-04-02": { cashCap: undefined } },
       }),
-    ).toEqual([
-      { day: "2026-04-02", cashCap: 300, previousCashCap: undefined },
-    ]);
+    ).toEqual([{ day: "2026-04-02", kind: "set", cashCap: 300 }]);
   });
 
   it("lists a removed cap", () => {
@@ -141,9 +161,7 @@ describe("cashCapChanges", () => {
         cashCap: undefined,
         priorSettings: { "2026-04-02": { cashCap: 300 } },
       }),
-    ).toEqual([
-      { day: "2026-04-02", cashCap: undefined, previousCashCap: 300 },
-    ]);
+    ).toEqual([{ day: "2026-04-02", kind: "removed", previousCashCap: 300 }]);
   });
 
   it("lists changes in day order whatever order the keys are stored in", () => {

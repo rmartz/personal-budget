@@ -1,3 +1,5 @@
+"use client";
+
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { formatCalendarDay } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
@@ -9,16 +11,25 @@ export interface CashCapChangeRowProps {
   columnCount: number;
 }
 
-function cashCapChangeLabel({ cashCap, previousCashCap }: CashCapChange) {
-  if (cashCap === undefined) return LEDGER_TRANSACTION_LIST_COPY.cashCapRemoved;
-  return previousCashCap === undefined
-    ? LEDGER_TRANSACTION_LIST_COPY.cashCapSet(formatCurrency(cashCap))
-    : LEDGER_TRANSACTION_LIST_COPY.cashCapChanged(formatCurrency(cashCap));
+function cashCapChangeLabel(change: CashCapChange) {
+  switch (change.kind) {
+    case "changed":
+      return LEDGER_TRANSACTION_LIST_COPY.cashCapChanged(
+        formatCurrency(change.cashCap),
+      );
+    case "removed":
+      return LEDGER_TRANSACTION_LIST_COPY.cashCapRemoved;
+    case "set":
+      return LEDGER_TRANSACTION_LIST_COPY.cashCapSet(
+        formatCurrency(change.cashCap),
+      );
+  }
 }
 
 /**
- * A cash cap change in a ledger's transaction history: one cell across every
- * column, with no amount, balance or actions, since a change moves no money.
+ * A cash cap change in a ledger's transaction history: one header cell across
+ * every column, labelling the row, with no amount, balance or actions, since
+ * a change moves no money.
  */
 export function CashCapChangeRow({
   change,
@@ -26,18 +37,21 @@ export function CashCapChangeRow({
 }: CashCapChangeRowProps) {
   return (
     <tr className="border-b bg-muted/40 last:border-b-0">
-      <td
+      <th
+        scope="row"
         colSpan={columnCount}
-        className="px-4 py-2 text-sm text-muted-foreground"
+        className="px-4 py-2 text-left text-sm font-normal text-muted-foreground"
       >
         <span className="whitespace-nowrap">
           {formatCalendarDay(change.day)}
-        </span>
-        <span aria-hidden="true"> · </span>
+        </span>{" "}
+        <span aria-hidden="true">
+          {LEDGER_TRANSACTION_LIST_COPY.cashCapChangeSeparator}
+        </span>{" "}
         <span className="font-medium text-foreground">
           {cashCapChangeLabel(change)}
         </span>
-      </td>
+      </th>
     </tr>
   );
 }

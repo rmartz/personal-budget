@@ -48,31 +48,54 @@ export function cashCapBefore(
   ).cashCap;
 }
 
-/** A recorded change to a ledger's cash cap (absent: no cap). */
-export interface CashCapChange {
-  /** The day the change takes effect, that whole day included. */
-  day: CalendarDay;
-  cashCap: number | undefined;
-  previousCashCap: number | undefined;
+/**
+ * A recorded change to a ledger's cash cap, on the day it takes effect (that
+ * whole day included): a cap replacing another, a cap added where there was
+ * none, or the cap removed.
+ */
+export type CashCapChange =
+  | {
+      day: CalendarDay;
+      kind: "changed";
+      cashCap: number;
+      previousCashCap: number;
+    }
+  | { day: CalendarDay; kind: "removed"; previousCashCap: number }
+  | { day: CalendarDay; kind: "set"; cashCap: number };
+
+function cashCapChange(
+  day: CalendarDay,
+  previousCashCap: number | undefined,
+  cashCap: number | undefined,
+): CashCapChange[] {
+  if (cashCap === undefined) {
+    return previousCashCap === undefined
+      ? []
+      : [{ day, kind: "removed", previousCashCap }];
+  }
+  if (previousCashCap === undefined) return [{ day, kind: "set", cashCap }];
+  return previousCashCap === cashCap
+    ? []
+    : [{ day, kind: "changed", cashCap, previousCashCap }];
 }
 
 /**
  * The ledger's recorded cash cap changes, in day order. Each `priorSettings`
  * key is a change, holding the cap from before it; the cap it set is the next
- * key's entry, or the current cap for the latest key. The cap a ledger was
- * created with is not a change.
+ * key's entry, or the current cap for the latest key. A day whose changes
+ * cancel out is left out, and the cap a ledger was created with is not a
+ * change.
  */
 export function cashCapChanges(ledger: LedgerCashCaps): CashCapChange[] {
   const prior = ledger.priorSettings ?? {};
   const days = Object.keys(prior).sort();
   return days.flatMap((day, index) => {
-    const previousCashCap = prior[day]?.cashCap;
     const nextDay = days[index + 1];
-    const cashCap =
-      nextDay === undefined ? ledger.cashCap : prior[nextDay]?.cashCap;
-    return cashCap === previousCashCap
-      ? []
-      : [{ day, cashCap, previousCashCap }];
+    return cashCapChange(
+      day,
+      prior[day]?.cashCap,
+      nextDay === undefined ? ledger.cashCap : prior[nextDay]?.cashCap,
+    );
   });
 }
 

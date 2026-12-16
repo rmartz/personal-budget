@@ -50,7 +50,12 @@ type Story = StoryObj<typeof LedgerTransactionListView>;
 export const CapChanged: Story = {
   args: {
     cashCapChanges: [
-      { day: "2026-02-01", cashCap: 2000, previousCashCap: 250 },
+      {
+        day: "2026-02-01",
+        kind: "changed",
+        cashCap: 2000,
+        previousCashCap: 250,
+      },
     ],
   },
   play: async ({ canvasElement }) => {
@@ -67,8 +72,8 @@ export const CapChanged: Story = {
 export const CapSetAndRemoved: Story = {
   args: {
     cashCapChanges: [
-      { day: "2026-01-20", cashCap: 400, previousCashCap: undefined },
-      { day: "2026-03-10", cashCap: undefined, previousCashCap: 400 },
+      { day: "2026-01-20", kind: "set", cashCap: 400 },
+      { day: "2026-03-10", kind: "removed", previousCashCap: 400 },
     ],
   },
   play: async ({ canvasElement }) => {

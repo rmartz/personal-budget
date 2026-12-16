@@ -1,3 +1,5 @@
+"use client";
+
 import { Pencil, Trash2 } from "lucide-react";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";

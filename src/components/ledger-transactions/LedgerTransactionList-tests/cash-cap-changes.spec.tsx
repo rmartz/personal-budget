@@ -27,6 +27,7 @@ function makeTransaction(
 
 const change: CashCapChange = {
   day: "2026-03-05",
+  kind: "changed",
   cashCap: 2000,
   previousCashCap: 250,
 };
@@ -74,10 +75,17 @@ describe("LedgerTransactionListView — cash cap changes", () => {
     ]);
   });
 
-  it("leaves the change row without balance or actions", () => {
+  it("leaves the change row without actions", () => {
     renderList([makeTransaction()], [change]);
     const row = screen.getByText(changeLabel).closest("tr");
     expect(row?.querySelectorAll("button").length).toBe(0);
+  });
+
+  it("spans the change row across every column of the header", () => {
+    renderList([makeTransaction()], [change]);
+    expect(screen.getByRole("rowheader").getAttribute("colspan")).toBe(
+      String(screen.getAllByRole("columnheader").length),
+    );
   });
 
   it("keeps the empty state for a ledger without transactions", () => {

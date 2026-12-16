@@ -4,7 +4,7 @@ import { withCashCapChanges } from "@/components/ledger-transactions/history-row
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 
 function makeChange(day: string): CashCapChange {
-  return { day, cashCap: 500, previousCashCap: 200 };
+  return { day, kind: "changed", cashCap: 500, previousCashCap: 200 };
 }
 
 /** Each row as a short label: a transaction's id, or `cap <day>`. */
@@ -48,6 +48,15 @@ describe("withCashCapChanges", () => {
       labels(
         [{ id: "a", date: "2026-03-04" }],
         [makeChange("2026-03-01"), makeChange("2026-03-10")],
+      ),
+    ).toEqual(["cap 2026-03-01", "a", "cap 2026-03-10"]);
+  });
+
+  it("puts changes given out of order into day order", () => {
+    expect(
+      labels(
+        [{ id: "a", date: "2026-03-04" }],
+        [makeChange("2026-03-10"), makeChange("2026-03-01")],
       ),
     ).toEqual(["cap 2026-03-01", "a", "cap 2026-03-10"]);
   });
