@@ -58,6 +58,8 @@ describe("listSavingsGoals", () => {
         targetAmount: 2000,
         fundedAmount: 500,
         priority: 1,
+        kind: "single",
+        purchases: [],
       },
     ]);
   });
@@ -106,6 +108,8 @@ describe("getSavingsGoal", () => {
       targetAmount: 5000,
       fundedAmount: 1200,
       priority: 3,
+      kind: "single",
+      purchases: [],
     });
   });
 });

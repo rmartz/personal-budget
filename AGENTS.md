@@ -70,6 +70,12 @@ to pull the Preview values (as PR previews see them) instead, and `--force` to o
 target points at the staging project (its public values come from
 `deployment/staging.yml`), so local runs talk to the **staging** Firebase project
 (`personal-budget-staging-a99af`).
+
+To test the running app, open it at a `<name>.localhost` address of your own instead
+of plain `localhost`: each one has its own passwordless staging test user. This needs the
+values from `envctl config pull --env staging`
+(see [Staging Test Accounts](docs/staging-test-accounts.md#local-test-users)).
+
 `pnpm run env:validate` is the one env command in `package.json` (a local script
 with no external dependency).
 
@@ -174,6 +180,14 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 
 - **No imperative logic inside JSX.** Imperative logic means anything that requires a statement rather than an expression: `const`/`let` declarations, `if`/`switch` blocks, loops, or any sequence of statements that produces a result through side effects. All such logic must live in the component body before the `return` statement, or be extracted into a child component. Expressions of any complexity are permitted directly in JSX — ternaries, logical operators (`&&`, `||`, `??`), method chains (`.map()`, `.filter()`, `.find()`), nested function calls, and template literals are all fine as long as they form a single expression with no intermediate bindings. Multi-statement callback functions passed as JSX props (e.g. `onChange={(e) => { setValue(e.target.value); setError(undefined); }}`) are permitted — the prohibition targets imperative logic in JSX structure, not callback bodies.
 
+### Hover Information
+
+- Show every piece of hover-only information with `InfoTooltip` (`src/components/info-tooltip/`). The ShadCN `Tooltip` parts in `src/components/ui/tooltip.tsx` are the primitive behind it; don't use them directly for information.
+- It must show immediately: no hover delay. It also opens on keyboard focus, and on tap for touch screens, which have no hover.
+- It must always have a visible cue that more information is available. `InfoTooltip` gives its text a dotted underline and an info icon; don't restyle that away.
+- Never use a bare `title` attribute for information. It shows only after a delay, has no visual cue, and never appears on touch screens.
+- An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
+
 ### Component Structure
 
 - Components should have a single JSX return statement. Invalid states should be prevented by the type system or guarded against by the calling component. An early `return null` can be acceptable if the invalid state is infeasible for the parent component to detect, but the component itself should be returned as a single JSX block.
@@ -209,10 +223,24 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 
 ## Firebase Schema Migrations
 
-- **Never make a breaking schema change without a migration.** A breaking change is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
+**Launch status: pre-launch.** This line is the one marker of which rules below apply. Launch is when real user data starts being stored in production. Change this line to `launched` before that happens, only when the repository owner says so.
+
+- A **breaking change** is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
+- Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and never require a migration.
+- Every breaking change, before or after launch, documents the new shape in `docs/database-schema.md`, keeping its OKF frontmatter (see the Documentation section) accurate.
+- Every breaking change, before or after launch, **keeps the test fixtures working**: update the sample data the `/test-user` page and `scripts/seed-staging.mjs` load (`src/server/test-user/staging-profiles.ts`), and any other seed or fixture data, to the new shape in the same PR.
+
+### Pre-launch
+
+- **All stored data is ephemeral**, in staging and production alike. A breaking change may drop or reshape existing data without a migration script. A migration is allowed but not required.
+
+### From launch
+
+Once real user data is stored in production:
+
+- **Never make a breaking schema change without a migration.**
 - Before merging a breaking schema change, provide a migration script in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
-- Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and do not require a migration.
-- Document the migration in `docs/database-schema.md` alongside the schema change, keeping its OKF frontmatter (see the Documentation section) accurate.
+- Document the migration in `docs/database-schema.md` alongside the schema change.
 
 ## GitHub Issues
 

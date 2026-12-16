@@ -1,3 +1,5 @@
+import type { LedgerActivity } from "@/lib/ledgers/activity";
+
 export interface Ledger {
   id: string;
   name: string;
@@ -5,6 +7,7 @@ export interface Ledger {
   cashBalance: number;
   investmentBalance: number;
   goalsCount?: number;
+  lastActivity?: LedgerActivity;
 }
 
 export interface CreateLedgerInput {

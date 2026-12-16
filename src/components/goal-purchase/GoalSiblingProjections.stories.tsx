@@ -19,6 +19,8 @@ const purchasedGoal = {
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
+  kind: "single" as const,
+  purchases: [],
 };
 
 const siblingGoals = [
@@ -29,6 +31,8 @@ const siblingGoals = [
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,
+    kind: "single" as const,
+    purchases: [],
   },
   {
     id: "goal-3",
@@ -37,6 +41,8 @@ const siblingGoals = [
     targetAmount: 350,
     fundedAmount: 100,
     priority: 3,
+    kind: "single" as const,
+    purchases: [],
   },
 ];
 
@@ -58,15 +64,6 @@ export const NoAllocation: Story = {
   },
 };
 
-export const NoSiblings: Story = {
-  args: {
-    monthlyAllocation: 400,
-    purchasedGoal,
-    referenceDate,
-    siblingGoals: [],
-  },
-};
-
 export const WithFundedSibling: Story = {
   args: {
     monthlyAllocation: 400,
@@ -81,6 +78,8 @@ export const WithFundedSibling: Story = {
         targetAmount: 200,
         fundedAmount: 200,
         priority: 4,
+        kind: "single" as const,
+        purchases: [],
       },
     ],
   },

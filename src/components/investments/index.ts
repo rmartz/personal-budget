@@ -1,11 +1,16 @@
 export type { AllocationDashboardViewProps } from "./AllocationDashboardView";
 export { AllocationDashboardView } from "./AllocationDashboardView";
+export type { DeleteHoldingDialogProps } from "./DeleteHoldingDialog";
+export { DeleteHoldingDialog } from "./DeleteHoldingDialog";
+export type { HoldingDialogProps, HoldingInput } from "./HoldingDialog";
+export { HoldingDialog } from "./HoldingDialog";
+export type { HoldingSplitViewProps } from "./HoldingSplitView";
+export { HoldingSplitView } from "./HoldingSplitView";
 export type { InvestmentsViewProps } from "./InvestmentsView";
 export { InvestmentsView } from "./InvestmentsView";
-export type {
-  LedgerAggregationRow,
-  MonthlyAggregationSummaryViewProps,
-} from "./MonthlyAggregationSummaryView";
+export type { MonthlyAggregationSummaryViewProps } from "./MonthlyAggregationSummaryView";
 export { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
 export type { PostureCardProps } from "./PostureCard";
 export { PostureCard } from "./PostureCard";
+export type { RecommendationCardProps } from "./RecommendationCard";
+export { RecommendationCard } from "./RecommendationCard";

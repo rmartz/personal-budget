@@ -13,6 +13,8 @@ const meta: Meta<typeof EditSavingsGoalDialog> = {
       targetAmount: 5000,
       fundedAmount: 1000,
       priority: 1,
+      kind: "single",
+      purchases: [],
     },
     onSave: () => Promise.resolve(),
   },
@@ -32,6 +34,8 @@ export const HighPriority: Story = {
       targetAmount: 2000,
       fundedAmount: 500,
       priority: 2,
+      kind: "single",
+      purchases: [],
     },
   },
 };

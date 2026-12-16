@@ -2,208 +2,29 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { availableCardId } from "@/lib/credit-cards/available-cards";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
-  DialogBackdrop,
-  DialogPopup,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+  expenseTypeFor,
+  type ReconciliationExpense,
+  type ReconciliationExpenseType,
+} from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { EDIT_EXPENSE_DIALOG_COPY } from "./EditExpenseDialog.copy";
+import { EditExpenseDialogView } from "./EditExpenseDialogView";
 
 export interface EditExpenseInput {
+  /** Present even when undefined, which clears the expense's card. */
+  cardId: string | undefined;
+  isFixed: boolean;
   name: string;
   type: ReconciliationExpenseType;
   typicalAmount: number;
 }
 
-export interface EditExpenseDialogViewProps {
-  isSubmitting: boolean;
-  name: string;
-  nameError: string | undefined;
-  onNameChange: (value: string) => void;
-  onOpenChange: (open: boolean) => void;
-  onSubmit: () => void;
-  onTypeChange: (value: ReconciliationExpenseType) => void;
-  onTypicalAmountChange: (value: string) => void;
-  open: boolean;
-  submitError: string | undefined;
-  type: ReconciliationExpenseType;
-  typicalAmount: string;
-  typicalAmountError: string | undefined;
-}
-
-export function EditExpenseDialogView({
-  isSubmitting,
-  name,
-  nameError,
-  onNameChange,
-  onOpenChange,
-  onSubmit,
-  onTypeChange,
-  onTypicalAmountChange,
-  open,
-  submitError,
-  type,
-  typicalAmount,
-  typicalAmountError,
-}: EditExpenseDialogViewProps) {
-  return (
-    <DialogRoot open={open} onOpenChange={onOpenChange}>
-      <DialogPortal>
-        <DialogBackdrop />
-        <DialogPopup>
-          <DialogTitle>{EDIT_EXPENSE_DIALOG_COPY.title}</DialogTitle>
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSubmit();
-            }}
-          >
-            <div className="mt-4 flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="edit-expense-name">
-                  {EDIT_EXPENSE_DIALOG_COPY.nameLabel}
-                </Label>
-                <Input
-                  id="edit-expense-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => {
-                    onNameChange(e.target.value);
-                  }}
-                  placeholder={EDIT_EXPENSE_DIALOG_COPY.namePlaceholder}
-                  aria-invalid={nameError !== undefined}
-                  aria-describedby={
-                    nameError !== undefined
-                      ? "edit-expense-name-error"
-                      : undefined
-                  }
-                />
-                {nameError !== undefined && (
-                  <p
-                    id="edit-expense-name-error"
-                    role="alert"
-                    className="text-sm text-destructive"
-                  >
-                    {nameError}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">
-                  {EDIT_EXPENSE_DIALOG_COPY.typeLabel}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant={
-                      type === ReconciliationExpenseType.StatementBalance
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    aria-pressed={
-                      type === ReconciliationExpenseType.StatementBalance
-                    }
-                    onClick={() => {
-                      onTypeChange(ReconciliationExpenseType.StatementBalance);
-                    }}
-                  >
-                    {EDIT_EXPENSE_DIALOG_COPY.typeStatementBalance}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={
-                      type === ReconciliationExpenseType.RunningBalance
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    aria-pressed={
-                      type === ReconciliationExpenseType.RunningBalance
-                    }
-                    onClick={() => {
-                      onTypeChange(ReconciliationExpenseType.RunningBalance);
-                    }}
-                  >
-                    {EDIT_EXPENSE_DIALOG_COPY.typeRunningBalance}
-                  </Button>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="edit-expense-amount">
-                  {EDIT_EXPENSE_DIALOG_COPY.amountLabel}
-                </Label>
-                <Input
-                  id="edit-expense-amount"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={typicalAmount}
-                  onChange={(e) => {
-                    onTypicalAmountChange(e.target.value);
-                  }}
-                  placeholder={EDIT_EXPENSE_DIALOG_COPY.amountPlaceholder}
-                  aria-invalid={typicalAmountError !== undefined}
-                  aria-describedby={
-                    typicalAmountError !== undefined
-                      ? "edit-expense-amount-error"
-                      : undefined
-                  }
-                />
-                {typicalAmountError !== undefined && (
-                  <p
-                    id="edit-expense-amount-error"
-                    role="alert"
-                    className="text-sm text-destructive"
-                  >
-                    {typicalAmountError}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {submitError !== undefined && (
-              <p role="alert" className="mt-2 text-sm text-destructive">
-                {submitError}
-              </p>
-            )}
-
-            <div className="mt-6 flex justify-end gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSubmitting}
-                onClick={() => {
-                  onOpenChange(false);
-                }}
-              >
-                {EDIT_EXPENSE_DIALOG_COPY.cancelButton}
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting
-                  ? EDIT_EXPENSE_DIALOG_COPY.savingButton
-                  : EDIT_EXPENSE_DIALOG_COPY.submitButton}
-              </Button>
-            </div>
-          </form>
-        </DialogPopup>
-      </DialogPortal>
-    </DialogRoot>
-  );
-}
-
 export interface EditExpenseDialogProps {
+  /** Undefined until the cards load. */
+  cards: CreditCard[] | undefined;
   expense: ReconciliationExpense | undefined;
   onOpenChange: (open: boolean) => void;
   onSubmit: (id: string, data: EditExpenseInput) => Promise<unknown>;
@@ -211,15 +32,15 @@ export interface EditExpenseDialogProps {
 }
 
 export function EditExpenseDialog({
+  cards,
   expense,
   onOpenChange,
   onSubmit,
   open,
 }: EditExpenseDialogProps) {
   const [name, setName] = useState(expense?.name ?? "");
-  const [type, setType] = useState<ReconciliationExpenseType>(
-    expense?.type ?? ReconciliationExpenseType.StatementBalance,
-  );
+  const [chosenCardId, setChosenCardId] = useState(expense?.cardId);
+  const [isFixed, setIsFixed] = useState(expense?.isFixed ?? false);
   const [typicalAmount, setTypicalAmount] = useState(
     expense?.typicalAmount !== undefined ? String(expense.typicalAmount) : "",
   );
@@ -229,6 +50,8 @@ export function EditExpenseDialog({
   >(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The card can be deleted elsewhere while the dialog is open.
+  const cardId = availableCardId(chosenCardId, cards);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
@@ -267,8 +90,10 @@ export function EditExpenseDialog({
     setIsSubmitting(true);
     try {
       await onSubmit(expense.id, {
+        cardId,
+        isFixed,
         name: validatedName,
-        type,
+        type: expenseTypeFor(cardId),
         typicalAmount: parsed,
       });
       handleOpenChange(false);
@@ -285,8 +110,12 @@ export function EditExpenseDialog({
       onOpenChange={handleOpenChange}
       name={name}
       onNameChange={setName}
-      type={type}
-      onTypeChange={setType}
+      cardId={cardId}
+      cards={cards}
+      expense={expense}
+      onCardIdChange={setChosenCardId}
+      isFixed={isFixed}
+      onIsFixedChange={setIsFixed}
       typicalAmount={typicalAmount}
       onTypicalAmountChange={setTypicalAmount}
       nameError={nameError}

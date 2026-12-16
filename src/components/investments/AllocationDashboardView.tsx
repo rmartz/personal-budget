@@ -1,76 +1,91 @@
 "use client";
 
-import { Bar } from "@/components/ui/bar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { validateAllocationRatios } from "@/lib/reconciliation/allocation-validation";
+import type { CurrentAllocation } from "@/lib/reconciliation/current-allocation";
+import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
+import { AllocationRow } from "./AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "./copy";
 
 export interface AllocationDashboardViewProps {
   accounts: InvestmentAccount[];
+  /** Each holding's current share; undefined until a month is saved. */
+  allocation?: CurrentAllocation;
+  onAdd: () => void;
+  onDelete: (account: InvestmentAccount) => void;
+  onEdit: (account: InvestmentAccount) => void;
 }
 
 export function AllocationDashboardView({
   accounts,
+  allocation,
+  onAdd,
+  onDelete,
+  onEdit,
 }: AllocationDashboardViewProps) {
+  const totalPercent =
+    Math.round(accounts.reduce((sum, a) => sum + a.targetPercent, 0) * 100) /
+    100;
+  const month = allocation && formatReconciliationMonth(allocation.month);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-sm font-semibold">
-          {TARGET_ALLOCATION_COPY.title}
+          {month === undefined
+            ? TARGET_ALLOCATION_COPY.title
+            : TARGET_ALLOCATION_COPY.titleWithCurrent}
         </CardTitle>
+        {month !== undefined && (
+          <CardDescription>
+            {allocation?.complete === false
+              ? TARGET_ALLOCATION_COPY.currentSourcePartial(month)
+              : TARGET_ALLOCATION_COPY.currentSource(month)}
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {accounts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {TARGET_ALLOCATION_COPY.noAccountsConfigured}
+            {TARGET_ALLOCATION_COPY.noHoldings}
           </p>
         ) : (
-          <>
-            {accounts.map((account) => {
-              const deviation = account.currentPercent - account.targetPercent;
-              const deviationText =
-                deviation > 0
-                  ? `+${deviation.toFixed(1)}%`
-                  : `${deviation.toFixed(1)}%`;
-              return (
-                <div key={account.id} className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium">{account.name}</span>
-                    <span
-                      className={`font-mono text-xs ${
-                        deviation > 0
-                          ? "text-orange-500"
-                          : deviation < 0
-                            ? "text-blue-600 dark:text-blue-400"
-                            : "text-muted-foreground"
-                      }`}
-                    >
-                      {deviationText}
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <Bar
-                      value={account.currentPercent}
-                      aria-label={`${account.name} current allocation`}
-                    />
-                    <div
-                      className="absolute inset-y-0 w-0.5 bg-foreground/60"
-                      style={{ left: `${String(account.targetPercent)}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{account.currentPercent}%</span>
-                    <span>{account.targetPercent}%</span>
-                  </div>
-                </div>
-              );
-            })}
-            <p className="text-xs text-muted-foreground">
-              {TARGET_ALLOCATION_COPY.footerNote}
-            </p>
-          </>
+          accounts.map((account) => (
+            <AllocationRow
+              key={account.id}
+              account={account}
+              compareWithTarget={allocation?.complete ?? false}
+              month={month}
+              onDelete={onDelete}
+              onEdit={onEdit}
+              share={allocation?.shares[account.id]}
+            />
+          ))
         )}
+
+        {accounts.length > 0 && !validateAllocationRatios(accounts) && (
+          <p className="text-sm text-muted-foreground">
+            {TARGET_ALLOCATION_COPY.totalNotFull(totalPercent)}
+          </p>
+        )}
+
+        <Button
+          type="button"
+          variant="outline"
+          className="self-start"
+          onClick={onAdd}
+        >
+          {TARGET_ALLOCATION_COPY.addButton}
+        </Button>
       </CardContent>
     </Card>
   );

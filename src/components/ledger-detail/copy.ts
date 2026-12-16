@@ -4,13 +4,26 @@ export const LEDGER_DETAIL_COPY = {
   addGoalButton: "+ Goal",
   breadcrumbParent: "Ledgers",
   goalsSectionTitle: "Goals in this ledger",
+  headerCashCap: (cap: string) => `Cash cap ${cap}`,
+  headerGoals: (count: number) =>
+    `${String(count)} active ${count === 1 ? "goal" : "goals"}`,
   headerNoCashCap: "No cash cap",
-  headerSummary: (cap: string, count: number) =>
-    `${cap} · ${String(count)} active ${count === 1 ? "goal" : "goals"}`,
+  headerSummary: (cap: string, goals: string) => `${cap} · ${goals}`,
+  loadError: "Couldn't load this ledger. Refresh the page to try again.",
+  monthChange: (change: string) => `(${change})`,
+  monthChangeHint: "Change this month",
   monthDepositsLabel: "Deposits",
   monthExpensesLabel: "Expenses",
   monthNetLabel: "Net",
   monthSectionTitle: "This month",
+  nextStepsDepositButton: "Add a deposit",
+  nextStepsDescription:
+    "Add the money you have for it, record something you spent, or set a goal to save for.",
+  nextStepsExpenseButton: "Add an expense",
+  nextStepsGoalButton: "Add a goal",
+  nextStepsTitle: "This ledger is empty",
+  overspentNotice: (amount: string) =>
+    `Overspent by ${amount}. Deposits will cover this first.`,
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",

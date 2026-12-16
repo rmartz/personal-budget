@@ -16,6 +16,8 @@ const baseGoal = {
   name: "Emergency Fund",
   targetAmount: 10000,
   priority: 1,
+  kind: "single" as const,
+  purchases: [],
 };
 
 export const PartiallyFunded: Story = {
@@ -48,6 +50,8 @@ export const ReadyToPurchase: Story = {
       targetAmount: 1500,
       fundedAmount: 1500,
       priority: 2,
+      kind: "single" as const,
+      purchases: [],
     },
     ledgerName: "Tech Fund",
   },
@@ -62,7 +66,26 @@ export const UnfundedHighPriority: Story = {
       targetAmount: 5000,
       fundedAmount: 0,
       priority: 1,
+      kind: "single" as const,
+      purchases: [],
     },
     ledgerName: "Travel",
+  },
+};
+
+export const Closed: Story = {
+  args: {
+    goal: {
+      id: "goal-5",
+      ledgerId: "ledger-1",
+      name: "Concert tickets",
+      targetAmount: 150,
+      fundedAmount: 150,
+      priority: 1,
+      kind: "single" as const,
+      closedAt: "2026-02-20",
+      purchases: [{ id: "p1", amount: 150, date: "2026-02-20" }],
+    },
+    ledgerName: "Emergency Fund",
   },
 };

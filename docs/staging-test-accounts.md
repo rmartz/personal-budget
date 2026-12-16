@@ -1,31 +1,104 @@
 ---
 type: Guide
 title: Staging Test Accounts
-description: The seeded email/password test users in the staging Firebase project and how to (re-)seed them.
+description: The isolated per-address test users for local testing, and the seeded email/password test users in the staging Firebase project.
 resource: scripts/seed-staging.mjs
 tags: [staging, testing, firebase, seed, preview]
 ---
 
 # Staging Test Accounts
 
-`scripts/seed-staging.mjs` seeds a small set of email/password test users into the
-**staging** Firebase project, each with a distinct, recognizable data profile so
-preview/staging testing (and the account switcher, #321) exercises realistic
-states. It never touches production — see [Safety](#safety).
+The **staging** Firebase project has two kinds of test user:
 
-## Accounts
+- [Local test users](#local-test-users): one per `<name>.localhost` address, each
+  with its own data and no password. Use these to test the app locally.
+- [Seeded accounts](#seeded-accounts): three shared accounts with fixed profiles,
+  used by the MCP test harness.
 
-| Email                   | Profile                                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                       |
-| `active@staging.test`   | **Active user** — two ledgers (one cash-capped), transactions, two savings goals, two annuities, and reconciliation accounts + expenses. |
-| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                          |
+## Local test users
+
+Under `next dev`, every `http://<name>.localhost:<port>` address has its own
+staging test user. Browsers keep cookies and Firebase's saved sign-in separate per
+host, so several addresses stay signed in side by side without affecting each
+other.
+
+1. Start the dev server with the staging config in `.env.local`. Pull it with
+   `envctl config pull --env staging`: the default target has no Admin SDK
+   credentials, so the page would say the test user is not available.
+2. Open the page you want to test at an address nobody else is using, such as
+   `http://pr-700-review.localhost:3000/accounts`. The name is 1–63 lowercase
+   letters, digits and hyphens, and can't start or end with a hyphen.
+3. When you are signed out, any page except the sign-in, sign-up and password reset
+   pages opens the address's test user page. Click one:
+   - **Start with sample data** replaces the user's data with the `active` profile
+     below.
+   - **Start empty** clears the user's data.
+   - **Keep existing data** only signs in.
+
+   You land on the page you asked for.
+
+To reset later, or after signing out, open `/test-user` at the same address and
+choose again. A reset changes only that address's user.
+
+Good to know:
+
+- **Different PRs need different dev servers.** An address picks the user, not the
+  code. To test two PRs at once, run one dev server per PR, in its own worktree on
+  its own port (`pnpm dev -p 3021`).
+- **The port isn't part of the user.** `a.localhost:3000` and `a.localhost:3021`
+  are the same user, and share cookies. Choose a name that is yours, not only a
+  port.
+- **Test users stay in staging** until someone deletes them. Any `local-test:` user
+  is safe to delete.
+- **Plain `localhost` is unchanged** and keeps the normal sign-in page.
+- **The sample data has no saved month,** so `/investments` shows targets only
+  until you save one on `/reconcile`. A save with only some holding balances
+  entered counts, so saving a month with one holding left blank, or with every
+  balance at 0, reaches the partial and targets-only states of the current
+  allocation.
+- **Try each investment recommendation case by re-saving one month.** Once a
+  month is saved, `/reconcile` keeps its values, so edit only the holding
+  balances and "Already invested this month" and save again. With the sample
+  data's $600 ledger buys, holdings totalling $2,750 put investments ahead
+  (Balanced recommends nothing) and $1,500 puts them behind. Change the posture
+  on `/investments` and re-save to see each posture's explanation.
+- **Date a deposit a day or more after an expense** to see it applied after that
+  expense. Deposits are stored at UTC midnight and expenses at local midnight
+  (#659), so a deposit and an expense both dated "today" can replay deposit first.
+  This matters when checking an overspent ledger's repayment.
+
+The user is a real staging account with the uid `local-test:<name>`, so database
+rules apply as usual. The server signs it in with a custom token from
+`POST /api/test-user`, which refuses unless the app runs under `next dev`, the host
+is `<name>.localhost`, the server's and browser's Firebase config both name the
+staging project, and the request comes from the same origin. The endpoint and page
+are `route.dev.ts` and `page.dev.tsx` files, which `next.config.ts` routes only
+under `next dev`, so a production build doesn't contain them.
+
+`next dev` also listens on the local network, where a caller can fake the host and
+origin. All that gains them is a `local-test:` user in staging. To close it off,
+run `pnpm dev -H 127.0.0.1`.
+
+## Seeded accounts
+
+`scripts/seed-staging.mjs` seeds a small set of email/password test users, each
+with a distinct, recognizable data profile. It never touches production — see
+[Safety](#safety). The profiles live in
+[`src/server/test-user/staging-profiles.ts`](../src/server/test-user/staging-profiles.ts),
+which the local test users share.
+
+| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
+| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                                                                                                                                                                                                                                             |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin
 SDK — see [Testing the MCP server](mcp-server-testing.md)), so these accounts need
 **no shared password**. `STAGING_TEST_PASSWORD` is optional — set it only if you want
-to sign in as a test user by password (e.g. manual UI UAT); otherwise the seed assigns
+to sign in by password on the deployed staging site (locally, use a
+[local test user](#local-test-users)); otherwise the seed assigns
 each account a random throwaway that nobody reads.
 
 ## Running the seed
@@ -57,7 +130,9 @@ its `/users/{uid}` subtree is written with a single `set()`.
 Re-running is safe: profiles use deterministic child keys and each user's subtree
 is written with one `set()`, so a re-run upserts the same nodes rather than
 duplicating — and resets the account to its known profile (any manual edits made
-while testing are overwritten).
+while testing are overwritten). The one moving part is the active user's
+current-month deposit, dated in whichever month the seed runs so the Investments
+page has this month's activity to show.
 
 ## Safety
 

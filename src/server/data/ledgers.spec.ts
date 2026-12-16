@@ -12,6 +12,7 @@ import {
   deleteLedger,
   getLedger,
   getLedgerBalance,
+  type LedgerSummary,
   listLedgers,
   updateLedger,
 } from "./ledgers";
@@ -38,39 +39,128 @@ afterEach(() => {
 });
 
 describe("listLedgers", () => {
+  const ledgersGet = vi.fn();
+  const transactionsGet = vi.fn();
+
+  beforeEach(() => {
+    ledgersGet.mockResolvedValue({ exists: () => false });
+    transactionsGet.mockResolvedValue({ exists: () => false });
+    child.mockImplementation((path: string) =>
+      path === "budgetLedgers" ? { get: ledgersGet } : refObject,
+    );
+    ref.mockImplementation((path: string) =>
+      path.endsWith("/budgetLedgerTransactions")
+        ? { get: transactionsGet }
+        : refObject,
+    );
+  });
+
+  function storeLedgers(data: Record<string, unknown>) {
+    ledgersGet.mockResolvedValue({ exists: () => true, val: () => data });
+  }
+
   it("scopes the query to the caller's user subtree", async () => {
-    get.mockResolvedValue({ exists: () => false });
     await listLedgers("uid-1");
     expect(ref).toHaveBeenCalledWith("users/uid-1");
     expect(child).toHaveBeenCalledWith("budgetLedgers");
   });
 
   it("returns an empty array when the user has no ledgers", async () => {
-    get.mockResolvedValue({ exists: () => false });
     expect(await listLedgers("uid-1")).toEqual([]);
   });
 
   it("maps stored ledgers to domain ledgers", async () => {
-    get.mockResolvedValue({
-      exists: () => true,
-      val: () => ({ "ledger-a": { name: "Groceries", cashCap: 300 } }),
-    });
-    expect(await listLedgers("uid-1")).toEqual([
-      { id: "ledger-a", name: "Groceries", cashCap: 300 },
+    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
+    const [ledger] = await listLedgers("uid-1");
+    expect([ledger?.id, ledger?.name, ledger?.cashCap]).toEqual([
+      "ledger-a",
+      "Groceries",
+      300,
     ]);
   });
 
   it("skips malformed records without failing the entire list", async () => {
-    get.mockResolvedValue({
+    storeLedgers({
+      "ledger-good": { name: "Groceries", cashCap: 300 },
+      "ledger-bad": { invalid: true },
+    });
+    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
+      "ledger-good",
+    ]);
+  });
+
+  function storeTransactions(data: Record<string, Record<string, unknown>>) {
+    transactionsGet.mockResolvedValue({ exists: () => true, val: () => data });
+  }
+
+  function balances(ledger: LedgerSummary | undefined) {
+    return [ledger?.cashBalance, ledger?.investmentBalance];
+  }
+
+  const deposit = (amount: number) => ({
+    type: BudgetLedgerTransactionType.Deposit,
+    date: "2026-12-01T00:00:00.000Z",
+    amount,
+    description: "Paycheck",
+  });
+
+  it("overflows a capped ledger's deposits past the cap into investment", async () => {
+    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
+    storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
+    const [ledger] = await listLedgers("uid-1");
+    expect(balances(ledger)).toEqual([300, 200]);
+  });
+
+  it("keeps an uncapped ledger's deposits net of expenses in cash", async () => {
+    storeLedgers({ "ledger-b": { name: "Rent", cashCap: null } });
+    storeTransactions({
+      "ledger-b": {
+        "tx-a": deposit(800),
+        "tx-b": {
+          type: BudgetLedgerTransactionType.Expense,
+          date: "2026-12-02T00:00:00.000Z",
+          amount: 150,
+          description: "Plumber",
+        },
+      },
+    });
+    const [ledger] = await listLedgers("uid-1");
+    expect(balances(ledger)).toEqual([650, 0]);
+  });
+
+  it("gives each ledger only its own transactions' balance", async () => {
+    storeLedgers({
+      "ledger-a": { name: "Groceries", cashCap: null },
+      "ledger-b": { name: "Rent", cashCap: null },
+    });
+    storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
+    const result = await listLedgers("uid-1");
+    expect(result.map(balances)).toEqual([
+      [500, 0],
+      [0, 0],
+    ]);
+  });
+
+  it("attaches each ledger's latest transaction as lastActivity", async () => {
+    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
+    transactionsGet.mockResolvedValue({
       exists: () => true,
       val: () => ({
-        "ledger-good": { name: "Groceries", cashCap: 300 },
-        "ledger-bad": { invalid: true },
+        "ledger-a": {
+          "tx-a": {
+            type: BudgetLedgerTransactionType.Expense,
+            date: "2026-12-03T00:00:00.000Z",
+            amount: 42,
+            description: "Groceries",
+          },
+        },
       }),
     });
-    expect(await listLedgers("uid-1")).toEqual([
-      { id: "ledger-good", name: "Groceries", cashCap: 300 },
-    ]);
+    const [ledger] = await listLedgers("uid-1");
+    expect(ledger?.lastActivity).toEqual({
+      date: new Date("2026-12-03T00:00:00.000Z"),
+      amount: -42,
+    });
   });
 });
 

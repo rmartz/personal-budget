@@ -18,6 +18,8 @@ function makeGoal(
     targetAmount: 1000,
     fundedAmount: 0,
     priority: 1,
+    kind: "single",
+    purchases: [],
     ...overrides,
   };
 }
@@ -38,7 +40,7 @@ describe("GoalSiblingProjections — structure", () => {
           monthlyAllocation={500}
           purchasedGoal={purchasedGoal}
           referenceDate={referenceDate}
-          siblingGoals={[]}
+          siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
         />,
       );
       expect(
@@ -54,7 +56,7 @@ describe("GoalSiblingProjections — structure", () => {
           monthlyAllocation={500}
           purchasedGoal={purchasedGoal}
           referenceDate={referenceDate}
-          siblingGoals={[]}
+          siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
         />,
       );
       expect(
@@ -218,8 +220,8 @@ describe("GoalSiblingProjections — table", () => {
     });
   });
 
-  describe("hides the table when there are no sibling goals", () => {
-    it("does not render column headers when siblingGoals is empty", () => {
+  describe("hides the card when there are no sibling goals", () => {
+    it("renders nothing when siblingGoals is empty", () => {
       render(
         <GoalSiblingProjections
           monthlyAllocation={500}
@@ -229,7 +231,7 @@ describe("GoalSiblingProjections — table", () => {
         />,
       );
       expect(
-        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.columnGoal),
+        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
       ).toBeNull();
     });
   });
@@ -258,7 +260,7 @@ describe("GoalSiblingProjections — table", () => {
       expect(screen.getByText("Still Saving")).toBeDefined();
     });
 
-    it("hides the table entirely when all sibling goals are fully funded", () => {
+    it("hides the whole card when all sibling goals are fully funded", () => {
       render(
         <GoalSiblingProjections
           monthlyAllocation={500}
@@ -274,10 +276,32 @@ describe("GoalSiblingProjections — table", () => {
           ]}
         />,
       );
-      // No unfunded siblings — table headers should be hidden
       expect(
-        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.columnGoal),
+        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
       ).toBeNull();
+    });
+  });
+
+  describe("omits sibling goals that purchases have paid for", () => {
+    it("does not render a row for a sibling whose purchases reached its target", () => {
+      render(
+        <GoalSiblingProjections
+          monthlyAllocation={500}
+          purchasedGoal={purchasedGoal}
+          referenceDate={referenceDate}
+          siblingGoals={[
+            makeGoal({
+              id: "g2",
+              name: "Paid Off",
+              targetAmount: 600,
+              fundedAmount: 0,
+              purchases: [{ id: "p1", amount: 600, date: "2025-05-01" }],
+            }),
+            makeGoal({ id: "g3", name: "Still Saving", priority: 2 }),
+          ]}
+        />,
+      );
+      expect(screen.queryByText("Paid Off")).toBeNull();
     });
   });
 });

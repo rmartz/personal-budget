@@ -25,6 +25,7 @@ const meta: Meta<typeof LedgerListItemView> = {
   ],
   args: {
     ledger: sampleLedger,
+    showSplit: true,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onEdit: async () => {},
     deleteDialogOpen: false,
@@ -51,6 +52,13 @@ export const WithNoCashCap: Story = {
   },
 };
 
+export const WithoutSplit: Story = {
+  args: {
+    ledger: { ...sampleLedger, cashCap: undefined, investmentBalance: 0 },
+    showSplit: false,
+  },
+};
+
 export const WithNoGoals: Story = {
   args: {
     ledger: {
@@ -60,8 +68,32 @@ export const WithNoGoals: Story = {
   },
 };
 
+export const WithActivity: Story = {
+  args: {
+    ledger: {
+      ...sampleLedger,
+      lastActivity: { date: new Date(2026, 11, 3), amount: -42.17 },
+    },
+  },
+};
+
+export const WithNoActivity: Story = {
+  args: {
+    ledger: {
+      ...sampleLedger,
+      lastActivity: undefined,
+    },
+  },
+};
+
 export const DeleteDialogOpen: Story = {
   args: {
     deleteDialogOpen: true,
+  },
+};
+
+export const Overspent: Story = {
+  args: {
+    ledger: { ...sampleLedger, cashBalance: -42.5, investmentBalance: 0 },
   },
 };

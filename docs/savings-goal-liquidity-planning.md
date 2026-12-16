@@ -59,7 +59,7 @@ Goal = a bucket of draws + an optional undated residual ("optimistic headroom")
 
 - The liquidity schedule is the **union of all draws** across all goals — airfare (paid in March), hotel (financed over 6 months), activities (May) each contribute their own dated/amortized cash demand, with no special-casing.
 - A goal-level date is the degenerate case (a goal with one draw). Model the general list-of-draws **at the data layer now** and expose only single-purchase input in the v1 UI — retrofitting a schedule onto a scalar later is the painful path; starting with a length-1 list is free.
-- `targetAmount` becomes derived (Σ draws + buffer); `fundedAmount` stays the scalar saved-so-far. A draw is a **planned outflow** — when paid, it draws down funding and the remaining schedule re-plans.
+- `targetAmount` becomes derived (Σ draws + buffer); `fundedAmount` stays the scalar saved-so-far. A draw is a **planned outflow** — when paid, it draws down funding and the remaining schedule re-plans. The paid side exists today (#742): each goal stores its `purchases` (amount, date, linked ledger expense), and a paid purchase draws down the goal's _still-funded_ figure, derived as `max(fundedAmount, spent) - spent` from a `fundedAmount` that keeps counting spent money (see [`database-schema.md`](database-schema.md)). Dated future draws add to the same list.
 
 ### Liquidation policy → cash-demand schedule
 
@@ -103,7 +103,7 @@ Recommendations favor **stability and few long-term transactions**. The app shou
 - **Deadband / hysteresis.** The target moves only when drift exceeds a band or a date materially approaches, so month-to-month noise never generates a recommendation.
 - **Minimum-transaction reconciliation.** "Fewest / smallest moves that reach the banded target, closest to the current allocation" is an explicit objective, not merely _a_ solution.
 - **Cadence & lumpiness.** Batch recommendations; suggest reviewing on a slow cadence rather than continuously.
-- **Selling is demoted** to a surfaced, user-timed option — never an automatic recommendation.
+- **Selling for a goal is demoted** to a surfaced, user-timed option — never an automatic recommendation. This covers savings goals only: monthly reconciliation can recommend a sale under the user's posture.
 
 The glide shape is a reasonable default (this is rough planning): stay maximally invested until a de-risking window, then glide to cash, assuming investments are safe over a reasonably long horizon. The window length can scale with volatility once the return model exists.
 
@@ -137,7 +137,7 @@ The "stay invested and sell on my own clock" case needs no special handling: it 
 
 Projections need a **blended projected investment return**, derived from **per-holding expected return × target allocation** (e.g. 80% S&P at 10% + 20% bonds at 3%). Keep it simple and transparent for rough planning — blended mean, optionally a modest "safe" haircut, all user-tunable; no Monte Carlo. It drives two things: funding-pace projections, and the glide's de-risk window.
 
-**Status of the dependency:** target allocation is stubbed (`src/hooks/use-target-allocation.ts` → epic #11, Investment Target Allocation; `src/lib/firebase/schema/investments.ts` models `targetPercent` / `Posture`). **Per-holding expected return does not exist yet** and must be added. This is the first sub-issue and sequences before the planning layer.
+**Status of the dependency:** target allocation is live: `src/lib/firebase/schema/investments.ts` models `targetPercent` / `Posture`, and the Investments page gets its ledger totals from `computeInvestmentsSummary` (`src/lib/reconciliation/investments-summary.ts`) and its recommendation from the month saved on `/reconcile`. **Per-holding expected return does not exist yet** and must be added. This is the first sub-issue and sequences before the planning layer.
 
 ## Task decomposition
 

@@ -3,6 +3,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  firebaseToInvestmentAccount,
+  Posture,
+} from "@/lib/firebase/schema/investments";
+
 // The seed script is plain JS run as a subprocess (matching the repo's other
 // script specs). Its pure output is inspected via the `--dump-profiles` flag,
 // and its production guard is exercised by running it with different env.
@@ -50,6 +55,8 @@ interface ReconciliationAccount {
   targetFloat: number;
 }
 interface ReconciliationExpense {
+  cardId?: string;
+  isFixed?: boolean;
   type: string;
   typicalAmount: number;
 }
@@ -59,7 +66,10 @@ interface ProfileSubtree {
   budgetLedgerSavingsGoals?: Record<string, Record<string, Goal>>;
   annuities?: Record<string, Annuity>;
   reconciliationAccounts?: Record<string, ReconciliationAccount>;
+  creditCards?: Record<string, { name: string }>;
   reconciliationExpenses?: Record<string, ReconciliationExpense>;
+  investmentAccounts?: Record<string, unknown>;
+  settings?: { reconciliationPosture?: string };
 }
 type Profiles = Record<"new" | "active" | "edge", ProfileSubtree>;
 
@@ -160,11 +170,62 @@ describe("seed-staging — data matches the Firebase schema", () => {
       for (const expense of Object.values(
         profile.reconciliationExpenses ?? {},
       )) {
-        expect(["statement-balance", "running-balance"]).toContain(
-          expense.type,
-        );
+        expect([
+          "statement-balance",
+          "running-balance",
+          "not-set-aside",
+        ]).toContain(expense.type);
       }
     }
+  });
+
+  it("seeds the active account with an expense of each type", () => {
+    const types = Object.values(
+      dumpProfiles().active.reconciliationExpenses ?? {},
+    ).map((expense) => expense.type);
+    expect(new Set(types)).toEqual(
+      new Set(["not-set-aside", "running-balance", "statement-balance"]),
+    );
+  });
+
+  it("charges a seeded expense to a seeded credit card", () => {
+    const { creditCards, reconciliationExpenses } = dumpProfiles().active;
+    const cardIds = Object.values(reconciliationExpenses ?? {}).flatMap(
+      (expense) => expense.cardId ?? [],
+    );
+    expect(cardIds.map((id) => creditCards?.[id]?.name)).toEqual([
+      "Chase Visa",
+    ]);
+  });
+
+  it("seeds one expense that is the same every month", () => {
+    const expenses = Object.values(
+      dumpProfiles().active.reconciliationExpenses ?? {},
+    );
+    expect(expenses.filter(({ isFixed }) => isFixed === true)).toHaveLength(1);
+  });
+
+  it("seeds the active account's investment accounts per schema", () => {
+    const accounts = dumpProfiles().active.investmentAccounts ?? {};
+    const parsed = Object.entries(accounts).map(([id, entry]) =>
+      firebaseToInvestmentAccount(id, entry),
+    );
+    expect(parsed.length).toBeGreaterThan(0);
+  });
+
+  it("dates a deposit in the current local month for the Investments page", () => {
+    const now = new Date();
+    const month = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const dates = Object.values(
+      dumpProfiles().active.budgetLedgerTransactions ?? {},
+    ).flatMap((byTx) => Object.values(byTx).map((tx) => tx.date));
+    expect(dates.some((date) => date.startsWith(month))).toBe(true);
+  });
+
+  it("seeds the active account's posture as a known value", () => {
+    expect(Object.values(Posture)).toContain(
+      dumpProfiles().active.settings?.reconciliationPosture,
+    );
   });
 
   it("is deterministic so re-running upserts identical nodes (no duplicates)", () => {

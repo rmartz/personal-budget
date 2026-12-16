@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
-import { EditExpenseDialogView } from "./EditExpenseDialog";
+import { EditExpenseDialogView } from "./EditExpenseDialogView";
 
 const meta: Meta<typeof EditExpenseDialogView> = {
   component: EditExpenseDialogView,
@@ -13,29 +13,44 @@ export default meta;
 type Story = StoryObj<typeof EditExpenseDialogView>;
 
 const baseProps = {
+  cardId: undefined,
+  cards: [{ id: "visa", name: "Visa" }],
+  expense: undefined,
+  onCardIdChange: () => undefined,
+  isFixed: false,
   isSubmitting: false,
+  onIsFixedChange: () => undefined,
   name: "Electric bill",
   nameError: undefined,
   onNameChange: () => undefined,
   onOpenChange: () => undefined,
   onSubmit: () => undefined,
-  onTypeChange: () => undefined,
   onTypicalAmountChange: () => undefined,
   open: true,
   submitError: undefined,
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: "120",
   typicalAmountError: undefined,
 };
 
-export const StatementType: Story = {
-  args: baseProps,
+export const NotCharged: Story = { args: baseProps };
+
+export const SameEveryMonth: Story = {
+  args: { ...baseProps, isFixed: true, name: "Rent", typicalAmount: "1800" },
 };
 
-export const RunningBalanceType: Story = {
+export const ChargedToCard: Story = {
+  args: { ...baseProps, cardId: "visa" },
+};
+
+export const ReplacesOlderSetting: Story = {
   args: {
     ...baseProps,
-    type: ReconciliationExpenseType.RunningBalance,
+    expense: {
+      id: "e1",
+      name: "Electric bill",
+      type: ReconciliationExpenseType.RunningBalance,
+      typicalAmount: 120,
+    },
   },
 };
 

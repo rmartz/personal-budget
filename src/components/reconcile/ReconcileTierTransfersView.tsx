@@ -1,19 +1,28 @@
 "use client";
 
+import { currencyFormatter } from "@/lib/formatters";
 import type { TierTransfer } from "@/lib/reconciliation/tier-transfers";
 
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "./ReconcileTierTransfersView.copy";
 
 export interface ReconcileTierTransfersViewProps {
+  /** There isn't enough cash to reach every target. */
+  hasGap?: boolean;
+  /** The recommended trade, which Long-term cash settles. */
+  trade?: "buy" | "none" | "sell";
   transfers: TierTransfer[];
 }
 
 export function ReconcileTierTransfersView({
+  hasGap = false,
+  trade = "none",
   transfers,
 }: ReconcileTierTransfersViewProps) {
   return transfers.length === 0 ? (
     <p className="text-sm text-muted-foreground">
-      {RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState}
+      {hasGap
+        ? RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove[trade]
+        : RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState[trade]}
     </p>
   ) : (
     <ul className="space-y-2">
@@ -32,7 +41,7 @@ export function ReconcileTierTransfersView({
               {toLabel}
             </span>
             <span className="font-medium tabular-nums">
-              ${transfer.amount.toLocaleString()}
+              {currencyFormatter.format(transfer.amount)}
             </span>
           </li>
         );
