@@ -12,7 +12,7 @@ vi.mock("@/lib/firebase/client", () => ({
 
 import { ref, runTransaction } from "firebase/database";
 
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
+import type { StoredUserData } from "@/lib/user-data";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 type Updater = (current: StoredUserData | null) => unknown;
@@ -53,10 +53,16 @@ describe("runUserDataTransaction", () => {
     });
   });
 
-  it("hands a null back without calling update", async () => {
+  it("hands a null back", async () => {
+    await runUserDataTransaction("uid-1", () => WRITTEN);
+    expect(updater()(null)).toBeNull();
+  });
+
+  it("never gives update a null", async () => {
     const update = vi.fn(() => WRITTEN);
     await runUserDataTransaction("uid-1", update);
-    expect([updater()(null), update.mock.calls.length]).toEqual([null, 0]);
+    updater()(null);
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("stores what update returns for the stored data", async () => {
