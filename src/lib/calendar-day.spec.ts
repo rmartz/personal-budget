@@ -5,6 +5,7 @@ import {
   calendarDayMonthIndex,
   calendarDayOf,
   calendarDaySchema,
+  dayAfter,
   formatCalendarDay,
   isCalendarDay,
   todayCalendarDay,
@@ -78,5 +79,19 @@ describe("in a timezone behind UTC", () => {
 
   it("formatCalendarDay shows the same day", () => {
     expect(formatCalendarDay("2026-12-03")).toBe("Dec 3, 2026");
+  });
+});
+
+describe("dayAfter", () => {
+  it("gives the next day within a month", () => {
+    expect(dayAfter("2026-05-04")).toBe("2026-05-05");
+  });
+
+  it("rolls over the end of a month", () => {
+    expect(dayAfter("2026-02-28")).toBe("2026-03-01");
+  });
+
+  it("rolls over the end of a year", () => {
+    expect(dayAfter("2026-12-31")).toBe("2027-01-01");
   });
 });

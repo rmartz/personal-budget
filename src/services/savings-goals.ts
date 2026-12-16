@@ -16,7 +16,7 @@ import {
   firebaseToBudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { withSettingsRecorded } from "@/lib/goal-settings";
+import { closeUpDay, withSettingsRecorded } from "@/lib/goal-settings";
 
 function db() {
   return getDatabase(getClientApp());
@@ -127,7 +127,8 @@ function overStoredGoal(
  * the ledger as stored and returns them all as they should be, or `undefined`
  * to leave them untouched. A changed target or priority applies from today
  * on: the settings it replaces are kept for the days before
- * (`withSettingsRecorded`). A stored goal the app cannot read is left as it
+ * (`withSettingsRecorded`). When a goal closes today, the other goals'
+ * priorities close up from tomorrow instead (`closeUpDay`). A stored goal the app cannot read is left as it
  * is, and never given to `change`, unless it is `removedId`.
  *
  * @returns Whether a change was saved: false when `change` declined, or when
@@ -163,6 +164,19 @@ export async function changeLedgerGoals(
       if (next === undefined) return undefined;
       const before = new Map(goals.map((goal) => [goal.id, goal]));
       const today = todayCalendarDay();
+      const closingToday = new Set(
+        next
+          .filter(
+            (goal) =>
+              goal.closedAt === today &&
+              before.get(goal.id)?.closedAt === undefined,
+          )
+          .map((goal) => goal.id),
+      );
+      const settingsDay = (goal: BudgetLedgerSavingsGoal) =>
+        closingToday.size > 0 && !closingToday.has(goal.id)
+          ? closeUpDay(today)
+          : today;
       return {
         ...unreadable,
         ...Object.fromEntries(
@@ -170,7 +184,11 @@ export async function changeLedgerGoals(
             goal.id,
             overStoredGoal(
               stored[goal.id],
-              withSettingsRecorded(before.get(goal.id), goal, today),
+              withSettingsRecorded(
+                before.get(goal.id),
+                goal,
+                settingsDay(goal),
+              ),
             ),
           ]),
         ),

@@ -106,9 +106,9 @@ describe("moveGoal", () => {
     expect(moved()["to"]?.["bike"]?.priorSettings).toBeUndefined();
   });
 
-  it("gives the goals left behind their new priorities from the day it moved", () => {
+  it("gives the goals left behind their new priorities from the day after it moved", () => {
     expect(moved()["from"]?.["tent"]?.priorSettings).toEqual({
-      "2026-05-04": { priority: 3, targetAmount: 1000 },
+      "2026-05-05": { priority: 3, targetAmount: 1000 },
     });
   });
 

@@ -4,6 +4,7 @@ import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goal
 import {
   canSwitchGoalKind,
   closeGoalAmong,
+  purchaseClosingDay,
   reopenGoalAmong,
 } from "@/lib/goal-closing";
 
@@ -152,5 +153,66 @@ describe("canSwitchGoalKind", () => {
 
   it("lets a goal without purchases become single-purchase", () => {
     expect(canSwitchGoalKind(makeGoal(), "single")).toBe(true);
+  });
+});
+
+describe("purchaseClosingDay", () => {
+  const bought = {
+    kind: "single" as const,
+    closedAt: "2026-03-09",
+    purchases: { p1: { amount: 400, date: "2026-03-09" } },
+  };
+
+  it("follows the purchase to its new day", () => {
+    expect(purchaseClosingDay(bought, "p1", "2026-03-12")).toBe("2026-03-12");
+  });
+
+  it("never moves the closing day before the goal was created", () => {
+    expect(
+      purchaseClosingDay(
+        { ...bought, createdAt: "2026-03-01" },
+        "p1",
+        "2026-02-01",
+      ),
+    ).toBe("2026-03-01");
+  });
+
+  it("never moves the closing day before the goal last reopened", () => {
+    expect(
+      purchaseClosingDay(
+        {
+          ...bought,
+          closedPeriods: {
+            "2026-02-01": { closedAt: "2026-02-01", reopenedAt: "2026-03-01" },
+          },
+        },
+        "p1",
+        "2026-02-15",
+      ),
+    ).toBe("2026-03-01");
+  });
+
+  it("follows a backdated purchase that closed the goal on its creation day", () => {
+    expect(
+      purchaseClosingDay(
+        {
+          ...bought,
+          createdAt: "2026-03-09",
+          purchases: { p1: { amount: 400, date: "2026-03-01" } },
+        },
+        "p1",
+        "2026-03-12",
+      ),
+    ).toBe("2026-03-12");
+  });
+
+  it("leaves a goal closed by hand on another day", () => {
+    expect(
+      purchaseClosingDay(
+        { ...bought, closedAt: "2026-03-20" },
+        "p1",
+        "2026-03-12",
+      ),
+    ).toBeUndefined();
   });
 });

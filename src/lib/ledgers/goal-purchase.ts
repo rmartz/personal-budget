@@ -8,7 +8,10 @@ import {
  * goals: an expense that names its goal in `goalId`. Goal funding's deposit
  * rate leaves these out, so fulfilling goals does not drag the projected rate
  * toward zero; balances still count them. A deposit is never one, even with a
- * `goalId` (see `isGoalTransferIn`).
+ * `goalId` (see `isGoalTransferIn`). A moved goal's transfer out
+ * (`isGoalTransfer`) matches too: it spends the funding of the record the goal
+ * left behind, the way a purchase would, so count it apart from purchases
+ * wherever the two must differ.
  */
 export function isGoalPurchase(tx: BudgetLedgerTransaction): boolean {
   return (

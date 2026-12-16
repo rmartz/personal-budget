@@ -1,6 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerSavingsGoal,
+  type FirebaseBudgetLedgerSavingsGoal,
   isGoalOpen,
   type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
@@ -34,11 +35,9 @@ export function closeGoalAmong(
 ): BudgetLedgerSavingsGoal[] | undefined {
   const goal = goals.find((g) => g.id === goalId);
   if (goal === undefined || !isGoalOpen(goal)) return undefined;
-  const closingDay = [
+  const closingDay = closingDayFrom(
     goal.createdAt,
-    ...goal.closedPeriods.map((period) => period.reopenedAt),
-  ].reduce<CalendarDay>(
-    (latest, day) => (day !== undefined && day > latest ? day : latest),
+    goal.closedPeriods,
     closedAt,
   );
 
@@ -91,4 +90,47 @@ export function canSwitchGoalKind(
   kind: SavingsGoalKind,
 ): boolean {
   return kind === "multi" || goal.purchases.length === 0;
+}
+
+/**
+ * `day`, or the day the goal was created or last reopened if later: closing
+ * never reaches back past the time the goal was last open.
+ */
+function closingDayFrom(
+  createdAt: CalendarDay | undefined,
+  closedPeriods: Iterable<{ reopenedAt: CalendarDay }>,
+  day: CalendarDay,
+): CalendarDay {
+  return [
+    createdAt,
+    ...[...closedPeriods].map((p) => p.reopenedAt),
+  ].reduce<CalendarDay>(
+    (latest, candidate) =>
+      candidate !== undefined && candidate > latest ? candidate : latest,
+    day,
+  );
+}
+
+/**
+ * The day a goal that closed when `purchaseId` was recorded should now close,
+ * following that purchase to `newDate`: a single-purchase goal closed on the
+ * day of this, its latest, purchase (no earlier than it was created or last
+ * reopened, `closingDayFrom`). `undefined` for a goal closed by hand, or on
+ * another purchase, which keeps its closing day.
+ */
+export function purchaseClosingDay(
+  goal: Partial<FirebaseBudgetLedgerSavingsGoal>,
+  purchaseId: string,
+  newDate: CalendarDay,
+): CalendarDay | undefined {
+  const purchase = goal.purchases?.[purchaseId];
+  if (goal.kind !== "single" || purchase === undefined) return undefined;
+  const periods = Object.values(goal.closedPeriods ?? {});
+  const isLatest = Object.entries(goal.purchases ?? {}).every(
+    ([id, other]) => id === purchaseId || other.date < purchase.date,
+  );
+  return isLatest &&
+    goal.closedAt === closingDayFrom(goal.createdAt, periods, purchase.date)
+    ? closingDayFrom(goal.createdAt, periods, newDate)
+    : undefined;
 }

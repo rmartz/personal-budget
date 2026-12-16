@@ -40,6 +40,17 @@ export function calendarDayOf(date: Date): CalendarDay {
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
 }
 
+/** The calendar day after `day`. */
+export function dayAfter(day: CalendarDay): CalendarDay {
+  const [year, month, date] = day.split("-").map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const next = new Date(Date.UTC(year, month - 1, date + 1));
+  return `${pad(next.getUTCFullYear(), 4)}-${pad(next.getUTCMonth() + 1, 2)}-${pad(next.getUTCDate(), 2)}`;
+}
+
 /** Today in the local timezone. */
 export function todayCalendarDay(): CalendarDay {
   return calendarDayOf(new Date());

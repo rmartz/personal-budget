@@ -139,3 +139,36 @@ describe("computeLedgerGoalFunding — a goal that moved through the ledger", ()
     expect(funded).toEqual({ roof: 0, "bike-here": 300, bike: 300 });
   });
 });
+
+describe("computeLedgerGoalFunding — the day a goal leaves", () => {
+  it("splits that day's deposits as they were split before it left", () => {
+    // Bike moved out on 05-04 with the 300 it held; Tent's priority closes up
+    // from 05-05 (`closeUpDay`).
+    const { funded } = computeLedgerGoalFunding(
+      [
+        makeGoal({ id: "car", priority: 1, targetAmount: 5000 }),
+        makeGoal({
+          id: "bike-old",
+          priority: 2,
+          targetAmount: 5000,
+          closedAt: "2026-05-04",
+          deletedAt: "2026-05-04",
+        }),
+        makeGoal({
+          id: "tent",
+          priority: 2,
+          targetAmount: 5000,
+          priorSettings: { "2026-05-05": { priority: 3, targetAmount: 5000 } },
+        }),
+      ],
+      [
+        makeDeposit("2026-05-04", 1100),
+        {
+          ...makeGoalPurchase("bike-old", "2026-05-04", 300),
+          transferId: "bike-old",
+        },
+      ],
+    );
+    expect(funded).toEqual({ car: 600, "bike-old": 300, tent: 200 });
+  });
+});

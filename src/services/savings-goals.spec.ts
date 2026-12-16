@@ -24,7 +24,7 @@ import {
   set,
 } from "firebase/database";
 
-import { todayCalendarDay } from "@/lib/calendar-day";
+import { dayAfter, todayCalendarDay } from "@/lib/calendar-day";
 import {
   changeLedgerGoals,
   createSavingsGoal,
@@ -283,5 +283,12 @@ describe("deleteSavingsGoalAndReorder", () => {
   it("closes up the open goals' priorities", async () => {
     const updater = await deleteTrip();
     expect(updater(stored)?.["buffer"]?.["priority"]).toBe(1);
+  });
+
+  it("closes up the open goals' priorities from tomorrow", async () => {
+    const updater = await deleteTrip();
+    expect(updater(stored)?.["buffer"]?.["priorSettings"]).toEqual({
+      [dayAfter(todayCalendarDay())]: { priority: 2, targetAmount: 900 },
+    });
   });
 });

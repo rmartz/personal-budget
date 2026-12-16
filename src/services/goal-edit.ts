@@ -5,6 +5,7 @@ import { getClientApp } from "@/lib/firebase/client";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { moveGoal, type StoredGoalsByLedger } from "@/lib/goal-move";
+import { computeGoalProgress } from "@/lib/goal-progress";
 import { GOAL_MOVE_COPY } from "@/services/goal-edit.copy";
 import { changeLedgerGoals } from "@/services/savings-goals";
 import { createTransaction, deleteTransaction } from "@/services/transactions";
@@ -117,8 +118,7 @@ async function transferFunding(
   data: EditSavingsGoalInput,
   { date, tombstoneId }: { date: CalendarDay; tombstoneId: string },
 ): Promise<{ id: string; ledgerId: string }[]> {
-  const spent = goal.purchases.reduce((sum, p) => sum + p.amount, 0);
-  const amount = Math.round((goal.fundedAmount - spent) * 100) / 100;
+  const amount = computeGoalProgress(goal).fundedAvailable;
   if (amount <= 0) return [];
   const out = await createTransaction(uid, goal.ledgerId, {
     type: BudgetLedgerTransactionType.Expense,

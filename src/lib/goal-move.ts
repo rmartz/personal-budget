@@ -4,7 +4,7 @@ import {
   firebaseToBudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { withSettingsRecorded } from "@/lib/goal-settings";
+import { closeUpDay, withSettingsRecorded } from "@/lib/goal-settings";
 
 /** Every ledger's goals, as stored: ledger id → goal id → goal. */
 export type StoredGoalsByLedger = Record<
@@ -101,7 +101,11 @@ export function moveGoal(
       ([id, g], index) =>
         [
           id,
-          withSettingsRecorded(g, { ...g, priority: index + 1 }, move.movedAt),
+          withSettingsRecorded(
+            g,
+            { ...g, priority: index + 1 },
+            closeUpDay(move.movedAt),
+          ),
         ] as const,
     );
   const toGoals = goals[move.toLedgerId] ?? {};

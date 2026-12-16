@@ -31,7 +31,7 @@ Let a savings goal carry an **expected purchase date** so the app can:
 
 The current model already supports this **without** tracking cash vs. investment per goal:
 
-- A savings goal is a scalar: `{ targetAmount, priority, ledgerId }` (see `src/lib/firebase/schema/savings-goals.ts`), with its `fundedAmount` derived by replaying its ledger (`computeLedgerGoalFunding`) rather than stored. There is **no per-goal cash/investment split**.
+- A savings goal is a scalar: `{ targetAmount, priority, ledgerId }` (see `src/lib/firebase/schema/savings-goals/`), with its `fundedAmount` derived by replaying its ledger (`computeLedgerGoalFunding`) rather than stored. There is **no per-goal cash/investment split**.
 - Cash vs. investment lives at the **account tier** level (`ReconciliationAccountTier`: `Investment` vs. the cash tiers `ShortTerm` / `LongTerm` / `Reserve`). The reconcile engine reconciles _aggregate_ holdings against the _sum_ of goal funding.
 
 So "liquidate goal A's investments" is not a sale of segregated assets — it is **reassigning which goal backs the pooled investments while steering fresh cash to the goal that needs liquidity**. No shares are sold as long as some other goal is patient enough to keep backing those investments. This gives a precise:
