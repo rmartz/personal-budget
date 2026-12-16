@@ -93,6 +93,45 @@ describe("useFundedSavingsGoal", () => {
       expect(result.current.goal?.fundedAmount).toBe(250);
     });
 
+    it("gives the goal's live record, in its new ledger", () => {
+      const { result } = renderMoved();
+      expect(result.current.goal?.ledgerId).toBe("ledger-2");
+    });
+
+    it("keeps the old figures while the new ledger's transactions load", () => {
+      const hook = renderMoved();
+      reads.ledger = {
+        savingsGoals: [{ ...moved, fundedAmount: 0 }],
+        inflows: [],
+        isLoading: true,
+        error: undefined,
+      };
+      hook.rerender();
+      expect(hook.result.current.goal?.fundedAmount).toBe(250);
+    });
+
+    it("stops holding the goal when asked for another one", () => {
+      reads.found = { goal, ...ready };
+      reads.ledger = {
+        savingsGoals: [{ ...goal, fundedAmount: 250 }],
+        inflows: [],
+        ...ready,
+      };
+      const hook = renderHook(
+        ({ goalId }) => useFundedSavingsGoal("uid-1", goalId),
+        { initialProps: { goalId: "goal-1" } },
+      );
+      reads.found = { goal: { ...moved, id: "goal-2" }, ...ready };
+      reads.ledger = {
+        savingsGoals: [],
+        inflows: [],
+        isLoading: true,
+        error: undefined,
+      };
+      hook.rerender({ goalId: "goal-2" });
+      expect(hook.result.current.goal).toBeUndefined();
+    });
+
     it("is loading", () => {
       const { result } = renderMoved();
       expect(result.current.isLoading).toBe(true);

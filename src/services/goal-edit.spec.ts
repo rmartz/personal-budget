@@ -168,4 +168,29 @@ describe("editSavingsGoal", () => {
       "no longer exists",
     );
   });
+
+  it("reports the goal gone when a later pass finds nothing stored", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply({
+        budgetLedgerSavingsGoals: {
+          from: {
+            bike: {
+              name: "Bike",
+              targetAmount: 800,
+              priority: 1,
+              purchases: { p1: { amount: 50, date: "2026-03-09" } },
+            },
+          },
+        },
+      });
+      apply(null);
+      return Promise.resolve({
+        committed: true,
+        snapshot: { exists: () => false },
+      } as never);
+    });
+    await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(
+      "no longer exists",
+    );
+  });
 });

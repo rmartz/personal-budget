@@ -69,10 +69,15 @@ export async function editSavingsGoal(
     failure = moved.ok ? undefined : moved.reason;
     return moved.ok ? moved.data : undefined;
   });
+  // A final pass that found nothing stored leaves `failure` from an earlier
+  // pass: the user's data is gone, whatever that pass decided.
+  if (result.committed && !result.snapshot.exists()) {
+    throw new Error(`Savings goal ${goal.id} no longer exists`);
+  }
   if (failure === "has-purchases") {
     throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
   }
-  if (!result.committed || failure === "missing" || !result.snapshot.exists()) {
+  if (!result.committed || failure === "missing") {
     throw new Error(`Savings goal ${goal.id} no longer exists`);
   }
 }
