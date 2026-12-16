@@ -16,8 +16,15 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
     `${declare} const months = d.getFullYear() + d.getMonth();`,
     // `.toString()` on something other than a date part.
     `${declare} const t = d.getTime().toString();`,
-    // A difference of two parts is a duration, not a date.
+    // Durations and indexes are not date fields.
     `${declare} declare const start: Date; const label = \`\${d.getFullYear() - start.getFullYear()} years\`;`,
+    `${declare} declare const startYear: number; const label = \`\${d.getFullYear() - startYear} years\`;`,
+    `${declare} const label = \`\${d.getHours() * 60 + d.getMinutes()} min\`;`,
+    `${declare} declare const start: Date; const months = (d.getFullYear() - start.getFullYear()) * 12 + d.getMonth() - start.getMonth(); const label = \`\${months} months\`;`,
+    // A variable assigned again is not followed.
+    `${declare} let m = d.getMonth(); m = 3; const label = \`\${m}\`;`,
+    // `new Date` from a number or another date is not parsing.
+    `${declare} const a = new Date(1000); const b = new Date(d);`,
     // A comparison of a part is a boolean, not a date.
     `${declare} const flag = \`\${d.getMonth() === 0}\`;`,
     // A part kept in a `const` that never reaches a string.
@@ -153,6 +160,54 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
     {
       code: `${declare} let t = ""; t += d;`,
       errors: [{ messageId: "coerce" }],
+    },
+    {
+      // An optional receiver, a non-null assertion and a cast.
+      code: "declare const od: Date | undefined; const a = `${od?.getMonth()}`; const b = String(od?.getFullYear());",
+      errors: [{ messageId: "parts" }, { messageId: "parts" }],
+    },
+    {
+      code: `${declare} const a = \`\${d.getMonth()!}\`; const b = \`\${d.getMonth() as number}\`;`,
+      errors: [{ messageId: "parts" }, { messageId: "parts" }],
+    },
+    {
+      // A fallback and a ternary branch.
+      code: `${declare} declare const c: boolean; const a = \`\${d.getMonth() ?? 0}\`; const b = \`\${c ? d.getMonth() : 0}\`;`,
+      errors: [{ messageId: "parts" }, { messageId: "parts" }],
+    },
+    {
+      code: `${declare} const y = d.getFullYear().toLocaleString();`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      // A `let` assigned only at its declaration.
+      code: `${declare} let m = d.getMonth(); const label = \`\${m}\`;`,
+      errors: [{ messageId: "parts" }],
+    },
+    {
+      code: `${declare} const json = JSON.stringify(d);`,
+      errors: [{ messageId: "coerce" }],
+    },
+    {
+      // A computed member name.
+      code: `${declare} d["toISOString"]();`,
+      errors: [
+        {
+          messageId: "format",
+          data: { datesModule: "@/lib/dates", method: "toISOString" },
+        },
+      ],
+    },
+    {
+      // The `datesModule` option names the module in the message.
+      code: `${declare} d.toISOString();`,
+      options: [{ datesModule: "@/time" }],
+      errors: [
+        {
+          messageId: "format",
+          data: { datesModule: "@/time", method: "toISOString" },
+        },
+      ],
     },
     {
       // Called without `new`.

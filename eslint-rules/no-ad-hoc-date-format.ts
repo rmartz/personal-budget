@@ -3,128 +3,20 @@ import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import ts from "typescript";
 
 import { createRule } from "./create-rule.ts";
+import {
+  climbDateField,
+  FORMAT_METHODS,
+  INTL_DATE_FORMATS,
+  isIdentifier,
+  isStringSlot,
+  memberName,
+  PART_GETTERS,
+  typeParts,
+} from "./date-format-shapes.ts";
 
 interface NoAdHocDateFormatOptions {
   /** Where the named formatters and parsers live, for the message. */
   datesModule: string;
-}
-
-const FORMAT_METHODS = new Set([
-  "toDateString",
-  "toGMTString",
-  "toISOString",
-  "toJSON",
-  "toLocaleDateString",
-  "toLocaleString",
-  "toLocaleTimeString",
-  "toString",
-  "toTimeString",
-  "toUTCString",
-]);
-
-const INTL_DATE_FORMATS = new Set(["DateTimeFormat", "RelativeTimeFormat"]);
-
-const PART_GETTERS = new Set(
-  [
-    "Date",
-    "Day",
-    "FullYear",
-    "Hours",
-    "Milliseconds",
-    "Minutes",
-    "Month",
-    "Seconds",
-  ].flatMap((part) => [`get${part}`, `getUTC${part}`]),
-);
-
-/** Number methods that write a number out as a string. */
-const NUMBER_TO_STRING = new Set(["toFixed", "toPrecision", "toString"]);
-
-const ARITHMETIC = new Set(["%", "*", "+", "-", "/"]);
-
-function memberName(node: TSESTree.Node): string | undefined {
-  return node.type === AST_NODE_TYPES.MemberExpression &&
-    node.property.type === AST_NODE_TYPES.Identifier
-    ? node.property.name
-    : undefined;
-}
-
-/** A union's members, or the type itself: `Date | undefined` → `Date`, `undefined`. */
-function typeParts(type: ts.Type): readonly ts.Type[] {
-  return type.isUnion() ? type.types : [type];
-}
-
-function isIdentifier(node: TSESTree.Node, name: string): boolean {
-  return node.type === AST_NODE_TYPES.Identifier && node.name === name;
-}
-
-function isPartGetterCall(node: TSESTree.Node): boolean {
-  if (node.type !== AST_NODE_TYPES.CallExpression) return false;
-  const method = memberName(node.callee);
-  return method !== undefined && PART_GETTERS.has(method);
-}
-
-/**
- * True when `node`'s value is written into a string: a template literal slot,
- * a `String()` argument, the receiver of a number's `.toString()`, `.toFixed()`
- * or `.toPrecision()`, or the right side of a `+=` onto a string.
- */
-function isStringSlot(
-  node: TSESTree.Node,
-  isStringLike: (node: TSESTree.Node) => boolean,
-): boolean {
-  const { parent } = node;
-  if (parent === undefined) return false;
-  switch (parent.type) {
-    case AST_NODE_TYPES.AssignmentExpression:
-      return (
-        parent.operator === "+=" &&
-        parent.right === node &&
-        isStringLike(parent.left)
-      );
-    case AST_NODE_TYPES.CallExpression:
-      return (
-        isIdentifier(parent.callee, "String") && parent.arguments[0] === node
-      );
-    case AST_NODE_TYPES.MemberExpression: {
-      const method = memberName(parent);
-      return (
-        parent.object === node &&
-        method !== undefined &&
-        NUMBER_TO_STRING.has(method)
-      );
-    }
-    case AST_NODE_TYPES.TemplateLiteral:
-      return parent.parent.type !== AST_NODE_TYPES.TaggedTemplateExpression;
-    default:
-      return false;
-  }
-}
-
-/**
- * Climbs the arithmetic around a date-part value (`d.getMonth() + 1`). Returns
- * `"string"` when a `+` joins it to a string (`d.getFullYear() + "-" + …`),
- * `undefined` when it stops being a date part (a comparison, or the difference
- * of two parts, which is a duration), and otherwise the outermost node.
- */
-function climbArithmetic(
-  node: TSESTree.Node,
-  isStringLike: (node: TSESTree.Node) => boolean,
-): TSESTree.Node | "string" | undefined {
-  let current = node;
-  while (current.parent?.type === AST_NODE_TYPES.BinaryExpression) {
-    const binary = current.parent;
-    if (!ARITHMETIC.has(binary.operator)) return undefined;
-    if (
-      binary.operator === "-" &&
-      isPartGetterCall(binary.left) &&
-      isPartGetterCall(binary.right)
-    )
-      return undefined;
-    if (binary.operator === "+" && isStringLike(binary)) return "string";
-    current = binary;
-  }
-  return current;
 }
 
 /**
@@ -135,8 +27,11 @@ function climbArithmetic(
  * methods (`toISOString`, `toLocaleDateString`, …), `Intl.DateTimeFormat`,
  * `Date.parse`, `new Date(someString)`, a `Date` coerced to a string, and
  * date parts (`getFullYear()`, …) written into a string, directly or through
- * one `const` (`const m = d.getMonth() + 1; \`${m}\``). Parts passed through
- * a helper (`pad(d.getMonth())`) or an array `.join()` are not followed.
+ * one variable assigned once (`const m = d.getMonth() + 1; \`${m}\``).
+ *
+ * It catches drift, not deliberate evasion: parts passed through a helper
+ * (`pad(d.getMonth())`), an array `.join()` or a chain of variables are not
+ * followed, nor are aliased or reflective calls (`Date.prototype.….call`).
  */
 export const noAdHocDateFormat = createRule<
   [Partial<NoAdHocDateFormatOptions>],
@@ -188,36 +83,44 @@ export const noAdHocDateFormat = createRule<
     }
 
     function feedsString(node: TSESTree.Node): boolean {
-      const top = climbArithmetic(node, isStringLike);
+      const top = climbDateField(node, isStringLike);
       return (
         top === "string" ||
         (top !== undefined && isStringSlot(top, isStringLike))
       );
     }
 
-    // A part written into a string directly, or through one `const`.
+    // A part written into a string directly, or through one variable that is
+    // assigned only at its declaration.
     function partFeedsString(node: TSESTree.Node): boolean {
-      if (feedsString(node)) return true;
-      const top = climbArithmetic(node, isStringLike);
-      const declarator = typeof top === "object" ? top.parent : undefined;
+      const top = climbDateField(node, isStringLike);
+      if (top === "string") return true;
+      if (top === undefined) return false;
+      if (isStringSlot(top, isStringLike)) return true;
+      const declarator = top.parent;
       if (
         declarator?.type !== AST_NODE_TYPES.VariableDeclarator ||
-        declarator.init !== top ||
-        declarator.parent.kind !== "const"
+        declarator.init !== top
       )
         return false;
       return context.sourceCode
         .getDeclaredVariables(declarator)
-        .some((variable) =>
-          variable.references.some(
-            (reference) =>
-              reference.isRead() && feedsString(reference.identifier),
-          ),
+        .some(
+          (variable) =>
+            variable.references.filter((reference) => reference.isWrite())
+              .length === 1 &&
+            variable.references.some(
+              (reference) =>
+                reference.isRead() && feedsString(reference.identifier),
+            ),
         );
     }
 
-    function reportCoercion(node: TSESTree.Node): void {
-      context.report({ node, messageId: "coerce", data: { datesModule } });
+    function report(
+      node: TSESTree.Node,
+      messageId: "coerce" | "intl" | "parse" | "parts",
+    ): void {
+      context.report({ node, messageId, data: { datesModule } });
     }
 
     function isIntlDateFormat(callee: TSESTree.Node): boolean {
@@ -235,7 +138,7 @@ export const noAdHocDateFormat = createRule<
         const { callee } = node;
         const method = memberName(callee);
         if (isIntlDateFormat(callee)) {
-          context.report({ node, messageId: "intl", data: { datesModule } });
+          report(node, "intl");
           return;
         }
         if (
@@ -244,7 +147,14 @@ export const noAdHocDateFormat = createRule<
         )
           return;
         if (method === "parse" && isIdentifier(callee.object, "Date")) {
-          context.report({ node, messageId: "parse", data: { datesModule } });
+          report(node, "parse");
+        } else if (
+          method === "stringify" &&
+          isIdentifier(callee.object, "JSON") &&
+          node.arguments[0] !== undefined &&
+          isDate(node.arguments[0])
+        ) {
+          report(node.arguments[0], "coerce");
         } else if (FORMAT_METHODS.has(method) && isDate(callee.object)) {
           context.report({
             node: callee.property,
@@ -256,34 +166,34 @@ export const noAdHocDateFormat = createRule<
           isDate(callee.object) &&
           partFeedsString(node)
         ) {
-          context.report({ node, messageId: "parts", data: { datesModule } });
+          report(node, "parts");
         }
       },
-      // `${d}`, `String(d)`, `d + ""` and `s += d` write out the date's
+      // `${d}`, `String(d)` and `s += d` write out the date's
       // environment-dependent `toString()`.
       "TemplateLiteral > .expressions, CallExpression[callee.name='String'] > .arguments, AssignmentExpression[operator='+='] > .right"(
         node: TSESTree.Expression,
       ) {
         if (isStringSlot(node, isStringLike) && isDate(node))
-          reportCoercion(node);
+          report(node, "coerce");
       },
       "BinaryExpression[operator='+']"(node: TSESTree.BinaryExpression) {
         if (!isStringLike(node)) return;
         for (const operand of [node.left, node.right]) {
-          if (isDate(operand)) reportCoercion(operand);
+          if (isDate(operand)) report(operand, "coerce");
         }
       },
       NewExpression(node) {
         const [first] = node.arguments;
         if (isIntlDateFormat(node.callee)) {
-          context.report({ node, messageId: "intl", data: { datesModule } });
+          report(node, "intl");
         } else if (
           isIdentifier(node.callee, "Date") &&
           node.arguments.length === 1 &&
           first !== undefined &&
           isStringLike(first)
         ) {
-          context.report({ node, messageId: "parse", data: { datesModule } });
+          report(node, "parse");
         }
       },
     };
