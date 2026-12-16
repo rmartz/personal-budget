@@ -8,8 +8,8 @@ import { calendarDaySchema } from "@/lib/dates";
  * The field validators are exported so the MCP tools (which also carry an `id`)
  * can compose them without redefining the rules. The inferred types are
  * structurally compatible with `CreateLedgerInput` / `UpdateLedgerInput` in
- * `@/lib/types`; an update also carries `changedOn`, the day a new cash cap
- * applies from.
+ * `@/lib/types`, except that an update body also carries `changedOn`, the day
+ * a new cash cap applies from, which the client service adds.
  */
 
 const ledgerName = z.string().trim().min(1);

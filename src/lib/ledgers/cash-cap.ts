@@ -49,10 +49,25 @@ export function cashCapBefore(
 }
 
 /**
+ * A cash cap change dated before a change already recorded. Recording it
+ * would put the caps out of order and rewrite days already settled.
+ */
+export class CashCapChangeOrderError extends Error {
+  constructor(day: CalendarDay, latest: CalendarDay) {
+    super(
+      `A cash cap change on ${day} can't come before the change on ${latest}`,
+    );
+    this.name = "CashCapChangeOrderError";
+  }
+}
+
+/**
  * The ledger as `after` says, recording in its `priorSettings` the cap
  * `before` had if `after` changes it on `day`. The new cap applies from that
  * day on; several changes on one day keep the cap from before the first.
- * Every write of a ledger's cash cap goes through this.
+ * Every write of a ledger's cash cap goes through this. Throws
+ * `CashCapChangeOrderError` for a change dated before the latest recorded
+ * one.
  */
 export function withCashCapRecorded<T extends LedgerCashCaps>(
   before: LedgerCashCaps,
@@ -60,6 +75,12 @@ export function withCashCapRecorded<T extends LedgerCashCaps>(
   day: CalendarDay,
 ): T & Pick<LedgerCashCaps, "priorSettings"> {
   if (before.cashCap === after.cashCap) return after;
+  const latest = Object.keys(before.priorSettings ?? {})
+    .sort()
+    .at(-1);
+  if (latest !== undefined && day < latest) {
+    throw new CashCapChangeOrderError(day, latest);
+  }
   return {
     ...after,
     priorSettings: withPriorSettings(

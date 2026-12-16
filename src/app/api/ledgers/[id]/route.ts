@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { CashCapChangeOrderError } from "@/lib/ledgers/cash-cap";
 import { ledgerIdSchema, updateLedgerSchema } from "@/lib/ledgers/schema";
 import { deleteLedger, getLedger, updateLedger } from "@/server/data/ledgers";
 import { withIdentity } from "@/server/http/with-identity";
@@ -45,7 +46,14 @@ export const PATCH = withIdentity<LedgerRouteContext>(
       return NextResponse.json({ error: "Ledger not found" }, { status: 404 });
     }
 
-    await updateLedger(uid, id, parsed.data);
+    try {
+      await updateLedger(uid, id, parsed.data);
+    } catch (error) {
+      if (error instanceof CashCapChangeOrderError) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+      throw error;
+    }
     const ledger = await getLedger(uid, id);
     return NextResponse.json({ ledger });
   },

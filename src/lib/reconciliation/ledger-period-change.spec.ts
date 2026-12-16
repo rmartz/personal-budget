@@ -215,3 +215,19 @@ describe("calculateLedgerPeriodChange", () => {
     expect(change.investmentChange).toBe(0);
   });
 });
+
+describe("calculateLedgerPeriodChange — a cash cap change applies going forward", () => {
+  it("keeps an earlier period's split when the cap changes after it", () => {
+    // November's $500 deposit settles under the $200 cap in force then.
+    expect(
+      calculateLedgerPeriodChange({
+        inPeriod: (date) => date < PERIOD_START,
+        ledger: {
+          cashCap: 1000,
+          priorSettings: { "2026-12-01": { cashCap: 200 } },
+        },
+        transactions: [earlierDeposit, makeTransaction({ amount: 300 })],
+      }),
+    ).toEqual({ cashChange: 200, investmentChange: 300 });
+  });
+});

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   cashCapBefore,
+  CashCapChangeOrderError,
   cashCapOn,
   withCashCapRecorded,
 } from "@/lib/ledgers/cash-cap";
@@ -94,5 +95,11 @@ describe("withCashCapRecorded", () => {
       withCashCapRecorded(ledger, { ...ledger, cashCap: 700 }, "2026-03-12")
         .priorSettings,
     ).toEqual({ ...ledger.priorSettings, "2026-03-12": { cashCap: 600 } });
+  });
+
+  it("refuses a change dated before the latest recorded change", () => {
+    expect(() =>
+      withCashCapRecorded(ledger, { ...ledger, cashCap: 700 }, "2026-03-06"),
+    ).toThrow(CashCapChangeOrderError);
   });
 });
