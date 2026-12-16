@@ -10,6 +10,12 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
     "const options = { title: 't', body: 'b' };",
     // A spread makes order meaningful.
     "const base = { a: 1 }; const COPY = { z: 1, ...base, b: 2 } as const;",
+    // Implicit numeric values: order sets the values.
+    "enum Level { Low, Medium, High }",
+    // A member derived from another: order sets the values.
+    "enum Derived { B = 1, A = B + 1 }",
+    // One numeric member is enough to leave the enum alone.
+    'enum Mixed { Z = "z", A = 0 }',
   ],
   invalid: [
     {
@@ -18,28 +24,51 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
         {
           messageId: "unsorted",
           data: { name: "Investment", previous: "Reserve" },
+          suggestions: [
+            {
+              messageId: "sort",
+              output:
+                'enum Tier { Investment = "investment", Reserve = "reserve" }',
+            },
+          ],
         },
       ],
-      output: 'enum Tier { Investment = "investment", Reserve = "reserve" }',
     },
     {
       code: "const COPY = { title: 't', body: (n: number) => `${n}` } as const;",
       errors: [
-        { messageId: "unsorted", data: { name: "body", previous: "title" } },
+        {
+          messageId: "unsorted",
+          data: { name: "body", previous: "title" },
+          suggestions: [
+            {
+              messageId: "sort",
+              output:
+                "const COPY = { body: (n: number) => `${n}`, title: 't' } as const;",
+            },
+          ],
+        },
       ],
-      output:
-        "const COPY = { body: (n: number) => `${n}`, title: 't' } as const;",
     },
     {
       code: "const COPY = { a: { d: 1, c: 2 } } as const;",
-      errors: [{ messageId: "unsorted", data: { name: "c", previous: "d" } }],
-      output: "const COPY = { a: { c: 2, d: 1 } } as const;",
+      errors: [
+        {
+          messageId: "unsorted",
+          data: { name: "c", previous: "d" },
+          suggestions: [
+            {
+              messageId: "sort",
+              output: "const COPY = { a: { c: 2, d: 1 } } as const;",
+            },
+          ],
+        },
+      ],
     },
     {
-      // A comment between members: reported, not fixed.
+      // A comment between members: reported, with no suggestion.
       code: "const COPY = {\n  // the heading\n  title: 't',\n  body: 'b',\n} as const;",
-      errors: [{ messageId: "unsorted" }],
-      output: null,
+      errors: [{ messageId: "unsorted", suggestions: [] }],
     },
   ],
 });

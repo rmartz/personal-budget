@@ -7,7 +7,9 @@ import { createRule } from "./create-rule.ts";
  * "No spurious variables": a variable assigned only to be returned on the next
  * line is noise — return the expression directly. Leaves an annotated variable
  * alone (`const x: Foo = …` can be there for its type check), and only
- * auto-fixes when no comment would be lost.
+ * auto-fixes when no comment would be lost. An object literal is reported but
+ * not fixed: returned directly it becomes subject to excess-property checks
+ * against the return type, which the variable avoided.
  */
 export const noImmediateReturn = createRule({
   name: "no-immediate-return",
@@ -64,7 +66,8 @@ export const noImmediateReturn = createRule({
           messageId: "immediate",
           data: { name: declarator.id.name },
           fix:
-            lostComments.length > 0
+            lostComments.length > 0 ||
+            init.type === AST_NODE_TYPES.ObjectExpression
               ? undefined
               : (fixer) =>
                   fixer.replaceTextRange(

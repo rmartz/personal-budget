@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -9,7 +11,7 @@ import tseslint from "typescript-eslint";
 import { localPlugin } from "./eslint-rules/index.ts";
 
 // `no-restricted-syntax` selectors that statically enforce prose conventions
-// from CLAUDE.md. ESLint does not merge this rule's array across config
+// from AGENTS.md. ESLint does not merge this rule's array across config
 // objects — the last matching config wins — so the test-file block below must
 // re-include these general selectors alongside its test-only additions.
 const noRestrictedSyntax = [
@@ -122,10 +124,10 @@ export default tseslint.config(
       },
     },
   },
-  // Static enforcement of the prose code-style conventions in CLAUDE.md that
+  // Static enforcement of the prose code-style conventions in AGENTS.md that
   // were previously only caught by eye in /review. No new dependency — every
   // rule is core ESLint or typescript-eslint (already installed via the
-  // strictTypeChecked preset above). The CLAUDE.md prose for these rules is
+  // strictTypeChecked preset above). The AGENTS.md prose for these rules is
   // deliberately kept brief: the rule is the source of truth.
   {
     files: [
@@ -234,7 +236,10 @@ export default tseslint.config(
     plugins: { local: localPlugin },
     rules: {
       "local/no-ad-hoc-date-format": "error",
-      "local/no-relative-imports": "error",
+      "local/no-relative-imports": [
+        "error",
+        { aliasRoot: path.join(import.meta.dirname, "src") },
+      ],
     },
   },
   {
@@ -406,7 +411,7 @@ export default tseslint.config(
       "boundaries/entry-point": "off",
     },
   },
-  // File-length caps (CLAUDE.md hard cap: 2× the recommended max). Enforced by
+  // File-length caps (AGENTS.md hard cap: 2× the recommended max). Enforced by
   // ESLint's built-in max-lines rule via the Lint job, replacing the former
   // bespoke file-length.yml workflow + scripts/check-file-length.mjs. Physical
   // lines are counted (blank lines and comments included) to match the prior

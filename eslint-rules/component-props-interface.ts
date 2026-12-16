@@ -16,6 +16,9 @@ function paramAnnotation(
 
 function hasInlineLiteral(type: TSESTree.TypeNode): boolean {
   if (type.type === AST_NODE_TYPES.TSTypeLiteral) return true;
+  // `Readonly<{ title: string }>` is still an inline type.
+  if (type.type === AST_NODE_TYPES.TSTypeReference)
+    return type.typeArguments?.params.some(hasInlineLiteral) ?? false;
   return (
     (type.type === AST_NODE_TYPES.TSIntersectionType ||
       type.type === AST_NODE_TYPES.TSUnionType) &&
@@ -34,7 +37,7 @@ export const componentPropsInterface = createRule({
     type: "suggestion",
     docs: {
       description:
-        "Require component props to be a named `{Component}Props` interface.",
+        "Disallow inline object types and a bare `Props` for component props.",
     },
     messages: {
       bareProps:

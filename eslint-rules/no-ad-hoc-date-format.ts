@@ -36,6 +36,11 @@ function memberName(node: TSESTree.Node): string | undefined {
     : undefined;
 }
 
+/** A union's members, or the type itself: `Date | undefined` → `Date`, `undefined`. */
+function typeParts(type: ts.Type): readonly ts.Type[] {
+  return type.isUnion() ? type.types : [type];
+}
+
 function isIdentifier(node: TSESTree.Node, name: string): boolean {
   return node.type === AST_NODE_TYPES.Identifier && node.name === name;
 }
@@ -100,13 +105,17 @@ export const noAdHocDateFormat = createRule<
     const datesModule = options.datesModule ?? "@/lib/dates";
     const services = ESLintUtils.getParserServices(context);
 
+    // Any union member counts, so `d?.toISOString()` on a `Date | undefined`
+    // and `new Date(s ?? 0)` on a `string | number` are caught too.
     function isDate(node: TSESTree.Node): boolean {
-      return services.getTypeAtLocation(node).getSymbol()?.name === "Date";
+      return typeParts(services.getTypeAtLocation(node)).some(
+        (part) => part.getSymbol()?.name === "Date",
+      );
     }
 
     function isStringLike(node: TSESTree.Node): boolean {
-      return (
-        (services.getTypeAtLocation(node).flags & ts.TypeFlags.StringLike) !== 0
+      return typeParts(services.getTypeAtLocation(node)).some(
+        (part) => (part.flags & ts.TypeFlags.StringLike) !== 0,
       );
     }
 

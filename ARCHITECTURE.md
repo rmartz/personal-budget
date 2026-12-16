@@ -186,7 +186,7 @@ The file extension convention (`.spec.ts` vs `.spec.tsx`) determines which proje
 
 Flat config (`eslint.config.js`) with:
 
-- `typescript-eslint` strict + stylistic type-checked rules for `src/**/*.{ts,tsx}`
+- `typescript-eslint` strict + stylistic type-checked rules for TypeScript in `src/`, `scripts/`, `eslint-rules/` and the repo root
 - `react-hooks` plugin (rules-of-hooks + exhaustive-deps as errors)
 - `eslint-plugin-storybook` flat/recommended
 - `no-restricted-syntax` / `no-restricted-imports` / `no-restricted-exports` entries that enforce AGENTS.md conventions

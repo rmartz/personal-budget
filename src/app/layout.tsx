@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   description: ROOT_LAYOUT_COPY.description,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
+interface RootLayoutProps {
   children: React.ReactNode;
-}>) {
+}
+
+export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
     <html
       lang="en"

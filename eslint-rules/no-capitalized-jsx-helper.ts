@@ -37,6 +37,15 @@ function isReactRenderType(type: ts.Type): boolean {
   );
 }
 
+/** True for `forwardRef(…)` or `React.forwardRef(…)`, whose render takes `(props, ref)`. */
+function isForwardRefCall(node: TSESTree.Node | null | undefined): boolean {
+  if (node?.type !== AST_NODE_TYPES.CallExpression) return false;
+  const { callee } = node;
+  const name =
+    callee.type === AST_NODE_TYPES.MemberExpression ? callee.property : callee;
+  return name.type === AST_NODE_TYPES.Identifier && name.name === "forwardRef";
+}
+
 /**
  * A capitalized function that returns JSX reads as a component, so it must be
  * one: rendered as `<Name />` (never called as `Name()`, which skips React's
@@ -66,10 +75,15 @@ export const noCapitalizedJsxHelper = createRule({
       node: TSESTree.FunctionDeclaration | TSESTree.VariableDeclarator,
     ): void {
       const named = namedFunctionOf(node);
+      const maxParams =
+        node.type === AST_NODE_TYPES.VariableDeclarator &&
+        isForwardRefCall(node.init)
+          ? 2
+          : 1;
       if (
         !named ||
         !isPascalCase(named.id.name) ||
-        named.fn.params.length <= 1 ||
+        named.fn.params.length <= maxParams ||
         !returnsJsx(named.fn)
       )
         return;

@@ -39,21 +39,41 @@ function isInAsConst(node: TSESTree.ObjectExpression): boolean {
 }
 
 /**
+ * True when an enum member's value does not depend on its position: a string
+ * literal (or template without substitutions) initializer.
+ */
+function hasStringValue(member: TSESTree.TSEnumMember): boolean {
+  const init = member.initializer;
+  if (init === undefined) return false;
+  if (init.type === AST_NODE_TYPES.Literal)
+    return typeof init.value === "string";
+  return (
+    init.type === AST_NODE_TYPES.TemplateLiteral &&
+    init.expressions.length === 0
+  );
+}
+
+/**
  * Where order carries no meaning, keep it alphabetical so concurrent additions
- * land in different places instead of conflicting at the end. Covers enum
- * members and the keys of `as const` objects (copy objects included).
- * Auto-fixes when no comment sits between members.
+ * land in different places instead of conflicting at the end. Covers
+ * string-valued enum members and the keys of `as const` objects (copy objects
+ * included). Enums with any implicit, numeric or computed member are skipped:
+ * there order sets the values. The sort is offered as an editor suggestion, not
+ * an auto-fix, because order can still be meaningful at runtime
+ * (`Object.values`, `Object.entries`); where it is, disable the rule on that
+ * line with a reason.
  */
 export const alphabeticalMembers = createRule({
   name: "alphabetical-members",
   meta: {
     type: "suggestion",
-    fixable: "code",
+    hasSuggestions: true,
     docs: {
       description:
         "Require enum members and `as const` object keys in alphabetical order.",
     },
     messages: {
+      sort: "Sort the members alphabetically.",
       unsorted: "`{{name}}` should come before `{{previous}}` (alphabetical).",
     },
     schema: [],
@@ -97,16 +117,21 @@ export const alphabeticalMembers = createRule({
         node: member,
         messageId: "unsorted",
         data: { name: keys[outOfOrder], previous: keys[outOfOrder - 1] },
-        fix:
+        suggest:
           between.length > 0
-            ? undefined
-            : (fixer) =>
-                named.map((original, index) =>
-                  fixer.replaceText(
-                    original,
-                    sourceCode.getText(sorted[index] ?? original),
-                  ),
-                ),
+            ? []
+            : [
+                {
+                  messageId: "sort",
+                  fix: (fixer) =>
+                    named.map((original, index) =>
+                      fixer.replaceText(
+                        original,
+                        sourceCode.getText(sorted[index] ?? original),
+                      ),
+                    ),
+                },
+              ],
       });
     }
 
@@ -115,7 +140,7 @@ export const alphabeticalMembers = createRule({
         if (isInAsConst(node)) check(node, node.properties);
       },
       TSEnumBody(node) {
-        check(node, node.members);
+        if (node.members.every(hasStringValue)) check(node, node.members);
       },
     };
   },

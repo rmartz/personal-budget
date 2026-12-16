@@ -6,6 +6,9 @@ import { createRule } from "./create-rule.ts";
 const COPY_NAME = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_COPY$/;
 
 function isAsConstObject(node: TSESTree.Expression | null): boolean {
+  // `{ … } as const satisfies Record<Kind, string>` keeps the shape.
+  if (node?.type === AST_NODE_TYPES.TSSatisfiesExpression)
+    return isAsConstObject(node.expression);
   return (
     node?.type === AST_NODE_TYPES.TSAsExpression &&
     node.expression.type === AST_NODE_TYPES.ObjectExpression &&

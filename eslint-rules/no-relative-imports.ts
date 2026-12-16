@@ -8,7 +8,11 @@ import { createRule } from "./create-rule.ts";
 interface NoRelativeImportsOptions {
   /** The path alias, e.g. `@/`. */
   aliasPrefix: string;
-  /** The directory the alias points at, relative to the ESLint working directory. */
+  /**
+   * The directory the alias points at. Pass an absolute path: a relative one
+   * resolves against ESLint's working directory, so running ESLint from a
+   * subdirectory would silently check nothing.
+   */
   aliasRoot: string;
   /** Extensions a relative import may keep, e.g. a co-located stylesheet. */
   allowedExtensions: string[];
@@ -24,7 +28,12 @@ const VITEST_MODULE_METHODS = new Set([
 ]);
 
 function isRelative(specifier: string): boolean {
-  return specifier.startsWith("./") || specifier.startsWith("../");
+  return (
+    specifier === "." ||
+    specifier === ".." ||
+    specifier.startsWith("./") ||
+    specifier.startsWith("../")
+  );
 }
 
 /** The string-literal module specifier of a `vi.mock("…")`-style call. */

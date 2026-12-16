@@ -43,6 +43,14 @@ ruleTester.run("no-relative-imports", noRelativeImports, {
       output: 'import { a } from "@/lib/dates/a";',
     },
     {
+      // A bare `..` names the parent directory's index.
+      code: 'import { a } from "..";',
+      filename: nested,
+      options,
+      errors: [{ messageId: "relative" }],
+      output: 'import { a } from "@/lib";',
+    },
+    {
       code: 'export { a } from "./a"; export * from "./b";',
       filename: nested,
       options,

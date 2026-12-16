@@ -24,9 +24,11 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
         "function f(n: number) { switch (n) { case 1: { return n * 2; } } return 0; }",
     },
     {
-      code: "const f = () => {\n  const x = { a: 1 };\n  return x;\n};",
+      // Returned directly, an object literal would face excess-property
+      // checks against the return type: reported, not fixed.
+      code: "interface Foo { a: number } function f(): Foo {\n  const x = { a: 1, extra: 2 };\n  return x;\n}",
       errors: [{ messageId: "immediate" }],
-      output: "const f = () => {\n  return { a: 1 };\n};",
+      output: null,
     },
     {
       // A comment outside the expression would be lost: reported, not fixed.

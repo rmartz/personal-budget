@@ -15,6 +15,16 @@ ruleTester.run("no-ad-hoc-date-format", noAdHocDateFormat, {
   ],
   invalid: [
     {
+      // An optional receiver: the type is `Date | undefined`.
+      code: "declare const d: Date | undefined; d?.toLocaleDateString();",
+      errors: [{ messageId: "format" }],
+    },
+    {
+      // A union argument that may be a string.
+      code: "declare const s: string | number; new Date(s);",
+      errors: [{ messageId: "parse" }],
+    },
+    {
       code: `${declare} d.toISOString().slice(0, 10);`,
       errors: [
         {

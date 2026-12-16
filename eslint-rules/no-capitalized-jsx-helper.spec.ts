@@ -14,6 +14,11 @@ ruleTester.run("no-capitalized-jsx-helper", noCapitalizedJsxHelper, {
       filename,
     },
     {
+      // A forwardRef render function takes `(props, ref)`.
+      code: "import { forwardRef } from 'react'; interface InputProps { a: number } const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => <input ref={ref} />);",
+      filename,
+    },
+    {
       code: "function Total(a: number, b: number) { return a + b; } Total(1, 2);",
       filename,
     },
