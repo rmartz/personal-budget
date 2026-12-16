@@ -6,7 +6,19 @@ import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
 const meta: Meta<typeof GoalPurchaseView> = {
   component: GoalPurchaseView,
   title: "GoalPurchase/GoalPurchaseView",
-  args: { onClose: fn(), onKindChange: fn(), onReopen: fn(), onSubmit: fn() },
+  args: {
+    ledgers: [
+      { id: "ledger-1", name: "Tech Fund" },
+      { id: "ledger-2", name: "Travel" },
+    ],
+    onClose: fn(),
+    onDeletePurchase: fn(),
+    onEditGoal: fn(),
+    onEditPurchase: fn(),
+    onKindChange: fn(),
+    onReopen: fn(),
+    onSubmit: fn(),
+  },
 };
 
 export default meta;
@@ -15,7 +27,7 @@ type Story = StoryObj<typeof GoalPurchaseView>;
 const baseGoal = {
   id: "goal-1",
   ledgerId: "ledger-1",
-  name: "Studio Display",
+  name: "Monitor",
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
@@ -27,7 +39,7 @@ const siblingGoals = [
   {
     id: "goal-2",
     ledgerId: "ledger-1",
-    name: "MacBook Pro",
+    name: "Laptop",
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,
@@ -106,10 +118,16 @@ export const PartlySpent: Story = {
     ledgerName: "Travel",
     purchaseEntries: {
       "txn-1": {
+        amount: 640,
+        date: "2026-03-09",
         description: "Airfare",
         notes: "Lisbon, return. Booking ref QX4T7B",
       },
-      "txn-2": { description: "Airport transfer" },
+      "txn-2": {
+        amount: 85.5,
+        date: "2026-04-02",
+        description: "Airport transfer",
+      },
     },
     monthlyAllocation: 400,
     referenceDate,
@@ -131,7 +149,13 @@ export const Closed: Story = {
     },
     ledgerCashBalance: 2000,
     ledgerName: "Emergency Fund",
-    purchaseEntries: { "txn-1": { description: "Concert tickets" } },
+    purchaseEntries: {
+      "txn-1": {
+        amount: 150,
+        date: "2026-02-20",
+        description: "Concert tickets",
+      },
+    },
     monthlyAllocation: 400,
     referenceDate,
     siblingGoals: [],
