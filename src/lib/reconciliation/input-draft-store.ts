@@ -10,6 +10,7 @@ import {
   type InputValues,
   toPatch,
 } from "@/lib/reconciliation/input-fields";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 /** How long typing must pause before the month's edits are sent. */
 export const SAVE_DEBOUNCE_MS = 800;
@@ -177,8 +178,14 @@ export class InputDraftStore {
         savedMonths: new Set([...this.snapshot.savedMonths, month]),
       };
       this.emit();
-    } catch {
-      this.update(month, sent, { status: "failed" });
+    } catch (error) {
+      if (error instanceof MonthClosedError) {
+        // A closed month can't take edits, so they are dropped, not failed.
+        this.clearTimer(month);
+        this.setDrafts(month, {});
+      } else {
+        this.update(month, sent, { status: "failed" });
+      }
     }
     if (keepalive) return;
     this.sending.delete(month);

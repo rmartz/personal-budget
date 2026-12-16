@@ -1,12 +1,17 @@
 import { z } from "zod";
 
 import { parseIsoTimestamp } from "@/lib/dates";
+import {
+  type ClosedMonth,
+  firebaseToClosedMonth,
+} from "@/lib/firebase/schema/closed-months";
 
 /**
  * A month's reconciliation inputs: the values entered on /reconcile, each saved
  * as it is entered. Stored at `users/{uid}/reconciliations/{YYYY-MM}`, one
  * record per month. Results are never stored: they are derived from these
- * inputs and the current setup (`deriveMonth`).
+ * inputs and the current setup (`deriveMonth`) until the month has ended, when
+ * the server keeps it as fixed history in `closed` (see `ClosedMonth`).
  *
  * Every field is optional, so a partly entered month is a valid record and a
  * new field can be added without a migration. Keys the schema doesn't know,
@@ -26,6 +31,8 @@ const FirebaseReconciliationSchema = z.object({
   accountBalances: amountsSchema.optional(),
   alreadyInvestedThisMonth: z.number().optional(),
   cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
+  // Read by `firebaseToClosedMonth`.
+  closed: z.unknown().optional(),
   expenseAmounts: amountsSchema.optional(),
   holdingBalances: amountsSchema.optional(),
   updatedAt: z.iso.datetime().optional(),
@@ -45,6 +52,8 @@ export interface Reconciliation {
   alreadyInvestedThisMonth?: number;
   /** Entered card balances, keyed by `CreditCard` id. */
   cardBalances: Record<string, CardBalances>;
+  /** The month as it closed; absent while it is still open. */
+  closed?: ClosedMonth;
   /**
    * Entered expense amounts, keyed by `ReconciliationExpense` id. A fixed
    * expense's amount comes from the expense and is never stored here.
@@ -69,6 +78,9 @@ export function firebaseToReconciliation(
       ? { alreadyInvestedThisMonth: parsed.alreadyInvestedThisMonth }
       : {}),
     cardBalances: parsed.cardBalances ?? {},
+    ...(parsed.closed !== undefined
+      ? { closed: firebaseToClosedMonth(parsed.closed) }
+      : {}),
     expenseAmounts: parsed.expenseAmounts ?? {},
     holdingBalances: parsed.holdingBalances ?? {},
     month,

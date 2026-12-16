@@ -1,5 +1,7 @@
 import { parseIsoTimestamp } from "@/lib/dates";
+import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /**
@@ -8,7 +10,10 @@ import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-pa
  * session cookie. `month` is `YYYY-MM`.
  */
 
-type ReconciliationJson = Omit<Reconciliation, "updatedAt"> & {
+type ClosedMonthJson = Omit<ClosedMonth, "closedAt"> & { closedAt: string };
+
+type ReconciliationJson = Omit<Reconciliation, "closed" | "updatedAt"> & {
+  closed?: ClosedMonthJson;
   updatedAt?: string;
 };
 
@@ -16,9 +21,18 @@ function reconciliationUrl(month: string): string {
   return `/api/reconciliations/${encodeURIComponent(month)}`;
 }
 
-function fromJson({ updatedAt, ...rest }: ReconciliationJson): Reconciliation {
+function fromJson({
+  closed,
+  updatedAt,
+  ...rest
+}: ReconciliationJson): Reconciliation {
   return {
     ...rest,
+    ...(closed !== undefined
+      ? {
+          closed: { ...closed, closedAt: parseIsoTimestamp(closed.closedAt) },
+        }
+      : {}),
     ...(updatedAt !== undefined
       ? { updatedAt: parseIsoTimestamp(updatedAt) }
       : {}),
@@ -26,9 +40,10 @@ function fromJson({ updatedAt, ...rest }: ReconciliationJson): Reconciliation {
 }
 
 /**
- * The month's stored inputs, or `null` if none have been entered. The response
- * also carries the outcome derived on the server; /reconcile derives its own
- * from these inputs, so only the inputs are kept.
+ * The month's stored inputs, with its `closed` snapshot once it has closed, or
+ * `null` if none have been entered. The server closes every month that has
+ * ended first. The response also carries the outcome derived on the server;
+ * /reconcile derives its own from these inputs, so only the inputs are kept.
  */
 export async function getReconciliation(
   month: string,
@@ -48,7 +63,8 @@ export async function getReconciliation(
 /**
  * Writes the inputs named in `patch` to the month, `null` clearing one, and
  * returns the `updatedAt` stamped on it. With `keepalive`, the request
- * outlives the page, for a write flushed as it is closed.
+ * outlives the page, for a write flushed as it is closed. Throws
+ * `MonthClosedError` if the month is closed.
  */
 export async function patchReconciliation(
   month: string,
@@ -61,6 +77,9 @@ export async function patchReconciliation(
     keepalive,
     method: "PATCH",
   });
+  if (response.status === 409) {
+    throw new MonthClosedError(month);
+  }
   if (!response.ok) {
     throw new Error(`Reconciliation update failed: ${String(response.status)}`);
   }

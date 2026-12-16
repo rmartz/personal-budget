@@ -13,10 +13,15 @@ export {
   isTodaySomewhere,
   todayCalendarDay,
 } from "@/lib/calendar-day";
-export { dateTimeFormatter, monthYearFormatter } from "@/lib/dates/formatters";
+export {
+  dateFormatter,
+  dateTimeFormatter,
+  monthYearFormatter,
+} from "@/lib/dates/formatters";
 export {
   formatIsoMonthLong,
   formatLocalIsoMonth,
+  hasIsoMonthEndedEverywhere,
   isIsoMonth,
   shiftIsoMonth,
 } from "@/lib/dates/months";
