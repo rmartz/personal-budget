@@ -1,6 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
   BudgetLedgerSavingsGoal,
   FundedSavingsGoal,
@@ -70,21 +69,18 @@ function ledgerEventDays(
     return day;
   };
 
-  for (const { date, transactions: dayTransactions } of groupLedgerDays(
-    transactions,
-  )) {
-    const day = dayOf(date);
-    for (const tx of dayTransactions) {
+  for (const ledgerDay of groupLedgerDays(transactions)) {
+    const day = dayOf(ledgerDay.date);
+    for (const tx of ledgerDay.transactions) {
       if (isGoalPurchase(tx) && tx.goalId !== undefined) {
         day.purchases.push({ goalId: tx.goalId, cents: inCents(tx.amount) });
-      } else {
-        day.netCents += inCents(
-          tx.type === BudgetLedgerTransactionType.Deposit
-            ? tx.amount
-            : -tx.amount,
-        );
       }
     }
+    // The ledger's own daily net, with the goal purchases added back: they
+    // settle in step 2 instead.
+    day.netCents =
+      inCents(ledgerDay.net) +
+      day.purchases.reduce((sum, purchase) => sum + purchase.cents, 0);
   }
   for (const goal of goals) {
     for (const date of closingDays(goal))
@@ -98,7 +94,10 @@ function ledgerEventDays(
 
 /**
  * Derives the funding of one ledger's goals by replaying the ledger a
- * calendar day at a time, as its balance is (`groupLedgerDays`). Nothing is
+ * calendar day at a time, as its balance is (`groupLedgerDays`). It settles
+ * each day's net on unassigned money rather than through `settleLedgerDay`:
+ * the whole deposit funds goals, so how the cash cap splits it between cash
+ * and investments doesn't change funding. Nothing is
  * stored, so editing or deleting any past transaction, or closing a goal,
  * re-derives every goal's funding.
  *
@@ -108,8 +107,8 @@ function ledgerEventDays(
  *    cash cap keeps it in cash or sends it to investments. A positive net
  *    first refills unassigned money that is below zero (an overspent ledger,
  *    or spending that ate into goal money); the rest flows to the goals open
- *    that day (`isGoalOpenOn`) through `reflowToLedgerGoals`, and what they
- *    can't take stays unassigned. A negative net comes out of unassigned
+ *    that day (`isGoalOpenOn`), or closing that day, through
+ *    `reflowToLedgerGoals`, and what they can't take stays unassigned. A negative net comes out of unassigned
  *    money.
  * 2. Each goal purchase spends its goal's unspent funding. Whatever the
  *    funding can't cover comes out of unassigned money, and the goal's
@@ -119,7 +118,8 @@ function ledgerEventDays(
  * 3. Each goal closing that day keeps funding only for what it spent; the
  *    rest flows to the goals still open through `reflowToLedgerGoals`.
  *
- * Today's priorities and targets apply to every day replayed. Unassigned
+ * Today's priorities and targets apply to every day replayed, a closed goal's
+ * last priority included. Unassigned
  * money is never handed out later: a new goal, or one whose target went up,
  * fills only from later deposits and closings.
  *
@@ -136,9 +136,18 @@ export function computeLedgerGoalFunding(
   const inflows: GoalInflow[] = [];
   let unassigned = 0;
 
-  const reflow = (date: CalendarDay, cents: number) => {
+  const reflow = (
+    date: CalendarDay,
+    cents: number,
+    closingToday: readonly string[] = [],
+  ) => {
     const recipients = goals
-      .filter((goal) => isGoalOpenOn(goal, date))
+      .filter(
+        (goal) =>
+          isGoalOpenOn(goal, date) ||
+          (closingToday.includes(goal.id) &&
+            (goal.createdAt === undefined || goal.createdAt <= date)),
+      )
       .map((goal) => ({
         id: goal.id,
         priority: goal.priority,
@@ -164,7 +173,9 @@ export function computeLedgerGoalFunding(
       const toGoals = day.netCents - refill;
       if (toGoals > 0) {
         inflows.push({ date: day.date, amount: toGoals / 100 });
-        reflow(day.date, toGoals);
+        // A goal closing today still takes today's deposits: they come before
+        // its purchase, and its closing gives back what it doesn't spend.
+        reflow(day.date, toGoals, day.closingGoalIds);
       }
     } else {
       unassigned += day.netCents;

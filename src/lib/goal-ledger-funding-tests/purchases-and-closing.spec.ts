@@ -70,6 +70,18 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
     expect(unassigned).toBe(0);
   });
 
+  it("lets a goal that closes on its purchase day take that day's deposits", () => {
+    const { unassigned } = computeLedgerGoalFunding(
+      [{ ...trip, closedAt: "2026-02-01" }, buffer],
+      [
+        makeDeposit("2026-01-01", 300),
+        makeDeposit("2026-02-01", 200),
+        makeGoalPurchase("trip", "2026-02-01", 500),
+      ],
+    );
+    expect(unassigned).toBe(-166.67);
+  });
+
   it("treats a purchase for a goal not in the ledger as a plain expense", () => {
     const { funded } = computeLedgerGoalFunding(
       [trip],

@@ -6,7 +6,8 @@ import { useSavingsGoal } from "@/hooks/use-savings-goal";
 /**
  * One goal with its funding, derived from its ledger's transactions and its
  * sibling goals, which it shares deposits with (`useFundedSavingsGoals`).
- * Also returns those siblings, funded, open and closed.
+ * Also returns those siblings, funded, open and closed, and the ledger's
+ * daily inflows to its goals, which project goal ETAs.
  */
 export function useFundedSavingsGoal(uid: string, goalId: string) {
   const found = useSavingsGoal(uid, goalId);
@@ -15,6 +16,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
 
   return {
     goal,
+    inflows: ledger.inflows,
     ledgerGoals: ledger.savingsGoals,
     // Until the ledger's goals and transactions arrive, the goal has no
     // funding to show yet.

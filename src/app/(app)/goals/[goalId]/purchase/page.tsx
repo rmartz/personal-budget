@@ -12,7 +12,6 @@ import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
-import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { editSavingsGoal } from "@/services/goal-edit";
 import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
@@ -28,6 +27,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const uid = user?.uid ?? "";
   const {
     goal,
+    inflows,
     ledgerGoals,
     isLoading: goalLoading,
     error: goalError,
@@ -91,10 +91,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     cashCap: budgetLedger.cashCap,
     transactions,
   });
-  const monthlyAllocation = computeMonthlyDepositRate(
-    computeLedgerGoalFunding(ledgerGoals, transactions).inflows,
-    referenceDate,
-  );
+  const monthlyAllocation = computeMonthlyDepositRate(inflows, referenceDate);
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));
 
   return (
