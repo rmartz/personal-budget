@@ -115,13 +115,22 @@ describe("targetChangeOutcome", () => {
     ).toBe("ready-to-close");
   });
 
-  it("is fully funded when only the funding covers the new target", () => {
+  it("has excess funding when the new target is below the funding", () => {
     expect(
       targetChangeOutcome(
         { fundedAmount: 900, purchases: [makePurchase(400)] },
         800,
       ),
-    ).toBe("fully-funded");
+    ).toBe("excess-funding");
+  });
+
+  it("is neither when the new target equals the funding", () => {
+    expect(
+      targetChangeOutcome(
+        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        900,
+      ),
+    ).toBeUndefined();
   });
 
   it("is neither while the new target is above the funding", () => {

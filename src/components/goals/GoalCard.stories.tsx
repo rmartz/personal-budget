@@ -50,7 +50,7 @@ export const FullyFunded: Story = {
   },
 };
 
-export const ReadyToPurchase: Story = {
+export const FullyFundedSinglePurchase: Story = {
   args: {
     goal: {
       id: "goal-2",

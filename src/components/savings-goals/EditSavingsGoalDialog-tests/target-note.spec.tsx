@@ -37,9 +37,16 @@ function typeTarget(value: string) {
 }
 
 describe("EditSavingsGoalDialog — target note", () => {
-  it("says the goal will be fully funded", () => {
+  it("warns that funding above a lowered target is redistributed", () => {
     typeTarget("800");
-    expect(screen.getByText(COPY.targetOutcome["fully-funded"])).toBeDefined();
+    expect(
+      screen.getByText(COPY.targetOutcome["excess-funding"]),
+    ).toBeDefined();
+  });
+
+  it("says nothing when the target equals the funding", () => {
+    typeTarget("900");
+    expect(screen.queryByText(COPY.targetOutcome["excess-funding"])).toBeNull();
   });
 
   it("says the goal will be ready to close", () => {

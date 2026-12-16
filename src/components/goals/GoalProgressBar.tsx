@@ -1,6 +1,6 @@
 "use client";
 
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GOAL_CARD_COPY } from "@/components/goals/copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
@@ -60,7 +60,7 @@ export function GoalProgressBar({
           {isFullySpent
             ? GOAL_CARD_COPY.fullySpent
             : isFullyFunded
-              ? GOALS_LIST_COPY.readyToPurchase
+              ? GOAL_CARD_COPY.fullyFunded
               : GOAL_CARD_COPY.toGoLabel(currencyFormatter.format(amountToGo))}
         </span>
       </div>

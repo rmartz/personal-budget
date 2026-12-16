@@ -51,17 +51,19 @@ export function computeGoalProgress(
 
 /**
  * What a goal would become with a new target: ready to close once its
- * purchases cover the target, else fully funded once its funding does.
+ * purchases cover the target, else left with excess funding once the target
+ * is below its funding (the replay hands the excess to the ledger's other open
+ * goals). A target equal to the funding changes nothing worth noting.
  */
 export function targetChangeOutcome(
   goal: Pick<FundedSavingsGoal, "fundedAmount" | "purchases">,
   targetAmount: number,
-): "fully-funded" | "ready-to-close" | undefined {
+): "excess-funding" | "ready-to-close" | undefined {
   const progress = computeGoalProgress({ ...goal, targetAmount });
   if (progress.spentAmount > 0 && progress.remainingTarget <= 0) {
     return "ready-to-close";
   }
-  return progress.isFullyFunded ? "fully-funded" : undefined;
+  return targetAmount < progress.coveredAmount ? "excess-funding" : undefined;
 }
 
 /**

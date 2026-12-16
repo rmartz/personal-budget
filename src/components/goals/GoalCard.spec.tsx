@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   GOAL_CARD_COPY,
   GOAL_CASH_CAP_WARNING_COPY,
-  GOALS_LIST_COPY,
 } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -92,17 +91,7 @@ describe("GoalCard — content", () => {
     });
   });
 
-  describe("renders 'Ready to purchase' when fully funded", () => {
-    it("shows ready-to-purchase label when fundedAmount >= targetAmount", () => {
-      render(
-        <GoalCard
-          goal={makeGoal({ fundedAmount: 5000, targetAmount: 5000 })}
-          ledgerName="Primary"
-        />,
-      );
-      expect(screen.getByText(GOALS_LIST_COPY.readyToPurchase)).toBeDefined();
-    });
-
+  describe("when fully funded", () => {
     it("does not show 'to go' label when fully funded", () => {
       render(
         <GoalCard
@@ -114,8 +103,8 @@ describe("GoalCard — content", () => {
     });
   });
 
-  describe("renders fully funded badge", () => {
-    it("shows the fully funded badge when fundedAmount equals targetAmount", () => {
+  describe("renders the fully funded label", () => {
+    it("shows the fully funded label when fundedAmount equals targetAmount", () => {
       render(
         <GoalCard
           goal={makeGoal({ fundedAmount: 5000, targetAmount: 5000 })}
@@ -125,7 +114,7 @@ describe("GoalCard — content", () => {
       expect(screen.getByText(GOAL_CARD_COPY.fullyFunded)).toBeDefined();
     });
 
-    it("shows the fully funded badge when fundedAmount exceeds targetAmount", () => {
+    it("shows the fully funded label when fundedAmount exceeds targetAmount", () => {
       render(
         <GoalCard
           goal={makeGoal({ fundedAmount: 6000, targetAmount: 5000 })}
@@ -135,7 +124,7 @@ describe("GoalCard — content", () => {
       expect(screen.getByText(GOAL_CARD_COPY.fullyFunded)).toBeDefined();
     });
 
-    it("does not show the fully funded badge when not fully funded", () => {
+    it("does not show the fully funded label when not fully funded", () => {
       render(
         <GoalCard
           goal={makeGoal({ fundedAmount: 4999, targetAmount: 5000 })}
@@ -145,7 +134,7 @@ describe("GoalCard — content", () => {
       expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
     });
 
-    it("does not show the fully funded badge when targetAmount is 0", () => {
+    it("does not show the fully funded label when targetAmount is 0", () => {
       render(
         <GoalCard
           goal={makeGoal({ fundedAmount: 0, targetAmount: 0 })}
@@ -226,7 +215,7 @@ describe("GoalCard — a closed goal", () => {
     ).toBeDefined();
   });
 
-  it("shows no funding badge", () => {
+  it("shows no fully funded label", () => {
     render(<GoalCard goal={closed} ledgerName="Primary" />);
     expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
   });

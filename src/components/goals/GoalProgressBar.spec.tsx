@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GOAL_CARD_COPY } from "@/components/goals/copy";
 import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 
 afterEach(cleanup);
@@ -101,7 +101,7 @@ describe("GoalProgressBar — amount remaining", () => {
 });
 
 describe("GoalProgressBar — fully funded indicator", () => {
-  it("shows the ready-to-purchase label when fundedAmount equals targetAmount", () => {
+  it("shows the fully funded label when fundedAmount equals targetAmount", () => {
     render(
       <GoalProgressBar
         fundedAmount={3000}
@@ -109,10 +109,10 @@ describe("GoalProgressBar — fully funded indicator", () => {
         targetAmount={3000}
       />,
     );
-    expect(screen.getByText(GOALS_LIST_COPY.readyToPurchase)).toBeDefined();
+    expect(screen.getByText(GOAL_CARD_COPY.fullyFunded)).toBeDefined();
   });
 
-  it("shows the ready-to-purchase label when fundedAmount exceeds targetAmount", () => {
+  it("shows the fully funded label when fundedAmount exceeds targetAmount", () => {
     render(
       <GoalProgressBar
         fundedAmount={4000}
@@ -120,10 +120,10 @@ describe("GoalProgressBar — fully funded indicator", () => {
         targetAmount={3000}
       />,
     );
-    expect(screen.getByText(GOALS_LIST_COPY.readyToPurchase)).toBeDefined();
+    expect(screen.getByText(GOAL_CARD_COPY.fullyFunded)).toBeDefined();
   });
 
-  it("does not show ready-to-purchase label when not fully funded", () => {
+  it("does not show fully funded label when not fully funded", () => {
     render(
       <GoalProgressBar
         fundedAmount={2999}
@@ -131,7 +131,7 @@ describe("GoalProgressBar — fully funded indicator", () => {
         targetAmount={3000}
       />,
     );
-    expect(screen.queryByText(GOALS_LIST_COPY.readyToPurchase)).toBeNull();
+    expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
   });
 
   it("shows what has been spent and what is still funded", () => {

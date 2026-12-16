@@ -12,7 +12,6 @@ export const GOALS_LIST_COPY = {
     count === 1 ? "1 goal" : `${String(count)} goals`,
   newGoalButton: "+ New goal",
   openTab: (count: number) => `Open Goals (${String(count)})`,
-  readyToPurchase: "Ready to purchase",
   sortByEta: "By ETA",
   sortByLedger: "By ledger",
   sortByPriority: "By priority",

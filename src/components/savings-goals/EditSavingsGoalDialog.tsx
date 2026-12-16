@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
+import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import {
   GoalLedgerField,
@@ -67,10 +68,6 @@ export function EditSavingsGoalDialog({
     typedTarget !== goal.targetAmount
       ? targetChangeOutcome(goal, typedTarget)
       : undefined;
-  const targetNote =
-    outcome === undefined
-      ? undefined
-      : EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome];
 
   const resetForm = () => {
     setName(goal.name);
@@ -188,12 +185,20 @@ export function EditSavingsGoalDialog({
             placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder}
             error={targetAmountError}
           />
-          {targetNote !== undefined && (
-            <p className="-mt-2 text-xs text-muted-foreground">{targetNote}</p>
+          {outcome === "excess-funding" && (
+            <GoalFieldWarning className="-mt-2">
+              {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
+            </GoalFieldWarning>
+          )}
+          {outcome === "ready-to-close" && (
+            <p className="-mt-2 text-xs text-muted-foreground">
+              {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
+            </p>
           )}
           {ledgers !== undefined && (
             <GoalLedgerField
               ledgers={ledgers}
+              currentLedgerId={goal.ledgerId}
               value={ledgerId}
               isLocked={goal.purchases.length > 0}
               onChange={setLedgerId}
