@@ -109,8 +109,8 @@ export function isOverspent(cashBalance: number): boolean {
  * only the days from the change on. A day that nets negative deducts from cash
  * first, then from investment; whatever is left makes the cash balance
  * negative. So a same-day deposit funds a same-day expense whatever order
- * they were entered in. The investment balance never goes below zero. Nothing is clamped, so
- * the total always equals deposits minus expenses.
+ * they were entered in. The investment balance never goes below zero.
+ * Nothing is clamped, so the total always equals deposits minus expenses.
  *
  * @param startingCashBalance - Initial cash balance before settling
  *   transactions. Defaults to 0. Pass a non-zero value to continue from an

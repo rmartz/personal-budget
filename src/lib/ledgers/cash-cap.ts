@@ -52,8 +52,9 @@ export function cashCapBefore(
  * The day a cash cap change made on `day` takes effect: `day`, or the latest
  * recorded change if that is later. Clients in different timezones can date
  * the same moment a day apart, so a change can arrive dated before one
- * already recorded; it then takes effect with that change, as a second
- * change that day would, and the history stays in order.
+ * already recorded; it then takes effect from that change's day, which keeps
+ * the history in order. The new cap then applies at most a day later than
+ * its sender's today.
  */
 export function cashCapChangeDay(
   ledger: LedgerCashCaps,
