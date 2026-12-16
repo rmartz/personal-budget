@@ -83,7 +83,9 @@ function isStringSlot(
         isStringLike(parent.left)
       );
     case AST_NODE_TYPES.CallExpression:
-      return isIdentifier(parent.callee, "String") && parent.arguments[0] === node;
+      return (
+        isIdentifier(parent.callee, "String") && parent.arguments[0] === node
+      );
     case AST_NODE_TYPES.MemberExpression: {
       const method = memberName(parent);
       return (
@@ -262,7 +264,8 @@ export const noAdHocDateFormat = createRule<
       "TemplateLiteral > .expressions, CallExpression[callee.name='String'] > .arguments, AssignmentExpression[operator='+='] > .right"(
         node: TSESTree.Expression,
       ) {
-        if (isStringSlot(node, isStringLike) && isDate(node)) reportCoercion(node);
+        if (isStringSlot(node, isStringLike) && isDate(node))
+          reportCoercion(node);
       },
       "BinaryExpression[operator='+']"(node: TSESTree.BinaryExpression) {
         if (!isStringLike(node)) return;
