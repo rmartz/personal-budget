@@ -144,7 +144,8 @@ export class InputDraftStore {
   }
 
   // A page going away can't wait for the request out, so `keepalive` sends at
-  // once, failed edits too as it is their last chance; otherwise the edits
+  // once. It sends failed edits too, as it is their last chance, and edits
+  // being sent, as the page going away cancels their request; otherwise the edits
   // wait for the request out to return. That one case can still land out of
   // order (a field edited again and the page closed before its last save
   // returns), which is accepted as rare.
@@ -153,7 +154,8 @@ export class InputDraftStore {
     const drafts = this.snapshot.drafts[month] ?? {};
     const waiting = Object.entries(drafts).filter(
       ([, draft]) =>
-        draft.status === "pending" || (keepalive && draft.status === "failed"),
+        draft.status === "pending" ||
+        (keepalive && (draft.status === "failed" || draft.status === "saving")),
     );
     if (waiting.length === 0) return;
     const sent = new Map(waiting.map(([key, draft]) => [key, draft.edit]));

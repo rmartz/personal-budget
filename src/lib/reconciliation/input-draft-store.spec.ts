@@ -248,6 +248,19 @@ describe("InputDraftStore — failures", () => {
     );
   });
 
+  it("sends an edit being sent again as the page goes away", () => {
+    const { send } = controlledSend();
+    const store = new InputDraftStore(send);
+    store.edit(MONTH, CHECKING, 1500);
+    store.flush(MONTH);
+    store.flush(undefined, { keepalive: true });
+    expect(send).toHaveBeenLastCalledWith(
+      MONTH,
+      { accountBalances: { checking: 1500 } },
+      { keepalive: true },
+    );
+  });
+
   it("sends a failed edit again as the page goes away", async () => {
     const send = vi
       .fn<SendPatch>()

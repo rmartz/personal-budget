@@ -22,8 +22,9 @@ export function ReconcileSaveStatusView({
   updatedAt,
 }: ReconcileSaveStatusViewProps) {
   return (
-    <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-      <p role="status">
+    <div className="flex min-h-9 flex-wrap items-center gap-y-1 text-sm text-muted-foreground">
+      {/* Spaced by margin, not gap, so the live region takes no room while empty. */}
+      <p role="status" className="not-empty:mr-3">
         {status === "saving"
           ? COPY.saving
           : status === "saved"
@@ -31,7 +32,10 @@ export function ReconcileSaveStatusView({
             : undefined}
       </p>
       {status === "failed" && (
-        <p role="alert" className="flex items-center gap-2 text-destructive">
+        <p
+          role="alert"
+          className="mr-3 flex items-center gap-2 text-destructive"
+        >
           {COPY.saveFailed}
           <Button type="button" variant="outline" size="sm" onClick={onRetry}>
             {COPY.retry}
