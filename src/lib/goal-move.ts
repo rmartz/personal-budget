@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -12,6 +13,8 @@ export type StoredGoalsByLedger = Record<
 
 export interface GoalMove {
   goalId: string;
+  /** The calendar day of the move: the goal is funded in its new ledger from then on. */
+  movedAt: CalendarDay;
   fromLedgerId: string;
   toLedgerId: string;
   name: string;
@@ -35,6 +38,15 @@ function isReadable(goalId: string, entry: unknown): boolean {
   }
 }
 
+/** A stored goal without what only meant something in its old ledger. */
+function withoutLedgerHistory(
+  goal: FirebaseBudgetLedgerSavingsGoal,
+): FirebaseBudgetLedgerSavingsGoal {
+  const rest = { ...goal };
+  delete rest.closedPeriods;
+  return rest;
+}
+
 /** A ledger's readable open goals, as stored. */
 function openGoals(
   goals: Record<string, FirebaseBudgetLedgerSavingsGoal>,
@@ -50,6 +62,10 @@ function openGoals(
  * close up their priorities. A closed goal stays closed and keeps its
  * priority, which no longer counts. A goal with purchases stays put: their
  * expenses are in its ledger. Goals the app can't read are left as stored.
+ *
+ * Its funding is derived from its ledger, so the goal leaves its funding
+ * behind and starts again in the new ledger on `movedAt`, as a new goal
+ * would. Its earlier closed periods belong to the old ledger and are dropped.
  */
 export function moveGoal(
   goals: StoredGoalsByLedger,
@@ -89,7 +105,8 @@ export function moveGoal(
       [move.toLedgerId]: {
         ...toGoals,
         [move.goalId]: {
-          ...goal,
+          ...withoutLedgerHistory(goal),
+          createdAt: move.movedAt,
           name: move.name,
           targetAmount: move.targetAmount,
           priority: isOpen ? lastPriority + 1 : goal.priority,

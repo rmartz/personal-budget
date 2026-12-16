@@ -1,5 +1,6 @@
 import { getDatabase, ref, runTransaction } from "firebase/database";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { moveGoal, type StoredGoalsByLedger } from "@/lib/goal-move";
@@ -53,6 +54,7 @@ export async function editSavingsGoal(
       if (current === null) return current;
       const moved = moveGoal(current, {
         goalId: goal.id,
+        movedAt: todayCalendarDay(),
         fromLedgerId: goal.ledgerId,
         toLedgerId: data.ledgerId,
         name: data.name,

@@ -8,18 +8,20 @@ import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import { Card } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import {
-  type BudgetLedgerSavingsGoal,
+  type FundedSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalCardProps {
-  goal: BudgetLedgerSavingsGoal;
+  goal: FundedSavingsGoal;
+  /** The goal's ledger's cash cap, if it has one. */
+  ledgerCashCap?: number;
   ledgerName: string;
 }
 
-export function GoalCard({ goal, ledgerName }: GoalCardProps) {
+export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
   const { coveredAmount, isFullyFunded, spentAmount } =
     computeGoalProgress(goal);
   const isOpen = isGoalOpen(goal);
@@ -56,6 +58,7 @@ export function GoalCard({ goal, ledgerName }: GoalCardProps) {
 
         {isOpen ? (
           <GoalProgressBar
+            cashCap={ledgerCashCap}
             fundedAmount={coveredAmount}
             spentAmount={spentAmount}
             targetAmount={goal.targetAmount}

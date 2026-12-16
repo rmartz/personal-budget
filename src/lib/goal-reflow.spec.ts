@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+
+import { allocateDeposit } from "@/lib/goal-allocation";
+import {
+  isGoalOpenOn,
+  type ReflowRecipient,
+  reflowToLedgerGoals,
+} from "@/lib/goal-reflow";
+
+function makeRecipient(overrides: Partial<ReflowRecipient> = {}) {
+  return { id: "a", priority: 1, roomCents: 100_000, ...overrides };
+}
+
+describe("reflowToLedgerGoals", () => {
+  it("allocates as a deposit of the same amount would", () => {
+    const recipients = [
+      makeRecipient({ id: "a", priority: 1 }),
+      makeRecipient({ id: "b", priority: 2 }),
+      makeRecipient({ id: "c", priority: 3 }),
+    ];
+    expect(reflowToLedgerGoals(recipients, 50_000)).toEqual(
+      allocateDeposit(recipients, 50_000),
+    );
+  });
+
+  it("gives a goal no more than its room", () => {
+    const result = reflowToLedgerGoals(
+      [
+        makeRecipient({ id: "a", priority: 1, roomCents: 5_000 }),
+        makeRecipient({ id: "b", priority: 2 }),
+      ],
+      30_000,
+    );
+    expect(result).toEqual({ a: 5_000, b: 25_000 });
+  });
+
+  it("leaves out what no goal can take", () => {
+    const result = reflowToLedgerGoals(
+      [makeRecipient({ id: "a", roomCents: 2_000 })],
+      30_000,
+    );
+    expect(result).toEqual({ a: 2_000 });
+  });
+
+  it("gives nothing to a goal with no room", () => {
+    const result = reflowToLedgerGoals(
+      [makeRecipient({ id: "a", roomCents: 0 })],
+      30_000,
+    );
+    expect(result).toEqual({});
+  });
+
+  it("gives every cent when the goals can take it all", () => {
+    const result = reflowToLedgerGoals(
+      [
+        makeRecipient({ id: "a", priority: 1 }),
+        makeRecipient({ id: "b", priority: 2 }),
+        makeRecipient({ id: "c", priority: 3 }),
+      ],
+      10_001,
+    );
+    const total = Object.values(result).reduce((sum, v) => sum + v, 0);
+    expect(total).toBe(10_001);
+  });
+});
+
+describe("isGoalOpenOn", () => {
+  const goal = {
+    createdAt: "2026-02-01",
+    closedAt: undefined,
+    closedPeriods: [{ closedAt: "2026-03-01", reopenedAt: "2026-04-01" }],
+  };
+
+  it("is closed before the day the goal was created", () => {
+    expect(isGoalOpenOn(goal, "2026-01-31")).toBe(false);
+  });
+
+  it("is open from the day the goal was created", () => {
+    expect(isGoalOpenOn(goal, "2026-02-01")).toBe(true);
+  });
+
+  it("is open on any day when the goal has no creation day", () => {
+    expect(isGoalOpenOn({ ...goal, createdAt: undefined }, "2000-01-01")).toBe(
+      true,
+    );
+  });
+
+  it("is closed from the day a closed period starts", () => {
+    expect(isGoalOpenOn(goal, "2026-03-01")).toBe(false);
+  });
+
+  it("is open again from the day it was reopened", () => {
+    expect(isGoalOpenOn(goal, "2026-04-01")).toBe(true);
+  });
+
+  it("is closed from the day the goal closed", () => {
+    expect(
+      isGoalOpenOn({ ...goal, closedAt: "2026-05-01" }, "2026-05-01"),
+    ).toBe(false);
+  });
+});

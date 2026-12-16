@@ -28,10 +28,10 @@ function makeGoal(
     ledgerId: "from",
     name: "Bike",
     targetAmount: 800,
-    fundedAmount: 120,
     priority: 1,
     kind: "multi",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }

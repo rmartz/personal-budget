@@ -171,3 +171,36 @@ describe("GoalProgressBar — fully funded indicator", () => {
     expect(screen.getByText(GOAL_CARD_COPY.fullySpent)).toBeDefined();
   });
 });
+
+describe("GoalProgressBar — cash cap warning", () => {
+  it("warns when the target is above the ledger's cash cap", () => {
+    render(
+      <GoalProgressBar
+        cashCap={500}
+        fundedAmount={0}
+        spentAmount={0}
+        targetAmount={1200}
+      />,
+    );
+    expect(screen.queryByRole("button")).not.toBeNull();
+  });
+
+  it("does not warn when the target is within the cash cap", () => {
+    render(
+      <GoalProgressBar
+        cashCap={5000}
+        fundedAmount={0}
+        spentAmount={0}
+        targetAmount={1200}
+      />,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("does not warn when the ledger has no cash cap", () => {
+    render(
+      <GoalProgressBar fundedAmount={0} spentAmount={0} targetAmount={1200} />,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

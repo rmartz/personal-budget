@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
+
 /**
  * How a goal is paid for: a single-purchase goal closes when its purchase is
  * recorded; a multi-purchase goal stays open until the user closes it.
@@ -13,17 +15,29 @@ const FirebaseSavingsGoalPurchaseSchema = z.object({
   transactionId: z.string().optional(),
 });
 
+const FirebaseSavingsGoalClosedPeriodSchema = z.object({
+  closedAt: calendarDaySchema,
+  reopenedAt: calendarDaySchema,
+});
+
+// A goal's funding is derived from its ledger (`computeLedgerGoalFunding`), so
+// it is not stored. A `fundedAmount` saved before that is ignored.
 const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   name: z.string(),
   targetAmount: z.number(),
-  fundedAmount: z.number().default(0),
   priority: z.number(),
+  // Absent on goals saved before it existed; see `isGoalOpenOn`.
+  createdAt: calendarDaySchema.optional(),
   purchases: z.record(z.string(), FirebaseSavingsGoalPurchaseSchema).optional(),
   // Absent on goals saved before kinds existed; see the converter.
   kind: z.enum(SAVINGS_GOAL_KINDS).optional(),
   closedAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  // Keyed by the period's `closedAt`.
+  closedPeriods: z
+    .record(z.string(), FirebaseSavingsGoalClosedPeriodSchema)
     .optional(),
 });
 
@@ -45,19 +59,32 @@ export interface SavingsGoalPurchase {
   transactionId?: string;
 }
 
+/** A stretch of days a goal was closed before it was reopened. */
+export interface SavingsGoalClosedPeriod {
+  /** The calendar day it closed. */
+  closedAt: CalendarDay;
+  /** The calendar day it reopened: it is open again from this day. */
+  reopenedAt: CalendarDay;
+}
+
+/**
+ * A savings goal as stored. Its funding is not stored: it is derived by
+ * replaying its ledger (see `FundedSavingsGoal`).
+ */
 export interface BudgetLedgerSavingsGoal {
   id: string;
   ledgerId: string;
   name: string;
   targetAmount: number;
-  /**
-   * Everything set aside for the goal so far, including what has since been
-   * spent on it. Spending beyond it is repaid by later funding before that
-   * funding counts towards the target. See `computeGoalProgress` for the
-   * derived figures.
-   */
-  fundedAmount: number;
   priority: number;
+  /**
+   * The calendar day the goal was created (or moved to this ledger). It takes
+   * funding only from that day on. Absent on goals saved before it existed,
+   * which count as open from the ledger's start.
+   */
+  createdAt?: CalendarDay;
+  /** Earlier closings that were reopened, oldest first. */
+  closedPeriods: SavingsGoalClosedPeriod[];
   /** Purchases made towards the goal, oldest first. */
   purchases: SavingsGoalPurchase[];
   kind: SavingsGoalKind;
@@ -67,6 +94,20 @@ export interface BudgetLedgerSavingsGoal {
    * its `priority` is no longer meaningful.
    */
   closedAt?: string;
+}
+
+/**
+ * A goal with its funding, derived by replaying its ledger
+ * (`computeLedgerGoalFunding`).
+ */
+export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
+  /**
+   * Everything set aside for the goal so far, including what has since been
+   * spent on it. Never less than its purchases: a purchase beyond the goal's
+   * funding is paid from the ledger's unassigned money, which raises it. See
+   * `computeGoalProgress` for the derived figures.
+   */
+  fundedAmount: number;
 }
 
 /** Whether the goal is still open: taking funding and purchases. */
@@ -92,10 +133,17 @@ export function budgetLedgerSavingsGoalToFirebase(
   return {
     name: goal.name,
     targetAmount: goal.targetAmount,
-    fundedAmount: goal.fundedAmount,
     priority: goal.priority,
     kind: goal.kind,
+    ...(goal.createdAt !== undefined ? { createdAt: goal.createdAt } : {}),
     ...(goal.closedAt !== undefined ? { closedAt: goal.closedAt } : {}),
+    ...(goal.closedPeriods.length > 0
+      ? {
+          closedPeriods: Object.fromEntries(
+            goal.closedPeriods.map((period) => [period.closedAt, period]),
+          ),
+        }
+      : {}),
     ...(goal.purchases.length > 0
       ? {
           purchases: Object.fromEntries(
@@ -120,14 +168,17 @@ export function firebaseToBudgetLedgerSavingsGoal(
     ledgerId,
     name: parsed.name,
     targetAmount: parsed.targetAmount,
-    fundedAmount: parsed.fundedAmount,
     priority: parsed.priority,
+    ...(parsed.createdAt !== undefined ? { createdAt: parsed.createdAt } : {}),
     // A goal saved before kinds existed stayed open across purchases, so one
     // with purchases reads as multi-purchase.
     kind:
       parsed.kind ??
       (Object.keys(parsed.purchases ?? {}).length > 0 ? "multi" : "single"),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
+    closedPeriods: Object.values(parsed.closedPeriods ?? {}).sort((a, b) =>
+      a.closedAt.localeCompare(b.closedAt),
+    ),
     purchases: Object.entries(parsed.purchases ?? {})
       .map(([purchaseId, purchase]) => ({
         id: purchaseId,

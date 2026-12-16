@@ -26,6 +26,7 @@ import {
   update,
 } from "firebase/database";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import {
   changeLedgerGoals,
   createSavingsGoal,
@@ -60,7 +61,6 @@ describe("getSavingsGoals", () => {
         "goal-1": {
           name: "Emergency Fund",
           targetAmount: 5000,
-          fundedAmount: 1000,
           priority: 1,
         },
       }),
@@ -72,24 +72,24 @@ describe("getSavingsGoals", () => {
       ledgerId: "ledger-1",
       name: "Emergency Fund",
       targetAmount: 5000,
-      fundedAmount: 1000,
       priority: 1,
       kind: "single",
       purchases: [],
+      closedPeriods: [],
     });
   });
 });
 
 describe("createSavingsGoal", () => {
+  const newRef = { key: "goal-new", type: "new-ref" };
+
   it("pushes to firebase and returns the new goal", async () => {
-    const newRef = { key: "goal-new", type: "new-ref" };
     vi.mocked(push).mockReturnValue(newRef as never);
     vi.mocked(set).mockResolvedValue(undefined);
 
     const result = await createSavingsGoal("uid-1", "ledger-1", {
       name: "Vacation",
       targetAmount: 2000,
-      fundedAmount: 0,
       priority: 2,
       kind: "single",
       purchases: [],
@@ -101,13 +101,27 @@ describe("createSavingsGoal", () => {
     expect(result.name).toBe("Vacation");
   });
 
+  it("starts the goal's funding today", async () => {
+    vi.mocked(push).mockReturnValue(newRef as never);
+    vi.mocked(set).mockResolvedValue(undefined);
+
+    const result = await createSavingsGoal("uid-1", "ledger-1", {
+      name: "Vacation",
+      targetAmount: 2000,
+      priority: 2,
+      kind: "single",
+      purchases: [],
+    });
+
+    expect(result.createdAt).toBe(todayCalendarDay());
+  });
+
   it("throws when the new ref has no key", async () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
     await expect(
       createSavingsGoal("uid-1", "ledger-1", {
         name: "Vacation",
         targetAmount: 2000,
-        fundedAmount: 0,
         priority: 2,
         kind: "single",
         purchases: [],
@@ -120,9 +134,9 @@ describe("updateSavingsGoal", () => {
   it("calls update with the partial fields", async () => {
     vi.mocked(update).mockResolvedValue(undefined);
     await updateSavingsGoal("uid-1", "ledger-1", "goal-1", {
-      fundedAmount: 500,
+      priority: 3,
     });
-    expect(update).toHaveBeenCalledWith(mockRef, { fundedAmount: 500 });
+    expect(update).toHaveBeenCalledWith(mockRef, { priority: 3 });
   });
 });
 
@@ -143,7 +157,6 @@ describe("changeLedgerGoals", () => {
     trip: {
       name: "Trip",
       targetAmount: 3000,
-      fundedAmount: 900,
       priority: 1,
       kind: "multi",
       closedAt: "2026-04-01",

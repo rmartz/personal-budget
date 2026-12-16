@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { targetChangeOutcome } from "@/lib/goal-progress";
 
 export interface EditSavingsGoalData {
@@ -29,7 +29,7 @@ export interface EditSavingsGoalData {
 }
 
 export interface EditSavingsGoalDialogProps {
-  goal: BudgetLedgerSavingsGoal;
+  goal: FundedSavingsGoal;
   /** Ledgers the goal can move to; leave out to keep the goal where it is. */
   ledgers?: GoalLedgerOption[];
   /** Name the trigger "Edit goal" in words rather than with an icon only. */

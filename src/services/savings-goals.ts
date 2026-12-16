@@ -9,6 +9,7 @@ import {
   update,
 } from "firebase/database";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
@@ -45,17 +46,22 @@ export async function getSavingsGoals(
   );
 }
 
+/** Creates a goal that takes funding from today on (see `isGoalOpenOn`). */
 export async function createSavingsGoal(
   uid: string,
   ledgerId: string,
-  data: Omit<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
+  data: Omit<
+    BudgetLedgerSavingsGoal,
+    "closedPeriods" | "createdAt" | "id" | "ledgerId"
+  >,
 ): Promise<BudgetLedgerSavingsGoal> {
   const newRef = push(savingsGoalsRef(uid, ledgerId));
   if (!newRef.key) {
     throw new Error("Failed to generate savings goal key");
   }
-  await set(newRef, budgetLedgerSavingsGoalToFirebase(data));
-  return { id: newRef.key, ledgerId, ...data };
+  const goal = { ...data, closedPeriods: [], createdAt: todayCalendarDay() };
+  await set(newRef, budgetLedgerSavingsGoalToFirebase(goal));
+  return { id: newRef.key, ledgerId, ...goal };
 }
 
 export async function updateSavingsGoal(
@@ -70,9 +76,6 @@ export async function updateSavingsGoal(
   }
   if (data.targetAmount !== undefined) {
     updates.targetAmount = data.targetAmount;
-  }
-  if (data.fundedAmount !== undefined) {
-    updates.fundedAmount = data.fundedAmount;
   }
   if (data.priority !== undefined) {
     updates.priority = data.priority;
@@ -106,6 +109,9 @@ function overStoredGoal(
   const base: Record<string, unknown> = isRecord(stored) ? { ...stored } : {};
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
   delete base["closedAt"];
+  delete base["closedPeriods"];
+  // Funding is derived now; drop what older versions stored.
+  delete base["fundedAmount"];
   delete base["purchases"];
   return {
     ...base,

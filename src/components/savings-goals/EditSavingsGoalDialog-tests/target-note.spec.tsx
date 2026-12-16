@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
 // Funded $900, of which $400 is spent.
-const GOAL: BudgetLedgerSavingsGoal = {
+const GOAL: FundedSavingsGoal = {
   id: "vacation",
   ledgerId: "ledger-1",
   name: "Vacation",
@@ -16,6 +16,7 @@ const GOAL: BudgetLedgerSavingsGoal = {
   fundedAmount: 900,
   priority: 1,
   kind: "multi",
+  closedPeriods: [],
   purchases: [
     { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
   ],

@@ -13,7 +13,6 @@ function makeStoredGoal(
   return {
     name: "Goal",
     targetAmount: 1000,
-    fundedAmount: 0,
     priority: 1,
     ...overrides,
   };
@@ -23,7 +22,14 @@ function makeGoals(): StoredGoalsByLedger {
   return {
     from: {
       car: makeStoredGoal({ name: "Car", priority: 1 }),
-      bike: makeStoredGoal({ name: "Bike", priority: 2, fundedAmount: 120 }),
+      bike: makeStoredGoal({
+        name: "Bike",
+        priority: 2,
+        createdAt: "2026-01-01",
+        closedPeriods: {
+          "2026-02-01": { closedAt: "2026-02-01", reopenedAt: "2026-03-01" },
+        },
+      }),
       tent: makeStoredGoal({ name: "Tent", priority: 3 }),
     },
     to: {
@@ -35,6 +41,7 @@ function makeGoals(): StoredGoalsByLedger {
 
 const MOVE: GoalMove = {
   goalId: "bike",
+  movedAt: "2026-05-04",
   fromLedgerId: "from",
   toLedgerId: "to",
   name: "E-bike",
@@ -75,8 +82,12 @@ describe("moveGoal", () => {
     });
   });
 
-  it("keeps the goal's funding", () => {
-    expect(moved()["to"]?.["bike"]?.fundedAmount).toBe(120);
+  it("starts the goal's funding in the new ledger on the day it moved", () => {
+    expect(moved()["to"]?.["bike"]?.createdAt).toBe("2026-05-04");
+  });
+
+  it("drops the closed periods it had in its old ledger", () => {
+    expect(moved()["to"]?.["bike"]?.closedPeriods).toBeUndefined();
   });
 
   it("closes up the priorities of the goals left behind", () => {
