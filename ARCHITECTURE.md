@@ -108,10 +108,10 @@ When using Realtime Database, separate public and private data at the path level
 
 ### Real-Time Updates (Realtime Database)
 
-- UI reads go through the server data layer (`src/server/data/*`) behind an `/api/*` endpoint; a client RTDB subscription is only a live layer on top of that static load
-- `useLiveBackedQuery` (`src/hooks/use-live-backed-query.ts`) runs both: it loads the static endpoint through TanStack Query and subscribes with the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`, `onValue`), and the live value supersedes the static one once it arrives. If the subscription fails, the hook prefers the static value instead, since a failed subscription keeps its last value. The reconciliation account and expense hooks use it, and #661 moves investment accounts and posture onto it; other per-domain hooks still use a bare `useRealtimeSubscription`
+- UI reads should go through the server data layer (`src/server/data/*`) behind an `/api/*` endpoint, with a client RTDB subscription only as a live layer on top of that static load. Hooks not yet moved to this pattern still subscribe directly with a bare `useRealtimeSubscription`
+- `useLiveBackedQuery` (`src/hooks/use-live-backed-query.ts`) runs both: it loads the static endpoint through TanStack Query and subscribes with the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`, `onValue`), and the live value supersedes the static one once it arrives. If the subscription fails, the hook prefers the static value instead, since a failed subscription keeps its last value. The reconciliation account and expense hooks use it
 - Server pre-computes per-user state and writes it to per-user paths — clients never need to derive state
-- TanStack Query caches the data; `useLiveBackedQuery` loads each key once while the live layer is healthy (and refetches as usual on focus, reconnect or remount while it reports an error), and writes every live value into its cache entry, so a remount starts from the latest value. Writes still made through the client SDK need no invalidation, since the live layer reports them; mutations through API routes invalidate the cache
+- TanStack Query caches the data; `useLiveBackedQuery` loads each key once while the live layer is healthy (and refetches as usual on focus or reconnect while it reports an error), and writes every live value into its cache entry, so a remount starts from the latest value. Writes still made through the client SDK need no invalidation, since the live layer reports them; mutations through API routes invalidate the cache
 
 ### Environment Variables
 

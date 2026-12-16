@@ -7,7 +7,7 @@ import { listCreditCards } from "./credit-cards";
 import {
   listReconciliationAccounts,
   listReconciliationExpenses,
-} from "./reconciliation";
+} from "./reconciliation-lists";
 
 /**
  * Server-side read of what a reconciliation is set up with, over the Firebase

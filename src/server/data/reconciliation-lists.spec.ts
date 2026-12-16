@@ -11,7 +11,7 @@ import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-
 import {
   listReconciliationAccounts,
   listReconciliationExpenses,
-} from "./reconciliation";
+} from "./reconciliation-lists";
 
 const get = vi.fn();
 const ref = vi.fn();

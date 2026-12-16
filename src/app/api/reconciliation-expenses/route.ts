@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { listReconciliationExpenses } from "@/server/data/reconciliation";
+import { listReconciliationExpenses } from "@/server/data/reconciliation-lists";
 import { withIdentity } from "@/server/http/with-identity";
 
 /** `GET /api/reconciliation-expenses` — the user's recurring reconciliation expenses. */

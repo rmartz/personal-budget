@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useLiveBackedQuery } from "./use-live-backed-query";
 
 interface LiveState {
-  data: string[] | undefined;
+  data: string[] | null | undefined;
   error: Error | undefined;
   isLoading: boolean;
 }
@@ -28,7 +28,10 @@ function makeWrapper(client: QueryClient) {
   };
 }
 
-function renderQuery(load: () => Promise<string[]>, path = "users/u/items") {
+function renderQuery(
+  load: () => Promise<string[] | null>,
+  path = "users/u/items",
+) {
   // The hook retries once; no delay keeps the error specs fast.
   const client = new QueryClient({
     defaultOptions: { queries: { retryDelay: 0 } },
@@ -163,6 +166,53 @@ describe("useLiveBackedQuery", () => {
       expect(result.current.isLoading).toBe(false);
     });
     expect(result.current.data).toEqual([]);
+  });
+
+  it("keeps a null live value over the static data", async () => {
+    mockLive.mockReturnValue({
+      data: null,
+      error: undefined,
+      isLoading: false,
+    });
+    const { result } = renderQuery(() => Promise.resolve(["static"]));
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.data).toBeNull();
+  });
+
+  it("writes the live data under the new key when the path changes", async () => {
+    mockLive.mockReturnValue({
+      data: ["first"],
+      error: undefined,
+      isLoading: false,
+    });
+    const client = new QueryClient();
+    const { rerender } = renderHook(
+      ({ path }: { path: string }) =>
+        useLiveBackedQuery({
+          load: () => new Promise<string[]>(() => undefined),
+          parse: () => [],
+          path,
+          queryKey: ["items", path],
+        }),
+      {
+        initialProps: { path: "users/a/items" },
+        wrapper: makeWrapper(client),
+      },
+    );
+    await waitFor(() => {
+      expect(client.getQueryData(["items", "users/a/items"])).toEqual([
+        "first",
+      ]);
+    });
+    // The same live value for a different path still belongs to the new key.
+    rerender({ path: "users/b/items" });
+    await waitFor(() => {
+      expect(client.getQueryData(["items", "users/b/items"])).toEqual([
+        "first",
+      ]);
+    });
   });
 
   it("is loading while neither source has data", () => {

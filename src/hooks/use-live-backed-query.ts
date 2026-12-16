@@ -37,6 +37,7 @@ export function useLiveBackedQuery<T>({
     queryKey,
     queryFn: load,
     enabled: path !== undefined,
+    // The live layer usually covers a failed load, so one retry is enough.
     retry: 1,
     // A healthy live layer keeps this cache entry current (below), so the
     // static load runs once per key; a failed one falls back to refetching.
@@ -63,10 +64,12 @@ export function useLiveBackedQuery<T>({
   // A failed subscription keeps its last value, so while it reports an error
   // prefer the static value, which a refetch can bring up to date. The cache
   // already holds the last live value, so nothing older shows meanwhile.
-  const data =
+  // Only `undefined` means "no data": `null` is a value (e.g. a missing record).
+  const [preferred, fallback] =
     live.error === undefined
-      ? (live.data ?? loaded.data)
-      : (loaded.data ?? live.data);
+      ? [live.data, loaded.data]
+      : [loaded.data, live.data];
+  const data = preferred !== undefined ? preferred : fallback;
   const isLoading = data === undefined && (live.isLoading || loaded.isLoading);
   return {
     data,
