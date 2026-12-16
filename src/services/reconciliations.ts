@@ -1,3 +1,4 @@
+import { parseIsoTimestamp } from "@/lib/dates";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
@@ -18,7 +19,9 @@ function reconciliationUrl(month: string): string {
 function fromJson({ updatedAt, ...rest }: ReconciliationJson): Reconciliation {
   return {
     ...rest,
-    ...(updatedAt !== undefined ? { updatedAt: new Date(updatedAt) } : {}),
+    ...(updatedAt !== undefined
+      ? { updatedAt: parseIsoTimestamp(updatedAt) }
+      : {}),
   };
 }
 
@@ -62,5 +65,5 @@ export async function patchReconciliation(
     throw new Error(`Reconciliation update failed: ${String(response.status)}`);
   }
   const { updatedAt } = (await response.json()) as { updatedAt: string };
-  return new Date(updatedAt);
+  return parseIsoTimestamp(updatedAt);
 }

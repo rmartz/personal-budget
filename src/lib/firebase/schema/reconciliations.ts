@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { parseIsoTimestamp } from "@/lib/dates";
+
 /**
  * A month's reconciliation inputs: the values entered on /reconcile, each saved
  * as it is entered. Stored at `users/{uid}/reconciliations/{YYYY-MM}`, one
@@ -71,7 +73,7 @@ export function firebaseToReconciliation(
     holdingBalances: parsed.holdingBalances ?? {},
     month,
     ...(parsed.updatedAt !== undefined
-      ? { updatedAt: new Date(parsed.updatedAt) }
+      ? { updatedAt: parseIsoTimestamp(parsed.updatedAt) }
       : {}),
   };
 }

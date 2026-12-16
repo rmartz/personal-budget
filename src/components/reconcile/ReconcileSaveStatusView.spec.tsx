@@ -6,7 +6,7 @@ import {
   type ReconcileSaveStatusViewProps,
 } from "@/components/reconcile/ReconcileSaveStatusView";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
-import { dateTimeFormatter } from "@/lib/formatters";
+import { dateTimeFormatter } from "@/lib/dates";
 
 afterEach(cleanup);
 

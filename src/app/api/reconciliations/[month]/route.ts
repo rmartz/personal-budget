@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { formatIsoTimestamp } from "@/lib/dates";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { reconciliationPatchSchema } from "@/lib/reconciliation/reconciliation-patch";
 import { deriveMonth } from "@/server/data/derive-month";
@@ -56,6 +57,6 @@ export const PATCH = withIdentity<ReconciliationRouteContext>(
 
     const updatedAt = new Date();
     await patchReconciliation(uid, month, parsed.data, updatedAt);
-    return NextResponse.json({ updatedAt: updatedAt.toISOString() });
+    return NextResponse.json({ updatedAt: formatIsoTimestamp(updatedAt) });
   },
 );

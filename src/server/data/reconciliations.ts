@@ -1,3 +1,4 @@
+import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   firebaseToReconciliation,
@@ -84,6 +85,6 @@ export async function patchReconciliation(
 ): Promise<void> {
   await reconciliationRef(uid, month).update({
     ...patchPaths(patch),
-    updatedAt: updatedAt.toISOString(),
+    updatedAt: formatIsoTimestamp(updatedAt),
   });
 }
