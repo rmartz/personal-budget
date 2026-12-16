@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
 
 const meta: Meta<typeof ReconcileTierTransfersView> = {
   component: ReconcileTierTransfersView,
@@ -14,6 +13,26 @@ type Story = StoryObj<typeof ReconcileTierTransfersView>;
 
 export const EmptyState: Story = {
   args: { transfers: [] },
+};
+
+export const NothingToMove: Story = {
+  args: { hasGap: true, transfers: [] },
+};
+
+export const EmptyStateAfterBuy: Story = {
+  args: { trade: "buy", transfers: [] },
+};
+
+export const NothingToMoveAfterBuy: Story = {
+  args: { hasGap: true, trade: "buy", transfers: [] },
+};
+
+export const EmptyStateAfterSale: Story = {
+  args: { trade: "sell", transfers: [] },
+};
+
+export const NothingToMoveAfterSale: Story = {
+  args: { hasGap: true, trade: "sell", transfers: [] },
 };
 
 export const SingleTransfer: Story = {

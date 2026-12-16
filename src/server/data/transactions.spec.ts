@@ -6,12 +6,11 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
 import {
   getTransaction,
   listAllTransactions,
   listTransactions,
-} from "./transactions";
+} from "@/server/data/transactions";
 
 const child = vi.fn();
 const get = vi.fn();
@@ -32,9 +31,11 @@ afterEach(() => {
 describe("listAllTransactions", () => {
   const storedDeposit = {
     type: BudgetLedgerTransactionType.Deposit,
-    date: "2026-01-15T00:00:00.000Z",
+    date: "2026-01-15",
     amount: 250,
     description: "Paycheck",
+    createdAt: "2026-01-01T12:00:00.000Z",
+    order: "V",
   };
 
   it("reads every ledger's transactions in one query", async () => {
@@ -93,9 +94,11 @@ describe("listTransactions", () => {
       val: () => ({
         "tx-a": {
           type: BudgetLedgerTransactionType.Deposit,
-          date: "2026-01-15T00:00:00.000Z",
+          date: "2026-01-15",
           amount: 250,
           description: "Paycheck",
+          createdAt: "2026-01-01T12:00:00.000Z",
+          order: "V",
         },
       }),
     });
@@ -104,9 +107,11 @@ describe("listTransactions", () => {
         id: "tx-a",
         ledgerId: "ledger-a",
         type: BudgetLedgerTransactionType.Deposit,
-        date: new Date("2026-01-15T00:00:00.000Z"),
+        date: "2026-01-15",
         amount: 250,
         description: "Paycheck",
+        createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
       },
     ]);
   });
@@ -117,9 +122,11 @@ describe("listTransactions", () => {
       val: () => ({
         "tx-good": {
           type: BudgetLedgerTransactionType.Expense,
-          date: "2026-01-16T00:00:00.000Z",
+          date: "2026-01-16",
           amount: 40,
           description: "Groceries",
+          createdAt: "2026-01-01T12:00:00.000Z",
+          order: "V",
         },
         "tx-bad": { invalid: true },
       }),
@@ -143,18 +150,22 @@ describe("getTransaction", () => {
       exists: () => true,
       val: () => ({
         type: BudgetLedgerTransactionType.Expense,
-        date: "2026-02-01T00:00:00.000Z",
+        date: "2026-02-01",
         amount: 12.5,
         description: "Coffee",
+        createdAt: "2026-01-01T12:00:00.000Z",
+        order: "V",
       }),
     });
     expect(await getTransaction("uid-1", "ledger-a", "tx-a")).toEqual({
       id: "tx-a",
       ledgerId: "ledger-a",
       type: BudgetLedgerTransactionType.Expense,
-      date: new Date("2026-02-01T00:00:00.000Z"),
+      date: "2026-02-01",
       amount: 12.5,
       description: "Coffee",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
     });
   });
 });

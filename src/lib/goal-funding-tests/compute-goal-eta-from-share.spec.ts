@@ -4,8 +4,8 @@ import {
   computeGoalEta,
   computeGoalEtaFromShare,
   computeZipfShares,
-} from "../goal-funding";
-import { makeGoal, REF_DATE } from "./fixtures";
+} from "@/lib/goal-funding";
+import { makeGoal, REF_DATE } from "@/lib/goal-funding-tests/fixtures";
 
 describe("computeGoalEtaFromShare", () => {
   describe("returns undefined when there is no allocation or goal is funded", () => {
@@ -51,6 +51,32 @@ describe("computeGoalEtaFromShare", () => {
       );
       const etaDirect = computeGoalEta(goal1, allGoals, 900, REF_DATE);
       expect(etaFromShare?.getTime()).toBe(etaDirect?.getTime());
+    });
+  });
+
+  describe("counts purchases already made on the goal", () => {
+    it("projects the same ETA after a purchase within the funding", () => {
+      const before = makeGoal({ targetAmount: 3000, fundedAmount: 1200 });
+      const after = makeGoal({
+        targetAmount: 3000,
+        fundedAmount: 1200,
+        purchases: [{ id: "p1", amount: 640, date: "2025-05-20" }],
+      });
+      expect(computeGoalEtaFromShare(after, 1, 300, REF_DATE)?.getTime()).toBe(
+        computeGoalEtaFromShare(before, 1, 300, REF_DATE)?.getTime(),
+      );
+    });
+
+    it("projects from what is left once purchases pass the funding", () => {
+      // 900 spent of a 3000 target leaves 2100: 7 months at 300 a month.
+      const goal = makeGoal({
+        targetAmount: 3000,
+        fundedAmount: 200,
+        purchases: [{ id: "p1", amount: 900, date: "2025-05-20" }],
+      });
+      expect(computeGoalEtaFromShare(goal, 1, 300, REF_DATE)).toEqual(
+        new Date(2026, 0, 1),
+      );
     });
   });
 });

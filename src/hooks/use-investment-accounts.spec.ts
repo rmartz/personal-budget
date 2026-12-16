@@ -1,7 +1,7 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useInvestmentAccounts } from "./use-investment-accounts";
+import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();
@@ -61,8 +61,7 @@ describe("useInvestmentAccounts", () => {
             exists: () => true,
             val: () => ({
               "acct-1": {
-                name: "Vanguard Brokerage",
-                currentPercent: 42,
+                name: "Rearguard Brokerage",
                 targetPercent: 60,
               },
             }),
@@ -79,8 +78,7 @@ describe("useInvestmentAccounts", () => {
 
       expect(result.current.accounts[0]).toEqual({
         id: "acct-1",
-        name: "Vanguard Brokerage",
-        currentPercent: 42,
+        name: "Rearguard Brokerage",
         targetPercent: 60,
       });
     });

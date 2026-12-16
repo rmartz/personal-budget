@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { LedgerDetailView } from "./LedgerDetailView";
 
 const mockLedger = {
   id: "ledger-1",
@@ -19,16 +18,20 @@ const mockTransactions: BudgetLedgerTransaction[] = [
   {
     id: "tx-1",
     ledgerId: "ledger-1",
-    date: new Date("2026-05-01"),
+    date: "2026-05-01",
     description: "Groceries",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     amount: 120,
     type: BudgetLedgerTransactionType.Expense,
   },
   {
     id: "tx-2",
     ledgerId: "ledger-1",
-    date: new Date("2026-05-10"),
+    date: "2026-05-10",
     description: "Paycheck",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     amount: 3000,
     type: BudgetLedgerTransactionType.Deposit,
   },
@@ -42,6 +45,8 @@ const mockGoals: BudgetLedgerSavingsGoal[] = [
     targetAmount: 10000,
     fundedAmount: 3200,
     priority: 1,
+    kind: "single",
+    purchases: [],
   },
   {
     id: "goal-2",
@@ -50,6 +55,8 @@ const mockGoals: BudgetLedgerSavingsGoal[] = [
     targetAmount: 2000,
     fundedAmount: 500,
     priority: 2,
+    kind: "single",
+    purchases: [],
   },
 ];
 
@@ -61,7 +68,9 @@ const meta: Meta<typeof LedgerDetailView> = {
     ledger: mockLedger,
     transactions: mockTransactions,
     savingsGoals: mockGoals,
-    isLoading: false,
+    ledgerState: "ready",
+    transactionsState: "ready",
+    goalsState: "ready",
     onSaveLedger: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddExpense: () => {},
@@ -98,9 +107,44 @@ export const EmptyState: Story = {
   },
 };
 
+export const WithoutSplit: Story = {
+  args: {
+    ledger: { ...mockLedger, cashCap: undefined, investmentBalance: 0 },
+  },
+};
+
+export const NewLedger: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 0,
+      investmentBalance: 0,
+    },
+    transactions: [],
+    savingsGoals: [],
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    ledger: undefined,
+    transactions: [],
+    savingsGoals: [],
+    ledgerState: "error",
+    transactionsState: "error",
+    goalsState: "error",
+  },
+};
+
 export const Loading: Story = {
   args: {
-    isLoading: true,
+    ledger: undefined,
+    transactions: [],
+    savingsGoals: [],
+    ledgerState: "loading",
+    transactionsState: "loading",
+    goalsState: "loading",
   },
 };
 

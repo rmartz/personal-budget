@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreateLedgerInput } from "@/lib/types";
-
-import { CREATE_LEDGER_DIALOG_COPY } from "./copy";
 
 export interface CreateLedgerDialogProps {
   open: boolean;
@@ -30,34 +29,21 @@ export function CreateLedgerDialog({
   isSubmitting,
 }: CreateLedgerDialogProps) {
   const [name, setName] = useState("");
-  const [cashCap, setCashCap] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
-  const [cashCapError, setCashCapError] = useState<string | undefined>(
-    undefined,
-  );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const baseId = useId();
   const nameInputId = `${baseId}-name`;
   const nameErrorId = `${baseId}-name-error`;
-  const cashCapInputId = `${baseId}-cash-cap`;
-  const cashCapErrorId = `${baseId}-cash-cap-error`;
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
     setNameError(undefined);
   };
 
-  const handleCashCapChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCashCap(e.target.value);
-    setCashCapError(undefined);
-  };
-
   const handleClose = () => {
     setName("");
-    setCashCap("");
     setNameError(undefined);
-    setCashCapError(undefined);
     setSubmitError(undefined);
     onClose();
   };
@@ -67,30 +53,14 @@ export function CreateLedgerDialog({
     if (isSubmitting) return;
     setSubmitError(undefined);
 
-    let valid = true;
-
-    if (name.trim().length === 0) {
+    const trimmedName = name.trim();
+    if (trimmedName.length === 0) {
       setNameError(CREATE_LEDGER_DIALOG_COPY.nameRequiredError);
-      valid = false;
-    }
-
-    let parsedCashCap: number | undefined = undefined;
-    if (cashCap.trim().length > 0) {
-      const parsed = parseFloat(cashCap);
-      if (isNaN(parsed) || parsed <= 0) {
-        setCashCapError(CREATE_LEDGER_DIALOG_COPY.cashCapInvalidError);
-        valid = false;
-      } else {
-        parsedCashCap = parsed;
-      }
-    }
-
-    if (!valid) {
       return;
     }
 
     try {
-      await onSubmit({ name: name.trim(), cashCap: parsedCashCap });
+      await onSubmit({ name: trimmedName });
       handleClose();
     } catch {
       setSubmitError(CREATE_LEDGER_DIALOG_COPY.submitError);
@@ -136,31 +106,6 @@ export function CreateLedgerDialog({
                   className="text-xs text-destructive"
                 >
                   {nameError}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={cashCapInputId}>
-                {CREATE_LEDGER_DIALOG_COPY.cashCapLabel}
-              </Label>
-              <Input
-                id={cashCapInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={cashCap}
-                onChange={handleCashCapChange}
-                placeholder={CREATE_LEDGER_DIALOG_COPY.cashCapPlaceholder}
-                aria-invalid={cashCapError !== undefined}
-                aria-describedby={cashCapError ? cashCapErrorId : undefined}
-              />
-              {cashCapError !== undefined && (
-                <p
-                  id={cashCapErrorId}
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {cashCapError}
                 </p>
               )}
             </div>

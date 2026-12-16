@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AnnuityListView } from "@/components/annuities/AnnuityListView";
+import { ANNUITY_LIST_COPY } from "@/components/annuities/copy";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { AnnuityListView } from "./AnnuityListView";
-import { ANNUITY_LIST_COPY } from "./copy";
 
 afterEach(cleanup);
 
@@ -25,7 +24,7 @@ describe("AnnuityListView", () => {
   describe("populated state", () => {
     it("renders each annuity name", () => {
       const annuities = [
-        makeAnnuity({ id: "1", name: "Netflix" }),
+        makeAnnuity({ id: "1", name: "Webflix" }),
         makeAnnuity({ id: "2", name: "Car Loan" }),
       ];
       render(
@@ -35,7 +34,7 @@ describe("AnnuityListView", () => {
           onNewAnnuity={vi.fn()}
         />,
       );
-      expect(screen.getByText("Netflix")).toBeDefined();
+      expect(screen.getByText("Webflix")).toBeDefined();
       expect(screen.getByText("Car Loan")).toBeDefined();
     });
 

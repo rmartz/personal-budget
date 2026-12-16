@@ -1,18 +1,8 @@
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  remove,
-  set,
-  update,
-} from "firebase/database";
+import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
 import { getClientApp } from "@/lib/firebase/client";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type FirebaseReconciliationExpense,
-  firebaseToReconciliationExpense,
   type ReconciliationExpense,
   reconciliationExpenseToFirebase,
 } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -29,15 +19,22 @@ function reconciliationExpenseRef(uid: string, id: string) {
   return ref(db(), `users/${uid}/reconciliationExpenses/${id}`);
 }
 
-export async function getReconciliationExpenses(
-  uid: string,
-): Promise<ReconciliationExpense[]> {
-  const snapshot = await get(reconciliationExpensesRef(uid));
-  if (!snapshot.exists()) {
-    return [];
+/**
+ * Loads the caller's reconciliation expenses from the `/api/reconciliation-expenses`
+ * endpoint, which reads through the shared server data layer. The
+ * authenticated user comes from the session cookie, so this takes no `uid`.
+ */
+export async function getReconciliationExpenses(): Promise<
+  ReconciliationExpense[]
+> {
+  const response = await fetch("/api/reconciliation-expenses");
+  if (!response.ok) {
+    throw new Error(
+      `Reconciliation expenses request failed: ${String(response.status)}`,
+    );
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, firebaseToReconciliationExpense);
+  const body = (await response.json()) as { expenses: ReconciliationExpense[] };
+  return body.expenses;
 }
 
 export async function createReconciliationExpense(
@@ -57,7 +54,16 @@ export async function updateReconciliationExpense(
   id: string,
   data: Partial<Omit<ReconciliationExpense, "id">>,
 ): Promise<void> {
-  const updates: Partial<FirebaseReconciliationExpense> = {};
+  const updates: Partial<
+    Omit<FirebaseReconciliationExpense, "cardId"> & { cardId: string | null }
+  > = {};
+  // Passed as undefined, the card is cleared: RTDB removes a key set to null.
+  if ("cardId" in data) {
+    updates.cardId = data.cardId ?? null;
+  }
+  if (data.isFixed !== undefined) {
+    updates.isFixed = data.isFixed;
+  }
   if (data.name !== undefined) {
     updates.name = data.name;
   }

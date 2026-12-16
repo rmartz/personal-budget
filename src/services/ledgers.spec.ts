@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createLedger, getLedgers } from "./ledgers";
+import { createLedger, getLedgers } from "@/services/ledgers";
 
 const fetchMock = vi.fn();
 
@@ -26,17 +26,17 @@ afterEach(() => {
 });
 
 describe("getLedgers", () => {
-  it("parses lastActivity's ISO date into a Date", async () => {
+  it("passes lastActivity's calendar day through", async () => {
     respondWith([
       {
         id: "ledger-a",
         name: "Groceries",
-        lastActivity: { date: "2026-12-03T00:00:00.000Z", amount: -42 },
+        lastActivity: { date: "2026-12-03", amount: -42 },
       },
     ]);
     const [ledger] = await getLedgers();
     expect(ledger?.lastActivity).toEqual({
-      date: new Date("2026-12-03T00:00:00.000Z"),
+      date: "2026-12-03",
       amount: -42,
     });
   });

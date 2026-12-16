@@ -1,14 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../ledgers", () => ({ listLedgerRecords: vi.fn() }));
-vi.mock("../transactions", () => ({ listAllTransactions: vi.fn() }));
+vi.mock("@/server/data/ledgers", () => ({ listLedgerRecords: vi.fn() }));
+vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-
-import { listLedgerMonthFigures } from "../ledger-figures";
-import { listLedgerRecords } from "../ledgers";
-import { listAllTransactions } from "../transactions";
+import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { listLedgerRecords } from "@/server/data/ledgers";
+import { listAllTransactions } from "@/server/data/transactions";
 
 const DECEMBER = monthBounds("2026-12")!;
 
@@ -17,9 +16,11 @@ function makeDeposit(ledgerId: string, amount: number) {
     id: `tx-${ledgerId}`,
     ledgerId,
     type: BudgetLedgerTransactionType.Deposit,
-    date: new Date("2026-12-05T00:00:00.000Z"),
+    date: "2026-12-05",
     amount,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 

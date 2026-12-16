@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { EditSavingsGoalDialog } from "./EditSavingsGoalDialog";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 
 const meta: Meta<typeof EditSavingsGoalDialog> = {
   component: EditSavingsGoalDialog,
@@ -13,6 +13,8 @@ const meta: Meta<typeof EditSavingsGoalDialog> = {
       targetAmount: 5000,
       fundedAmount: 1000,
       priority: 1,
+      kind: "single",
+      purchases: [],
     },
     onSave: () => Promise.resolve(),
   },
@@ -32,6 +34,18 @@ export const HighPriority: Story = {
       targetAmount: 2000,
       fundedAmount: 500,
       priority: 2,
+      kind: "single",
+      purchases: [],
     },
+  },
+};
+
+export const WithLedgerChoice: Story = {
+  args: {
+    ledgers: [
+      { id: "ledger-1", name: "Emergency Fund" },
+      { id: "ledger-2", name: "Travel" },
+    ],
+    showTriggerLabel: true,
   },
 };

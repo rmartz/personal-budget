@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { CREATE_ACCOUNT_DIALOG_COPY } from "../copy";
-import { CreateAccountDialogView } from "../CreateAccountDialogView";
 
 afterEach(cleanup);
 
@@ -104,31 +104,29 @@ describe("CreateAccountDialogView", () => {
     it("renders the target float field for short-term type", () => {
       renderView({ accountType: ReconciliationAccountTier.ShortTerm });
       expect(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
+        screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label),
       ).toBeDefined();
     });
 
     it("renders the target float field for reserve type", () => {
       renderView({ accountType: ReconciliationAccountTier.Reserve });
       expect(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
+        screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label),
       ).toBeDefined();
     });
 
-    it("renders the target float field for long-term type", () => {
+    it("collapses the target float field for long-term type", () => {
       renderView({ accountType: ReconciliationAccountTier.LongTerm });
-      expect(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      ).toBeDefined();
+      expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
     });
 
     it("shows target float error when targetFloatError is provided", () => {
       renderView({
         accountType: ReconciliationAccountTier.ShortTerm,
-        targetFloatError: CREATE_ACCOUNT_DIALOG_COPY.targetFloatRequiredError,
+        targetFloatError: TARGET_FLOAT_FIELD_COPY.requiredError,
       });
       expect(
-        screen.getByText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatRequiredError),
+        screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
       ).toBeDefined();
     });
 
@@ -138,24 +136,27 @@ describe("CreateAccountDialogView", () => {
         targetFloatError: undefined,
       });
       expect(
-        screen.queryByText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatRequiredError),
+        screen.queryByText(TARGET_FLOAT_FIELD_COPY.requiredError),
       ).toBeNull();
     });
   });
 
-  describe("Investment accounts have no float field", () => {
-    it("does not render the target float field for investment type", () => {
-      renderView({ accountType: ReconciliationAccountTier.Investment });
-      expect(
-        screen.queryByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      ).toBeNull();
+  describe("Account type options", () => {
+    it("does not offer the investment tier", () => {
+      renderView();
+      const options = Array.from(
+        screen
+          .getByLabelText<HTMLSelectElement>(
+            CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+          )
+          .querySelectorAll("option"),
+      ).map((o) => o.value);
+      expect(options).not.toContain(ReconciliationAccountTier.Investment);
     });
 
     it("does not render the target float field when no type is selected", () => {
       renderView({ accountType: undefined });
-      expect(
-        screen.queryByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      ).toBeNull();
+      expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
     });
   });
 
@@ -204,9 +205,9 @@ describe("CreateAccountDialogView", () => {
       renderView({ onNameChange });
       fireEvent.change(
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.nameLabel),
-        { target: { value: "Chase Checking" } },
+        { target: { value: "Pursue Checking" } },
       );
-      expect(onNameChange).toHaveBeenCalledWith("Chase Checking");
+      expect(onNameChange).toHaveBeenCalledWith("Pursue Checking");
     });
 
     it("calls onAccountTypeChange when the type selector changes", () => {
@@ -227,10 +228,9 @@ describe("CreateAccountDialogView", () => {
         accountType: ReconciliationAccountTier.Reserve,
         onTargetFloatChange,
       });
-      fireEvent.change(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-        { target: { value: "5000" } },
-      );
+      fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
+        target: { value: "5000" },
+      });
       expect(onTargetFloatChange).toHaveBeenCalledWith("5000");
     });
   });

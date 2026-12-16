@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerListItemView } from "./LedgerListItem";
+import { LedgerListItemView } from "@/components/ledgers/LedgerListItem";
 
 const sampleLedger = {
   id: "1",
@@ -25,6 +25,7 @@ const meta: Meta<typeof LedgerListItemView> = {
   ],
   args: {
     ledger: sampleLedger,
+    showSplit: true,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onEdit: async () => {},
     deleteDialogOpen: false,
@@ -51,6 +52,13 @@ export const WithNoCashCap: Story = {
   },
 };
 
+export const WithoutSplit: Story = {
+  args: {
+    ledger: { ...sampleLedger, cashCap: undefined, investmentBalance: 0 },
+    showSplit: false,
+  },
+};
+
 export const WithNoGoals: Story = {
   args: {
     ledger: {
@@ -64,7 +72,7 @@ export const WithActivity: Story = {
   args: {
     ledger: {
       ...sampleLedger,
-      lastActivity: { date: new Date(2026, 11, 3), amount: -42.17 },
+      lastActivity: { date: "2026-12-03", amount: -42.17 },
     },
   },
 };
@@ -81,5 +89,11 @@ export const WithNoActivity: Story = {
 export const DeleteDialogOpen: Story = {
   args: {
     deleteDialogOpen: true,
+  },
+};
+
+export const Overspent: Story = {
+  args: {
+    ledger: { ...sampleLedger, cashBalance: -42.5, investmentBalance: 0 },
   },
 };

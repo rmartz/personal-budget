@@ -1,19 +1,21 @@
 "use client";
 
 import { MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import {
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogRoot,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  LEDGER_LIST_ITEM_COPY,
+  LEDGERS_PAGE_COPY,
+} from "@/components/ledgers/copy";
+import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
+import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
+import {
+  openLedgerFromRow,
+  openLedgerFromRowInNewTab,
+} from "@/components/ledgers/ledger-row-click";
+import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { Bar } from "@/components/ui/bar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenuItem,
   DropdownMenuPopup,
@@ -22,18 +24,16 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  currencyFormatter,
-  dateFormatter,
-  signedCurrencyFormatter,
-} from "@/lib/formatters";
+import { formatCalendarDay } from "@/lib/calendar-day";
+import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
+import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
-
-import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
-import { EditLedgerDialog } from "./EditLedgerDialog";
+import { cn } from "@/lib/utils";
 
 export interface LedgerListItemViewProps {
   ledger: Ledger;
+  /** Show the investment and cap usage cells. */
+  showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   deleteDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
@@ -43,6 +43,7 @@ export interface LedgerListItemViewProps {
 
 export function LedgerListItemView({
   ledger,
+  showSplit = false,
   onEdit,
   deleteDialogOpen,
   onDeleteDialogOpenChange,
@@ -50,6 +51,7 @@ export function LedgerListItemView({
   onDeleteConfirm,
 }: LedgerListItemViewProps) {
   const totalBalance = ledger.cashBalance + ledger.investmentBalance;
+  const overspent = isOverspent(ledger.cashBalance);
   const capUsagePercent =
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
@@ -58,39 +60,66 @@ export function LedgerListItemView({
   const activityAmount = activity
     ? signedCurrencyFormatter.format(activity.amount)
     : undefined;
-  const activityDate = activity
-    ? dateFormatter.format(activity.date)
-    : undefined;
+  const activityDate = activity ? formatCalendarDay(activity.date) : undefined;
 
   return (
-    <tr className="border-b last:border-b-0">
-      <td className="w-[30%] px-4 py-3 font-medium">{ledger.name}</td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
+    <tr
+      className="cursor-pointer border-b last:border-b-0 hover:bg-muted/50"
+      onAuxClick={openLedgerFromRowInNewTab}
+      onClick={openLedgerFromRow}
+    >
+      <td className="w-[30%] px-4 py-3 font-medium">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/ledgers/${ledger.id}`}
+            className="hover:underline"
+            data-row-link
+          >
+            {ledger.name}
+          </Link>
+          {overspent && <OverspentLabel />}
+        </div>
+      </td>
+      <td
+        className={cn(
+          "px-4 py-3 text-right font-mono text-sm",
+          overspent && "text-destructive",
+        )}
+      >
         {currencyFormatter.format(ledger.cashBalance)}
       </td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
-        {currencyFormatter.format(ledger.investmentBalance)}
-      </td>
-      <td className="w-[25%] px-4 py-3">
-        {ledger.cashCap != null ? (
-          <div className="flex items-center gap-2">
-            <Bar
-              value={capUsagePercent}
-              className="max-w-24"
-              aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
-            />
-            <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-              {currencyFormatter.format(ledger.cashBalance)} /{" "}
-              {currencyFormatter.format(ledger.cashCap)}
-            </span>
-          </div>
-        ) : (
-          <span className="text-sm text-muted-foreground">
-            {LEDGERS_PAGE_COPY.noCashCapLabel}
-          </span>
+      {showSplit && (
+        <>
+          <td className="px-4 py-3 text-right font-mono text-sm">
+            {currencyFormatter.format(ledger.investmentBalance)}
+          </td>
+          <td className="w-[25%] px-4 py-3">
+            {ledger.cashCap != null ? (
+              <div className="flex items-center gap-2">
+                <Bar
+                  value={capUsagePercent}
+                  className="max-w-24"
+                  aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
+                />
+                <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                  {currencyFormatter.format(ledger.cashBalance)} /{" "}
+                  {currencyFormatter.format(ledger.cashCap)}
+                </span>
+              </div>
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                {LEDGERS_PAGE_COPY.noCashCapLabel}
+              </span>
+            )}
+          </td>
+        </>
+      )}
+      <td
+        className={cn(
+          "px-4 py-3 text-right font-mono text-sm",
+          overspent && "text-destructive",
         )}
-      </td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
+      >
         {currencyFormatter.format(totalBalance)}
       </td>
       <td className="px-4 py-3 text-right text-sm" data-testid="goals-cell">
@@ -118,7 +147,7 @@ export function LedgerListItemView({
           LEDGER_LIST_ITEM_COPY.activityNone
         )}
       </td>
-      <td className="px-4 py-3">
+      <td className="cursor-default px-4 py-3" data-row-actions>
         <div className="flex items-center justify-end gap-2">
           <EditLedgerDialog
             ledgerId={ledger.id}
@@ -146,30 +175,11 @@ export function LedgerListItemView({
               </DropdownMenuPositioner>
             </DropdownMenuPortal>
           </DropdownMenuRoot>
-          <AlertDialogRoot
+          <DeleteLedgerDialog
             open={deleteDialogOpen}
             onOpenChange={onDeleteDialogOpenChange}
-          >
-            <AlertDialogPortal>
-              <AlertDialogBackdrop />
-              <AlertDialogPopup>
-                <AlertDialogTitle>
-                  {LEDGER_LIST_ITEM_COPY.deleteConfirmTitle}
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  {LEDGER_LIST_ITEM_COPY.deleteConfirmDescription}
-                </AlertDialogDescription>
-                <div className="mt-6 flex justify-end gap-3">
-                  <AlertDialogClose>
-                    {LEDGER_LIST_ITEM_COPY.deleteCancelButton}
-                  </AlertDialogClose>
-                  <Button variant="destructive" onClick={onDeleteConfirm}>
-                    {LEDGER_LIST_ITEM_COPY.deleteConfirmButton}
-                  </Button>
-                </div>
-              </AlertDialogPopup>
-            </AlertDialogPortal>
-          </AlertDialogRoot>
+            onConfirm={onDeleteConfirm}
+          />
         </div>
       </td>
     </tr>
@@ -178,12 +188,14 @@ export function LedgerListItemView({
 
 interface LedgerListItemProps {
   ledger: Ledger;
+  showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   onDelete: (id: string) => void;
 }
 
 export function LedgerListItem({
   ledger,
+  showSplit = false,
   onEdit,
   onDelete,
 }: LedgerListItemProps) {
@@ -201,6 +213,7 @@ export function LedgerListItem({
   return (
     <LedgerListItemView
       ledger={ledger}
+      showSplit={showSplit}
       onEdit={onEdit}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={setDeleteDialogOpen}

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { SavingsGoalListItemView } from "./SavingsGoalListItem";
+import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
 
 const meta: Meta<typeof SavingsGoalListItemView> = {
   component: SavingsGoalListItemView,
@@ -40,6 +40,8 @@ const goal = {
   targetAmount: 10000,
   fundedAmount: 3500,
   priority: 1,
+  kind: "single" as const,
+  purchases: [],
 };
 
 export const Default: Story = {

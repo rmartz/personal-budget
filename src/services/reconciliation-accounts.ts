@@ -1,18 +1,8 @@
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  remove,
-  set,
-  update,
-} from "firebase/database";
+import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
 import { getClientApp } from "@/lib/firebase/client";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type FirebaseReconciliationAccount,
-  firebaseToReconciliationAccount,
   type ReconciliationAccount,
   reconciliationAccountToFirebase,
 } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -29,15 +19,22 @@ function reconciliationAccountRef(uid: string, id: string) {
   return ref(db(), `users/${uid}/reconciliationAccounts/${id}`);
 }
 
-export async function getReconciliationAccounts(
-  uid: string,
-): Promise<ReconciliationAccount[]> {
-  const snapshot = await get(reconciliationAccountsRef(uid));
-  if (!snapshot.exists()) {
-    return [];
+/**
+ * Loads the caller's reconciliation accounts from the `/api/reconciliation-accounts`
+ * endpoint, which reads through the shared server data layer. The
+ * authenticated user comes from the session cookie, so this takes no `uid`.
+ */
+export async function getReconciliationAccounts(): Promise<
+  ReconciliationAccount[]
+> {
+  const response = await fetch("/api/reconciliation-accounts");
+  if (!response.ok) {
+    throw new Error(
+      `Reconciliation accounts request failed: ${String(response.status)}`,
+    );
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, firebaseToReconciliationAccount);
+  const body = (await response.json()) as { accounts: ReconciliationAccount[] };
+  return body.accounts;
 }
 
 export async function createReconciliationAccount(
@@ -52,20 +49,24 @@ export async function createReconciliationAccount(
   return { id: newRef.key, ...data };
 }
 
+/** Updates the given fields. An undefined `targetFloat` removes the stored one. */
 export async function updateReconciliationAccount(
   uid: string,
   id: string,
   data: Partial<Omit<ReconciliationAccount, "id">>,
 ): Promise<void> {
-  const updates: Partial<FirebaseReconciliationAccount> = {};
+  const updates: Partial<Omit<FirebaseReconciliationAccount, "targetFloat">> & {
+    targetFloat?: number | null;
+  } = {};
   if (data.name !== undefined) {
     updates.name = data.name;
   }
   if (data.tier !== undefined) {
     updates.tier = data.tier;
   }
-  if (data.targetFloat !== undefined) {
-    updates.targetFloat = data.targetFloat;
+  if ("targetFloat" in data) {
+    // RTDB deletes a key written as null.
+    updates.targetFloat = data.targetFloat ?? null;
   }
   await update(reconciliationAccountRef(uid, id), updates);
 }

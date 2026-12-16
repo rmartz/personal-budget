@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 import {
   Dialog,
   DialogBackdrop,
@@ -14,8 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-
-import { APP_SHELL_COPY } from "./copy";
 
 interface NavLink {
   href: string;
@@ -29,6 +28,7 @@ const PRIMARY_LINKS: NavLink[] = [
   { href: "/investments", label: APP_SHELL_COPY.linkInvestments },
   { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
   { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
+  { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
   { href: "/profile", label: APP_SHELL_COPY.linkProfile },
 ];
 
@@ -42,6 +42,7 @@ const MOBILE_TABS: NavLink[] = [
 const OVERFLOW_LINKS: NavLink[] = [
   { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
   { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
+  { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
   { href: "/profile", label: APP_SHELL_COPY.linkProfile },
 ];
 
@@ -85,7 +86,7 @@ export function AppShellNavView({
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted",
+                      "rounded-md px-2 py-2 text-sm transition-colors hover:bg-muted lg:px-3",
                       active && "font-semibold",
                     )}
                   >

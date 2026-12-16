@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
+import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
   EditTransactionDialog,
@@ -21,13 +22,20 @@ import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type {
+  BudgetLedgerTransaction,
+  NewBudgetLedgerTransaction,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  isGoalOpen,
+  type SavingsGoalKind,
+} from "@/lib/firebase/schema/savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { updateLedger } from "@/services/ledgers";
 import { createSavingsGoal } from "@/services/savings-goals";
 
-type DepositInput = Omit<BudgetLedgerTransaction, "id" | "ledgerId" | "type">;
+type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
 export default function LedgerDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,14 +43,26 @@ export default function LedgerDetailPage() {
   const uid = user?.uid ?? "";
   const queryClient = useQueryClient();
 
-  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
-  const { transactions, isLoading: txLoading } = useTransactions(uid, id);
+  const {
+    ledgers,
+    isLoading: ledgersLoading,
+    error: ledgersError,
+  } = useLedgers(uid);
+  const {
+    transactions,
+    isLoading: txLoading,
+    error: txError,
+  } = useTransactions(uid, id);
   const { addExpense, isSubmitting: isExpenseSubmitting } =
     useCreateTransaction(uid, id);
   const { mutateAsync: createDeposit, isPending: isDepositPending } =
     useCreateDeposit(uid, id);
   const { mutate: deleteTransaction } = useDeleteTransaction(uid, id);
-  const { savingsGoals } = useSavingsGoals(uid, id);
+  const {
+    savingsGoals,
+    isLoading: goalsLoading,
+    error: goalsError,
+  } = useSavingsGoals(uid, id);
   const { editGoal, reorderGoal } = useUpdateSavingsGoal(uid, id);
   const { mutate: deleteGoal } = useDeleteSavingsGoal(uid, id);
   const { mutateAsync: updateTransaction, isPending: isUpdatePending } =
@@ -65,7 +85,6 @@ export default function LedgerDetailPage() {
         }),
       }
     : undefined;
-  const isLoading = authLoading || ledgersLoading || txLoading;
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);
@@ -82,12 +101,15 @@ export default function LedgerDetailPage() {
   const handleAddGoal = async (
     name: string,
     targetAmount: number,
+    kind: SavingsGoalKind,
   ): Promise<void> => {
     await createSavingsGoal(uid, id, {
       name,
       targetAmount,
       fundedAmount: 0,
-      priority: savingsGoals.length + 1,
+      priority: savingsGoals.filter(isGoalOpen).length + 1,
+      kind,
+      purchases: [],
     });
   };
 
@@ -101,7 +123,13 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
-        isLoading={isLoading}
+        // A failed ledgers refetch still leaves the cached ledger to show.
+        ledgerState={toLoadState(
+          ledgersLoading,
+          ledgersError !== null && ledger === undefined,
+        )}
+        transactionsState={toLoadState(txLoading, txError !== undefined)}
+        goalsState={toLoadState(goalsLoading, goalsError !== undefined)}
         onSaveLedger={handleSaveLedger}
         onAddExpense={() => {
           setExpenseDialogOpen(true);
@@ -152,6 +180,7 @@ export default function LedgerDetailPage() {
           initialDate={editingTransaction.date}
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
+          initialNotes={editingTransaction.notes}
         />
       )}
     </>

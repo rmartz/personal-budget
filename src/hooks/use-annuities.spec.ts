@@ -1,7 +1,7 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useAnnuities } from "./use-annuities";
+import { useAnnuities } from "@/hooks/use-annuities";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();
@@ -61,7 +61,7 @@ describe("useAnnuities", () => {
             exists: () => true,
             val: () => ({
               "annuity-1": {
-                name: "Netflix",
+                name: "Webflix",
                 monthlyAmount: 15,
                 startDate: "2024-01-01T00:00:00.000Z",
                 durationMonths: null,
@@ -80,7 +80,7 @@ describe("useAnnuities", () => {
 
       expect(result.current.annuities[0]).toMatchObject({
         id: "annuity-1",
-        name: "Netflix",
+        name: "Webflix",
         monthlyAmount: 15,
         durationMonths: undefined,
       });

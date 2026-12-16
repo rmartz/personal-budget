@@ -5,8 +5,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
-
-import { getSavingsGoal, listSavingsGoals } from "./savings-goals";
+import { getSavingsGoal, listSavingsGoals } from "@/server/data/savings-goals";
 
 const child = vi.fn();
 const get = vi.fn();
@@ -58,6 +57,8 @@ describe("listSavingsGoals", () => {
         targetAmount: 2000,
         fundedAmount: 500,
         priority: 1,
+        kind: "single",
+        purchases: [],
       },
     ]);
   });
@@ -106,6 +107,8 @@ describe("getSavingsGoal", () => {
       targetAmount: 5000,
       fundedAmount: 1200,
       priority: 3,
+      kind: "single",
+      purchases: [],
     });
   });
 });
