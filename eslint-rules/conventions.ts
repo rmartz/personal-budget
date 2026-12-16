@@ -129,7 +129,6 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     plugins: { local: localPlugin },
     rules: {
       "local/no-ad-hoc-date-format": "error",
-      "local/no-local-user-transaction": "error",
       "local/no-relative-imports": [
         "error",
         { aliasRoot: path.join(import.meta.dirname, "..", "src") },
@@ -161,6 +160,16 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/lib/firebase/schema/budget-ledger-transactions.ts"],
     rules: {
       "local/no-ad-hoc-date-format": "off",
+    },
+  },
+  {
+    // runUserDataTransaction is the one place a transaction over a user's
+    // whole data is made.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/services/user-data-transaction.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/require-user-data-transaction": "error",
     },
   },
   {

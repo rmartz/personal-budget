@@ -1,13 +1,11 @@
-import { getDatabase, push, ref, runTransaction } from "firebase/database";
+import { getDatabase, push, ref } from "firebase/database";
 
 import { todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import {
-  moveGoalWithFunding,
-  type StoredUserData,
-} from "@/lib/goal-move-with-funding";
+import { moveGoalWithFunding } from "@/lib/goal-move-with-funding";
 import { updateSavingsGoal } from "@/services/savings-goals";
+import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 function db() {
   return getDatabase(getClientApp());
@@ -55,31 +53,22 @@ export async function editSavingsGoal(
   // One transaction over the user's data: the goal moves, and its funding
   // with it, all together or not at all. A purchase recorded meanwhile stops
   // the move.
-  const result = await runTransaction(
-    ref(db(), `users/${uid}`),
-    (current: StoredUserData | null) => {
-      // A null may only mean nothing is cached yet: write it back so
-      // Firebase retries with what is stored.
-      if (current === null) return current;
-      const moved = moveGoalWithFunding(current, {
-        goalId: goal.id,
-        movedAt,
-        tombstoneId,
-        transferOutId,
-        transferInId,
-        now: new Date(),
-        fromLedgerId: goal.ledgerId,
-        toLedgerId: data.ledgerId,
-        name: data.name,
-        targetAmount: data.targetAmount,
-      });
-      failure = moved.ok ? undefined : moved.reason;
-      return moved.ok ? moved.data : undefined;
-    },
-    // Not applied locally: a first pass on an empty cache would briefly show
-    // the user's data as gone, unmounting the goal page and its state.
-    { applyLocally: false },
-  );
+  const result = await runUserDataTransaction(uid, (current) => {
+    const moved = moveGoalWithFunding(current, {
+      goalId: goal.id,
+      movedAt,
+      tombstoneId,
+      transferOutId,
+      transferInId,
+      now: new Date(),
+      fromLedgerId: goal.ledgerId,
+      toLedgerId: data.ledgerId,
+      name: data.name,
+      targetAmount: data.targetAmount,
+    });
+    failure = moved.ok ? undefined : moved.reason;
+    return moved.ok ? moved.data : undefined;
+  });
   if (failure === "has-purchases") {
     throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
   }
