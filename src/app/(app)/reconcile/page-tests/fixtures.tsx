@@ -53,7 +53,10 @@ export function storedState(data: Reconciliation | null) {
   return { data, error: undefined, isLoading: false };
 }
 
-/** Renders the page; `rerender` renders it again, as new data would. */
+/**
+ * Renders the page; `rerender` renders it again, as new data would, and
+ * `queryClient` is the page's cache.
+ */
 export function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -66,6 +69,7 @@ export function renderPage() {
   );
   const { rerender } = render(page());
   return {
+    queryClient,
     rerender: () => {
       rerender(page());
     },

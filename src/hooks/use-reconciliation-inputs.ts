@@ -1,14 +1,15 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   draftValues,
-  InputDraftStore,
   saveStatus,
-} from "@/lib/reconciliation/input-draft-store";
+} from "@/lib/reconciliation/input-draft-status";
+import { InputDraftStore } from "@/lib/reconciliation/input-draft-store";
 import {
   ALREADY_INVESTED_KEY,
   type AmountGroup,
@@ -29,11 +30,15 @@ const CARD_FIELDS: CardBalanceField[] = ["statementBalance", "totalBalance"];
  */
 export function useReconciliationInputs(uid: string, month: string) {
   const stored = useStoredReconciliation(uid, month);
+  const queryClient = useQueryClient();
   const [store] = useState(
     () =>
-      new InputDraftStore((m, patch, options) =>
-        patchReconciliation(m, patch, options),
-      ),
+      new InputDraftStore(async (m, patch, options) => {
+        const storedAt = await patchReconciliation(m, patch, options);
+        // Investments loads its figures once, so drop them to load afresh.
+        void queryClient.resetQueries({ queryKey: ["investments-summary"] });
+        return storedAt;
+      }),
   );
   const snapshot = useSyncExternalStore(
     store.subscribe,
@@ -77,8 +82,9 @@ export function useReconciliationInputs(uid: string, month: string) {
     flushAll: () => {
       store.flush();
     },
+    /** Sends every month's failed edits again. */
     retry: () => {
-      store.retry(month);
+      store.retry();
     },
     saveStatus: saveStatus(snapshot, month),
     setAlreadyInvested: (amount: number | undefined) => {

@@ -77,6 +77,18 @@ describe("ReconcilePage — saving as values are entered", () => {
     );
   });
 
+  it("drops the cached investments figures once an edit is saved", async () => {
+    vi.useFakeTimers();
+    const { queryClient } = renderPage();
+    const summaryKey = ["investments-summary", "uid-1", month];
+    queryClient.setQueryData(summaryKey, { stale: true });
+    enterChecking("5200");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS);
+    });
+    expect(queryClient.getQueryData(summaryKey)).toBeUndefined();
+  });
+
   it("waits while typing goes on", () => {
     vi.useFakeTimers();
     renderPage();

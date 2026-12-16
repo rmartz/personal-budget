@@ -81,8 +81,8 @@ export interface ReconciliationResult {
   tierTargets: TierTargets;
   tierTransfers: TierTransfer[];
   /**
-   * The figures `recommendedInvestment` was worked out from, under the posture
-   * of the save; absent on months saved before it was stored.
+   * The figures `recommendedInvestment` was worked out from, under the current
+   * posture.
    */
   trade?: TradeBreakdown;
   /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */

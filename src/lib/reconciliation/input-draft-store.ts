@@ -57,6 +57,9 @@ export class InputDraftStore {
   };
   private readonly listeners = new Set<() => void>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  // Months with a request out. A month sends one request at a time, so its
+  // writes are stored in the order they were made.
+  private readonly sending = new Set<string>();
   private edits = 0;
 
   constructor(
@@ -99,16 +102,18 @@ export class InputDraftStore {
     }
   }
 
-  /** Sends the month's failed edits again. */
-  retry(month: string): void {
-    const drafts = this.snapshot.drafts[month] ?? {};
-    this.setDrafts(
-      month,
-      mapDrafts(drafts, (draft) =>
-        draft.status === "failed" ? { ...draft, status: "pending" } : draft,
-      ),
-    );
-    this.flush(month);
+  /** Sends every month's failed edits again. */
+  retry(): void {
+    for (const [month, drafts] of Object.entries(this.snapshot.drafts)) {
+      if (!Object.values(drafts).some((d) => d.status === "failed")) continue;
+      this.setDrafts(
+        month,
+        mapDrafts(drafts, (draft) =>
+          draft.status === "failed" ? { ...draft, status: "pending" } : draft,
+        ),
+      );
+      this.flush(month);
+    }
   }
 
   /**
@@ -136,10 +141,15 @@ export class InputDraftStore {
     this.timers.clear();
   }
 
+  // A page going away can't wait for the request out, so `keepalive` sends at
+  // once, failed edits too as it is their last chance; otherwise the edits
+  // wait for the request out to return.
   private sendWaiting(month: string, keepalive: boolean): void {
+    if (this.sending.has(month) && !keepalive) return;
     const drafts = this.snapshot.drafts[month] ?? {};
     const waiting = Object.entries(drafts).filter(
-      ([, draft]) => draft.status === "pending",
+      ([, draft]) =>
+        draft.status === "pending" || (keepalive && draft.status === "failed"),
     );
     if (waiting.length === 0) return;
     const sent = new Map(waiting.map(([key, draft]) => [key, draft.edit]));
@@ -147,6 +157,7 @@ export class InputDraftStore {
       waiting.map(([key, draft]) => [key, draft.value]),
     );
     this.update(month, sent, { status: "saving" });
+    this.sending.add(month);
     void this.deliver(month, values, sent, keepalive);
   }
 
@@ -167,6 +178,9 @@ export class InputDraftStore {
     } catch {
       this.update(month, sent, { status: "failed" });
     }
+    this.sending.delete(month);
+    // Send what was edited meanwhile, unless typing is still going on.
+    if (!this.timers.has(month)) this.sendWaiting(month, false);
   }
 
   // Moves each sent field to `state`, unless it has been edited again since.
@@ -209,31 +223,5 @@ function mapDrafts(
 ): Record<InputFieldKey, Draft> {
   return Object.fromEntries(
     Object.entries(drafts).map(([key, draft]) => [key, map(draft, key)]),
-  );
-}
-
-/** The month's status line: a failure first, then a save under way. */
-export function saveStatus(
-  snapshot: InputDraftSnapshot,
-  month: string,
-): SaveStatus {
-  const drafts = Object.values(snapshot.drafts[month] ?? {});
-  if (drafts.some((d) => d.status === "failed")) return "failed";
-  if (drafts.some((d) => d.status === "pending" || d.status === "saving")) {
-    return "saving";
-  }
-  return snapshot.savedMonths.has(month) ? "saved" : "idle";
-}
-
-/** The month's edits by field, for laying over its stored inputs. */
-export function draftValues(
-  snapshot: InputDraftSnapshot,
-  month: string,
-): InputValues {
-  return Object.fromEntries(
-    Object.entries(snapshot.drafts[month] ?? {}).map(([key, draft]) => [
-      key,
-      draft.value,
-    ]),
   );
 }
