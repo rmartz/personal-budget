@@ -65,4 +65,55 @@ describe("useFundedSavingsGoal", () => {
       undefined,
     ]);
   });
+
+  describe("while a moved goal's new ledger loads", () => {
+    const moved = { ...goal, ledgerId: "ledger-2" };
+
+    function renderMoved() {
+      reads.found = { goal, ...ready };
+      reads.ledger = {
+        savingsGoals: [{ ...goal, fundedAmount: 250 }],
+        inflows: [],
+        ...ready,
+      };
+      const hook = renderHook(() => useFundedSavingsGoal("uid-1", "goal-1"));
+      reads.found = { goal: moved, ...ready };
+      reads.ledger = {
+        savingsGoals: [],
+        inflows: [],
+        isLoading: true,
+        error: undefined,
+      };
+      hook.rerender();
+      return hook;
+    }
+
+    it("keeps giving the goal as last found", () => {
+      const { result } = renderMoved();
+      expect(result.current.goal?.fundedAmount).toBe(250);
+    });
+
+    it("is loading", () => {
+      const { result } = renderMoved();
+      expect(result.current.isLoading).toBe(true);
+    });
+
+    it("gives the goal from its new ledger once it arrives", () => {
+      const hook = renderMoved();
+      reads.ledger = {
+        savingsGoals: [{ ...moved, fundedAmount: 400 }],
+        inflows: [],
+        ...ready,
+      };
+      hook.rerender();
+      expect(hook.result.current.goal?.ledgerId).toBe("ledger-2");
+    });
+
+    it("stops giving the goal once it is deleted", () => {
+      const hook = renderMoved();
+      reads.found = { goal: { ...moved, deletedAt: "2026-02-01" }, ...ready };
+      hook.rerender();
+      expect(hook.result.current.goal).toBeUndefined();
+    });
+  });
 });
