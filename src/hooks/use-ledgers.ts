@@ -1,13 +1,29 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { type QueryClient, useQuery } from "@tanstack/react-query";
 
 import type { Ledger } from "@/lib/types";
 import { getLedgers } from "@/services/ledgers";
 
+/** The cache key of a user's ledgers list, balances included. */
+export function ledgersQueryKey(uid: string) {
+  return ["ledgers", uid] as const;
+}
+
+/**
+ * Refetch a user's ledgers. A change to any ledger's transactions changes its
+ * balance in the list, so every transaction write calls this once it lands.
+ */
+export function invalidateLedgers(
+  queryClient: QueryClient,
+  uid: string,
+): Promise<void> {
+  return queryClient.invalidateQueries({ queryKey: ledgersQueryKey(uid) });
+}
+
 export function useLedgers(uid: string) {
   const { data, isPending, error } = useQuery({
-    queryKey: ["ledgers", uid],
+    queryKey: ledgersQueryKey(uid),
     queryFn: () => getLedgers(),
     enabled: uid.length > 0,
   });
