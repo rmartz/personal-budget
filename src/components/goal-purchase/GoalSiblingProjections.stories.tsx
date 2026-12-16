@@ -74,7 +74,7 @@ export const WithFundedSibling: Story = {
       {
         id: "goal-4",
         ledgerId: "ledger-1",
-        name: "AirPods (Funded)",
+        name: "Headphones (Funded)",
         targetAmount: 200,
         fundedAmount: 200,
         priority: 4,
