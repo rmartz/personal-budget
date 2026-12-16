@@ -69,11 +69,12 @@ function storedExpense(
  * Reopens a closed goal (`reopenGoalAmong`), all in one rewrite of the
  * user's data. A single-purchase goal's purchase is cancelled with it: the
  * purchase and its ledger expense are removed, so an open single-purchase
- * goal never has a purchase. Like any reopening, this applies from
- * `reopenedAt` on: the days the goal was closed stay a closed period, so it
- * fills again only from then, while the ledger, without the expense,
- * replays from the purchase's day. A goal closed and reopened the same day
- * never gave its funding up, so it keeps it.
+ * goal never has a purchase. Its closing came from that purchase
+ * (`purchaseClosingDay`), so it goes too: no closed period is recorded, and
+ * the ledger replays as if the purchase had never been made, as when any
+ * past transaction is deleted. Recording the purchase again on its old day
+ * restores everything. A goal with nothing to cancel reopens from
+ * `reopenedAt`, its closed days kept as a closed period.
  *
  * @returns The data to store and the cancelled purchase's details, or
  *   `ok: false` when the goal is missing, deleted or already open.
@@ -93,13 +94,15 @@ export function reopenGoalCancellingPurchase(
       const reopened = reopenGoalAmong(current, goalId, reopenedAt);
       if (reopened === undefined) return undefined;
       cancelledPurchase = purchaseCancelledOnReopen(goal);
+      const cancelled = cancelledPurchase;
+      if (cancelled === undefined) return reopened;
       return reopened.map((g) =>
         g.id === goalId
           ? {
               ...g,
-              purchases: g.purchases.filter(
-                (p) => p.id !== cancelledPurchase?.id,
-              ),
+              // The closing undone with its purchase leaves no closed period.
+              closedPeriods: goal.closedPeriods,
+              purchases: g.purchases.filter((p) => p.id !== cancelled.id),
             }
           : g,
       );

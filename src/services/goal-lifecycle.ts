@@ -39,10 +39,10 @@ export async function closeGoal(
 
 /**
  * Reopens a closed goal: it fills again from today (see `reopenGoalAmong`).
- * A single-purchase goal's purchase is cancelled with it, its expense removed
- * from the ledger, all in one transaction over the user's data
- * (`reopenGoalCancellingPurchase`). Refused for a goal that has reopened or
- * gone meanwhile.
+ * A single-purchase goal's purchase is undone with it instead: the purchase,
+ * its expense and the closing it caused are removed, all in one transaction
+ * over the user's data (`reopenGoalCancellingPurchase`). Refused for a goal
+ * that has reopened or gone meanwhile.
  *
  * @returns The cancelled purchase's details, to record it again, if any.
  */

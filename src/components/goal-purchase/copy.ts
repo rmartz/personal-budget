@@ -57,7 +57,7 @@ export const REOPEN_GOAL_DIALOG_COPY = {
   cancelButton: "Keep closed",
   confirmButton: "Reopen and remove purchase",
   description: (amount: string) =>
-    `Reopening removes its ${amount} purchase, and that expense, from the ledger. The goal fills again from today.`,
+    `Reopening removes its ${amount} purchase, and that expense, from the ledger, as if it had never been bought. The goal gets back the funding it had for it.`,
   draftNote:
     "The purchase's amount, date, summary and notes fill in the purchase form, ready to record again. They're kept only on this page: leave without recording it and they're gone.",
   submitError: "Something went wrong. Please try again.",

@@ -89,13 +89,22 @@ describe("reopenGoalCancellingPurchase — a single-purchase goal", () => {
     ).toBeDefined();
   });
 
-  it("keeps the days it was closed as a closed period", () => {
+  it("records no closed period for the closing its purchase caused", () => {
     expect(
       reopened().data.budgetLedgerSavingsGoals?.["fun"]?.["concert"]
         ?.closedPeriods,
-    ).toEqual({
-      "2026-02-20": { closedAt: "2026-02-20", reopenedAt: "2026-04-01" },
-    });
+    ).toBeUndefined();
+  });
+
+  it("keeps the goal's earlier closed periods", () => {
+    const earlier = {
+      "2026-01-10": { closedAt: "2026-01-10", reopenedAt: "2026-01-15" },
+    };
+    const data = makeData(makeStoredGoal({ closedPeriods: earlier }));
+    expect(
+      reopened(data).data.budgetLedgerSavingsGoals?.["fun"]?.["concert"]
+        ?.closedPeriods,
+    ).toEqual(earlier);
   });
 
   it("opens the goal", () => {
@@ -158,6 +167,16 @@ describe("reopenGoalCancellingPurchase — other goals", () => {
     expect(
       reopened(data).data.budgetLedgerTransactions?.["fun"]?.["tx-concert"],
     ).toBeDefined();
+  });
+
+  it("keeps a multi-purchase goal's closed days as a closed period", () => {
+    const data = makeData(makeStoredGoal({ kind: "multi" }));
+    expect(
+      reopened(data).data.budgetLedgerSavingsGoals?.["fun"]?.["concert"]
+        ?.closedPeriods,
+    ).toEqual({
+      "2026-02-20": { closedAt: "2026-02-20", reopenedAt: "2026-04-01" },
+    });
   });
 
   it("cancels nothing for a multi-purchase goal", () => {

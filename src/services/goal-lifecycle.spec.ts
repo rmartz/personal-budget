@@ -188,7 +188,7 @@ describe("reopenGoal", () => {
     });
   });
 
-  it("reopens the goal from today", async () => {
+  it("opens the goal", async () => {
     vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
       apply(closedSingle);
       return Promise.resolve({ committed: true } as never);
@@ -196,10 +196,8 @@ describe("reopenGoal", () => {
     await reopenGoal("uid-1", singleGoal);
     const data = userUpdater()(closedSingle);
     expect(
-      data?.budgetLedgerSavingsGoals?.["ledger-1"]?.["goal-1"]?.closedPeriods,
-    ).toEqual({
-      "2026-03-09": { closedAt: "2026-03-09", reopenedAt: todayCalendarDay() },
-    });
+      data?.budgetLedgerSavingsGoals?.["ledger-1"]?.["goal-1"]?.closedAt,
+    ).toBeUndefined();
   });
 
   it("fails when the goal is no longer closed", async () => {
