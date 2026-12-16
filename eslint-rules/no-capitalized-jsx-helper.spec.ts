@@ -35,6 +35,12 @@ ruleTester.run("no-capitalized-jsx-helper", noCapitalizedJsxHelper, {
   ],
   invalid: [
     {
+      // useCallback returns the function it wraps.
+      code: "import { useCallback } from 'react'; const RenderRow = useCallback((r: number, i: number) => <li key={i}>{r}</li>, []);",
+      filename,
+      errors: [{ messageId: "params", data: { name: "RenderRow", count: 2 } }],
+    },
+    {
       code: "function Row() { return <p />; } const x = Row();",
       filename,
       errors: [{ messageId: "called", data: { name: "Row" } }],

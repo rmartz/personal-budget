@@ -17,7 +17,8 @@ function keyName(member: Member): string | undefined {
 }
 
 function compare(a: string, b: string): number {
-  // `numeric` keeps integer keys (`9`, `10`) in the order JS iterates them.
+  // `numeric` sorts digit runs by value, so integer keys (`9`, `10`) read in
+  // the order JS iterates them.
   return a.localeCompare(b, "en", { numeric: true });
 }
 

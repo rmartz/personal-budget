@@ -43,6 +43,11 @@ ruleTester.run("component-props-interface", componentPropsInterface, {
       errors: [{ messageId: "bareProps", data: { name: "Row" } }],
     },
     {
+      code: "import type React from 'react'; interface Props { a: number } function Row({ a }: Readonly<React.PropsWithChildren<Props>>) { return <p>{a}</p>; }",
+      filename,
+      errors: [{ messageId: "bareProps", data: { name: "Row" } }],
+    },
+    {
       code: "function Card({ title }: Readonly<{ title: string }>) { return <p>{title}</p>; }",
       filename,
       errors: [{ messageId: "inline", data: { name: "Card" } }],

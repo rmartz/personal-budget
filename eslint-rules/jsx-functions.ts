@@ -102,28 +102,31 @@ export function returnsJsx(fn: FunctionNode): boolean {
   return jsxReturns(fn).length > 0;
 }
 
-const COMPONENT_WRAPPERS = new Set(["forwardRef", "memo"]);
+// Calls whose result is (or renders) the function passed in: component
+// wrappers, and `useCallback`, which returns its argument.
+const FUNCTION_WRAPPERS = new Set(["forwardRef", "memo", "useCallback"]);
 
-/** True for `memo(…)`, `forwardRef(…)`, or the same through `React.`. */
-function isComponentWrapper(node: TSESTree.CallExpression): boolean {
+/** True for `memo(…)`, `forwardRef(…)`, `useCallback(…)`, or the same through `React.`. */
+function isFunctionWrapper(node: TSESTree.CallExpression): boolean {
   const { callee } = node;
   const name =
     callee.type === AST_NODE_TYPES.MemberExpression ? callee.property : callee;
   return (
-    name.type === AST_NODE_TYPES.Identifier && COMPONENT_WRAPPERS.has(name.name)
+    name.type === AST_NODE_TYPES.Identifier && FUNCTION_WRAPPERS.has(name.name)
   );
 }
 
 /**
- * Unwraps a wrapper call like `memo(() => …)` or `forwardRef(function …)` to
- * the function it wraps, so wrapped components are checked like bare ones.
+ * Unwraps a wrapper call like `memo(() => …)`, `forwardRef(function …)` or
+ * `useCallback(() => …)` to the function it wraps, so wrapped components and
+ * helpers are checked like bare ones.
  * Any other call (`rows.map((row) => <li />)`) defines no function.
  */
 export function unwrapFunction(
   node: TSESTree.Node | null | undefined,
 ): FunctionNode | undefined {
   if (isFunctionNode(node)) return node;
-  if (node?.type === AST_NODE_TYPES.CallExpression && isComponentWrapper(node))
+  if (node?.type === AST_NODE_TYPES.CallExpression && isFunctionWrapper(node))
     return unwrapFunction(node.arguments[0]);
   return undefined;
 }

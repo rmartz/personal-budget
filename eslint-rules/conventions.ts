@@ -65,7 +65,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "src/app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.tsx",
       "src/app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.dev.tsx",
       // Metadata files (icons, images, sitemap, robots, manifest).
-      "src/app/**/{apple-icon,icon,manifest,opengraph-image,robots,sitemap,twitter-image}.{ts,tsx}",
+      "src/app/**/{apple-icon,icon,opengraph-image,sitemap,twitter-image}.{ts,tsx}",
+      "src/app/{manifest,robots}.ts",
       "src/**/*-slice.ts",
     ],
     rules: {
