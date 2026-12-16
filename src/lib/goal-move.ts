@@ -4,6 +4,7 @@ import {
   firebaseToBudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import { withSettingsRecorded } from "@/lib/goal-settings";
 
 /** Every ledger's goals, as stored: ledger id → goal id → goal. */
 export type StoredGoalsByLedger = Record<
@@ -44,6 +45,7 @@ function withoutLedgerHistory(
 ): FirebaseBudgetLedgerSavingsGoal {
   const rest = { ...goal };
   delete rest.closedPeriods;
+  delete rest.priorSettings;
   return rest;
 }
 
@@ -65,7 +67,9 @@ function openGoals(
  *
  * Its funding is derived from its ledger, so the goal leaves its funding
  * behind and starts again in the new ledger on `movedAt`, as a new goal
- * would. Its earlier closed periods belong to the old ledger and are dropped.
+ * would. Its earlier closed periods and settings belong to the old ledger and
+ * are dropped. The goals left behind take their new priorities from
+ * `movedAt` on.
  */
 export function moveGoal(
   goals: StoredGoalsByLedger,
@@ -86,7 +90,13 @@ export function moveGoal(
   );
   const renumbered = openGoals(Object.fromEntries(staying))
     .sort(([, a], [, b]) => a.priority - b.priority)
-    .map(([id, g], index) => [id, { ...g, priority: index + 1 }] as const);
+    .map(
+      ([id, g], index) =>
+        [
+          id,
+          withSettingsRecorded(g, { ...g, priority: index + 1 }, move.movedAt),
+        ] as const,
+    );
   const toGoals = goals[move.toLedgerId] ?? {};
   // After the lowest open priority, even if earlier deletes left gaps.
   const lastPriority = Math.max(

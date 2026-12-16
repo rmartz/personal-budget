@@ -23,7 +23,6 @@ import {
   remove,
   runTransaction,
   set,
-  update,
 } from "firebase/database";
 
 import { todayCalendarDay } from "@/lib/calendar-day";
@@ -131,12 +130,46 @@ describe("createSavingsGoal", () => {
 });
 
 describe("updateSavingsGoal", () => {
-  it("calls update with the partial fields", async () => {
-    vi.mocked(update).mockResolvedValue(undefined);
-    await updateSavingsGoal("uid-1", "ledger-1", "goal-1", {
-      priority: 3,
+  type GoalsUpdater = (
+    current: Record<string, unknown> | null,
+  ) => Record<string, Record<string, unknown>> | null | undefined;
+
+  const storedGoal = {
+    name: "Trip",
+    targetAmount: 3000,
+    priority: 1,
+    kind: "multi",
+  };
+
+  async function updatePriority(): Promise<GoalsUpdater> {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: true,
+      snapshot: { exists: () => true },
+    } as never);
+    await updateSavingsGoal("uid-1", "ledger-1", "trip", { priority: 3 });
+    return vi.mocked(runTransaction).mock.calls[0]?.[1] as GoalsUpdater;
+  }
+
+  it("saves the changed fields", async () => {
+    const updater = await updatePriority();
+    expect(updater({ trip: storedGoal })?.["trip"]?.["priority"]).toBe(3);
+  });
+
+  it("applies a new priority from today on", async () => {
+    const updater = await updatePriority();
+    expect(updater({ trip: storedGoal })?.["trip"]?.["priorSettings"]).toEqual({
+      [todayCalendarDay()]: { priority: 1, targetAmount: 3000 },
     });
-    expect(update).toHaveBeenCalledWith(mockRef, { priority: 3 });
+  });
+
+  it("throws when the goal no longer exists", async () => {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: false,
+      snapshot: { exists: () => true },
+    } as never);
+    await expect(
+      updateSavingsGoal("uid-1", "ledger-1", "trip", { priority: 3 }),
+    ).rejects.toThrow("Savings goal trip no longer exists");
   });
 });
 

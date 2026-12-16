@@ -6,7 +6,6 @@ import {
   remove,
   runTransaction,
   set,
-  update,
 } from "firebase/database";
 
 import { todayCalendarDay } from "@/lib/calendar-day";
@@ -15,10 +14,10 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
-  type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import { withSettingsRecorded } from "@/lib/goal-settings";
 
 function db() {
   return getDatabase(getClientApp());
@@ -64,23 +63,24 @@ export async function createSavingsGoal(
   return { id: newRef.key, ledgerId, ...goal };
 }
 
+/**
+ * Changes a goal's name, target or priority. A new target or priority applies
+ * from today on (see `changeLedgerGoals`).
+ */
 export async function updateSavingsGoal(
   uid: string,
   ledgerId: string,
   id: string,
-  data: Partial<Omit<BudgetLedgerSavingsGoal, "id" | "ledgerId" | "purchases">>,
+  data: Partial<
+    Pick<BudgetLedgerSavingsGoal, "name" | "priority" | "targetAmount">
+  >,
 ): Promise<void> {
-  const updates: Partial<FirebaseBudgetLedgerSavingsGoal> = {};
-  if (data.name !== undefined) {
-    updates.name = data.name;
-  }
-  if (data.targetAmount !== undefined) {
-    updates.targetAmount = data.targetAmount;
-  }
-  if (data.priority !== undefined) {
-    updates.priority = data.priority;
-  }
-  await update(savingsGoalRef(uid, ledgerId, id), updates);
+  const saved = await changeLedgerGoals(uid, ledgerId, (goals) =>
+    goals.some((goal) => goal.id === id)
+      ? goals.map((goal) => (goal.id === id ? { ...goal, ...data } : goal))
+      : undefined,
+  );
+  if (!saved) throw new Error(`Savings goal ${id} no longer exists`);
 }
 
 export async function deleteSavingsGoal(
@@ -110,6 +110,7 @@ function overStoredGoal(
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
   delete base["closedAt"];
   delete base["closedPeriods"];
+  delete base["priorSettings"];
   // Funding is derived now; drop what older versions stored.
   delete base["fundedAmount"];
   delete base["purchases"];
@@ -135,7 +136,9 @@ function overStoredGoal(
 /**
  * Rewrites a ledger's goals in one transaction: `change` gets every goal of
  * the ledger as stored and returns them all as they should be, or `undefined`
- * to leave them untouched. A stored goal the app cannot read is left as it
+ * to leave them untouched. A changed target or priority applies from today
+ * on: the settings it replaces are kept for the days before
+ * (`withSettingsRecorded`). A stored goal the app cannot read is left as it
  * is, and never given to `change`, unless it is `removedId`.
  *
  * @returns Whether a change was saved: false when `change` declined, or when
@@ -169,10 +172,18 @@ export async function changeLedgerGoals(
       }
       const next = change(goals);
       if (next === undefined) return undefined;
+      const before = new Map(goals.map((goal) => [goal.id, goal]));
+      const today = todayCalendarDay();
       return {
         ...unreadable,
         ...Object.fromEntries(
-          next.map((goal) => [goal.id, overStoredGoal(stored[goal.id], goal)]),
+          next.map((goal) => [
+            goal.id,
+            overStoredGoal(
+              stored[goal.id],
+              withSettingsRecorded(before.get(goal.id), goal, today),
+            ),
+          ]),
         ),
       };
     },

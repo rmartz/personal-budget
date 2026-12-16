@@ -112,6 +112,7 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
       createdAt: "2026-01-10",
       closedAt: "2026-04-02",
       closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-03-01" }],
+      priorSettings: { "2026-03-15": { priority: 2, targetAmount: 40000 } },
       purchases: [],
     };
     const firebase = budgetLedgerSavingsGoalToFirebase(original);
@@ -124,6 +125,7 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect(result.targetAmount).toBe(original.targetAmount);
     expect(result.createdAt).toBe("2026-01-10");
     expect(result.closedPeriods).toEqual(original.closedPeriods);
+    expect(result.priorSettings).toEqual(original.priorSettings);
     expect(result.priority).toBe(original.priority);
     expect(result.kind).toBe("multi");
     expect(result.closedAt).toBe("2026-04-02");

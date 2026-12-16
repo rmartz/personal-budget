@@ -20,6 +20,13 @@ const FirebaseSavingsGoalClosedPeriodSchema = z.object({
   reopenedAt: calendarDaySchema,
 });
 
+// A setting added later goes in as an optional field: older entries lack it,
+// and the settings in force then are its default.
+const FirebaseSavingsGoalSettingsSchema = z.object({
+  priority: z.number(),
+  targetAmount: z.number(),
+});
+
 // A goal's funding is derived from its ledger (`computeLedgerGoalFunding`), so
 // it is not stored. A `fundedAmount` saved before that is ignored.
 const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
@@ -38,6 +45,10 @@ const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   // Keyed by the period's `closedAt`.
   closedPeriods: z
     .record(z.string(), FirebaseSavingsGoalClosedPeriodSchema)
+    .optional(),
+  // Keyed by the calendar day each change took effect; see `goalSettingsOn`.
+  priorSettings: z
+    .record(calendarDaySchema, FirebaseSavingsGoalSettingsSchema)
     .optional(),
 });
 
@@ -67,6 +78,12 @@ export interface SavingsGoalClosedPeriod {
   reopenedAt: CalendarDay;
 }
 
+/** The settings that steer a goal's funding. */
+export interface SavingsGoalSettings {
+  priority: number;
+  targetAmount: number;
+}
+
 /**
  * A savings goal as stored. Its funding is not stored: it is derived by
  * replaying its ledger (see `FundedSavingsGoal`).
@@ -83,6 +100,12 @@ export interface BudgetLedgerSavingsGoal {
    * which count as open from the ledger's start.
    */
   createdAt?: CalendarDay;
+  /**
+   * The settings in force before each change, keyed by the calendar day the
+   * change took effect: a change applies only from its day on (see
+   * `goalSettingsOn`). Absent until the goal's settings first change.
+   */
+  priorSettings?: Record<CalendarDay, SavingsGoalSettings>;
   /** Earlier closings that were reopened, oldest first. */
   closedPeriods: SavingsGoalClosedPeriod[];
   /** Purchases made towards the goal, oldest first. */
@@ -144,6 +167,10 @@ export function budgetLedgerSavingsGoalToFirebase(
           ),
         }
       : {}),
+    ...(goal.priorSettings !== undefined &&
+    Object.keys(goal.priorSettings).length > 0
+      ? { priorSettings: goal.priorSettings }
+      : {}),
     ...(goal.purchases.length > 0
       ? {
           purchases: Object.fromEntries(
@@ -179,6 +206,9 @@ export function firebaseToBudgetLedgerSavingsGoal(
     closedPeriods: Object.values(parsed.closedPeriods ?? {}).sort((a, b) =>
       a.closedAt.localeCompare(b.closedAt),
     ),
+    ...(parsed.priorSettings !== undefined
+      ? { priorSettings: parsed.priorSettings }
+      : {}),
     purchases: Object.entries(parsed.purchases ?? {})
       .map(([purchaseId, purchase]) => ({
         id: purchaseId,

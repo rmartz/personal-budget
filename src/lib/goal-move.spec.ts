@@ -29,6 +29,7 @@ function makeGoals(): StoredGoalsByLedger {
         closedPeriods: {
           "2026-02-01": { closedAt: "2026-02-01", reopenedAt: "2026-03-01" },
         },
+        priorSettings: { "2026-02-15": { priority: 1, targetAmount: 500 } },
       }),
       tent: makeStoredGoal({ name: "Tent", priority: 3 }),
     },
@@ -88,6 +89,16 @@ describe("moveGoal", () => {
 
   it("drops the closed periods it had in its old ledger", () => {
     expect(moved()["to"]?.["bike"]?.closedPeriods).toBeUndefined();
+  });
+
+  it("drops the settings history it had in its old ledger", () => {
+    expect(moved()["to"]?.["bike"]?.priorSettings).toBeUndefined();
+  });
+
+  it("gives the goals left behind their new priorities from the day it moved", () => {
+    expect(moved()["from"]?.["tent"]?.priorSettings).toEqual({
+      "2026-05-04": { priority: 3, targetAmount: 1000 },
+    });
   });
 
   it("closes up the priorities of the goals left behind", () => {

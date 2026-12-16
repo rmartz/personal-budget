@@ -5,6 +5,7 @@ import type {
   FundedSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
 import { isGoalOpenOn, reflowToLedgerGoals } from "@/lib/goal-reflow";
+import { goalSettingsOn } from "@/lib/goal-settings";
 import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 
@@ -85,6 +86,8 @@ function ledgerEventDays(
   for (const goal of goals) {
     for (const date of closingDays(goal))
       dayOf(date).closingGoalIds.push(goal.id);
+    // A lowered target gives back its excess on the day it changed.
+    for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
   }
 
   return [...days.values()].sort((a, b) =>
@@ -102,7 +105,10 @@ function ledgerEventDays(
  * re-derives every goal's funding.
  *
  * Each day, in order:
- * 1. The day's net, leaving out goal purchases (`isGoalPurchase`), settles on
+ * 1. A goal whose target came down that day below its funding keeps only its
+ *    new target (or what it spent, if more); the rest flows to the open goals
+ *    through `reflowToLedgerGoals`.
+ * 2. The day's net, leaving out goal purchases (`isGoalPurchase`), settles on
  *    the ledger's unassigned money. The whole deposit counts, whether the
  *    cash cap keeps it in cash or sends it to investments. A positive net
  *    first refills unassigned money that is below zero (an overspent ledger,
@@ -110,18 +116,18 @@ function ledgerEventDays(
  *    that day (`isGoalOpenOn`), or closing that day, through
  *    `reflowToLedgerGoals`, and what they can't take stays unassigned. A negative net comes out of unassigned
  *    money.
- * 2. Each goal purchase spends its goal's unspent funding. Whatever the
+ * 3. Each goal purchase spends its goal's unspent funding. Whatever the
  *    funding can't cover comes out of unassigned money, and the goal's
  *    funding rises to match its purchases, so later funding is never asked to
  *    pay for that purchase a second time. A purchase whose goal isn't among
  *    `goals` is an ordinary expense.
- * 3. Each goal closing that day keeps funding only for what it spent; the
+ * 4. Each goal closing that day keeps funding only for what it spent; the
  *    rest flows to the goals still open through `reflowToLedgerGoals`.
  *
- * Today's priorities and targets apply to every day replayed, a closed goal's
- * last priority included. Unassigned
- * money is never handed out later: a new goal, or one whose target went up,
- * fills only from later deposits and closings.
+ * Each day uses the priorities and targets in force that day
+ * (`goalSettingsOn`): a change applies from its day on and never rewrites
+ * funding before it. Unassigned money is never handed out later: a new goal,
+ * or one whose target went up, fills only from later deposits and closings.
  *
  * @param goals - The ledger's goals, open and closed.
  * @param transactions - The ledger's transactions, all of them.
@@ -148,14 +154,17 @@ export function computeLedgerGoalFunding(
           (closingToday.includes(goal.id) &&
             (goal.createdAt === undefined || goal.createdAt <= date)),
       )
-      .map((goal) => ({
-        id: goal.id,
-        priority: goal.priority,
-        roomCents: Math.max(
-          0,
-          inCents(goal.targetAmount) - (funded.get(goal.id) ?? 0),
-        ),
-      }));
+      .map((goal) => {
+        const settings = goalSettingsOn(goal, date);
+        return {
+          id: goal.id,
+          priority: settings.priority,
+          roomCents: Math.max(
+            0,
+            inCents(settings.targetAmount) - (funded.get(goal.id) ?? 0),
+          ),
+        };
+      });
     let given = 0;
     for (const [id, share] of Object.entries(
       reflowToLedgerGoals(recipients, cents),
@@ -167,6 +176,18 @@ export function computeLedgerGoalFunding(
   };
 
   for (const day of ledgerEventDays(goals, transactions)) {
+    for (const goal of goals) {
+      const keep = Math.max(
+        inCents(goalSettingsOn(goal, day.date).targetAmount),
+        spent.get(goal.id) ?? 0,
+      );
+      const excess = (funded.get(goal.id) ?? 0) - keep;
+      if (excess > 0) {
+        funded.set(goal.id, keep);
+        reflow(day.date, excess);
+      }
+    }
+
     if (day.netCents > 0) {
       const refill = Math.min(day.netCents, Math.max(0, -unassigned));
       unassigned += refill;
