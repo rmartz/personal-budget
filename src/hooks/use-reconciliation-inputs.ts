@@ -9,9 +9,10 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
-import { useWarnBeforeUnload } from "@/hooks/use-warn-before-unload";
+import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   draftValues,
@@ -71,7 +72,11 @@ export function useReconciliationInputs(uid: string, month: string) {
   );
   useSaveFailureToasts(failures, retryMonth);
   // A failed edit would be lost with the page, so leaving asks first.
-  useWarnBeforeUnload(Object.keys(failures).length > 0);
+  useWarnBeforeLeaving(
+    Object.keys(failures).length > 0
+      ? LEAVE_WARNING_COPY.unsavedEdits
+      : undefined,
+  );
 
   // Send what is waiting as the page goes away, in a request that outlives it.
   useEffect(() => {
