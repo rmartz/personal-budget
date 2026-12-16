@@ -1,13 +1,12 @@
 "use client";
 
+import { useLiveBackedQuery } from "@/hooks/use-live-backed-query";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliationAccount,
   type ReconciliationAccount,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { getReconciliationAccounts } from "@/services/reconciliation-accounts";
-
-import { useLiveBackedQuery } from "./use-live-backed-query";
 
 const NO_ACCOUNTS: ReconciliationAccount[] = [];
 

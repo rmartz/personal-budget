@@ -3,7 +3,7 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useLiveBackedQuery } from "./use-live-backed-query";
+import { useLiveBackedQuery } from "@/hooks/use-live-backed-query";
 
 interface LiveState {
   data: string[] | null | undefined;
@@ -13,7 +13,7 @@ interface LiveState {
 
 const mockLive = vi.fn<() => LiveState>();
 
-vi.mock("./use-realtime-subscription", () => ({
+vi.mock("@/hooks/use-realtime-subscription", () => ({
   useRealtimeSubscription: () => mockLive(),
 }));
 

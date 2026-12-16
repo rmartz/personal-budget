@@ -16,13 +16,12 @@ vi.mock("@/lib/firebase/client", () => ({
 import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
 import {
   createReconciliationAccount,
   deleteReconciliationAccount,
   getReconciliationAccounts,
   updateReconciliationAccount,
-} from "./reconciliation-accounts";
+} from "@/services/reconciliation-accounts";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

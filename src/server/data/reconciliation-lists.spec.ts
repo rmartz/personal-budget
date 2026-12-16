@@ -7,11 +7,10 @@ vi.mock("@/lib/firebase/admin", () => ({
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
 import {
   listReconciliationAccounts,
   listReconciliationExpenses,
-} from "./reconciliation-lists";
+} from "@/server/data/reconciliation-lists";
 
 const get = vi.fn();
 const ref = vi.fn();

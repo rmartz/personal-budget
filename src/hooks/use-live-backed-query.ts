@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DataSnapshot } from "firebase/database";
 import { useEffect, useRef } from "react";
 
-import { useRealtimeSubscription } from "./use-realtime-subscription";
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 
 export interface LiveBackedQueryOptions<T> {
   /** Loads the data once through the server data layer (an `/api` endpoint). */

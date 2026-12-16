@@ -1,13 +1,12 @@
 "use client";
 
+import { useLiveBackedQuery } from "@/hooks/use-live-backed-query";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliationExpense,
   type ReconciliationExpense,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { getReconciliationExpenses } from "@/services/reconciliation-expenses";
-
-import { useLiveBackedQuery } from "./use-live-backed-query";
 
 const NO_EXPENSES: ReconciliationExpense[] = [];
 

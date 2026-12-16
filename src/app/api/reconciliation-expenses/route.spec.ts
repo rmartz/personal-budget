@@ -8,11 +8,10 @@ vi.mock("@/server/data/reconciliation-lists", () => ({
   listReconciliationExpenses: vi.fn(),
 }));
 
+import { GET } from "@/app/api/reconciliation-expenses/route";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { listReconciliationExpenses } from "@/server/data/reconciliation-lists";
-
-import { GET } from "./route";
 
 const EXPENSES = [
   {

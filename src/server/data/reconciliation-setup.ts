@@ -2,12 +2,11 @@ import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { listCreditCards } from "./credit-cards";
+import { listCreditCards } from "@/server/data/credit-cards";
 import {
   listReconciliationAccounts,
   listReconciliationExpenses,
-} from "./reconciliation-lists";
+} from "@/server/data/reconciliation-lists";
 
 /**
  * Server-side read of what a reconciliation is set up with, over the Firebase
