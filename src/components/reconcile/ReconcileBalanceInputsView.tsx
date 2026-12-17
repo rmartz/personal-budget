@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-import { currencyAmountFormatter } from "@/lib/formatters";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
@@ -152,9 +151,7 @@ export function ReconcileBalanceInputsView({
                     )}
                     aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
-                    placeholder={currencyAmountFormatter.format(
-                      expense.typicalAmount,
-                    )}
+                    placeholderAmount={expense.typicalAmount}
                     value={currentValue ?? ""}
                     onChange={(e) => {
                       const raw = e.target.value;

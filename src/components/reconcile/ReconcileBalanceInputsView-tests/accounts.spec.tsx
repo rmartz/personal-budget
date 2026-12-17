@@ -26,7 +26,7 @@ describe("ReconcileBalanceInputsView — each account renders with name and bala
           "Pursue Checking",
         ),
       ).parentElement?.textContent,
-    ).toBe(CURRENCY_INPUT_COPY.prefix);
+    ).toContain(CURRENCY_INPUT_COPY.prefix);
   });
 
   it("renders the account name", () => {

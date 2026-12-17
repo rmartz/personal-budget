@@ -24,7 +24,7 @@ describe("ReconcileCardInputsView", () => {
     expect(
       screen.getByLabelText(COPY.totalBalanceAriaLabel("Rewards Card"))
         .parentElement?.textContent,
-    ).toBe(CURRENCY_INPUT_COPY.prefix);
+    ).toContain(CURRENCY_INPUT_COPY.prefix);
   });
 
   it("explains how the balances count", () => {

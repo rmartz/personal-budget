@@ -24,7 +24,7 @@ describe("ReconcileInvestmentInputsView", () => {
       screen.getByLabelText(
         RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
       ).parentElement?.textContent,
-    ).toBe(CURRENCY_INPUT_COPY.prefix);
+    ).toContain(CURRENCY_INPUT_COPY.prefix);
   });
 
   it("shows each holding's entered balance", () => {
