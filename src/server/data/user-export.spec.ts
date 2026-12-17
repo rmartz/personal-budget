@@ -10,6 +10,7 @@ vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: () => ({ ref }),
 }));
 
+import { DataExportTooLargeError } from "@/lib/data-export/format";
 import { exportUserData, userRootPath } from "@/server/data/user-export";
 
 const NOW = new Date("2026-12-16T18:00:00.000Z");
@@ -20,6 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("userRootPath", () => {
@@ -51,21 +53,42 @@ describe("exportUserData", () => {
       futureCollection: { anything: ["kept", { as: "is" }] },
     };
     get.mockResolvedValue({ val: () => stored });
-    const exported = await exportUserData("uid-1", NOW);
+    const { exported } = await exportUserData("uid-1", NOW);
     expect(exported.data).toEqual(stored);
   });
 
   it("exports an empty tree for a user with no data", async () => {
-    const exported = await exportUserData("uid-1", NOW);
+    const { exported } = await exportUserData("uid-1", NOW);
     expect(exported.data).toEqual({});
   });
 
   it("stamps the format, version and export time", async () => {
-    const { format, version, exportedAt } = await exportUserData("uid-1", NOW);
+    const { exported } = await exportUserData("uid-1", NOW);
+    const { format, version, exportedAt } = exported;
     expect({ format, version, exportedAt }).toEqual({
       format: "personal-budget-export",
       version: 1,
       exportedAt: "2026-12-16T18:00:00.000Z",
     });
+  });
+
+  it("records the app release that wrote it", async () => {
+    vi.stubEnv("SENTRY_RELEASE", "");
+    vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "abc123");
+    const { exported } = await exportUserData("uid-1", NOW);
+    expect(exported.appRelease).toBe("abc123");
+  });
+
+  it("returns the file text as the indented export", async () => {
+    get.mockResolvedValue({ val: () => ({ settings: { a: 1 } }) });
+    const { exported, text } = await exportUserData("uid-1", NOW);
+    expect(text).toBe(JSON.stringify(exported, null, 2));
+  });
+
+  it("refuses an export over the size limit", async () => {
+    get.mockResolvedValue({ val: () => ({ notes: "x".repeat(4_000_001) }) });
+    await expect(exportUserData("uid-1", NOW)).rejects.toThrow(
+      DataExportTooLargeError,
+    );
   });
 });

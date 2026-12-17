@@ -9,7 +9,10 @@ vi.mock("@/server/data/user-export", () => ({
 }));
 
 import { GET } from "@/app/api/export/route";
-import type { DataExport } from "@/lib/data-export/format";
+import {
+  type DataExport,
+  DataExportTooLargeError,
+} from "@/lib/data-export/format";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { exportUserData } from "@/server/data/user-export";
 
@@ -26,7 +29,10 @@ function makeRequest(): NextRequest {
 
 beforeEach(() => {
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
-  vi.mocked(exportUserData).mockResolvedValue(EXPORTED);
+  vi.mocked(exportUserData).mockResolvedValue({
+    exported: EXPORTED,
+    text: JSON.stringify(EXPORTED, null, 2),
+  });
 });
 
 afterEach(() => {
@@ -61,6 +67,14 @@ describe("GET /api/export", () => {
     expect(response.headers.get("content-disposition")).toMatch(
       /^attachment; filename="personal-budget-export-\d{4}-\d{2}-\d{2}\.json"$/,
     );
+  });
+
+  it("refuses an export too large to serve with 413", async () => {
+    vi.mocked(exportUserData).mockRejectedValue(
+      new DataExportTooLargeError(5_000_000),
+    );
+    const response = await GET(makeRequest(), undefined);
+    expect(response.status).toBe(413);
   });
 
   it("is never cached", async () => {

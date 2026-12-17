@@ -2,9 +2,13 @@ import {
   DATA_EXPORT_FORMAT,
   DATA_EXPORT_VERSION,
   type DataExport,
+  DataExportTooLargeError,
+  MAX_DATA_EXPORT_BYTES,
+  serializeDataExport,
 } from "@/lib/data-export/format";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { getSentryRelease } from "@/lib/sentry-release";
 import type { StoredUserData } from "@/lib/user-data";
 
 /**
@@ -24,17 +28,28 @@ export function userRootPath(uid: string): string {
   return `users/${uid}`;
 }
 
-/** Everything stored under `users/${uid}`, raw, as a downloadable export. */
+/**
+ * Everything stored under `users/${uid}`, raw, as a downloadable export, with
+ * its file text. Throws `DataExportTooLargeError` when the file would be too
+ * large to serve.
+ */
 export async function exportUserData(
   uid: string,
   now: Date,
-): Promise<DataExport> {
+): Promise<{ exported: DataExport; text: string }> {
   const snapshot = await getAdminDatabase().ref(userRootPath(uid)).get();
   const data = (snapshot.val() ?? {}) as StoredUserData;
-  return {
+  const exported: DataExport = {
     format: DATA_EXPORT_FORMAT,
     version: DATA_EXPORT_VERSION,
     exportedAt: formatIsoTimestamp(now),
+    appRelease: getSentryRelease(),
     data,
   };
+  const text = serializeDataExport(exported);
+  const bytes = new TextEncoder().encode(text).byteLength;
+  if (bytes > MAX_DATA_EXPORT_BYTES) {
+    throw new DataExportTooLargeError(bytes);
+  }
+  return { exported, text };
 }

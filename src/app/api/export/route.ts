@@ -1,4 +1,7 @@
-import { dataExportFilename } from "@/lib/data-export/format";
+import {
+  dataExportFilename,
+  DataExportTooLargeError,
+} from "@/lib/data-export/format";
 import { calendarDayOf } from "@/lib/dates";
 import { exportUserData } from "@/server/data/user-export";
 import { withIdentity } from "@/server/http/with-identity";
@@ -9,8 +12,16 @@ import { withIdentity } from "@/server/http/with-identity";
  */
 export const GET = withIdentity(async (uid) => {
   const now = new Date();
-  const exported = await exportUserData(uid, now);
-  return new Response(JSON.stringify(exported, null, 2), {
+  let text: string;
+  try {
+    ({ text } = await exportUserData(uid, now));
+  } catch (error) {
+    if (error instanceof DataExportTooLargeError) {
+      return Response.json({ error: error.message }, { status: 413 });
+    }
+    throw error;
+  }
+  return new Response(text, {
     headers: {
       "Cache-Control": "no-store",
       "Content-Disposition": `attachment; filename="${dataExportFilename(calendarDayOf(now))}"`,
