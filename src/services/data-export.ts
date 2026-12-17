@@ -2,13 +2,13 @@ import {
   dataExportFilename,
   DataExportTooLargeError,
 } from "@/lib/data-export/format";
-import { calendarDayOf } from "@/lib/dates";
+import { formatLocalFilenameTimestamp } from "@/lib/dates";
 
 const REVOKE_DELAY_MS = 60_000;
 
 /**
  * Downloads the signed-in user's data export from `/api/export` as a file
- * named for the user's local today, and resolves to that file name. The user
+ * named for the user's local date and time, and resolves to that file name. The user
  * is derived server-side from the session cookie. Rejects with
  * `DataExportTooLargeError` when the export is too large to serve.
  */
@@ -23,7 +23,7 @@ export async function downloadDataExport(): Promise<string> {
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");
   link.href = url;
-  const filename = dataExportFilename(calendarDayOf(new Date()));
+  const filename = dataExportFilename(formatLocalFilenameTimestamp(new Date()));
   link.download = filename;
   document.body.append(link);
   link.click();

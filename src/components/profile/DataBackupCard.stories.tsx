@@ -15,7 +15,8 @@ type Story = StoryObj<typeof DataBackupCard>;
 /** Click the button to see the note naming the downloaded file. */
 export const Default: Story = {
   args: {
-    onExport: () => Promise.resolve("personal-budget-export-2026-12-16.json"),
+    onExport: () =>
+      Promise.resolve("personal-budget-export-2026-12-16-1432.json"),
   },
 };
 

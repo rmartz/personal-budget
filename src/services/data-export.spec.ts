@@ -42,7 +42,7 @@ describe("downloadDataExport", () => {
     fetchMock.mockResolvedValue(new Response("{}"));
     await downloadDataExport();
     expect(click.mock.calls[0]?.[0]).toMatch(
-      /^personal-budget-export-\d{4}-\d{2}-\d{2}\.json$/,
+      /^personal-budget-export-\d{4}-\d{2}-\d{2}-\d{4}\.json$/,
     );
   });
 

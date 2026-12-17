@@ -65,7 +65,7 @@ describe("GET /api/export", () => {
   it("serves the body as a file download", async () => {
     const response = await GET(makeRequest(), undefined);
     expect(response.headers.get("content-disposition")).toMatch(
-      /^attachment; filename="personal-budget-export-\d{4}-\d{2}-\d{2}\.json"$/,
+      /^attachment; filename="personal-budget-export-\d{4}-\d{2}-\d{2}-\d{4}Z\.json"$/,
     );
   });
 
