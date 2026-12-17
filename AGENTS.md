@@ -254,14 +254,14 @@ When you add a rule or check:
 
 ## Firebase Schema Migrations
 
-**Launch status: launched.** This line is the one marker of which rules below apply. Launch is when real user data starts being stored in production; the repository owner's own finances have been stored there since December 2026.
+**Launch status: launched (owner-only data).** This line is the one marker of which rules below apply. Launch is when real user data starts being stored in production; the repository owner's own finances have been stored there since December 2026. `(owner-only data)` means production holds only the owner's own data, which allows the owner-only exception below; it is dropped before anyone else's data is stored. Change this line only when the repository owner says so, and never infer its state yourself.
 
 - A **breaking change** is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
 - Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and never require a migration.
 - Every breaking change, before or after launch, documents the new shape in `docs/database-schema.md`, keeping its OKF frontmatter (see the Documentation section) accurate.
 - Every breaking change, before or after launch, **keeps the test fixtures working**: update the sample data the `/test-user` page and `scripts/seed-staging.mjs` load (`src/server/test-user/staging-profiles.ts`), and any other seed or fixture data, to the new shape in the same PR.
 
-### Pre-launch
+### Pre-launch (no longer applies)
 
 - **All stored data is ephemeral**, in staging and production alike. A breaking change may drop or reshape existing data without a migration script. A migration is allowed but not required.
 
@@ -269,10 +269,13 @@ When you add a rule or check:
 
 Once real user data is stored in production:
 
-- **Never make a breaking schema change without a migration.**
+- **Never make a breaking schema change without a migration**, except under the owner-only exception below.
 - Before merging a breaking schema change, provide a migration script in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
 - Document the migration in `docs/database-schema.md` alongside the schema change.
-- **Owner-only exception.** While production holds only the repository owner's own data, a breaking change may ship a manual path instead of a migration script: the owner exports their data (**Export my data** on /profile), edits the export file, and restores it (**Restore from a file…**). The PR gives the exact edits to make to the file, and `docs/database-schema.md` records them with the schema change. The exception ends as soon as anyone else's data is stored in production; from then on every breaking change needs a migration script.
+- **Owner-only exception**, only while the status line says `(owner-only data)` and only if the owner agrees in the PR (quote their words in a PR comment): a breaking change may ship a manual path in place of a migration script. The PR gives the exact edits to make to `data` in an export file, or a small script that turns the old file into the new one, and `docs/database-schema.md` records them with the change. The steps, in this order:
+  1. Before the merge, the owner exports their data on the current release (**Export my data** on /profile). The file is also the backup. If the export is refused as too large, the change needs a migration script instead.
+  2. Merge only when the owner is ready, and don't use the app between the export and the restore: anything written in between is lost, and the new release may write to data still in the old shape.
+  3. Once production runs the new release, apply the edits to the file and restore it (**Restore from a file…** on /profile).
 - The long-term answer is records that carry a version and are upgraded on read (#744), so most changes need neither.
 
 ## Firebase Security Rules
