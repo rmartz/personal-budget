@@ -138,7 +138,7 @@ export function ReconcileView({
             month={month}
             onMonthChange={onMonthChange}
           />
-          {onNewExpense !== undefined && (
+          {onNewExpense !== undefined && !isMonthOver && (
             <Button type="button" variant="outline" onClick={onNewExpense}>
               {RECONCILE_VIEW_COPY.actionNewExpense}
             </Button>

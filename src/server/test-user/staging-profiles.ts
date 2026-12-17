@@ -180,8 +180,8 @@ export function buildProfiles() {
             closedAt: `${lastMonth}-01T12:00:00.000Z`,
             posture: "balanced",
             accounts: [
-              { id: "pursue-checking", name: "Pursue Checking", balance: 4800 },
               { id: "alley-savings", name: "Alley Savings", balance: 12700 },
+              { id: "pursue-checking", name: "Pursue Checking", balance: 4800 },
             ],
             alreadyInvested: 0,
             cards: [
@@ -209,8 +209,8 @@ export function buildProfiles() {
               { id: "rent", name: "Rent", amount: 1750 },
             ],
             holdings: [
-              { id: "us-stocks", name: "US Stocks", balance: 6500 },
               { id: "bonds", name: "Bonds", balance: 4400 },
+              { id: "us-stocks", name: "US Stocks", balance: 6500 },
             ],
             outcome: {
               completeness: { isComplete: true },

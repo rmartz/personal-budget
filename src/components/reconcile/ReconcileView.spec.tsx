@@ -274,5 +274,16 @@ describe("ReconcileView", () => {
       renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
       expect(screen.queryByRole("spinbutton")).toBeNull();
     });
+
+    it("offers no new expense, which would change only today's setup", () => {
+      renderView({
+        closedMonth: makeClosedMonth(),
+        isMonthOver: true,
+        onNewExpense: vi.fn(),
+      });
+      expect(
+        screen.queryByText(RECONCILE_VIEW_COPY.actionNewExpense),
+      ).toBeNull();
+    });
   });
 });
