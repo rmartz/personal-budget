@@ -208,7 +208,8 @@ describe("SavingsGoalListView — pinned actions column", () => {
     );
   }
 
-  it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
+  /** Focuses the warning with its left edge at `warningX` in a 300px table. */
+  function focusWarningAt(warningX: number) {
     renderGoalAboveCashCap();
     const warning = screen
       .getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00"))
@@ -216,14 +217,23 @@ describe("SavingsGoalListView — pinned actions column", () => {
     const scroller = warning?.closest<HTMLElement>("[data-goals-scroller]");
     if (!warning || !scroller) throw new Error("Expected a warning button");
     vi.spyOn(warning, "getBoundingClientRect").mockReturnValue(
-      DOMRect.fromRect({ x: 230, width: 20 }),
+      DOMRect.fromRect({ x: warningX, width: 20 }),
     );
     vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ x: 0, width: 300 }),
     );
     fireEvent.focus(warning);
+    return scroller;
+  }
+
+  it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
     // The warning's right edge (250) plus the 104px clearance passes the
     // table's right edge (300) by 54px.
-    expect(scroller.scrollLeft).toBe(54);
+    expect(focusWarningAt(230).scrollLeft).toBe(54);
+  });
+
+  it("leaves the table alone when a focused cash cap warning is already clear", () => {
+    // 120 + 104 stays inside the table's 300px.
+    expect(focusWarningAt(100).scrollLeft).toBe(0);
   });
 });
