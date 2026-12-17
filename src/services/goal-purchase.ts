@@ -9,7 +9,10 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { closeGoalAmong, purchaseClosingDay } from "@/lib/goal-closing";
-import { deleteTransactionCancellingPurchase } from "@/lib/transaction-delete";
+import {
+  type ClosedGoalPurchaseDelete,
+  deleteTransactionCancellingPurchase,
+} from "@/lib/transaction-delete";
 import { changeLedgerGoals } from "@/services/savings-goals";
 import {
   createTransaction,
@@ -185,14 +188,15 @@ export async function updateTransactionAndGoalPurchase(
 
 /**
  * Deletes a ledger transaction together with any goal purchase linked to it,
- * in one atomic write. Deleting the purchase a single-purchase goal closed on
- * reopens the goal as reopening it would, undoing its closing
+ * in one atomic write. A closed goal whose purchase it is is reopened, kept
+ * closed or deleted with it, as `closedGoal` says
  * (`deleteTransactionCancellingPurchase`).
  */
 export async function deleteTransactionAndGoalPurchase(
   uid: string,
   ledgerId: string,
   transactionId: string,
+  closedGoal?: ClosedGoalPurchaseDelete,
 ): Promise<void> {
   const linked = await linkedPurchases(uid, ledgerId, transactionId);
   if (linked.length === 0) {
@@ -205,6 +209,7 @@ export async function deleteTransactionAndGoalPurchase(
       ledgerId,
       transactionId,
       deletedOn,
+      closedGoal,
     }),
   );
   if (!result.committed) {

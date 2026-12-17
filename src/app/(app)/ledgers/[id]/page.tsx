@@ -146,7 +146,9 @@ export default function LedgerDetailPage() {
         onAddGoal={() => {
           setGoalDialogOpen(true);
         }}
-        onDeleteTransaction={deleteTransaction}
+        onDeleteTransaction={(transactionId, closedGoal) => {
+          deleteTransaction({ transactionId, closedGoal });
+        }}
         onEditTransaction={(tx) => {
           setEditingTransaction(tx);
         }}
