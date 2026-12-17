@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { type DataExport, serializeDataExport } from "@/lib/data-export/format";
 import { parseDataExport, parseDataExportText } from "@/lib/data-export/parse";
+import { formatIsoTimestamp } from "@/lib/dates";
 
 function makeExport(overrides: Record<string, unknown> = {}) {
   return {
@@ -76,9 +78,32 @@ describe("parseDataExport", () => {
     );
   });
 
+  // users/{uid}/deep plus 29 levels is 32 path segments, the database's most.
+  it("accepts nesting at the database's limit", () => {
+    let deep: unknown = 1;
+    for (let level = 0; level < 29; level++) {
+      deep = { level: deep };
+    }
+    expect(parseDataExport(makeExport({ data: { deep } })).ok).toBe(true);
+  });
+
+  it("refuses a reconciliation month the database rules would refuse", () => {
+    expect(
+      problemOf(makeExport({ data: { reconciliations: { "2026-1": {} } } })),
+    ).toBe("unstorable");
+  });
+
+  it("accepts YYYY-MM reconciliation months", () => {
+    expect(
+      parseDataExport(
+        makeExport({ data: { reconciliations: { "2026-12": { a: 1 } } } }),
+      ).ok,
+    ).toBe(true);
+  });
+
   it("refuses nesting deeper than the database allows", () => {
     let deep: unknown = 1;
-    for (let level = 0; level < 31; level++) {
+    for (let level = 0; level < 30; level++) {
       deep = { level: deep };
     }
     expect(problemOf(makeExport({ data: { deep } }))).toBe("unstorable");
@@ -101,4 +126,21 @@ describe("parseDataExportText", () => {
   it("parses an export's text", () => {
     expect(parseDataExportText(JSON.stringify(makeExport())).ok).toBe(true);
   });
+});
+
+describe("round trip", () => {
+  it.each([undefined, "abc123"])(
+    "restores a file the export wrote (appRelease %s)",
+    (appRelease) => {
+      const exported: DataExport = {
+        format: "personal-budget-export",
+        version: 1,
+        exportedAt: formatIsoTimestamp(new Date("2026-12-16T18:00:00.000Z")),
+        appRelease,
+        data: { budgetLedgers: { "ledger-1": { name: "Groceries" } } },
+      };
+      const parsed = parseDataExportText(serializeDataExport(exported));
+      expect(parsed.ok && parsed.value.data).toEqual(exported.data);
+    },
+  );
 });

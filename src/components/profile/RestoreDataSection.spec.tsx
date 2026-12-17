@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
 import { RestoreDataSection } from "@/components/profile/RestoreDataSection";
 import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
 import { DataRestoreError } from "@/lib/data-export/restore-error";
@@ -23,7 +24,7 @@ const EXPORT_TEXT = JSON.stringify({
 
 function renderSection(
   onRestore: (text: string) => Promise<void> = () => Promise.resolve(),
-  onExport: () => void = vi.fn(),
+  onExport: () => Promise<string> = () => Promise.resolve("export.json"),
 ) {
   const view = render(
     <RestoreDataSection onExport={onExport} onRestore={onRestore} />,
@@ -47,7 +48,7 @@ async function chooseFile(input: HTMLInputElement, text: string) {
 async function confirmRestore() {
   await act(async () => {
     fireEvent.click(
-      screen.getByRole("button", { name: RESTORE_DATA_COPY.confirmButton }),
+      screen.getByRole("button", { name: RESTORE_CONFIRM_COPY.confirmButton }),
     );
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
@@ -57,13 +58,8 @@ describe("RestoreDataSection", () => {
   it("asks to confirm replacing all data once a valid export is chosen", async () => {
     await chooseFile(renderSection(), EXPORT_TEXT);
     expect(
-      screen.getByRole("alertdialog", { name: RESTORE_DATA_COPY.confirmTitle }),
+      screen.getByRole("alertdialog", { name: RESTORE_CONFIRM_COPY.title }),
     ).toBeDefined();
-  });
-
-  it("says the restore can't be undone and suggests exporting first", async () => {
-    await chooseFile(renderSection(), EXPORT_TEXT);
-    expect(screen.getByText(RESTORE_DATA_COPY.confirmExportHint)).toBeDefined();
   });
 
   it("restores nothing until the user confirms", async () => {
@@ -84,7 +80,7 @@ describe("RestoreDataSection", () => {
     await chooseFile(renderSection(onRestore), EXPORT_TEXT);
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: RESTORE_DATA_COPY.cancelButton }),
+        screen.getByRole("button", { name: RESTORE_CONFIRM_COPY.cancelButton }),
       );
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
@@ -92,13 +88,15 @@ describe("RestoreDataSection", () => {
   });
 
   it("offers to export the current data from the dialog", async () => {
-    const onExport = vi.fn();
+    const onExport = vi.fn(() => Promise.resolve("export.json"));
     await chooseFile(
       renderSection(() => Promise.resolve(), onExport),
       EXPORT_TEXT,
     );
     fireEvent.click(
-      screen.getByRole("button", { name: RESTORE_DATA_COPY.exportFirstButton }),
+      screen.getByRole("button", {
+        name: RESTORE_CONFIRM_COPY.exportFirstButton,
+      }),
     );
     expect(onExport).toHaveBeenCalledOnce();
   });
@@ -118,6 +116,14 @@ describe("RestoreDataSection", () => {
     expect(screen.getByRole("alert").textContent).toContain(
       RESTORE_DATA_COPY.failure["not-an-export"],
     );
+  });
+
+  it("names where an unstorable value is, so the file can be fixed", async () => {
+    await chooseFile(
+      renderSection(),
+      EXPORT_TEXT.replace('"settings"', '"bad.key"'),
+    );
+    expect(screen.getByRole("alert").textContent).toContain("bad.key");
   });
 
   it("refuses a file that isn't JSON", async () => {

@@ -5,8 +5,7 @@ import { DataRestoreError } from "@/lib/data-export/restore-error";
 
 const meta: Meta<typeof RestoreDataSection> = {
   args: {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onExport: () => {},
+    onExport: () => Promise.resolve("personal-budget-export-2026-12-16.json"),
   },
   component: RestoreDataSection,
   title: "Profile/RestoreDataSection",

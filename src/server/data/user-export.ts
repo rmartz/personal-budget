@@ -6,6 +6,7 @@ import {
   MAX_DATA_EXPORT_BYTES,
   serializeDataExport,
 } from "@/lib/data-export/format";
+import { isStorableKey } from "@/lib/data-export/parse";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { getSentryRelease } from "@/lib/sentry-release";
@@ -18,11 +19,9 @@ import type { StoredUserData } from "@/lib/user-data";
  * too: an empty uid would address `users/` itself, every user at once.
  */
 
-const UNSAFE_KEY_CHARACTERS = /[.#$[\]/]/;
-
 /** The path of the user's whole data tree, `users/${uid}`. */
 export function userRootPath(uid: string): string {
-  if (uid.length === 0 || UNSAFE_KEY_CHARACTERS.test(uid)) {
+  if (!isStorableKey(uid)) {
     throw new Error("Refusing a uid that is not a single database key");
   }
   return `users/${uid}`;

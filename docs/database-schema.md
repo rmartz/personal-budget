@@ -142,7 +142,8 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 - is over 4,000,000 bytes, or isn't sent as `application/json`;
 - isn't an export (`format`, an ISO `exportedAt` and an object `data` are required);
 - has a `version` other than 1;
-- has data the database can't store as written: an empty key, a key containing `. # $ [ ] /` or a control character, a key over 768 bytes, nesting deeper than 30 levels below `users/{uid}`, or a non-finite number.
+- has data the database can't store as written: an empty key, a key containing `. # $ [ ] /` or a control character, a key over 768 bytes, nesting deeper than 30 levels below `users/{uid}`, or a non-finite number;
+- breaks a `.validate` in the database rules, which the Admin SDK would skip: a `reconciliations` key that isn't a `YYYY-MM` month.
 
 `data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`. Restore is not exposed as an MCP tool.
 

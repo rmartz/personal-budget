@@ -74,10 +74,7 @@ export function DataBackupCard({ onExport, onRestore }: DataBackupCardProps) {
           {state.message}
         </p>
       )}
-      <RestoreDataSection
-        onExport={() => void handleExport()}
-        onRestore={onRestore}
-      />
+      <RestoreDataSection onExport={onExport} onRestore={onRestore} />
     </Card>
   );
 }

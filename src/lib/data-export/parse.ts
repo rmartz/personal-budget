@@ -5,6 +5,7 @@ import {
   DATA_EXPORT_VERSION,
   type DataExport,
 } from "@/lib/data-export/format";
+import { isIsoMonth } from "@/lib/dates";
 
 /**
  * Reads an export file back for a restore, refusing anything that is not a
@@ -46,7 +47,8 @@ function hasControlCharacter(key: string): boolean {
   return false;
 }
 
-function isStorableKey(key: string): boolean {
+/** Whether the Realtime Database can store `key` as one path segment. */
+export function isStorableKey(key: string): boolean {
   return (
     key.length > 0 &&
     !FORBIDDEN_KEY_CHARACTERS.test(key) &&
@@ -89,6 +91,24 @@ function unstorableReason(
   return undefined;
 }
 
+/**
+ * What `firebase/database.rules.json` would refuse. The Admin SDK skips the
+ * rules, so a restore checks their `.validate`s here: a reconciliation's key
+ * must be a `YYYY-MM` month.
+ */
+function ruleViolation(data: Record<string, unknown>): string | undefined {
+  const reconciliations = data["reconciliations"];
+  if (typeof reconciliations !== "object" || reconciliations === null) {
+    return undefined;
+  }
+  const badMonth = Object.keys(reconciliations).find(
+    (month) => !isIsoMonth(month),
+  );
+  return badMonth === undefined
+    ? undefined
+    : `data/reconciliations has a key that isn't a YYYY-MM month: ${JSON.stringify(badMonth)}`;
+}
+
 export function parseDataExport(value: unknown): ParsedDataExport {
   const envelope = envelopeSchema.safeParse(value);
   if (!envelope.success) {
@@ -106,7 +126,7 @@ export function parseDataExport(value: unknown): ParsedDataExport {
       detail: `Export version ${String(version)} is not supported`,
     };
   }
-  const reason = unstorableReason(data, "data", 1);
+  const reason = unstorableReason(data, "data", 1) ?? ruleViolation(data);
   if (reason !== undefined) {
     return { ok: false, problem: "unstorable", detail: reason };
   }

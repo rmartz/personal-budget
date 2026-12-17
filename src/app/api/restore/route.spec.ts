@@ -92,12 +92,16 @@ describe("POST /api/restore", () => {
     expect(response.status).toBe(413);
   });
 
-  it("refuses a file that isn't an export, saying why", async () => {
+  it("refuses a file that isn't an export with 400", async () => {
     const response = await POST(makeRequest("{}"), undefined);
-    expect({
-      status: response.status,
-      problem: ((await response.json()) as { problem: string }).problem,
-    }).toEqual({ status: 400, problem: "not-an-export" });
+    expect(response.status).toBe(400);
+  });
+
+  it("says why it refused a file", async () => {
+    const response = await POST(makeRequest("{}"), undefined);
+    expect(((await response.json()) as { problem: string }).problem).toBe(
+      "not-an-export",
+    );
   });
 
   it("writes nothing for a file that isn't an export", async () => {

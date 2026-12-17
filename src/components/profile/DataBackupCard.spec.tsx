@@ -9,11 +9,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
 import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
 import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 afterEach(cleanup);
 
 const restoreNothing = () => Promise.resolve();
+
+const RESTORABLE_EXPORT = JSON.stringify({
+  data: {},
+  exportedAt: "2026-12-16T18:00:00.000Z",
+  format: "personal-budget-export",
+  version: 1,
+});
 
 function exportButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
@@ -90,5 +98,27 @@ describe("DataBackupCard", () => {
     expect(screen.getByRole("status").textContent).toBe(
       DATA_BACKUP_COPY.exported("personal-budget-export-2026-12-16.json"),
     );
+  });
+
+  it("offers its own export from the restore dialog", async () => {
+    const onExport = vi.fn(() => Promise.resolve("export.json"));
+    const { container } = render(
+      <DataBackupCard onExport={onExport} onRestore={restoreNothing} />,
+    );
+    const input =
+      container.querySelector<HTMLInputElement>('input[type="file"]');
+    const file = new File([RESTORABLE_EXPORT], "export.json", {
+      type: "application/json",
+    });
+    await act(async () => {
+      if (input) fireEvent.change(input, { target: { files: [file] } });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RESTORE_CONFIRM_COPY.exportFirstButton,
+      }),
+    );
+    expect(onExport).toHaveBeenCalledOnce();
   });
 });

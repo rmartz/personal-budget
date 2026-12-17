@@ -2,16 +2,8 @@
 
 import { type ChangeEvent, useRef, useState } from "react";
 
+import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
 import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
-import {
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogRoot,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { MAX_DATA_EXPORT_BYTES } from "@/lib/data-export/format";
 import { parseDataExportText } from "@/lib/data-export/parse";
@@ -22,8 +14,11 @@ import {
 import { dateTimeFormatter, parseIsoTimestamp } from "@/lib/dates";
 
 export interface RestoreDataSectionProps {
-  /** Starts downloading the current data, offered before it is replaced. */
-  onExport: () => void;
+  /**
+   * Downloads the current data, offered before it is replaced; resolves to
+   * the downloaded file's name.
+   */
+  onExport: () => Promise<string>;
   /**
    * Replaces all of the user's data with the export file's text; rejects with
    * a `DataRestoreError` saying why when it is refused.
@@ -76,7 +71,8 @@ export function RestoreDataSection({
       setState({
         kind: "failed",
         failure: parsed.problem,
-        detail: parsed.detail,
+        // Where an unstorable value is, so a hand-edited file can be fixed.
+        detail: parsed.problem === "unstorable" ? parsed.detail : undefined,
       });
       return;
     }
@@ -141,47 +137,18 @@ export function RestoreDataSection({
           )}
         </div>
       )}
-      <AlertDialogRoot
-        open={chosen !== undefined}
-        onOpenChange={(open) => {
-          if (!open) setChosen(undefined);
+      <RestoreConfirmDialog
+        exportedAt={
+          chosen === undefined ? undefined : formatExportedAt(chosen.exportedAt)
+        }
+        onCancel={() => {
+          setChosen(undefined);
         }}
-      >
-        <AlertDialogPortal>
-          <AlertDialogBackdrop />
-          <AlertDialogPopup>
-            <AlertDialogTitle>
-              {RESTORE_DATA_COPY.confirmTitle}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {chosen !== undefined &&
-                RESTORE_DATA_COPY.confirmDescription(
-                  formatExportedAt(chosen.exportedAt),
-                )}
-            </AlertDialogDescription>
-            <AlertDialogDescription>
-              {RESTORE_DATA_COPY.confirmExportHint}
-            </AlertDialogDescription>
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <AlertDialogClose>
-                {RESTORE_DATA_COPY.cancelButton}
-              </AlertDialogClose>
-              <Button type="button" variant="outline" onClick={onExport}>
-                {RESTORE_DATA_COPY.exportFirstButton}
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => {
-                  if (chosen !== undefined) void handleConfirm(chosen);
-                }}
-              >
-                {RESTORE_DATA_COPY.confirmButton}
-              </Button>
-            </div>
-          </AlertDialogPopup>
-        </AlertDialogPortal>
-      </AlertDialogRoot>
+        onConfirm={() => {
+          if (chosen !== undefined) void handleConfirm(chosen);
+        }}
+        onExport={onExport}
+      />
     </div>
   );
 }
