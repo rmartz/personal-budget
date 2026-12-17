@@ -17,6 +17,7 @@ vi.mock("@/server/data/reconciliations", () => ({
 import { GET, PATCH } from "@/app/api/reconciliations/[month]/route";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
+  makeClosedMonth,
   makeReconciliation,
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
@@ -137,17 +138,37 @@ describe("GET /api/reconciliations/[month]", () => {
     expect(body.outcome.result.recommendedInvestment).toBe(75);
   });
 
-  it("leaves out the outcome of a month whose snapshot can't be read", async () => {
+  it.each([
+    ["nothing was entered", undefined],
+    ["it couldn't close", makeReconciliation({ month: "2026-10" })],
+    [
+      "its snapshot can't be read",
+      { ...makeReconciliation({ month: "2026-10" }), closedUnreadable: true },
+    ],
+  ] as const)(
+    "leaves out the outcome of an ended month when %s",
+    async (_name, inputs) => {
+      deriveWith(inputs);
+      const response = await GET(
+        new NextRequest(`${URL}/2026-10`),
+        context("2026-10"),
+      );
+      const body = (await response.json()) as { outcome?: unknown };
+      expect(body.outcome).toBeUndefined();
+    },
+  );
+
+  it("returns the outcome of a month that closed", async () => {
     deriveWith({
       ...makeReconciliation({ month: "2026-10" }),
-      closedUnreadable: true,
+      closed: makeClosedMonth(),
     });
     const response = await GET(
       new NextRequest(`${URL}/2026-10`),
       context("2026-10"),
     );
     const body = (await response.json()) as { outcome?: unknown };
-    expect(body.outcome).toBeUndefined();
+    expect(body.outcome).toBeDefined();
   });
 
   it("says a month that has ended everywhere has ended", async () => {

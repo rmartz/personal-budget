@@ -11,8 +11,10 @@ export interface ReconciliationMonthRead {
   hasEnded: boolean;
   /**
    * Worked out with today's setup while the month is open, as it closed after.
-   * Absent when the month closed but its snapshot can't be read: /reconcile
-   * shows no outcome then, since only a live recomputation would be left.
+   * Absent for a month that has ended without a readable snapshot (nothing was
+   * entered, it couldn't close, or its snapshot can't be read): /reconcile
+   * shows no outcome then, since only a recomputation from today's setup
+   * would be left.
    */
   outcome?: ReconciliationOutcome;
   /** The posture the outcome is worked out under: today's, or the one it closed with. */
@@ -43,9 +45,11 @@ export async function readReconciliationMonth(
     bounds,
     now,
   );
+  const hasEnded = hasIsoMonthEndedEverywhere(month, now);
   return {
-    hasEnded: hasIsoMonthEndedEverywhere(month, now),
-    ...(inputs?.closedUnreadable === true ? {} : { outcome }),
+    hasEnded,
+    // /reconcile shows no outcome for an ended month without a snapshot.
+    ...(hasEnded && inputs?.closed === undefined ? {} : { outcome }),
     posture,
     reconciliation: inputs ?? null,
   };
