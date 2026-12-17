@@ -136,6 +136,24 @@ describe("GET /api/reconciliations/[month]", () => {
     };
     expect(body.outcome.result.recommendedInvestment).toBe(75);
   });
+
+  it("says a month that has ended everywhere has ended", async () => {
+    const response = await GET(
+      new NextRequest(`${URL}/2026-10`),
+      context("2026-10"),
+    );
+    const body = (await response.json()) as { hasEnded: boolean };
+    expect(body.hasEnded).toBe(true);
+  });
+
+  it("says the current month hasn't ended", async () => {
+    const response = await GET(
+      new NextRequest(`${URL}/2026-11`),
+      context("2026-11"),
+    );
+    const body = (await response.json()) as { hasEnded: boolean };
+    expect(body.hasEnded).toBe(false);
+  });
 });
 
 describe("PATCH /api/reconciliations/[month]", () => {

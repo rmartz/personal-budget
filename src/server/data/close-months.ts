@@ -18,8 +18,15 @@ import {
  * there is nothing to keep.
  */
 export async function closeEndedMonths(uid: string, now: Date): Promise<void> {
-  const open = await listOpenMonths(uid);
-  // One month that can't close must not fail the read it runs before.
+  // Closing must never fail the read or write it runs before: one that can't
+  // list the months, or one month that can't close, is logged and skipped.
+  let open: Reconciliation[];
+  try {
+    open = await listOpenMonths(uid);
+  } catch (error) {
+    console.error(`Couldn't list the months to close: ${String(error)}`);
+    return;
+  }
   const closes = await Promise.allSettled(
     open
       .filter(({ month }) => hasIsoMonthEndedEverywhere(month, now))

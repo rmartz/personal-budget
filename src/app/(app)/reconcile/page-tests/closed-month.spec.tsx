@@ -18,7 +18,7 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import {
-  getReconciliation,
+  getReconciliationStatus,
   patchReconciliation,
 } from "@/services/reconciliations";
 
@@ -46,6 +46,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
+  getReconciliationStatus: vi.fn(),
   patchReconciliation: vi.fn(),
 }));
 
@@ -86,7 +87,10 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   mockUseReconciliation.mockReturnValue(reconciliationState(true));
   storeNovember(closedNovember);
-  vi.mocked(getReconciliation).mockResolvedValue(null);
+  // The server hasn't answered yet unless a test says otherwise.
+  vi.mocked(getReconciliationStatus).mockReturnValue(
+    new Promise(() => undefined),
+  );
 });
 
 afterEach(() => {
@@ -155,12 +159,15 @@ describe("ReconcilePage — an ended month not closed yet", () => {
   it("asks the server to close it", () => {
     storeNovember(openNovember);
     showNovember();
-    expect(getReconciliation).toHaveBeenCalledExactlyOnceWith("2026-11");
+    expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith("2026-11");
   });
 
   it("stays open if the server hasn't ended it", async () => {
     storeNovember(openNovember);
-    vi.mocked(getReconciliation).mockResolvedValue(openNovember);
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: false,
+      reconciliation: openNovember,
+    });
     showNovember();
     expect(
       await screen.findByLabelText(
@@ -171,9 +178,29 @@ describe("ReconcilePage — an ended month not closed yet", () => {
 });
 
 describe("ReconcilePage — an ended month the server couldn't close", () => {
-  it("turns read-only once the server refuses an edit", async () => {
+  it("says it can no longer be changed", async () => {
     storeNovember(openNovember);
-    vi.mocked(getReconciliation).mockResolvedValue(openNovember);
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: true,
+      reconciliation: openNovember,
+    });
+    showNovember();
+    expect(
+      await screen.findByText(
+        RECONCILE_CLOSED_MONTH_VIEW_COPY.unshowable("November 2026"),
+      ),
+    ).toBeDefined();
+  });
+});
+
+describe("ReconcilePage — a month the server refuses edits to", () => {
+  it("turns read-only", async () => {
+    // The server's clock says it is open, but has passed the end by the edit.
+    storeNovember(openNovember);
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: false,
+      reconciliation: openNovember,
+    });
     vi.mocked(patchReconciliation).mockRejectedValue(
       new MonthClosedError("2026-11"),
     );
@@ -186,7 +213,7 @@ describe("ReconcilePage — an ended month the server couldn't close", () => {
     );
     expect(
       await screen.findByText(
-        RECONCILE_CLOSED_MONTH_VIEW_COPY.unreadable("November 2026"),
+        RECONCILE_CLOSED_MONTH_VIEW_COPY.unshowable("November 2026"),
         undefined,
         { timeout: 3000 },
       ),
@@ -215,7 +242,7 @@ describe("ReconcilePage — a closed month whose record can't be read", () => {
     showNovember();
     expect(
       screen.getByText(
-        RECONCILE_CLOSED_MONTH_VIEW_COPY.unreadable("November 2026"),
+        RECONCILE_CLOSED_MONTH_VIEW_COPY.unshowable("November 2026"),
       ),
     ).toBeDefined();
   });

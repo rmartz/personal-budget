@@ -7,6 +7,7 @@ import {
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import {
   getReconciliation,
+  getReconciliationStatus,
   patchReconciliation,
 } from "@/services/reconciliations";
 
@@ -48,6 +49,25 @@ describe("getReconciliation", () => {
   it("throws on a failed response", async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 500));
     await expect(getReconciliation("2026-11")).rejects.toThrow("500");
+  });
+});
+
+describe("getReconciliationStatus", () => {
+  it("says whether the server has ended the month", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ hasEnded: true, reconciliation: null }),
+    );
+    expect((await getReconciliationStatus("2026-11")).hasEnded).toBe(true);
+  });
+
+  it("returns the month's inputs with it", async () => {
+    const reconciliation = makeReconciliation({ closed: makeClosedMonth() });
+    fetchMock.mockResolvedValue(
+      jsonResponse({ hasEnded: true, reconciliation }),
+    );
+    expect((await getReconciliationStatus("2026-11")).reconciliation).toEqual(
+      reconciliation,
+    );
   });
 });
 

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { hasIsoMonthEndedEverywhere, shiftIsoMonth } from "@/lib/dates";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
-import { getReconciliation } from "@/services/reconciliations";
+import { getReconciliationStatus } from "@/services/reconciliations";
 
 /**
  * The latest month that has ended in every timezone. The local month can run
@@ -18,14 +18,15 @@ function latestEndedMonth(now: Date): string {
     : shiftIsoMonth(lastMonth, -1);
 }
 
-const CLOCK_CHECK_MS = 60 * 60 * 1000;
+const CLOCK_CHECK_MS = 60 * 1000;
 
 /**
  * Asks the server to close every month that has ended, which it does on any
  * read of a month. Pages edit the setup by writing to the database directly,
  * so the app shell reads once through the server before anything else is
- * edited, and again once another month has ended. It checks the clock hourly
- * so a tab left open across a month's end still closes it.
+ * edited, and again once another month has ended. It checks the clock each
+ * minute, so a tab left open across a month's end still closes it, and asks
+ * again each minute while the server's clock says that month hasn't ended.
  */
 export function useCloseEndedMonthsOnLoad(uid: string) {
   const [endedMonth, setEndedMonth] = useState(() =>
@@ -41,8 +42,10 @@ export function useCloseEndedMonthsOnLoad(uid: string) {
   }, []);
   useQuery({
     enabled: uid.length > 0,
-    queryFn: () => getReconciliation(currentReconciliationMonth()),
+    queryFn: () => getReconciliationStatus(endedMonth),
     queryKey: ["close-ended-months", uid, endedMonth],
+    refetchInterval: (query) =>
+      query.state.data?.hasEnded === false ? CLOCK_CHECK_MS : false,
     staleTime: Infinity,
   });
 }
@@ -50,8 +53,9 @@ export function useCloseEndedMonthsOnLoad(uid: string) {
 /**
  * Reads `pendingMonth` through the server: a month /reconcile shows as ended
  * whose `closed` snapshot hasn't arrived yet. The read closes it, and the
- * snapshot then arrives through the live subscription. If the server read it
- * back without one (its clock says the month hasn't ended), it is `stillOpen`.
+ * snapshot then arrives through the live subscription. The server says
+ * whether the month has ended by its clock: if not, it is `stillOpen`; if it
+ * has but came back without a snapshot, its close `failed`.
  */
 export function useCloseEndedMonths(
   uid: string,
@@ -60,15 +64,19 @@ export function useCloseEndedMonths(
   const query = useQuery({
     enabled: uid.length > 0 && pendingMonth !== undefined,
     queryFn: () =>
-      pendingMonth === undefined ? null : getReconciliation(pendingMonth),
+      pendingMonth === undefined ? null : getReconciliationStatus(pendingMonth),
     queryKey: ["close-pending-month", uid, pendingMonth],
     staleTime: Infinity,
   });
+  const status = pendingMonth === undefined ? undefined : query.data;
   return {
     error: query.error ?? undefined,
-    stillOpen:
-      pendingMonth !== undefined &&
-      query.isSuccess &&
-      query.data?.closed === undefined,
+    failed:
+      status !== undefined &&
+      status !== null &&
+      status.hasEnded &&
+      status.reconciliation?.closed === undefined &&
+      status.reconciliation?.closedUnreadable !== true,
+    stillOpen: status !== undefined && status !== null && !status.hasEnded,
   };
 }

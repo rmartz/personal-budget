@@ -11,10 +11,10 @@ import {
   makeClosedMonth,
   makeReconciliation,
 } from "@/lib/reconciliation/fixtures";
-import { getReconciliation } from "@/services/reconciliations";
+import { getReconciliationStatus } from "@/services/reconciliations";
 
 vi.mock("@/services/reconciliations", () => ({
-  getReconciliation: vi.fn(),
+  getReconciliationStatus: vi.fn(),
 }));
 
 function makeWrapper(client: QueryClient) {
@@ -30,7 +30,10 @@ function newClient() {
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.setSystemTime(new Date("2026-12-16T09:00:00.000Z"));
-  vi.mocked(getReconciliation).mockResolvedValue(null);
+  vi.mocked(getReconciliationStatus).mockResolvedValue({
+    hasEnded: true,
+    reconciliation: null,
+  });
 });
 
 afterEach(() => {
@@ -40,113 +43,124 @@ afterEach(() => {
 });
 
 describe("useCloseEndedMonthsOnLoad", () => {
-  it("reads the current month through the server", async () => {
-    renderHook(
+  function renderOnLoad(uid = "uid-1") {
+    return renderHook(
       () => {
-        useCloseEndedMonthsOnLoad("uid-1");
+        useCloseEndedMonthsOnLoad(uid);
       },
       {
         wrapper: makeWrapper(newClient()),
       },
     );
+  }
+
+  it("reads the latest ended month through the server", async () => {
+    renderOnLoad();
     await waitFor(() => {
-      expect(getReconciliation).toHaveBeenCalledExactlyOnceWith("2026-12");
+      expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith(
+        "2026-11",
+      );
     });
   });
 
   it("reads nothing while signed out", async () => {
-    renderHook(
-      () => {
-        useCloseEndedMonthsOnLoad("");
-      },
-      {
-        wrapper: makeWrapper(newClient()),
-      },
-    );
+    renderOnLoad("");
     await vi.advanceTimersByTimeAsync(10);
-    expect(getReconciliation).not.toHaveBeenCalled();
+    expect(getReconciliationStatus).not.toHaveBeenCalled();
   });
 
   it("reads again once another month has ended", async () => {
-    const client = newClient();
-    renderHook(
-      () => {
-        useCloseEndedMonthsOnLoad("uid-1");
-      },
-      {
-        wrapper: makeWrapper(client),
-      },
-    );
+    renderOnLoad();
     await waitFor(() => {
-      expect(getReconciliation).toHaveBeenCalledOnce();
+      expect(getReconciliationStatus).toHaveBeenCalledOnce();
     });
-    vi.setSystemTime(new Date("2027-01-01T11:30:00.000Z"));
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    vi.setSystemTime(new Date("2027-01-01T11:59:30.000Z"));
+    await vi.advanceTimersByTimeAsync(60 * 1000);
     await waitFor(() => {
-      expect(getReconciliation).toHaveBeenCalledTimes(2);
+      expect(getReconciliationStatus).toHaveBeenLastCalledWith("2026-12");
     });
   });
 
   it("doesn't read again before the month has ended everywhere", async () => {
-    const client = newClient();
-    renderHook(
-      () => {
-        useCloseEndedMonthsOnLoad("uid-1");
-      },
-      {
-        wrapper: makeWrapper(client),
-      },
-    );
+    renderOnLoad();
     await waitFor(() => {
-      expect(getReconciliation).toHaveBeenCalledOnce();
+      expect(getReconciliationStatus).toHaveBeenCalledOnce();
     });
-    vi.setSystemTime(new Date("2027-01-01T10:30:00.000Z"));
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
-    expect(getReconciliation).toHaveBeenCalledOnce();
+    vi.setSystemTime(new Date("2027-01-01T11:00:00.000Z"));
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(getReconciliationStatus).toHaveBeenCalledOnce();
+  });
+
+  it("asks again while the server says the month hasn't ended", async () => {
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: false,
+      reconciliation: null,
+    });
+    renderOnLoad();
+    await waitFor(() => {
+      expect(getReconciliationStatus).toHaveBeenCalledOnce();
+    });
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    await waitFor(() => {
+      expect(getReconciliationStatus).toHaveBeenCalledTimes(2);
+    });
   });
 });
 
 describe("useCloseEndedMonths", () => {
-  it("reads nothing without a pending month", async () => {
-    renderHook(() => useCloseEndedMonths("uid-1", undefined), {
+  function renderPending(month: string | undefined) {
+    return renderHook(() => useCloseEndedMonths("uid-1", month), {
       wrapper: makeWrapper(newClient()),
     });
+  }
+
+  it("reads nothing without a pending month", async () => {
+    renderPending(undefined);
     await vi.advanceTimersByTimeAsync(10);
-    expect(getReconciliation).not.toHaveBeenCalled();
+    expect(getReconciliationStatus).not.toHaveBeenCalled();
   });
 
   it("reads the pending month through the server", async () => {
-    renderHook(() => useCloseEndedMonths("uid-1", "2026-11"), {
-      wrapper: makeWrapper(newClient()),
-    });
+    renderPending("2026-11");
     await waitFor(() => {
-      expect(getReconciliation).toHaveBeenCalledExactlyOnceWith("2026-11");
+      expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith(
+        "2026-11",
+      );
     });
   });
 
-  it("is still open when the server reads it back without a snapshot", async () => {
-    vi.mocked(getReconciliation).mockResolvedValue(makeReconciliation());
-    const { result } = renderHook(
-      () => useCloseEndedMonths("uid-1", "2026-11"),
-      { wrapper: makeWrapper(newClient()) },
-    );
+  it("is still open when the server says it hasn't ended", async () => {
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: false,
+      reconciliation: makeReconciliation(),
+    });
+    const { result } = renderPending("2026-11");
     await waitFor(() => {
       expect(result.current.stillOpen).toBe(true);
     });
   });
 
-  it("isn't still open once the server returns the snapshot", async () => {
-    vi.mocked(getReconciliation).mockResolvedValue(
-      makeReconciliation({ closed: makeClosedMonth() }),
-    );
-    const { result } = renderHook(
-      () => useCloseEndedMonths("uid-1", "2026-11"),
-      { wrapper: makeWrapper(newClient()) },
-    );
+  it("failed to close when the server says it ended without a snapshot", async () => {
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: true,
+      reconciliation: makeReconciliation(),
+    });
+    const { result } = renderPending("2026-11");
     await waitFor(() => {
-      expect(getReconciliation).toHaveBeenCalledOnce();
+      expect(result.current.failed).toBe(true);
+    });
+  });
+
+  it("didn't fail once the server returns the snapshot", async () => {
+    vi.mocked(getReconciliationStatus).mockResolvedValue({
+      hasEnded: true,
+      reconciliation: makeReconciliation({ closed: makeClosedMonth() }),
+    });
+    const { result } = renderPending("2026-11");
+    await waitFor(() => {
+      expect(getReconciliationStatus).toHaveBeenCalledOnce();
     });
     await vi.advanceTimersByTimeAsync(10);
-    expect(result.current.stillOpen).toBe(false);
+    expect(result.current.failed).toBe(false);
   });
 });

@@ -29,6 +29,9 @@ vi.mock("@/hooks/use-stored-reconciliation", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(() => Promise.resolve(null)),
+  getReconciliationStatus: vi.fn(() =>
+    Promise.resolve({ hasEnded: false, reconciliation: null }),
+  ),
   patchReconciliation: vi.fn(),
 }));
 

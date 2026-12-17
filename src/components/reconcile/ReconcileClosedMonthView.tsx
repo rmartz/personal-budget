@@ -10,8 +10,8 @@ import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-m
 export interface ReconcileClosedMonthViewProps {
   /** The month as it closed; absent for an ended month with nothing entered. */
   closed?: ClosedMonth;
-  /** The month has closed, but its snapshot can't be read. */
-  isUnreadable?: boolean;
+  /** The month is over, but its snapshot can't be shown: unreadable, or the server didn't close it. */
+  isUnshowable?: boolean;
   /** `YYYY-MM` */
   month: string;
 }
@@ -22,14 +22,14 @@ export interface ReconcileClosedMonthViewProps {
  */
 export function ReconcileClosedMonthView({
   closed,
-  isUnreadable = false,
+  isUnshowable = false,
   month,
 }: ReconcileClosedMonthViewProps) {
   const monthName = formatReconciliationMonth(month);
   return closed === undefined ? (
     <p className="text-sm text-muted-foreground">
-      {isUnreadable
-        ? COPY.unreadable(monthName)
+      {isUnshowable
+        ? COPY.unshowable(monthName)
         : COPY.nothingEntered(monthName)}
     </p>
   ) : (

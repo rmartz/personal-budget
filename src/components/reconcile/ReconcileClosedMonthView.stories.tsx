@@ -36,6 +36,6 @@ export const NothingEntered: Story = {
   args: { month: "2026-10" },
 };
 
-export const Unreadable: Story = {
-  args: { isUnreadable: true, month: "2026-10" },
+export const Unshowable: Story = {
+  args: { isUnshowable: true, month: "2026-10" },
 };

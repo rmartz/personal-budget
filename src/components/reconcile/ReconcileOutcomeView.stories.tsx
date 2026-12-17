@@ -85,3 +85,21 @@ export const EstimatedBills: Story = {
 export const RefreshFailed: Story = {
   args: { ...Current.args, refreshFailed: true },
 };
+
+export const ClosedWithoutResult: Story = {
+  args: {
+    ...Current.args,
+    isClosed: true,
+    outcome: {
+      completeness: {
+        isComplete: false,
+        missingAccountIds: ["savings"],
+      },
+      estimatedExpenseIds: [],
+      holdingsNeeded: false,
+      missingCardIds: [],
+      missingHoldingIds: [],
+      result: undefined,
+    },
+  },
+};

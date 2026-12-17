@@ -20,7 +20,9 @@ function invalidMonth() {
  * `GET /api/reconciliations/YYYY-MM` — the month's stored inputs (`null` if
  * none have been entered), with its `closed` snapshot once it has closed, and
  * its outcome: derived with today's setup while the month is open, as it
- * closed after. Closes every month that has ended first.
+ * closed after. Closes every month that has ended first. `hasEnded` says
+ * whether the month has ended by the server's clock, so a client can tell a
+ * month still open from one that ended but couldn't be closed.
  */
 export const GET = withIdentity<ReconciliationRouteContext>(
   async (uid, _request, { params }) => {
@@ -29,13 +31,13 @@ export const GET = withIdentity<ReconciliationRouteContext>(
     if (!bounds) {
       return invalidMonth();
     }
-    const { inputs, outcome } = await deriveMonth(
-      uid,
-      month,
-      bounds,
-      new Date(),
-    );
-    return NextResponse.json({ outcome, reconciliation: inputs ?? null });
+    const now = new Date();
+    const { inputs, outcome } = await deriveMonth(uid, month, bounds, now);
+    return NextResponse.json({
+      hasEnded: hasIsoMonthEndedEverywhere(month, now),
+      outcome,
+      reconciliation: inputs ?? null,
+    });
   },
 );
 

@@ -135,4 +135,15 @@ describe("closeEndedMonths", () => {
       );
     });
   });
+
+  describe("when the months can't be listed", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      vi.mocked(listOpenMonths).mockRejectedValue(new Error("read refused"));
+    });
+
+    it("doesn't fail the read it runs before", async () => {
+      await expect(closeEndedMonths("uid-1", NOW)).resolves.toBeUndefined();
+    });
+  });
 });

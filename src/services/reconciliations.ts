@@ -48,16 +48,37 @@ function fromJson({
 export async function getReconciliation(
   month: string,
 ): Promise<Reconciliation | null> {
+  const { reconciliation } = await getReconciliationStatus(month);
+  return reconciliation;
+}
+
+/** A month's stored inputs, and whether it has ended by the server's clock. */
+export interface ReconciliationStatus {
+  hasEnded: boolean;
+  reconciliation: Reconciliation | null;
+}
+
+/**
+ * Reads the month through the server, which closes every month that has
+ * ended first, and says whether the month itself has ended by its clock.
+ */
+export async function getReconciliationStatus(
+  month: string,
+): Promise<ReconciliationStatus> {
   const response = await fetch(reconciliationUrl(month));
   if (!response.ok) {
     throw new Error(
       `Reconciliation request failed: ${String(response.status)}`,
     );
   }
-  const { reconciliation } = (await response.json()) as {
+  const { hasEnded, reconciliation } = (await response.json()) as {
+    hasEnded: boolean;
     reconciliation: ReconciliationJson | null;
   };
-  return reconciliation === null ? null : fromJson(reconciliation);
+  return {
+    hasEnded,
+    reconciliation: reconciliation === null ? null : fromJson(reconciliation),
+  };
 }
 
 /**

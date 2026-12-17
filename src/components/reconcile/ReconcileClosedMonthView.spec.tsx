@@ -22,8 +22,8 @@ const closedWithoutResult = makeClosedMonth({
 
 describe("ReconcileClosedMonthView", () => {
   it("says a month whose record can't be read has closed", () => {
-    render(<ReconcileClosedMonthView isUnreadable month="2026-10" />);
-    expect(screen.getByText(COPY.unreadable("October 2026"))).toBeDefined();
+    render(<ReconcileClosedMonthView isUnshowable month="2026-10" />);
+    expect(screen.getByText(COPY.unshowable("October 2026"))).toBeDefined();
   });
 
   it("says it closed without a result rather than asking for inputs", () => {
