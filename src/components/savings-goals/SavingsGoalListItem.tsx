@@ -120,7 +120,7 @@ export function SavingsGoalListItemView({
                   )
                 : undefined
             }
-            className="max-w-24"
+            className="min-w-12 max-w-24"
           />
           {isOverspent ? (
             <InfoTooltip
