@@ -7,7 +7,7 @@ import { useState } from "react";
 import { CreateLedgerDialogContainer, LedgerList } from "@/components/ledgers";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteLedger } from "@/hooks/use-delete-ledger";
-import { useLedgers } from "@/hooks/use-ledgers";
+import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import type { UpdateLedgerInput } from "@/lib/types";
 import { updateLedger } from "@/services/ledgers";
 
@@ -24,7 +24,7 @@ export default function LedgersPage() {
     mutationFn: ({ id, data }: { id: string; data: UpdateLedgerInput }) =>
       updateLedger(id, data),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["ledgers", uid] });
+      void invalidateLedgers(queryClient, uid);
     },
   });
 
@@ -38,7 +38,7 @@ export default function LedgersPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <LedgerList
         ledgers={ledgers}
         hasError={error !== null && ledgers.length === 0}
