@@ -130,7 +130,7 @@ export const TargetAboveCashCap: Story = {
   },
 };
 
-/** Bought ahead of its funding: labelled owed until repaid. */
+/** Spent ahead of its funding until later deposits fill it. */
 export const Owed: Story = {
   args: {
     goal: {
@@ -146,7 +146,7 @@ export const Owed: Story = {
   },
 };
 
-/** Deleting an owed goal: the dialog says where its debt goes. */
+/** Deleting a goal spent ahead: the dialog says where the shortfall goes. */
 export const OwedDeleting: Story = {
   args: {
     goal: {

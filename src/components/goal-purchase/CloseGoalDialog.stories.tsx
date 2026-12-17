@@ -20,7 +20,7 @@ export const NothingUnspent: Story = {
   args: { goalName: "Trip to Lisbon", owedAmount: 0, unspentAmount: 0 },
 };
 
-/** Bought ahead of its funding: closing leaves it still being repaid. */
+/** Spent ahead of its funding: later deposits keep filling it once closed. */
 export const Owed: Story = {
   args: { goalName: "Trip to Lisbon", owedAmount: 250, unspentAmount: 0 },
 };

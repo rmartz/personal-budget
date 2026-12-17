@@ -44,11 +44,9 @@ export function GoalProgressBar({
   const isPastTarget = overTargetAmount > 0;
   const segments = goalBarSegments(progress, targetAmount);
   const overTarget = currencyFormatter.format(overTargetAmount);
-  const owed = currencyFormatter.format(owedAmount);
-  const valueText = goalBarValueText(
-    goalBarParts(progress, targetAmount),
-    progress.owedAmount,
-  );
+  const parts = goalBarParts(progress, targetAmount);
+  const valueText = goalBarValueText(parts, owedAmount);
+  const spentAhead = currencyFormatter.format(owedAmount);
 
   return (
     <div className="flex flex-col gap-2">
@@ -67,15 +65,15 @@ export function GoalProgressBar({
       <Bar
         value={segments.funded}
         owed={segments.owed}
-        overspent={segments.overTarget}
+        overspent={segments.owedPastTarget}
         aria-valuetext={valueText}
         className="w-full"
       />
 
       <div className="flex items-center justify-between gap-2 text-sm">
         {isPastTarget && isOwed ? (
-          // The overspent hint describes a funded target, which an owed goal
-          // hasn't reached: its owed hint, on the right, explains the bar.
+          // The overspent hint describes a funded target, which this goal
+          // hasn't reached: its hint, on the right, explains the bar.
           <span className={WARNING_TEXT}>
             {GOAL_CARD_COPY.overTargetLabel(overTarget)}
           </span>
@@ -95,10 +93,16 @@ export function GoalProgressBar({
         {isOwed ? (
           <InfoTooltip
             label={GOAL_OWED_COPY.hint}
-            variant="warning"
-            className={cn("text-right", WARNING_TEXT)}
+            className="text-right text-muted-foreground"
           >
-            <span>{GOAL_CARD_COPY.toRepayLabel(owed)}</span>
+            <span>
+              {parts.unfunded > 0
+                ? GOAL_CARD_COPY.spentAheadToGoLabel(
+                    spentAhead,
+                    currencyFormatter.format(parts.unfunded),
+                  )
+                : GOAL_CARD_COPY.spentAheadLabel(spentAhead)}
+            </span>
           </InfoTooltip>
         ) : (
           // An overspent goal's only status is how far it is over target.

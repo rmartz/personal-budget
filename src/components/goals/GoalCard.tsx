@@ -50,8 +50,7 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
             <span
               className={cn(
                 "shrink-0 text-xs",
-                progress.standing === "overspent" ||
-                  progress.standing === "owed"
+                progress.standing === "overspent"
                   ? WARNING_TEXT
                   : "text-muted-foreground",
               )}
@@ -78,11 +77,9 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
             {progress.owedAmount > 0 && (
               <>
                 {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
-                <span className={WARNING_TEXT}>
-                  {GOAL_CARD_COPY.toRepayLabel(
-                    currencyFormatter.format(progress.owedAmount),
-                  )}
-                </span>
+                {GOAL_CARD_COPY.spentAheadLabel(
+                  currencyFormatter.format(progress.owedAmount),
+                )}
               </>
             )}
           </p>

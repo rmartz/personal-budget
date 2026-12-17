@@ -17,7 +17,7 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
     `More than the ledger's ${cash} in cash. Spending all of it now would draw on the ledger's investments, if it has any, and leave it overspent for whatever they can't cover.`,
   fundedLabel: "Currently funded",
   overTargetLabel: "Over target",
-  owedLabel: "Owed",
+  owedLabel: "Spent ahead of funding",
   purchasesTitle: "Purchases so far",
   remainingTargetLabel: "Remaining target",
   spentLabel: "Spent so far",
@@ -39,7 +39,7 @@ export const CLOSE_GOAL_DIALOG_COPY = {
   description: (goalName: string) =>
     `${goalName} will close and move to Completed Goals. Its purchases stay in the ledger, and you can reopen it later.`,
   owedFunding: (amount: string) =>
-    `It still owes ${amount}, which later deposits keep repaying at its priority after it closes.`,
+    `It spent ${amount} ahead of its funding, which later deposits keep filling at its priority after it closes.`,
   releasedFunding: (amount: string) =>
     `Its ${amount} of unspent funding is released to the ledger. The other open goals take what they need, by priority, and the rest stays as unassigned cash.`,
   submitError: "Something went wrong. Please try again.",
@@ -53,7 +53,7 @@ export const CLOSED_GOAL_NOTICE_COPY = {
   reopenCancelsPurchaseHint:
     "Reopen it to change its purchase: reopening takes the purchase out of the ledger so you can record it again.",
   reopenHint:
-    "Reopen it to record another purchase. It reopens funded only for what it spent, less anything it still owes.",
+    "Reopen it to record another purchase. It reopens funded only for what it spent, or less if it spent ahead of its funding.",
   submitError: "Something went wrong. Please try again.",
 } as const;
 

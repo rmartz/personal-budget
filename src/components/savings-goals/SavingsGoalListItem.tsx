@@ -119,15 +119,14 @@ export function SavingsGoalListItemView({
           <Bar
             value={segments.funded}
             owed={segments.owed}
-            overspent={segments.overTarget}
+            overspent={segments.owedPastTarget}
             aria-valuetext={valueText}
             className="min-w-12 max-w-24"
           />
           {isOwed ? (
             <InfoTooltip
               label={GOAL_OWED_COPY.hint}
-              variant="warning"
-              className={cn(PROGRESS_LABEL, WARNING_TEXT)}
+              className={cn(PROGRESS_LABEL, "text-muted-foreground")}
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
             </InfoTooltip>

@@ -125,7 +125,7 @@ export const Closed: Story = {
   },
 };
 
-/** Bought before it was fully funded: repaid at its own priority. */
+/** Spent before it was fully funded: filled at its own priority. */
 export const Owed: Story = {
   args: {
     goal: {
@@ -143,7 +143,7 @@ export const Owed: Story = {
   },
 };
 
-/** Closed while still owed: it keeps being repaid. */
+/** Closed while spent ahead: later deposits keep filling it. */
 export const ClosedOwed: Story = {
   args: {
     goal: {

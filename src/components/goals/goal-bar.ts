@@ -5,12 +5,12 @@ import type { GoalProgress } from "@/lib/goal-progress";
  * and what was spent; its parts, in order, are:
  */
 export interface GoalBarParts {
-  /** Funded, up to the target. */
+  /** Funded: what the goal covers, past the target too. */
   funded: number;
-  /** Spent ahead of its funding, up to the target: still to repay. */
+  /** Spent ahead of its funding, up to the target. */
   owed: number;
-  /** Spent past the target. */
-  overTarget: number;
+  /** Spent ahead of its funding, past the target. */
+  owedPastTarget: number;
   /** Below the target, neither funded nor spent: the empty track. */
   unfunded: number;
 }
@@ -20,23 +20,22 @@ export type GoalBarSegments = Omit<GoalBarParts, "unfunded">;
 
 /**
  * Splits a goal's bar into its parts. What the goal covers (`coveredAmount`)
- * is funded up to the target. What it spent beyond that is owed up to the
- * target, and anything spent past the target is over it, repaid or not. At
- * most three parts show at once: below the target the track takes what
- * neither funding nor spending reached, and past it there is no track.
+ * is funded, and takes priority: it can run past the target. What it spent
+ * beyond its funding is ahead of it, up to the target in one part and past
+ * the target in another, so a goal funded for everything it spent has only
+ * its funded part, however far past the target. At most three parts show at
+ * once: the track takes what neither funding nor spending reached.
  */
 export function goalBarParts(
   progress: Pick<GoalProgress, "coveredAmount" | "spentAmount">,
   targetAmount: number,
 ): GoalBarParts {
-  const { coveredAmount, spentAmount } = progress;
-  const funded = Math.min(coveredAmount, targetAmount);
-  const owed = Math.max(0, Math.min(spentAmount, targetAmount) - funded);
+  const { coveredAmount: funded, spentAmount } = progress;
   return {
     funded,
-    owed,
-    overTarget: Math.max(0, spentAmount - targetAmount),
-    unfunded: Math.max(0, targetAmount - funded - owed),
+    owed: Math.max(0, Math.min(spentAmount, targetAmount) - funded),
+    owedPastTarget: Math.max(0, spentAmount - Math.max(funded, targetAmount)),
+    unfunded: Math.max(0, targetAmount - Math.max(funded, spentAmount)),
   };
 }
 
@@ -53,7 +52,7 @@ export function goalBarSegments(
   targetAmount: number,
 ): GoalBarSegments {
   const span = Math.max(targetAmount, progress.spentAmount);
-  if (span <= 0) return { funded: 0, owed: 0, overTarget: 0 };
+  if (span <= 0) return { funded: 0, owed: 0, owedPastTarget: 0 };
   const parts = goalBarParts(progress, targetAmount);
   const percent = (amount: number) => (amount / span) * 100;
   return {
@@ -62,6 +61,6 @@ export function goalBarSegments(
         ? progress.fundedPercent
         : percent(parts.funded),
     owed: percent(parts.owed),
-    overTarget: percent(parts.overTarget),
+    owedPastTarget: percent(parts.owedPastTarget),
   };
 }

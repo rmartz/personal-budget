@@ -47,7 +47,7 @@ export const PartlySpent: Story = { args: barArgs(1200, 725.5, 3000) };
 
 export const FullySpent: Story = { args: barArgs(3000, 3000, 3000) };
 
-/** Purchases well past the target: over target, in the warning colour. */
+/** Funded for purchases well past the target: blue past it, no red. */
 export const Overspent: Story = { args: barArgs(7228.96, 7228.96, 3000) };
 
 export const SlightlyOverspent: Story = { args: barArgs(3150, 3150, 3000) };
@@ -75,7 +75,7 @@ function owedArgs(
   };
 }
 
-/** Bought ahead of its funding: later deposits repay it at its priority. */
+/** Spent ahead of its funding: later deposits fill it at its priority. */
 export const Owed: Story = { args: owedArgs(400, 1000, 1000) };
 
 /**
@@ -84,13 +84,13 @@ export const Owed: Story = { args: owedArgs(400, 1000, 1000) };
  */
 export const OwedUnderTarget: Story = { args: owedArgs(900, 3000, 9000) };
 
-/** Owed past its target: blue, grey to the target, then red past it. */
+/** Spent ahead past its target: blue, grey to the target, then red. */
 export const OwedOverTarget: Story = { args: owedArgs(400, 1500, 1000) };
 
-/** Over target and fully repaid: blue to the target, then red past it. */
-export const RepaidOverTarget: Story = { args: owedArgs(1500, 1500, 1000) };
+/** Over target and funded for all of it: blue all the way, no red. */
+export const FundedOverTarget: Story = { args: owedArgs(1500, 1500, 1000) };
 
-/** Repaid past the target but still owed: no grey, yet $300 to repay. */
-export const PartlyRepaidOverTarget: Story = {
+/** Funded past the target, $300 short of its spending: blue, then red. */
+export const PartlyFundedOverTarget: Story = {
   args: owedArgs(1200, 1500, 1000),
 };

@@ -93,9 +93,9 @@ describe("SavingsGoalListItemView — standing", () => {
     ).toBe(true);
   });
 
-  it("shows an overspent goal's spending past its target as a second segment", () => {
+  it("draws a funded overspent goal's spending past its target in blue", () => {
     renderRow(overspentGoal);
-    expect(screen.getByTestId("bar-overspent")).toBeDefined();
+    expect(screen.queryByTestId("bar-overspent")).toBeNull();
   });
 
   it("explains an overspent goal's bar on its label", () => {

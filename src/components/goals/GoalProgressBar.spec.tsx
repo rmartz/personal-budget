@@ -171,33 +171,19 @@ describe("GoalProgressBar — overspent", () => {
     expect(screen.queryByText(GOAL_CARD_COPY.toGoLabel("$0.00"))).toBeNull();
   });
 
-  it("runs the funded segment to the target, as a share of what was spent", () => {
+  it("runs the funded segment past the target to all it spent", () => {
     renderBar(overspent);
-    expect(screen.getByRole("progressbar").style.width).toBe(
-      `${String((3000 / 7228.96) * 100)}%`,
-    );
+    expect(screen.getByRole("progressbar").style.width).toBe("100%");
   });
 
-  it("shows the spending past the target as a second segment", () => {
+  it("draws funding past the target in blue, with no red", () => {
     renderBar(overspent);
-    expect(screen.getByTestId("bar-overspent").style.width).toBe(
-      `${String(((7228.96 - 3000) / 7228.96) * 100)}%`,
-    );
+    expect(screen.queryByTestId("bar-overspent")).toBeNull();
   });
 
   it("explains the two segments on the over-target line", () => {
     renderBar(overspent);
     expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
-  });
-
-  it("reads the bar as funded to target and over by the excess", () => {
-    renderBar(overspent);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      [
-        GOAL_BAR_COPY.funded("$3,000.00"),
-        GOAL_BAR_COPY.overTarget("$4,228.96"),
-      ].join(", "),
-    );
   });
 });
 
@@ -251,14 +237,24 @@ describe("GoalProgressBar — owed", () => {
     );
   }
 
-  it("says how much is still to repay", () => {
-    renderOwed();
+  it("says how much was spent ahead of funding, and how far is left", () => {
+    // Bought for $600 on a $1,000 target with $100 funded: $400 still to go.
+    renderOwed(600, 100);
     expect(
-      screen.getByText(GOAL_CARD_COPY.toRepayLabel("$600.00")),
+      screen.getByText(
+        GOAL_CARD_COPY.spentAheadToGoLabel("$500.00", "$400.00"),
+      ),
     ).toBeDefined();
   });
 
-  it("explains how an owed goal is repaid", () => {
+  it("says only how much was spent ahead once spending reaches the target", () => {
+    renderOwed();
+    expect(
+      screen.getByText(GOAL_CARD_COPY.spentAheadLabel("$600.00")),
+    ).toBeDefined();
+  });
+
+  it("explains how later deposits fill its funding", () => {
     renderOwed();
     expect(screen.getByText(GOAL_OWED_COPY.hint)).toBeDefined();
   });
@@ -294,34 +290,29 @@ describe("GoalProgressBar — owed", () => {
     );
   });
 
-  it("reads out the whole debt, past the target too", () => {
+  it("reads out everything spent ahead of funding, past the target too", () => {
     renderOwed(1500);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      [
-        GOAL_BAR_COPY.funded("$400.00"),
-        GOAL_BAR_COPY.owed("$1,100.00"),
-        GOAL_BAR_COPY.overTarget("$500.00"),
-      ].join(", "),
+      [GOAL_BAR_COPY.funded("$400.00"), GOAL_BAR_COPY.owed("$1,100.00")].join(
+        ", ",
+      ),
     );
   });
 
-  it("still reads out a debt repaid only past the target", () => {
-    // Funded $1,200 of $1,500 spent on a $1,000 target: no grey, $300 owed.
-    renderOwed(1500, 1200);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      [
-        GOAL_BAR_COPY.funded("$1,000.00"),
-        GOAL_BAR_COPY.owed("$300.00"),
-        GOAL_BAR_COPY.overTarget("$500.00"),
-      ].join(", "),
-    );
-  });
-
-  it("draws what it owes in grey and spending past the target in red", () => {
+  it("draws spending ahead of funding grey to the target, then red", () => {
     renderOwed(1500);
     expect([
       screen.getByTestId("bar-owed").style.width,
       screen.getByTestId("bar-overspent").style.width,
     ]).toEqual(["40%", "33.33333333333333%"]);
+  });
+
+  it("runs funding past the target and draws only the rest in red", () => {
+    // Funded $1,200 of $1,500 spent on a $1,000 target.
+    renderOwed(1500, 1200);
+    expect([
+      screen.queryByTestId("bar-owed"),
+      screen.getByTestId("bar-overspent").style.width,
+    ]).toEqual([null, "20%"]);
   });
 });

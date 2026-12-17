@@ -306,7 +306,7 @@ describe("GoalCard — owed", () => {
     expect(screen.getByText(GOALS_LIST_COPY.etaOwed)).toBeDefined();
   });
 
-  it("says what a closed goal still has to repay", () => {
+  it("says how much a closed goal spent ahead of its funding", () => {
     render(
       <GoalCard
         goal={makeGoal({
@@ -318,11 +318,13 @@ describe("GoalCard — owed", () => {
       />,
     );
     expect(
-      screen.getByText(GOAL_CARD_COPY.toRepayLabel("$4,000.00")),
+      screen.getByText(GOAL_CARD_COPY.spentAheadLabel("$4,000.00"), {
+        exact: false,
+      }),
     ).toBeDefined();
   });
 
-  it("says nothing about repaying a closed goal that owes nothing", () => {
+  it("says nothing about spending ahead for a fully funded closed goal", () => {
     render(
       <GoalCard
         goal={makeGoal({
@@ -335,7 +337,7 @@ describe("GoalCard — owed", () => {
       />,
     );
     expect(
-      screen.queryByText(GOAL_CARD_COPY.toRepayLabel("").trim(), {
+      screen.queryByText(GOAL_CARD_COPY.spentAheadLabel("").trim(), {
         exact: false,
       }),
     ).toBeNull();

@@ -13,12 +13,11 @@ export function goalBarValueText(
   parts: GoalBarParts,
   owedAmount: number,
 ): string | undefined {
-  if (owedAmount <= 0 && parts.overTarget <= 0) return undefined;
+  if (owedAmount <= 0) return undefined;
   const format = (amount: number) => currencyFormatter.format(amount);
   return [
     parts.funded > 0 && GOAL_BAR_COPY.funded(format(parts.funded)),
-    owedAmount > 0 && GOAL_BAR_COPY.owed(format(owedAmount)),
-    parts.overTarget > 0 && GOAL_BAR_COPY.overTarget(format(parts.overTarget)),
+    GOAL_BAR_COPY.owed(format(owedAmount)),
     parts.unfunded > 0 && GOAL_BAR_COPY.unfunded(format(parts.unfunded)),
   ]
     .filter((part) => part !== false)

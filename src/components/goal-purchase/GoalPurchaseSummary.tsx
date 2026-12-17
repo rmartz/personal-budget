@@ -51,9 +51,10 @@ export function GoalPurchaseSummary({
   const availableCash = Math.max(0, ledgerCashBalance);
   const figures: SummaryFigure[] = [
     { label: COPY.spentLabel, value: progress.spentAmount },
-    // An owed goal has nothing funded to spend; show what it still owes.
+    // A goal spent ahead of its funding has nothing funded to spend; show by
+    // how much it is ahead.
     progress.standing === "owed"
-      ? { label: COPY.owedLabel, tone: "warning", value: progress.owedAmount }
+      ? { label: COPY.owedLabel, value: progress.owedAmount }
       : {
           label: COPY.fundedLabel,
           value: progress.fundedAvailable,
