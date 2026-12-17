@@ -18,8 +18,9 @@ export interface GoalProgress {
   /** Set aside for the goal and not yet spent. */
   fundedAvailable: number;
   /**
-   * The share of the target covered, as a whole percentage: held at 99 until
-   * the target is reached, so it reads 100 only once it is.
+   * The share of the goal's cap (its target, or what it spent if more) that
+   * is covered, as a whole percentage: held at 99 until the goal is funded
+   * and owes nothing, so it reads 100 only then.
    */
   fundedPercent: number;
   /**

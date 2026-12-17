@@ -87,11 +87,10 @@ export function rankedByPriority<
  * weights of `allocateDeposit`), never giving a goal more than its room.
  * Weights go by rank among the recipients, not by the priority numbers
  * themselves: a gap left by a goal that isn't taking funding that day
- * changes nothing, and equal priorities share a rank, unless one of them ranks
- * ahead (`ranksAhead`). What
- * a full goal would have taken goes to the others by the same weights; what
- * no goal can take is left over, as unassigned ledger money. Pure and
- * deterministic.
+ * changes nothing, and equal priorities share a rank, unless one of them
+ * ranks ahead (`ranksAhead`). What a full goal would have taken goes to the
+ * others by the same weights; what no goal can take is left over, as
+ * unassigned ledger money. Pure and deterministic.
  *
  * @returns The cents each recipient receives, keyed by goal id. Recipients
  *   that get nothing are left out.
