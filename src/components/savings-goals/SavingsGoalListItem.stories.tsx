@@ -54,12 +54,15 @@ const goal = {
 
 /** The row's edit and menu controls, shown only on hover or focus (#826). */
 function actionsOpacity(canvasElement: HTMLElement) {
-  const actions = canvasElement.querySelector("td:last-child > div");
+  const actions = canvasElement.querySelector("[data-goal-actions]");
   if (actions === null) throw new Error("Expected the row's actions");
   return getComputedStyle(actions).opacity;
 }
 
-/** With a pointer that can hover, the actions stay hidden until it does. */
+/**
+ * With a pointer that can hover, the actions stay hidden until it does, and
+ * their cell takes no width: they float over the row's end when shown.
+ */
 export const Default: Story = {
   args: {
     goal,
@@ -67,6 +70,8 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     await expect(actionsOpacity(canvasElement)).toBe("0");
+    const cell = canvasElement.querySelector("td:last-child");
+    await expect(cell?.getBoundingClientRect().width).toBe(0);
   },
 };
 
