@@ -40,6 +40,7 @@ const goal = {
   name: "Emergency Fund",
   targetAmount: 10000,
   fundedAmount: 3500,
+  owedAmount: 0,
   priority: 1,
   kind: "single" as const,
   purchases: [],
@@ -91,6 +92,7 @@ export const Funded: Story = {
     goal: {
       ...goal,
       fundedAmount: 10000,
+      owedAmount: 0,
     },
     deleteDialogOpen: false,
   },
@@ -101,6 +103,7 @@ export const Overfunded: Story = {
     goal: {
       ...goal,
       fundedAmount: 11500,
+      owedAmount: 0,
     },
     deleteDialogOpen: false,
   },
@@ -112,6 +115,7 @@ export const Overspent: Story = {
     goal: {
       ...goal,
       fundedAmount: 12000,
+      owedAmount: 0,
       purchases: [{ id: "p1", amount: 12000, date: "2026-03-09" }],
     },
     deleteDialogOpen: false,
@@ -139,5 +143,21 @@ export const Owed: Story = {
       ],
     },
     deleteDialogOpen: false,
+  },
+};
+
+/** Deleting an owed goal: the dialog says where its debt goes. */
+export const OwedDeleting: Story = {
+  args: {
+    goal: {
+      ...goal,
+      kind: "multi" as const,
+      fundedAmount: 4000,
+      owedAmount: 6000,
+      purchases: [
+        { id: "p1", amount: 10000, date: "2026-03-09", transactionId: "t1" },
+      ],
+    },
+    deleteDialogOpen: true,
   },
 };

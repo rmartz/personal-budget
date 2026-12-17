@@ -5,15 +5,13 @@ import {
   GOAL_OVERSPENT_BAR_COPY,
   GOAL_OWED_COPY,
 } from "@/components/goals/copy";
+import { goalBarValueText } from "@/components/goals/goal-bar-value-text";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
-import {
-  goalBarSegments,
-  type GoalProgress,
-  isTargetAboveCashCap,
-} from "@/lib/goal-progress";
+import { goalBarParts, goalBarSegments } from "@/lib/goal-bar";
+import { type GoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
 export interface GoalProgressBarProps {
@@ -47,11 +45,7 @@ export function GoalProgressBar({
   const segments = goalBarSegments(progress, targetAmount);
   const overTarget = currencyFormatter.format(overTargetAmount);
   const owed = currencyFormatter.format(owedAmount);
-  const valueText = isOwed
-    ? GOAL_OWED_COPY.valueText(owed)
-    : isPastTarget
-      ? GOAL_OVERSPENT_BAR_COPY.valueText(overTarget)
-      : undefined;
+  const valueText = goalBarValueText(goalBarParts(progress, targetAmount));
 
   return (
     <div className="flex flex-col gap-2">
@@ -69,7 +63,8 @@ export function GoalProgressBar({
 
       <Bar
         value={segments.funded}
-        overspent={segments.overspent}
+        owed={segments.owed}
+        overspent={segments.overTarget}
         aria-valuetext={valueText}
         className="w-full"
       />

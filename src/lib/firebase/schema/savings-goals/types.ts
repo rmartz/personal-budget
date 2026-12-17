@@ -96,9 +96,9 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
   fundedAmount: number;
   /**
    * What the replay found the goal still owes for ledger purchases its
-   * funding didn't cover. Absent means it owes nothing. The replay is its only
+   * funding didn't cover, 0 when it owes nothing. The replay is its only
    * source: a stored purchase follows its expense in a separate write, so the
    * two can briefly disagree.
    */
-  owedAmount?: number;
+  owedAmount: number;
 }

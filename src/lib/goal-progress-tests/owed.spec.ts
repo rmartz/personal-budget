@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress, goalBarSegments } from "@/lib/goal-progress";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 function makePurchase(amount: number, id = "p1"): SavingsGoalPurchase {
   return { id, amount, date: "2026-03-09", transactionId: `txn-${id}` };
@@ -73,16 +73,28 @@ describe("computeGoalProgress — an owed goal", () => {
     expect(progress.fundedPercent).toBe(50);
   });
 
+  it("never covers less than its funding while a purchase lags the replay", () => {
+    // The replay already sees a $150 purchase the stored goal doesn't yet.
+    const progress = computeGoalProgress({
+      targetAmount: 1000,
+      fundedAmount: 0,
+      owedAmount: 150,
+      purchases: [],
+    });
+    expect(progress.coveredAmount).toBe(0);
+  });
+
   it("counts a purchase the replay found no debt for as covered", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 400,
+      owedAmount: 0,
       purchases: [{ id: "p1", amount: 1000, date: "2026-03-09" }],
     });
     expect(progress.coveredAmount).toBe(1000);
   });
 
-  it("owes nothing once repaid", () => {
+  it("reads as overspent, not owed, once repaid past its target", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 1500,
@@ -90,32 +102,5 @@ describe("computeGoalProgress — an owed goal", () => {
       purchases: [makePurchase(1500)],
     });
     expect(progress.standing).toBe("overspent");
-  });
-});
-
-describe("goalBarSegments — an owed goal", () => {
-  it("fills to its funded share of the target, within the target", () => {
-    const progress = computeGoalProgress({
-      ...owed,
-      purchases: [makePurchase(1000)],
-    });
-    expect(goalBarSegments(progress, 1000)).toEqual({
-      funded: 40,
-      overspent: 0,
-    });
-  });
-
-  it("fills past the target only as far as it is repaid", () => {
-    // Spent $2,000 on a $1,000 target, $1,500 funded: the bar spans $2,000.
-    const progress = computeGoalProgress({
-      targetAmount: 1000,
-      fundedAmount: 1500,
-      owedAmount: 500,
-      purchases: [makePurchase(2000)],
-    });
-    expect(goalBarSegments(progress, 1000)).toEqual({
-      funded: 50,
-      overspent: 25,
-    });
   });
 });

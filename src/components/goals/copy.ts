@@ -38,14 +38,21 @@ export const GOAL_CARD_COPY = {
   toRepayLabel: (amount: string) => `${amount} to repay`,
 } as const;
 
+export const GOAL_BAR_COPY = {
+  funded: (amount: string) => `${amount} funded`,
+  legend:
+    "Blue is funded, grey is spent ahead of its funding and still to repay, red is spent past the target, and the empty track is still to fund.",
+  overTarget: (amount: string) => `${amount} spent past the target`,
+  owed: (amount: string) => `${amount} spent ahead of its funding`,
+  unfunded: (amount: string) => `${amount} still to fund`,
+} as const;
+
 export const GOAL_OWED_COPY = {
-  hint: "Bought ahead of its funding. Later deposits repay it at this goal's own priority, even once it is closed, and the bar fills as they do.",
-  valueText: (amount: string) => `${amount} still to repay`,
+  hint: `Bought ahead of its funding. Later deposits repay it at this goal's own priority, even once it is closed, and the grey part turns blue as they do. ${GOAL_BAR_COPY.legend}`,
 } as const;
 
 export const GOAL_OVERSPENT_BAR_COPY = {
-  hint: "The bar runs to what was spent. Its first part is the target, funded; the red part after it is spending past the target.",
-  valueText: (amount: string) => `Target funded, over target by ${amount}`,
+  hint: `The bar runs to what was spent, past the target. ${GOAL_BAR_COPY.legend}`,
 } as const;
 
 export const GOAL_CASH_CAP_WARNING_COPY = {

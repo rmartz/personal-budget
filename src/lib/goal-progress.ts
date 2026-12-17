@@ -100,9 +100,10 @@ export function computeGoalProgress(
   const spentAmount = roundCents(
     goal.purchases.reduce((sum, purchase) => sum + purchase.amount, 0),
   );
-  const owedAmount = goal.owedAmount ?? 0;
+  const { owedAmount } = goal;
+  // Never below the funding, even while a stored purchase lags the replay.
   const coveredAmount = roundCents(
-    Math.max(goal.fundedAmount, spentAmount) - owedAmount,
+    Math.max(goal.fundedAmount, spentAmount - owedAmount),
   );
   const capAmount = Math.max(goal.targetAmount, spentAmount);
   const remainingTarget = roundCents(goal.targetAmount - spentAmount);
@@ -130,40 +131,6 @@ export function computeGoalProgress(
   };
 }
 
-/** A goal's progress bar, as percentages of the bar's full length. */
-export interface GoalBarSegments {
-  /** The funded segment, up to the target, never below zero. */
-  funded: number;
-  /** The funded segment past the target, shown once spending passes it. */
-  overspent: number;
-}
-
-/**
- * Splits a goal's bar into its funded and overspent segments. The bar spans
- * the larger of the target and what was spent, and fills to what is funded:
- * up to the target in the first segment, past it in the second. An overspent
- * goal's bar shows its target funded and, after it, how far purchases went
- * past it; an owed goal's bar leaves empty what it still owes.
- */
-export function goalBarSegments(
-  progress: Pick<
-    GoalProgress,
-    "coveredAmount" | "fundedPercent" | "spentAmount" | "standing"
-  >,
-  targetAmount: number,
-): GoalBarSegments {
-  // Within its target, the bar is the funded share of the target, held below
-  // 100 until it is reached (or, for an owed goal, repaid).
-  if (progress.spentAmount <= targetAmount) {
-    return { funded: progress.fundedPercent, overspent: 0 };
-  }
-  const span = progress.spentAmount;
-  const covered = Math.min(progress.coveredAmount, span);
-  const funded = Math.max(0, (Math.min(covered, targetAmount) / span) * 100);
-  const overspent = Math.max(0, ((covered - targetAmount) / span) * 100);
-  return { funded, overspent };
-}
-
 /**
  * What a goal would become with a new target: fully spent once its
  * purchases cover the target, else left with excess funding once the target
@@ -171,7 +138,7 @@ export function goalBarSegments(
  * goals). A target equal to the funding changes nothing worth noting.
  */
 export function targetChangeOutcome(
-  goal: Pick<FundedSavingsGoal, "fundedAmount" | "purchases">,
+  goal: Pick<FundedSavingsGoal, "fundedAmount" | "owedAmount" | "purchases">,
   targetAmount: number,
 ): "excess-funding" | "fully-spent" | undefined {
   const progress = computeGoalProgress({ ...goal, targetAmount });

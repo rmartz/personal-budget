@@ -8,6 +8,7 @@ import {
   GOAL_OVERSPENT_BAR_COPY,
   GOAL_OWED_COPY,
 } from "@/components/goals/copy";
+import { goalBarValueText } from "@/components/goals/goal-bar-value-text";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import {
@@ -35,11 +36,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import {
-  computeGoalProgress,
-  goalBarSegments,
-  isTargetAboveCashCap,
-} from "@/lib/goal-progress";
+import { goalBarParts, goalBarSegments } from "@/lib/goal-bar";
+import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -90,13 +88,7 @@ export function SavingsGoalListItemView({
   const isOverspent = standing === "overspent";
   const isOwed = standing === "owed";
   const segments = goalBarSegments(progress, goal.targetAmount);
-  const valueText = isOwed
-    ? GOAL_OWED_COPY.valueText(currencyFormatter.format(progress.owedAmount))
-    : isOverspent
-      ? GOAL_OVERSPENT_BAR_COPY.valueText(
-          currencyFormatter.format(progress.overTargetAmount),
-        )
-      : undefined;
+  const valueText = goalBarValueText(goalBarParts(progress, goal.targetAmount));
   const progressLabel =
     standing === "funded"
       ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
@@ -123,7 +115,8 @@ export function SavingsGoalListItemView({
         <div className="flex items-center gap-2">
           <Bar
             value={segments.funded}
-            overspent={segments.overspent}
+            owed={segments.owed}
+            overspent={segments.overTarget}
             aria-valuetext={valueText}
             className="min-w-12 max-w-24"
           />

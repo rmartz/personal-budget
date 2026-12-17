@@ -17,6 +17,7 @@ function makeGoal(
     name: "Silverthorne Ski Trip",
     targetAmount: 3000,
     fundedAmount: 1200,
+    owedAmount: 0,
     priority: 1,
     kind: "multi",
     purchases: [],
@@ -27,6 +28,7 @@ function makeGoal(
 
 const overspentGoal = makeGoal({
   fundedAmount: 7228.96,
+  owedAmount: 0,
   purchases: [
     { id: "p1", amount: 5025.31, date: "2026-11-24" },
     { id: "p2", amount: 2203.65, date: "2026-12-16" },
@@ -121,11 +123,9 @@ describe("SavingsGoalListItemView — deleting an owed goal", () => {
 
   it("says nothing of a debt for a goal that owes none", () => {
     renderRow(makeGoal(), true);
+    // Matched exactly: the description is this sentence alone.
     expect(
-      screen.queryByText(
-        SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed("").replace(/ ,.*/, ""),
-        { exact: false },
-      ),
-    ).toBeNull();
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription),
+    ).toBeDefined();
   });
 });

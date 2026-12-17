@@ -21,7 +21,12 @@ function barArgs(
       ? [{ amount: spentAmount, date: "2026-03-09", id: "p1" }]
       : [];
   return {
-    progress: computeGoalProgress({ fundedAmount, purchases, targetAmount }),
+    progress: computeGoalProgress({
+      fundedAmount,
+      owedAmount: 0,
+      purchases,
+      targetAmount,
+    }),
     targetAmount,
   };
 }
@@ -73,5 +78,14 @@ function owedArgs(
 /** Bought ahead of its funding: later deposits repay it at its priority. */
 export const Owed: Story = { args: owedArgs(400, 1000, 1000) };
 
-/** Owed past its target: the bar spans what was spent. */
-export const OwedOverTarget: Story = { args: owedArgs(1500, 2000, 1000) };
+/**
+ * Under target and owed: $900 funded, then a $3,000 purchase against a
+ * $9,000 target. Blue, then grey, then the empty track.
+ */
+export const OwedUnderTarget: Story = { args: owedArgs(900, 3000, 9000) };
+
+/** Owed past its target: blue, grey to the target, then red past it. */
+export const OwedOverTarget: Story = { args: owedArgs(400, 1500, 1000) };
+
+/** Over target and fully repaid: blue to the target, then red past it. */
+export const RepaidOverTarget: Story = { args: owedArgs(1500, 1500, 1000) };

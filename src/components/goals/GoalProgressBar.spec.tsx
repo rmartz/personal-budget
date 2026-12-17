@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  GOAL_BAR_COPY,
   GOAL_CARD_COPY,
   GOAL_OVERSPENT_BAR_COPY,
   GOAL_OWED_COPY,
@@ -31,7 +32,12 @@ function renderBar({
   return render(
     <GoalProgressBar
       cashCap={cashCap}
-      progress={computeGoalProgress({ fundedAmount, purchases, targetAmount })}
+      progress={computeGoalProgress({
+        fundedAmount,
+        owedAmount: 0,
+        purchases,
+        targetAmount,
+      })}
       targetAmount={targetAmount}
     />,
   );
@@ -187,7 +193,10 @@ describe("GoalProgressBar — overspent", () => {
   it("reads the bar as funded to target and over by the excess", () => {
     renderBar(overspent);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      GOAL_OVERSPENT_BAR_COPY.valueText("$4,228.96"),
+      [
+        GOAL_BAR_COPY.funded("$3,000.00"),
+        GOAL_BAR_COPY.overTarget("$4,228.96"),
+      ].join(", "),
     );
   });
 });
@@ -276,10 +285,31 @@ describe("GoalProgressBar — owed", () => {
     expect(screen.queryByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeNull();
   });
 
-  it("reads out what is still to repay", () => {
+  it("reads out each part of the bar", () => {
     renderOwed();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      GOAL_OWED_COPY.valueText("$600.00"),
+      [GOAL_BAR_COPY.funded("$400.00"), GOAL_BAR_COPY.owed("$600.00")].join(
+        ", ",
+      ),
     );
+  });
+
+  it("reads out spending past the target after what it owes", () => {
+    renderOwed(1500);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      [
+        GOAL_BAR_COPY.funded("$400.00"),
+        GOAL_BAR_COPY.owed("$600.00"),
+        GOAL_BAR_COPY.overTarget("$500.00"),
+      ].join(", "),
+    );
+  });
+
+  it("draws what it owes in grey and spending past the target in red", () => {
+    renderOwed(1500);
+    expect([
+      screen.getByTestId("bar-owed").style.width,
+      screen.getByTestId("bar-overspent").style.width,
+    ]).toEqual(["40%", "33.33333333333333%"]);
   });
 });

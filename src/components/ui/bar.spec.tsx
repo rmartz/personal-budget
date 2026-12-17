@@ -73,3 +73,29 @@ describe("Bar overspent segment", () => {
     ).toBe("Over by $5");
   });
 });
+
+describe("Bar owed segment", () => {
+  it("draws the owed segment right after the value", () => {
+    render(<Bar value={40} owed={30} overspent={30} />);
+    expect(screen.getByTestId("bar-owed").style.width).toBe("30%");
+  });
+
+  it("fills the owed segment in a grey darker than the track", () => {
+    render(<Bar value={40} owed={30} />);
+    expect(
+      screen
+        .getByTestId("bar-owed")
+        .classList.contains("bg-muted-foreground/60"),
+    ).toBe(true);
+  });
+
+  it("leaves the overspent segment only the room after both", () => {
+    render(<Bar value={40} owed={40} overspent={60} />);
+    expect(screen.getByTestId("bar-overspent").style.width).toBe("20%");
+  });
+
+  it("draws no owed segment by default", () => {
+    render(<Bar value={40} overspent={60} />);
+    expect(screen.queryByTestId("bar-owed")).toBeNull();
+  });
+});

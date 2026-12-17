@@ -20,6 +20,7 @@ function makeGoal(
     name: "Emergency Fund",
     targetAmount: 5000,
     fundedAmount: 1000,
+    owedAmount: 0,
     priority: 2,
     kind: "single",
     purchases: [],
@@ -149,6 +150,7 @@ describe("GoalCard — content", () => {
   describe("when spent past its target", () => {
     const overspent = makeGoal({
       fundedAmount: 7228.96,
+      owedAmount: 0,
       kind: "multi",
       purchases: [
         { id: "p1", amount: 5025.31, date: "2026-11-24" },
@@ -218,6 +220,7 @@ describe("GoalCard — purchases", () => {
         goal={makeGoal({
           targetAmount: 3000,
           fundedAmount: 1200,
+          owedAmount: 0,
           purchases: [
             { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
           ],
@@ -235,6 +238,7 @@ describe("GoalCard — a closed goal", () => {
   const closed = makeGoal({
     closedAt: "2026-02-20",
     fundedAmount: 5000,
+    owedAmount: 0,
     targetAmount: 5000,
   });
 
@@ -324,6 +328,7 @@ describe("GoalCard — owed", () => {
         goal={makeGoal({
           closedAt: "2026-03-09",
           fundedAmount: 5000,
+          owedAmount: 0,
           purchases: [purchase],
         })}
         ledgerName="Primary"
