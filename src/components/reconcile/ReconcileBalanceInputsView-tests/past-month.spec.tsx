@@ -41,8 +41,8 @@ describe("ReconcileBalanceInputsView — past month", () => {
         pastExpenseAmounts={{ water: 40 }}
       />,
     );
-    expect(
-      screen.getByText("Electric bill").closest("li")?.textContent,
-    ).not.toContain(RECONCILE_PAST_MONTH_HINT_VIEW_COPY.pastMonth(""));
+    expect(describedBy("Electric bill")).not.toContain(
+      RECONCILE_PAST_MONTH_HINT_VIEW_COPY.pastMonth("$40.00"),
+    );
   });
 });

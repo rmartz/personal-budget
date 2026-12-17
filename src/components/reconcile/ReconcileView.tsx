@@ -78,11 +78,11 @@ export interface ReconcileViewProps {
   onInputsBlur?: () => void;
   onMonthChange: (month: string) => void;
   onNewExpense?: () => void;
-  /** Last month's values, hinted beside this month's inputs. */
-  pastMonth?: PastMonthValues;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave: () => void;
   outcome: ReconciliationOutcome;
+  /** Last month's values, hinted beside this month's inputs. */
+  pastMonth?: PastMonthValues;
   posture: Posture;
   refreshFailed?: boolean;
   /** How the month's inputs are saving. */
@@ -117,9 +117,9 @@ export function ReconcileView({
   onInputsBlur,
   onMonthChange,
   onNewExpense,
-  pastMonth,
   onRetrySave,
   outcome,
+  pastMonth,
   posture,
   refreshFailed = false,
   saveStatus,

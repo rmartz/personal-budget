@@ -92,7 +92,12 @@ export function ReconcileCardInputsView({
                   id={`${instanceId}-${card.id}-${field.key}`}
                   step="0.01"
                   aria-label={field.ariaLabel(card.name)}
-                  aria-describedby={`${instanceId}-${card.id}-${field.key}-past ${instanceId}-${card.id}-${field.key}-save`}
+                  aria-describedby={
+                    field.key === "statementBalance" &&
+                    pastStatementBalances[card.id] !== undefined
+                      ? `${instanceId}-${card.id}-${field.key}-past ${instanceId}-${card.id}-${field.key}-save`
+                      : `${instanceId}-${card.id}-${field.key}-save`
+                  }
                   className="w-36 text-right"
                   placeholderAmount={
                     field.key === "totalBalance"

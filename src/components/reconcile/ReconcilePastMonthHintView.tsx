@@ -1,3 +1,5 @@
+"use client";
+
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY as COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
 import { currencyFormatter } from "@/lib/formatters";
 

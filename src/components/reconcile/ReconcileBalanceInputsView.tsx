@@ -156,7 +156,11 @@ export function ReconcileBalanceInputsView({
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,
                     )}
-                    aria-describedby={`${inputId}-past ${inputId}-save`}
+                    aria-describedby={
+                      pastExpenseAmounts[expense.id] === undefined
+                        ? `${inputId}-save`
+                        : `${inputId}-past ${inputId}-save`
+                    }
                     className="w-36 text-right"
                     placeholderAmount={expense.typicalAmount}
                     value={currentValue ?? ""}

@@ -30,21 +30,44 @@ describe("pastMonthValues", () => {
     expect(pastMonthValues(open).statementBalances).toEqual({ rewards: 410 });
   });
 
-  it("reads a closed month's bills from its snapshot, leaving out estimates", () => {
-    const closed = makeReconciliation({
-      closed: makeClosedMonth(),
-      expenseAmounts: { rent: 1 },
-    });
-    expect(pastMonthValues(closed).expenseAmounts).toEqual({ rent: 1900 });
+  const closedMonth = makeReconciliation({
+    cardBalances: { rewards: { statementBalance: 1 } },
+    closed: makeClosedMonth({
+      cards: [{ id: "rewards", name: "Rewards Card", statementBalance: 365 }],
+      expenses: [
+        { amount: 1712, estimated: false, id: "rent", name: "Rent" },
+        { amount: 88, estimated: true, id: "water", name: "Water" },
+      ],
+    }),
+    expenseAmounts: { rent: 1 },
+  });
+
+  it("reads a closed month's bills from its snapshot", () => {
+    expect(pastMonthValues(closedMonth).expenseAmounts).toHaveProperty(
+      "rent",
+      1712,
+    );
+  });
+
+  it("leaves out a closed month's estimated bills", () => {
+    expect(pastMonthValues(closedMonth).expenseAmounts).not.toHaveProperty(
+      "water",
+    );
   });
 
   it("reads a closed month's statement balances from its snapshot", () => {
-    const closed = makeReconciliation({
-      cardBalances: { "card-a": { statementBalance: 1 } },
-      closed: makeClosedMonth(),
+    expect(pastMonthValues(closedMonth).statementBalances).toEqual({
+      rewards: 365,
     });
-    expect(pastMonthValues(closed).statementBalances).toEqual({
-      "card-a": 480,
+  });
+
+  it("reads a month whose snapshot can't be read from its stored inputs", () => {
+    const unreadable = makeReconciliation({
+      closedUnreadable: true,
+      expenseAmounts: { electric: 141 },
+    });
+    expect(pastMonthValues(unreadable).expenseAmounts).toEqual({
+      electric: 141,
     });
   });
 });

@@ -83,7 +83,12 @@ export default function ReconcilePage() {
         hasNoLedgers={reconciliation.hasNoLedgers}
         holdingBalances={shown.holdingBalances}
         holdings={reconciliation.holdings}
-        isLoading={reconciliation.isLoading || !inputs.isLoaded || isClosing}
+        isLoading={
+          reconciliation.isLoading ||
+          !inputs.isLoaded ||
+          isClosing ||
+          pastMonth.isLoading
+        }
         isMonthOver={isMonthOver}
         latestMonth={latestReconciliationMonth()}
         month={month}
@@ -108,7 +113,7 @@ export default function ReconcilePage() {
           setExpenseDialogOpen(true);
         }}
         outcome={reconciliation.outcome}
-        pastMonth={pastMonth}
+        pastMonth={pastMonth.values}
         posture={reconciliation.posture}
         refreshFailed={reconciliation.cardsRefreshFailed}
         saveStatus={{
