@@ -39,4 +39,19 @@ describe("restore's copy of the database rules", () => {
       MIRRORED_RULE_PATHS.map((path) => `${path}/.validate`).sort(),
     );
   });
+
+  // The parser checks this rule's regex with isIsoMonth; changing the rule
+  // fails here until the parser is changed to match.
+  it("checks reconciliation months against the rule as written", () => {
+    const rules = readRules() as {
+      rules: {
+        users: {
+          $uid: { reconciliations: { $month: { ".validate": string } } };
+        };
+      };
+    };
+    expect(rules.rules.users.$uid.reconciliations.$month[".validate"]).toBe(
+      "$month.matches(/^[0-9]{4}-(0[1-9]|1[0-2])$/)",
+    );
+  });
 });

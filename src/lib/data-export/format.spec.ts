@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   type DataExport,
   isExportableAfterRestore,
+  MAX_DATA_EXPORT_BYTES,
+  measuredExportBytes,
 } from "@/lib/data-export/format";
 
 function makeExport(data: DataExport["data"]): DataExport {
@@ -54,5 +56,17 @@ describe("isExportableAfterRestore", () => {
       nested = { a: nested };
     }
     expect(isExportableAfterRestore(makeExport({ nested }))).toBe(true);
+  });
+
+  // Export and restore allow for the same release and timestamp, so a file
+  // exported right at the limit still restores.
+  it("accepts a file exported exactly at the limit", () => {
+    const base = makeExport({ notes: "" });
+    const notes = "x".repeat(MAX_DATA_EXPORT_BYTES - measuredExportBytes(base));
+    const exported = makeExport({ notes });
+    expect([
+      measuredExportBytes(exported),
+      isExportableAfterRestore(exported),
+    ]).toEqual([MAX_DATA_EXPORT_BYTES, true]);
   });
 });

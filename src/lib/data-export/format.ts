@@ -51,13 +51,28 @@ export class DataExportTooLargeError extends Error {
  * JSON string, as the MCP tool sends it, which is larger than the file. One
  * measure then covers both the download and the tool.
  */
-export function dataExportBytes(text: string): number {
+function dataExportBytes(text: string): number {
   return new TextEncoder().encode(JSON.stringify(text)).byteLength;
 }
 
-// Room for the release a later export stamps in place of the file's own: a
-// commit SHA is 40 characters.
-const RELEASE_ALLOWANCE = "x".repeat(64);
+// Stand-ins for what the next export stamps in place of an export's own
+// release and time: room for any release (a commit SHA is 40 characters),
+// and a full timestamp. Export and restore both measure with them, so a file
+// export allowed always restores.
+const ENVELOPE_ALLOWANCE = {
+  appRelease: "x".repeat(64),
+  exportedAt: "2000-01-01T00:00:00.000Z",
+};
+
+/**
+ * How large `exported` counts against `MAX_DATA_EXPORT_BYTES`, whatever
+ * release and time a later export stamps on the same data.
+ */
+export function measuredExportBytes(exported: DataExport): number {
+  return dataExportBytes(
+    serializeDataExport({ ...exported, ...ENVELOPE_ALLOWANCE }),
+  );
+}
 
 const ARRAY_INDEX = /^(0|[1-9][0-9]*)$/;
 
@@ -98,12 +113,11 @@ function asStored(value: unknown): unknown {
  * leaves the user without a backup.
  */
 export function isExportableAfterRestore(exported: DataExport): boolean {
-  const next = serializeDataExport({
+  const bytes = measuredExportBytes({
     ...exported,
-    appRelease: RELEASE_ALLOWANCE,
     data: (asStored(exported.data) ?? {}) as StoredUserData,
   });
-  return dataExportBytes(next) <= MAX_DATA_EXPORT_BYTES;
+  return bytes <= MAX_DATA_EXPORT_BYTES;
 }
 
 /** The export as its file's text: indented, since people may hand-edit it. */

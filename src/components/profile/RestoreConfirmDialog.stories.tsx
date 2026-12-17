@@ -1,6 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, screen, userEvent } from "storybook/test";
 
 import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+
+const EXPORT_FILENAME = "personal-budget-export-2026-12-16.json";
+
+// The dialog renders in a portal, outside the story's canvas.
+async function clickExportFirst() {
+  await userEvent.click(
+    await screen.findByRole("button", {
+      name: RESTORE_CONFIRM_COPY.exportFirstButton,
+    }),
+  );
+}
 
 const meta: Meta<typeof RestoreConfirmDialog> = {
   args: {
@@ -15,23 +28,48 @@ const meta: Meta<typeof RestoreConfirmDialog> = {
 export default meta;
 type Story = StoryObj<typeof RestoreConfirmDialog>;
 
-/** Click Export current data first to see the note naming the file. */
 export const Default: Story = {
   args: {
-    onExport: () => Promise.resolve("personal-budget-export-2026-12-16.json"),
+    onExport: () => Promise.resolve(EXPORT_FILENAME),
   },
 };
 
-/** Click Export current data first: confirming stays disabled meanwhile. */
+/** After Export current data first: the note names the downloaded file. */
+export const Exported: Story = {
+  args: {
+    onExport: () => Promise.resolve(EXPORT_FILENAME),
+  },
+  play: async () => {
+    await clickExportFirst();
+    await expect(
+      await screen.findByText(RESTORE_CONFIRM_COPY.exported(EXPORT_FILENAME)),
+    ).toBeVisible();
+  },
+};
+
+/** While the export runs, confirming stays disabled. */
 export const Exporting: Story = {
   args: {
     onExport: () => new Promise(() => undefined),
   },
+  play: async () => {
+    await clickExportFirst();
+    await expect(
+      await screen.findByRole("button", {
+        name: RESTORE_CONFIRM_COPY.confirmButton,
+      }),
+    ).toBeDisabled();
+  },
 };
 
-/** Click Export current data first to see the export fail. */
 export const ExportFails: Story = {
   args: {
     onExport: () => Promise.reject(new Error("offline")),
+  },
+  play: async () => {
+    await clickExportFirst();
+    await expect(
+      await screen.findByText(RESTORE_CONFIRM_COPY.exportError),
+    ).toBeVisible();
   },
 };

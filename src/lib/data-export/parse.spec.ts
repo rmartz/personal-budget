@@ -166,6 +166,19 @@ describe("parseDataExportText", () => {
 
   // JSON.parse keeps a "__proto__" key, but building an object from it would
   // drop it, so a restore refuses it rather than lose it silently.
+  it("refuses a number too large to store", () => {
+    const text = JSON.stringify(makeExport()).replace(
+      '"data":{',
+      '"data":{"x":1e999,',
+    );
+    const parsed = parseDataExportText(text);
+    expect(
+      parsed.ok || parsed.problem !== "unstorable"
+        ? undefined
+        : parsed.unstorable,
+    ).toEqual({ path: ["data", "x"], reason: "not-a-number" });
+  });
+
   it("refuses a top-level __proto__ key rather than dropping it", () => {
     const text = JSON.stringify(makeExport()).replace(
       '"data":{',

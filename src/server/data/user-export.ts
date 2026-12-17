@@ -2,31 +2,16 @@ import {
   DATA_EXPORT_FORMAT,
   DATA_EXPORT_VERSION,
   type DataExport,
-  dataExportBytes,
   DataExportTooLargeError,
   MAX_DATA_EXPORT_BYTES,
+  measuredExportBytes,
   serializeDataExport,
 } from "@/lib/data-export/format";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import { isStorableKey } from "@/lib/firebase/keys";
 import { getSentryRelease } from "@/lib/sentry-release";
 import type { StoredUserData } from "@/lib/user-data";
-
-/**
- * Whole-account data access over the Admin SDK, which bypasses the security
- * rules, so the uid is the only thing standing between a caller and another
- * user's data. It always comes from a verified identity, and is checked here
- * too: an empty uid would address `users/` itself, every user at once.
- */
-
-/** The path of the user's whole data tree, `users/${uid}`. */
-export function userRootPath(uid: string): string {
-  if (!isStorableKey(uid)) {
-    throw new Error("Refusing a uid that is not a single database key");
-  }
-  return `users/${uid}`;
-}
+import { userRootPath } from "@/server/data/user-root";
 
 /**
  * Everything stored under `users/${uid}`, raw, as a downloadable export, with
@@ -47,7 +32,7 @@ export async function exportUserData(
     data,
   };
   const text = serializeDataExport(exported);
-  const bytes = dataExportBytes(text);
+  const bytes = measuredExportBytes(exported);
   if (bytes > MAX_DATA_EXPORT_BYTES) {
     throw new DataExportTooLargeError(bytes);
   }

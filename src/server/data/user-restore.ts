@@ -1,6 +1,6 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import type { StoredUserData } from "@/lib/user-data";
-import { userRootPath } from "@/server/data/user-export";
+import { userRootPath } from "@/server/data/user-root";
 
 /**
  * Replaces everything under `users/${uid}` with `data`, in one write: the
