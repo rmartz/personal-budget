@@ -1,4 +1,5 @@
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
+import type { Posture } from "@/lib/firebase/schema/investments";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
@@ -14,6 +15,8 @@ export interface ReconciliationMonthRead {
    * shows no outcome then, since only a live recomputation would be left.
    */
   outcome?: ReconciliationOutcome;
+  /** The posture the outcome is worked out under: today's, or the one it closed with. */
+  posture: Posture;
   /**
    * The month's stored inputs, with its `closed` snapshot once it has closed.
    * `null` on the wire when nothing has been entered.
@@ -34,10 +37,16 @@ export async function readReconciliationMonth(
 ): Promise<ReconciliationMonthRead | undefined> {
   const bounds = monthBounds(month);
   if (!bounds) return undefined;
-  const { inputs, outcome } = await deriveMonth(uid, month, bounds, now);
+  const { inputs, outcome, posture } = await deriveMonth(
+    uid,
+    month,
+    bounds,
+    now,
+  );
   return {
     hasEnded: hasIsoMonthEndedEverywhere(month, now),
     ...(inputs?.closedUnreadable === true ? {} : { outcome }),
+    posture,
     reconciliation: inputs ?? null,
   };
 }

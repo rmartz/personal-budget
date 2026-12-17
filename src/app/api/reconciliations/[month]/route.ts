@@ -19,10 +19,12 @@ function invalidMonth() {
 /**
  * `GET /api/reconciliations/YYYY-MM` — the month's stored inputs (`null` if
  * none have been entered), with its `closed` snapshot once it has closed, and
- * its outcome: derived with today's setup while the month is open, as it
- * closed after. Closes every month that has ended first. `hasEnded` says
- * whether the month has ended by the server's clock, so a client can tell a
- * month still open from one that ended but couldn't be closed.
+ * its outcome and posture: derived with today's setup while the month is
+ * open, as it closed after, with no outcome when a closed month's snapshot
+ * can't be read (`readReconciliationMonth`). Closes every month that has
+ * ended first. `hasEnded` says whether the month has ended by the server's
+ * clock, so a client can tell a month still open from one that ended but
+ * couldn't be closed.
  */
 export const GET = withIdentity<ReconciliationRouteContext>(
   async (uid, _request, { params }) => {

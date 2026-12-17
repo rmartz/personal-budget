@@ -5,6 +5,7 @@ vi.mock("@/server/data/read-month", () => ({
   readReconciliationMonth: vi.fn(),
 }));
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import {
   readReconciliationMonth,
   type ReconciliationMonthRead,
@@ -26,17 +27,33 @@ const read: ReconciliationMonthRead = {
     missingHoldingIds: [],
     result: undefined,
   },
+  posture: Posture.Aggressive,
   reconciliation: null,
 };
 
-// Registers the tools on a stand-in server and returns get_reconciliation's callback.
-function getReconciliationCallback(): ToolCallback {
+interface InputSchema {
+  safeParse: (value: unknown) => { success: boolean };
+}
+
+// Registers the tools on a stand-in server and returns how get_reconciliation was registered.
+function getReconciliationRegistration(): unknown[] {
   const registerTool = vi.fn();
   registerReconciliationTools({ registerTool } as unknown as McpServer);
-  const call = registerTool.mock.calls.find(
-    ([name]) => name === "get_reconciliation",
+  return (
+    registerTool.mock.calls.find(([name]) => name === "get_reconciliation") ??
+    []
   );
-  return call?.[2] as ToolCallback;
+}
+
+function getReconciliationCallback(): ToolCallback {
+  return getReconciliationRegistration()[2] as ToolCallback;
+}
+
+function getReconciliationInputSchema(): InputSchema {
+  const config = getReconciliationRegistration()[1] as {
+    inputSchema: InputSchema;
+  };
+  return config.inputSchema;
 }
 
 function callAs(uid: string, month: string): Promise<CallToolResult> {
@@ -68,7 +85,17 @@ describe("get_reconciliation", () => {
     ).toEqual(read);
   });
 
-  it("rejects a malformed month", async () => {
+  it.each([
+    ["accepts a YYYY-MM month", "2026-11", true],
+    ["rejects month 13", "2026-13", false],
+    ["rejects a full date", "2026-11-01", false],
+  ])("%s in its input schema", (_name, month, valid) => {
+    expect(getReconciliationInputSchema().safeParse({ month }).success).toBe(
+      valid,
+    );
+  });
+
+  it("fails a month the read can't parse, behind the input schema", async () => {
     vi.mocked(readReconciliationMonth).mockResolvedValue(undefined);
     await expect(callAs("uid-1", "2026-13")).rejects.toThrow("YYYY-MM");
   });
