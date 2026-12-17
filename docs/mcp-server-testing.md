@@ -16,8 +16,10 @@ password is involved** — and all the staging secrets are provisioned and pulle
 to test behavior**, which it does by running the `pnpm` scripts below.
 
 Every MCP tool corresponds to a UI action (MCP ⊆ UI): the ledger tools map to the
-ledgers pages' list/create/edit/delete, and validating a tool exercises the same shared
-server data layer (`src/server/data/*`) the UI calls.
+ledgers pages' list/create/edit/delete, and `get_reconciliation` returns what /reconcile
+reads for a month (`readReconciliationMonth`, behind `GET /api/reconciliations/YYYY-MM`).
+Validating a tool exercises the same shared server data layer (`src/server/data/*`) the
+UI calls.
 
 ## One-time setup (tooling-driven, no manual secrets)
 

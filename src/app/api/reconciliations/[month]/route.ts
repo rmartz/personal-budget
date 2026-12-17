@@ -4,7 +4,7 @@ import { formatIsoTimestamp, hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { reconciliationPatchSchema } from "@/lib/reconciliation/reconciliation-patch";
 import { closeEndedMonths } from "@/server/data/close-months";
-import { deriveMonth } from "@/server/data/derive-month";
+import { readReconciliationMonth } from "@/server/data/read-month";
 import { patchReconciliation } from "@/server/data/reconciliations";
 import { withIdentity } from "@/server/http/with-identity";
 
@@ -27,17 +27,8 @@ function invalidMonth() {
 export const GET = withIdentity<ReconciliationRouteContext>(
   async (uid, _request, { params }) => {
     const { month } = await params;
-    const bounds = monthBounds(month);
-    if (!bounds) {
-      return invalidMonth();
-    }
-    const now = new Date();
-    const { inputs, outcome } = await deriveMonth(uid, month, bounds, now);
-    return NextResponse.json({
-      hasEnded: hasIsoMonthEndedEverywhere(month, now),
-      outcome,
-      reconciliation: inputs ?? null,
-    });
+    const read = await readReconciliationMonth(uid, month, new Date());
+    return read ? NextResponse.json(read) : invalidMonth();
   },
 );
 
