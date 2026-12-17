@@ -84,6 +84,19 @@ export function computeLedgerGoalFunding(
   const inflows: GoalInflow[] = [];
   let unassigned = 0;
 
+  // A goal that moves away and back on one day shares that day once, as
+  // the record it left first: the funding it brings back already holds its
+  // share (`moveGoalWithFunding` replays through the move day).
+  const isBackOn = (goal: BudgetLedgerSavingsGoal, date: CalendarDay) =>
+    goal.createdAt === date &&
+    goals.some(
+      (earlier) =>
+        earlier.id !== goal.id &&
+        earlier.movedGoalId === (goal.movedGoalId ?? goal.id) &&
+        earlier.deletedAt === date &&
+        earlier.createdAt !== date,
+    );
+
   const reflow = (
     date: CalendarDay,
     cents: number,
@@ -92,10 +105,7 @@ export function computeLedgerGoalFunding(
     const recipients = goals
       .filter(
         (goal) =>
-          // A goal that moved here brought its funding for its arrival day
-          // with it (`moveGoalWithFunding` replays through the move day), so
-          // it shares only from the next day.
-          !(goal.arrivalTransferId !== undefined && goal.createdAt === date) &&
+          !isBackOn(goal, date) &&
           (isGoalOpenOn(goal, date) ||
             (closingToday.includes(goal.id) &&
               (goal.createdAt === undefined || goal.createdAt <= date))),

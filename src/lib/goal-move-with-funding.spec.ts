@@ -226,5 +226,33 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
     it("leaves the other goal's funding", () => {
       expect(funding(roundTrip, "from", "car")).toBe(200);
     });
+
+    it("brings the goal back with its funding after two round trips", () => {
+      const twice = moveAgain(
+        moveAgain(roundTrip, 3, "from", "to"),
+        4,
+        "to",
+        "from",
+      );
+      expect(funding(twice, "from")).toBe(400);
+    });
+  });
+  describe("moved once onto a ledger with a deposit that day", () => {
+    const paidOnArrival: StoredUserData = {
+      budgetLedgerSavingsGoals: {
+        from: { bike: { name: "Bike", targetAmount: 500, priority: 1 } },
+        to: { shed: { name: "Shed", targetAmount: 100, priority: 1 } },
+      },
+      budgetLedgerTransactions: {
+        from: { pay: deposit("2026-01-05", 300) },
+        to: { payday: deposit("2026-05-04", 300) },
+      },
+    };
+
+    it("shares the new ledger's deposit with the goal", () => {
+      expect(funding(moveAgain(paidOnArrival, 1, "from", "to"), "to")).toBe(
+        500,
+      );
+    });
   });
 });
