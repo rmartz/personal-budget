@@ -11,8 +11,8 @@ export interface PastMonthValues {
 /**
  * The values a month had, for the next month to show as hints. A closed month
  * reads from its snapshot, which keeps what the month counted; an open one, or
- * one whose snapshot can't be read, from its stored inputs. A bill the month only estimated is left out: it was
- * never a real amount.
+ * one whose snapshot can't be read, from its stored inputs. A bill the month
+ * only estimated is left out: it was never a real amount.
  */
 export function pastMonthValues(
   reconciliation: Reconciliation | null | undefined,

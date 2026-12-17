@@ -131,4 +131,20 @@ describe("ReconcileCardInputsView", () => {
         .map((id) => document.getElementById(id)?.textContent),
     ).toContain(RECONCILE_PAST_MONTH_HINT_VIEW_COPY.pastMonth("$410.00"));
   });
+
+  it("hints only the statement balance, not the total", () => {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{}}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+        pastStatementBalances={{ rewards: 410 }}
+      />,
+    );
+    expect(
+      screen.getAllByText(
+        RECONCILE_PAST_MONTH_HINT_VIEW_COPY.pastMonth("$410.00"),
+      ),
+    ).toHaveLength(1);
+  });
 });
