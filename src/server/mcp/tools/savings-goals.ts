@@ -26,7 +26,7 @@ const listSavingsGoalsTool = defineTool({
   name: "list_savings_goals",
   title: "List savings goals",
   description:
-    "List all savings goals for a budget ledger, open and closed, with each goal's kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund, remaining-target, over-target and owed figures, its funded percentage, whether it is fully spent, and its standing: funding, funded, owed while its ledger purchases are ahead of its funding and later deposits are filling it, or overspent once its purchases pass its target.",
+    "List all savings goals for a budget ledger, open and closed, with each goal's kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund, remaining-target, over-target and owed (spent ahead of its funding) figures, its funded percentage, whether it is fully spent, and its standing: funding, funded, owed while its ledger purchases are ahead of its funding and later deposits are filling it, or overspent once its purchases pass its target, whether or not it is still owed.",
   inputSchema: listSchema,
   scopes: [GOALS_READ],
   handler: async (ctx, { ledgerId }) =>
@@ -39,7 +39,7 @@ const getSavingsGoalTool = defineTool({
   name: "get_savings_goal",
   title: "Get savings goal",
   description:
-    "Get a single savings goal from a budget ledger by its id, with its kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund, remaining-target, over-target and owed figures, its funded percentage, whether it is fully spent, and its standing: funding, funded, owed while its ledger purchases are ahead of its funding and later deposits are filling it, or overspent once its purchases pass its target.",
+    "Get a single savings goal from a budget ledger by its id, with its kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund, remaining-target, over-target and owed (spent ahead of its funding) figures, its funded percentage, whether it is fully spent, and its standing: funding, funded, owed while its ledger purchases are ahead of its funding and later deposits are filling it, or overspent once its purchases pass its target, whether or not it is still owed.",
   inputSchema: getSchema,
   scopes: [GOALS_READ],
   handler: async (ctx, { ledgerId, id }) => {

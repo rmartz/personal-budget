@@ -40,12 +40,12 @@ export function GoalProgressBar({
     spentAmount,
     standing,
   } = progress;
-  const isOwed = standing === "owed";
+  const isOwed = owedAmount > 0;
   const isPastTarget = overTargetAmount > 0;
   const segments = goalBarSegments(progress, targetAmount);
   const overTarget = currencyFormatter.format(overTargetAmount);
   const parts = goalBarParts(progress, targetAmount);
-  const valueText = goalBarValueText(parts, owedAmount);
+  const valueText = goalBarValueText(parts, overTargetAmount);
   const spentAhead = currencyFormatter.format(owedAmount);
 
   return (

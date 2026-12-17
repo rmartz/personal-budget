@@ -1,29 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
 import { ledgerReflowRecipients } from "@/lib/goal-ledger-recipients";
-import { rankedByPriority } from "@/lib/goal-reflow";
-
-const at = (priority: number) => ({ priority, targetAmount: 1000 });
-
-/** The goals taking a share on `date`, best-ranked first. */
-function order(
-  goals: BudgetLedgerSavingsGoal[],
-  date: CalendarDay = "2026-04-01",
-  closingToday: string[] = [],
-): string[] {
-  // Every closed goal owes $1,000; the open ones have room.
-  const closed = goals.filter((g) => g.closedAt !== undefined);
-  const recipients = ledgerReflowRecipients(goals, date, closingToday, {
-    funded: new Map(),
-    spent: new Map(closed.map((g) => [g.id, 100_000])),
-  });
-  return rankedByPriority(recipients)
-    .sort((a, b) => a.priority - b.priority)
-    .map((r) => r.id);
-}
+import { at, order } from "@/lib/goal-ledger-recipients-tests/order";
 
 describe("ledgerReflowRecipients — ranking closed goals", () => {
   it("ranks a goal closing that day ahead of the goal that took its number", () => {
@@ -185,15 +164,13 @@ describe("ledgerReflowRecipients — ranking closed goals", () => {
       makeGoal({ id: "g", priority: 1, closedAt: "2026-02-01" }),
       makeGoal({ id: "h", priority: 1, closedAt: "2026-03-01" }),
     ];
-    const ranks = rankedByPriority(
-      ledgerReflowRecipients(goals, "2026-04-01", [], {
-        funded: new Map(),
-        spent: new Map([
-          ["g", 100_000],
-          ["h", 100_000],
-        ]),
-      }),
-    ).map((r) => r.priority);
+    const ranks = ledgerReflowRecipients(goals, "2026-04-01", [], {
+      funded: new Map(),
+      spent: new Map([
+        ["g", 100_000],
+        ["h", 100_000],
+      ]),
+    }).map((r) => r.priority);
     expect(new Set(ranks).size).toBe(2);
   });
 });

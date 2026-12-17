@@ -104,6 +104,24 @@ describe("SavingsGoalListItemView — standing", () => {
   });
 });
 
+describe("SavingsGoalListItemView — over target and spent ahead", () => {
+  it("labels the goal overspent, in the warning colour", () => {
+    renderRow(
+      makeGoal({
+        fundedAmount: 400,
+        owedAmount: 1100,
+        purchases: [
+          { amount: 1500, date: "2026-03-09", id: "p1", transactionId: "t1" },
+        ],
+        targetAmount: 1000,
+      }),
+    );
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
+    ).toBeDefined();
+  });
+});
+
 describe("SavingsGoalListItemView — deleting an owed goal", () => {
   const owedGoal = makeGoal({
     fundedAmount: 400,

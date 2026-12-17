@@ -56,8 +56,8 @@ function goalStanding(
   owedAmount: number,
   overTargetAmount: number,
 ): GoalStanding {
-  if (owedAmount > 0) return "owed";
   if (overTargetAmount > 0) return "overspent";
+  if (owedAmount > 0) return "owed";
   return targetAmount > 0 && coveredAmount >= targetAmount
     ? "funded"
     : "funding";
@@ -68,7 +68,8 @@ function fundedPercent(
   capAmount: number,
   coveredAmount: number,
 ): number {
-  if (standing === "funded" || standing === "overspent") return 100;
+  if (standing === "funded") return 100;
+  if (standing === "overspent" && coveredAmount >= capAmount) return 100;
   return capAmount > 0
     ? Math.min(99, Math.floor((coveredAmount / capAmount) * 100))
     : 0;

@@ -44,7 +44,10 @@ export const GOAL_BAR_COPY = {
   funded: (amount: string) => `${amount} funded`,
   legend:
     "Blue is funded, grey is spent ahead of its funding up to the target, red is spent ahead of its funding past the target, and the empty track is still to fund.",
+  overTarget: (amount: string) => `over target by ${amount}`,
   owed: (amount: string) => `${amount} spent ahead of funding`,
+  owedPastTarget: (amount: string) =>
+    `${amount} more spent ahead of funding past the target`,
   unfunded: (amount: string) => `${amount} still to fund`,
 } as const;
 

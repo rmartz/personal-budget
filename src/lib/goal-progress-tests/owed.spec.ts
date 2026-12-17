@@ -53,14 +53,14 @@ describe("computeGoalProgress — an owed goal", () => {
     expect(progress.standing).toBe("owed");
   });
 
-  it("reads as owed rather than overspent while it owes past its target", () => {
+  it("reads as overspent once past its target, even while spent ahead", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 400,
       owedAmount: 1100,
       purchases: [makePurchase(1500)],
     });
-    expect(progress.standing).toBe("owed");
+    expect(progress.standing).toBe("overspent");
   });
 
   it("measures its progress against what it spent, past its target", () => {

@@ -181,7 +181,7 @@ describe("GoalProgressBar — overspent", () => {
     expect(screen.queryByTestId("bar-overspent")).toBeNull();
   });
 
-  it("explains the two segments on the over-target line", () => {
+  it("explains the bar on the over-target line", () => {
     renderBar(overspent);
     expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
   });
@@ -290,12 +290,15 @@ describe("GoalProgressBar — owed", () => {
     );
   });
 
-  it("reads out everything spent ahead of funding, past the target too", () => {
+  it("reads out each part of the bar past the target, and how far over", () => {
     renderOwed(1500);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      [GOAL_BAR_COPY.funded("$400.00"), GOAL_BAR_COPY.owed("$1,100.00")].join(
-        ", ",
-      ),
+      [
+        GOAL_BAR_COPY.funded("$400.00"),
+        GOAL_BAR_COPY.owed("$600.00"),
+        GOAL_BAR_COPY.owedPastTarget("$500.00"),
+        GOAL_BAR_COPY.overTarget("$500.00"),
+      ].join(", "),
     );
   });
 

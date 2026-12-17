@@ -53,7 +53,7 @@ export function GoalPurchaseSummary({
     { label: COPY.spentLabel, value: progress.spentAmount },
     // A goal spent ahead of its funding has nothing funded to spend; show by
     // how much it is ahead.
-    progress.standing === "owed"
+    progress.owedAmount > 0
       ? { label: COPY.owedLabel, value: progress.owedAmount }
       : {
           label: COPY.fundedLabel,

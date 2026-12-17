@@ -86,11 +86,11 @@ export function SavingsGoalListItemView({
   const progress = computeGoalProgress(goal);
   const { coveredAmount, fundedPercent, standing } = progress;
   const isOverspent = standing === "overspent";
-  const isOwed = standing === "owed";
+  const isOwed = progress.owedAmount > 0;
   const segments = goalBarSegments(progress, goal.targetAmount);
   const valueText = goalBarValueText(
     goalBarParts(progress, goal.targetAmount),
-    progress.owedAmount,
+    progress.overTargetAmount,
   );
   const progressLabel =
     standing === "funded"
@@ -123,20 +123,23 @@ export function SavingsGoalListItemView({
             aria-valuetext={valueText}
             className="min-w-12 max-w-24"
           />
-          {isOwed ? (
+          {isOverspent ? (
+            // Past its target, that is the warning, whatever is still ahead.
+            <InfoTooltip
+              label={
+                isOwed ? GOAL_OWED_COPY.hint : GOAL_OVERSPENT_BAR_COPY.hint
+              }
+              variant="warning"
+              className={cn(PROGRESS_LABEL, WARNING_TEXT)}
+            >
+              <span>{SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel}</span>
+            </InfoTooltip>
+          ) : isOwed ? (
             <InfoTooltip
               label={GOAL_OWED_COPY.hint}
               className={cn(PROGRESS_LABEL, "text-muted-foreground")}
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
-            </InfoTooltip>
-          ) : isOverspent ? (
-            <InfoTooltip
-              label={GOAL_OVERSPENT_BAR_COPY.hint}
-              variant="warning"
-              className={cn(PROGRESS_LABEL, WARNING_TEXT)}
-            >
-              <span>{SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel}</span>
             </InfoTooltip>
           ) : (
             <span className={cn(PROGRESS_LABEL, "text-muted-foreground")}>
