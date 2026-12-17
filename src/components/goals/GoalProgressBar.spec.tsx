@@ -154,18 +154,14 @@ describe("GoalProgressBar — overspent", () => {
     expect(screen.queryByText(GOAL_CARD_COPY.fundedLabel(100))).toBeNull();
   });
 
-  it("still offers closing it", () => {
+  it("does not prompt closing it", () => {
     renderBar(overspent);
-    expect(screen.getByText(GOAL_CARD_COPY.fullySpent)).toBeDefined();
+    expect(screen.queryByText(GOAL_CARD_COPY.fullySpent)).toBeNull();
   });
 
-  it("does not style the close prompt as a success", () => {
+  it("does not show an amount to go", () => {
     renderBar(overspent);
-    expect(
-      screen
-        .getByText(GOAL_CARD_COPY.fullySpent)
-        .classList.contains("text-green-600"),
-    ).toBe(false);
+    expect(screen.queryByText(GOAL_CARD_COPY.toGoLabel("$0.00"))).toBeNull();
   });
 
   it("runs the funded segment to the target, as a share of what was spent", () => {
