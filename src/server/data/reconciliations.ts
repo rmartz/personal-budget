@@ -47,7 +47,11 @@ export async function listOpenMonths(uid: string): Promise<Reconciliation[]> {
   const records = snapshot.val() as Record<string, unknown>;
   return Object.entries(records).flatMap(([key, value]) => {
     const stored = storedReconciliation(key, value);
-    return stored === undefined || stored.closed !== undefined ? [] : [stored];
+    return stored === undefined ||
+      stored.closed !== undefined ||
+      stored.closedUnreadable === true
+      ? []
+      : [stored];
   });
 }
 

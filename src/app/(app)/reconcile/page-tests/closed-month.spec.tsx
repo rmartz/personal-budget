@@ -174,6 +174,33 @@ describe("ReconcilePage — an ended month not closed yet", () => {
   });
 });
 
+describe("ReconcilePage — a closed month the browser thinks is open", () => {
+  it("is read-only all the same", () => {
+    // Still November in nearly every zone, so the page opens on it.
+    vi.setSystemTime(new Date("2026-11-30T12:00:00.000Z"));
+    renderPage();
+    expect(
+      screen.queryByLabelText(
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("ReconcilePage — a closed month whose record can't be read", () => {
+  it("says so, and waits for nothing", () => {
+    storeNovember(
+      makeReconciliation({ closedUnreadable: true, month: "2026-11" }),
+    );
+    showNovember();
+    expect(
+      screen.getByText(
+        RECONCILE_CLOSED_MONTH_VIEW_COPY.unreadable("November 2026"),
+      ),
+    ).toBeDefined();
+  });
+});
+
 describe("ReconcilePage — an ended month with nothing entered", () => {
   it("says it can no longer be changed", () => {
     storeNovember(null);

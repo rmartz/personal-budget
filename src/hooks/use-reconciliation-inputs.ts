@@ -100,6 +100,8 @@ export function useReconciliationInputs(uid: string, month: string) {
   return {
     /** The month as it closed; absent while it is open. */
     closed: storedInputs?.closed,
+    /** The month has closed, but its snapshot can't be read. */
+    closedUnreadable: storedInputs?.closedUnreadable === true,
     error: stored.error,
     /** How each field's latest edit is saving, by field key. */
     fieldSaves: fieldSaves(snapshot, month),

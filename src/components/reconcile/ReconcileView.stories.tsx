@@ -4,6 +4,7 @@ import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof ReconcileView> = {
   title: "Reconcile/ReconcileView",
@@ -159,4 +160,17 @@ export const Loading: Story = {
 
 export const LoadError: Story = {
   args: { ...MissingInputs.args, hasError: true },
+};
+
+export const ClosedMonth: Story = {
+  args: {
+    ...Complete.args,
+    closedMonth: makeClosedMonth(),
+    isMonthOver: true,
+    month: "2026-11",
+  },
+};
+
+export const EndedWithNothingEntered: Story = {
+  args: { ...MissingInputs.args, isMonthOver: true, month: "2026-10" },
 };

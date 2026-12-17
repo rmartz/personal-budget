@@ -10,7 +10,9 @@ export type { DerivedMonth } from "@/server/data/live-month";
  * An open month is worked out live from its inputs and today's setup
  * (`deriveLiveMonth`). A closed one keeps the outcome and posture it closed
  * with, so a later change to the setup never rewrites it, and it has no
- * posture preview. Its holdings and ledger figures are today's.
+ * posture preview. Its holdings and ledger figures are today's. A closed month
+ * whose snapshot can't be read has no posture preview either, but its outcome
+ * can only be worked out live.
  */
 export async function deriveMonth(
   uid: string,
@@ -22,6 +24,7 @@ export async function deriveMonth(
   const live = await deriveLiveMonth(uid, month, bounds);
   const { hasCashAccounts, holdings, inputs, ledgerFigures } = live;
   const closed = inputs?.closed;
+  const isLive = closed === undefined && inputs?.closedUnreadable !== true;
   return closed === undefined
     ? {
         hasCashAccounts,
@@ -30,7 +33,7 @@ export async function deriveMonth(
         ledgerFigures,
         outcome: live.outcome,
         posture: live.posture,
-        ...(live.tradeByPosture !== undefined
+        ...(isLive && live.tradeByPosture !== undefined
           ? { tradeByPosture: live.tradeByPosture }
           : {}),
       }

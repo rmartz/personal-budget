@@ -14,8 +14,8 @@ export {
   todayCalendarDay,
 } from "@/lib/calendar-day";
 export {
-  dateFormatter,
   dateTimeFormatter,
+  localDateFormatter,
   monthYearFormatter,
 } from "@/lib/dates/formatters";
 export {

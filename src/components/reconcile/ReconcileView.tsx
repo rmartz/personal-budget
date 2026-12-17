@@ -36,6 +36,8 @@ export interface ReconcileViewProps {
   cards: CreditCard[];
   /** The month as it closed, shown read-only in place of the inputs. */
   closedMonth?: ClosedMonth;
+  /** The month has closed, but its snapshot can't be read. */
+  closedUnreadable?: boolean;
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** How each input's latest edit is saving, by field key. */
@@ -48,8 +50,8 @@ export interface ReconcileViewProps {
   /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
   isLoading?: boolean;
   /**
-   * The month has ended in every timezone, so it is read-only: as it closed,
-   * or with nothing entered if `closedMonth` is absent.
+   * The month has ended or closed, so it is read-only: as it closed, or with
+   * nothing entered if `closedMonth` is absent.
    */
   isMonthOver?: boolean;
   /** `YYYY-MM` */
@@ -89,6 +91,7 @@ export function ReconcileView({
   cardBalances,
   cards,
   closedMonth,
+  closedUnreadable = false,
   expenseAmounts,
   expenses,
   fieldSaves,
@@ -156,7 +159,11 @@ export function ReconcileView({
       )}
 
       {!isLoading && !hasError && isMonthOver && (
-        <ReconcileClosedMonthView closed={closedMonth} month={month} />
+        <ReconcileClosedMonthView
+          closed={closedMonth}
+          isUnreadable={closedUnreadable}
+          month={month}
+        />
       )}
 
       {!isLoading && !hasError && !isMonthOver && (

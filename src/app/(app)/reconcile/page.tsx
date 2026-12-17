@@ -39,13 +39,13 @@ export default function ReconcilePage() {
   const reconciliation = useReconciliation(uid, month, entries);
   const { expenses } = reconciliation;
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
+  const hasClosed = inputs.closed !== undefined || inputs.closedUnreadable;
   // An ended month with inputs waits for its `closed` snapshot, unless the
   // server says it is still open.
-  const awaitsClose =
-    hasEnded && inputs.hasRecord && inputs.closed === undefined;
+  const awaitsClose = hasEnded && inputs.hasRecord && !hasClosed;
   const closing = useCloseEndedMonths(uid, awaitsClose ? month : undefined);
-  const isMonthOver = hasEnded && !closing.stillOpen;
   const isClosing = awaitsClose && !closing.stillOpen;
+  const isMonthOver = hasClosed || (hasEnded && !closing.stillOpen);
 
   if (authLoading || !user) return null;
 
@@ -58,6 +58,7 @@ export default function ReconcilePage() {
         cardBalances={shown.cardBalances}
         cards={reconciliation.cards}
         closedMonth={inputs.closed}
+        closedUnreadable={inputs.closedUnreadable}
         expenseAmounts={withFixedAmounts(shown.expenseAmounts, expenses)}
         expenses={expenses}
         fieldSaves={inputs.fieldSaves}

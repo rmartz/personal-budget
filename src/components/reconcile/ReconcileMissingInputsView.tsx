@@ -1,6 +1,9 @@
 "use client";
 
-import { RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import {
+  RECONCILE_CLOSED_MISSING_INPUTS_COPY,
+  RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY,
+} from "@/components/reconcile/ReconcileMissingInputsView.copy";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -13,6 +16,8 @@ export interface ReconcileMissingInputsViewProps {
   holdings: Pick<InvestmentAccount, "id" | "name">[];
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded?: boolean;
+  /** The month closed without a result, so nothing can be entered now. */
+  isClosed?: boolean;
   missingCardIds: string[];
   missingHoldingIds: string[];
 }
@@ -23,6 +28,7 @@ export function ReconcileMissingInputsView({
   completeness,
   holdings,
   holdingsNeeded = false,
+  isClosed = false,
   missingCardIds,
   missingHoldingIds,
 }: ReconcileMissingInputsViewProps) {
@@ -38,17 +44,19 @@ export function ReconcileMissingInputsView({
     missingCards.length > 0 ||
     missingHoldings.length > 0;
 
+  const text = isClosed ? RECONCILE_CLOSED_MISSING_INPUTS_COPY : COPY;
+
   return (
     <section role="status" className="space-y-3 text-sm">
-      <h2 className="text-lg font-semibold">{COPY.heading}</h2>
+      <h2 className="text-lg font-semibold">{text.heading}</h2>
       {accounts.length === 0 && (
-        <p className="text-muted-foreground">{COPY.noAccounts}</p>
+        <p className="text-muted-foreground">{text.noAccounts}</p>
       )}
       {accounts.length > 0 && hasMissingValues && (
-        <p className="text-muted-foreground">{COPY.body}</p>
+        <p className="text-muted-foreground">{text.body}</p>
       )}
       {holdingsNeeded && (
-        <p className="text-muted-foreground">{COPY.noHoldings}</p>
+        <p className="text-muted-foreground">{text.noHoldings}</p>
       )}
       {missingAccounts.length > 0 && (
         <div>

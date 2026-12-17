@@ -102,4 +102,32 @@ describe("closeEndedMonths", () => {
     await closeEndedMonths("uid-1", new Date("2026-12-01T11:59:00.000Z"));
     expect(writeClosedMonth).not.toHaveBeenCalled();
   });
+
+  describe("when one month can't close", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      vi.mocked(listOpenMonths).mockResolvedValue([
+        makeReconciliation({ month: "2026-10" }),
+        makeReconciliation({ month: "2026-11" }),
+      ]);
+      vi.mocked(writeClosedMonth).mockImplementation((_uid, month) =>
+        month === "2026-10"
+          ? Promise.reject(new Error("write refused"))
+          : Promise.resolve(),
+      );
+    });
+
+    it("doesn't fail the read it runs before", async () => {
+      await expect(closeEndedMonths("uid-1", NOW)).resolves.toBeUndefined();
+    });
+
+    it("still closes the others", async () => {
+      await closeEndedMonths("uid-1", NOW);
+      expect(writeClosedMonth).toHaveBeenCalledWith(
+        "uid-1",
+        "2026-11",
+        expect.anything(),
+      );
+    });
+  });
 });

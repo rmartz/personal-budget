@@ -39,6 +39,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 }));
 
 vi.mock("@/services/reconciliations", () => ({
+  getReconciliation: vi.fn(() => Promise.resolve(null)),
   patchReconciliation: vi.fn(),
 }));
 

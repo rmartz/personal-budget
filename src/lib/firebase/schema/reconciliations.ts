@@ -55,6 +55,11 @@ export interface Reconciliation {
   /** The month as it closed; absent while it is still open. */
   closed?: ClosedMonth;
   /**
+   * The month has closed, but its snapshot can't be read (a shape this code
+   * doesn't know). It stays closed and its inputs stay readable.
+   */
+  closedUnreadable?: true;
+  /**
    * Entered expense amounts, keyed by `ReconciliationExpense` id. A fixed
    * expense's amount comes from the expense and is never stored here.
    */
@@ -65,6 +70,23 @@ export interface Reconciliation {
   month: string;
   /** When an input was last written; absent on a record that predates it. */
   updatedAt?: Date;
+}
+
+// A snapshot that fails to read never hides the month's inputs, and the month
+// still reads as closed, so it is never closed over or edited again.
+function closedFields(
+  month: string,
+  data: unknown,
+): Pick<Reconciliation, "closed" | "closedUnreadable"> {
+  if (data === undefined) return {};
+  try {
+    return { closed: firebaseToClosedMonth(data) };
+  } catch (error) {
+    console.warn(
+      `Can't read the closed snapshot of "${month}": ${String(error)}`,
+    );
+    return { closedUnreadable: true };
+  }
 }
 
 export function firebaseToReconciliation(
@@ -78,9 +100,7 @@ export function firebaseToReconciliation(
       ? { alreadyInvestedThisMonth: parsed.alreadyInvestedThisMonth }
       : {}),
     cardBalances: parsed.cardBalances ?? {},
-    ...(parsed.closed !== undefined
-      ? { closed: firebaseToClosedMonth(parsed.closed) }
-      : {}),
+    ...closedFields(month, parsed.closed),
     expenseAmounts: parsed.expenseAmounts ?? {},
     holdingBalances: parsed.holdingBalances ?? {},
     month,

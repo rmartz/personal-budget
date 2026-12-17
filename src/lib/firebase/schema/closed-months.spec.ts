@@ -6,9 +6,23 @@ import {
 } from "@/lib/firebase/schema/closed-months";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
-// RTDB drops what is undefined and every empty list, as a JSON trip does.
+// RTDB stores no undefined value and drops every empty list or object.
+function withoutEmpty(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map(withoutEmpty).filter((v) => v !== undefined);
+    return items.length === 0 ? undefined : items;
+  }
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value)
+      .map(([key, v]) => [key, withoutEmpty(v)] as const)
+      .filter(([, v]) => v !== undefined);
+    return entries.length === 0 ? undefined : Object.fromEntries(entries);
+  }
+  return value;
+}
+
 function throughRtdb(value: unknown): unknown {
-  return JSON.parse(JSON.stringify(value)) as unknown;
+  return withoutEmpty(JSON.parse(JSON.stringify(value)));
 }
 
 describe("closedMonthToFirebase", () => {

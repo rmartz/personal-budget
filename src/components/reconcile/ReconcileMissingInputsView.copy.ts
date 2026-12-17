@@ -8,3 +8,12 @@ export const RECONCILE_MISSING_INPUTS_VIEW_COPY = {
   noHoldings:
     "Your ledgers hold investment money. Add your holdings on the Investments page to include them.",
 } as const;
+
+/** The same panel for a month that closed without a result: nothing to do now. */
+export const RECONCILE_CLOSED_MISSING_INPUTS_COPY = {
+  body: "These values weren't entered before the month ended.",
+  heading: "Closed without a result",
+  noAccounts: "There was no cash account when this month ended.",
+  noHoldings:
+    "Your ledgers held investment money, but no holdings were set up when this month ended.",
+} as const;

@@ -96,4 +96,10 @@ describe("deriveMonth", () => {
       expect(derived.tradeByPosture).toBeUndefined();
     });
   });
+
+  it("has no posture preview for a closed month it can't read", async () => {
+    liveWith(makeReconciliation({ closedUnreadable: true, month: "2026-11" }));
+    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+    expect(derived.tradeByPosture).toBeUndefined();
+  });
 });

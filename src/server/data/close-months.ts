@@ -1,4 +1,5 @@
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { buildClosedMonth } from "@/lib/reconciliation/closed-month";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { storedEntries } from "@/lib/reconciliation/stored-entries";
@@ -18,27 +19,39 @@ import {
  */
 export async function closeEndedMonths(uid: string, now: Date): Promise<void> {
   const open = await listOpenMonths(uid);
-  await Promise.all(
+  // One month that can't close must not fail the read it runs before.
+  const closes = await Promise.allSettled(
     open
       .filter(({ month }) => hasIsoMonthEndedEverywhere(month, now))
-      .map(async (stored) => {
-        const bounds = monthBounds(stored.month);
-        if (!bounds) return;
-        const live = await deriveLiveMonth(uid, stored.month, bounds);
-        await writeClosedMonth(
-          uid,
-          stored.month,
-          buildClosedMonth(
-            {
-              ...live.setup,
-              entries: storedEntries(stored),
-              holdings: live.holdings,
-              outcome: live.outcome,
-              posture: live.posture,
-            },
-            now,
-          ),
-        );
-      }),
+      .map((stored) => closeMonth(uid, stored, now)),
+  );
+  for (const close of closes) {
+    if (close.status === "rejected") {
+      console.error(`Couldn't close a month: ${String(close.reason)}`);
+    }
+  }
+}
+
+async function closeMonth(
+  uid: string,
+  stored: Reconciliation,
+  now: Date,
+): Promise<void> {
+  const bounds = monthBounds(stored.month);
+  if (!bounds) return;
+  const live = await deriveLiveMonth(uid, stored.month, bounds);
+  await writeClosedMonth(
+    uid,
+    stored.month,
+    buildClosedMonth(
+      {
+        ...live.setup,
+        entries: storedEntries(stored),
+        holdings: live.holdings,
+        outcome: live.outcome,
+        posture: live.posture,
+      },
+      now,
+    ),
   );
 }
