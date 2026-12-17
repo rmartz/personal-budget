@@ -16,7 +16,9 @@ export interface TransactionDelete {
 
 /**
  * The goal whose reopening would cancel the purchase `transactionId`
- * records (`purchaseCancelledOnReopen`), if the app can read it.
+ * records (`purchaseCancelledOnReopen`), if the app can read it. A
+ * single-purchase goal closes on its purchase and only while open, so a
+ * closed one closed on that purchase (`purchaseClosingDay`).
  */
 function goalCancelledWith(
   goals: StoredGoalsByLedger[string],
