@@ -7,7 +7,10 @@ import {
   recordConcert,
   reopenConcert,
 } from "@/lib/goal-reopen-tests/fixtures";
-import { deleteTransactionCancellingPurchase } from "@/lib/transaction-delete";
+import {
+  type ClosedGoalPurchaseDelete,
+  deleteTransactionCancellingPurchase,
+} from "@/lib/transaction-delete";
 import type { StoredUserData } from "@/lib/user-data";
 
 /** Two deposits; a single-purchase goal ahead of a multi-purchase one. */
@@ -33,11 +36,16 @@ const BOUGHT = recordConcert(
   "2026-02-21",
 );
 
-function deleting(data: StoredUserData, transactionId: string) {
+function deleting(
+  data: StoredUserData,
+  transactionId: string,
+  closedGoal?: ClosedGoalPurchaseDelete,
+) {
   return deleteTransactionCancellingPurchase(data, {
     ledgerId: "fun",
     transactionId,
     deletedOn: "2026-04-01",
+    closedGoal,
   });
 }
 
@@ -89,6 +97,43 @@ describe("deleteTransactionCancellingPurchase — a single-purchase goal's expen
       deleting(deleted, "tx-buy").budgetLedgerSavingsGoals?.["fun"]?.["concert"]
         ?.closedAt,
     ).toBe(concert.closedAt);
+  });
+});
+
+describe("deleteTransactionCancellingPurchase — deleting the goal too", () => {
+  const concertOf = (data: StoredUserData) =>
+    data.budgetLedgerSavingsGoals?.["fun"]?.["concert"];
+
+  it("deletes the goal on the day of the delete", () => {
+    expect(
+      concertOf(deleting(BOUGHT, "tx-buy", "delete-goal"))?.deletedAt,
+    ).toBe("2026-04-01");
+  });
+
+  it("keeps the day the goal closed", () => {
+    expect(concertOf(deleting(BOUGHT, "tx-buy", "delete-goal"))?.closedAt).toBe(
+      concertOf(BOUGHT)?.closedAt,
+    );
+  });
+
+  it("removes the goal's purchase", () => {
+    expect(
+      concertOf(deleting(BOUGHT, "tx-buy", "delete-goal"))?.purchases,
+    ).toEqual({});
+  });
+
+  it("gives the goal's funding back", () => {
+    expect(
+      fundingOf(deleting(BOUGHT, "tx-buy", "delete-goal")).funded["concert"],
+    ).toBe(0);
+  });
+
+  it("removes the expense", () => {
+    expect(
+      deleting(BOUGHT, "tx-buy", "delete-goal").budgetLedgerTransactions?.[
+        "fun"
+      ]?.["tx-buy"],
+    ).toBeUndefined();
   });
 });
 
@@ -153,5 +198,31 @@ describe("deleteTransactionCancellingPurchase — other transactions", () => {
         deleting(TRIP_BOUGHT, "tx-feb").budgetLedgerTransactions?.["fun"] ?? {},
       ),
     ).toEqual(["tx-flight"]);
+  });
+
+  it("keeps a multi-purchase goal closed when asked to", () => {
+    expect(
+      deleting(TRIP_BOUGHT, "tx-flight", "keep-closed")
+        .budgetLedgerSavingsGoals?.["fun"]?.["trip"]?.closedAt,
+    ).toBe("2026-03-05");
+  });
+
+  it("reopens a multi-purchase goal from the day of the delete", () => {
+    const trip = deleting(TRIP_BOUGHT, "tx-flight", "reopen")
+      .budgetLedgerSavingsGoals?.["fun"]?.["trip"];
+    expect([trip?.closedAt, trip?.closedPeriods]).toEqual([
+      undefined,
+      { "2026-03-05": { closedAt: "2026-03-05", reopenedAt: "2026-04-01" } },
+    ]);
+  });
+
+  it("removes the purchase of a multi-purchase goal it reopens", () => {
+    expect(
+      Object.keys(
+        deleting(TRIP_BOUGHT, "tx-flight", "reopen").budgetLedgerSavingsGoals?.[
+          "fun"
+        ]?.["trip"]?.purchases ?? {},
+      ),
+    ).toEqual(["hotel"]);
   });
 });
