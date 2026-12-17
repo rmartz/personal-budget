@@ -87,7 +87,7 @@ export async function updateSavingsGoal(
 /**
  * Swaps two goals' priorities in one transaction, from today on (see
  * `changeLedgerGoals`), so a reorder never half-saves. Refused, writing
- * nothing, when either goal is missing or deleted.
+ * nothing, when either goal is missing, closed or deleted.
  */
 export async function swapSavingsGoalPriorities(
   uid: string,
@@ -97,8 +97,9 @@ export async function swapSavingsGoalPriorities(
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, ledgerId, (goals) => {
     // A goal closed meanwhile no longer holds a priority among the open ones.
-    const goal = goals.filter(isGoalOpen).find((g) => g.id === goalId);
-    const other = goals.filter(isGoalOpen).find((g) => g.id === otherId);
+    const open = goals.filter(isGoalOpen);
+    const goal = open.find((g) => g.id === goalId);
+    const other = open.find((g) => g.id === otherId);
     if (goal === undefined || other === undefined) return undefined;
     return goals.map((g) =>
       g.id === goalId

@@ -29,7 +29,7 @@ export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
 
   /**
    * Swaps two goals' priorities in one write (`swapSavingsGoalPriorities`):
-   * refused if either was deleted or moved meanwhile.
+   * refused if either was closed, deleted or moved meanwhile.
    */
   const reorderGoal = async (
     goalId: string,
