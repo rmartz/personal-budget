@@ -20,6 +20,13 @@ import { Button } from "@/components/ui/button";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 
+/**
+ * How far a focused control in a scrolling cell must stay from the goals
+ * table's right edge to clear the pinned actions column: about that column's
+ * width (88-96px) plus its shadow.
+ */
+const PINNED_ACTIONS_CLEARANCE_PX = 104;
+
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -79,18 +86,21 @@ export function SavingsGoalListItemView({
       </td>
       <td className="px-3 py-3 @xl:px-4 font-medium">{goal.name}</td>
       <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
-        {/* A focused cash cap warning could sit under the pinned actions
-            column, which focus alone doesn't scroll clear of. Scroll it into
-            view with a margin about that column's width (#826). The margin
-            sits on the warning, not the scroller, so focusing a pinned
-            control doesn't scroll the table. */}
+        {/* A focused cash cap warning can sit under the pinned actions
+            column, which focus alone doesn't scroll clear of (#826). Scroll
+            the goals table sideways until it clears that column. Only the
+            table moves: scrollIntoView would also scroll the page, as when
+            the window regains focus. */}
         <span
-          className="inline-flex items-center justify-end gap-1 [&_button]:scroll-mr-26"
+          className="inline-flex items-center justify-end gap-1"
           onFocus={(event) => {
-            event.target.scrollIntoView({
-              block: "nearest",
-              inline: "nearest",
-            });
+            const scroller = event.target.closest("[data-goals-scroller]");
+            if (scroller === null) return;
+            const hidden =
+              event.target.getBoundingClientRect().right +
+              PINNED_ACTIONS_CLEARANCE_PX -
+              scroller.getBoundingClientRect().right;
+            if (hidden > 0) scroller.scrollLeft += hidden;
           }}
         >
           {isTargetAboveCashCap(goal.targetAmount, cashCap) && (

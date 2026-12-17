@@ -43,7 +43,7 @@ export function SavingsGoalListView({
         // container, so the # column follows the card's width, not the
         // viewport's.
         <Card className="@container overflow-hidden">
-          <div className="relative overflow-x-auto">
+          <div className="relative overflow-x-auto" data-goals-scroller>
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">

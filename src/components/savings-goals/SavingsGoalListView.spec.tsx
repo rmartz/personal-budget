@@ -208,19 +208,22 @@ describe("SavingsGoalListView — pinned actions column", () => {
     );
   }
 
-  it("scrolls a focused cash cap warning clear of the pinned column", () => {
-    const scrollIntoView = vi
-      .spyOn(HTMLElement.prototype, "scrollIntoView")
-      .mockImplementation(vi.fn());
+  it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
     renderGoalAboveCashCap();
     const warning = screen
       .getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00"))
       .closest("button");
-    if (warning === null) throw new Error("Expected a warning button");
+    const scroller = warning?.closest<HTMLElement>("[data-goals-scroller]");
+    if (!warning || !scroller) throw new Error("Expected a warning button");
+    vi.spyOn(warning, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 230, width: 20 }),
+    );
+    vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, width: 300 }),
+    );
     fireEvent.focus(warning);
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      inline: "nearest",
-    });
+    // The warning's right edge (250) plus the 104px clearance passes the
+    // table's right edge (300) by 54px.
+    expect(scroller.scrollLeft).toBe(54);
   });
 });

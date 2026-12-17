@@ -40,7 +40,7 @@ function renderMenu(
 }
 
 describe("SavingsGoalActionsMenu", () => {
-  it("does not reorder the top goal when its disabled move up is chosen", () => {
+  it("never moves the top goal up", () => {
     const onReorder = renderMenu(undefined, "goal-3");
     fireEvent.click(
       screen.getByRole("menuitem", {
@@ -50,7 +50,7 @@ describe("SavingsGoalActionsMenu", () => {
     expect(onReorder).not.toHaveBeenCalled();
   });
 
-  it("does not reorder the bottom goal when its disabled move down is chosen", () => {
+  it("never moves the bottom goal down", () => {
     const onReorder = renderMenu("goal-1", undefined);
     fireEvent.click(
       screen.getByRole("menuitem", {
