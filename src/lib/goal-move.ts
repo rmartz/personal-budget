@@ -65,8 +65,8 @@ function openGoals(
 
 /**
  * The priority that puts a new open goal after a ledger's open goals, as
- * stored: one past the lowest open priority, even if earlier deletes left
- * gaps, so it never shares a priority with one of them.
+ * stored: one past the largest open priority number, even if earlier deletes
+ * left gaps, so it never shares a priority with one of them.
  */
 export function nextOpenPriority(
   goals: Record<string, FirebaseBudgetLedgerSavingsGoal>,

@@ -157,7 +157,10 @@ describe("createSavingsGoal", () => {
 
   it("throws when the save is not committed", async () => {
     vi.mocked(push).mockReturnValue({ key: "goal-new" } as never);
-    vi.mocked(runTransaction).mockResolvedValue({ committed: false } as never);
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(stored);
+      return Promise.resolve({ committed: false } as never);
+    });
     await expect(createSavingsGoal("uid-1", "ledger-1", input)).rejects.toThrow(
       "Failed to save savings goal",
     );

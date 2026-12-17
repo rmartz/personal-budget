@@ -66,7 +66,7 @@ describe("nextOpenPriority", () => {
     expect(nextOpenPriority(goals)).toBe(3);
   });
 
-  it("goes past the lowest open goal when earlier deletes left gaps", () => {
+  it("goes past the largest open priority when earlier deletes left gaps", () => {
     const goals = {
       a: makeStoredGoal({ priority: 1 }),
       b: makeStoredGoal({ priority: 3 }),
