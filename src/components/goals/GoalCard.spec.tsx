@@ -279,3 +279,50 @@ describe("GoalCard — a target above the ledger's cash cap", () => {
     ).toBeNull();
   });
 });
+
+describe("GoalCard — owed", () => {
+  const purchase = {
+    amount: 5000,
+    date: "2026-03-09",
+    id: "p1",
+    transactionId: "t1",
+  };
+
+  it("says an open goal is owed in its status", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({ kind: "multi", purchases: [purchase] })}
+        ledgerName="Primary"
+      />,
+    );
+    expect(screen.getByText(GOALS_LIST_COPY.etaOwed)).toBeDefined();
+  });
+
+  it("says what a closed goal still has to repay", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({ closedAt: "2026-03-09", purchases: [purchase] })}
+        ledgerName="Primary"
+      />,
+    );
+    expect(
+      screen.getByText(GOAL_CARD_COPY.closedOwedLabel("$4,000.00")),
+    ).toBeDefined();
+  });
+
+  it("says nothing about repaying a closed goal that owes nothing", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({
+          closedAt: "2026-03-09",
+          fundedAmount: 5000,
+          purchases: [purchase],
+        })}
+        ledgerName="Primary"
+      />,
+    );
+    expect(
+      screen.queryByText(GOAL_CARD_COPY.closedOwedLabel("$0.00")),
+    ).toBeNull();
+  });
+});

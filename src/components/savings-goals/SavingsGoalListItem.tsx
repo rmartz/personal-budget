@@ -4,7 +4,10 @@ import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
+import {
+  GOAL_OVERSPENT_BAR_COPY,
+  GOAL_OWED_COPY,
+} from "@/components/goals/copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import {
@@ -85,7 +88,15 @@ export function SavingsGoalListItemView({
   const progress = computeGoalProgress(goal);
   const { coveredAmount, fundedPercent, standing } = progress;
   const isOverspent = standing === "overspent";
+  const isOwed = standing === "owed";
   const segments = goalBarSegments(progress, goal.targetAmount);
+  const valueText = isOwed
+    ? GOAL_OWED_COPY.valueText(currencyFormatter.format(progress.owedAmount))
+    : isOverspent
+      ? GOAL_OVERSPENT_BAR_COPY.valueText(
+          currencyFormatter.format(progress.overTargetAmount),
+        )
+      : undefined;
   const progressLabel =
     standing === "funded"
       ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
@@ -113,16 +124,17 @@ export function SavingsGoalListItemView({
           <Bar
             value={segments.funded}
             overspent={segments.overspent}
-            aria-valuetext={
-              isOverspent
-                ? GOAL_OVERSPENT_BAR_COPY.valueText(
-                    currencyFormatter.format(progress.overTargetAmount),
-                  )
-                : undefined
-            }
+            aria-valuetext={valueText}
             className="min-w-12 max-w-24"
           />
-          {isOverspent ? (
+          {isOwed ? (
+            <InfoTooltip
+              label={GOAL_OWED_COPY.hint}
+              className={cn(PROGRESS_LABEL, OVERSPENT_TEXT)}
+            >
+              <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
+            </InfoTooltip>
+          ) : isOverspent ? (
             <InfoTooltip
               label={GOAL_OVERSPENT_BAR_COPY.hint}
               variant="warning"

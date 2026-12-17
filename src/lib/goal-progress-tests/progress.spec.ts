@@ -43,14 +43,14 @@ describe("computeGoalProgress", () => {
     expect(progress.leftToFund).toBe(1800);
   });
 
-  it("counts a purchase beyond the funding towards the target", () => {
+  it("still has to fund what a purchase beyond the funding owes", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 200,
       purchases: [makePurchase(900)],
     });
 
-    expect(progress.leftToFund).toBe(2100);
+    expect(progress.leftToFund).toBe(2800);
   });
 
   it("has nothing still funded when more was spent than funded", () => {
@@ -85,14 +85,14 @@ describe("computeGoalProgress standing", () => {
     expect(progress.standing).toBe("funded");
   });
 
-  it("is funded once purchases alone reach the target", () => {
+  it("is owed while purchases reach the target ahead of the funding", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 0,
       purchases: [makePurchase(1000)],
     });
 
-    expect(progress.standing).toBe("funded");
+    expect(progress.standing).toBe("owed");
   });
 
   it("is funded, not overspent, when funding alone passes the target", () => {

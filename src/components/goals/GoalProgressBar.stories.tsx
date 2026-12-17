@@ -50,3 +50,23 @@ export const SlightlyOverspent: Story = { args: barArgs(3150, 3150, 3000) };
 export const TargetAboveCashCap: Story = {
   args: { ...barArgs(800, 0, 1200), cashCap: 500 },
 };
+
+function owedArgs(
+  fundedAmount: number,
+  spentAmount: number,
+  targetAmount: number,
+) {
+  const purchases = [
+    { amount: spentAmount, date: "2026-03-09", id: "p1", transactionId: "t1" },
+  ];
+  return {
+    progress: computeGoalProgress({ fundedAmount, purchases, targetAmount }),
+    targetAmount,
+  };
+}
+
+/** Bought ahead of its funding: later deposits repay it at its priority. */
+export const Owed: Story = { args: owedArgs(400, 1000, 1000) };
+
+/** Owed past its target: the bar spans what was spent. */
+export const OwedOverTarget: Story = { args: owedArgs(1500, 2000, 1000) };

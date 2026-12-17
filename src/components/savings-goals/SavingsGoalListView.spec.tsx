@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import {
+  SAVINGS_GOAL_LIST_COPY,
+  SAVINGS_GOAL_LIST_ITEM_COPY,
+} from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -220,8 +223,15 @@ describe("SavingsGoalListView — purchases", () => {
     expect(screen.getByText("$900.00")).toBeDefined();
   });
 
-  it("shows spending beyond the funding as funded", () => {
+  it("shows only what is funded when more was spent", () => {
     renderGoal(400, 640);
-    expect(screen.getByText("$640.00")).toBeDefined();
+    expect(screen.getByText("$400.00")).toBeDefined();
+  });
+
+  it("labels a goal owed for spending beyond its funding", () => {
+    renderGoal(400, 640);
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel),
+    ).toBeDefined();
   });
 });

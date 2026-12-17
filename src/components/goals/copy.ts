@@ -7,6 +7,7 @@ export const GOALS_LIST_COPY = {
   errorMessage: "Failed to load goals. Please try again later.",
   etaFunded: "Funded",
   etaOverspent: "Overspent",
+  etaOwed: "Owed",
   etaPlaceholder: "—",
   fullyFundedCount: (count: number) => `${String(count)} fully funded`,
   goalCount: (count: number) =>
@@ -22,6 +23,7 @@ export const GOALS_LIST_COPY = {
 
 export const GOAL_CARD_COPY = {
   closedLabel: (day: string) => `Closed ${day}`,
+  closedOwedLabel: (owed: string) => `${owed} to repay`,
   closedSpentLabel: (spent: string, target: string) =>
     `${spent} spent of ${target} target`,
   eyebrowSeparator: "·",
@@ -34,6 +36,12 @@ export const GOAL_CARD_COPY = {
   spentLabel: (spent: string, stillFunded: string) =>
     `${spent} spent · ${stillFunded} currently funded`,
   toGoLabel: (amount: string) => `${amount} to go`,
+  toRepayLabel: (amount: string) => `${amount} to repay`,
+} as const;
+
+export const GOAL_OWED_COPY = {
+  hint: "Bought ahead of its funding. Later deposits repay it at this goal's own priority, even once it is closed, and the bar fills as they do.",
+  valueText: (amount: string) => `${amount} still to repay`,
 } as const;
 
 export const GOAL_OVERSPENT_BAR_COPY = {

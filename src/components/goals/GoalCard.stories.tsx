@@ -119,3 +119,37 @@ export const Closed: Story = {
     ledgerName: "Emergency Fund",
   },
 };
+
+/** Bought before it was fully funded: repaid at its own priority. */
+export const Owed: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Flights to Lisbon",
+      kind: "multi" as const,
+      targetAmount: 1200,
+      fundedAmount: 450,
+      purchases: [
+        { id: "p1", amount: 1200, date: "2026-11-24", transactionId: "t1" },
+      ],
+    },
+    ledgerName: "Travel",
+  },
+};
+
+/** Closed while still owed: it keeps being repaid. */
+export const ClosedOwed: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Flights to Lisbon",
+      targetAmount: 1200,
+      fundedAmount: 450,
+      closedAt: "2026-11-24",
+      purchases: [
+        { id: "p1", amount: 1200, date: "2026-11-24", transactionId: "t1" },
+      ],
+    },
+    ledgerName: "Travel",
+  },
+};

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   GOAL_CARD_COPY,
   GOAL_OVERSPENT_BAR_COPY,
+  GOAL_OWED_COPY,
 } from "@/components/goals/copy";
 import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import { computeGoalProgress } from "@/lib/goal-progress";
@@ -174,7 +175,7 @@ describe("GoalProgressBar — overspent", () => {
   it("shows the spending past the target as a second segment", () => {
     renderBar(overspent);
     expect(screen.getByTestId("bar-overspent").style.width).toBe(
-      `${String(100 - (3000 / 7228.96) * 100)}%`,
+      `${String(((7228.96 - 3000) / 7228.96) * 100)}%`,
     );
   });
 
@@ -215,5 +216,64 @@ describe("GoalProgressBar — cash cap warning", () => {
   it("does not warn when the ledger has no cash cap", () => {
     renderBar({ fundedAmount: 0, spentAmount: 0, targetAmount: 1200 });
     expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("GoalProgressBar — owed", () => {
+  // Bought for $1,000 in the ledger with $400 funded so far.
+  function renderOwed(spentAmount = 1000) {
+    render(
+      <GoalProgressBar
+        progress={computeGoalProgress({
+          fundedAmount: 400,
+          purchases: [
+            {
+              amount: spentAmount,
+              date: "2026-03-09",
+              id: "p1",
+              transactionId: "t1",
+            },
+          ],
+          targetAmount: 1000,
+        })}
+        targetAmount={1000}
+      />,
+    );
+  }
+
+  it("says how much is still to repay", () => {
+    renderOwed();
+    expect(
+      screen.getByText(GOAL_CARD_COPY.toRepayLabel("$600.00")),
+    ).toBeDefined();
+  });
+
+  it("explains how an owed goal is repaid", () => {
+    renderOwed();
+    expect(screen.getByText(GOAL_OWED_COPY.hint)).toBeDefined();
+  });
+
+  it("shows only what is funded as its amount", () => {
+    renderOwed();
+    expect(screen.getByText("$400.00")).toBeDefined();
+  });
+
+  it("does not say it is all spent", () => {
+    renderOwed();
+    expect(screen.queryByText(GOAL_CARD_COPY.fullySpent)).toBeNull();
+  });
+
+  it("still says how far it is over target once it is", () => {
+    renderOwed(1500);
+    expect(
+      screen.getByText(GOAL_CARD_COPY.overTargetLabel("$500.00")),
+    ).toBeDefined();
+  });
+
+  it("reads out what is still to repay", () => {
+    renderOwed();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      GOAL_OWED_COPY.valueText("$600.00"),
+    );
   });
 });

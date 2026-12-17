@@ -125,3 +125,18 @@ export const TargetAboveCashCap: Story = {
     deleteDialogOpen: false,
   },
 };
+
+/** Bought ahead of its funding: labelled owed until repaid. */
+export const Owed: Story = {
+  args: {
+    goal: {
+      ...goal,
+      kind: "multi" as const,
+      fundedAmount: 4000,
+      purchases: [
+        { id: "p1", amount: 10000, date: "2026-03-09", transactionId: "t1" },
+      ],
+    },
+    deleteDialogOpen: false,
+  },
+};

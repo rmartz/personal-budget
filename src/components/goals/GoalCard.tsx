@@ -18,6 +18,7 @@ const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
   funded: GOALS_LIST_COPY.etaFunded,
   funding: GOALS_LIST_COPY.etaPlaceholder,
   overspent: GOALS_LIST_COPY.etaOverspent,
+  owed: GOALS_LIST_COPY.etaOwed,
 };
 
 export interface GoalCardProps {
@@ -47,7 +48,8 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
             <span
               className={cn(
                 "shrink-0 text-xs",
-                progress.standing === "overspent"
+                progress.standing === "overspent" ||
+                  progress.standing === "owed"
                   ? "font-medium text-amber-700 dark:text-amber-400"
                   : "text-muted-foreground",
               )}
@@ -70,6 +72,16 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
             {GOAL_CARD_COPY.closedSpentLabel(
               currencyFormatter.format(progress.spentAmount),
               currencyFormatter.format(goal.targetAmount),
+            )}
+            {progress.owedAmount > 0 && (
+              <>
+                {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
+                <span className="font-medium text-amber-700 dark:text-amber-400">
+                  {GOAL_CARD_COPY.closedOwedLabel(
+                    currencyFormatter.format(progress.owedAmount),
+                  )}
+                </span>
+              </>
             )}
           </p>
         )}

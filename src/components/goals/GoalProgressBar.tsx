@@ -3,6 +3,7 @@
 import {
   GOAL_CARD_COPY,
   GOAL_OVERSPENT_BAR_COPY,
+  GOAL_OWED_COPY,
 } from "@/components/goals/copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
@@ -37,12 +38,20 @@ export function GoalProgressBar({
     isFullySpent,
     leftToFund,
     overTargetAmount,
+    owedAmount,
     spentAmount,
     standing,
   } = progress;
-  const isOverspent = standing === "overspent";
+  const isOwed = standing === "owed";
+  const isPastTarget = overTargetAmount > 0;
   const segments = goalBarSegments(progress, targetAmount);
   const overTarget = currencyFormatter.format(overTargetAmount);
+  const owed = currencyFormatter.format(owedAmount);
+  const valueText = isOwed
+    ? GOAL_OWED_COPY.valueText(owed)
+    : isPastTarget
+      ? GOAL_OVERSPENT_BAR_COPY.valueText(overTarget)
+      : undefined;
 
   return (
     <div className="flex flex-col gap-2">
@@ -61,16 +70,12 @@ export function GoalProgressBar({
       <Bar
         value={segments.funded}
         overspent={segments.overspent}
-        aria-valuetext={
-          isOverspent
-            ? GOAL_OVERSPENT_BAR_COPY.valueText(overTarget)
-            : undefined
-        }
+        aria-valuetext={valueText}
         className="w-full"
       />
 
       <div className="flex items-center justify-between gap-2 text-sm">
-        {isOverspent ? (
+        {isPastTarget ? (
           <InfoTooltip
             label={GOAL_OVERSPENT_BAR_COPY.hint}
             variant="warning"
@@ -83,24 +88,33 @@ export function GoalProgressBar({
             {GOAL_CARD_COPY.fundedLabel(fundedPercent)}
           </span>
         )}
-        {/* An overspent goal's only status is how far it is over target. */}
-        {!isOverspent && (
-          <span
-            className={cn(
-              "text-right",
-              standing === "funded"
-                ? "font-medium text-green-600 dark:text-green-400"
-                : "text-muted-foreground",
-            )}
+        {isOwed ? (
+          <InfoTooltip
+            label={GOAL_OWED_COPY.hint}
+            className={cn("text-right", WARNING_TEXT)}
           >
-            {isFullySpent
-              ? GOAL_CARD_COPY.fullySpent
-              : standing === "funded"
-                ? GOAL_CARD_COPY.fullyFunded
-                : GOAL_CARD_COPY.toGoLabel(
-                    currencyFormatter.format(leftToFund),
-                  )}
-          </span>
+            <span>{GOAL_CARD_COPY.toRepayLabel(owed)}</span>
+          </InfoTooltip>
+        ) : (
+          // An overspent goal's only status is how far it is over target.
+          !isPastTarget && (
+            <span
+              className={cn(
+                "text-right",
+                standing === "funded"
+                  ? "font-medium text-green-600 dark:text-green-400"
+                  : "text-muted-foreground",
+              )}
+            >
+              {isFullySpent
+                ? GOAL_CARD_COPY.fullySpent
+                : standing === "funded"
+                  ? GOAL_CARD_COPY.fullyFunded
+                  : GOAL_CARD_COPY.toGoLabel(
+                      currencyFormatter.format(leftToFund),
+                    )}
+            </span>
+          )
         )}
       </div>
 
