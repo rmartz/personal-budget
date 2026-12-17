@@ -13,6 +13,8 @@ import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 afterEach(cleanup);
 
+const restoreNothing = () => Promise.resolve();
+
 function exportButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
     name: DATA_BACKUP_COPY.exportButton,
@@ -29,13 +31,18 @@ async function clickExport() {
 describe("DataBackupCard", () => {
   it("calls onExport when the export button is clicked", () => {
     const onExport = vi.fn(() => Promise.resolve("export.json"));
-    render(<DataBackupCard onExport={onExport} />);
+    render(<DataBackupCard onRestore={restoreNothing} onExport={onExport} />);
     fireEvent.click(exportButton());
     expect(onExport).toHaveBeenCalledOnce();
   });
 
   it("disables the button while the export downloads", () => {
-    render(<DataBackupCard onExport={() => new Promise(() => undefined)} />);
+    render(
+      <DataBackupCard
+        onRestore={restoreNothing}
+        onExport={() => new Promise(() => undefined)}
+      />,
+    );
     fireEvent.click(exportButton());
     expect(
       screen.getByRole<HTMLButtonElement>("button", {
@@ -46,7 +53,10 @@ describe("DataBackupCard", () => {
 
   it("shows an error when the export fails", async () => {
     render(
-      <DataBackupCard onExport={() => Promise.reject(new Error("offline"))} />,
+      <DataBackupCard
+        onRestore={restoreNothing}
+        onExport={() => Promise.reject(new Error("offline"))}
+      />,
     );
     await clickExport();
     expect(screen.getByRole("alert").textContent).toBe(
@@ -57,6 +67,7 @@ describe("DataBackupCard", () => {
   it("says when the export is too large, since retrying won't help", async () => {
     render(
       <DataBackupCard
+        onRestore={restoreNothing}
         onExport={() => Promise.reject(new DataExportTooLargeError())}
       />,
     );
@@ -69,6 +80,7 @@ describe("DataBackupCard", () => {
   it("names the downloaded file once the export is done", async () => {
     render(
       <DataBackupCard
+        onRestore={restoreNothing}
         onExport={() =>
           Promise.resolve("personal-budget-export-2026-12-16.json")
         }

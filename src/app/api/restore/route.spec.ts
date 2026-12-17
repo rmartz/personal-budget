@@ -1,0 +1,107 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/auth/resolve-identity", () => ({
+  resolveIdentity: vi.fn(),
+}));
+vi.mock("@/server/data/user-restore", () => ({
+  restoreUserData: vi.fn(),
+}));
+
+import { POST } from "@/app/api/restore/route";
+import { resolveIdentity } from "@/server/auth/resolve-identity";
+import { restoreUserData } from "@/server/data/user-restore";
+
+const DATA = { budgetLedgers: { "ledger-1": { name: "Groceries" } } };
+const EXPORT_TEXT = JSON.stringify({
+  data: DATA,
+  exportedAt: "2026-12-16T18:00:00.000Z",
+  format: "personal-budget-export",
+  version: 1,
+});
+
+function makeRequest(
+  body: string,
+  headers: Record<string, string> = { "content-type": "application/json" },
+): NextRequest {
+  return new NextRequest("http://localhost/api/restore", {
+    body,
+    headers,
+    method: "POST",
+  });
+}
+
+beforeEach(() => {
+  vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
+  vi.mocked(restoreUserData).mockResolvedValue();
+});
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("POST /api/restore", () => {
+  it("returns 401 without an identity", async () => {
+    vi.mocked(resolveIdentity).mockResolvedValue(undefined);
+    const response = await POST(makeRequest(EXPORT_TEXT), undefined);
+    expect(response.status).toBe(401);
+  });
+
+  it("writes nothing without an identity", async () => {
+    vi.mocked(resolveIdentity).mockResolvedValue(undefined);
+    await POST(makeRequest(EXPORT_TEXT), undefined);
+    expect(restoreUserData).not.toHaveBeenCalled();
+  });
+
+  it("restores the file's data into the caller's own tree", async () => {
+    await POST(makeRequest(EXPORT_TEXT), undefined);
+    expect(vi.mocked(restoreUserData).mock.calls).toEqual([["uid-1", DATA]]);
+  });
+
+  it("answers with the restored export's time", async () => {
+    const response = await POST(makeRequest(EXPORT_TEXT), undefined);
+    expect(await response.json()).toEqual({
+      exportedAt: "2026-12-16T18:00:00.000Z",
+    });
+  });
+
+  it("refuses a body that isn't sent as JSON, so a form can't post it", async () => {
+    const response = await POST(
+      makeRequest(EXPORT_TEXT, { "content-type": "text/plain" }),
+      undefined,
+    );
+    expect(response.status).toBe(415);
+  });
+
+  it("refuses a body declared over the size limit", async () => {
+    const response = await POST(
+      makeRequest(EXPORT_TEXT, {
+        "content-length": "4000001",
+        "content-type": "application/json",
+      }),
+      undefined,
+    );
+    expect(response.status).toBe(413);
+  });
+
+  it("refuses a body over the size limit", async () => {
+    const response = await POST(
+      makeRequest(`"${"x".repeat(4_000_001)}"`),
+      undefined,
+    );
+    expect(response.status).toBe(413);
+  });
+
+  it("refuses a file that isn't an export, saying why", async () => {
+    const response = await POST(makeRequest("{}"), undefined);
+    expect({
+      status: response.status,
+      problem: ((await response.json()) as { problem: string }).problem,
+    }).toEqual({ status: 400, problem: "not-an-export" });
+  });
+
+  it("writes nothing for a file that isn't an export", async () => {
+    await POST(makeRequest("not json"), undefined);
+    expect(restoreUserData).not.toHaveBeenCalled();
+  });
+});

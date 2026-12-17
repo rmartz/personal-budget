@@ -137,6 +137,15 @@ data         object                  users/{uid} exactly as stored, unparsed, so
 
 An export over 4,000,000 bytes (measured as an escaped JSON string) is refused with 413, below Vercel's 4.5 MB response cap. The envelope is defined in `src/lib/data-export/format.ts`.
 
+**Restore** (the profile page's **Restore from a file…**, `POST /api/restore`) replaces everything under the caller's `users/{uid}` with a file's `data`, in one atomic `set`. Only the verified caller's own tree is written, whatever the file contains. The server refuses, without writing, a file that:
+
+- is over 4,000,000 bytes, or isn't sent as `application/json`;
+- isn't an export (`format`, an ISO `exportedAt` and an object `data` are required);
+- has a `version` other than 1;
+- has data the database can't store as written: an empty key, a key containing `. # $ [ ] /` or a control character, a key over 768 bytes, nesting deeper than 30 levels below `users/{uid}`, or a non-finite number.
+
+`data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`. Restore is not exposed as an MCP tool.
+
 ## Design Notes
 
 Whether a breaking change to this schema needs a migration depends on the launch status in the "Firebase Schema Migrations" section of [`AGENTS.md`](../AGENTS.md). Until launch, stored data is ephemeral and a breaking change updates the seed profiles in `src/server/test-user/staging-profiles.ts` to the new shape instead.
