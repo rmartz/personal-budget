@@ -204,7 +204,9 @@ export function LedgerTransactionListView({
         </Card>
       )}
 
-      {!isLoading && months.length > monthsShown && (
+      {/* Cap changes alone never page: with no transactions the list shows
+          its empty state. */}
+      {!isLoading && transactions.length > 0 && months.length > monthsShown && (
         <Button
           className="self-center"
           variant="outline"

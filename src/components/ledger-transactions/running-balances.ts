@@ -10,7 +10,7 @@ export interface TransactionWithBalance extends BudgetLedgerTransaction {
 }
 
 /**
- * A ledger's transactions in display order (`compareLedgerTransactions`), each
+ * A ledger's transactions oldest first (`compareLedgerTransactions`), each
  * with the ledger's total balance (cash plus invested) just after it. The
  * total is deposits minus expenses so far, so per-day settlement, which only
  * decides the cash/invested split, never changes it; a row can show a passing

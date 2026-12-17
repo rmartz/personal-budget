@@ -74,8 +74,19 @@ describe("LedgerTransactionListView — months", () => {
   });
 
   it("shows only the most recent months at first", () => {
-    renderList(monthlyTransactions(5));
-    expect(monthHeaders()).toEqual(["May 2026", "April 2026", "March 2026"]);
+    renderList(monthlyTransactions(LEDGER_HISTORY_MONTHS_PER_PAGE + 2));
+    expect(monthHeaders()[0]).toBe("May 2026");
+  });
+
+  it("shows one page of months at first", () => {
+    renderList(monthlyTransactions(LEDGER_HISTORY_MONTHS_PER_PAGE + 2));
+    expect(monthHeaders()).toHaveLength(LEDGER_HISTORY_MONTHS_PER_PAGE);
+  });
+
+  it("shows the ledger's total on the newest row", () => {
+    renderList(monthlyTransactions(2));
+    const newestRow = document.querySelector("tbody tr td")?.closest("tr");
+    expect(newestRow?.querySelectorAll("td")[4]?.textContent).toBe("$200.00");
   });
 
   it("shows earlier months on request", () => {

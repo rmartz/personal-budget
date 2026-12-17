@@ -55,7 +55,13 @@ export default meta;
 type Story = StoryObj<typeof LedgerTransactionListView>;
 
 /** The three most recent months, with a control for earlier ones. */
-export const RecentMonths: Story = {};
+export const RecentMonths: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("May 2026")).toBeDefined();
+    await expect(canvas.queryByText("January 2026")).toBeNull();
+  },
+};
 
 /** Every month, after "Show earlier months". */
 export const AllMonths: Story = {
