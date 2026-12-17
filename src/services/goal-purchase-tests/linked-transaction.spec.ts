@@ -256,6 +256,29 @@ describe("deleteTransactionAndGoalPurchase", () => {
     ).toEqual(["hotel"]);
   });
 
+  it("deletes a closed goal when asked to", async () => {
+    await deleteTransactionAndGoalPurchase(
+      "uid-1",
+      "ledger-1",
+      "txn-air",
+      "delete-goal",
+    );
+    const closed = {
+      ...stored,
+      budgetLedgerSavingsGoals: {
+        "ledger-1": {
+          ...storedGoals,
+          trip: { ...storedGoals.trip, closedAt: "2026-03-10" },
+        },
+      },
+    } as StoredUserData;
+
+    expect(
+      userDataUpdate()(closed)?.budgetLedgerSavingsGoals?.["ledger-1"]?.["trip"]
+        ?.deletedAt,
+    ).toBeDefined();
+  });
+
   it("throws when the delete is not committed", async () => {
     vi.mocked(runUserDataTransaction).mockResolvedValue({
       committed: false,
