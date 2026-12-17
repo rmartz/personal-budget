@@ -324,7 +324,21 @@ describe("deleteSavingsGoalAndReorder", () => {
     expect(updater(stored)?.["buffer"]?.["priority"]).toBe(1);
   });
 
-  it("refuses a goal deleted already", async () => {
+  it("leaves a goal deleted already as it was deleted", async () => {
+    const updater = await deleteTrip();
+    expect(
+      updater({
+        ...stored,
+        trip: {
+          ...stored.trip,
+          closedAt: "2026-01-02",
+          deletedAt: "2026-01-02",
+        },
+      }),
+    ).toBeUndefined();
+  });
+
+  it("throws when the delete is declined", async () => {
     vi.mocked(runTransaction).mockResolvedValue({
       committed: false,
       snapshot: { exists: () => true },
