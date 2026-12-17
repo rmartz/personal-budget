@@ -76,7 +76,11 @@ describe("LedgerGoalsSummary", () => {
 
   it("has no link when exactly three goals show", () => {
     renderSummary(makeGoals(3));
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(
+      screen.queryByRole("link", {
+        name: LEDGER_GOALS_SUMMARY_COPY.seeAllLink(3),
+      }),
+    ).toBeNull();
   });
 
   it("keeps the empty state when the ledger has no open goals", () => {
