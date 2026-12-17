@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
@@ -49,7 +50,7 @@ export interface SavingsGoalListItemViewProps {
     id: string,
     data: { name: string; targetAmount: number },
   ) => Promise<void>;
-  onReorder: (goalId: string, swapWithId: string) => Promise<void>;
+  onReorder: (goalId: string, swapWithId: string) => void;
 }
 
 export function SavingsGoalListItemView({
@@ -199,6 +200,14 @@ export function SavingsGoalListItem({
     onDelete(goal.id);
   }
 
+  async function handleReorder(goalId: string, swapWithId: string) {
+    try {
+      await onReorder(goalId, swapWithId);
+    } catch {
+      toast.error(SAVINGS_GOAL_LIST_ITEM_COPY.reorderFailedToast);
+    }
+  }
+
   return (
     <SavingsGoalListItemView
       cashCap={cashCap}
@@ -212,7 +221,9 @@ export function SavingsGoalListItem({
       onDeleteMenuClick={handleDeleteMenuClick}
       onDeleteConfirm={handleDeleteConfirm}
       onEdit={onEdit}
-      onReorder={onReorder}
+      onReorder={(goalId, swapWithId) => {
+        void handleReorder(goalId, swapWithId);
+      }}
     />
   );
 }

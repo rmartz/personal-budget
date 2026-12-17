@@ -20,7 +20,7 @@ const meta: Meta<typeof SavingsGoalActionsMenu> = {
     nextGoalId: "goal-3",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteMenuClick: () => {},
-    onReorder: () => Promise.resolve(),
+    onReorder: () => undefined,
     open: true,
     prevGoalId: "goal-1",
   },
