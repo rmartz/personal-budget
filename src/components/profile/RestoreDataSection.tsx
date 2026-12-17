@@ -103,10 +103,11 @@ export function RestoreDataSection({
       await onRestore(file.text);
       setState({ kind: "restored", exportedAt: file.exportedAt });
     } catch (error) {
-      setState({
-        kind: "failed",
-        failure: error instanceof DataRestoreError ? error.failure : "failed",
-      });
+      setState(
+        error instanceof DataRestoreError
+          ? { kind: "failed", failure: error.failure, at: error.unstorable }
+          : { kind: "failed", failure: "failed" },
+      );
     }
   }
 

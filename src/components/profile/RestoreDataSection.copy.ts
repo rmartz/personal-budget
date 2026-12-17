@@ -7,6 +7,8 @@ export const RESTORE_DATA_COPY = {
       "The restore didn't complete. Reload the page to check your data, then try again.",
     "not-an-export": "That file isn't a data export from this app.",
     "not-json": "That file isn't a data export: it isn't JSON.",
+    "signed-out":
+      "You've been signed out, so nothing was restored. Sign in again, then retry.",
     "too-large":
       "That file is too large to restore: your data has to stay under the 4 MB export limit.",
     unstorable:
@@ -24,6 +26,8 @@ export const RESTORE_DATA_COPY = {
     "bad-month": (at: string) => `${at} isn't a YYYY-MM month.`,
     "not-a-number": (at: string) => `${at} isn't a finite number.`,
     "not-json": (at: string) => `${at} isn't a JSON value.`,
+    "path-too-long": (at: string) =>
+      `The path to ${at} is longer than the database allows.`,
     "too-deep": (at: string) =>
       `${at} is nested deeper than the database allows.`,
   },

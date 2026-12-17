@@ -107,11 +107,14 @@ describe("DataBackupCard", () => {
     );
     const input =
       container.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+      throw new Error("no file input");
+    }
     const file = new File([RESTORABLE_EXPORT], "export.json", {
       type: "application/json",
     });
     await act(async () => {
-      if (input) fireEvent.change(input, { target: { files: [file] } });
+      fireEvent.change(input, { target: { files: [file] } });
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     fireEvent.click(

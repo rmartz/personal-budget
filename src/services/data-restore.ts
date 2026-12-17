@@ -1,8 +1,12 @@
-import type { DataExportProblem } from "@/lib/data-export/parse";
+import type {
+  DataExportProblem,
+  UnstorableValue,
+} from "@/lib/data-export/parse";
 import { DataRestoreError } from "@/lib/data-export/restore-error";
 
 interface RestoreErrorBody {
   problem?: DataExportProblem;
+  unstorable?: UnstorableValue;
 }
 
 /**
@@ -19,10 +23,14 @@ export async function restoreDataExport(fileText: string): Promise<void> {
   if (response.ok) {
     return;
   }
+  if (response.status === 401) {
+    throw new DataRestoreError("signed-out");
+  }
   if (response.status === 413) {
     throw new DataRestoreError("too-large");
   }
-  throw new DataRestoreError((await errorBody(response)).problem ?? "failed");
+  const body = await errorBody(response);
+  throw new DataRestoreError(body.problem ?? "failed", body.unstorable);
 }
 
 async function errorBody(response: Response): Promise<RestoreErrorBody> {

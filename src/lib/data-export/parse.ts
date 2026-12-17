@@ -27,7 +27,13 @@ export type DataExportProblem =
  */
 export interface UnstorableValue {
   path: string[];
-  reason: "bad-key" | "bad-month" | "not-a-number" | "not-json" | "too-deep";
+  reason:
+    | "bad-key"
+    | "bad-month"
+    | "not-a-number"
+    | "not-json"
+    | "path-too-long"
+    | "too-deep";
 }
 
 export type ParsedDataExport =
@@ -37,6 +43,17 @@ export type ParsedDataExport =
 
 /** The Realtime Database's deepest nesting, counting `users/{uid}` itself. */
 export const MAX_DATA_DEPTH = 30;
+
+/**
+ * The database's longest path, in UTF-8 bytes counted the way its SDK counts
+ * them: each segment plus a `/` before it.
+ */
+const MAX_PATH_BYTES = 768;
+// The parser doesn't know whose file it is, so it allows for the longest uid
+// Firebase Auth issues (128 bytes): `/users/<uid>` takes 135 bytes.
+const USER_ROOT_BYTES = "/users/".length + 128;
+
+const encoder = new TextEncoder();
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -52,10 +69,15 @@ const envelopeSchema = z.object({
   version: z.number(),
 });
 
-/** Why Firebase could not store `value` as given, or undefined if it can. */
+/**
+ * Why Firebase could not store `value` as given, or undefined if it can.
+ * `pathBytes` is the length of the path down to `value`, as the database
+ * measures it.
+ */
 function unstorableValue(
   value: unknown,
   path: string[],
+  pathBytes: number,
 ): UnstorableValue | undefined {
   if (
     value === null ||
@@ -80,7 +102,11 @@ function unstorableValue(
     if (!isStorableKey(key)) {
       return { path: childPath, reason: "bad-key" };
     }
-    const found = unstorableValue(child, childPath);
+    const childBytes = pathBytes + 1 + encoder.encode(key).byteLength;
+    if (childBytes > MAX_PATH_BYTES) {
+      return { path: childPath, reason: "path-too-long" };
+    }
+    const found = unstorableValue(child, childPath, childBytes);
     if (found !== undefined) {
       return found;
     }
@@ -121,7 +147,8 @@ export function parseDataExport(value: unknown): ParsedDataExport {
   if (version !== DATA_EXPORT_VERSION) {
     return { ok: false, problem: "unsupported-version" };
   }
-  const unstorable = unstorableValue(data, ["data"]) ?? ruleViolation(data);
+  const unstorable =
+    unstorableValue(data, ["data"], USER_ROOT_BYTES) ?? ruleViolation(data);
   if (unstorable !== undefined) {
     return { ok: false, problem: "unstorable", unstorable };
   }

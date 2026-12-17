@@ -29,4 +29,30 @@ describe("isExportableAfterRestore", () => {
     }
     expect(isExportableAfterRestore(makeExport({ entries }))).toBe(false);
   });
+
+  // The database reads an object keyed 0, 2, 4, … back as an array with a
+  // null in every gap, each on its own indented line in the export.
+  it("measures integer-keyed data as the array the database reads back", () => {
+    const sparse: Record<string, number> = {};
+    for (let index = 0; index < 100_000; index += 2) {
+      sparse[String(index)] = 1;
+    }
+    let nested: Record<string, unknown> = sparse;
+    for (let level = 0; level < 20; level++) {
+      nested = { a: nested };
+    }
+    expect(isExportableAfterRestore(makeExport({ nested }))).toBe(false);
+  });
+
+  it("allows the same data under keys the database keeps as an object", () => {
+    const named: Record<string, number> = {};
+    for (let index = 0; index < 100_000; index += 2) {
+      named[`k${String(index)}`] = 1;
+    }
+    let nested: Record<string, unknown> = named;
+    for (let level = 0; level < 20; level++) {
+      nested = { a: nested };
+    }
+    expect(isExportableAfterRestore(makeExport({ nested }))).toBe(true);
+  });
 });

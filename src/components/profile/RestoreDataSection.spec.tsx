@@ -128,6 +128,22 @@ describe("RestoreDataSection", () => {
     );
   });
 
+  it("names where the server found an unstorable value", async () => {
+    const input = renderSection(() =>
+      Promise.reject(
+        new DataRestoreError("unstorable", {
+          path: ["data", "settings"],
+          reason: "too-deep",
+        }),
+      ),
+    );
+    await chooseFile(input, EXPORT_TEXT);
+    await confirmRestore();
+    expect(screen.getByRole("alert").textContent).toContain(
+      RESTORE_DATA_COPY.unstorable["too-deep"]("data/settings"),
+    );
+  });
+
   it("says the restore failed when the chosen file can't be read", async () => {
     const input = renderSection();
     const file = new File(["{}"], "export.json");

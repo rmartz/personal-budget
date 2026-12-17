@@ -5,10 +5,8 @@ import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog"
 const meta: Meta<typeof RestoreConfirmDialog> = {
   args: {
     exportedAt: "Dec 16, 2026, 10:00 AM",
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onCancel: () => {},
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onConfirm: () => {},
+    onCancel: () => undefined,
+    onConfirm: () => undefined,
   },
   component: RestoreConfirmDialog,
   title: "Profile/RestoreConfirmDialog",

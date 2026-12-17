@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { type DataExport, serializeDataExport } from "@/lib/data-export/format";
-import { parseDataExport, parseDataExportText } from "@/lib/data-export/parse";
+import {
+  MAX_DATA_DEPTH,
+  parseDataExport,
+  parseDataExportText,
+} from "@/lib/data-export/parse";
 import { formatIsoTimestamp } from "@/lib/dates";
 
 function makeExport(overrides: Record<string, unknown> = {}) {
@@ -79,9 +83,29 @@ describe("parseDataExport", () => {
   });
 
   // users/{uid}/deep plus 29 levels is 32 path segments, the database's most.
+  // The database limits a path's whole length, not each key's: with room
+  // for the longest uid, two 400-byte keys are too long together.
+  it("refuses a path longer than the database allows", () => {
+    const key = "k".repeat(400);
+    const parsed = parseDataExport(
+      makeExport({ data: { [key]: { [key]: 1 } } }),
+    );
+    expect(
+      parsed.ok || parsed.problem !== "unstorable"
+        ? undefined
+        : parsed.unstorable.reason,
+    ).toBe("path-too-long");
+  });
+
+  it("accepts a long key whose whole path fits", () => {
+    expect(
+      parseDataExport(makeExport({ data: { ["k".repeat(600)]: 1 } })).ok,
+    ).toBe(true);
+  });
+
   it("accepts nesting at the database's limit", () => {
     let deep: unknown = 1;
-    for (let level = 0; level < 29; level++) {
+    for (let level = 0; level < MAX_DATA_DEPTH - 1; level++) {
       deep = { level: deep };
     }
     expect(parseDataExport(makeExport({ data: { deep } })).ok).toBe(true);
@@ -109,7 +133,7 @@ describe("parseDataExport", () => {
 
   it("refuses nesting deeper than the database allows", () => {
     let deep: unknown = 1;
-    for (let level = 0; level < 30; level++) {
+    for (let level = 0; level < MAX_DATA_DEPTH; level++) {
       deep = { level: deep };
     }
     expect(problemOf(makeExport({ data: { deep } }))).toBe("unstorable");

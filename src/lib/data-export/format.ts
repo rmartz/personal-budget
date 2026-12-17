@@ -59,14 +59,49 @@ export function dataExportBytes(text: string): number {
 // commit SHA is 40 characters.
 const RELEASE_ALLOWANCE = "x".repeat(64);
 
+const ARRAY_INDEX = /^(0|[1-9][0-9]*)$/;
+
+/**
+ * `value` as the database hands it back: null and empty children dropped,
+ * and an object whose keys are mostly small integers read as an array with
+ * `null` in its gaps, which can export far larger than it was written.
+ */
+function asStored(value: unknown): unknown {
+  if (typeof value !== "object" || value === null) {
+    return value;
+  }
+  const children = new Map<string, unknown>();
+  for (const [key, child] of Object.entries(value)) {
+    const stored = asStored(child);
+    if (stored !== null) {
+      children.set(key, stored);
+    }
+  }
+  if (children.size === 0) {
+    return null;
+  }
+  const keys = [...children.keys()];
+  const maxIndex = keys.every((key) => ARRAY_INDEX.test(key))
+    ? Math.max(...keys.map(Number))
+    : undefined;
+  return maxIndex !== undefined && maxIndex < 2 * children.size
+    ? Array.from(
+        { length: maxIndex + 1 },
+        (_, index) => children.get(String(index)) ?? null,
+      )
+    : Object.fromEntries(children);
+}
+
 /**
  * Whether the account could still be exported once `exported` is restored,
- * so a restore never leaves the user without a backup.
+ * measured on the data as the database will hand it back, so a restore never
+ * leaves the user without a backup.
  */
 export function isExportableAfterRestore(exported: DataExport): boolean {
   const next = serializeDataExport({
     ...exported,
     appRelease: RELEASE_ALLOWANCE,
+    data: (asStored(exported.data) ?? {}) as StoredUserData,
   });
   return dataExportBytes(next) <= MAX_DATA_EXPORT_BYTES;
 }

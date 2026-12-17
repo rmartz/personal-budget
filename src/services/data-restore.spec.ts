@@ -50,6 +50,26 @@ describe("restoreDataExport", () => {
     ).toBe("unstorable");
   });
 
+  it("passes on where the server found an unstorable value", async () => {
+    const unstorable = { path: ["data", "bad.key"], reason: "bad-key" };
+    fetchMock.mockResolvedValue(
+      Response.json({ problem: "unstorable", unstorable }, { status: 400 }),
+    );
+    let found: unknown;
+    try {
+      await restoreDataExport("{}");
+    } catch (error) {
+      found = error instanceof DataRestoreError ? error.unstorable : undefined;
+    }
+    expect(found).toEqual(unstorable);
+  });
+
+  it("reports a session that has ended", async () => {
+    expect(await failureOf(new Response("", { status: 401 }))).toBe(
+      "signed-out",
+    );
+  });
+
   it("reports a file too large to send", async () => {
     expect(await failureOf(new Response("", { status: 413 }))).toBe(
       "too-large",
