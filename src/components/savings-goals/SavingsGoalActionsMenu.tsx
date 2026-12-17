@@ -21,7 +21,7 @@ export interface SavingsGoalActionsMenuProps {
   /** The goal ranked just below this one; none for the last goal. */
   nextGoalId: string | undefined;
   onDeleteMenuClick: () => void;
-  onReorder: (goalId: string, swapWithId: string) => Promise<void>;
+  onReorder: (goalId: string, swapWithId: string) => void;
   /** Holds the menu open or closed; leave it out to let the trigger decide. */
   open?: boolean;
   /** The goal ranked just above this one; none for the first goal. */
@@ -59,7 +59,7 @@ export function SavingsGoalActionsMenu({
               disabled={prevGoalId === undefined}
               onClick={() => {
                 if (prevGoalId !== undefined) {
-                  void onReorder(goal.id, prevGoalId);
+                  onReorder(goal.id, prevGoalId);
                 }
               }}
             >
@@ -72,7 +72,7 @@ export function SavingsGoalActionsMenu({
               disabled={nextGoalId === undefined}
               onClick={() => {
                 if (nextGoalId !== undefined) {
-                  void onReorder(goal.id, nextGoalId);
+                  onReorder(goal.id, nextGoalId);
                 }
               }}
             >
