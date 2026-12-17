@@ -7,7 +7,7 @@ export const RESTORE_CONFIRM_COPY = {
     `Your current data is downloading as ${filename}.`,
   exportError:
     "Your current data could not be exported. Try again before replacing it.",
-  exportFirstButton: "Export current data first",
+  exportFirstButton: "Export first",
   exportHint: "If you might want your current data back, export it first.",
   exporting: "Exporting…",
   title: "Replace all your data?",

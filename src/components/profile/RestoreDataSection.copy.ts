@@ -22,7 +22,7 @@ export const RESTORE_DATA_COPY = {
   // Where an unstorable value is in the file, written as its path.
   unstorable: {
     "bad-key": (at: string) =>
-      `The key ${at} has a character, or a length, the database can't store.`,
+      `The key ${at} contains . # $ / [ ], a control character or a broken character, or is longer than 768 bytes.`,
     "bad-month": (at: string) => `${at} isn't a YYYY-MM month.`,
     "not-a-number": (at: string) => `${at} isn't a finite number.`,
     "not-json": (at: string) => `${at} isn't a JSON value.`,
