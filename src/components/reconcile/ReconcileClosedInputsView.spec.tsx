@@ -42,6 +42,17 @@ describe("ReconcileClosedInputsView", () => {
     );
   });
 
+  it("counts a blank total as the statement balance, marked estimated", () => {
+    expect(
+      listText(
+        makeClosedMonth({
+          cards: [{ id: "c1", name: "Rewards Card", statementBalance: 480 }],
+        }),
+        COPY.cardsHeading,
+      ),
+    ).toContain(`${COPY.totalBalanceLabel} $480.00${COPY.estimatedMarker}`);
+  });
+
   it("shows what was already invested", () => {
     expect(listText(makeClosedMonth(), COPY.holdingsHeading)).toContain(
       `${COPY.alreadyInvestedLabel}$130.00`,

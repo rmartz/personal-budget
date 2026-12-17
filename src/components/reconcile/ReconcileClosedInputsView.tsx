@@ -4,6 +4,7 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import { currencyFormatter } from "@/lib/formatters";
+import { cardTotalBalance } from "@/lib/reconciliation/card-expenses";
 
 export interface ReconcileClosedInputsViewProps {
   closed: ClosedMonth;
@@ -23,7 +24,8 @@ const HEADING = "mb-3 text-sm font-semibold";
 /**
  * A closed month's inputs, as text: each row with the name and value it had
  * when the month closed. A bill never entered shows the expected amount the
- * month counted, marked "est.".
+ * month counted, marked "est.", as does a card total left blank, which counted
+ * as the statement balance.
  */
 export function ReconcileClosedInputsView({
   closed,
@@ -78,8 +80,17 @@ export function ReconcileClosedInputsView({
                   {amountText(card.statementBalance)}
                 </span>
                 <span className={AMOUNT}>
-                  {COPY.totalBalanceLabel} {amountText(card.totalBalance)}
+                  {COPY.totalBalanceLabel} {amountText(cardTotalBalance(card))}
                 </span>
+                {card.totalBalance === undefined &&
+                  card.statementBalance !== undefined && (
+                    <InfoTooltip
+                      className="text-xs text-muted-foreground"
+                      label={COPY.assumedTotalHint}
+                    >
+                      {COPY.estimatedMarker}
+                    </InfoTooltip>
+                  )}
               </li>
             ))}
           </ul>

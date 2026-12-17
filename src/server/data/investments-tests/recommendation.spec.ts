@@ -179,7 +179,7 @@ describe("getInvestmentsSummary — recommendation", () => {
   it("asks for balances while a card balance is missing", async () => {
     stored["users/uid-1/creditCards"] = { visa: { name: "Card" } };
     storeEntries("2026-12", {
-      cardBalances: { visa: { statementBalance: 100 } },
+      cardBalances: { visa: { totalBalance: 100 } },
     });
     expect(await recommendation()).toEqual({ missing: "balances" });
   });
