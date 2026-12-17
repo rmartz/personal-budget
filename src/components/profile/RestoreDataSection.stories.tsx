@@ -5,7 +5,8 @@ import { DataRestoreError } from "@/lib/data-export/restore-error";
 
 const meta: Meta<typeof RestoreDataSection> = {
   args: {
-    onExport: () => Promise.resolve("personal-budget-export-2026-12-16.json"),
+    onExport: () =>
+      Promise.resolve("personal-budget-export-2026-12-16-1432.json"),
   },
   component: RestoreDataSection,
   title: "Profile/RestoreDataSection",

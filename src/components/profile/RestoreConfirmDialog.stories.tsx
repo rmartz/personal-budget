@@ -4,7 +4,7 @@ import { expect, screen, userEvent } from "storybook/test";
 import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
 import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
 
-const EXPORT_FILENAME = "personal-budget-export-2026-12-16.json";
+const EXPORT_FILENAME = "personal-budget-export-2026-12-16-1432.json";
 
 // The dialog renders in a portal, outside the story's canvas.
 async function clickExportFirst() {
