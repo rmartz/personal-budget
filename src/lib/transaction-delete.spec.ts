@@ -52,6 +52,12 @@ describe("deleteTransactionCancellingPurchase — a single-purchase goal's expen
     );
   });
 
+  it("stores everything as reopening it does", () => {
+    expect(deleting(BOUGHT, "tx-buy")).toEqual(
+      reopenConcert(BOUGHT, "2026-04-01").data,
+    );
+  });
+
   it("leaves every goal's funding as reopening it does", () => {
     expect(fundingOf(deleting(BOUGHT, "tx-buy"))).toEqual(
       fundingOf(reopenConcert(BOUGHT, "2026-04-01").data),
@@ -74,7 +80,7 @@ describe("deleteTransactionCancellingPurchase — a single-purchase goal's expen
     ).toBeUndefined();
   });
 
-  it("only removes the expense of a goal deleted since", () => {
+  it("leaves a goal deleted since closed", () => {
     const deleted = structuredClone(BOUGHT);
     const concert = deleted.budgetLedgerSavingsGoals?.["fun"]?.["concert"];
     if (concert === undefined) throw new Error("No concert stored");

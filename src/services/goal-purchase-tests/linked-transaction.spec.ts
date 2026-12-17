@@ -279,6 +279,8 @@ describe("deleteTransactionAndGoalPurchase", () => {
 
     await deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air");
 
-    expect(runUserDataTransaction).not.toHaveBeenCalled();
+    expect(remove).toHaveBeenCalledExactlyOnceWith({
+      path: "users/uid-1/budgetLedgerTransactions/ledger-1/txn-air",
+    });
   });
 });
