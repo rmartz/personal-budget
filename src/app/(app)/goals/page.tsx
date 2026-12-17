@@ -1,11 +1,25 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+
 import { GoalsListView } from "@/components/goals";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useLedgers } from "@/hooks/use-ledgers";
 
+// useSearchParams needs a Suspense boundary above it.
 export default function GoalsPage() {
+  return (
+    <Suspense>
+      <GoalsContent />
+    </Suspense>
+  );
+}
+
+function GoalsContent() {
+  // `/goals?ledger=<id>` shows one ledger's goals (#869).
+  const ledgerFilter = useSearchParams().get("ledger") ?? undefined;
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const {
@@ -36,6 +50,7 @@ export default function GoalsPage() {
         ledgerNames={ledgerNames}
         isLoading={goalsLoading}
         error={goalsError}
+        ledgerFilter={ledgerFilter}
       />
     </div>
   );

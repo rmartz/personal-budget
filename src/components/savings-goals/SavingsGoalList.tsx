@@ -9,6 +9,11 @@ export interface SavingsGoalListViewProps {
   /** The ledger's cash cap: targets above it show a warning. */
   cashCap?: number;
   goals: FundedSavingsGoal[];
+  /**
+   * Show only the first this many goals in priority order. The last one shown
+   * can still move down, swapping with the first hidden goal.
+   */
+  limit?: number;
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
@@ -20,28 +25,28 @@ export interface SavingsGoalListViewProps {
 export function SavingsGoalListView({
   cashCap,
   goals,
+  limit,
   onDelete,
   onEdit,
   onReorder,
 }: SavingsGoalListViewProps) {
   const sorted = [...goals].sort((a, b) => a.priority - b.priority);
+  const shown = limit === undefined ? sorted : sorted.slice(0, limit);
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold tracking-tight">
-        {SAVINGS_GOAL_LIST_COPY.title}
-      </h2>
+      {/* The ledger page heads this list with its own "Goals in this
+          ledger" title (#869). */}
       {sorted.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
           {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
         </p>
       ) : (
-        // On the ledger page the goals sit in a 360px column, narrower than
-        // the table, so it scrolls inside its card like the transactions do.
-        // The actions column stays pinned to the card's right edge, so edit
-        // and the menu show without scrolling (#826). The card is a size
-        // container, so the # column follows the card's width, not the
-        // viewport's.
+        // On a phone the card is narrower than the table, so it scrolls
+        // inside its card like the transactions do. The actions column stays
+        // pinned to the card's right edge, so edit and the menu show without
+        // scrolling (#826). The card is a size container, so the # column
+        // follows the card's width, not the viewport's.
         <Card className="@container overflow-hidden">
           <div className="relative overflow-x-auto" data-goals-scroller>
             <table className="w-full">
@@ -70,7 +75,7 @@ export function SavingsGoalListView({
                 </tr>
               </thead>
               <tbody>
-                {sorted.map((goal, index) => {
+                {shown.map((goal, index) => {
                   const isFirst = index === 0;
                   const isLast = index === sorted.length - 1;
                   const prevGoal = isFirst ? undefined : sorted[index - 1];

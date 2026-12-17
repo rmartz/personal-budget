@@ -7,6 +7,8 @@ export const GOALS_LIST_COPY = {
   errorMessage: "Failed to load goals. Please try again later.",
   etaFunded: "Funded",
   etaPlaceholder: "—",
+  filterClearLink: "Show all goals",
+  filterNotice: (ledgerName: string) => `Showing goals in ${ledgerName}`,
   fullyFundedCount: (count: number) => `${String(count)} fully funded`,
   goalCount: (count: number) =>
     count === 1 ? "1 goal" : `${String(count)} goals`,

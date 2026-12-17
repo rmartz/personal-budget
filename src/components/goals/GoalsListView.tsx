@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,8 @@ export interface GoalsListViewProps {
   ledgerNames: Record<string, string>;
   isLoading: boolean;
   error?: Error;
+  /** Show only this ledger's goals, as `/goals?ledger=<id>` asks (#869). */
+  ledgerFilter?: string;
 }
 
 interface GoalGridProps {
@@ -56,10 +60,15 @@ export function GoalsListView({
   ledgerNames,
   isLoading,
   error,
+  ledgerFilter,
 }: GoalsListViewProps) {
-  const openGoals = goals.filter(isGoalOpen);
+  const shownGoals =
+    ledgerFilter === undefined
+      ? goals
+      : goals.filter((goal) => goal.ledgerId === ledgerFilter);
+  const openGoals = shownGoals.filter(isGoalOpen);
   // Most recently closed first.
-  const closedGoals = goals
+  const closedGoals = shownGoals
     .filter((g) => !isGoalOpen(g))
     .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
   const fullyFunded = openGoals.filter(
@@ -122,6 +131,22 @@ export function GoalsListView({
           </Button>
         </div>
       </div>
+
+      {ledgerFilter !== undefined && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-muted/50 px-4 py-2 text-sm">
+          <span>
+            {GOALS_LIST_COPY.filterNotice(
+              ledgerNames[ledgerFilter] ?? ledgerFilter,
+            )}
+          </span>
+          <Link
+            href="/goals"
+            className="font-medium text-primary hover:underline"
+          >
+            {GOALS_LIST_COPY.filterClearLink}
+          </Link>
+        </p>
+      )}
 
       {error !== undefined ? (
         <p className="py-12 text-center text-destructive">
