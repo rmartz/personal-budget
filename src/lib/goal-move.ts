@@ -18,7 +18,10 @@ export interface GoalMove {
   movedAt: CalendarDay;
   /**
    * The id the goal leaves behind in its old ledger, as a deleted goal that
-   * keeps that ledger's history (see `moveGoal`).
+   * keeps that ledger's history (see `moveGoal`). It also names the move:
+   * both halves of the funding transfer carry it as their `transferId`
+   * (`moveGoalWithFunding`), and the goal records it as the transfer in it
+   * arrived with (`arrivalTransferId`).
    */
   tombstoneId: string;
   fromLedgerId: string;
@@ -134,7 +137,7 @@ export function moveGoal(
         ...toGoals,
         [move.goalId]: {
           ...withoutLedgerHistory(goal),
-          // Its transfer in shares the tombstone's id (`moveGoalWithFunding`).
+          // Set even when no funding moves, so the goal claims no transfer.
           arrivalTransferId: move.tombstoneId,
           createdAt: move.movedAt,
           name: move.name,

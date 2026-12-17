@@ -139,7 +139,11 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
     return result.data;
   }
 
-  function bikeFunding(data: StoredUserData, ledgerId: string): number {
+  function funding(
+    data: StoredUserData,
+    ledgerId: string,
+    goalId = "bike",
+  ): number {
     const goals = parseCollection(
       data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
       (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
@@ -148,7 +152,7 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
       data.budgetLedgerTransactions?.[ledgerId] ?? {},
       (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     );
-    return computeLedgerGoalFunding(goals, transactions).funded["bike"] ?? 0;
+    return computeLedgerGoalFunding(goals, transactions).funded[goalId] ?? 0;
   }
 
   const start = userData({ pay: deposit("2026-01-05", 300) });
@@ -157,10 +161,38 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
   const thereAgain = moveAgain(back, 3, "from", "to");
 
   it("keeps the goal's funding when it comes back the same day", () => {
-    expect(bikeFunding(back, "from")).toBe(300);
+    expect(funding(back, "from")).toBe(300);
   });
 
   it("keeps the goal's funding when it moves away again the same day", () => {
-    expect(bikeFunding(thereAgain, "to")).toBe(bikeFunding(there, "to"));
+    expect(funding(thereAgain, "to")).toBe(300);
+  });
+
+  describe("with a goal left behind that the transfer could overfill", () => {
+    // The bike takes 400 of its 500 target, and the car the other 200.
+    const crowded: StoredUserData = {
+      budgetLedgerSavingsGoals: {
+        from: {
+          bike: { name: "Bike", targetAmount: 500, priority: 1 },
+          car: { name: "Car", targetAmount: 100_000, priority: 2 },
+        },
+        to: {},
+      },
+      budgetLedgerTransactions: { from: { pay: deposit("2026-01-05", 600) } },
+    };
+    const twice = moveAgain(
+      moveAgain(moveAgain(crowded, 1, "from", "to"), 2, "to", "from"),
+      3,
+      "from",
+      "to",
+    );
+
+    it("leaves the other goal's funding in the old ledger", () => {
+      expect(funding(twice, "from", "car")).toBe(200);
+    });
+
+    it("brings the goal back with its funding once more", () => {
+      expect(funding(moveAgain(twice, 4, "to", "from"), "from")).toBe(400);
+    });
   });
 });
