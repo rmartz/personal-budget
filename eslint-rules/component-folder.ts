@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 
 import { createRule } from "./create-rule.ts";
@@ -38,7 +38,7 @@ export const componentFolder = createRule<
         "Require each component to live in a folder of its own name.",
     },
     messages: {
-      flat: "Move {{name}} into its own folder: {{target}}, with its index.ts, copy, stories and spec beside it.",
+      flat: "Move {{name}} into its own folder: {{target}}, with its index.ts, copy, stories and spec beside it. If it is part of another component (its View, say), move it into that component's folder instead.",
     },
     defaultOptions: [{ allowlist: [], root: "." }],
     schema: [
@@ -66,7 +66,9 @@ export const componentFolder = createRule<
       Program(node) {
         // The component's own file, or one of its parts beside it.
         if (name === folderName) return;
-        if (existsSync(path.join(folder, `${folderName}.tsx`))) return;
+        // Exact-case match: a case-insensitive filesystem (macOS) would let
+        // `dashboard/Dashboard.tsx` pass here and then fail on Linux CI.
+        if (readdirSync(folder).includes(`${folderName}.tsx`)) return;
         if (allowlist.includes(relative(file))) return;
         context.report({
           node,
