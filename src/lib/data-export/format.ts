@@ -1,4 +1,3 @@
-import type { CalendarDay } from "@/lib/dates";
 import type { StoredUserData } from "@/lib/user-data";
 
 /**
@@ -51,6 +50,10 @@ export function serializeDataExport(exported: DataExport): string {
   return JSON.stringify(exported, null, 2);
 }
 
-export function dataExportFilename(day: CalendarDay): string {
-  return `${DATA_EXPORT_FORMAT}-${day}.json`;
+/**
+ * The export's file name, stamped with a file-name-safe time from
+ * `@/lib/dates` (`formatLocalFilenameTimestamp` or `formatUtcFilenameTimestamp`).
+ */
+export function dataExportFilename(timestamp: string): string {
+  return `${DATA_EXPORT_FORMAT}-${timestamp}.json`;
 }
