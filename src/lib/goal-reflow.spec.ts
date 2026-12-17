@@ -128,7 +128,7 @@ describe("reflowToLedgerGoals — a goal closing that day", () => {
       reflowToLedgerGoals(
         [
           { id: "open", priority: 2, roomCents: 100_000 },
-          { id: "closing", priority: 2, roomCents: 100_000, isClosing: true },
+          { id: "closing", priority: 2, roomCents: 100_000, ranksAhead: true },
         ],
         900,
       ),
