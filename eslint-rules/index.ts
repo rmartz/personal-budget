@@ -1,4 +1,5 @@
 import { alphabeticalMembers } from "./alphabetical-members.ts";
+import { componentFolder } from "./component-folder.ts";
 import { componentPropsInterface } from "./component-props-interface.ts";
 import { copyFileExports } from "./copy-file-exports.ts";
 import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
@@ -15,6 +16,7 @@ export const localPlugin = {
   meta: { name: "local" },
   rules: {
     "alphabetical-members": alphabeticalMembers,
+    "component-folder": componentFolder,
     "component-props-interface": componentPropsInterface,
     "copy-file-exports": copyFileExports,
     "no-ad-hoc-date-format": noAdHocDateFormat,

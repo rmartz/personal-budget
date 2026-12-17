@@ -2,6 +2,7 @@ import path from "node:path";
 
 import type { TSESLint } from "@typescript-eslint/utils";
 
+import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
   noRestrictedSyntax,
@@ -170,6 +171,30 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     plugins: { local: localPlugin },
     rules: {
       "local/require-user-data-transaction": "error",
+    },
+  },
+  {
+    // Each component lives in a folder of its own name (AGENTS.md, "File
+    // Organization"). ShadCN's generated ui/ keeps its flat layout; stories,
+    // specs and their split folders belong to a component, not components of
+    // their own. Unmoved components wait on the shrinking allowlist.
+    files: ["src/components/**/*.tsx"],
+    ignores: [
+      "src/components/ui/**",
+      "src/**/*.spec.tsx",
+      "src/**/*.stories.tsx",
+      "src/**/*-stories/**",
+      "src/**/*-tests/**",
+    ],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/component-folder": [
+        "error",
+        {
+          allowlist: componentFolderAllowlist,
+          root: path.join(import.meta.dirname, ".."),
+        },
+      ],
     },
   },
   {
