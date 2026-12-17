@@ -23,11 +23,13 @@ export const NothingSpent: Story = {
     progress: {
       coveredAmount: 1200,
       fundedAvailable: 1200,
-      isFullyFunded: false,
+      fundedPercent: 40,
       leftToFund: 1800,
       leftToSpend: 3000,
+      overTargetAmount: 0,
       remainingTarget: 3000,
       spentAmount: 0,
+      standing: "funding",
     },
     purchases: [],
   },
@@ -46,11 +48,13 @@ export const PartlySpent: Story = {
     progress: {
       coveredAmount: 1200,
       fundedAvailable: 474.5,
-      isFullyFunded: false,
+      fundedPercent: 40,
       leftToFund: 1800,
       leftToSpend: 2274.5,
+      overTargetAmount: 0,
       remainingTarget: 2274.5,
       spentAmount: 725.5,
+      standing: "funding",
     },
     purchases: [
       {
@@ -82,11 +86,13 @@ export const SpentBeyondFunding: Story = {
     progress: {
       coveredAmount: 900,
       fundedAvailable: 0,
-      isFullyFunded: false,
+      fundedPercent: 30,
       leftToFund: 2100,
       leftToSpend: 2100,
+      overTargetAmount: 0,
       remainingTarget: 2100,
       spentAmount: 900,
+      standing: "funding",
     },
     purchases: [
       { id: "p1", amount: 900, date: "2026-03-09", transactionId: "t1" },
@@ -107,11 +113,13 @@ export const FundedBeyondCash: Story = {
     progress: {
       coveredAmount: 1200,
       fundedAvailable: 474.5,
-      isFullyFunded: false,
+      fundedPercent: 40,
       leftToFund: 1800,
       leftToSpend: 2274.5,
+      overTargetAmount: 0,
       remainingTarget: 2274.5,
       spentAmount: 725.5,
+      standing: "funding",
     },
     purchases: [
       {
@@ -136,11 +144,13 @@ export const SpentBeyondTarget: Story = {
     progress: {
       coveredAmount: 3150,
       fundedAvailable: 0,
-      isFullyFunded: true,
+      fundedPercent: 100,
       leftToFund: 0,
       leftToSpend: 0,
+      overTargetAmount: 150,
       remainingTarget: -150,
       spentAmount: 3150,
+      standing: "overspent",
     },
     purchases: [
       { id: "p1", amount: 3150, date: "2026-03-09", transactionId: "t1" },

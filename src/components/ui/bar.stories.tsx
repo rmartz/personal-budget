@@ -21,3 +21,7 @@ export const WithMarker: Story = {
 export const MarkerOverEmptyTrack: Story = {
   args: { marker: 60, value: 35 },
 };
+
+export const WarningTone: Story = {
+  args: { tone: "warning", value: 100 },
+};

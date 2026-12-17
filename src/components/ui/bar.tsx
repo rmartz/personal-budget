@@ -9,6 +9,8 @@ export interface BarProps {
    * empty track alike.
    */
   marker?: number;
+  /** Fill in the warning colour, as for a goal spent past its target. */
+  tone?: "warning";
   "aria-label"?: string;
 }
 
@@ -18,6 +20,7 @@ export function Bar({
   value,
   className,
   marker,
+  tone,
   "aria-label": ariaLabel,
 }: BarProps) {
   const clampedValue = clamp(value);
@@ -29,7 +32,10 @@ export function Bar({
       )}
     >
       <div
-        className="h-full rounded-full bg-primary transition-all"
+        className={cn(
+          "h-full rounded-full transition-all",
+          tone === "warning" ? "bg-amber-500 dark:bg-amber-400" : "bg-primary",
+        )}
         style={{ width: `${clampedValue}%` }}
         role="progressbar"
         aria-label={ariaLabel}

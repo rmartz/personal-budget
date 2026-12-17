@@ -42,3 +42,19 @@ describe("Bar marker", () => {
     expect(screen.queryByTestId("bar-marker")).toBeNull();
   });
 });
+
+describe("Bar tone", () => {
+  it("fills in the warning colour with the warning tone", () => {
+    render(<Bar value={100} tone="warning" />);
+    expect(
+      screen.getByRole("progressbar").classList.contains("bg-amber-500"),
+    ).toBe(true);
+  });
+
+  it("fills in the primary colour by default", () => {
+    render(<Bar value={100} />);
+    expect(
+      screen.getByRole("progressbar").classList.contains("bg-primary"),
+    ).toBe(true);
+  });
+});

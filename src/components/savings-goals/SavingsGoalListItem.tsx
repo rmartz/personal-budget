@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
+import { cn } from "@/lib/utils";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -72,15 +73,13 @@ export function SavingsGoalListItemView({
   onEdit,
   onReorder,
 }: SavingsGoalListItemViewProps) {
-  const { coveredAmount, isFullyFunded: isFunded } = computeGoalProgress(goal);
-  const progressPercent = isFunded
-    ? 100
-    : goal.targetAmount > 0
-      ? Math.min(99, Math.floor((coveredAmount / goal.targetAmount) * 100))
-      : 0;
-  const progressLabel = isFunded
-    ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
-    : `${progressPercent.toString()}%`;
+  const { coveredAmount, fundedPercent, standing } = computeGoalProgress(goal);
+  const progressLabel =
+    standing === "overspent"
+      ? SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel
+      : standing === "funded"
+        ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
+        : `${fundedPercent.toString()}%`;
 
   return (
     <tr className="border-b last:border-b-0">
@@ -101,8 +100,19 @@ export function SavingsGoalListItemView({
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bar value={Math.min(progressPercent, 100)} className="max-w-24" />
-          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+          <Bar
+            value={fundedPercent}
+            tone={standing === "overspent" ? "warning" : undefined}
+            className="max-w-24"
+          />
+          <span
+            className={cn(
+              "whitespace-nowrap font-mono text-xs",
+              standing === "overspent"
+                ? "font-medium text-amber-700 dark:text-amber-400"
+                : "text-muted-foreground",
+            )}
+          >
             {progressLabel}
           </span>
         </div>
