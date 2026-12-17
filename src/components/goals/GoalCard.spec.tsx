@@ -162,6 +162,15 @@ describe("GoalCard — content", () => {
       expect(screen.getByText(GOALS_LIST_COPY.etaOverspent)).toBeDefined();
     });
 
+    it("shows its overspent status in the warning colour", () => {
+      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      expect(
+        screen
+          .getByText(GOALS_LIST_COPY.etaOverspent)
+          .classList.contains("text-amber-700"),
+      ).toBe(true);
+    });
+
     it("does not show its status as funded", () => {
       render(<GoalCard goal={overspent} ledgerName="Spending" />);
       expect(screen.queryByText(GOALS_LIST_COPY.etaFunded)).toBeNull();

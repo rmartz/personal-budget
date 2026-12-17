@@ -18,6 +18,8 @@ export interface GoalProgress {
    * the target is reached, so it reads 100 only once it is.
    */
   fundedPercent: number;
+  /** Purchases have used up the target, or gone past it: ready to close. */
+  isFullySpent: boolean;
   /** What still has to be set aside before the target is reached. */
   leftToFund: number;
   /** What is left of the target to spend. */
@@ -86,6 +88,7 @@ export function computeGoalProgress(
     coveredAmount,
     fundedAvailable: roundCents(coveredAmount - spentAmount),
     fundedPercent: fundedPercent(standing, goal.targetAmount, coveredAmount),
+    isFullySpent: spentAmount > 0 && remainingTarget <= 0,
     leftToFund: Math.max(0, roundCents(goal.targetAmount - coveredAmount)),
     leftToSpend: Math.max(0, remainingTarget),
     overTargetAmount,
@@ -106,7 +109,7 @@ export function targetChangeOutcome(
   targetAmount: number,
 ): "excess-funding" | "ready-to-close" | undefined {
   const progress = computeGoalProgress({ ...goal, targetAmount });
-  if (progress.spentAmount > 0 && progress.remainingTarget <= 0) {
+  if (progress.isFullySpent) {
     return "ready-to-close";
   }
   return targetAmount < progress.coveredAmount ? "excess-funding" : undefined;

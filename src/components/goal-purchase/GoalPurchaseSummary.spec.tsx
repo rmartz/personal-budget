@@ -16,6 +16,7 @@ function makeProgress(overrides: Partial<GoalProgress> = {}): GoalProgress {
     coveredAmount: 1200,
     fundedAvailable: 474.5,
     fundedPercent: 40,
+    isFullySpent: false,
     leftToFund: 1800,
     leftToSpend: 2274.5,
     overTargetAmount: 0,

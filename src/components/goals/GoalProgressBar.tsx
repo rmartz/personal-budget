@@ -26,13 +26,13 @@ export function GoalProgressBar({
     coveredAmount,
     fundedAvailable,
     fundedPercent,
+    isFullySpent,
     leftToFund,
     overTargetAmount,
     spentAmount,
     standing,
   } = progress;
   const isOverspent = standing === "overspent";
-  const isFullySpent = targetAmount > 0 && spentAmount >= targetAmount;
 
   return (
     <div className="flex flex-col gap-2">

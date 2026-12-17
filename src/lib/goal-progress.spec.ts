@@ -147,6 +147,48 @@ describe("computeGoalProgress over target", () => {
   });
 });
 
+describe("computeGoalProgress fully spent", () => {
+  it("is fully spent once purchases reach the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 3000,
+      purchases: [makePurchase(3000)],
+    });
+
+    expect(progress.isFullySpent).toBe(true);
+  });
+
+  it("is fully spent once purchases pass the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 7228.96,
+      purchases: [makePurchase(7228.96)],
+    });
+
+    expect(progress.isFullySpent).toBe(true);
+  });
+
+  it("is not fully spent below the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 3000,
+      purchases: [makePurchase(2999.99)],
+    });
+
+    expect(progress.isFullySpent).toBe(false);
+  });
+
+  it("is not fully spent with nothing spent", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 0,
+      fundedAmount: 0,
+      purchases: [],
+    });
+
+    expect(progress.isFullySpent).toBe(false);
+  });
+});
+
 describe("computeGoalProgress funded percent", () => {
   it("is the share of the target covered, rounded down", () => {
     const progress = computeGoalProgress({

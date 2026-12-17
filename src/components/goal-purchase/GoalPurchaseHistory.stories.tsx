@@ -13,6 +13,7 @@ const meta: Meta<typeof GoalPurchaseHistory> = {
       coveredAmount: 500,
       fundedAvailable: 100,
       fundedPercent: 16,
+      isFullySpent: false,
       leftToFund: 2500,
       leftToSpend: 2600,
       overTargetAmount: 0,
