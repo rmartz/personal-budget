@@ -2,7 +2,7 @@ import {
   dataExportFilename,
   DataExportTooLargeError,
 } from "@/lib/data-export/format";
-import { calendarDayOf } from "@/lib/dates";
+import { formatUtcFilenameTimestamp } from "@/lib/dates";
 import { exportUserData } from "@/server/data/user-export";
 import { withIdentity } from "@/server/http/with-identity";
 
@@ -24,7 +24,9 @@ export const GET = withIdentity(async (uid) => {
   return new Response(text, {
     headers: {
       "Cache-Control": "no-store",
-      "Content-Disposition": `attachment; filename="${dataExportFilename(calendarDayOf(now))}"`,
+      // The server can't know the caller's zone, so this name is stamped in
+      // UTC; the /profile button names its download in the user's local time.
+      "Content-Disposition": `attachment; filename="${dataExportFilename(formatUtcFilenameTimestamp(now))}"`,
       "Content-Type": "application/json; charset=utf-8",
     },
   });

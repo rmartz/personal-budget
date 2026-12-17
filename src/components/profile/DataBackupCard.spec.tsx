@@ -90,13 +90,13 @@ describe("DataBackupCard", () => {
       <DataBackupCard
         onRestore={restoreNothing}
         onExport={() =>
-          Promise.resolve("personal-budget-export-2026-12-16.json")
+          Promise.resolve("personal-budget-export-2026-12-16-1432.json")
         }
       />,
     );
     await clickExport();
     expect(screen.getByRole("status").textContent).toBe(
-      DATA_BACKUP_COPY.exported("personal-budget-export-2026-12-16.json"),
+      DATA_BACKUP_COPY.exported("personal-budget-export-2026-12-16-1432.json"),
     );
   });
 
