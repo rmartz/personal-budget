@@ -78,6 +78,21 @@ describe("ReconcileCardInputsView", () => {
     expect(screen.getByText(COPY.assumedTotalMarker)).toBeDefined();
   });
 
+  it("leaves a total blank while the statement is blank too", () => {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{}}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        COPY.totalBalanceAriaLabel("Rewards Card"),
+      ).placeholder,
+    ).toBe("");
+  });
+
   it("does not mark an entered total", () => {
     render(
       <ReconcileCardInputsView

@@ -41,6 +41,16 @@ export function cardTotalBalance(
   return balances?.totalBalance ?? balances?.statementBalance;
 }
 
+/** The card's total is blank, so it counts as the entered statement balance. */
+export function isCardTotalAssumed(
+  balances: CardBalances | undefined,
+): boolean {
+  return (
+    balances?.totalBalance === undefined &&
+    balances?.statementBalance !== undefined
+  );
+}
+
 /** Ids of the cards whose statement balance is still to enter. */
 export function missingCardIds(
   cards: CreditCard[],

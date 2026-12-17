@@ -9,7 +9,10 @@ import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSav
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
-import { cardTotalBalance } from "@/lib/reconciliation/card-expenses";
+import {
+  cardTotalBalance,
+  isCardTotalAssumed,
+} from "@/lib/reconciliation/card-expenses";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
   cardBalanceKey,
@@ -28,18 +31,6 @@ const FIELDS = [
     label: COPY.totalBalanceLabel,
   },
 ] as const;
-
-/** A blank total counts as the statement balance, once that is entered. */
-function isAssumedTotal(
-  key: (typeof FIELDS)[number]["key"],
-  balances: CardBalances | undefined,
-): boolean {
-  return (
-    key === "totalBalance" &&
-    balances?.totalBalance === undefined &&
-    balances?.statementBalance !== undefined
-  );
-}
 
 export interface ReconcileCardInputsViewProps {
   cardBalances: Record<string, CardBalances | undefined>;
@@ -76,14 +67,15 @@ export function ReconcileCardInputsView({
                 >
                   {field.label}
                 </Label>
-                {isAssumedTotal(field.key, cardBalances[card.id]) && (
-                  <InfoTooltip
-                    className="text-xs text-muted-foreground"
-                    label={COPY.assumedTotalHint}
-                  >
-                    {COPY.assumedTotalMarker}
-                  </InfoTooltip>
-                )}
+                {field.key === "totalBalance" &&
+                  isCardTotalAssumed(cardBalances[card.id]) && (
+                    <InfoTooltip
+                      className="text-xs text-muted-foreground"
+                      label={COPY.assumedTotalHint}
+                    >
+                      {COPY.assumedTotalMarker}
+                    </InfoTooltip>
+                  )}
                 <CurrencyInput
                   id={`${instanceId}-${card.id}-${field.key}`}
                   step="0.01"

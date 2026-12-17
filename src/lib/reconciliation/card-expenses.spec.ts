@@ -4,6 +4,7 @@ import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-
 import {
   cardExpenses,
   cardTotalBalance,
+  isCardTotalAssumed,
   missingCardIds,
   splitCardBalances,
 } from "@/lib/reconciliation/card-expenses";
@@ -47,6 +48,16 @@ describe("cardTotalBalance", () => {
     ["neither balance, as blank", {}, undefined],
   ])("reads %s", (_name, balances, expected) => {
     expect(cardTotalBalance(balances)).toBe(expected);
+  });
+});
+
+describe("isCardTotalAssumed", () => {
+  it.each([
+    ["a blank total after a statement", { statementBalance: 500 }, true],
+    ["an entered total", { statementBalance: 500, totalBalance: 0 }, false],
+    ["neither balance", {}, false],
+  ])("is %s", (_name, balances, expected) => {
+    expect(isCardTotalAssumed(balances)).toBe(expected);
   });
 });
 
