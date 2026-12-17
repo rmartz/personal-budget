@@ -14,6 +14,8 @@ import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, type GoalStanding } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
+const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
+
 const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
   funded: GOALS_LIST_COPY.etaFunded,
   funding: GOALS_LIST_COPY.etaPlaceholder,
@@ -50,7 +52,7 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
                 "shrink-0 text-xs",
                 progress.standing === "overspent" ||
                   progress.standing === "owed"
-                  ? "font-medium text-amber-700 dark:text-amber-400"
+                  ? WARNING_TEXT
                   : "text-muted-foreground",
               )}
             >
@@ -76,8 +78,8 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
             {progress.owedAmount > 0 && (
               <>
                 {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
-                <span className="font-medium text-amber-700 dark:text-amber-400">
-                  {GOAL_CARD_COPY.closedOwedLabel(
+                <span className={WARNING_TEXT}>
+                  {GOAL_CARD_COPY.toRepayLabel(
                     currencyFormatter.format(progress.owedAmount),
                   )}
                 </span>

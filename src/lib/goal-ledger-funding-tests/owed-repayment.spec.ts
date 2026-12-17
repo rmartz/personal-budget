@@ -134,3 +134,37 @@ describe("computeLedgerGoalFunding — a closed goal still owed", () => {
     expect(funded).toEqual({ buffer: 0, trip: 500 });
   });
 });
+
+describe("computeLedgerGoalFunding — owed goals' edge cases", () => {
+  it("settles at once a purchase dated after its goal was deleted", () => {
+    const deleted = {
+      ...trip,
+      closedAt: "2026-02-01",
+      deletedAt: "2026-02-01",
+    };
+    const { funded } = computeLedgerGoalFunding(
+      [deleted, buffer],
+      [
+        makeGoalPurchase("trip", "2026-02-10", 500),
+        makeDeposit("2026-03-01", 300),
+      ],
+    );
+    // The $300 refills unassigned money; the hidden goal takes none of it.
+    expect(funded).toEqual({ buffer: 0, trip: 500 });
+  });
+
+  it("repays a goal during a closed period it later reopened from", () => {
+    const reopened = {
+      ...trip,
+      closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-04-01" }],
+    };
+    const { funded } = computeLedgerGoalFunding(
+      [reopened],
+      [
+        makeGoalPurchase("trip", "2026-02-01", 500),
+        makeDeposit("2026-03-01", 200),
+      ],
+    );
+    expect(funded["trip"]).toBe(200);
+  });
+});

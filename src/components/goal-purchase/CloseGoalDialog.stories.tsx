@@ -13,9 +13,14 @@ export default meta;
 type Story = StoryObj<typeof CloseGoalDialog>;
 
 export const Default: Story = {
-  args: { goalName: "Trip to Lisbon", unspentAmount: 500 },
+  args: { goalName: "Trip to Lisbon", owedAmount: 0, unspentAmount: 500 },
 };
 
 export const NothingUnspent: Story = {
-  args: { goalName: "Trip to Lisbon", unspentAmount: 0 },
+  args: { goalName: "Trip to Lisbon", owedAmount: 0, unspentAmount: 0 },
+};
+
+/** Bought ahead of its funding: closing leaves it still being repaid. */
+export const Owed: Story = {
+  args: { goalName: "Trip to Lisbon", owedAmount: 250, unspentAmount: 0 },
 };

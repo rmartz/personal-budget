@@ -23,7 +23,6 @@ export const GOALS_LIST_COPY = {
 
 export const GOAL_CARD_COPY = {
   closedLabel: (day: string) => `Closed ${day}`,
-  closedOwedLabel: (owed: string) => `${owed} to repay`,
   closedSpentLabel: (spent: string, target: string) =>
     `${spent} spent of ${target} target`,
   eyebrowSeparator: "·",

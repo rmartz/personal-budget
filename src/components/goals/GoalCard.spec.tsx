@@ -306,7 +306,7 @@ describe("GoalCard — owed", () => {
       />,
     );
     expect(
-      screen.getByText(GOAL_CARD_COPY.closedOwedLabel("$4,000.00")),
+      screen.getByText(GOAL_CARD_COPY.toRepayLabel("$4,000.00")),
     ).toBeDefined();
   });
 
@@ -321,8 +321,6 @@ describe("GoalCard — owed", () => {
         ledgerName="Primary"
       />,
     );
-    expect(
-      screen.queryByText(GOAL_CARD_COPY.closedOwedLabel("$0.00")),
-    ).toBeNull();
+    expect(screen.queryByText(/to repay/)).toBeNull();
   });
 });

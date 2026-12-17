@@ -77,7 +77,7 @@ export interface LedgerGoalFunding {
  *    money below zero before the goals still open take it. A goal still owed
  *    keeps its debt, and is repaid while closed.
  * 6. Each goal deleted that day settles what it still owes from unassigned
- *    money, as a purchase used to, so a hidden goal never takes deposits.
+ *    money, so a hidden goal never takes deposits.
  *
  * Each day uses the priorities and targets in force that day
  * (`goalSettingsOn`): a change applies from its day on, the whole of that

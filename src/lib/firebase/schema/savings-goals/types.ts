@@ -88,9 +88,10 @@ export interface BudgetLedgerSavingsGoal {
 export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
   /**
    * Everything set aside for the goal so far, including what has since been
-   * spent on it. Never less than its purchases: a purchase beyond the goal's
-   * funding is paid from the ledger's unassigned money, which raises it. See
-   * `computeGoalProgress` for the derived figures.
+   * spent on it. It can be less than its ledger purchases: what unassigned
+   * money couldn't cover when a purchase went past the goal's funding is
+   * owed, and later deposits repay it. See `computeGoalProgress` for the
+   * derived figures, `owedAmount` among them.
    */
   fundedAmount: number;
 }

@@ -48,7 +48,7 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 });
 
 const PROGRESS_LABEL = "whitespace-nowrap font-mono text-xs";
-const OVERSPENT_TEXT = "font-medium text-amber-700 dark:text-amber-400";
+const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
 
 export interface SavingsGoalListItemViewProps {
   /** The ledger's cash cap: a target above it shows a warning. */
@@ -130,7 +130,7 @@ export function SavingsGoalListItemView({
           {isOwed ? (
             <InfoTooltip
               label={GOAL_OWED_COPY.hint}
-              className={cn(PROGRESS_LABEL, OVERSPENT_TEXT)}
+              className={cn(PROGRESS_LABEL, WARNING_TEXT)}
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
             </InfoTooltip>
@@ -138,7 +138,7 @@ export function SavingsGoalListItemView({
             <InfoTooltip
               label={GOAL_OVERSPENT_BAR_COPY.hint}
               variant="warning"
-              className={cn(PROGRESS_LABEL, OVERSPENT_TEXT)}
+              className={cn(PROGRESS_LABEL, WARNING_TEXT)}
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel}</span>
             </InfoTooltip>
