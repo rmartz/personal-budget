@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
+import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
@@ -18,7 +19,7 @@ import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
-import { useLedgers } from "@/hooks/use-ledgers";
+import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
@@ -95,7 +96,7 @@ export default function LedgerDetailPage() {
     data: UpdateLedgerInput,
   ): Promise<void> => {
     await updateLedger(ledgerId, data);
-    void queryClient.invalidateQueries({ queryKey: ["ledgers", uid] });
+    void invalidateLedgers(queryClient, uid);
   };
 
   const handleAddGoal = async (
@@ -116,7 +117,13 @@ export default function LedgerDetailPage() {
     return null;
   }
 
-  return (
+  // Only a list that loaded without error can say the ledger isn't there.
+  const isMissing =
+    !ledgersLoading && ledgersError === null && budgetLedger === undefined;
+
+  return isMissing ? (
+    <LedgerNotFound />
+  ) : (
     <>
       <LedgerDetailView
         ledger={ledger}
