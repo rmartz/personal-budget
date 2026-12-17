@@ -64,10 +64,15 @@ export function SavingsGoalListView({
                   <th className="px-3 py-3 @xl:px-4 text-right">
                     {SAVINGS_GOAL_LIST_COPY.columnTarget}
                   </th>
-                  {/* Opaque, so scrolled cells don't show through: the card
-                      colour with the header row's tint laid over it. */}
-                  <th className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] bg-linear-to-r from-muted/50 to-muted/50 px-3 py-3 @xl:px-4">
-                    {SAVINGS_GOAL_LIST_COPY.columnActions}
+                  {/* The actions take no column width with a pointer that can
+                      hover: they float over the row's end (#826 UAT). So the
+                      heading is for screen readers only. On touch screens it
+                      tops the narrow menu column, opaque so scrolled cells
+                      don't show through. */}
+                  <th className="sticky right-0 bg-card bg-linear-to-r from-muted/50 to-muted/50 p-0 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-none [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:shadow-none">
+                    <span className="sr-only">
+                      {SAVINGS_GOAL_LIST_COPY.columnActions}
+                    </span>
                   </th>
                 </tr>
               </thead>

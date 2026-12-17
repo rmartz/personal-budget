@@ -171,16 +171,21 @@ export function SavingsGoalListItemView({
           {currencyFormatter.format(goal.targetAmount)}
         </span>
       </td>
-      {/* Pinned to the right edge of the scrolling goals table (#826). */}
-      {/* Opaque, so scrolled cells don't show through, and tinted with the
-          row on hover. */}
-      <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] group-hover:bg-linear-to-r group-hover:from-muted/30 group-hover:to-muted/30 px-3 py-3 @xl:px-4">
-        {/* With a pointer that can hover, the actions appear only on the
-            row under it, with focus inside the row, or while the menu is
-            open; touch screens can't hover, so they always show them
-            (#826 UAT). */}
-        <div className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:has-data-popup-open:opacity-100">
-          <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
+      {/* Pinned to the right edge of the scrolling goals table (#826).
+          With a pointer that can hover, the cell takes no width: the
+          actions float over the row's end on an opaque panel, tinted like
+          the hovered row, only while the row is hovered, holds focus or has
+          its menu open. Touch screens can't hover, so they keep a narrow
+          cell with just the menu; the pencil's edit is on the goal's page,
+          which a tap on the row opens (#826 UAT). */}
+      <td className="sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:p-0 [@media(hover:hover)]:shadow-none">
+        <div
+          className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-y-0 [@media(hover:hover)]:right-0 [@media(hover:hover)]:bg-card [@media(hover:hover)]:bg-linear-to-r [@media(hover:hover)]:from-muted/30 [@media(hover:hover)]:to-muted/30 [@media(hover:hover)]:px-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:shadow-[-8px_0_8px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:has-data-popup-open:opacity-100"
+          data-goal-actions
+        >
+          <span className="hidden [@media(hover:hover)]:contents">
+            <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
+          </span>
           <SavingsGoalActionsMenu
             goal={goal}
             open={dropdownOpen}
