@@ -9,7 +9,7 @@ export interface ProfileSettingsViewProps {
   displayName: string;
   email: string;
   initials: string;
-  onExportData: () => Promise<void>;
+  onExportData: () => Promise<string>;
   onSignOut: () => void;
 }
 

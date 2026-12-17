@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DataExportTooLargeError } from "@/lib/data-export/format";
 import { downloadDataExport } from "@/services/data-export";
 
 const fetchMock = vi.fn();
@@ -56,6 +57,17 @@ describe("downloadDataExport", () => {
     await downloadDataExport();
     vi.advanceTimersByTime(60_000);
     expect(revokeObjectURL.mock.calls).toEqual([["blob:export"]]);
+  });
+
+  it("resolves to the downloaded file's name", async () => {
+    fetchMock.mockResolvedValue(new Response("{}"));
+    const filename = await downloadDataExport();
+    expect(filename).toBe(click.mock.calls[0]?.[0]);
+  });
+
+  it("rejects with DataExportTooLargeError on 413", async () => {
+    fetchMock.mockResolvedValue(new Response("", { status: 413 }));
+    await expect(downloadDataExport()).rejects.toThrow(DataExportTooLargeError);
   });
 
   it("rejects when the request fails", async () => {

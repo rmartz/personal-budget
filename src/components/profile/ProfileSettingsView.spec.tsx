@@ -14,7 +14,7 @@ function makeProps(
     displayName: "Reed Martz",
     email: "reed@example.com",
     initials: "RM",
-    onExportData: vi.fn(() => Promise.resolve()),
+    onExportData: vi.fn(() => Promise.resolve("export.json")),
     onSignOut: vi.fn(),
     ...overrides,
   };
@@ -94,7 +94,7 @@ describe("ProfileSettingsView", () => {
 
   describe("Export interaction", () => {
     it("calls onExportData when Export my data is clicked", () => {
-      const onExportData = vi.fn(() => Promise.resolve());
+      const onExportData = vi.fn(() => Promise.resolve("export.json"));
       render(<ProfileSettingsView {...makeProps({ onExportData })} />);
       fireEvent.click(
         screen.getByRole("button", { name: DATA_BACKUP_COPY.exportButton }),

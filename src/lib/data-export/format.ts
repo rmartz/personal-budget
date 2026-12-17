@@ -36,10 +36,11 @@ export interface DataExport {
  */
 export const MAX_DATA_EXPORT_BYTES = 4_000_000;
 
+/** The export is over `MAX_DATA_EXPORT_BYTES`; `bytes` when it was measured. */
 export class DataExportTooLargeError extends Error {
-  constructor(bytes: number) {
+  constructor(bytes?: number) {
     super(
-      `The export is ${String(bytes)} bytes, over the ${String(MAX_DATA_EXPORT_BYTES)}-byte limit`,
+      `The export is ${bytes === undefined ? "" : `${String(bytes)} bytes, `}over the ${String(MAX_DATA_EXPORT_BYTES)}-byte limit`,
     );
     this.name = "DataExportTooLargeError";
   }

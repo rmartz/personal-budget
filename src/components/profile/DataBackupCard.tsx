@@ -5,26 +5,41 @@ import { useState } from "react";
 import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 export interface DataBackupCardProps {
-  /** Downloads the export; rejects when it could not be downloaded. */
-  onExport: () => Promise<void>;
+  /**
+   * Downloads the export and resolves to the downloaded file's name; rejects
+   * when it could not be downloaded.
+   */
+  onExport: () => Promise<string>;
 }
 
-/** The profile page's card for downloading a snapshot of the user's data. */
+type ExportState =
+  | { kind: "idle" }
+  | { kind: "exporting" }
+  | { kind: "exported"; filename: string }
+  | { kind: "failed"; message: string };
+
+/**
+ * The profile page's card for the user's whole data: downloading a snapshot
+ * of it (and, next, restoring one).
+ */
 export function DataBackupCard({ onExport }: DataBackupCardProps) {
-  const [isExporting, setIsExporting] = useState(false);
-  const [exportFailed, setExportFailed] = useState(false);
+  const [state, setState] = useState<ExportState>({ kind: "idle" });
 
   async function handleExport() {
-    setIsExporting(true);
-    setExportFailed(false);
+    setState({ kind: "exporting" });
     try {
-      await onExport();
-    } catch {
-      setExportFailed(true);
-    } finally {
-      setIsExporting(false);
+      setState({ kind: "exported", filename: await onExport() });
+    } catch (error) {
+      setState({
+        kind: "failed",
+        message:
+          error instanceof DataExportTooLargeError
+            ? DATA_BACKUP_COPY.exportTooLarge
+            : DATA_BACKUP_COPY.exportError,
+      });
     }
   }
 
@@ -38,17 +53,22 @@ export function DataBackupCard({ onExport }: DataBackupCardProps) {
         <Button
           type="button"
           variant="outline"
-          disabled={isExporting}
+          disabled={state.kind === "exporting"}
           onClick={() => void handleExport()}
         >
-          {isExporting
+          {state.kind === "exporting"
             ? DATA_BACKUP_COPY.exporting
             : DATA_BACKUP_COPY.exportButton}
         </Button>
       </div>
-      {exportFailed && (
+      {state.kind === "exported" && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {DATA_BACKUP_COPY.exported(state.filename)}
+        </p>
+      )}
+      {state.kind === "failed" && (
         <p role="alert" className="text-sm text-destructive">
-          {DATA_BACKUP_COPY.exportError}
+          {state.message}
         </p>
       )}
     </Card>

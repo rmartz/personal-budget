@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
+import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 const meta: Meta<typeof DataBackupCard> = {
   component: DataBackupCard,
@@ -10,9 +11,10 @@ const meta: Meta<typeof DataBackupCard> = {
 export default meta;
 type Story = StoryObj<typeof DataBackupCard>;
 
+/** Click the button to see the note naming the downloaded file. */
 export const Default: Story = {
   args: {
-    onExport: () => Promise.resolve(),
+    onExport: () => Promise.resolve("personal-budget-export-2026-12-16.json"),
   },
 };
 
@@ -20,6 +22,13 @@ export const Default: Story = {
 export const Exporting: Story = {
   args: {
     onExport: () => new Promise(() => undefined),
+  },
+};
+
+/** Click the button to see the error for an export too large to serve. */
+export const ExportTooLarge: Story = {
+  args: {
+    onExport: () => Promise.reject(new DataExportTooLargeError()),
   },
 };
 
