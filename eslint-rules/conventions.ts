@@ -188,6 +188,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     ],
     plugins: { local: localPlugin },
     rules: {
+      "local/component-companions": "error",
       "local/component-folder": [
         "error",
         {
@@ -197,6 +198,10 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       ],
     },
   },
+  // A component that can't have one of its companions (a context provider
+  // with nothing to render, say) turns local/component-companions off for its
+  // file in a block of its own here, with the reason. Never disable it inline,
+  // which would tempt disabling local/component-folder with it.
   {
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },

@@ -17,46 +17,28 @@ interface ComponentFolderOptions {
   root: string;
 }
 
-/** The companions a component folder must hold besides the component. */
-function missingCompanions(folder: string, name: string): string[] {
-  const missing: string[] = [];
-  if (!existsSync(path.join(folder, "index.ts"))) missing.push("index.ts");
-  if (!existsSync(path.join(folder, `${name}.stories.tsx`)))
-    missing.push(`${name}.stories.tsx`);
-  if (
-    !existsSync(path.join(folder, `${name}.spec.tsx`)) &&
-    !existsSync(path.join(folder, `${name}-tests`))
-  )
-    missing.push(`${name}.spec.tsx (or ${name}-tests/)`);
-  return missing;
-}
-
 /**
  * A component's code, copy, stories and specs scattered among a domain's other
  * files are hard to find and easy to leave behind when the component changes.
- * Each component lives in a folder of its own name (`Foo/Foo.tsx`) beside its
- * barrel, stories and spec. Any other `.tsx` in that folder (its `FooView`, a
- * container, a private sub-component) belongs to it and needs no folder of its
- * own. A flat component file is allowed only while it is on the allowlist,
- * which shrinks as components move.
+ * Each component lives in a folder of its own name (`Foo/Foo.tsx`). Any other
+ * `.tsx` in that folder (its `FooView`, a container, a private sub-component)
+ * belongs to it and needs no folder of its own. A `.tsx` anywhere else is
+ * allowed only while it is on the allowlist, which shrinks as components move.
+ * `local/component-companions` checks what the folder holds.
  */
 export const componentFolder = createRule<
   [Partial<ComponentFolderOptions>],
-  "flat" | "missingCompanions" | "staleAllowlistEntry"
+  "flat"
 >({
   name: "component-folder",
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Require each component to live in a folder of its own name with its barrel, stories and spec.",
+        "Require each component to live in a folder of its own name.",
     },
     messages: {
       flat: "Move {{name}} into its own folder: {{target}}, with its index.ts, copy, stories and spec beside it.",
-      missingCompanions:
-        "The {{name}} component folder is missing {{missing}}.",
-      staleAllowlistEntry:
-        "{{name}} has moved into its folder: delete {{entry}} from eslint-rules/component-folder-allowlist.ts.",
     },
     defaultOptions: [{ allowlist: [], root: "." }],
     schema: [
@@ -73,7 +55,6 @@ export const componentFolder = createRule<
   create(context, [options]) {
     const { allowlist = [], root = "." } = options;
     const rootDir = path.resolve(context.cwd, root);
-    const listed = new Set(allowlist);
     const file = context.filename;
     const name = path.basename(file, ".tsx");
     const folder = path.dirname(file);
@@ -83,34 +64,13 @@ export const componentFolder = createRule<
 
     return {
       Program(node) {
-        const loc = { column: 0, line: 1 };
-        if (name === folderName) {
-          const missing = missingCompanions(folder, name);
-          if (missing.length > 0)
-            context.report({
-              node,
-              loc,
-              messageId: "missingCompanions",
-              data: { name, missing: missing.join(", ") },
-            });
-          const entry = relative(
-            path.join(path.dirname(folder), `${name}.tsx`),
-          );
-          if (listed.has(entry))
-            context.report({
-              node,
-              loc,
-              messageId: "staleAllowlistEntry",
-              data: { name, entry },
-            });
-          return;
-        }
-        // Inside another component's folder: that component's own part.
+        // The component's own file, or one of its parts beside it.
+        if (name === folderName) return;
         if (existsSync(path.join(folder, `${folderName}.tsx`))) return;
-        if (listed.has(relative(file))) return;
+        if (allowlist.includes(relative(file))) return;
         context.report({
           node,
-          loc,
+          loc: { column: 0, line: 1 },
           messageId: "flat",
           data: {
             name,

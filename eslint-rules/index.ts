@@ -1,4 +1,5 @@
 import { alphabeticalMembers } from "./alphabetical-members.ts";
+import { componentCompanions } from "./component-companions.ts";
 import { componentFolder } from "./component-folder.ts";
 import { componentPropsInterface } from "./component-props-interface.ts";
 import { copyFileExports } from "./copy-file-exports.ts";
@@ -16,6 +17,7 @@ export const localPlugin = {
   meta: { name: "local" },
   rules: {
     "alphabetical-members": alphabeticalMembers,
+    "component-companions": componentCompanions,
     "component-folder": componentFolder,
     "component-props-interface": componentPropsInterface,
     "copy-file-exports": copyFileExports,
