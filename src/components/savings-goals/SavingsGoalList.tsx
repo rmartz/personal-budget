@@ -54,13 +54,15 @@ export function SavingsGoalListView({
                     {SAVINGS_GOAL_LIST_COPY.columnName}
                   </th>
                   <th className="px-3 py-3 @xl:px-4 text-right">
-                    {SAVINGS_GOAL_LIST_COPY.columnTarget}
-                  </th>
-                  <th className="px-3 py-3 @xl:px-4 text-right">
                     {SAVINGS_GOAL_LIST_COPY.columnFunded}
                   </th>
                   <th className="px-3 py-3 @xl:px-4">
                     {SAVINGS_GOAL_LIST_COPY.columnProgress}
+                  </th>
+                  {/* Target comes last: what a goal has and how far along it
+                      is matter most (#826 UAT). */}
+                  <th className="px-3 py-3 @xl:px-4 text-right">
+                    {SAVINGS_GOAL_LIST_COPY.columnTarget}
                   </th>
                   {/* Opaque, so scrolled cells don't show through: the card
                       colour with the header row's tint laid over it. */}

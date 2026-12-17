@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -79,13 +80,43 @@ export function SavingsGoalListItemView({
     : `${progressPercent.toString()}%`;
 
   return (
-    <tr className="border-b last:border-b-0">
+    // The whole row opens the goal's page (#826 UAT). The goal's name is the
+    // real link, for keyboards, screen readers and new-tab clicks; a click
+    // anywhere else in the row follows it too, unless it lands on a control
+    // or comes through a portal (the menu and dialogs), which React bubbles
+    // here although it sits outside the row.
+    <tr
+      className="group cursor-pointer border-b last:border-b-0 hover:bg-muted/30"
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (!event.currentTarget.contains(target)) return;
+        if (target.closest("a, button, input, [role='menuitem']") !== null) {
+          return;
+        }
+        event.currentTarget.querySelector<HTMLAnchorElement>("a")?.click();
+      }}
+    >
       {/* The # column shows only in a wide card: row order already shows
           priority, and the ledger page's goals column is narrow (#826). */}
       <td className="hidden px-3 py-3 @xl:px-4 text-center font-mono text-sm text-muted-foreground @xl:table-cell">
         {goal.priority}
       </td>
-      <td className="px-3 py-3 @xl:px-4 font-medium">{goal.name}</td>
+      <td className="px-3 py-3 @xl:px-4 font-medium">
+        <Link href={`/goals/${goal.id}/purchase`} className="hover:underline">
+          {goal.name}
+        </Link>
+      </td>
+      <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
+        {currencyFormatter.format(coveredAmount)}
+      </td>
+      <td className="px-3 py-3 @xl:px-4">
+        <div className="flex items-center gap-2">
+          <Bar value={Math.min(progressPercent, 100)} className="max-w-24" />
+          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+            {progressLabel}
+          </span>
+        </div>
+      </td>
       <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
         {/* A focused cash cap warning can sit under the pinned actions
             column, which focus alone doesn't scroll clear of (#826). Scroll
@@ -110,20 +141,15 @@ export function SavingsGoalListItemView({
           {currencyFormatter.format(goal.targetAmount)}
         </span>
       </td>
-      <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
-        {currencyFormatter.format(coveredAmount)}
-      </td>
-      <td className="px-3 py-3 @xl:px-4">
-        <div className="flex items-center gap-2">
-          <Bar value={Math.min(progressPercent, 100)} className="max-w-24" />
-          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-            {progressLabel}
-          </span>
-        </div>
-      </td>
       {/* Pinned to the right edge of the scrolling goals table (#826). */}
-      <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] px-3 py-3 @xl:px-4">
-        <div className="flex items-center gap-1">
+      {/* Opaque, so scrolled cells don't show through, and tinted with the
+          row on hover. */}
+      <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] group-hover:bg-linear-to-r group-hover:from-muted/30 group-hover:to-muted/30 px-3 py-3 @xl:px-4">
+        {/* With a pointer that can hover, the actions appear only on the
+            row under it, with focus inside the row, or while the menu is
+            open; touch screens can't hover, so they always show them
+            (#826 UAT). */}
+        <div className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:has-data-popup-open:opacity-100">
           <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
           <SavingsGoalActionsMenu
             goal={goal}

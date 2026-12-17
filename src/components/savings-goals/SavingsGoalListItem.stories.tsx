@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, waitFor } from "storybook/test";
 
+import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
 
 const meta: Meta<typeof SavingsGoalListItemView> = {
@@ -50,14 +52,45 @@ const goal = {
   closedPeriods: [],
 };
 
+/** The row's edit and menu controls, shown only on hover or focus (#826). */
+function actionsOpacity(canvasElement: HTMLElement) {
+  const actions = canvasElement.querySelector("td:last-child > div");
+  if (actions === null) throw new Error("Expected the row's actions");
+  return getComputedStyle(actions).opacity;
+}
+
+/** With a pointer that can hover, the actions stay hidden until it does. */
 export const Default: Story = {
   args: {
     goal,
     deleteDialogOpen: false,
   },
+  play: async ({ canvasElement }) => {
+    await expect(actionsOpacity(canvasElement)).toBe("0");
+  },
 };
 
-/** The top goal's menu, with "Move up" disabled. */
+/** Focus inside the row shows its actions, so keyboards can reach them. */
+export const ActionsFocused: Story = {
+  args: {
+    goal,
+    deleteDialogOpen: false,
+  },
+  play: async ({ canvasElement }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      `[aria-label="${SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel}"]`,
+    );
+    trigger?.focus();
+    await waitFor(async () => {
+      await expect(actionsOpacity(canvasElement)).toBe("1");
+    });
+  },
+};
+
+/**
+ * The top goal's menu, with "Move up" disabled. The actions stay visible
+ * while the menu is open, though the pointer is in the menu.
+ */
 export const FirstItem: Story = {
   args: {
     goal,
@@ -65,6 +98,11 @@ export const FirstItem: Story = {
     dropdownOpen: true,
     isFirst: true,
     prevGoalId: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      await expect(actionsOpacity(canvasElement)).toBe("1");
+    });
   },
 };
 
