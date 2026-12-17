@@ -25,10 +25,20 @@ async function expectPageWithinViewport(canvasElement: HTMLElement) {
   await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
 }
 
+/** The goals table's # column, shown only when the goals card is wide (#826). */
+function getGoalPriorityHeader(canvasElement: HTMLElement) {
+  const header = canvasElement
+    .querySelectorAll("table")[1]
+    ?.querySelector("th");
+  if (!header) throw new Error("Expected a goals table header");
+  return header;
+}
+
 /**
  * The goals table is wider than its 360px column and scrolls inside its card
  * (#798). Its actions column is pinned to the card's right edge, so every
- * goal's controls show without scrolling (#826).
+ * goal's controls show without scrolling, and the narrow card drops the #
+ * column (#826).
  */
 async function expectGoalActionsVisible(canvasElement: HTMLElement) {
   // The transaction table comes first, then the goals table.
@@ -42,6 +52,9 @@ async function expectGoalActionsVisible(canvasElement: HTMLElement) {
   await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
   // A card that hides its overflow can be scrolled from script but not by the user.
   await expect(getComputedStyle(scroller).overflowX).toBe("auto");
+  await expect(
+    getComputedStyle(getGoalPriorityHeader(canvasElement)).display,
+  ).toBe("none");
   const card = scroller.getBoundingClientRect();
   for (const action of actions) {
     const { left, right } = action.getBoundingClientRect();
@@ -93,6 +106,10 @@ export const Tablet: Story = {
     await expect(goalsHeading.getBoundingClientRect().top).toBeGreaterThan(
       transactionTable?.getBoundingClientRect().bottom ?? Infinity,
     );
+    // The stacked goals card is wide, so it keeps the # column (#826).
+    await expect(
+      getComputedStyle(getGoalPriorityHeader(canvasElement)).display,
+    ).toBe("table-cell");
   },
 };
 

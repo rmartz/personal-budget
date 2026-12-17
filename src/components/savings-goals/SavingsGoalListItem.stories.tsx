@@ -52,19 +52,23 @@ export const Default: Story = {
   },
 };
 
+/** The top goal's menu, with "Move up" disabled. */
 export const FirstItem: Story = {
   args: {
     goal,
     deleteDialogOpen: false,
+    dropdownOpen: true,
     isFirst: true,
     prevGoalId: undefined,
   },
 };
 
+/** The bottom goal's menu, with "Move down" disabled. */
 export const LastItem: Story = {
   args: {
     goal,
     deleteDialogOpen: false,
+    dropdownOpen: true,
     isLast: true,
     nextGoalId: undefined,
   },

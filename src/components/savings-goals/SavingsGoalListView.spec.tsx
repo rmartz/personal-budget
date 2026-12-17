@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import {
+  SAVINGS_GOAL_LIST_COPY,
+  SAVINGS_GOAL_LIST_ITEM_COPY,
+} from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -53,110 +56,81 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
     });
   });
 
-  describe("Priority can be reordered (up/down controls)", () => {
-    it("renders a move-up button for goals that are not first in priority order", () => {
-      const goals = [
-        makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
-        makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
-      ];
-      const onEdit = vi.fn().mockResolvedValue(undefined);
-      const onReorder = vi.fn().mockResolvedValue(undefined);
+  describe("Priority can be reordered from each goal's menu", () => {
+    function renderTwoGoals(onReorder = vi.fn().mockResolvedValue(undefined)) {
       render(
         <SavingsGoalListView
-          goals={goals}
+          goals={[
+            makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
+            makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
+          ]}
           onDelete={vi.fn()}
-          onEdit={onEdit}
+          onEdit={vi.fn().mockResolvedValue(undefined)}
           onReorder={onReorder}
         />,
       );
+      return onReorder;
+    }
+
+    function openMenu(rowIndex: number) {
+      const triggers = screen.getAllByRole("button", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
+      });
+      const trigger = triggers[rowIndex];
+      if (trigger === undefined) throw new Error("No menu for that row");
+      fireEvent.click(trigger);
+    }
+
+    it("keeps the move buttons out of the row itself", () => {
+      renderTwoGoals();
       expect(
-        screen.getByRole("button", {
+        screen.queryByRole("button", {
           name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Second`,
         }),
-      ).toBeDefined();
-    });
-
-    it("does not render a move-up button for the first goal", () => {
-      const goals = [
-        makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
-        makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
-      ];
-      const onEdit = vi.fn().mockResolvedValue(undefined);
-      const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
-        <SavingsGoalListView
-          goals={goals}
-          onDelete={vi.fn()}
-          onEdit={onEdit}
-          onReorder={onReorder}
-        />,
-      );
-      expect(
-        screen.queryByRole("button", {
-          name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} First`,
-        }),
       ).toBeNull();
     });
 
-    it("renders a move-down button for goals that are not last in priority order", () => {
-      const goals = [
-        makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
-        makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
-      ];
-      const onEdit = vi.fn().mockResolvedValue(undefined);
-      const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
-        <SavingsGoalListView
-          goals={goals}
-          onDelete={vi.fn()}
-          onEdit={onEdit}
-          onReorder={onReorder}
-        />,
-      );
-      expect(
-        screen.getByRole("button", {
-          name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} First`,
-        }),
-      ).toBeDefined();
+    it("offers move up for a goal that is not first", async () => {
+      renderTwoGoals();
+      openMenu(1);
+      const item = await screen.findByRole("menuitem", {
+        name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Second`,
+      });
+      expect(item.getAttribute("aria-disabled")).toBeNull();
     });
 
-    it("does not render a move-down button for the last goal", () => {
-      const goals = [
-        makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
-        makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
-      ];
-      const onEdit = vi.fn().mockResolvedValue(undefined);
-      const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
-        <SavingsGoalListView
-          goals={goals}
-          onDelete={vi.fn()}
-          onEdit={onEdit}
-          onReorder={onReorder}
-        />,
-      );
-      expect(
-        screen.queryByRole("button", {
-          name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} Second`,
-        }),
-      ).toBeNull();
+    it("disables move up for the first goal", async () => {
+      renderTwoGoals();
+      openMenu(0);
+      const item = await screen.findByRole("menuitem", {
+        name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} First`,
+      });
+      expect(item.getAttribute("aria-disabled")).toBe("true");
     });
 
-    it("calls onReorder with swapped priorities when move-up is clicked", async () => {
-      const goalA = makeSavingsGoal({ id: "a", name: "First", priority: 1 });
-      const goalB = makeSavingsGoal({ id: "b", name: "Second", priority: 2 });
-      const onEdit = vi.fn().mockResolvedValue(undefined);
-      const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
-        <SavingsGoalListView
-          goals={[goalA, goalB]}
-          onDelete={vi.fn()}
-          onEdit={onEdit}
-          onReorder={onReorder}
-        />,
-      );
+    it("offers move down for a goal that is not last", async () => {
+      renderTwoGoals();
+      openMenu(0);
+      const item = await screen.findByRole("menuitem", {
+        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} First`,
+      });
+      expect(item.getAttribute("aria-disabled")).toBeNull();
+    });
+
+    it("disables move down for the last goal", async () => {
+      renderTwoGoals();
+      openMenu(1);
+      const item = await screen.findByRole("menuitem", {
+        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} Second`,
+      });
+      expect(item.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("swaps the goal with the one above when move up is chosen", async () => {
+      const onReorder = renderTwoGoals();
+      openMenu(1);
       fireEvent.click(
-        screen.getByRole("button", {
+        await screen.findByRole("menuitem", {
           name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Second`,
         }),
       );
@@ -165,21 +139,11 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       });
     });
 
-    it("calls onReorder with swapped priorities when move-down is clicked", async () => {
-      const goalA = makeSavingsGoal({ id: "a", name: "First", priority: 1 });
-      const goalB = makeSavingsGoal({ id: "b", name: "Second", priority: 2 });
-      const onEdit = vi.fn().mockResolvedValue(undefined);
-      const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
-        <SavingsGoalListView
-          goals={[goalA, goalB]}
-          onDelete={vi.fn()}
-          onEdit={onEdit}
-          onReorder={onReorder}
-        />,
-      );
+    it("swaps the goal with the one below when move down is chosen", async () => {
+      const onReorder = renderTwoGoals();
+      openMenu(0);
       fireEvent.click(
-        screen.getByRole("button", {
+        await screen.findByRole("menuitem", {
           name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} First`,
         }),
       );

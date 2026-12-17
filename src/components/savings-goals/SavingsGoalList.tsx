@@ -39,32 +39,33 @@ export function SavingsGoalListView({
         // On the ledger page the goals sit in a 360px column, narrower than
         // the table, so it scrolls inside its card like the transactions do.
         // The actions column stays pinned to the card's right edge, so edit
-        // and delete show without scrolling (#826). The scroll padding, about
-        // that column's width, scrolls a focused control (such as a cash cap
-        // warning) clear of it.
-        <Card className="overflow-hidden">
-          <div className="relative scroll-pr-44 overflow-x-auto">
+        // and the menu show without scrolling (#826). The scroll padding,
+        // about that column's width, scrolls a focused control (such as a
+        // cash cap warning) clear of it. The card is a size container, so
+        // the # column follows the card's width, not the viewport's.
+        <Card className="@container overflow-hidden">
+          <div className="relative scroll-pr-28 overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-3 text-center">
+                  <th className="hidden px-3 py-3 @xl:px-4 text-center @xl:table-cell">
                     {SAVINGS_GOAL_LIST_COPY.columnPriority}
                   </th>
-                  <th className="px-4 py-3">
+                  <th className="px-3 py-3 @xl:px-4">
                     {SAVINGS_GOAL_LIST_COPY.columnName}
                   </th>
-                  <th className="px-4 py-3 text-right">
+                  <th className="px-3 py-3 @xl:px-4 text-right">
                     {SAVINGS_GOAL_LIST_COPY.columnTarget}
                   </th>
-                  <th className="px-4 py-3 text-right">
+                  <th className="px-3 py-3 @xl:px-4 text-right">
                     {SAVINGS_GOAL_LIST_COPY.columnFunded}
                   </th>
-                  <th className="px-4 py-3">
+                  <th className="px-3 py-3 @xl:px-4">
                     {SAVINGS_GOAL_LIST_COPY.columnProgress}
                   </th>
                   {/* Opaque, so scrolled cells don't show through: the card
                       colour with the header row's tint laid over it. */}
-                  <th className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] bg-linear-to-r from-muted/50 to-muted/50 px-4 py-3">
+                  <th className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] bg-linear-to-r from-muted/50 to-muted/50 px-3 py-3 @xl:px-4">
                     {SAVINGS_GOAL_LIST_COPY.columnActions}
                   </th>
                 </tr>

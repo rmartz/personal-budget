@@ -83,11 +83,13 @@ export function SavingsGoalListItemView({
 
   return (
     <tr className="border-b last:border-b-0">
-      <td className="px-4 py-3 text-center font-mono text-sm text-muted-foreground">
+      {/* The # column shows only in a wide card: row order already shows
+          priority, and the ledger page's goals column is narrow (#826). */}
+      <td className="hidden px-3 py-3 @xl:px-4 text-center font-mono text-sm text-muted-foreground @xl:table-cell">
         {goal.priority}
       </td>
-      <td className="px-4 py-3 font-medium">{goal.name}</td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
+      <td className="px-3 py-3 @xl:px-4 font-medium">{goal.name}</td>
+      <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
         <span className="inline-flex items-center justify-end gap-1">
           {isTargetAboveCashCap(goal.targetAmount, cashCap) && (
             <GoalCashCapWarning cashCap={cashCap} />
@@ -95,10 +97,10 @@ export function SavingsGoalListItemView({
           {currencyFormatter.format(goal.targetAmount)}
         </span>
       </td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
+      <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
         {currencyFormatter.format(coveredAmount)}
       </td>
-      <td className="px-4 py-3">
+      <td className="px-3 py-3 @xl:px-4">
         <div className="flex items-center gap-2">
           <Bar value={Math.min(progressPercent, 100)} className="max-w-24" />
           <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
@@ -107,32 +109,8 @@ export function SavingsGoalListItemView({
         </div>
       </td>
       {/* Pinned to the right edge of the scrolling goals table (#826). */}
-      <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] px-4 py-3">
+      <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] px-3 py-3 @xl:px-4">
         <div className="flex items-center gap-1">
-          {!isFirst && prevGoalId !== undefined && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
-              onClick={() => {
-                void onReorder(goal.id, prevGoalId);
-              }}
-            >
-              <ChevronUp aria-hidden="true" />
-            </Button>
-          )}
-          {!isLast && nextGoalId !== undefined && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
-              onClick={() => {
-                void onReorder(goal.id, nextGoalId);
-              }}
-            >
-              <ChevronDown aria-hidden="true" />
-            </Button>
-          )}
           <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
           <DropdownMenuRoot open={dropdownOpen}>
             <DropdownMenuTrigger
@@ -144,6 +122,35 @@ export function SavingsGoalListItemView({
             <DropdownMenuPortal>
               <DropdownMenuPositioner align="end">
                 <DropdownMenuPopup>
+                  {/* Reordering lives in the menu so the pinned actions
+                      column stays narrow (#826). The ends keep the items,
+                      disabled, so the menu's shape doesn't change. */}
+                  <DropdownMenuItem
+                    aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
+                    className="gap-2"
+                    disabled={isFirst || prevGoalId === undefined}
+                    onClick={() => {
+                      if (prevGoalId !== undefined) {
+                        void onReorder(goal.id, prevGoalId);
+                      }
+                    }}
+                  >
+                    <ChevronUp aria-hidden="true" className="size-4" />
+                    {SAVINGS_GOAL_LIST_COPY.moveUpButton}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
+                    className="gap-2"
+                    disabled={isLast || nextGoalId === undefined}
+                    onClick={() => {
+                      if (nextGoalId !== undefined) {
+                        void onReorder(goal.id, nextGoalId);
+                      }
+                    }}
+                  >
+                    <ChevronDown aria-hidden="true" className="size-4" />
+                    {SAVINGS_GOAL_LIST_COPY.moveDownButton}
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-destructive hover:bg-destructive/10 data-[highlighted]:bg-destructive/10"
                     onClick={onDeleteMenuClick}
