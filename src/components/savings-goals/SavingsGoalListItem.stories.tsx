@@ -6,12 +6,16 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
   component: SavingsGoalListItemView,
   title: "Savings Goals/SavingsGoalListItem",
   decorators: [
+    // A wide size container, as in a wide goals card, so the row shows its
+    // # column (#826).
     (Story) => (
-      <table>
-        <tbody>
-          <Story />
-        </tbody>
-      </table>
+      <div className="@container w-[40rem]">
+        <table>
+          <tbody>
+            <Story />
+          </tbody>
+        </table>
+      </div>
     ),
   ],
   args: {

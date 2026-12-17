@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
@@ -187,5 +188,39 @@ describe("SavingsGoalListView — purchases", () => {
   it("shows spending beyond the funding as funded", () => {
     renderGoal(400, 640);
     expect(screen.getByText("$640.00")).toBeDefined();
+  });
+});
+
+describe("SavingsGoalListView — pinned actions column", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function renderGoalAboveCashCap() {
+    render(
+      <SavingsGoalListView
+        cashCap={1000}
+        goals={[makeSavingsGoal({ targetAmount: 5000 })]}
+        onDelete={vi.fn()}
+        onEdit={vi.fn().mockResolvedValue(undefined)}
+        onReorder={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+  }
+
+  it("scrolls a focused cash cap warning clear of the pinned column", () => {
+    const scrollIntoView = vi
+      .spyOn(HTMLElement.prototype, "scrollIntoView")
+      .mockImplementation(vi.fn());
+    renderGoalAboveCashCap();
+    const warning = screen
+      .getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00"))
+      .closest("button");
+    if (warning === null) throw new Error("Expected a warning button");
+    fireEvent.focus(warning);
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+      inline: "nearest",
+    });
   });
 });

@@ -1,14 +1,11 @@
 "use client";
 
-import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
-import {
-  SAVINGS_GOAL_LIST_COPY,
-  SAVINGS_GOAL_LIST_ITEM_COPY,
-} from "@/components/savings-goals/copy";
+import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -20,14 +17,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenuItem,
-  DropdownMenuPopup,
-  DropdownMenuPortal,
-  DropdownMenuPositioner,
-  DropdownMenuRoot,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 
@@ -90,7 +79,20 @@ export function SavingsGoalListItemView({
       </td>
       <td className="px-3 py-3 @xl:px-4 font-medium">{goal.name}</td>
       <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
-        <span className="inline-flex items-center justify-end gap-1">
+        {/* A focused cash cap warning could sit under the pinned actions
+            column, which focus alone doesn't scroll clear of. Scroll it into
+            view with a margin about that column's width (#826). The margin
+            sits on the warning, not the scroller, so focusing a pinned
+            control doesn't scroll the table. */}
+        <span
+          className="inline-flex items-center justify-end gap-1 [&_button]:scroll-mr-26"
+          onFocus={(event) => {
+            event.target.scrollIntoView({
+              block: "nearest",
+              inline: "nearest",
+            });
+          }}
+        >
           {isTargetAboveCashCap(goal.targetAmount, cashCap) && (
             <GoalCashCapWarning cashCap={cashCap} />
           )}
@@ -112,55 +114,14 @@ export function SavingsGoalListItemView({
       <td className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] px-3 py-3 @xl:px-4">
         <div className="flex items-center gap-1">
           <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
-          <DropdownMenuRoot open={dropdownOpen}>
-            <DropdownMenuTrigger
-              aria-label={SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel}
-              className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
-            >
-              <MoreHorizontal className="size-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuPositioner align="end">
-                <DropdownMenuPopup>
-                  {/* Reordering lives in the menu so the pinned actions
-                      column stays narrow (#826). The ends keep the items,
-                      disabled, so the menu's shape doesn't change. */}
-                  <DropdownMenuItem
-                    aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
-                    className="gap-2"
-                    disabled={isFirst || prevGoalId === undefined}
-                    onClick={() => {
-                      if (prevGoalId !== undefined) {
-                        void onReorder(goal.id, prevGoalId);
-                      }
-                    }}
-                  >
-                    <ChevronUp aria-hidden="true" className="size-4" />
-                    {SAVINGS_GOAL_LIST_COPY.moveUpButton}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
-                    className="gap-2"
-                    disabled={isLast || nextGoalId === undefined}
-                    onClick={() => {
-                      if (nextGoalId !== undefined) {
-                        void onReorder(goal.id, nextGoalId);
-                      }
-                    }}
-                  >
-                    <ChevronDown aria-hidden="true" className="size-4" />
-                    {SAVINGS_GOAL_LIST_COPY.moveDownButton}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-destructive hover:bg-destructive/10 data-[highlighted]:bg-destructive/10"
-                    onClick={onDeleteMenuClick}
-                  >
-                    {SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel}
-                  </DropdownMenuItem>
-                </DropdownMenuPopup>
-              </DropdownMenuPositioner>
-            </DropdownMenuPortal>
-          </DropdownMenuRoot>
+          <SavingsGoalActionsMenu
+            goal={goal}
+            open={dropdownOpen}
+            prevGoalId={isFirst ? undefined : prevGoalId}
+            nextGoalId={isLast ? undefined : nextGoalId}
+            onDeleteMenuClick={onDeleteMenuClick}
+            onReorder={onReorder}
+          />
           <AlertDialogRoot
             open={deleteDialogOpen}
             onOpenChange={onDeleteDialogOpenChange}

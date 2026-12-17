@@ -1,0 +1,93 @@
+"use client";
+
+import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
+
+import {
+  SAVINGS_GOAL_LIST_COPY,
+  SAVINGS_GOAL_LIST_ITEM_COPY,
+} from "@/components/savings-goals/copy";
+import {
+  DropdownMenuItem,
+  DropdownMenuPopup,
+  DropdownMenuPortal,
+  DropdownMenuPositioner,
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+
+export interface SavingsGoalActionsMenuProps {
+  goal: FundedSavingsGoal;
+  /** The goal ranked just below this one; none for the last goal. */
+  nextGoalId: string | undefined;
+  onDeleteMenuClick: () => void;
+  onReorder: (goalId: string, swapWithId: string) => Promise<void>;
+  /** Holds the menu open or closed; leave it out to let the trigger decide. */
+  open?: boolean;
+  /** The goal ranked just above this one; none for the first goal. */
+  prevGoalId: string | undefined;
+}
+
+/**
+ * A goal row's ⋯ menu: move up, move down and delete. Reordering lives here
+ * so the goals table's pinned actions column stays narrow (#826). The first
+ * and last goals keep the move items, disabled, so the menu's shape doesn't
+ * change.
+ */
+export function SavingsGoalActionsMenu({
+  goal,
+  nextGoalId,
+  onDeleteMenuClick,
+  onReorder,
+  open,
+  prevGoalId,
+}: SavingsGoalActionsMenuProps) {
+  return (
+    <DropdownMenuRoot open={open}>
+      <DropdownMenuTrigger
+        aria-label={SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel}
+        className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
+      >
+        <MoreHorizontal className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuPortal>
+        <DropdownMenuPositioner align="end">
+          <DropdownMenuPopup>
+            <DropdownMenuItem
+              aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
+              className="gap-2"
+              disabled={prevGoalId === undefined}
+              onClick={() => {
+                if (prevGoalId !== undefined) {
+                  void onReorder(goal.id, prevGoalId);
+                }
+              }}
+            >
+              <ChevronUp aria-hidden="true" className="size-4" />
+              {SAVINGS_GOAL_LIST_COPY.moveUpButton}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
+              className="gap-2"
+              disabled={nextGoalId === undefined}
+              onClick={() => {
+                if (nextGoalId !== undefined) {
+                  void onReorder(goal.id, nextGoalId);
+                }
+              }}
+            >
+              <ChevronDown aria-hidden="true" className="size-4" />
+              {SAVINGS_GOAL_LIST_COPY.moveDownButton}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive hover:bg-destructive/10 data-[highlighted]:bg-destructive/10"
+              onClick={onDeleteMenuClick}
+            >
+              {SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel}
+            </DropdownMenuItem>
+          </DropdownMenuPopup>
+        </DropdownMenuPositioner>
+      </DropdownMenuPortal>
+    </DropdownMenuRoot>
+  );
+}
