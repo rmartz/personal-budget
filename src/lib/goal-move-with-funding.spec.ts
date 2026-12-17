@@ -139,11 +139,7 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
     return result.data;
   }
 
-  function funding(
-    data: StoredUserData,
-    ledgerId: string,
-    goalId = "bike",
-  ): number {
+  function replay(data: StoredUserData, ledgerId: string) {
     const goals = parseCollection(
       data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
       (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
@@ -152,7 +148,15 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
       data.budgetLedgerTransactions?.[ledgerId] ?? {},
       (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     );
-    return computeLedgerGoalFunding(goals, transactions).funded[goalId] ?? 0;
+    return computeLedgerGoalFunding(goals, transactions);
+  }
+
+  function funding(
+    data: StoredUserData,
+    ledgerId: string,
+    goalId = "bike",
+  ): number {
+    return replay(data, ledgerId).funded[goalId] ?? 0;
   }
 
   const start = userData({ pay: deposit("2026-01-05", 300) });
@@ -253,6 +257,77 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
       expect(funding(moveAgain(paidOnArrival, 1, "from", "to"), "to")).toBe(
         500,
       );
+    });
+  });
+  describe("with deposits in both ledgers on the day of the moves", () => {
+    const paidInBoth: StoredUserData = {
+      budgetLedgerSavingsGoals: {
+        from: {
+          bike: { name: "Bike", targetAmount: 100_000, priority: 1 },
+          car: { name: "Car", targetAmount: 100_000, priority: 2 },
+        },
+        to: { shed: { name: "Shed", targetAmount: 100_000, priority: 1 } },
+      },
+      budgetLedgerTransactions: {
+        from: {
+          pay: deposit("2026-01-05", 300),
+          payday: deposit("2026-05-04", 300),
+        },
+        to: { payday: deposit("2026-05-04", 300) },
+      },
+    };
+    const once = moveAgain(paidInBoth, 1, "from", "to");
+    const backAndThereAgain = moveAgain(
+      moveAgain(once, 2, "to", "from"),
+      3,
+      "from",
+      "to",
+    );
+
+    it("leaves the new ledger's goal as one move did", () => {
+      expect(funding(backAndThereAgain, "to", "shed")).toBe(
+        funding(once, "to", "shed"),
+      );
+    });
+
+    it("leaves nothing below zero in the new ledger", () => {
+      expect(replay(backAndThereAgain, "to").unassigned).toBe(0);
+    });
+  });
+
+  describe("created on the day it moves away and back", () => {
+    const newThatDay: StoredUserData = {
+      budgetLedgerSavingsGoals: {
+        from: {
+          car: { name: "Car", targetAmount: 100_000, priority: 1 },
+          bike: {
+            name: "Bike",
+            targetAmount: 100_000,
+            priority: 2,
+            createdAt: "2026-05-04",
+          },
+        },
+        to: {},
+      },
+      budgetLedgerTransactions: {
+        from: { payday: deposit("2026-05-04", 300) },
+      },
+    };
+    const roundTrip = moveAgain(
+      moveAgain(newThatDay, 1, "from", "to"),
+      2,
+      "to",
+      "from",
+    );
+
+    it("leaves the other goal's funding", () => {
+      expect(funding(roundTrip, "from", "car")).toBe(
+        funding(newThatDay, "from", "car"),
+      );
+    });
+
+    it("leaves nothing below zero", () => {
+      expect(replay(roundTrip, "from").unassigned).toBe(0);
     });
   });
 });
