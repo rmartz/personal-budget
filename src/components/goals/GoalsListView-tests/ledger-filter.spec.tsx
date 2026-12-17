@@ -75,6 +75,11 @@ describe("GoalsListView — ledger filter", () => {
     expect(screen.getByText(GOALS_LIST_COPY.filterNoticeUnnamed)).toBeDefined();
   });
 
+  it("never names a ledger after an inherited property", () => {
+    renderFiltered("constructor");
+    expect(screen.getByText(GOALS_LIST_COPY.filterNoticeUnnamed)).toBeDefined();
+  });
+
   it("says the ledger has no open goals when none match", () => {
     renderFiltered("ledger-9");
     expect(screen.getByText(GOALS_LIST_COPY.filterEmptyMessage)).toBeDefined();

@@ -132,7 +132,14 @@ export function GoalsListView({
       </div>
 
       {ledgerFilter !== undefined && (
-        <GoalsLedgerFilterNotice ledgerName={ledgerNames[ledgerFilter]} />
+        <GoalsLedgerFilterNotice
+          // Own keys only, so `?ledger=constructor` names no ledger.
+          ledgerName={
+            Object.hasOwn(ledgerNames, ledgerFilter)
+              ? ledgerNames[ledgerFilter]
+              : undefined
+          }
+        />
       )}
 
       {error !== undefined ? (

@@ -65,7 +65,7 @@ export function SavingsGoalListView({
                 {SAVINGS_GOAL_LIST_COPY.columnProgress}
               </th>
               {/* Opaque, so scrolled cells don't show through: the card
-                      colour with the header row's tint laid over it. */}
+                  colour with the header row's tint laid over it. */}
               <th className="sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] bg-linear-to-r from-muted/50 to-muted/50 px-3 py-3 @xl:px-4">
                 {SAVINGS_GOAL_LIST_COPY.columnActions}
               </th>
