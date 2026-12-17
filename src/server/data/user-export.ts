@@ -47,7 +47,9 @@ export async function exportUserData(
     data,
   };
   const text = serializeDataExport(exported);
-  const bytes = new TextEncoder().encode(text).byteLength;
+  // The MCP tool sends the text as an escaped JSON string, which is larger
+  // than the file, so measure that: one limit then covers both callers.
+  const bytes = new TextEncoder().encode(JSON.stringify(text)).byteLength;
   if (bytes > MAX_DATA_EXPORT_BYTES) {
     throw new DataExportTooLargeError(bytes);
   }
