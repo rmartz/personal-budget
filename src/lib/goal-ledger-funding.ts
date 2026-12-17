@@ -100,8 +100,8 @@ export function computeLedgerGoalFunding(
         (other) =>
           other.id !== goal.id &&
           identity(other) === identity(goal) &&
-          (other.createdAt === undefined || other.createdAt <= date) &&
-          (other.deletedAt === undefined || date <= other.deletedAt) &&
+          // It took part that day: open, or closing as it left.
+          (isGoalOpenOn(other, date) || other.closedAt === date) &&
           (other.arrivalTransferId === undefined ||
             other.arrivalTransferId < arrival),
       )

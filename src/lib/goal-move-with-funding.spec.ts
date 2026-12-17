@@ -330,4 +330,45 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
       expect(replay(roundTrip, "from").unassigned).toBe(0);
     });
   });
+  describe("closed, moved away and back, and reopened that day", () => {
+    const closedEarlier: StoredUserData = {
+      budgetLedgerSavingsGoals: {
+        from: {
+          car: { name: "Car", targetAmount: 100_000, priority: 1 },
+          bike: {
+            name: "Bike",
+            targetAmount: 100_000,
+            priority: 2,
+            closedAt: "2026-02-01",
+          },
+        },
+        to: {},
+      },
+      budgetLedgerTransactions: {
+        from: { payday: deposit("2026-05-04", 300) },
+      },
+    };
+    const back = moveAgain(
+      moveAgain(closedEarlier, 1, "from", "to"),
+      2,
+      "to",
+      "from",
+    );
+    const bike = back.budgetLedgerSavingsGoals?.["from"]?.["bike"];
+    if (bike === undefined) throw new Error("No bike stored");
+    const reopened: StoredUserData = {
+      ...back,
+      budgetLedgerSavingsGoals: {
+        ...back.budgetLedgerSavingsGoals,
+        from: {
+          ...back.budgetLedgerSavingsGoals?.["from"],
+          bike: { ...bike, closedAt: undefined, priority: 2 },
+        },
+      },
+    };
+
+    it("shares that day's deposit with the reopened goal", () => {
+      expect(funding(reopened, "from")).toBe(100);
+    });
+  });
 });
