@@ -8,8 +8,12 @@ import { deriveMonth } from "@/server/data/derive-month";
 export interface ReconciliationMonthRead {
   /** The month has ended everywhere by the server's clock. */
   hasEnded: boolean;
-  /** Worked out with today's setup while the month is open, as it closed after. */
-  outcome: ReconciliationOutcome;
+  /**
+   * Worked out with today's setup while the month is open, as it closed after.
+   * Absent when the month closed but its snapshot can't be read: /reconcile
+   * shows no outcome then, since only a live recomputation would be left.
+   */
+  outcome?: ReconciliationOutcome;
   /**
    * The month's stored inputs, with its `closed` snapshot once it has closed.
    * `null` on the wire when nothing has been entered.
@@ -33,7 +37,7 @@ export async function readReconciliationMonth(
   const { inputs, outcome } = await deriveMonth(uid, month, bounds, now);
   return {
     hasEnded: hasIsoMonthEndedEverywhere(month, now),
-    outcome,
+    ...(inputs?.closedUnreadable === true ? {} : { outcome }),
     reconciliation: inputs ?? null,
   };
 }

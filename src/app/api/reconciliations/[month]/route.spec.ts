@@ -137,6 +137,19 @@ describe("GET /api/reconciliations/[month]", () => {
     expect(body.outcome.result.recommendedInvestment).toBe(75);
   });
 
+  it("leaves out the outcome of a month whose snapshot can't be read", async () => {
+    deriveWith({
+      ...makeReconciliation({ month: "2026-10" }),
+      closedUnreadable: true,
+    });
+    const response = await GET(
+      new NextRequest(`${URL}/2026-10`),
+      context("2026-10"),
+    );
+    const body = (await response.json()) as { outcome?: unknown };
+    expect(body.outcome).toBeUndefined();
+  });
+
   it("says a month that has ended everywhere has ended", async () => {
     const response = await GET(
       new NextRequest(`${URL}/2026-10`),
