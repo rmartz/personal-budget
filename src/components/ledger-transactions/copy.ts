@@ -21,7 +21,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
     "This expense was a purchase for a goal that has since been deleted. This action cannot be undone.",
   deletedGoalLabel: "Goal purchase · goal deleted",
   deleteGoalPurchaseDescription: (goalName: string) =>
-    `This expense is a purchase for the goal ${goalName}. Deleting it also removes the purchase from that goal. This action cannot be undone.`,
+    `This expense is a purchase for the goal ${goalName}. Deleting it also removes the purchase from that goal, and reopens the goal if this purchase closed it. This action cannot be undone.`,
   editButtonLabel: "Edit transaction",
   emptyStateMessage:
     "No transactions yet. Record your first transaction to get started.",
