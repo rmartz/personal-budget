@@ -26,7 +26,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     [goals.savingsGoals, transactions.transactions],
   );
   const savingsGoals = useMemo(
-    () => shownWithFunding(goals.savingsGoals, funding.funded),
+    () => shownWithFunding(goals.savingsGoals, funding),
     [goals.savingsGoals, funding],
   );
 

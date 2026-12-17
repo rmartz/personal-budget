@@ -75,7 +75,13 @@ export function GoalProgressBar({
       />
 
       <div className="flex items-center justify-between gap-2 text-sm">
-        {isPastTarget ? (
+        {isPastTarget && isOwed ? (
+          // The overspent hint describes a funded target, which an owed goal
+          // hasn't reached: its owed hint, on the right, explains the bar.
+          <span className={WARNING_TEXT}>
+            {GOAL_CARD_COPY.overTargetLabel(overTarget)}
+          </span>
+        ) : isPastTarget ? (
           <InfoTooltip
             label={GOAL_OVERSPENT_BAR_COPY.hint}
             variant="warning"
@@ -91,6 +97,7 @@ export function GoalProgressBar({
         {isOwed ? (
           <InfoTooltip
             label={GOAL_OWED_COPY.hint}
+            variant="warning"
             className={cn("text-right", WARNING_TEXT)}
           >
             <span>{GOAL_CARD_COPY.toRepayLabel(owed)}</span>

@@ -91,7 +91,14 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    * spent on it. It can be less than its ledger purchases: what unassigned
    * money couldn't cover when a purchase went past the goal's funding is
    * owed, and later deposits repay it. See `computeGoalProgress` for the
-   * derived figures, `owedAmount` among them.
+   * derived figures.
    */
   fundedAmount: number;
+  /**
+   * What the replay found the goal still owes for ledger purchases its
+   * funding didn't cover. Absent means it owes nothing. The replay is its only
+   * source: a stored purchase follows its expense in a separate write, so the
+   * two can briefly disagree.
+   */
+  owedAmount?: number;
 }

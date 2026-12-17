@@ -60,7 +60,12 @@ function owedArgs(
     { amount: spentAmount, date: "2026-03-09", id: "p1", transactionId: "t1" },
   ];
   return {
-    progress: computeGoalProgress({ fundedAmount, purchases, targetAmount }),
+    progress: computeGoalProgress({
+      fundedAmount,
+      owedAmount: spentAmount - fundedAmount,
+      purchases,
+      targetAmount,
+    }),
     targetAmount,
   };
 }

@@ -86,20 +86,21 @@ function roundCents(value: number): number {
  * to fund. A ledger purchase beyond the goal's funding that unassigned money
  * couldn't cover leaves the goal owed: its funding stays below what it spent
  * until later deposits repay it, so the goal is funded up to the larger of
- * its target and what it spent. A purchase not linked to a ledger expense
- * (planned ahead) is not in the replay, so it counts as covered rather than
- * owed, and it still uses up the target.
+ * its target and what it spent. What it owes comes from the replay
+ * (`owedAmount`), never from the stored purchases. A purchase not linked to a
+ * ledger expense (planned ahead) is not in the replay, so it counts as
+ * covered rather than owed, and it still uses up the target.
  */
 export function computeGoalProgress(
-  goal: Pick<FundedSavingsGoal, "fundedAmount" | "purchases" | "targetAmount">,
+  goal: Pick<
+    FundedSavingsGoal,
+    "fundedAmount" | "owedAmount" | "purchases" | "targetAmount"
+  >,
 ): GoalProgress {
-  const total = (purchases: FundedSavingsGoal["purchases"]) =>
-    roundCents(purchases.reduce((sum, purchase) => sum + purchase.amount, 0));
-  const spentAmount = total(goal.purchases);
-  const ledgerSpent = total(
-    goal.purchases.filter((purchase) => purchase.transactionId !== undefined),
+  const spentAmount = roundCents(
+    goal.purchases.reduce((sum, purchase) => sum + purchase.amount, 0),
   );
-  const owedAmount = Math.max(0, roundCents(ledgerSpent - goal.fundedAmount));
+  const owedAmount = goal.owedAmount ?? 0;
   const coveredAmount = roundCents(
     Math.max(goal.fundedAmount, spentAmount) - owedAmount,
   );

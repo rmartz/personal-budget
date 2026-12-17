@@ -201,6 +201,7 @@ describe("SavingsGoalListView — purchases", () => {
           makeSavingsGoal({
             targetAmount: 3000,
             fundedAmount,
+            owedAmount: Math.max(0, spent - fundedAmount),
             purchases: [
               {
                 id: "p1",

@@ -133,6 +133,7 @@ export const Owed: Story = {
       ...goal,
       kind: "multi" as const,
       fundedAmount: 4000,
+      owedAmount: 6000,
       purchases: [
         { id: "p1", amount: 10000, date: "2026-03-09", transactionId: "t1" },
       ],

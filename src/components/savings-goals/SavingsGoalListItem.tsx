@@ -130,6 +130,7 @@ export function SavingsGoalListItemView({
           {isOwed ? (
             <InfoTooltip
               label={GOAL_OWED_COPY.hint}
+              variant="warning"
               className={cn(PROGRESS_LABEL, WARNING_TEXT)}
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
@@ -208,6 +209,10 @@ export function SavingsGoalListItemView({
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   {SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
+                  {isOwed &&
+                    ` ${SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed(
+                      currencyFormatter.format(progress.owedAmount),
+                    )}`}
                 </AlertDialogDescription>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialogClose>

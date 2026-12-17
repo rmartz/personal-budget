@@ -23,6 +23,11 @@ export interface LedgerGoalFunding {
   /** Each goal's funding (spent or not), keyed by goal id. */
   funded: Record<string, number>;
   /**
+   * What each goal still owes for ledger purchases its funding didn't cover,
+   * keyed by goal id; a goal that owes nothing is left out.
+   */
+  owed: Record<string, number>;
+  /**
    * The ledger's money that no goal holds: its balance less every goal's
    * unspent funding, where a goal owed for its purchases counts what it owes
    * as negative unspent funding. Negative when plain expenses have eaten into
@@ -207,6 +212,11 @@ export function computeLedgerGoalFunding(
     funded: Object.fromEntries(
       [...funded].map(([id, cents]) => [id, cents / 100]),
     ),
+    owed: Object.fromEntries(
+      goals
+        .map((goal) => [goal.id, owed(goal.id) / 100] as const)
+        .filter(([, amount]) => amount > 0),
+    ),
     unassigned: unassigned / 100,
     inflows,
   };
@@ -221,28 +231,34 @@ export function withGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
 ): FundedSavingsGoal[] {
-  const funded: Record<string, number> = {};
+  const funding: GoalFundingFigures = { funded: {}, owed: {} };
   for (const ledgerId of new Set(goals.map((goal) => goal.ledgerId))) {
-    Object.assign(
-      funded,
-      computeLedgerGoalFunding(
-        goals.filter((goal) => goal.ledgerId === ledgerId),
-        transactions.filter((tx) => tx.ledgerId === ledgerId),
-      ).funded,
+    const ledger = computeLedgerGoalFunding(
+      goals.filter((goal) => goal.ledgerId === ledgerId),
+      transactions.filter((tx) => tx.ledgerId === ledgerId),
     );
+    Object.assign(funding.funded, ledger.funded);
+    Object.assign(funding.owed, ledger.owed);
   }
-  return shownWithFunding(goals, funded);
+  return shownWithFunding(goals, funding);
 }
 
+/** The per-goal figures of a replay that the app shows on each goal. */
+export type GoalFundingFigures = Pick<LedgerGoalFunding, "funded" | "owed">;
+
 /**
- * The goals the app shows, each with its replayed funding: deleted goals take
- * part in the replay but are left out here.
+ * The goals the app shows, each with its replayed funding and what it owes:
+ * deleted goals take part in the replay but are left out here.
  */
 export function shownWithFunding(
   goals: BudgetLedgerSavingsGoal[],
-  funded: Record<string, number>,
+  { funded, owed }: GoalFundingFigures,
 ): FundedSavingsGoal[] {
   return goals
     .filter((goal) => !isGoalDeleted(goal))
-    .map((goal) => ({ ...goal, fundedAmount: funded[goal.id] ?? 0 }));
+    .map((goal) => ({
+      ...goal,
+      fundedAmount: funded[goal.id] ?? 0,
+      owedAmount: owed[goal.id] ?? 0,
+    }));
 }

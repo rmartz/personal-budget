@@ -46,6 +46,8 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
     "This removes the savings goal. Its unspent funding goes to the ledger's other open goals from today, and its purchases stay in the ledger. This can't be undone.",
+  deleteConfirmOwed: (amount: string) =>
+    `It still owes ${amount}, which comes out of the ledger's unassigned money instead.`,
   deleteConfirmTitle: "Delete savings goal?",
   deleteMenuLabel: "Delete",
   fundedLabel: "Funded",

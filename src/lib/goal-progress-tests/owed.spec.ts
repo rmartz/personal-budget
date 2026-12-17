@@ -7,16 +7,26 @@ function makePurchase(amount: number, id = "p1"): SavingsGoalPurchase {
   return { id, amount, date: "2026-03-09", transactionId: `txn-${id}` };
 }
 
-// Bought for $1,000 with $400 funded so far.
-const owed = { targetAmount: 1000, fundedAmount: 400 };
+// Bought for $1,000 with $400 funded so far: the replay found $600 owed.
+const owed = { targetAmount: 1000, fundedAmount: 400, owedAmount: 600 };
 
 describe("computeGoalProgress — an owed goal", () => {
-  it("owes what its ledger purchases cost beyond its funding", () => {
+  it("owes what the replay found it owes", () => {
     const progress = computeGoalProgress({
       ...owed,
       purchases: [makePurchase(1000)],
     });
     expect(progress.owedAmount).toBe(600);
+  });
+
+  it("takes what it owes from the replay, not from its stored purchases", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 1000,
+      fundedAmount: 400,
+      owedAmount: 250,
+      purchases: [makePurchase(1000)],
+    });
+    expect(progress.owedAmount).toBe(250);
   });
 
   it("shows only its funding as covered", () => {
@@ -45,7 +55,9 @@ describe("computeGoalProgress — an owed goal", () => {
 
   it("reads as owed rather than overspent while it owes past its target", () => {
     const progress = computeGoalProgress({
-      ...owed,
+      targetAmount: 1000,
+      fundedAmount: 400,
+      owedAmount: 1100,
       purchases: [makePurchase(1500)],
     });
     expect(progress.standing).toBe("owed");
@@ -55,23 +67,26 @@ describe("computeGoalProgress — an owed goal", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 1000,
+      owedAmount: 1000,
       purchases: [makePurchase(2000)],
     });
     expect(progress.fundedPercent).toBe(50);
   });
 
-  it("owes nothing for a purchase not in the ledger", () => {
+  it("counts a purchase the replay found no debt for as covered", () => {
     const progress = computeGoalProgress({
-      ...owed,
+      targetAmount: 1000,
+      fundedAmount: 400,
       purchases: [{ id: "p1", amount: 1000, date: "2026-03-09" }],
     });
-    expect(progress.owedAmount).toBe(0);
+    expect(progress.coveredAmount).toBe(1000);
   });
 
   it("owes nothing once repaid", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 1500,
+      owedAmount: 0,
       purchases: [makePurchase(1500)],
     });
     expect(progress.standing).toBe("overspent");
@@ -95,6 +110,7 @@ describe("goalBarSegments — an owed goal", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 1500,
+      owedAmount: 500,
       purchases: [makePurchase(2000)],
     });
     expect(goalBarSegments(progress, 1000)).toEqual({

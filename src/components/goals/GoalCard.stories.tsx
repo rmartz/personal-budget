@@ -129,6 +129,7 @@ export const Owed: Story = {
       kind: "multi" as const,
       targetAmount: 1200,
       fundedAmount: 450,
+      owedAmount: 750,
       purchases: [
         { id: "p1", amount: 1200, date: "2026-11-24", transactionId: "t1" },
       ],
@@ -145,6 +146,7 @@ export const ClosedOwed: Story = {
       name: "Flights to Lisbon",
       targetAmount: 1200,
       fundedAmount: 450,
+      owedAmount: 750,
       closedAt: "2026-11-24",
       purchases: [
         { id: "p1", amount: 1200, date: "2026-11-24", transactionId: "t1" },

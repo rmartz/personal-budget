@@ -47,6 +47,7 @@ describe("computeGoalProgress", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 200,
+      owedAmount: 700,
       purchases: [makePurchase(900)],
     });
 
@@ -89,6 +90,7 @@ describe("computeGoalProgress standing", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 0,
+      owedAmount: 1000,
       purchases: [makePurchase(1000)],
     });
 

@@ -291,7 +291,11 @@ describe("GoalCard — owed", () => {
   it("says an open goal is owed in its status", () => {
     render(
       <GoalCard
-        goal={makeGoal({ kind: "multi", purchases: [purchase] })}
+        goal={makeGoal({
+          kind: "multi",
+          owedAmount: 4000,
+          purchases: [purchase],
+        })}
         ledgerName="Primary"
       />,
     );
@@ -301,7 +305,11 @@ describe("GoalCard — owed", () => {
   it("says what a closed goal still has to repay", () => {
     render(
       <GoalCard
-        goal={makeGoal({ closedAt: "2026-03-09", purchases: [purchase] })}
+        goal={makeGoal({
+          closedAt: "2026-03-09",
+          owedAmount: 4000,
+          purchases: [purchase],
+        })}
         ledgerName="Primary"
       />,
     );
@@ -321,6 +329,10 @@ describe("GoalCard — owed", () => {
         ledgerName="Primary"
       />,
     );
-    expect(screen.queryByText(/to repay/)).toBeNull();
+    expect(
+      screen.queryByText(GOAL_CARD_COPY.toRepayLabel("").trim(), {
+        exact: false,
+      }),
+    ).toBeNull();
   });
 });

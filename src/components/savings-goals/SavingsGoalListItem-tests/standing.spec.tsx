@@ -33,13 +33,13 @@ const overspentGoal = makeGoal({
   ],
 });
 
-function renderRow(goal: FundedSavingsGoal) {
+function renderRow(goal: FundedSavingsGoal, deleteDialogOpen = false) {
   render(
     <table>
       <tbody>
         <SavingsGoalListItemView
           goal={goal}
-          deleteDialogOpen={false}
+          deleteDialogOpen={deleteDialogOpen}
           isFirst={true}
           isLast={true}
           prevGoalId={undefined}
@@ -99,5 +99,33 @@ describe("SavingsGoalListItemView — standing", () => {
   it("explains an overspent goal's bar on its label", () => {
     renderRow(overspentGoal);
     expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
+  });
+});
+
+describe("SavingsGoalListItemView — deleting an owed goal", () => {
+  const owedGoal = makeGoal({
+    fundedAmount: 400,
+    owedAmount: 600,
+    purchases: [{ id: "p1", amount: 1000, date: "2026-03-09" }],
+  });
+
+  it("says its debt comes out of unassigned money", () => {
+    renderRow(owedGoal, true);
+    expect(
+      screen.getByText(
+        SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed("$600.00"),
+        { exact: false },
+      ),
+    ).toBeDefined();
+  });
+
+  it("says nothing of a debt for a goal that owes none", () => {
+    renderRow(makeGoal(), true);
+    expect(
+      screen.queryByText(
+        SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed("").replace(/ ,.*/, ""),
+        { exact: false },
+      ),
+    ).toBeNull();
   });
 });

@@ -226,6 +226,7 @@ describe("GoalProgressBar — owed", () => {
       <GoalProgressBar
         progress={computeGoalProgress({
           fundedAmount: 400,
+          owedAmount: spentAmount - 400,
           purchases: [
             {
               amount: spentAmount,
@@ -268,6 +269,11 @@ describe("GoalProgressBar — owed", () => {
     expect(
       screen.getByText(GOAL_CARD_COPY.overTargetLabel("$500.00")),
     ).toBeDefined();
+  });
+
+  it("does not explain the bar as overspent once past its target", () => {
+    renderOwed(1500);
+    expect(screen.queryByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeNull();
   });
 
   it("reads out what is still to repay", () => {
