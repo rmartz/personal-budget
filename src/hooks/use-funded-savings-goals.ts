@@ -12,9 +12,10 @@ import {
 /**
  * A ledger's goals with their funding, derived from the ledger's
  * transactions (`computeLedgerGoalFunding`), the replay's daily inflows,
- * which project goal ETAs, and the transactions themselves. Both sources are kept live, so any deposit,
- * expense or goal change re-derives every goal's funding. Deleted goals take
- * part in the replay but are left out of `savingsGoals`.
+ * which project goal ETAs, and the transactions themselves. Both sources are
+ * kept live, so any deposit, expense or goal change re-derives every goal's
+ * funding. Deleted goals take part in the replay but are left out of
+ * `savingsGoals`.
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);

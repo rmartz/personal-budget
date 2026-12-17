@@ -34,8 +34,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     error: goalError,
   } = useFundedSavingsGoal(uid, goalId);
   const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
-  // The transactions shown, and the ledger they come from, which holds at
-  // a moved goal's old ledger until its new one loads.
+  // Edits and deletes act on the purchases shown, so they go to the ledger
+  // those come from, `fundedLedgerId`. Goal actions take the live `goal`,
+  // so they follow a moved goal to its new ledger at once, while the page
+  // shows its old ledger until the new one loads (`useFundedSavingsGoal`).
   const { mutateAsync: updateTransaction } = useUpdateTransaction(
     uid,
     fundedLedgerId,
