@@ -30,6 +30,7 @@ export class InputDraftStore {
   private snapshot: InputDraftSnapshot = {
     drafts: {},
     justSaved: {},
+    refusedMonths: new Set(),
     savedMonths: new Set(),
   };
   private readonly listeners = new Set<() => void>();
@@ -180,8 +181,13 @@ export class InputDraftStore {
       this.emit();
     } catch (error) {
       if (error instanceof MonthClosedError) {
-        // A closed month can't take edits, so they are dropped, not failed.
+        // A closed month can't take edits, so they are dropped, not failed,
+        // and the month is marked refused so the page shows it read-only.
         this.clearTimer(month);
+        this.snapshot = {
+          ...this.snapshot,
+          refusedMonths: new Set([...this.snapshot.refusedMonths, month]),
+        };
         this.setDrafts(month, {});
       } else {
         this.update(month, sent, { status: "failed" });

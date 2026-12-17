@@ -3,10 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileClosedMonthView } from "@/components/reconcile/ReconcileClosedMonthView";
 import { RECONCILE_CLOSED_MONTH_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedMonthView.copy";
-import {
-  RECONCILE_CLOSED_MISSING_INPUTS_COPY,
-  RECONCILE_MISSING_INPUTS_VIEW_COPY,
-} from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -34,7 +31,7 @@ describe("ReconcileClosedMonthView", () => {
       <ReconcileClosedMonthView closed={closedWithoutResult} month="2026-11" />,
     );
     expect(
-      screen.getByText(RECONCILE_CLOSED_MISSING_INPUTS_COPY.heading),
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.closed.heading),
     ).toBeDefined();
   });
 

@@ -56,3 +56,18 @@ export const HoldingsNeeded: Story = {
     missingHoldingIds: [],
   },
 };
+
+export const Closed: Story = {
+  args: {
+    accounts: [{ id: "a1", name: "Checking" }],
+    cards: [{ id: "rewards", name: "Rewards Card" }],
+    completeness: {
+      isComplete: false,
+      missingAccountIds: ["a1"],
+    },
+    holdings: [],
+    isClosed: true,
+    missingCardIds: ["rewards"],
+    missingHoldingIds: [],
+  },
+};

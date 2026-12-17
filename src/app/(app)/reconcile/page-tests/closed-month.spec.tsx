@@ -11,11 +11,16 @@ import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/Reconc
 import { RECONCILE_CLOSED_MONTH_VIEW_COPY } from "@/components/reconcile/ReconcileClosedMonthView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
+import { localDateFormatter } from "@/lib/dates";
 import {
   makeClosedMonth,
   makeReconciliation,
 } from "@/lib/reconciliation/fixtures";
-import { getReconciliation } from "@/services/reconciliations";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
+import {
+  getReconciliation,
+  patchReconciliation,
+} from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
 const mockUseStoredReconciliation = vi.fn();
@@ -90,22 +95,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("ReconcilePage — on load", () => {
-  it("asks the server to close the months that have ended", () => {
-    renderPage();
-    expect(getReconciliation).toHaveBeenCalledExactlyOnceWith("2026-12");
-  });
-});
-
 describe("ReconcilePage — a closed month", () => {
   it("says when it closed", () => {
     showNovember();
     expect(
       screen.getByText(
         RECONCILE_CLOSED_MONTH_VIEW_COPY.closedOn(
-          new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-            NOW,
-          ),
+          localDateFormatter.format(NOW),
         ),
       ),
     ).toBeDefined();
@@ -159,7 +155,7 @@ describe("ReconcilePage — an ended month not closed yet", () => {
   it("asks the server to close it", () => {
     storeNovember(openNovember);
     showNovember();
-    expect(getReconciliation).toHaveBeenLastCalledWith("2026-11");
+    expect(getReconciliation).toHaveBeenCalledExactlyOnceWith("2026-11");
   });
 
   it("stays open if the server hasn't ended it", async () => {
@@ -169,6 +165,30 @@ describe("ReconcilePage — an ended month not closed yet", () => {
     expect(
       await screen.findByLabelText(
         RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+      ),
+    ).toBeDefined();
+  });
+});
+
+describe("ReconcilePage — an ended month the server couldn't close", () => {
+  it("turns read-only once the server refuses an edit", async () => {
+    storeNovember(openNovember);
+    vi.mocked(getReconciliation).mockResolvedValue(openNovember);
+    vi.mocked(patchReconciliation).mockRejectedValue(
+      new MonthClosedError("2026-11"),
+    );
+    showNovember();
+    fireEvent.change(
+      await screen.findByLabelText(
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+      ),
+      { target: { value: "4200" } },
+    );
+    expect(
+      await screen.findByText(
+        RECONCILE_CLOSED_MONTH_VIEW_COPY.unreadable("November 2026"),
+        undefined,
+        { timeout: 3000 },
       ),
     ).toBeDefined();
   });

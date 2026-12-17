@@ -4,7 +4,20 @@ import {
   closedMonthToFirebase,
   firebaseToClosedMonth,
 } from "@/lib/firebase/schema/closed-months";
-import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
+import {
+  makeClosedMonth,
+  makeReconciliationResult,
+  makeTradeBreakdown,
+} from "@/lib/reconciliation/fixtures";
+
+/** The paths of every undefined value in `value`, which RTDB refuses. */
+function undefinedPaths(value: unknown, path = ""): string[] {
+  if (value === undefined) return [path];
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, v]) =>
+    undefinedPaths(v, `${path}/${key}`),
+  );
+}
 
 // RTDB stores no undefined value and drops every empty list or object.
 function withoutEmpty(value: unknown): unknown {
@@ -49,7 +62,34 @@ describe("closedMonthToFirebase", () => {
     ).toEqual(closed);
   });
 
-  it("writes no undefined value, which RTDB refuses", () => {
+  it("writes no undefined value for a month without ledgers", () => {
+    const closed = makeClosedMonth();
+    const result = makeReconciliationResult({
+      trade: makeTradeBreakdown({ ledgerTarget: undefined }),
+    });
+    expect(
+      undefinedPaths(
+        closedMonthToFirebase({
+          ...closed,
+          outcome: { ...closed.outcome, result },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("writes no undefined value for a month without a result", () => {
+    const closed = makeClosedMonth();
+    expect(
+      undefinedPaths(
+        closedMonthToFirebase({
+          ...closed,
+          outcome: { ...closed.outcome, result: undefined },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("writes no undefined value for an account without a balance", () => {
     const written = closedMonthToFirebase(
       makeClosedMonth({ accounts: [{ id: "account-a", name: "Checking" }] }),
     );

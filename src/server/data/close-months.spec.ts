@@ -72,13 +72,18 @@ describe("closeEndedMonths", () => {
     ).toEqual(["2026-11"]);
   });
 
-  it("keeps the outcome and posture it worked out", async () => {
+  it("keeps the outcome it worked out", async () => {
     await closeEndedMonths("uid-1", NOW);
-    const closed = vi.mocked(writeClosedMonth).mock.lastCall?.[2];
-    expect([closed?.outcome, closed?.posture]).toEqual([
+    expect(vi.mocked(writeClosedMonth).mock.lastCall?.[2].outcome).toEqual(
       outcome,
+    );
+  });
+
+  it("keeps the posture it worked out", async () => {
+    await closeEndedMonths("uid-1", NOW);
+    expect(vi.mocked(writeClosedMonth).mock.lastCall?.[2].posture).toBe(
       Posture.Aggressive,
-    ]);
+    );
   });
 
   it("keeps the month's own inputs", async () => {

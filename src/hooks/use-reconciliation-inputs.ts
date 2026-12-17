@@ -109,6 +109,8 @@ export function useReconciliationInputs(uid: string, month: string) {
     isLoaded: stored.data !== undefined,
     /** The month has a stored record: something was entered for it. */
     hasRecord: storedInputs !== undefined,
+    /** The server refused an edit to this month because it has ended. */
+    isRefused: snapshot.refusedMonths.has(month),
     /** Sends this month's waiting edits now. */
     flush: () => {
       store.flush(month);

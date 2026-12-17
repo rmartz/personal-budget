@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  RECONCILE_CLOSED_MISSING_INPUTS_COPY,
-  RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY,
-} from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -44,7 +41,7 @@ export function ReconcileMissingInputsView({
     missingCards.length > 0 ||
     missingHoldings.length > 0;
 
-  const text = isClosed ? RECONCILE_CLOSED_MISSING_INPUTS_COPY : COPY;
+  const text = isClosed ? COPY.closed : COPY;
 
   return (
     <section role="status" className="space-y-3 text-sm">

@@ -63,7 +63,7 @@ Good to know:
   is fully entered but open; the first visit after it has ended everywhere
   (12:00 UTC on the 1st) closes it with the setup as it stands then. Renaming an
   account or changing an expense afterwards leaves both as they closed. Reset
-  the user to reopen them.
+  the user to reopen last month; the month before last is reseeded closed.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.

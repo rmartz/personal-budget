@@ -2,8 +2,6 @@ import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { type DerivedMonth, deriveLiveMonth } from "@/server/data/live-month";
 
-export type { DerivedMonth } from "@/server/data/live-month";
-
 /**
  * A month (a validated `YYYY-MM` and its bounds) as the app shows it. It
  * first closes every month that has ended by `now` (`closeEndedMonths`).

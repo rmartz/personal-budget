@@ -128,4 +128,9 @@ describe("InputDraftStore — a closed month", () => {
     const store = await editClosedMonth();
     expect(store.getSnapshot().drafts[MONTH]).toEqual({});
   });
+
+  it("marks the month refused", async () => {
+    const store = await editClosedMonth();
+    expect(store.getSnapshot().refusedMonths.has(MONTH)).toBe(true);
+  });
 });
