@@ -123,7 +123,22 @@ describe("RestoreDataSection", () => {
       renderSection(),
       EXPORT_TEXT.replace('"settings"', '"bad.key"'),
     );
-    expect(screen.getByRole("alert").textContent).toContain("bad.key");
+    expect(screen.getByRole("alert").textContent).toContain(
+      RESTORE_DATA_COPY.unstorable["bad-key"]("data/bad.key"),
+    );
+  });
+
+  it("says the restore failed when the chosen file can't be read", async () => {
+    const input = renderSection();
+    const file = new File(["{}"], "export.json");
+    vi.spyOn(file, "text").mockRejectedValue(new Error("unreadable"));
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByRole("alert").textContent).toContain(
+      RESTORE_DATA_COPY.failure.failed,
+    );
   });
 
   it("refuses a file that isn't JSON", async () => {

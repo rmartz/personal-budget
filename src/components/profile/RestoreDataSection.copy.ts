@@ -16,4 +16,14 @@ export const RESTORE_DATA_COPY = {
   restored: (exportedAt: string) =>
     `Your data was restored from the export taken ${exportedAt}.`,
   restoring: "Restoring…",
+  // Where an unstorable value is in the file, written as its path.
+  unstorable: {
+    "bad-key": (at: string) =>
+      `The key ${at} has a character, or a length, the database can't store.`,
+    "bad-month": (at: string) => `${at} isn't a YYYY-MM month.`,
+    "not-a-number": (at: string) => `${at} isn't a finite number.`,
+    "not-json": (at: string) => `${at} isn't a JSON value.`,
+    "too-deep": (at: string) =>
+      `${at} is nested deeper than the database allows.`,
+  },
 } as const;

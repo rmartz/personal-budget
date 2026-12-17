@@ -113,7 +113,14 @@ describe("parseDataExport", () => {
     const parsed = parseDataExport(
       makeExport({ data: { ledgers: { "bad.key": 1 } } }),
     );
-    expect(parsed.ok ? "" : parsed.detail).toContain("data/ledgers");
+    expect(
+      parsed.ok || parsed.problem !== "unstorable"
+        ? undefined
+        : parsed.unstorable,
+    ).toEqual({
+      path: ["data", "ledgers", "bad.key"],
+      reason: "bad-key",
+    });
   });
 });
 
@@ -125,6 +132,17 @@ describe("parseDataExportText", () => {
 
   it("parses an export's text", () => {
     expect(parseDataExportText(JSON.stringify(makeExport())).ok).toBe(true);
+  });
+
+  // JSON.parse keeps a "__proto__" key, but building an object from it would
+  // drop it, so a restore refuses it rather than lose it silently.
+  it("refuses a top-level __proto__ key rather than dropping it", () => {
+    const text = JSON.stringify(makeExport()).replace(
+      '"data":{',
+      '"data":{"__proto__":{"a":1},',
+    );
+    const parsed = parseDataExportText(text);
+    expect(parsed.ok ? undefined : parsed.problem).toBe("unstorable");
   });
 });
 

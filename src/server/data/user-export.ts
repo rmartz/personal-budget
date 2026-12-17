@@ -6,9 +6,9 @@ import {
   MAX_DATA_EXPORT_BYTES,
   serializeDataExport,
 } from "@/lib/data-export/format";
-import { isStorableKey } from "@/lib/data-export/parse";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { isStorableKey } from "@/lib/firebase/keys";
 import { getSentryRelease } from "@/lib/sentry-release";
 import type { StoredUserData } from "@/lib/user-data";
 

@@ -20,9 +20,16 @@ const EXPORT_TEXT = JSON.stringify({
   version: 1,
 });
 
+function jsonHeaders(body: string): Record<string, string> {
+  return {
+    "content-length": String(new TextEncoder().encode(body).byteLength),
+    "content-type": "application/json",
+  };
+}
+
 function makeRequest(
   body: string,
-  headers: Record<string, string> = { "content-type": "application/json" },
+  headers: Record<string, string> = jsonHeaders(body),
 ): NextRequest {
   return new NextRequest("http://localhost/api/restore", {
     body,
@@ -84,9 +91,17 @@ describe("POST /api/restore", () => {
     expect(response.status).toBe(413);
   });
 
-  it("refuses a body over the size limit", async () => {
+  it("refuses a body whose length isn't declared", async () => {
     const response = await POST(
-      makeRequest(`"${"x".repeat(4_000_001)}"`),
+      makeRequest(EXPORT_TEXT, { "content-type": "application/json" }),
+      undefined,
+    );
+    expect(response.status).toBe(411);
+  });
+
+  it("refuses a body over the size limit that declared a smaller length", async () => {
+    const response = await POST(
+      makeRequest(`"${"x".repeat(4_000_001)}"`, jsonHeaders(EXPORT_TEXT)),
       undefined,
     );
     expect(response.status).toBe(413);
@@ -101,6 +116,34 @@ describe("POST /api/restore", () => {
     const response = await POST(makeRequest("{}"), undefined);
     expect(((await response.json()) as { problem: string }).problem).toBe(
       "not-an-export",
+    );
+  });
+
+  it("names where a file's unstorable value is", async () => {
+    const response = await POST(
+      makeRequest(EXPORT_TEXT.replace('"ledger-1"', '"bad.key"')),
+      undefined,
+    );
+    expect(
+      ((await response.json()) as { unstorable: unknown }).unstorable,
+    ).toEqual({
+      path: ["data", "budgetLedgers", "bad.key"],
+      reason: "bad-key",
+    });
+  });
+
+  it("writes nothing for a file the database couldn't store", async () => {
+    await POST(
+      makeRequest(EXPORT_TEXT.replace('"ledger-1"', '"bad.key"')),
+      undefined,
+    );
+    expect(restoreUserData).not.toHaveBeenCalled();
+  });
+
+  it("fails rather than answering success when the write fails", async () => {
+    vi.mocked(restoreUserData).mockRejectedValue(new Error("write failed"));
+    await expect(POST(makeRequest(EXPORT_TEXT), undefined)).rejects.toThrow(
+      "write failed",
     );
   });
 

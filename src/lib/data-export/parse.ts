@@ -6,6 +6,7 @@ import {
   type DataExport,
 } from "@/lib/data-export/format";
 import { isIsoMonth } from "@/lib/dates";
+import { isStorableKey } from "@/lib/firebase/keys";
 
 /**
  * Reads an export file back for a restore, refusing anything that is not a
@@ -19,50 +20,43 @@ import { isIsoMonth } from "@/lib/dates";
 export type DataExportProblem =
   "not-an-export" | "not-json" | "unstorable" | "unsupported-version";
 
+/**
+ * Where, and why, a file holds something the database can't store. `path`
+ * runs from `data` down to the offending key or value, so a hand-edited file
+ * can be fixed.
+ */
+export interface UnstorableValue {
+  path: string[];
+  reason: "bad-key" | "bad-month" | "not-a-number" | "not-json" | "too-deep";
+}
+
 export type ParsedDataExport =
   | { ok: true; value: DataExport }
-  | { ok: false; problem: DataExportProblem; detail: string };
+  | { ok: false; problem: "unstorable"; unstorable: UnstorableValue }
+  | { ok: false; problem: Exclude<DataExportProblem, "unstorable"> };
 
 /** The Realtime Database's deepest nesting, counting `users/{uid}` itself. */
-const MAX_DEPTH = 30;
-const MAX_KEY_BYTES = 768;
-// Firebase refuses these in a key, as well as ASCII control characters.
-const FORBIDDEN_KEY_CHARACTERS = /[.#$[\]/]/;
+export const MAX_DATA_DEPTH = 30;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 const envelopeSchema = z.object({
   appRelease: z.string().optional(),
-  data: z.record(z.string(), z.unknown()),
+  // A custom check keeps the parsed object itself: zod's record would copy it
+  // and silently drop some keys (`__proto__`) instead of refusing them.
+  data: z.custom<Record<string, unknown>>(isPlainObject),
   exportedAt: z.iso.datetime(),
   format: z.literal(DATA_EXPORT_FORMAT),
   version: z.number(),
 });
 
-function hasControlCharacter(key: string): boolean {
-  for (let index = 0; index < key.length; index++) {
-    const code = key.charCodeAt(index);
-    if (code < 0x20 || code === 0x7f) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/** Whether the Realtime Database can store `key` as one path segment. */
-export function isStorableKey(key: string): boolean {
-  return (
-    key.length > 0 &&
-    !FORBIDDEN_KEY_CHARACTERS.test(key) &&
-    !hasControlCharacter(key) &&
-    new TextEncoder().encode(key).byteLength <= MAX_KEY_BYTES
-  );
-}
-
 /** Why Firebase could not store `value` as given, or undefined if it can. */
-function unstorableReason(
+function unstorableValue(
   value: unknown,
-  path: string,
-  depth: number,
-): string | undefined {
+  path: string[],
+): UnstorableValue | undefined {
   if (
     value === null ||
     typeof value === "string" ||
@@ -71,21 +65,24 @@ function unstorableReason(
     return undefined;
   }
   if (typeof value === "number") {
-    return Number.isFinite(value) ? undefined : `${path} is not a number`;
+    return Number.isFinite(value)
+      ? undefined
+      : { path, reason: "not-a-number" };
   }
   if (typeof value !== "object") {
-    return `${path} is not a JSON value`;
+    return { path, reason: "not-json" };
   }
-  if (depth > MAX_DEPTH) {
-    return `${path} is nested more than ${String(MAX_DEPTH)} levels deep`;
+  if (path.length > MAX_DATA_DEPTH) {
+    return { path, reason: "too-deep" };
   }
   for (const [key, child] of Object.entries(value)) {
+    const childPath = [...path, key];
     if (!isStorableKey(key)) {
-      return `${path} has a key the database can't store: ${JSON.stringify(key)}`;
+      return { path: childPath, reason: "bad-key" };
     }
-    const reason = unstorableReason(child, `${path}/${key}`, depth + 1);
-    if (reason !== undefined) {
-      return reason;
+    const found = unstorableValue(child, childPath);
+    if (found !== undefined) {
+      return found;
     }
   }
   return undefined;
@@ -94,11 +91,16 @@ function unstorableReason(
 /**
  * What `firebase/database.rules.json` would refuse. The Admin SDK skips the
  * rules, so a restore checks their `.validate`s here: a reconciliation's key
- * must be a `YYYY-MM` month.
+ * must be a `YYYY-MM` month. `MIRRORED_RULE_PATHS` lists them, and a spec
+ * fails if the rules gain one this doesn't check.
  */
-function ruleViolation(data: Record<string, unknown>): string | undefined {
+export const MIRRORED_RULE_PATHS = ["reconciliations/$month"] as const;
+
+function ruleViolation(
+  data: Record<string, unknown>,
+): UnstorableValue | undefined {
   const reconciliations = data["reconciliations"];
-  if (typeof reconciliations !== "object" || reconciliations === null) {
+  if (!isPlainObject(reconciliations)) {
     return undefined;
   }
   const badMonth = Object.keys(reconciliations).find(
@@ -106,29 +108,21 @@ function ruleViolation(data: Record<string, unknown>): string | undefined {
   );
   return badMonth === undefined
     ? undefined
-    : `data/reconciliations has a key that isn't a YYYY-MM month: ${JSON.stringify(badMonth)}`;
+    : { path: ["data", "reconciliations", badMonth], reason: "bad-month" };
 }
 
 export function parseDataExport(value: unknown): ParsedDataExport {
   const envelope = envelopeSchema.safeParse(value);
   if (!envelope.success) {
-    return {
-      ok: false,
-      problem: "not-an-export",
-      detail: envelope.error.issues[0]?.message ?? "Not an export file",
-    };
+    return { ok: false, problem: "not-an-export" };
   }
   const { appRelease, data, exportedAt, format, version } = envelope.data;
   if (version !== DATA_EXPORT_VERSION) {
-    return {
-      ok: false,
-      problem: "unsupported-version",
-      detail: `Export version ${String(version)} is not supported`,
-    };
+    return { ok: false, problem: "unsupported-version" };
   }
-  const reason = unstorableReason(data, "data", 1) ?? ruleViolation(data);
-  if (reason !== undefined) {
-    return { ok: false, problem: "unstorable", detail: reason };
+  const unstorable = unstorableValue(data, ["data"]) ?? ruleViolation(data);
+  if (unstorable !== undefined) {
+    return { ok: false, problem: "unstorable", unstorable };
   }
   return {
     ok: true,
@@ -148,7 +142,7 @@ export function parseDataExportText(text: string): ParsedDataExport {
   try {
     value = JSON.parse(text);
   } catch {
-    return { ok: false, problem: "not-json", detail: "The file is not JSON" };
+    return { ok: false, problem: "not-json" };
   }
   return parseDataExport(value);
 }

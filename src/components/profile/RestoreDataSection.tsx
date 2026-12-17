@@ -6,7 +6,10 @@ import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog"
 import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
 import { Button } from "@/components/ui/button";
 import { MAX_DATA_EXPORT_BYTES } from "@/lib/data-export/format";
-import { parseDataExportText } from "@/lib/data-export/parse";
+import {
+  parseDataExportText,
+  type UnstorableValue,
+} from "@/lib/data-export/parse";
 import {
   DataRestoreError,
   type DataRestoreFailure,
@@ -35,7 +38,7 @@ type RestoreState =
   | { kind: "idle" }
   | { kind: "restoring" }
   | { kind: "restored"; exportedAt: string }
-  | { kind: "failed"; failure: DataRestoreFailure; detail?: string };
+  | { kind: "failed"; failure: DataRestoreFailure; at?: UnstorableValue };
 
 function formatExportedAt(exportedAt: string): string {
   return dateTimeFormatter.format(parseIsoTimestamp(exportedAt));
@@ -65,14 +68,20 @@ export function RestoreDataSection({
       setState({ kind: "failed", failure: "too-large" });
       return;
     }
-    const text = await file.text();
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setState({ kind: "failed", failure: "failed" });
+      return;
+    }
     const parsed = parseDataExportText(text);
     if (!parsed.ok) {
       setState({
         kind: "failed",
         failure: parsed.problem,
         // Where an unstorable value is, so a hand-edited file can be fixed.
-        detail: parsed.problem === "unstorable" ? parsed.detail : undefined,
+        at: parsed.problem === "unstorable" ? parsed.unstorable : undefined,
       });
       return;
     }
@@ -130,9 +139,11 @@ export function RestoreDataSection({
           <p className="text-destructive">
             {RESTORE_DATA_COPY.failure[state.failure]}
           </p>
-          {state.detail !== undefined && (
-            <p className="font-mono text-xs text-muted-foreground">
-              {state.detail}
+          {state.at !== undefined && (
+            <p className="text-xs text-muted-foreground">
+              {RESTORE_DATA_COPY.unstorable[state.at.reason](
+                state.at.path.join("/"),
+              )}
             </p>
           )}
         </div>

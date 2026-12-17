@@ -139,13 +139,13 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 
 **Restore** (the profile page's **Restore from a file…**, `POST /api/restore`) replaces everything under the caller's `users/{uid}` with a file's `data`, in one atomic `set`. Only the verified caller's own tree is written, whatever the file contains. The server refuses, without writing, a file that:
 
-- is over 4,000,000 bytes, or isn't sent as `application/json`;
+- is over 4,000,000 bytes, doesn't declare its `Content-Length`, or isn't sent as `application/json`;
 - isn't an export (`format`, an ISO `exportedAt` and an object `data` are required);
 - has a `version` other than 1;
-- has data the database can't store as written: an empty key, a key containing `. # $ [ ] /` or a control character, a key over 768 bytes, nesting deeper than 30 levels below `users/{uid}`, or a non-finite number;
-- breaks a `.validate` in the database rules, which the Admin SDK would skip: a `reconciliations` key that isn't a `YYYY-MM` month.
+- has data the database can't store as written: an empty key, a `__proto__` key (which JavaScript drops when it builds the object), a key containing `. # $ [ ] /` or a control character, a key over 768 bytes, nesting deeper than 30 levels below `users/{uid}`, or a non-finite number;
+- breaks a `.validate` in the database rules, which the Admin SDK would skip: a `reconciliations` key that isn't a `YYYY-MM` month. A spec (`src/lib/data-export/rules-mirror.spec.ts`) fails when the rules gain a `.validate` or nested `.write` under `users/$uid` that the parser doesn't check.
 
-`data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`. Restore is not exposed as an MCP tool.
+`data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`, and a refusal names the path of the unstorable key or value. Restore is not exposed as an MCP tool.
 
 ## Design Notes
 
