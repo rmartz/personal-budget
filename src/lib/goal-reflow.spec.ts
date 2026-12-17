@@ -124,12 +124,12 @@ describe("isGoalOpenOn", () => {
 });
 
 describe("reflowToLedgerGoals — a goal closing that day", () => {
-  it("ranks it ahead of an open goal with the same priority", () => {
+  it("ranks it by its fractional priority, ahead of the next open goal", () => {
     expect(
       reflowToLedgerGoals(
         [
           { id: "open", priority: 2, roomCents: 100_000 },
-          { id: "closing", priority: 2, roomCents: 100_000, ranksAhead: true },
+          { id: "closing", priority: 1.5, roomCents: 100_000 },
         ],
         900,
       ),

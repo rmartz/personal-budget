@@ -50,30 +50,24 @@ export interface ReflowRecipient {
    * that is more, so a goal that owes for its purchases is repaid.
    */
   roomCents: number;
-  /**
-   * Whether the goal ranks ahead of an open goal with the same priority: one
-   * that closes, moves out or is deleted that day, or a closed goal still
-   * being repaid. The open goals' priorities close up behind it, so the next
-   * one may share its number; ranking it first keeps the order from before.
-   */
-  ranksAhead?: boolean;
 }
 
 /**
  * Each goal with its rank in place of its priority: 1 for the highest
  * priority, counting distinct priorities only, so gaps change nothing and
- * equal priorities share a rank, unless one ranks ahead (`ranksAhead`): a goal
- * closing that day, or a closed goal still being repaid. Funding is weighted
- * by rank.
+ * equal priorities share a rank. A goal closing that day, or closed and
+ * still taking a share, has a fractional priority between two open goals'
+ * (`ledgerReflowRecipients`). Funding is weighted by rank.
  */
-export function rankedByPriority<
-  T extends Pick<ReflowRecipient, "priority" | "ranksAhead">,
->(goals: T[]): T[] {
-  const rankKey = (goal: T) => goal.priority * 2 + (goal.ranksAhead ? 0 : 1);
-  const keys = [...new Set(goals.map(rankKey))].sort((a, b) => a - b);
+export function rankedByPriority<T extends Pick<ReflowRecipient, "priority">>(
+  goals: T[],
+): T[] {
+  const keys = [...new Set(goals.map((goal) => goal.priority))].sort(
+    (a, b) => a - b,
+  );
   return goals.map((goal) => ({
     ...goal,
-    priority: keys.indexOf(rankKey(goal)) + 1,
+    priority: keys.indexOf(goal.priority) + 1,
   }));
 }
 
@@ -87,10 +81,9 @@ export function rankedByPriority<
  * weights of `allocateDeposit`), never giving a goal more than its room.
  * Weights go by rank among the recipients, not by the priority numbers
  * themselves: a gap left by a goal that isn't taking funding that day
- * changes nothing, and equal priorities share a rank, unless one of them
- * ranks ahead (`ranksAhead`). What a full goal would have taken goes to the
- * others by the same weights; what no goal can take is left over, as
- * unassigned ledger money. Pure and deterministic.
+ * changes nothing, and equal priorities share a rank. What a full goal
+ * would have taken goes to the others by the same weights; what no goal can
+ * take is left over, as unassigned ledger money. Pure and deterministic.
  *
  * @returns The cents each recipient receives, keyed by goal id. Recipients
  *   that get nothing are left out.
