@@ -14,7 +14,6 @@ import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
   firebaseToBudgetLedgerSavingsGoal,
-  isGoalDeleted,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -78,7 +77,7 @@ export async function updateSavingsGoal(
   >,
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, ledgerId, (goals) =>
-    goals.some((goal) => goal.id === id && !isGoalDeleted(goal))
+    goals.some((goal) => goal.id === id)
       ? goals.map((goal) => (goal.id === id ? { ...goal, ...data } : goal))
       : undefined,
   );
@@ -87,13 +86,15 @@ export async function updateSavingsGoal(
 
 /**
  * Rewrites a ledger's goals in one transaction (`rewriteLedgerGoals`):
- * `change` gets every goal of the ledger as stored and returns them all as
- * they should be, or `undefined` to leave them untouched. A changed target or
- * priority applies from today on. A stored goal the app cannot read is left
- * as it is, and never given to `change`, unless it is `removedId`.
+ * `change` gets every goal of the ledger that is not deleted, as stored, and
+ * returns them all as they should be, or `undefined` to leave them
+ * untouched. A changed target or priority applies from today on. Deleted
+ * goals and stored goals the app cannot read are left as they are, and never
+ * given to `change`; an unreadable `removedId` is removed, and a deleted one
+ * declines.
  *
- * @returns Whether a change was saved: false when `change` declined, or when
- *   the ledger has no goals.
+ * @returns Whether a change was saved: false when `change` declined, when
+ *   `removedId` was already deleted, or when the ledger has no goals.
  */
 export async function changeLedgerGoals(
   uid: string,
@@ -101,12 +102,17 @@ export async function changeLedgerGoals(
   change: LedgerGoalsChange,
   removedId?: string,
 ): Promise<boolean> {
+  // Whether the pass that committed rewrote the goals. One that found
+  // nothing stored commits only to hand the null back; one that rewrote
+  // them to nothing, removing the last, leaves no snapshot.
+  const committedPass = { rewrote: false };
   const result = await runTransaction(
     savingsGoalsRef(uid, ledgerId),
-    (current: StoredLedgerGoals | null) =>
+    (current: StoredLedgerGoals | null) => {
+      committedPass.rewrote = current !== null;
       // A null may only mean nothing is cached yet: writing it back makes
       // Firebase retry with the stored goals.
-      current === null
+      return current === null
         ? current
         : rewriteLedgerGoals(
             current,
@@ -114,9 +120,12 @@ export async function changeLedgerGoals(
             change,
             todayCalendarDay(),
             removedId,
-          ),
+          );
+    },
   );
-  return result.committed && result.snapshot.exists();
+  return (
+    result.committed && (committedPass.rewrote || result.snapshot.exists())
+  );
 }
 
 /**
@@ -124,7 +133,8 @@ export async function changeLedgerGoals(
  * The goal is kept, hidden, as of today (`deletedAt`): it closes today if it
  * was open, so its unspent funding goes to the open goals from today on and
  * its purchases stay its own. Funding before today is untouched. A stored
- * goal the app can't read is removed outright.
+ * goal the app can't read is removed outright. Refused for a goal deleted
+ * already, so its deletion keeps its day.
  */
 export async function deleteSavingsGoalAndReorder(
   uid: string,
@@ -132,7 +142,7 @@ export async function deleteSavingsGoalAndReorder(
   id: string,
 ): Promise<void> {
   const today = todayCalendarDay();
-  await changeLedgerGoals(
+  const saved = await changeLedgerGoals(
     uid,
     ledgerId,
     (goals) => {
@@ -156,4 +166,5 @@ export async function deleteSavingsGoalAndReorder(
     },
     id,
   );
+  if (!saved) throw new Error(`Savings goal ${id} no longer exists`);
 }

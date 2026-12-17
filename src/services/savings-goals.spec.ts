@@ -246,6 +246,32 @@ describe("changeLedgerGoals", () => {
     expect(updater(stored)?.["broken"]).toBeUndefined();
   });
 
+  it("reports a change that removed the last goal as saved", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply({ broken: { name: "Broken" } });
+      return Promise.resolve({
+        committed: true,
+        snapshot: { exists: () => false },
+      } as never);
+    });
+    expect(
+      await changeLedgerGoals("uid-1", "ledger-1", (goals) => goals, "broken"),
+    ).toBe(true);
+  });
+
+  it("reports nothing saved when it found nothing stored", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(null);
+      return Promise.resolve({
+        committed: true,
+        snapshot: { exists: () => false },
+      } as never);
+    });
+    expect(await changeLedgerGoals("uid-1", "ledger-1", (goals) => goals)).toBe(
+      false,
+    );
+  });
+
   it("reports that nothing was saved when the change declines", async () => {
     vi.mocked(runTransaction).mockResolvedValue({
       committed: false,
@@ -296,6 +322,16 @@ describe("deleteSavingsGoalAndReorder", () => {
   it("closes up the open goals' priorities", async () => {
     const updater = await deleteTrip();
     expect(updater(stored)?.["buffer"]?.["priority"]).toBe(1);
+  });
+
+  it("refuses a goal deleted already", async () => {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: false,
+      snapshot: { exists: () => true },
+    } as never);
+    await expect(
+      deleteSavingsGoalAndReorder("uid-1", "ledger-1", "trip"),
+    ).rejects.toThrow("Savings goal trip no longer exists");
   });
 
   it("closes up the open goals' priorities from today", async () => {
