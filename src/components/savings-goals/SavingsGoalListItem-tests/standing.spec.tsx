@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -86,14 +87,17 @@ describe("SavingsGoalListItemView — standing", () => {
     expect(
       screen
         .getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel)
-        .classList.contains("text-amber-700"),
+        .parentElement?.classList.contains("text-amber-700"),
     ).toBe(true);
   });
 
-  it("fills an overspent goal's bar in the warning colour", () => {
+  it("shows an overspent goal's spending past its target as a second segment", () => {
     renderRow(overspentGoal);
-    expect(
-      screen.getByRole("progressbar").classList.contains("bg-amber-500"),
-    ).toBe(true);
+    expect(screen.getByTestId("bar-overspent")).toBeDefined();
+  });
+
+  it("explains an overspent goal's bar on its label", () => {
+    renderRow(overspentGoal);
+    expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
   });
 });

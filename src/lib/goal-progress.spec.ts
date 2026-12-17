@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import {
   computeGoalProgress,
+  goalBarSegments,
   isTargetAboveCashCap,
   targetChangeOutcome,
 } from "@/lib/goal-progress";
@@ -250,6 +251,44 @@ describe("computeGoalProgress remaining target", () => {
     });
 
     expect(progress.remainingTarget).toBe(-150.4);
+  });
+});
+
+describe("goalBarSegments", () => {
+  it("shows a goal within its target as its funded percent alone", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      purchases: [],
+    });
+
+    expect(goalBarSegments(progress, 3000)).toEqual({
+      funded: 40,
+      overspent: 0,
+    });
+  });
+
+  it("spans an overspent goal's bar to what was spent", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 6000,
+      purchases: [makePurchase(6000)],
+    });
+
+    expect(goalBarSegments(progress, 3000)).toEqual({
+      funded: 50,
+      overspent: 50,
+    });
+  });
+
+  it("fills a goal with no target and purchases with the overspent segment", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 0,
+      fundedAmount: 40,
+      purchases: [makePurchase(40)],
+    });
+
+    expect(goalBarSegments(progress, 0)).toEqual({ funded: 0, overspent: 100 });
   });
 });
 

@@ -45,6 +45,8 @@ export const FullySpent: Story = { args: barArgs(3000, 3000, 3000) };
 /** Purchases well past the target: over target, in the warning colour. */
 export const Overspent: Story = { args: barArgs(7228.96, 7228.96, 3000) };
 
+export const SlightlyOverspent: Story = { args: barArgs(3150, 3150, 3000) };
+
 export const TargetAboveCashCap: Story = {
   args: { ...barArgs(800, 0, 1200), cashCap: 500 },
 };

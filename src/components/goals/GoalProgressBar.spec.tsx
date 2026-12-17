@@ -1,7 +1,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_CARD_COPY } from "@/components/goals/copy";
+import {
+  GOAL_CARD_COPY,
+  GOAL_OVERSPENT_BAR_COPY,
+} from "@/components/goals/copy";
 import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
@@ -142,7 +145,7 @@ describe("GoalProgressBar — overspent", () => {
     expect(
       screen
         .getByText(GOAL_CARD_COPY.overTargetLabel("$4,228.96"))
-        .classList.contains("text-amber-700"),
+        .parentElement?.classList.contains("text-amber-700"),
     ).toBe(true);
   });
 
@@ -165,11 +168,30 @@ describe("GoalProgressBar — overspent", () => {
     ).toBe(false);
   });
 
-  it("fills the bar in the warning colour", () => {
+  it("runs the funded segment to the target, as a share of what was spent", () => {
     renderBar(overspent);
-    expect(
-      screen.getByRole("progressbar").classList.contains("bg-amber-500"),
-    ).toBe(true);
+    expect(screen.getByRole("progressbar").style.width).toBe(
+      `${String((3000 / 7228.96) * 100)}%`,
+    );
+  });
+
+  it("shows the spending past the target as a second segment", () => {
+    renderBar(overspent);
+    expect(screen.getByTestId("bar-overspent").style.width).toBe(
+      `${String(100 - (3000 / 7228.96) * 100)}%`,
+    );
+  });
+
+  it("explains the two segments on the over-target line", () => {
+    renderBar(overspent);
+    expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
+  });
+
+  it("reads the bar as funded to target and over by the excess", () => {
+    renderBar(overspent);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      GOAL_OVERSPENT_BAR_COPY.valueText("$4,228.96"),
+    );
   });
 });
 

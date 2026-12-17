@@ -98,6 +98,30 @@ export function computeGoalProgress(
   };
 }
 
+/** A goal's progress bar, as percentages of the bar's full length. */
+export interface GoalBarSegments {
+  /** The funded segment, never below zero. */
+  funded: number;
+  /** The segment past the target, shown only once spending passes it. */
+  overspent: number;
+}
+
+/**
+ * Splits a goal's bar into its funded and overspent segments. The bar spans
+ * the larger of the target and what was spent, so an overspent goal's bar
+ * shows its target funded and, after it, how far purchases went past it.
+ */
+export function goalBarSegments(
+  progress: Pick<GoalProgress, "fundedPercent" | "spentAmount" | "standing">,
+  targetAmount: number,
+): GoalBarSegments {
+  if (progress.standing !== "overspent") {
+    return { funded: progress.fundedPercent, overspent: 0 };
+  }
+  const funded = Math.max(0, (targetAmount / progress.spentAmount) * 100);
+  return { funded, overspent: 100 - funded };
+}
+
 /**
  * What a goal would become with a new target: ready to close once its
  * purchases cover the target, else left with excess funding once the target

@@ -1,10 +1,18 @@
 "use client";
 
-import { GOAL_CARD_COPY } from "@/components/goals/copy";
+import {
+  GOAL_CARD_COPY,
+  GOAL_OVERSPENT_BAR_COPY,
+} from "@/components/goals/copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
-import { type GoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
+import {
+  goalBarSegments,
+  type GoalProgress,
+  isTargetAboveCashCap,
+} from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
 export interface GoalProgressBarProps {
@@ -33,6 +41,8 @@ export function GoalProgressBar({
     standing,
   } = progress;
   const isOverspent = standing === "overspent";
+  const segments = goalBarSegments(progress, targetAmount);
+  const overTarget = currencyFormatter.format(overTargetAmount);
 
   return (
     <div className="flex flex-col gap-2">
@@ -49,19 +59,30 @@ export function GoalProgressBar({
       </div>
 
       <Bar
-        value={fundedPercent}
-        tone={isOverspent ? "warning" : undefined}
+        value={segments.funded}
+        overspent={segments.overspent}
+        aria-valuetext={
+          isOverspent
+            ? GOAL_OVERSPENT_BAR_COPY.valueText(overTarget)
+            : undefined
+        }
         className="w-full"
       />
 
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className={isOverspent ? WARNING_TEXT : "text-muted-foreground"}>
-          {isOverspent
-            ? GOAL_CARD_COPY.overTargetLabel(
-                currencyFormatter.format(overTargetAmount),
-              )
-            : GOAL_CARD_COPY.fundedLabel(fundedPercent)}
-        </span>
+        {isOverspent ? (
+          <InfoTooltip
+            label={GOAL_OVERSPENT_BAR_COPY.hint}
+            variant="warning"
+            className={WARNING_TEXT}
+          >
+            <span>{GOAL_CARD_COPY.overTargetLabel(overTarget)}</span>
+          </InfoTooltip>
+        ) : (
+          <span className="text-muted-foreground">
+            {GOAL_CARD_COPY.fundedLabel(fundedPercent)}
+          </span>
+        )}
         <span
           className={cn(
             "text-right",

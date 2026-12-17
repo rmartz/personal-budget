@@ -106,7 +106,7 @@ export const Overfunded: Story = {
   },
 };
 
-/** Purchases past the target: "Overspent" and a warning-coloured bar. */
+/** Purchases past the target: "Overspent", and a red segment past the funded target. */
 export const Overspent: Story = {
   args: {
     goal: {

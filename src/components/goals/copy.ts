@@ -36,6 +36,11 @@ export const GOAL_CARD_COPY = {
   toGoLabel: (amount: string) => `${amount} to go`,
 } as const;
 
+export const GOAL_OVERSPENT_BAR_COPY = {
+  hint: "The bar runs to what was spent. Its first part is the target, funded; the red part after it is spending past the target.",
+  valueText: (amount: string) => `Target funded, over target by ${amount}`,
+} as const;
+
 export const GOAL_CASH_CAP_WARNING_COPY = {
   label: (cashCap: string) =>
     `This target is above the ledger's ${cashCap} cash reserve, so part of its funding is held in investments, and buying it will draw on them.`,
