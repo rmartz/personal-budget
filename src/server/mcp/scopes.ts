@@ -4,12 +4,14 @@
  * means Phase 3 scope enforcement needs no tool-by-tool retrofit.
  */
 
+export const DATA_EXPORT = "data:export";
 export const GOALS_READ = "goals:read";
 export const LEDGERS_READ = "ledgers:read";
 export const LEDGERS_WRITE = "ledgers:write";
 export const TRANSACTIONS_READ = "transactions:read";
 
 export const ALL_SCOPES = [
+  DATA_EXPORT,
   GOALS_READ,
   LEDGERS_READ,
   LEDGERS_WRITE,

@@ -1,6 +1,7 @@
 "use client";
 
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
+import { DataBackupCard } from "@/components/profile/DataBackupCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -8,6 +9,7 @@ export interface ProfileSettingsViewProps {
   displayName: string;
   email: string;
   initials: string;
+  onExportData: () => Promise<void>;
   onSignOut: () => void;
 }
 
@@ -38,6 +40,7 @@ export function ProfileSettingsView({
   displayName,
   email,
   initials,
+  onExportData,
   onSignOut,
 }: ProfileSettingsViewProps) {
   return (
@@ -100,6 +103,8 @@ export function ProfileSettingsView({
           />
         </Card>
       </div>
+
+      <DataBackupCard onExport={onExportData} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
 import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
 afterEach(cleanup);
@@ -13,6 +14,7 @@ function makeProps(
     displayName: "Reed Martz",
     email: "reed@example.com",
     initials: "RM",
+    onExportData: vi.fn(() => Promise.resolve()),
     onSignOut: vi.fn(),
     ...overrides,
   };
@@ -87,6 +89,17 @@ describe("ProfileSettingsView", () => {
     it("shows the Sign out row", () => {
       render(<ProfileSettingsView {...makeProps()} />);
       expect(screen.getByText(PROFILE_SETTINGS_COPY.rowSignOut)).toBeDefined();
+    });
+  });
+
+  describe("Export interaction", () => {
+    it("calls onExportData when Export my data is clicked", () => {
+      const onExportData = vi.fn(() => Promise.resolve());
+      render(<ProfileSettingsView {...makeProps({ onExportData })} />);
+      fireEvent.click(
+        screen.getByRole("button", { name: DATA_BACKUP_COPY.exportButton }),
+      );
+      expect(onExportData).toHaveBeenCalledOnce();
     });
   });
 
