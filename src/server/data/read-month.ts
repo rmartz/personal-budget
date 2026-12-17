@@ -17,8 +17,11 @@ export interface ReconciliationMonthRead {
    * would be left.
    */
   outcome?: ReconciliationOutcome;
-  /** The posture the outcome is worked out under: today's, or the one it closed with. */
-  posture: Posture;
+  /**
+   * The posture the outcome is worked out under: today's, or the one it
+   * closed with. Absent with the outcome.
+   */
+  posture?: Posture;
   /**
    * The month's stored inputs, with its `closed` snapshot once it has closed.
    * `null` on the wire when nothing has been entered.
@@ -49,8 +52,9 @@ export async function readReconciliationMonth(
   return {
     hasEnded,
     // /reconcile shows no outcome for an ended month without a snapshot.
-    ...(hasEnded && inputs?.closed === undefined ? {} : { outcome }),
-    posture,
+    // `/api/investments` keeps `deriveMonth`'s live recomputation for such a
+    // month, for its holding balances and recommendation.
+    ...(hasEnded && inputs?.closed === undefined ? {} : { outcome, posture }),
     reconciliation: inputs ?? null,
   };
 }

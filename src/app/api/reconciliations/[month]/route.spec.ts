@@ -146,15 +146,18 @@ describe("GET /api/reconciliations/[month]", () => {
       { ...makeReconciliation({ month: "2026-10" }), closedUnreadable: true },
     ],
   ] as const)(
-    "leaves out the outcome of an ended month when %s",
+    "leaves out the outcome and posture of an ended month when %s",
     async (_name, inputs) => {
       deriveWith(inputs);
       const response = await GET(
         new NextRequest(`${URL}/2026-10`),
         context("2026-10"),
       );
-      const body = (await response.json()) as { outcome?: unknown };
-      expect(body.outcome).toBeUndefined();
+      const body = (await response.json()) as {
+        outcome?: unknown;
+        posture?: unknown;
+      };
+      expect([body.outcome, body.posture]).toEqual([undefined, undefined]);
     },
   );
 
@@ -167,8 +170,27 @@ describe("GET /api/reconciliations/[month]", () => {
       new NextRequest(`${URL}/2026-10`),
       context("2026-10"),
     );
-    const body = (await response.json()) as { outcome?: unknown };
-    expect(body.outcome).toBeDefined();
+    const body = (await response.json()) as {
+      outcome: { result: { recommendedInvestment: number } };
+    };
+    expect(body.outcome.result.recommendedInvestment).toBe(75);
+  });
+
+  it("returns the posture the outcome is worked out under", async () => {
+    vi.mocked(deriveMonth).mockResolvedValue({
+      hasCashAccounts: true,
+      holdings: [],
+      inputs: undefined,
+      ledgerFigures: [],
+      outcome,
+      posture: Posture.Aggressive,
+    });
+    const response = await GET(
+      new NextRequest(`${URL}/2026-11`),
+      context("2026-11"),
+    );
+    const body = (await response.json()) as { posture: string };
+    expect(body.posture).toBe(Posture.Aggressive);
   });
 
   it("says a month that has ended everywhere has ended", async () => {
