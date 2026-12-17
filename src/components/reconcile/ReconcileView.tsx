@@ -54,6 +54,8 @@ export interface ReconcileViewProps {
   isMonthOver?: boolean;
   /** The month is over, but its snapshot can't be shown: unreadable, or the server didn't close it. */
   isUnshowable?: boolean;
+  /** `YYYY-MM`: the furthest month ahead the month picker can reach. */
+  latestMonth: string;
   /** `YYYY-MM` */
   month: string;
   onAccountBalanceChange: (
@@ -101,6 +103,7 @@ export function ReconcileView({
   isLoading = false,
   isMonthOver = false,
   isUnshowable = false,
+  latestMonth,
   month,
   onAccountBalanceChange,
   onAlreadyInvestedChange,
@@ -135,11 +138,22 @@ export function ReconcileView({
         </div>
         <div className="flex items-end gap-2">
           <ReconcileMonthPickerView
+            latestMonth={latestMonth}
             month={month}
             onMonthChange={onMonthChange}
           />
-          {onNewExpense !== undefined && !isMonthOver && (
-            <Button type="button" variant="outline" onClick={onNewExpense}>
+          {/* Hidden, not removed, on a month that is over, so the month
+              arrows stay in place while stepping through months. */}
+          {onNewExpense !== undefined && (
+            <Button
+              type="button"
+              variant="outline"
+              aria-hidden={isMonthOver}
+              className={isMonthOver ? "invisible" : undefined}
+              disabled={isMonthOver}
+              tabIndex={isMonthOver ? -1 : undefined}
+              onClick={onNewExpense}
+            >
               {RECONCILE_VIEW_COPY.actionNewExpense}
             </Button>
           )}

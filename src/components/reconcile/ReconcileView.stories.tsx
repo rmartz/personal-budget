@@ -62,6 +62,7 @@ export const MissingInputs: Story = {
     fieldSaves: { "accountBalances/checking": { edit: 1, state: "saving" } },
     holdingBalances: { stocks: 8400 },
     holdings,
+    latestMonth: "2026-12",
     month: "2026-05",
     onAccountBalanceChange: () => undefined,
     onAlreadyInvestedChange: () => undefined,

@@ -12,7 +12,10 @@ import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
-import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  currentReconciliationMonth,
+  latestReconciliationMonth,
+} from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
@@ -80,6 +83,7 @@ export default function ReconcilePage() {
         holdings={reconciliation.holdings}
         isLoading={reconciliation.isLoading || !inputs.isLoaded || isClosing}
         isMonthOver={isMonthOver}
+        latestMonth={latestReconciliationMonth()}
         month={month}
         onAccountBalanceChange={(accountId, balance) => {
           inputs.setAmount("accountBalances", accountId, balance);

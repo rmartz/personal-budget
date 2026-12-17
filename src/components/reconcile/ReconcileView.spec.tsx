@@ -76,6 +76,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       onRetrySave={vi.fn()}
       holdingBalances={{}}
       holdings={[]}
+      latestMonth="2026-12"
       month="2026-05"
       onAccountBalanceChange={() => undefined}
       onAlreadyInvestedChange={() => undefined}
@@ -282,8 +283,23 @@ describe("ReconcileView", () => {
         onNewExpense: vi.fn(),
       });
       expect(
-        screen.queryByText(RECONCILE_VIEW_COPY.actionNewExpense),
+        screen.queryByRole("button", {
+          name: RECONCILE_VIEW_COPY.actionNewExpense,
+        }),
       ).toBeNull();
+    });
+
+    it("keeps the hidden New expense's space, so the month arrows stay put", () => {
+      renderView({
+        closedMonth: makeClosedMonth(),
+        isMonthOver: true,
+        onNewExpense: vi.fn(),
+      });
+      expect(
+        screen
+          .getByText(RECONCILE_VIEW_COPY.actionNewExpense)
+          .classList.contains("invisible"),
+      ).toBe(true);
     });
   });
 });
