@@ -190,7 +190,7 @@ export function EditSavingsGoalDialog({
               {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
             </GoalFieldWarning>
           )}
-          {outcome === "ready-to-close" && (
+          {outcome === "fully-spent" && (
             <p className="-mt-2 text-xs text-muted-foreground">
               {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
             </p>

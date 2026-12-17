@@ -49,11 +49,9 @@ describe("EditSavingsGoalDialog — target note", () => {
     expect(screen.queryByText(COPY.targetOutcome["excess-funding"])).toBeNull();
   });
 
-  it("says the goal will be ready to close", () => {
+  it("says nothing is left to spend on the goal", () => {
     typeTarget("400");
-    expect(
-      screen.getByText(COPY.targetOutcome["ready-to-close"]),
-    ).toBeDefined();
+    expect(screen.getByText(COPY.targetOutcome["fully-spent"])).toBeDefined();
   });
 
   it("says nothing while the target stays above the funding", () => {
