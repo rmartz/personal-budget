@@ -100,7 +100,8 @@ function ruleViolation(
   data: Record<string, unknown>,
 ): UnstorableValue | undefined {
   const reconciliations = data["reconciliations"];
-  if (!isPlainObject(reconciliations)) {
+  // An array is stored as keys "0", "1", …, which the rule refuses too.
+  if (typeof reconciliations !== "object" || reconciliations === null) {
     return undefined;
   }
   const badMonth = Object.keys(reconciliations).find(

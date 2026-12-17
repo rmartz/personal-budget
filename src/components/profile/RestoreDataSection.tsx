@@ -5,7 +5,10 @@ import { type ChangeEvent, useRef, useState } from "react";
 import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
 import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
 import { Button } from "@/components/ui/button";
-import { MAX_DATA_EXPORT_BYTES } from "@/lib/data-export/format";
+import {
+  isExportableAfterRestore,
+  MAX_DATA_EXPORT_BYTES,
+} from "@/lib/data-export/format";
 import {
   parseDataExportText,
   type UnstorableValue,
@@ -83,6 +86,10 @@ export function RestoreDataSection({
         // Where an unstorable value is, so a hand-edited file can be fixed.
         at: parsed.problem === "unstorable" ? parsed.unstorable : undefined,
       });
+      return;
+    }
+    if (!isExportableAfterRestore(parsed.value)) {
+      setState({ kind: "failed", failure: "too-large" });
       return;
     }
     setState({ kind: "idle" });

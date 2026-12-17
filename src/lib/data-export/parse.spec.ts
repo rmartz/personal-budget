@@ -93,6 +93,12 @@ describe("parseDataExport", () => {
     ).toBe("unstorable");
   });
 
+  it("refuses reconciliations given as an array, stored as keys 0, 1, …", () => {
+    expect(
+      problemOf(makeExport({ data: { reconciliations: [{ a: 1 }] } })),
+    ).toBe("unstorable");
+  });
+
   it("accepts YYYY-MM reconciliation months", () => {
     expect(
       parseDataExport(

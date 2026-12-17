@@ -7,7 +7,8 @@ export const RESTORE_DATA_COPY = {
       "The restore didn't complete. Reload the page to check your data, then try again.",
     "not-an-export": "That file isn't a data export from this app.",
     "not-json": "That file isn't a data export: it isn't JSON.",
-    "too-large": "That file is over the 4 MB limit.",
+    "too-large":
+      "That file is too large to restore: your data has to stay under the 4 MB export limit.",
     unstorable:
       "That file has data the database can't store, so nothing was restored.",
     "unsupported-version":

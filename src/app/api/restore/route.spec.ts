@@ -91,12 +91,31 @@ describe("POST /api/restore", () => {
     expect(response.status).toBe(413);
   });
 
-  it("refuses a body whose length isn't declared", async () => {
+  it("measures a body whose length isn't declared once it is read", async () => {
     const response = await POST(
-      makeRequest(EXPORT_TEXT, { "content-type": "application/json" }),
+      makeRequest(`"${"x".repeat(4_000_001)}"`, {
+        "content-type": "application/json",
+      }),
       undefined,
     );
-    expect(response.status).toBe(411);
+    expect(response.status).toBe(413);
+  });
+
+  // A minified file can fit the limit and still restore data whose export,
+  // indented and escaped, would not, leaving the account without a backup.
+  it("refuses data too large to export once restored", async () => {
+    const data: Record<string, number> = {};
+    for (let index = 0; index < 300_000; index++) {
+      data[`k${String(index)}`] = 1;
+    }
+    const body = JSON.stringify({
+      data,
+      exportedAt: "2026-12-16T18:00:00.000Z",
+      format: "personal-budget-export",
+      version: 1,
+    });
+    const response = await POST(makeRequest(body), undefined);
+    expect(response.status).toBe(413);
   });
 
   it("refuses a body over the size limit that declared a smaller length", async () => {

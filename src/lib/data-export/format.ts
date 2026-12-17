@@ -46,6 +46,31 @@ export class DataExportTooLargeError extends Error {
   }
 }
 
+/**
+ * An export's size against `MAX_DATA_EXPORT_BYTES`: its text escaped as a
+ * JSON string, as the MCP tool sends it, which is larger than the file. One
+ * measure then covers both the download and the tool.
+ */
+export function dataExportBytes(text: string): number {
+  return new TextEncoder().encode(JSON.stringify(text)).byteLength;
+}
+
+// Room for the release a later export stamps in place of the file's own: a
+// commit SHA is 40 characters.
+const RELEASE_ALLOWANCE = "x".repeat(64);
+
+/**
+ * Whether the account could still be exported once `exported` is restored,
+ * so a restore never leaves the user without a backup.
+ */
+export function isExportableAfterRestore(exported: DataExport): boolean {
+  const next = serializeDataExport({
+    ...exported,
+    appRelease: RELEASE_ALLOWANCE,
+  });
+  return dataExportBytes(next) <= MAX_DATA_EXPORT_BYTES;
+}
+
 /** The export as its file's text: indented, since people may hand-edit it. */
 export function serializeDataExport(exported: DataExport): string {
   return JSON.stringify(exported, null, 2);

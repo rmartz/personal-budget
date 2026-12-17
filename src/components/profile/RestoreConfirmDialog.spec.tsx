@@ -7,16 +7,17 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
+import {
+  RestoreConfirmDialog,
+  type RestoreConfirmDialogProps,
+} from "@/components/profile/RestoreConfirmDialog";
 import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
 
 afterEach(cleanup);
 
 const EXPORTED_AT = "Dec 16, 2026, 10:00 AM";
 
-function renderDialog(
-  overrides: Partial<Parameters<typeof RestoreConfirmDialog>[0]> = {},
-) {
+function renderDialog(overrides: Partial<RestoreConfirmDialogProps> = {}) {
   render(
     <RestoreConfirmDialog
       exportedAt={EXPORTED_AT}
