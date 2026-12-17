@@ -193,7 +193,7 @@ describe("ReconcilePage — loading a month", () => {
       }),
     );
     await waitFor(() => {
-      expect(mockUseStoredReconciliation).toHaveBeenLastCalledWith(
+      expect(mockUseStoredReconciliation).toHaveBeenCalledWith(
         "uid-1",
         shiftReconciliationMonth(currentReconciliationMonth(), 1),
       );

@@ -26,6 +26,7 @@ import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
+import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileViewProps {
@@ -77,6 +78,8 @@ export interface ReconcileViewProps {
   onInputsBlur?: () => void;
   onMonthChange: (month: string) => void;
   onNewExpense?: () => void;
+  /** Last month's values, hinted beside this month's inputs. */
+  pastMonth?: PastMonthValues;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave: () => void;
   outcome: ReconciliationOutcome;
@@ -114,6 +117,7 @@ export function ReconcileView({
   onInputsBlur,
   onMonthChange,
   onNewExpense,
+  pastMonth,
   onRetrySave,
   outcome,
   posture,
@@ -209,6 +213,7 @@ export function ReconcileView({
                 onAccountBalanceChange={onAccountBalanceChange}
                 onEditExpense={onEditExpense}
                 onExpenseAmountChange={onExpenseAmountChange}
+                pastExpenseAmounts={pastMonth?.expenseAmounts}
               />
               {cards.length > 0 && (
                 <ReconcileCardInputsView
@@ -217,6 +222,7 @@ export function ReconcileView({
                   fieldSaves={fieldSaves}
                   onRetrySave={onRetrySave}
                   onCardBalancesChange={onCardBalancesChange}
+                  pastStatementBalances={pastMonth?.statementBalances}
                 />
               )}
               <ReconcileInvestmentInputsView
