@@ -150,7 +150,7 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 
 ## Design Notes
 
-Whether a breaking change to this schema needs a migration depends on the launch status in the "Firebase Schema Migrations" section of [`AGENTS.md`](../AGENTS.md). Until launch, stored data is ephemeral and a breaking change updates the seed profiles in `src/server/test-user/staging-profiles.ts` to the new shape instead.
+The app is launched: production holds real data, so a breaking change to this schema needs a migration ("Firebase Schema Migrations" in [`AGENTS.md`](../AGENTS.md)). While production holds only the owner's own data, a breaking change may instead ship a manual path: export the data from /profile, edit the export file, and restore it (see [Data Export and Restore](#data-export-and-restore)). That change's notes below must then give the exact edits to make to `data` in the export file. The exception ends once anyone else's data is stored. Either way, a breaking change also updates the seed profiles in `src/server/test-user/staging-profiles.ts` to the new shape. Changes made before launch needed no migration, which is why notes below say so. The long-term answer is records that carry a version and are upgraded on read (#744).
 
 - `budgetLedgerTransactions` and `budgetLedgerSavingsGoals` are nested under the ledger ID to keep related data co-located and to enable efficient Firebase queries scoped to a single ledger.
 - `annuities`, `creditCards`, `investmentAccounts`, `reconciliationAccounts`, and `reconciliationExpenses` are flat (not nested under another entity) because they are independent domain objects.

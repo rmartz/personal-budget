@@ -254,7 +254,7 @@ When you add a rule or check:
 
 ## Firebase Schema Migrations
 
-**Launch status: pre-launch.** This line is the one marker of which rules below apply. Launch is when real user data starts being stored in production. Change this line to `launched` before that happens, only when the repository owner says so.
+**Launch status: launched.** This line is the one marker of which rules below apply. Launch is when real user data starts being stored in production; the repository owner's own finances have been stored there since December 2026.
 
 - A **breaking change** is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
 - Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and never require a migration.
@@ -272,6 +272,8 @@ Once real user data is stored in production:
 - **Never make a breaking schema change without a migration.**
 - Before merging a breaking schema change, provide a migration script in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
 - Document the migration in `docs/database-schema.md` alongside the schema change.
+- **Owner-only exception.** While production holds only the repository owner's own data, a breaking change may ship a manual path instead of a migration script: the owner exports their data (**Export my data** on /profile), edits the export file, and restores it (**Restore from a file…**). The PR gives the exact edits to make to the file, and `docs/database-schema.md` records them with the schema change. The exception ends as soon as anyone else's data is stored in production; from then on every breaking change needs a migration script.
+- The long-term answer is records that carry a version and are upgraded on read (#744), so most changes need neither.
 
 ## Firebase Security Rules
 
