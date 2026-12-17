@@ -8,6 +8,7 @@ import {
   GOAL_OVERSPENT_BAR_COPY,
   GOAL_OWED_COPY,
 } from "@/components/goals/copy";
+import { goalBarParts, goalBarSegments } from "@/components/goals/goal-bar";
 import { goalBarValueText } from "@/components/goals/goal-bar-value-text";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
@@ -36,7 +37,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { goalBarParts, goalBarSegments } from "@/lib/goal-bar";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -88,7 +88,10 @@ export function SavingsGoalListItemView({
   const isOverspent = standing === "overspent";
   const isOwed = standing === "owed";
   const segments = goalBarSegments(progress, goal.targetAmount);
-  const valueText = goalBarValueText(goalBarParts(progress, goal.targetAmount));
+  const valueText = goalBarValueText(
+    goalBarParts(progress, goal.targetAmount),
+    progress.owedAmount,
+  );
   const progressLabel =
     standing === "funded"
       ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel

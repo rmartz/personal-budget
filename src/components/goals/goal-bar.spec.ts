@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { goalBarParts, goalBarSegments } from "@/lib/goal-bar";
+import { goalBarParts, goalBarSegments } from "@/components/goals/goal-bar";
 
 describe("goalBarParts", () => {
   it("is funded and the track below the target when nothing is owed", () => {
@@ -25,6 +25,12 @@ describe("goalBarParts", () => {
   it("is funded to the target and over it once repaid", () => {
     expect(
       goalBarParts({ coveredAmount: 1500, spentAmount: 1500 }, 1000),
+    ).toEqual({ funded: 1000, owed: 0, overTarget: 500, unfunded: 0 });
+  });
+
+  it("draws a debt repaid only past the target as funded and over it", () => {
+    expect(
+      goalBarParts({ coveredAmount: 1200, spentAmount: 1500 }, 1000),
     ).toEqual({ funded: 1000, owed: 0, overTarget: 500, unfunded: 0 });
   });
 

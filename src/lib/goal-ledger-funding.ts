@@ -68,9 +68,9 @@ export interface LedgerGoalFunding {
  *    refills unassigned money that is below zero (an overspent ledger, or
  *    spending that ate into goal money); the rest flows to the goals open
  *    that day (`isGoalOpenOn`) or closing that day, each up to its cap, and
- *    to the closed goals still owed for their purchases (`closedSince`), at
- *    the priority they closed with, through `reflowToLedgerGoals`. What they
- *    can't take stays unassigned. A negative net comes out of unassigned
+ *    to the closed goals still owed for their purchases (`closedSince`),
+ *    ranked where they stood when they closed, through
+ *    `reflowToLedgerGoals`. What they can't take stays unassigned. A negative net comes out of unassigned
  *    money.
  * 4. Each goal purchase spends its goal's unspent funding. Unassigned money
  *    above zero, which no goal holds, covers what the funding can't, and the

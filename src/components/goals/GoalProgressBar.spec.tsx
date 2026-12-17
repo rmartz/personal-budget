@@ -230,12 +230,12 @@ describe("GoalProgressBar — cash cap warning", () => {
 
 describe("GoalProgressBar — owed", () => {
   // Bought for $1,000 in the ledger with $400 funded so far.
-  function renderOwed(spentAmount = 1000) {
+  function renderOwed(spentAmount = 1000, fundedAmount = 400) {
     render(
       <GoalProgressBar
         progress={computeGoalProgress({
-          fundedAmount: 400,
-          owedAmount: spentAmount - 400,
+          fundedAmount,
+          owedAmount: spentAmount - fundedAmount,
           purchases: [
             {
               amount: spentAmount,
@@ -294,12 +294,24 @@ describe("GoalProgressBar — owed", () => {
     );
   });
 
-  it("reads out spending past the target after what it owes", () => {
+  it("reads out the whole debt, past the target too", () => {
     renderOwed(1500);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
       [
         GOAL_BAR_COPY.funded("$400.00"),
-        GOAL_BAR_COPY.owed("$600.00"),
+        GOAL_BAR_COPY.owed("$1,100.00"),
+        GOAL_BAR_COPY.overTarget("$500.00"),
+      ].join(", "),
+    );
+  });
+
+  it("still reads out a debt repaid only past the target", () => {
+    // Funded $1,200 of $1,500 spent on a $1,000 target: no grey, $300 owed.
+    renderOwed(1500, 1200);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      [
+        GOAL_BAR_COPY.funded("$1,000.00"),
+        GOAL_BAR_COPY.owed("$300.00"),
         GOAL_BAR_COPY.overTarget("$500.00"),
       ].join(", "),
     );

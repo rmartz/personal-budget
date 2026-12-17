@@ -94,6 +94,13 @@ describe("Bar owed segment", () => {
     expect(screen.getByTestId("bar-overspent").style.width).toBe("20%");
   });
 
+  it("keeps a thin owed segment wide enough to show past its divider", () => {
+    render(<Bar value={40} owed={0.5} />);
+    expect(screen.getByTestId("bar-owed").classList.contains("min-w-1")).toBe(
+      true,
+    );
+  });
+
   it("draws no owed segment by default", () => {
     render(<Bar value={40} overspent={60} />);
     expect(screen.queryByTestId("bar-owed")).toBeNull();

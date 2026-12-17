@@ -68,7 +68,7 @@ export function Bar({
           data-testid="bar-owed"
           aria-hidden="true"
           className={cn(
-            "h-full rounded-full bg-muted-foreground/60 transition-all",
+            "h-full rounded-full bg-muted-foreground/60 transition-all min-w-1",
             clampedValue > 0 && "rounded-l-none border-l-2 border-background",
             overspentWidth > 0 && "rounded-r-none",
           )}
@@ -80,7 +80,7 @@ export function Bar({
           data-testid="bar-overspent"
           aria-hidden="true"
           className={cn(
-            "h-full rounded-full bg-destructive transition-all",
+            "h-full rounded-full bg-destructive transition-all min-w-1",
             clampedValue + owedWidth > 0 &&
               "rounded-l-none border-l-2 border-background",
           )}

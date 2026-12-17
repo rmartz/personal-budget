@@ -89,15 +89,13 @@ function recipientOn(
       },
     ];
   }
-  // A closed goal still owed for its purchases is repaid at the priority it
-  // closed with, ahead of the open goal that took that number.
   const closedOn = started ? closedSince(goal, date) : undefined;
   const owed = owedCents(goal.id, balances);
   if (closedOn === undefined || owed === 0) return [];
   return [
     {
       id: goal.id,
-      priority: goalSettingsOn(goal, closedOn).priority,
+      priority: closedPriorityOn(goals, goal, closedOn, date),
       ranksAhead: true,
       roomCents: owed,
     },
@@ -105,10 +103,41 @@ function recipientOn(
 }
 
 /**
+ * Where a goal closed on `closedOn` and still owed ranks on `date`: ahead of
+ * the best-ranked goal that ranked below it on its closing day and is still
+ * open, whatever number that goal has by now, so goals closing above it never
+ * push it down. On its closing day the open goal that took its number ranked
+ * below it. With none of those left open, it ranks after every open goal.
+ */
+function closedPriorityOn(
+  goals: BudgetLedgerSavingsGoal[],
+  goal: BudgetLedgerSavingsGoal,
+  closedOn: CalendarDay,
+  date: CalendarDay,
+): number {
+  const closedWith = goalSettingsOn(goal, closedOn).priority;
+  const open = goals.filter((g) => g.id !== goal.id && isGoalOpenOn(g, date));
+  const below = open
+    .filter(
+      (g) =>
+        isGoalOpenOn(g, closedOn) &&
+        goalSettingsOn(g, closedOn).priority >= closedWith,
+    )
+    .map((g) => goalSettingsOn(g, date).priority);
+  if (below.length > 0) return Math.min(...below);
+  const last = Math.max(
+    closedWith - 1,
+    ...open.map((g) => goalSettingsOn(g, date).priority),
+  );
+  return last + 1;
+}
+
+/**
  * The goals that take a share of money coming to the ledger on `date`, each
  * with its room: the goals open that day, or closing that day
  * (`closingToday`), up to their cap (`goalCapCents`), and the closed goals
- * still owed for their purchases, up to what they owe.
+ * still owed for their purchases, up to what they owe, each where it stood
+ * among the goals when it closed (`closedPriorityOn`).
  */
 export function ledgerReflowRecipients(
   goals: BudgetLedgerSavingsGoal[],

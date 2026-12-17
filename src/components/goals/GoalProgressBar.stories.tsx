@@ -89,3 +89,8 @@ export const OwedOverTarget: Story = { args: owedArgs(400, 1500, 1000) };
 
 /** Over target and fully repaid: blue to the target, then red past it. */
 export const RepaidOverTarget: Story = { args: owedArgs(1500, 1500, 1000) };
+
+/** Repaid past the target but still owed: no grey, yet $300 to repay. */
+export const PartlyRepaidOverTarget: Story = {
+  args: owedArgs(1200, 1500, 1000),
+};
