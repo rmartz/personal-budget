@@ -4,13 +4,15 @@ import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.c
 import { Input, type InputProps } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export interface CurrencyInputProps extends Omit<InputProps, "type"> {}
+export interface CurrencyInputProps extends Omit<InputProps, "type"> {
+  /** An amount without its own `$`, as `currencyAmountFormatter` writes it. */
+  placeholder?: string;
+}
 
 /**
  * A numeric dollar-amount input with a fixed `$` at its left edge, so a typed
  * amount reads as money just like a formatted one. The input stays
- * `type="number"`; the `$` is decoration only, never part of the value. Pass a
- * placeholder without its own `$` (`currencyAmountFormatter`).
+ * `type="number"`; the `$` is decoration only, never part of the value.
  */
 export function CurrencyInput({ className, ...props }: CurrencyInputProps) {
   return (
