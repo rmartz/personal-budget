@@ -29,25 +29,35 @@ function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
  * The goal among `goals` that a transaction naming `goalId` on `date` belongs
  * to, if any. A goal that moved here later doesn't own a transfer from before
  * it arrived; a goal that moved away left a record (`movedGoalId`) that owns
- * this ledger's transactions from while it was here.
+ * this ledger's transactions from while it was here. A transfer in
+ * (`transferIn`) belongs only to the record that arrived with it
+ * (`arrivalTransferId`), so a goal that moves away and back the same day
+ * doesn't take its earlier transfer in as well.
  */
 function goalHolding(
   goals: BudgetLedgerSavingsGoal[],
   goalId: string,
   date: CalendarDay,
-  { fromCreation }: { fromCreation: boolean },
+  transferIn?: { transferId: string | undefined },
 ): string | undefined {
+  const arrivedWith = (candidate: BudgetLedgerSavingsGoal) =>
+    transferIn?.transferId === undefined ||
+    candidate.arrivalTransferId === undefined ||
+    candidate.arrivalTransferId === transferIn.transferId;
   const goal = goals.find((candidate) => candidate.id === goalId);
   if (
     goal !== undefined &&
-    (!fromCreation || goal.createdAt === undefined || goal.createdAt <= date)
+    (transferIn === undefined ||
+      ((goal.createdAt === undefined || goal.createdAt <= date) &&
+        arrivedWith(goal)))
   )
     return goal.id;
   return goals.find(
     (candidate) =>
       candidate.movedGoalId === goalId &&
       (candidate.createdAt === undefined || candidate.createdAt <= date) &&
-      (candidate.deletedAt === undefined || date <= candidate.deletedAt),
+      (candidate.deletedAt === undefined || date <= candidate.deletedAt) &&
+      (transferIn === undefined || arrivedWith(candidate)),
   )?.id;
 }
 
@@ -84,14 +94,12 @@ export function ledgerEventDays(
       // A purchase or transfer in that no goal here owns stays in the day's
       // net, as the plain expense or deposit it now is.
       if (isGoalPurchase(tx)) {
-        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
-          fromCreation: false,
-        });
+        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date);
         if (goalId !== undefined) day.purchases.push({ goalId, cents });
       }
       if (isGoalTransferIn(tx)) {
         const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
-          fromCreation: true,
+          transferId: tx.transferId,
         });
         if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
       }

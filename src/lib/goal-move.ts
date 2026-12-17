@@ -134,6 +134,8 @@ export function moveGoal(
         ...toGoals,
         [move.goalId]: {
           ...withoutLedgerHistory(goal),
+          // Its transfer in shares the tombstone's id (`moveGoalWithFunding`).
+          arrivalTransferId: move.tombstoneId,
           createdAt: move.movedAt,
           name: move.name,
           targetAmount: move.targetAmount,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   type GoalMoveWithFunding,
   moveGoalWithFunding,
@@ -112,5 +116,51 @@ describe("moveGoalWithFunding", () => {
       ok: false,
       reason: "has-purchases",
     });
+  });
+});
+
+describe("moveGoalWithFunding — a goal moved away and back", () => {
+  /** Moves the bike between the ledgers on the move day, `n`th time. */
+  function moveAgain(
+    data: StoredUserData,
+    n: number,
+    from: string,
+    to: string,
+  ): StoredUserData {
+    const result = moveGoalWithFunding(data, {
+      ...MOVE,
+      fromLedgerId: from,
+      toLedgerId: to,
+      tombstoneId: `bike-old-${n.toString()}`,
+      transferOutId: `tx-out-${n.toString()}`,
+      transferInId: `tx-in-${n.toString()}`,
+    });
+    if (!result.ok) throw new Error(result.reason);
+    return result.data;
+  }
+
+  function bikeFunding(data: StoredUserData, ledgerId: string): number {
+    const goals = parseCollection(
+      data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
+      (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+    );
+    const transactions = parseCollection(
+      data.budgetLedgerTransactions?.[ledgerId] ?? {},
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    );
+    return computeLedgerGoalFunding(goals, transactions).funded["bike"] ?? 0;
+  }
+
+  const start = userData({ pay: deposit("2026-01-05", 300) });
+  const there = moveAgain(start, 1, "from", "to");
+  const back = moveAgain(there, 2, "to", "from");
+  const thereAgain = moveAgain(back, 3, "from", "to");
+
+  it("keeps the goal's funding when it comes back the same day", () => {
+    expect(bikeFunding(back, "from")).toBe(300);
+  });
+
+  it("keeps the goal's funding when it moves away again the same day", () => {
+    expect(bikeFunding(thereAgain, "to")).toBe(bikeFunding(there, "to"));
   });
 });
