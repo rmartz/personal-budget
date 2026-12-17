@@ -51,5 +51,5 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   fundedLabel: "Funded",
   overflowMenuLabel: "More options",
   reorderFailedToast:
-    "Couldn't reorder the goals. One of them may have been deleted or moved.",
+    "Couldn't reorder the goals. One of them may have been closed, deleted or moved.",
 } as const;

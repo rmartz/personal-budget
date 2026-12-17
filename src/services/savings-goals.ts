@@ -96,8 +96,9 @@ export async function swapSavingsGoalPriorities(
   otherId: string,
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, ledgerId, (goals) => {
-    const goal = goals.find((g) => g.id === goalId);
-    const other = goals.find((g) => g.id === otherId);
+    // A goal closed meanwhile no longer holds a priority among the open ones.
+    const goal = goals.filter(isGoalOpen).find((g) => g.id === goalId);
+    const other = goals.filter(isGoalOpen).find((g) => g.id === otherId);
     if (goal === undefined || other === undefined) return undefined;
     return goals.map((g) =>
       g.id === goalId

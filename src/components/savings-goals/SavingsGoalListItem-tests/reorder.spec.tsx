@@ -60,6 +60,12 @@ describe("SavingsGoalListItem reordering", () => {
     expect(onReorder).toHaveBeenCalledWith("goal-2", "goal-1");
   });
 
+  it("shows no error when the reorder succeeds", async () => {
+    renderItem(vi.fn().mockResolvedValue(undefined));
+    await Promise.resolve();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it("says so when the reorder fails", async () => {
     renderItem(vi.fn().mockRejectedValue(new Error("refused")));
     await vi.waitFor(() => {

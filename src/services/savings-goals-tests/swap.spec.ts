@@ -74,7 +74,22 @@ describe("swapSavingsGoalPriorities", () => {
     ).toBeUndefined();
   });
 
-  it("writes nothing when one goal is gone", async () => {
+  it("writes nothing when one goal was closed meanwhile", async () => {
+    const updater = await swap();
+    expect(
+      updater({
+        ...stored,
+        buffer: { ...stored.buffer, closedAt: "2026-02-01" },
+      }),
+    ).toBeUndefined();
+  });
+
+  it("writes nothing when the first goal is gone", async () => {
+    const updater = await swap();
+    expect(updater({ buffer: stored.buffer, car: stored.car })).toBeUndefined();
+  });
+
+  it("writes nothing when the second goal is gone", async () => {
     const updater = await swap();
     expect(updater({ trip: stored.trip, car: stored.car })).toBeUndefined();
   });
