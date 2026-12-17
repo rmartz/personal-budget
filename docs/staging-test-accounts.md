@@ -52,11 +52,13 @@ Good to know:
   is safe to delete.
 - **Plain `localhost` is unchanged** and keeps the normal sign-in page.
 - **The sample data's current month is only partly entered,** so `/investments`
-  asks you to enter this month's balances in place of a recommendation, and
-  shows targets only, until the rest are entered on `/reconcile`. Each value
-  saves as it is entered. Entering only some holding balances counts, so leaving
-  one holding blank, or entering every balance as 0, reaches the partial and
-  targets-only states of the current allocation.
+  asks you to enter this month's balances in place of a recommendation
+  until the rest are entered on `/reconcile`. Each value saves as it is
+  entered. Its current allocation comes from the latest month with a balance
+  for every holding, which is last month until this month's are all entered.
+  Adding a holding reaches the partial state, since no month has its balance
+  yet. The targets-only state needs a user with no holding balances in any
+  month.
 - **Past months are fixed history.** The month before last is already closed:
   `/reconcile` shows it read-only, "Closed" with its date, with Electric (since
   renamed "Electric Bill") marked "est." and Rent at its old $1,750. Last month

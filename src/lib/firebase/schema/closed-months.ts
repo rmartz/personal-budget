@@ -9,7 +9,7 @@ import type {
   ReconciliationResult,
 } from "@/lib/reconciliation/reconciliation-types";
 
-/**
+/*
  * A month kept as fixed history: `users/{uid}/reconciliations/{YYYY-MM}/closed`,
  * written once by the server when the month has ended in every timezone and
  * never recomputed (`closeEndedMonths`). It holds everything the closed month

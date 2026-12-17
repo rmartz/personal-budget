@@ -48,8 +48,7 @@ function fromJson({
 export async function getReconciliation(
   month: string,
 ): Promise<Reconciliation | null> {
-  const { reconciliation } = await getReconciliationStatus(month);
-  return reconciliation;
+  return (await getReconciliationStatus(month)).reconciliation;
 }
 
 /** A month's stored inputs, and whether it has ended by the server's clock. */

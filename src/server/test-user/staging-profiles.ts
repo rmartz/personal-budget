@@ -145,7 +145,8 @@ export function buildProfiles() {
       // first visit once it has ended everywhere (12:00 UTC on this month's
       // 1st). The month before is closed already, as the setup stood then:
       // the electric bill was named "Electric" and estimated, and rent was
-      // $1,750. Its outcome is what the engine worked out from those inputs.
+      // $1,750. Its outcome is what the engine works out from those inputs
+      // (`staging-closed-month.spec.ts` pins it).
       reconciliations: {
         [reconciliationMonth]: {
           accountBalances: { "pursue-checking": 3200 },
@@ -217,17 +218,13 @@ export function buildProfiles() {
               holdingsNeeded: false,
               result: {
                 cashBalances: { longTerm: 0, reserve: 12700, shortTerm: 4800 },
-                cashGap: 240,
-                grossInvestmentTarget: 300,
-                holdingAllocations: [
-                  { accountId: "us-stocks", allocatedAmount: 300 },
-                  { accountId: "bonds", allocatedAmount: 0 },
-                ],
-                investmentMargin: -150,
-                ledgerCash: 1970,
-                recommendedInvestment: 300,
+                cashGap: 0,
+                grossInvestmentTarget: 0,
+                investmentMargin: 8850,
+                ledgerCash: 2020,
+                recommendedInvestment: 0,
                 tierTargets: {
-                  longTerm: 1970,
+                  longTerm: 2030,
                   reserve: 10730,
                   shortTerm: 4740,
                 },
@@ -236,16 +233,16 @@ export function buildProfiles() {
                   { amount: 1970, from: "reserve", to: "long-term" },
                 ],
                 trade: {
-                  ahead: 0,
+                  ahead: 8850,
                   alreadyInvestedThisMonth: 0,
-                  amount: 300,
+                  amount: 0,
                   cashGap: 0,
-                  ledgerTarget: 300,
-                  margin: -150,
+                  ledgerTarget: 0,
+                  margin: 8850,
                   posture: "balanced",
-                  rule: "balancedBuy",
+                  rule: "balancedNone",
                 },
-                unallocatedCash: 0,
+                unallocatedCash: 10,
               },
             },
           },
