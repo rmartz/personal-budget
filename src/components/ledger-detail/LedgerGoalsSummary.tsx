@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
 
+import { goalsHref } from "@/components/goals/goals-href";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import { SavingsGoalListView } from "@/components/savings-goals";
 import { Button } from "@/components/ui/button";
@@ -15,8 +17,6 @@ export interface LedgerGoalsSummaryProps {
   cashCap?: number;
   /** Show a placeholder while the goals load. */
   isLoading?: boolean;
-  /** The ledger, for the link to its goals; unknown while it loads. */
-  ledgerId: string | undefined;
   /** The ledger's open goals; the top ones by priority are shown. */
   openGoals: FundedSavingsGoal[];
   /** Leave the list out, as after a failed load with nothing to show. */
@@ -37,7 +37,6 @@ export interface LedgerGoalsSummaryProps {
 export function LedgerGoalsSummary({
   cashCap,
   isLoading = false,
-  ledgerId,
   openGoals,
   hideList = false,
   onAddGoal,
@@ -45,13 +44,17 @@ export function LedgerGoalsSummary({
   onEditGoal,
   onReorderGoal,
 }: LedgerGoalsSummaryProps) {
-  const hasMore =
-    ledgerId !== undefined && openGoals.length > LEDGER_PAGE_GOAL_LIMIT;
+  const headingId = useId();
+  // The goals carry their ledger, so the link needs no ledger to have loaded.
+  const moreGoalsLedgerId =
+    openGoals.length > LEDGER_PAGE_GOAL_LIMIT
+      ? openGoals[0]?.ledgerId
+      : undefined;
 
   return (
-    <section className="flex flex-col gap-4">
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold tracking-tight">
+        <h2 id={headingId} className="text-xl font-semibold tracking-tight">
           {LEDGER_GOALS_SUMMARY_COPY.title}
         </h2>
         <Button variant="outline" size="sm" onClick={onAddGoal}>
@@ -71,9 +74,9 @@ export function LedgerGoalsSummary({
               onEdit={onEditGoal}
               onReorder={onReorderGoal}
             />
-            {hasMore && (
+            {moreGoalsLedgerId !== undefined && (
               <Link
-                href={`/goals?ledger=${encodeURIComponent(ledgerId)}`}
+                href={goalsHref(moreGoalsLedgerId)}
                 className="self-end text-sm font-medium text-primary hover:underline"
               >
                 {LEDGER_GOALS_SUMMARY_COPY.seeAllLink(openGoals.length)}

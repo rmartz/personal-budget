@@ -197,7 +197,6 @@ export function LedgerDetailView({
             cashCap={ledger?.cashCap}
             hideList={!showGoals}
             isLoading={goalsState === "loading" || mayShowNextSteps}
-            ledgerId={ledger?.id}
             openGoals={openGoals}
             onAddGoal={onAddGoal}
             onDeleteGoal={onDeleteGoal}

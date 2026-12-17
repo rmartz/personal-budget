@@ -34,7 +34,6 @@ const meta: Meta<typeof LedgerGoalsSummary> = {
   component: LedgerGoalsSummary,
   title: "Ledgers/LedgerGoalsSummary",
   args: {
-    ledgerId: "rainy-day",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddGoal: () => {},
     // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -50,8 +49,8 @@ type Story = StoryObj<typeof LedgerGoalsSummary>;
 /** More than three open goals: the top three show, with a link to the rest. */
 export const MoreThanThree: Story = { args: { openGoals: goals } };
 
-/** Three or fewer: every goal shows, and there is no link. */
-export const ThreeOrFewer: Story = { args: { openGoals: goals.slice(0, 2) } };
+/** Exactly three: every goal shows, and there is no link. */
+export const ExactlyThree: Story = { args: { openGoals: goals.slice(0, 3) } };
 
 export const Empty: Story = { args: { openGoals: [] } };
 

@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
+import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -133,19 +132,7 @@ export function GoalsListView({
       </div>
 
       {ledgerFilter !== undefined && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-muted/50 px-4 py-2 text-sm">
-          <span>
-            {GOALS_LIST_COPY.filterNotice(
-              ledgerNames[ledgerFilter] ?? ledgerFilter,
-            )}
-          </span>
-          <Link
-            href="/goals"
-            className="font-medium text-primary hover:underline"
-          >
-            {GOALS_LIST_COPY.filterClearLink}
-          </Link>
-        </p>
+        <GoalsLedgerFilterNotice ledgerName={ledgerNames[ledgerFilter]} />
       )}
 
       {error !== undefined ? (
@@ -173,7 +160,11 @@ export function GoalsListView({
           </TabsList>
           <TabsPanel value="open">
             <GoalGrid
-              emptyMessage={GOALS_LIST_COPY.emptyStateMessage}
+              emptyMessage={
+                ledgerFilter === undefined
+                  ? GOALS_LIST_COPY.emptyStateMessage
+                  : GOALS_LIST_COPY.filterEmptyMessage
+              }
               goals={openGoals}
               ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}

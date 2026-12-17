@@ -257,6 +257,11 @@ describe("SavingsGoalListView — limit", () => {
     return onReorder;
   }
 
+  it("shows the goals up to the limit", () => {
+    renderFourGoals();
+    expect(screen.getByText("Third")).toBeDefined();
+  });
+
   it("leaves out goals past the limit", () => {
     renderFourGoals();
     expect(screen.queryByText("Fourth")).toBeNull();

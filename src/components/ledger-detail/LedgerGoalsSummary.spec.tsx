@@ -36,10 +36,13 @@ function makeGoals(count: number) {
   );
 }
 
-function renderSummary(openGoals: FundedSavingsGoal[]) {
+function renderSummary(
+  openGoals: FundedSavingsGoal[],
+  state: { hideList?: boolean; isLoading?: boolean } = {},
+) {
   render(
     <LedgerGoalsSummary
-      ledgerId="rainy-day"
+      {...state}
       openGoals={openGoals}
       onAddGoal={vi.fn()}
       onDeleteGoal={vi.fn()}
@@ -63,15 +66,15 @@ describe("LedgerGoalsSummary", () => {
   });
 
   it("links to the ledger's goals on the Goals page when there are more", () => {
-    renderSummary(makeGoals(5));
+    renderSummary(makeGoals(4));
     expect(
       screen
-        .getByRole("link", { name: LEDGER_GOALS_SUMMARY_COPY.seeAllLink(5) })
+        .getByRole("link", { name: LEDGER_GOALS_SUMMARY_COPY.seeAllLink(4) })
         .getAttribute("href"),
     ).toBe("/goals?ledger=rainy-day");
   });
 
-  it("has no link when every goal shows", () => {
+  it("has no link when exactly three goals show", () => {
     renderSummary(makeGoals(3));
     expect(screen.queryByRole("link")).toBeNull();
   });
@@ -80,6 +83,23 @@ describe("LedgerGoalsSummary", () => {
     renderSummary([]);
     expect(
       screen.getByText(SAVINGS_GOAL_LIST_COPY.emptyStateMessage),
+    ).toBeDefined();
+  });
+
+  it("shows no goals while they load", () => {
+    renderSummary(makeGoals(2), { isLoading: true });
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("leaves the list out when asked", () => {
+    renderSummary(makeGoals(2), { hideList: true });
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("names its section by its heading", () => {
+    renderSummary([]);
+    expect(
+      screen.getByRole("region", { name: LEDGER_GOALS_SUMMARY_COPY.title }),
     ).toBeDefined();
   });
 });

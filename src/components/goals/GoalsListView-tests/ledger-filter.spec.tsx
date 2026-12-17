@@ -27,6 +27,13 @@ function makeGoal(
 const goals = [
   makeGoal({ id: "a", ledgerId: "ledger-1", name: "Winter tires" }),
   makeGoal({ id: "b", ledgerId: "ledger-2", name: "Beach trip" }),
+  makeGoal({ id: "c", ledgerId: "ledger-1", name: "Snow chains" }),
+  makeGoal({
+    id: "d",
+    ledgerId: "ledger-1",
+    name: "Old roof rack",
+    closedAt: "2026-05-01T00:00:00.000Z",
+  }),
 ];
 
 const ledgerNames: Record<string, string> = {
@@ -63,11 +70,19 @@ describe("GoalsListView — ledger filter", () => {
     ).toBeDefined();
   });
 
-  it("names an unknown ledger by its id", () => {
+  it("says it is filtered without naming a ledger it can't name", () => {
     renderFiltered("ledger-9");
-    expect(
-      screen.getByText(GOALS_LIST_COPY.filterNotice("ledger-9")),
-    ).toBeDefined();
+    expect(screen.getByText(GOALS_LIST_COPY.filterNoticeUnnamed)).toBeDefined();
+  });
+
+  it("says the ledger has no open goals when none match", () => {
+    renderFiltered("ledger-9");
+    expect(screen.getByText(GOALS_LIST_COPY.filterEmptyMessage)).toBeDefined();
+  });
+
+  it("counts only the filtered ledger's open goals", () => {
+    renderFiltered("ledger-1");
+    expect(screen.getByText(GOALS_LIST_COPY.openTab(2))).toBeDefined();
   });
 
   it("links to every goal to clear the filter", () => {
