@@ -2,14 +2,13 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
-  isGoalDeleted,
   isGoalOpen,
   type SavingsGoalPurchase,
 } from "@/lib/firebase/schema/savings-goals";
 import { reopenGoalAmong } from "@/lib/goal-closing";
 import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
 import type { StoredGoalsByLedger } from "@/lib/goal-move";
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
+import type { StoredUserData } from "@/lib/user-data";
 
 /** A purchase cancelled by reopening its goal: what is needed to record it again. */
 export interface CancelledPurchase {
@@ -119,7 +118,7 @@ export function reopenGoalCancellingPurchase(
     ledgerId,
     (current) => {
       const goal = current.find((g) => g.id === goalId);
-      if (goal === undefined || isGoalDeleted(goal)) return undefined;
+      if (goal === undefined) return undefined;
       const reopened = reopenGoalAmong(current, goalId, reopenedAt);
       if (reopened === undefined) return undefined;
       cancelledPurchase = purchaseCancelledOnReopen(goal);
