@@ -29,8 +29,8 @@ function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
  * The goal among `goals` that a transaction naming `goalId` on `date` belongs
  * to, if any. A goal that moved here later doesn't own a transfer from before
  * it arrived; a goal that moved away left a record (`movedGoalId`) that owns
- * this ledger's transactions from while it was here. With `claimed`, only a
- * record that claims no transfer in (`arrivalTransferId`) qualifies.
+ * this ledger's transactions from while it was here. With `unclaimed`, only
+ * a record that claims no transfer in (`arrivalTransferId`) qualifies.
  */
 function goalHolding(
   goals: BudgetLedgerSavingsGoal[],

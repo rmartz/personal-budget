@@ -92,9 +92,13 @@ export function computeLedgerGoalFunding(
     const recipients = goals
       .filter(
         (goal) =>
-          isGoalOpenOn(goal, date) ||
-          (closingToday.includes(goal.id) &&
-            (goal.createdAt === undefined || goal.createdAt <= date)),
+          // A goal that moved here brought its funding for its arrival day
+          // with it (`moveGoalWithFunding` replays through the move day), so
+          // it shares only from the next day.
+          !(goal.arrivalTransferId !== undefined && goal.createdAt === date) &&
+          (isGoalOpenOn(goal, date) ||
+            (closingToday.includes(goal.id) &&
+              (goal.createdAt === undefined || goal.createdAt <= date))),
       )
       .map((goal) => {
         const settings = goalSettingsOn(goal, date);

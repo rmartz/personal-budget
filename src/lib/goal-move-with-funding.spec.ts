@@ -195,4 +195,36 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
       expect(funding(moveAgain(twice, 4, "to", "from"), "from")).toBe(400);
     });
   });
+  describe("with a deposit on the day of the moves", () => {
+    // The bike takes 400 of its 500 target, and the car the other 200.
+    const paidThatDay: StoredUserData = {
+      budgetLedgerSavingsGoals: {
+        from: {
+          bike: { name: "Bike", targetAmount: 500, priority: 1 },
+          car: { name: "Car", targetAmount: 100_000, priority: 2 },
+        },
+        to: {},
+      },
+      budgetLedgerTransactions: {
+        from: {
+          pay: deposit("2026-01-05", 300),
+          payday: deposit("2026-05-04", 300),
+        },
+      },
+    };
+    const roundTrip = moveAgain(
+      moveAgain(paidThatDay, 1, "from", "to"),
+      2,
+      "to",
+      "from",
+    );
+
+    it("brings the goal back with its funding", () => {
+      expect(funding(roundTrip, "from")).toBe(400);
+    });
+
+    it("leaves the other goal's funding", () => {
+      expect(funding(roundTrip, "from", "car")).toBe(200);
+    });
+  });
 });
