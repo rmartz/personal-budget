@@ -7,8 +7,8 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   type GoalMoveWithFunding,
   moveGoalWithFunding,
-  type StoredUserData,
 } from "@/lib/goal-move-with-funding";
+import type { StoredUserData } from "@/lib/user-data";
 
 const MOVE: GoalMoveWithFunding = {
   goalId: "bike",
