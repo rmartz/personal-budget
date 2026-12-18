@@ -11,7 +11,7 @@ import { getExpenseHistory } from "@/services/expense-history";
 /**
  * What an expense cost in each of the past 12 months, ending with last month:
  * this month's reconciliation is still being entered. Loads nothing until
- * there is an expense. Nothing is kept once it closes, so each open loads again:
+ * there is an expense. Nothing is kept once the page is left, so each visit loads again:
  * the rows depend on the expense's name and amount, which may have changed.
  */
 export function useExpenseHistory(uid: string, expenseId: string | undefined) {

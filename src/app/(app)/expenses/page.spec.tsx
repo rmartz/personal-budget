@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ExpensesPage from "@/app/(app)/expenses/page";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { EXPENSE_HISTORY_DIALOG_COPY } from "@/components/expenses/ExpenseHistoryDialog/ExpenseHistoryDialog.copy";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
@@ -22,7 +21,6 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
-  useExpenseHistory: vi.fn(),
   useReconciliationExpenses: vi.fn(),
 }));
 
@@ -42,10 +40,6 @@ vi.mock("@/hooks/use-credit-cards", () => ({
   },
 }));
 
-vi.mock("@/hooks/use-expense-history", () => ({
-  useExpenseHistory: mocks.useExpenseHistory,
-}));
-
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
   useReconciliationExpenses: mocks.useReconciliationExpenses,
 }));
@@ -58,10 +52,6 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.useExpenseHistory.mockReturnValue({
-    hasError: false,
-    history: undefined,
-  });
   mocks.useReconciliationExpenses.mockReturnValue({
     error: undefined,
     isLoading: false,
@@ -179,55 +169,6 @@ describe("ExpensesPage", () => {
         type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 900,
       });
-    });
-  });
-
-  it("opens the chosen expense's history", () => {
-    render(<ExpensesPage />);
-    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
-    expect(
-      screen.getByRole("dialog", {
-        name: EXPENSE_HISTORY_DIALOG_COPY.title("Credit card"),
-      }),
-    ).toBeDefined();
-  });
-
-  it("loads the history by the chosen expense's id", () => {
-    render(<ExpensesPage />);
-    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
-    expect(mocks.useExpenseHistory).toHaveBeenLastCalledWith("uid-1", "e1");
-  });
-
-  it("shows the loaded history", () => {
-    mocks.useExpenseHistory.mockReturnValue({
-      hasError: false,
-      history: {
-        months: [{ amount: 845.5, estimated: false, month: "2026-11" }],
-      },
-    });
-    render(<ExpensesPage />);
-    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
-    expect(screen.getByRole("dialog").textContent).toContain("$845.50");
-  });
-
-  it("shows that the history failed to load", () => {
-    mocks.useExpenseHistory.mockReturnValue({
-      hasError: true,
-      history: undefined,
-    });
-    render(<ExpensesPage />);
-    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
-    expect(screen.getByRole("alert").textContent).toBe(
-      EXPENSE_HISTORY_DIALOG_COPY.loadError,
-    );
-  });
-
-  it("closes the history", async () => {
-    render(<ExpensesPage />);
-    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
-    clickButton(EXPENSE_HISTORY_DIALOG_COPY.closeButton);
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).toBeNull();
     });
   });
 

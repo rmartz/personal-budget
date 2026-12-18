@@ -1,17 +1,16 @@
-export const EXPENSE_HISTORY_DIALOG_COPY = {
+export const EXPENSE_HISTORY_SECTION_COPY = {
   average: "Average",
   averageWithoutEstimates: "Average without estimates",
   chargedToCard:
     "This expense is charged to a card, so Reconcile doesn't record its amount.",
-  closeButton: "Close",
   empty: "Nothing recorded on Reconcile in the past 12 months.",
   estimatedHint:
     "No amount was entered, so the month counted the expected amount.",
   estimatedMarker: "est.",
-  loadError: "Couldn't load the history. Close it and try again.",
+  loadError: "Couldn't load the history. Refresh the page to try again.",
   loading: "Loading history…",
   noAmount: "—",
   noAmountLabel: "No amount recorded",
   recordedAs: (name: string) => `as ${name}`,
-  title: (name: string) => `${name} History`,
+  title: "History",
 } as const;

@@ -1,21 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ExpenseHistoryDialogView } from "@/components/expenses/ExpenseHistoryDialog/ExpenseHistoryDialogView";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { ExpenseHistorySection } from "@/components/expenses/ExpenseHistorySection";
 
-const electric = {
-  id: "electric",
-  name: "Electric Bill",
-  type: ReconciliationExpenseType.StatementBalance,
-  typicalAmount: 120,
-};
-
-const meta: Meta<typeof ExpenseHistoryDialogView> = {
-  component: ExpenseHistoryDialogView,
-  title: "Expenses/ExpenseHistoryDialog",
+const meta: Meta<typeof ExpenseHistorySection> = {
+  component: ExpenseHistorySection,
+  title: "Expenses/ExpenseHistorySection",
   args: {
-    expense: electric,
-    hasError: false,
     history: {
       average: 131.36,
       months: [
@@ -43,12 +33,11 @@ const meta: Meta<typeof ExpenseHistoryDialogView> = {
         { estimated: false, month: "2025-12" },
       ],
     },
-    onClose: () => undefined,
   },
 };
 
 export default meta;
-type Story = StoryObj<typeof ExpenseHistoryDialogView>;
+type Story = StoryObj<typeof ExpenseHistorySection>;
 
 export const Populated: Story = {};
 
@@ -64,11 +53,7 @@ export const Empty: Story = {
 
 export const ChargedToACard: Story = {
   args: {
-    expense: {
-      ...electric,
-      cardId: "rewards",
-      type: ReconciliationExpenseType.NotSetAside,
-    },
+    isChargedToCard: true,
     history: { months: [{ estimated: false, month: "2026-11" }] },
   },
 };

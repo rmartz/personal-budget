@@ -12,7 +12,6 @@ const meta: Meta<typeof ExpensesView> = {
     onAddExpense: () => undefined,
     onDeleteExpense: () => undefined,
     onEditExpense: () => undefined,
-    onViewHistory: () => undefined,
   },
 };
 

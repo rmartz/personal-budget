@@ -1,31 +1,15 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { EXPENSE_HISTORY_DIALOG_COPY as COPY } from "@/components/expenses/ExpenseHistoryDialog/ExpenseHistoryDialog.copy";
-import type { ExpenseHistoryDialogViewProps } from "@/components/expenses/ExpenseHistoryDialog/ExpenseHistoryDialogView";
-import { ExpenseHistoryDialogView } from "@/components/expenses/ExpenseHistoryDialog/ExpenseHistoryDialogView";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ExpenseHistorySectionProps } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection";
+import { ExpenseHistorySection } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection";
+import { EXPENSE_HISTORY_SECTION_COPY as COPY } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection.copy";
 import type { ExpenseHistoryMonth } from "@/lib/reconciliation/expense-history";
 
 afterEach(cleanup);
 
-const electric = {
-  id: "electric",
-  name: "Electric Bill",
-  type: ReconciliationExpenseType.StatementBalance,
-  typicalAmount: 120,
-};
-
-function renderView(overrides: Partial<ExpenseHistoryDialogViewProps> = {}) {
-  render(
-    <ExpenseHistoryDialogView
-      expense={electric}
-      hasError={false}
-      history={undefined}
-      onClose={vi.fn()}
-      {...overrides}
-    />,
-  );
+function renderView(overrides: Partial<ExpenseHistorySectionProps> = {}) {
+  render(<ExpenseHistorySection history={undefined} {...overrides} />);
 }
 
 function renderMonths(...months: ExpenseHistoryMonth[]) {
@@ -39,7 +23,7 @@ function rowTexts() {
   return screen.getAllByRole("listitem").map((row) => row.textContent);
 }
 
-describe("ExpenseHistoryDialogView — months", () => {
+describe("ExpenseHistorySection — months", () => {
   it("shows each month with its amount", () => {
     renderMonths(november);
     expect(rowTexts()).toEqual(["November 2026$1,234.50"]);
@@ -72,7 +56,7 @@ describe("ExpenseHistoryDialogView — months", () => {
   });
 });
 
-describe("ExpenseHistoryDialogView — average", () => {
+describe("ExpenseHistorySection — average", () => {
   it.each([
     ["plainly", false, COPY.average],
     ["as leaving out estimates", true, COPY.averageWithoutEstimates],
@@ -89,19 +73,7 @@ describe("ExpenseHistoryDialogView — average", () => {
   });
 });
 
-describe("ExpenseHistoryDialogView — states", () => {
-  it("is closed without an expense", () => {
-    renderView({ expense: undefined });
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("is titled with the expense's name", () => {
-    renderView();
-    expect(
-      screen.getByRole("dialog", { name: COPY.title("Electric Bill") }),
-    ).toBeDefined();
-  });
-
+describe("ExpenseHistorySection — states", () => {
   it("says it is loading until the history loads", () => {
     renderView();
     expect(screen.getByText(COPY.loading)).toBeDefined();
@@ -119,20 +91,9 @@ describe("ExpenseHistoryDialogView — states", () => {
 
   it("says why an expense charged to a card has no history", () => {
     renderView({
-      expense: {
-        ...electric,
-        cardId: "rewards",
-        type: ReconciliationExpenseType.NotSetAside,
-      },
+      isChargedToCard: true,
       history: { months: [october] },
     });
     expect(screen.getByText(COPY.chargedToCard)).toBeDefined();
-  });
-
-  it("closes from the Close button", () => {
-    const onClose = vi.fn();
-    renderView({ onClose });
-    fireEvent.click(screen.getByRole("button", { name: COPY.closeButton }));
-    expect(onClose).toHaveBeenCalledOnce();
   });
 });
