@@ -154,9 +154,13 @@ describe("GoalProgressBar — overspent", () => {
     expect(screen.queryByText(GOAL_CARD_COPY.fundedLabel(100))).toBeNull();
   });
 
-  it("does not say it reached its funding target", () => {
+  it("says it reached its funding target, in green", () => {
     renderBar(overspent);
-    expect(screen.queryByText(GOAL_CARD_COPY.fullySpent)).toBeNull();
+    expect(
+      screen
+        .getByText(GOAL_CARD_COPY.fullySpent)
+        .classList.contains("text-green-600"),
+    ).toBe(true);
   });
 
   it("does not show an amount to go", () => {
