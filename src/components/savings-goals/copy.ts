@@ -40,7 +40,6 @@ export const SAVINGS_GOAL_LIST_COPY = {
     "No savings goals yet. Create your first goal to get started.",
   moveDownButton: "Move down",
   moveUpButton: "Move up",
-  title: "Savings Goals",
 } as const;
 
 export const SAVINGS_GOAL_LIST_ITEM_COPY = {
