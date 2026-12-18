@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DETAIL_BREADCRUMB_COPY } from "@/components/breadcrumb/DetailBreadcrumb";
 import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
@@ -35,6 +36,34 @@ function makeGoal(
 }
 
 describe("GoalPurchaseView — header", () => {
+  it("links back to /goals", () => {
+    render(
+      <GoalPurchaseView
+        goal={makeGoal()}
+        ledgerCashBalance={10000}
+        ledgerName="Tech Fund"
+        ledgers={[]}
+        purchaseEntries={{}}
+        monthlyAllocation={500}
+        referenceDate={referenceDate}
+        siblingGoals={[]}
+        onClose={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
+        onKindChange={vi.fn()}
+        onReopen={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: DETAIL_BREADCRUMB_COPY.backLabel(
+        GOAL_PURCHASE_VIEW_COPY.breadcrumbParent,
+      ),
+    });
+    expect(link.getAttribute("href")).toBe("/goals");
+  });
+
   describe("renders the goal name in the header", () => {
     it("shows the goal name alongside the header prefix", () => {
       render(

@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { DETAIL_BREADCRUMB_COPY } from "@/components/breadcrumb/DetailBreadcrumb";
 import {
   LEDGER_DETAIL_COPY,
   LEDGER_GOALS_SUMMARY_COPY,
@@ -22,7 +23,9 @@ describe("LedgerDetailView — content", () => {
     it("renders a link back to /ledgers", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       const link = screen.getByRole("link", {
-        name: LEDGER_DETAIL_COPY.breadcrumbParent,
+        name: DETAIL_BREADCRUMB_COPY.backLabel(
+          LEDGER_DETAIL_COPY.breadcrumbParent,
+        ),
       });
       expect(link).toBeDefined();
       expect(link.getAttribute("href")).toBe("/ledgers");
