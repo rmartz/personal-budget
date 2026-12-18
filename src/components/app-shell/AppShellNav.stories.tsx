@@ -53,9 +53,28 @@ export const Mobile: Story = {
   },
 };
 
+export const DesktopProfileActive: Story = {
+  args: {
+    avatarInitials: "JD",
+    pathname: "/profile",
+    children: placeholderChild,
+  },
+};
+
+export const MobileProfileActive: Story = {
+  args: {
+    avatarInitials: "JD",
+    pathname: "/profile",
+    children: placeholderChild,
+  },
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+  },
+};
+
 export const MobileMoreActive: Story = {
   args: {
-    pathname: "/profile",
+    pathname: "/accounts",
     children: placeholderChild,
   },
   parameters: {
