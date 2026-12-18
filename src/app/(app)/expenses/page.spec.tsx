@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
+  useExpenseHistory: vi.fn(),
   useReconciliationExpenses: vi.fn(),
 }));
 
@@ -42,7 +43,7 @@ vi.mock("@/hooks/use-credit-cards", () => ({
 }));
 
 vi.mock("@/hooks/use-expense-history", () => ({
-  useExpenseHistory: () => ({ hasError: false, history: undefined }),
+  useExpenseHistory: mocks.useExpenseHistory,
 }));
 
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
@@ -57,6 +58,10 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.useExpenseHistory.mockReturnValue({
+    hasError: false,
+    history: undefined,
+  });
   mocks.useReconciliationExpenses.mockReturnValue({
     error: undefined,
     isLoading: false,
@@ -185,6 +190,45 @@ describe("ExpensesPage", () => {
         name: EXPENSE_HISTORY_DIALOG_COPY.title("Credit card"),
       }),
     ).toBeDefined();
+  });
+
+  it("loads the history by the chosen expense's id", () => {
+    render(<ExpensesPage />);
+    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
+    expect(mocks.useExpenseHistory).toHaveBeenLastCalledWith("uid-1", "e1");
+  });
+
+  it("shows the loaded history", () => {
+    mocks.useExpenseHistory.mockReturnValue({
+      hasError: false,
+      history: {
+        months: [{ amount: 845.5, estimated: false, month: "2026-11" }],
+      },
+    });
+    render(<ExpensesPage />);
+    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
+    expect(screen.getByRole("dialog").textContent).toContain("$845.50");
+  });
+
+  it("shows that the history failed to load", () => {
+    mocks.useExpenseHistory.mockReturnValue({
+      hasError: true,
+      history: undefined,
+    });
+    render(<ExpensesPage />);
+    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
+    expect(screen.getByRole("alert").textContent).toBe(
+      EXPENSE_HISTORY_DIALOG_COPY.loadError,
+    );
+  });
+
+  it("closes the history", async () => {
+    render(<ExpensesPage />);
+    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
+    clickButton(EXPENSE_HISTORY_DIALOG_COPY.closeButton);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 
   it("deletes the chosen expense once confirmed", async () => {
