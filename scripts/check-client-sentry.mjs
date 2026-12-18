@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks that the built browser bundle initialises Sentry.
+ * Checks that the built browser bundle includes the Sentry entry point.
  *
  * Next.js finds the browser entry point by file name, so a wrong or outdated
  * name fails silently: the build passes and client errors are never reported

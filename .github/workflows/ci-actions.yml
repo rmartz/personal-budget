@@ -132,7 +132,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm build
-      - name: Browser bundle initialises Sentry
+      - name: Browser bundle includes Sentry's entry point
         run: node scripts/check-client-sentry.mjs
 
   # The Storybook story suite and the Storybook build (with its canary render

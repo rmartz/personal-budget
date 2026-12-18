@@ -2,8 +2,8 @@ import * as Sentry from "@sentry/nextjs";
 
 /**
  * Initialises Sentry with the given DSN, plus any options for one runtime.
- * No-ops silently when dsn is absent so environments without a DSN
- * (CI, forks) do not crash.
+ * No-ops silently when dsn is absent so environments without a DSN, such as
+ * forks, do not crash.
  */
 export function initSentry(
   dsn: string | undefined,
@@ -28,5 +28,6 @@ export function initSentry(
 // without the NODE_ENV check its errors would look like that deployment's.
 function sentryEnvironment(): string {
   if (process.env.NODE_ENV === "development") return "development";
-  return process.env["NEXT_PUBLIC_APP_ENV"] || "development"; // eslint-disable-line @typescript-eslint/prefer-nullish-coalescing
+  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty value must fall back too
+  return process.env["NEXT_PUBLIC_APP_ENV"] || "development";
 }
