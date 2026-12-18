@@ -8,7 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
-import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 afterEach(cleanup);

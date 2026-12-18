@@ -131,7 +131,7 @@ A signed-in user can download everything under `users/{uid}` from the profile pa
 format       "personal-budget-export"
 version      1                       The envelope's version. Bumped only when these fields change, never when the shape of data does.
 exportedAt   string                  ISO 8601 UTC timestamp of the export
-appRelease   string                  Optional. The app release (commit) that wrote the file. It identifies which schema data is in until records carry their own version (#744).
+appRelease   string                  Optional. The app release (commit) that wrote the file. It identifies which schema data is in until exports record a data version (#744).
 data         object                  users/{uid} exactly as stored, unparsed, so records the current schema would drop are kept. {} when the user has no data.
 ```
 
