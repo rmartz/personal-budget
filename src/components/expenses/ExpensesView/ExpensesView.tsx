@@ -96,7 +96,7 @@ export function ExpensesView({
           {expenses.map((expense) => (
             <li
               key={expense.id}
-              className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+              className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
             >
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="font-medium break-words">{expense.name}</span>
@@ -107,7 +107,7 @@ export function ExpensesView({
                   )}
                 </span>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="-ml-2.5 flex shrink-0 gap-2 sm:ml-0">
                 <Button
                   type="button"
                   variant="ghost"

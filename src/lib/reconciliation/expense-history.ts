@@ -2,6 +2,7 @@ import { shiftIsoMonth } from "@/lib/dates";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { monthExpenses } from "@/lib/reconciliation/counted-expenses";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /** How many months an expense's history covers. */
 export const EXPENSE_HISTORY_MONTHS = 12;
@@ -68,7 +69,9 @@ export function buildExpenseHistory(
   return {
     ...(known.length === 0
       ? {}
-      : { average: known.reduce((sum, a) => sum + a, 0) / known.length }),
+      : {
+          average: toCents(known.reduce((sum, a) => sum + a, 0) / known.length),
+        }),
     months,
   };
 }

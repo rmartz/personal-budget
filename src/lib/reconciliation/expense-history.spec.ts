@@ -133,6 +133,19 @@ describe("buildExpenseHistory", () => {
     expect(average).toBe(100);
   });
 
+  it("rounds the average to whole cents", () => {
+    const { average } = buildExpenseHistory(
+      electric,
+      [
+        closedWith("2026-09", { amount: 100 }),
+        closedWith("2026-10", { amount: 100 }),
+        closedWith("2026-11", { amount: 101 }),
+      ],
+      "2026-11",
+    );
+    expect(average).toBe(100.33);
+  });
+
   it("has no average when every amount is an estimate", () => {
     expect(
       buildExpenseHistory(

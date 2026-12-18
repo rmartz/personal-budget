@@ -1,6 +1,6 @@
 export const EXPENSE_HISTORY_DIALOG_COPY = {
   average: "Average",
-  averageWithoutEstimates: "Average, leaving out est.",
+  averageWithoutEstimates: "Average without estimates",
   closeButton: "Close",
   empty: "Nothing recorded on Reconcile in the past 12 months.",
   estimatedHint:
