@@ -21,13 +21,14 @@ export function DetailBreadcrumb({
       aria-label={DETAIL_BREADCRUMB_COPY.navLabel}
       className="text-sm text-muted-foreground"
     >
-      {/* The padding makes a taller tap target without moving the layout. */}
+      {/* The padding makes a taller tap target without moving the layout. The
+          text sets the baseline, not the icon, so it lines up with the next crumb. */}
       <Link
         href={parentHref}
         aria-label={DETAIL_BREADCRUMB_COPY.backLabel(parentLabel)}
-        className="-my-1 inline-flex items-center gap-1 py-1 hover:underline"
+        className="-my-1 inline-flex items-baseline gap-1 py-1 hover:underline"
       >
-        <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+        <ArrowLeft aria-hidden="true" className="size-4 shrink-0 self-center" />
         {parentLabel}
       </Link>
       {current !== undefined && (
