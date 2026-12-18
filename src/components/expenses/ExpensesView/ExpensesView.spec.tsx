@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ExpensesViewProps } from "@/components/expenses/ExpensesView";
 import { ExpensesView } from "@/components/expenses/ExpensesView";
-import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
+import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import {
   type ReconciliationExpense,
@@ -32,6 +32,7 @@ function renderView(overrides: Partial<ExpensesViewProps> = {}) {
       onAddExpense={vi.fn()}
       onDeleteExpense={vi.fn()}
       onEditExpense={vi.fn()}
+      onViewHistory={vi.fn()}
       {...overrides}
     />,
   );
@@ -138,6 +139,18 @@ describe("ExpensesView — actions", () => {
       screen.getByRole("button", { name: EXPENSES_VIEW_COPY.addExpenseButton }),
     );
     expect(onAddExpense).toHaveBeenCalledOnce();
+  });
+
+  it("calls onViewHistory with the row's expense", () => {
+    const onViewHistory = vi.fn();
+    const electric = makeExpense({ id: "e2", name: "Electric" });
+    renderView({ expenses: [makeExpense(), electric], onViewHistory });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: EXPENSES_VIEW_COPY.historyAriaLabel("Electric"),
+      }),
+    );
+    expect(onViewHistory).toHaveBeenCalledExactlyOnceWith(electric);
   });
 
   it("calls onEditExpense with the row's expense", () => {

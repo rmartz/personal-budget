@@ -9,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ExpensesPage from "@/app/(app)/expenses/page";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
+import { EXPENSE_HISTORY_DIALOG_COPY } from "@/components/expenses/ExpenseHistoryDialog/ExpenseHistoryDialog.copy";
+import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
@@ -38,6 +39,10 @@ vi.mock("@/hooks/use-credit-cards", () => ({
       loadedCards: [{ id: "rewards", name: "Rewards Card" }],
     };
   },
+}));
+
+vi.mock("@/hooks/use-expense-history", () => ({
+  useExpenseHistory: () => ({ hasError: false, history: undefined }),
 }));
 
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
@@ -170,6 +175,16 @@ describe("ExpensesPage", () => {
         typicalAmount: 900,
       });
     });
+  });
+
+  it("opens the chosen expense's history", () => {
+    render(<ExpensesPage />);
+    clickButton(EXPENSES_VIEW_COPY.historyAriaLabel("Credit card"));
+    expect(
+      screen.getByRole("dialog", {
+        name: EXPENSE_HISTORY_DIALOG_COPY.title("Credit card"),
+      }),
+    ).toBeDefined();
   });
 
   it("deletes the chosen expense once confirmed", async () => {

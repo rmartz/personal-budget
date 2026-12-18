@@ -1,6 +1,6 @@
 "use client";
 
-import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
+import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -34,6 +34,7 @@ export interface ExpensesViewProps {
   onAddExpense: () => void;
   onDeleteExpense: (expense: ReconciliationExpense) => void;
   onEditExpense: (expense: ReconciliationExpense) => void;
+  onViewHistory: (expense: ReconciliationExpense) => void;
 }
 
 export function ExpensesView({
@@ -44,6 +45,7 @@ export function ExpensesView({
   onAddExpense,
   onDeleteExpense,
   onEditExpense,
+  onViewHistory,
 }: ExpensesViewProps) {
   const isReady = !isLoading && !hasError;
 
@@ -106,6 +108,17 @@ export function ExpensesView({
                 </span>
               </div>
               <div className="flex shrink-0 gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={EXPENSES_VIEW_COPY.historyAriaLabel(expense.name)}
+                  onClick={() => {
+                    onViewHistory(expense);
+                  }}
+                >
+                  {EXPENSES_VIEW_COPY.historyButton}
+                </Button>
                 <Button
                   type="button"
                   variant="ghost"

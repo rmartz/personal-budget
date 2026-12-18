@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ExpenseHistoryDialog } from "@/components/expenses/ExpenseHistoryDialog";
 import { ExpensesView } from "@/components/expenses/ExpensesView";
 import type { CreateExpenseInput } from "@/components/reconcile/CreateExpenseDialog";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
@@ -32,6 +33,9 @@ export default function ExpensesPage() {
     ReconciliationExpense | undefined
   >(undefined);
   const [deletingExpense, setDeletingExpense] = useState<
+    ReconciliationExpense | undefined
+  >(undefined);
+  const [historyExpense, setHistoryExpense] = useState<
     ReconciliationExpense | undefined
   >(undefined);
   const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
@@ -76,6 +80,15 @@ export default function ExpensesPage() {
         }}
         onDeleteExpense={setDeletingExpense}
         onEditExpense={setEditingExpense}
+        onViewHistory={setHistoryExpense}
+      />
+
+      <ExpenseHistoryDialog
+        expense={historyExpense}
+        onClose={() => {
+          setHistoryExpense(undefined);
+        }}
+        uid={uid}
       />
 
       <CreateExpenseDialog

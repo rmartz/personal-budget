@@ -10,6 +10,8 @@ export const EXPENSES_VIEW_COPY = {
     "No recurring expenses yet. Add your first expense to get started.",
   expenseDetail: (typeLabel: string, typicalAmount: string) =>
     `${typeLabel} · ${typicalAmount}`,
+  historyAriaLabel: (name: string) => `${name} history`,
+  historyButton: "History",
   loadError: "Couldn't load your expenses. Refresh the page to try again.",
   loading: "Loading expenses…",
   replacedTypeNote:
