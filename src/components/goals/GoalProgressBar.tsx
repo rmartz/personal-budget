@@ -70,23 +70,23 @@ export function GoalProgressBar({
         className="w-full"
       />
 
-      <div className="flex items-center justify-between gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm">
         {isPastTarget && isOwed ? (
           // The overspent hint describes a funded target, which this goal
           // hasn't reached: its hint, on the right, explains the bar.
-          <span className={WARNING_TEXT}>
+          <span className={cn(WARNING_TEXT, "whitespace-nowrap")}>
             {GOAL_CARD_COPY.overTargetLabel(overTarget)}
           </span>
         ) : isPastTarget ? (
           <InfoTooltip
             label={GOAL_OVERSPENT_BAR_COPY.hint}
             variant="warning"
-            className={WARNING_TEXT}
+            className={cn(WARNING_TEXT, "whitespace-nowrap")}
           >
             <span>{GOAL_CARD_COPY.overTargetLabel(overTarget)}</span>
           </InfoTooltip>
         ) : (
-          <span className="text-muted-foreground">
+          <span className="whitespace-nowrap text-muted-foreground">
             {GOAL_CARD_COPY.fundedLabel(fundedPercent)}
           </span>
         )}

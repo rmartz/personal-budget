@@ -39,7 +39,7 @@ export const CLOSE_GOAL_DIALOG_COPY = {
   description: (goalName: string) =>
     `${goalName} will close and move to Completed Goals. Its purchases stay in the ledger, and you can reopen it later.`,
   owedFunding: (amount: string) =>
-    `It spent ${amount} ahead of its funding, which later deposits keep filling at its priority after it closes.`,
+    `It spent ${amount} ahead of its funding. After it closes, later deposits keep funding it at its priority until that is made up.`,
   releasedFunding: (amount: string) =>
     `Its ${amount} of unspent funding is released to the ledger. The other open goals take what they need, by priority, and the rest stays as unassigned cash.`,
   submitError: "Something went wrong. Please try again.",

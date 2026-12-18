@@ -129,12 +129,12 @@ describe("SavingsGoalListItemView — deleting an owed goal", () => {
     purchases: [{ id: "p1", amount: 1000, date: "2026-03-09" }],
   });
 
-  it("says its debt comes out of unassigned money", () => {
+  it("says how far it was spent ahead, in place of the unspent-funding description", () => {
     renderRow(owedGoal, true);
+    // Matched exactly: the description is this text alone.
     expect(
       screen.getByText(
         SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed("$600.00"),
-        { exact: false },
       ),
     ).toBeDefined();
   });

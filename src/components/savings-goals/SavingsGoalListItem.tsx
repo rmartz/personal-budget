@@ -121,7 +121,7 @@ export function SavingsGoalListItemView({
             owed={segments.owed}
             overspent={segments.owedPastTarget}
             aria-valuetext={valueText}
-            className="min-w-12 max-w-24"
+            className="w-24 shrink-0"
           />
           {isOverspent ? (
             // Past its target, that is the warning, whatever is still ahead.
@@ -206,11 +206,11 @@ export function SavingsGoalListItemView({
                   {SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmTitle}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
-                  {isOwed &&
-                    ` ${SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed(
-                      currencyFormatter.format(progress.owedAmount),
-                    )}`}
+                  {isOwed
+                    ? SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed(
+                        currencyFormatter.format(progress.owedAmount),
+                      )
+                    : SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
                 </AlertDialogDescription>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialogClose>
