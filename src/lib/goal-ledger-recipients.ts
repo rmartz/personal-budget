@@ -98,12 +98,11 @@ function placedOn(
     return [{ goal, priority, roomCents: Math.max(0, cap - funded) }];
   }
   if (started && closingToday.includes(goal.id)) {
-    // A goal deleted that day takes no share toward what it owes: unassigned
-    // money settles that instead.
-    const taken = goal.deletedAt === date ? Math.max(funded, spent) : funded;
-    return [
-      { closedOn: date, goal, priority, roomCents: Math.max(0, cap - taken) },
-    ];
+    // A goal deleted that day while it owes takes no share of the day's
+    // deposits: unassigned money settles what it owes instead.
+    const owesOnDeletion = goal.deletedAt === date && spent > funded;
+    const roomCents = owesOnDeletion ? 0 : Math.max(0, cap - funded);
+    return [{ closedOn: date, goal, priority, roomCents }];
   }
   const closedOn = started ? closedSince(goal, date) : undefined;
   const owed = owedCents(goal.id, balances);

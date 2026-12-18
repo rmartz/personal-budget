@@ -184,9 +184,9 @@ describe("computeLedgerGoalFunding — what each goal owes", () => {
     expect(owed).toEqual({ trip: 500 });
   });
 
-  it("settles an open goal deleted while owed, after that day's deposit", () => {
-    // Deleting an open goal closes it the same day: it still takes its share
-    // of the day's deposit, then settles the rest from unassigned money.
+  it("settles an open goal deleted while owed from unassigned money, taking none of that day's deposit", () => {
+    // Deleting an open goal closes it the same day. While it owes, it takes
+    // no share of the day's deposit; unassigned money settles what it owes.
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
       [{ ...trip, closedAt: "2026-01-05", deletedAt: "2026-01-05" }, buffer],
       [
@@ -194,12 +194,12 @@ describe("computeLedgerGoalFunding — what each goal owes", () => {
         makeDeposit("2026-01-05", 300),
       ],
     );
-    // Of the $300, trip takes $200 and buffer $100; trip's other $400 owed
-    // comes out of unassigned money.
+    // Buffer takes the whole $300; trip's $600 owed comes out of unassigned
+    // money.
     expect({ funded, owed, unassigned }).toEqual({
-      funded: { buffer: 100, trip: 600 },
+      funded: { buffer: 300, trip: 600 },
       owed: {},
-      unassigned: -400,
+      unassigned: -600,
     });
   });
 

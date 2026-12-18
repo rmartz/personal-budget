@@ -122,9 +122,9 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
     expect(order(goals, "2026-05-01")).toEqual(["a", "y", "z", "x"]);
   });
 
-  it("gives a goal deleted that day room only up to its target, not what it owes", () => {
-    // $400 funded, $600 spent, $1,000 target: room for the $400 left to the
-    // target, not the $200 it owes on top.
+  it("gives a goal deleted that day while it owes no room", () => {
+    // $400 funded, $600 spent, $1,000 target: unassigned money settles the
+    // $200 it owes, so it takes none of the day's deposits.
     const goal = makeGoal({
       id: "trip",
       priority: 1,
@@ -137,6 +137,24 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
         funded: new Map([["trip", 40_000]]),
         spent: new Map([["trip", 60_000]]),
       })[0]?.roomCents,
-    ).toBe(40_000);
+    ).toBe(0);
+  });
+
+  it("gives a goal deleted that day with nothing owed room up to its target", () => {
+    // $400 funded, $300 spent, $1,000 target: like any goal closing that day,
+    // it takes deposits up to its target and gives back what it didn't spend.
+    const goal = makeGoal({
+      id: "trip",
+      priority: 1,
+      targetAmount: 1000,
+      closedAt: "2026-04-01",
+      deletedAt: "2026-04-01",
+    });
+    expect(
+      ledgerReflowRecipients([goal], "2026-04-01", ["trip"], {
+        funded: new Map([["trip", 40_000]]),
+        spent: new Map([["trip", 30_000]]),
+      })[0]?.roomCents,
+    ).toBe(60_000);
   });
 });
