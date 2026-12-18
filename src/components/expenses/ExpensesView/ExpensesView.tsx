@@ -82,7 +82,7 @@ export function ExpensesView({
           {expenses.map((expense) => (
             <li
               key={expense.id}
-              className="relative flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4 hover:bg-muted/50"
+              className="relative flex items-center justify-between gap-4 px-4 py-3 text-sm hover:bg-muted/50"
             >
               <div className="flex min-w-0 flex-col gap-0.5">
                 <Link
@@ -94,7 +94,7 @@ export function ExpensesView({
                 <ExpenseSummary cards={cards} expense={expense} />
               </div>
               {/* Above the name link, which stretches over the whole row. */}
-              <div className="relative z-10 -ml-2.5 flex shrink-0 gap-2 sm:ml-0">
+              <div className="relative z-10 flex shrink-0 gap-2">
                 <Button
                   type="button"
                   variant="ghost"
