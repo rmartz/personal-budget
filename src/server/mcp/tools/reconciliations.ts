@@ -37,7 +37,7 @@ const expenseHistorySchema = z.object({
     .string()
     .min(1)
     .describe(
-      "The recurring expense's id, as get_reconciliation lists it (reconciliation.closed.expenses, or the keys of reconciliation.expenseAmounts).",
+      "The recurring expense's id. To find it by name, read a recent closed month with get_reconciliation and match the name in reconciliation.closed.expenses. An expense deleted since has no history.",
     ),
   month: z
     .string()

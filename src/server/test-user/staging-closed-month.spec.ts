@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { firebaseToClosedMonth } from "@/lib/firebase/schema/closed-months";
+import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
+import { countedExpenses } from "@/lib/reconciliation/counted-expenses";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { deriveLiveMonth } from "@/server/data/live-month";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
@@ -51,17 +54,48 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The expenses as they stood when the months closed. */
+function asAtClose(
+  expenses: ReturnType<
+    typeof buildProfiles
+  >["active"]["reconciliationExpenses"],
+) {
+  return {
+    ...expenses,
+    electric: { ...expenses.electric, name: "Electric", typicalAmount: 110 },
+    rent: { ...expenses.rent, typicalAmount: 1750 },
+  };
+}
+
 describe("the active profile's closed months", () => {
+  const { reconciliationExpenses, reconciliations } = buildProfiles().active;
+  const closedMonths = Object.entries(reconciliations).flatMap(
+    ([month, record]) => ("closed" in record ? [{ month, record }] : []),
+  );
+
+  it.each(closedMonths)(
+    "$month counts the bills its inputs give",
+    ({ month, record }) => {
+      const expenses = Object.entries(asAtClose(reconciliationExpenses)).map(
+        ([id, data]) => firebaseToReconciliationExpense(id, data),
+      );
+      const stored = firebaseToReconciliation(month, record);
+      expect(stored.closed?.expenses).toEqual(
+        countedExpenses(stored.expenseAmounts, expenses),
+      );
+    },
+  );
+
   it("hold the outcomes the engine works out from their inputs", async () => {
     const active = buildProfiles().active;
-    // The setup as it stood when the months closed.
-    const setup = structuredClone(active);
-    setup.reconciliationExpenses.electric.typicalAmount = 110;
-    setup.reconciliationExpenses.rent.typicalAmount = 1750;
+    const setup = {
+      ...active,
+      reconciliationExpenses: asAtClose(active.reconciliationExpenses),
+    };
     vi.mocked(getAdminDatabase).mockReturnValue({
       ref: (path: string) => refAt({ users: { "uid-1": setup } }, path),
     } as never);
-    const closedMonths = Object.entries(active.reconciliations).flatMap(
+    const closed = Object.entries(active.reconciliations).flatMap(
       ([month, record]) =>
         "closed" in record
           ? [{ month, outcome: firebaseToClosedMonth(record.closed).outcome }]
@@ -69,7 +103,7 @@ describe("the active profile's closed months", () => {
     );
 
     const live = await Promise.all(
-      closedMonths.map(async ({ month }) => {
+      closed.map(async ({ month }) => {
         const bounds = monthBounds(month);
         if (!bounds) throw new Error(`Not a month: ${month}`);
         const { outcome } = await deriveLiveMonth("uid-1", month, bounds);
@@ -77,6 +111,6 @@ describe("the active profile's closed months", () => {
       }),
     );
 
-    expect(closedMonths).toEqual(live);
+    expect(closed).toEqual(live);
   });
 });

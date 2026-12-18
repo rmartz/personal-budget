@@ -156,14 +156,6 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
-    // Node runs the staging seed profiles directly and knows no `@/` alias, so
-    // they import their sibling fixtures by relative path.
-    files: ["src/server/test-user/staging-profiles.ts"],
-    rules: {
-      "local/no-relative-imports": "off",
-    },
-  },
-  {
     // Transitional (#804): open PR #790 rewrites the lines around this file's
     // `createdAt` timestamp. Move it onto `@/lib/dates` and drop this block
     // once #790 merges.

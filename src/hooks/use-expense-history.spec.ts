@@ -22,11 +22,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderHistory(expenseId: string | undefined) {
+function renderHistory(initialId: string | undefined) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return renderHook(() => useExpenseHistory("uid-1", expenseId), {
+  return renderHook(({ id }) => useExpenseHistory("uid-1", id), {
+    initialProps: { id: initialId },
     wrapper: ({ children }: { children: React.ReactNode }) =>
       createElement(QueryClientProvider, { client }, children),
   });
@@ -53,6 +54,22 @@ describe("useExpenseHistory", () => {
     await waitFor(() => {
       expect(result.current.history).toEqual(HISTORY);
     });
+  });
+
+  it("keeps nothing from the last time the expense was open", async () => {
+    const spy = vi
+      .spyOn(service, "getExpenseHistory")
+      .mockResolvedValue(HISTORY);
+    const { rerender, result } = renderHistory("electric");
+    await waitFor(() => {
+      expect(result.current.history).toEqual(HISTORY);
+    });
+    spy.mockReturnValue(new Promise(() => undefined));
+    rerender({ id: undefined });
+    // The closed history is dropped on the next timer tick.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    rerender({ id: "electric" });
+    expect(result.current.history).toBeUndefined();
   });
 
   it("reports a failed load", async () => {

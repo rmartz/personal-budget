@@ -10,6 +10,7 @@
  * file free of non-erasable TypeScript, and import only its sibling fixtures,
  * by relative path with the extension.
  */
+// eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
 import { buildReconciliations } from "./staging-reconciliations.ts";
 
 export function buildProfiles() {

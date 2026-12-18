@@ -32,7 +32,9 @@ export function countedExpenses(
  * The bills a stored month counted. A closed month reads from its snapshot; an
  * open one from its stored inputs and today's `expenses`, as its close would.
  * A closed month whose snapshot can't be read has only the amounts entered for
- * it: today's expenses can't say what it counted for the rest.
+ * it: today's expenses can't say what it counted for the rest. The /reconcile
+ * hints read a month by the same rule, but only its entered amounts
+ * (`pastMonthValues`).
  */
 export function monthExpenses(
   {
