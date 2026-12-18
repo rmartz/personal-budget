@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   AppShellNavView,
   deriveInitials,
-} from "@/components/app-shell/AppShellNav";
+} from "@/components/app-shell/AppShellNav/AppShellNav";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
 afterEach(cleanup);

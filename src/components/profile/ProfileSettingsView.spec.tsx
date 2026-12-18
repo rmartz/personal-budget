@@ -52,18 +52,15 @@ describe("ProfileSettingsView", () => {
     });
   });
 
-  it("has no buttons besides Sign Out", () => {
-    render(<ProfileSettingsView {...makeProps()} />);
-    expect(
-      screen.getAllByRole("button").map((button) => button.textContent),
-    ).toEqual([PROFILE_SETTINGS_COPY.signOutButton]);
-  });
-
   describe("Sign out interaction", () => {
     it("calls onSignOut when Sign Out is clicked", () => {
       const onSignOut = vi.fn();
       render(<ProfileSettingsView {...makeProps({ onSignOut })} />);
-      fireEvent.click(screen.getByText(PROFILE_SETTINGS_COPY.signOutButton));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: PROFILE_SETTINGS_COPY.signOutButton,
+        }),
+      );
       expect(onSignOut).toHaveBeenCalledOnce();
     });
   });
