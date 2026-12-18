@@ -49,7 +49,7 @@ const getExpenseHistoryTool = defineTool({
   name: "get_expense_history",
   title: "Get expense history",
   description:
-    "Get what a recurring expense cost in each of the 12 months ending with month, from those months' reconciliations, as the Expenses page's History shows it (the page ends with last month). months lists them newest first. amount is what the month counted; it is absent when the month has no reconciliation or didn't count the expense, such as one charged to a credit card. estimated is true when no amount was entered, so the month counted the expected amount. recordedName is the expense's name in that month when it differs from today's. average is the mean of the amounts that weren't estimated, absent if there are none. expense is the expense as it is set up today.",
+    "Get what a recurring expense cost in each of the 12 months ending with month, from those months' reconciliations, as the expense's page, /expenses/{id}, shows it (the page ends with last month). months lists them newest first. amount is what the month counted; it is absent when the month has no reconciliation or didn't count the expense, such as one charged to a credit card. estimated is true when no amount was entered, so the month counted the expected amount. recordedName is the expense's name in that month when it differs from today's. average is the mean of the amounts that weren't estimated, absent if there are none. expense is the expense as it is set up today.",
   inputSchema: expenseHistorySchema,
   scopes: [RECONCILIATIONS_READ],
   handler: async (ctx, { id, month }) => {

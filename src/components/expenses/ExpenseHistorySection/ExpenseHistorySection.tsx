@@ -58,7 +58,8 @@ export function ExpenseHistorySection({
                 key={month}
                 className="relative flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50"
               >
-                {/* The link stretches over the whole row; the hints sit above it. */}
+                {/* The link stretches over the whole row. The hints sit above it,
+                    padded so that a near miss doesn't open the month. */}
                 <span className="flex min-w-0 flex-1 items-center gap-1.5">
                   <Link
                     href={reconcileHref(month)}
@@ -68,14 +69,14 @@ export function ExpenseHistorySection({
                   </Link>
                   {recordedName !== undefined && (
                     <InfoTooltip
-                      className="relative z-10 -my-1 p-1 text-muted-foreground"
+                      className="relative z-10 -my-2 -ml-1 p-2 text-muted-foreground"
                       label={COPY.recordedAs(recordedName)}
                     />
                   )}
                 </span>
                 {estimated && (
                   <InfoTooltip
-                    className="relative z-10 text-xs text-muted-foreground"
+                    className="relative z-10 -mx-1.5 -my-2 px-1.5 py-2 text-xs text-muted-foreground"
                     label={COPY.estimatedHint}
                   >
                     {COPY.estimatedMarker}
