@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DETAIL_BREADCRUMB_COPY } from "@/components/breadcrumb/DetailBreadcrumb";
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
@@ -57,7 +57,7 @@ describe("GoalPurchaseView — header", () => {
       />,
     );
     const link = screen.getByRole("link", {
-      name: DETAIL_BREADCRUMB_COPY.backLabel(
+      name: PAGE_BREADCRUMB_COPY.backLabel(
         GOAL_PURCHASE_VIEW_COPY.breadcrumbParent,
       ),
     });

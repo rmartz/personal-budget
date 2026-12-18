@@ -1,26 +1,33 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { DetailBreadcrumb } from "@/components/breadcrumb/DetailBreadcrumb/DetailBreadcrumb";
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb/PageBreadcrumb";
 
 const meta = {
-  component: DetailBreadcrumb,
+  component: PageBreadcrumb,
   args: {
+    ancestors: [{ href: "/ledgers", label: "Ledgers" }],
     current: "Everyday Spending",
-    parentHref: "/ledgers",
-    parentLabel: "Ledgers",
   },
-} satisfies Meta<typeof DetailBreadcrumb>;
+} satisfies Meta<typeof PageBreadcrumb>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const ParentOnly: Story = {
+export const AncestorOnly: Story = {
   args: {
+    ancestors: [{ href: "/goals", label: "Goals" }],
     current: undefined,
-    parentHref: "/goals",
-    parentLabel: "Goals",
+  },
+};
+
+export const SeveralAncestors: Story = {
+  args: {
+    ancestors: [
+      { href: "/", label: "Home" },
+      { href: "/ledgers", label: "Ledgers" },
+    ],
   },
 };
 

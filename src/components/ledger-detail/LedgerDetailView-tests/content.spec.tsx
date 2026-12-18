@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { DETAIL_BREADCRUMB_COPY } from "@/components/breadcrumb/DetailBreadcrumb";
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   LEDGER_DETAIL_COPY,
   LEDGER_GOALS_SUMMARY_COPY,
@@ -23,7 +23,7 @@ describe("LedgerDetailView — content", () => {
     it("renders a link back to /ledgers", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       const link = screen.getByRole("link", {
-        name: DETAIL_BREADCRUMB_COPY.backLabel(
+        name: PAGE_BREADCRUMB_COPY.backLabel(
           LEDGER_DETAIL_COPY.breadcrumbParent,
         ),
       });
