@@ -125,13 +125,24 @@ export function SavingsGoalListItemView({
         {currencyFormatter.format(coveredAmount)}
       </td>
       <td className="px-3 py-3 @xl:px-4">
-        <div className="flex items-center gap-2">
+        {/* "Spent ahead" sits under the bar, not beside it, so it adds no
+            width to this column over a percentage: the goals table already
+            scrolls sideways in a narrow card (#826). */}
+        <div
+          className={cn(
+            "flex",
+            isOwed && !isOverspent
+              ? "flex-col items-start gap-1"
+              : "items-center gap-2",
+          )}
+          data-goal-progress
+        >
           <Bar
             value={segments.funded}
             owed={segments.owed}
             overspent={segments.owedPastTarget}
             aria-valuetext={valueText}
-            className="w-24 shrink-0"
+            className="min-w-12 max-w-24"
           />
           {isOverspent ? (
             // Past its target, that is the warning, whatever is still ahead.
@@ -147,7 +158,9 @@ export function SavingsGoalListItemView({
           ) : isOwed ? (
             <InfoTooltip
               label={GOAL_OWED_COPY.hint}
-              className={cn(PROGRESS_LABEL, "text-muted-foreground")}
+              // Wraps onto two lines, so it is never wider than a bar and a
+              // percentage side by side.
+              className="font-mono text-xs text-muted-foreground"
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
             </InfoTooltip>
