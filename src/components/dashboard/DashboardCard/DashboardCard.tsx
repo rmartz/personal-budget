@@ -66,7 +66,7 @@ export function DashboardCard({
       {status === "ready" && (
         <>
           {figure !== undefined && (
-            <p className="text-2xl font-semibold tabular-nums">{figure}</p>
+            <p className="text-xl font-semibold tabular-nums">{figure}</p>
           )}
           {detail !== undefined && (
             <p className="text-sm text-muted-foreground">{detail}</p>
