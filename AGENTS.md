@@ -292,7 +292,7 @@ Once real user data is stored in production:
   1. Before the merge, the owner exports their data on the current release (**Export my data** on /profile) and notes the figures on the pages the change affects. The file is also the backup. If the export is refused as too large, the change needs a migration script instead.
   2. Merge only when the owner is ready. Order any database-rules change around the merge as [Deploying to production](docs/database-rules-deployment.md#deploying-to-production) says. Close every other tab and device before the export, and between the export and the restore use neither the app (beyond step 3) nor its MCP tools: anything written then is lost.
   3. Once production runs the new release, apply the edits to a copy of the file, restore it (**Restore from a file…** on /profile), and check that the affected pages show the figures noted in step 1. Opening the app may first write to the old-shape data (closing an ended month, say); the restore replaces it. If the restore is refused (it then writes nothing) or the data reads wrong, fix the copy and restore again. If that can't be done quickly, revert the PR on `main`, revert any rules it deployed, and restore the untouched backup once the old release is live.
-- The long-term answer is records that carry a version and are upgraded on read (#744), so most changes need neither.
+- The long-term answer is versioned data folders, where the server upgrades all of a user's data at once (#744). Until that is live, the rules here apply.
 
 ## Firebase Security Rules
 
