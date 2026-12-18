@@ -14,7 +14,12 @@ function withoutEmpty(value: unknown): unknown {
   return value;
 }
 
-/** What Realtime Database reads back after `value` is written to it. */
+/**
+ * What Realtime Database reads back after `value` is written to it. An
+ * `undefined` field is dropped here, but a real write refuses it (#937), so a
+ * spec using this doesn't prove that the value can be written. Nor does it
+ * model a list with an empty item, which the database reads back as `null`.
+ */
 export function throughRtdb(value: unknown): unknown {
   return withoutEmpty(JSON.parse(JSON.stringify(value)));
 }
