@@ -72,7 +72,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
       name              string        Display name (e.g. "Webflix")
       monthlyAmount     number        Monthly payment or liability amount
       startDate         string        ISO 8601 timestamp; first payment date
-      durationMonths    number|null   Optional. Total number of months; null = indefinite
+      durationMonths    number|absent Total number of months; absent = no end date
 
   investmentAccounts/
     {accountId}/
