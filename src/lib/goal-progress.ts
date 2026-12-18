@@ -3,9 +3,10 @@ import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 /**
  * Where a goal stands against its target: still being funded, funded in full,
  * owed for purchases made ahead of its funding, or with purchases past its
- * target. An owed goal reads as owed until it is repaid, whatever else is
- * true of it. An overspent goal that is repaid is also covered in full, but
- * it reads as overspent, never as funded.
+ * target. A goal past its target reads as overspent, whether or not it is
+ * still owed; otherwise an owed goal reads as owed until it is repaid. An
+ * overspent goal that is repaid is also covered in full, but it reads as
+ * overspent, never as funded.
  */
 export type GoalStanding = "funded" | "funding" | "overspent" | "owed";
 

@@ -109,7 +109,7 @@ export const Overfunded: Story = {
   },
 };
 
-/** Purchases past the target: "Overspent", and a red segment past the funded target. */
+/** Funded for purchases past the target: "Overspent", blue past the target, no red. */
 export const Overspent: Story = {
   args: {
     goal: {
