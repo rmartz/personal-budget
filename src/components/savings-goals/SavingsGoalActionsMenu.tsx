@@ -52,7 +52,12 @@ export function SavingsGoalActionsMenu({
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuPositioner align="end">
-          <DropdownMenuPopup>
+          {/* Hand focus back to the ⋯ button only after a keyboard close. A
+              focused button keeps the row's actions shown, and after a click
+              outside they should hide like any hover-out (#826 UAT). */}
+          <DropdownMenuPopup
+            finalFocus={(closeType) => closeType === "keyboard"}
+          >
             <DropdownMenuItem
               aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
               className="gap-2"
