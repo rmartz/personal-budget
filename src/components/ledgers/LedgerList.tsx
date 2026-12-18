@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currencyFormatter } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
+import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 interface LedgerListProps {
@@ -28,12 +29,7 @@ export function LedgerList({
   onEditLedger,
   onDeleteLedger,
 }: LedgerListProps) {
-  const totalCash = ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
-  const totalInvested = ledgers.reduce(
-    (sum, l) => sum + l.investmentBalance,
-    0,
-  );
-  const totalBalance = totalCash + totalInvested;
+  const totalBalance = totalLedgerBalance(ledgers);
 
   const showEmptyState = !isLoading && !hasError && ledgers.length === 0;
   const showSplit = ledgers.some(hasInvestmentSplit);

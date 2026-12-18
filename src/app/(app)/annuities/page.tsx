@@ -24,6 +24,7 @@ import { useAnnuityPayments } from "@/hooks/use-annuity-payments";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteAnnuity } from "@/hooks/use-delete-annuity";
 import { useUpdateAnnuity } from "@/hooks/use-update-annuity";
+import { totalMonthlyAmount } from "@/lib/annuity-totals";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { createAnnuity } from "@/services/annuities";
 
@@ -62,7 +63,7 @@ export default function AnnuitiesPage() {
 
   const selectedAnnuity =
     annuities.find((a) => a.id === selectedId) ?? annuities[0];
-  const totalMonthly = annuities.reduce((sum, a) => sum + a.monthlyAmount, 0);
+  const totalMonthly = totalMonthlyAmount(annuities);
 
   const handleCreate = async (data: CreateAnnuityInput) => {
     await createAnnuity(uid, {

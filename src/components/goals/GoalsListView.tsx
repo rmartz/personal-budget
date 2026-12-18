@@ -11,7 +11,7 @@ import {
   type FundedSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress } from "@/lib/goal-progress";
+import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsListViewProps {
   goals: FundedSavingsGoal[];
@@ -65,15 +65,11 @@ export function GoalsListView({
     ledgerFilter === undefined
       ? goals
       : goals.filter((goal) => goal.ledgerId === ledgerFilter);
-  const openGoals = shownGoals.filter(isGoalOpen);
+  const { fullyFunded, openGoals } = summarizeOpenGoals(shownGoals);
   // Most recently closed first.
   const closedGoals = shownGoals
     .filter((g) => !isGoalOpen(g))
     .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
-  // An overspent goal is covered in full too, but it isn't counted as funded.
-  const fullyFunded = openGoals.filter(
-    (g) => computeGoalProgress(g).standing === "funded",
-  ).length;
 
   return (
     <div className="flex flex-col gap-6">

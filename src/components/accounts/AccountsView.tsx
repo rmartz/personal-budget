@@ -1,21 +1,11 @@
 "use client";
 
+import { accountTypeCounts } from "@/components/accounts/account-type-counts";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { Button } from "@/components/ui/button";
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
-
-/** Most to least liquid: the order the account types are counted in. */
-const TIER_ORDER = [
-  ReconciliationAccountTier.ShortTerm,
-  ReconciliationAccountTier.Reserve,
-  ReconciliationAccountTier.LongTerm,
-  ReconciliationAccountTier.Investment,
-];
 
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
@@ -36,10 +26,7 @@ export function AccountsView({
   onDeleteAccount,
   onEditAccount,
 }: AccountsViewProps) {
-  const typeCounts = TIER_ORDER.map((tier) => ({
-    count: accounts.filter((account) => account.tier === tier).length,
-    tier,
-  })).filter(({ count }) => count > 0);
+  const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
 
   return (
