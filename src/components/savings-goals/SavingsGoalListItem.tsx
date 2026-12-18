@@ -63,6 +63,8 @@ export interface SavingsGoalListItemViewProps {
     data: { name: string; targetAmount: number },
   ) => Promise<void>;
   onReorder: (goalId: string, swapWithId: string) => void;
+  /** A swap is still saving: the move items are disabled (#864). */
+  reorderDisabled?: boolean;
 }
 
 export function SavingsGoalListItemView({
@@ -79,6 +81,7 @@ export function SavingsGoalListItemView({
   onDeleteConfirm,
   onEdit,
   onReorder,
+  reorderDisabled = false,
 }: SavingsGoalListItemViewProps) {
   const progress = computeGoalProgress(goal);
   const { coveredAmount, fundedPercent, standing } = progress;
@@ -220,6 +223,7 @@ export function SavingsGoalListItemView({
             nextGoalId={isLast ? undefined : nextGoalId}
             onDeleteMenuClick={onDeleteMenuClick}
             onReorder={onReorder}
+            reorderDisabled={reorderDisabled}
           />
           <AlertDialogRoot
             open={deleteDialogOpen}
@@ -268,6 +272,7 @@ interface SavingsGoalListItemProps {
     data: { name: string; targetAmount: number },
   ) => Promise<void>;
   onReorder: (goalId: string, swapWithId: string) => Promise<void>;
+  reorderDisabled?: boolean;
 }
 
 export function SavingsGoalListItem({
@@ -280,6 +285,7 @@ export function SavingsGoalListItem({
   onDelete,
   onEdit,
   onReorder,
+  reorderDisabled = false,
 }: SavingsGoalListItemProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -316,6 +322,7 @@ export function SavingsGoalListItem({
       onReorder={(goalId, swapWithId) => {
         void handleReorder(goalId, swapWithId);
       }}
+      reorderDisabled={reorderDisabled}
     />
   );
 }

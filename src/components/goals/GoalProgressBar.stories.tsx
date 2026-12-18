@@ -45,6 +45,7 @@ export const NoTarget: Story = { args: barArgs(0, 0, 0) };
 
 export const PartlySpent: Story = { args: barArgs(1200, 725.5, 3000) };
 
+/** Purchases used up the target: "Funding target reached", in green, with no prompt to close. */
 export const FullySpent: Story = { args: barArgs(3000, 3000, 3000) };
 
 /** Funded for purchases well past the target: blue past it, no red. */
