@@ -53,6 +53,7 @@ const partlySpentGoal = {
   name: "Vacation",
   targetAmount: 3000,
   fundedAmount: 900,
+  owedAmount: 0,
   priority: 2,
   kind: "multi" as const,
   purchases: [
