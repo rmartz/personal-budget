@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog/RestoreConfirmDialog.copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,

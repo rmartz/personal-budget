@@ -7,9 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog/RestoreConfirmDialog.copy";
 import { RestoreDataSection } from "@/components/profile/RestoreDataSection";
-import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
+import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection/RestoreDataSection.copy";
 import { DataRestoreError } from "@/lib/data-export/restore-error";
 import { dateTimeFormatter } from "@/lib/dates";
 

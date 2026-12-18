@@ -9,10 +9,10 @@ export type { ProfileSettingsViewProps } from "@/components/profile/ProfileSetti
 export { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 export type { RestoreConfirmDialogProps } from "@/components/profile/RestoreConfirmDialog";
 export { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
-export { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+export { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog/RestoreConfirmDialog.copy";
 export type { RestoreDataSectionProps } from "@/components/profile/RestoreDataSection";
 export { RestoreDataSection } from "@/components/profile/RestoreDataSection";
-export { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
+export { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection/RestoreDataSection.copy";
 export { UserProfile } from "@/components/profile/UserProfile";
 export type { UserProfileViewProps } from "@/components/profile/UserProfileView";
 export { UserProfileView } from "@/components/profile/UserProfileView";
