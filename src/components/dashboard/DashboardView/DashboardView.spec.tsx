@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
+import { DASHBOARD_CARD_COPY } from "@/components/dashboard/DashboardCard/DashboardCard.copy";
 import {
   DashboardView,
   type DashboardViewProps,
@@ -76,6 +77,20 @@ describe("DashboardView", () => {
       expect(screen.getByText(text)).toBeDefined();
     }
   });
+
+  it("says there are no ledgers where they are needed", () => {
+    render(<DashboardView {...makeEmptyDashboardProps()} />);
+    expect(screen.getAllByText(COPY.noLedgers)).toHaveLength(2);
+  });
+
+  it("notes the reconcile and investments figures that may be out of date", () => {
+    const { investments, reconcile } = makeDashboardProps();
+    renderView({
+      investments: { ...investments, isOutOfDate: true },
+      reconcile: { ...reconcile, isOutOfDate: true },
+    });
+    expect(screen.getAllByText(DASHBOARD_CARD_COPY.outOfDate)).toHaveLength(2);
+  });
 });
 
 describe("DashboardView ledgers", () => {
@@ -121,20 +136,29 @@ describe("DashboardView goals", () => {
     expect(screen.getByText(GOALS_LIST_COPY.fullyFundedCount(1))).toBeDefined();
   });
 
-  it("names a goal that is over its target", () => {
-    renderView({
-      goals: {
-        goals: [
-          makeDashboardGoal({
-            purchases: [{ amount: 1150, date: "2026-11-02", id: "p1" }],
-          }),
-        ],
-        status: "ready",
-      },
+  describe("over a goal's target", () => {
+    const goals: DashboardViewProps["goals"] = {
+      goals: [
+        makeDashboardGoal({
+          name: "New Sofa",
+          purchases: [{ amount: 1150, date: "2026-11-02", id: "p1" }],
+          targetAmount: 1000,
+        }),
+      ],
+      status: "ready",
+    };
+
+    it("names the goal", () => {
+      renderView({ goals });
+      expect(screen.getByText("New Sofa")).toBeDefined();
     });
-    expect(
-      screen.getByText(GOAL_CARD_COPY.overTargetLabel("$150.00")),
-    ).toBeDefined();
+
+    it("gives how far over it is in the warning tone", () => {
+      renderView({ goals });
+      expect(
+        screen.getByText(GOAL_CARD_COPY.overTargetLabel("$150.00")).className,
+      ).toContain("text-amber-700");
+    });
   });
 
   it("doesn't call out a goal spent ahead of its funding", () => {
@@ -206,13 +230,23 @@ describe("DashboardView reconcile", () => {
       }),
     });
     expect(
-      screen.getByText(
-        COPY.lastResult(
-          "October 2026",
-          RECONCILE_RESULTS_VIEW_COPY.toSell,
-          "$75.00",
-        ),
-      ),
+      screen.getByText(COPY.lastResult.toSell("October 2026", "$75.00")),
+    ).toBeDefined();
+  });
+
+  it("says when last month can't be read", () => {
+    renderReconcile({ isLastUnavailable: true, lastClosed: undefined });
+    expect(
+      screen.getByText(COPY.lastUnavailable("October 2026")),
+    ).toBeDefined();
+  });
+
+  it("says when the figure counts estimated bills", () => {
+    renderReconcile({
+      outcome: makeOutcome({ estimatedExpenseIds: ["electric", "water"] }),
+    });
+    expect(
+      screen.getByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(2)),
     ).toBeDefined();
   });
 
@@ -250,6 +284,29 @@ describe("DashboardView investments", () => {
     expect(
       screen.getByText(TARGET_ALLOCATION_COPY.targetLabel(60)),
     ).toBeDefined();
+  });
+
+  it("shows only targets when a holding has no balance for the month", () => {
+    const { data } = makeDashboardProps().investments;
+    renderView({
+      investments: {
+        data: {
+          ...data,
+          holdingSnapshot: {
+            holdingBalances: { "acct-stocks": 6500 },
+            month: "2026-10",
+          },
+        },
+        status: "ready",
+      },
+    });
+    expect(
+      [60, 40].map(
+        (percent) =>
+          screen.getByText(TARGET_ALLOCATION_COPY.targetLabel(percent))
+            .textContent,
+      ),
+    ).toHaveLength(2);
   });
 
   it("recommends nothing without ledgers", () => {

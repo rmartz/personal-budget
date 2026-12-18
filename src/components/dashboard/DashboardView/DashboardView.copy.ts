@@ -4,10 +4,16 @@ export const DASHBOARD_VIEW_COPY = {
   balancesToEnter: (count: number) =>
     `${String(count)} ${count === 1 ? "balance" : "balances"} to enter`,
   cashGap: (amount: string) => `${amount} gap`,
-  closedWithoutResult: (month: string) => `${month}: closed without a result`,
+  closedWithoutResult: (month: string) => `${month} closed without a result`,
   expenseCount: (count: number) => `${String(count)} recurring`,
-  lastResult: (month: string, label: string, amount: string) =>
-    `${month}: ${label} ${amount}`,
+  lastResult: {
+    none: (month: string) => `${month} closed with nothing to buy or sell`,
+    toInvest: (month: string, amount: string) =>
+      `${month} closed with ${amount} to invest`,
+    toSell: (month: string, amount: string) =>
+      `${month} closed with ${amount} to sell`,
+  },
+  lastUnavailable: (month: string) => `${month} couldn't be shown`,
   ledgersActive: (count: number) => `${String(count)} active`,
   noAccounts: "No accounts yet",
   noAnnuities: "No annuities yet",

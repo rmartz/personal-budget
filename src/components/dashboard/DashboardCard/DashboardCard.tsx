@@ -60,7 +60,7 @@ export function DashboardCard({
       )}
       {status === "error" && (
         <p role="alert" className="text-sm text-destructive">
-          {DASHBOARD_CARD_COPY.loadError}
+          {DASHBOARD_CARD_COPY.loadError(title)}
         </p>
       )}
       {status === "ready" && (
@@ -73,7 +73,7 @@ export function DashboardCard({
           )}
           {children}
           {isOutOfDate && (
-            <p className="text-sm text-muted-foreground">
+            <p role="status" className="text-sm text-muted-foreground">
               {DASHBOARD_CARD_COPY.outOfDate}
             </p>
           )}

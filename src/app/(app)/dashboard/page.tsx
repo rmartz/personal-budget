@@ -64,6 +64,7 @@ export default function DashboardPage() {
       }}
       reconcile={{
         hasCashAccounts: month.hasCashAccounts,
+        isLastUnavailable: month.isLastUnavailable,
         isOutOfDate: month.refreshFailed,
         lastClosed: month.lastClosed,
         lastMonth: month.lastMonth,

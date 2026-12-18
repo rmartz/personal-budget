@@ -20,4 +20,14 @@ describe("totalLedgerBalance", () => {
       ]),
     ).toBe(70);
   });
+
+  it("is exactly zero when the balances cancel out", () => {
+    expect(
+      totalLedgerBalance([
+        { cashBalance: 178.44, investmentBalance: 468.14 },
+        { cashBalance: -1083.16, investmentBalance: 0 },
+        { cashBalance: 136, investmentBalance: 300.58 },
+      ]),
+    ).toBe(0);
+  });
 });

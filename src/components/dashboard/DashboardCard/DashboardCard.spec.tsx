@@ -50,7 +50,7 @@ describe("DashboardCard", () => {
       />,
     );
     expect(screen.getByRole("alert").textContent).toBe(
-      DASHBOARD_CARD_COPY.loadError,
+      DASHBOARD_CARD_COPY.loadError("Ledgers"),
     );
     expect(screen.queryByText(FIGURE)).toBeNull();
   });

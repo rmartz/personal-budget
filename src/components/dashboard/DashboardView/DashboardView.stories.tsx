@@ -11,6 +11,7 @@ import {
   makeEmptyDashboardProps,
   makeOutcome,
 } from "@/components/dashboard/DashboardView/fixtures";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof DashboardView> = {
   component: DashboardView,
@@ -66,6 +67,21 @@ export const NeedsAttention: Story = {
         missingCardIds: ["card-a"],
         missingHoldingIds: ["acct-stocks", "acct-bonds"],
         result: undefined,
+      }),
+    },
+  }),
+};
+
+/** Short of cash with a bill estimated, stale figures, and no last result. */
+export const CashGap: Story = {
+  args: makeDashboardProps({
+    reconcile: {
+      ...makeDashboardProps().reconcile,
+      isOutOfDate: true,
+      lastClosed: { outcome: makeOutcome({ result: undefined }) },
+      outcome: makeOutcome({
+        estimatedExpenseIds: ["electric"],
+        result: makeReconciliationResult({ cashGap: 240, unallocatedCash: 0 }),
       }),
     },
   }),

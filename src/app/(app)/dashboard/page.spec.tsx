@@ -32,6 +32,7 @@ vi.mock("@/hooks/use-investments-summary", () => ({
 vi.mock("@/hooks/use-month-standing", () => ({
   useMonthStanding: () => ({
     hasCashAccounts: true,
+    isLastUnavailable: false,
     isLoading: false,
     lastMonth: "2026-11",
     outcome: makeOutcome(),
@@ -66,10 +67,12 @@ describe("DashboardPage", () => {
     mocks.ledgers.mockReturnValue({
       error: new Error("offline"),
       isLoading: false,
-      ledgers: [makeDashboardLedger()],
+      ledgers: [
+        makeDashboardLedger({ cashBalance: 640, investmentBalance: 0 }),
+      ],
     });
     render(<DashboardPage />);
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("$640.00")).toBeDefined();
   });
 
   it("reports ledgers that never loaded instead of none", () => {

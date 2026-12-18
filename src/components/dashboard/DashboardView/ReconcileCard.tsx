@@ -10,6 +10,7 @@ import { MISSING_INPUTS_CARD_COPY } from "@/components/investments/copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import { currencyFormatter } from "@/lib/formatters";
+import { findMissingInput } from "@/lib/reconciliation/investments-summary";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
@@ -18,6 +19,8 @@ export interface ReconcileCardProps {
   /** There is at least one cash account to enter a balance for. */
   hasCashAccounts: boolean;
   isOutOfDate?: boolean;
+  /** Last month closed, or should have, but can't be read. */
+  isLastUnavailable?: boolean;
   /** Last month as it closed; undefined until it has. */
   lastClosed?: Pick<ClosedMonth, "outcome">;
   /** `YYYY-MM` */
@@ -32,18 +35,19 @@ function currentFigure(
   hasCashAccounts: boolean,
 ): string {
   const { completeness, holdingsNeeded, result } = outcome;
+  const missing = findMissingInput({ hasCashAccounts, holdingsNeeded });
   if (result !== undefined) {
     return result.cashGap > 0
       ? COPY.cashGap(currencyFormatter.format(-result.cashGap))
       : COPY.unallocatedCash(currencyFormatter.format(result.unallocatedCash));
   }
-  if (!hasCashAccounts) return MISSING_INPUTS_CARD_COPY.cashAccounts.title;
-  if (holdingsNeeded) return MISSING_INPUTS_CARD_COPY.holdings.title;
-  return COPY.balancesToEnter(
-    completeness.missingAccountIds.length +
-      outcome.missingCardIds.length +
-      outcome.missingHoldingIds.length,
-  );
+  return missing === "balances"
+    ? COPY.balancesToEnter(
+        completeness.missingAccountIds.length +
+          outcome.missingCardIds.length +
+          outcome.missingHoldingIds.length,
+      )
+    : MISSING_INPUTS_CARD_COPY[missing].title;
 }
 
 function lastResultLine(
@@ -52,34 +56,48 @@ function lastResultLine(
 ): string {
   const monthName = formatReconciliationMonth(month);
   if (result === undefined) return COPY.closedWithoutResult(monthName);
-  // As /reconcile words it, including a trade of nothing.
   const trade = toCents(result.recommendedInvestment);
-  return COPY.lastResult(
-    monthName,
-    trade < 0
-      ? RECONCILE_RESULTS_VIEW_COPY.toSell
-      : RECONCILE_RESULTS_VIEW_COPY.toInvest,
-    currencyFormatter.format(Math.abs(trade)),
-  );
+  const amount = currencyFormatter.format(Math.abs(trade));
+  return trade > 0
+    ? COPY.lastResult.toInvest(monthName, amount)
+    : trade < 0
+      ? COPY.lastResult.toSell(monthName, amount)
+      : COPY.lastResult.none(monthName);
 }
 
 /** Where this month's reconciliation stands, and how last month closed. */
 export function ReconcileCard({
   hasCashAccounts,
+  isLastUnavailable = false,
   isOutOfDate = false,
   lastClosed,
   lastMonth,
   outcome,
   status,
 }: ReconcileCardProps) {
+  // A bill not entered yet counts at its expected amount, as on /reconcile.
+  const estimatedBills =
+    outcome.result === undefined ? 0 : outcome.estimatedExpenseIds.length;
+  const lastLine = isLastUnavailable
+    ? COPY.lastUnavailable(formatReconciliationMonth(lastMonth))
+    : lastClosed && lastResultLine(lastMonth, lastClosed);
+
   return (
     <DashboardCard
-      detail={lastClosed && lastResultLine(lastMonth, lastClosed)}
+      detail={
+        estimatedBills > 0
+          ? RECONCILE_RESULTS_VIEW_COPY.estimatedBills(estimatedBills)
+          : undefined
+      }
       figure={currentFigure(outcome, hasCashAccounts)}
       href="/reconcile"
       isOutOfDate={isOutOfDate}
       status={status}
       title={APP_SHELL_COPY.linkReconcile}
-    />
+    >
+      {lastLine !== undefined && (
+        <p className="text-sm text-muted-foreground">{lastLine}</p>
+      )}
+    </DashboardCard>
   );
 }

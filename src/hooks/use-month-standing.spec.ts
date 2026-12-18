@@ -74,6 +74,12 @@ describe("useMonthStanding", () => {
     expect(result.current.lastClosed).toBe(closed);
   });
 
+  it("says when last month's snapshot can't be read", () => {
+    storeMonths({ "2026-11": makeReconciliation({ closedUnreadable: true }) });
+    const { result } = renderHook(() => useMonthStanding("uid-1"));
+    expect(result.current.isLastUnavailable).toBe(true);
+  });
+
   it("doesn't count an investment-tier account as cash", () => {
     mocks.accounts.mockReturnValue([
       { id: "a", name: "401k", tier: ReconciliationAccountTier.Investment },

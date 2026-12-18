@@ -14,7 +14,8 @@ import { storedEntries } from "@/lib/reconciliation/stored-entries";
 /**
  * Where this local month's reconciliation stands, worked out from its stored
  * inputs as /reconcile does, and last month as it closed. `lastClosed` is
- * undefined until last month has closed, or when its snapshot can't be read.
+ * undefined until last month has closed; `isLastUnavailable` says it couldn't
+ * be read.
  */
 export function useMonthStanding(uid: string) {
   const month = currentReconciliationMonth();
@@ -31,6 +32,8 @@ export function useMonthStanding(uid: string) {
   return {
     error: error ?? stored.error,
     hasCashAccounts: accounts.some((a) => CASH_TIERS.has(a.tier)),
+    isLastUnavailable:
+      last.error !== undefined || last.data?.closedUnreadable === true,
     isLoading: isLoading || stored.isLoading || last.isLoading,
     lastClosed: last.data?.closed,
     lastMonth,

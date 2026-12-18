@@ -35,7 +35,10 @@ export function InvestmentsCard({
   // Without ledgers there is nothing to recommend, as on the page itself.
   const hasLedgers = ledgerFigures.length > 0;
   const allocation = computeCurrentAllocation(accounts, holdingSnapshot);
-  const month = allocation && formatReconciliationMonth(allocation.month);
+  // Shares that cover only some holdings can't be set against their targets,
+  // so the card shows just the targets and leaves the rest to the page.
+  const current = allocation?.complete === true ? allocation : undefined;
+  const month = current && formatReconciliationMonth(current.month);
 
   return (
     <DashboardCard
@@ -62,9 +65,9 @@ export function InvestmentsCard({
               <span className="min-w-0 break-words">{account.name}</span>
               <span className="text-muted-foreground tabular-nums">
                 {allocationShareText({
-                  compareWithTarget: allocation?.complete ?? false,
+                  compareWithTarget: current !== undefined,
                   month,
-                  share: allocation?.shares[account.id],
+                  share: current?.shares[account.id],
                 }) ?? TARGET_ALLOCATION_COPY.targetLabel(account.targetPercent)}
               </span>
             </li>
