@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
@@ -75,7 +75,40 @@ export const Default: Story = {
   },
 };
 
-/** Focus inside the row shows its actions, so keyboards can reach them. */
+/**
+ * Escape closes the menu and returns focus to the ⋯ button, so the actions
+ * stay shown for the keyboard; they hide once focus leaves the row.
+ */
+export const MenuClosedByEscape: Story = {
+  args: {
+    goal,
+    deleteDialogOpen: false,
+  },
+  play: async ({ canvasElement }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      `[aria-label="${SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel}"]`,
+    );
+    if (trigger === null) throw new Error("Expected the menu button");
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(async () => {
+      await expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(async () => {
+      await expect(canvasElement.ownerDocument.activeElement).toBe(trigger);
+    });
+    await waitFor(async () => {
+      await expect(actionsOpacity(canvasElement)).toBe("1");
+    });
+    trigger.blur();
+    await waitFor(async () => {
+      await expect(actionsOpacity(canvasElement)).toBe("0");
+    });
+  },
+};
+
+/** Keyboard focus inside the row shows its actions, so keyboards reach them. */
 export const ActionsFocused: Story = {
   args: {
     goal,
@@ -88,6 +121,37 @@ export const ActionsFocused: Story = {
     trigger?.focus();
     await waitFor(async () => {
       await expect(actionsOpacity(canvasElement)).toBe("1");
+    });
+  },
+};
+
+/**
+ * Closing the menu with a click outside hides the actions again, though the
+ * menu hands focus back to its ⋯ button (#826 UAT).
+ */
+export const MenuClosedByOutsideClick: Story = {
+  args: {
+    goal,
+    deleteDialogOpen: false,
+  },
+  play: async ({ canvasElement }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      `[aria-label="${SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel}"]`,
+    );
+    if (trigger === null) throw new Error("Expected the menu button");
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    });
+    await waitFor(async () => {
+      await expect(actionsOpacity(canvasElement)).toBe("1");
+    });
+    await userEvent.click(canvasElement.ownerDocument.body);
+    await waitFor(async () => {
+      await expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    });
+    await waitFor(async () => {
+      await expect(actionsOpacity(canvasElement)).toBe("0");
     });
   },
 };
