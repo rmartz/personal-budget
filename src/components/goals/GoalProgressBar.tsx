@@ -105,25 +105,24 @@ export function GoalProgressBar({
             </span>
           </InfoTooltip>
         ) : (
-          // An overspent goal's only status is how far it is over target.
-          !isPastTarget && (
-            <span
-              className={cn(
-                "text-right",
-                standing === "funded"
-                  ? "font-medium text-green-600 dark:text-green-400"
-                  : "text-muted-foreground",
-              )}
-            >
-              {isFullySpent
-                ? GOAL_CARD_COPY.fullySpent
-                : standing === "funded"
-                  ? GOAL_CARD_COPY.fullyFunded
-                  : GOAL_CARD_COPY.toGoLabel(
-                      currencyFormatter.format(leftToFund),
-                    )}
-            </span>
-          )
+          // Not spent ahead, so funding covers what was spent: purchases at
+          // or past the target reached it, overspent or not.
+          <span
+            className={cn(
+              "text-right",
+              isFullySpent || standing === "funded"
+                ? "font-medium text-green-600 dark:text-green-400"
+                : "text-muted-foreground",
+            )}
+          >
+            {isFullySpent
+              ? GOAL_CARD_COPY.fullySpent
+              : standing === "funded"
+                ? GOAL_CARD_COPY.fullyFunded
+                : GOAL_CARD_COPY.toGoLabel(
+                    currencyFormatter.format(leftToFund),
+                  )}
+          </span>
         )}
       </div>
 
