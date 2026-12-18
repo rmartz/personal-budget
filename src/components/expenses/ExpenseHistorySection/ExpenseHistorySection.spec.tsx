@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ExpenseHistorySectionProps } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection";
 import { ExpenseHistorySection } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection";
 import { EXPENSE_HISTORY_SECTION_COPY as COPY } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection.copy";
+import { reconcileHref } from "@/components/reconcile/reconcile-href";
+import { formatIsoMonthLong } from "@/lib/dates";
 import type { ExpenseHistoryMonth } from "@/lib/reconciliation/expense-history";
 
 afterEach(cleanup);
@@ -48,11 +50,26 @@ describe("ExpenseHistorySection — months", () => {
     ).toHaveLength(count);
   });
 
-  it("shows the name a month had", () => {
-    renderMonths({ ...november, recordedName: "Power" });
-    expect(screen.getByRole("listitem").textContent).toContain(
-      COPY.recordedAs("Power"),
-    );
+  it.each([
+    ["hints at a month's old", "Power", 1],
+    ["shows no hint for an unchanged", undefined, 0],
+  ])("%s name", (_name, recordedName, count) => {
+    renderMonths({ ...november, recordedName });
+    expect(
+      screen.queryAllByRole("button", { name: COPY.recordedAs("Power") }),
+    ).toHaveLength(count);
+  });
+
+  it.each([
+    ["a month with an amount", november],
+    ["a month without one", october],
+  ])("links %s to its reconciliation", (_name, { month }) => {
+    renderMonths(november, october);
+    expect(
+      screen
+        .getByRole("link", { name: formatIsoMonthLong(month) })
+        .getAttribute("href"),
+    ).toBe(reconcileHref(month));
   });
 });
 

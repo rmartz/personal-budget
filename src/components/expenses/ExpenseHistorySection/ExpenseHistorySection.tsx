@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useId } from "react";
 
 import { EXPENSE_HISTORY_SECTION_COPY as COPY } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection.copy";
 import { InfoTooltip } from "@/components/info-tooltip";
+import { reconcileHref } from "@/components/reconcile/reconcile-href";
 import { formatIsoMonthLong } from "@/lib/dates";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ExpenseHistory } from "@/lib/reconciliation/expense-history";
@@ -52,19 +54,28 @@ export function ExpenseHistorySection({
         <div className="divide-y rounded-lg border text-sm">
           <ul aria-labelledby={headingId} className="divide-y">
             {months.map(({ amount, estimated, month, recordedName }) => (
-              <li key={month} className="flex items-baseline gap-3 px-4 py-2.5">
-                <span className="min-w-0 flex-1 wrap-anywhere">
-                  {formatIsoMonthLong(month)}
+              <li
+                key={month}
+                className="relative flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50"
+              >
+                {/* The link stretches over the whole row; the hints sit above it. */}
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                  <Link
+                    href={reconcileHref(month)}
+                    className="after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                  >
+                    {formatIsoMonthLong(month)}
+                  </Link>
                   {recordedName !== undefined && (
-                    <span className="text-xs text-muted-foreground">
-                      {" "}
-                      {COPY.recordedAs(recordedName)}
-                    </span>
+                    <InfoTooltip
+                      className="relative z-10 -my-1 p-1 text-muted-foreground"
+                      label={COPY.recordedAs(recordedName)}
+                    />
                   )}
                 </span>
                 {estimated && (
                   <InfoTooltip
-                    className="text-xs text-muted-foreground"
+                    className="relative z-10 text-xs text-muted-foreground"
                     label={COPY.estimatedHint}
                   >
                     {COPY.estimatedMarker}

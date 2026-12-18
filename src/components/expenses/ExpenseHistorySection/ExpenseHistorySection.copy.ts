@@ -11,6 +11,6 @@ export const EXPENSE_HISTORY_SECTION_COPY = {
   loading: "Loading history…",
   noAmount: "—",
   noAmountLabel: "No amount recorded",
-  recordedAs: (name: string) => `as ${name}`,
+  recordedAs: (name: string) => `Recorded as “${name}”`,
   title: "History",
 } as const;

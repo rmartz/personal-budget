@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useMemo, useSyncExternalStore } from "react";
+import { vi } from "vitest";
 
-import ReconcilePage from "@/app/(app)/reconcile/page";
+import { ReconcilePageContent } from "@/app/(app)/reconcile/ReconcilePageContent";
+import { reconcileHref } from "@/components/reconcile/reconcile-href";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -16,6 +19,30 @@ import {
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+
+// Stands in for the Next.js router, which follows `history.replaceState`.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => {
+    const search = useSyncExternalStore(
+      onReplaceState,
+      () => window.location.search,
+    );
+    return useMemo(() => new URLSearchParams(search), [search]);
+  },
+}));
+
+function onReplaceState(notify: () => void) {
+  const replaceState = window.history.replaceState.bind(window.history);
+  const spy = vi
+    .spyOn(window.history, "replaceState")
+    .mockImplementation((...args) => {
+      replaceState(...args);
+      notify();
+    });
+  return () => {
+    spy.mockRestore();
+  };
+}
 
 export const result = makeReconciliationResult({ recommendedInvestment: 410 });
 
@@ -54,17 +81,22 @@ export function storedState(data: Reconciliation | null) {
 }
 
 /**
- * Renders the page; `rerender` renders it again, as new data would, and
- * `queryClient` is the page's cache.
+ * Renders the page, open on `month` if given; `rerender` renders it again, as
+ * new data would, and `queryClient` is the page's cache.
  */
-export function renderPage() {
+export function renderPage(month?: string) {
+  window.history.replaceState(
+    null,
+    "",
+    month === undefined ? "/reconcile" : reconcileHref(month),
+  );
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   // A new element each time, so React renders the page again.
   const page = () => (
     <QueryClientProvider client={queryClient}>
-      <ReconcilePage />
+      <ReconcilePageContent />
     </QueryClientProvider>
   );
   const { rerender } = render(page());

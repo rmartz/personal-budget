@@ -67,8 +67,9 @@ Good to know:
   account or changing an expense afterwards leaves both as they closed. Reset
   the user to reopen last month; the month before last is reseeded closed.
 - **Expenses have a year of history.** On `/expenses`, Electric Bill's page
-  shows varying amounts, two marked "est.", the months recorded under its old name
-  (Electric), and two months with no reconciliation ("—"). Months older
+  shows varying amounts, two marked "est.", an info icon on the months recorded under its
+  old name (Electric), and two months with no reconciliation ("—"). Each month opens
+  `/reconcile?month=YYYY-MM`. Months older
   than the month before last have only their bills entered, so `/reconcile` shows
   them closed with no result. A new expense shows the empty history. To see the load
   error, on `/expenses` make `window.fetch` reject URLs containing `/history`, click
