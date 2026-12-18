@@ -87,7 +87,7 @@ export const ReorderNeverSaves: Story = {
   ...PartiallyFunded,
   args: {
     ...PartiallyFunded.args,
-    onReorder: () => new Promise<void>(() => undefined),
+    onReorder: () => new Promise(() => undefined),
   },
 };
 

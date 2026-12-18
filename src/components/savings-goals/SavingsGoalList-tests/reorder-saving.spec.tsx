@@ -10,6 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
+import { toast } from "sonner";
+
 import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
@@ -114,6 +116,22 @@ describe("SavingsGoalListView — reorder while a swap is saving (#864)", () => 
     expect(swap.onReorder).toHaveBeenCalledTimes(1);
   });
 
+  it("sends no second swap when both clicks land before a re-render", async () => {
+    const swap = makePendingSwap();
+    renderTwoGoals(swap.onReorder);
+    const item = await findMoveItem(
+      1,
+      SAVINGS_GOAL_LIST_COPY.moveUpButton,
+      "Second",
+    );
+    // One act: React renders the disabled items only after both clicks.
+    act(() => {
+      item.click();
+      item.click();
+    });
+    expect(swap.onReorder).toHaveBeenCalledTimes(1);
+  });
+
   it("sends no second swap when the menu is reopened", async () => {
     const swap = makePendingSwap();
     renderTwoGoals(swap.onReorder);
@@ -154,14 +172,12 @@ describe("SavingsGoalListView — reorder while a swap is saving (#864)", () => 
       swap.resolve();
       await Promise.resolve();
     });
-    await waitFor(async () => {
-      const item = await findMoveItem(
-        1,
-        SAVINGS_GOAL_LIST_COPY.moveUpButton,
-        "Second",
-      );
-      expect(item.getAttribute("aria-disabled")).toBeNull();
-    });
+    const item = await findMoveItem(
+      1,
+      SAVINGS_GOAL_LIST_COPY.moveUpButton,
+      "Second",
+    );
+    expect(item.getAttribute("aria-disabled")).toBeNull();
   });
 
   it("enables the move items again when the swap fails", async () => {
@@ -172,13 +188,26 @@ describe("SavingsGoalListView — reorder while a swap is saving (#864)", () => 
       swap.reject(new Error("refused"));
       await Promise.resolve();
     });
-    await waitFor(async () => {
-      const item = await findMoveItem(
-        1,
-        SAVINGS_GOAL_LIST_COPY.moveUpButton,
-        "Second",
+    const item = await findMoveItem(
+      1,
+      SAVINGS_GOAL_LIST_COPY.moveUpButton,
+      "Second",
+    );
+    expect(item.getAttribute("aria-disabled")).toBeNull();
+  });
+
+  it("still says so when the swap fails", async () => {
+    const swap = makePendingSwap();
+    renderTwoGoals(swap.onReorder);
+    await moveSecondUp();
+    await act(async () => {
+      swap.reject(new Error("refused"));
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(
+        SAVINGS_GOAL_LIST_ITEM_COPY.reorderFailedToast,
       );
-      expect(item.getAttribute("aria-disabled")).toBeNull();
     });
   });
 });
