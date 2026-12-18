@@ -55,9 +55,9 @@ export interface ReflowRecipient {
 /**
  * Each goal with its rank in place of its priority: 1 for the highest
  * priority, counting distinct priorities only, so gaps change nothing and
- * equal priorities share a rank. A goal closing that day, or closed and
- * still taking a share, has a fractional priority between two open goals'
- * (`ledgerReflowRecipients`). Funding is weighted by rank.
+ * equal priorities share a rank. `ledgerReflowRecipients` already passes
+ * whole-number ranks in order (`inRankOrder`), with each closing or closed
+ * goal on a rank of its own. Funding is weighted by rank.
  */
 export function rankedByPriority<T extends Pick<ReflowRecipient, "priority">>(
   goals: T[],

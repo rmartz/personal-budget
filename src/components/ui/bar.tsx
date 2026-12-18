@@ -52,7 +52,7 @@ export function Bar({
     >
       <div
         className={cn(
-          "h-full rounded-full bg-primary transition-all",
+          "h-full shrink-0 rounded-full bg-primary transition-all",
           owedWidth + overspentWidth > 0 && "rounded-r-none",
         )}
         style={{ width: `${clampedValue}%` }}

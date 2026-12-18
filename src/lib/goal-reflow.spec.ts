@@ -123,17 +123,17 @@ describe("isGoalOpenOn", () => {
   });
 });
 
-describe("reflowToLedgerGoals — a goal closing that day", () => {
-  it("ranks it by its fractional priority, ahead of the next open goal", () => {
+describe("reflowToLedgerGoals — ranks", () => {
+  it("weights by rank order, whatever the gap between priorities", () => {
     expect(
       reflowToLedgerGoals(
         [
-          { id: "open", priority: 2, roomCents: 100_000 },
-          { id: "closing", priority: 1.5, roomCents: 100_000 },
+          { id: "second", priority: 5, roomCents: 100_000 },
+          { id: "first", priority: 2, roomCents: 100_000 },
         ],
         900,
       ),
-    ).toEqual({ closing: 600, open: 300 });
+    ).toEqual({ first: 600, second: 300 });
   });
 });
 
