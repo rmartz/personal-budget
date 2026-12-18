@@ -94,3 +94,63 @@ describe("ledgerEventDays", () => {
     ]);
   });
 });
+
+describe("ledgerEventDays — a moved goal's transfers in", () => {
+  const day = "2026-05-04";
+  // The record left by a first move claims no transfer; a later one does.
+  const firstStay = makeGoal({
+    id: "bike-old-1",
+    movedGoalId: "bike",
+    deletedAt: day,
+  });
+  const laterStay = makeGoal({
+    id: "bike-old-3",
+    movedGoalId: "bike",
+    createdAt: day,
+    deletedAt: day,
+    arrivalTransferId: "t2",
+  });
+
+  function holderOf(
+    goals: Parameters<typeof ledgerEventDays>[0],
+    transferId: string | undefined,
+  ) {
+    const [event] = ledgerEventDays(goals, [
+      makeDeposit(day, 300, { goalId: "bike", transferId }),
+    ]);
+    return event?.transfersIn[0]?.goalId;
+  }
+
+  it("goes to the record that claims it, before one that claims none", () => {
+    expect(holderOf([firstStay, laterStay], "t2")).toBe("bike-old-3");
+  });
+
+  it("skips a goal that arrived with another transfer", () => {
+    const bike = makeGoal({
+      id: "bike",
+      createdAt: day,
+      arrivalTransferId: "t3",
+    });
+    expect(holderOf([bike], "t1")).toBeUndefined();
+  });
+
+  it("goes to a goal that claims none when no record claims it", () => {
+    const bike = makeGoal({ id: "bike", createdAt: day });
+    expect(holderOf([bike, laterStay], "t1")).toBe("bike");
+  });
+
+  it("goes to a goal that claims none when it has no transfer id", () => {
+    const bike = makeGoal({ id: "bike", createdAt: day });
+    expect(holderOf([bike], undefined)).toBe("bike");
+  });
+
+  it("lists a goal on the day it was deleted", () => {
+    const days = ledgerEventDays(
+      [{ ...trip, closedAt: "2026-02-01", deletedAt: "2026-03-01" }],
+      [makeDeposit("2026-01-05", 300)],
+    );
+    expect(
+      days.find((day) => day.date === "2026-03-01")?.deletedGoalIds,
+    ).toEqual(["trip"]);
+  });
+});

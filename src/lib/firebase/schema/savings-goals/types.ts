@@ -71,6 +71,14 @@ export interface BudgetLedgerSavingsGoal {
    * belong to this record (`ledgerEventDays`).
    */
   movedGoalId?: string;
+  /**
+   * On a goal moved to this ledger: the `transferId` of the transfer in that
+   * brought its funding. The record it leaves behind if it moves on keeps
+   * it, so each transfer in naming the goal belongs to the record that
+   * arrived with it, even when the goal comes back the same day
+   * (`ledgerEventDays`).
+   */
+  arrivalTransferId?: string;
 }
 
 /**
@@ -80,9 +88,17 @@ export interface BudgetLedgerSavingsGoal {
 export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
   /**
    * Everything set aside for the goal so far, including what has since been
-   * spent on it. Never less than its purchases: a purchase beyond the goal's
-   * funding is paid from the ledger's unassigned money, which raises it. See
-   * `computeGoalProgress` for the derived figures.
+   * spent on it. It can be less than its ledger purchases: what unassigned
+   * money couldn't cover when a purchase went past the goal's funding is
+   * owed, and later deposits repay it. See `computeGoalProgress` for the
+   * derived figures.
    */
   fundedAmount: number;
+  /**
+   * What the replay found the goal still owes for ledger purchases its
+   * funding didn't cover, 0 when it owes nothing. The replay is its only
+   * source: a stored purchase follows its expense in a separate write, so the
+   * two can briefly disagree.
+   */
+  owedAmount: number;
 }

@@ -13,6 +13,8 @@ export interface LedgerEventDay {
   /** Deposits that bring a goal's funding along with it (`isGoalTransferIn`). */
   transfersIn: { goalId: string; cents: number }[];
   closingGoalIds: string[];
+  /** Goals deleted that day, which settle any money they still owe. */
+  deletedGoalIds: string[];
 }
 
 function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
@@ -29,31 +31,61 @@ function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
  * The goal among `goals` that a transaction naming `goalId` on `date` belongs
  * to, if any. A goal that moved here later doesn't own a transfer from before
  * it arrived; a goal that moved away left a record (`movedGoalId`) that owns
- * this ledger's transactions from while it was here.
+ * this ledger's transactions from while it was here. With `unclaimed`, only
+ * a record that claims no transfer in (`arrivalTransferId`) qualifies.
  */
 function goalHolding(
   goals: BudgetLedgerSavingsGoal[],
   goalId: string,
   date: CalendarDay,
-  { fromCreation }: { fromCreation: boolean },
+  { fromCreation, unclaimed }: { fromCreation: boolean; unclaimed: boolean },
 ): string | undefined {
+  const qualifies = (candidate: BudgetLedgerSavingsGoal) =>
+    !unclaimed || candidate.arrivalTransferId === undefined;
   const goal = goals.find((candidate) => candidate.id === goalId);
   if (
     goal !== undefined &&
+    qualifies(goal) &&
     (!fromCreation || goal.createdAt === undefined || goal.createdAt <= date)
   )
     return goal.id;
   return goals.find(
     (candidate) =>
       candidate.movedGoalId === goalId &&
+      qualifies(candidate) &&
       (candidate.createdAt === undefined || candidate.createdAt <= date) &&
       (candidate.deletedAt === undefined || date <= candidate.deletedAt),
   )?.id;
 }
 
 /**
+ * The goal among `goals` that a transfer in naming `goalId` on `date`
+ * brought here: the record that claims it (`arrivalTransferId`), so a goal
+ * that moves away and back on one day takes each transfer in once. A
+ * transfer no record claims, from before records claimed theirs, goes by
+ * `goalHolding` among the records that claim none.
+ */
+function goalArrivingWith(
+  goals: BudgetLedgerSavingsGoal[],
+  goalId: string,
+  date: CalendarDay,
+  transferId: string | undefined,
+): string | undefined {
+  const claimant = goals.find(
+    (candidate) =>
+      transferId !== undefined &&
+      candidate.arrivalTransferId === transferId &&
+      (candidate.id === goalId || candidate.movedGoalId === goalId),
+  );
+  return (
+    claimant?.id ??
+    goalHolding(goals, goalId, date, { fromCreation: true, unclaimed: true })
+  );
+}
+
+/**
  * The days a ledger's goal funding can change, in order: days with
- * transactions, goal closings, or goal settings changes
+ * transactions, goal closings or deletions, or goal settings changes
  * (`computeLedgerGoalFunding` replays them).
  */
 export function ledgerEventDays(
@@ -70,6 +102,7 @@ export function ledgerEventDays(
         purchases: [],
         transfersIn: [],
         closingGoalIds: [],
+        deletedGoalIds: [],
       };
       days.set(date, day);
     }
@@ -86,13 +119,17 @@ export function ledgerEventDays(
       if (isGoalPurchase(tx)) {
         const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
           fromCreation: false,
+          unclaimed: false,
         });
         if (goalId !== undefined) day.purchases.push({ goalId, cents });
       }
       if (isGoalTransferIn(tx)) {
-        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
-          fromCreation: true,
-        });
+        const goalId = goalArrivingWith(
+          goals,
+          tx.goalId,
+          ledgerDay.date,
+          tx.transferId,
+        );
         if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
       }
     }
@@ -106,6 +143,8 @@ export function ledgerEventDays(
   for (const goal of goals) {
     for (const date of closingDays(goal))
       dayOf(date).closingGoalIds.push(goal.id);
+    if (goal.deletedAt !== undefined)
+      dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.
     for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
   }
