@@ -84,13 +84,10 @@ export const NarrowCard: Story = {
   ],
 };
 
-/** The narrowest a plain progress cell gets: the bar's minimum width (`min-w-12`) and the gap. */
-const PLAIN_BAR_AND_GAP_PX = 48 + 8;
-
 /**
  * A goal spent ahead of its funding, in the narrow card. Its "Spent ahead"
- * label sits under the bar and wraps, so it is never wider than a bar and a
- * percentage side by side: it adds no sideways scroll over a plain goal.
+ * label sits under the bar and wraps, so the table is no wider with it than
+ * without it: it adds no sideways scroll over a plain goal.
  */
 export const NarrowCardSpentAhead: Story = {
   args: {
@@ -125,18 +122,21 @@ export const NarrowCardSpentAhead: Story = {
   },
   decorators: NarrowCard.decorators,
   play: async ({ canvasElement }) => {
-    const [spentAhead, plain] = canvasElement.querySelectorAll(
-      "[data-goal-progress]",
+    const table = canvasElement.querySelector("table");
+    const owedLabel = canvasElement.querySelector<HTMLElement>(
+      "[data-goal-progress] > :last-child",
     );
-    const owedLabel = spentAhead?.lastElementChild;
-    const percent = plain?.lastElementChild;
-    if (!owedLabel || !percent) throw new Error("Expected two progress cells");
+    if (!table || !owedLabel) throw new Error("Expected a spent-ahead goal");
     await expect(owedLabel.textContent).toContain(
       SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel,
     );
-    await expect(owedLabel.getBoundingClientRect().width).toBeLessThanOrEqual(
-      PLAIN_BAR_AND_GAP_PX + percent.getBoundingClientRect().width,
-    );
+    // Compare the table with and without the label, so the result doesn't
+    // depend on the platform's fonts.
+    const widthWithLabel = table.getBoundingClientRect().width;
+    owedLabel.style.display = "none";
+    const widthWithoutLabel = table.getBoundingClientRect().width;
+    owedLabel.style.display = "";
+    await expect(widthWithLabel).toBeCloseTo(widthWithoutLabel, 1);
   },
 };
 
