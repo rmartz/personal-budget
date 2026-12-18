@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@sentry/nextjs", () => ({
+  breadcrumbsIntegration: vi.fn((options: unknown) => ({
+    name: "Breadcrumbs",
+    options,
+  })),
   captureRouterTransitionStart: vi.fn(),
   init: vi.fn(),
 }));
@@ -22,6 +26,30 @@ describe("instrumentation-client", () => {
     await import("@/instrumentation-client");
 
     expect(init).toHaveBeenCalledWith(expect.objectContaining({ dsn }));
+  });
+
+  it("keeps clicks and keypresses, whose labels name the user's records, out of events", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://a@o1.ingest.sentry.io/1");
+    const { init } = await import("@sentry/nextjs");
+
+    await import("@/instrumentation-client");
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        integrations: [{ name: "Breadcrumbs", options: { dom: false } }],
+      }),
+    );
+  });
+
+  it("does not collect the user's IP address", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://a@o1.ingest.sentry.io/1");
+    const { init } = await import("@sentry/nextjs");
+
+    await import("@/instrumentation-client");
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ dataCollection: { userInfo: false } }),
+    );
   });
 
   it("reports client-side navigations to Sentry", async () => {
