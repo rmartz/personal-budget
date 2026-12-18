@@ -20,8 +20,9 @@ import {
   updateReconciliationExpense,
 } from "@/services/reconciliation-expenses";
 
-// One route serves /reconcile and /reconcile/YYYY/MM, so stepping through months
-// keeps the page, and any edits still saving, in place.
+// One route serves /reconcile and /reconcile/YYYY/MM. Months are stepped through
+// with `history.pushState` (`useReconcileMonth`), because a real navigation would
+// load the page anew and lose edits that failed to save.
 export default function ReconcilePage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";

@@ -67,6 +67,17 @@ describe("useReconcileMonth", () => {
     expect(result.current.month).toBe("2026-12");
   });
 
+  it.each([
+    ["another month", "/reconcile/2026/09", "2026-09"],
+    ["no month", "/reconcile", "2026-12"],
+  ])("follows Back to a path with %s", (_name, pathname, expected) => {
+    nav.pathname = "/reconcile/2026/10";
+    const { rerender, result } = renderHook(useReconcileMonth);
+    nav.pathname = pathname;
+    rerender();
+    expect(result.current.month).toBe(expected);
+  });
+
   it("adds a chosen month to the browser's history", () => {
     const pushState = vi.spyOn(window.history, "pushState");
     const { result } = renderHook(useReconcileMonth);
