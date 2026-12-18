@@ -4,7 +4,7 @@ export {
 } from "@/components/profile/copy";
 export type { DataBackupCardProps } from "@/components/profile/DataBackupCard";
 export { DataBackupCard } from "@/components/profile/DataBackupCard";
-export { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
+export { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 export type { ProfileSettingsViewProps } from "@/components/profile/ProfileSettingsView";
 export { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 export type { RestoreConfirmDialogProps } from "@/components/profile/RestoreConfirmDialog";
