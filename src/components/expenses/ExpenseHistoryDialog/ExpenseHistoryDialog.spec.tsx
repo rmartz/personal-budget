@@ -117,12 +117,16 @@ describe("ExpenseHistoryDialogView — states", () => {
     expect(screen.getByText(COPY.empty)).toBeDefined();
   });
 
-  it("says why an expense that isn't set aside has no history", () => {
+  it("says why an expense charged to a card has no history", () => {
     renderView({
-      expense: { ...electric, type: ReconciliationExpenseType.NotSetAside },
+      expense: {
+        ...electric,
+        cardId: "rewards",
+        type: ReconciliationExpenseType.NotSetAside,
+      },
       history: { months: [october] },
     });
-    expect(screen.getByText(COPY.notRecorded)).toBeDefined();
+    expect(screen.getByText(COPY.chargedToCard)).toBeDefined();
   });
 
   it("closes from the Close button", () => {

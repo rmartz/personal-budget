@@ -11,10 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatIsoMonthLong } from "@/lib/dates";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ExpenseHistory } from "@/lib/reconciliation/expense-history";
 
@@ -62,9 +59,7 @@ export function ExpenseHistoryDialogView({
 
           {history && !hasAmounts && (
             <p className={MESSAGE}>
-              {expense?.type === ReconciliationExpenseType.NotSetAside
-                ? COPY.notRecorded
-                : COPY.empty}
+              {expense?.cardId === undefined ? COPY.empty : COPY.chargedToCard}
             </p>
           )}
 

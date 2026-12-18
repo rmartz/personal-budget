@@ -68,9 +68,11 @@ Good to know:
   the user to reopen last month; the month before last is reseeded closed.
 - **Expenses have a year of history.** On `/expenses`, **History** on Electric Bill
   shows varying amounts, two marked "est.", the months recorded under its old name
-  (Electric), and two months with no reconciliation ("—"). The months before the
-  last three have only their bills entered, so `/reconcile` shows them closed with
-  no result.
+  (Electric), and two months with no reconciliation ("—"). Months older
+  than the month before last have only their bills entered, so `/reconcile` shows
+  them closed with no result. A new expense shows the empty history. To see the load
+  error, make the page's `window.fetch` reject URLs containing `/history`, open a
+  history and wait about 10 seconds for the retries.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.

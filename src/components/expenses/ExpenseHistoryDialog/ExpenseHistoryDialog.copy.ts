@@ -1,6 +1,8 @@
 export const EXPENSE_HISTORY_DIALOG_COPY = {
   average: "Average",
   averageWithoutEstimates: "Average without estimates",
+  chargedToCard:
+    "This expense is charged to a card, so Reconcile doesn't record its amount.",
   closeButton: "Close",
   empty: "Nothing recorded on Reconcile in the past 12 months.",
   estimatedHint:
@@ -10,8 +12,6 @@ export const EXPENSE_HISTORY_DIALOG_COPY = {
   loading: "Loading history…",
   noAmount: "—",
   noAmountLabel: "No amount recorded",
-  notRecorded:
-    "Reconcile doesn't ask for this expense's amount, so it has no history.",
   recordedAs: (name: string) => `as ${name}`,
   title: (name: string) => `${name} History`,
 } as const;
