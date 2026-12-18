@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
-import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
 afterEach(cleanup);

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent } from "storybook/test";
 
 import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
-import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog/RestoreConfirmDialog.copy";
 
 const EXPORT_FILENAME = "personal-budget-export-2026-12-16-1432.json";
 

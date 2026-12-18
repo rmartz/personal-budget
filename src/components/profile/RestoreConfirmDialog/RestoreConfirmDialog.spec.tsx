@@ -11,7 +11,7 @@ import {
   RestoreConfirmDialog,
   type RestoreConfirmDialogProps,
 } from "@/components/profile/RestoreConfirmDialog";
-import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog/RestoreConfirmDialog.copy";
 
 afterEach(cleanup);
 

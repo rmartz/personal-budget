@@ -8,8 +8,8 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
-import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
-import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog.copy";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
+import { RESTORE_CONFIRM_COPY } from "@/components/profile/RestoreConfirmDialog/RestoreConfirmDialog.copy";
 import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 afterEach(cleanup);

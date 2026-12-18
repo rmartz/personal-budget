@@ -3,7 +3,7 @@
 import { type ChangeEvent, useRef, useState } from "react";
 
 import { RestoreConfirmDialog } from "@/components/profile/RestoreConfirmDialog";
-import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection.copy";
+import { RESTORE_DATA_COPY } from "@/components/profile/RestoreDataSection/RestoreDataSection.copy";
 import { Button } from "@/components/ui/button";
 import {
   isExportableAfterRestore,

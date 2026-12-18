@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard.copy";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 import { RestoreDataSection } from "@/components/profile/RestoreDataSection";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
