@@ -93,7 +93,7 @@ export function GoalProgressBar({
         {isOwed ? (
           <InfoTooltip
             label={GOAL_OWED_COPY.hint}
-            className="text-right text-muted-foreground"
+            className="ml-auto text-right text-muted-foreground"
           >
             <span>
               {parts.unfunded > 0

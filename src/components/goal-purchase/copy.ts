@@ -93,7 +93,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
 
 export const GOAL_PURCHASE_WARNING_COPY = {
   message: (cash: string) =>
-    `Not enough cash for this purchase: this ledger has ${cash}. The rest draws on its investments, if it has any, and whatever they can't cover leaves it overspent until a deposit repays it.`,
+    `Not enough cash for this purchase: this ledger has ${cash}. The rest draws on its investments, if it has any, and whatever they can't cover takes the ledger below zero until deposits bring it back.`,
 } as const;
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {
