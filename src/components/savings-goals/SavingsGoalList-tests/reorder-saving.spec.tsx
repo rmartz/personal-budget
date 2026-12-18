@@ -196,7 +196,7 @@ describe("SavingsGoalListView — reorder while a swap is saving (#864)", () => 
     expect(item.getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("still says so when the swap fails", async () => {
+  it("shows the reorder-failed toast when the swap fails", async () => {
     const swap = makePendingSwap();
     renderTwoGoals(swap.onReorder);
     await moveSecondUp();
