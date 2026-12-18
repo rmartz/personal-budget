@@ -42,9 +42,9 @@ describe("ReconcilePage — month in the URL", () => {
       );
       await Promise.resolve();
     });
-    expect([openMonth(), window.location.search]).toEqual([
+    expect([openMonth(), window.location.pathname]).toEqual([
       "2026-02",
-      "?month=2026-02",
+      "/reconcile/2026/02",
     ]);
   });
 });

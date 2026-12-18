@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { vi } from "vitest";
 
-import { ReconcilePageContent } from "@/app/(app)/reconcile/ReconcilePageContent";
+import ReconcilePage from "@/app/(app)/reconcile/[[...month]]/page";
 import { reconcileHref } from "@/components/reconcile/reconcile-href";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
@@ -20,23 +20,19 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
-// Stands in for the Next.js router, which follows `history.replaceState`.
+// Stands in for the Next.js router, which follows `history.pushState`.
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => {
-    const search = useSyncExternalStore(
-      onReplaceState,
-      () => window.location.search,
-    );
-    return useMemo(() => new URLSearchParams(search), [search]);
-  },
+  usePathname: () =>
+    useSyncExternalStore(onPushState, () => window.location.pathname),
+  useRouter: () => ({ replace: vi.fn() }),
 }));
 
-function onReplaceState(notify: () => void) {
-  const replaceState = window.history.replaceState.bind(window.history);
+function onPushState(notify: () => void) {
+  const pushState = window.history.pushState.bind(window.history);
   const spy = vi
-    .spyOn(window.history, "replaceState")
+    .spyOn(window.history, "pushState")
     .mockImplementation((...args) => {
-      replaceState(...args);
+      pushState(...args);
       notify();
     });
   return () => {
@@ -96,7 +92,7 @@ export function renderPage(month?: string) {
   // A new element each time, so React renders the page again.
   const page = () => (
     <QueryClientProvider client={queryClient}>
-      <ReconcilePageContent />
+      <ReconcilePage />
     </QueryClientProvider>
   );
   const { rerender } = render(page());

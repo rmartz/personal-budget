@@ -20,8 +20,9 @@ import {
   updateReconciliationExpense,
 } from "@/services/reconciliation-expenses";
 
-/** The Reconcile page, open on the month in its URL. */
-export function ReconcilePageContent() {
+// One route serves /reconcile and /reconcile/YYYY/MM, so stepping through months
+// keeps the page, and any edits still saving, in place.
+export default function ReconcilePage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);

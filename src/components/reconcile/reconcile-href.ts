@@ -1,7 +1,16 @@
-/** The Reconcile page's search parameter that opens it on a `YYYY-MM` month. */
-export const RECONCILE_MONTH_PARAM = "month";
+import { isIsoMonth } from "@/lib/dates";
 
-/** The Reconcile page, open on `month` (`YYYY-MM`). */
+/** The Reconcile page, which opens the current month. */
+export const RECONCILE_PATH = "/reconcile";
+
+/** The Reconcile page open on a `YYYY-MM` month: `/reconcile/YYYY/MM`. */
 export function reconcileHref(month: string): string {
-  return `/reconcile?${new URLSearchParams({ [RECONCILE_MONTH_PARAM]: month }).toString()}`;
+  return `${RECONCILE_PATH}/${month.replace("-", "/")}`;
+}
+
+/** The `YYYY-MM` month `reconcileHref` put in `pathname`, if it is a real one. */
+export function reconcileMonthInPath(pathname: string): string | undefined {
+  const [, year, month] = /^\/reconcile\/(\d+)\/(\d+)$/.exec(pathname) ?? [];
+  const isoMonth = `${year ?? ""}-${month ?? ""}`;
+  return isIsoMonth(isoMonth) ? isoMonth : undefined;
 }
