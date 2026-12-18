@@ -126,6 +126,7 @@ export function GoalPurchaseView({
           ancestors={[
             { href: "/goals", label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent },
           ]}
+          current={goal.name}
         />
         <h1 className="text-2xl font-semibold tracking-tight">
           {GOAL_PURCHASE_VIEW_COPY.headerPrefix} · {goal.name}

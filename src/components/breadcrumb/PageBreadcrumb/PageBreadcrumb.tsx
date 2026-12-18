@@ -12,7 +12,7 @@ export interface BreadcrumbAncestor {
 export interface PageBreadcrumbProps {
   /** The pages above this one, topmost first. The arrow goes to the last. */
   ancestors: readonly BreadcrumbAncestor[];
-  /** This page's own crumb. Leave it out while its name loads, or when the heading is enough. */
+  /** This page's own crumb. Leave it out while its name loads. */
   current?: string;
 }
 

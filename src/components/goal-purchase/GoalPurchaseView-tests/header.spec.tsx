@@ -40,6 +40,34 @@ describe("GoalPurchaseView — header", () => {
     expect(link.getAttribute("href")).toBe("/goals");
   });
 
+  it("ends the breadcrumb with the goal's name", () => {
+    render(
+      <GoalPurchaseView
+        goal={makeGoal({ name: "New Laptop" })}
+        ledgerCashBalance={10000}
+        ledgerName="Tech Fund"
+        ledgers={[]}
+        purchaseEntries={{}}
+        monthlyAllocation={500}
+        referenceDate={referenceDate}
+        siblingGoals={[]}
+        onClose={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
+        onKindChange={vi.fn()}
+        onReopen={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    const nav = screen.getByRole("navigation", {
+      name: PAGE_BREADCRUMB_COPY.navLabel,
+    });
+    expect(nav.textContent).toBe(
+      `${GOAL_PURCHASE_VIEW_COPY.breadcrumbParent} / New Laptop`,
+    );
+  });
+
   describe("renders the goal name in the header", () => {
     it("shows the goal name alongside the header prefix", () => {
       render(
