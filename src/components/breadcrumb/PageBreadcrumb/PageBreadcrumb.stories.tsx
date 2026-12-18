@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb/PageBreadcrumb";
 
 const meta = {
+  title: "Shared/PageBreadcrumb",
   component: PageBreadcrumb,
   args: {
     ancestors: [{ href: "/ledgers", label: "Ledgers" }],

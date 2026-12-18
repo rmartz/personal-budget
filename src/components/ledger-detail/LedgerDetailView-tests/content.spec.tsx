@@ -27,8 +27,22 @@ describe("LedgerDetailView — content", () => {
           LEDGER_DETAIL_COPY.breadcrumbParent,
         ),
       });
-      expect(link).toBeDefined();
       expect(link.getAttribute("href")).toBe("/ledgers");
+    });
+
+    it("ends with the ledger's name", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger({ name: "Everyday Spending" })}
+        />,
+      );
+      const nav = screen.getByRole("navigation", {
+        name: PAGE_BREADCRUMB_COPY.navLabel,
+      });
+      expect(nav.textContent).toBe(
+        `${LEDGER_DETAIL_COPY.breadcrumbParent} / Everyday Spending`,
+      );
     });
   });
 
