@@ -4,7 +4,10 @@ import {
   type InvestmentAccount,
   type Posture,
 } from "@/lib/firebase/schema/investments";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import { firebaseToUserSettings } from "@/lib/firebase/schema/user-settings";
 
 /**
@@ -25,18 +28,18 @@ export async function listInvestmentAccounts(
     return [];
   }
   return parseCollection(
-    snapshot.val() as Record<string, unknown>,
+    storedCollection("investmentAccounts", snapshot.val()),
     firebaseToInvestmentAccount,
   );
 }
 
 /** The user's reconciliation posture; Balanced when unset or unknown. */
 export async function getReconciliationPosture(uid: string): Promise<Posture> {
-  const snapshot = await userRef(uid)
-    .child("settings/reconciliationPosture")
-    .get();
-  const stored: unknown = snapshot.val();
+  const snapshot = await userRef(uid).child("settings").get();
+  const settings = snapshot.exists()
+    ? storedCollection("settings", snapshot.val())
+    : {};
   return firebaseToUserSettings({
-    reconciliationPosture: typeof stored === "string" ? stored : undefined,
+    reconciliationPosture: settings["reconciliationPosture"],
   }).reconciliationPosture;
 }
