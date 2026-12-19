@@ -117,9 +117,10 @@ export function CreateAnnuityPVFields({
         </label>
         <input
           id={durationInputId}
-          type="number"
-          min="1"
-          step="1"
+          // A number input reports unfinished text ("6e") as blank, which here
+          // means no end date.
+          type="text"
+          inputMode="numeric"
           value={durationMonths}
           onChange={(e) => {
             onDurationMonthsChange(e.target.value);
@@ -149,6 +150,11 @@ export function CreateAnnuityPVFields({
             {currencyFormatter.format(monthlyPreview)}
             {CREATE_ANNUITY_DIALOG_COPY.perMonthSuffix}
           </p>
+          {durationMonths.trim() === "" && (
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {CREATE_ANNUITY_DIALOG_COPY.noEndDatePreview}
+            </p>
+          )}
         </div>
       )}
     </>

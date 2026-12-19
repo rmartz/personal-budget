@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
-import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialogView";
+import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityDialogView";
 import { AnnuityMode } from "@/components/annuities/types";
 import { calculateMonthlyPayment } from "@/lib/annuity-math";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
@@ -54,18 +54,21 @@ export function CreateAnnuityDialog({
   // Compute live preview for PV mode
   const pvNum = parseFloat(presentValue);
   const rateNum = parseFloat(annualRate);
-  const durNum = parseInt(durationMonths, 10);
+  // Blank means no end date.
+  const durationText = durationMonths.trim();
+  const durNum = durationText === "" ? undefined : Number(durationText);
+  const isDurationValid =
+    durNum === undefined ||
+    (/^\d+$/.test(durationText) && Number.isSafeInteger(durNum) && durNum > 0);
   const monthlyPreview =
     mode === AnnuityMode.PV &&
     presentValue.trim() !== "" &&
     annualRate.trim() !== "" &&
-    durationMonths.trim() !== "" &&
     !isNaN(pvNum) &&
     pvNum > 0 &&
     !isNaN(rateNum) &&
     rateNum > 0 &&
-    !isNaN(durNum) &&
-    durNum > 0
+    isDurationValid
       ? calculateMonthlyPayment({
           presentValue: pvNum,
           annualRatePercent: rateNum,
@@ -141,19 +144,18 @@ export function CreateAnnuityDialog({
         resolvedAnnualRate = rate;
       }
 
-      const dur = parseInt(durationMonths, 10);
-      if (isNaN(dur) || dur <= 0 || !Number.isInteger(dur)) {
+      if (!isDurationValid) {
         setDurationMonthsError(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError);
         valid = false;
       } else {
         setDurationMonthsError(undefined);
-        resolvedDuration = dur;
+        resolvedDuration = durNum;
       }
 
       if (valid) {
         resolvedMonthlyAmount = calculateMonthlyPayment({
           annualRatePercent: rate,
-          durationMonths: dur,
+          durationMonths: durNum,
           presentValue: pv,
         });
       }
@@ -197,7 +199,10 @@ export function CreateAnnuityDialog({
       annualRate={annualRate}
       onAnnualRateChange={setAnnualRate}
       durationMonths={durationMonths}
-      onDurationMonthsChange={setDurationMonths}
+      onDurationMonthsChange={(value) => {
+        setDurationMonths(value);
+        setDurationMonthsError(undefined);
+      }}
       monthlyPreview={monthlyPreview}
       nameError={nameError}
       monthlyAmountError={monthlyAmountError}

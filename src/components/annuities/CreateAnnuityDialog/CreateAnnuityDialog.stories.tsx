@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialogView";
+import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityDialogView";
 import { AnnuityMode } from "@/components/annuities/types";
 
 const meta: Meta<typeof CreateAnnuityDialogView> = {
@@ -68,6 +68,16 @@ export const LoanModeWithPreview: Story = {
     annualRate: "5",
     durationMonths: "12",
     monthlyPreview: 856.07,
+  },
+};
+
+export const LoanModeNoEndDate: Story = {
+  args: {
+    mode: AnnuityMode.PV,
+    name: "Endowment",
+    presentValue: "120000",
+    annualRate: "6",
+    monthlyPreview: 600,
   },
 };
 
