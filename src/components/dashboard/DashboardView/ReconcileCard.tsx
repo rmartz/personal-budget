@@ -19,7 +19,7 @@ export interface ReconcileCardProps {
   /** There is at least one cash account to enter a balance for. */
   hasCashAccounts: boolean;
   isOutOfDate?: boolean;
-  /** Last month closed, or should have, but can't be read. */
+  /** Last month's record, or the snapshot it closed with, can't be read. */
   isLastUnavailable?: boolean;
   /** Last month as it closed; undefined until it has. */
   lastClosed?: Pick<ClosedMonth, "outcome">;
@@ -38,7 +38,7 @@ function currentFigure(
   const missing = findMissingInput({ hasCashAccounts, holdingsNeeded });
   if (result !== undefined) {
     return result.cashGap > 0
-      ? COPY.cashGap(currencyFormatter.format(-result.cashGap))
+      ? COPY.cashGap(currencyFormatter.format(result.cashGap))
       : COPY.unallocatedCash(currencyFormatter.format(result.unallocatedCash));
   }
   return missing === "balances"
@@ -56,6 +56,13 @@ function lastResultLine(
 ): string {
   const monthName = formatReconciliationMonth(month);
   if (result === undefined) return COPY.closedWithoutResult(monthName);
+  // A gap comes first, as in this month's figure.
+  if (result.cashGap > 0) {
+    return COPY.lastResult.cashGap(
+      monthName,
+      currencyFormatter.format(result.cashGap),
+    );
+  }
   const trade = toCents(result.recommendedInvestment);
   const amount = currencyFormatter.format(Math.abs(trade));
   return trade > 0

@@ -3,6 +3,7 @@
 import { accountTypeCounts } from "@/components/accounts/account-type-counts";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
@@ -31,6 +32,7 @@ export function AccountsView({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+      <PageBreadcrumb current={ACCOUNTS_PAGE_COPY.title} />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">
           {ACCOUNTS_PAGE_COPY.title}

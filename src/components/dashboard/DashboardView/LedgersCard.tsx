@@ -13,12 +13,17 @@ import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger } from "@/lib/types";
 
 export interface LedgersCardProps {
+  isOutOfDate?: boolean;
   ledgers: Ledger[];
   status: DashboardCardStatus;
 }
 
 /** The ledgers' total, and any ledger that is overspent. */
-export function LedgersCard({ ledgers, status }: LedgersCardProps) {
+export function LedgersCard({
+  isOutOfDate = false,
+  ledgers,
+  status,
+}: LedgersCardProps) {
   const overspent = ledgers.filter((l) => isOverspent(l.cashBalance));
   const isEmpty = ledgers.length === 0;
 
@@ -32,6 +37,7 @@ export function LedgersCard({ ledgers, status }: LedgersCardProps) {
           : currencyFormatter.format(totalLedgerBalance(ledgers))
       }
       href="/ledgers"
+      isOutOfDate={isOutOfDate}
       status={status}
       title={APP_SHELL_COPY.linkLedgers}
     >

@@ -26,7 +26,7 @@ export function useMonthStanding(uid: string) {
     () => storedEntries(stored.data ?? undefined),
     [stored.data],
   );
-  const { accounts, cardsRefreshFailed, error, isLoading, outcome } =
+  const { accounts, error, isLoading, outcome, refreshFailed } =
     useReconciliation(uid, month, entries);
 
   return {
@@ -38,6 +38,6 @@ export function useMonthStanding(uid: string) {
     lastClosed: last.data?.closed,
     lastMonth,
     outcome,
-    refreshFailed: cardsRefreshFailed,
+    refreshFailed,
   };
 }
