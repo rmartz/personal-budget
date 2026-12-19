@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
+import {
+  EDIT_SAVINGS_GOAL_DIALOG_COPY,
+  GOAL_LEDGER_FIELD_COPY,
+} from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 const meta: Meta<typeof EditSavingsGoalDialog> = {
   component: EditSavingsGoalDialog,
@@ -115,5 +119,33 @@ export const WithLedgerChoice: Story = {
       { id: "ledger-2", name: "Travel" },
     ],
     showTriggerLabel: true,
+  },
+};
+
+/** A move refused because the goal's ledger has a record that can't be read. */
+export const MoveRefused: Story = {
+  args: {
+    ...WithLedgerChoice.args,
+    onSave: () => Promise.reject(new UnreadableLedgerError("ledger-1")),
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      page.getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+      }),
+    );
+    await userEvent.selectOptions(
+      await page.findByLabelText(GOAL_LEDGER_FIELD_COPY.label),
+      "ledger-2",
+    );
+    await userEvent.click(
+      page.getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.saveButton,
+      }),
+    );
+    await expect(await page.findByRole("alert")).toHaveTextContent(
+      EDIT_SAVINGS_GOAL_DIALOG_COPY.unreadableLedgerError,
+    );
   },
 };
