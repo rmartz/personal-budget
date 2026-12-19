@@ -38,7 +38,7 @@ function currentFigure(
   const missing = findMissingInput({ hasCashAccounts, holdingsNeeded });
   if (result !== undefined) {
     return result.cashGap > 0
-      ? COPY.cashGap(currencyFormatter.format(-result.cashGap))
+      ? COPY.cashGap(currencyFormatter.format(result.cashGap))
       : COPY.unallocatedCash(currencyFormatter.format(result.unallocatedCash));
   }
   return missing === "balances"

@@ -3,7 +3,7 @@ export const DASHBOARD_VIEW_COPY = {
   annuitiesMonthly: (total: string) => `${total} / month`,
   balancesToEnter: (count: number) =>
     `${String(count)} ${count === 1 ? "balance" : "balances"} to enter`,
-  cashGap: (amount: string) => `${amount} gap`,
+  cashGap: (amount: string) => `${amount} cash gap`,
   closedWithoutResult: (month: string) => `${month} closed without a result`,
   expenseCount: (count: number) => `${String(count)} recurring`,
   lastResult: {

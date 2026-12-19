@@ -167,7 +167,7 @@ export function ReconcileResultsView({
               </tr>
             ))}
             {hasGap && (
-              <tr className="border-t font-medium text-destructive">
+              <tr className="border-t font-medium">
                 <td className="py-1">{COPY.gap}</td>
                 <td />
                 <td className="py-1 text-right tabular-nums">
