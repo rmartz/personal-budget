@@ -115,6 +115,19 @@ describe("useMonthStanding", () => {
     expect(result.current.isLoading).toBe(true);
   });
 
+  it("surfaces an error working the month out", () => {
+    const error = new Error("offline");
+    mocks.status.mockReturnValue({ error });
+    const { result } = renderHook(() => useMonthStanding("uid-1"));
+    expect(result.current.error).toBe(error);
+  });
+
+  it("is loading while the month is being worked out", () => {
+    mocks.status.mockReturnValue({ isLoading: true });
+    const { result } = renderHook(() => useMonthStanding("uid-1"));
+    expect(result.current.isLoading).toBe(true);
+  });
+
   it("says when the figures may be out of date", () => {
     mocks.status.mockReturnValue({ refreshFailed: true });
     const { result } = renderHook(() => useMonthStanding("uid-1"));
