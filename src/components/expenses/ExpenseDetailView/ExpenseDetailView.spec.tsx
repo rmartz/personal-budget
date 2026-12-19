@@ -67,7 +67,9 @@ describe("ExpenseDetailView — an expense", () => {
     expect(
       screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
         .textContent,
-    ).toBe(`${COPY.breadcrumbParent} / Gym`);
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${COPY.breadcrumbParent} / Gym`,
+    );
   });
 
   it("shows the history", () => {

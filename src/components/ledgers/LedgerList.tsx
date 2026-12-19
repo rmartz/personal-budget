@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGERS_PAGE_COPY } from "@/components/ledgers/copy";
 import { LedgerListItem } from "@/components/ledgers/LedgerListItem";
 import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
@@ -41,6 +42,7 @@ export function LedgerList({
 
   return (
     <div className="flex flex-col gap-4">
+      <PageBreadcrumb current={LEDGERS_PAGE_COPY.title} />
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
