@@ -234,6 +234,22 @@ describe("DashboardView reconcile", () => {
     ).toBeDefined();
   });
 
+  it("gives a cash gap last month closed with before any trade", () => {
+    renderReconcile({
+      lastClosed: makeClosedMonth({
+        outcome: makeOutcome({
+          result: makeReconciliationResult({
+            cashGap: 310,
+            recommendedInvestment: -75,
+          }),
+        }),
+      }),
+    });
+    expect(
+      screen.getByText(COPY.lastResult.cashGap("October 2026", "$310.00")),
+    ).toBeDefined();
+  });
+
   it("says when last month can't be read", () => {
     renderReconcile({ isLastUnavailable: true, lastClosed: undefined });
     expect(

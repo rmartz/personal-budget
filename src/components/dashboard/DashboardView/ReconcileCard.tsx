@@ -56,6 +56,13 @@ function lastResultLine(
 ): string {
   const monthName = formatReconciliationMonth(month);
   if (result === undefined) return COPY.closedWithoutResult(monthName);
+  // A gap comes first, as in this month's figure.
+  if (result.cashGap > 0) {
+    return COPY.lastResult.cashGap(
+      monthName,
+      currencyFormatter.format(result.cashGap),
+    );
+  }
   const trade = toCents(result.recommendedInvestment);
   const amount = currencyFormatter.format(Math.abs(trade));
   return trade > 0

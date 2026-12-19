@@ -41,7 +41,7 @@ export function LedgerList({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <PageBreadcrumb current={LEDGERS_PAGE_COPY.title} />
       {/* Header */}
       <div className="flex items-start justify-between">

@@ -7,6 +7,8 @@ export const DASHBOARD_VIEW_COPY = {
   closedWithoutResult: (month: string) => `${month} closed without a result`,
   expenseCount: (count: number) => `${String(count)} recurring`,
   lastResult: {
+    cashGap: (month: string, amount: string) =>
+      `${month} closed with a ${amount} cash gap`,
     none: (month: string) => `${month} closed with nothing to buy or sell`,
     toInvest: (month: string, amount: string) =>
       `${month} closed with ${amount} to invest`,
