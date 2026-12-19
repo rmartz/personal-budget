@@ -18,6 +18,8 @@ import { toCents } from "@/lib/reconciliation/to-cents";
 export interface ReconcileCardProps {
   /** There is at least one cash account to enter a balance for. */
   hasCashAccounts: boolean;
+  /** A holding couldn't be read, so `outcome` has no result. */
+  hasUnreadableHolding?: boolean;
   isOutOfDate?: boolean;
   /** Last month's record, or the snapshot it closed with, can't be read. */
   isLastUnavailable?: boolean;
@@ -33,6 +35,7 @@ export interface ReconcileCardProps {
 function currentFigure(
   outcome: ReconciliationOutcome,
   hasCashAccounts: boolean,
+  hasUnreadableHolding: boolean,
 ): string {
   const { completeness, holdingsNeeded, result } = outcome;
   const missing = findMissingInput({ hasCashAccounts, holdingsNeeded });
@@ -41,6 +44,8 @@ function currentFigure(
       ? COPY.cashGap(currencyFormatter.format(result.cashGap))
       : COPY.unallocatedCash(currencyFormatter.format(result.unallocatedCash));
   }
+  // Entering balances or adding a holding wouldn't bring the result back.
+  if (hasUnreadableHolding) return COPY.unreadableHolding;
   return missing === "balances"
     ? COPY.balancesToEnter(
         completeness.missingAccountIds.length +
@@ -75,6 +80,7 @@ function lastResultLine(
 /** Where this month's reconciliation stands, and how last month closed. */
 export function ReconcileCard({
   hasCashAccounts,
+  hasUnreadableHolding = false,
   isLastUnavailable = false,
   isOutOfDate = false,
   lastClosed,
@@ -96,7 +102,7 @@ export function ReconcileCard({
           ? RECONCILE_RESULTS_VIEW_COPY.estimatedBills(estimatedBills)
           : undefined
       }
-      figure={currentFigure(outcome, hasCashAccounts)}
+      figure={currentFigure(outcome, hasCashAccounts, hasUnreadableHolding)}
       href="/reconcile"
       isOutOfDate={isOutOfDate}
       status={status}

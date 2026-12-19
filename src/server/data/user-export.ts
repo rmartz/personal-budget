@@ -23,6 +23,7 @@ export async function exportUserData(
   now: Date,
 ): Promise<{ exported: DataExport; text: string }> {
   const snapshot = await getAdminDatabase().ref(userRootPath(uid)).get();
+  // eslint-disable-next-line local/no-unreported-read -- an export copies the data as stored, unreadable records included
   const data = (snapshot.val() ?? {}) as StoredUserData;
   const exported: DataExport = {
     format: DATA_EXPORT_FORMAT,
