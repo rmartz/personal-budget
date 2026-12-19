@@ -30,7 +30,6 @@ const PRIMARY_LINKS: NavLink[] = [
   { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
   { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
   { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
-  { href: "/profile", label: APP_SHELL_COPY.linkProfile },
 ];
 
 const MOBILE_TABS: NavLink[] = [
@@ -44,11 +43,32 @@ const OVERFLOW_LINKS: NavLink[] = [
   { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
   { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
   { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
-  { href: "/profile", label: APP_SHELL_COPY.linkProfile },
 ];
 
 function isActiveRoute(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+interface ProfileLinkProps {
+  initials?: string;
+  pathname: string;
+}
+
+function ProfileLink({ initials, pathname }: ProfileLinkProps) {
+  const active = isActiveRoute(pathname, "/profile");
+  return (
+    <Link
+      href="/profile"
+      aria-current={active ? "page" : undefined}
+      aria-label={APP_SHELL_COPY.linkProfile}
+      className={cn(
+        "grid size-8 place-items-center rounded-full bg-muted text-xs font-medium transition-colors hover:bg-foreground/15",
+        active && "font-semibold ring-2 ring-foreground",
+      )}
+    >
+      {initials ?? APP_SHELL_COPY.avatarFallback}
+    </Link>
+  );
 }
 
 export interface AppShellNavViewProps {
@@ -63,7 +83,6 @@ export function AppShellNavView({
   pathname,
 }: AppShellNavViewProps) {
   const [overflowOpen, setOverflowOpen] = useState(false);
-  const displayInitials = avatarInitials ?? APP_SHELL_COPY.avatarFallback;
   const moreActive = OVERFLOW_LINKS.some((link) =>
     isActiveRoute(pathname, link.href),
   );
@@ -73,7 +92,7 @@ export function AppShellNavView({
       <header className="hidden border-b bg-card md:flex">
         <nav className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
           <Link
-            href="/reconcile"
+            href="/dashboard"
             className="text-base font-bold tracking-tight"
           >
             {APP_SHELL_COPY.brand}
@@ -97,13 +116,7 @@ export function AppShellNavView({
               );
             })}
           </ul>
-          <button
-            type="button"
-            aria-label={APP_SHELL_COPY.userMenuLabel}
-            className="grid size-8 place-items-center rounded-full bg-muted text-xs font-medium"
-          >
-            {displayInitials}
-          </button>
+          <ProfileLink initials={avatarInitials} pathname={pathname} />
         </nav>
       </header>
 
@@ -118,16 +131,10 @@ export function AppShellNavView({
         >
           <Menu aria-hidden="true" className="size-5" />
         </button>
-        <span className="text-base font-bold tracking-tight">
+        <Link href="/dashboard" className="text-base font-bold tracking-tight">
           {APP_SHELL_COPY.brand}
-        </span>
-        <button
-          type="button"
-          aria-label={APP_SHELL_COPY.userMenuLabel}
-          className="grid size-8 place-items-center rounded-full bg-muted text-xs font-medium"
-        >
-          {displayInitials}
-        </button>
+        </Link>
+        <ProfileLink initials={avatarInitials} pathname={pathname} />
       </header>
 
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
