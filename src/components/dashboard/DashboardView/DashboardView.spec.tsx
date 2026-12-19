@@ -301,12 +301,10 @@ describe("DashboardView investments", () => {
       },
     });
     expect(
-      [60, 40].map(
-        (percent) =>
-          screen.getByText(TARGET_ALLOCATION_COPY.targetLabel(percent))
-            .textContent,
+      [60, 40].map((percent) =>
+        screen.queryByText(TARGET_ALLOCATION_COPY.targetLabel(percent)),
       ),
-    ).toHaveLength(2);
+    ).not.toContain(null);
   });
 
   it("recommends nothing without ledgers", () => {

@@ -19,7 +19,7 @@ export interface ReconcileCardProps {
   /** There is at least one cash account to enter a balance for. */
   hasCashAccounts: boolean;
   isOutOfDate?: boolean;
-  /** Last month closed, or should have, but can't be read. */
+  /** Last month's record, or the snapshot it closed with, can't be read. */
   isLastUnavailable?: boolean;
   /** Last month as it closed; undefined until it has. */
   lastClosed?: Pick<ClosedMonth, "outcome">;

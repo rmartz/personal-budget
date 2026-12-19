@@ -55,8 +55,9 @@ export default function DashboardPage() {
         status: cardStatus(investments.isLoading, investments.loadFailed),
       }}
       ledgers={{
-        ledgers: ledgers.ledgers,
         // A failed refetch keeps the last list, as on the Ledgers page.
+        isOutOfDate: ledgers.error !== null,
+        ledgers: ledgers.ledgers,
         status: cardStatus(
           ledgers.isLoading,
           ledgers.error !== null && ledgers.ledgers.length === 0,
