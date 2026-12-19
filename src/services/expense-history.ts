@@ -1,4 +1,5 @@
 import type { ExpenseHistory } from "@/lib/reconciliation/expense-history";
+import { fetchApi } from "@/services/api-fetch";
 
 /**
  * What an expense cost in each of the 12 months ending with `lastMonth`
@@ -9,7 +10,7 @@ export async function getExpenseHistory(
   expenseId: string,
   lastMonth: string,
 ): Promise<ExpenseHistory> {
-  const response = await fetch(
+  const response = await fetchApi(
     `/api/reconciliation-expenses/${encodeURIComponent(expenseId)}/history?month=${encodeURIComponent(lastMonth)}`,
   );
   if (!response.ok) {
