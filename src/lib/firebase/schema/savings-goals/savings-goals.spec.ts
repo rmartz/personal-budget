@@ -245,3 +245,35 @@ describe("budgetLedgerSavingsGoalToFirebase closing", () => {
     expect("closedAt" in result).toBe(false);
   });
 });
+
+describe("savings goal converters for budgets", () => {
+  const budget = {
+    name: "Groceries",
+    targetAmount: 300,
+    priority: 1,
+    kind: "multi" as const,
+    refills: true as const,
+    closedPeriods: [],
+    purchases: [],
+  };
+
+  it("stores refills on a budget", () => {
+    expect(budgetLedgerSavingsGoalToFirebase(budget).refills).toBe(true);
+  });
+
+  it("reads refills back from a stored budget", () => {
+    const stored = budgetLedgerSavingsGoalToFirebase(budget);
+    const result = firebaseToBudgetLedgerSavingsGoal("b1", "ledger-1", stored);
+    expect(result.refills).toBe(true);
+  });
+
+  it("reads a goal stored without refills as no budget", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Laptop",
+      targetAmount: 1500,
+      priority: 1,
+      kind: "multi",
+    });
+    expect("refills" in result).toBe(false);
+  });
+});
