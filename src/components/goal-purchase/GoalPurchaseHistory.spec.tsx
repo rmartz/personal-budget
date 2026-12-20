@@ -7,7 +7,7 @@ import {
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseHistory } from "@/components/goal-purchase/GoalPurchaseHistory";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions";
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import type { GoalProgress } from "@/lib/goal-progress";
 
 afterEach(cleanup);

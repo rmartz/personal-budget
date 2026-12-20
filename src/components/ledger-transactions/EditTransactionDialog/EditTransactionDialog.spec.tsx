@@ -10,8 +10,8 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
-import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialogView";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
+import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 
 afterEach(cleanup);
 

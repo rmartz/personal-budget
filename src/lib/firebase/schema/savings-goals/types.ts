@@ -110,3 +110,18 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    */
   owedAmount: number;
 }
+
+/** A budget (#759): a record that refills (`isBudget`). */
+export type BudgetOnly<T extends Pick<BudgetLedgerSavingsGoal, "refills">> =
+  T & { refills: true };
+
+/** A goal proper, never a budget (`isGoalNotBudget`). */
+export type GoalOnly<T extends Pick<BudgetLedgerSavingsGoal, "refills">> = T & {
+  refills?: never;
+};
+
+/** A goal with its funding, never a budget: what goal lists show. */
+export type FundedGoal = GoalOnly<FundedSavingsGoal>;
+
+/** A budget with its funding. */
+export type FundedBudget = BudgetOnly<FundedSavingsGoal>;

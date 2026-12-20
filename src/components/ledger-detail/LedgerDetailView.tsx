@@ -13,8 +13,10 @@ import { EditLedgerDialog } from "@/components/ledgers";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import {
-  type FundedSavingsGoal,
+  type FundedBudget,
+  type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
@@ -22,18 +24,24 @@ import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
+import type { BudgetInput } from "@/services/budgets";
 
 export interface LedgerDetailViewProps {
   ledger: Ledger | undefined;
   transactions: BudgetLedgerTransaction[];
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
-  savingsGoals: FundedSavingsGoal[];
+  savingsGoals: FundedGoal[];
+  /** Every budget of the ledger: the open ones are listed, and all name their spending. */
+  budgets: FundedBudget[];
+  /** The ledger's budgets, deleted ones too, which their spending names. */
+  budgetIds?: ReadonlySet<string>;
   ledgerState: LoadState;
   transactionsState: LoadState;
   goalsState: LoadState;
   onSaveLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
   onAddExpense: () => void;
   onAddDeposit: () => void;
+  onAddBudget: () => void;
   onAddGoal: () => void;
   onDeleteTransaction: (
     id: string,
@@ -46,24 +54,29 @@ export interface LedgerDetailViewProps {
     data: { name: string; targetAmount: number },
   ) => Promise<void>;
   onReorderGoal: (goalId: string, swapWithId: string) => Promise<void>;
+  onEditBudget: (id: string, data: BudgetInput) => Promise<void>;
 }
 
 export function LedgerDetailView({
   ledger,
   transactions,
   savingsGoals,
+  budgets,
+  budgetIds,
   ledgerState,
   transactionsState,
   goalsState,
   onSaveLedger,
   onAddExpense,
   onAddDeposit,
+  onAddBudget,
   onAddGoal,
   onDeleteTransaction,
   onEditTransaction,
   onDeleteGoal,
   onEditGoal,
   onReorderGoal,
+  onEditBudget,
 }: LedgerDetailViewProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   // A dialog returns focus to whatever had it when it opened. Saving a next step
@@ -73,10 +86,14 @@ export function LedgerDetailView({
   };
 
   const openGoals = savingsGoals.filter(isGoalOpen);
+  const openBudgets = budgets.filter(isGoalOpen);
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
   const states = [ledgerState, transactionsState, goalsState];
   const hasError = states.includes("error");
-  const isEmpty = transactions.length === 0 && openGoals.length === 0;
+  const isEmpty =
+    transactions.length === 0 &&
+    openGoals.length === 0 &&
+    openBudgets.length === 0;
   // A ledger with a split keeps its usual layout even when it is empty.
   const showNextSteps =
     ledger !== undefined &&
@@ -91,7 +108,8 @@ export function LedgerDetailView({
   // rather than say there is nothing in it.
   const showTransactions =
     transactionsState !== "error" || transactions.length > 0;
-  const showGoals = goalsState !== "error" || openGoals.length > 0;
+  const showGoals =
+    goalsState !== "error" || openGoals.length + openBudgets.length > 0;
 
   const capPart =
     ledger?.cashCap !== undefined
@@ -200,6 +218,12 @@ export function LedgerDetailView({
             hideList={!showGoals}
             isLoading={goalsState === "loading" || mayShowNextSteps}
             openGoals={openGoals}
+            budgets={{
+              items: openBudgets,
+              spent: budgetSpentAmounts(transactions),
+              onEdit: onEditBudget,
+            }}
+            onAddBudget={onAddBudget}
             onAddGoal={onAddGoal}
             onDeleteGoal={onDeleteGoal}
             onEditGoal={onEditGoal}
@@ -211,10 +235,14 @@ export function LedgerDetailView({
               goalNames={
                 goalsState === "ready"
                   ? Object.fromEntries(
-                      savingsGoals.map((goal) => [goal.id, goal.name]),
+                      [...savingsGoals, ...budgets].map((goal) => [
+                        goal.id,
+                        goal.name,
+                      ]),
                     )
                   : undefined
               }
+              budgetIds={budgetIds}
               closedGoalKinds={Object.fromEntries(
                 savingsGoals
                   .filter((goal) => !isGoalOpen(goal))

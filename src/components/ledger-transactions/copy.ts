@@ -23,6 +23,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteConfirmTitle: "Delete transaction?",
   deleteDeletedGoalPurchaseDescription:
     "This expense was a purchase for a goal that has since been deleted. This action cannot be undone.",
+  budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
+  deletedBudgetLabel: "Budget spending · budget deleted",
   deletedGoalLabel: "Goal purchase · goal deleted",
   deleteGoalButton: "Delete goal",
   deleteGoalPurchaseDescription: (goalName: string) =>

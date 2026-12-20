@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Target } from "lucide-react";
+import { ArrowLeftRight, Target, Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
@@ -10,6 +10,8 @@ export interface LedgerTransactionGoalLink {
   /** Absent when the goal isn't among the ledger's goals. */
   goalName?: string;
   isGoalDeleted: boolean;
+  /** The goal is a budget: its spending, with no goal page to open. */
+  isBudget?: boolean;
 }
 
 interface LedgerTransactionGoalNoteProps {
@@ -31,7 +33,15 @@ export function LedgerTransactionGoalNote({
           {LEDGER_TRANSACTION_LIST_COPY.goalTransferLabel}
         </span>
       )}
-      {goalLink !== undefined &&
+      {goalLink?.isBudget === true ? (
+        <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+          <Wallet aria-hidden="true" className="size-3 shrink-0" />
+          {goalLink.goalName !== undefined
+            ? LEDGER_TRANSACTION_LIST_COPY.budgetLinkLabel(goalLink.goalName)
+            : LEDGER_TRANSACTION_LIST_COPY.deletedBudgetLabel}
+        </span>
+      ) : (
+        goalLink !== undefined &&
         (goalLink.goalName !== undefined ? (
           <Link
             href={`/goals/${goalLink.goalId}/purchase`}
@@ -47,7 +57,8 @@ export function LedgerTransactionGoalNote({
               ? LEDGER_TRANSACTION_LIST_COPY.deletedGoalLabel
               : LEDGER_TRANSACTION_LIST_COPY.goalPurchaseLabel}
           </span>
-        ))}
+        ))
+      )}
     </>
   );
 }

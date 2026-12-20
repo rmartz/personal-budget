@@ -1,0 +1,162 @@
+"use client";
+
+import { Pencil, Wallet } from "lucide-react";
+
+import { BudgetDialog } from "@/components/budgets/BudgetDialog";
+import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
+import { InfoTooltip } from "@/components/info-tooltip";
+import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
+import {
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogRoot,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Bar } from "@/components/ui/bar";
+import { Button } from "@/components/ui/button";
+import { computeBudgetFigures } from "@/lib/budgets/budget-figures";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import { currencyFormatter } from "@/lib/formatters";
+import type { BudgetInput } from "@/services/budgets";
+
+const CELL = "px-3 py-3 @xl:px-4";
+
+export interface BudgetListItemViewProps {
+  budget: FundedBudget;
+  /** Everything spent from it: the ledger expenses naming it. */
+  spentAmount: number;
+  prevId: string | undefined;
+  nextId: string | undefined;
+  deleteDialogOpen: boolean;
+  editDialogOpen: boolean;
+  onDeleteDialogOpenChange: (open: boolean) => void;
+  onEditDialogOpenChange: (open: boolean) => void;
+  onDeleteConfirm: () => void;
+  onEdit: (id: string, data: BudgetInput) => Promise<void>;
+  onReorder: (id: string, swapWithId: string) => void;
+  /** A swap is still saving: the move items are disabled (#864). */
+  reorderDisabled?: boolean;
+}
+
+/**
+ * A budget's row in a ledger's list of budgets and goals (#759): what it has
+ * left, never a warning. It shares the goal rows' columns and ⋯ menu, since
+ * the two share one priority order.
+ */
+export function BudgetListItemView({
+  budget,
+  spentAmount,
+  prevId,
+  nextId,
+  deleteDialogOpen,
+  editDialogOpen,
+  onDeleteDialogOpenChange,
+  onEditDialogOpenChange,
+  onDeleteConfirm,
+  onEdit,
+  onReorder,
+  reorderDisabled = false,
+}: BudgetListItemViewProps) {
+  const figures = computeBudgetFigures(budget, spentAmount);
+  const left = currencyFormatter.format(figures.leftAmount);
+  const amount = currencyFormatter.format(budget.targetAmount);
+  const spentAhead = figures.spentAheadAmount > 0;
+
+  return (
+    <tr className="group border-b last:border-b-0 hover:bg-muted/30">
+      <td
+        className={`hidden ${CELL} text-center font-mono text-sm text-muted-foreground @xl:table-cell`}
+      >
+        {budget.priority}
+      </td>
+      <td className={`${CELL} font-medium`}>
+        <span className="inline-flex items-center gap-2">
+          <Wallet
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+          <span className="sr-only">{`${COPY.budgetLabel}: `}</span>
+          {budget.name}
+        </span>
+      </td>
+      <td className={`${CELL} text-right font-mono text-sm`}>{left}</td>
+      <td className={CELL}>
+        <div className="flex flex-col items-start gap-1" data-budget-left>
+          <Bar
+            value={figures.leftPercent}
+            aria-valuetext={COPY.leftValueText(left, amount)}
+            className="min-w-12 max-w-24"
+          />
+          {spentAhead ? (
+            <InfoTooltip
+              label={COPY.spentAheadHint(
+                currencyFormatter.format(figures.spentAheadAmount),
+              )}
+              className="font-mono text-xs text-muted-foreground"
+            >
+              <span>{COPY.spentAheadLabel}</span>
+            </InfoTooltip>
+          ) : (
+            <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+              {COPY.leftLabel(figures.leftPercent)}
+            </span>
+          )}
+        </div>
+      </td>
+      <td className={`${CELL} text-right font-mono text-sm`}>{amount}</td>
+      <td className="sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]">
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`${COPY.editButton} ${budget.name}`}
+            onClick={() => {
+              onEditDialogOpenChange(true);
+            }}
+          >
+            <Pencil className="size-4" />
+          </Button>
+          <BudgetDialog
+            open={editDialogOpen}
+            onOpenChange={onEditDialogOpenChange}
+            budget={{ name: budget.name, targetAmount: budget.targetAmount }}
+            onSubmit={(data) => onEdit(budget.id, data)}
+          />
+          <SavingsGoalActionsMenu
+            goal={budget}
+            prevGoalId={prevId}
+            nextGoalId={nextId}
+            onDeleteMenuClick={() => {
+              onDeleteDialogOpenChange(true);
+            }}
+            onReorder={onReorder}
+            reorderDisabled={reorderDisabled}
+          />
+          <AlertDialogRoot
+            open={deleteDialogOpen}
+            onOpenChange={onDeleteDialogOpenChange}
+          >
+            <AlertDialogPortal>
+              <AlertDialogBackdrop />
+              <AlertDialogPopup>
+                <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {COPY.deleteConfirmDescription}
+                </AlertDialogDescription>
+                <div className="mt-6 flex justify-end gap-3">
+                  <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>
+                  <Button variant="destructive" onClick={onDeleteConfirm}>
+                    {COPY.deleteConfirmButton}
+                  </Button>
+                </div>
+              </AlertDialogPopup>
+            </AlertDialogPortal>
+          </AlertDialogRoot>
+        </div>
+      </td>
+    </tr>
+  );
+}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,6 +32,8 @@ export interface EditTransactionDialogViewProps {
   descriptionError: string | undefined;
   submitError: string | undefined;
   onSubmit: () => void;
+  /** The "From Budget" field, for an expense that can be spent from one. */
+  budgetField?: ReactNode;
 }
 
 export function EditTransactionDialogView({
@@ -51,6 +53,7 @@ export function EditTransactionDialogView({
   descriptionError,
   submitError,
   onSubmit,
+  budgetField,
 }: EditTransactionDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -176,6 +179,7 @@ export function EditTransactionDialogView({
                 placeholder={EDIT_TRANSACTION_DIALOG_COPY.notesPlaceholder}
               />
             </div>
+            {budgetField}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}

@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 function makeGoal(
   id: string,
   name: string,
   priority: number,
   fundedAmount: number,
-): FundedSavingsGoal {
+): FundedGoal {
   return {
     id,
     ledgerId: "rainy-day",
@@ -36,6 +36,7 @@ const meta: Meta<typeof LedgerGoalsSummary> = {
   title: "Ledgers/LedgerGoalsSummary",
   args: {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onAddBudget: () => {},
     onAddGoal: () => {},
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteGoal: () => {},

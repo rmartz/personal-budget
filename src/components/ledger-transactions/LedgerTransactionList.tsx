@@ -30,6 +30,8 @@ export interface LedgerTransactionListViewProps {
    * until the goals have loaded: a goal missing from it is taken as deleted.
    */
   goalNames?: Partial<Record<string, string>>;
+  /** The ledger's budgets, deleted ones too: their spending is marked as such. */
+  budgetIds?: ReadonlySet<string>;
   /**
    * The kind of each closed goal, keyed by goal id: deleting one's purchase
    * asks what becomes of the goal.
@@ -60,6 +62,7 @@ export const LEDGER_HISTORY_MONTHS_PER_PAGE = 3;
 
 export function LedgerTransactionListView({
   goalNames,
+  budgetIds,
   closedGoalKinds,
   cashCapChanges = [],
   ledgerName,
@@ -86,6 +89,7 @@ export function LedgerTransactionListView({
             goalName: goalNames?.[tx.goalId],
             isGoalDeleted:
               goalNames !== undefined && goalNames[tx.goalId] === undefined,
+            isBudget: budgetIds?.has(tx.goalId) ?? false,
           },
   }));
   const months = groupByMonthNewestFirst(

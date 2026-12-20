@@ -8,16 +8,21 @@ import {
   update,
 } from "firebase/database";
 
-import { calendarDaySchema } from "@/lib/calendar-day";
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
+  BudgetLedgerTransactionType,
   firebaseToBudgetLedgerTransaction,
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
+import {
+  assertCanSpendFromBudget,
+  getStoredBudget,
+} from "@/services/budget-spending";
 
 function db() {
   return getDatabase(getClientApp());
@@ -65,20 +70,58 @@ export async function createTransaction(
   return { id: newRef.key, ledgerId, ...transaction };
 }
 
+/** An expense as the user enters it, perhaps spent from a budget. */
+export type NewExpense = Omit<NewBudgetLedgerTransaction, "goalId" | "type"> & {
+  /** The budget it was spent from, if any. */
+  budgetId?: string;
+};
+
+/**
+ * Saves an expense, naming the budget it was spent from in `goalId`. Refused
+ * when the budget can't take spending on its day (`assertCanSpendFromBudget`).
+ */
+export async function createExpense(
+  uid: string,
+  ledgerId: string,
+  { budgetId, ...data }: NewExpense,
+): Promise<BudgetLedgerTransaction> {
+  if (budgetId !== undefined) {
+    await assertCanSpendFromBudget(uid, ledgerId, budgetId, data.date, {
+      newlyAssigned: true,
+    });
+  }
+  return createTransaction(uid, ledgerId, {
+    ...data,
+    type: BudgetLedgerTransactionType.Expense,
+    ...(budgetId !== undefined ? { goalId: budgetId } : {}),
+  });
+}
+
+/** The fields an edit saves. */
+export type TransactionEdit = Pick<
+  BudgetLedgerTransaction,
+  "date" | "amount" | "description" | "notes"
+> & {
+  /**
+   * The budget an expense was spent from: an id to assign it, `null` to take
+   * it off its budget, absent to leave it as it is. Only for an expense that
+   * is no goal's purchase and no transfer.
+   */
+  budgetId?: string | null;
+};
+
 /**
  * Saves the edited fields. A transaction moved to another day also gets an
  * order key after the rest of that day; one that keeps its day keeps its key.
  * Throws when the transaction no longer exists, rather than writing a partial
- * record.
+ * record. Spending from a budget must stay on or after the budget's first day
+ * (`assertCanSpendFromBudget`).
  */
 export async function updateTransaction(
   uid: string,
   ledgerId: string,
   id: string,
-  data: Pick<
-    BudgetLedgerTransaction,
-    "date" | "amount" | "description" | "notes"
-  >,
+  data: TransactionEdit,
 ): Promise<void> {
   const date = calendarDaySchema.parse(data.date);
   const existing = await getTransactions(uid, ledgerId);
@@ -86,6 +129,7 @@ export async function updateTransaction(
   if (!current) {
     throw new Error(`Transaction ${id} not found`);
   }
+  await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await update(transactionRef(uid, ledgerId, id), {
     date,
     amount: data.amount,
@@ -97,6 +141,42 @@ export async function updateTransaction(
     ...(data.notes !== undefined
       ? { notes: data.notes.trim() === "" ? null : data.notes.trim() }
       : {}),
+    ...(data.budgetId !== undefined ? { goalId: data.budgetId } : {}),
+  });
+}
+
+/**
+ * Throws unless the edit keeps the expense's budget spending valid: a new
+ * budget only on an expense that is no goal purchase and no transfer, and
+ * any budget it names able to take spending on `date`.
+ */
+async function checkBudgetSpending(
+  uid: string,
+  ledgerId: string,
+  current: BudgetLedgerTransaction,
+  date: CalendarDay,
+  budgetId: string | null | undefined,
+): Promise<void> {
+  const currentBudget =
+    current.goalId === undefined
+      ? undefined
+      : await getStoredBudget(uid, ledgerId, current.goalId);
+  if (budgetId !== undefined) {
+    const assignable =
+      current.type === BudgetLedgerTransactionType.Expense &&
+      current.transferId === undefined &&
+      (current.goalId === undefined || currentBudget !== undefined);
+    if (!assignable) {
+      throw new Error(`Transaction ${current.id} can't be spent from a budget`);
+    }
+  }
+  const nextBudgetId =
+    budgetId === undefined ? currentBudget?.id : (budgetId ?? undefined);
+  if (nextBudgetId === undefined) return;
+  const newlyAssigned = nextBudgetId !== currentBudget?.id;
+  if (!newlyAssigned && date === current.date) return;
+  await assertCanSpendFromBudget(uid, ledgerId, nextBudgetId, date, {
+    newlyAssigned,
   });
 }
 

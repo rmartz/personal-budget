@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
-import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialogView";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
+import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
+import {
+  BudgetField,
+  type BudgetOption,
+  isBudgetChoiceValid,
+} from "@/components/ledger-transactions/BudgetField";
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -13,6 +18,11 @@ export type EditTransactionInput = Pick<
 > & {
   /** The expense's notes; blank removes them. */
   notes: string;
+  /**
+   * The budget it was spent from, `null` for none; absent when the dialog
+   * offered no budget field.
+   */
+  budgetId?: string | null;
 };
 
 export interface EditTransactionDialogProps {
@@ -25,6 +35,13 @@ export interface EditTransactionDialogProps {
   initialAmount: number;
   initialDescription: string;
   initialNotes?: string;
+  /**
+   * The budgets the expense can be spent from. With any, the dialog offers
+   * them; leave it out for a deposit, a goal purchase or a transfer.
+   */
+  budgets?: BudgetOption[];
+  /** The budget it was spent from, if any. */
+  initialBudgetId?: string;
 }
 
 export function EditTransactionDialog({
@@ -36,11 +53,14 @@ export function EditTransactionDialog({
   initialAmount,
   initialDescription,
   initialNotes = "",
+  budgets = [],
+  initialBudgetId = "",
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
   const [description, setDescription] = useState(initialDescription);
   const [notes, setNotes] = useState(initialNotes);
+  const [budgetId, setBudgetId] = useState(initialBudgetId);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [descriptionError, setDescriptionError] = useState<string | undefined>(
@@ -53,6 +73,7 @@ export function EditTransactionDialog({
     setAmount(String(initialAmount));
     setDescription(initialDescription);
     setNotes(initialNotes);
+    setBudgetId(initialBudgetId);
     setDateError(undefined);
     setAmountError(undefined);
     setDescriptionError(undefined);
@@ -62,7 +83,7 @@ export function EditTransactionDialog({
   // Reset local state when the dialog is reused for a different transaction
   // (initial* props change while the component stays mounted). Adjusting
   // state during render avoids an extra effect-driven render pass.
-  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}`;
+  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}`;
   const [syncedInitialKey, setSyncedInitialKey] = useState(initialKey);
   if (initialKey !== syncedInitialKey) {
     setSyncedInitialKey(initialKey);
@@ -104,6 +125,12 @@ export function EditTransactionDialog({
       valid = false;
     }
 
+    // The budget field already says why.
+    const offersBudgets = budgets.length > 0;
+    if (offersBudgets && !isBudgetChoiceValid(budgets, budgetId, date)) {
+      valid = false;
+    }
+
     if (!valid) {
       return;
     }
@@ -114,6 +141,7 @@ export function EditTransactionDialog({
         amount: parsedAmount,
         description: description.trim(),
         notes: notes.trim(),
+        ...(offersBudgets ? { budgetId: budgetId === "" ? null : budgetId } : {}),
       });
       handleClose();
     } catch {
@@ -148,6 +176,16 @@ export function EditTransactionDialog({
       descriptionError={descriptionError}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
+      budgetField={
+        budgets.length > 0 && (
+          <BudgetField
+            budgets={budgets}
+            value={budgetId}
+            onChange={setBudgetId}
+            date={date}
+          />
+        )
+      }
     />
   );
 }

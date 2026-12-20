@@ -2,7 +2,12 @@
 
 import { useId, useState } from "react";
 
-import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog.copy";
+import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog/AddExpenseDialog.copy";
+import {
+  BudgetField,
+  type BudgetOption,
+  isBudgetChoiceValid,
+} from "@/components/ledger-transactions/BudgetField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,6 +21,8 @@ import { Label } from "@/components/ui/label";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 
 export interface AddExpenseInput {
+  /** The budget it was spent from, if any. */
+  budgetId?: string;
   date: CalendarDay;
   amount: number;
   description: string;
@@ -26,6 +33,8 @@ export interface AddExpenseDialogProps {
   onSubmit: (data: AddExpenseInput) => Promise<void>;
   onClose: () => void;
   isSubmitting: boolean;
+  /** The ledger's open budgets: with any, the expense can name one. */
+  budgets?: BudgetOption[];
 }
 
 export function AddExpenseDialog({
@@ -33,10 +42,12 @@ export function AddExpenseDialog({
   onSubmit,
   onClose,
   isSubmitting,
+  budgets = [],
 }: AddExpenseDialogProps) {
   const [date, setDate] = useState(todayCalendarDay);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [budgetId, setBudgetId] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [descriptionError, setDescriptionError] = useState<string | undefined>(
     undefined,
@@ -54,6 +65,7 @@ export function AddExpenseDialog({
     setDate(todayCalendarDay());
     setAmount("");
     setDescription("");
+    setBudgetId("");
     setAmountError(undefined);
     setDescriptionError(undefined);
     setSubmitError(undefined);
@@ -83,6 +95,11 @@ export function AddExpenseDialog({
       valid = false;
     }
 
+    // The budget field already says why.
+    if (!isBudgetChoiceValid(budgets, budgetId, date)) {
+      valid = false;
+    }
+
     if (!valid) {
       return;
     }
@@ -92,6 +109,7 @@ export function AddExpenseDialog({
         date,
         amount: parseFloat(amount),
         description: description.trim(),
+        ...(budgetId !== "" ? { budgetId } : {}),
       });
       handleClose();
     } catch {
@@ -187,6 +205,14 @@ export function AddExpenseDialog({
                 </p>
               )}
             </div>
+            {budgets.length > 0 && (
+              <BudgetField
+                budgets={budgets}
+                value={budgetId}
+                onChange={setBudgetId}
+                date={date}
+              />
+            )}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}

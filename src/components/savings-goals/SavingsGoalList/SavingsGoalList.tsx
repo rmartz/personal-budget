@@ -2,15 +2,36 @@
 
 import { useRef, useState } from "react";
 
+import { BudgetListItem } from "@/components/budgets/BudgetListItem";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import { Card } from "@/components/ui/card";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type FundedBudget,
+  type FundedGoal,
+  isBudget,
+} from "@/lib/firebase/schema/savings-goals";
+import type { BudgetInput } from "@/services/budgets";
+
+/** A ledger's budgets, listed among its goals in one priority order (#759). */
+export interface SavingsGoalListBudgets {
+  items: FundedBudget[];
+  /** What each has spent, keyed by its id (`budgetSpentAmounts`). */
+  spent: Record<string, number>;
+  onEdit: (id: string, data: BudgetInput) => Promise<void>;
+}
 
 export interface SavingsGoalListViewProps {
   /** The ledger's cash cap: targets above it show a warning. */
   cashCap?: number;
-  goals: FundedSavingsGoal[];
+  /** Never a budget: those come in `budgets`. */
+  goals: FundedGoal[];
+  /**
+   * The ledger's budgets, if they are listed too. They share the goals'
+   * priority order, so they are listed among them, and delete and move like
+   * them.
+   */
+  budgets?: SavingsGoalListBudgets;
   /**
    * Show only the first this many goals in priority order: a positive whole
    * number. The last one shown can still move down, swapping with the first
@@ -28,12 +49,15 @@ export interface SavingsGoalListViewProps {
 export function SavingsGoalListView({
   cashCap,
   goals,
+  budgets,
   limit,
   onDelete,
   onEdit,
   onReorder,
 }: SavingsGoalListViewProps) {
-  const sorted = [...goals].sort((a, b) => a.priority - b.priority);
+  const sorted = [...goals, ...(budgets?.items ?? [])].sort(
+    (a, b) => a.priority - b.priority,
+  );
   // One swap at a time (#864). While a swap saves, the rows still show the
   // old order, so a second move would undo it or swap with a stale
   // neighbour. Every goal's move items are disabled until it settles. The
@@ -105,7 +129,20 @@ export function SavingsGoalListView({
               const prevGoal = isFirst ? undefined : sorted[index - 1];
               const nextGoal = isLast ? undefined : sorted[index + 1];
 
-              return (
+              // A budget is only listed when `budgets` is given.
+              return budgets !== undefined && isBudget(goal) ? (
+                <BudgetListItem
+                  key={goal.id}
+                  budget={goal}
+                  spentAmount={budgets.spent[goal.id] ?? 0}
+                  prevId={prevGoal?.id}
+                  nextId={nextGoal?.id}
+                  onDelete={onDelete}
+                  onEdit={budgets.onEdit}
+                  onReorder={handleReorder}
+                  reorderDisabled={reorderSaving}
+                />
+              ) : (
                 <SavingsGoalListItem
                   key={goal.id}
                   cashCap={cashCap}

@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
 function makeSavingsGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+  overrides: Partial<FundedGoal> = {},
+): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "rainy-day",
@@ -38,13 +38,14 @@ function makeGoals(count: number) {
 }
 
 function renderSummary(
-  openGoals: FundedSavingsGoal[],
+  openGoals: FundedGoal[],
   state: { hideList?: boolean; isLoading?: boolean } = {},
 ) {
   render(
     <LedgerGoalsSummary
       {...state}
       openGoals={openGoals}
+      onAddBudget={vi.fn()}
       onAddGoal={vi.fn()}
       onDeleteGoal={vi.fn()}
       onEditGoal={vi.fn().mockResolvedValue(undefined)}

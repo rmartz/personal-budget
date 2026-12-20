@@ -1,7 +1,7 @@
 import type { LedgerDetailViewProps } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 /** Mock data shared by the LedgerDetailView story files. */
 export const mockLedger = {
@@ -36,7 +36,7 @@ export const mockTransactions: BudgetLedgerTransaction[] = [
   },
 ];
 
-const mockGoals: FundedSavingsGoal[] = [
+const mockGoals: FundedGoal[] = [
   {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -67,6 +67,7 @@ export const ledgerDetailStoryArgs: LedgerDetailViewProps = {
   ledger: mockLedger,
   transactions: mockTransactions,
   savingsGoals: mockGoals,
+  budgets: [],
   ledgerState: "ready",
   transactionsState: "ready",
   goalsState: "ready",
@@ -76,7 +77,10 @@ export const ledgerDetailStoryArgs: LedgerDetailViewProps = {
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   onAddDeposit: () => {},
   // eslint-disable-next-line @typescript-eslint/no-empty-function
+  onAddBudget: () => {},
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   onAddGoal: () => {},
+  onEditBudget: () => Promise.resolve(),
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   onDeleteTransaction: () => {},
   // eslint-disable-next-line @typescript-eslint/no-empty-function

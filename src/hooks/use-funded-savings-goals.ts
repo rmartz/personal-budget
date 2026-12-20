@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
+import { isBudget, splitBudgets } from "@/lib/firebase/schema/savings-goals";
 import { shownWithFunding } from "@/lib/funded-savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 
@@ -13,7 +14,8 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
  * which project goal ETAs, and the transactions themselves. Both sources are
  * kept live, so any deposit, expense or goal change re-derives every goal's
  * funding. Deleted goals take part in the replay but are left out of
- * `savingsGoals`.
+ * `savingsGoals` and `budgets`. Budgets share the replay and the priority
+ * order, and come apart from the goals (`splitBudgets`).
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);
@@ -23,13 +25,21 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
       computeLedgerGoalFunding(goals.savingsGoals, transactions.transactions),
     [goals.savingsGoals, transactions.transactions],
   );
-  const savingsGoals = useMemo(
-    () => shownWithFunding(goals.savingsGoals, funding),
+  // Deleted budgets too: their spending still names them.
+  const budgetIds = useMemo(
+    () =>
+      new Set(goals.savingsGoals.filter(isBudget).map((budget) => budget.id)),
+    [goals.savingsGoals],
+  );
+  const shown = useMemo(
+    () => splitBudgets(shownWithFunding(goals.savingsGoals, funding)),
     [goals.savingsGoals, funding],
   );
 
   return {
-    savingsGoals,
+    savingsGoals: shown.goals,
+    budgets: shown.budgets,
+    budgetIds,
     inflows: funding.inflows,
     transactions: transactions.transactions,
     isLoading: goals.isLoading || transactions.isLoading,
