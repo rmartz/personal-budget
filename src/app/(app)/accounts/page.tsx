@@ -54,6 +54,13 @@ export default function AccountsPage() {
       targetFloat: input.targetFloat,
       tier: input.type,
     });
+    // Refreshed here too, in case the live updates are down.
+    for (const queryKey of [
+      ["reconciliationAccounts", uid],
+      ["reconciliation", uid],
+    ]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
     // Investments loads its figures once, so drop them to load afresh.
     void queryClient.resetQueries({ queryKey: ["investments-summary"] });
   }

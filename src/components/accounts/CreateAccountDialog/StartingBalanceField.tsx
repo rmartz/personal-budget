@@ -1,3 +1,5 @@
+"use client";
+
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CurrencyInput } from "@/components/currency-input";
 import { Label } from "@/components/ui/label";

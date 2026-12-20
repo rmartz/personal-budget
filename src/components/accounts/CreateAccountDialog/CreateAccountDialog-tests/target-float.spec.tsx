@@ -8,7 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
-import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog/CreateAccountDialog";
+import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 

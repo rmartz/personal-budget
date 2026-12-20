@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
+vi.mock("@/server/data/close-months", () => ({ closeEndedMonths: vi.fn() }));
 vi.mock("@/server/data/reconciliation-accounts", () => ({
   createReconciliationAccount: vi.fn(),
 }));
@@ -14,6 +15,7 @@ vi.mock("@/server/data/reconciliation-lists", () => ({
 import { GET, POST } from "@/app/api/reconciliation-accounts/route";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
+import { closeEndedMonths } from "@/server/data/close-months";
 import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
 import { listReconciliationAccounts } from "@/server/data/reconciliation-lists";
 
@@ -134,6 +136,14 @@ describe("POST /api/reconciliation-accounts", () => {
       undefined,
       beforeNovemberEnds,
     );
+  });
+
+  it("closes the ended months before adding the account", async () => {
+    await post(account);
+    const [closed] = vi.mocked(closeEndedMonths).mock.invocationCallOrder;
+    const [created] = vi.mocked(createReconciliationAccount).mock
+      .invocationCallOrder;
+    expect(closed).toBeLessThan(created ?? 0);
   });
 
   it("returns 201 with the new account", async () => {

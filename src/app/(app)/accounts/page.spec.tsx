@@ -121,6 +121,18 @@ describe("AccountsPage — creating an account", () => {
     });
   });
 
+  it.each([
+    ["accounts", ["reconciliationAccounts", "uid-1"]],
+    ["month's balances", ["reconciliation", "uid-1", "2026-11"]],
+  ])("refreshes the loaded %s", async (_name, queryKey) => {
+    const queryClient = renderPage();
+    queryClient.setQueryData(queryKey, []);
+    createAccount("100");
+    await waitFor(() => {
+      expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
+    });
+  });
+
   it("drops the loaded investment figures, which use the balances", async () => {
     const queryClient = renderPage();
     const reset = vi.spyOn(queryClient, "resetQueries");

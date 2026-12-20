@@ -6,6 +6,8 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
+import { shownInputs } from "@/lib/reconciliation/input-fields";
 import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
 
 const push = vi.fn();
@@ -29,6 +31,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+/** The month's record as the database holds it after the update. */
+function storedMonth(month: string): Record<string, unknown> {
+  const paths = update.mock.calls[0]?.[0] as Record<string, unknown>;
+  const balancePath = `reconciliations/${month}/accountBalances/acct-new`;
+  return {
+    accountBalances: { "acct-new": paths[balancePath] },
+    updatedAt: paths[`reconciliations/${month}/updatedAt`],
+  };
+}
+
 describe("createReconciliationAccount", () => {
   it("stores the account and its balance for the month in one write", async () => {
     await createReconciliationAccount(
@@ -42,6 +54,20 @@ describe("createReconciliationAccount", () => {
       "reconciliations/2026-12/accountBalances/acct-new": 1250.5,
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
     });
+  });
+
+  it("stores a balance that /reconcile shows filled in", async () => {
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 1250.5, month: "2026-12" },
+      NOW,
+    );
+    const stored = storedMonth("2026-12");
+    expect(
+      shownInputs(firebaseToReconciliation("2026-12", stored), {})
+        .accountBalances,
+    ).toEqual({ "acct-new": 1250.5 });
   });
 
   it("stores a balance of 0", async () => {
