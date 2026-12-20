@@ -41,8 +41,8 @@ export interface BudgetLedgerTransaction {
   order: OrderKey;
   /**
    * The savings goal an expense was a purchase for, or a deposit is earmarked
-   * for or brought into the ledger with a moved goal. `goalLinkKind` says
-   * which; never read it from `goalId` alone.
+   * for or brought into the ledger with a moved goal. `goalLinkOf` says
+   * which: `goalId` alone does not.
    */
   goalId?: string;
   /** Longer detail kept with the expense, such as a receipt or booking reference. */

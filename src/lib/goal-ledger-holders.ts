@@ -1,7 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { isGoalTransferIn } from "@/lib/ledgers/goal-purchase";
 
 /**
  * The goal among `goals` that a transaction naming `goalId` on `date` belongs
@@ -45,11 +43,10 @@ export function goalArrivingWith(
   goals: BudgetLedgerSavingsGoal[],
   goalId: string,
   date: CalendarDay,
-  transferId: string | undefined,
+  transferId: string,
 ): string | undefined {
   const claimant = goals.find(
     (candidate) =>
-      transferId !== undefined &&
       candidate.arrivalTransferId === transferId &&
       (candidate.id === goalId || candidate.movedGoalId === goalId),
   );
@@ -78,40 +75,24 @@ function compareStays(
 
 /**
  * The goal among `goals` that a deposit earmarked for `goalId` funds. A goal
- * that moved in or out has a record here for each stay: the deposit goes to
- * the stay its date falls in, or else to the next one to start, so a deposit
- * from before its goal was created still funds it. After the last stay ended,
- * no goal here owns it.
- *
- * When a goal moves away and back on one day, two stays share that day. The
- * deposit goes to the latest one whose transfer in was recorded before it:
- * funding the goal had when it left already came back with that transfer.
+ * that moved in or out has a record here for each stay. The deposit goes to
+ * the stay that was current when it was recorded, whatever day it is dated,
+ * or to the first one if it was recorded before that. So a goal that moves
+ * away never leaves with funding and then claims it again on coming back,
+ * and what other goals got meanwhile stays theirs. Deposit ids and move ids
+ * are both push keys, so they compare in the order they were made.
  */
-export function goalEarmarkedOn(
+export function goalEarmarkedBy(
   goals: BudgetLedgerSavingsGoal[],
   goalId: string,
-  deposit: Pick<BudgetLedgerTransaction, "createdAt" | "date">,
-  transactions: BudgetLedgerTransaction[],
+  depositId: string,
 ): string | undefined {
   const stays = goals
     .filter((goal) => goal.id === goalId || goal.movedGoalId === goalId)
     .sort(compareStays);
-  const current = stays.filter(
-    (stay) =>
-      (stay.createdAt === undefined || stay.createdAt <= deposit.date) &&
-      (stay.deletedAt === undefined || deposit.date <= stay.deletedAt),
+  const current = stays.findLast(
+    ({ arrivalTransferId }) =>
+      arrivalTransferId === undefined || arrivalTransferId < depositId,
   );
-  const arrivedBefore = current.findLast((stay) => {
-    const arrival = transactions.find(
-      (tx) =>
-        isGoalTransferIn(tx) &&
-        tx.transferId === stay.arrivalTransferId &&
-        tx.goalId === goalId,
-    );
-    return arrival === undefined || arrival.createdAt <= deposit.createdAt;
-  });
-  const next = stays.find(
-    (stay) => stay.createdAt !== undefined && deposit.date < stay.createdAt,
-  );
-  return (arrivedBefore ?? current[0] ?? next)?.id;
+  return (current ?? stays[0])?.id;
 }

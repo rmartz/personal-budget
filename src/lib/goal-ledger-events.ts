@@ -3,14 +3,10 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   goalArrivingWith,
-  goalEarmarkedOn,
+  goalEarmarkedBy,
   goalHolding,
 } from "@/lib/goal-ledger-holders";
-import {
-  isGoalEarmark,
-  isGoalPurchase,
-  isGoalTransferIn,
-} from "@/lib/ledgers/goal-purchase";
+import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
@@ -75,32 +71,38 @@ export function ledgerEventDays(
   for (const ledgerDay of groupLedgerDays(transactions)) {
     const day = dayOf(ledgerDay.date);
     for (const tx of ledgerDay.transactions) {
-      if (tx.goalId === undefined) continue;
+      const link = goalLinkOf(tx);
+      if (link === undefined) continue;
       const cents = dollarsToWholeCents(tx.amount);
       // A purchase or transfer in that no goal here owns stays in the day's
       // net, as the plain expense or deposit it now is.
-      if (isGoalPurchase(tx)) {
-        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
-          fromCreation: false,
-          unclaimed: false,
-        });
-        if (goalId !== undefined) day.purchases.push({ goalId, cents });
-      }
-      if (isGoalTransferIn(tx)) {
-        const goalId = goalArrivingWith(
-          goals,
-          tx.goalId,
-          ledgerDay.date,
-          tx.transferId,
-        );
-        if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
-      }
-      if (isGoalEarmark(tx)) {
-        const goalId = goalEarmarkedOn(goals, tx.goalId, tx, transactions);
-        day.earmarks.push({
-          cents,
-          ...(goalId !== undefined ? { goalId } : {}),
-        });
+      switch (link.kind) {
+        case "purchase":
+        case "transferOut": {
+          const goalId = goalHolding(goals, link.goalId, ledgerDay.date, {
+            fromCreation: false,
+            unclaimed: false,
+          });
+          if (goalId !== undefined) day.purchases.push({ goalId, cents });
+          break;
+        }
+        case "transferIn": {
+          const goalId = goalArrivingWith(
+            goals,
+            link.goalId,
+            ledgerDay.date,
+            link.transferId,
+          );
+          if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
+          break;
+        }
+        case "earmark": {
+          const goalId = goalEarmarkedBy(goals, link.goalId, tx.id);
+          day.earmarks.push({
+            cents,
+            ...(goalId !== undefined ? { goalId } : {}),
+          });
+        }
       }
     }
     // The ledger's own daily net, with the goal purchases added back and the
