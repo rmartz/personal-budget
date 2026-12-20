@@ -10,8 +10,9 @@ export function accountBalancesQueryKey(uid: string) {
 }
 
 /**
- * Each account's latest stored balance. Loaded on request, not live: the
- * Accounts page refreshes it when it opens and after adding an account.
+ * Each account's latest stored balance. Loaded on request, not live: it is
+ * refreshed when the Accounts page opens, when its window regains focus, and
+ * after adding an account.
  */
 export function useAccountBalances(uid: string) {
   const { data, error } = useQuery({
