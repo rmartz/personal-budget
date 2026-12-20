@@ -231,6 +231,10 @@ describe("AccountsPage — balances", () => {
     });
     renderPage();
     expect(
+      screen.getAllByText(ACCOUNTS_PAGE_COPY.noBalance, { exact: false })
+        .length,
+    ).toBeGreaterThan(0);
+    expect(
       screen.queryAllByText(ACCOUNTS_PAGE_COPY.balanceUnavailable, {
         exact: false,
       }),

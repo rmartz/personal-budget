@@ -1,10 +1,12 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
+const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
+
 const TIER_LABELS = {
   [ReconciliationAccountTier.Investment]: "Investment",
-  [ReconciliationAccountTier.LongTerm]: "Long-term",
-  [ReconciliationAccountTier.Reserve]: "Savings",
-  [ReconciliationAccountTier.ShortTerm]: "Everyday",
+  [LongTerm]: "Long-term",
+  [Reserve]: "Savings",
+  [ShortTerm]: "Everyday",
 } as const;
 
 export const ACCOUNTS_PAGE_COPY = {
@@ -26,14 +28,14 @@ export const ACCOUNTS_PAGE_COPY = {
   deleteButton: "Delete",
   editAriaLabel: (name: string) => `Edit ${name}`,
   editButton: "Edit",
-  emptyStateBody:
-    "Organize your cash across three account types: Everyday (checking), Savings, and Long-term (money market). Investment holdings live on the Investments page. Add your first account to get started.",
+  emptyStateBody: `Organize your cash across three account types: ${TIER_LABELS[ShortTerm]} (checking), ${TIER_LABELS[Reserve]}, and ${TIER_LABELS[LongTerm]} (money market). Investment holdings live on the Investments page. Add your first account to get started.`,
   emptyStateHeading: "No accounts yet",
   headerAddButton: "+",
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
   loading: "Loading accounts…",
   noBalance: "No balance yet",
-  reserve: (amount: string) => `(${amount} reserve)`,
+  /** A no-break space keeps the bracket on one line. */
+  reserve: (amount: string) => `(${amount}\u00a0reserve)`,
   setupSectionHeading: "SETUP",
   tierLabels: TIER_LABELS,
   title: "Accounts",
@@ -54,9 +56,9 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   title: "New Account",
   typeLabel: "Account Type",
   typeOptions: {
-    "long-term": "Long-term (e.g. money market)",
-    reserve: "Savings (e.g. a savings account)",
-    "short-term": "Everyday (e.g. checking)",
+    "long-term": `${TIER_LABELS[LongTerm]} (e.g. money market)`,
+    reserve: `${TIER_LABELS[Reserve]} (e.g. a savings account)`,
+    "short-term": `${TIER_LABELS[ShortTerm]} (e.g. checking)`,
   },
   typePlaceholder: "Select a type…",
   typeRequiredError: "Account type is required.",

@@ -104,12 +104,12 @@ function changeType(tier: ReconciliationAccountTier) {
 }
 
 describe("EditAccountDialogView — type field", () => {
-  it("offers only the cash types for a cash account", () => {
+  it("offers only the cash types for a cash account, most liquid first", () => {
     render(<EditAccountDialogView {...baseProps} />);
     expect(Array.from(getTypeSelect().options, (o) => o.value)).toEqual([
-      ReconciliationAccountTier.LongTerm,
-      ReconciliationAccountTier.Reserve,
       ReconciliationAccountTier.ShortTerm,
+      ReconciliationAccountTier.Reserve,
+      ReconciliationAccountTier.LongTerm,
     ]);
   });
 

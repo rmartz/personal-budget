@@ -135,6 +135,24 @@ describe("CreateAccountDialogView", () => {
       ).map((o) => o.value);
       expect(options).not.toContain(ReconciliationAccountTier.Investment);
     });
+
+    it("lists the types from most to least liquid", () => {
+      renderView();
+      const options = Array.from(
+        screen
+          .getByLabelText<HTMLSelectElement>(
+            CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+          )
+          .querySelectorAll("option"),
+      )
+        .map((o) => o.value)
+        .filter((value) => value !== "");
+      expect(options).toEqual([
+        ReconciliationAccountTier.ShortTerm,
+        ReconciliationAccountTier.Reserve,
+        ReconciliationAccountTier.LongTerm,
+      ]);
+    });
   });
 
   describe("Submitting calls onSubmit", () => {

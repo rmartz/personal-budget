@@ -13,7 +13,7 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
-  /** Each account's latest balance; undefined while loading or on failure. */
+  /** Each account's latest balance; undefined while loading, "unavailable" on failure. */
   balances: AccountBalances;
   /** The user's current month, `YYYY-MM`. */
   currentMonth: string;

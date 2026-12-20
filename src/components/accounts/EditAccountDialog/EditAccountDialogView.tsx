@@ -1,5 +1,6 @@
 "use client";
 
+import { TIER_ORDER } from "@/components/accounts/account-type-counts";
 import {
   ACCOUNTS_PAGE_COPY,
   CREATE_ACCOUNT_DIALOG_COPY,
@@ -17,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
@@ -60,7 +61,7 @@ export function EditAccountDialogView({
   // An Investment account has no reserve.
   const showTargetFloat = CASH_TIERS.has(tier);
   // Investment is being retired, so only an account that has it can keep it.
-  const tierOptions = Object.values(ReconciliationAccountTier).filter(
+  const tierOptions = TIER_ORDER.filter(
     (option) => CASH_TIERS.has(option) || option === savedTier,
   );
 
