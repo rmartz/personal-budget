@@ -7,6 +7,7 @@ import {
 } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { formatIsoMonthLong } from "@/lib/dates";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -150,11 +151,28 @@ describe("AccountsView", () => {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
     expect(list.textContent).toContain(
-      ACCOUNTS_PAGE_COPY.accountDetail(
-        ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm],
-        `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.reserve(currencyFormatter.format(1000))}`,
-      ),
+      `${ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm]}${ACCOUNTS_PAGE_COPY.detailSeparator}${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.reserve(currencyFormatter.format(1000))}`,
     );
+  });
+
+  it("explains an older month's balance in a tooltip", () => {
+    renderView({
+      accounts: [makeAccount({ targetFloat: 1000 })],
+      balances: { "account-1": { amount: 4257, month: "2026-11" } },
+    });
+    expect(
+      screen.getByRole("button", {
+        name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong("2026-11"))}`,
+      }),
+    ).toBeDefined();
+  });
+
+  it("shows this month's balance without a tooltip", () => {
+    renderView({
+      accounts: [makeAccount({ targetFloat: 1000 })],
+      balances: { "account-1": { amount: 4257, month: "2026-12" } },
+    });
+    expect(screen.queryByRole("button", { name: /4,257/ })).toBeNull();
   });
 
   it("calls onEditAccount with the account of the clicked row", () => {

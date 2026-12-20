@@ -5,6 +5,7 @@ import {
   type AccountBalances,
   accountRowFigures,
 } from "@/components/accounts/AccountsView/account-row-figures";
+import { AccountDetail } from "@/components/accounts/AccountsView/AccountDetail";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
@@ -113,16 +114,14 @@ export function AccountsView({
                       <span className="font-medium break-words">
                         {account.name}
                       </span>
-                      <span className="text-xs text-muted-foreground">
-                        {ACCOUNTS_PAGE_COPY.accountDetail(
-                          ACCOUNTS_PAGE_COPY.tierLabels[account.tier],
-                          accountRowFigures({
-                            account,
-                            balances,
-                            currentMonth,
-                          }),
-                        )}
-                      </span>
+                      <AccountDetail
+                        figures={accountRowFigures({
+                          account,
+                          balances,
+                          currentMonth,
+                        })}
+                        tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
+                      />
                     </div>
                     <div className="flex shrink-0 gap-2">
                       <Button

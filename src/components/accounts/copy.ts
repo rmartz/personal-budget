@@ -10,9 +10,6 @@ const TIER_LABELS = {
 } as const;
 
 export const ACCOUNTS_PAGE_COPY = {
-  /** The row's line under the account's name, from its non-empty parts. */
-  accountDetail: (tierLabel: string, figures: string) =>
-    figures === "" ? tierLabel : `${tierLabel} · ${figures}`,
   accountsLabel: "Accounts",
   accountsSublabel: (
     typeCounts: { count: number; tier: ReconciliationAccountTier }[],
@@ -21,11 +18,12 @@ export const ACCOUNTS_PAGE_COPY = {
       .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
       .join(" · "),
   addAccountButton: "+ Add account",
-  balanceInMonth: (amount: string, month: string) => `${amount} in ${month}`,
   balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,
   deleteButton: "Delete",
+  /** Between the account's type and its figures, under its name. */
+  detailSeparator: " · ",
   editAriaLabel: (name: string) => `Edit ${name}`,
   editButton: "Edit",
   emptyStateBody: `Organize your cash across three account types: ${TIER_LABELS[ShortTerm]} (checking), ${TIER_LABELS[Reserve]}, and ${TIER_LABELS[LongTerm]} (money market). Investment holdings live on the Investments page. Add your first account to get started.`,
@@ -37,6 +35,9 @@ export const ACCOUNTS_PAGE_COPY = {
   /** A no-break space keeps the bracket on one line. */
   reserve: (amount: string) => `(${amount}\u00a0reserve)`,
   setupSectionHeading: "SETUP",
+  /** Why an older month's balance is shown, naming that month. */
+  staleBalanceNote: (month: string) =>
+    `This month's balance hasn't been recorded yet, so this is the balance from ${month}, the most recent month that has one.`,
   tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;

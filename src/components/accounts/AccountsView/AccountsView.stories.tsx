@@ -47,7 +47,8 @@ export const Populated: Story = {
         tier: ReconciliationAccountTier.Investment,
       },
     ],
-    // This month, an older month and none yet. Investment accounts take none.
+    // This month, an older month (faded, with a tooltip) and none yet.
+    // Investment accounts take none.
     balances: {
       "1": { amount: 4257, month: "2026-12" },
       "2": { amount: 18250.5, month: "2026-11" },
