@@ -1,8 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 
 afterEach(cleanup);
 
@@ -38,5 +44,22 @@ describe("TargetFloatField", () => {
         .getByLabelText(TARGET_FLOAT_FIELD_COPY.label)
         .getAttribute("aria-describedby"),
     ).toBe("float-hint float-error");
+  });
+
+  it("explains the float when its label is focused", () => {
+    render(
+      <TargetFloatField
+        error={undefined}
+        id="float"
+        onChange={() => undefined}
+        value=""
+      />,
+    );
+    act(() => {
+      screen.getByRole("button").focus();
+    });
+    expect(
+      document.querySelector('[data-slot="tooltip-content"]')?.textContent,
+    ).toBe(TARGET_FLOAT_FIELD_COPY.explanation);
   });
 });

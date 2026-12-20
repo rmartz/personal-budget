@@ -1,19 +1,16 @@
-import { getDatabase, push, ref, remove, set, update } from "firebase/database";
+import { getDatabase, ref, remove, update } from "firebase/database";
 
+import type { CreateAccountBody } from "@/lib/accounts/schema";
 import { getClientApp } from "@/lib/firebase/client";
-import {
-  type FirebaseReconciliationAccount,
-  type ReconciliationAccount,
-  reconciliationAccountToFirebase,
+import type {
+  FirebaseReconciliationAccount,
+  ReconciliationAccount,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { fetchApi } from "@/services/api-fetch";
 
 function db() {
   return getDatabase(getClientApp());
-}
-
-function reconciliationAccountsRef(uid: string) {
-  return ref(db(), `users/${uid}/reconciliationAccounts`);
 }
 
 function reconciliationAccountRef(uid: string, id: string) {
@@ -38,16 +35,27 @@ export async function getReconciliationAccounts(): Promise<
   return body.accounts;
 }
 
+/**
+ * Adds an account through the API, along with its starting balance if it has
+ * one. Throws `MonthClosedError`, adding nothing, if the balance's month has
+ * ended by the server's clock.
+ */
 export async function createReconciliationAccount(
-  uid: string,
-  data: Omit<ReconciliationAccount, "id">,
-): Promise<ReconciliationAccount> {
-  const newRef = push(reconciliationAccountsRef(uid));
-  if (!newRef.key) {
-    throw new Error("Failed to generate reconciliation account key");
+  input: CreateAccountBody,
+): Promise<void> {
+  const response = await fetchApi("/api/reconciliation-accounts", {
+    body: JSON.stringify(input),
+    headers: { "Content-Type": "application/json" },
+    method: "POST",
+  });
+  if (response.status === 409 && input.startingBalance !== undefined) {
+    throw new MonthClosedError(input.startingBalance.month);
   }
-  await set(newRef, reconciliationAccountToFirebase(data));
-  return { id: newRef.key, ...data };
+  if (!response.ok) {
+    throw new Error(
+      `Creating the reconciliation account failed: ${String(response.status)}`,
+    );
+  }
 }
 
 /** Updates the given fields. An undefined `targetFloat` removes the stored one. */

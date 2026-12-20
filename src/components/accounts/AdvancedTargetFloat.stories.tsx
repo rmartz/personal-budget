@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 
 const meta: Meta<typeof AdvancedTargetFloat> = {
   component: AdvancedTargetFloat,

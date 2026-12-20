@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const meta: Meta<typeof CreateAccountDialogView> = {
@@ -20,6 +21,8 @@ const meta: Meta<typeof CreateAccountDialogView> = {
     targetFloat: "",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onTargetFloatChange: () => {},
+    startingBalance: undefined,
+    onStartingBalanceChange: () => undefined,
     nameError: undefined,
     accountTypeError: undefined,
     targetFloatError: undefined,
@@ -41,6 +44,10 @@ export const ShortTermForm: Story = {
     accountType: ReconciliationAccountTier.ShortTerm,
     targetFloat: "2000",
   },
+};
+
+export const WithStartingBalance: Story = {
+  args: { ...ShortTermForm.args, startingBalance: 1250.5 },
 };
 
 export const ReserveForm: Story = {
@@ -79,6 +86,13 @@ export const SubmitError: Story = {
     accountType: ReconciliationAccountTier.ShortTerm,
     targetFloat: "2000",
     submitError: "Failed to add account. Please try again.",
+  },
+};
+
+export const MonthClosedError: Story = {
+  args: {
+    ...WithStartingBalance.args,
+    submitError: CREATE_ACCOUNT_DIALOG_COPY.monthClosedError,
   },
 };
 
