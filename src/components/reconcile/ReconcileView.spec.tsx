@@ -173,7 +173,7 @@ describe("ReconcileView", () => {
   it("passes on that there are no ledgers", () => {
     renderView({ hasNoLedgers: true, outcome: complete });
     expect(
-      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.noLedgers),
+      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.ledgersUnused),
     ).toBeDefined();
   });
 

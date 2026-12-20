@@ -61,7 +61,7 @@ export function ReconcileOutcomeView({
       {result !== undefined && hasNoLedgers && (
         <p className="text-sm">
           <Link href="/ledgers" className="text-primary hover:underline">
-            {COPY.noLedgers}
+            {COPY.ledgersUnused}
           </Link>
         </p>
       )}

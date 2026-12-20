@@ -32,7 +32,7 @@ export const TRADE_RULES = [
 ] as const;
 export type TradeRule = (typeof TRADE_RULES)[number];
 
-/** Only a trade with no ledgers has no ledger target. */
+/** Only a trade with no ledgers, or none used, has no ledger target. */
 export function ruleMatchesLedgers({
   ledgerTarget,
   rule,
