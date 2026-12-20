@@ -21,13 +21,14 @@ const meta: Meta<typeof InvestmentsView> = {
   ],
   args: {
     ...CompleteMonth.args,
-    // Wide enough that the per-ledger table is wider than a phone's card.
+    // Seven-figure balances, so the per-ledger table is wider than a phone's
+    // card in any fallback font; CI's is narrower than macOS's.
     ledgerFigures: [
       makeLedgerMonthFigures({
-        cashBalance: 12500,
-        investmentBalance: 148250,
+        cashBalance: 1250000,
+        investmentBalance: 4148250,
         ledgerName: "Long-term Savings",
-        monthlyInvestmentTarget: 2400,
+        monthlyInvestmentTarget: 1024000,
       }),
     ],
   },
