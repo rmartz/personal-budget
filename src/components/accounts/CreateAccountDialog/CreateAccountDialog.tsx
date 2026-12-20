@@ -3,21 +3,21 @@
 import { useState } from "react";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
-import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
+import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import {
   type ParsedTargetFloat,
   parseTargetFloat,
 } from "@/components/accounts/parse-target-float";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-export type { CreateAccountDialogViewProps } from "@/components/accounts/CreateAccountDialogView";
-export { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 export interface CreateAccountInput {
   name: string;
   type: ReconciliationAccountTier;
   /** Absent for a Long-term account without one. */
   targetFloat: number | undefined;
+  /** What the account holds now; absent when left blank. */
+  startingBalance: number | undefined;
 }
 
 export interface CreateAccountDialogProps {
@@ -36,6 +36,9 @@ export function CreateAccountDialog({
     ReconciliationAccountTier | undefined
   >(undefined);
   const [targetFloat, setTargetFloat] = useState("");
+  const [startingBalance, setStartingBalance] = useState<number | undefined>(
+    undefined,
+  );
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [accountTypeError, setAccountTypeError] = useState<string | undefined>(
     undefined,
@@ -52,6 +55,7 @@ export function CreateAccountDialog({
       setName("");
       setAccountType(undefined);
       setTargetFloat("");
+      setStartingBalance(undefined);
       setNameError(undefined);
       setAccountTypeError(undefined);
       setTargetFloatError(undefined);
@@ -108,10 +112,15 @@ export function CreateAccountDialog({
         name: validatedName,
         type: validatedType,
         targetFloat: parsedTargetFloat.value,
+        startingBalance,
       });
       handleOpenChange(false);
-    } catch {
-      setSubmitError(CREATE_ACCOUNT_DIALOG_COPY.submitError);
+    } catch (error) {
+      setSubmitError(
+        error instanceof MonthClosedError
+          ? CREATE_ACCOUNT_DIALOG_COPY.monthClosedError
+          : CREATE_ACCOUNT_DIALOG_COPY.submitError,
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -127,6 +136,8 @@ export function CreateAccountDialog({
       onAccountTypeChange={handleAccountTypeChange}
       targetFloat={targetFloat}
       onTargetFloatChange={handleTargetFloatChange}
+      startingBalance={startingBalance}
+      onStartingBalanceChange={setStartingBalance}
       nameError={nameError}
       accountTypeError={accountTypeError}
       targetFloatError={targetFloatError}
