@@ -1,3 +1,11 @@
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+
+const EVERYDAY =
+  ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm];
+const SAVINGS =
+  ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.Reserve];
+
 export const EXPENSES_VIEW_COPY = {
   addExpenseButton: "Add expense",
   breadcrumb: "Expenses",
@@ -9,8 +17,7 @@ export const EXPENSES_VIEW_COPY = {
     "No recurring expenses yet. Add your first expense to get started.",
   loadError: "Couldn't load your expenses. Refresh the page to try again.",
   loading: "Loading expenses…",
-  replacedTypeNote:
-    "Some expenses still count toward Savings or aren't set aside. If one stands in for a card's bill or unbilled charges, add the card on the Accounts page and delete the expense. If one is paid with a credit card, add the card, then edit the expense and choose it. Edit and save any others to count them toward Everyday.",
+  replacedTypeNote: `Some expenses still count toward ${SAVINGS} or aren't set aside. If one stands in for a card's bill or unbilled charges, add the card on the Accounts page and delete the expense. If one is paid with a credit card, add the card, then edit the expense and choose it. Edit and save any others to count them toward ${EVERYDAY}.`,
   tagline:
     "Predictable costs such as rent or a membership. Credit cards go on the Accounts page instead: if an expense stands in for a card's bill, add the card there and delete the expense.",
   title: "Recurring expenses",

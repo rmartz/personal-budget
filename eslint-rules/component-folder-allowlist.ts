@@ -6,8 +6,6 @@
  */
 export const componentFolderAllowlist: readonly string[] = [
   "src/components/accounts/DeleteAccountDialog.tsx",
-  "src/components/accounts/EditAccountDialog.tsx",
-  "src/components/accounts/EditAccountDialogView.tsx",
   "src/components/accounts/SetupSummaryRow.tsx",
   "src/components/annuities/AnnuityBalanceTrend.tsx",
   "src/components/annuities/AnnuityCard.tsx",

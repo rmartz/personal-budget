@@ -1,4 +1,11 @@
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+
+const EVERYDAY =
+  ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm];
+const SAVINGS =
+  ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.Reserve];
 
 export const EXPENSE_CARD_FIELD_COPY = {
   addCardFirst:
@@ -10,10 +17,8 @@ export const EXPENSE_CARD_FIELD_COPY = {
   noCard: "No",
   /** For an expense with an older setting that saving replaces. */
   replacedTypeNotes: {
-    [ReconciliationExpenseType.NotSetAside]:
-      "This expense isn't counted now. When you save, it will count toward Everyday unless it's charged to a card.",
-    [ReconciliationExpenseType.RunningBalance]:
-      "This expense counts toward Savings now. When you save, it will count toward Everyday unless it's charged to a card.",
+    [ReconciliationExpenseType.NotSetAside]: `This expense isn't counted now. When you save, it will count toward ${EVERYDAY} unless it's charged to a card.`,
+    [ReconciliationExpenseType.RunningBalance]: `This expense counts toward ${SAVINGS} now. When you save, it will count toward ${EVERYDAY} unless it's charged to a card.`,
     [ReconciliationExpenseType.StatementBalance]: undefined,
   },
 } as const;

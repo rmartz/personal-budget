@@ -20,6 +20,7 @@ export const ACCOUNTS_PAGE_COPY = {
       .join(" · "),
   addAccountButton: "+ Add account",
   balanceInMonth: (amount: string, month: string) => `${amount} in ${month}`,
+  balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,
   deleteButton: "Delete",

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
-import { EditAccountDialogView } from "@/components/accounts/EditAccountDialogView";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
+import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import {
   type ReconciliationAccount,

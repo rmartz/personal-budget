@@ -4,7 +4,7 @@ import {
   ACCOUNTS_PAGE_COPY,
   CREATE_ACCOUNT_DIALOG_COPY,
 } from "@/components/accounts/copy";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { Button } from "@/components/ui/button";
 import {

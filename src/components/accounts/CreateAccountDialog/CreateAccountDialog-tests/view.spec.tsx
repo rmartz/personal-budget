@@ -199,7 +199,7 @@ describe("CreateAccountDialogView", () => {
       );
     });
 
-    it("calls onTargetFloatChange when the target float input changes", () => {
+    it("calls onTargetFloatChange when the reserve input changes", () => {
       const onTargetFloatChange = vi.fn();
       renderView({
         accountType: ReconciliationAccountTier.Reserve,

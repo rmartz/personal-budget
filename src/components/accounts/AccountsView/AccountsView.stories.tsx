@@ -47,16 +47,15 @@ export const Populated: Story = {
         tier: ReconciliationAccountTier.Investment,
       },
     ],
-    // This month, an older month, none yet, and a holding's.
+    // This month, an older month and none yet. Investment accounts take none.
     balances: {
       "1": { amount: 4257, month: "2026-12" },
       "2": { amount: 18250.5, month: "2026-11" },
-      "4": { amount: 61000, month: "2026-12" },
     },
   },
 };
 
-/** The balances haven't loaded, or failed to: only the reserves show. */
+/** The balances haven't loaded yet: only the reserves show. */
 export const BalancesNotLoaded: Story = {
   args: { ...Populated.args, balances: undefined },
 };
@@ -67,4 +66,9 @@ export const Loading: Story = {
 
 export const LoadError: Story = {
   args: { hasError: true },
+};
+
+/** The balances failed to load. */
+export const BalancesUnavailable: Story = {
+  args: { ...Populated.args, balances: "unavailable" },
 };

@@ -14,12 +14,13 @@ import {
   CREATE_ACCOUNT_DIALOG_COPY,
 } from "@/components/accounts/copy";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const mocks = vi.hoisted(() => ({
+  balances: vi.fn(),
   create: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
@@ -36,7 +37,7 @@ vi.mock("@/hooks/use-auth", () => ({
 
 vi.mock("@/hooks/use-account-balances", async (importOriginal) => ({
   ...(await importOriginal<typeof AccountBalancesHook>()),
-  useAccountBalances: () => ({ balances: {}, error: undefined }),
+  useAccountBalances: mocks.balances,
 }));
 
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
@@ -58,6 +59,7 @@ vi.mock("@/services/reconciliation-accounts", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.balances.mockReturnValue({ balances: {}, error: undefined });
 });
 
 afterEach(cleanup);
@@ -205,5 +207,33 @@ describe("AccountsPage", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       DELETE_ACCOUNT_DIALOG_COPY.deleteError,
     );
+  });
+});
+
+describe("AccountsPage — balances", () => {
+  it("says a balance is unavailable when the balances fail to load", () => {
+    mocks.balances.mockReturnValue({
+      balances: undefined,
+      error: new Error("network"),
+    });
+    renderPage();
+    expect(
+      screen.getAllByText(ACCOUNTS_PAGE_COPY.balanceUnavailable, {
+        exact: false,
+      }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("keeps the balances it has when a refresh fails", () => {
+    mocks.balances.mockReturnValue({
+      balances: {},
+      error: new Error("network"),
+    });
+    renderPage();
+    expect(
+      screen.queryAllByText(ACCOUNTS_PAGE_COPY.balanceUnavailable, {
+        exact: false,
+      }),
+    ).toHaveLength(0);
   });
 });

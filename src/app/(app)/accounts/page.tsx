@@ -30,7 +30,7 @@ export default function AccountsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
-  const { balances } = useAccountBalances(uid);
+  const { balances, error: balancesError } = useAccountBalances(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<
     ReconciliationAccount | undefined
@@ -97,7 +97,9 @@ export default function AccountsPage() {
     <>
       <AccountsView
         accounts={accountsQuery.reconciliationAccounts}
-        balances={balances}
+        balances={
+          balances ?? (balancesError === undefined ? undefined : "unavailable")
+        }
         currentMonth={currentReconciliationMonth()}
         hasError={accountsQuery.error !== undefined}
         isLoading={accountsQuery.isLoading}

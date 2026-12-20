@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
-import { EditAccountDialogView } from "@/components/accounts/EditAccountDialogView";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
+import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -37,7 +37,7 @@ describe("EditAccountDialogView — rendering", () => {
     expect(screen.getByDisplayValue("Pursue Checking")).toBeDefined();
   });
 
-  it("renders the target float field for cash accounts", () => {
+  it("renders the reserve field for cash accounts", () => {
     render(
       <EditAccountDialogView
         {...baseProps}
@@ -47,7 +47,7 @@ describe("EditAccountDialogView — rendering", () => {
     expect(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeDefined();
   });
 
-  it("hides the target float field for investment accounts", () => {
+  it("hides the reserve field for investment accounts", () => {
     render(
       <EditAccountDialogView
         {...baseProps}
@@ -148,7 +148,7 @@ describe("EditAccountDialogView — type field", () => {
   });
 });
 
-describe("EditAccountDialogView — target float field", () => {
+describe("EditAccountDialogView — reserve field", () => {
   it("calls onTargetFloatChange when field changes", () => {
     const onTargetFloatChange = vi.fn();
     render(
