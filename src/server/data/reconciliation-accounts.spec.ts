@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/firebase/admin", () => ({
+  getAdminDatabase: vi.fn(),
+}));
+
+import { getAdminDatabase } from "@/lib/firebase/admin";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
+
+const push = vi.fn();
+const ref = vi.fn();
+const update = vi.fn();
+
+const ACCOUNT = {
+  name: "Checking",
+  targetFloat: 1500,
+  tier: ReconciliationAccountTier.ShortTerm,
+};
+const NOW = new Date("2026-12-20T18:00:00.000Z");
+
+beforeEach(() => {
+  push.mockReturnValue({ key: "acct-new" });
+  ref.mockReturnValue({ child: () => ({ push }), update });
+  vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
+});
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("createReconciliationAccount", () => {
+  it("stores the account and its balance for the month in one write", async () => {
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 1250.5, month: "2026-12" },
+      NOW,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/acct-new": ACCOUNT,
+      "reconciliations/2026-12/accountBalances/acct-new": 1250.5,
+      "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
+    });
+  });
+
+  it("stores a balance of 0", async () => {
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 0, month: "2026-12" },
+      NOW,
+    );
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        "reconciliations/2026-12/accountBalances/acct-new": 0,
+      }),
+    );
+  });
+
+  it("leaves the month alone without a starting balance", async () => {
+    await createReconciliationAccount("uid-1", ACCOUNT, undefined, NOW);
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/acct-new": ACCOUNT,
+    });
+  });
+
+  it("writes under the caller's own data", async () => {
+    await createReconciliationAccount("uid-7", ACCOUNT, undefined, NOW);
+    expect(ref).toHaveBeenCalledExactlyOnceWith("users/uid-7");
+  });
+
+  it("returns the account with its new id", async () => {
+    expect(
+      await createReconciliationAccount("uid-1", ACCOUNT, undefined, NOW),
+    ).toEqual({ id: "acct-new", ...ACCOUNT });
+  });
+
+  it("writes nothing when no id could be made", async () => {
+    push.mockReturnValue({ key: null });
+    await expect(
+      createReconciliationAccount("uid-1", ACCOUNT, undefined, NOW),
+    ).rejects.toThrow("Failed to generate reconciliation account key");
+    expect(update).not.toHaveBeenCalled();
+  });
+});

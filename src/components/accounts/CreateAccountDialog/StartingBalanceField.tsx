@@ -1,0 +1,34 @@
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { CurrencyInput } from "@/components/currency-input";
+import { Label } from "@/components/ui/label";
+
+export interface StartingBalanceFieldProps {
+  amount: number | undefined;
+  id: string;
+  onAmountChange: (amount: number | undefined) => void;
+}
+
+/** What the account holds now. It can be negative, as on /reconcile. */
+export function StartingBalanceField({
+  amount,
+  id,
+  onAmountChange,
+}: StartingBalanceFieldProps) {
+  const hintId = `${id}-hint`;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>
+        {CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel}
+      </Label>
+      <CurrencyInput
+        id={id}
+        amount={amount}
+        aria-describedby={hintId}
+        onAmountChange={onAmountChange}
+      />
+      <p id={hintId} className="text-sm text-muted-foreground">
+        {CREATE_ACCOUNT_DIALOG_COPY.startingBalanceHint}
+      </p>
+    </div>
+  );
+}

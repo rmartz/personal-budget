@@ -2,6 +2,7 @@
 
 import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { StartingBalanceField } from "@/components/accounts/CreateAccountDialog/StartingBalanceField";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +35,8 @@ export interface CreateAccountDialogViewProps {
   onAccountTypeChange: (value: ReconciliationAccountTier) => void;
   targetFloat: string;
   onTargetFloatChange: (value: string) => void;
+  startingBalance: number | undefined;
+  onStartingBalanceChange: (value: number | undefined) => void;
   nameError: string | undefined;
   accountTypeError: string | undefined;
   targetFloatError: string | undefined;
@@ -51,6 +54,8 @@ export function CreateAccountDialogView({
   onAccountTypeChange,
   targetFloat,
   onTargetFloatChange,
+  startingBalance,
+  onStartingBalanceChange,
   nameError,
   accountTypeError,
   targetFloatError,
@@ -160,6 +165,11 @@ export function CreateAccountDialogView({
                   </p>
                 )}
               </div>
+              <StartingBalanceField
+                amount={startingBalance}
+                id="create-account-starting-balance"
+                onAmountChange={onStartingBalanceChange}
+              />
               {showTargetFloat && (
                 <TargetFloatField
                   error={targetFloatError}

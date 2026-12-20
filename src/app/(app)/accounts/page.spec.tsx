@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -14,6 +15,7 @@ import {
 } from "@/components/accounts/copy";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const mocks = vi.hoisted(() => ({
@@ -54,13 +56,86 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+function renderPage() {
+  const queryClient = new QueryClient();
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AccountsPage />
+    </QueryClientProvider>,
+  );
+  return queryClient;
+}
+
 function clickButton(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
+function fill(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
+function createAccount(startingBalance: string) {
+  // The page has two add buttons, one in its header.
+  fireEvent.click(screen.getByText(ACCOUNTS_PAGE_COPY.addAccountButton));
+  fill(CREATE_ACCOUNT_DIALOG_COPY.nameLabel, "Everyday");
+  fill(
+    CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+    ReconciliationAccountTier.ShortTerm,
+  );
+  fill(TARGET_FLOAT_FIELD_COPY.label, "500");
+  fill(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel, startingBalance);
+  clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
+}
+
+describe("AccountsPage — creating an account", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(2026, 10, 30, 23), toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("enters the starting balance for the current local month", async () => {
+    renderPage();
+    createAccount("1250.5");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        name: "Everyday",
+        startingBalance: { amount: 1250.5, month: "2026-11" },
+        targetFloat: 500,
+        tier: ReconciliationAccountTier.ShortTerm,
+      });
+    });
+  });
+
+  it("sends no balance when it is left empty", async () => {
+    renderPage();
+    createAccount("");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        name: "Everyday",
+        targetFloat: 500,
+        tier: ReconciliationAccountTier.ShortTerm,
+      });
+    });
+  });
+
+  it("drops the loaded investment figures, which use the balances", async () => {
+    const queryClient = renderPage();
+    const reset = vi.spyOn(queryClient, "resetQueries");
+    createAccount("100");
+    await waitFor(() => {
+      expect(reset).toHaveBeenCalledExactlyOnceWith({
+        queryKey: ["investments-summary"],
+      });
+    });
+  });
+});
+
 describe("AccountsPage", () => {
   it("saves a new type to the chosen account", async () => {
-    render(<AccountsPage />);
+    renderPage();
     clickButton(ACCOUNTS_PAGE_COPY.editAriaLabel("Checking"));
     fireEvent.change(
       screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
@@ -77,7 +152,7 @@ describe("AccountsPage", () => {
   });
 
   it("deletes an Investment account once confirmed", async () => {
-    render(<AccountsPage />);
+    renderPage();
     clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Old 401k"));
     clickButton(DELETE_ACCOUNT_DIALOG_COPY.confirmButton);
     await waitFor(() => {
@@ -86,7 +161,7 @@ describe("AccountsPage", () => {
   });
 
   it("closes the edit dialog once the changes are saved", async () => {
-    render(<AccountsPage />);
+    renderPage();
     clickButton(ACCOUNTS_PAGE_COPY.editAriaLabel("Checking"));
     clickButton(EDIT_ACCOUNT_DIALOG_COPY.submitButton);
     await waitFor(() => {
@@ -95,7 +170,7 @@ describe("AccountsPage", () => {
   });
 
   it("closes the delete dialog once the account is deleted", async () => {
-    render(<AccountsPage />);
+    renderPage();
     clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Checking"));
     clickButton(DELETE_ACCOUNT_DIALOG_COPY.confirmButton);
     await waitFor(() => {
@@ -105,7 +180,7 @@ describe("AccountsPage", () => {
 
   it("shows an error in the dialog when the delete fails", async () => {
     mocks.remove.mockRejectedValue(new Error("network"));
-    render(<AccountsPage />);
+    renderPage();
     clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Checking"));
     clickButton(DELETE_ACCOUNT_DIALOG_COPY.confirmButton);
     expect((await screen.findByRole("alert")).textContent).toBe(
