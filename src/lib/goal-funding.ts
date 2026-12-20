@@ -7,10 +7,10 @@ import { rankedByPriority } from "@/lib/goal-reflow";
 /**
  * Computes the average monthly amount a ledger's deposits offer its goals,
  * from the inflows of `computeLedgerGoalFunding`. That replay counts each
- * day's whole net deposit, cash or invested, leaving out goal purchases, and
- * only what is left once negative unassigned money is refilled. So the rate
- * projects exactly what funds goals, and fulfilling goals does not drag it
- * toward zero.
+ * day's whole net deposit, cash or invested, leaving out goal purchases and
+ * deposits earmarked for a goal, and only what is left once negative
+ * unassigned money is refilled. So fulfilling goals does not drag the rate
+ * toward zero, and a gift for one goal does not raise it.
  *
  * The time window runs from the calendar month of the first inflow to the
  * calendar month of the reference date (exclusive of the start month — e.g.

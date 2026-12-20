@@ -44,8 +44,9 @@ export function owedCents(goalId: string, balances: GoalBalances): number {
  * What a goal can take on `date`, in cents: up to its cap while it is open or
  * on the day it closes; once closed, only what it still owes; nothing once
  * deleted, or on the day it is deleted while it owes, since unassigned money
- * settles that. A goal not created yet has its whole cap: only a deposit
- * earmarked for it reaches it that early.
+ * settles that. A goal not created yet has its whole cap, unless it had
+ * already closed by then, as a goal that moved here closed can have: only a
+ * deposit earmarked for it reaches it that early.
  */
 export function goalRoomCents(
   goal: BudgetLedgerSavingsGoal,
@@ -56,11 +57,11 @@ export function goalRoomCents(
   const owed = owedCents(goal.id, balances);
   const cap = goalCapCents(goal, date, balances.spent.get(goal.id) ?? 0);
   const upToCap = Math.max(0, cap - (balances.funded.get(goal.id) ?? 0));
-  const isCreated = goal.createdAt === undefined || goal.createdAt <= date;
-  if (!isCreated || isGoalOpenOn(goal, date)) return upToCap;
+  if (isGoalOpenOn(goal, date)) return upToCap;
   if (closingToday.includes(goal.id))
     return goal.deletedAt === date && owed > 0 ? 0 : upToCap;
-  return closedSince(goal, date) === undefined ? 0 : owed;
+  if (closedSince(goal, date) !== undefined) return owed;
+  return goal.createdAt !== undefined && date < goal.createdAt ? upToCap : 0;
 }
 
 /** The same goal across its records here, before and after a move. */

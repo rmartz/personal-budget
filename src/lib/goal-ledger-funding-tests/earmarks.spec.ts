@@ -117,6 +117,35 @@ describe("computeLedgerGoalFunding — earmarks and closed goals", () => {
     expect(funded).toEqual({ roof: 200, italy: 100 });
   });
 
+  it("shares an earmark from between a goal's closing and its move here", () => {
+    // Closed on 02-01 in another ledger, then moved here on 03-01.
+    const { funded } = computeLedgerGoalFunding(
+      [roof, { ...closedItaly, createdAt: "2026-03-01" }],
+      [makeEarmark("italy", "2026-02-05", 300)],
+    );
+    expect(funded).toEqual({ roof: 300, italy: 0 });
+  });
+
+  it("releases an earmark from before the goal was created when it closes", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [roof, { ...closedItaly, createdAt: "2026-01-11" }],
+      [makeEarmark("italy", "2026-01-05", 300)],
+    );
+    expect(funded).toEqual({ roof: 300, italy: 0 });
+  });
+
+  it("gives nothing to a goal deleted that day while spent ahead", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [roof, { ...closedItaly, deletedAt: "2026-02-01" }],
+      [
+        makeGoalPurchase("italy", "2026-01-05", 100),
+        makeEarmark("italy", "2026-02-01", 300),
+      ],
+    );
+    // Deleting it settles the 100 from unassigned money, not from the earmark.
+    expect(funded["roof"]).toBe(300);
+  });
+
   it("gives a goal nothing once it is deleted", () => {
     const { funded } = computeLedgerGoalFunding(
       [roof, { ...closedItaly, deletedAt: "2026-02-01" }],

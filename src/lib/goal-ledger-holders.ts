@@ -60,6 +60,23 @@ export function goalArrivingWith(
 }
 
 /**
+ * Orders a goal's stays here by when they started. Stays from the same day go
+ * by the move that started them: move ids are push keys, so they sort, as
+ * plain strings, in the order the moves were made. A stay with none came
+ * first.
+ */
+function compareStays(
+  a: BudgetLedgerSavingsGoal,
+  b: BudgetLedgerSavingsGoal,
+): number {
+  const compare = (x = "", y = "") => (x < y ? -1 : x > y ? 1 : 0);
+  return (
+    compare(a.createdAt, b.createdAt) ||
+    compare(a.arrivalTransferId, b.arrivalTransferId)
+  );
+}
+
+/**
  * The goal among `goals` that a deposit earmarked for `goalId` funds. A goal
  * that moved in or out has a record here for each stay: the deposit goes to
  * the stay its date falls in, or else to the next one to start, so a deposit
@@ -76,17 +93,13 @@ export function goalEarmarkedOn(
   deposit: Pick<BudgetLedgerTransaction, "createdAt" | "date">,
   transactions: BudgetLedgerTransaction[],
 ): string | undefined {
-  // Move ids are push keys, so they sort in the order the moves were made.
   const stays = goals
     .filter((goal) => goal.id === goalId || goal.movedGoalId === goalId)
-    .sort((a, b) =>
-      (a.arrivalTransferId ?? "") < (b.arrivalTransferId ?? "") ? -1 : 1,
-    );
-  const started = stays.filter(
-    (stay) => stay.createdAt === undefined || stay.createdAt <= deposit.date,
-  );
-  const current = started.filter(
-    (stay) => stay.deletedAt === undefined || deposit.date <= stay.deletedAt,
+    .sort(compareStays);
+  const current = stays.filter(
+    (stay) =>
+      (stay.createdAt === undefined || stay.createdAt <= deposit.date) &&
+      (stay.deletedAt === undefined || deposit.date <= stay.deletedAt),
   );
   const arrivedBefore = current.findLast((stay) => {
     const arrival = transactions.find(
@@ -97,5 +110,8 @@ export function goalEarmarkedOn(
     );
     return arrival === undefined || arrival.createdAt <= deposit.createdAt;
   });
-  return (arrivedBefore ?? current[0] ?? stays[started.length])?.id;
+  const next = stays.find(
+    (stay) => stay.createdAt !== undefined && deposit.date < stay.createdAt,
+  );
+  return (arrivedBefore ?? current[0] ?? next)?.id;
 }

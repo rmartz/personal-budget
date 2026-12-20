@@ -42,6 +42,17 @@ describe("goalEarmarkedOn", () => {
     expect(holderOn("2026-02-10")).toBe("bike");
   });
 
+  it("ignores the order the goals are stored in", () => {
+    // Moves from before goals recorded the transfer they arrived with.
+    const unclaimed = { ...secondStay, arrivalTransferId: undefined };
+    expect(
+      [
+        [unclaimed, firstStay],
+        [firstStay, unclaimed],
+      ].map((goals) => holderOn("2026-02-10", goals)),
+    ).toEqual(["bike", "bike"]);
+  });
+
   it("goes to no goal once the last stay has ended", () => {
     expect(holderOn("2026-02-10", [firstStay])).toBeUndefined();
   });

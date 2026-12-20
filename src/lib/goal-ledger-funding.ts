@@ -52,8 +52,9 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * 4. Each goal purchase spends its goal's unspent funding. Unassigned money
  *    above zero, which no goal holds, covers what the funding can't, and the
  *    goal's funding rises by that much. The rest is owed: the goal's funding
- *    stays below what it spent, and later deposits repay it at the goal's
- *    own priority (step 3), never ahead of the goals above it.
+ *    stays below what it spent. A deposit earmarked for it repays it first
+ *    (step 2); other later deposits repay it at the goal's own priority
+ *    (step 3), never ahead of the goals above it.
  * 5. Each goal closing that day keeps funding only for what it spent; the
  *    rest comes back to the ledger as a deposit would, refilling unassigned
  *    money below zero before the goals still open take it. A goal still owed
@@ -170,7 +171,8 @@ export function computeLedgerGoalFunding(
       // A goal closing today still takes today's deposits: they come before
       // its purchase, and its closing gives back what it doesn't spend.
       const toGoals = fundGoals(day.date, netCents, day.closingGoalIds);
-      // Only what the day's other deposits would have offered on their own.
+      // Only what the day's other deposits would have offered on their own:
+      // they refill unassigned money before the rest of an earmark does.
       const refill = netCents - toGoals;
       const offered = Math.max(0, day.netCents - refill);
       if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
