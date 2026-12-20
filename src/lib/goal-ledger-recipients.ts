@@ -40,6 +40,30 @@ export function owedCents(goalId: string, balances: GoalBalances): number {
   );
 }
 
+/**
+ * What a goal can take on `date`, in cents: up to its cap while it is open or
+ * on the day it closes; once closed, only what it still owes; nothing once
+ * deleted, or on the day it is deleted while it owes, since unassigned money
+ * settles that. A goal not created yet has its whole cap, unless it had
+ * already closed by then, as a goal that moved here closed can have: only a
+ * deposit earmarked for it reaches it that early.
+ */
+export function goalRoomCents(
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+  closingToday: readonly string[],
+  balances: GoalBalances,
+): number {
+  const owed = owedCents(goal.id, balances);
+  const cap = goalCapCents(goal, date, balances.spent.get(goal.id) ?? 0);
+  const upToCap = Math.max(0, cap - (balances.funded.get(goal.id) ?? 0));
+  if (isGoalOpenOn(goal, date)) return upToCap;
+  if (closingToday.includes(goal.id))
+    return goal.deletedAt === date && owed > 0 ? 0 : upToCap;
+  if (closedSince(goal, date) !== undefined) return owed;
+  return goal.createdAt !== undefined && date < goal.createdAt ? upToCap : 0;
+}
+
 /** The same goal across its records here, before and after a move. */
 const identity = (goal: BudgetLedgerSavingsGoal) => goal.movedGoalId ?? goal.id;
 
@@ -88,26 +112,17 @@ function placedOn(
   closingToday: readonly string[],
   balances: GoalBalances,
 ): Placed[] {
-  if (isBackOn(goals, goal, date)) return [];
-  const started = goal.createdAt === undefined || goal.createdAt <= date;
-  const funded = balances.funded.get(goal.id) ?? 0;
-  const spent = balances.spent.get(goal.id) ?? 0;
-  const cap = goalCapCents(goal, date, spent);
+  const isCreated = goal.createdAt === undefined || goal.createdAt <= date;
+  if (!isCreated || isBackOn(goals, goal, date)) return [];
   const { priority } = goalSettingsOn(goal, date);
-  if (isGoalOpenOn(goal, date)) {
-    return [{ goal, priority, roomCents: Math.max(0, cap - funded) }];
-  }
-  if (started && closingToday.includes(goal.id)) {
-    // A goal deleted that day while it owes takes no share of the day's
-    // deposits: unassigned money settles what it owes instead.
-    const owesOnDeletion = goal.deletedAt === date && spent > funded;
-    const roomCents = owesOnDeletion ? 0 : Math.max(0, cap - funded);
+  const roomCents = goalRoomCents(goal, date, closingToday, balances);
+  if (isGoalOpenOn(goal, date)) return [{ goal, priority, roomCents }];
+  if (closingToday.includes(goal.id))
     return [{ closedOn: date, goal, priority, roomCents }];
-  }
-  const closedOn = started ? closedSince(goal, date) : undefined;
-  const owed = owedCents(goal.id, balances);
-  if (closedOn === undefined || owed === 0) return [];
-  return [{ closedOn, goal, priority, roomCents: owed }];
+  const closedOn = closedSince(goal, date);
+  return closedOn === undefined || roomCents === 0
+    ? []
+    : [{ closedOn, goal, priority, roomCents }];
 }
 
 /** Whether a goal was open at the end of the day before `day`. */

@@ -4,6 +4,7 @@ import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
 import {
   type GoalBalances,
   goalCapCents,
+  goalRoomCents,
   ledgerReflowRecipients,
   owedCents,
 } from "@/lib/goal-ledger-recipients";
@@ -19,6 +20,51 @@ function balances(
 }
 
 const trip = makeGoal({ id: "trip", priority: 1, targetAmount: 1000 });
+
+describe("goalRoomCents", () => {
+  const room = (
+    goal: typeof trip,
+    date: string,
+    closingToday: string[] = [],
+    funded = 40_000,
+    spent = 0,
+  ) =>
+    goalRoomCents(
+      goal,
+      date,
+      closingToday,
+      balances({ [goal.id]: funded }, { [goal.id]: spent }),
+    );
+  const closed = { ...trip, closedAt: "2026-02-01" };
+
+  it("is what is left of the cap while open", () => {
+    expect(room(trip, "2026-01-05")).toBe(60_000);
+  });
+
+  it("is what is left of the cap on the day it closes", () => {
+    expect(room(closed, "2026-02-01", ["trip"])).toBe(60_000);
+  });
+
+  it("is nothing on the day it is deleted while it owes", () => {
+    const deleted = { ...closed, deletedAt: "2026-02-01" };
+    expect(room(deleted, "2026-02-01", ["trip"], 40_000, 50_000)).toBe(0);
+  });
+
+  it("is only what it owes once closed", () => {
+    expect(room(closed, "2026-02-05", [], 40_000, 50_000)).toBe(10_000);
+  });
+
+  it("is what is left of the cap before it was created", () => {
+    expect(room({ ...trip, createdAt: "2026-01-10" }, "2026-01-05")).toBe(
+      60_000,
+    );
+  });
+
+  it("is nothing once deleted", () => {
+    const deleted = { ...closed, deletedAt: "2026-02-01" };
+    expect(room(deleted, "2026-02-05")).toBe(0);
+  });
+});
 
 describe("goalCapCents", () => {
   it("is the target while less was spent", () => {

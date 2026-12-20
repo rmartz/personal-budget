@@ -23,8 +23,9 @@ export interface EditSavingsGoalInput {
  * `data.ledgerId` differs from its own. A moved goal goes last in the new
  * ledger's priorities and takes its unspent funding with it, as a transfer
  * out of the old ledger and in to the new one on the day of the move, all in
- * one write (`moveGoalWithFunding`); the old ledger keeps its history, and
- * the goals left behind close up. A goal with purchases can't move: their
+ * one write (`moveGoalWithFunding`), which also settles the deposits
+ * earmarked for it; the old ledger keeps its history, and the goals left
+ * behind close up. A goal with purchases can't move: their
  * expenses stay in its ledger.
  */
 export async function editSavingsGoal(
