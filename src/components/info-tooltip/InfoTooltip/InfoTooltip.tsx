@@ -1,7 +1,7 @@
 "use client";
 
 import { Info, TriangleAlert } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   Tooltip,
@@ -45,6 +45,23 @@ export function InfoTooltip({
   // The kind of pointer that started the current click. Read from
   // pointerdown, because not every browser says on the click itself.
   const pointerType = useRef("");
+  // Escape closes only the tooltip. A dialog around it listens for Escape on
+  // the document too, and would close with it and lose what was typed, so this
+  // takes the key first, in the capture phase.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      // An Escape while composing text cancels the composition, not the popup.
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, { capture: true });
+    };
+  }, [open]);
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
@@ -79,7 +96,9 @@ export function InfoTooltip({
         )}
         <span className="sr-only"> {label}</span>
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent className="max-w-[min(20rem,var(--available-width))]">
+        {label}
+      </TooltipContent>
     </Tooltip>
   );
 }
