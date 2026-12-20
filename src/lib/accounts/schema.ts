@@ -22,16 +22,12 @@ export const createAccountSchema = z
       })
       .strict()
       .optional(),
+    /** The reserve. Optional for every type: a missing one counts as 0. */
     targetFloat: z.number().nonnegative().optional(),
     tier: z
       .enum(ReconciliationAccountTier)
       .refine((tier) => CASH_TIERS.has(tier), "tier must be a cash tier"),
   })
-  .strict()
-  .refine(
-    ({ targetFloat, tier }) =>
-      targetFloat !== undefined || tier === ReconciliationAccountTier.LongTerm,
-    { error: "targetFloat is required", path: ["targetFloat"] },
-  );
+  .strict();
 
 export type CreateAccountBody = z.infer<typeof createAccountSchema>;

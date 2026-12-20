@@ -7,6 +7,7 @@ import {
 } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { formatIsoMonthLong } from "@/lib/dates";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -30,6 +31,8 @@ function renderView(props: Partial<AccountsViewProps> = {}) {
   return render(
     <AccountsView
       accounts={[]}
+      balances={{}}
+      currentMonth="2026-12"
       onAddAccount={() => undefined}
       onDeleteAccount={() => undefined}
       onEditAccount={() => undefined}
@@ -139,12 +142,37 @@ describe("AccountsView", () => {
     expect(onAddAccount).toHaveBeenCalledTimes(1);
   });
 
-  it.each([2000, 0])("shows a target float of %d next to the tier", (float) => {
-    renderView({ accounts: [makeAccount({ targetFloat: float })] });
+  it("shows the type, balance and reserve under the name", () => {
+    renderView({
+      accounts: [makeAccount({ targetFloat: 1000 })],
+      balances: { "account-1": { amount: 4257, month: "2026-12" } },
+    });
     const list = screen.getByRole("list", {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
-    expect(list.textContent).toContain(currencyFormatter.format(float));
+    expect(list.textContent).toContain(
+      `${ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm]}${ACCOUNTS_PAGE_COPY.detailSeparator}${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.reserve(currencyFormatter.format(1000))}`,
+    );
+  });
+
+  it("explains an older month's balance in a tooltip", () => {
+    renderView({
+      accounts: [makeAccount({ targetFloat: 1000 })],
+      balances: { "account-1": { amount: 4257, month: "2026-11" } },
+    });
+    expect(
+      screen.getByRole("button", {
+        name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong("2026-11"))}`,
+      }),
+    ).toBeDefined();
+  });
+
+  it("shows this month's balance without a tooltip", () => {
+    renderView({
+      accounts: [makeAccount({ targetFloat: 1000 })],
+      balances: { "account-1": { amount: 4257, month: "2026-12" } },
+    });
+    expect(screen.queryByRole("button", { name: /4,257/ })).toBeNull();
   });
 
   it("calls onEditAccount with the account of the clicked row", () => {

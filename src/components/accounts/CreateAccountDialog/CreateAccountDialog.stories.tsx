@@ -76,7 +76,7 @@ export const TargetFloatError: Story = {
   args: {
     name: "Checking",
     accountType: ReconciliationAccountTier.ShortTerm,
-    targetFloatError: TARGET_FLOAT_FIELD_COPY.requiredError,
+    targetFloatError: TARGET_FLOAT_FIELD_COPY.invalidError,
   },
 };
 
