@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
 import { LedgerList } from "@/components/ledgers/LedgerList";
-import { WithActivity } from "@/components/ledgers/LedgerList.stories";
+import { WithActivity } from "@/components/ledgers/LedgerList/LedgerList.stories";
 
 /**
  * The desktop Ledgers table at tablet and desktop widths, inside the same

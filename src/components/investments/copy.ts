@@ -1,7 +1,7 @@
 export const INVESTMENTS_VIEW_COPY = {
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   noLedgers:
-    "No ledgers yet. Ledgers decide how much of your savings should be invested.",
+    "Your ledgers have no money yet. Add some to see how much of your savings should be invested.",
   refreshFailed:
     "Couldn't refresh your figures, so they may be out of date. Reload the page to try again.",
   title: "Investments",
@@ -82,7 +82,8 @@ export const TRADE_EXPLANATION_COPY = {
     `Before this month's trades, your investments were ${amount} behind your ledgers' invested balances.`,
   marginEven:
     "Before this month's trades, your investments matched your ledgers' invested balances.",
-  noLedgers: "You have no ledgers, so there is nothing to buy or sell.",
+  noLedgers:
+    "Your ledgers had no money added, so there is nothing to buy or sell.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
   notAheadBeforeInvesting:

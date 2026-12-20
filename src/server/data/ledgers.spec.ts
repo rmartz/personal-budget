@@ -43,16 +43,15 @@ describe("listLedgers", () => {
   const transactionsGet = vi.fn();
   const ledgersTransaction = vi.fn();
 
-  // Runs the update against what is stored when the transaction commits,
-  // which another tab may have written since the first read found nothing.
+  // The first read finds nothing. The transaction then runs against `current`,
+  // which another tab may have written since, and the second read finds the
+  // result.
   function storedAtCommit(current: unknown) {
     ledgersTransaction.mockImplementation(
       (update: (current: unknown) => unknown) => {
-        const written = update(current);
-        return Promise.resolve({
-          committed: written !== undefined,
-          snapshot: { val: () => written ?? current },
-        });
+        const stored = update(current) ?? current;
+        ledgersGet.mockResolvedValue({ exists: () => true, val: () => stored });
+        return Promise.resolve();
       },
     );
   }
@@ -100,6 +99,31 @@ describe("listLedgers", () => {
     expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
       "ledger-other-tab",
     ]);
+  });
+
+  it("stores the default ledger in the documented shape", async () => {
+    await listLedgers("uid-1");
+    const update = ledgersTransaction.mock.calls[0]?.[0] as (
+      current: unknown,
+    ) => unknown;
+    expect(update(null)).toEqual({
+      "generated-id": { name: DEFAULT_LEDGER_NAME, cashCap: null },
+    });
+  });
+
+  it("returns what is stored when another write aborts the creation", async () => {
+    ledgersTransaction.mockImplementation(() => {
+      storeLedgers({ "ledger-new": { name: "Groceries" } });
+      return Promise.reject(new Error("set"));
+    });
+    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
+      "ledger-new",
+    ]);
+  });
+
+  it("fails when the creation fails and leaves no ledger", async () => {
+    ledgersTransaction.mockRejectedValue(new Error("unavailable"));
+    await expect(listLedgers("uid-1")).rejects.toThrow("unavailable");
   });
 
   it("creates no default ledger for a user who has ledgers", async () => {

@@ -41,40 +41,6 @@ describe("LedgerList", () => {
     ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${LEDGERS_PAGE_COPY.title}`);
   });
 
-  describe("empty state", () => {
-    it("renders the empty state message when there are no ledgers", () => {
-      render(
-        <LedgerList
-          ledgers={[]}
-          isLoading={false}
-          onNewLedger={onNewLedger}
-          onEditLedger={onEditLedger}
-          onDeleteLedger={onDeleteLedger}
-        />,
-      );
-      expect(
-        screen.getByText(LEDGERS_PAGE_COPY.emptyStateMessage),
-      ).toBeDefined();
-    });
-  });
-
-  describe("empty state guidance", () => {
-    it("explains what a ledger is", () => {
-      render(
-        <LedgerList
-          ledgers={[]}
-          isLoading={false}
-          onNewLedger={onNewLedger}
-          onEditLedger={onEditLedger}
-          onDeleteLedger={onDeleteLedger}
-        />,
-      );
-      expect(
-        screen.getByText(LEDGERS_PAGE_COPY.emptyStateDescription),
-      ).toBeDefined();
-    });
-  });
-
   describe("error state", () => {
     it("renders the load error", () => {
       render(
@@ -92,20 +58,19 @@ describe("LedgerList", () => {
       );
     });
 
-    it("does not render the empty state message", () => {
+    it("treats an empty list as a failed load", () => {
       render(
         <LedgerList
           ledgers={[]}
-          hasError={true}
           isLoading={false}
           onNewLedger={onNewLedger}
           onEditLedger={onEditLedger}
           onDeleteLedger={onDeleteLedger}
         />,
       );
-      expect(
-        screen.queryByText(LEDGERS_PAGE_COPY.emptyStateMessage),
-      ).toBeNull();
+      expect(screen.getByRole("alert").textContent).toBe(
+        LEDGERS_PAGE_COPY.loadError,
+      );
     });
   });
 
@@ -163,7 +128,7 @@ describe("LedgerList", () => {
   });
 
   describe("loading state", () => {
-    it("does not render the empty state message while loading", () => {
+    it("shows no load error while loading", () => {
       render(
         <LedgerList
           ledgers={[]}
@@ -173,9 +138,7 @@ describe("LedgerList", () => {
           onDeleteLedger={onDeleteLedger}
         />,
       );
-      expect(
-        screen.queryByText(LEDGERS_PAGE_COPY.emptyStateMessage),
-      ).toBeNull();
+      expect(screen.queryByRole("alert")).toBeNull();
     });
   });
 
@@ -245,7 +208,7 @@ describe("LedgerList", () => {
       expect(screen.getAllByText("Emergency Fund").length).toBeGreaterThan(0);
     });
 
-    it("does not render the empty state message when ledgers exist", () => {
+    it("shows no load error when ledgers exist", () => {
       const ledgers = [makeLedger({ id: "1" })];
       render(
         <LedgerList
@@ -256,9 +219,7 @@ describe("LedgerList", () => {
           onDeleteLedger={onDeleteLedger}
         />,
       );
-      expect(
-        screen.queryByText(LEDGERS_PAGE_COPY.emptyStateMessage),
-      ).toBeNull();
+      expect(screen.queryByRole("alert")).toBeNull();
     });
   });
 

@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
+import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
 import {
   createLedgerSchema,
   ledgerIdSchema,
@@ -17,8 +18,7 @@ const updateSchema = z.object({ id: ledgerIdSchema, ...ledgerUpdateFields });
 const listLedgersTool = defineTool({
   name: "list_ledgers",
   title: "List ledgers",
-  description:
-    "List all budget ledgers for the authenticated user, each with its computed cashBalance and investmentBalance (as get_ledger_balance returns them). Each ledger with transactions includes lastActivity: its most recent transaction's date (a YYYY-MM-DD calendar day) and signed amount (positive for a deposit, negative for an expense). A user with no ledgers is first given one empty ledger named General.",
+  description: `List all budget ledgers for the authenticated user, each with its computed cashBalance and investmentBalance (as get_ledger_balance returns them). Each ledger with transactions includes lastActivity: its most recent transaction's date (a YYYY-MM-DD calendar day) and signed amount (positive for a deposit, negative for an expense). A user with no ledgers is first given one empty ledger named ${DEFAULT_LEDGER_NAME}.`,
   inputSchema: z.object({}),
   scopes: [LEDGERS_READ],
   handler: (ctx) => ledgers.listLedgers(ctx.uid),
@@ -79,8 +79,7 @@ const updateLedgerTool = defineTool({
 const deleteLedgerTool = defineTool({
   name: "delete_ledger",
   title: "Delete ledger",
-  description:
-    "Delete a budget ledger along with its transactions and savings goals. If it was the only one, the next read of the ledgers creates a new, empty ledger named General in its place.",
+  description: `Delete a budget ledger along with its transactions and savings goals. If it was the only one, the next read of the ledgers creates a new, empty ledger named ${DEFAULT_LEDGER_NAME} in its place.`,
   inputSchema: idSchema,
   scopes: [LEDGERS_WRITE],
   handler: async (ctx, { id }) => {

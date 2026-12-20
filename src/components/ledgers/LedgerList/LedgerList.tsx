@@ -13,7 +13,7 @@ import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
-interface LedgerListProps {
+export interface LedgerListProps {
   ledgers: Ledger[];
   /** The ledgers failed to load. */
   hasError?: boolean;
@@ -33,7 +33,9 @@ export function LedgerList({
 }: LedgerListProps) {
   const totalBalance = totalLedgerBalance(ledgers);
 
-  const showEmptyState = !isLoading && !hasError && ledgers.length === 0;
+  // The server gives every user at least one ledger, so an empty list means
+  // the stored ledgers couldn't be read.
+  const loadFailed = !isLoading && (hasError || ledgers.length === 0);
   const showSplit = ledgers.some(hasInvestmentSplit);
 
   const summaryLine = LEDGERS_PAGE_COPY.headerSummary(
@@ -50,7 +52,7 @@ export function LedgerList({
           <h1 className="text-2xl font-semibold tracking-tight">
             {LEDGERS_PAGE_COPY.title}
           </h1>
-          {!isLoading && !hasError && (
+          {!isLoading && !loadFailed && (
             <p className="mt-1 text-sm text-muted-foreground">{summaryLine}</p>
           )}
         </div>
@@ -71,20 +73,10 @@ export function LedgerList({
             <Skeleton className="h-12 w-full" />
           </div>
         </Card>
-      ) : hasError ? (
+      ) : loadFailed ? (
         <p role="alert" className="text-sm text-destructive">
           {LEDGERS_PAGE_COPY.loadError}
         </p>
-      ) : showEmptyState ? (
-        /* Empty state */
-        <div className="flex flex-col items-center gap-4 py-8 text-center">
-          <div>
-            <p className="font-medium">{LEDGERS_PAGE_COPY.emptyStateMessage}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {LEDGERS_PAGE_COPY.emptyStateDescription}
-            </p>
-          </div>
-        </div>
       ) : (
         <>
           {/* Desktop table — hidden on mobile */}

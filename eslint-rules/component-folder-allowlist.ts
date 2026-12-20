@@ -94,7 +94,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/ledgers/CreateLedgerDialogContainer.tsx",
   "src/components/ledgers/DeleteLedgerDialog.tsx",
   "src/components/ledgers/EditLedgerDialog.tsx",
-  "src/components/ledgers/LedgerList.tsx",
   "src/components/ledgers/LedgerListItem.tsx",
   "src/components/ledgers/LedgerListMobileItem.tsx",
   "src/components/ledgers/OverspentLabel.tsx",

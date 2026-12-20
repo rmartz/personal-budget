@@ -8,7 +8,7 @@ export interface TradeRecommendationInput {
   cashGap: number;
   /**
    * What the ledgers call for this month: a buy (+) or a sale (−). Undefined
-   * when there are no ledgers.
+   * when there are no ledgers, or none has been used (`listLedgerMonthFigures`).
    */
   ledgerTarget: number | undefined;
   /**

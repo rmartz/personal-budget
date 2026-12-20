@@ -39,6 +39,9 @@ function userRef(uid: string) {
  * Gives a user with no stored ledgers one empty default ledger, and returns
  * what is stored afterwards. The transaction writes only if there is still
  * nothing, so of several tabs or retries at once only the first creates one.
+ * Another write to the user's data in this process can abort the transaction,
+ * so what is stored is read again whatever its outcome, and a failure matters
+ * only if it leaves the user without a ledger.
  */
 async function createDefaultLedger(uid: string) {
   const ledgersRef = userRef(uid).child("budgetLedgers");
@@ -50,10 +53,16 @@ async function createDefaultLedger(uid: string) {
     name: DEFAULT_LEDGER_NAME,
     cashCap: undefined,
   });
-  const { snapshot } = await ledgersRef.transaction((current: unknown) =>
-    current === null ? { [key]: ledger } : undefined,
-  );
-  return snapshot;
+  const [write] = await Promise.allSettled([
+    ledgersRef.transaction((current: unknown) =>
+      current === null ? { [key]: ledger } : undefined,
+    ),
+  ]);
+  const stored = await ledgersRef.get();
+  if (write.status === "rejected" && !stored.exists()) {
+    throw write.reason;
+  }
+  return stored;
 }
 
 /**
@@ -61,14 +70,14 @@ async function createDefaultLedger(uid: string) {
  * that also need transactions read them once themselves and combine the two,
  * so the transactions subtree is never read twice per request.
  *
- * A user with nothing stored there gets the default ledger first, so every
- * reader sees at least one. Records that are stored but can't be read count
- * as ledgers: nothing is created beside them.
+ * A user with nothing stored there gets the default ledger first. Records that
+ * are stored but can't be read count as ledgers: nothing is created beside
+ * them, so the list is empty when none can be read.
  */
 export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   const stored = await userRef(uid).child("budgetLedgers").get();
   const snapshot = stored.exists() ? stored : await createDefaultLedger(uid);
-  const data = snapshot.val() as Record<string, unknown>;
+  const data = (snapshot.val() ?? {}) as Record<string, unknown>;
   return parseCollection(data, firebaseToBudgetLedger);
 }
 

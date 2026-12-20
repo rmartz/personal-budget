@@ -61,9 +61,6 @@ export const LEDGERS_PAGE_COPY = {
   columnInvestment: "Investment",
   columnLedger: "Ledger",
   columnTotal: "Total",
-  emptyStateDescription:
-    "A ledger tracks the money you set aside for one purpose, like everyday spending or a vacation. To create one, open Advanced below.",
-  emptyStateMessage: "You don't have any ledgers yet.",
   headerSummary: (count: number, total: string) =>
     `${String(count)} active · ${total} total`,
   importButton: "Import",
