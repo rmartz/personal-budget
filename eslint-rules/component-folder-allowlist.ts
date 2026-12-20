@@ -61,7 +61,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/goals/GoalsPageContent.tsx",
   "src/components/home/LandingPage.tsx",
   "src/components/home/PublicHeader.tsx",
-  "src/components/info-tooltip/InfoTooltip.tsx",
   "src/components/investments/AllocationDashboardView.tsx",
   "src/components/investments/AllocationRow.tsx",
   "src/components/investments/DeleteHoldingDialog.tsx",

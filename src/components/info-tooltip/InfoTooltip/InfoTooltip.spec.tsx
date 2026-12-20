@@ -1,13 +1,14 @@
 import {
   act,
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
+import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip/InfoTooltip";
 import { DialogPopup, DialogPortal, DialogRoot } from "@/components/ui/dialog";
 
 afterEach(cleanup);
@@ -150,12 +151,17 @@ describe("InfoTooltip", () => {
       return { input, onOpenChange };
     }
 
-    async function pressEscape(element: HTMLElement) {
+    async function press(element: HTMLElement, init: KeyboardEventInit) {
+      const event = createEvent.keyDown(element, init);
       await act(async () => {
-        fireEvent.keyDown(element, { key: "Escape" });
+        fireEvent(element, event);
         await Promise.resolve();
       });
+      return event;
     }
+
+    const pressEscape = (element: HTMLElement) =>
+      press(element, { key: "Escape" });
 
     it("closes only the tooltip on Escape", async () => {
       const { input, onOpenChange } = await renderInDialog();
@@ -163,6 +169,17 @@ describe("InfoTooltip", () => {
       await pressEscape(input);
       expect(popupText()).toBeUndefined();
       expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("stops the browser acting on that Escape", async () => {
+      const { input } = await renderInDialog();
+      expect((await pressEscape(input)).defaultPrevented).toBe(true);
+    });
+
+    it("stays open on the Escape that cancels text composition", async () => {
+      const { input } = await renderInDialog();
+      await press(input, { isComposing: true, key: "Escape" });
+      expect(popupText()).toBe(LABEL);
     });
 
     it("leaves the next Escape to the dialog", async () => {

@@ -51,7 +51,9 @@ export function InfoTooltip({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // An Escape while composing text cancels the composition, not the popup.
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
       event.stopPropagation();
       setOpen(false);
     };
