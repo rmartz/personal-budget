@@ -76,3 +76,13 @@ export function makeGoalPurchase(
 ): BudgetLedgerTransaction {
   return makeExpense(date, amount, { goalId });
 }
+
+/** A deposit earmarked for `goalId` (`isGoalEarmark`). */
+export function makeEarmark(
+  goalId: string,
+  date: string,
+  amount: number,
+  overrides: Partial<BudgetLedgerTransaction> = {},
+): BudgetLedgerTransaction {
+  return makeDeposit(date, amount, { goalId, ...overrides });
+}

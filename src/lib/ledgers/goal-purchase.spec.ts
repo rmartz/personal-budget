@@ -4,7 +4,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
+import { goalLinkKind, isGoalPurchase } from "@/lib/ledgers/goal-purchase";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction>,
@@ -40,5 +40,27 @@ describe("isGoalPurchase", () => {
         }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("goalLinkKind", () => {
+  const { Deposit, Expense } = BudgetLedgerTransactionType;
+
+  it.each([
+    { type: Deposit, transferId: undefined, kind: "earmark" },
+    { type: Deposit, transferId: "move-1", kind: "transferIn" },
+    { type: Expense, transferId: undefined, kind: "purchase" },
+    { type: Expense, transferId: "move-1", kind: "transferOut" },
+  ])(
+    "reads a $type with transfer id $transferId as $kind",
+    ({ type, transferId, kind }) => {
+      expect(
+        goalLinkKind(makeTransaction({ goalId: "bike", transferId, type })),
+      ).toBe(kind);
+    },
+  );
+
+  it("is undefined for a transaction that names no goal", () => {
+    expect(goalLinkKind(makeTransaction({ type: Deposit }))).toBeUndefined();
   });
 });

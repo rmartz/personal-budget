@@ -13,7 +13,7 @@ const listTransactionsTool = defineTool({
   name: "list_transactions",
   title: "List transactions",
   description:
-    "List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered; order is a key that sorts transactions on the same day.",
+    "List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered; order is a key that sorts transactions on the same day. goalId, when present, names a savings goal: on an expense, the goal it was a purchase for; on a deposit, the goal it is earmarked for, which it funds first. With a transferId as well, the transaction is half of a moved goal's funding transfer between ledgers.",
   inputSchema: listSchema,
   scopes: [TRANSACTIONS_READ],
   handler: (ctx, { ledgerId }) =>

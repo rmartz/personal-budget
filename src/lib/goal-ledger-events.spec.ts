@@ -36,7 +36,7 @@ describe("ledgerEventDays", () => {
   it("records a goal's transfer in apart from the day's net", () => {
     const [day] = ledgerEventDays(
       [trip],
-      [makeDeposit("2026-01-05", 300, { goalId: "trip" })],
+      [makeDeposit("2026-01-05", 300, { goalId: "trip", transferId: "t1" })],
     );
     expect(day?.transfersIn).toEqual([{ goalId: "trip", cents: 30_000 }]);
   });
@@ -44,7 +44,7 @@ describe("ledgerEventDays", () => {
   it("keeps a transfer in for a goal not in the ledger in the day's net", () => {
     const [day] = ledgerEventDays(
       [trip],
-      [makeDeposit("2026-01-05", 300, { goalId: "gone" })],
+      [makeDeposit("2026-01-05", 300, { goalId: "gone", transferId: "t1" })],
     );
     expect(day?.netCents).toBe(30_000);
   });
@@ -113,7 +113,7 @@ describe("ledgerEventDays — a moved goal's transfers in", () => {
 
   function holderOf(
     goals: Parameters<typeof ledgerEventDays>[0],
-    transferId: string | undefined,
+    transferId: string,
   ) {
     const [event] = ledgerEventDays(goals, [
       makeDeposit(day, 300, { goalId: "bike", transferId }),
@@ -137,11 +137,6 @@ describe("ledgerEventDays — a moved goal's transfers in", () => {
   it("goes to a goal that claims none when no record claims it", () => {
     const bike = makeGoal({ id: "bike", createdAt: day });
     expect(holderOf([bike, laterStay], "t1")).toBe("bike");
-  });
-
-  it("goes to a goal that claims none when it has no transfer id", () => {
-    const bike = makeGoal({ id: "bike", createdAt: day });
-    expect(holderOf([bike], undefined)).toBe("bike");
   });
 
   it("lists a goal on the day it was deleted", () => {

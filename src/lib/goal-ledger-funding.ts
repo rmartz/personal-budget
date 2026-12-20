@@ -2,42 +2,17 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { ledgerEventDays } from "@/lib/goal-ledger-events";
+import type {
+  GoalInflow,
+  LedgerGoalFunding,
+} from "@/lib/goal-ledger-funding-result";
 import {
   goalCapCents,
+  goalRoomCents,
   ledgerReflowRecipients,
   owedCents,
 } from "@/lib/goal-ledger-recipients";
 import { reflowToLedgerGoals } from "@/lib/goal-reflow";
-
-/** What a day's deposits offered the ledger's goals. */
-export interface GoalInflow {
-  date: CalendarDay;
-  amount: number;
-}
-
-export interface LedgerGoalFunding {
-  /** Each goal's funding (spent or not), keyed by goal id. */
-  funded: Record<string, number>;
-  /**
-   * What each goal still owes for ledger purchases its funding didn't cover,
-   * keyed by goal id; a goal that owes nothing is left out.
-   */
-  owed: Record<string, number>;
-  /**
-   * The ledger's money that no goal holds: its balance less every goal's
-   * unspent funding, where a goal owed for its purchases counts what it owes
-   * as negative unspent funding. Negative when plain expenses have eaten into
-   * money set aside for goals; later deposits refill it before funding goals.
-   * A goal purchase never takes it below zero: what it can't cover is owed.
-   */
-  unassigned: number;
-  /**
-   * Per day, the part of the day's net deposit that went on to the goals
-   * after refilling negative unassigned money, whether or not the goals could
-   * take it all. The deposit rate that projects goal ETAs is built from it.
-   */
-  inflows: GoalInflow[];
-}
 
 /**
  * Derives the funding of one ledger's goals by replaying the ledger a
@@ -57,6 +32,9 @@ export interface LedgerGoalFunding {
  * 2. Each goal transfer in (`isGoalTransferIn`), a moved goal's funding
  *    arriving with it, funds that goal up to its cap; the rest comes in as a
  *    deposit would (step 3).
+ *    Then each deposit earmarked for a goal (`isGoalEarmark`) funds that
+ *    goal up to its room (`goalRoomCents`), even while unassigned money is
+ *    below zero; the rest joins the day's net (step 3).
  * 3. The day's net, leaving out purchases for `goals` (`isGoalPurchase`; a
  *    purchase for any other goal is a plain expense), settles on the
  *    ledger's unassigned money. The whole deposit counts, whether the cash
@@ -150,6 +128,19 @@ export function computeLedgerGoalFunding(
     return toGoals;
   };
 
+  // Funds one goal up to its room, and returns what it couldn't take.
+  const fundUpTo = (
+    goalId: string | undefined,
+    cents: number,
+    roomOf: (goal: BudgetLedgerSavingsGoal) => number,
+  ) => {
+    const goal = goals.find((g) => g.id === goalId);
+    if (goal === undefined) return cents;
+    const kept = Math.min(cents, roomOf(goal));
+    funded.set(goal.id, (funded.get(goal.id) ?? 0) + kept);
+    return cents - kept;
+  };
+
   for (const day of ledgerEventDays(goals, transactions)) {
     for (const goal of goals) {
       const keep = capOn(goal, day.date);
@@ -161,23 +152,30 @@ export function computeLedgerGoalFunding(
     }
 
     for (const { goalId, cents } of day.transfersIn) {
-      const goal = goals.find((g) => g.id === goalId);
-      const room =
-        goal === undefined
-          ? 0
-          : Math.max(0, capOn(goal, day.date) - (funded.get(goalId) ?? 0));
-      const kept = Math.min(cents, room);
-      funded.set(goalId, (funded.get(goalId) ?? 0) + kept);
-      if (cents > kept) fundGoals(day.date, cents - kept);
+      const rest = fundUpTo(goalId, cents, (goal) =>
+        Math.max(0, capOn(goal, day.date) - (funded.get(goalId) ?? 0)),
+      );
+      if (rest > 0) fundGoals(day.date, rest);
     }
 
-    if (day.netCents > 0) {
+    let earmarkedRest = 0;
+    for (const { goalId, cents } of day.earmarks) {
+      earmarkedRest += fundUpTo(goalId, cents, (goal) =>
+        goalRoomCents(goal, day.date, day.closingGoalIds, balances),
+      );
+    }
+
+    const netCents = day.netCents + earmarkedRest;
+    if (netCents > 0) {
       // A goal closing today still takes today's deposits: they come before
       // its purchase, and its closing gives back what it doesn't spend.
-      const toGoals = fundGoals(day.date, day.netCents, day.closingGoalIds);
-      if (toGoals > 0) inflows.push({ date: day.date, amount: toGoals / 100 });
+      const toGoals = fundGoals(day.date, netCents, day.closingGoalIds);
+      // Only what the day's other deposits would have offered on their own.
+      const refill = netCents - toGoals;
+      const offered = Math.max(0, day.netCents - refill);
+      if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
     } else {
-      unassigned += day.netCents;
+      unassigned += netCents;
     }
 
     for (const { goalId, cents } of day.purchases) {

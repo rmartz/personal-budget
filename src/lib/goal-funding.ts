@@ -1,6 +1,6 @@
 import { calendarDayMonthIndex, calendarDayOf } from "@/lib/calendar-day";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import type { GoalInflow } from "@/lib/goal-ledger-funding";
+import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { rankedByPriority } from "@/lib/goal-reflow";
 
