@@ -9,6 +9,7 @@ import {
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import { goalEarmarkedOn } from "@/lib/goal-ledger-holders";
 import { type GoalMove, moveGoal } from "@/lib/goal-move";
 import { GOAL_MOVE_COPY } from "@/lib/goal-move-with-funding.copy";
 import { computeGoalProgress } from "@/lib/goal-progress";
@@ -76,21 +77,32 @@ function storedAtEndOfDay(
 
 /**
  * The stored transactions with the goal's earmarks dated through the move day
- * pointed at `tombstoneId`, so a goal that comes back never claims them again.
- * In the ledger it leaves, that is the record it leaves behind, whose funding
- * the transfer out takes. In the ledger it joins, which it may have left
- * before, no record has that id, so deposits that were shared while it was
- * away stay shared. Later-dated earmarks haven't arrived yet, so they keep
- * naming the goal and fund it if it is here on their day.
+ * pointed at the record each one funds, so a goal that comes back never
+ * claims them again. One that funds an earlier stay's record
+ * (`goalEarmarkedOn`) keeps it. The rest go to `tombstoneId`: in the ledger
+ * the goal leaves, the record it leaves behind, whose funding the transfer
+ * out takes; in the ledger it joins, which it may have left before, an id no
+ * record has, so deposits that were shared while it was away stay shared.
+ * Later-dated earmarks haven't arrived yet, so they keep naming the goal and
+ * fund it if it is here on their day.
  */
 function withEarmarksSettled(
-  transactions: StoredTransactionsByLedger,
+  data: StoredUserData,
   move: GoalMove,
 ): StoredTransactionsByLedger {
+  const transactions = data.budgetLedgerTransactions ?? {};
   const next = { ...transactions };
   for (const ledgerId of [move.fromLedgerId, move.toLedgerId]) {
     const ledger = transactions[ledgerId];
     if (ledger === undefined) continue;
+    const goals = parseCollection(
+      data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
+      (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+    );
+    const settledId = (date: CalendarDay) => {
+      const funded = goalEarmarkedOn(goals, move.goalId, date);
+      return funded === move.goalId ? move.tombstoneId : funded;
+    };
     const settled = parseCollection(ledger, (id, entry) =>
       firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     ).filter(
@@ -102,9 +114,9 @@ function withEarmarksSettled(
     next[ledgerId] = {
       ...ledger,
       ...Object.fromEntries(
-        settled.map(({ id }) => [
+        settled.map(({ id, date }) => [
           id,
-          Object.assign({}, ledger[id], { goalId: move.tombstoneId }),
+          Object.assign({}, ledger[id], { goalId: settledId(date) }),
         ]),
       ),
     };
@@ -129,10 +141,7 @@ export function moveGoalWithFunding(
   const moved = moveGoal(data.budgetLedgerSavingsGoals ?? {}, move);
   if (!moved.ok) return moved;
   const amount = fundingToMove(data, move);
-  const transactions = withEarmarksSettled(
-    data.budgetLedgerTransactions ?? {},
-    move,
-  );
+  const transactions = withEarmarksSettled(data, move);
   if (amount <= 0) {
     return {
       ok: true,

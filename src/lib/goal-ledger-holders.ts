@@ -55,3 +55,31 @@ export function goalArrivingWith(
     goalHolding(goals, goalId, date, { fromCreation: true, unclaimed: true })
   );
 }
+
+/**
+ * The record among `goals` that a deposit earmarked for `goalId` on `date`
+ * funds. A goal that moved away took its share of the deposits dated within
+ * its stay here, so a deposit from that stay funds the record it left behind
+ * (`movedGoalId`), never the goal again. A goal that left and came back on one
+ * day took that day's share when it first left, so the earliest stay that
+ * covers the date wins. Any other deposit funds the goal it names.
+ */
+export function goalEarmarkedOn(
+  goals: BudgetLedgerSavingsGoal[],
+  goalId: string,
+  date: CalendarDay,
+): string {
+  const arrival = (goal: BudgetLedgerSavingsGoal) =>
+    goal.arrivalTransferId ?? "";
+  const [stay] = goals
+    .filter(
+      (candidate) =>
+        candidate.movedGoalId === goalId &&
+        (candidate.createdAt === undefined || candidate.createdAt <= date) &&
+        (candidate.deletedAt === undefined || date <= candidate.deletedAt),
+    )
+    .sort((a, b) =>
+      arrival(a) < arrival(b) ? -1 : arrival(a) > arrival(b) ? 1 : 0,
+    );
+  return stay?.id ?? goalId;
+}

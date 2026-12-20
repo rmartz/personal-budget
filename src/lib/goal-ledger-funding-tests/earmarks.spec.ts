@@ -216,6 +216,14 @@ describe("computeLedgerGoalFunding — earmarks and the deposit rate", () => {
     expect(inflows).toEqual([{ date: "2026-01-05", amount: 200 }]);
   });
 
+  it("takes a negative earmark away from the day's other deposits", () => {
+    const { inflows } = computeLedgerGoalFunding(
+      [roof, italy],
+      [makeDeposit("2026-01-05", 300), makeEarmark("italy", "2026-01-05", -50)],
+    );
+    expect(inflows).toEqual([{ date: "2026-01-05", amount: 250 }]);
+  });
+
   it("counts them as if the earmark had not refilled the ledger", () => {
     // Alone, 200 would have refilled 150 of overspending and offered 50.
     const { inflows } = computeLedgerGoalFunding(

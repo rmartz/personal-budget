@@ -1,7 +1,11 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { goalArrivingWith, goalHolding } from "@/lib/goal-ledger-holders";
+import {
+  goalArrivingWith,
+  goalEarmarkedOn,
+  goalHolding,
+} from "@/lib/goal-ledger-holders";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -92,16 +96,10 @@ export function ledgerEventDays(
           break;
         }
         case "earmark": {
-          // A move points the goal's earmarks at the record it leaves
-          // behind. One dated within an earlier stay here, earmarked since the
-          // goal came back, goes to that stay's record too: the goal left
-          // with its share of the deposit, so funding it again would count
-          // the money twice.
-          const stay = goalHolding(goals, link.goalId, ledgerDay.date, {
-            fromCreation: true,
-            unclaimed: false,
+          day.earmarks.push({
+            goalId: goalEarmarkedOn(goals, link.goalId, ledgerDay.date),
+            cents,
           });
-          day.earmarks.push({ goalId: stay ?? link.goalId, cents });
           break;
         }
       }

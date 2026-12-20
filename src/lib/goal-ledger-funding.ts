@@ -173,9 +173,10 @@ export function computeLedgerGoalFunding(
       // its purchase, and its closing gives back what it doesn't spend.
       const toGoals = fundGoals(day.date, netCents, day.closingGoalIds);
       // Only what the day's other deposits would have offered on their own:
-      // they refill unassigned money before the rest of an earmark does.
+      // they refill unassigned money before the rest of an earmark does, and
+      // a negative earmark takes away from them.
       const refill = netCents - toGoals;
-      const offered = Math.max(0, day.netCents - refill);
+      const offered = Math.max(0, Math.min(day.netCents, netCents) - refill);
       if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
     } else {
       unassigned += netCents;

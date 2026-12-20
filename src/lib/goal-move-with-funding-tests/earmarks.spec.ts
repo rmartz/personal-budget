@@ -44,7 +44,7 @@ function moveBike(
   const result = moveGoalWithFunding(data, {
     goalId: "bike",
     movedAt,
-    tombstoneId: `bike-left-${fromLedgerId}`,
+    tombstoneId: `bike-left-${fromLedgerId}-${movedAt}`,
     transferOutId: `out-of-${fromLedgerId}`,
     transferInId: `in-to-${toLedgerId}`,
     now: new Date(`${movedAt}T12:00:00.000Z`),
@@ -102,12 +102,15 @@ describe("moveGoalWithFunding — a goal leaving with an earmarked deposit", () 
   });
 
   it("leaves the old ledger's other goals as they were", () => {
-    expect(fundedAtHome(left)).toEqual({ roof: 0, "bike-left-home": 300 });
+    expect(fundedAtHome(left)).toEqual({
+      roof: 0,
+      "bike-left-home-2026-02-01": 300,
+    });
   });
 
   it("points the earmark at the record left behind", () => {
     expect(left.budgetLedgerTransactions?.["home"]?.["gift"]).toMatchObject({
-      goalId: "bike-left-home",
+      goalId: "bike-left-home-2026-02-01",
     });
   });
 
@@ -120,7 +123,7 @@ describe("moveGoalWithFunding — a goal leaving with an earmarked deposit", () 
     bike.closedAt = "2026-01-10";
     expect(
       leave(data).budgetLedgerTransactions?.["home"]?.["gift"],
-    ).toMatchObject({ goalId: "bike-left-home" });
+    ).toMatchObject({ goalId: "bike-left-home-2026-02-01" });
   });
 });
 
@@ -131,7 +134,7 @@ describe("moveGoalWithFunding — a goal with earmarks coming back", () => {
     });
     expect(fundedAtHome(comeBack(leave(data)))).toEqual({
       roof: 0,
-      "bike-left-home": 300,
+      "bike-left-home-2026-02-01": 300,
       bike: 300,
     });
   });
@@ -196,4 +199,41 @@ describe("moveGoalWithFunding — a goal with earmarks coming back", () => {
       expect(fundedAtHome(earmarked)["roof"]).toBe(0);
     },
   );
+});
+
+describe("moveGoalWithFunding — earmarks across several moves", () => {
+  it("leaves a same-day deposit, earmarked since a same-day return, to the first stay", () => {
+    const back = moveBike(
+      moveBike(
+        makeUserData({ gift: makeStoredDeposit("2026-02-01") }),
+        "home",
+        "away",
+        "2026-02-01",
+      ),
+      "away",
+      "home",
+      "2026-02-01",
+    );
+    const earmarked = withDeposit(
+      back,
+      "gift",
+      makeStoredDeposit("2026-02-01", "bike"),
+    );
+    expect(fundedAtHome(earmarked)).toEqual(fundedAtHome(back));
+  });
+
+  it("keeps an earmark with the earlier stay it funds when the goal leaves again", () => {
+    const back = comeBack(
+      leave(makeUserData({ gift: makeStoredDeposit("2026-01-05") })),
+    );
+    const earmarked = withDeposit(
+      back,
+      "gift",
+      makeStoredDeposit("2026-01-05", "bike"),
+    );
+    const leftAgain = moveBike(earmarked, "home", "away", "2026-04-01");
+    expect(
+      leftAgain.budgetLedgerTransactions?.["home"]?.["gift"],
+    ).toMatchObject({ goalId: "bike-left-home-2026-02-01" });
+  });
 });
