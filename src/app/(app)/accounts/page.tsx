@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { AccountsView } from "@/components/accounts/AccountsView";
@@ -13,6 +14,7 @@ import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationAccount,
   deleteReconciliationAccount,
@@ -20,6 +22,7 @@ import {
 } from "@/services/reconciliation-accounts";
 
 export default function AccountsPage() {
+  const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
@@ -38,11 +41,28 @@ export default function AccountsPage() {
   }
 
   async function handleCreateAccount(input: CreateAccountInput) {
-    await createReconciliationAccount(uid, {
+    await createReconciliationAccount({
       name: input.name,
+      ...(input.startingBalance !== undefined
+        ? {
+            startingBalance: {
+              amount: input.startingBalance,
+              month: currentReconciliationMonth(),
+            },
+          }
+        : {}),
       targetFloat: input.targetFloat,
       tier: input.type,
     });
+    // Refreshed here too, in case the live updates have failed.
+    for (const queryKey of [
+      ["reconciliationAccounts", uid],
+      ["reconciliation", uid],
+    ]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+    // Investments loads its figures once, so drop them to load afresh.
+    void queryClient.resetQueries({ queryKey: ["investments-summary"] });
   }
 
   async function handleUpdateAccount(

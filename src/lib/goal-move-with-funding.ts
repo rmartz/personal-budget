@@ -82,7 +82,7 @@ function storedAtEndOfDay(
  * (`goalEarmarkedOn`) keeps it. The rest go to `tombstoneId`: in the ledger
  * the goal leaves, the record it leaves behind, whose funding the transfer
  * out takes; in the ledger it joins, which it may have left before, an id no
- * record has, so deposits that were shared while it was away stay shared.
+ * record there has (it names the record left in the other ledger), so deposits that were shared while it was away stay shared.
  * Later-dated earmarks haven't arrived yet, so they keep naming the goal and
  * fund it if it is here on their day.
  */
