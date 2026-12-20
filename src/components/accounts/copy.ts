@@ -36,9 +36,14 @@ export const ACCOUNTS_PAGE_COPY = {
 
 export const CREATE_ACCOUNT_DIALOG_COPY = {
   cancelButton: "Cancel",
+  monthClosedError:
+    "This month has already ended, so its balance can't be set. Check your device's date, or leave the starting balance blank.",
   nameLabel: "Name",
   namePlaceholder: "e.g. Pursue Checking",
   nameRequiredError: "Name is required.",
+  startingBalanceHint:
+    "Optional. What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
+  startingBalanceLabel: "Starting Balance",
   submitButton: "Add Account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",

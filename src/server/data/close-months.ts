@@ -15,9 +15,9 @@ import { findUnreadableRecords } from "@/server/unreadable-records-scope";
  * Keeps every month that has ended in every timezone by `now` as fixed
  * history: each one with inputs and no `closed` snapshot yet is worked out
  * with today's setup and its snapshot written once (`writeClosedMonth`). Run
- * on every server read of a month, and on a write to a month that has ended
- * before it is refused, so a month closes the first time the app is used
- * after it ends. A month with no inputs is left alone:
+ * on every server read of a month, on a write to a month that has ended before
+ * it is refused, and before an account is added, so a month closes the first
+ * time the app is used after it ends. A month with no inputs is left alone:
  * there is nothing to keep. A month also stays open while any record its
  * figures come from can't be read: its snapshot is never recomputed, so it
  * would keep the wrong figures for good. A later read closes it once they can.
