@@ -1,8 +1,8 @@
 "use client";
 
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export interface TargetFloatFieldProps {
   error: string | undefined;
@@ -19,6 +19,7 @@ export function TargetFloatField({
   onChange,
   value,
 }: TargetFloatFieldProps) {
+  const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [
@@ -28,7 +29,13 @@ export function TargetFloatField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{TARGET_FLOAT_FIELD_COPY.label}</Label>
+      {/* Not a <label>: the text is a button that opens the explanation. */}
+      <InfoTooltip
+        className="self-start text-sm leading-none font-medium"
+        label={TARGET_FLOAT_FIELD_COPY.explanation}
+      >
+        <span id={labelId}>{TARGET_FLOAT_FIELD_COPY.label}</span>
+      </InfoTooltip>
       {/* Text, because a number input reports a typo as blank. */}
       <Input
         id={id}
@@ -40,6 +47,7 @@ export function TargetFloatField({
         }}
         placeholder={TARGET_FLOAT_FIELD_COPY.placeholder}
         aria-invalid={error !== undefined}
+        aria-labelledby={labelId}
         aria-describedby={describedBy === "" ? undefined : describedBy}
       />
       {hint !== undefined && (
