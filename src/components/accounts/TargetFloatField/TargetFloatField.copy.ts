@@ -1,5 +1,5 @@
 export const TARGET_FLOAT_FIELD_COPY = {
-  advancedHint: "Optional. Leave it blank for none.",
+  advancedHint: "Optional. Leaving it blank counts as 0.",
   advancedToggle: "Advanced options",
   explanation:
     "The amount you always want to keep in this account, on top of the money for your bills and ledgers. It's a cushion against overdrafts, minimum-balance fees and surprise costs. Enter 0 if you don't want one.",
