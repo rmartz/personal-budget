@@ -1,3 +1,5 @@
+import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
+
 export const CREATE_LEDGER_DIALOG_COPY = {
   cancelButton: "Cancel",
   createButton: "Creating…",
@@ -34,6 +36,7 @@ export const LEDGER_LIST_ITEM_COPY = {
     "This will permanently delete this ledger and all its associated transactions and goals. This action cannot be undone.",
   deleteConfirmTitle: "Delete ledger?",
   deleteMenuLabel: "Delete",
+  deleteOnlyLedgerNote: `This is your only ledger, so a new, empty one named “${DEFAULT_LEDGER_NAME}” will replace it.`,
   goalsNone: "—",
   overflowMenuLabel: "More options",
 } as const;
@@ -58,9 +61,8 @@ export const LEDGERS_PAGE_COPY = {
   columnInvestment: "Investment",
   columnLedger: "Ledger",
   columnTotal: "Total",
-  emptyStateCreateButton: "Create a ledger",
   emptyStateDescription:
-    "A ledger tracks the money you set aside for one purpose, like everyday spending or a vacation.",
+    "A ledger tracks the money you set aside for one purpose, like everyday spending or a vacation. To create one, open Advanced below.",
   emptyStateMessage: "You don't have any ledgers yet.",
   headerSummary: (count: number, total: string) =>
     `${String(count)} active · ${total} total`,
@@ -68,7 +70,6 @@ export const LEDGERS_PAGE_COPY = {
   loadError: "Couldn't load your ledgers. Refresh the page to try again.",
   loadingMessage: "Loading ledgers…",
   mobileTotalLabel: "Total",
-  newLedgerButton: "+ New ledger",
   noCashCapLabel: "no cash cap",
   title: "Ledgers",
 } as const;

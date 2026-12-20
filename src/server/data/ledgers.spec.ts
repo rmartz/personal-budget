@@ -6,6 +6,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
 import {
   createLedger,
   deleteLedger,
@@ -40,12 +41,30 @@ afterEach(() => {
 describe("listLedgers", () => {
   const ledgersGet = vi.fn();
   const transactionsGet = vi.fn();
+  const ledgersTransaction = vi.fn();
+
+  // Runs the update against what is stored when the transaction commits,
+  // which another tab may have written since the first read found nothing.
+  function storedAtCommit(current: unknown) {
+    ledgersTransaction.mockImplementation(
+      (update: (current: unknown) => unknown) => {
+        const written = update(current);
+        return Promise.resolve({
+          committed: written !== undefined,
+          snapshot: { val: () => written ?? current },
+        });
+      },
+    );
+  }
 
   beforeEach(() => {
+    storedAtCommit(null);
     ledgersGet.mockResolvedValue({ exists: () => false });
     transactionsGet.mockResolvedValue({ exists: () => false });
     child.mockImplementation((path: string) =>
-      path === "budgetLedgers" ? { get: ledgersGet } : refObject,
+      path === "budgetLedgers"
+        ? { get: ledgersGet, push, transaction: ledgersTransaction }
+        : refObject,
     );
     ref.mockImplementation((path: string) =>
       path.endsWith("/budgetLedgerTransactions")
@@ -64,8 +83,35 @@ describe("listLedgers", () => {
     expect(child).toHaveBeenCalledWith("budgetLedgers");
   });
 
-  it("returns an empty array when the user has no ledgers", async () => {
-    expect(await listLedgers("uid-1")).toEqual([]);
+  it("gives a user with no ledgers one empty default ledger", async () => {
+    expect(await listLedgers("uid-1")).toEqual([
+      {
+        id: "generated-id",
+        name: DEFAULT_LEDGER_NAME,
+        cashCap: undefined,
+        cashBalance: 0,
+        investmentBalance: 0,
+      },
+    ]);
+  });
+
+  it("returns the ledger another request created first, not a second one", async () => {
+    storedAtCommit({ "ledger-other-tab": { name: "Everyday" } });
+    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
+      "ledger-other-tab",
+    ]);
+  });
+
+  it("creates no default ledger for a user who has ledgers", async () => {
+    storeLedgers({ "ledger-a": { name: "Groceries" } });
+    await listLedgers("uid-1");
+    expect(ledgersTransaction).not.toHaveBeenCalled();
+  });
+
+  it("creates no default ledger beside ledgers it can't read", async () => {
+    storeLedgers({ "ledger-bad": { invalid: true } });
+    await listLedgers("uid-1");
+    expect(ledgersTransaction).not.toHaveBeenCalled();
   });
 
   it("maps stored ledgers to domain ledgers", async () => {

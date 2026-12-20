@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
@@ -72,25 +72,6 @@ describe("LedgerList", () => {
       expect(
         screen.getByText(LEDGERS_PAGE_COPY.emptyStateDescription),
       ).toBeDefined();
-    });
-
-    it("calls onNewLedger from the create button", () => {
-      const onNewLedger = vi.fn();
-      render(
-        <LedgerList
-          ledgers={[]}
-          isLoading={false}
-          onNewLedger={onNewLedger}
-          onEditLedger={onEditLedger}
-          onDeleteLedger={onDeleteLedger}
-        />,
-      );
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: LEDGERS_PAGE_COPY.emptyStateCreateButton,
-        }),
-      );
-      expect(onNewLedger).toHaveBeenCalledOnce();
     });
   });
 

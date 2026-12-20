@@ -14,6 +14,7 @@ import {
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
 import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
+import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
 import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
@@ -35,15 +36,38 @@ function userRef(uid: string) {
 }
 
 /**
+ * Gives a user with no stored ledgers one empty default ledger, and returns
+ * what is stored afterwards. The transaction writes only if there is still
+ * nothing, so of several tabs or retries at once only the first creates one.
+ */
+async function createDefaultLedger(uid: string) {
+  const ledgersRef = userRef(uid).child("budgetLedgers");
+  const { key } = ledgersRef.push();
+  if (!key) {
+    throw new Error("Failed to generate ledger key");
+  }
+  const ledger = budgetLedgerToFirebase({
+    name: DEFAULT_LEDGER_NAME,
+    cashCap: undefined,
+  });
+  const { snapshot } = await ledgersRef.transaction((current: unknown) =>
+    current === null ? { [key]: ledger } : undefined,
+  );
+  return snapshot;
+}
+
+/**
  * The stored ledger records alone, from one read of `budgetLedgers`. Callers
  * that also need transactions read them once themselves and combine the two,
  * so the transactions subtree is never read twice per request.
+ *
+ * A user with nothing stored there gets the default ledger first, so every
+ * reader sees at least one. Records that are stored but can't be read count
+ * as ledgers: nothing is created beside them.
  */
 export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
-  const snapshot = await userRef(uid).child("budgetLedgers").get();
-  if (!snapshot.exists()) {
-    return [];
-  }
+  const stored = await userRef(uid).child("budgetLedgers").get();
+  const snapshot = stored.exists() ? stored : await createDefaultLedger(uid);
   const data = snapshot.val() as Record<string, unknown>;
   return parseCollection(data, firebaseToBudgetLedger);
 }

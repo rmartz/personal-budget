@@ -1,6 +1,7 @@
 "use client";
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import { AdvancedLedgerOptions } from "@/components/ledgers/AdvancedLedgerOptions";
 import { LEDGERS_PAGE_COPY } from "@/components/ledgers/copy";
 import { LedgerListItem } from "@/components/ledgers/LedgerListItem";
 import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
@@ -58,12 +59,6 @@ export function LedgerList({
           <Button variant="outline" onClick={() => {}}>
             {LEDGERS_PAGE_COPY.importButton}
           </Button>
-          {/* The empty state has its own create button. */}
-          {!showEmptyState && (
-            <Button onClick={onNewLedger}>
-              {LEDGERS_PAGE_COPY.newLedgerButton}
-            </Button>
-          )}
         </div>
       </div>
 
@@ -89,9 +84,6 @@ export function LedgerList({
               {LEDGERS_PAGE_COPY.emptyStateDescription}
             </p>
           </div>
-          <Button onClick={onNewLedger}>
-            {LEDGERS_PAGE_COPY.emptyStateCreateButton}
-          </Button>
         </div>
       ) : (
         <>
@@ -135,6 +127,7 @@ export function LedgerList({
                   {ledgers.map((ledger) => (
                     <LedgerListItem
                       key={ledger.id}
+                      isOnlyLedger={ledgers.length === 1}
                       ledger={ledger}
                       showSplit={showSplit}
                       onEdit={onEditLedger}
@@ -175,16 +168,10 @@ export function LedgerList({
                 ))}
               </ul>
             </Card>
-
-            {/* Sticky footer */}
-            <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4">
-              <Button className="h-11 w-full" onClick={onNewLedger}>
-                {LEDGERS_PAGE_COPY.newLedgerButton}
-              </Button>
-            </div>
           </div>
         </>
       )}
+      {!isLoading && <AdvancedLedgerOptions onNewLedger={onNewLedger} />}
     </div>
   );
 }
