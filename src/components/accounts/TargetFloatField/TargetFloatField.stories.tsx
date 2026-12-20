@@ -28,12 +28,13 @@ export const WithError: Story = {
   args: { error: TARGET_FLOAT_FIELD_COPY.invalidError, value: "-5" },
 };
 
-export const ExplanationOpen: Story = {
+/** Clicking the label focuses the input. */
+export const LabelFocusesInput: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.hover(within(canvasElement).getByRole("button"));
-    // The popup is portaled out of the canvas. It opens with no delay.
-    await expect(
-      document.querySelector('[data-slot="tooltip-content"]')?.textContent,
-    ).toBe(TARGET_FLOAT_FIELD_COPY.explanation);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText(TARGET_FLOAT_FIELD_COPY.label));
+    await expect(canvas.getByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBe(
+      document.activeElement,
+    );
   },
 };

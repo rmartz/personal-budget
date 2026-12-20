@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
@@ -59,7 +53,9 @@ describe("TargetFloatField", () => {
     );
   });
 
-  it("explains the reserve when its label is focused", () => {
+  // happy-dom doesn't move focus on a label click; the LabelFocusesInput
+  // story checks that in a real browser.
+  it("ties its label to the input, so clicking the label focuses it", () => {
     render(
       <TargetFloatField
         error={undefined}
@@ -68,11 +64,8 @@ describe("TargetFloatField", () => {
         value=""
       />,
     );
-    act(() => {
-      screen.getByRole("button").focus();
-    });
     expect(
-      document.querySelector('[data-slot="tooltip-content"]')?.textContent,
-    ).toBe(TARGET_FLOAT_FIELD_COPY.explanation);
+      screen.getByText(TARGET_FLOAT_FIELD_COPY.label).getAttribute("for"),
+    ).toBe(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label).id);
   });
 });
