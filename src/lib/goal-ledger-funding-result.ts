@@ -18,7 +18,8 @@ export interface LedgerGoalFunding {
    * The ledger's money that no goal holds: its balance less every goal's
    * unspent funding, where a goal owed for its purchases counts what it owes
    * as negative unspent funding. Negative when plain expenses have eaten into
-   * money set aside for goals; later deposits refill it before funding goals.
+   * money set aside for goals; later deposits refill it before funding
+   * goals, except those earmarked for a goal.
    * A goal purchase never takes it below zero: what it can't cover is owed.
    */
   unassigned: number;

@@ -68,7 +68,7 @@ export function makeExpense(
   );
 }
 
-/** An expense that bought `goalId` (`isGoalPurchase`). */
+/** An expense that bought `goalId`. */
 export function makeGoalPurchase(
   goalId: string,
   date: string,
@@ -77,7 +77,7 @@ export function makeGoalPurchase(
   return makeExpense(date, amount, { goalId });
 }
 
-/** A deposit earmarked for `goalId` (`isGoalEarmark`). */
+/** A deposit earmarked for `goalId`. */
 export function makeEarmark(
   goalId: string,
   date: string,

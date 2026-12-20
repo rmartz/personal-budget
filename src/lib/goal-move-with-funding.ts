@@ -12,8 +12,12 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { type GoalMove, moveGoal } from "@/lib/goal-move";
 import { GOAL_MOVE_COPY } from "@/lib/goal-move-with-funding.copy";
 import { computeGoalProgress } from "@/lib/goal-progress";
+import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
-import type { StoredUserData } from "@/lib/user-data";
+import type {
+  StoredTransactionsByLedger,
+  StoredUserData,
+} from "@/lib/user-data";
 
 export interface GoalMoveWithFunding extends GoalMove {
   /** Pre-generated keys for the transfer out and in. */
@@ -71,13 +75,52 @@ function storedAtEndOfDay(
 }
 
 /**
+ * The stored transactions with the goal's earmarks dated through the move day
+ * pointed at `tombstoneId`, so a goal that comes back never claims them again.
+ * In the ledger it leaves, that is the record it leaves behind, whose funding
+ * the transfer out takes. In the ledger it joins, which it may have left
+ * before, no record has that id, so deposits that were shared while it was
+ * away stay shared. Later-dated earmarks haven't arrived yet, so they keep
+ * naming the goal and fund it if it is here on their day.
+ */
+function withEarmarksSettled(
+  transactions: StoredTransactionsByLedger,
+  move: GoalMove,
+): StoredTransactionsByLedger {
+  const next = { ...transactions };
+  for (const ledgerId of [move.fromLedgerId, move.toLedgerId]) {
+    const ledger = transactions[ledgerId];
+    if (ledger === undefined) continue;
+    const settled = parseCollection(ledger, (id, entry) =>
+      firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    ).filter(
+      (tx) =>
+        goalLinkOf(tx)?.kind === "earmark" &&
+        tx.goalId === move.goalId &&
+        tx.date <= move.movedAt,
+    );
+    next[ledgerId] = {
+      ...ledger,
+      ...Object.fromEntries(
+        settled.map(({ id }) => [
+          id,
+          Object.assign({}, ledger[id], { goalId: move.tombstoneId }),
+        ]),
+      ),
+    };
+  }
+  return next;
+}
+
+/**
  * Moves a goal to another ledger (`moveGoal`) and carries its unspent funding
  * with it, all in one rewrite of the user's data, so a move never lands
  * without its funding or the other way round. The funding leaves the old
  * ledger as an expense against the goal's old-ledger record and arrives in
- * the new one as a deposit for the goal (`isGoalTransferIn`), both dated
- * `movedAt` and sharing a `transferId` (`isGoalTransfer`). The amount is the
- * goal's funding at the end of the move day, fixed from then on.
+ * the new one as a deposit for the goal, both dated `movedAt` and sharing a
+ * `transferId` (`isGoalTransfer`). The amount is the goal's funding at the end
+ * of the move day, fixed from then on. Deposits earmarked for the goal stay
+ * with the ledger they are in (`withEarmarksSettled`).
  */
 export function moveGoalWithFunding(
   data: StoredUserData,
@@ -86,14 +129,21 @@ export function moveGoalWithFunding(
   const moved = moveGoal(data.budgetLedgerSavingsGoals ?? {}, move);
   if (!moved.ok) return moved;
   const amount = fundingToMove(data, move);
+  const transactions = withEarmarksSettled(
+    data.budgetLedgerTransactions ?? {},
+    move,
+  );
   if (amount <= 0) {
     return {
       ok: true,
-      data: { ...data, budgetLedgerSavingsGoals: moved.goals },
+      data: {
+        ...data,
+        budgetLedgerSavingsGoals: moved.goals,
+        budgetLedgerTransactions: transactions,
+      },
     };
   }
 
-  const transactions = data.budgetLedgerTransactions ?? {};
   const fromLedger = transactions[move.fromLedgerId] ?? {};
   const toLedger = transactions[move.toLedgerId] ?? {};
   const transfer = {

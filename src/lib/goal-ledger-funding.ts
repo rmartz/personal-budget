@@ -29,13 +29,13 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    A goal's cap is its target, or what it has spent if that is more: a
  *    goal bought ahead of its funding is owed the difference, and the stored
  *    target never changes, so deleting a purchase brings the cap back down.
- * 2. Each goal transfer in (`isGoalTransferIn`), a moved goal's funding
+ * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding
  *    arriving with it, funds that goal up to its cap; the rest comes in as a
  *    deposit would (step 3).
- *    Then each deposit earmarked for a goal (`isGoalEarmark`) funds that
+ *    Then each deposit earmarked for a goal (`goalLinkOf`) funds that
  *    goal up to its room (`goalRoomCents`), even while unassigned money is
  *    below zero; the rest joins the day's net (step 3).
- * 3. The day's net, leaving out purchases for `goals` (`isGoalPurchase`; a
+ * 3. The day's net, leaving out purchases for `goals` (`goalLinkOf`; a
  *    purchase for any other goal is a plain expense), settles on the
  *    ledger's unassigned money. The whole deposit counts, whether the cash
  *    cap keeps it in cash or sends it to investments. A positive net first
@@ -66,7 +66,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * (`goalSettingsOn`): a change applies from its day on, the whole of that
  * day included, and never rewrites funding before it. Unassigned money is
  * never handed out later: a new goal, or one whose target went up, fills
- * only from later deposits and closings.
+ * only from later deposits and closings, or from a deposit earmarked for it,
+ * whatever day that is dated.
  *
  * @param goals - The ledger's goals, open and closed.
  * @param transactions - The ledger's transactions, all of them.
@@ -131,7 +132,7 @@ export function computeLedgerGoalFunding(
 
   // Funds one goal up to its room, and returns what it couldn't take.
   const fundUpTo = (
-    goalId: string | undefined,
+    goalId: string,
     cents: number,
     roomOf: (goal: BudgetLedgerSavingsGoal) => number,
   ) => {

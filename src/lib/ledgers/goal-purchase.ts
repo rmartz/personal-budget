@@ -7,8 +7,11 @@ import {
  * What naming a goal in `goalId` means for a transaction:
  * - `purchase`: an expense that bought the goal;
  * - `transferOut`, `transferIn`: the halves of a moved goal's funding
- *   transfer, which share a `transferId`;
- * - `earmark`: a deposit the user pointed at the goal.
+ *   transfer, which share a `transferId`. The half going out spends the
+ *   funding of the record the goal left behind, as a purchase would; the half
+ *   coming in funds the goal alone;
+ * - `earmark`: a deposit the user pointed at the goal. It funds the goal
+ *   first, and what the goal can't take is shared as any deposit is.
  */
 export type GoalLink =
   | { kind: "earmark" | "purchase"; goalId: string }
@@ -24,41 +27,6 @@ export function goalLinkOf(
   return transferId === undefined
     ? { kind: isDeposit ? "earmark" : "purchase", goalId }
     : { kind: isDeposit ? "transferIn" : "transferOut", goalId, transferId };
-}
-
-/**
- * Whether a transaction is an expense that bought one of the ledger's savings
- * goals: an expense that names its goal in `goalId`. Goal funding's deposit
- * rate leaves these out, so fulfilling goals does not drag the projected rate
- * toward zero; balances still count them. A deposit is never one, even with a
- * `goalId` (see `isGoalTransferIn` and `isGoalEarmark`). A moved goal's
- * transfer out (`isGoalTransfer`) matches too: it spends the funding of the
- * record the goal left behind, the way a purchase would, so count it apart
- * from purchases wherever the two must differ.
- */
-export function isGoalPurchase(tx: BudgetLedgerTransaction): boolean {
-  const kind = goalLinkOf(tx)?.kind;
-  return kind === "purchase" || kind === "transferOut";
-}
-
-/**
- * Whether a transaction is a deposit that brought a savings goal's funding
- * into the ledger: a deposit that names its goal in `goalId` and carries a
- * `transferId`. Moving a goal to another ledger records one, and its funding
- * goes to that goal alone.
- */
-export function isGoalTransferIn(tx: BudgetLedgerTransaction): boolean {
-  return goalLinkOf(tx)?.kind === "transferIn";
-}
-
-/**
- * Whether a transaction is a deposit earmarked for a savings goal: one that
- * names the goal in `goalId` with no `transferId`. It funds that goal first,
- * and what the goal can't take is shared as any deposit is. It never counts
- * toward the deposit rate goal projections use.
- */
-export function isGoalEarmark(tx: BudgetLedgerTransaction): boolean {
-  return goalLinkOf(tx)?.kind === "earmark";
 }
 
 /**

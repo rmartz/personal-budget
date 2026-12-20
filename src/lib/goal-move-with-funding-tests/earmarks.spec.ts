@@ -5,68 +5,169 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { moveGoalWithFunding } from "@/lib/goal-move-with-funding";
+import type { StoredUserData } from "@/lib/user-data";
 
-/** A ledger whose bike goal, outranked by its roof, moves away with a gift. */
-function movedWithGift() {
+function makeStoredDeposit(date: string, goalId?: string) {
+  return {
+    type: "deposit" as const,
+    date,
+    amount: 300,
+    description: "Gift",
+    createdAt: `${date}T12:00:00.000Z`,
+    order: "V",
+    ...(goalId !== undefined ? { goalId } : {}),
+  };
+}
+
+type StoredDeposit = ReturnType<typeof makeStoredDeposit>;
+
+/** Ledger "home", whose roof outranks its bike, and the empty ledger "away". */
+function makeUserData(deposits: Record<string, StoredDeposit>): StoredUserData {
   const goal = { targetAmount: 800, createdAt: "2026-01-01" };
-  const result = moveGoalWithFunding(
-    {
-      budgetLedgerSavingsGoals: {
-        from: {
-          roof: { ...goal, name: "Roof", priority: 1 },
-          bike: { ...goal, name: "Bike", priority: 2 },
-        },
-      },
-      budgetLedgerTransactions: {
-        from: {
-          gift: {
-            type: "deposit",
-            date: "2026-01-05",
-            amount: 300,
-            description: "Gift",
-            createdAt: "2026-01-05T12:00:00.000Z",
-            order: "V",
-            goalId: "bike",
-          },
-        },
+  return {
+    budgetLedgerSavingsGoals: {
+      home: {
+        roof: { ...goal, name: "Roof", priority: 1 },
+        bike: { ...goal, name: "Bike", priority: 2 },
       },
     },
-    {
-      goalId: "bike",
-      movedAt: "2026-05-04",
-      tombstoneId: "bike-old",
-      transferOutId: "tx-out",
-      transferInId: "tx-in",
-      now: new Date("2026-05-04T12:00:00.000Z"),
-      fromLedgerId: "from",
-      toLedgerId: "to",
-      name: "Bike",
-      targetAmount: 800,
-    },
-  );
+    budgetLedgerTransactions: { home: deposits },
+  };
+}
+
+function moveBike(
+  data: StoredUserData,
+  fromLedgerId: string,
+  toLedgerId: string,
+  movedAt: string,
+): StoredUserData {
+  const result = moveGoalWithFunding(data, {
+    goalId: "bike",
+    movedAt,
+    tombstoneId: `bike-left-${fromLedgerId}`,
+    transferOutId: `out-of-${fromLedgerId}`,
+    transferInId: `in-to-${toLedgerId}`,
+    now: new Date(`${movedAt}T12:00:00.000Z`),
+    fromLedgerId,
+    toLedgerId,
+    name: "Bike",
+    targetAmount: 800,
+  });
   if (!result.ok) throw new Error(result.reason);
   return result.data;
 }
 
-describe("moveGoalWithFunding — a goal with an earmarked deposit", () => {
+const leave = (data: StoredUserData) =>
+  moveBike(data, "home", "away", "2026-02-01");
+const comeBack = (data: StoredUserData) =>
+  moveBike(data, "away", "home", "2026-03-01");
+
+function withDeposit(
+  data: StoredUserData,
+  id: string,
+  deposit: StoredDeposit,
+): StoredUserData {
+  const transactions = data.budgetLedgerTransactions ?? {};
+  return {
+    ...data,
+    budgetLedgerTransactions: {
+      ...transactions,
+      home: { ...transactions["home"], [id]: deposit },
+    },
+  };
+}
+
+function fundedAtHome(data: StoredUserData): Record<string, number> {
+  return computeLedgerGoalFunding(
+    parseCollection(
+      data.budgetLedgerSavingsGoals?.["home"] ?? {},
+      (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, "home", entry),
+    ),
+    parseCollection(
+      data.budgetLedgerTransactions?.["home"] ?? {},
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, "home", entry),
+    ),
+  ).funded;
+}
+
+describe("moveGoalWithFunding — a goal leaving with an earmarked deposit", () => {
+  const left = leave(
+    makeUserData({ gift: makeStoredDeposit("2026-01-05", "bike") }),
+  );
+
   it("moves the earmarked funding with the goal", () => {
     expect(
-      movedWithGift().budgetLedgerTransactions?.["to"]?.["tx-in"],
+      left.budgetLedgerTransactions?.["away"]?.["in-to-away"],
     ).toMatchObject({ amount: 300 });
   });
 
   it("leaves the old ledger's other goals as they were", () => {
-    const data = movedWithGift();
-    const { funded } = computeLedgerGoalFunding(
-      parseCollection(
-        data.budgetLedgerSavingsGoals?.["from"] ?? {},
-        (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, "from", entry),
-      ),
-      parseCollection(
-        data.budgetLedgerTransactions?.["from"] ?? {},
-        (id, entry) => firebaseToBudgetLedgerTransaction(id, "from", entry),
-      ),
-    );
-    expect(funded).toEqual({ roof: 0, "bike-old": 300 });
+    expect(fundedAtHome(left)).toEqual({ roof: 0, "bike-left-home": 300 });
   });
+
+  it("points the earmark at the record left behind", () => {
+    expect(left.budgetLedgerTransactions?.["home"]?.["gift"]).toMatchObject({
+      goalId: "bike-left-home",
+    });
+  });
+
+  it("does so even when there is no funding to move", () => {
+    const data = makeUserData({
+      gift: makeStoredDeposit("2026-01-05", "bike"),
+    });
+    const bike = data.budgetLedgerSavingsGoals?.["home"]?.["bike"];
+    if (bike === undefined) throw new Error("no bike");
+    bike.closedAt = "2026-01-10";
+    expect(
+      leave(data).budgetLedgerTransactions?.["home"]?.["gift"],
+    ).toMatchObject({ goalId: "bike-left-home" });
+  });
+});
+
+describe("moveGoalWithFunding — a goal with earmarks coming back", () => {
+  it("brings back exactly the funding it left with", () => {
+    const data = makeUserData({
+      gift: makeStoredDeposit("2026-01-05", "bike"),
+    });
+    expect(fundedAtHome(comeBack(leave(data)))).toEqual({
+      roof: 0,
+      "bike-left-home": 300,
+      bike: 300,
+    });
+  });
+
+  it("leaves shared an earmark dated while it was away", () => {
+    const left = withDeposit(
+      leave(makeUserData({})),
+      "gift",
+      makeStoredDeposit("2026-02-10", "bike"),
+    );
+    expect(fundedAtHome(comeBack(left))).toMatchObject({ roof: 300, bike: 0 });
+  });
+
+  it("takes an earmark recorded before it left and dated after it is back", () => {
+    const data = makeUserData({
+      gift: makeStoredDeposit("2026-03-15", "bike"),
+    });
+    expect(fundedAtHome(comeBack(leave(data)))).toMatchObject({
+      roof: 0,
+      bike: 300,
+    });
+  });
+
+  it.each(["2026-01-05", "2026-02-10", "2026-03-15"])(
+    "takes the whole of a deposit from %s earmarked since it came back",
+    (date) => {
+      const back = comeBack(
+        leave(makeUserData({ gift: makeStoredDeposit(date) })),
+      );
+      const earmarked = withDeposit(
+        back,
+        "gift",
+        makeStoredDeposit(date, "bike"),
+      );
+      // Shared, the roof would have taken some of it.
+      expect(fundedAtHome(earmarked)["roof"]).toBe(0);
+    },
+  );
 });

@@ -4,7 +4,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { goalLinkOf, isGoalPurchase } from "@/lib/ledgers/goal-purchase";
+import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction>,
@@ -21,27 +21,6 @@ function makeTransaction(
     ...overrides,
   };
 }
-
-describe("isGoalPurchase", () => {
-  it("treats an expense that names a goal as a goal purchase", () => {
-    expect(isGoalPurchase(makeTransaction({ goalId: "goal-bike" }))).toBe(true);
-  });
-
-  it("treats an expense without a goal as other spending", () => {
-    expect(isGoalPurchase(makeTransaction({}))).toBe(false);
-  });
-
-  it("never treats a deposit as a goal purchase, even one naming a goal", () => {
-    expect(
-      isGoalPurchase(
-        makeTransaction({
-          goalId: "goal-bike",
-          type: BudgetLedgerTransactionType.Deposit,
-        }),
-      ),
-    ).toBe(false);
-  });
-});
 
 describe("goalLinkOf", () => {
   const { Deposit, Expense } = BudgetLedgerTransactionType;

@@ -221,37 +221,3 @@ describe("computeLedgerGoalFunding — earmarks and the deposit rate", () => {
     expect(inflows).toEqual([{ date: "2026-01-05", amount: 50 }]);
   });
 });
-
-describe("computeLedgerGoalFunding — earmarks for a goal that came back", () => {
-  const left = {
-    ...italy,
-    id: "italy-old",
-    movedGoalId: "italy",
-    closedAt: "2026-02-01",
-    deletedAt: "2026-02-01",
-  };
-  const back = {
-    ...italy,
-    createdAt: "2026-03-01",
-    arrivalTransferId: "-move2",
-  };
-
-  it("leaves what other goals got while it was away", () => {
-    const { owed } = computeLedgerGoalFunding(
-      [roof, left, back],
-      [
-        makeEarmark("italy", "2026-02-10", 400, { id: "-move1" }),
-        makeGoalPurchase("roof", "2026-02-20", 400),
-      ],
-    );
-    expect(owed).toEqual({});
-  });
-
-  it("funds it with a deposit recorded since, dated before it left", () => {
-    const { funded } = computeLedgerGoalFunding(
-      [roof, left, back],
-      [makeEarmark("italy", "2026-01-20", 300, { id: "-move3" })],
-    );
-    expect(funded).toEqual({ roof: 0, "italy-old": 0, italy: 300 });
-  });
-});

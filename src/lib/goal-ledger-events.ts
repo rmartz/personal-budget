@@ -1,11 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import {
-  goalArrivingWith,
-  goalEarmarkedBy,
-  goalHolding,
-} from "@/lib/goal-ledger-holders";
+import { goalArrivingWith, goalHolding } from "@/lib/goal-ledger-holders";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -18,14 +14,13 @@ export interface LedgerEventDay {
    */
   netCents: number;
   purchases: { goalId: string; cents: number }[];
-  /** Deposits that bring a goal's funding along with it (`isGoalTransferIn`). */
+  /** Deposits that bring a goal's funding along with it. */
   transfersIn: { goalId: string; cents: number }[];
   /**
-   * Deposits earmarked for a goal (`isGoalEarmark`). `goalId` is left out when
-   * no goal here can own the deposit: it is shared as an ordinary deposit, but
-   * still never counts toward the deposit rate.
+   * Deposits earmarked for a goal. One whose goal isn't here is shared as an
+   * ordinary deposit, but still never counts toward the deposit rate.
    */
-  earmarks: { goalId?: string; cents: number }[];
+  earmarks: { goalId: string; cents: number }[];
   closingGoalIds: string[];
   /** Goals deleted that day, which settle any money they still owe. */
   deletedGoalIds: string[];
@@ -96,13 +91,10 @@ export function ledgerEventDays(
           if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
           break;
         }
-        case "earmark": {
-          const goalId = goalEarmarkedBy(goals, link.goalId, tx.id);
-          day.earmarks.push({
-            cents,
-            ...(goalId !== undefined ? { goalId } : {}),
-          });
-        }
+        case "earmark":
+          // Exactly the goal it names: a move settles the goal's earmarks.
+          day.earmarks.push({ goalId: link.goalId, cents });
+          break;
       }
     }
     // The ledger's own daily net, with the goal purchases added back and the
