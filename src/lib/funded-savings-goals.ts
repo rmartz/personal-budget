@@ -4,10 +4,8 @@ import {
   type FundedSavingsGoal,
   isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
-import {
-  computeLedgerGoalFunding,
-  type LedgerGoalFunding,
-} from "@/lib/goal-ledger-funding";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import type { LedgerGoalFunding } from "@/lib/goal-ledger-funding-result";
 
 /**
  * Gives each goal its funding, derived from its own ledger's transactions

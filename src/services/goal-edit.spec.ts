@@ -162,6 +162,20 @@ describe("editSavingsGoal", () => {
     expect(written()).toBeUndefined();
   });
 
+  it("refuses to move a budget", async () => {
+    const written = storeGoals({
+      budgetLedgerSavingsGoals: {
+        from: {
+          bike: { name: "Bike", targetAmount: 800, priority: 1, refills: true },
+        },
+      },
+    });
+    await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(
+      "is a budget",
+    );
+    expect(written()).toBeUndefined();
+  });
+
   it("reports a goal that is gone", async () => {
     storeGoals({ budgetLedgerSavingsGoals: {} });
     await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(

@@ -41,7 +41,7 @@ describe("computeLedgerGoalFunding — moved goals", () => {
   it("funds a moved goal alone with the funding it brought", () => {
     const { funded } = computeLedgerGoalFunding(
       [roof, makeGoal({ id: "bike", priority: 2, createdAt: "2026-05-04" })],
-      [makeDeposit("2026-05-04", 300, { goalId: "bike" })],
+      [makeDeposit("2026-05-04", 300, { goalId: "bike", transferId: "t1" })],
     );
     expect(funded).toEqual({ roof: 0, bike: 300 });
   });
@@ -57,7 +57,7 @@ describe("computeLedgerGoalFunding — moved goals", () => {
           createdAt: "2026-05-04",
         }),
       ],
-      [makeDeposit("2026-05-04", 300, { goalId: "bike" })],
+      [makeDeposit("2026-05-04", 300, { goalId: "bike", transferId: "t1" })],
     );
     expect(funded).toEqual({ roof: 100, bike: 200 });
   });
@@ -65,7 +65,7 @@ describe("computeLedgerGoalFunding — moved goals", () => {
   it("treats funding brought for a goal not in the ledger as a plain deposit", () => {
     const { funded } = computeLedgerGoalFunding(
       [roof],
-      [makeDeposit("2026-05-04", 300, { goalId: "gone" })],
+      [makeDeposit("2026-05-04", 300, { goalId: "gone", transferId: "t1" })],
     );
     expect(funded["roof"]).toBe(300);
   });

@@ -4,17 +4,14 @@ import { useState } from "react";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
-import {
-  type ParsedTargetFloat,
-  parseTargetFloat,
-} from "@/components/accounts/parse-target-float";
+import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 export interface CreateAccountInput {
   name: string;
   type: ReconciliationAccountTier;
-  /** Absent for a Long-term account without one. */
+  /** The reserve; absent when left blank, which counts as 0. */
   targetFloat: number | undefined;
   /** What the account holds now; absent when left blank. */
   startingBalance: number | undefined;
@@ -64,11 +61,6 @@ export function CreateAccountDialog({
     onOpenChange(nextOpen);
   }
 
-  function handleAccountTypeChange(nextType: ReconciliationAccountTier) {
-    setAccountType(nextType);
-    setTargetFloatError(undefined);
-  }
-
   function handleTargetFloatChange(value: string) {
     setTargetFloat(value);
     setTargetFloatError(undefined);
@@ -97,10 +89,7 @@ export function CreateAccountDialog({
       validatedType = accountType;
     }
 
-    const parsedTargetFloat: ParsedTargetFloat =
-      accountType === undefined
-        ? {}
-        : parseTargetFloat(targetFloat, accountType);
+    const parsedTargetFloat = parseTargetFloat(targetFloat);
     setTargetFloatError(parsedTargetFloat.error);
     if (parsedTargetFloat.error !== undefined) valid = false;
 
@@ -133,7 +122,7 @@ export function CreateAccountDialog({
       name={name}
       onNameChange={setName}
       accountType={accountType}
-      onAccountTypeChange={handleAccountTypeChange}
+      onAccountTypeChange={setAccountType}
       targetFloat={targetFloat}
       onTargetFloatChange={handleTargetFloatChange}
       startingBalance={startingBalance}

@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 
-import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
-import { EditAccountDialogView } from "@/components/accounts/EditAccountDialogView";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
+import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 export interface EditAccountInput {
   name: string;
-  /** Absent for an account without one; saving that removes a stored float. */
+  /** The reserve; absent when blank, and saving that removes a stored one. */
   targetFloat: number | undefined;
   tier: ReconciliationAccountTier;
 }
@@ -77,7 +78,9 @@ export function EditAccountDialog({
       validatedName = name.trim();
     }
 
-    const parsedTargetFloat = parseTargetFloat(targetFloat, tier);
+    // An Investment account has no reserve, so saving one removes it.
+    const hasReserve = CASH_TIERS.has(tier);
+    const parsedTargetFloat = hasReserve ? parseTargetFloat(targetFloat) : {};
     setTargetFloatError(parsedTargetFloat.error);
     if (parsedTargetFloat.error !== undefined) valid = false;
 

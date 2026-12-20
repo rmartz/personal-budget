@@ -4,30 +4,29 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 /**
- * Whether a transaction is an expense that bought one of the ledger's savings
- * goals: an expense that names its goal in `goalId`. Goal funding's deposit
- * rate leaves these out, so fulfilling goals does not drag the projected rate
- * toward zero; balances still count them. A deposit is never one, even with a
- * `goalId` (see `isGoalTransferIn`). A moved goal's transfer out
- * (`isGoalTransfer`) matches too: it spends the funding of the record the goal
- * left behind, the way a purchase would, so count it apart from purchases
- * wherever the two must differ.
+ * What naming a goal in `goalId` means for a transaction:
+ * - `purchase`: an expense that bought the goal;
+ * - `transferOut`, `transferIn`: the halves of a moved goal's funding
+ *   transfer, which share a `transferId`. The half going out spends the
+ *   funding of the record the goal left behind, as a purchase would; the half
+ *   coming in funds the goal alone;
+ * - `earmark`: a deposit the user pointed at the goal. It funds the goal
+ *   first, and what the goal can't take is shared as any deposit is.
  */
-export function isGoalPurchase(tx: BudgetLedgerTransaction): boolean {
-  return (
-    tx.type === BudgetLedgerTransactionType.Expense && tx.goalId !== undefined
-  );
-}
+export type GoalLink =
+  | { kind: "earmark" | "purchase"; goalId: string }
+  | { kind: "transferIn" | "transferOut"; goalId: string; transferId: string };
 
-/**
- * Whether a transaction is a deposit that brought a savings goal's funding
- * into the ledger: a deposit that names its goal in `goalId`. Moving a goal
- * to another ledger records one, and its funding goes to that goal alone.
- */
-export function isGoalTransferIn(tx: BudgetLedgerTransaction): boolean {
-  return (
-    tx.type === BudgetLedgerTransactionType.Deposit && tx.goalId !== undefined
-  );
+/** The goal a transaction names and why, or `undefined` if it names none. */
+export function goalLinkOf(
+  tx: Pick<BudgetLedgerTransaction, "goalId" | "transferId" | "type">,
+): GoalLink | undefined {
+  const { goalId, transferId } = tx;
+  if (goalId === undefined) return undefined;
+  const isDeposit = tx.type === BudgetLedgerTransactionType.Deposit;
+  return transferId === undefined
+    ? { kind: isDeposit ? "earmark" : "purchase", goalId }
+    : { kind: isDeposit ? "transferIn" : "transferOut", goalId, transferId };
 }
 
 /**
@@ -37,5 +36,6 @@ export function isGoalTransferIn(tx: BudgetLedgerTransaction): boolean {
  * deleted apart, so neither ledger gains or loses goal money on its own.
  */
 export function isGoalTransfer(tx: BudgetLedgerTransaction): boolean {
-  return tx.transferId !== undefined && tx.goalId !== undefined;
+  const kind = goalLinkOf(tx)?.kind;
+  return kind === "transferIn" || kind === "transferOut";
 }
