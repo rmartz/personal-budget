@@ -13,7 +13,7 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={3}
-          sublabel="1 Short-term · 1 Reserve"
+          sublabel="1 Everyday · 1 Savings"
         />,
       );
       expect(screen.getByText("Accounts")).toBeDefined();
@@ -26,7 +26,7 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={5}
-          sublabel="1 Short-term · 1 Reserve"
+          sublabel="1 Everyday · 1 Savings"
         />,
       );
       expect(
@@ -39,7 +39,7 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={0}
-          sublabel="1 Short-term · 1 Reserve"
+          sublabel="1 Everyday · 1 Savings"
         />,
       );
       expect(
@@ -54,10 +54,10 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={0}
-          sublabel="2 Short-term · 1 Reserve"
+          sublabel="2 Everyday · 1 Savings"
         />,
       );
-      expect(screen.getByText("2 Short-term · 1 Reserve")).toBeDefined();
+      expect(screen.getByText("2 Everyday · 1 Savings")).toBeDefined();
     });
 
     it("shows no line without a sublabel", () => {
