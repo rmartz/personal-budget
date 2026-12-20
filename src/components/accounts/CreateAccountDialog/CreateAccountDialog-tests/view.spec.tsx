@@ -102,44 +102,24 @@ describe("CreateAccountDialogView", () => {
     });
   });
 
-  describe("Cash account types additionally require: target float", () => {
-    it("renders the target float field for short-term type", () => {
-      renderView({ accountType: ReconciliationAccountTier.ShortTerm });
+  describe("Reserve", () => {
+    it.each([
+      undefined,
+      ReconciliationAccountTier.LongTerm,
+      ReconciliationAccountTier.Reserve,
+      ReconciliationAccountTier.ShortTerm,
+    ])("shows the reserve field for type %s", (accountType) => {
+      renderView({ accountType });
       expect(
         screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label),
       ).toBeDefined();
     });
 
-    it("renders the target float field for reserve type", () => {
-      renderView({ accountType: ReconciliationAccountTier.Reserve });
+    it("shows the reserve error when there is one", () => {
+      renderView({ targetFloatError: TARGET_FLOAT_FIELD_COPY.invalidError });
       expect(
-        screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label),
+        screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
       ).toBeDefined();
-    });
-
-    it("collapses the target float field for long-term type", () => {
-      renderView({ accountType: ReconciliationAccountTier.LongTerm });
-      expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
-    });
-
-    it("shows target float error when targetFloatError is provided", () => {
-      renderView({
-        accountType: ReconciliationAccountTier.ShortTerm,
-        targetFloatError: TARGET_FLOAT_FIELD_COPY.requiredError,
-      });
-      expect(
-        screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
-      ).toBeDefined();
-    });
-
-    it("does not show target float error when targetFloatError is undefined", () => {
-      renderView({
-        accountType: ReconciliationAccountTier.ShortTerm,
-        targetFloatError: undefined,
-      });
-      expect(
-        screen.queryByText(TARGET_FLOAT_FIELD_COPY.requiredError),
-      ).toBeNull();
     });
   });
 
@@ -154,11 +134,6 @@ describe("CreateAccountDialogView", () => {
           .querySelectorAll("option"),
       ).map((o) => o.value);
       expect(options).not.toContain(ReconciliationAccountTier.Investment);
-    });
-
-    it("does not render the target float field when no type is selected", () => {
-      renderView({ accountType: undefined });
-      expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
     });
   });
 

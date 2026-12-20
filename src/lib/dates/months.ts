@@ -49,6 +49,23 @@ export function formatIsoMonthLong(month: string): string {
   );
 }
 
+const shortMonthFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/**
+ * A `YYYY-MM` month written short, such as "Nov 2026". Read and formatted in
+ * UTC, like `formatIsoMonthLong`.
+ */
+export function formatIsoMonthShort(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return shortMonthFormatter.format(
+    Date.UTC(year ?? 0, (monthNumber ?? 1) - 1, 1),
+  );
+}
+
 // The last zone to see a month end is UTC−12, whose midnight falls at 12:00
 // UTC on the next month's 1st.
 const LAST_MIDNIGHT_UTC_HOUR = 12;

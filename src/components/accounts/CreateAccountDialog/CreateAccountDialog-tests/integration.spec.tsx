@@ -99,35 +99,7 @@ describe("CreateAccountDialog integration", () => {
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
-    it("shows target float error when submitting a cash account with no float", async () => {
-      const onSubmit = vi.fn();
-      render(
-        <CreateAccountDialog
-          open={true}
-          onOpenChange={vi.fn()}
-          onSubmit={onSubmit}
-        />,
-      );
-
-      fireEvent.change(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.nameLabel),
-        { target: { value: "Checking" } },
-      );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
-        { target: { value: ReconciliationAccountTier.ShortTerm } },
-      );
-      fireEvent.submit(document.querySelector("form")!);
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
-        ).toBeDefined();
-      });
-      expect(onSubmit).not.toHaveBeenCalled();
-    });
-
-    it("shows target float error when submitting with a negative float", async () => {
+    it("shows the reserve error when submitting a negative reserve", async () => {
       const onSubmit = vi.fn();
       render(
         <CreateAccountDialog

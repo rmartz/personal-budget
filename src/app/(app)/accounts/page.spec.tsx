@@ -16,6 +16,7 @@ import {
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import type * as AccountBalancesHook from "@/hooks/use-account-balances";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const mocks = vi.hoisted(() => ({
@@ -31,6 +32,11 @@ vi.mock("@/components/credit-cards/CreditCardSection", () => ({
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),
+}));
+
+vi.mock("@/hooks/use-account-balances", async (importOriginal) => ({
+  ...(await importOriginal<typeof AccountBalancesHook>()),
+  useAccountBalances: () => ({ balances: {}, error: undefined }),
 }));
 
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
@@ -124,6 +130,7 @@ describe("AccountsPage — creating an account", () => {
   it.each([
     ["accounts", ["reconciliationAccounts", "uid-1"]],
     ["month's balances", ["reconciliation", "uid-1", "2026-11"]],
+    ["latest balances", ["account-balances", "uid-1"]],
   ])("refreshes the loaded %s", async (_name, queryKey) => {
     const queryClient = renderPage();
     queryClient.setQueryData(queryKey, []);

@@ -9,10 +9,11 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 export interface EditAccountInput {
   name: string;
-  /** Absent for an account without one; saving that removes a stored float. */
+  /** The reserve; absent when blank, and saving that removes a stored one. */
   targetFloat: number | undefined;
   tier: ReconciliationAccountTier;
 }
@@ -77,7 +78,9 @@ export function EditAccountDialog({
       validatedName = name.trim();
     }
 
-    const parsedTargetFloat = parseTargetFloat(targetFloat, tier);
+    // An Investment account has no reserve, so saving one removes it.
+    const hasReserve = CASH_TIERS.has(tier);
+    const parsedTargetFloat = hasReserve ? parseTargetFloat(targetFloat) : {};
     setTargetFloatError(parsedTargetFloat.error);
     if (parsedTargetFloat.error !== undefined) valid = false;
 

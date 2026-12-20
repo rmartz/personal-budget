@@ -63,7 +63,7 @@ export const WithValidationErrors: Story = {
     ...baseProps,
     tier: ReconciliationAccountTier.ShortTerm,
     nameError: "Name is required.",
-    targetFloatError: TARGET_FLOAT_FIELD_COPY.requiredError,
+    targetFloatError: TARGET_FLOAT_FIELD_COPY.invalidError,
   },
 };
 

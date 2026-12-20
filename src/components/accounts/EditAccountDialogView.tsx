@@ -1,6 +1,5 @@
 "use client";
 
-import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
 import {
   ACCOUNTS_PAGE_COPY,
   CREATE_ACCOUNT_DIALOG_COPY,
@@ -58,9 +57,8 @@ export function EditAccountDialogView({
   targetFloatError,
   tier,
 }: EditAccountDialogViewProps) {
-  const showTargetFloat =
-    tier === ReconciliationAccountTier.Reserve ||
-    tier === ReconciliationAccountTier.ShortTerm;
+  // An Investment account has no reserve.
+  const showTargetFloat = CASH_TIERS.has(tier);
   // Investment is being retired, so only an account that has it can keep it.
   const tierOptions = Object.values(ReconciliationAccountTier).filter(
     (option) => CASH_TIERS.has(option) || option === savedTier,
@@ -133,14 +131,6 @@ export function EditAccountDialogView({
 
               {showTargetFloat && (
                 <TargetFloatField
-                  error={targetFloatError}
-                  id="edit-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
-              {tier === ReconciliationAccountTier.LongTerm && (
-                <AdvancedTargetFloat
                   error={targetFloatError}
                   id="edit-account-target-float"
                   onChange={onTargetFloatChange}

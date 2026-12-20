@@ -1,6 +1,5 @@
 "use client";
 
-import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { StartingBalanceField } from "@/components/accounts/CreateAccountDialog/StartingBalanceField";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
@@ -63,10 +62,6 @@ export function CreateAccountDialogView({
   onSubmit,
   isSubmitting,
 }: CreateAccountDialogViewProps) {
-  const showTargetFloat =
-    accountType === ReconciliationAccountTier.Reserve ||
-    accountType === ReconciliationAccountTier.ShortTerm;
-
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
@@ -170,22 +165,12 @@ export function CreateAccountDialogView({
                 id="create-account-starting-balance"
                 onAmountChange={onStartingBalanceChange}
               />
-              {showTargetFloat && (
-                <TargetFloatField
-                  error={targetFloatError}
-                  id="create-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
-              {accountType === ReconciliationAccountTier.LongTerm && (
-                <AdvancedTargetFloat
-                  error={targetFloatError}
-                  id="create-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
+              <TargetFloatField
+                error={targetFloatError}
+                id="create-account-target-float"
+                onChange={onTargetFloatChange}
+                value={targetFloat}
+              />
             </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">

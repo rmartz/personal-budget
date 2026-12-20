@@ -20,12 +20,12 @@ type Story = StoryObj<typeof TargetFloatField>;
 
 export const Filled: Story = {};
 
-export const WithHint: Story = {
-  args: { hint: TARGET_FLOAT_FIELD_COPY.advancedHint },
+export const Blank: Story = {
+  args: { value: "" },
 };
 
 export const WithError: Story = {
-  args: { error: TARGET_FLOAT_FIELD_COPY.requiredError, value: "" },
+  args: { error: TARGET_FLOAT_FIELD_COPY.invalidError, value: "-5" },
 };
 
 export const ExplanationOpen: Story = {

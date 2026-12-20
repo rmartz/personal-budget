@@ -11,9 +11,9 @@ export const EXPENSE_CARD_FIELD_COPY = {
   /** For an expense with an older setting that saving replaces. */
   replacedTypeNotes: {
     [ReconciliationExpenseType.NotSetAside]:
-      "This expense isn't counted now. When you save, it will count toward Short-term unless it's charged to a card.",
+      "This expense isn't counted now. When you save, it will count toward Everyday unless it's charged to a card.",
     [ReconciliationExpenseType.RunningBalance]:
-      "This expense counts toward Reserve now. When you save, it will count toward Short-term unless it's charged to a card.",
+      "This expense counts toward Savings now. When you save, it will count toward Everyday unless it's charged to a card.",
     [ReconciliationExpenseType.StatementBalance]: undefined,
   },
 } as const;

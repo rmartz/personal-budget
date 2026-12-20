@@ -12,7 +12,7 @@ import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
-const { LongTerm, ShortTerm } = ReconciliationAccountTier;
+const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 
 afterEach(cleanup);
 
@@ -34,7 +34,7 @@ function renderDialog(tier: ReconciliationAccountTier) {
   return onSubmit;
 }
 
-describe("CreateAccountDialog — target float", () => {
+describe("CreateAccountDialog — reserve", () => {
   it("accepts 0", async () => {
     const onSubmit = renderDialog(ShortTerm);
     fill(TARGET_FLOAT_FIELD_COPY.label, "0");
@@ -48,21 +48,23 @@ describe("CreateAccountDialog — target float", () => {
     });
   });
 
-  it("creates a long-term account without one", async () => {
-    const onSubmit = renderDialog(LongTerm);
-    clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
-        name: "Everyday",
-        targetFloat: undefined,
-        type: LongTerm,
+  it.each([ShortTerm, Reserve, LongTerm])(
+    "creates a %s account without one",
+    async (tier) => {
+      const onSubmit = renderDialog(tier);
+      clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+          name: "Everyday",
+          targetFloat: undefined,
+          type: tier,
+        });
       });
-    });
-  });
+    },
+  );
 
-  it("creates a long-term account with one set under advanced options", async () => {
+  it("creates a long-term account with one", async () => {
     const onSubmit = renderDialog(LongTerm);
-    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
     fill(TARGET_FLOAT_FIELD_COPY.label, "750");
     clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
     await waitFor(() => {
@@ -72,34 +74,13 @@ describe("CreateAccountDialog — target float", () => {
     });
   });
 
-  it("shows the error for an invalid value that was collapsed", () => {
-    const onSubmit = renderDialog(LongTerm);
-    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
+  it("refuses an invalid value", () => {
+    const onSubmit = renderDialog(ShortTerm);
     fill(TARGET_FLOAT_FIELD_COPY.label, "abc");
-    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
     clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
     expect(
       screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
     ).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("collapses again once an invalid value is corrected", () => {
-    renderDialog(LongTerm);
-    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "abc");
-    clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "500");
-    clickButton(TARGET_FLOAT_FIELD_COPY.advancedToggle);
-    expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
-  });
-
-  it("clears the required error when the type changes to long-term", () => {
-    renderDialog(ShortTerm);
-    clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
-    fill(CREATE_ACCOUNT_DIALOG_COPY.typeLabel, LongTerm);
-    expect(
-      screen.queryByText(TARGET_FLOAT_FIELD_COPY.requiredError),
-    ).toBeNull();
   });
 });

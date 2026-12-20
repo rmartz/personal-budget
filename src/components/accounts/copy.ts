@@ -3,13 +3,14 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 const TIER_LABELS = {
   [ReconciliationAccountTier.Investment]: "Investment",
   [ReconciliationAccountTier.LongTerm]: "Long-term",
-  [ReconciliationAccountTier.Reserve]: "Reserve",
-  [ReconciliationAccountTier.ShortTerm]: "Short-term",
+  [ReconciliationAccountTier.Reserve]: "Savings",
+  [ReconciliationAccountTier.ShortTerm]: "Everyday",
 } as const;
 
 export const ACCOUNTS_PAGE_COPY = {
-  accountDetail: (tierLabel: string, targetFloat: string | undefined) =>
-    targetFloat === undefined ? tierLabel : `${tierLabel} · ${targetFloat}`,
+  /** The row's line under the account's name, from its non-empty parts. */
+  accountDetail: (tierLabel: string, figures: string) =>
+    figures === "" ? tierLabel : `${tierLabel} · ${figures}`,
   accountsLabel: "Accounts",
   accountsSublabel: (
     typeCounts: { count: number; tier: ReconciliationAccountTier }[],
@@ -18,17 +19,20 @@ export const ACCOUNTS_PAGE_COPY = {
       .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
       .join(" · "),
   addAccountButton: "+ Add account",
+  balanceInMonth: (amount: string, month: string) => `${amount} in ${month}`,
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,
   deleteButton: "Delete",
   editAriaLabel: (name: string) => `Edit ${name}`,
   editButton: "Edit",
   emptyStateBody:
-    "Organize your cash across three tiers: Short-term (checking), Reserve (savings), and Long-term (money market). Investment holdings live on the Investments page. Add your first account to get started.",
+    "Organize your cash across three account types: Everyday (checking), Savings, and Long-term (money market). Investment holdings live on the Investments page. Add your first account to get started.",
   emptyStateHeading: "No accounts yet",
   headerAddButton: "+",
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
   loading: "Loading accounts…",
+  noBalance: "No balance yet",
+  reserve: (amount: string) => `(${amount} reserve)`,
   setupSectionHeading: "SETUP",
   tierLabels: TIER_LABELS,
   title: "Accounts",
@@ -50,8 +54,8 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   typeLabel: "Account Type",
   typeOptions: {
     "long-term": "Long-term (e.g. money market)",
-    reserve: "Reserve (e.g. savings)",
-    "short-term": "Short-term (e.g. checking)",
+    reserve: "Savings (e.g. a savings account)",
+    "short-term": "Everyday (e.g. checking)",
   },
   typePlaceholder: "Select a type…",
   typeRequiredError: "Account type is required.",

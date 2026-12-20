@@ -1,15 +1,20 @@
 "use client";
 
 import { accountTypeCounts } from "@/components/accounts/account-type-counts";
+import { accountRowFigures } from "@/components/accounts/AccountsView/account-row-figures";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
+import type { LatestBalance } from "@/lib/accounts/latest-balances";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
 
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
+  /** Each account's latest balance; undefined while loading or on failure. */
+  balances: Record<string, LatestBalance> | undefined;
+  /** The user's current month, `YYYY-MM`. */
+  currentMonth: string;
   /** The accounts subscription failed. */
   hasError?: boolean;
   /** The accounts are still loading. */
@@ -21,6 +26,8 @@ export interface AccountsViewProps {
 
 export function AccountsView({
   accounts,
+  balances,
+  currentMonth,
   hasError = false,
   isLoading = false,
   onAddAccount,
@@ -107,9 +114,11 @@ export function AccountsView({
                       <span className="text-xs text-muted-foreground">
                         {ACCOUNTS_PAGE_COPY.accountDetail(
                           ACCOUNTS_PAGE_COPY.tierLabels[account.tier],
-                          account.targetFloat === undefined
-                            ? undefined
-                            : currencyFormatter.format(account.targetFloat),
+                          accountRowFigures({
+                            account,
+                            balances,
+                            currentMonth,
+                          }),
                         )}
                       </span>
                     </div>

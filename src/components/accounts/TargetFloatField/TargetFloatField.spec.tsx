@@ -33,7 +33,6 @@ describe("TargetFloatField", () => {
     render(
       <TargetFloatField
         error={TARGET_FLOAT_FIELD_COPY.invalidError}
-        hint={TARGET_FLOAT_FIELD_COPY.advancedHint}
         id="float"
         onChange={() => undefined}
         value="-5"
@@ -46,7 +45,21 @@ describe("TargetFloatField", () => {
     ).toBe("float-hint float-error");
   });
 
-  it("explains the float when its label is focused", () => {
+  it("shows the hint below the field", () => {
+    render(
+      <TargetFloatField
+        error={undefined}
+        id="float"
+        onChange={() => undefined}
+        value=""
+      />,
+    );
+    expect(document.getElementById("float-hint")?.textContent).toBe(
+      TARGET_FLOAT_FIELD_COPY.hint,
+    );
+  });
+
+  it("explains the reserve when its label is focused", () => {
     render(
       <TargetFloatField
         error={undefined}

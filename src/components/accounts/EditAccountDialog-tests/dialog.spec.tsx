@@ -65,7 +65,7 @@ describe("EditAccountDialog — validation", () => {
     ).toBeDefined();
   });
 
-  it("shows target float error and does not call onSubmit when amount is invalid for cash accounts", () => {
+  it("shows the reserve error and does not call onSubmit when it is invalid", () => {
     const { onSave } = renderContainer({
       account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
     });
@@ -79,23 +79,28 @@ describe("EditAccountDialog — validation", () => {
     ).toBeDefined();
   });
 
-  it("shows target float required error and does not call onSubmit when field is cleared for cash accounts", () => {
+  it("saves a cleared reserve as none", async () => {
     const { onSave } = renderContainer({
-      account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
+      account: makeAccount({
+        targetFloat: 500,
+        tier: ReconciliationAccountTier.ShortTerm,
+      }),
     });
     fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
       target: { value: "" },
     });
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
-    expect(onSave).not.toHaveBeenCalled();
-    expect(
-      screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
-    ).toBeDefined();
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        "account-1",
+        expect.objectContaining({ targetFloat: undefined }),
+      );
+    });
   });
 });
 
 describe("EditAccountDialog — changing an Investment account to a cash type", () => {
-  it("requires a target float", () => {
+  it("saves it without a reserve", async () => {
     const { onSave } = renderContainer({
       account: makeAccount({
         targetFloat: undefined,
@@ -104,10 +109,13 @@ describe("EditAccountDialog — changing an Investment account to a cash type", 
     });
     changeType(ReconciliationAccountTier.Reserve);
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
-    expect(
-      screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
-    ).toBeDefined();
-    expect(onSave).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith("account-1", {
+        name: "Pursue Checking",
+        targetFloat: undefined,
+        tier: ReconciliationAccountTier.Reserve,
+      });
+    });
   });
 });
 
@@ -153,7 +161,7 @@ describe("EditAccountDialog — submit", () => {
     });
   });
 
-  it("submits an Investment account without a target float", async () => {
+  it("submits an Investment account without a reserve", async () => {
     const { onSave } = renderContainer({
       account: makeAccount({
         targetFloat: undefined,

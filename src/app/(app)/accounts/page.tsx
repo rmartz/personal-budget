@@ -11,6 +11,10 @@ import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountD
 import type { EditAccountInput } from "@/components/accounts/EditAccountDialog";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
+import {
+  accountBalancesQueryKey,
+  useAccountBalances,
+} from "@/hooks/use-account-balances";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -26,6 +30,7 @@ export default function AccountsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
+  const { balances } = useAccountBalances(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<
     ReconciliationAccount | undefined
@@ -54,10 +59,12 @@ export default function AccountsPage() {
       targetFloat: input.targetFloat,
       tier: input.type,
     });
-    // Refreshed here too, in case the live updates have failed.
+    // The balances aren't live. The accounts and month are refreshed too,
+    // in case their live updates have failed.
     for (const queryKey of [
       ["reconciliationAccounts", uid],
       ["reconciliation", uid],
+      accountBalancesQueryKey(uid),
     ]) {
       void queryClient.invalidateQueries({ queryKey });
     }
@@ -90,6 +97,8 @@ export default function AccountsPage() {
     <>
       <AccountsView
         accounts={accountsQuery.reconciliationAccounts}
+        balances={balances}
+        currentMonth={currentReconciliationMonth()}
         hasError={accountsQuery.error !== undefined}
         isLoading={accountsQuery.isLoading}
         onAddAccount={() => {

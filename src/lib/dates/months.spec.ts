@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatIsoMonthLong,
+  formatIsoMonthShort,
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,
@@ -35,6 +36,12 @@ describe("shiftIsoMonth", () => {
 
   it("moves backward across a year boundary", () => {
     expect(shiftIsoMonth("2026-01", -2)).toBe("2025-11");
+  });
+});
+
+describe("formatIsoMonthShort", () => {
+  it("writes the month short", () => {
+    expect(formatIsoMonthShort("2026-11")).toBe("Nov 2026");
   });
 });
 

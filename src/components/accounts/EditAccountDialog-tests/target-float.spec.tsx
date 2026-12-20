@@ -46,7 +46,7 @@ function save() {
   );
 }
 
-describe("EditAccountDialog — target float", () => {
+describe("EditAccountDialog — reserve", () => {
   it.each([ShortTerm, LongTerm])("shows a stored 0 on a %s account", (tier) => {
     renderDialog(tier, 0);
     expect(floatInput()?.value).toBe("0");
@@ -72,12 +72,12 @@ describe("EditAccountDialog — target float", () => {
     expect(screen.queryByText(TARGET_FLOAT_FIELD_COPY.invalidError)).toBeNull();
   });
 
-  it("collapses the field on a long-term account without one", () => {
+  it("shows the field, empty, on a long-term account without one", () => {
     renderDialog(LongTerm);
-    expect(floatInput()).toBeNull();
+    expect(floatInput()?.value).toBe("");
   });
 
-  it("saves a cleared long-term float as none", async () => {
+  it("saves a cleared long-term reserve as none", async () => {
     const onSubmit = renderDialog(LongTerm, 750);
     fill(TARGET_FLOAT_FIELD_COPY.label, "");
     save();
@@ -96,7 +96,7 @@ describe("EditAccountDialog — target float", () => {
     expect(floatInput()?.value).toBe("900");
   });
 
-  it("shows the empty field when the type changes to reserve", () => {
+  it("shows the empty field when the type changes to Savings", () => {
     renderDialog(LongTerm);
     fill(CREATE_ACCOUNT_DIALOG_COPY.typeLabel, Reserve);
     expect(floatInput()?.value).toBe("");

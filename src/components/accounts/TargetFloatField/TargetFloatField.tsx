@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 
 export interface TargetFloatFieldProps {
   error: string | undefined;
-  hint?: string;
   id: string;
   onChange: (value: string) => void;
   value: string;
@@ -14,7 +13,6 @@ export interface TargetFloatFieldProps {
 
 export function TargetFloatField({
   error,
-  hint,
   id,
   onChange,
   value,
@@ -22,10 +20,9 @@ export function TargetFloatField({
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [
-    ...(hint !== undefined ? [hintId] : []),
-    ...(error !== undefined ? [errorId] : []),
-  ].join(" ");
+  const describedBy = [hintId, ...(error !== undefined ? [errorId] : [])].join(
+    " ",
+  );
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -48,13 +45,11 @@ export function TargetFloatField({
         placeholder={TARGET_FLOAT_FIELD_COPY.placeholder}
         aria-invalid={error !== undefined}
         aria-labelledby={labelId}
-        aria-describedby={describedBy === "" ? undefined : describedBy}
+        aria-describedby={describedBy}
       />
-      {hint !== undefined && (
-        <p id={hintId} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      )}
+      <p id={hintId} className="text-sm text-muted-foreground">
+        {TARGET_FLOAT_FIELD_COPY.hint}
+      </p>
       {error !== undefined && (
         <p id={errorId} role="alert" className="text-sm text-destructive">
           {error}
