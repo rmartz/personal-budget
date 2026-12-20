@@ -229,6 +229,12 @@ describe("moveGoal", () => {
     });
   });
 
+  it("refuses to move a budget", () => {
+    const goals = makeGoals();
+    goals["from"] = { bike: makeStoredGoal({ refills: true }) };
+    expect(moveGoal(goals, MOVE)).toEqual({ ok: false, reason: "is-budget" });
+  });
+
   it("reports a goal that is gone", () => {
     expect(moveGoal(makeGoals(), { ...MOVE, goalId: "boat" })).toEqual({
       ok: false,
