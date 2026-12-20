@@ -4,6 +4,7 @@ import {
   budgetSpentAmounts,
   canSpendFromBudgetOn,
   computeBudgetFigures,
+  refillingBudgets,
 } from "@/lib/budgets/budget-figures";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -77,5 +78,33 @@ describe("canSpendFromBudgetOn", () => {
 
   it("refuses spending dated before it was created", () => {
     expect(canSpendFromBudgetOn(budget, "2026-03-09")).toBe(false);
+  });
+});
+
+describe("refillingBudgets", () => {
+  const full = {
+    id: "full",
+    fundedAmount: 300,
+    owedAmount: 0,
+    targetAmount: 300,
+  };
+  const spent = { ...full, id: "spent" };
+
+  it("keeps a budget its spending left below its amount", () => {
+    expect(
+      refillingBudgets(
+        [full, spent],
+        [{ type: expense, amount: 50, goalId: "spent" }],
+      ).map((b) => b.id),
+    ).toEqual(["spent"]);
+  });
+
+  it("leaves out a deleted budget", () => {
+    expect(
+      refillingBudgets(
+        [{ ...spent, closedAt: "2026-03-01" }],
+        [{ type: expense, amount: 50, goalId: "spent" }],
+      ),
+    ).toEqual([]);
   });
 });

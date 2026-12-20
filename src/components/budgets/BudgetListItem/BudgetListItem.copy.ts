@@ -1,5 +1,4 @@
 export const BUDGET_LIST_ITEM_COPY = {
-  budgetLabel: "Budget",
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
@@ -9,6 +8,8 @@ export const BUDGET_LIST_ITEM_COPY = {
   leftLabel: (percent: number) => `${percent.toString()}% left`,
   leftValueText: (left: string, amount: string) => `${left} left of ${amount}`,
   reorderFailedToast: "The new order couldn't be saved. Try again.",
+  // Read before the name, so a screen reader says "Budget: Eating Out".
+  screenReaderPrefix: "Budget: ",
   spentAheadHint: (amount: string) =>
     `${amount} was spent beyond what this budget had. Your next deposits cover it before refilling the budget.`,
   spentAheadLabel: "Spent ahead",

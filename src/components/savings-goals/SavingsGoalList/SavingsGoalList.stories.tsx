@@ -184,3 +184,29 @@ export const FullyFunded: Story = {
     ],
   },
 };
+
+/** A ledger's list with budgets ranked among its goals (#759). */
+export const WithBudgets: Story = {
+  args: {
+    ...PartiallyFunded.args,
+    budgets: {
+      items: [
+        {
+          id: "food",
+          ledgerId: "ledger-1",
+          name: "Eating Out",
+          targetAmount: 300,
+          fundedAmount: 500,
+          owedAmount: 0,
+          priority: 2,
+          kind: "multi",
+          refills: true,
+          purchases: [],
+          closedPeriods: [],
+        },
+      ],
+      spent: { food: 320 },
+      onEdit: () => Promise.resolve(),
+    },
+  },
+};

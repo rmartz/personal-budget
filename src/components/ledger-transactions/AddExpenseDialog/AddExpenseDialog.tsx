@@ -4,10 +4,11 @@ import { useId, useState } from "react";
 
 import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog/AddExpenseDialog.copy";
 import {
-  BudgetField,
-  type BudgetOption,
-  isBudgetChoiceValid,
-} from "@/components/ledger-transactions/BudgetField";
+  GoalPickerField,
+  type GoalPickerOption,
+  goalPickerOptionsOf,
+  isGoalChoiceValid,
+} from "@/components/ledger-transactions/GoalPickerField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,7 +35,7 @@ export interface AddExpenseDialogProps {
   onClose: () => void;
   isSubmitting: boolean;
   /** The ledger's open budgets: with any, the expense can name one. */
-  budgets?: BudgetOption[];
+  budgets?: GoalPickerOption[];
 }
 
 export function AddExpenseDialog({
@@ -96,7 +97,8 @@ export function AddExpenseDialog({
     }
 
     // The budget field already says why.
-    if (!isBudgetChoiceValid(budgets, budgetId, date)) {
+    const offered = goalPickerOptionsOf(budgets, ["budget"]);
+    if (!isGoalChoiceValid(offered, budgetId, date)) {
       valid = false;
     }
 
@@ -109,7 +111,10 @@ export function AddExpenseDialog({
         date,
         amount: parseFloat(amount),
         description: description.trim(),
-        ...(budgetId !== "" ? { budgetId } : {}),
+        // A budget deleted while the dialog was open shows as None.
+        ...(budgetId !== "" && offered.some((b) => b.id === budgetId)
+          ? { budgetId }
+          : {}),
       });
       handleClose();
     } catch {
@@ -206,8 +211,11 @@ export function AddExpenseDialog({
               )}
             </div>
             {budgets.length > 0 && (
-              <BudgetField
-                budgets={budgets}
+              <GoalPickerField
+                label={ADD_EXPENSE_DIALOG_COPY.budgetLabel}
+                options={budgets}
+                kinds={["budget"]}
+                checksStartDay
                 value={budgetId}
                 onChange={setBudgetId}
                 date={date}

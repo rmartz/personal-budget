@@ -5,11 +5,17 @@ import {
   ADD_EXPENSE_DIALOG_COPY,
   AddExpenseDialog,
 } from "@/components/ledger-transactions/AddExpenseDialog";
-import { BUDGET_FIELD_COPY } from "@/components/ledger-transactions/BudgetField";
 
 afterEach(cleanup);
 
-const budgets = [{ id: "food", name: "Eating Out", createdAt: "2026-01-01" }];
+const budgets = [
+  {
+    id: "food",
+    name: "Eating Out",
+    kind: "budget" as const,
+    createdAt: "2026-01-01",
+  },
+];
 
 function renderDialog(withBudgets: boolean) {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -32,7 +38,9 @@ function fill(label: string, value: string) {
 describe("AddExpenseDialog budget field", () => {
   it("offers no budget field to a ledger without budgets", () => {
     renderDialog(false);
-    expect(screen.queryByLabelText(BUDGET_FIELD_COPY.label)).toBeNull();
+    expect(
+      screen.queryByLabelText(ADD_EXPENSE_DIALOG_COPY.budgetLabel),
+    ).toBeNull();
   });
 
   it("names the budget the expense was spent from", async () => {
@@ -40,7 +48,7 @@ describe("AddExpenseDialog budget field", () => {
     fill(ADD_EXPENSE_DIALOG_COPY.dateLabel, "2026-03-20");
     fill(ADD_EXPENSE_DIALOG_COPY.amountLabel, "12");
     fill(ADD_EXPENSE_DIALOG_COPY.descriptionLabel, "Lunch");
-    fill(BUDGET_FIELD_COPY.label, "food");
+    fill(ADD_EXPENSE_DIALOG_COPY.budgetLabel, "food");
     fireEvent.click(
       screen.getByRole("button", {
         name: ADD_EXPENSE_DIALOG_COPY.submitButton,
@@ -61,7 +69,7 @@ describe("AddExpenseDialog budget field", () => {
     fill(ADD_EXPENSE_DIALOG_COPY.dateLabel, "2025-12-31");
     fill(ADD_EXPENSE_DIALOG_COPY.amountLabel, "12");
     fill(ADD_EXPENSE_DIALOG_COPY.descriptionLabel, "Lunch");
-    fill(BUDGET_FIELD_COPY.label, "food");
+    fill(ADD_EXPENSE_DIALOG_COPY.budgetLabel, "food");
     fireEvent.click(
       screen.getByRole("button", {
         name: ADD_EXPENSE_DIALOG_COPY.submitButton,

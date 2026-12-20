@@ -64,7 +64,7 @@ describe("SavingsGoalListView with budgets", () => {
       .map((row) => row.cells[1]?.textContent);
     expect(names).toEqual([
       "Trip",
-      `${BUDGET_LIST_ITEM_COPY.budgetLabel}: Eating Out`,
+      `${BUDGET_LIST_ITEM_COPY.screenReaderPrefix}Eating Out`,
       "Roof",
     ]);
   });

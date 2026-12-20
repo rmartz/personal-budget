@@ -15,7 +15,10 @@ function db() {
   return getDatabase(getClientApp());
 }
 
-/** The ledger's record `id` if it is a budget, as stored now. */
+/**
+ * The ledger's record `id` if it is a budget, as stored now. A record that
+ * can't be read is no budget it can vouch for, so it is undefined too.
+ */
 export async function getStoredBudget(
   uid: string,
   ledgerId: string,
@@ -25,12 +28,16 @@ export async function getStoredBudget(
     ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${id}`),
   );
   if (!snapshot.exists()) return undefined;
-  const record = firebaseToBudgetLedgerSavingsGoal(
-    id,
-    ledgerId,
-    snapshot.val(),
-  );
-  return isBudget(record) ? record : undefined;
+  try {
+    const record = firebaseToBudgetLedgerSavingsGoal(
+      id,
+      ledgerId,
+      snapshot.val(),
+    );
+    return isBudget(record) ? record : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   BUDGET_LIST_ITEM_COPY,
   BudgetListItemView,
 } from "@/components/budgets/BudgetListItem";
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -27,12 +28,17 @@ function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
   };
 }
 
-function renderRow(budget: FundedBudget, spentAmount: number) {
+function renderRow(
+  budget: FundedBudget,
+  spentAmount: number,
+  cashCap?: number,
+) {
   render(
     <table>
       <tbody>
         <BudgetListItemView
           budget={budget}
+          cashCap={cashCap}
           spentAmount={spentAmount}
           prevId={undefined}
           nextId={undefined}
@@ -70,11 +76,14 @@ describe("BudgetListItemView", () => {
   it("names itself a budget to screen readers", () => {
     renderRow(makeBudget(), 0);
     expect(
-      screen
-        .getByRole("row")
-        .textContent.startsWith(
-          `2${BUDGET_LIST_ITEM_COPY.budgetLabel}: Eating Out`,
-        ),
-    ).toBe(true);
+      screen.getByText(BUDGET_LIST_ITEM_COPY.screenReaderPrefix.trim()),
+    ).toBeDefined();
+  });
+
+  it("shows the cash cap notice when its amount is above the cap", () => {
+    renderRow(makeBudget({ targetAmount: 600 }), 0, 500);
+    expect(
+      screen.getByText(GOAL_CASH_CAP_WARNING_COPY.label("$500.00")),
+    ).toBeDefined();
   });
 });

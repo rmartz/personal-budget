@@ -119,3 +119,11 @@ describe("updateTransaction with a budget", () => {
     );
   });
 });
+
+describe("updateTransaction leaving the budget and day alone", () => {
+  it("doesn't read the goal a purchase names", async () => {
+    storedTransactions({ tx: { ...storedExpense, goalId: "trip" } });
+    await updateTransaction("uid", "ledger", "tx", edit);
+    expect(getStoredBudget).not.toHaveBeenCalled();
+  });
+});

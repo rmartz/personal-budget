@@ -4,6 +4,7 @@ import { Pencil, Wallet } from "lucide-react";
 
 import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
+import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import {
@@ -20,12 +21,15 @@ import { Button } from "@/components/ui/button";
 import { computeBudgetFigures } from "@/lib/budgets/budget-figures";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
+import { isTargetAboveCashCap } from "@/lib/goal-progress";
 import type { BudgetInput } from "@/services/budgets";
 
 const CELL = "px-3 py-3 @xl:px-4";
 
 export interface BudgetListItemViewProps {
   budget: FundedBudget;
+  /** The ledger's cash cap: an amount above it shows the goals' notice. */
+  cashCap?: number;
   /** Everything spent from it: the ledger expenses naming it. */
   spentAmount: number;
   prevId: string | undefined;
@@ -48,6 +52,7 @@ export interface BudgetListItemViewProps {
  */
 export function BudgetListItemView({
   budget,
+  cashCap,
   spentAmount,
   prevId,
   nextId,
@@ -78,7 +83,7 @@ export function BudgetListItemView({
             aria-hidden="true"
             className="size-4 shrink-0 text-muted-foreground"
           />
-          <span className="sr-only">{`${COPY.budgetLabel}: `}</span>
+          <span className="sr-only">{COPY.screenReaderPrefix}</span>
           {budget.name}
         </span>
       </td>
@@ -106,7 +111,14 @@ export function BudgetListItemView({
           )}
         </div>
       </td>
-      <td className={`${CELL} text-right font-mono text-sm`}>{amount}</td>
+      <td className={`${CELL} text-right font-mono text-sm`}>
+        <span className="inline-flex items-center justify-end gap-1">
+          {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
+            <GoalCashCapWarning cashCap={cashCap} />
+          )}
+          {amount}
+        </span>
+      </td>
       <td className="sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]">
         <div className="flex items-center gap-1">
           <Button
@@ -119,7 +131,10 @@ export function BudgetListItemView({
           >
             <Pencil className="size-4" />
           </Button>
+          {/* Keyed on what it edits, so a change from elsewhere shows when
+              it opens rather than being saved over. */}
           <BudgetDialog
+            key={`${budget.name}|${String(budget.targetAmount)}`}
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
             budget={{ name: budget.name, targetAmount: budget.targetAmount }}

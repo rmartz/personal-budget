@@ -77,3 +77,21 @@ export function canSpendFromBudgetOn(
 ): boolean {
   return budget.createdAt === undefined || date >= budget.createdAt;
 }
+
+/**
+ * The open budgets still refilling: below their amount, so they take a share
+ * of each deposit, as goal ETAs must allow for.
+ */
+export function refillingBudgets<
+  T extends Pick<
+    FundedBudget,
+    "closedAt" | "fundedAmount" | "id" | "owedAmount" | "targetAmount"
+  >,
+>(budgets: T[], transactions: Parameters<typeof budgetSpentAmounts>[0]): T[] {
+  const spent = budgetSpentAmounts(transactions);
+  return budgets.filter(
+    (budget) =>
+      budget.closedAt === undefined &&
+      computeBudgetFigures(budget, spent[budget.id] ?? 0).toRefillAmount > 0,
+  );
+}

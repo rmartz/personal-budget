@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BUDGET_FIELD_COPY } from "@/components/ledger-transactions/BudgetField";
 import {
   EDIT_TRANSACTION_DIALOG_COPY as COPY,
   EditTransactionDialog,
@@ -9,7 +8,14 @@ import {
 
 afterEach(cleanup);
 
-const budgets = [{ id: "food", name: "Eating Out", createdAt: "2026-01-01" }];
+const budgets = [
+  {
+    id: "food",
+    name: "Eating Out",
+    kind: "budget" as const,
+    createdAt: "2026-01-01",
+  },
+];
 
 function renderDialog(
   props: { budgets?: typeof budgets; initialBudgetId?: string } = {},
@@ -48,13 +54,13 @@ describe("EditTransactionDialog — budget", () => {
   it("starts from the budget the expense was spent from", () => {
     renderDialog({ budgets, initialBudgetId: "food" });
     expect(
-      screen.getByLabelText<HTMLSelectElement>(BUDGET_FIELD_COPY.label).value,
+      screen.getByLabelText<HTMLSelectElement>(COPY.budgetLabel).value,
     ).toBe("food");
   });
 
   it("takes the expense off its budget as null", async () => {
     const onSubmit = renderDialog({ budgets, initialBudgetId: "food" });
-    fireEvent.change(screen.getByLabelText(BUDGET_FIELD_COPY.label), {
+    fireEvent.change(screen.getByLabelText(COPY.budgetLabel), {
       target: { value: "" },
     });
     save();

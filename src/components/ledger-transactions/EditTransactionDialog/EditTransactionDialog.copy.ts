@@ -3,6 +3,7 @@ export const EDIT_TRANSACTION_DIALOG_COPY = {
   amountLabel: "Amount",
   amountPlaceholder: "0.00",
   amountRequiredError: "Amount is required.",
+  budgetLabel: "From Budget",
   cancelButton: "Cancel",
   dateInvalidError: "Date is invalid.",
   dateLabel: "Date",

@@ -114,6 +114,11 @@ export function LedgerTransactionListView({
     setIsDeleteOpen(false);
   }
 
+  const purchaseLink =
+    deleteTarget?.goalLink?.isBudget === true
+      ? undefined
+      : deleteTarget?.goalLink;
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -222,14 +227,16 @@ export function LedgerTransactionListView({
         </Button>
       )}
 
+      {/* Budget spending is a plain expense: deleting it removes no goal
+          purchase, so it gets the plain warning (#759). */}
       <DeleteTransactionDialog
-        goalName={deleteTarget?.goalLink?.goalName}
+        goalName={purchaseLink?.goalName}
         closedGoalKind={
-          deleteTarget?.goalLink === undefined
+          purchaseLink === undefined
             ? undefined
-            : closedGoalKinds?.[deleteTarget.goalLink.goalId]
+            : closedGoalKinds?.[purchaseLink.goalId]
         }
-        isGoalDeleted={deleteTarget?.goalLink?.isGoalDeleted ?? false}
+        isGoalDeleted={purchaseLink?.isGoalDeleted ?? false}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

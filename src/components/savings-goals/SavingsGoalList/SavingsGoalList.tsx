@@ -77,6 +77,7 @@ export function SavingsGoalListView({
     }
   }
   const shown = limit === undefined ? sorted : sorted.slice(0, limit);
+  const listsBudgets = (budgets?.items.length ?? 0) > 0;
 
   return sorted.length === 0 ? (
     <p className="py-8 text-center text-muted-foreground">
@@ -97,10 +98,14 @@ export function SavingsGoalListView({
                 {SAVINGS_GOAL_LIST_COPY.columnPriority}
               </th>
               <th className="px-3 py-3 @xl:px-4">
-                {SAVINGS_GOAL_LIST_COPY.columnName}
+                {listsBudgets
+                  ? SAVINGS_GOAL_LIST_COPY.columnNameWithBudgets
+                  : SAVINGS_GOAL_LIST_COPY.columnName}
               </th>
               <th className="px-3 py-3 @xl:px-4 text-right">
-                {SAVINGS_GOAL_LIST_COPY.columnFunded}
+                {listsBudgets
+                  ? SAVINGS_GOAL_LIST_COPY.columnAvailableWithBudgets
+                  : SAVINGS_GOAL_LIST_COPY.columnFunded}
               </th>
               <th className="px-3 py-3 @xl:px-4">
                 {SAVINGS_GOAL_LIST_COPY.columnProgress}
@@ -108,7 +113,9 @@ export function SavingsGoalListView({
               {/* Target comes last: what a goal has and how far along it
                   is matter most (#826 UAT). */}
               <th className="px-3 py-3 @xl:px-4 text-right">
-                {SAVINGS_GOAL_LIST_COPY.columnTarget}
+                {listsBudgets
+                  ? SAVINGS_GOAL_LIST_COPY.columnTargetWithBudgets
+                  : SAVINGS_GOAL_LIST_COPY.columnTarget}
               </th>
               {/* The actions take no column width with a pointer that can
                   hover: they float over the row's end (#826 UAT). So the
@@ -134,6 +141,7 @@ export function SavingsGoalListView({
                 <BudgetListItem
                   key={goal.id}
                   budget={goal}
+                  cashCap={cashCap}
                   spentAmount={budgets.spent[goal.id] ?? 0}
                   prevId={prevGoal?.id}
                   nextId={nextGoal?.id}

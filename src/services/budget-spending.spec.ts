@@ -12,7 +12,10 @@ vi.mock("@/lib/firebase/client", () => ({
 
 import { get } from "firebase/database";
 
-import { assertCanSpendFromBudget } from "@/services/budget-spending";
+import {
+  assertCanSpendFromBudget,
+  getStoredBudget,
+} from "@/services/budget-spending";
 
 function stored(record: Record<string, unknown> | undefined) {
   vi.mocked(get).mockResolvedValue({
@@ -79,6 +82,15 @@ describe("assertCanSpendFromBudget", () => {
       assertCanSpendFromBudget("uid", "ledger", "eating-out", "2026-03-20", {
         newlyAssigned: false,
       }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe("getStoredBudget", () => {
+  it("reads a record it can't parse as no budget", async () => {
+    stored({ name: 42 });
+    await expect(
+      getStoredBudget("uid", "ledger", "eating-out"),
     ).resolves.toBeUndefined();
   });
 });

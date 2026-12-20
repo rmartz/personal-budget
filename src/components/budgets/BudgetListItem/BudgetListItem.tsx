@@ -10,6 +10,7 @@ import type { BudgetInput } from "@/services/budgets";
 
 export interface BudgetListItemProps {
   budget: FundedBudget;
+  cashCap?: number;
   spentAmount: number;
   prevId: string | undefined;
   nextId: string | undefined;
@@ -22,6 +23,7 @@ export interface BudgetListItemProps {
 /** A budget's row, holding its dialogs' open state (`BudgetListItemView`). */
 export function BudgetListItem({
   budget,
+  cashCap,
   spentAmount,
   prevId,
   nextId,
@@ -44,6 +46,7 @@ export function BudgetListItem({
   return (
     <BudgetListItemView
       budget={budget}
+      cashCap={cashCap}
       spentAmount={spentAmount}
       prevId={prevId}
       nextId={nextId}

@@ -12,6 +12,7 @@ import {
   AddExpenseDialog,
   EditTransactionDialog,
 } from "@/components/ledger-transactions";
+import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
 import { AddDepositDialog } from "@/components/ledgers";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
@@ -130,7 +131,7 @@ export default function LedgerDetailPage() {
   };
 
   // The budgets an expense can be spent from: the open ones.
-  const budgetOptions = budgets.filter(isGoalOpen);
+  const budgetOptions = budgets.filter(isGoalOpen).map(goalPickerOptionOf);
 
   if (authLoading || !user) {
     return null;

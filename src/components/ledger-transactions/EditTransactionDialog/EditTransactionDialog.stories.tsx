@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
+import type { GoalPickerOption } from "@/components/ledger-transactions/GoalPickerField";
+
+const budgets: GoalPickerOption[] = [
+  { id: "food", name: "Eating Out", kind: "budget", createdAt: "2026-01-01" },
+  { id: "fuel", name: "Fuel", kind: "budget", createdAt: "2026-01-01" },
+];
 
 const meta: Meta<typeof EditTransactionDialog> = {
   component: EditTransactionDialog,
@@ -46,4 +52,9 @@ export const SubmitError: Story = {
   args: {
     onSubmit: () => Promise.reject(new Error("Firebase error")),
   },
+};
+
+/** An expense spent from a budget, which it can change or drop. */
+export const SpentFromBudget: Story = {
+  args: { budgets, initialBudgetId: "fuel" },
 };

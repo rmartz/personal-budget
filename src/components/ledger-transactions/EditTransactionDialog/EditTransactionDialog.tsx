@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 
-import {
-  BudgetField,
-  type BudgetOption,
-  isBudgetChoiceValid,
-} from "@/components/ledger-transactions/BudgetField";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
+import {
+  GoalPickerField,
+  type GoalPickerOption,
+  goalPickerOptionsOf,
+  isGoalChoiceValid,
+} from "@/components/ledger-transactions/GoalPickerField";
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -39,7 +40,7 @@ export interface EditTransactionDialogProps {
    * The budgets the expense can be spent from. With any, the dialog offers
    * them; leave it out for a deposit, a goal purchase or a transfer.
    */
-  budgets?: BudgetOption[];
+  budgets?: GoalPickerOption[];
   /** The budget it was spent from, if any. */
   initialBudgetId?: string;
 }
@@ -127,7 +128,14 @@ export function EditTransactionDialog({
 
     // The budget field already says why.
     const offersBudgets = budgets.length > 0;
-    if (offersBudgets && !isBudgetChoiceValid(budgets, budgetId, date)) {
+    if (
+      offersBudgets &&
+      !isGoalChoiceValid(
+        goalPickerOptionsOf(budgets, ["budget"]),
+        budgetId,
+        date,
+      )
+    ) {
       valid = false;
     }
 
@@ -180,8 +188,11 @@ export function EditTransactionDialog({
       onSubmit={() => void handleSubmit()}
       budgetField={
         budgets.length > 0 && (
-          <BudgetField
-            budgets={budgets}
+          <GoalPickerField
+            label={EDIT_TRANSACTION_DIALOG_COPY.budgetLabel}
+            options={budgets}
+            kinds={["budget"]}
+            checksStartDay
             value={budgetId}
             onChange={setBudgetId}
             date={date}

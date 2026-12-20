@@ -58,3 +58,21 @@ export const ExactlyThree: Story = { args: { openGoals: goals.slice(0, 3) } };
 export const Empty: Story = { args: { openGoals: [] } };
 
 export const Loading: Story = { args: { isLoading: true, openGoals: [] } };
+
+/** A ledger with a budget: every budget and goal is listed (#759). */
+export const WithBudgets: Story = {
+  args: {
+    openGoals: goals,
+    budgets: {
+      items: [
+        {
+          ...makeGoal("food", "Eating Out", 3, 500),
+          kind: "multi",
+          refills: true,
+        },
+      ],
+      spent: { food: 320 },
+      onEdit: () => Promise.resolve(),
+    },
+  },
+};

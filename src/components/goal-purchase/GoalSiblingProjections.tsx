@@ -8,6 +8,11 @@ import { computeGoalEtaFromShare, computeZipfShares } from "@/lib/goal-funding";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalSiblingProjectionsProps {
+  /**
+   * Budgets still refilling (#759): they take a share of each deposit, so
+   * they count in the shares, but they have no ETA to list.
+   */
+  competingBudgets?: Pick<FundedSavingsGoal, "id" | "priority">[];
   monthlyAllocation: number;
   purchasedGoal: FundedSavingsGoal;
   referenceDate: Date;
@@ -15,6 +20,7 @@ export interface GoalSiblingProjectionsProps {
 }
 
 export function GoalSiblingProjections({
+  competingBudgets = [],
   monthlyAllocation,
   purchasedGoal,
   referenceDate,
@@ -26,9 +32,9 @@ export function GoalSiblingProjections({
   // Nothing to project without another open goal to fund. The parent would
   // have to repeat the funded-goal filter to know, so the card decides.
   if (unfundedSiblingGoals.length === 0) return null;
-  const allGoalsBeforePurchase = [...unfundedSiblingGoals, purchasedGoal];
-  const priorShares = computeZipfShares(allGoalsBeforePurchase);
-  const newShares = computeZipfShares(unfundedSiblingGoals);
+  const sharing = [...unfundedSiblingGoals, ...competingBudgets];
+  const priorShares = computeZipfShares([...sharing, purchasedGoal]);
+  const newShares = computeZipfShares(sharing);
 
   return (
     <Card>

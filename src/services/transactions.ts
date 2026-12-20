@@ -157,6 +157,9 @@ async function checkBudgetSpending(
   date: CalendarDay,
   budgetId: string | null | undefined,
 ): Promise<void> {
+  // Neither the budget nor the day changes: nothing to check, so a goal's
+  // purchase is edited without reading its goal.
+  if (budgetId === undefined && date === current.date) return;
   const currentBudget =
     current.goalId === undefined
       ? undefined
