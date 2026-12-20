@@ -16,6 +16,7 @@ import {
 import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
 import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
+import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -180,6 +181,7 @@ export function LedgerTransactionListView({
                     className={cn(
                       PINNED_ACTIONS_CELL,
                       "bg-[color-mix(in_srgb,var(--muted),var(--card))]",
+                      HOVER_ROW_ACTIONS_CELL,
                     )}
                   >
                     <span className="sr-only">
