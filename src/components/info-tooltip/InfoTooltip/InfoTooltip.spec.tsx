@@ -1,13 +1,15 @@
 import {
   act,
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
+import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip/InfoTooltip";
+import { DialogPopup, DialogPortal, DialogRoot } from "@/components/ui/dialog";
 
 afterEach(cleanup);
 
@@ -123,5 +125,68 @@ describe("InfoTooltip", () => {
       await Promise.resolve();
     });
     expect(popupText()).toBe(LABEL);
+  });
+
+  describe("in a dialog, open on hover with focus in a field", () => {
+    async function renderInDialog() {
+      const onOpenChange = vi.fn();
+      render(
+        <DialogRoot open onOpenChange={onOpenChange}>
+          <DialogPortal>
+            <DialogPopup>
+              <input />
+              <InfoTooltip label={LABEL}>Term</InfoTooltip>
+            </DialogPopup>
+          </DialogPortal>
+        </DialogRoot>,
+      );
+      const input = screen.getByRole("textbox");
+      await act(async () => {
+        input.focus();
+        const trigger = screen.getByText("Term");
+        fireEvent.mouseEnter(trigger);
+        fireEvent.mouseMove(trigger);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      return { input, onOpenChange };
+    }
+
+    async function press(element: HTMLElement, init: KeyboardEventInit) {
+      const event = createEvent.keyDown(element, init);
+      await act(async () => {
+        fireEvent(element, event);
+        await Promise.resolve();
+      });
+      return event;
+    }
+
+    const pressEscape = (element: HTMLElement) =>
+      press(element, { key: "Escape" });
+
+    it("closes only the tooltip on Escape", async () => {
+      const { input, onOpenChange } = await renderInDialog();
+      expect(popupText()).toBe(LABEL);
+      await pressEscape(input);
+      expect(popupText()).toBeUndefined();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("stops the browser acting on that Escape", async () => {
+      const { input } = await renderInDialog();
+      expect((await pressEscape(input)).defaultPrevented).toBe(true);
+    });
+
+    it("stays open on the Escape that cancels text composition", async () => {
+      const { input } = await renderInDialog();
+      await press(input, { isComposing: true, key: "Escape" });
+      expect(popupText()).toBe(LABEL);
+    });
+
+    it("leaves the next Escape to the dialog", async () => {
+      const { input, onOpenChange } = await renderInDialog();
+      await pressEscape(input);
+      await pressEscape(input);
+      expect(onOpenChange).toHaveBeenCalledOnce();
+    });
   });
 });

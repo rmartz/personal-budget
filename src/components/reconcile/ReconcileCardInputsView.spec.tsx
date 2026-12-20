@@ -39,7 +39,7 @@ describe("ReconcileCardInputsView", () => {
       screen.getByLabelText<HTMLInputElement>(
         COPY.statementBalanceAriaLabel("Rewards Card"),
       ).value,
-    ).toBe("500");
+    ).toBe("500.00");
   });
 
   it("keeps the other balance when one is entered", () => {
@@ -106,12 +106,14 @@ describe("ReconcileCardInputsView", () => {
   });
 
   it("steps a balance by a cent", () => {
-    renderView();
-    expect(
-      screen.getByLabelText<HTMLInputElement>(
-        COPY.statementBalanceAriaLabel("Rewards Card"),
-      ).step,
-    ).toBe("0.01");
+    const onCardBalancesChange = renderView();
+    fireEvent.keyDown(
+      screen.getByLabelText(COPY.statementBalanceAriaLabel("Rewards Card")),
+      { key: "ArrowUp" },
+    );
+    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("rewards", {
+      statementBalance: 500.01,
+    });
   });
 
   it("hints last month's statement balance beside the statement", () => {

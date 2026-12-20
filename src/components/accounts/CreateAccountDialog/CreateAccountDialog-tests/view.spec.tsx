@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
-import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
@@ -20,6 +20,8 @@ function renderView(
     onAccountTypeChange: vi.fn(),
     targetFloat: "",
     onTargetFloatChange: vi.fn(),
+    startingBalance: undefined,
+    onStartingBalanceChange: vi.fn(),
     nameError: undefined,
     accountTypeError: undefined,
     targetFloatError: undefined,
