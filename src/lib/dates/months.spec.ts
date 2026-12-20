@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatIsoMonthLong,
+  formatIsoMonthName,
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,
@@ -41,6 +42,12 @@ describe("shiftIsoMonth", () => {
 describe("formatIsoMonthLong", () => {
   it("writes the month out in full", () => {
     expect(formatIsoMonthLong("2026-11")).toBe("November 2026");
+  });
+});
+
+describe("formatIsoMonthName", () => {
+  it("writes the month's name without its year", () => {
+    expect(formatIsoMonthName("2026-11")).toBe("November");
   });
 });
 

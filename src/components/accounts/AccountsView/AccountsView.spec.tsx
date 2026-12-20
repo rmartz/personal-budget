@@ -7,7 +7,7 @@ import {
 } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
-import { formatIsoMonthLong } from "@/lib/dates";
+import { formatIsoMonthLong, formatIsoMonthName } from "@/lib/dates";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -155,16 +155,26 @@ describe("AccountsView", () => {
     );
   });
 
-  it("explains an older month's balance in a tooltip", () => {
+  it("explains last month's balance in a tooltip, at full strength", () => {
     renderView({
       accounts: [makeAccount({ targetFloat: 1000 })],
       balances: { "account-1": { amount: 4257, month: "2026-11" } },
     });
-    expect(
-      screen.getByRole("button", {
-        name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong("2026-11"))}`,
-      }),
-    ).toBeDefined();
+    const trigger = screen.getByRole("button", {
+      name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.recentBalanceNote(formatIsoMonthName("2026-12"), formatIsoMonthName("2026-11"))}`,
+    });
+    expect(trigger.className).not.toContain("opacity-60");
+  });
+
+  it("fades a balance two months old, with a tooltip", () => {
+    renderView({
+      accounts: [makeAccount({ targetFloat: 1000 })],
+      balances: { "account-1": { amount: 4257, month: "2026-10" } },
+    });
+    const trigger = screen.getByRole("button", {
+      name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong("2026-10"))}`,
+    });
+    expect(trigger.className).toContain("opacity-60");
   });
 
   it("shows this month's balance without a tooltip", () => {
