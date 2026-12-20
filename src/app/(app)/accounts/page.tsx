@@ -54,7 +54,7 @@ export default function AccountsPage() {
       targetFloat: input.targetFloat,
       tier: input.type,
     });
-    // Refreshed here too, in case the live updates are down.
+    // Refreshed here too, in case the live updates have failed.
     for (const queryKey of [
       ["reconciliationAccounts", uid],
       ["reconciliation", uid],

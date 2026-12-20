@@ -18,8 +18,8 @@ export const GET = withIdentity(async (uid) => {
  * `startingBalance` is given, enters it as the account's balance in that
  * month's reconciliation. A month that has ended in every timezone is fixed
  * history: the request is refused with 409 and no account is added. Ended
- * months are closed first, with or without a balance, so each one closes with
- * the accounts it had rather than one it has no balance for.
+ * months are closed first, with or without a balance, so that each one closes
+ * with the accounts it had. One that can't close doesn't stop the create.
  */
 export const POST = withIdentity(async (uid, request) => {
   let body: unknown;
