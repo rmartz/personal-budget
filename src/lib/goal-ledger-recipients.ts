@@ -1,5 +1,8 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import {
   closedSince,
   isGoalOpenOn,
@@ -19,17 +22,21 @@ export interface GoalBalances {
  * What a goal can be funded up to on `date`, in cents: its target in force
  * that day, or what it has spent if that is more, so a goal bought ahead of
  * its funding is owed the difference. The stored target never changes, so
- * deleting a purchase brings the cap back down to it.
+ * deleting a purchase brings the cap back down to it. A budget's cap is its
+ * target plus what it has spent, so its unspent funding refills to the
+ * target however much was spent before.
  */
 export function goalCapCents(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   spentCents: number,
 ): number {
-  return Math.max(
-    dollarsToWholeCents(goalSettingsOn(goal, date).targetAmount),
-    spentCents,
+  const targetCents = dollarsToWholeCents(
+    goalSettingsOn(goal, date).targetAmount,
   );
+  return isBudget(goal)
+    ? targetCents + spentCents
+    : Math.max(targetCents, spentCents);
 }
 
 /** What a goal owes for purchases beyond its funding, in cents; 0 if none. */

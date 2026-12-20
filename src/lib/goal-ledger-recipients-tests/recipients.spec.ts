@@ -75,6 +75,11 @@ describe("goalCapCents", () => {
     expect(goalCapCents(trip, "2026-01-01", 150_000)).toBe(150_000);
   });
 
+  it("is a budget's target plus what it has spent", () => {
+    const budget = { ...trip, refills: true as const };
+    expect(goalCapCents(budget, "2026-01-01", 40_000)).toBe(140_000);
+  });
+
   it("uses the target in force that day", () => {
     const changed = {
       ...trip,
