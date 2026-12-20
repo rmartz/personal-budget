@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
+  isBudget,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { withSettingsRecorded } from "@/lib/goal-settings";
@@ -33,7 +34,7 @@ export interface GoalMove {
 
 export type GoalMoveResult =
   | { ok: true; goals: StoredGoalsByLedger }
-  | { ok: false; reason: "has-purchases" | "missing" };
+  | { ok: false; reason: "has-purchases" | "is-budget" | "missing" };
 
 /**
  * Whether the app can read a stored goal. Goals it can't read are left as
@@ -110,6 +111,9 @@ export function moveGoal(
   if (Object.keys(goal.purchases ?? {}).length > 0) {
     return { ok: false, reason: "has-purchases" };
   }
+  // A budget's spending is only in its ledger's expenses, which the funding
+  // carried across here doesn't account for, so budgets don't move (#759).
+  if (isBudget(goal)) return { ok: false, reason: "is-budget" };
 
   const isOpen = isGoalOpen(goal);
   const staying = Object.entries(fromGoals).filter(

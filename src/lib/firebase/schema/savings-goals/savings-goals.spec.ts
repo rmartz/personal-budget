@@ -261,10 +261,26 @@ describe("savings goal converters for budgets", () => {
     expect(budgetLedgerSavingsGoalToFirebase(budget).refills).toBe(true);
   });
 
-  it("reads refills back from a stored budget", () => {
-    const stored = budgetLedgerSavingsGoalToFirebase(budget);
-    const result = firebaseToBudgetLedgerSavingsGoal("b1", "ledger-1", stored);
+  it("reads refills from a stored budget", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("b1", "ledger-1", {
+      name: "Groceries",
+      targetAmount: 300,
+      priority: 1,
+      kind: "multi",
+      refills: true,
+    });
     expect(result.refills).toBe(true);
+  });
+
+  it("reads a budget stored as single-purchase as multi-purchase", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("b1", "ledger-1", {
+      name: "Groceries",
+      targetAmount: 300,
+      priority: 1,
+      kind: "single",
+      refills: true,
+    });
+    expect(result.kind).toBe("multi");
   });
 
   it("reads a goal stored without refills as no budget", () => {

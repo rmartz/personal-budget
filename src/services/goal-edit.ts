@@ -50,7 +50,7 @@ export async function editSavingsGoal(
   if (!tombstoneId || !transferOutId || !transferInId) {
     throw new Error("Failed to generate keys for the goal move");
   }
-  let failure: "has-purchases" | "missing" | undefined;
+  let failure: "has-purchases" | "is-budget" | "missing" | undefined;
   // One transaction over the user's data: the goal moves, and its funding
   // with it, all together or not at all. A purchase recorded meanwhile stops
   // the move.
@@ -77,6 +77,9 @@ export async function editSavingsGoal(
   }
   if (failure === "has-purchases") {
     throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
+  }
+  if (failure === "is-budget") {
+    throw new Error(`Savings goal ${goal.id} is a budget and can't move`);
   }
   if (!result.committed || failure === "missing") {
     throw new Error(`Savings goal ${goal.id} no longer exists`);

@@ -30,7 +30,7 @@ export interface GoalMoveWithFunding extends GoalMove {
 
 export type GoalMoveWithFundingResult =
   | { ok: true; data: StoredUserData }
-  | { ok: false; reason: "has-purchases" | "missing" };
+  | { ok: false; reason: "has-purchases" | "is-budget" | "missing" };
 
 /**
  * A goal's unspent funding in its old ledger at the end of the move day:

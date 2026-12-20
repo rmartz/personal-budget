@@ -76,10 +76,16 @@ export function firebaseToBudgetLedgerSavingsGoal(
     priority: parsed.priority,
     ...(parsed.createdAt !== undefined ? { createdAt: parsed.createdAt } : {}),
     // A goal saved before kinds existed stayed open across purchases, so one
-    // with purchases reads as multi-purchase.
+    // with purchases reads as multi-purchase. A budget never closes on a
+    // purchase, so it reads as multi-purchase whatever an older client
+    // stored.
     kind:
-      parsed.kind ??
-      (Object.keys(parsed.purchases ?? {}).length > 0 ? "multi" : "single"),
+      parsed.refills === true
+        ? "multi"
+        : (parsed.kind ??
+          (Object.keys(parsed.purchases ?? {}).length > 0
+            ? "multi"
+            : "single")),
     ...(parsed.refills === true ? { refills: true } : {}),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
     ...(parsed.deletedAt !== undefined ? { deletedAt: parsed.deletedAt } : {}),

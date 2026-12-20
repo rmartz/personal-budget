@@ -14,7 +14,7 @@ const groceries = makeGoal({
   targetAmount: 300,
   refills: true,
 });
-const roof = makeGoal({ id: "roof", priority: 2 });
+const roof = makeGoal({ id: "roof", priority: 2, targetAmount: 10_000 });
 
 describe("computeLedgerGoalFunding — budgets", () => {
   it("refills what was spent from later deposits", () => {
@@ -94,5 +94,25 @@ describe("computeLedgerGoalFunding — budgets", () => {
       ],
     );
     expect(funded).toEqual({ groceries: 500, roof: 300 });
+  });
+
+  it("gives back what is left above a lowered target", () => {
+    const lowered = {
+      ...groceries,
+      targetAmount: 200,
+      priorSettings: { "2026-01-20": { priority: 1, targetAmount: 300 } },
+    };
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [lowered],
+      [
+        makeDeposit("2026-01-05", 300),
+        makeGoalPurchase("groceries", "2026-01-10", 100),
+        makeDeposit("2026-01-15", 100),
+      ],
+    );
+    expect({ funded, unassigned }).toEqual({
+      funded: { groceries: 300 },
+      unassigned: 100,
+    });
   });
 });
