@@ -7,6 +7,7 @@ import {
   type GoalPickerFieldProps,
   type GoalPickerOption,
   isGoalChoiceValid,
+  offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
 import { formatCalendarDay } from "@/lib/calendar-day";
 
@@ -90,6 +91,24 @@ describe("isGoalChoiceValid", () => {
   });
 
   it("refuses an option created after the date", () => {
-    expect(isGoalChoiceValid(options, "clothes", "2026-03-14")).toBe(false);
+    expect(
+      isGoalChoiceValid(options, "clothes", "2026-03-14", {
+        checksStartDay: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("lets any date stand when it doesn't check", () => {
+    expect(isGoalChoiceValid(options, "clothes", "2026-03-14")).toBe(true);
+  });
+});
+
+describe("offeredGoalChoice", () => {
+  it("keeps an offered choice", () => {
+    expect(offeredGoalChoice(options, "trip")).toBe("trip");
+  });
+
+  it("reads a choice that has gone as none", () => {
+    expect(offeredGoalChoice(options, "deleted")).toBe("");
   });
 });

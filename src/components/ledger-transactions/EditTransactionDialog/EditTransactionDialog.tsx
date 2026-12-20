@@ -9,6 +9,7 @@ import {
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
+  offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -128,13 +129,14 @@ export function EditTransactionDialog({
 
     // The budget field already says why.
     const offersBudgets = budgets.length > 0;
+    const offered = goalPickerOptionsOf(budgets, ["budget"]);
+    // A budget deleted while the dialog was open shows as None.
+    const pickedBudgetId = offeredGoalChoice(offered, budgetId);
     if (
       offersBudgets &&
-      !isGoalChoiceValid(
-        goalPickerOptionsOf(budgets, ["budget"]),
-        budgetId,
-        date,
-      )
+      !isGoalChoiceValid(offered, pickedBudgetId, date, {
+        checksStartDay: true,
+      })
     ) {
       valid = false;
     }
@@ -150,7 +152,7 @@ export function EditTransactionDialog({
         description: description.trim(),
         notes: notes.trim(),
         ...(offersBudgets
-          ? { budgetId: budgetId === "" ? null : budgetId }
+          ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),
       });
       handleClose();

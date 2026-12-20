@@ -131,10 +131,7 @@ export function BudgetListItemView({
           >
             <Pencil className="size-4" />
           </Button>
-          {/* Keyed on what it edits, so a change from elsewhere shows when
-              it opens rather than being saved over. */}
           <BudgetDialog
-            key={`${budget.name}|${String(budget.targetAmount)}`}
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
             budget={{ name: budget.name, targetAmount: budget.targetAmount }}

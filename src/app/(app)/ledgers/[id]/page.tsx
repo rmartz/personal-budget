@@ -130,8 +130,11 @@ export default function LedgerDetailPage() {
     await updateSavingsGoal(uid, id, budgetId, data);
   };
 
-  // The budgets an expense can be spent from: the open ones.
-  const budgetOptions = budgets.filter(isGoalOpen).map(goalPickerOptionOf);
+  // The budgets an expense can be spent from: the open ones, by priority.
+  const budgetOptions = budgets
+    .filter(isGoalOpen)
+    .sort((a, b) => a.priority - b.priority)
+    .map(goalPickerOptionOf);
 
   if (authLoading || !user) {
     return null;

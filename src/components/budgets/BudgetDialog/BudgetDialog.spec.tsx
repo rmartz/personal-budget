@@ -85,4 +85,29 @@ describe("BudgetDialog", () => {
       BUDGET_DIALOG_COPY.submitError,
     );
   });
+
+  it("starts each opening from the budget as it is now", () => {
+    const props = {
+      onOpenChange: vi.fn(),
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+    };
+    const { rerender } = render(
+      <BudgetDialog
+        {...props}
+        open={false}
+        budget={{ name: "Clothes", targetAmount: 120 }}
+      />,
+    );
+    rerender(
+      <BudgetDialog
+        {...props}
+        open={true}
+        budget={{ name: "Clothes", targetAmount: 150 }}
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.amountLabel)
+        .value,
+    ).toBe("150");
+  });
 });

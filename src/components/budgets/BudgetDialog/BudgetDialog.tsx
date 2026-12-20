@@ -49,6 +49,14 @@ export function BudgetDialog({
     setSubmitError(undefined);
   };
 
+  // Each opening starts from the budget as it is now, so a change made
+  // elsewhere since it last opened is never saved over.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) reset();
+  }
+
   const handleOpenChange = (next: boolean) => {
     if (!next && isSubmitting) return;
     if (!next) reset();

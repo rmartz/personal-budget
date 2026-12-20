@@ -8,6 +8,7 @@ import {
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
+  offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
 import { Button } from "@/components/ui/button";
 import {
@@ -97,8 +98,16 @@ export function AddExpenseDialog({
     }
 
     // The budget field already says why.
-    const offered = goalPickerOptionsOf(budgets, ["budget"]);
-    if (!isGoalChoiceValid(offered, budgetId, date)) {
+    // A budget deleted while the dialog was open shows as None.
+    const pickedBudgetId = offeredGoalChoice(
+      goalPickerOptionsOf(budgets, ["budget"]),
+      budgetId,
+    );
+    if (
+      !isGoalChoiceValid(budgets, pickedBudgetId, date, {
+        checksStartDay: true,
+      })
+    ) {
       valid = false;
     }
 
@@ -111,10 +120,7 @@ export function AddExpenseDialog({
         date,
         amount: parseFloat(amount),
         description: description.trim(),
-        // A budget deleted while the dialog was open shows as None.
-        ...(budgetId !== "" && offered.some((b) => b.id === budgetId)
-          ? { budgetId }
-          : {}),
+        ...(pickedBudgetId !== "" ? { budgetId: pickedBudgetId } : {}),
       });
       handleClose();
     } catch {

@@ -63,15 +63,30 @@ export function goalPickerOptionsOf(
 
 /**
  * Whether `id` ("" for none) can take a transaction on `date`: none always
- * can, and an option only from the day it was created.
+ * can, and with `checksStartDay` an option only from the day it was created,
+ * as the field shows.
  */
 export function isGoalChoiceValid(
   options: GoalPickerOption[],
   id: string,
   date: CalendarDay,
+  { checksStartDay = false }: { checksStartDay?: boolean } = {},
 ): boolean {
   const option = options.find((o) => o.id === id);
-  return option === undefined || canSpendFromBudgetOn(option, date);
+  return (
+    !checksStartDay ||
+    option === undefined ||
+    canSpendFromBudgetOn(option, date)
+  );
+}
+
+/** `id` if it is among `options`, else "" for none: a picked option that
+ * has gone (deleted elsewhere) shows as None, so it submits as none. */
+export function offeredGoalChoice(
+  options: GoalPickerOption[],
+  id: string,
+): string {
+  return options.some((o) => o.id === id) ? id : "";
 }
 
 /**
