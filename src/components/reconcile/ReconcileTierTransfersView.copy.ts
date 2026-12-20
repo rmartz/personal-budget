@@ -1,4 +1,4 @@
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 
 export const RECONCILE_TIER_TRANSFERS_VIEW_COPY = {
   emptyState: {
@@ -11,11 +11,7 @@ export const RECONCILE_TIER_TRANSFERS_VIEW_COPY = {
     none: "Nothing to move: no tier has cash to spare.",
     sell: "Nothing to move: even once you've sold, no tier has cash to spare.",
   },
-  tierLabel: {
-    [ReconciliationAccountTier.Investment]: "Investment",
-    [ReconciliationAccountTier.LongTerm]: "Long-term",
-    [ReconciliationAccountTier.Reserve]: "Reserve",
-    [ReconciliationAccountTier.ShortTerm]: "Short-term",
-  } as Record<ReconciliationAccountTier, string>,
+  /** The account types' names, as the Accounts page shows them. */
+  tierLabel: ACCOUNTS_PAGE_COPY.tierLabels,
   transferArrow: "→",
 } as const;

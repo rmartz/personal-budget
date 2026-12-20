@@ -1,11 +1,11 @@
 "use client";
 
-import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
+import { TIER_ORDER } from "@/components/accounts/account-type-counts";
 import {
   ACCOUNTS_PAGE_COPY,
   CREATE_ACCOUNT_DIALOG_COPY,
 } from "@/components/accounts/copy";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
@@ -58,11 +58,10 @@ export function EditAccountDialogView({
   targetFloatError,
   tier,
 }: EditAccountDialogViewProps) {
-  const showTargetFloat =
-    tier === ReconciliationAccountTier.Reserve ||
-    tier === ReconciliationAccountTier.ShortTerm;
+  // An Investment account has no reserve.
+  const showTargetFloat = CASH_TIERS.has(tier);
   // Investment is being retired, so only an account that has it can keep it.
-  const tierOptions = Object.values(ReconciliationAccountTier).filter(
+  const tierOptions = TIER_ORDER.filter(
     (option) => CASH_TIERS.has(option) || option === savedTier,
   );
 
@@ -133,14 +132,6 @@ export function EditAccountDialogView({
 
               {showTargetFloat && (
                 <TargetFloatField
-                  error={targetFloatError}
-                  id="edit-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
-              {tier === ReconciliationAccountTier.LongTerm && (
-                <AdvancedTargetFloat
                   error={targetFloatError}
                   id="edit-account-target-float"
                   onChange={onTargetFloatChange}
