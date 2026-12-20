@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);

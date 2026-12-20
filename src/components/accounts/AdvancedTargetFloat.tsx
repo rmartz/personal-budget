@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { Button } from "@/components/ui/button";
 
 export interface AdvancedTargetFloatProps {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const { Investment, LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
