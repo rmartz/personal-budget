@@ -5,9 +5,10 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
+import { DialogPopup, DialogPortal, DialogRoot } from "@/components/ui/dialog";
 
 afterEach(cleanup);
 
@@ -123,5 +124,52 @@ describe("InfoTooltip", () => {
       await Promise.resolve();
     });
     expect(popupText()).toBe(LABEL);
+  });
+
+  describe("in a dialog, open on hover with focus in a field", () => {
+    async function renderInDialog() {
+      const onOpenChange = vi.fn();
+      render(
+        <DialogRoot open onOpenChange={onOpenChange}>
+          <DialogPortal>
+            <DialogPopup>
+              <input />
+              <InfoTooltip label={LABEL}>Term</InfoTooltip>
+            </DialogPopup>
+          </DialogPortal>
+        </DialogRoot>,
+      );
+      const input = screen.getByRole("textbox");
+      await act(async () => {
+        input.focus();
+        const trigger = screen.getByText("Term");
+        fireEvent.mouseEnter(trigger);
+        fireEvent.mouseMove(trigger);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      return { input, onOpenChange };
+    }
+
+    async function pressEscape(element: HTMLElement) {
+      await act(async () => {
+        fireEvent.keyDown(element, { key: "Escape" });
+        await Promise.resolve();
+      });
+    }
+
+    it("closes only the tooltip on Escape", async () => {
+      const { input, onOpenChange } = await renderInDialog();
+      expect(popupText()).toBe(LABEL);
+      await pressEscape(input);
+      expect(popupText()).toBeUndefined();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("leaves the next Escape to the dialog", async () => {
+      const { input, onOpenChange } = await renderInDialog();
+      await pressEscape(input);
+      await pressEscape(input);
+      expect(onOpenChange).toHaveBeenCalledOnce();
+    });
   });
 });
