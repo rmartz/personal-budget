@@ -39,7 +39,8 @@ other.
    You land on the page you asked for.
 
 To reset later, or after signing out, open `/test-user` at the same address and
-choose again. A reset changes only that address's user.
+choose again. A reset changes only that address's user. Add `?next=%2F<page>`
+(such as `/test-user?next=%2Finvestments`) to land on a page of your choice.
 
 Good to know:
 
@@ -90,6 +91,9 @@ Good to know:
   target put it over target, and may overspend its ledger too. To complete the
   current month, enter every balance still missing on `/reconcile`: a low
   checking balance leaves a cash gap, and a high one leaves unallocated cash.
+- **To see the "no money in your ledgers" message,** choose **Start empty** and
+  open `/investments` or `/dashboard`. `/reconcile` shows it once the month has a
+  result: add a Short-term account on `/accounts` and enter its balance.
 - **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
   change shows on the goals at once. Closing, deleting or moving a goal uses up
   one of the sample data's open goals, so reset with **Start with sample data**
