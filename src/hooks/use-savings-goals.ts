@@ -1,7 +1,7 @@
 "use client";
 
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import { readCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -16,14 +16,20 @@ export function useSavingsGoals(uid: string, ledgerId: string) {
       : undefined,
     (snapshot) =>
       snapshot.exists()
-        ? parseCollection(
+        ? readCollection(
             `budgetLedgerSavingsGoals/${ledgerId}`,
             snapshot.val(),
             (id, entry) =>
               firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
           )
-        : NO_GOALS,
+        : { hasUnreadable: false, records: NO_GOALS },
   );
 
-  return { savingsGoals: data ?? NO_GOALS, isLoading, error };
+  return {
+    savingsGoals: data?.records ?? NO_GOALS,
+    /** Some of the ledger's goals couldn't be read, so the list is incomplete. */
+    hasUnreadable: data?.hasUnreadable ?? false,
+    isLoading,
+    error,
+  };
 }

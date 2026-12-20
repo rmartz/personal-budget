@@ -34,11 +34,20 @@ function makeGoal(
   };
 }
 
-function openDialog(goal: FundedSavingsGoal, withLedgers = true) {
+interface OpenDialogOptions {
+  isLedgerUnreadable?: boolean;
+  withLedgers?: boolean;
+}
+
+function openDialog(
+  goal: FundedSavingsGoal,
+  { isLedgerUnreadable = false, withLedgers = true }: OpenDialogOptions = {},
+) {
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(
     <EditSavingsGoalDialog
       goal={goal}
+      isLedgerUnreadable={isLedgerUnreadable}
       ledgers={withLedgers ? LEDGERS : undefined}
       showTriggerLabel
       onSave={onSave}
@@ -96,11 +105,40 @@ describe("EditSavingsGoalDialog — ledger", () => {
         purchases: [{ id: "p1", amount: 400, date: "2026-03-09" }],
       }),
     );
-    expect(screen.getByText(GOAL_LEDGER_FIELD_COPY.lockedHint)).toBeDefined();
+    expect(
+      screen.getByText(GOAL_LEDGER_FIELD_COPY.lockedHint.purchases),
+    ).toBeDefined();
+  });
+
+  it("locks the ledger when a record in it can't be read", () => {
+    openDialog(makeGoal(), { isLedgerUnreadable: true });
+    expect(ledgerSelect().disabled).toBe(true);
+  });
+
+  it("explains why a goal in a ledger with an unreadable record can't move", () => {
+    openDialog(makeGoal(), { isLedgerUnreadable: true });
+    expect(
+      screen.getByText(GOAL_LEDGER_FIELD_COPY.lockedHint["unreadable-ledger"]),
+    ).toBeDefined();
+  });
+
+  it("still saves a new name when the ledger is locked", async () => {
+    const onSave = openDialog(makeGoal(), { isLedgerUnreadable: true });
+    fireEvent.change(screen.getByDisplayValue("Vacation"), {
+      target: { value: "Trip" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
+    await vi.waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith("goal-1", {
+        name: "Trip",
+        targetAmount: 3000,
+        ledgerId: "ledger-1",
+      });
+    });
   });
 
   it("has no ledger field when no ledgers are given", () => {
-    openDialog(makeGoal(), false);
+    openDialog(makeGoal(), { withLedgers: false });
     expect(screen.queryByLabelText(GOAL_LEDGER_FIELD_COPY.label)).toBeNull();
   });
 });

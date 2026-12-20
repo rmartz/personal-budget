@@ -8,6 +8,7 @@ import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import {
   GoalLedgerField,
+  type GoalLedgerLock,
   type GoalLedgerOption,
 } from "@/components/savings-goals/GoalLedgerField";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,11 @@ export interface EditSavingsGoalData {
 
 export interface EditSavingsGoalDialogProps {
   goal: FundedSavingsGoal;
+  /**
+   * A record in the goal's ledger can't be read, so its funding can't be
+   * worked out and the goal can't move.
+   */
+  isLedgerUnreadable?: boolean;
   /** Ledgers the goal can move to; leave out to keep the goal where it is. */
   ledgers?: GoalLedgerOption[];
   /** Name the trigger "Edit goal" in words rather than with an icon only. */
@@ -40,8 +46,18 @@ export interface EditSavingsGoalDialogProps {
   onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;
 }
 
+/** Why the goal can't move to another ledger, if it can't. */
+function ledgerLock(
+  goal: FundedSavingsGoal,
+  isLedgerUnreadable: boolean,
+): GoalLedgerLock | undefined {
+  if (goal.purchases.length > 0) return "purchases";
+  return isLedgerUnreadable ? "unreadable-ledger" : undefined;
+}
+
 export function EditSavingsGoalDialog({
   goal,
+  isLedgerUnreadable = false,
   ledgers,
   showTriggerLabel = false,
   onSave,
@@ -214,7 +230,7 @@ export function EditSavingsGoalDialog({
               ledgers={ledgers}
               currentLedgerId={goal.ledgerId}
               value={ledgerId}
-              isLocked={goal.purchases.length > 0}
+              lock={ledgerLock(goal, isLedgerUnreadable)}
               onChange={setLedgerId}
             />
           )}

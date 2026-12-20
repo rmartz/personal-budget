@@ -25,8 +25,12 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
 
 export const GOAL_LEDGER_FIELD_COPY = {
   label: "Ledger",
-  lockedHint:
-    "This goal has purchases, so it stays in this ledger with their expenses.",
+  lockedHint: {
+    purchases:
+      "This goal has purchases, so it stays in this ledger with their expenses.",
+    "unreadable-ledger":
+      "This goal can't move while some records in this ledger can't be read, because its funding would be wrong.",
+  },
   moveWarning:
     "The goal's funding moves with it, out of this ledger. It goes last in the new ledger's priorities.",
 } as const;
