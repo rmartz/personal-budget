@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { hasPasswordProvider } from "@/components/profile/has-password-provider";
 import { UserProfileView } from "@/components/profile/UserProfileView";
+import { fetchApi } from "@/services/api-fetch";
 import {
   signOut,
   updateDisplayName,
@@ -36,7 +37,7 @@ export function UserProfile({ user }: UserProfileProps) {
 
   async function handleSignOut() {
     try {
-      await fetch("/api/auth/session", { method: "DELETE" });
+      await fetchApi("/api/auth/session", { method: "DELETE" });
     } finally {
       await signOut();
       router.push("/sign-in");

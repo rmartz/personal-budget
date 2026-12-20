@@ -7,6 +7,7 @@ import type {
   ReconciliationAccount,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
+import { fetchApi } from "@/services/api-fetch";
 
 function db() {
   return getDatabase(getClientApp());
@@ -24,7 +25,7 @@ function reconciliationAccountRef(uid: string, id: string) {
 export async function getReconciliationAccounts(): Promise<
   ReconciliationAccount[]
 > {
-  const response = await fetch("/api/reconciliation-accounts");
+  const response = await fetchApi("/api/reconciliation-accounts");
   if (!response.ok) {
     throw new Error(
       `Reconciliation accounts request failed: ${String(response.status)}`,
@@ -42,7 +43,7 @@ export async function getReconciliationAccounts(): Promise<
 export async function createReconciliationAccount(
   input: CreateAccountBody,
 ): Promise<void> {
-  const response = await fetch("/api/reconciliation-accounts", {
+  const response = await fetchApi("/api/reconciliation-accounts", {
     body: JSON.stringify(input),
     headers: { "Content-Type": "application/json" },
     method: "POST",
