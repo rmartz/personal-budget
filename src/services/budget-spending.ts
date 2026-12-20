@@ -25,7 +25,11 @@ export async function getStoredBudget(
     ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${id}`),
   );
   if (!snapshot.exists()) return undefined;
-  const record = firebaseToBudgetLedgerSavingsGoal(id, ledgerId, snapshot.val());
+  const record = firebaseToBudgetLedgerSavingsGoal(
+    id,
+    ledgerId,
+    snapshot.val(),
+  );
   return isBudget(record) ? record : undefined;
 }
 

@@ -42,10 +42,10 @@ function makeExpense(): BudgetLedgerTransaction {
 }
 
 describe("useCreateTransaction", () => {
-  describe("calls createTransaction with the uid, ledgerId, and expense data", () => {
-    it("passes uid, ledgerId, and formatted expense to createTransaction", async () => {
+  describe("calls createExpense with the uid, ledgerId, and expense data", () => {
+    it("passes uid, ledgerId, and the expense to createExpense", async () => {
       const spy = vi
-        .spyOn(transactionsService, "createTransaction")
+        .spyOn(transactionsService, "createExpense")
         .mockResolvedValue(makeExpense());
 
       const { result } = renderHook(
@@ -58,20 +58,21 @@ describe("useCreateTransaction", () => {
           date: "2024-03-15",
           amount: 42.5,
           description: "Groceries",
+          budgetId: "eating-out",
         });
       });
 
       expect(spy).toHaveBeenCalledWith("uid-123", "ledger-abc", {
-        type: BudgetLedgerTransactionType.Expense,
         date: "2024-03-15",
         amount: 42.5,
         description: "Groceries",
+        budgetId: "eating-out",
       });
     });
   });
 
   it("marks the user's ledgers list stale once the expense lands", async () => {
-    vi.spyOn(transactionsService, "createTransaction").mockResolvedValue(
+    vi.spyOn(transactionsService, "createExpense").mockResolvedValue(
       makeExpense(),
     );
     const queryClient = makeQueryClient();

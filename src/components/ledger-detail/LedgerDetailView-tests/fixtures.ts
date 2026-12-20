@@ -42,9 +42,7 @@ export function makeTransaction(): BudgetLedgerTransaction {
   };
 }
 
-export function makeGoal(
-  overrides: Partial<FundedGoal> = {},
-): FundedGoal {
+export function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -61,21 +59,21 @@ export function makeGoal(
 }
 
 export const baseProps = {
+  budgets: [] as FundedBudget[],
   goalsState: "ready",
   ledgerState: "ready",
+  onAddBudget: vi.fn(),
   onAddDeposit: vi.fn(),
   onAddExpense: vi.fn(),
-  onAddBudget: vi.fn(),
   onAddGoal: vi.fn(),
-  onEditBudget: vi.fn(),
   onDeleteGoal: vi.fn(),
   onDeleteTransaction: vi.fn(),
+  onEditBudget: vi.fn(),
   onEditGoal: vi.fn().mockResolvedValue(undefined),
   onEditTransaction: vi.fn(),
   onReorderGoal: vi.fn().mockResolvedValue(undefined),
   onSaveLedger: vi.fn().mockResolvedValue(undefined),
   savingsGoals: [] as FundedGoal[],
-  budgets: [] as FundedBudget[],
   transactions: [] as BudgetLedgerTransaction[],
   transactionsState: "ready",
 } as const;

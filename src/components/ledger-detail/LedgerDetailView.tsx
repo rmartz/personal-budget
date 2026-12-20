@@ -12,8 +12,8 @@ import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
   type FundedGoal,

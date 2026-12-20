@@ -1,0 +1,76 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem";
+import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
+import type {
+  FundedBudget,
+  FundedGoal,
+} from "@/lib/firebase/schema/savings-goals";
+
+afterEach(cleanup);
+
+const shared = {
+  ledgerId: "ledger-1",
+  targetAmount: 300,
+  closedPeriods: [],
+  purchases: [],
+  fundedAmount: 0,
+  owedAmount: 0,
+};
+
+const trip: FundedGoal = {
+  ...shared,
+  id: "trip",
+  name: "Trip",
+  priority: 1,
+  kind: "single",
+};
+const roof: FundedGoal = {
+  ...shared,
+  id: "roof",
+  name: "Roof",
+  priority: 3,
+  kind: "single",
+};
+const food: FundedBudget = {
+  ...shared,
+  id: "food",
+  name: "Eating Out",
+  priority: 2,
+  kind: "multi",
+  refills: true,
+  fundedAmount: 300,
+};
+
+function renderList() {
+  render(
+    <SavingsGoalListView
+      goals={[roof, trip]}
+      budgets={{ items: [food], spent: { food: 120 }, onEdit: vi.fn() }}
+      onDelete={vi.fn()}
+      onEdit={vi.fn()}
+      onReorder={vi.fn()}
+    />,
+  );
+}
+
+describe("SavingsGoalListView with budgets", () => {
+  it("lists budgets among the goals in one priority order", () => {
+    renderList();
+    const names = screen
+      .getAllByRole<HTMLTableRowElement>("row")
+      .slice(1)
+      .map((row) => row.cells[1]?.textContent);
+    expect(names).toEqual([
+      "Trip",
+      `${BUDGET_LIST_ITEM_COPY.budgetLabel}: Eating Out`,
+      "Roof",
+    ]);
+  });
+
+  it("shows a budget's row with what it has left", () => {
+    renderList();
+    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.leftLabel(60))).toBeDefined();
+  });
+});

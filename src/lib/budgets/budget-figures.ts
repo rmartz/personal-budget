@@ -2,7 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
-import { toCents } from "@/lib/reconciliation/to-cents";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /** What a budget shows: what is left to spend, and how it stands (#759). */
 export interface BudgetFigures {
@@ -36,7 +36,8 @@ export function budgetSpentAmounts(
   for (const tx of transactions) {
     const link = goalLinkOf(tx);
     if (link?.kind !== "purchase") continue;
-    cents[link.goalId] = (cents[link.goalId] ?? 0) + toCents(tx.amount);
+    cents[link.goalId] =
+      (cents[link.goalId] ?? 0) + dollarsToWholeCents(tx.amount);
   }
   return Object.fromEntries(
     Object.entries(cents).map(([id, total]) => [id, total / 100]),
@@ -48,10 +49,10 @@ export function computeBudgetFigures(
   budget: Pick<FundedBudget, "fundedAmount" | "owedAmount" | "targetAmount">,
   spentAmount: number,
 ): BudgetFigures {
-  const targetCents = toCents(budget.targetAmount);
+  const targetCents = dollarsToWholeCents(budget.targetAmount);
   const leftCents = Math.max(
     0,
-    toCents(budget.fundedAmount) - toCents(spentAmount),
+    dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount),
   );
   return {
     spentAmount,

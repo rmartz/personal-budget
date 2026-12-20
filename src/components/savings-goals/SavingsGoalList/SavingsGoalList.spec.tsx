@@ -10,9 +10,7 @@ import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-function makeSavingsGoal(
-  overrides: Partial<FundedGoal> = {},
-): FundedGoal {
+function makeSavingsGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",

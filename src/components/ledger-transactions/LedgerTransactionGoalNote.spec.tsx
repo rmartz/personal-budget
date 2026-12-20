@@ -42,4 +42,28 @@ describe("LedgerTransactionGoalNote", () => {
     render(<LedgerTransactionGoalNote isGoalTransfer />);
     expect(screen.getByText(COPY.goalTransferLabel)).toBeDefined();
   });
+
+  it("names a budget its spending came from, with no goal link", () => {
+    render(
+      <LedgerTransactionGoalNote
+        goalLink={{
+          goalId: "food",
+          goalName: "Eating Out",
+          isGoalDeleted: false,
+          isBudget: true,
+        }}
+      />,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText(COPY.budgetLinkLabel("Eating Out"))).toBeDefined();
+  });
+
+  it("marks a deleted budget's spending", () => {
+    render(
+      <LedgerTransactionGoalNote
+        goalLink={{ goalId: "food", isGoalDeleted: true, isBudget: true }}
+      />,
+    );
+    expect(screen.getByText(COPY.deletedBudgetLabel)).toBeDefined();
+  });
 });

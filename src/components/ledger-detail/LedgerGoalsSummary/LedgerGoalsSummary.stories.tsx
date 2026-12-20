@@ -37,6 +37,7 @@ const meta: Meta<typeof LedgerGoalsSummary> = {
   args: {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddBudget: () => {},
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddGoal: () => {},
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteGoal: () => {},

@@ -1,6 +1,7 @@
 export const LEDGER_TRANSACTION_LIST_COPY = {
   addDepositButton: "Add Deposit",
   addExpenseButton: "Add Expense",
+  budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
   cashCapChanged: (cashCap: string) => `Cash cap changed to ${cashCap}`,
   cashCapChangeSeparator: "·",
   cashCapRemoved: "Cash cap removed",
@@ -21,10 +22,9 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteConfirmDescription:
     "This transaction will be permanently deleted. This action cannot be undone.",
   deleteConfirmTitle: "Delete transaction?",
+  deletedBudgetLabel: "Budget spending · budget deleted",
   deleteDeletedGoalPurchaseDescription:
     "This expense was a purchase for a goal that has since been deleted. This action cannot be undone.",
-  budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
-  deletedBudgetLabel: "Budget spending · budget deleted",
   deletedGoalLabel: "Goal purchase · goal deleted",
   deleteGoalButton: "Delete goal",
   deleteGoalPurchaseDescription: (goalName: string) =>

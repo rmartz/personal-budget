@@ -24,10 +24,10 @@ import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import {
-  type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
-  type NewBudgetLedgerTransaction,
+import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
+import type {
+  BudgetLedgerTransaction,
+  NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   isGoalOpen,
@@ -131,14 +131,6 @@ export default function LedgerDetailPage() {
 
   // The budgets an expense can be spent from: the open ones.
   const budgetOptions = budgets.filter(isGoalOpen);
-  // Only a plain expense, or one already spent from an open budget, can
-  // change its budget: a goal's purchase and a transfer keep their goal.
-  const editingCanTakeBudget =
-    editingTransaction !== undefined &&
-    editingTransaction.type === BudgetLedgerTransactionType.Expense &&
-    editingTransaction.transferId === undefined &&
-    (editingTransaction.goalId === undefined ||
-      budgetOptions.some((b) => b.id === editingTransaction.goalId));
 
   if (authLoading || !user) {
     return null;
@@ -228,13 +220,7 @@ export default function LedgerDetailPage() {
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
-          budgets={editingCanTakeBudget ? budgetOptions : undefined}
-          initialBudgetId={
-            editingTransaction.goalId !== undefined &&
-            budgetIds.has(editingTransaction.goalId)
-              ? editingTransaction.goalId
-              : undefined
-          }
+          {...budgetChoiceFor(budgetOptions, editingTransaction)}
         />
       )}
     </>

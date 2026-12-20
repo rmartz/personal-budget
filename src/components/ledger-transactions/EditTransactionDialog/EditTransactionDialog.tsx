@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
-import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import {
   BudgetField,
   type BudgetOption,
   isBudgetChoiceValid,
 } from "@/components/ledger-transactions/BudgetField";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
+import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -141,7 +141,9 @@ export function EditTransactionDialog({
         amount: parsedAmount,
         description: description.trim(),
         notes: notes.trim(),
-        ...(offersBudgets ? { budgetId: budgetId === "" ? null : budgetId } : {}),
+        ...(offersBudgets
+          ? { budgetId: budgetId === "" ? null : budgetId }
+          : {}),
       });
       handleClose();
     } catch {

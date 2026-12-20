@@ -26,7 +26,11 @@ describe("BudgetField", () => {
       />,
     );
     const options = screen.getAllByRole("option").map((o) => o.textContent);
-    expect(options).toEqual([BUDGET_FIELD_COPY.noBudget, "Eating Out", "Clothes"]);
+    expect(options).toEqual([
+      BUDGET_FIELD_COPY.noBudget,
+      "Eating Out",
+      "Clothes",
+    ]);
   });
 
   it("hands back the picked budget's id", () => {

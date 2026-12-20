@@ -16,8 +16,7 @@ export function useAllFundedSavingsGoals(uid: string) {
   const goals = useAllSavingsGoals(uid);
   const transactions = useAllTransactions(uid);
   const funded = useMemo(
-    () =>
-      splitBudgets(withGoalFunding(goals.goals, transactions.transactions)),
+    () => splitBudgets(withGoalFunding(goals.goals, transactions.transactions)),
     [goals.goals, transactions.transactions],
   );
 
