@@ -10,7 +10,7 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { goalEarmarkedOn } from "@/lib/goal-ledger-holders";
-import { type GoalMove, moveGoal } from "@/lib/goal-move";
+import { type GoalMove, type GoalMoveRefusal, moveGoal } from "@/lib/goal-move";
 import { GOAL_MOVE_COPY } from "@/lib/goal-move-with-funding.copy";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
@@ -29,8 +29,7 @@ export interface GoalMoveWithFunding extends GoalMove {
 }
 
 export type GoalMoveWithFundingResult =
-  | { ok: true; data: StoredUserData }
-  | { ok: false; reason: "has-purchases" | "is-budget" | "missing" };
+  { ok: true; data: StoredUserData } | { ok: false; reason: GoalMoveRefusal };
 
 /**
  * A goal's unspent funding in its old ledger at the end of the move day:

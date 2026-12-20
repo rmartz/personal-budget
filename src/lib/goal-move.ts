@@ -32,9 +32,12 @@ export interface GoalMove {
   targetAmount: number;
 }
 
+/** Why a goal can't move. */
+export type GoalMoveRefusal = "has-purchases" | "is-budget" | "missing";
+
 export type GoalMoveResult =
   | { ok: true; goals: StoredGoalsByLedger }
-  | { ok: false; reason: "has-purchases" | "is-budget" | "missing" };
+  | { ok: false; reason: GoalMoveRefusal };
 
 /**
  * Whether the app can read a stored goal. Goals it can't read are left as
