@@ -155,7 +155,33 @@ describe("moveGoalWithFunding — a goal with earmarks coming back", () => {
     });
   });
 
-  it.each(["2026-01-05", "2026-02-10", "2026-03-15"])(
+  it("leaves a deposit from its earlier stay, earmarked since it came back, to that stay", () => {
+    // It left with its share of the gift, so funding it again would count
+    // the money twice.
+    const back = comeBack(
+      leave(makeUserData({ gift: makeStoredDeposit("2026-01-05") })),
+    );
+    const earmarked = withDeposit(
+      back,
+      "gift",
+      makeStoredDeposit("2026-01-05", "bike"),
+    );
+    expect(fundedAtHome(earmarked)).toEqual(fundedAtHome(back));
+  });
+
+  it("isn't funded twice by an earmark it already left with", () => {
+    const back = comeBack(
+      leave(makeUserData({ gift: makeStoredDeposit("2026-01-05", "bike") })),
+    );
+    const repicked = withDeposit(
+      back,
+      "gift",
+      makeStoredDeposit("2026-01-05", "bike"),
+    );
+    expect(fundedAtHome(repicked)).toEqual(fundedAtHome(back));
+  });
+
+  it.each(["2026-02-10", "2026-03-15"])(
     "takes the whole of a deposit from %s earmarked since it came back",
     (date) => {
       const back = comeBack(

@@ -29,9 +29,9 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    A goal's cap is its target, or what it has spent if that is more: a
  *    goal bought ahead of its funding is owed the difference, and the stored
  *    target never changes, so deleting a purchase brings the cap back down.
- * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding
- *    arriving with it, funds that goal up to its cap; the rest comes in as a
- *    deposit would (step 3).
+ * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding arriving
+ *    with it, funds that goal up to its cap; the rest comes in as a deposit
+ *    would (step 3).
  *    Then each deposit earmarked for a goal (`goalLinkOf`) funds that
  *    goal up to its room (`goalRoomCents`), even while unassigned money is
  *    below zero; the rest joins the day's net (step 3).
@@ -138,7 +138,7 @@ export function computeLedgerGoalFunding(
   ) => {
     const goal = goals.find((g) => g.id === goalId);
     if (goal === undefined) return cents;
-    const kept = Math.min(cents, roomOf(goal));
+    const kept = Math.max(0, Math.min(cents, roomOf(goal)));
     funded.set(goal.id, (funded.get(goal.id) ?? 0) + kept);
     return cents - kept;
   };
@@ -184,7 +184,7 @@ export function computeLedgerGoalFunding(
     for (const { goalId, cents } of day.purchases) {
       spent.set(goalId, (spent.get(goalId) ?? 0) + cents);
       // Money no goal holds covers what the funding can't; the rest is owed,
-      // and later deposits repay it at the goal's own priority.
+      // and later deposits repay it (step 4).
       const covered = Math.min(owed(goalId), Math.max(0, unassigned));
       if (covered > 0) {
         unassigned -= covered;

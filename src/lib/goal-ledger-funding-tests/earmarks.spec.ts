@@ -100,6 +100,14 @@ describe("computeLedgerGoalFunding — earmarked deposits", () => {
     expect(funded).toEqual({ roof: 0, italy: 300 });
   });
 
+  it("never takes funding from the goal for a negative amount", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [roof, italy],
+      [makeDeposit("2026-01-04", 300), makeEarmark("italy", "2026-01-05", -50)],
+    );
+    expect(funded["italy"]).toBe(100);
+  });
+
   it("shares a deposit for a goal not in the ledger as usual", () => {
     const { funded } = computeLedgerGoalFunding(
       [roof],

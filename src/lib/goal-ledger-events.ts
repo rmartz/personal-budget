@@ -91,10 +91,19 @@ export function ledgerEventDays(
           if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
           break;
         }
-        case "earmark":
-          // Exactly the goal it names: a move settles the goal's earmarks.
-          day.earmarks.push({ goalId: link.goalId, cents });
+        case "earmark": {
+          // A move points the goal's earmarks at the record it leaves
+          // behind. One dated within an earlier stay here, earmarked since the
+          // goal came back, goes to that stay's record too: the goal left
+          // with its share of the deposit, so funding it again would count
+          // the money twice.
+          const stay = goalHolding(goals, link.goalId, ledgerDay.date, {
+            fromCreation: true,
+            unclaimed: false,
+          });
+          day.earmarks.push({ goalId: stay ?? link.goalId, cents });
           break;
+        }
       }
     }
     // The ledger's own daily net, with the goal purchases added back and the

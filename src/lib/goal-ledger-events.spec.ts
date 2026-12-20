@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ledgerEventDays } from "@/lib/goal-ledger-events";
 import {
   makeDeposit,
+  makeEarmark,
   makeExpense,
   makeGoal,
   makeGoalPurchase,
@@ -47,6 +48,31 @@ describe("ledgerEventDays", () => {
       [makeDeposit("2026-01-05", 300, { goalId: "gone", transferId: "t1" })],
     );
     expect(day?.netCents).toBe(30_000);
+  });
+
+  it("records an earmark apart from the day's net", () => {
+    const [day] = ledgerEventDays(
+      [trip],
+      [makeDeposit("2026-01-05", 300), makeEarmark("trip", "2026-01-05", 100)],
+    );
+    expect(day).toMatchObject({
+      netCents: 30_000,
+      earmarks: [{ goalId: "trip", cents: 10_000 }],
+    });
+  });
+
+  it("gives an earmark from a stay the goal left to that stay", () => {
+    const left = makeGoal({
+      id: "trip-old",
+      movedGoalId: "trip",
+      createdAt: "2026-01-01",
+      deletedAt: "2026-02-01",
+    });
+    const [day] = ledgerEventDays(
+      [left, { ...trip, createdAt: "2026-03-01" }],
+      [makeEarmark("trip", "2026-01-05", 100)],
+    );
+    expect(day?.earmarks).toEqual([{ goalId: "trip-old", cents: 10_000 }]);
   });
 
   it("adds a day for a closing with no transactions", () => {

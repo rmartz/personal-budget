@@ -90,8 +90,8 @@ export function nextOpenPriority(
  * funding it held there before the move stays as it was; the goal itself
  * starts in the new ledger on `movedAt` with no closed periods or settings
  * history. Carrying its funding across is the caller's: a transfer out of
- * the old ledger and in to the new one. The goals left
- * behind take their new priorities from `movedAt` on.
+ * the old ledger and in to the new one. The goals left behind take their new
+ * priorities from `movedAt` on.
  */
 export function moveGoal(
   goals: StoredGoalsByLedger,
