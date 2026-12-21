@@ -31,7 +31,7 @@ export const LEDGER_DETAIL_COPY = {
 } as const;
 
 export const LEDGER_GOALS_SUMMARY_COPY = {
-  addBudgetButton: "+ Budget",
+  addBudgetButton: "Add budget",
   addGoalButton: "+ Goal",
   seeAllLink: (count: number) => `See all ${String(count)} goals`,
   title: "Budgets & Goals",
