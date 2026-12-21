@@ -43,22 +43,3 @@ export const Populated: Story = {
     ],
   },
 };
-
-export const OlderSettings: Story = {
-  args: {
-    expenses: [
-      {
-        id: "1",
-        name: "Credit card",
-        type: ReconciliationExpenseType.RunningBalance,
-        typicalAmount: 850,
-      },
-      {
-        id: "2",
-        name: "Gym",
-        type: ReconciliationExpenseType.NotSetAside,
-        typicalAmount: 40,
-      },
-    ],
-  },
-};

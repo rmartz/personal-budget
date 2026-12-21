@@ -35,8 +35,13 @@ export async function getCreditCards(): Promise<CreditCard[]> {
   return creditCards;
 }
 
-export async function createCreditCard(input: CreditCardInput): Promise<void> {
-  await request("", jsonInit("POST", input));
+/** Adds a card and returns it with its new id. */
+export async function createCreditCard(
+  input: CreditCardInput,
+): Promise<CreditCard> {
+  const response = await request("", jsonInit("POST", input));
+  const { creditCard } = (await response.json()) as { creditCard: CreditCard };
+  return creditCard;
 }
 
 export async function updateCreditCard(

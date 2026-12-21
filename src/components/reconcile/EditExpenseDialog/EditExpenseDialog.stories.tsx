@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogView";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialogView";
 
 const meta: Meta<typeof EditExpenseDialogView> = {
   component: EditExpenseDialogView,
@@ -14,7 +13,7 @@ type Story = StoryObj<typeof EditExpenseDialogView>;
 const baseProps = {
   cardId: undefined,
   cards: [{ id: "rewards", name: "Rewards Card" }],
-  expense: undefined,
+  onAddCard: () => undefined,
   onCardIdChange: () => undefined,
   isFixed: false,
   isSubmitting: false,
@@ -39,18 +38,6 @@ export const SameEveryMonth: Story = {
 
 export const ChargedToCard: Story = {
   args: { ...baseProps, cardId: "rewards" },
-};
-
-export const ReplacesOlderSetting: Story = {
-  args: {
-    ...baseProps,
-    expense: {
-      id: "e1",
-      name: "Electric bill",
-      type: ReconciliationExpenseType.RunningBalance,
-      typicalAmount: 120,
-    },
-  },
 };
 
 export const WithValidationErrors: Story = {

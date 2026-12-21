@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
-import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
+import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
 
 const meta: Meta<typeof CreateExpenseDialogView> = {
   component: CreateExpenseDialogView,
@@ -14,7 +14,10 @@ type Story = StoryObj<typeof CreateExpenseDialogView>;
 const baseProps = {
   cardId: undefined,
   cards: [{ id: "rewards", name: "Rewards Card" }],
+  onAddAsCard: () => undefined,
+  onAddCard: () => undefined,
   onCardIdChange: () => undefined,
+  onDismissCardBill: () => undefined,
   open: true,
   onOpenChange: () => undefined,
   name: "",
@@ -38,6 +41,14 @@ export const Varies: Story = { args: { ...baseProps, isFixed: false } };
 
 export const ChargedToCard: Story = {
   args: { ...baseProps, cardId: "rewards" },
+};
+
+export const LooksLikeCardBill: Story = {
+  args: { ...baseProps, cardBill: "card-bill", name: "Visa bill" },
+};
+
+export const NamesExistingCard: Story = {
+  args: { ...baseProps, cardBill: "existing-card", name: "Rewards Card" },
 };
 
 export const WithValidationErrors: Story = {

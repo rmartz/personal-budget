@@ -8,12 +8,12 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ExpensesPage from "@/app/(app)/expenses/page";
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 const mocks = vi.hoisted(() => ({
@@ -29,6 +29,7 @@ vi.mock("@/hooks/use-auth", () => ({
 }));
 
 vi.mock("@/hooks/use-credit-cards", () => ({
+  useAddCreditCard: () => ({ mutateAsync: vi.fn() }),
   useCreditCards: (...args: unknown[]) => {
     mocks.cardsArgs(...args);
     return {
@@ -138,9 +139,12 @@ describe("ExpensesPage", () => {
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
       { target: { value: "70" } },
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "rewards" },
+      },
+    );
     clickButton(CREATE_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {

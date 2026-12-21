@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
-import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
+import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
@@ -23,6 +23,7 @@ describe("CreateExpenseDialog — container integration", () => {
       render(
         <CreateExpenseDialog
           cards={cards}
+          onAddCard={vi.fn()}
           open={true}
           onOpenChange={vi.fn()}
           onSubmit={onSubmit}
@@ -33,9 +34,12 @@ describe("CreateExpenseDialog — container integration", () => {
         screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
         { target: { value: "Electric bill" } },
       );
-      fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-        target: { value: choice },
-      });
+      fireEvent.change(
+        screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+        {
+          target: { value: choice },
+        },
+      );
       fireEvent.change(
         screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
         { target: { value: "120" } },
@@ -61,6 +65,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -87,6 +92,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={vi.fn()}
@@ -106,6 +112,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -130,6 +137,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -154,6 +162,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -182,6 +191,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -211,6 +221,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
@@ -239,6 +250,7 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
+        onAddCard={vi.fn()}
         open={true}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}

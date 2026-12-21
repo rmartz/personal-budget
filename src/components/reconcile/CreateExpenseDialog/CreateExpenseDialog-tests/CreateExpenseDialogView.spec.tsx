@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
-import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
+import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
 
 afterEach(cleanup);
 
@@ -14,7 +14,10 @@ const baseProps = {
   onNameChange: vi.fn(),
   cardId: undefined,
   cards: [{ id: "rewards", name: "Rewards Card" }],
+  onAddAsCard: vi.fn(),
+  onAddCard: vi.fn(),
   onCardIdChange: vi.fn(),
+  onDismissCardBill: vi.fn(),
   typicalAmount: "",
   onTypicalAmountChange: vi.fn(),
   nameError: undefined,
@@ -82,10 +85,76 @@ describe("CreateExpenseDialogView — card field", () => {
         onCardIdChange={onCardIdChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "rewards" },
+      },
+    );
     expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
+  });
+});
+
+describe("CreateExpenseDialogView — card's bill prompt", () => {
+  it("shows no prompt for an ordinary name", () => {
+    render(<CreateExpenseDialogView {...baseProps} />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it.each([
+    ["card-bill", CREATE_EXPENSE_DIALOG_COPY.cardBillNote],
+    ["existing-card", CREATE_EXPENSE_DIALOG_COPY.existingCardNote],
+  ] as const)("explains a %s name", (cardBill, note) => {
+    render(<CreateExpenseDialogView {...baseProps} cardBill={cardBill} />);
+    expect(screen.getByRole("status").querySelector("p")?.textContent).toBe(
+      note,
+    );
+  });
+
+  it.each([
+    ["offers", "card-bill", 1],
+    ["doesn't offer", "existing-card", 0],
+  ] as const)("%s adding a %s name as a card", (_name, cardBill, count) => {
+    render(<CreateExpenseDialogView {...baseProps} cardBill={cardBill} />);
+    expect(
+      screen.queryAllByRole("button", {
+        name: CREATE_EXPENSE_DIALOG_COPY.addAsCardButton,
+      }),
+    ).toHaveLength(count);
+  });
+
+  it("reports adding it as a card", () => {
+    const onAddAsCard = vi.fn();
+    render(
+      <CreateExpenseDialogView
+        {...baseProps}
+        cardBill="card-bill"
+        onAddAsCard={onAddAsCard}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: CREATE_EXPENSE_DIALOG_COPY.addAsCardButton,
+      }),
+    );
+    expect(onAddAsCard).toHaveBeenCalledOnce();
+  });
+
+  it("reports keeping it as an expense", () => {
+    const onDismissCardBill = vi.fn();
+    render(
+      <CreateExpenseDialogView
+        {...baseProps}
+        cardBill="card-bill"
+        onDismissCardBill={onDismissCardBill}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: CREATE_EXPENSE_DIALOG_COPY.keepAsExpenseButton,
+      }),
+    );
+    expect(onDismissCardBill).toHaveBeenCalledOnce();
   });
 });
 

@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   expenseTypeFor,
   firebaseToReconciliationExpense,
-  hasReplacedType,
   reconciliationExpenseToFirebase,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -43,17 +42,6 @@ describe("expenseTypeFor", () => {
     ["rewards", ReconciliationExpenseType.NotSetAside],
   ])("for card %s is %s", (cardId, type) => {
     expect(expenseTypeFor(cardId)).toBe(type);
-  });
-});
-
-describe("hasReplacedType", () => {
-  it.each([
-    [ReconciliationExpenseType.RunningBalance, undefined, true],
-    [ReconciliationExpenseType.NotSetAside, undefined, true],
-    [ReconciliationExpenseType.NotSetAside, "rewards", false],
-    [ReconciliationExpenseType.StatementBalance, undefined, false],
-  ])("for a %s expense with card %s is %s", (type, cardId, expected) => {
-    expect(hasReplacedType({ cardId, type })).toBe(expected);
   });
 });
 
@@ -112,17 +100,27 @@ describe("firebaseToReconciliationExpense", () => {
     expect(result.id).toBe("exp-1");
   });
 
-  it.each([
-    ["not-set-aside", ReconciliationExpenseType.NotSetAside],
-    ["running-balance", ReconciliationExpenseType.RunningBalance],
-    ["statement-balance", ReconciliationExpenseType.StatementBalance],
-  ])("reads a stored type of %s", (stored, type) => {
-    const result = firebaseToReconciliationExpense("exp-1", {
-      name: "Gas",
-      type: stored,
-      typicalAmount: 80,
-    });
-    expect(result.type).toBe(type);
+  // Older saves, from before cards existed, can hold any of these.
+  it.each(["not-set-aside", "running-balance", "statement-balance"])(
+    "reads a stored %s type with no card as paid from cash",
+    (stored) => {
+      const result = firebaseToReconciliationExpense("exp-1", {
+        name: "Gas",
+        type: stored,
+        typicalAmount: 80,
+      });
+      expect(result.type).toBe(ReconciliationExpenseType.StatementBalance);
+    },
+  );
+
+  it("rejects a stored type it doesn't know", () => {
+    expect(() =>
+      firebaseToReconciliationExpense("exp-1", {
+        name: "Gas",
+        type: "monthly",
+        typicalAmount: 80,
+      }),
+    ).toThrow();
   });
 
   it("rejects a record with no type", () => {

@@ -18,9 +18,9 @@ function makeExpense(
 ): ReconciliationExpense {
   return {
     id: "e1",
-    name: "Credit card",
-    type: ReconciliationExpenseType.RunningBalance,
-    typicalAmount: 850,
+    name: "Internet",
+    type: ReconciliationExpenseType.StatementBalance,
+    typicalAmount: 85,
     ...overrides,
   };
 }
@@ -56,7 +56,7 @@ describe("ExpensesView — list", () => {
     const names = screen
       .getAllByRole("listitem")
       .map((item) => item.querySelector("a")?.textContent);
-    expect(names).toEqual(["Credit card", "Electric"]);
+    expect(names).toEqual(["Internet", "Electric"]);
   });
 
   it("shows each expense's summary", () => {
@@ -80,23 +80,6 @@ describe("ExpensesView — list", () => {
       screen.getByRole("link", { name: "Electric" }).getAttribute("href"),
     ).toBe("/expenses/e2");
   });
-});
-
-describe("ExpensesView — older settings", () => {
-  it.each([
-    ["shows", ReconciliationExpenseType.RunningBalance, undefined, 1],
-    ["shows", ReconciliationExpenseType.NotSetAside, undefined, 1],
-    ["hides", ReconciliationExpenseType.NotSetAside, "rewards", 0],
-    ["hides", ReconciliationExpenseType.StatementBalance, undefined, 0],
-  ])(
-    "%s the older-setting note for a %s expense with card %s",
-    (_name, type, cardId, count) => {
-      renderView({ expenses: [makeExpense({ cardId, type })] });
-      expect(
-        screen.queryAllByText(EXPENSES_VIEW_COPY.replacedTypeNote),
-      ).toHaveLength(count);
-    },
-  );
 });
 
 describe("ExpensesView — states", () => {

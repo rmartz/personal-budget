@@ -15,6 +15,7 @@ afterEach(() => {
 });
 
 const headers = { "Content-Type": "application/json" };
+const rewards = { id: "rewards", name: "Rewards Card" };
 
 describe("credit card service", () => {
   it("returns the cards", async () => {
@@ -29,13 +30,24 @@ describe("credit card service", () => {
   });
 
   it("posts a new card", async () => {
-    fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ creditCard: rewards }), { status: 201 }),
+    );
     await createCreditCard({ name: "Rewards Card" });
     expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards", {
       body: JSON.stringify({ name: "Rewards Card" }),
       headers,
       method: "POST",
     });
+  });
+
+  it("returns the new card with its id", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ creditCard: rewards }), { status: 201 }),
+    );
+    await expect(createCreditCard({ name: "Rewards Card" })).resolves.toEqual(
+      rewards,
+    );
   });
 
   it("patches a renamed card", async () => {

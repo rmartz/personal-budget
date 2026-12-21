@@ -83,10 +83,43 @@ export function useCreditCards(
 export function useSaveCreditCard(uid: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id?: string; input: CreditCardInput }) =>
-      id === undefined ? createCreditCard(input) : updateCreditCard(id, input),
+    mutationFn: async ({
+      id,
+      input,
+    }: {
+      id?: string;
+      input: CreditCardInput;
+    }): Promise<void> => {
+      await (id === undefined
+        ? createCreditCard(input)
+        : updateCreditCard(id, input));
+    },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) }),
+  });
+}
+
+/**
+ * Adds a card by name and resolves with it. It joins the list at once, so a
+ * form can choose it before the list is fetched again.
+ */
+export function useAddCreditCard(uid: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => createCreditCard({ name }),
+    onSuccess: (card) => {
+      queryClient.setQueryData(
+        creditCardsQueryKey(uid),
+        (cards: CreditCard[] | undefined) =>
+          cards === undefined ? undefined : [...cards, card],
+      );
+    },
+    // Not awaited: the card is already in the list, so the form can go on.
+    onSettled: () => {
+      void queryClient.invalidateQueries({
+        queryKey: creditCardsQueryKey(uid),
+      });
+    },
   });
 }
 

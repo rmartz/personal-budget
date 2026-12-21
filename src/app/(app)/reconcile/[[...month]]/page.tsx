@@ -7,6 +7,7 @@ import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
+import { useAddCreditCard } from "@/hooks/use-credit-cards";
 import { usePastMonthValues } from "@/hooks/use-past-month-values";
 import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
@@ -28,6 +29,7 @@ export default function ReconcilePage() {
   const uid = user?.uid ?? "";
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<ReconciliationExpense>();
+  const addCard = useAddCreditCard(uid);
   const { month, setMonth } = useReconcileMonth();
   const inputs = useReconciliationInputs(uid, month);
   const { shown } = inputs;
@@ -125,6 +127,7 @@ export default function ReconcilePage() {
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}
+        onAddCard={addCard.mutateAsync}
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
         onSubmit={async (data) => {
@@ -135,6 +138,7 @@ export default function ReconcilePage() {
         cards={reconciliation.loadedCards}
         expense={editingExpense}
         key={editingExpense?.id ?? "none"}
+        onAddCard={addCard.mutateAsync}
         onOpenChange={(open) => {
           if (!open) setEditingExpense(undefined);
         }}

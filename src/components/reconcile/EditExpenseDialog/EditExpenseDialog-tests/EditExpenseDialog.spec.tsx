@@ -4,13 +4,15 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
-import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
+import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
@@ -37,6 +39,7 @@ function renderExpenseContainer(
   const onOpenChange = vi.fn();
   const props = {
     cards,
+    onAddCard: vi.fn(),
     open: true,
     onOpenChange,
     expense: makeExpense(),
@@ -114,9 +117,12 @@ describe("EditExpenseDialog — submit", () => {
         type: ReconciliationExpenseType.NotSetAside,
       }),
     });
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: choice },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: choice },
+      },
+    );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("expense-1", {
@@ -126,6 +132,59 @@ describe("EditExpenseDialog — submit", () => {
         type,
         typicalAmount: 120,
       });
+    });
+  });
+
+  it("charges it to a card added from the form", async () => {
+    const travel = { id: "travel", name: "Travel Card" };
+    const onAddCard = vi.fn().mockResolvedValue(travel);
+    const { onSave, rerender } = renderExpenseContainer({ onAddCard });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "#add-card" },
+      },
+    );
+    const cardForm = within(
+      await screen.findByRole("dialog", {
+        name: CREDIT_CARD_DIALOG_COPY.addTitle,
+      }),
+    );
+    fireEvent.change(
+      cardForm.getByLabelText(CREDIT_CARD_DIALOG_COPY.nameLabel),
+      {
+        target: { value: "Travel Card" },
+      },
+    );
+    fireEvent.click(
+      cardForm.getByRole("button", {
+        name: CREDIT_CARD_DIALOG_COPY.submitButton,
+      }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", {
+          name: CREDIT_CARD_DIALOG_COPY.addTitle,
+        }),
+      ).toBeNull();
+    });
+    // The new card joins the list the page passes in.
+    rerender(
+      <EditExpenseDialog
+        cards={[...cards, travel]}
+        expense={makeExpense()}
+        onAddCard={onAddCard}
+        onOpenChange={vi.fn()}
+        onSubmit={onSave}
+        open
+      />,
+    );
+    fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        "expense-1",
+        expect.objectContaining({ cardId: "travel" }),
+      );
     });
   });
 

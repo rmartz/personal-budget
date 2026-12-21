@@ -1,8 +1,10 @@
 "use client";
 
-import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
+import type { ReactNode } from "react";
+
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -14,17 +16,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface EditExpenseDialogViewProps {
   cardId: string | undefined;
+  /** The card form, shown on top of this one. */
+  cardDialog?: ReactNode;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  expense: ReconciliationExpense | undefined;
   isFixed: boolean;
   isSubmitting: boolean;
   name: string;
   nameError: string | undefined;
+  onAddCard: () => void;
   onCardIdChange: (cardId: string | undefined) => void;
   onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
@@ -39,12 +42,13 @@ export interface EditExpenseDialogViewProps {
 
 export function EditExpenseDialogView({
   cardId,
+  cardDialog,
   cards,
-  expense,
   isFixed,
   isSubmitting,
   name,
   nameError,
+  onAddCard,
   onCardIdChange,
   onIsFixedChange,
   onNameChange,
@@ -140,10 +144,10 @@ export function EditExpenseDialogView({
                 onIsFixedChange={onIsFixedChange}
               />
 
-              <ExpenseCardField
+              <ExpensePaidFromField
                 cardId={cardId}
                 cards={cards}
-                expense={expense}
+                onAddCard={onAddCard}
                 onCardIdChange={onCardIdChange}
               />
             </div>
@@ -172,6 +176,7 @@ export function EditExpenseDialogView({
               </Button>
             </div>
           </form>
+          {cardDialog}
         </DialogPopup>
       </DialogPortal>
     </DialogRoot>

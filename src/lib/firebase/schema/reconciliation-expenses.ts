@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-/** Where the money for an expense is kept until it is paid. */
+/**
+ * Where the money for an expense is kept until it is paid. A stored expense is
+ * `StatementBalance`, or `NotSetAside` when charged to a card; `RunningBalance`
+ * is only for a card's pending charges (`cardExpenses`).
+ */
 export enum ReconciliationExpenseType {
   /** Covered elsewhere, so it counts toward no tier target. */
   NotSetAside = "not-set-aside",
@@ -14,6 +18,8 @@ const FirebaseReconciliationExpenseSchema = z.object({
   cardId: z.string().optional(),
   isFixed: z.boolean().optional(),
   name: z.string(),
+  // Read but not trusted: expenses saved before cards existed can hold
+  // `running-balance`, or `not-set-aside` without a card.
   type: z.enum(ReconciliationExpenseType),
   typicalAmount: z.number(),
 });
@@ -41,9 +47,7 @@ export interface ReconciliationExpense {
 
 /**
  * How an expense counts: one charged to a card is covered by the card's
- * balances, and every other one is paid from short-term cash. `RunningBalance`,
- * and `NotSetAside` without a card, remain only on expenses saved before cards
- * existed.
+ * balances, and every other one is paid from short-term cash.
  */
 export function expenseTypeFor(
   cardId: string | undefined,
@@ -51,13 +55,6 @@ export function expenseTypeFor(
   return cardId === undefined
     ? ReconciliationExpenseType.StatementBalance
     : ReconciliationExpenseType.NotSetAside;
-}
-
-/** Whether the expense still has a type that can no longer be chosen. */
-export function hasReplacedType(
-  expense: Pick<ReconciliationExpense, "cardId" | "type">,
-): boolean {
-  return expense.type !== expenseTypeFor(expense.cardId);
 }
 
 export function reconciliationExpenseToFirebase(
@@ -82,11 +79,8 @@ export function firebaseToReconciliationExpense(
     id,
     ...(parsed.isFixed !== undefined ? { isFixed: parsed.isFixed } : {}),
     name: parsed.name,
-    // A tab from before cards existed can change the type and leave the card.
-    type:
-      parsed.cardId !== undefined
-        ? ReconciliationExpenseType.NotSetAside
-        : parsed.type,
+    // The card decides the type, whatever an older save stored.
+    type: expenseTypeFor(parsed.cardId),
     typicalAmount: parsed.typicalAmount,
   };
 }

@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
-import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogView";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialogView";
 
 afterEach(cleanup);
 
@@ -12,7 +12,7 @@ const cards = [{ id: "rewards", name: "Rewards Card" }];
 const baseProps = {
   cardId: undefined,
   cards,
-  expense: undefined,
+  onAddCard: vi.fn(),
   onCardIdChange: vi.fn(),
   open: true,
   onOpenChange: vi.fn(),
@@ -87,9 +87,12 @@ describe("EditExpenseDialogView — card field", () => {
     render(
       <EditExpenseDialogView {...baseProps} onCardIdChange={onCardIdChange} />,
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "rewards" },
+      },
+    );
     expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
   });
 });

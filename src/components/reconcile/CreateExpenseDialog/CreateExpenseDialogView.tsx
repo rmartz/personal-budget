@@ -1,10 +1,11 @@
 "use client";
 
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 
-import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
+import { CardBillPrompt } from "@/components/reconcile/CreateExpenseDialog/CardBillPrompt";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { CardBillMatch } from "@/lib/credit-cards/card-bill";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
 export interface CreateExpenseDialogViewProps {
@@ -22,9 +24,16 @@ export interface CreateExpenseDialogViewProps {
   onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
   cardId: string | undefined;
+  /** The name reads like a card's bill; undefined to show no prompt. */
+  cardBill?: CardBillMatch;
+  /** The card form, shown on top of this one. */
+  cardDialog?: ReactNode;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
+  onAddAsCard: () => void;
+  onAddCard: () => void;
   onCardIdChange: (cardId: string | undefined) => void;
+  onDismissCardBill: () => void;
   typicalAmount: string;
   onTypicalAmountChange: (value: string) => void;
   nameError: string | undefined;
@@ -42,8 +51,13 @@ export function CreateExpenseDialogView({
   onIsFixedChange,
   onNameChange,
   cardId,
+  cardBill,
+  cardDialog,
   cards,
+  onAddAsCard,
+  onAddCard,
   onCardIdChange,
+  onDismissCardBill,
   typicalAmount,
   onTypicalAmountChange,
   nameError,
@@ -110,6 +124,14 @@ export function CreateExpenseDialogView({
               )}
             </div>
 
+            {cardBill !== undefined && (
+              <CardBillPrompt
+                match={cardBill}
+                onAddAsCard={onAddAsCard}
+                onDismiss={onDismissCardBill}
+              />
+            )}
+
             {/* Monthly amount field */}
             <div className="flex flex-col gap-1.5">
               <label
@@ -153,9 +175,10 @@ export function CreateExpenseDialogView({
               onIsFixedChange={onIsFixedChange}
             />
 
-            <ExpenseCardField
+            <ExpensePaidFromField
               cardId={cardId}
               cards={cards}
+              onAddCard={onAddCard}
               onCardIdChange={onCardIdChange}
             />
 
@@ -184,6 +207,7 @@ export function CreateExpenseDialogView({
             </Button>
           </DialogFooter>
         </form>
+        {cardDialog}
       </DialogContent>
     </Dialog>
   );

@@ -219,10 +219,9 @@ export function buildProfiles() {
         "store-card": { name: "Store Card" },
       },
       reconciliationExpenses: {
-        // An older setting the app no longer offers, so its note can be seen.
         "car-insurance": {
           name: "Car Insurance",
-          type: "running-balance",
+          type: "statement-balance",
           typicalAmount: 650,
         },
         electric: {
