@@ -3,15 +3,16 @@
 import { useState } from "react";
 
 import {
+  GOAL_PICKER_FIELD_COPY,
   GoalPickerField,
   type GoalPickerOption,
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { AddDepositDialogView } from "@/components/ledgers/AddDepositDialog/AddDepositDialogView";
+import { depositOverflowNote } from "@/components/ledgers/AddDepositDialog/deposit-overflow-note";
 import { todayCalendarDay } from "@/lib/calendar-day";
 import type { NewBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { formatCurrency } from "@/lib/formatters";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
@@ -31,28 +32,6 @@ export interface AddDepositDialogProps {
    * which goal the deposit is for; by default it is for all of them.
    */
   goals?: DepositGoalOption[];
-}
-
-/**
- * What the note under "For" says when the deposit is more than the goal
- * needs: the goal takes what it needs, and the rest is shared as any deposit
- * is. A neutral note, not a warning: nothing is lost.
- */
-export function depositOverflowNote(
-  goal: DepositGoalOption | undefined,
-  amount: number,
-): string | undefined {
-  if (goal === undefined || !(amount > goal.leftToFund)) return undefined;
-  return goal.leftToFund > 0
-    ? ADD_DEPOSIT_DIALOG_COPY.overflowNote(
-        goal.name,
-        formatCurrency(goal.leftToFund),
-        formatCurrency(amount - goal.leftToFund),
-      )
-    : ADD_DEPOSIT_DIALOG_COPY.fullyFundedNote(
-        goal.name,
-        formatCurrency(amount),
-      );
 }
 
 export function AddDepositDialog({
@@ -154,7 +133,7 @@ export function AddDepositDialog({
           <div className="flex flex-col gap-1.5">
             <GoalPickerField
               label={ADD_DEPOSIT_DIALOG_COPY.goalLabel}
-              noneLabel={ADD_DEPOSIT_DIALOG_COPY.allGoalsOption}
+              noneLabel={GOAL_PICKER_FIELD_COPY.allGoals}
               options={goals}
               kinds={["goal"]}
               value={offeredGoalChoice(goals, goalId)}

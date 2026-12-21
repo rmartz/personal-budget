@@ -36,7 +36,7 @@ export interface EditTransactionDialogViewProps {
    * The "From Budget" field, for an expense that can be spent from one, or
    * the "For" field, for a deposit that can be for a goal.
    */
-  budgetField?: ReactNode;
+  linkField?: ReactNode;
 }
 
 export function EditTransactionDialogView({
@@ -56,7 +56,7 @@ export function EditTransactionDialogView({
   descriptionError,
   submitError,
   onSubmit,
-  budgetField,
+  linkField,
 }: EditTransactionDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -182,7 +182,7 @@ export function EditTransactionDialogView({
                 placeholder={EDIT_TRANSACTION_DIALOG_COPY.notesPlaceholder}
               />
             </div>
-            {budgetField}
+            {linkField}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}

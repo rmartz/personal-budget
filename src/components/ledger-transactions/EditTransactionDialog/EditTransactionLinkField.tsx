@@ -2,12 +2,13 @@
 
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import {
+  GOAL_PICKER_FIELD_COPY,
   GoalPickerField,
   type GoalPickerOption,
 } from "@/components/ledger-transactions/GoalPickerField";
 import type { CalendarDay } from "@/lib/calendar-day";
 
-interface EditTransactionGoalFieldProps {
+interface EditTransactionLinkFieldProps {
   /** An expense's budgets; with any, "From Budget" shows. */
   budgets: GoalPickerOption[];
   budgetId: string;
@@ -23,7 +24,7 @@ interface EditTransactionGoalFieldProps {
  * The record an edited transaction names: the budget an expense was spent
  * from (#759), or the goal a deposit is for (#981). Nothing for the rest.
  */
-export function EditTransactionGoalField({
+export function EditTransactionLinkField({
   budgets,
   budgetId,
   onBudgetChange,
@@ -31,7 +32,7 @@ export function EditTransactionGoalField({
   goalId,
   onGoalChange,
   date,
-}: EditTransactionGoalFieldProps) {
+}: EditTransactionLinkFieldProps) {
   return budgets.length > 0 ? (
     <GoalPickerField
       label={EDIT_TRANSACTION_DIALOG_COPY.budgetLabel}
@@ -46,7 +47,7 @@ export function EditTransactionGoalField({
     goals.length > 0 && (
       <GoalPickerField
         label={EDIT_TRANSACTION_DIALOG_COPY.goalLabel}
-        noneLabel={EDIT_TRANSACTION_DIALOG_COPY.allGoalsOption}
+        noneLabel={GOAL_PICKER_FIELD_COPY.allGoals}
         options={goals}
         kinds={["goal"]}
         value={goalId}

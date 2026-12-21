@@ -1,5 +1,4 @@
 export const ADD_DEPOSIT_DIALOG_COPY = {
-  allGoalsOption: "All goals, by priority",
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
   amountPlaceholder: "0.00",

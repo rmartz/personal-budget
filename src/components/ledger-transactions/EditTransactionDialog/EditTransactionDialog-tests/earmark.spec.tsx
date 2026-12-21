@@ -5,6 +5,7 @@ import {
   EDIT_TRANSACTION_DIALOG_COPY as COPY,
   EditTransactionDialog,
 } from "@/components/ledger-transactions/EditTransactionDialog";
+import { GOAL_PICKER_FIELD_COPY } from "@/components/ledger-transactions/GoalPickerField";
 
 afterEach(cleanup);
 
@@ -51,7 +52,7 @@ describe("EditTransactionDialog — earmark", () => {
   it("names the empty choice all goals", () => {
     renderDialog({ goals });
     expect(
-      screen.getByRole("option", { name: COPY.allGoalsOption }),
+      screen.getByRole("option", { name: GOAL_PICKER_FIELD_COPY.allGoals }),
     ).toBeDefined();
   });
 
@@ -102,6 +103,36 @@ describe("EditTransactionDialog — earmark", () => {
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ earmarkGoalId: null }),
+      );
+    });
+  });
+
+  it("keeps the deposit's goal when the newly picked one goes", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const props = {
+      initialAmount: 500,
+      initialDate: "2026-03-09",
+      initialDescription: "Bonus",
+      initialGoalId: "bike",
+      isSubmitting: false,
+      onOpenChange: vi.fn(),
+      onSubmit,
+      open: true,
+    } as const;
+    const { rerender } = render(
+      <EditTransactionDialog {...props} goals={goals} />,
+    );
+    pick("italy");
+    rerender(
+      <EditTransactionDialog
+        {...props}
+        goals={goals.filter((goal) => goal.id !== "italy")}
+      />,
+    );
+    save();
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.not.objectContaining({ earmarkGoalId: expect.anything() }),
       );
     });
   });

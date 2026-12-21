@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
-import { EditTransactionGoalField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionGoalField";
+import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
 import {
   type GoalPickerOption,
   goalPickerOptionsOf,
@@ -108,6 +108,13 @@ export function EditTransactionDialog({
     resetForm();
   }
 
+  // A goal picked and then closed or deleted elsewhere falls back to the
+  // goal the deposit had, so a save never drops an earmark the user didn't.
+  const shownGoalId =
+    goalId === "" || goals.some((goal) => goal.id === goalId)
+      ? goalId
+      : offeredGoalChoice(goals, initialGoalId);
+
   const handleClose = () => {
     resetForm();
     onOpenChange(false);
@@ -163,7 +170,7 @@ export function EditTransactionDialog({
 
     // Written only when changed, so an earmark the user left alone stays as
     // stored, even one naming a goal that has since moved or closed.
-    const pickedGoalId = offeredGoalChoice(goals, goalId);
+    const pickedGoalId = shownGoalId;
     const changesGoal = goals.length > 0 && pickedGoalId !== initialGoalId;
 
     try {
@@ -212,13 +219,13 @@ export function EditTransactionDialog({
       descriptionError={descriptionError}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
-      budgetField={
-        <EditTransactionGoalField
+      linkField={
+        <EditTransactionLinkField
           budgets={budgets}
           budgetId={budgetId}
           onBudgetChange={setBudgetId}
           goals={goals}
-          goalId={offeredGoalChoice(goals, goalId)}
+          goalId={shownGoalId}
           onGoalChange={setGoalId}
           date={date}
         />

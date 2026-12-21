@@ -143,7 +143,7 @@ export default function LedgerDetailPage() {
   const currentGoalOption = (goalId: string) => ({
     id: goalId,
     name:
-      savingsGoals.find((goal) => goal.id === goalId)?.name ??
+      [...savingsGoals, ...budgets].find((goal) => goal.id === goalId)?.name ??
       EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
     kind: "goal" as const,
   });
@@ -238,11 +238,15 @@ export default function LedgerDetailPage() {
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
           {...budgetChoiceFor(budgetOptions, editingTransaction)}
-          {...earmarkChoiceFor(
-            depositGoalOptions,
-            editingTransaction,
-            currentGoalOption,
-          )}
+          // Offered once the goals have loaded, so a deposit's goal is
+          // never named as gone while they load.
+          {...(goalsLoading
+            ? {}
+            : earmarkChoiceFor(
+                depositGoalOptions,
+                editingTransaction,
+                currentGoalOption,
+              ))}
         />
       )}
     </>

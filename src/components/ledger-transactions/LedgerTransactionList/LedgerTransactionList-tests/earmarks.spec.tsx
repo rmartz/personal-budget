@@ -22,14 +22,16 @@ const bonus: BudgetLedgerTransaction = {
   goalId: "italy",
 };
 
-function renderList(goalNames: Partial<Record<string, string>>) {
+function renderList(
+  goalNames: Partial<Record<string, string>>,
+  closedGoalKinds: Partial<Record<string, "multi" | "single">> = {},
+) {
   render(
     <LedgerTransactionListView
       ledgerName="Travel"
       transactions={[bonus]}
       goalNames={goalNames}
-      // A closed goal: an earmark must never ask to reopen or delete it.
-      closedGoalKinds={{ italy: "single" }}
+      closedGoalKinds={closedGoalKinds}
       isLoading={false}
       onAddExpense={vi.fn()}
       onDeleteTransaction={vi.fn()}
@@ -64,8 +66,8 @@ describe("LedgerTransactionListView — earmarked deposits", () => {
     ).toBeDefined();
   });
 
-  it("never asks to reopen or delete the goal when deleting it", () => {
-    renderList({ italy: "Italy" });
+  it("never asks to reopen or delete a closed goal when deleting it", () => {
+    renderList({ italy: "Italy" }, { italy: "single" });
     clickDelete();
     expect(
       screen.queryByRole("button", { name: COPY.deleteReopenGoalButton }),
@@ -74,6 +76,12 @@ describe("LedgerTransactionListView — earmarked deposits", () => {
 
   it("warns as for any transaction when its goal is no longer here", () => {
     renderList({});
+    clickDelete();
+    expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+
+  it("warns as for any transaction when its goal has closed", () => {
+    renderList({ italy: "Italy" }, { italy: "single" });
     clickDelete();
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });

@@ -104,6 +104,8 @@ describe("AddDepositDialog — For", () => {
     renderDialog([italy, bike]);
     fillIn("100");
     pick("italy");
-    expect(screen.queryByText(/goes to this ledger's other goals/)).toBeNull();
+    expect(
+      screen.queryByText(COPY.overflowNote("Italy", "$100.00", "$0.00")),
+    ).toBeNull();
   });
 });

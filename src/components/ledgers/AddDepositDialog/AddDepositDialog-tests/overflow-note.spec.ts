@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   ADD_DEPOSIT_DIALOG_COPY as COPY,
   type DepositGoalOption,
+  depositOverflowNote,
 } from "@/components/ledgers/AddDepositDialog";
-import { depositOverflowNote } from "@/components/ledgers/AddDepositDialog/AddDepositDialog";
 
 const italy: DepositGoalOption = {
   id: "italy",
