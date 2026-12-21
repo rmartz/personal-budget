@@ -1,6 +1,15 @@
 #!/bin/sh
-# Skip in git worktrees — .git is a file there (not a directory).
-# Agent worktrees get claude/hooks/pre-commit via core.hooksPath instead.
+# Runs in every checkout, worktrees included: AGENTS.md is hand-authored, so
+# never commit a block `next dev` generated (#825). Needs only node.
+# Husky runs the root checkout's copy of this file in every worktree, so skip
+# the check on a branch that predates the script.
+guard=scripts/check-next-agent-blocks.mjs
+if [ -f "$guard" ]; then
+  node "$guard" --staged || exit 1
+fi
+# Skip the rest in git worktrees — .git is a file there (not a directory).
+# Claude Code worktrees run this file too, so they skip it as well (#1052);
+# only a worktree with core.hooksPath=claude/hooks runs claude/hooks/pre-commit.
 if [ -f ".git" ]; then
   exit 0
 fi

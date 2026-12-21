@@ -22,6 +22,7 @@
     "prepare": "husky",
     "agents:validate": "node scripts/check-agents-md.mjs",
     "check:action-pins": "node scripts/check-action-pins.mjs",
+    "check:next-agent-blocks": "node scripts/check-next-agent-blocks.mjs",
     "check:package-pins": "node scripts/check-package-pins.mjs",
     "docs:validate": "node scripts/check-docs.mjs",
     "env:validate": "node scripts/validate-config.mjs",

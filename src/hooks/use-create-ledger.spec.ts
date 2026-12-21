@@ -9,6 +9,8 @@ import { ledgersQueryKey, useLedgers } from "@/hooks/use-ledgers";
 import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
 
+const KEY = "-OaBcDeFgHiJkLmNopqr";
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -47,12 +49,13 @@ describe("useCreateLedger", () => {
       wrapper: makeWrapper(),
     });
 
-    result.current.mutate({ name: "Groceries", cashCap: 300 });
+    result.current.mutate({ cashCap: 300, id: KEY, name: "Groceries" });
 
     await waitFor(() => {
       expect(spy).toHaveBeenCalledWith({
-        name: "Groceries",
         cashCap: 300,
+        id: KEY,
+        name: "Groceries",
       });
     });
   });
@@ -67,7 +70,7 @@ describe("useCreateLedger", () => {
     const { result } = renderHook(() => useCreateLedger("uid-123"), {
       wrapper: makeWrapper(queryClient),
     });
-    await result.current.mutateAsync({ name: "Groceries" });
+    await result.current.mutateAsync({ id: KEY, name: "Groceries" });
 
     expect(queryClient.getQueryData(ledgersQueryKey("uid-123"))).toEqual([
       existing,
@@ -84,7 +87,7 @@ describe("useCreateLedger", () => {
     const { result } = renderHook(() => useCreateLedger("uid-123"), {
       wrapper: makeWrapper(queryClient),
     });
-    await result.current.mutateAsync({ name: "Groceries" });
+    await result.current.mutateAsync({ id: KEY, name: "Groceries" });
 
     expect(queryClient.getQueryData(ledgersQueryKey("uid-123"))).toEqual([
       created,
@@ -106,7 +109,7 @@ describe("useCreateLedger", () => {
       }),
       { wrapper: makeWrapper() },
     );
-    await result.current.create.mutateAsync({ name: "Groceries" });
+    await result.current.create.mutateAsync({ id: KEY, name: "Groceries" });
     firstLoad.resolve([]);
 
     await waitFor(() => {
@@ -121,7 +124,7 @@ describe("useCreateLedger", () => {
     const { result } = renderHook(() => useCreateLedger("uid-123"), {
       wrapper: makeWrapper(queryClient),
     });
-    await result.current.mutateAsync({ name: "Groceries" });
+    await result.current.mutateAsync({ id: KEY, name: "Groceries" });
 
     expect(
       queryClient.getQueryData(ledgersQueryKey("uid-123")),
@@ -135,7 +138,7 @@ describe("useCreateLedger", () => {
       wrapper: makeWrapper(),
     });
 
-    result.current.mutate({ name: "Groceries" });
+    result.current.mutate({ id: KEY, name: "Groceries" });
 
     await waitFor(() => {
       expect(result.current.isError).toBe(true);

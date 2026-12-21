@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface TargetFloatFieldProps {
+  disabled?: boolean;
   error: string | undefined;
   id: string;
   onChange: (value: string) => void;
@@ -12,6 +13,7 @@ export interface TargetFloatFieldProps {
 }
 
 export function TargetFloatField({
+  disabled = false,
   error,
   id,
   onChange,
@@ -32,6 +34,7 @@ export function TargetFloatField({
         type="text"
         inputMode="decimal"
         value={value}
+        disabled={disabled}
         onChange={(e) => {
           onChange(e.target.value);
         }}

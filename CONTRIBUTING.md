@@ -48,6 +48,7 @@ This project uses [Husky](https://typicode.github.io/husky/) with [lint-staged](
 
 - **ESLint** — Lints and auto-fixes `.ts`, `.tsx`, `.js`, `.mjs`, `.cjs` files, including automatic import sorting (`simple-import-sort`)
 - **Prettier** — Formats `.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.json`, `.md`, `.yml`, `.yaml` files
+- **AGENTS.md guard** — Fails if a staged `AGENTS.md` holds a block that `next dev` generated (`<!-- BEGIN:nextjs-agent-… -->`). It runs in every checkout, git worktrees included, where the hook skips the checks above. `next.config.ts` turns that generation off, and the Lint CI job runs the same check (`pnpm run check:next-agent-blocks`)
 
 If a pre-commit hook fails, fix the issues and try committing again.
 
@@ -73,12 +74,12 @@ No `feat:`/`fix:` conventional commit prefixes.
 
 Every PR runs four parallel checks via GitHub Actions:
 
-| Check  | Command             | Must Pass           |
-| ------ | ------------------- | ------------------- |
-| Tests  | `pnpm test`         | Yes                 |
-| Lint   | `pnpm lint`         | Yes (zero warnings) |
-| Format | `pnpm format:check` | Yes                 |
-| Build  | `pnpm build`        | Yes                 |
+| Check  | Command                                         | Must Pass           |
+| ------ | ----------------------------------------------- | ------------------- |
+| Tests  | `pnpm test`                                     | Yes                 |
+| Lint   | `pnpm lint`, `pnpm run check:next-agent-blocks` | Yes (zero warnings) |
+| Format | `pnpm format:check`                             | Yes                 |
+| Build  | `pnpm build`                                    | Yes                 |
 
 ## Storybook
 
