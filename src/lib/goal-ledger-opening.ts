@@ -15,9 +15,9 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
  * What a record created with an opening amount (`openingAmount`, #1068)
  * takes when it is created, in cents: the smallest of its opening amount, its
  * room below its cap, and `sourceCents`, the money it may draw on. Never
- * below zero, so a record never starts out owing. A budget draws on the
- * ledger's free money (`ledgerOpenings`); goals' "Already saved" (#849)
- * passes its own source.
+ * below zero, so a record never starts out owing. `ledgerOpenings` passes
+ * the ledger's free money; another kind of opening, such as goals'
+ * "Already saved" (#849), can pass its own source.
  */
 export function openingCents(
   goal: BudgetLedgerSavingsGoal,

@@ -28,6 +28,15 @@ function makeBudget(
   });
 }
 
+// A roof goal from before the budget's day.
+const roof = () =>
+  makeGoal({
+    id: "roof",
+    priority: 1,
+    targetAmount: 1000,
+    createdAt: "2026-03-05",
+  });
+
 // What the ledger held before the budget, with no goal to take it.
 const savedEarlier = (amount: number) => makeDeposit("2026-03-01", amount);
 
@@ -61,9 +70,9 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
 
   it("gives nothing when the ledger has no free money", () => {
     // The roof took the whole deposit.
-    const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 1000 });
+    const bigRoof = makeGoal({ id: "roof", priority: 1, targetAmount: 1000 });
     const { opened } = computeLedgerGoalFunding(
-      [roof, makeBudget(60)],
+      [bigRoof, makeBudget(60)],
       [savedEarlier(200)],
     );
     expect(opened).toEqual({});
@@ -81,10 +90,10 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
   });
 
   it("never takes what other goals hold", () => {
-    const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 150 });
+    const smallRoof = makeGoal({ id: "roof", priority: 1, targetAmount: 150 });
     // The roof holds $150 of the $200; $50 is free.
     const { funded } = computeLedgerGoalFunding(
-      [roof, makeBudget(60)],
+      [smallRoof, makeBudget(60)],
       [savedEarlier(200)],
     );
     expect(funded).toEqual({ roof: 150, fuel: 50 });
@@ -92,14 +101,8 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
 
   it("never takes what a goal owes", () => {
     // $200 came in before the roof; the roof then spent $50 it didn't have.
-    const roof = makeGoal({
-      id: "roof",
-      priority: 1,
-      targetAmount: 1000,
-      createdAt: "2026-03-05",
-    });
     const { funded } = computeLedgerGoalFunding(
-      [roof, makeBudget(200)],
+      [roof(), makeBudget(200)],
       [savedEarlier(200), makeGoalPurchase("roof", "2026-03-05", 50)],
     );
     expect(funded["fuel"]).toBe(150);
@@ -219,14 +222,8 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
 
   it("never takes what a goal spent earlier that day beyond its funding", () => {
     // The roof spent $150 it didn't have before the budget was created.
-    const roof = makeGoal({
-      id: "roof",
-      priority: 1,
-      targetAmount: 1000,
-      createdAt: "2026-03-05",
-    });
     const { opened } = computeLedgerGoalFunding(
-      [roof, makeBudget(200, { createdAtTime: at("10:00").toISOString() })],
+      [roof(), makeBudget(200, { createdAtTime: at("10:00").toISOString() })],
       [
         savedEarlier(200),
         makeExpense(DAY, 150, { createdAt: at("09:00"), goalId: "roof" }),
@@ -236,16 +233,10 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
   });
 
   it("leaves held money for the goals once an earmark repays what it covered", () => {
-    const roof = makeGoal({
-      id: "roof",
-      priority: 1,
-      targetAmount: 1000,
-      createdAt: "2026-03-05",
-    });
     // The roof overspent by $50, then a $30 deposit was held for it; a $50
     // earmark repays it on the day the budget is created.
     const { opened } = computeLedgerGoalFunding(
-      [roof, makeBudget(100)],
+      [roof(), makeBudget(100)],
       [
         makeGoalPurchase("roof", "2026-03-05", 50),
         makeDeposit("2026-03-06", 30),
@@ -254,15 +245,6 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
     );
     expect(opened).toEqual({});
   });
-
-  // A roof goal from before the budget's day.
-  const roof = () =>
-    makeGoal({
-      id: "roof",
-      priority: 1,
-      targetAmount: 1000,
-      createdAt: "2026-03-05",
-    });
 
   it("leaves how goals share its day alone when it opens with nothing", () => {
     // The roof took the 09:00 deposit, so the budget opens with nothing;

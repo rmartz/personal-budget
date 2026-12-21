@@ -27,7 +27,9 @@ const PROBE_ID = "budget-opening-probe";
  * dollars: the replay run with a stand-in budget created then, which asks
  * for more than any ledger holds. So the Create Budget dialog says exactly
  * what the replay will give the budget it saves, whatever the deposits,
- * spending and overspending around `now`, deposits dated ahead included.
+ * spending and overspending before `now`. Anything recorded after `now`,
+ * or dated after it, is left out, as the replay leaves it out of the
+ * opening (`fixedOpenings`).
  */
 export function budgetOpeningFreeMoney(
   goals: readonly BudgetLedgerSavingsGoal[],
