@@ -35,9 +35,11 @@ describe("LedgerDetailView — phone width", () => {
 
   it("lets the header's buttons wrap among themselves", () => {
     renderWithTransaction();
-    const actions = screen.getByRole("button", {
+    // The transaction list has a deposit button of the same name; the
+    // page header's comes first.
+    const actions = screen.getAllByRole("button", {
       name: LEDGER_DETAIL_COPY.addDepositButton,
-    }).parentElement;
+    })[0]?.parentElement;
     expect(actions?.className).toContain("flex-wrap");
   });
 

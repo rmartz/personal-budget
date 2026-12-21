@@ -1,16 +1,16 @@
 export const PROFILE_SETTINGS_COPY = {
   accountEyebrow: "ACCOUNT",
-  signOutButton: "Sign Out",
+  signOutButton: "Sign out",
   title: "Profile",
 } as const;
 
 export const USER_PROFILE_COPY = {
-  changeEmailButton: "Update Email",
+  changeEmailButton: "Update email",
   changeEmailLabel: "New Email Address",
-  changePasswordButton: "Update Password",
+  changePasswordButton: "Update password",
   changePasswordCurrentLabel: "Current Password",
   changePasswordNewLabel: "New Password",
-  displayNameButton: "Update Name",
+  displayNameButton: "Update name",
   displayNameLabel: "Display Name",
   emailSectionTitle: "Email Address",
   genericError: "An unexpected error occurred. Please try again.",
@@ -18,6 +18,6 @@ export const USER_PROFILE_COPY = {
     "This account signs in with Google, so there is no password to change.",
   passwordSectionTitle: "Change Password",
   profileSectionTitle: "Profile",
-  signOutButton: "Sign Out",
+  signOutButton: "Sign out",
   title: "Account Settings",
 } as const;

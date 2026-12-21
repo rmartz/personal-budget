@@ -42,6 +42,9 @@ A rule here is the favored way to stop a recurring review comment (see
 - A rule that reads the filesystem around the linted file (`component-folder`,
   `component-companions`) is tested against a scratch tree that its spec builds with
   `mkdtempSync`, and a plain `new RuleTester()`, since it needs no type information.
+- A syntax-only rule that keys on the file's path (`no-relative-imports`,
+  `button-label-wording`) also uses a plain `new RuleTester()`, after
+  `import "./rule-tester.ts"`, since the shared tester fixes the path.
 - Specs run in Vitest's `node` project: `pnpm exec vitest run eslint-rules`.
 
 ## Enabling a Rule
