@@ -70,6 +70,19 @@ describe("useNavState — the wait for the annuities", () => {
     rerender({ input: { ...LOADED, annuitiesLoading: true }, uid: "user-1" });
     expect(result.current.kind).toBe("loading");
   });
+
+  it("waits again after the user signs out and back in", () => {
+    const { result, rerender } = renderNavState({
+      input: { ...LOADED, annuitiesLoading: true },
+      uid: "user-1",
+    });
+    act(() => {
+      vi.advanceTimersByTime(ANNUITIES_WAIT_MS);
+    });
+    rerender({ input: LOADED, uid: "" });
+    rerender({ input: { ...LOADED, annuitiesLoading: true }, uid: "user-1" });
+    expect(result.current.kind).toBe("loading");
+  });
 });
 
 describe("useNavState — once the links have shown", () => {
@@ -93,6 +106,22 @@ describe("useNavState — once the links have shown", () => {
       hasAnnuities: false,
       kind: "ready",
       ledger: { kind: "single", ledgerId: "only-ledger" },
+    });
+  });
+
+  it("keeps them on the list while a page refetches failed ledgers", () => {
+    const { result, rerender } = renderNavState({
+      input: { ...LOADED, ledgers: [], ledgersFailed: true },
+      uid: "user-1",
+    });
+    rerender({
+      input: { ...LOADED, ledgers: [], ledgersLoading: true },
+      uid: "user-1",
+    });
+    expect(result.current).toEqual({
+      hasAnnuities: false,
+      kind: "ready",
+      ledger: { kind: "list" },
     });
   });
 
