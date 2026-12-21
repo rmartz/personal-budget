@@ -1,6 +1,9 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import {
+  type FundedBudget,
+  isGoalOpen,
+} from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
@@ -87,6 +90,39 @@ export function computeBudgetFigures(
         ? 0
         : Math.max(0, Math.min(100, Math.floor((heldCents * 100) / capCents))),
   };
+}
+
+/**
+ * What the open budgets will take each month of the deposits the goals would
+ * otherwise share (#759): each its monthly amount, at most its room below
+ * its target, and a budget with no monthly amount all its room. Goal ETAs
+ * take this off the deposit rate, so a budget lowers them from the start
+ * rather than only as its collections enter the rate's history.
+ */
+export function budgetsMonthlyDraw(
+  budgets: readonly Pick<
+    FundedBudget,
+    "closedAt" | "fundedAmount" | "id" | "monthlyAmount" | "targetAmount"
+  >[],
+  spentAmounts: Record<string, number>,
+): number {
+  const cents = budgets
+    .filter((budget) => isGoalOpen(budget))
+    .reduce((sum, budget) => {
+      const heldCents =
+        dollarsToWholeCents(budget.fundedAmount) -
+        dollarsToWholeCents(spentAmounts[budget.id] ?? 0);
+      const roomCents = Math.max(
+        0,
+        dollarsToWholeCents(budget.targetAmount) - heldCents,
+      );
+      const monthlyCents =
+        budget.monthlyAmount === undefined
+          ? roomCents
+          : dollarsToWholeCents(budget.monthlyAmount);
+      return sum + Math.min(monthlyCents, roomCents);
+    }, 0);
+  return cents / 100;
 }
 
 /**

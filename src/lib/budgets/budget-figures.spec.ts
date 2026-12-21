@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  budgetsMonthlyDraw,
   budgetSpentAmounts,
   canSpendFromBudgetOn,
   computeBudgetFigures,
@@ -91,6 +92,38 @@ describe("computeBudgetFigures", () => {
 
   it("counts both parts towards its cap", () => {
     expect(computeBudgetFigures(budget, 70, "2026-03").heldPercent).toBe(45);
+  });
+});
+
+describe("budgetsMonthlyDraw", () => {
+  // Holds $40 of its $300 target: $100 collected, $60 spent.
+  const movies = {
+    closedAt: undefined,
+    fundedAmount: 100,
+    id: "movies",
+    monthlyAmount: 60,
+    targetAmount: 300,
+  };
+  const spent = { movies: 60 };
+
+  it("takes each open budget's monthly amount", () => {
+    expect(budgetsMonthlyDraw([movies], spent)).toBe(60);
+  });
+
+  it("takes no more than a budget's room below its target", () => {
+    // $280 held of $300 leaves room for $20 of the $60.
+    const nearlyFull = { ...movies, fundedAmount: 340 };
+    expect(budgetsMonthlyDraw([nearlyFull], spent)).toBe(20);
+  });
+
+  it("takes all the room of a budget with no monthly amount", () => {
+    const unlimited = { ...movies, monthlyAmount: undefined };
+    expect(budgetsMonthlyDraw([unlimited], spent)).toBe(260);
+  });
+
+  it("takes nothing for a closed budget", () => {
+    const closed = { ...movies, closedAt: "2026-03-01" };
+    expect(budgetsMonthlyDraw([closed], spent)).toBe(0);
   });
 });
 

@@ -116,7 +116,8 @@ export function computeLedgerGoalFunding(
   let unassigned = 0;
   // The part of unassigned money held back for goals' overspending (step
   // 3). It flows on as a deposit would once the overspending shrinks:
-  // budgets collect from it on a deposit day, not otherwise.
+  // budgets collect from it when a deposit or an earmark lets it go, not
+  // when a closing, a lowered cap or a transfer in does.
   let held = 0;
   // What was owed when money was last held: a zero release only runs once
   // that shrinks, so it never lets one more cent go on its own.
