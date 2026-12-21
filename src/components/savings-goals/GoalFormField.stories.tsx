@@ -26,11 +26,11 @@ export const WithError: Story = {
   args: { value: "", error: "Target amount must be a positive number." },
 };
 
-/** Something shown beside the label: here, the cash-cap warning. */
-export const WithLabelAddon: Story = {
+/** A note under the input: here, the cash-cap warning. */
+export const WithNote: Story = {
   args: {
     "aria-describedby": "goal-target-cash-cap",
-    labelAddon: (
+    note: (
       <TargetCashCapWarning
         cashCap={1000}
         id="goal-target-cash-cap"

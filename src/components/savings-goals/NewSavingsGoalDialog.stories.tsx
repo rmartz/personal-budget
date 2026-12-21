@@ -65,7 +65,7 @@ export const SeveralPurchases: Story = {
   },
 };
 
-/** A target above the ledger's cash cap shows the warning beside it. */
+/** A target above the ledger's cash cap shows the warning under it. */
 export const AboveCashCap: Story = {
   args: {
     cashCap: 1000,

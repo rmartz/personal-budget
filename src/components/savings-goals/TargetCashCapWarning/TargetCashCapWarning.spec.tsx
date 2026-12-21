@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
+import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 
 afterEach(cleanup);
 
@@ -19,8 +19,8 @@ function renderWarning(targetAmount: string, cashCap?: number) {
 
 describe("TargetCashCapWarning", () => {
   it("warns of a target above the cash cap", () => {
-    expect(renderWarning("1500", 1000).textContent.trim()).toBe(
-      GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00"),
+    expect(renderWarning("1500", 1000).textContent).toBe(
+      TARGET_CASH_CAP_WARNING_COPY.message("$1,000.00"),
     );
   });
 

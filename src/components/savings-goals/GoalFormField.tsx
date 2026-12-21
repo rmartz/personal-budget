@@ -11,17 +11,17 @@ export interface GoalFormFieldProps extends Omit<
 > {
   id: string;
   label: string;
-  /** Shown beside the label, such as a warning about what was typed. */
-  labelAddon?: ReactNode;
+  /** Shown under the input, after any error, such as a warning about what was typed. */
+  note?: ReactNode;
   error: string | undefined;
   onValueChange: (value: string) => void;
 }
 
-/** A labelled input in a goal form, with its validation error under it. */
+/** A labelled input in a goal form, with its validation error and any note under it. */
 export function GoalFormField({
   id,
   label,
-  labelAddon,
+  note,
   error,
   onValueChange,
   "aria-describedby": describedBy,
@@ -37,10 +37,7 @@ export function GoalFormField({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-1">
-        <Label htmlFor={id}>{label}</Label>
-        {labelAddon}
-      </div>
+      <Label htmlFor={id}>{label}</Label>
       <Input
         {...inputProps}
         id={id}
@@ -55,6 +52,7 @@ export function GoalFormField({
           {error}
         </p>
       )}
+      {note}
     </div>
   );
 }

@@ -214,7 +214,7 @@ export function EditSavingsGoalDialog({
             id={targetAmountInputId}
             label={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
             aria-describedby={`${targetAmountInputId}-cash-cap`}
-            labelAddon={
+            note={
               <TargetCashCapWarning
                 cashCap={selectedCashCap}
                 id={`${targetAmountInputId}-cash-cap`}
