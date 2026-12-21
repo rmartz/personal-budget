@@ -187,6 +187,7 @@ When you add a rule or check:
   time; this rule does not require unrelated cleanup.
 
 - Each export of a copy file is an `as const` object named `{SCOPE}_COPY` (e.g., `HOME_PAGE_COPY`, `USER_PROFILE_COPY`; enforced by `local/copy-file-exports`). A component's own `Component.copy.ts` has one, and a domain's shared `copy.ts` has one per component.
+- Label actions in words: "Add deposit", never "+ Deposit" or "+ New goal". Text that starts with "+" and a word is blocked in copy files and in JSX (`local/no-plus-label`).
 
 ## Documentation
 

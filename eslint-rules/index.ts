@@ -7,6 +7,7 @@ import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
 import { noCapitalizedJsxHelper } from "./no-capitalized-jsx-helper.ts";
 import { noImmediateReturn } from "./no-immediate-return.ts";
 import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
+import { noPlusLabel } from "./no-plus-label.ts";
 import { noRelativeImports } from "./no-relative-imports.ts";
 import { noScreamingCaseJsx } from "./no-screaming-case-jsx.ts";
 import { noUndefinedFirebaseField } from "./no-undefined-firebase-field.ts";
@@ -27,6 +28,7 @@ export const localPlugin = {
     "no-capitalized-jsx-helper": noCapitalizedJsxHelper,
     "no-immediate-return": noImmediateReturn,
     "no-nullish-string-conversion": noNullishStringConversion,
+    "no-plus-label": noPlusLabel,
     "no-relative-imports": noRelativeImports,
     "no-screaming-case-jsx": noScreamingCaseJsx,
     "no-undefined-firebase-field": noUndefinedFirebaseField,

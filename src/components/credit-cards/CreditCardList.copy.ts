@@ -1,5 +1,5 @@
 export const CREDIT_CARD_LIST_COPY = {
-  addButton: "+ Add credit card",
+  addButton: "Add credit card",
   deleteAriaLabel: (name: string) => `Delete ${name}`,
   deleteButton: "Delete",
   editAriaLabel: (name: string) => `Edit ${name}`,

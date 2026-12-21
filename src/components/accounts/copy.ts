@@ -17,7 +17,7 @@ export const ACCOUNTS_PAGE_COPY = {
     typeCounts
       .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
       .join(" · "),
-  addAccountButton: "+ Add account",
+  addAccountButton: "Add account",
   balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,

@@ -1,6 +1,6 @@
 export const LEDGER_DETAIL_COPY = {
-  addDepositButton: "+ Deposit",
-  addExpenseButton: "+ Expense",
+  addDepositButton: "Add deposit",
+  addExpenseButton: "Add expense",
   available: (amount: string) => `${amount} free`,
   availableHint:
     "Money in this ledger that no goal holds, less what any goal has spent beyond what it holds: that spending is still owed, so it isn't free. Creating a goal or raising its target doesn't take this money on its own: goals fill from money that comes in later.",
@@ -34,7 +34,7 @@ export const LEDGER_DETAIL_COPY = {
 } as const;
 
 export const LEDGER_GOALS_SUMMARY_COPY = {
-  addGoalButton: "+ Goal",
+  addGoalButton: "Add goal",
   seeAllLink: (count: number) => `See all ${String(count)} goals`,
   title: "Goals in this ledger",
 } as const;
