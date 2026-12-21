@@ -37,4 +37,34 @@ describe("GoalFormField", () => {
       screen.getByRole("alert").id,
     );
   });
+
+  it("shows its note", () => {
+    render(
+      <GoalFormField
+        id="goal-target"
+        label="Target"
+        note={<span>Under the input</span>}
+        value=""
+        error={undefined}
+        onValueChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Under the input")).toBeDefined();
+  });
+
+  it("keeps a describer it is given alongside its error", () => {
+    render(
+      <GoalFormField
+        id="goal-target"
+        label="Target"
+        aria-describedby="goal-target-note"
+        value=""
+        error="Target is required."
+        onValueChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByLabelText("Target").getAttribute("aria-describedby"),
+    ).toBe("goal-target-error goal-target-note");
+  });
 });

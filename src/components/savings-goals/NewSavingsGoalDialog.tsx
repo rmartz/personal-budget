@@ -7,6 +7,8 @@ import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsG
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 
 export interface NewSavingsGoalDialogProps {
+  /** The ledger's cash cap: a target typed above it shows a warning. */
+  cashCap?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (
@@ -17,6 +19,7 @@ export interface NewSavingsGoalDialogProps {
 }
 
 export function NewSavingsGoalDialog({
+  cashCap,
   open,
   onOpenChange,
   onSubmit,
@@ -79,6 +82,7 @@ export function NewSavingsGoalDialog({
 
   return (
     <NewSavingsGoalDialogView
+      cashCap={cashCap}
       open={open}
       onOpenChange={handleOpenChange}
       name={name}

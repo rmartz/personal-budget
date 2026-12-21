@@ -6,6 +6,7 @@ import {
   GOAL_LEDGER_FIELD_COPY,
 } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 const meta: Meta<typeof EditSavingsGoalDialog> = {
@@ -115,8 +116,8 @@ export const TargetBelowSpending: Story = {
 export const WithLedgerChoice: Story = {
   args: {
     ledgers: [
-      { id: "ledger-1", name: "Emergency Fund" },
-      { id: "ledger-2", name: "Travel" },
+      { cashCap: undefined, id: "ledger-1", name: "Emergency Fund" },
+      { cashCap: undefined, id: "ledger-2", name: "Travel" },
     ],
     showTriggerLabel: true,
   },
@@ -169,5 +170,43 @@ export const MoveRefused: Story = {
     await expect(await page.findByRole("alert")).toHaveTextContent(
       EDIT_SAVINGS_GOAL_DIALOG_COPY.unreadableLedgerError,
     );
+  },
+};
+
+/**
+ * A target typed above the cash cap of the ledger picked shows the warning
+ * under it; picking a ledger with a higher cap drops it.
+ */
+export const AboveCashCap: Story = {
+  args: {
+    ledgers: [
+      { cashCap: 10000, id: "ledger-1", name: "Emergency Fund" },
+      { cashCap: 2000, id: "ledger-2", name: "Travel" },
+    ],
+    showTriggerLabel: true,
+  },
+  play: async ({ canvasElement }) => {
+    const page = await typeTarget(canvasElement, "6000");
+    const warning = TARGET_CASH_CAP_WARNING_COPY.message("$2,000.00");
+    await expect(page.queryByText(warning)).toBeNull();
+    await userEvent.selectOptions(
+      page.getByLabelText(GOAL_LEDGER_FIELD_COPY.label),
+      "ledger-2",
+    );
+    await expect(page.queryByText(warning)).not.toBeNull();
+  },
+};
+
+/**
+ * On a ledger's goal list the goal can't move: the dialog takes that ledger's
+ * cash cap, and a target typed above it shows the warning.
+ */
+export const AboveCashCapOnLedgerPage: Story = {
+  args: { cashCap: 2000, showTriggerLabel: true },
+  play: async ({ canvasElement }) => {
+    const page = await typeTarget(canvasElement, "6000");
+    await expect(
+      page.queryByText(TARGET_CASH_CAP_WARNING_COPY.message("$2,000.00")),
+    ).not.toBeNull();
   },
 };

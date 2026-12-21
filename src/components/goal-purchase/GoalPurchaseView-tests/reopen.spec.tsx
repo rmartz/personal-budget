@@ -44,7 +44,7 @@ function makeProps(
     goal: CLOSED,
     ledgerCashBalance: 5000,
     ledgerName: "Fun",
-    ledgers: [{ id: "fun", name: "Fun" }],
+    ledgers: [{ cashCap: undefined, id: "fun", name: "Fun" }],
     monthlyAllocation: 100,
     purchaseEntries: {
       "tx-1": { amount: 145, date: "2026-02-21", description: "Front row" },
