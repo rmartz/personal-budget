@@ -9,7 +9,7 @@ export const ADD_EXPENSE_DIALOG_COPY = {
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
   descriptionRequiredError: "Description is required.",
-  submitButton: "Add Expense",
+  submitButton: "Add expense",
   submitError: "Failed to add expense. Please try again.",
   submittingButton: "Adding…",
   title: "New Expense",

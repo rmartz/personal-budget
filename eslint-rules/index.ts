@@ -1,4 +1,5 @@
 import { alphabeticalMembers } from "./alphabetical-members.ts";
+import { buttonLabelWording } from "./button-label-wording.ts";
 import { componentCompanions } from "./component-companions.ts";
 import { componentFolder } from "./component-folder.ts";
 import { componentPropsInterface } from "./component-props-interface.ts";
@@ -19,6 +20,7 @@ export const localPlugin = {
   meta: { name: "local" },
   rules: {
     "alphabetical-members": alphabeticalMembers,
+    "button-label-wording": buttonLabelWording,
     "component-companions": componentCompanions,
     "component-folder": componentFolder,
     "component-props-interface": componentPropsInterface,

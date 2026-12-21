@@ -13,7 +13,7 @@ export const ADD_DEPOSIT_DIALOG_COPY = {
   goalLabel: "For",
   overflowNote: (goalName: string, needed: string, rest: string) =>
     `${goalName} needs ${needed} more. The other ${rest} goes to this ledger's other goals, by priority.`,
-  submitButton: "Add Deposit",
+  submitButton: "Add deposit",
   submitError: "Failed to add deposit. Please try again.",
   submittingButton: "Adding…",
   title: "Add Deposit",

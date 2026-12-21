@@ -165,7 +165,7 @@ export function ReconcileView({
                 tabIndex={isMonthOver ? -1 : undefined}
                 onClick={onNewExpense}
               >
-                {RECONCILE_VIEW_COPY.actionNewExpense}
+                {RECONCILE_VIEW_COPY.actionAddExpense}
               </Button>
             )}
           </div>
