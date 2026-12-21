@@ -82,9 +82,9 @@ export function balanceCents(amount: number): number {
  * filling cash to the cap, overflowing to investment); a negative net is
  * spent (from cash, then investment, then overspending cash); zero changes
  * nothing. The part of it that came in already invested (`invested`, a
- * starting balance's, #849) goes straight to investment first, past the cap,
- * except what overspent cash needs: that much is repaid from it, as any
- * deposit repays overspent cash first.
+ * starting balance's, #849) goes straight to investment, past the cap,
+ * except what cash is still overspent once the rest of the day has settled:
+ * that much repays it, as any deposit repays overspent cash first.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -93,19 +93,19 @@ export function settleLedgerDay(
   invested = 0,
 ): LedgerBalanceResult {
   if (net === 0 && invested === 0) return balance;
-  const repaid = Math.min(Math.max(0, -balance.cashBalance), invested);
-  const start = {
-    cashBalance: balance.cashBalance + repaid,
-    investmentBalance: balance.investmentBalance + invested - repaid,
-  };
   const rest = net - invested;
-  const next =
+  const settled =
     rest >= 0
-      ? applyDepositSplit({ ...start, cashCap, depositAmount: rest })
-      : applyExpenseDeduction({ ...start, expenseAmount: -rest });
+      ? applyDepositSplit({ ...balance, cashCap, depositAmount: rest })
+      : applyExpenseDeduction({ ...balance, expenseAmount: -rest });
+  // The day's own cash repays overspending first; the invested part covers
+  // only what is still overspent after it.
+  const repaid = Math.min(Math.max(0, -settled.cashBalance), invested);
   return {
-    cashBalance: balanceCents(next.cashBalance),
-    investmentBalance: balanceCents(next.investmentBalance),
+    cashBalance: balanceCents(settled.cashBalance + repaid),
+    investmentBalance: balanceCents(
+      settled.investmentBalance + invested - repaid,
+    ),
   };
 }
 

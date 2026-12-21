@@ -187,6 +187,17 @@ describe("a starting balance in the ledger's balance", () => {
     ).toEqual({ cashBalance: 0, investmentBalance: 900 });
   });
 
+  it("lets the day's own cash repay overspending before its invested part", () => {
+    expect(
+      calculateMonthlyInvestmentTarget({
+        ledger: { cashCap: 1000 },
+        startingCashBalance: -200,
+        startingInvestmentBalance: 0,
+        transactions: [startingBalance],
+      }),
+    ).toEqual({ netInvestmentTarget: 0 });
+  });
+
   it("counts its invested part as no buy in the month's target", () => {
     expect(
       calculateMonthlyInvestmentTarget({

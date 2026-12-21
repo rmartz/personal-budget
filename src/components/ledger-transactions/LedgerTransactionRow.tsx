@@ -30,7 +30,7 @@ export interface LedgerTransactionRowData extends TransactionWithBalance {
    * A starting balance whose month has closed (#849): read-only, with its
    * actions hidden rather than disabled, as it no longer matters day to day.
    */
-  isLockedStartingBalance?: boolean;
+  isLockedStartingBalance: boolean;
   goalLink?: LedgerTransactionGoalLink | undefined;
 }
 
@@ -93,7 +93,7 @@ export function LedgerTransactionRow({
           HOVER_ROW_ACTIONS_CELL,
         )}
       >
-        {!tx.isGoalTransfer && tx.isLockedStartingBalance !== true && (
+        {!tx.isGoalTransfer && !tx.isLockedStartingBalance && (
           <div
             className={cn(
               "flex items-center justify-end gap-1",

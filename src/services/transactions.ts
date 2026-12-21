@@ -10,6 +10,7 @@ import {
 
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
@@ -180,7 +181,7 @@ export async function updateTransaction(
     throw new Error("An edit can't name both a budget and an earmark");
   }
   assertDepositKindEdit(current, data);
-  await assertStartingBalanceEditable(uid, current);
+  await assertStartingBalanceEditable(uid, current, date);
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
   await update(transactionRef(uid, ledgerId, id), {
@@ -245,9 +246,14 @@ export async function deleteTransaction(
   ledgerId: string,
   id: string,
 ): Promise<void> {
-  const current = (await getTransactions(uid, ledgerId)).find(
-    (tx) => tx.id === id,
-  );
+  const snapshot = await get(transactionRef(uid, ledgerId, id));
+  // A record that can't be read is removed without the check, so a bad
+  // record can still be cleared.
+  const current = snapshot.exists()
+    ? readOrReport(id, () =>
+        firebaseToBudgetLedgerTransaction(id, ledgerId, snapshot.val()),
+      )
+    : undefined;
   if (current !== undefined) {
     await assertStartingBalanceEditable(uid, current);
   }
