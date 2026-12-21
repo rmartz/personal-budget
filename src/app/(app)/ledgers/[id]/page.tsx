@@ -40,10 +40,7 @@ import type {
   BudgetLedgerTransaction,
   NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import {
-  isGoalOpen,
-  type SavingsGoalKind,
-} from "@/lib/firebase/schema/savings-goals";
+import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
@@ -128,12 +125,10 @@ export default function LedgerDetailPage() {
   const handleAddGoal = async (
     name: string,
     targetAmount: number,
-    kind: SavingsGoalKind,
   ): Promise<void> => {
     await createSavingsGoal(uid, id, {
       name,
       targetAmount,
-      kind,
       purchases: [],
     });
   };

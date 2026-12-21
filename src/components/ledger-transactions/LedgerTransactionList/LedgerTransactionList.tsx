@@ -10,6 +10,7 @@ import {
   withCashCapChanges,
 } from "@/components/ledger-transactions/history-rows";
 import {
+  type ClosedGoal,
   deleteDialogPropsOf,
   transactionRowsOf,
 } from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
@@ -24,7 +25,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import { cn } from "@/lib/utils";
@@ -38,10 +38,10 @@ export interface LedgerTransactionListViewProps {
   /** The ledger's budgets, deleted ones too: their spending is marked as such. */
   budgetIds?: ReadonlySet<string>;
   /**
-   * The kind of each closed goal, keyed by goal id: deleting one's purchase
+   * The ledger's closed goals, keyed by goal id: deleting one's purchase
    * asks what becomes of the goal.
    */
-  closedGoalKinds?: Partial<Record<string, SavingsGoalKind>>;
+  closedGoals?: Partial<Record<string, ClosedGoal>>;
   /** The ledger's cash cap changes in day order, each shown as a row on its day. */
   cashCapChanges?: CashCapChange[];
   ledgerName: string;
@@ -68,7 +68,7 @@ export const LEDGER_HISTORY_MONTHS_PER_PAGE = 3;
 export function LedgerTransactionListView({
   goalNames,
   budgetIds,
-  closedGoalKinds,
+  closedGoals,
   cashCapChanges = [],
   ledgerName,
   transactions,
@@ -222,7 +222,7 @@ export function LedgerTransactionListView({
       )}
 
       <DeleteTransactionDialog
-        {...deleteDialogPropsOf(deleteTarget, closedGoalKinds)}
+        {...deleteDialogPropsOf(deleteTarget, closedGoals)}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

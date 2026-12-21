@@ -21,7 +21,6 @@ const meta: Meta<typeof EditSavingsGoalDialog> = {
       fundedAmount: 1000,
       owedAmount: 0,
       priority: 1,
-      kind: "single",
       purchases: [],
       closedPeriods: [],
     },
@@ -44,7 +43,6 @@ export const HighPriority: Story = {
       fundedAmount: 500,
       owedAmount: 0,
       priority: 2,
-      kind: "single",
       purchases: [],
       closedPeriods: [],
     },
@@ -60,7 +58,6 @@ const partlySpentGoal = {
   fundedAmount: 900,
   owedAmount: 0,
   priority: 2,
-  kind: "multi" as const,
   purchases: [
     { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
   ],

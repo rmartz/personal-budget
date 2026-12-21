@@ -1,6 +1,5 @@
 "use client";
 
-import { GoalKindField } from "@/components/savings-goals/GoalKindField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 
 /** The target input points at the cash-cap warning with this id. */
 const CASH_CAP_WARNING_ID = "new-savings-goal-target-amount-cash-cap";
@@ -27,8 +25,6 @@ export interface NewSavingsGoalDialogViewProps {
   onNameChange: (value: string) => void;
   targetAmount: string;
   onTargetAmountChange: (value: string) => void;
-  kind: SavingsGoalKind;
-  onKindChange: (kind: SavingsGoalKind) => void;
   nameError: string | undefined;
   targetAmountError: string | undefined;
   submitError: string | undefined;
@@ -44,8 +40,6 @@ export function NewSavingsGoalDialogView({
   onNameChange,
   targetAmount,
   onTargetAmountChange,
-  kind,
-  onKindChange,
   nameError,
   targetAmountError,
   submitError,
@@ -134,11 +128,6 @@ export function NewSavingsGoalDialogView({
                   targetAmount={targetAmount}
                 />
               </div>
-              <GoalKindField
-                id="new-savings-goal-kind"
-                value={kind}
-                onChange={onKindChange}
-              />
             </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">

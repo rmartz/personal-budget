@@ -18,9 +18,9 @@ function ledger(deposits: Record<string, number>): StoredUserData {
   return {
     budgetLedgerSavingsGoals: {
       fun: {
-        concert: makeOpenGoal("Concert", "single", 600, 1),
-        trip: makeOpenGoal("Trip", "multi", 900, 2),
-        car: makeOpenGoal("Car", "multi", 900, 3),
+        concert: makeOpenGoal("Concert", 600, 1),
+        trip: makeOpenGoal("Trip", 900, 2),
+        car: makeOpenGoal("Car", 900, 3),
       },
     },
     budgetLedgerTransactions: {

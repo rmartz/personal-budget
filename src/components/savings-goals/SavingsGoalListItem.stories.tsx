@@ -48,7 +48,6 @@ const goal = {
   fundedAmount: 3500,
   owedAmount: 0,
   priority: 1,
-  kind: "single" as const,
   purchases: [],
   closedPeriods: [],
 };
@@ -250,7 +249,6 @@ export const Owed: Story = {
   args: {
     goal: {
       ...goal,
-      kind: "multi" as const,
       fundedAmount: 4000,
       owedAmount: 6000,
       purchases: [
@@ -266,7 +264,6 @@ export const OwedDeleting: Story = {
   args: {
     goal: {
       ...goal,
-      kind: "multi" as const,
       fundedAmount: 4000,
       owedAmount: 6000,
       purchases: [

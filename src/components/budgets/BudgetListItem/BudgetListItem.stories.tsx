@@ -11,7 +11,6 @@ const budget: FundedBudget = {
   targetAmount: 300,
   monthlyAmount: 60,
   priority: 1,
-  kind: "multi",
   refills: true,
   createdAt: "2026-01-01",
   closedPeriods: [],

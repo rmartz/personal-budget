@@ -18,7 +18,6 @@ function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
     targetAmount: 300,
     monthlyAmount: 60,
     priority: 2,
-    kind: "multi",
     refills: true,
     createdAt: "2026-01-01",
     closedPeriods: [],

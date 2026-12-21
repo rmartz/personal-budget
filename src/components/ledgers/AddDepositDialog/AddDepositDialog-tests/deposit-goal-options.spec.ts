@@ -9,7 +9,6 @@ function makeGoal(fields: Partial<FundedGoal> & { id: string }): FundedGoal {
     name: fields.id,
     targetAmount: 1000,
     priority: 1,
-    kind: "multi",
     purchases: [],
     closedPeriods: [],
     fundedAmount: 0,

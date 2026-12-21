@@ -15,7 +15,6 @@ const meta: Meta<typeof GoalPurchaseView> = {
     onDeletePurchase: fn(),
     onEditGoal: fn(),
     onEditPurchase: fn(),
-    onKindChange: fn(),
     onReopen: fn(),
     onSubmit: fn(),
   },
@@ -32,7 +31,6 @@ const baseGoal = {
   fundedAmount: 1599,
   owedAmount: 0,
   priority: 1,
-  kind: "single" as const,
   purchases: [],
   closedPeriods: [],
 };
@@ -46,7 +44,6 @@ const siblingGoals = [
     fundedAmount: 1200,
     owedAmount: 0,
     priority: 2,
-    kind: "single" as const,
     purchases: [],
     closedPeriods: [],
   },
@@ -58,7 +55,6 @@ const siblingGoals = [
     fundedAmount: 100,
     owedAmount: 0,
     priority: 3,
-    kind: "single" as const,
     purchases: [],
     closedPeriods: [],
   },
@@ -123,7 +119,6 @@ export const PartlySpent: Story = {
       targetAmount: 3000,
       fundedAmount: 1200,
       owedAmount: 0,
-      kind: "multi",
       purchases: [
         {
           id: "p1",
@@ -155,6 +150,7 @@ export const PartlySpent: Story = {
   },
 };
 
+/** Closed by its purchase with Record and close goal. */
 export const Closed: Story = {
   args: {
     goal: {
@@ -164,6 +160,7 @@ export const Closed: Story = {
       fundedAmount: 150,
       owedAmount: 0,
       closedAt: "2026-02-20",
+      closedByPurchase: "p1",
       purchases: [
         { id: "p1", amount: 150, date: "2026-02-20", transactionId: "txn-1" },
       ],

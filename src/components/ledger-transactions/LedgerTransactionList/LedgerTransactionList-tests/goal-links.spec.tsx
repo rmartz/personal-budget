@@ -164,7 +164,7 @@ describe("LedgerTransactionListView — a completed goal's purchase", () => {
         ledgerName="Travel"
         transactions={[makeExpense("tx-air", "Airfare", "vacation")]}
         goalNames={{ vacation: "Vacation" }}
-        closedGoalKinds={{ vacation: "multi" }}
+        closedGoals={{ vacation: {} }}
         isLoading={false}
         onAddExpense={vi.fn()}
         onDeleteTransaction={onDeleteTransaction}
@@ -177,9 +177,7 @@ describe("LedgerTransactionListView — a completed goal's purchase", () => {
     renderCompleted();
     openDelete("Airfare");
     expect(
-      screen.getByText(
-        COPY.deleteClosedMultiGoalPurchaseDescription("Vacation"),
-      ),
+      screen.getByText(COPY.deleteClosedGoalPurchaseDescription("Vacation")),
     ).toBeDefined();
   });
 

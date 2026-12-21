@@ -50,14 +50,44 @@ describe("deleteDialogPropsOf", () => {
   });
 
   it("names no goal for a deposit for a closed goal", () => {
-    expect(deleteDialogPropsOf(rowFor("italy"), { italy: "multi" })).toEqual(
-      {},
-    );
+    expect(deleteDialogPropsOf(rowFor("italy"), { italy: {} })).toEqual({});
   });
 
   it("names no goal for a deposit into a budget", () => {
     expect(deleteDialogPropsOf(rowFor("fuel", new Set(["fuel"])), {})).toEqual(
       {},
     );
+  });
+});
+
+describe("deleteDialogPropsOf — a closed goal's purchase", () => {
+  function purchaseRow() {
+    const [row] = transactionRowsOf(
+      [
+        {
+          ...makeDeposit("italy"),
+          type: BudgetLedgerTransactionType.Expense,
+        },
+      ],
+      { italy: "Italy" },
+      new Set(),
+    );
+    return row;
+  }
+
+  it("marks the purchase the goal closed on", () => {
+    expect(
+      deleteDialogPropsOf(purchaseRow(), {
+        italy: { closingTransactionId: "tx-1" },
+      }).closedGoalPurchase,
+    ).toBe("closing");
+  });
+
+  it("marks any other purchase of the closed goal", () => {
+    expect(
+      deleteDialogPropsOf(purchaseRow(), {
+        italy: { closingTransactionId: "tx-2" },
+      }).closedGoalPurchase,
+    ).toBe("other");
   });
 });

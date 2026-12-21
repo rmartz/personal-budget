@@ -24,6 +24,7 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { mayRemoveBudget } from "@/lib/goal-delete";
+import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
@@ -267,10 +268,16 @@ export function LedgerDetailView({
                   : undefined
               }
               budgetIds={budgetIds}
-              closedGoalKinds={Object.fromEntries(
+              closedGoals={Object.fromEntries(
                 savingsGoals
                   .filter((goal) => !isGoalOpen(goal))
-                  .map((goal) => [goal.id, goal.kind]),
+                  .map((goal) => [
+                    goal.id,
+                    {
+                      closingTransactionId:
+                        closingPurchaseOf(goal)?.transactionId,
+                    },
+                  ]),
               )}
               cashCapChanges={
                 ledger === undefined ? undefined : cashCapChanges(ledger)

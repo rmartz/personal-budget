@@ -177,7 +177,6 @@ export function buildProfiles() {
             targetAmount: 100,
             monthlyAmount: 60,
             priority: 1,
-            kind: "multi",
             refills: true,
             createdAt: "2026-01-05",
           },
@@ -187,7 +186,6 @@ export function buildProfiles() {
             name: "Three-month buffer",
             targetAmount: 9000,
             priority: 1,
-            kind: "single",
             createdAt: "2026-01-01",
           },
           // Partly bought: $400 of its $450 funding is spent on airfare.
@@ -195,7 +193,6 @@ export function buildProfiles() {
             name: "Vacation",
             targetAmount: 3000,
             priority: 2,
-            kind: "multi",
             createdAt: "2026-01-01",
             purchases: {
               airfare: {
@@ -205,15 +202,15 @@ export function buildProfiles() {
               },
             },
           },
-          // Closed by its one purchase; listed under Completed Goals. A
-          // closed goal's priority no longer counts.
+          // Closed by its one purchase ("Record and close goal"); listed
+          // under Completed Goals. A closed goal's priority no longer counts.
           "concert-tickets": {
             name: "Concert tickets",
             targetAmount: 150,
             priority: 3,
-            kind: "single",
             createdAt: "2026-01-01",
             closedAt: "2026-02-20",
+            closedByPurchase: "tickets",
             purchases: {
               tickets: {
                 amount: 150,
@@ -311,7 +308,6 @@ export function buildProfiles() {
             name: "Fully-funded goal",
             targetAmount: 1200,
             priority: 1,
-            kind: "single",
             createdAt: "2026-01-01",
           },
         },
