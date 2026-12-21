@@ -19,29 +19,74 @@ export type LedgerRecordEdit = Partial<
   >
 >;
 
+/** The settings a budget still new takes as if it had been created with them. */
+interface LoweredSettings {
+  monthlyAmount?: number;
+  targetAmount?: number;
+}
+
+/** `value` lowered to `to`, when both are set. */
+function lowered(value: number, to: number | undefined): number {
+  return to === undefined ? value : Math.min(value, to);
+}
+
 /**
- * `budget` as if it had been created with the lower cap `cap`: no earlier
- * setting and no opening exceeds it (#1068).
+ * The settings of `edit` that lower `budget`'s cap or monthly amount to a
+ * positive amount: those a budget still new takes as if it always had them.
  */
-function withCapRewritten(
+function settingsLowered(
   budget: BudgetLedgerSavingsGoal,
-  cap: number,
-): BudgetLedgerSavingsGoal {
+  edit: LedgerRecordEdit,
+): LoweredSettings {
+  const { monthlyAmount, targetAmount } = edit;
   return {
-    ...budget,
-    targetAmount: cap,
+    ...(targetAmount !== undefined &&
+    targetAmount > 0 &&
+    targetAmount < budget.targetAmount
+      ? { targetAmount }
+      : {}),
+    ...(monthlyAmount !== undefined &&
+    monthlyAmount > 0 &&
+    budget.monthlyAmount !== undefined &&
+    monthlyAmount < budget.monthlyAmount
+      ? { monthlyAmount }
+      : {}),
+  };
+}
+
+/**
+ * `budget` as if it had been created with the lower settings `to`: no
+ * earlier setting and no opening exceeds them (#1068).
+ */
+function withHistoryRewritten(
+  budget: BudgetLedgerSavingsGoal,
+  to: LoweredSettings,
+): BudgetLedgerSavingsGoal {
+  const lower = <T extends LoweredSettings>(settings: T): T => ({
+    ...settings,
+    ...(settings.targetAmount !== undefined
+      ? { targetAmount: lowered(settings.targetAmount, to.targetAmount) }
+      : {}),
+    ...(settings.monthlyAmount !== undefined
+      ? { monthlyAmount: lowered(settings.monthlyAmount, to.monthlyAmount) }
+      : {}),
+  });
+  return {
+    ...lower(budget),
     ...(budget.openingAmount !== undefined
-      ? { openingAmount: Math.min(budget.openingAmount, cap) }
+      ? {
+          openingAmount: lowered(
+            lowered(budget.openingAmount, to.targetAmount),
+            to.monthlyAmount,
+          ),
+        }
       : {}),
     ...(budget.priorSettings !== undefined
       ? {
           priorSettings: Object.fromEntries(
             Object.entries(budget.priorSettings).map(([day, settings]) => [
               day,
-              {
-                ...settings,
-                targetAmount: Math.min(settings.targetAmount, cap),
-              },
+              lower(settings),
             ]),
           ),
         }
@@ -52,10 +97,11 @@ function withCapRewritten(
 /**
  * The user's data with record `id` of ledger `ledgerId` edited as of
  * `today`. A change applies from today on (`rewriteLedgerGoals`), except
- * lowering the cap of a budget still new (`removableBudget`, the test that
- * lets deleting it remove it as if it never existed): that rewrites its
- * history, as if it had been created with the lower cap, so the excess was
- * never taken and stays free. `undefined` when the record is gone.
+ * lowering the cap or monthly amount of a budget still new (`removableBudget`,
+ * the test that lets deleting it remove it as if it never existed): that
+ * rewrites its history, as if it had been created with the lower amount, so
+ * the excess was never taken and stays free. `undefined` when the record is
+ * gone.
  */
 export function editLedgerRecordIn(
   data: StoredUserData,
@@ -71,19 +117,18 @@ export function editLedgerRecordIn(
     firebaseToBudgetLedgerSavingsGoal(id, ledgerId, stored[id]),
   );
   if (record === undefined || isGoalDeleted(record)) return undefined;
-  const cap = edit.targetAmount;
-  // Written first, so the edit below finds the cap already lowered and
-  // records no earlier setting for it.
+  const lower = settingsLowered(record, edit);
+  // Written first, so the edit below finds them already lowered and records
+  // no earlier setting for them.
   const base =
-    cap !== undefined &&
-    cap > 0 &&
-    cap < record.targetAmount &&
-    removableBudget(data, ledgerId, record)
+    Object.keys(lower).length > 0 && removableBudget(data, ledgerId, record)
       ? {
           ...stored,
           [id]: {
             ...(stored[id] as object),
-            ...budgetLedgerSavingsGoalToFirebase(withCapRewritten(record, cap)),
+            ...budgetLedgerSavingsGoalToFirebase(
+              withHistoryRewritten(record, lower),
+            ),
           },
         }
       : stored;

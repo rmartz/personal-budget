@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { editLedgerRecordIn } from "@/lib/budgets/budget-edit";
+import {
+  editLedgerRecordIn,
+  type LedgerRecordEdit,
+} from "@/lib/budgets/budget-edit";
 import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
@@ -33,8 +36,11 @@ const roof = makeGoal({
   createdAt: "2026-03-05",
 });
 
-/** Fuel as stored after setting its cap to `cap`, with these transactions. */
-function fuelAfterCap(cap: number, transactions: BudgetLedgerTransaction[]) {
+/** Fuel as stored after `edit`, with these transactions. */
+function fuelAfter(
+  edit: LedgerRecordEdit,
+  transactions: BudgetLedgerTransaction[],
+) {
   const data = editLedgerRecordIn(
     {
       budgetLedgerSavingsGoals: {
@@ -54,7 +60,7 @@ function fuelAfterCap(cap: number, transactions: BudgetLedgerTransaction[]) {
     },
     "ledger",
     "fuel",
-    { targetAmount: cap },
+    edit,
     TODAY,
   );
   return firebaseToBudgetLedgerSavingsGoal(
@@ -68,16 +74,18 @@ describe("editLedgerRecordIn (#1068)", () => {
   const saved = makeDeposit("2026-03-01", 100);
 
   it("rewrites a new budget's history when its cap is lowered", () => {
-    expect(fuelAfterCap(40, [saved]).priorSettings).toBeUndefined();
+    expect(
+      fuelAfter({ targetAmount: 40 }, [saved]).priorSettings,
+    ).toBeUndefined();
   });
 
   it("lowers a new budget's opening to its lower cap", () => {
-    expect(fuelAfterCap(40, [saved]).openingAmount).toBe(40);
+    expect(fuelAfter({ targetAmount: 40 }, [saved]).openingAmount).toBe(40);
   });
 
   it("leaves what the opening didn't take free", () => {
     const { unassigned } = computeLedgerGoalFunding(
-      [roof, fuelAfterCap(40, [saved])],
+      [roof, fuelAfter({ targetAmount: 40 }, [saved])],
       [saved],
     );
     // The roof was created before any money came in, so all $100 was free:
@@ -88,13 +96,15 @@ describe("editLedgerRecordIn (#1068)", () => {
   it("lowers a budget spent from only from today", () => {
     const spent = makeExpense("2026-03-11", 20, { goalId: "fuel" });
     expect(
-      fuelAfterCap(40, [saved, spent]).priorSettings?.[TODAY]?.targetAmount,
+      fuelAfter({ targetAmount: 40 }, [saved, spent]).priorSettings?.[TODAY]
+        ?.targetAmount,
     ).toBe(300);
   });
 
   it("raises a new budget's cap only from today", () => {
     expect(
-      fuelAfterCap(400, [saved]).priorSettings?.[TODAY]?.targetAmount,
+      fuelAfter({ targetAmount: 400 }, [saved]).priorSettings?.[TODAY]
+        ?.targetAmount,
     ).toBe(300);
   });
 
@@ -108,5 +118,31 @@ describe("editLedgerRecordIn (#1068)", () => {
         TODAY,
       ),
     ).toBeUndefined();
+  });
+
+  it("lowers a new budget's opening to its lower monthly amount", () => {
+    expect(fuelAfter({ monthlyAmount: 40 }, [saved]).openingAmount).toBe(40);
+  });
+
+  it("rewrites a new budget's history when its monthly amount is lowered", () => {
+    expect(
+      fuelAfter({ monthlyAmount: 40 }, [saved]).priorSettings,
+    ).toBeUndefined();
+  });
+
+  it("lowers a budget spent from's monthly amount only from today", () => {
+    const spent = makeExpense("2026-03-11", 20, { goalId: "fuel" });
+    expect(
+      fuelAfter({ monthlyAmount: 40 }, [saved, spent]).priorSettings?.[TODAY]
+        ?.monthlyAmount,
+    ).toBe(60);
+  });
+
+  it("leaves what a lower monthly amount didn't take free", () => {
+    const { unassigned } = computeLedgerGoalFunding(
+      [roof, fuelAfter({ monthlyAmount: 40 }, [saved])],
+      [saved],
+    );
+    expect(unassigned).toBe(60);
   });
 });
