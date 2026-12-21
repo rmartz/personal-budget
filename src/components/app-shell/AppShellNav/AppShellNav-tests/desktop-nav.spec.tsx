@@ -5,13 +5,18 @@ import {
   AppShellNavView,
   deriveInitials,
 } from "@/components/app-shell/AppShellNav/AppShellNav";
+import { makeNavState } from "@/components/app-shell/AppShellNav/AppShellNav-tests/make-nav-state";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
 afterEach(cleanup);
 
 describe("AppShellNavView — desktop top nav", () => {
   it("links the brand to the dashboard in the desktop and mobile headers", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const hrefs = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.brand })
       .map((link) => link.getAttribute("href"));
@@ -19,7 +24,11 @@ describe("AppShellNavView — desktop top nav", () => {
   });
 
   it("renders a Reconcile link pointing to /reconcile", () => {
-    render(<AppShellNavView pathname="/ledgers">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/ledgers">
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkReconcile })
       .find((el) => el.getAttribute("href") === "/reconcile");
@@ -28,7 +37,10 @@ describe("AppShellNavView — desktop top nav", () => {
 
   it("renders a Ledgers link pointing to /ledgers", () => {
     render(
-      <AppShellNavView pathname="/reconcile" ledgerTarget={{ kind: "list" }}>
+      <AppShellNavView
+        pathname="/reconcile"
+        nav={makeNavState({ hasAnnuities: false })}
+      >
         content
       </AppShellNavView>,
     );
@@ -39,7 +51,11 @@ describe("AppShellNavView — desktop top nav", () => {
   });
 
   it("renders a Goals link pointing to /goals", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkGoals })
       .find((el) => el.getAttribute("href") === "/goals");
@@ -47,7 +63,11 @@ describe("AppShellNavView — desktop top nav", () => {
   });
 
   it("renders an Investments link pointing to /investments", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkInvestments })
       .find((el) => el.getAttribute("href") === "/investments");
@@ -56,7 +76,10 @@ describe("AppShellNavView — desktop top nav", () => {
 
   it("renders an Annuities link pointing to /annuities for someone with annuities", () => {
     render(
-      <AppShellNavView pathname="/reconcile" hasAnnuities>
+      <AppShellNavView
+        pathname="/reconcile"
+        nav={makeNavState({ hasAnnuities: true })}
+      >
         content
       </AppShellNavView>,
     );
@@ -67,14 +90,25 @@ describe("AppShellNavView — desktop top nav", () => {
   });
 
   it("leaves Annuities out for someone with none", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView
+        nav={makeNavState({ hasAnnuities: false })}
+        pathname="/reconcile"
+      >
+        content
+      </AppShellNavView>,
+    );
     expect(
       screen.queryByRole("link", { name: APP_SHELL_COPY.linkAnnuities }),
     ).toBeNull();
   });
 
   it("renders an Accounts link pointing to /accounts", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkAccounts })
       .find((el) => el.getAttribute("href") === "/accounts");
@@ -82,7 +116,11 @@ describe("AppShellNavView — desktop top nav", () => {
   });
 
   it("renders an Expenses link pointing to /expenses", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
       .find((el) => el.getAttribute("href") === "/expenses");
@@ -93,7 +131,10 @@ describe("AppShellNavView — desktop top nav", () => {
 describe("AppShellNavView — active-route styling", () => {
   it("marks the Ledgers desktop link as active when pathname is /ledgers", () => {
     render(
-      <AppShellNavView pathname="/ledgers" ledgerTarget={{ kind: "list" }}>
+      <AppShellNavView
+        pathname="/ledgers"
+        nav={makeNavState({ hasAnnuities: false })}
+      >
         content
       </AppShellNavView>,
     );
@@ -110,7 +151,7 @@ describe("AppShellNavView — active-route styling", () => {
     render(
       <AppShellNavView
         pathname="/ledgers/abc123"
-        ledgerTarget={{ kind: "list" }}
+        nav={makeNavState({ hasAnnuities: false })}
       >
         content
       </AppShellNavView>,
@@ -125,7 +166,11 @@ describe("AppShellNavView — active-route styling", () => {
   });
 
   it("does not mark the Reconcile link as active when pathname is /ledgers", () => {
-    render(<AppShellNavView pathname="/ledgers">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/ledgers">
+        content
+      </AppShellNavView>,
+    );
     const reconcile = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkReconcile })
       .find((el) => el.getAttribute("href") === "/reconcile");
@@ -158,7 +203,7 @@ describe("deriveInitials", () => {
 describe("AppShellNavView — children render", () => {
   it("renders the child content inside the shell", () => {
     render(
-      <AppShellNavView pathname="/reconcile">
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
         <p data-testid="shell-child">hello shell</p>
       </AppShellNavView>,
     );

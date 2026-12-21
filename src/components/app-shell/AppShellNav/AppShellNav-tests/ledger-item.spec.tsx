@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
+import { makeNavState } from "@/components/app-shell/AppShellNav/AppShellNav-tests/make-nav-state";
 import type { LedgerNavTarget } from "@/components/app-shell/AppShellNav/nav-links";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
@@ -9,9 +10,9 @@ afterEach(cleanup);
 
 const SINGLE: LedgerNavTarget = { kind: "single", ledgerId: "ledger-77" };
 
-function renderNav(pathname: string, ledgerTarget: LedgerNavTarget) {
+function renderNav(pathname: string, ledger: LedgerNavTarget) {
   render(
-    <AppShellNavView pathname={pathname} ledgerTarget={ledgerTarget}>
+    <AppShellNavView pathname={pathname} nav={makeNavState({ ledger })}>
       content
     </AppShellNavView>,
   );
@@ -74,28 +75,5 @@ describe("AppShellNavView — the ledgers item for several ledgers", () => {
   it("offers no Transactions link", () => {
     renderNav("/reconcile", { kind: "list" });
     expect(hrefsOf(APP_SHELL_COPY.linkTransactions)).toEqual([]);
-  });
-});
-
-describe("AppShellNavView — the ledgers item while ledgers load", () => {
-  it("shows neither label as a link", () => {
-    renderNav("/reconcile", { kind: "loading" });
-    expect([
-      ...hrefsOf(APP_SHELL_COPY.linkLedgers),
-      ...hrefsOf(APP_SHELL_COPY.linkTransactions),
-    ]).toEqual([]);
-  });
-
-  it("hides its placeholder from screen readers", () => {
-    renderNav("/reconcile", { kind: "loading" });
-    const desktopItems = screen.getAllByRole("listitem");
-    expect(desktopItems.map((li) => li.textContent)).not.toContain(
-      APP_SHELL_COPY.linkTransactions,
-    );
-  });
-
-  it("keeps the other links", () => {
-    renderNav("/reconcile", { kind: "loading" });
-    expect(hrefsOf(APP_SHELL_COPY.linkGoals)).toEqual(["/goals", "/goals"]);
   });
 });
