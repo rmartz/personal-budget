@@ -22,9 +22,11 @@ function renderNav(hasAnnuities: boolean, pathname = "/goals") {
 }
 
 function desktopLabels() {
-  return screen
+  // The desktop header comes first; the phone header holds no links list.
+  const [desktopHeader] = screen.getAllByRole("banner");
+  if (desktopHeader === undefined) throw new Error("No desktop header");
+  return within(desktopHeader)
     .getAllByRole("listitem")
-    .filter((item) => item.closest("[role=dialog]") === null)
     .map((item) => item.textContent);
 }
 
@@ -46,7 +48,7 @@ function moreLabels() {
 }
 
 describe("AppShellNavView — link order", () => {
-  it("orders the desktop links for a new user, Annuities after Investments", () => {
+  it("orders the desktop links, with Annuities after Investments for someone with one", () => {
     renderNav(true);
     expect(desktopLabels()).toEqual([
       APP_SHELL_COPY.linkDashboard,
@@ -68,6 +70,15 @@ describe("AppShellNavView — link order", () => {
       APP_SHELL_COPY.linkGoals,
       APP_SHELL_COPY.linkReconcile,
     ]);
+  });
+
+  it("marks More current on Investments, which it now holds", () => {
+    renderNav(false, "/investments");
+    expect(
+      screen
+        .getByRole("button", { name: APP_SHELL_COPY.moreLabel })
+        .getAttribute("aria-current"),
+    ).toBe("page");
   });
 
   it("puts the rest in More, in the desktop order", () => {

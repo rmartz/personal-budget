@@ -36,13 +36,13 @@ export function AppShellNavView({
 }: AppShellNavViewProps) {
   const [overflowOpen, setOverflowOpen] = useState(false);
   const linkClass =
-    "rounded-md px-2 py-2 text-sm transition-colors hover:bg-muted lg:px-3";
+    "rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted";
   const ready = nav.kind === "ready";
   const links = ready ? primaryLinks(nav.ledger, nav.hasAnnuities) : [];
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="hidden border-b bg-card md:flex">
+      <header className="hidden border-b bg-card lg:flex">
         <nav
           aria-busy={ready ? undefined : "true"}
           className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4"
@@ -73,7 +73,7 @@ export function AppShellNavView({
         </nav>
       </header>
 
-      <header className="flex h-14 items-center justify-between border-b bg-card px-4 md:hidden">
+      <header className="flex h-14 items-center justify-between border-b bg-card px-4 lg:hidden">
         {ready ? (
           <button
             type="button"
@@ -95,7 +95,7 @@ export function AppShellNavView({
         <ProfileLink initials={avatarInitials} pathname={pathname} />
       </header>
 
-      <main className="flex-1 pb-20 md:pb-0">{children}</main>
+      <main className="flex-1 pb-20 lg:pb-0">{children}</main>
 
       <AppShellNavMobile
         nav={nav}

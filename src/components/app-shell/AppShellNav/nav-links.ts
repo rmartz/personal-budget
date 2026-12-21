@@ -116,8 +116,9 @@ const RECONCILE: NavLink = {
 };
 
 /**
- * The desktop links, in the order a new user works through the app: set up
- * accounts, record transactions and expenses, then plan and reconcile.
+ * The desktop links: the dashboard, then the order a new user works through
+ * the app. Set up accounts, record transactions, expenses and investments,
+ * then plan goals and reconcile.
  */
 export function primaryLinks(
   ledgerTarget: LedgerNavTarget,
