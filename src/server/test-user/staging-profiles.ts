@@ -114,6 +114,8 @@ export function buildProfiles() {
           },
         },
         "long-term": {
+          // One-off (#849): it funds goals but stays out of the deposit rate
+          // that projects their ETAs.
           "tx-1": {
             type: "deposit",
             date: "2026-01-10",
@@ -121,6 +123,7 @@ export function buildProfiles() {
             description: "Opening balance",
             createdAt: "2026-01-10T12:00:00.000Z",
             order: "V",
+            oneOff: true,
           },
           // An expense larger than the ledger's cash and a deposit that covers
           // it, on one day. The day nets to zero, so the balance is unchanged
