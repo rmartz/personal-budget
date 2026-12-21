@@ -47,11 +47,18 @@ export function LedgerSummaryCards({
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
-  // In whole cents, so float dust never shows as free or overallocated.
-  const shownAvailable =
-    available === undefined || toCents(available) === 0
+  // In whole cents, so float dust never shows as free or overallocated. Free
+  // money below zero by the overspend is that overspend, which the notice
+  // above already says: only what budgets and goals hold beyond it is
+  // overallocation.
+  const freeOrOverallocated =
+    available === undefined
       ? undefined
-      : toCents(available);
+      : toCents(available < 0 ? Math.min(0, available + overspent) : available);
+  const shownAvailable =
+    freeOrOverallocated === undefined || freeOrOverallocated === 0
+      ? undefined
+      : freeOrOverallocated;
   const cashPercent =
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;

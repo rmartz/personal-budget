@@ -73,8 +73,8 @@ export const CapChanged: Story = {
     await expect(
       januaryMarker === null
         ? undefined
-        : getComputedStyle(januaryMarker).borderTopStyle,
-    ).toBe("solid");
+        : getComputedStyle(januaryMarker).borderTopWidth,
+    ).toBe("1px");
   },
 };
 

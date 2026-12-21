@@ -160,6 +160,32 @@ describe("LedgerSummaryCards", () => {
       ).toBe(true);
     });
 
+    it("leaves an overspend to the overspent notice, not overallocation", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={{ ...ledger, cashBalance: -40 }}
+          transactions={[]}
+          available={-40}
+        />,
+      );
+      expect(screen.queryByTestId("available-money")).toBeNull();
+    });
+
+    it("counts as overallocated only what goals hold beyond an overspend", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={{ ...ledger, cashBalance: -40 }}
+          transactions={[]}
+          available={-340}
+        />,
+      );
+      expect(
+        screen
+          .getByTestId("available-money")
+          .textContent.startsWith(LEDGER_DETAIL_COPY.overallocated("$300.00")),
+      ).toBe(true);
+    });
+
     it("says nothing when only float dust is left", () => {
       render(
         <LedgerSummaryCards

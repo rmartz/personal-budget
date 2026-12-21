@@ -159,10 +159,21 @@ describe("GoalPurchaseSummary", () => {
         ]}
       />,
     );
-    expect([
-      screen.queryByRole("list"),
-      screen.getByText(COPY.purchaseTitle).textContent,
-    ]).toEqual([null, COPY.purchaseTitle]);
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+
+  it("titles a single purchase in the singular", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[
+          { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
+        ]}
+      />,
+    );
+    expect(screen.getByText(COPY.purchaseTitle)).toBeDefined();
   });
 
   it("marks a purchase with no ledger expense", () => {
