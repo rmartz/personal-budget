@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 
-import { deleteLedgerRecord } from "@/services/budgets";
+import { deleteLedgerRecord } from "@/services/goal-lifecycle";
 
 export function useDeleteSavingsGoal(uid: string, ledgerId: string) {
   return useMutation({

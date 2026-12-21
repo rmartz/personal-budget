@@ -186,6 +186,7 @@ export default function LedgerDetailPage() {
         budgets={budgets}
         budgetIds={budgetIds}
         available={available}
+        movedOutThrough={earmarksFrozenThrough}
         // A failed ledgers refetch still leaves the cached ledger to show.
         ledgerState={toLoadState(
           ledgersLoading,

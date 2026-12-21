@@ -8,6 +8,7 @@ import {
   closeGoalAmong,
   reopenGoalAmong,
 } from "@/lib/goal-closing";
+import { deleteLedgerRecordIn } from "@/lib/goal-delete";
 import {
   type CancelledPurchase,
   type GoalReopenResult,
@@ -97,5 +98,28 @@ export async function setGoalKind(
   });
   if (!saved) {
     throw new Error(`Savings goal ${goal.id} cannot become ${kind}`);
+  }
+}
+
+/**
+ * Deletes a ledger's goal or budget, and closes up the open goals'
+ * priorities (`deleteLedgerRecordIn`), in one transaction over the user's
+ * data, so what it checks and what it writes agree. A budget nothing was
+ * spent from is removed as if it never existed (#1068): the replay shares
+ * what it collected as though it had never been created, and its opening
+ * stays free. Any other record is kept, hidden, as of today. Refused for a
+ * record deleted already, so its deletion keeps its day.
+ */
+export async function deleteLedgerRecord(
+  uid: string,
+  ledgerId: string,
+  id: string,
+): Promise<void> {
+  const today = todayCalendarDay();
+  const result = await runUserDataTransaction(uid, (current) =>
+    deleteLedgerRecordIn(current, ledgerId, id, today),
+  );
+  if (!result.committed || !result.snapshot.exists()) {
+    throw new Error(`Savings goal ${id} no longer exists`);
   }
 }

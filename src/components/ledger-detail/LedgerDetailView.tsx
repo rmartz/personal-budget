@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
@@ -22,6 +23,7 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
+import { mayRemoveBudget } from "@/lib/goal-delete";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
@@ -39,6 +41,8 @@ export interface LedgerDetailViewProps {
   budgetIds?: ReadonlySet<string>;
   /** The money the ledger has free (`availableLedgerMoney`); undefined when it can't be known. */
   available?: number;
+  /** The latest day a goal moved out of the ledger (`latestMoveOut`), if any. */
+  movedOutThrough?: CalendarDay;
   ledgerState: LoadState;
   transactionsState: LoadState;
   goalsState: LoadState;
@@ -68,6 +72,7 @@ export function LedgerDetailView({
   budgets,
   budgetIds,
   available,
+  movedOutThrough,
   ledgerState,
   transactionsState,
   goalsState,
@@ -92,9 +97,15 @@ export function LedgerDetailView({
 
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
+  // Which budgets deleting removes outright, as `deleteLedgerRecord` decides:
+  // only once every transaction and record was read (`available`).
   const named = recordsNamedIn(transactions);
   const unusedBudgetIds = new Set(
-    openBudgets.filter((budget) => !named.has(budget.id)).map(({ id }) => id),
+    transactionsState === "ready" && available !== undefined
+      ? openBudgets
+          .filter((budget) => mayRemoveBudget(budget, named, movedOutThrough))
+          .map(({ id }) => id)
+      : [],
   );
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
   const states = [ledgerState, transactionsState, goalsState];

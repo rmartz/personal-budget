@@ -1,3 +1,4 @@
+import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -179,18 +180,29 @@ export function ledgerOpenings(
       return taken;
     },
     /**
-     * What `goalId`, closing, gives back to unassigned money of `releaseCents`
-     * it lets go, in cents: what it hasn't spent of its opening, its spending
-     * drawn on the opening first. Only its first closing gives any back: one
-     * after it reopens gives back nothing, so money it collected later
-     * always goes to the goals.
+     * What `goalId`, closing, gives back to unassigned money of the
+     * `releaseCents` it lets go, in cents: what it still holds of its
+     * opening. Its spending draws on the opening first, and what it holds
+     * from its collections (`collected`) never goes back, so neither does
+     * opening money a lowered cap already gave the goals. Only its first
+     * closing gives any back, even one that lets nothing go: one after it
+     * reopens gives everything to the goals.
      */
-    giveBack: (goalId: string, releaseCents: number) => {
+    giveBack: (
+      goalId: string,
+      releaseCents: number,
+      collected: CollectedCents,
+    ) => {
       if (settled.has(goalId)) return 0;
       settled.add(goalId);
-      const unspent =
-        (opened.get(goalId) ?? 0) - (balances.spent.get(goalId) ?? 0);
-      return Math.max(0, Math.min(releaseCents, unspent));
+      const collectedCents = [
+        ...(collected.get(goalId)?.values() ?? []),
+      ].reduce((sum, cents) => sum + cents, 0);
+      const openingLeft = Math.min(
+        releaseCents - collectedCents,
+        (opened.get(goalId) ?? 0) - (balances.spent.get(goalId) ?? 0),
+      );
+      return Math.max(0, Math.min(releaseCents, openingLeft));
     },
   };
 }
