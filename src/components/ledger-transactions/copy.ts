@@ -44,8 +44,6 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   goalTransferLabel: "Goal funding moved between ledgers",
   oneOffLabel: "One-off: left out of projections",
   showEarlierMonthsButton: "Show earlier months",
-  startingBalanceLockedLabel:
-    "Starting balance: fixed now that its month has closed",
   title: "Transaction History",
   typeDeposit: "Deposit",
   typeExpense: "Expense",

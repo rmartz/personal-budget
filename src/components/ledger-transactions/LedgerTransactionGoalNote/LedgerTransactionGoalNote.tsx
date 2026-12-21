@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ArrowLeftRight,
-  Gift,
-  Lock,
-  PiggyBank,
-  Target,
-  Wallet,
-} from "lucide-react";
+import { ArrowLeftRight, Gift, PiggyBank, Target, Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
@@ -31,8 +24,6 @@ export interface LedgerTransactionGoalLink {
 interface LedgerTransactionGoalNoteProps {
   /** Half of a moved goal's funding transfer (`isGoalTransfer`). */
   isGoalTransfer?: boolean;
-  /** A starting balance whose month has closed (#849): read-only. */
-  isLockedStartingBalance?: boolean;
   /** A one-off deposit (#849), left out of goal projections. */
   isOneOff?: boolean;
   goalLink?: LedgerTransactionGoalLink;
@@ -45,7 +36,6 @@ interface LedgerTransactionGoalNoteProps {
  */
 export function LedgerTransactionGoalNote({
   isGoalTransfer = false,
-  isLockedStartingBalance = false,
   isOneOff = false,
   goalLink,
 }: LedgerTransactionGoalNoteProps) {
@@ -55,12 +45,6 @@ export function LedgerTransactionGoalNote({
         <span className={NOTE_CLASS}>
           <Gift aria-hidden="true" className={ICON_CLASS} />
           {COPY.oneOffLabel}
-        </span>
-      )}
-      {isLockedStartingBalance && (
-        <span className={NOTE_CLASS}>
-          <Lock aria-hidden="true" className={ICON_CLASS} />
-          {COPY.startingBalanceLockedLabel}
         </span>
       )}
       {isGoalTransfer && (

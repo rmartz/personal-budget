@@ -35,10 +35,6 @@ export const GoalTransfer: Story = {
   args: { isGoalTransfer: true },
 };
 
-export const LockedStartingBalance: Story = {
-  args: { isLockedStartingBalance: true, isOneOff: true },
-};
-
 export const BudgetSpending: Story = {
   args: {
     goalLink: {
