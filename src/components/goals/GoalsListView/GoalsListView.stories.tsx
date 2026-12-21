@@ -145,7 +145,7 @@ export const MixedStates: Story = {
   },
 };
 
-const completedGoals = [
+const closedGoals = [
   {
     id: "goal-5",
     ledgerId: "ledger-2",
@@ -175,18 +175,18 @@ const completedGoals = [
   },
 ];
 
-export const CompletedGoals: Story = {
+export const ClosedGoals: Story = {
   args: {
-    goals: completedGoals,
+    goals: closedGoals,
     ledgerNames,
     isLoading: false,
-    tab: "completed",
+    status: "closed",
   },
 };
 
-/** `/goals?ledger=ledger-1&tab=completed`: the clear link keeps the tab. */
-export const CompletedGoalsFilteredByLedger: Story = {
-  args: { ...CompletedGoals.args, ledgerFilter: "ledger-1" },
+/** `/goals?ledger=ledger-1&status=closed`: the clear link keeps the tab. */
+export const ClosedGoalsFilteredByLedger: Story = {
+  args: { ...ClosedGoals.args, ledgerFilter: "ledger-1" },
 };
 
 /** `/goals?ledger=ledger-2`: only Travel Fund's goals, with a way back to all. */

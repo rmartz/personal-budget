@@ -39,7 +39,7 @@ describe("GoalPurchaseView — header", () => {
     expect(link.getAttribute("href")).toBe("/goals");
   });
 
-  it("links a completed goal back to Completed Goals", () => {
+  it("links a closed goal back to Closed Goals", () => {
     render(
       <GoalPurchaseView
         goal={makeGoal({ closedAt: "2026-03-05" })}
@@ -63,7 +63,7 @@ describe("GoalPurchaseView — header", () => {
         GOAL_PURCHASE_VIEW_COPY.breadcrumbParent,
       ),
     });
-    expect(link.getAttribute("href")).toBe("/goals?tab=completed");
+    expect(link.getAttribute("href")).toBe("/goals?status=closed");
   });
 
   it("ends the breadcrumb with the goal's name", () => {

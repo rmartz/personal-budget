@@ -58,7 +58,7 @@ beforeEach(() => {
 
 describe("GoalsPageContent — tab in the URL", () => {
   it("opens the tab the URL names", () => {
-    navigation.search = "tab=completed";
+    navigation.search = "status=closed";
     render(<GoalsPageContent />);
     expect(screen.getByText("Concert")).toBeDefined();
   });
@@ -67,8 +67,8 @@ describe("GoalsPageContent — tab in the URL", () => {
     const replaceState = vi.spyOn(window.history, "replaceState");
     render(<GoalsPageContent />);
     fireEvent.click(
-      screen.getByRole("tab", { name: GOALS_LIST_COPY.completedTab(1) }),
+      screen.getByRole("tab", { name: GOALS_LIST_COPY.closedTab(1) }),
     );
-    expect(replaceState).toHaveBeenCalledWith(null, "", "/goals?tab=completed");
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/goals?status=closed");
   });
 });

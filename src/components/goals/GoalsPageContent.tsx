@@ -4,14 +4,14 @@ import { useSearchParams } from "next/navigation";
 
 import { GOALS_LEDGER_PARAM } from "@/components/goals/goals-href";
 import { GoalsListView } from "@/components/goals/GoalsListView";
-import { useGoalsTab } from "@/components/goals/use-goals-tab";
+import { useGoalsStatus } from "@/components/goals/use-goals-status";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useLedgers } from "@/hooks/use-ledgers";
 
 /**
  * The Goals page: every goal, or one ledger's when its URL names one, on the
- * tab `?tab=` names (`goalsHref`). It reads the URL, so its page wraps it in
+ * tab `?status=` names (`goalsHref`). It reads the URL, so its page wraps it in
  * Suspense.
  */
 export function GoalsPageContent() {
@@ -19,7 +19,7 @@ export function GoalsPageContent() {
   const ledgerParam = useSearchParams().get(GOALS_LEDGER_PARAM);
   const ledgerFilter =
     ledgerParam === null || ledgerParam === "" ? undefined : ledgerParam;
-  const { tab, selectTab } = useGoalsTab();
+  const { status, selectStatus } = useGoalsStatus();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const {
@@ -51,8 +51,8 @@ export function GoalsPageContent() {
         isLoading={goalsLoading}
         error={goalsError}
         ledgerFilter={ledgerFilter}
-        tab={tab}
-        onTabChange={selectTab}
+        status={status}
+        onStatusChange={selectStatus}
       />
     </div>
   );

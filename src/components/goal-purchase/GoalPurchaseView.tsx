@@ -96,7 +96,7 @@ export function GoalPurchaseView({
         ancestors={[
           {
             // Back to the tab that lists this goal (#765).
-            href: goalsHref(undefined, isOpen ? "open" : "completed"),
+            href: goalsHref(undefined, isOpen ? "open" : "closed"),
             label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent,
           },
         ]}

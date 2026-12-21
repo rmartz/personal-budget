@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  DEFAULT_GOALS_TAB,
+  DEFAULT_GOALS_STATUS,
   GOALS_LEDGER_PARAM,
-  GOALS_TAB_PARAM,
+  GOALS_STATUS_PARAM,
   goalsHref,
-  parseGoalsTab,
-  withGoalsTab,
+  parseGoalsStatus,
+  withGoalsStatus,
 } from "@/components/goals/goals-href";
 
 describe("goalsHref", () => {
@@ -25,45 +25,45 @@ describe("goalsHref — tab", () => {
     expect(goalsHref(undefined, "open")).toBe("/goals");
   });
 
-  it("names Completed Goals in the tab parameter", () => {
-    const url = new URL(goalsHref(undefined, "completed"), "https://x.test");
-    expect(url.searchParams.get(GOALS_TAB_PARAM)).toBe("completed");
+  it("names Closed Goals in the status parameter", () => {
+    const url = new URL(goalsHref(undefined, "closed"), "https://x.test");
+    expect(url.searchParams.get(GOALS_STATUS_PARAM)).toBe("closed");
   });
 
   it("keeps the ledger beside the tab", () => {
-    const url = new URL(goalsHref("ledger-2", "completed"), "https://x.test");
+    const url = new URL(goalsHref("ledger-2", "closed"), "https://x.test");
     expect(url.searchParams.get(GOALS_LEDGER_PARAM)).toBe("ledger-2");
   });
 });
 
-describe("parseGoalsTab", () => {
+describe("parseGoalsStatus", () => {
   it("reads a tab the page has", () => {
-    expect(parseGoalsTab("completed")).toBe("completed");
+    expect(parseGoalsStatus("closed")).toBe("closed");
   });
 
   it("falls back to Open Goals without a parameter", () => {
-    expect(parseGoalsTab(null)).toBe(DEFAULT_GOALS_TAB);
+    expect(parseGoalsStatus(null)).toBe(DEFAULT_GOALS_STATUS);
   });
 
   it("falls back to Open Goals for a tab the page doesn't have", () => {
-    expect(parseGoalsTab("archived")).toBe(DEFAULT_GOALS_TAB);
+    expect(parseGoalsStatus("archived")).toBe(DEFAULT_GOALS_STATUS);
   });
 });
 
-describe("withGoalsTab", () => {
+describe("withGoalsStatus", () => {
   it("keeps the other parameters", () => {
-    const params = withGoalsTab(
+    const params = withGoalsStatus(
       new URLSearchParams({ ledger: "ledger-1" }),
-      "completed",
+      "closed",
     );
     expect(params.get(GOALS_LEDGER_PARAM)).toBe("ledger-1");
   });
 
   it("drops the parameter on the default tab", () => {
-    const params = withGoalsTab(
-      new URLSearchParams({ tab: "completed" }),
-      DEFAULT_GOALS_TAB,
+    const params = withGoalsStatus(
+      new URLSearchParams({ status: "closed" }),
+      DEFAULT_GOALS_STATUS,
     );
-    expect(params.has(GOALS_TAB_PARAM)).toBe(false);
+    expect(params.has(GOALS_STATUS_PARAM)).toBe(false);
   });
 });
