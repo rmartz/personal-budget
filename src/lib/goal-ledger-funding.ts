@@ -284,7 +284,7 @@ export function computeLedgerGoalFunding(
     closingToday: readonly string[],
   ) => {
     const release = (funded.get(goalId) ?? 0) - (spent.get(goalId) ?? 0);
-    const back = openings.giveBack(goalId, Math.max(0, release), collected);
+    const back = openings.giveBack(goalId, Math.max(0, release));
     if (release <= 0) return;
     funded.set(goalId, spent.get(goalId) ?? 0);
     trimCollected(collected, goalId, day.date, release, 0);
@@ -301,7 +301,7 @@ export function computeLedgerGoalFunding(
       const keep = capOn(goal, day.date);
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
-        funded.set(goal.id, keep);
+        funded.set(goal.id, openings.cut(goal.id, keep));
         trimCollected(
           collected,
           goal.id,

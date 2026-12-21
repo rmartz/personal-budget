@@ -65,6 +65,8 @@ export function editLedgerRecordIn(
   today: CalendarDay,
 ): StoredUserData | undefined {
   const stored = data.budgetLedgerSavingsGoals?.[ledgerId] ?? {};
+  // Gone, perhaps removed outright meanwhile: nothing to edit or report.
+  if (stored[id] === undefined) return undefined;
   const record = readOrReport(id, () =>
     firebaseToBudgetLedgerSavingsGoal(id, ledgerId, stored[id]),
   );
@@ -74,6 +76,7 @@ export function editLedgerRecordIn(
   // records no earlier setting for it.
   const base =
     cap !== undefined &&
+    cap > 0 &&
     cap < record.targetAmount &&
     removableBudget(data, ledgerId, record)
       ? {

@@ -129,4 +129,22 @@ describe("computeLedgerGoalFunding — a budget closing after its opening (#1068
     );
     expect(unassigned).toBe(60);
   });
+
+  it("gives back the same whatever month its cap came down in", () => {
+    // It holds $60 of its opening and $60 collected on 03-12. Its cap comes
+    // down to $60 on 04-05, cutting what it collected first, and it closes
+    // on 04-10 giving its $60 opening back.
+    const budget = makeBudget(60, {
+      targetAmount: 60,
+      priorSettings: {
+        "2026-04-05": { priority: 2, targetAmount: 300, monthlyAmount: 60 },
+      },
+      closedAt: "2026-04-10",
+    });
+    const { unassigned } = computeLedgerGoalFunding(
+      [roof(), budget],
+      [savedEarlier(100), makeDeposit("2026-03-12", 100)],
+    );
+    expect(unassigned).toBe(100);
+  });
 });

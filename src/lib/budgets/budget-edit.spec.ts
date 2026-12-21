@@ -97,4 +97,16 @@ describe("editLedgerRecordIn (#1068)", () => {
       fuelAfterCap(400, [saved]).priorSettings?.[TODAY]?.targetAmount,
     ).toBe(300);
   });
+
+  it("edits nothing once the budget is gone", () => {
+    expect(
+      editLedgerRecordIn(
+        { budgetLedgerSavingsGoals: { ledger: {} } },
+        "ledger",
+        "fuel",
+        { targetAmount: 40 },
+        TODAY,
+      ),
+    ).toBeUndefined();
+  });
 });
