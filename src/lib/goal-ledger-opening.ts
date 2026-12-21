@@ -56,7 +56,7 @@ export function openingPart(
 type OpeningReplay = (
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
-  fixed: ReadonlyMap<string, number>,
+  fixed: Map<string, number>,
 ) => Pick<LedgerGoalFunding, "opened">;
 
 /** Whether `tx` was recorded before `goal` was created. */
@@ -115,7 +115,8 @@ export function fixedOpenings(
  * what other records hold and what is held.
  * It isn't a deposit, so it never counts towards a budget's monthly
  * collection or the goal-ETA deposit rate. `opened` keeps what each took, in
- * cents.
+ * cents. What a record hasn't spent of it goes back to unassigned money when
+ * it closes (`giveBack`, #1068).
  */
 export function ledgerOpenings(
   goals: readonly BudgetLedgerSavingsGoal[],
@@ -126,6 +127,7 @@ export function ledgerOpenings(
     .filter((goal) => goal.openingAmount !== undefined)
     .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
   const opened = new Map<string, number>();
+  const givenBack = new Map<string, number>();
   return {
     opened,
     /**
@@ -174,6 +176,20 @@ export function ledgerOpenings(
         taken += take;
       }
       return taken;
+    },
+    /**
+     * What `goalId`, closing, gives back to unassigned money of `releaseCents`
+     * it lets go, in cents: what it hasn't spent of its opening, its spending
+     * drawn on the opening first. Given back once, even if it closes again.
+     */
+    giveBack: (goalId: string, releaseCents: number) => {
+      const unspent =
+        (opened.get(goalId) ?? 0) -
+        (balances.spent.get(goalId) ?? 0) -
+        (givenBack.get(goalId) ?? 0);
+      const back = Math.max(0, Math.min(releaseCents, unspent));
+      givenBack.set(goalId, (givenBack.get(goalId) ?? 0) + back);
+      return back;
     },
   };
 }

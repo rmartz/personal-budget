@@ -83,14 +83,17 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    deposits repay it only through its normal share (step 3).
  * 5. Each goal closing that day keeps funding only for what it spent; the
  *    rest comes back to the ledger as a deposit would, refilling unassigned
- *    money below zero before the goals still open take it. A goal still owed
- *    keeps its debt, and is repaid while closed.
+ *    money below zero before the goals still open take it. What a budget
+ *    hasn't spent of its opening goes back to unassigned money instead
+ *    (`ledgerOpenings`). A goal still owed keeps its debt, and is repaid
+ *    while closed.
  * 6. Each goal deleted that day settles what it still owes from unassigned
  *    money, so a hidden goal never takes deposits.
  *
  * A record created with an opening amount takes, as the day reaches the
  * moment it was created, what the ledger had free then (`fixedOpenings`):
- * money recorded later never changes it (step 3, `ledgerOpenings`, #1068).
+ * money recorded later never changes it (step 3, #1068). Closing, it gives
+ * back what it hasn't spent of it (step 5).
  *
  * A goal moving away open that day (`leavingGoalIds`) takes part in the whole
  * day as it did before the move, since its funding was fixed at the end of
@@ -115,11 +118,7 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
 export function computeLedgerGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
-  fixed: ReadonlyMap<string, number> = fixedOpenings(
-    goals,
-    transactions,
-    computeLedgerGoalFunding,
-  ),
+  fixed = fixedOpenings(goals, transactions, computeLedgerGoalFunding),
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
@@ -285,11 +284,12 @@ export function computeLedgerGoalFunding(
     closingToday: readonly string[],
   ) => {
     const release = (funded.get(goalId) ?? 0) - (spent.get(goalId) ?? 0);
-    if (release > 0) {
-      funded.set(goalId, spent.get(goalId) ?? 0);
-      trimCollected(collected, goalId, day.date, release, 0);
-      fundGoals(day, release, closingToday);
-    }
+    if (release <= 0) return;
+    funded.set(goalId, spent.get(goalId) ?? 0);
+    trimCollected(collected, goalId, day.date, release, 0);
+    const back = openings.giveBack(goalId, release);
+    unassigned += back;
+    fundGoals(day, release - back, closingToday);
   };
 
   for (const day of ledgerEventDays(goals, transactions)) {

@@ -274,4 +274,59 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
     );
     expect(opened).toEqual({ fuel: 50 });
   });
+
+  describe("when the budget closes on a later day", () => {
+    it("gives its unspent opening back to unassigned money when deleted", () => {
+      const deleted = makeBudget(60, {
+        closedAt: "2026-03-11",
+        deletedAt: "2026-03-11",
+      });
+      const { unassigned } = computeLedgerGoalFunding(
+        [roof(), deleted],
+        [savedEarlier(100)],
+      );
+      expect(unassigned).toBe(100);
+    });
+
+    it("gives the goals none of its opening", () => {
+      const { funded } = computeLedgerGoalFunding(
+        [roof(), makeBudget(60, { closedAt: "2026-03-11" })],
+        [savedEarlier(100)],
+      );
+      expect(funded["roof"]).toBe(0);
+    });
+
+    it("gives back only what it hasn't spent of its opening", () => {
+      const { unassigned } = computeLedgerGoalFunding(
+        [roof(), makeBudget(60, { closedAt: "2026-03-11" })],
+        [savedEarlier(100), makeExpense(DAY, 20, { goalId: "fuel" })],
+      );
+      // $100 less the $20 it spent.
+      expect(unassigned).toBe(80);
+    });
+
+    it("still gives the goals what it collected from deposits", () => {
+      // It opens with $60, collects $60 of the 03-12 deposit for April
+      // (the roof takes the other $40), then closes on 03-13.
+      const { funded } = computeLedgerGoalFunding(
+        [roof(), makeBudget(60, { closedAt: "2026-03-13" })],
+        [savedEarlier(100), makeDeposit("2026-03-12", 100)],
+      );
+      expect(funded["roof"]).toBe(100);
+    });
+
+    it("gives its opening back only once when it closes again", () => {
+      const reopened = makeBudget(60, {
+        closedAt: "2026-03-14",
+        closedPeriods: [{ closedAt: "2026-03-11", reopenedAt: "2026-03-12" }],
+      });
+      // Reopened, it collects $60 of the 03-13 deposit; closing again gives
+      // that to the roof, and the opening isn't given back a second time.
+      const { unassigned } = computeLedgerGoalFunding(
+        [roof(), reopened],
+        [savedEarlier(100), makeDeposit("2026-03-13", 100)],
+      );
+      expect(unassigned).toBe(100);
+    });
+  });
 });
