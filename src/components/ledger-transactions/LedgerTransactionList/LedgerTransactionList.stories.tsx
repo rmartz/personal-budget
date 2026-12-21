@@ -270,3 +270,44 @@ export const WithGoalTransfer: Story = {
     ],
   },
 };
+
+/**
+ * A starting balance (#849) marks where the history begins: a muted band
+ * labelled "Start of history", showing its cash and invested parts, below
+ * every later transaction.
+ */
+export const WithStartingBalance: Story = {
+  args: {
+    isLoading: false,
+    transactions: [
+      {
+        id: "tx-start",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2024-01-01",
+        amount: 2500,
+        description: "Starting balance",
+        kind: "startingBalance",
+        investedAmount: 2000,
+        createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2024-01-05",
+        amount: 120.5,
+        description: "Grocery run",
+        createdAt: new Date("2026-01-01T12:00:00.000Z"),
+        order: "V",
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const rows = canvasElement.querySelectorAll("tbody tr");
+    await expect(rows[rows.length - 1]?.textContent).toContain(
+      "Start of history",
+    );
+  },
+};
