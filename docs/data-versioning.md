@@ -54,7 +54,7 @@ When two open branches add the same version, the first to merge keeps the number
 3. **Check the result.** The database must be able to store it, and **nothing may become unreadable that wasn't before**: the app's current converters are compared with the old version's saved reader, path by path, following the moves the steps list, and counting parts of a record such as a month's `closed` snapshot. Anything that becomes readable is reported, not refused.
 4. **Store it** in one firebase-admin transaction on `users/{uid}`, only if the data is still what part 1 read. It adds the new folder and version, and leaves the older ones alone. If the data has changed, start again, up to a few times.
 
-Part 4 is why an edit saved during the upgrade isn't left behind, and why two servers can't both upgrade. A plain multi-path update would lose that edit. A new user's version is stored the same way, only while the account is still empty.
+Part 4 is why an edit saved during the upgrade isn't left behind, and why two servers can't both upgrade. A plain multi-path update would lose that edit. A new user's version is stored the same way, only while the account is still empty. The default ledger a new user is given when their ledgers are first listed (#980) is created after that, in the current folder, by the same request.
 
 Three limits on that transaction come from how the SDK works:
 
@@ -177,7 +177,7 @@ The alternative is a new version for every change. That leaves nothing to judge,
 
 The first upgrade only moves the data: each collection goes from `users/{uid}` to `data/v1` unchanged. It is a breaking change to live data, so it gets its own PR and is the first use of the mechanism.
 
-**Before it:** #887, #921, #925, #930 and the fix for #899, so a record that can't be read is reported and never overwritten; then #886, #893 and #901, so there is a backup to restore. Then one PR each:
+**Before it:** a record that can't be read must be reported and never overwritten (#887, #921, #925 and #930 have merged; the fix for #899 is still to come), and there must be a backup to restore (#886, #893 and #901 have merged). Then one PR each:
 
 1. **One place for paths,** with a lint rule against hand-written `users/…` paths. Nothing changes for the user.
 2. **The upgrade on the server:** steps, saved reader, `ensureDataVersion`, the specs and the local script. Nothing calls it yet.
