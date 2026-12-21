@@ -7,6 +7,10 @@ import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpense
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
 import type { CardAdder } from "@/hooks/use-credit-cards";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
+import {
+  cardBillMatch,
+  normalizeExpenseName,
+} from "@/lib/credit-cards/card-bill";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
   expenseTypeFor,
@@ -31,6 +35,12 @@ export interface CreateExpenseDialogProps {
   onSubmit: (data: CreateExpenseInput) => Promise<void>;
 }
 
+/** A card being added: to pay this expense, or in its place. */
+interface AddingCard {
+  initialName: string;
+  insteadOfExpense: boolean;
+}
+
 export function CreateExpenseDialog({
   cardAdder,
   cards,
@@ -42,7 +52,8 @@ export function CreateExpenseDialog({
   const [chosenCardId, setChosenCardId] = useState<string>();
   const [isFixed, setIsFixed] = useState(true);
   const [typicalAmount, setTypicalAmount] = useState("");
-  const [isAddingCard, setIsAddingCard] = useState(false);
+  const [addingCard, setAddingCard] = useState<AddingCard>();
+  const [cardBillDismissedFor, setCardBillDismissedFor] = useState<string>();
 
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [typicalAmountError, setTypicalAmountError] = useState<
@@ -52,6 +63,10 @@ export function CreateExpenseDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   // The card can be deleted elsewhere while the dialog is open.
   const cardId = availableCardId(chosenCardId, cards);
+  const cardBill =
+    cardBillDismissedFor === normalizeExpenseName(name)
+      ? undefined
+      : cardBillMatch(name, cards);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
@@ -60,12 +75,22 @@ export function CreateExpenseDialog({
       setChosenCardId(undefined);
       setIsFixed(true);
       setTypicalAmount("");
-      setIsAddingCard(false);
+      setAddingCard(undefined);
+      setCardBillDismissedFor(undefined);
       setNameError(undefined);
       setTypicalAmountError(undefined);
       setSubmitError(undefined);
     }
     onOpenChange(nextOpen);
+  }
+
+  async function handleAddCard(cardName: string) {
+    const card = await cardAdder.create(cardName);
+    if (addingCard?.insteadOfExpense === true) {
+      handleOpenChange(false);
+    } else {
+      setChosenCardId(card.id);
+    }
   }
 
   async function handleSubmit() {
@@ -114,25 +139,32 @@ export function CreateExpenseDialog({
       name={name}
       onNameChange={setName}
       cardId={cardId}
+      cardBill={cardBill}
       cardDialog={
         <CreditCardDialog
+          key={addingCard?.initialName ?? "none"}
+          initialName={addingCard?.initialName}
           mustRetry={cardAdder.mustRetry}
-          open={isAddingCard}
+          open={addingCard !== undefined}
           onOpenChange={(cardOpen) => {
-            setIsAddingCard(cardOpen);
-            if (!cardOpen) cardAdder.close();
+            if (cardOpen) return;
+            setAddingCard(undefined);
+            cardAdder.close();
           }}
-          onSubmit={async ({ name: cardName }) => {
-            const card = await cardAdder.create(cardName);
-            setChosenCardId(card.id);
-          }}
+          onSubmit={({ name: cardName }) => handleAddCard(cardName)}
         />
       }
       cards={cards}
+      onAddAsCard={() => {
+        setAddingCard({ initialName: name.trim(), insteadOfExpense: true });
+      }}
       onAddCard={() => {
-        setIsAddingCard(true);
+        setAddingCard({ initialName: "", insteadOfExpense: false });
       }}
       onCardIdChange={setChosenCardId}
+      onDismissCardBill={() => {
+        setCardBillDismissedFor(normalizeExpenseName(name));
+      }}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}
       typicalAmount={typicalAmount}

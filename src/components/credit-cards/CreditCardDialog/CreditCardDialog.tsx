@@ -10,6 +10,8 @@ import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 export interface CreditCardDialogProps {
   /** The card to edit; absent to add one. Key the dialog by it. */
   card?: CreditCard;
+  /** A name to start a new card with. Key the dialog by it. */
+  initialName?: string;
   /**
    * An attempt may have been saved (`useIdempotentCreate`): the fields are
    * locked and it can only be sent again unchanged, or cancelled.
@@ -22,12 +24,14 @@ export interface CreditCardDialogProps {
 
 export function CreditCardDialog({
   card,
+  initialName = "",
   mustRetry = false,
   onOpenChange,
   onSubmit,
   open,
 }: CreditCardDialogProps) {
-  const [name, setName] = useState(card?.name ?? "");
+  const startName = card?.name ?? initialName;
+  const [name, setName] = useState(startName);
   const [nameError, setNameError] = useState<string>();
   const [submitError, setSubmitError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,7 +39,7 @@ export function CreditCardDialog({
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
     if (!nextOpen) {
-      setName(card?.name ?? "");
+      setName(startName);
       setNameError(undefined);
       setSubmitError(undefined);
     }
