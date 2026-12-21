@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
  * that record can't be read. Nothing is written either way.
  */
 export function existingRecordResponse(
-  name: string,
+  name: "account" | "creditCard" | "ledger",
   record: unknown,
 ): NextResponse {
   return record === undefined

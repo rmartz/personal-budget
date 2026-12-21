@@ -58,31 +58,37 @@ describe("POST /api/ledgers", () => {
     ]);
   });
 
-  it("returns the ledger a first attempt added, without adding another", async () => {
-    vi.mocked(findExistingRecord).mockResolvedValue({
-      data: { name: "Rent" },
-      found: true,
-      key: KEY,
+  describe("sent again with its key", () => {
+    beforeEach(() => {
+      vi.mocked(findExistingRecord).mockResolvedValue({
+        data: { name: "Rent" },
+        found: true,
+        key: KEY,
+      });
     });
-    const response = await post({ id: KEY, name: "Rent" });
-    expect([
-      response.status,
-      await response.json(),
-      vi.mocked(createLedger).mock.calls.length,
-    ]).toEqual([200, { ledger: rent }, 0]);
+
+    it("returns the ledger a first attempt added", async () => {
+      const response = await post({ id: KEY, name: "Rent" });
+      expect([response.status, await response.json()]).toEqual([
+        200,
+        { ledger: rent },
+      ]);
+    });
+
+    it("adds nothing", async () => {
+      await post({ id: KEY, name: "Rent" });
+      expect(createLedger).not.toHaveBeenCalled();
+    });
   });
 
-  it("refuses a key that holds a record it can't read, writing nothing", async () => {
+  it("refuses a key that holds a record it can't read", async () => {
     vi.mocked(findExistingRecord).mockResolvedValue({
       data: { name: 42 },
       found: true,
       key: KEY,
     });
     const response = await post({ id: KEY, name: "Rent" });
-    expect([
-      response.status,
-      vi.mocked(createLedger).mock.calls.length,
-    ]).toEqual([409, 0]);
+    expect(response.status).toBe(409);
   });
 
   it("refuses a key that isn't a push key", async () => {

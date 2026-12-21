@@ -79,6 +79,11 @@ function enterNameAndSave(name: string) {
   );
 }
 
+/** The key sent with each attempt to add a card. */
+function sentKeys(): unknown[] {
+  return mocks.create.mock.calls.map((call: unknown[]) => call[1]);
+}
+
 describe("CreditCardSection", () => {
   it("adds a card", async () => {
     await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
@@ -100,7 +105,7 @@ describe("CreditCardSection", () => {
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledTimes(2);
     });
-    const [first, second] = mocks.create.mock.calls.map(([, key]) => key);
+    const [first, second] = sentKeys();
     expect(second).toBe(first);
   });
 
@@ -117,7 +122,7 @@ describe("CreditCardSection", () => {
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledTimes(2);
     });
-    const [first, second] = mocks.create.mock.calls.map(([, key]) => key);
+    const [first, second] = sentKeys();
     expect(second).not.toBe(first);
   });
 

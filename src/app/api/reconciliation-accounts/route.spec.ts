@@ -73,6 +73,7 @@ describe("POST /api/reconciliation-accounts", () => {
   const beforeNovemberEnds = new Date("2026-12-01T11:59:00.000Z");
   const afterNovemberEnds = new Date("2026-12-01T12:00:00.000Z");
   const startingBalance = { amount: -20.5, month: "2026-11" };
+  const KEY = "-OaBcDeFgHiJkLmNopqr";
 
   function post(body: unknown) {
     return POST(
@@ -172,8 +173,12 @@ describe("POST /api/reconciliation-accounts", () => {
     expect(createReconciliationAccount).not.toHaveBeenCalled();
   });
 
+  it("adds a new account at the key it is sent", async () => {
+    await post({ ...account, id: KEY });
+    expect(vi.mocked(createReconciliationAccount).mock.calls[0]?.[4]).toBe(KEY);
+  });
+
   describe("sent again with its key", () => {
-    const KEY = "-OaBcDeFgHiJkLmNopqr";
     const stored = { id: KEY, ...account };
 
     beforeEach(() => {
@@ -182,14 +187,6 @@ describe("POST /api/reconciliation-accounts", () => {
         found: true,
         key: KEY,
       });
-    });
-
-    it("adds a new account at the key it is sent", async () => {
-      vi.mocked(findExistingRecord).mockResolvedValue({ found: false });
-      await post({ ...account, id: KEY });
-      expect(vi.mocked(createReconciliationAccount).mock.calls[0]?.[4]).toBe(
-        KEY,
-      );
     });
 
     it("answers with the account already at its key", async () => {

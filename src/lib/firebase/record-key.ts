@@ -9,10 +9,11 @@ const RANDOM_CHARS = 12;
 /**
  * A key for a new record, made in the browser before it is sent to be
  * created, in the same form as a Firebase push key: 8 characters of time, so
- * records keep sorting in the order they were added, then 12 random ones. A
- * create dialog makes one each time it opens and sends it with every attempt,
- * so a retry after a lost response finds the record the first attempt wrote
- * instead of adding another (#985).
+ * records keep sorting in the order they were added (by the browser's clock),
+ * then 12 random ones. A create dialog holds one until it closes
+ * (`useRecordKey`) and sends it with every attempt, so a retry after a lost
+ * response finds the record the first attempt wrote instead of adding another
+ * (#985).
  */
 export function newRecordKey(now: number = Date.now()): string {
   let time = now;

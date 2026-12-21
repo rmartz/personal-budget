@@ -5,6 +5,10 @@ import { getAdminDatabase } from "@/lib/firebase/admin";
  * a first attempt already wrote there, for the caller to read with its
  * converter in `readOrReport`.
  */
+/** The collections whose creates take a client-made key. */
+export type KeyedCollection =
+  "budgetLedgers" | "creditCards" | "reconciliationAccounts";
+
 export type ExistingRecord =
   { found: false } | { data: unknown; found: true; key: string };
 
@@ -20,7 +24,7 @@ export type ExistingRecord =
  */
 export async function findExistingRecord(
   uid: string,
-  collection: string,
+  collection: KeyedCollection,
   key: string | undefined,
 ): Promise<ExistingRecord> {
   if (key === undefined) return { found: false };

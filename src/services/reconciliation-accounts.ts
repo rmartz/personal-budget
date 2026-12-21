@@ -52,7 +52,8 @@ export async function createReconciliationAccount(
   if (
     response.status === 409 &&
     input.startingBalance !== undefined &&
-    (await isMonthClosedResponse(response))
+    // A 409 also answers a key that names a record that can't be read.
+    ((await response.json()) as { error?: unknown }).error === "closed"
   ) {
     throw new MonthClosedError(input.startingBalance.month);
   }
@@ -61,12 +62,6 @@ export async function createReconciliationAccount(
       `Creating the reconciliation account failed: ${String(response.status)}`,
     );
   }
-}
-
-// A 409 also answers a key that names a record that can't be read.
-async function isMonthClosedResponse(response: Response): Promise<boolean> {
-  const body = (await response.json()) as { error?: unknown };
-  return body.error === "closed";
 }
 
 /** Updates the given fields. An undefined `targetFloat` removes the stored one. */
