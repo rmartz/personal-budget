@@ -10,6 +10,7 @@ export const APP_SHELL_COPY = {
   linkLedgers: "Ledgers",
   linkProfile: "Profile",
   linkReconcile: "Reconcile",
+  linkTransactions: "Transactions",
   menuButtonLabel: "Open navigation menu",
   mobileNavLabel: "Mobile navigation",
   moreLabel: "More",

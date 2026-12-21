@@ -9,6 +9,7 @@ import {
   makeInvestmentsSummaryData,
 } from "@/lib/reconciliation/fixtures";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mockCreateInvestmentAccount = vi.fn();
 
@@ -46,6 +47,7 @@ describe("useCreateInvestmentAccount", () => {
     });
 
     expect(mockCreateInvestmentAccount).toHaveBeenCalledWith("uid-1", {
+      createdMonth: currentReconciliationMonth(),
       name: "Roth IRA",
       targetPercent: 25,
     });

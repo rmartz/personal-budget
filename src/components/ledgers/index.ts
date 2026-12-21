@@ -9,7 +9,6 @@ export {
   depositGoalOptionsOf,
 } from "@/components/ledgers/AddDepositDialog";
 export { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
-export { ADVANCED_LEDGER_OPTIONS_COPY } from "@/components/ledgers/AdvancedLedgerOptions";
 export {
   CREATE_LEDGER_DIALOG_COPY,
   EDIT_LEDGER_DIALOG_COPY,

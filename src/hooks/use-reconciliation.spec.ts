@@ -11,14 +11,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { Posture } from "@/lib/firebase/schema/investments";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
-const checking = {
+const checking: ReconciliationAccount = {
   id: "checking",
   name: "Checking",
   tier: ReconciliationAccountTier.ShortTerm,
@@ -117,6 +120,54 @@ describe("useReconciliation", () => {
     await waitFor(() => {
       expect(result.current.outcome.result).toBeDefined();
     });
+  });
+
+  function withLaterAccount() {
+    mockAccounts.mockReturnValue({
+      error: undefined,
+      isLoading: false,
+      reconciliationAccounts: [
+        checking,
+        { ...checking, createdMonth: "2026-06", id: "savings" },
+      ],
+    });
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    return renderHook(() => useReconciliation("uid-1", "2026-05", entries), {
+      wrapper,
+    });
+  }
+
+  it("leaves an account added after the month out of its outcome", async () => {
+    const { result } = withLaterAccount();
+    await waitFor(() => {
+      expect(result.current.outcome.result).toBeDefined();
+    });
+  });
+
+  it("still gives a row to an account added after the month", () => {
+    const { result } = withLaterAccount();
+    expect(result.current.accounts.map((a) => a.id)).toEqual([
+      "checking",
+      "savings",
+    ]);
+  });
+
+  it("leaves an expense added after the month out of its rows", () => {
+    mockExpenses.mockReturnValue([
+      {
+        createdMonth: "2026-06",
+        id: "gym",
+        name: "Gym",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 40,
+      },
+    ]);
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.expenses).toEqual([]);
   });
 
   it("gives no result while a holding can't be read", async () => {

@@ -68,3 +68,16 @@ export function hasIsoMonthEndedEverywhere(month: string, now: Date): boolean {
   );
   return now.getTime() >= endsAt;
 }
+
+// The first zone to start a month is UTC+14.
+const FIRST_ZONE_OFFSET_MS = 14 * 60 * 60 * 1000;
+
+/**
+ * The latest month (`YYYY-MM`) that has begun anywhere at `now`: the month at
+ * UTC+14. No user's local month can be later. Read in UTC, so every reader
+ * agrees.
+ */
+export function latestIsoMonthAnywhere(now: Date): string {
+  const ahead = new Date(now.getTime() + FIRST_ZONE_OFFSET_MS);
+  return `${pad(ahead.getUTCFullYear(), 4)}-${pad(ahead.getUTCMonth() + 1, 2)}`;
+}

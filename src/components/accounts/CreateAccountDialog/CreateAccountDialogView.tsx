@@ -46,6 +46,8 @@ export interface CreateAccountDialogViewProps {
   submitError: string | undefined;
   onSubmit: () => void;
   isSubmitting: boolean;
+  /** An add that may have been saved: only Try again (unchanged) or Cancel. */
+  mustRetry?: boolean;
 }
 
 export function CreateAccountDialogView({
@@ -65,6 +67,7 @@ export function CreateAccountDialogView({
   submitError,
   onSubmit,
   isSubmitting,
+  mustRetry = false,
 }: CreateAccountDialogViewProps) {
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
@@ -88,6 +91,7 @@ export function CreateAccountDialogView({
                   id="create-account-name"
                   type="text"
                   value={name}
+                  disabled={isSubmitting || mustRetry}
                   onChange={(e) => {
                     onNameChange(e.target.value);
                   }}
@@ -116,6 +120,7 @@ export function CreateAccountDialogView({
                 <Select
                   id="create-account-type"
                   value={accountType ?? ""}
+                  disabled={isSubmitting || mustRetry}
                   onChange={(e) => {
                     const tier = TIERS_BY_VALUE.get(e.target.value);
                     if (tier !== undefined) {
@@ -152,10 +157,12 @@ export function CreateAccountDialogView({
               </div>
               <StartingBalanceField
                 amount={startingBalance}
+                disabled={isSubmitting || mustRetry}
                 id="create-account-starting-balance"
                 onAmountChange={onStartingBalanceChange}
               />
               <TargetFloatField
+                disabled={isSubmitting || mustRetry}
                 error={targetFloatError}
                 id="create-account-target-float"
                 onChange={onTargetFloatChange}
@@ -179,7 +186,9 @@ export function CreateAccountDialogView({
                 {CREATE_ACCOUNT_DIALOG_COPY.cancelButton}
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {CREATE_ACCOUNT_DIALOG_COPY.submitButton}
+                {mustRetry
+                  ? CREATE_ACCOUNT_DIALOG_COPY.retryButton
+                  : CREATE_ACCOUNT_DIALOG_COPY.submitButton}
               </Button>
             </div>
           </form>
