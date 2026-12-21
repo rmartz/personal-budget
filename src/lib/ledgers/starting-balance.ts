@@ -119,16 +119,19 @@ export function isStartingBalanceOpen(
 /**
  * A ledger's starting balance parts while they can still change (#849), for
  * Edit ledger: $0 each when it has none yet. Undefined once the month of its
- * day has closed by `now`'s clock; the server also checks its own closed
- * snapshot when they are saved.
+ * day has closed, by `now`'s clock or the server's closed snapshot
+ * (`monthClosed`).
  */
 export function editableStartingPartsOf(
   ledger: Pick<BudgetLedger, "createdOn">,
   transactions: readonly BudgetLedgerTransaction[],
   now: Date,
+  monthClosed = false,
 ): StartingParts | undefined {
   const current = startingBalanceIn(transactions);
-  if (!isStartingBalanceOpen(startingDayOf(ledger, current), now)) {
+  if (
+    !isStartingBalanceOpen(startingDayOf(ledger, current), now, monthClosed)
+  ) {
     return undefined;
   }
   return current !== undefined

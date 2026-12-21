@@ -14,6 +14,7 @@ vi.mock("@/server/data/ledger-update", () => ({
 
 import { PATCH } from "@/app/api/ledgers/[id]/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
+import { StartingBalanceClosedError } from "@/server/data/ledger-starting-balance";
 import { updateLedger } from "@/server/data/ledger-update";
 import { getLedger } from "@/server/data/ledgers";
 
@@ -60,5 +61,16 @@ describe("PATCH /api/ledgers/[id]", () => {
       context("savings"),
     );
     expect(response.status).toBe(400);
+  });
+
+  it("answers 409 when the starting balance's month has closed", async () => {
+    vi.mocked(updateLedger).mockRejectedValueOnce(
+      new StartingBalanceClosedError(),
+    );
+    const response = await PATCH(
+      makeRequest(JSON.stringify({ startingCash: 100, startingInvested: 0 })),
+      context("savings"),
+    );
+    expect(response.status).toBe(409);
   });
 });

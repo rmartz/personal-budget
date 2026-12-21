@@ -33,6 +33,6 @@ export const WithStartingBalance: Story = {
   args: {
     initialName: "Travel",
     initialCashCap: undefined,
-    initialStarting: { cash: 500, invested: 2000 },
+    loadStarting: () => Promise.resolve({ cash: 500, invested: 2000 }),
   },
 };

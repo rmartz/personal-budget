@@ -1,14 +1,17 @@
 import { calendarDayMonth } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  budgetLedgerTransactionToFirebase,
+  firebaseToBudgetLedgerTransaction,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
+import { readCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   isStartingBalanceOpen,
   startingBalanceIn,
   startingBalanceOf,
   startingDayOf,
 } from "@/lib/ledgers/starting-balance";
-import { listTransactions } from "@/server/data/transactions";
 
 /** Refused: the month a ledger's starting balance belongs to has closed. */
 export class StartingBalanceClosedError extends Error {
@@ -34,7 +37,21 @@ export async function startingBalanceUpdates(
   ledger: BudgetLedger,
   parts: { startingCash: number; startingInvested: number },
 ): Promise<Record<string, unknown>> {
-  const transactions = await listTransactions(uid, ledger.id);
+  const stored = await getAdminDatabase()
+    .ref(`users/${uid}/budgetLedgerTransactions/${ledger.id}`)
+    .get();
+  // A skipped record could hold the day's first order key, or be the
+  // starting balance itself, so nothing is written past one.
+  const { hasUnreadable, records: transactions } = readCollection(
+    `budgetLedgerTransactions/${ledger.id}`,
+    stored.val() ?? {},
+    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledger.id, entry),
+  );
+  if (hasUnreadable) {
+    throw new Error(
+      `Ledger ${ledger.id} has a transaction that can't be read, so its starting balance can't be set`,
+    );
+  }
   const current = startingBalanceIn(transactions);
   const day = startingDayOf(ledger, current);
   const closed =

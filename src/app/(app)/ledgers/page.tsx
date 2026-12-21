@@ -11,6 +11,7 @@ import { useDeleteLedger } from "@/hooks/use-delete-ledger";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import type { UpdateLedgerInput } from "@/lib/types";
 import { updateLedger } from "@/services/ledgers";
+import { loadEditableStartingParts } from "@/services/starting-balance";
 
 export default function LedgersPage() {
   const { user, loading: authLoading } = useAuth();
@@ -48,6 +49,7 @@ export default function LedgersPage() {
           setDialogOpen(true);
         }}
         onEditLedger={handleEditLedger}
+        onLoadStarting={(ledger) => loadEditableStartingParts(uid, ledger)}
         onDeleteLedger={deleteLedger}
       />
       <CreateLedgerDialogContainer

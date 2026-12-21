@@ -8,6 +8,7 @@ export {
   calendarDayMonthIndex,
   calendarDayOf,
   calendarDaySchema,
+  earliestTodayCalendarDay,
   formatCalendarDay,
   isCalendarDay,
   isTodaySomewhere,

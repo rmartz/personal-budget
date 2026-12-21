@@ -24,7 +24,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
     {ledgerId}/
       name              string        Required. Display name (e.g. "Car Maintenance")
       cashCap           number|absent Optional. Max liquid balance; excess is marked for investment
-      createdOn         string|absent Optional. The day the ledger was created (`YYYY-MM-DD`, the user's today) (#849); its starting balance can change only during that day's month. Absent on ledgers created before it was recorded, which then go by their starting balance's own day, or, with none, can't get one. Added without a migration
+      createdOn         string|absent Optional. The day the ledger was created (`YYYY-MM-DD`, the user's today; for the default ledger the server creates, the earliest day it is anywhere, `earliestTodayCalendarDay`) (#849); its starting balance can change only during that day's month. Absent on ledgers created before it was recorded, or by the MCP `create_ledger` tool without `startedOn`; those go by their starting balance's own day, or, with none, can't get one. Added without a migration
       priorSettings/    map|absent    Optional. The cash cap in force before each change to it, keyed by the day the change took effect; absent until the cap first changes
         {YYYY-MM-DD}/
           cashCap       number|false  The cap in force until that day; false for no cap (RTDB drops nulls and empty objects)

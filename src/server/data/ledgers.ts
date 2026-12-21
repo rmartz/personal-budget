@@ -1,3 +1,4 @@
+import { earliestTodayCalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -46,9 +47,13 @@ async function createDefaultLedger(uid: string) {
   if (!key) {
     throw new Error("Failed to generate ledger key");
   }
+  // The server can't know the user's today, so the default ledger is dated
+  // the earliest day it is anywhere: its starting balance can then be set
+  // until that month has ended everywhere, never into a later one (#849).
   const ledger = budgetLedgerToFirebase({
     name: DEFAULT_LEDGER_NAME,
     cashCap: undefined,
+    createdOn: earliestTodayCalendarDay(new Date()),
   });
   const [write] = await Promise.allSettled([
     ledgersRef.transaction((current: unknown) =>

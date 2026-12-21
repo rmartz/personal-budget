@@ -47,6 +47,7 @@ import { type BudgetInput, createBudget } from "@/services/budgets";
 import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { updateLedger } from "@/services/ledgers";
 import { createSavingsGoal } from "@/services/savings-goals";
+import { loadEditableStartingParts } from "@/services/starting-balance";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
@@ -194,6 +195,7 @@ export default function LedgerDetailPage() {
         transactionsState={toLoadState(txLoading, txError !== undefined)}
         goalsState={toLoadState(goalsLoading, goalsError !== undefined)}
         onSaveLedger={handleSaveLedger}
+        onLoadStarting={(l) => loadEditableStartingParts(uid, l)}
         onAddExpense={() => {
           setExpenseDialogOpen(true);
         }}

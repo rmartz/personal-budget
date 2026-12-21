@@ -9,6 +9,7 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   assertNotStartingBalance,
+  editableStartingPartsOf,
   isStartingBalanceOpen,
   startingBalanceOf,
   startingDayOf,
@@ -97,6 +98,26 @@ describe("startingDayOf", () => {
 
   it("falls back to its starting balance's day on an older ledger", () => {
     expect(startingDayOf({}, startingBalance)).toBe("2026-12-10");
+  });
+});
+
+describe("editableStartingPartsOf", () => {
+  const now = new Date("2027-01-15T12:00:00.000Z");
+
+  it("is $0 each on a ledger with none during its creation month", () => {
+    expect(
+      editableStartingPartsOf({ createdOn: "2027-01-03" }, [], now),
+    ).toEqual({ cash: 0, invested: 0 });
+  });
+
+  it("is undefined with no creation day and no starting balance", () => {
+    expect(editableStartingPartsOf({}, [], now)).toBeUndefined();
+  });
+
+  it("is undefined once the server has closed the month", () => {
+    expect(
+      editableStartingPartsOf({ createdOn: "2027-01-03" }, [], now, true),
+    ).toBeUndefined();
   });
 });
 
