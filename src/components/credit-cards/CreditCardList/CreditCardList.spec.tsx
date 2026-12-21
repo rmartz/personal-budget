@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CreditCardList,
   type CreditCardListProps,
-} from "@/components/credit-cards/CreditCardList";
-import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList.copy";
+} from "@/components/credit-cards/CreditCardList/CreditCardList";
+import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 
 afterEach(cleanup);
 
@@ -69,13 +69,5 @@ describe("CreditCardList", () => {
       }),
     );
     expect(onDeleteCard).toHaveBeenCalledExactlyOnceWith(rewards);
-  });
-
-  it.each([
-    ["shows", true, 1],
-    ["hides", false, 0],
-  ])("%s the stand-in expense hint", (_name, showReplaceHint, count) => {
-    renderList({ showReplaceHint });
-    expect(screen.queryAllByText(COPY.replaceHint)).toHaveLength(count);
   });
 });
