@@ -328,5 +328,25 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
       );
       expect(unassigned).toBe(100);
     });
+
+    it("gives the goals what it collected after reopening, never more of its opening", () => {
+      // Its cap came down to $20 on 03-11 ($40 to the roof), so closing on
+      // 03-12 gave $20 back. Reopened with its cap back at $60, it collects
+      // $60 of the 03-14 deposit, which its second closing gives the roof.
+      const budget = makeBudget(60, {
+        targetAmount: 60,
+        priorSettings: {
+          "2026-03-11": { priority: 2, targetAmount: 60, monthlyAmount: 60 },
+          "2026-03-13": { priority: 2, targetAmount: 20, monthlyAmount: 60 },
+        },
+        closedAt: "2026-03-15",
+        closedPeriods: [{ closedAt: "2026-03-12", reopenedAt: "2026-03-13" }],
+      });
+      const { unassigned } = computeLedgerGoalFunding(
+        [roof(), budget],
+        [savedEarlier(100), makeDeposit("2026-03-14", 100)],
+      );
+      expect(unassigned).toBe(60);
+    });
   });
 });

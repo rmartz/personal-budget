@@ -127,7 +127,8 @@ export function ledgerOpenings(
     .filter((goal) => goal.openingAmount !== undefined)
     .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
   const opened = new Map<string, number>();
-  const givenBack = new Map<string, number>();
+  // The records that have closed once, settling their opening.
+  const settled = new Set<string>();
   return {
     opened,
     /**
@@ -180,16 +181,16 @@ export function ledgerOpenings(
     /**
      * What `goalId`, closing, gives back to unassigned money of `releaseCents`
      * it lets go, in cents: what it hasn't spent of its opening, its spending
-     * drawn on the opening first. Given back once, even if it closes again.
+     * drawn on the opening first. Only its first closing gives any back: one
+     * after it reopens gives back nothing, so money it collected later
+     * always goes to the goals.
      */
     giveBack: (goalId: string, releaseCents: number) => {
+      if (settled.has(goalId)) return 0;
+      settled.add(goalId);
       const unspent =
-        (opened.get(goalId) ?? 0) -
-        (balances.spent.get(goalId) ?? 0) -
-        (givenBack.get(goalId) ?? 0);
-      const back = Math.max(0, Math.min(releaseCents, unspent));
-      givenBack.set(goalId, (givenBack.get(goalId) ?? 0) + back);
-      return back;
+        (opened.get(goalId) ?? 0) - (balances.spent.get(goalId) ?? 0);
+      return Math.max(0, Math.min(releaseCents, unspent));
     },
   };
 }
