@@ -26,4 +26,5 @@ export const DASHBOARD_VIEW_COPY = {
   sharesFrom: (month: string) => `Holdings as of ${month}`,
   title: "Dashboard",
   unallocatedCash: (amount: string) => `${amount} unallocated`,
+  unreadableHolding: "Some investments couldn't be read",
 } as const;

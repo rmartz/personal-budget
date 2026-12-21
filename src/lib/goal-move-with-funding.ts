@@ -38,14 +38,16 @@ export type GoalMoveWithFundingResult =
  */
 function fundingToMove(data: StoredUserData, move: GoalMove): number {
   const goals = parseCollection(
-    data.budgetLedgerSavingsGoals?.[move.fromLedgerId] ?? {},
+    `budgetLedgerSavingsGoals/${move.fromLedgerId}`,
+    data.budgetLedgerSavingsGoals?.[move.fromLedgerId],
     (id, entry) =>
       firebaseToBudgetLedgerSavingsGoal(id, move.fromLedgerId, entry),
   );
   const goal = goals.find((g) => g.id === move.goalId);
   if (goal === undefined) return 0;
   const transactions = parseCollection(
-    data.budgetLedgerTransactions?.[move.fromLedgerId] ?? {},
+    `budgetLedgerTransactions/${move.fromLedgerId}`,
+    data.budgetLedgerTransactions?.[move.fromLedgerId],
     (id, entry) =>
       firebaseToBudgetLedgerTransaction(id, move.fromLedgerId, entry),
   ).filter((tx) => tx.date <= move.movedAt);
@@ -64,8 +66,10 @@ function storedAtEndOfDay(
   record: NewBudgetLedgerTransaction & { date: CalendarDay },
   now: Date,
 ): FirebaseBudgetLedgerTransaction {
-  const existing = parseCollection(ledger, (id, entry) =>
-    firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+  const existing = parseCollection(
+    `budgetLedgerTransactions/${ledgerId}`,
+    ledger,
+    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
   );
   return budgetLedgerTransactionToFirebase({
     ...record,
@@ -95,15 +99,18 @@ function withEarmarksSettled(
     const ledger = transactions[ledgerId];
     if (ledger === undefined) continue;
     const goals = parseCollection(
-      data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
+      `budgetLedgerSavingsGoals/${ledgerId}`,
+      data.budgetLedgerSavingsGoals?.[ledgerId],
       (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
     );
     const settledId = (date: CalendarDay) => {
       const funded = goalEarmarkedOn(goals, move.goalId, date);
       return funded === move.goalId ? move.tombstoneId : funded;
     };
-    const settled = parseCollection(ledger, (id, entry) =>
-      firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    const settled = parseCollection(
+      `budgetLedgerTransactions/${ledgerId}`,
+      ledger,
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     ).filter(
       (tx) =>
         goalLinkOf(tx)?.kind === "earmark" &&
