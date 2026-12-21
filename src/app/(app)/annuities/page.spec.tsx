@@ -135,6 +135,25 @@ describe("AnnuitiesPage", () => {
     ).toBeNull();
   });
 
+  it("shows a finished annuity only on the finished tab", () => {
+    mocks.annuities.mockReturnValue({
+      annuities: [
+        makeAnnuity(),
+        makeAnnuity({ durationMonths: 12, id: "annuity-2", name: "Car Loan" }),
+      ],
+      isLoading: false,
+    });
+    render(<AnnuitiesPage />);
+    fireEvent.click(
+      screen.getByRole("tab", { name: ANNUITY_LIST_COPY.finishedTab(1) }),
+    );
+    expect(
+      screen.getByRole("button", {
+        name: ANNUITY_CARD_COPY.selectAriaLabel("Car Loan"),
+      }),
+    ).toBeDefined();
+  });
+
   it("creates an annuity from loan terms with its starting value and rate", async () => {
     render(<AnnuitiesPage />);
     fireEvent.click(
