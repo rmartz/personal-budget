@@ -29,15 +29,19 @@ export interface LedgerGoalFunding {
   /**
    * Per day, the part of the day's net deposit that went on to the goals
    * after refilling negative unassigned money, whether or not the goals could
-   * take it all. Deposits earmarked for a goal are left out, so the deposit
-   * rate that projects goal ETAs, which is built from this, ignores them.
+   * take it all. Deposits earmarked for a goal and one-off deposits
+   * (`isOneOffDeposit`) are left out, so the deposit rate that projects goal
+   * ETAs, which is built from this, ignores them. The ordinary deposits
+   * refill negative unassigned money first, so only what they would have
+   * offered on their own counts.
    * A deposit held for overspending counts on the day it is let go, so a
    * day can have more than one entry.
    */
   inflows: GoalInflow[];
   /**
-   * Per day, what budgets collected of the day's deposits, deleted budgets
-   * included: with `inflows`, what the deposits offered goals and budgets
+   * Per day, what budgets collected of the day's ordinary deposits, deleted
+   * budgets included, never of one-off money or an earmark's rest: with
+   * `inflows`, what the deposits offered goals and budgets
    * together, which goal ETAs compare against what budgets will take ahead.
    */
   budgetInflows: GoalInflow[];

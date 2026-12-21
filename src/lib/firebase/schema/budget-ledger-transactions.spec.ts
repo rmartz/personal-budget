@@ -5,6 +5,7 @@ import {
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
   firebaseToBudgetLedgerTransaction,
+  isOneOffDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 function makeEntry(
@@ -262,5 +263,67 @@ describe("budget ledger transaction notes", () => {
       notes: "Booking ref QX4T7B",
     });
     expect(result.notes).toBe("Booking ref QX4T7B");
+  });
+});
+
+describe("budget ledger transaction kind", () => {
+  it("stores the kind of a one-off deposit", () => {
+    const result = budgetLedgerTransactionToFirebase(
+      makeEntry({ kind: "oneOff" }),
+    );
+    expect(result.kind).toBe("oneOff");
+  });
+
+  it("omits the kind from an ordinary deposit", () => {
+    const result = budgetLedgerTransactionToFirebase(makeEntry());
+    expect("kind" in result).toBe(false);
+  });
+
+  it("drops the kind from an expense", () => {
+    const result = budgetLedgerTransactionToFirebase(
+      makeEntry({ type: BudgetLedgerTransactionType.Expense, kind: "oneOff" }),
+    );
+    expect("kind" in result).toBe(false);
+  });
+
+  it("reads the kind of a deposit", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "tx-1",
+      "ledger-1",
+      makeRecord({ kind: "startingBalance" }),
+    );
+    expect(result.kind).toBe("startingBalance");
+  });
+
+  it("drops a stored kind from an expense", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "tx-1",
+      "ledger-1",
+      makeRecord({ type: BudgetLedgerTransactionType.Expense, kind: "oneOff" }),
+    );
+    expect("kind" in result).toBe(false);
+  });
+
+  it("reads a kind it doesn't know as an ordinary deposit", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "tx-1",
+      "ledger-1",
+      makeRecord({ kind: "windfall" }),
+    );
+    expect("kind" in result).toBe(false);
+  });
+});
+
+describe("isOneOffDeposit", () => {
+  it("counts a one-off deposit", () => {
+    expect(isOneOffDeposit({ kind: "oneOff" })).toBe(true);
+  });
+
+  it("counts a starting balance", () => {
+    expect(isOneOffDeposit({ kind: "startingBalance" })).toBe(true);
+  });
+
+  it("leaves out an ordinary deposit", () => {
+    expect(isOneOffDeposit({})).toBe(false);
   });
 });

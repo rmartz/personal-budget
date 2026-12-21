@@ -102,4 +102,14 @@ describe("LedgerTransactionGoalNote", () => {
     );
     expect(screen.getByText(COPY.earmarkLabel)).toBeDefined();
   });
+
+  it("marks a one-off deposit", () => {
+    render(<LedgerTransactionGoalNote isOneOff />);
+    expect(screen.getByText(COPY.oneOffLabel)).toBeDefined();
+  });
+
+  it("adds no one-off note to an ordinary deposit", () => {
+    render(<LedgerTransactionGoalNote />);
+    expect(screen.queryByText(COPY.oneOffLabel)).toBeNull();
+  });
 });
