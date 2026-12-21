@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ledgerEventDays } from "@/lib/goal-ledger-events";
+import { ledgerEventDays, withSpendingNetted } from "@/lib/goal-ledger-events";
 import {
   makeDeposit,
   makeEarmark,
@@ -39,7 +39,9 @@ describe("ledgerEventDays", () => {
       [trip],
       [makeDeposit("2026-01-05", 300, { goalId: "trip", transferId: "t1" })],
     );
-    expect(day?.transfersIn).toEqual([{ goalId: "trip", cents: 30_000 }]);
+    expect(day?.transfersIn).toEqual([
+      { goalId: "trip", cents: 30_000, part: 0 },
+    ]);
   });
 
   it("keeps a transfer in for a goal not in the ledger in the day's net", () => {
@@ -61,6 +63,25 @@ describe("ledgerEventDays", () => {
     });
   });
 
+  it("splits the day's net at a goal created during it", () => {
+    const at = (time: string) => new Date(`2026-01-05T${time}:00.000Z`);
+    const [day] = ledgerEventDays(
+      [
+        makeGoal({
+          id: "deck",
+          createdAt: "2026-01-05",
+          createdAtTime: at("10:00").toISOString(),
+        }),
+      ],
+      [
+        makeDeposit("2026-01-05", 300, { createdAt: at("09:00") }),
+        makeExpense("2026-01-05", 50, { createdAt: at("09:30") }),
+        makeDeposit("2026-01-05", 100, { createdAt: at("11:00") }),
+      ],
+    );
+    expect(day?.netParts).toEqual([25_000, 10_000]);
+  });
+
   it("gives an earmark from a stay the goal left to that stay", () => {
     const left = makeGoal({
       id: "trip-old",
@@ -72,7 +93,9 @@ describe("ledgerEventDays", () => {
       [left, { ...trip, createdAt: "2026-03-01" }],
       [makeEarmark("trip", "2026-01-05", 100)],
     );
-    expect(day?.earmarks).toEqual([{ goalId: "trip-old", cents: 10_000 }]);
+    expect(day?.earmarks).toEqual([
+      { goalId: "trip-old", cents: 10_000, part: 0 },
+    ]);
   });
 
   it("adds a day for a closing with no transactions", () => {
@@ -173,5 +196,56 @@ describe("ledgerEventDays — a moved goal's transfers in", () => {
     expect(
       days.find((day) => day.date === "2026-03-01")?.deletedGoalIds,
     ).toEqual(["trip"]);
+  });
+});
+
+describe("withSpendingNetted", () => {
+  it("takes later spending out of the day's earlier money", () => {
+    expect(withSpendingNetted([100_000, -100_000])).toEqual([0, 0]);
+  });
+
+  it("takes earlier spending out of the day's later money", () => {
+    expect(withSpendingNetted([-3_000, 10_000])).toEqual([0, 7_000]);
+  });
+
+  it("leaves a day that nets below zero negative in its first part", () => {
+    expect(withSpendingNetted([2_000, -5_000])).toEqual([-3_000, 0]);
+  });
+
+  it("carries spending back past an empty part", () => {
+    expect(withSpendingNetted([5_000, 0, -2_000])).toEqual([3_000, 0, 0]);
+  });
+});
+
+describe("ledgerEventDays — a goal moving away", () => {
+  const day = "2026-05-04";
+  const left = makeGoal({
+    id: "bike-old",
+    movedGoalId: "bike",
+    closedAt: day,
+    deletedAt: day,
+  });
+  const transferOut = {
+    ...makeGoalPurchase("bike-old", day, 300),
+    transferId: "bike-old",
+  };
+
+  it("records its transfer out apart from its purchases", () => {
+    const [event] = ledgerEventDays([left], [transferOut]);
+    expect(event).toMatchObject({
+      netCents: 0,
+      purchases: [],
+      transfersOut: [{ goalId: "bike-old", cents: 30_000 }],
+    });
+  });
+
+  it("lists the record it leaves behind as leaving that day", () => {
+    const [event] = ledgerEventDays([left], [transferOut]);
+    expect(event?.leavingGoalIds).toEqual(["bike-old"]);
+  });
+
+  it("doesn't list a record with no transfer out", () => {
+    const [event] = ledgerEventDays([left], []);
+    expect(event?.leavingGoalIds).toEqual([]);
   });
 });

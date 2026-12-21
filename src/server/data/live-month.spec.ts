@@ -22,9 +22,11 @@ function refAt(root: unknown, path: string): unknown {
   };
 }
 
+/** Stores `user` with one ledger, so reading the ledgers creates none. */
 function useUser(user: Record<string, unknown>) {
+  const stored = { budgetLedgers: { everyday: { name: "Everyday" } }, ...user };
   vi.mocked(getAdminDatabase).mockReturnValue({
-    ref: (path: string) => refAt({ users: { "uid-1": user } }, path),
+    ref: (path: string) => refAt({ users: { "uid-1": stored } }, path),
   } as never);
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { recordKeySchema } from "@/lib/firebase/record-key";
 import {
   createdMonthSchema,
   type WithCreatedMonth,
@@ -13,14 +14,23 @@ export const creditCardInputSchema = z.object({
 export type CreditCardInput = z.infer<typeof creditCardInputSchema>;
 
 /**
- * Input contract for adding a credit card: also the user's local month
- * (`createdMonthSchema`), which renaming never changes.
+ * A card to add: also the user's local month (`createdMonthSchema`), which
+ * renaming never changes.
  */
-export const createCreditCardSchema = creditCardInputSchema.extend({
+export type CreateCreditCardInput = WithCreatedMonth<CreditCardInput>;
+
+/**
+ * `POST /api/credit-cards`: a card to add, with the key the dialog made for it
+ * (`newRecordKey`), so a retried create finds it.
+ */
+export const createCreditCardRequestSchema = creditCardInputSchema.extend({
   createdMonth: createdMonthSchema,
+  id: recordKeySchema.optional(),
 });
 
-export type CreateCreditCardInput = WithCreatedMonth<CreditCardInput>;
+export type CreateCreditCardRequest = z.infer<
+  typeof createCreditCardRequestSchema
+>;
 
 // An id is used as an RTDB key, so it must be a legal single path segment.
 export const creditCardIdSchema = z

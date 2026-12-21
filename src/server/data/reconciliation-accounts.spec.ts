@@ -8,8 +8,12 @@ import { getAdminDatabase } from "@/lib/firebase/admin";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
 import { shownInputs } from "@/lib/reconciliation/input-fields";
-import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
+import {
+  createReconciliationAccount,
+  readEnteredBalance,
+} from "@/server/data/reconciliation-accounts";
 
+const get = vi.fn();
 const push = vi.fn();
 const ref = vi.fn();
 const update = vi.fn();
@@ -23,7 +27,7 @@ const NOW = new Date("2026-12-20T18:00:00.000Z");
 
 beforeEach(() => {
   push.mockReturnValue({ key: "acct-new" });
-  ref.mockReturnValue({ child: () => ({ push }), update });
+  ref.mockReturnValue({ child: () => ({ push }), get, update });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
 
@@ -108,5 +112,46 @@ describe("createReconciliationAccount", () => {
       createReconciliationAccount("uid-1", ACCOUNT, undefined, NOW),
     ).rejects.toThrow("Failed to generate reconciliation account key");
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("adds the account at the key it is given", async () => {
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 5, month: "2026-12" },
+      NOW,
+      "client-key",
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/client-key": ACCOUNT,
+      "reconciliations/2026-12/accountBalances/client-key": 5,
+      "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
+    });
+  });
+});
+
+describe("readEnteredBalance", () => {
+  function stored(value: unknown) {
+    get.mockResolvedValue({ val: () => value });
+  }
+
+  it("reads the account's balance for the month", async () => {
+    stored(1250.5);
+    await readEnteredBalance("uid-1", "2026-12", "acct-a");
+    expect(ref).toHaveBeenCalledExactlyOnceWith(
+      "users/uid-1/reconciliations/2026-12/accountBalances/acct-a",
+    );
+  });
+
+  it("returns the entered balance", async () => {
+    stored(1250.5);
+    expect(await readEnteredBalance("uid-1", "2026-12", "acct-a")).toBe(1250.5);
+  });
+
+  it("returns nothing when no balance is entered", async () => {
+    stored(null);
+    expect(
+      await readEnteredBalance("uid-1", "2026-12", "acct-a"),
+    ).toBeUndefined();
   });
 });

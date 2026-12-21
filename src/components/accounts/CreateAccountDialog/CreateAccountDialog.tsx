@@ -21,12 +21,18 @@ export interface CreateAccountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (input: CreateAccountInput) => Promise<unknown>;
+  /**
+   * An attempt may have been saved (`useIdempotentCreate`): the fields are
+   * locked and it can only be sent again unchanged, or cancelled.
+   */
+  mustRetry?: boolean;
 }
 
 export function CreateAccountDialog({
   open,
   onOpenChange,
   onSubmit,
+  mustRetry = false,
 }: CreateAccountDialogProps) {
   const [name, setName] = useState("");
   const [accountType, setAccountType] = useState<
@@ -130,9 +136,12 @@ export function CreateAccountDialog({
       nameError={nameError}
       accountTypeError={accountTypeError}
       targetFloatError={targetFloatError}
-      submitError={submitError}
+      submitError={
+        mustRetry ? CREATE_ACCOUNT_DIALOG_COPY.unclearError : submitError
+      }
       onSubmit={() => void handleSubmit()}
       isSubmitting={isSubmitting}
+      mustRetry={mustRetry}
     />
   );
 }

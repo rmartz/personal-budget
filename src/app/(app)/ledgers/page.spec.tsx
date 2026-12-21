@@ -46,7 +46,9 @@ function renderPage() {
 
 describe("LedgersPage", () => {
   it("opens the new ledger's page after creating it", async () => {
-    service.getLedgers.mockResolvedValue([]);
+    service.getLedgers.mockResolvedValue([
+      { id: "ledger-1", name: "Rent", cashBalance: 0, investmentBalance: 0 },
+    ]);
     service.createLedger.mockResolvedValue({
       id: "ledger-9",
       name: "Vacation",
@@ -55,11 +57,7 @@ describe("LedgersPage", () => {
     });
     renderPage();
 
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: LEDGERS_PAGE_COPY.emptyStateCreateButton,
-      }),
-    );
+    fireEvent.click(await screen.findByText(LEDGERS_PAGE_COPY.addLedgerButton));
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
       { target: { value: "Vacation" } },
@@ -71,10 +69,11 @@ describe("LedgersPage", () => {
     });
   });
 
-  it("shows an error, not the empty state, when the ledgers fail to load", async () => {
+  it("shows an error when the ledgers fail to load", async () => {
     service.getLedgers.mockRejectedValue(new Error("500"));
     renderPage();
-    await screen.findByText(LEDGERS_PAGE_COPY.loadError);
-    expect(screen.queryByText(LEDGERS_PAGE_COPY.emptyStateMessage)).toBeNull();
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      LEDGERS_PAGE_COPY.loadError,
+    );
   });
 });

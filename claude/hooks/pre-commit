@@ -9,5 +9,6 @@
 #
 # Bypass: git commit --no-verify
 set -e
+node scripts/check-next-agent-blocks.mjs --staged
 pnpm exec lint-staged
 pnpm run env:validate
