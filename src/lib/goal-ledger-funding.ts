@@ -60,8 +60,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    is built from, counts only what the ordinary deposits offered on their
  *    own. They refill unassigned money below zero and are held first, a
  *    negative earmark rest takes away from them, and one-off money and the
- *    rest of an earmark flow first. Held one-off money that flows later is
- *    left out too. The date matters: a one-off deposit dated before an
+ *    rest of an earmark flow first. Held money from either that flows later
+ *    is left out too. The date matters: a one-off deposit dated before an
  *    ordinary one refills overspending first, as any earlier deposit does,
  *    while one on the same day refills after the ordinary deposits, the
  *    same as an earmark.
@@ -122,7 +122,6 @@ export function computeLedgerGoalFunding(
     unassigned -= debt;
     // Money held for the debt settles it, before free money does.
     held = Math.max(0, held - debt);
-    heldExcluded = Math.min(heldExcluded, held);
     clampHeld();
     funded.set(goalId, spent.get(goalId) ?? 0);
   };
