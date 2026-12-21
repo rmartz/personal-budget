@@ -18,7 +18,7 @@ export type LedgerNavTarget =
 
 const LEDGERS_HREF = "/ledgers";
 
-export function ledgerNavLink(target: LedgerNavTarget): NavLink {
+function ledgerNavLink(target: LedgerNavTarget): NavLink {
   switch (target.kind) {
     case "list":
       return { href: LEDGERS_HREF, label: APP_SHELL_COPY.linkLedgers };

@@ -27,7 +27,11 @@ describe("AppShellNavView — desktop top nav", () => {
   });
 
   it("renders a Ledgers link pointing to /ledgers", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView pathname="/reconcile" ledgerTarget={{ kind: "list" }}>
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkLedgers })
       .find((el) => el.getAttribute("href") === "/ledgers");
@@ -77,7 +81,11 @@ describe("AppShellNavView — desktop top nav", () => {
 
 describe("AppShellNavView — active-route styling", () => {
   it("marks the Ledgers desktop link as active when pathname is /ledgers", () => {
-    render(<AppShellNavView pathname="/ledgers">content</AppShellNavView>);
+    render(
+      <AppShellNavView pathname="/ledgers" ledgerTarget={{ kind: "list" }}>
+        content
+      </AppShellNavView>,
+    );
     const ledgersLinks = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkLedgers })
       .filter((el) => el.getAttribute("href") === "/ledgers");
@@ -89,7 +97,12 @@ describe("AppShellNavView — active-route styling", () => {
 
   it("marks the Ledgers desktop link as active for nested paths like /ledgers/abc123", () => {
     render(
-      <AppShellNavView pathname="/ledgers/abc123">content</AppShellNavView>,
+      <AppShellNavView
+        pathname="/ledgers/abc123"
+        ledgerTarget={{ kind: "list" }}
+      >
+        content
+      </AppShellNavView>,
     );
     const ledgersLinks = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkLedgers })

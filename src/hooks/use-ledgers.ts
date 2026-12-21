@@ -24,8 +24,16 @@ export function invalidateLedgers(
   return queryClient.invalidateQueries({ queryKey: ledgersQueryKey(uid) });
 }
 
-export function useLedgers(uid: string) {
+/** How eagerly one caller keeps the shared list fresh; defaults otherwise. */
+export interface LedgersObserverOptions {
+  refetchOnWindowFocus?: boolean;
+  retry?: number;
+  staleTime?: number;
+}
+
+export function useLedgers(uid: string, options: LedgersObserverOptions = {}) {
   const { data, isPending, error } = useQuery({
+    ...options,
     queryKey: ledgersQueryKey(uid),
     queryFn: () => getLedgers(),
     enabled: uid.length > 0,

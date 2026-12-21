@@ -51,13 +51,13 @@ export function AppShellNavView({
             {primaryLinks(ledgerTarget).map((link) => {
               const active = isActiveLink(pathname, link);
               return (
-                <li key={link.href}>
+                <li
+                  key={link.href}
+                  aria-hidden={link.pending ? "true" : undefined}
+                >
                   {link.pending ? (
-                    // Keeps the item's width, so nothing shifts when it loads.
-                    <span
-                      aria-hidden="true"
-                      className={cn(linkClass, "invisible")}
-                    >
+                    // Holds the item's place while its label isn't known yet.
+                    <span className={cn(linkClass, "invisible")}>
                       {link.label}
                     </span>
                   ) : (
@@ -133,7 +133,15 @@ export function AppShellNav({ children }: AppShellNavProps) {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   useCloseEndedMonthsOnLoad(uid);
-  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
+  // The list reads every transaction for its balances, and the nav needs only
+  // the count: it never refetches on its own account. Pages that show the list
+  // keep it fresh, and every ledger create or delete invalidates it. One retry
+  // keeps a failed load from leaving the item blank for long.
+  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid, {
+    refetchOnWindowFocus: false,
+    retry: 1,
+    staleTime: Infinity,
+  });
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;

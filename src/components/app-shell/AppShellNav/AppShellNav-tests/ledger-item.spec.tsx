@@ -86,6 +86,14 @@ describe("AppShellNavView — the ledgers item while ledgers load", () => {
     ]).toEqual([]);
   });
 
+  it("hides its placeholder from screen readers", () => {
+    renderNav("/reconcile", { kind: "loading" });
+    const desktopItems = screen.getAllByRole("listitem");
+    expect(desktopItems.map((li) => li.textContent)).not.toContain(
+      APP_SHELL_COPY.linkTransactions,
+    );
+  });
+
   it("keeps the other links", () => {
     renderNav("/reconcile", { kind: "loading" });
     expect(hrefsOf(APP_SHELL_COPY.linkGoals)).toEqual(["/goals", "/goals"]);
