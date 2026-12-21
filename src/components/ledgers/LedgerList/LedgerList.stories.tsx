@@ -17,13 +17,6 @@ const meta: Meta<typeof LedgerList> = {
 export default meta;
 type Story = StoryObj<typeof LedgerList>;
 
-export const Empty: Story = {
-  args: {
-    ledgers: [],
-    isLoading: false,
-  },
-};
-
 export const Loading: Story = {
   args: {
     ledgers: [],
