@@ -76,7 +76,7 @@ describe("GoalsListView — selected tab", () => {
     expect(screen.queryByText("Concert")).toBeNull();
   });
 
-  it("shows Completed Goals when the URL names it", () => {
+  it("shows Completed Goals when given that tab", () => {
     renderGoals({ tab: "completed" });
     expect(screen.getByText("Concert")).toBeDefined();
   });
