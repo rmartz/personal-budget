@@ -91,12 +91,14 @@ describe("createInvestmentAccount", () => {
     vi.mocked(set).mockResolvedValue(undefined);
 
     const result = await createInvestmentAccount("uid-1", {
+      createdMonth: "2026-12",
       name: "Roth IRA",
       targetPercent: 25,
     });
 
     expect(push).toHaveBeenCalledWith(mockRef);
     expect(set).toHaveBeenCalledWith(newRef, {
+      createdMonth: "2026-12",
       name: "Roth IRA",
       targetPercent: 25,
     });
@@ -108,6 +110,7 @@ describe("createInvestmentAccount", () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
     await expect(
       createInvestmentAccount("uid-1", {
+        createdMonth: "2026-12",
         name: "401k",
         targetPercent: 15,
       }),

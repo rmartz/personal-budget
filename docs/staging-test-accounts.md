@@ -61,6 +61,12 @@ Good to know:
   Adding a holding reaches the partial state, since no month has its balance
   yet. The targets-only state needs a user with no holding balances in any
   month.
+- **Balance states on `/accounts`:** with the sample data, Pursue Checking shows
+  this month's balance (Fresh) and Alley Savings last month's (Recent, with a
+  tooltip). No account has a balance two or more months old (Stale): a closed
+  month can't be edited in the app, so write one for a new account with the
+  Admin SDK under `users/local-test:<name>/reconciliations/<YYYY-MM>/accountBalances`.
+  Any reset removes it.
 - **Past months are fixed history.** The month before last is already closed:
   `/reconcile` shows it read-only, "Closed" with its date, with Electric (since
   renamed "Electric Bill") marked "est." and Rent at its old $1,750. Last month

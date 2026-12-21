@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { formatIsoTimestamp } from "@/lib/dates";
 import {
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
@@ -27,11 +28,14 @@ import type {
   StoredUserData,
 } from "@/lib/user-data";
 
-export interface GoalMoveWithFunding extends GoalMove {
+export interface GoalMoveWithFunding extends Omit<GoalMove, "movedAtTime"> {
   /** Pre-generated keys for the transfer out and in. */
   transferOutId: string;
   transferInId: string;
-  /** When the transfer is recorded (its `createdAt`). */
+  /**
+   * When the transfer is recorded (its `createdAt`), and when the goal
+   * arrives (its `createdAtTime`).
+   */
   now: Date;
 }
 
@@ -170,13 +174,15 @@ export function moveGoalWithFunding(
   data: StoredUserData,
   move: GoalMoveWithFunding,
 ): GoalMoveWithFundingResult {
-  const moved = moveGoal(data.budgetLedgerSavingsGoals ?? {}, move);
+  // The goal arrives when its transfer in is recorded (#1039).
+  const goalMove = { ...move, movedAtTime: formatIsoTimestamp(move.now) };
+  const moved = moveGoal(data.budgetLedgerSavingsGoals ?? {}, goalMove);
   if (!moved.ok) return moved;
-  const amount = fundingToMove(data, move);
+  const amount = fundingToMove(data, goalMove);
   if (amount === undefined) {
     return { ok: false, reason: "unreadable-ledger" };
   }
-  const transactions = withEarmarksSettled(data, move);
+  const transactions = withEarmarksSettled(data, goalMove);
   if (amount <= 0) {
     return {
       ok: true,

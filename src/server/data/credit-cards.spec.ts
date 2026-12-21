@@ -20,9 +20,9 @@ const child = vi.fn();
 const ref = vi.fn();
 
 beforeEach(() => {
-  child.mockReturnValue({ get, push, update });
+  child.mockReturnValue({ child, get, push, set, update });
   ref.mockReturnValue({ child, update });
-  push.mockReturnValue({ key: "new-card", set });
+  push.mockReturnValue({ key: "new-card" });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
 
@@ -65,6 +65,16 @@ describe("createCreditCard", () => {
       id: "new-card",
       name: "Rewards Card",
     });
+  });
+
+  it("adds the card at the key it is given", async () => {
+    await createCreditCard("uid-1", { name: "Rewards Card" }, "client-key");
+    expect(child).toHaveBeenLastCalledWith("client-key");
+  });
+
+  it("makes no push key when given one", async () => {
+    await createCreditCard("uid-1", { name: "Rewards Card" }, "client-key");
+    expect(push).not.toHaveBeenCalled();
   });
 });
 
