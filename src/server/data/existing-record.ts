@@ -1,14 +1,14 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
 
+/** The collections whose creates take a client-made key. */
+export type KeyedCollection =
+  "budgetLedgers" | "creditCards" | "reconciliationAccounts";
+
 /**
  * What is stored at a create's client-made key: nothing, or the stored value
  * a first attempt already wrote there, for the caller to read with its
  * converter in `readOrReport`.
  */
-/** The collections whose creates take a client-made key. */
-export type KeyedCollection =
-  "budgetLedgers" | "creditCards" | "reconciliationAccounts";
-
 export type ExistingRecord =
   { found: false } | { data: unknown; found: true; key: string };
 

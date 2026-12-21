@@ -258,31 +258,28 @@ describe("CreateLedgerDialog", () => {
     });
   });
 
-  describe("after a create that may have been saved", () => {
-    async function failUnclearly() {
-      const mockSubmit = vi
-        .fn()
-        .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-        .mockResolvedValue(undefined);
+  describe("when a create may have been saved", () => {
+    function renderMustRetry() {
       render(
         <CreateLedgerDialog
           open={true}
-          onSubmit={mockSubmit}
+          onSubmit={onSubmit}
           onClose={onClose}
           isSubmitting={false}
+          mustRetry
         />,
       );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
-        { target: { value: "Groceries" } },
-      );
-      fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
-      await screen.findByText(CREATE_LEDGER_DIALOG_COPY.unclearError);
-      return mockSubmit;
     }
 
-    it("locks the name", async () => {
-      await failUnclearly();
+    it("says it couldn't confirm the ledger was created", () => {
+      renderMustRetry();
+      expect(
+        screen.getByText(CREATE_LEDGER_DIALOG_COPY.unclearError),
+      ).toBeDefined();
+    });
+
+    it("locks the name", () => {
+      renderMustRetry();
       expect(
         screen.getByLabelText<HTMLInputElement>(
           CREATE_LEDGER_DIALOG_COPY.nameLabel,
@@ -290,16 +287,13 @@ describe("CreateLedgerDialog", () => {
       ).toBe(true);
     });
 
-    it("sends the same ledger again on Try again", async () => {
-      const mockSubmit = await failUnclearly();
-      fireEvent.click(
+    it("offers Try again", () => {
+      renderMustRetry();
+      expect(
         screen.getByRole("button", {
           name: CREATE_LEDGER_DIALOG_COPY.retryButton,
         }),
-      );
-      await waitFor(() => {
-        expect(mockSubmit).toHaveBeenLastCalledWith({ name: "Groceries" });
-      });
+      ).toBeDefined();
     });
   });
 });

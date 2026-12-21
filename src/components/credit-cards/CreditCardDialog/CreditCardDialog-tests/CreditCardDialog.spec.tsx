@@ -114,37 +114,24 @@ describe("CreditCardDialog", () => {
     );
   });
 
-  describe("after an add that may have been saved", () => {
-    async function failUnclearly() {
-      const { onSubmit } = renderDialog();
-      onSubmit.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-      enterName("Rewards Card");
-      submit();
-      await screen.findByText(COPY.unclearAddError);
-      return onSubmit;
-    }
+  describe("when an add may have been saved", () => {
+    it("says it couldn't confirm the card was added", () => {
+      renderDialog({ mustRetry: true });
+      expect(screen.getByText(COPY.unclearAddError)).toBeDefined();
+    });
 
-    it("locks the name", async () => {
-      await failUnclearly();
+    it("locks the name", () => {
+      renderDialog({ mustRetry: true });
       expect(
         screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
       ).toBe(true);
     });
 
-    it("sends the same card again on Try again", async () => {
-      const onSubmit = await failUnclearly();
-      fireEvent.click(screen.getByRole("button", { name: COPY.retryButton }));
-      await waitFor(() => {
-        expect(onSubmit).toHaveBeenLastCalledWith({ name: "Rewards Card" });
-      });
-    });
-
-    it("unlocks the name once closed", async () => {
-      await failUnclearly();
-      fireEvent.click(screen.getByRole("button", { name: COPY.cancelButton }));
+    it("offers Try again", () => {
+      renderDialog({ mustRetry: true });
       expect(
-        screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
-      ).toBe(false);
+        screen.getByRole("button", { name: COPY.retryButton }),
+      ).toBeDefined();
     });
   });
 
@@ -152,18 +139,6 @@ describe("CreditCardDialog", () => {
     const { onSubmit } = renderDialog();
     onSubmit.mockRejectedValueOnce(new RequestRefusedError(400, "refused"));
     enterName("Rewards Card");
-    submit();
-    await screen.findByText(COPY.submitError);
-    expect(
-      screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
-    ).toBe(false);
-  });
-
-  it("keeps the name editable after an edit fails", async () => {
-    const { onSubmit } = renderDialog({
-      card: { id: "rewards", name: "Rewards" },
-    });
-    onSubmit.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     submit();
     await screen.findByText(COPY.submitError);
     expect(

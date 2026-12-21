@@ -19,17 +19,10 @@ vi.mock("@/hooks/use-auth", () => ({
 }));
 
 const mockMutateAsync = vi.fn();
-const mutationState = vi.hoisted(() => ({
-  error: undefined,
-  isError: false,
-}));
-
 vi.mock("@/hooks/use-create-ledger", () => ({
   useCreateLedger: () => ({
-    ...mutationState,
     isPending: false,
     mutateAsync: mockMutateAsync,
-    reset: vi.fn(),
   }),
 }));
 
@@ -44,9 +37,7 @@ function render(ui: ReactElement) {
 
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
-  mutationState.error = undefined;
-  mutationState.isError = false;
+  vi.resetAllMocks();
 });
 
 describe("CreateLedgerDialogContainer", () => {
@@ -177,7 +168,7 @@ describe("CreateLedgerDialogContainer", () => {
     }
 
     it("is sent again with a retry after a failure", async () => {
-      mockMutateAsync.mockRejectedValueOnce(new Error("Network error"));
+      mockMutateAsync.mockRejectedValueOnce(new TypeError("Failed to fetch"));
       mockMutateAsync.mockResolvedValueOnce({ id: "ledger-9" });
       render(
         <CreateLedgerDialogContainer
@@ -223,9 +214,8 @@ describe("CreateLedgerDialogContainer", () => {
   });
 
   describe("closed after a failed create", () => {
-    function closeAfter(error: unknown) {
-      mutationState.error = error;
-      mutationState.isError = true;
+    async function closeAfter(error: unknown) {
+      mockMutateAsync.mockRejectedValueOnce(error);
       render(
         <CreateLedgerDialogContainer
           open={true}
@@ -234,6 +224,12 @@ describe("CreateLedgerDialogContainer", () => {
         />,
       );
       const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+      fireEvent.change(
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+        { target: { value: "Budget" } },
+      );
+      fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
+      await screen.findByRole("alert");
       fireEvent.click(
         screen.getByRole("button", {
           name: CREATE_LEDGER_DIALOG_COPY.cancelButton,
@@ -242,15 +238,17 @@ describe("CreateLedgerDialogContainer", () => {
       return invalidate;
     }
 
-    it("refreshes the ledgers when the create may have been saved", () => {
-      const invalidate = closeAfter(new TypeError("Failed to fetch"));
+    it("refreshes the ledgers when the create may have been saved", async () => {
+      const invalidate = await closeAfter(new TypeError("Failed to fetch"));
       expect(invalidate).toHaveBeenCalledWith({
         queryKey: ledgersQueryKey("test-uid"),
       });
     });
 
-    it("leaves the ledgers alone after a refused create", () => {
-      const invalidate = closeAfter(new RequestRefusedError(400, "refused"));
+    it("leaves the ledgers alone after a refused create", async () => {
+      const invalidate = await closeAfter(
+        new RequestRefusedError(400, "refused"),
+      );
       expect(invalidate).not.toHaveBeenCalled();
     });
   });

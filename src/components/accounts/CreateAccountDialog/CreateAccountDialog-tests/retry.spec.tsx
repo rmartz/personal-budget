@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
@@ -48,53 +42,37 @@ function isDisabled(label: string): boolean {
     .disabled;
 }
 
-describe("CreateAccountDialog after an add that may have been saved", () => {
-  function failUnclearly() {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-      .mockResolvedValue(undefined);
-    const onOpenChange = renderAndSubmit(onSubmit);
-    return { onOpenChange, onSubmit };
+describe("CreateAccountDialog when an add may have been saved", () => {
+  function renderMustRetry() {
+    render(
+      <CreateAccountDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+        mustRetry
+      />,
+    );
   }
 
-  it("says it couldn't tell whether the account was added", async () => {
-    failUnclearly();
+  it("says it couldn't confirm the account was added", () => {
+    renderMustRetry();
     expect(
-      await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError),
+      screen.getByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError),
     ).toBeDefined();
   });
 
-  it.each(FIELD_LABELS)("locks the %s field", async (label) => {
-    failUnclearly();
-    await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError);
+  it.each(FIELD_LABELS)("locks the %s field", (label) => {
+    renderMustRetry();
     expect(isDisabled(label)).toBe(true);
   });
 
-  it("sends the same account again on Try again", async () => {
-    const { onSubmit } = failUnclearly();
-    await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError);
-    fireEvent.click(
+  it("offers Try again", () => {
+    renderMustRetry();
+    expect(
       screen.getByRole("button", {
         name: CREATE_ACCOUNT_DIALOG_COPY.retryButton,
       }),
-    );
-    await waitFor(() => {
-      expect(onSubmit.mock.calls[1]).toEqual(onSubmit.mock.calls[0]);
-    });
-  });
-
-  it("closes once Try again succeeds", async () => {
-    const { onOpenChange } = failUnclearly();
-    await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError);
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: CREATE_ACCOUNT_DIALOG_COPY.retryButton,
-      }),
-    );
-    await waitFor(() => {
-      expect(onOpenChange).toHaveBeenCalledWith(false);
-    });
+    ).toBeDefined();
   });
 });
 

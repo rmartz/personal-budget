@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isUnclearFailure } from "@/lib/http/request-refused-error";
 import type { CreateLedgerInput } from "@/lib/types";
 
 export interface CreateLedgerDialogProps {
@@ -21,6 +20,11 @@ export interface CreateLedgerDialogProps {
   onSubmit: (data: CreateLedgerInput) => Promise<void>;
   onClose: () => void;
   isSubmitting: boolean;
+  /**
+   * An attempt may have been saved (`useIdempotentCreate`): the fields are
+   * locked and it can only be sent again unchanged, or cancelled.
+   */
+  mustRetry?: boolean;
 }
 
 export function CreateLedgerDialog({
@@ -28,13 +32,15 @@ export function CreateLedgerDialog({
   onSubmit,
   onClose,
   isSubmitting,
+  mustRetry = false,
 }: CreateLedgerDialogProps) {
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
-  // A create that may have been saved can only be sent again unchanged, under
-  // the same key, so the retry can't add a second ledger (#985).
-  const [mustRetry, setMustRetry] = useState(false);
+
+  const shownError = mustRetry
+    ? CREATE_LEDGER_DIALOG_COPY.unclearError
+    : submitError;
 
   const baseId = useId();
   const nameInputId = `${baseId}-name`;
@@ -49,7 +55,6 @@ export function CreateLedgerDialog({
     setName("");
     setNameError(undefined);
     setSubmitError(undefined);
-    setMustRetry(false);
     onClose();
   };
 
@@ -67,14 +72,8 @@ export function CreateLedgerDialog({
     try {
       await onSubmit({ name: trimmedName });
       handleClose();
-    } catch (error) {
-      const unclear = isUnclearFailure(error);
-      setMustRetry(unclear);
-      setSubmitError(
-        unclear
-          ? CREATE_LEDGER_DIALOG_COPY.unclearError
-          : CREATE_LEDGER_DIALOG_COPY.submitError,
-      );
+    } catch {
+      setSubmitError(CREATE_LEDGER_DIALOG_COPY.submitError);
     }
   };
 
@@ -121,9 +120,9 @@ export function CreateLedgerDialog({
                 </p>
               )}
             </div>
-            {submitError !== undefined && (
+            {shownError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
-                {submitError}
+                {shownError}
               </p>
             )}
           </div>

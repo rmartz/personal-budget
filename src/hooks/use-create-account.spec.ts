@@ -10,7 +10,6 @@ vi.mock("@/services/reconciliation-accounts", () => ({
 
 import { useCreateAccount } from "@/hooks/use-create-account";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { RequestRefusedError } from "@/lib/http/request-refused-error";
 import { createReconciliationAccount } from "@/services/reconciliation-accounts";
 
 const input = {
@@ -78,38 +77,6 @@ describe("useCreateAccount", () => {
     expect(second).toEqual(first);
   });
 
-  it("sends the new details after a refused attempt", async () => {
-    vi.mocked(createReconciliationAccount).mockRejectedValueOnce(
-      new RequestRefusedError(400, "refused"),
-    );
-    const { result } = renderCreate();
-    await attempt(result);
-    await attempt(result, { ...input, name: "Spending" });
-    expect(sentBodies()[1]).toMatchObject({ name: "Spending" });
-  });
-
-  it("keeps the key after a refused attempt", async () => {
-    vi.mocked(createReconciliationAccount).mockRejectedValueOnce(
-      new RequestRefusedError(400, "refused"),
-    );
-    const { result } = renderCreate();
-    await attempt(result);
-    await attempt(result);
-    const [first, second] = sentBodies() as { id: string }[];
-    expect(second?.id).toBe(first?.id);
-  });
-
-  it("gives the next account a new key once closed", async () => {
-    const { result } = renderCreate();
-    await attempt(result);
-    act(() => {
-      result.current.close();
-    });
-    await attempt(result);
-    const [first, second] = sentBodies() as { id: string }[];
-    expect(second?.id).not.toBe(first?.id);
-  });
-
   it("refreshes the accounts when closed after an attempt that may have been saved", async () => {
     vi.mocked(createReconciliationAccount).mockRejectedValueOnce(
       new TypeError("Failed to fetch"),
@@ -122,13 +89,5 @@ describe("useCreateAccount", () => {
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: ["reconciliationAccounts", "uid-1"],
     });
-  });
-
-  it("doesn't refresh when closed without an attempt", () => {
-    const { invalidate, result } = renderCreate();
-    act(() => {
-      result.current.close();
-    });
-    expect(invalidate).not.toHaveBeenCalled();
   });
 });

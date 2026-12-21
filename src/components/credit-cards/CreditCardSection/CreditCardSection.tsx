@@ -13,10 +13,9 @@ import {
   useDeleteCreditCard,
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
+import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
-import { useRecordKey } from "@/hooks/use-record-key";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import { isUnclearFailure } from "@/lib/http/request-refused-error";
 
 export interface CreditCardSectionProps {
   uid: string;
@@ -30,8 +29,13 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
   const saveCard = useSaveCreditCard(uid);
   const deleteCard = useDeleteCreditCard(uid);
   const [isAdding, setIsAdding] = useState(false);
-  // Every attempt to add a card sends the same key, so a retry can't add two.
-  const newCardKey = useRecordKey();
+  const addCard = useIdempotentCreate({
+    refresh: () =>
+      void queryClient.invalidateQueries({
+        queryKey: creditCardsQueryKey(uid),
+      }),
+    send: saveCard.mutateAsync,
+  });
   const [editing, setEditing] = useState<CreditCard>();
   const [deleting, setDeleting] = useState<CreditCard>();
 
@@ -59,24 +63,13 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         )}
       />
       <CreditCardDialog
+        mustRetry={addCard.mustRetry}
         open={isAdding}
         onOpenChange={(open) => {
           setIsAdding(open);
-          if (open) return;
-          // Closed after an add that may have been saved, the list shows
-          // whether it was.
-          if (saveCard.isError && isUnclearFailure(saveCard.error)) {
-            void queryClient.invalidateQueries({
-              queryKey: creditCardsQueryKey(uid),
-            });
-          }
-          saveCard.reset();
-          // It closes after an add too, so the next card gets a new key.
-          newCardKey.renew();
+          if (!open) addCard.close();
         }}
-        onSubmit={(input) =>
-          saveCard.mutateAsync({ input, key: newCardKey.key })
-        }
+        onSubmit={(input) => addCard.create((key) => ({ input, key }))}
       />
       <CreditCardDialog
         key={editing?.id ?? "none"}

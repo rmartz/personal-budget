@@ -58,6 +58,9 @@ export async function readEnteredBalance(
   const snapshot = await getAdminDatabase()
     .ref(`users/${uid}/reconciliations/${month}/accountBalances/${accountId}`)
     .get();
+  // Only compared with a retried create's balance. An unreadable one can't
+  // match, so the retry is refused (409 "changed") and nothing is written;
+  // the month's own reads report it.
   const parsed = z.number().safeParse(snapshot.val());
   return parsed.success ? parsed.data : undefined;
 }

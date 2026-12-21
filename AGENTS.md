@@ -163,7 +163,7 @@ When you add a rule or check:
 - **Read stored records only through the helpers that report a bad one** (`local/no-unreported-read`): a collection with `parseCollection` (or `readCollection`, when the result must not be acted on if a record was skipped, or `storedCollection`, `@/lib/firebase/schema/parse-collection`), a single record with its `firebaseTo*()` converter in `readOrReport` (`@/lib/firebase/read-or-report`). Never cast a stored value or catch a converter's error yourself: the record would crash the page or vanish. The rule can't follow a stored value through a variable, so check an entry from `storedCollection` with a schema, not a cast (a write that only looks for a link to another record may `safeParse` just that field).
 - **Format and parse dates only through `@/lib/dates`** (`local/no-ad-hoc-date-format`): `CalendarDay` for `YYYY-MM-DD` days (still defined in `@/lib/calendar-day` until #804 moves it), plus the named formatters, `YYYY-MM` months and ISO timestamps. When you need a new format, add a named function there that says whether it reads the local or the UTC calendar. The rule follows date parts into a string or rendered JSX text, directly or through one variable assigned once, not through a helper or an array `.join()`, so don't route around it that way. Tests, stories and fixtures are exempt.
 - **No IIFEs** (ESLint-enforced). Extract the logic into a named helper function, or compute the value with a plain expression.
-- **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. Dynamic `await import("…")` for services that require conditional loading (e.g., Sentry instrumentation) remains acceptable — only the inline type form is blocked.
+- **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. The inline type form is blocked everywhere. Dynamic `await import("…")` remains acceptable for services that require conditional loading (e.g., Sentry instrumentation), except in `.spec.tsx` files, where it is blocked (see [Component Tests](#component-tests)).
 - **No unnecessary helpers.** Do not extract logic into a helper function unless it separates significant logic or belongs in a different module. Three similar lines is better than a premature abstraction.
 - **Alphabetical ordering** applies wherever sequence has no semantic value, to minimize merge conflicts:
   - **Import statements** — enforced automatically by ESLint (`simple-import-sort`). Run `pnpm lint --fix` to auto-correct.
@@ -259,6 +259,7 @@ When you add a rule or check:
 - When adding or modifying a UI component, add or update its test to verify rendering behavior and key prop-driven states.
 - Use `@testing-library/react` with `vitest`. Always call `afterEach(cleanup)` (`local/require-rtl-cleanup`).
 - Do not use `.toBeInTheDocument()` (ESLint-enforced) — use `.toBeDefined()` or check `.textContent` instead.
+- Import the component under test at the top of the file. A dynamic `import()` in any `.spec.tsx` file (or a `.tsx` file in a `*-tests/` folder) is ESLint-blocked: loading inside a test counts against that test's timeout, so it fails on a busy machine.
 - Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings.
 - Test presentational view components directly; avoid mocking hooks in tests where possible.
 
@@ -319,21 +320,3 @@ Once real user data is stored in production:
 - **Three deploy tiers.** Production is `main`'s code with Production config (Vercel Git integration, `budget.reedmartz.com`). Staging is `main`'s code with Preview (staging Firebase) config: the `Staging Deploy` workflow (`.github/workflows/staging-deploy.yml`) calls `rmartz/vercel-preview-ci`'s `vercel-staging.yml` on every push to `main`, deploys a preview (never `--prod`) and aliases it to `staging.budget.reedmartz.com`. Preview is a PR's code with Preview config (above), served at its own `pr-<N>.preview.budget.reedmartz.com` host so it never competes with the staging host. Staging and previews share the Vercel Preview environment and its config (`deployment/staging.yml`). The one exception is values scoped in Vercel to the `staging` placeholder branch, such as `NEXT_PUBLIC_APP_ENV=staging`, which the staging deploy pulls via `env-branch: staging`. PR previews report `NEXT_PUBLIC_APP_ENV=preview`. This follows vercel-preview-ci's [golden pattern](https://github.com/rmartz/vercel-preview-ci/blob/main/docs/golden-pattern.md).
 - **`pr-policy` judges each PR's own content and keeps the UAT gate.** The `pr-policy` workflow (`.github/workflows/pr-policy.yml`) runs `rmartz/pr-policy-action`, which posts the `pr-policy` verdict (a check-run plus a matching commit status) and owns the `CI approval needed` label. As a Next.js app this repo keeps the UAT gate (no `skip-uat`): a code PR stays pending until it carries `no UAT needed` or a person's `UAT passed`. The workflow sets `stale-uat: disabled`, so pr-policy never removes a sign-off on a push; remove it yourself when a push changes what was tested. UAT covers only the app's user-facing behavior; CI and other tooling (workflows, actions, `scripts/`, lint/format/test config) is never user-facing, and a CI loosening needs `CI change approved` instead. Test-only, docs, CI and tooling, dependency-only, metadata-only, and `refactor`-titled PRs are exempt automatically. The workflow uses `pull_request_target` and never checks out PR code; the Action reads everything through the API.
 - **`bot-automerge` auto-merges green Dependabot patch/minor bumps.** The `bot-automerge` workflow (`.github/workflows/bot-automerge.yml`) calls the [`rmartz/bot-automerge-action`](https://github.com/rmartz/bot-automerge-action) reusable workflow, which arms GitHub-native auto-merge with a `rmartz-merge-bot` App token (`MERGE_BOT_CLIENT_ID` / `MERGE_BOT_PRIVATE_KEY`, set as both Actions and Dependabot secrets). Auto-merge lands once the required checks, `merge-safety` and the `pr-policy` UAT gate included, pass. Every other PR is driven and merged by its author.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
