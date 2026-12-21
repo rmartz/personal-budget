@@ -6,7 +6,7 @@ import { GOAL_KIND_FIELD_COPY as COPY } from "@/components/savings-goals/GoalKin
 
 afterEach(cleanup);
 
-function option(name: string): HTMLElement {
+function button(name: string): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
@@ -18,20 +18,20 @@ describe("GoalKindField", () => {
 
   it("presses the chosen kind", () => {
     render(<GoalKindField value="multi" onChange={vi.fn()} />);
-    expect(option(COPY.multiOption).getAttribute("aria-pressed")).toBe("true");
+    expect(button(COPY.multiOption).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("reports the chosen kind", () => {
     const onChange = vi.fn();
     render(<GoalKindField value="single" onChange={onChange} />);
-    fireEvent.click(option(COPY.multiOption));
+    fireEvent.click(button(COPY.multiOption));
     expect(onChange).toHaveBeenCalledWith("multi");
   });
 
   it("keeps the kind when the pressed one is pressed again", () => {
     const onChange = vi.fn();
     render(<GoalKindField value="single" onChange={onChange} />);
-    fireEvent.click(option(COPY.singleOption));
+    fireEvent.click(button(COPY.singleOption));
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -46,25 +46,52 @@ describe("GoalKindField", () => {
   });
 
   describe("locked to several purchases", () => {
-    it("disables the toggle", () => {
-      render(<GoalKindField value="multi" onChange={vi.fn()} singleLocked />);
-      expect(option(COPY.singleOption).hasAttribute("disabled")).toBe(true);
+    function renderLocked(singleLock: "budget" | "purchases" = "purchases") {
+      render(
+        <GoalKindField
+          value="multi"
+          onChange={vi.fn()}
+          singleLock={singleLock}
+        />,
+      );
+    }
+
+    it("disables one purchase", () => {
+      renderLocked();
+      expect(button(COPY.singleOption).hasAttribute("disabled")).toBe(true);
+    });
+
+    it("keeps several purchases reachable from the keyboard", () => {
+      renderLocked();
+      expect(button(COPY.multiOption).hasAttribute("disabled")).toBe(false);
     });
 
     it("says why", () => {
-      render(<GoalKindField value="multi" onChange={vi.fn()} singleLocked />);
+      renderLocked();
       expect(
         screen
           .getByRole("group", { name: COPY.label })
           .getAttribute("aria-describedby"),
-      ).toBe(screen.getByText(COPY.singleLockedHint).id);
+      ).toBe(screen.getByText(COPY.singleLockedHint.purchases).id);
     });
+
+    it("says a budget refills", () => {
+      renderLocked("budget");
+      expect(screen.getByText(COPY.singleLockedHint.budget)).toBeDefined();
+    });
+  });
+
+  it("ignores presses while the kind saves", () => {
+    const onChange = vi.fn();
+    render(<GoalKindField value="single" onChange={onChange} disabled />);
+    fireEvent.click(button(COPY.multiOption));
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   describe("switching a goal with purchases to several", () => {
     function chooseMulti(onChange = vi.fn()) {
       render(<GoalKindField value="single" onChange={onChange} confirmMulti />);
-      fireEvent.click(option(COPY.multiOption));
+      fireEvent.click(button(COPY.multiOption));
       return onChange;
     }
 
@@ -80,13 +107,13 @@ describe("GoalKindField", () => {
 
     it("switches once confirmed", () => {
       const onChange = chooseMulti();
-      fireEvent.click(option(COPY.confirmButton));
+      fireEvent.click(button(COPY.confirmButton));
       expect(onChange).toHaveBeenCalledWith("multi");
     });
 
     it("keeps one purchase when cancelled", () => {
       const onChange = chooseMulti();
-      fireEvent.click(option(COPY.confirmCancelButton));
+      fireEvent.click(button(COPY.confirmCancelButton));
       expect(onChange).not.toHaveBeenCalled();
     });
   });

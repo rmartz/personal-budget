@@ -6,6 +6,7 @@ import {
   closeGoalAmong,
   purchaseClosingDay,
   reopenGoalAmong,
+  singlePurchaseLock,
 } from "@/lib/goal-closing";
 
 function makeGoal(
@@ -159,6 +160,23 @@ describe("canSwitchGoalKind", () => {
     expect(canSwitchGoalKind(makeGoal({ refills: true }), "single")).toBe(
       false,
     );
+  });
+});
+
+describe("singlePurchaseLock", () => {
+  it("leaves a goal without purchases free", () => {
+    expect(singlePurchaseLock(makeGoal())).toBeUndefined();
+  });
+
+  it("locks a goal with purchases for its purchases", () => {
+    const purchased = makeGoal({
+      purchases: [{ id: "p", amount: 10, date: "2026-03-01" }],
+    });
+    expect(singlePurchaseLock(purchased)).toBe("purchases");
+  });
+
+  it("locks a budget for being one", () => {
+    expect(singlePurchaseLock(makeGoal({ refills: true }))).toBe("budget");
   });
 });
 

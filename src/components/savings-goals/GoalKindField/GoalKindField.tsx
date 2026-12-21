@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { GOAL_KIND_FIELD_COPY as COPY } from "@/components/savings-goals/GoalKindField/GoalKindField.copy";
 import {
@@ -15,10 +15,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
+import { cn } from "@/lib/utils";
 
 export interface GoalKindFieldProps {
   value: SavingsGoalKind;
   onChange: (kind: SavingsGoalKind) => void;
+  /** The kind is saving: presses wait for it. */
   disabled?: boolean;
   /**
    * The goal has purchases, so several purchases can't be undone: switching to
@@ -26,10 +28,10 @@ export interface GoalKindFieldProps {
    */
   confirmMulti?: boolean;
   /**
-   * The goal has several purchases, so it can't go back to one: the toggle is
-   * disabled and says why.
+   * Why the goal can't take a single purchase, if it can't: "One purchase" is
+   * disabled, and the hint says why.
    */
-  singleLocked?: boolean;
+  singleLock?: "budget" | "purchases";
 }
 
 /** Whether a goal is paid for in one purchase or several. */
@@ -38,18 +40,21 @@ export function GoalKindField({
   onChange,
   disabled = false,
   confirmMulti = false,
-  singleLocked = false,
+  singleLock,
 }: GoalKindFieldProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Focus goes back here when the confirmation closes: the dialog has no
+  // trigger of its own, and this stays enabled however the goal is locked.
+  const multiRef = useRef<HTMLButtonElement>(null);
   const hint =
-    value === "multi"
-      ? singleLocked
-        ? COPY.singleLockedHint
-        : COPY.multiHint
-      : COPY.singleHint;
+    singleLock !== undefined
+      ? COPY.singleLockedHint[singleLock]
+      : value === "multi"
+        ? COPY.multiHint
+        : COPY.singleHint;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -59,11 +64,12 @@ export function GoalKindField({
       <ToggleGroup
         aria-labelledby={labelId}
         aria-describedby={hintId}
+        aria-busy={disabled}
+        className={cn(disabled && "opacity-60")}
         value={[value]}
-        disabled={disabled || singleLocked}
         onValueChange={([kind]) => {
           // Pressing the kind already chosen would leave none: keep it.
-          if (kind !== "single" && kind !== "multi") return;
+          if (disabled || (kind !== "single" && kind !== "multi")) return;
           if (kind === "multi" && confirmMulti) {
             setConfirmOpen(true);
             return;
@@ -71,8 +77,12 @@ export function GoalKindField({
           onChange(kind);
         }}
       >
-        <ToggleGroupItem value="single">{COPY.singleOption}</ToggleGroupItem>
-        <ToggleGroupItem value="multi">{COPY.multiOption}</ToggleGroupItem>
+        <ToggleGroupItem value="single" disabled={singleLock !== undefined}>
+          {COPY.singleOption}
+        </ToggleGroupItem>
+        <ToggleGroupItem ref={multiRef} value="multi">
+          {COPY.multiOption}
+        </ToggleGroupItem>
       </ToggleGroup>
       <p id={hintId} className="text-xs text-muted-foreground">
         {hint}
@@ -80,7 +90,7 @@ export function GoalKindField({
       <AlertDialogRoot open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup>
+          <AlertDialogPopup finalFocus={multiRef}>
             <AlertDialogTitle>{COPY.confirmTitle}</AlertDialogTitle>
             <AlertDialogDescription>
               {COPY.confirmDescription}

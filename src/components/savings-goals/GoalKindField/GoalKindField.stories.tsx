@@ -21,9 +21,14 @@ export const OnePurchase: Story = {};
 
 export const SeveralPurchases: Story = { args: { value: "multi" } };
 
-/** A goal with several purchases can't go back to one: disabled, with why. */
+/** A goal with purchases can't go back to one: disabled, with why. */
 export const OnePurchaseLocked: Story = {
-  args: { value: "multi", singleLocked: true },
+  args: { value: "multi", singleLock: "purchases" },
+};
+
+/** A budget refills, so it can't be one purchase. */
+export const BudgetLocked: Story = {
+  args: { value: "multi", singleLock: "budget" },
 };
 
 /** Saving the kind: the toggle waits. */

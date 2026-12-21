@@ -27,6 +27,7 @@ import {
   type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
+import { singlePurchaseLock } from "@/lib/goal-closing";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { purchaseCancelledOnReopen } from "@/lib/goal-reopen";
 
@@ -180,7 +181,9 @@ export function GoalPurchaseView({
           value={goal.kind}
           disabled={isKindSaving}
           confirmMulti={goal.purchases.length > 0}
-          singleLocked={goal.kind === "multi" && goal.purchases.length > 0}
+          singleLock={
+            goal.kind === "multi" ? singlePurchaseLock(goal) : undefined
+          }
           onChange={(kind) => {
             void handleKindChange(kind);
           }}

@@ -173,7 +173,7 @@ describe("GoalPurchaseView — switching kind", () => {
   });
 
   it("asks before a one-purchase goal with purchases takes several", () => {
-    const { onKindChange } = renderView({
+    renderView({
       goal: makeGoal({
         kind: "single",
         purchases: [
@@ -184,7 +184,16 @@ describe("GoalPurchaseView — switching kind", () => {
     fireEvent.click(
       screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
     );
-    expect(onKindChange).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(GOAL_KIND_FIELD_COPY.confirmDescription),
+    ).toBeDefined();
+  });
+
+  it("says a budget refills", () => {
+    renderView({ goal: makeGoal({ purchases: [], refills: true }) });
+    expect(
+      screen.getByText(GOAL_KIND_FIELD_COPY.singleLockedHint.budget),
+    ).toBeDefined();
   });
 
   it("shows an error when the kind is not saved", async () => {
