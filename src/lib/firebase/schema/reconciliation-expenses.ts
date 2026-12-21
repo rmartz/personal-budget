@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  createdMonthField,
+  createdMonthSchema,
+} from "@/lib/firebase/schema/created-month";
+
 /**
  * Where the money for an expense is kept until it is paid. A stored expense is
  * `StatementBalance`, or `NotSetAside` when charged to a card; `RunningBalance`
@@ -16,6 +21,7 @@ export enum ReconciliationExpenseType {
 
 const FirebaseReconciliationExpenseSchema = z.object({
   cardId: z.string().optional(),
+  createdMonth: createdMonthSchema,
   isFixed: z.boolean().optional(),
   name: z.string(),
   // Read but not trusted: expenses saved before cards existed can hold
@@ -34,6 +40,8 @@ export interface ReconciliationExpense {
    * it, so its type is `NotSetAside`.
    */
   cardId?: string;
+  /** The user's local month when it was added (`createdMonthSchema`). */
+  createdMonth?: string;
   id: string;
   /**
    * The amount is the same every month, so /reconcile doesn't ask for it.
@@ -62,6 +70,7 @@ export function reconciliationExpenseToFirebase(
 ): FirebaseReconciliationExpense {
   return {
     ...(expense.cardId !== undefined ? { cardId: expense.cardId } : {}),
+    ...createdMonthField(expense.createdMonth),
     ...(expense.isFixed !== undefined ? { isFixed: expense.isFixed } : {}),
     name: expense.name,
     type: expense.type,
@@ -76,6 +85,7 @@ export function firebaseToReconciliationExpense(
   const parsed = FirebaseReconciliationExpenseSchema.parse(data);
   return {
     ...(parsed.cardId !== undefined ? { cardId: parsed.cardId } : {}),
+    ...createdMonthField(parsed.createdMonth),
     id,
     ...(parsed.isFixed !== undefined ? { isFixed: parsed.isFixed } : {}),
     name: parsed.name,

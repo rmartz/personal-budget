@@ -3,7 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
-import type { CreditCardInput } from "@/lib/credit-cards/schema";
+import type {
+  CreateCreditCardInput,
+  CreditCardInput,
+} from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
@@ -83,7 +86,7 @@ export function useCreditCards(
 /** A card to add at its dialog's `key`, or to rename by its `id`. */
 type SaveCreditCard =
   | { id: string; input: CreditCardInput }
-  | { input: CreditCardInput; key: string };
+  | { input: CreateCreditCardInput; key: string };
 
 /** Adds a card, or renames the one with `id`. Settles once the list is fresh. */
 export function useSaveCreditCard(uid: string) {
@@ -111,8 +114,13 @@ export interface CardAdder {
 /**
  * Adds a card under one key, so sending it again can't add a second (#985),
  * and puts it in the list at once, so the form that asked can select it.
+ * `addedMonth` gives the card's `createdMonth`, the same month the form dates
+ * its own record to.
  */
-export function useAddCreditCard(uid: string): CardAdder {
+export function useAddCreditCard(
+  uid: string,
+  addedMonth: () => string,
+): CardAdder {
   const queryClient = useQueryClient();
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) });
@@ -122,7 +130,7 @@ export function useAddCreditCard(uid: string): CardAdder {
       input,
       key,
     }: {
-      input: CreditCardInput;
+      input: CreateCreditCardInput;
       key: string;
     }): Promise<CreditCard> => {
       await createCreditCard(input, key);
@@ -146,7 +154,8 @@ export function useAddCreditCard(uid: string): CardAdder {
   });
   return {
     close,
-    create: (name) => create((key) => ({ input: { name }, key })),
+    create: (name) =>
+      create((key) => ({ input: { createdMonth: addedMonth(), name }, key })),
     mustRetry,
   };
 }

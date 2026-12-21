@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createCreditCardRequestSchema } from "@/lib/credit-cards/schema";
 import { readOrReport } from "@/lib/firebase/read-or-report";
+import { isCreatedMonthAhead } from "@/lib/firebase/schema/created-month";
 import { firebaseToCreditCard } from "@/lib/firebase/schema/credit-cards";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
 import { findExistingRecord } from "@/server/data/existing-record";
@@ -30,6 +31,13 @@ export const POST = withIdentity(async (uid, request) => {
   const parsed = createCreditCardRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
+  }
+
+  if (isCreatedMonthAhead(parsed.data.createdMonth, new Date())) {
+    return NextResponse.json(
+      { error: "createdMonth is later than any timezone's month" },
+      { status: 400 },
+    );
   }
 
   const { id, ...input } = parsed.data;

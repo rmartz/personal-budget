@@ -24,6 +24,7 @@ import {
   makeInvestmentAccount,
   makeInvestmentsSummaryData,
 } from "@/lib/reconciliation/fixtures";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import * as accountsService from "@/services/investment-accounts";
 import * as summaryService from "@/services/investments-summary";
 import * as settingsService from "@/services/user-settings";
@@ -110,7 +111,11 @@ describe("InvestmentsPage — adding a holding", () => {
     await waitFor(() => {
       expect(accountsService.createInvestmentAccount).toHaveBeenCalledWith(
         "uid-1",
-        { name: "Bonds", targetPercent: 40 },
+        {
+          createdMonth: currentReconciliationMonth(),
+          name: "Bonds",
+          targetPercent: 40,
+        },
       );
     });
   });

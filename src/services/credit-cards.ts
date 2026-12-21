@@ -1,4 +1,5 @@
 import type {
+  CreateCreditCardInput,
   CreateCreditCardRequest,
   CreditCardInput,
 } from "@/lib/credit-cards/schema";
@@ -46,7 +47,7 @@ export async function getCreditCards(): Promise<CreditCard[]> {
  * adding another.
  */
 export async function createCreditCard(
-  input: CreditCardInput,
+  input: CreateCreditCardInput,
   key: string,
 ): Promise<void> {
   await request("", jsonInit("POST", { ...input, id: key }));

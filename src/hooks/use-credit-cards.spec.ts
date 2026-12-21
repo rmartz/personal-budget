@@ -56,7 +56,7 @@ function renderCards(expenses?: ReconciliationExpense[]) {
     createElement(QueryClientProvider, { client }, children);
   const { rerender, result } = renderHook(
     ({ expenses: current }) => ({
-      add: useAddCreditCard("uid-1"),
+      add: useAddCreditCard("uid-1", () => "2026-11"),
       cards: useCreditCards("uid-1", current),
       remove: useDeleteCreditCard("uid-1"),
       save: useSaveCreditCard("uid-1"),
@@ -187,10 +187,10 @@ describe("useAddCreditCard", () => {
     return { card, result };
   }
 
-  it("adds the card under the key it sends", async () => {
+  it("adds the card under the key it sends, in the month it is given", async () => {
     const { card } = await addTravelCard();
     expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
-      { name: "Travel Card" },
+      { createdMonth: "2026-11", name: "Travel Card" },
       card.id,
     );
   });
@@ -200,7 +200,7 @@ describe("useAddCreditCard", () => {
     await waitFor(() => {
       expect(result.current.cards.loadedCards).toEqual([
         rewards,
-        { id: card.id, name: "Travel Card" },
+        { createdMonth: "2026-11", id: card.id, name: "Travel Card" },
       ]);
     });
   });

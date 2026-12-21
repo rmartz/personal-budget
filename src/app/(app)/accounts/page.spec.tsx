@@ -116,6 +116,7 @@ describe("AccountsPage — creating an account", () => {
     createAccount("1250.5");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: "2026-11",
         id: PUSH_KEY,
         name: "Everyday",
         startingBalance: { amount: 1250.5, month: "2026-11" },
@@ -130,6 +131,7 @@ describe("AccountsPage — creating an account", () => {
     createAccount("");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: "2026-11",
         id: PUSH_KEY,
         name: "Everyday",
         targetFloat: 500,
