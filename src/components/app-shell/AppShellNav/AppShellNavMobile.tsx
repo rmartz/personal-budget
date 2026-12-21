@@ -46,7 +46,7 @@ export function AppShellNavMobile({
       <nav
         aria-label={APP_SHELL_COPY.mobileNavLabel}
         aria-busy={ready ? undefined : "true"}
-        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t bg-card md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t bg-card lg:hidden"
       >
         {tabs.map((tab) => {
           const active = isActiveLink(pathname, tab);
