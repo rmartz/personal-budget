@@ -23,7 +23,6 @@ describe("CreateExpenseDialog — container integration", () => {
       render(
         <CreateExpenseDialog
           cards={cards}
-          cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
           open={true}
           onOpenChange={vi.fn()}
           onSubmit={onSubmit}
@@ -65,7 +64,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -92,7 +90,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={vi.fn()}
@@ -112,7 +109,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -137,7 +133,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -162,7 +157,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -191,7 +185,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
@@ -221,7 +214,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
@@ -250,7 +242,6 @@ describe("CreateExpenseDialog — container integration", () => {
     render(
       <CreateExpenseDialog
         cards={cards}
-        cardAdder={{ close: vi.fn(), create: vi.fn(), mustRetry: false }}
         open={true}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}

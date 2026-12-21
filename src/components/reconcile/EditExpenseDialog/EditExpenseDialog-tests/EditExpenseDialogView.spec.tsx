@@ -12,7 +12,6 @@ const cards = [{ id: "rewards", name: "Rewards Card" }];
 const baseProps = {
   cardId: undefined,
   cards,
-  onAddCard: vi.fn(),
   onCardIdChange: vi.fn(),
   open: true,
   onOpenChange: vi.fn(),

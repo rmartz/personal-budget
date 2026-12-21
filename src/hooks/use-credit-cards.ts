@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import type {
   CreateCreditCardInput,
   CreditCardInput,
@@ -99,65 +98,6 @@ export function useSaveCreditCard(uid: string) {
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) }),
   });
-}
-
-/** Adds a card from another form, such as an expense's Paid from. */
-export interface CardAdder {
-  /** Call when the card form closes; see `useIdempotentCreate`. */
-  close: () => void;
-  /** Adds a card by name and resolves with it, already in the list. */
-  create: (name: string) => Promise<CreditCard>;
-  /** An attempt may have been saved: the card form can only send it again. */
-  mustRetry: boolean;
-}
-
-/**
- * Adds a card under one key, so sending it again can't add a second (#985),
- * and puts it in the list at once, so the form that asked can select it.
- * `addedMonth` gives the card's `createdMonth`, the same month the form dates
- * its own record to.
- */
-export function useAddCreditCard(
-  uid: string,
-  addedMonth: () => string,
-): CardAdder {
-  const queryClient = useQueryClient();
-  const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) });
-  };
-  const mutation = useMutation({
-    mutationFn: async ({
-      input,
-      key,
-    }: {
-      input: CreateCreditCardInput;
-      key: string;
-    }): Promise<CreditCard> => {
-      await createCreditCard(input, key);
-      return { id: key, ...input };
-    },
-    onSuccess: (card) => {
-      queryClient.setQueryData(
-        creditCardsQueryKey(uid),
-        (cards: CreditCard[] | undefined) =>
-          cards === undefined
-            ? undefined
-            : [...cards.filter(({ id }) => id !== card.id), card],
-      );
-    },
-    // Not awaited: the card is already in the list, so the form can go on.
-    onSettled: refresh,
-  });
-  const { close, create, mustRetry } = useIdempotentCreate({
-    refresh,
-    send: mutation.mutateAsync,
-  });
-  return {
-    close,
-    create: (name) =>
-      create((key) => ({ input: { createdMonth: addedMonth(), name }, key })),
-    mustRetry,
-  };
 }
 
 /** Deletes a card and drops it from the list, then refreshes the list. */

@@ -7,7 +7,6 @@ import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
-import { useAddCreditCard } from "@/hooks/use-credit-cards";
 import { usePastMonthValues } from "@/hooks/use-past-month-values";
 import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
@@ -33,12 +32,6 @@ export default function ReconcilePage() {
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<ReconciliationExpense>();
   const { month, setMonth } = useReconcileMonth();
-  // Added while an earlier month is open, a record counts in that month too.
-  const addedMonth = () => {
-    const current = currentReconciliationMonth();
-    return month < current ? month : current;
-  };
-  const cardAdder = useAddCreditCard(uid, addedMonth);
   const inputs = useReconciliationInputs(uid, month);
   const { shown } = inputs;
   const entries = useMemo(
@@ -135,13 +128,14 @@ export default function ReconcilePage() {
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}
-        cardAdder={cardAdder}
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
         onSubmit={async (data) => {
+          const current = currentReconciliationMonth();
+          // Added while an earlier month is open, it counts in that month too.
           await createReconciliationExpense(uid, {
             ...data,
-            createdMonth: addedMonth(),
+            createdMonth: month < current ? month : current,
           });
         }}
       />
@@ -149,7 +143,6 @@ export default function ReconcilePage() {
         cards={reconciliation.loadedCards}
         expense={editingExpense}
         key={editingExpense?.id ?? "none"}
-        cardAdder={cardAdder}
         onOpenChange={(open) => {
           if (!open) setEditingExpense(undefined);
         }}

@@ -30,11 +30,6 @@ vi.mock("@/hooks/use-auth", () => ({
 }));
 
 vi.mock("@/hooks/use-credit-cards", () => ({
-  useAddCreditCard: () => ({
-    close: vi.fn(),
-    create: vi.fn(),
-    mustRetry: false,
-  }),
   useCreditCards: (...args: unknown[]) => {
     mocks.cardsArgs(...args);
     return {

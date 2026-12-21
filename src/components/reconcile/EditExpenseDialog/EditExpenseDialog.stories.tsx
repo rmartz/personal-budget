@@ -13,7 +13,6 @@ type Story = StoryObj<typeof EditExpenseDialogView>;
 const baseProps = {
   cardId: undefined,
   cards: [{ id: "rewards", name: "Rewards Card" }],
-  onAddCard: () => undefined,
   onCardIdChange: () => undefined,
   isFixed: false,
   isSubmitting: false,

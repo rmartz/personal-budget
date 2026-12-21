@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 
-import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
-import type { CardAdder } from "@/hooks/use-credit-cards";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
@@ -22,8 +20,6 @@ export interface CreateExpenseInput {
 }
 
 export interface CreateExpenseDialogProps {
-  /** Adds a card from the form's card dialog. */
-  cardAdder: CardAdder;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   open: boolean;
@@ -32,7 +28,6 @@ export interface CreateExpenseDialogProps {
 }
 
 export function CreateExpenseDialog({
-  cardAdder,
   cards,
   open,
   onOpenChange,
@@ -42,7 +37,6 @@ export function CreateExpenseDialog({
   const [chosenCardId, setChosenCardId] = useState<string>();
   const [isFixed, setIsFixed] = useState(true);
   const [typicalAmount, setTypicalAmount] = useState("");
-  const [isAddingCard, setIsAddingCard] = useState(false);
 
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [typicalAmountError, setTypicalAmountError] = useState<
@@ -60,7 +54,6 @@ export function CreateExpenseDialog({
       setChosenCardId(undefined);
       setIsFixed(true);
       setTypicalAmount("");
-      setIsAddingCard(false);
       setNameError(undefined);
       setTypicalAmountError(undefined);
       setSubmitError(undefined);
@@ -114,24 +107,7 @@ export function CreateExpenseDialog({
       name={name}
       onNameChange={setName}
       cardId={cardId}
-      cardDialog={
-        <CreditCardDialog
-          mustRetry={cardAdder.mustRetry}
-          open={isAddingCard}
-          onOpenChange={(cardOpen) => {
-            setIsAddingCard(cardOpen);
-            if (!cardOpen) cardAdder.close();
-          }}
-          onSubmit={async ({ name: cardName }) => {
-            const card = await cardAdder.create(cardName);
-            setChosenCardId(card.id);
-          }}
-        />
-      }
       cards={cards}
-      onAddCard={() => {
-        setIsAddingCard(true);
-      }}
       onCardIdChange={setChosenCardId}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}

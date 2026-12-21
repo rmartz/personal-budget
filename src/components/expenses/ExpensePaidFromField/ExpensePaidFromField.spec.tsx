@@ -14,7 +14,6 @@ function renderField(props: Partial<ExpensePaidFromFieldProps> = {}) {
     <ExpensePaidFromField
       cardId={undefined}
       cards={[{ id: "rewards", name: "Rewards Card" }]}
-      onAddCard={vi.fn()}
       onCardIdChange={vi.fn()}
       {...props}
     />,
@@ -30,14 +29,14 @@ function choose(value: string) {
 }
 
 describe("ExpensePaidFromField", () => {
-  it("offers cash, each card, then adding a card", () => {
+  it("offers cash, then each card", () => {
     renderField();
-    expect(optionLabels()).toEqual([COPY.cash, "Rewards Card", COPY.addCard]);
+    expect(optionLabels()).toEqual([COPY.cash, "Rewards Card"]);
   });
 
-  it("offers adding a card when there are none yet", () => {
+  it("is hidden when there are no cards to choose", () => {
     renderField({ cards: [] });
-    expect(optionLabels()).toEqual([COPY.cash, COPY.addCard]);
+    expect(screen.queryByLabelText(COPY.label)).toBeNull();
   });
 
   it("reports cash as no card", () => {
@@ -52,18 +51,6 @@ describe("ExpensePaidFromField", () => {
     renderField({ onCardIdChange });
     choose("rewards");
     expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
-  });
-
-  it("opens the card form instead of choosing a card", () => {
-    const onAddCard = vi.fn();
-    const onCardIdChange = vi.fn();
-    renderField({ onAddCard, onCardIdChange });
-    const select = screen.getByLabelText(COPY.label);
-    const addOption = screen.getByRole("option", { name: COPY.addCard });
-    choose(addOption.getAttribute("value") ?? "");
-    expect(onAddCard).toHaveBeenCalledOnce();
-    expect(onCardIdChange).not.toHaveBeenCalled();
-    expect((select as HTMLSelectElement).value).toBe("");
   });
 
   it.each([

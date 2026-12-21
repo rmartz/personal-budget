@@ -4,11 +4,9 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog";
@@ -39,7 +37,6 @@ function renderExpenseContainer(
   const onOpenChange = vi.fn();
   const props = {
     cards,
-    cardAdder: { close: vi.fn(), create: vi.fn(), mustRetry: false },
     open: true,
     onOpenChange,
     expense: makeExpense(),
@@ -135,63 +132,17 @@ describe("EditExpenseDialog — submit", () => {
     });
   });
 
-  it("charges it to a card added from the form", async () => {
-    const travel = { id: "travel", name: "Travel Card" };
-    const cardAdder = {
-      close: vi.fn(),
-      create: vi.fn().mockResolvedValue(travel),
-      mustRetry: false,
-    };
-    const { onSave, rerender } = renderExpenseContainer({ cardAdder });
+  it("charges it to the chosen card", async () => {
+    const { onSave } = renderExpenseContainer();
     fireEvent.change(
       screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
-      {
-        target: {
-          value: screen
-            .getByRole("option", { name: EXPENSE_PAID_FROM_FIELD_COPY.addCard })
-            .getAttribute("value"),
-        },
-      },
-    );
-    const cardForm = within(
-      await screen.findByRole("dialog", {
-        name: CREDIT_CARD_DIALOG_COPY.addTitle,
-      }),
-    );
-    fireEvent.change(
-      cardForm.getByLabelText(CREDIT_CARD_DIALOG_COPY.nameLabel),
-      {
-        target: { value: "Travel Card" },
-      },
-    );
-    fireEvent.click(
-      cardForm.getByRole("button", {
-        name: CREDIT_CARD_DIALOG_COPY.submitButton,
-      }),
-    );
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("dialog", {
-          name: CREDIT_CARD_DIALOG_COPY.addTitle,
-        }),
-      ).toBeNull();
-    });
-    // The new card joins the list the page passes in.
-    rerender(
-      <EditExpenseDialog
-        cardAdder={cardAdder}
-        cards={[...cards, travel]}
-        expense={makeExpense()}
-        onOpenChange={vi.fn()}
-        onSubmit={onSave}
-        open
-      />,
+      { target: { value: "rewards" } },
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith(
         "expense-1",
-        expect.objectContaining({ cardId: "travel" }),
+        expect.objectContaining({ cardId: "rewards" }),
       );
     });
   });
@@ -269,51 +220,5 @@ describe("EditExpenseDialog — form reset on close", () => {
     ).toBeDefined();
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.cancelButton));
     expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-});
-
-describe("EditExpenseDialog — the card form", () => {
-  async function openCardForm() {
-    fireEvent.change(
-      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
-      {
-        target: {
-          value: screen
-            .getByRole("option", { name: EXPENSE_PAID_FROM_FIELD_COPY.addCard })
-            .getAttribute("value"),
-        },
-      },
-    );
-    return within(
-      await screen.findByRole("dialog", {
-        name: CREDIT_CARD_DIALOG_COPY.addTitle,
-      }),
-    );
-  }
-
-  it("tells the card adder when the card form is cancelled", async () => {
-    const cardAdder = { close: vi.fn(), create: vi.fn(), mustRetry: false };
-    renderExpenseContainer({ cardAdder });
-    const cardForm = await openCardForm();
-    fireEvent.click(
-      cardForm.getByRole("button", {
-        name: CREDIT_CARD_DIALOG_COPY.cancelButton,
-      }),
-    );
-    await waitFor(() => {
-      expect(cardAdder.close).toHaveBeenCalledOnce();
-    });
-  });
-
-  it("offers only to send again a card that may have been saved", async () => {
-    renderExpenseContainer({
-      cardAdder: { close: vi.fn(), create: vi.fn(), mustRetry: true },
-    });
-    const cardForm = await openCardForm();
-    expect(
-      cardForm.getByRole("button", {
-        name: CREDIT_CARD_DIALOG_COPY.retryButton,
-      }),
-    ).toBeDefined();
   });
 });

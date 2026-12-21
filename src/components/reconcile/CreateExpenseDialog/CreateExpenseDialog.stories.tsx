@@ -14,7 +14,6 @@ type Story = StoryObj<typeof CreateExpenseDialogView>;
 const baseProps = {
   cardId: undefined,
   cards: [{ id: "rewards", name: "Rewards Card" }],
-  onAddCard: () => undefined,
   onCardIdChange: () => undefined,
   open: true,
   onOpenChange: () => undefined,

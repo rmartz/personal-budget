@@ -7,23 +7,20 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
-// Database keys can't contain "#", so no card has this id.
-const ADD_CARD = "#add-card";
-
 export interface ExpensePaidFromFieldProps {
   cardId: string | undefined;
   /** Undefined until the cards load, when a note replaces the choice. */
   cards: CreditCard[] | undefined;
-  /** Opens the form for a new card, which is chosen once it's saved. */
-  onAddCard: () => void;
   onCardIdChange: (cardId: string | undefined) => void;
 }
 
-/** Whether an expense is paid from cash or charged to a card. */
+/**
+ * Whether an expense is paid from cash or charged to one of the user's cards.
+ * Hidden when they have no cards, since there is nothing to choose.
+ */
 export function ExpensePaidFromField({
   cardId,
   cards,
-  onAddCard,
   onCardIdChange,
 }: ExpensePaidFromFieldProps) {
   const selectId = useId();
@@ -31,11 +28,12 @@ export function ExpensePaidFromField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      {cards === undefined ? (
+      {cards === undefined && (
         <p role="status" className="text-sm text-muted-foreground">
           {COPY.cardsNotLoaded}
         </p>
-      ) : (
+      )}
+      {cards !== undefined && cards.length > 0 && (
         <>
           <Label htmlFor={selectId}>{COPY.label}</Label>
           <Select
@@ -43,10 +41,6 @@ export function ExpensePaidFromField({
             value={cardId ?? ""}
             aria-describedby={cardId === undefined ? undefined : hintId}
             onChange={(e) => {
-              if (e.target.value === ADD_CARD) {
-                onAddCard();
-                return;
-              }
               onCardIdChange(
                 e.target.value === "" ? undefined : e.target.value,
               );
@@ -58,7 +52,6 @@ export function ExpensePaidFromField({
                 {card.name}
               </option>
             ))}
-            <option value={ADD_CARD}>{COPY.addCard}</option>
           </Select>
           {cardId !== undefined && (
             <p id={hintId} className="text-xs text-muted-foreground">

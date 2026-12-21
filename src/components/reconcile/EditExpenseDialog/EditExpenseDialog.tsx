@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 
-import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialogView";
-import type { CardAdder } from "@/hooks/use-credit-cards";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
@@ -24,8 +22,6 @@ export interface EditExpenseInput {
 }
 
 export interface EditExpenseDialogProps {
-  /** Adds a card from the form's card dialog. */
-  cardAdder: CardAdder;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   expense: ReconciliationExpense | undefined;
@@ -35,14 +31,12 @@ export interface EditExpenseDialogProps {
 }
 
 export function EditExpenseDialog({
-  cardAdder,
   cards,
   expense,
   onOpenChange,
   onSubmit,
   open,
 }: EditExpenseDialogProps) {
-  const [isAddingCard, setIsAddingCard] = useState(false);
   const [name, setName] = useState(expense?.name ?? "");
   const [chosenCardId, setChosenCardId] = useState(expense?.cardId);
   const [isFixed, setIsFixed] = useState(expense?.isFixed ?? false);
@@ -116,24 +110,7 @@ export function EditExpenseDialog({
       name={name}
       onNameChange={setName}
       cardId={cardId}
-      cardDialog={
-        <CreditCardDialog
-          mustRetry={cardAdder.mustRetry}
-          open={isAddingCard}
-          onOpenChange={(cardOpen) => {
-            setIsAddingCard(cardOpen);
-            if (!cardOpen) cardAdder.close();
-          }}
-          onSubmit={async ({ name: cardName }) => {
-            const card = await cardAdder.create(cardName);
-            setChosenCardId(card.id);
-          }}
-        />
-      }
       cards={cards}
-      onAddCard={() => {
-        setIsAddingCard(true);
-      }}
       onCardIdChange={setChosenCardId}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}

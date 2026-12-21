@@ -14,7 +14,6 @@ const baseProps = {
   onNameChange: vi.fn(),
   cardId: undefined,
   cards: [{ id: "rewards", name: "Rewards Card" }],
-  onAddCard: vi.fn(),
   onCardIdChange: vi.fn(),
   typicalAmount: "",
   onTypicalAmountChange: vi.fn(),

@@ -1,5 +1,4 @@
 export const EXPENSE_PAID_FROM_FIELD_COPY = {
-  addCard: "Add a credit card…",
   cardHint:
     "An expense charged to a card isn't counted separately, because the card's balances already include it.",
   cardsNotLoaded:

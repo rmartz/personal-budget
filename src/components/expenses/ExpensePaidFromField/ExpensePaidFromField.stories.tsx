@@ -6,7 +6,6 @@ const meta: Meta<typeof ExpensePaidFromField> = {
   title: "Expenses/ExpensePaidFromField",
   component: ExpensePaidFromField,
   args: {
-    onAddCard: () => undefined,
     onCardIdChange: () => undefined,
   },
 };

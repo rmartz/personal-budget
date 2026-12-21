@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
+import { useId } from "react";
 
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
 import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
@@ -22,11 +22,8 @@ export interface CreateExpenseDialogViewProps {
   onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
   cardId: string | undefined;
-  /** The card form, shown on top of this one. */
-  cardDialog?: ReactNode;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  onAddCard: () => void;
   onCardIdChange: (cardId: string | undefined) => void;
   typicalAmount: string;
   onTypicalAmountChange: (value: string) => void;
@@ -45,9 +42,7 @@ export function CreateExpenseDialogView({
   onIsFixedChange,
   onNameChange,
   cardId,
-  cardDialog,
   cards,
-  onAddCard,
   onCardIdChange,
   typicalAmount,
   onTypicalAmountChange,
@@ -161,7 +156,6 @@ export function CreateExpenseDialogView({
             <ExpensePaidFromField
               cardId={cardId}
               cards={cards}
-              onAddCard={onAddCard}
               onCardIdChange={onCardIdChange}
             />
 
@@ -190,7 +184,6 @@ export function CreateExpenseDialogView({
             </Button>
           </DialogFooter>
         </form>
-        {cardDialog}
       </DialogContent>
     </Dialog>
   );

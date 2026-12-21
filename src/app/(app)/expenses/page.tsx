@@ -10,7 +10,7 @@ import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpense
 import type { EditExpenseInput } from "@/components/reconcile/EditExpenseDialog";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { useAuth } from "@/hooks/use-auth";
-import { useAddCreditCard, useCreditCards } from "@/hooks/use-credit-cards";
+import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -27,7 +27,6 @@ export default function ExpensesPage() {
   const { reconciliationExpenses, isLoading, error } =
     useReconciliationExpenses(uid);
   const { loadedCards } = useCreditCards(uid, reconciliationExpenses);
-  const cardAdder = useAddCreditCard(uid, currentReconciliationMonth);
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<
@@ -85,7 +84,6 @@ export default function ExpensesPage() {
 
       <CreateExpenseDialog
         cards={loadedCards}
-        cardAdder={cardAdder}
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onSubmit={handleCreate}
@@ -94,7 +92,6 @@ export default function ExpensesPage() {
       <EditExpenseDialog
         cards={loadedCards}
         key={editingExpense?.id ?? "none"}
-        cardAdder={cardAdder}
         open={editingExpense !== undefined}
         onOpenChange={(open) => {
           if (!open) setEditingExpense(undefined);

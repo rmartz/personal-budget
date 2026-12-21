@@ -8,18 +8,13 @@ import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  useAddCreditCard,
   useCreditCards,
   useDeleteCreditCard,
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-import {
-  createCreditCard,
-  getCreditCards,
-  updateCreditCard,
-} from "@/services/credit-cards";
+import { getCreditCards, updateCreditCard } from "@/services/credit-cards";
 
 vi.mock("@/services/credit-cards", () => ({
   createCreditCard: vi.fn(),
@@ -56,7 +51,6 @@ function renderCards(expenses?: ReconciliationExpense[]) {
     createElement(QueryClientProvider, { client }, children);
   const { rerender, result } = renderHook(
     ({ expenses: current }) => ({
-      add: useAddCreditCard("uid-1", () => "2026-11"),
       cards: useCreditCards("uid-1", current),
       remove: useDeleteCreditCard("uid-1"),
       save: useSaveCreditCard("uid-1"),
@@ -171,37 +165,6 @@ describe("useCreditCards", () => {
     });
     await waitFor(() => {
       expect(result.current.cards.loadedCards).toEqual([]);
-    });
-  });
-});
-
-describe("useAddCreditCard", () => {
-  async function addTravelCard() {
-    const { result } = renderCards();
-    await waitFor(() => {
-      expect(result.current.cards.loadedCards).toEqual([rewards]);
-    });
-    vi.mocked(createCreditCard).mockResolvedValue(undefined);
-    vi.mocked(getCreditCards).mockReturnValue(new Promise(() => undefined));
-    const card = await act(() => result.current.add.create("Travel Card"));
-    return { card, result };
-  }
-
-  it("adds the card under the key it sends, in the month it is given", async () => {
-    const { card } = await addTravelCard();
-    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
-      { createdMonth: "2026-11", name: "Travel Card" },
-      card.id,
-    );
-  });
-
-  it("adds the new card to the list before the list is fetched again", async () => {
-    const { card, result } = await addTravelCard();
-    await waitFor(() => {
-      expect(result.current.cards.loadedCards).toEqual([
-        rewards,
-        { createdMonth: "2026-11", id: card.id, name: "Travel Card" },
-      ]);
     });
   });
 });
