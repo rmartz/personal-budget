@@ -25,6 +25,11 @@ export interface LedgerEventDay {
    * ordinary deposit, but still never counts toward the deposit rate.
    */
   earmarks: { goalId: string; cents: number }[];
+  /**
+   * One-off deposits in cents (#849). They stay in `netCents`, funding goals
+   * as any deposit does, but never count toward the deposit rate.
+   */
+  oneOffCents: number;
   closingGoalIds: string[];
   /** Goals deleted that day, which settle any money they still owe. */
   deletedGoalIds: string[];
@@ -59,6 +64,7 @@ export function ledgerEventDays(
         purchases: [],
         transfersIn: [],
         earmarks: [],
+        oneOffCents: 0,
         closingGoalIds: [],
         deletedGoalIds: [],
       };
@@ -71,8 +77,12 @@ export function ledgerEventDays(
     const day = dayOf(ledgerDay.date);
     for (const tx of ledgerDay.transactions) {
       const link = goalLinkOf(tx);
-      if (link === undefined) continue;
       const cents = dollarsToWholeCents(tx.amount);
+      if (link === undefined) {
+        // Only a plain deposit carries the mark; it stays in the day's net.
+        if (tx.oneOff === true) day.oneOffCents += cents;
+        continue;
+      }
       // A purchase or transfer in that no goal here owns stays in the day's
       // net, as the plain expense or deposit it now is.
       switch (link.kind) {

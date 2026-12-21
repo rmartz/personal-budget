@@ -17,6 +17,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   order: orderKeySchema,
   goalId: z.string().optional(),
   notes: z.string().optional(),
+  oneOff: z.literal(true).optional(),
   transferId: z.string().optional(),
 });
 
@@ -48,6 +49,13 @@ export interface BudgetLedgerTransaction {
   /** Longer detail kept with the expense, such as a receipt or booking reference. */
   notes?: string;
   /**
+   * Marks a deposit as one-off, such as a bonus, gift or tax refund (#849).
+   * It funds goals as any deposit does, but stays out of the deposit rate
+   * that projects goal ETAs. Only a deposit carries it: the converters drop
+   * it from an expense.
+   */
+  oneOff?: true;
+  /**
    * Shared by the two halves of a transfer between ledgers, such as a moved
    * goal's funding (`isGoalTransfer`). Neither half is edited or deleted on
    * its own.
@@ -77,6 +85,10 @@ export function budgetLedgerTransactionToFirebase(
     order: orderKeySchema.parse(transaction.order),
     ...(transaction.goalId !== undefined ? { goalId: transaction.goalId } : {}),
     ...(transaction.notes !== undefined ? { notes: transaction.notes } : {}),
+    ...(transaction.oneOff === true &&
+    transaction.type === BudgetLedgerTransactionType.Deposit
+      ? { oneOff: true as const }
+      : {}),
     ...(transaction.transferId !== undefined
       ? { transferId: transaction.transferId }
       : {}),
@@ -100,6 +112,10 @@ export function firebaseToBudgetLedgerTransaction(
     order: parsed.order,
     ...(parsed.goalId !== undefined ? { goalId: parsed.goalId } : {}),
     ...(parsed.notes !== undefined ? { notes: parsed.notes } : {}),
+    ...(parsed.oneOff === true &&
+    parsed.type === BudgetLedgerTransactionType.Deposit
+      ? { oneOff: true as const }
+      : {}),
     ...(parsed.transferId !== undefined
       ? { transferId: parsed.transferId }
       : {}),

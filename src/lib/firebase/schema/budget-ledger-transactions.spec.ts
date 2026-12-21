@@ -264,3 +264,42 @@ describe("budget ledger transaction notes", () => {
     expect(result.notes).toBe("Booking ref QX4T7B");
   });
 });
+
+describe("budget ledger transaction oneOff", () => {
+  it("stores the mark on a one-off deposit", () => {
+    const result = budgetLedgerTransactionToFirebase(
+      makeEntry({ oneOff: true }),
+    );
+    expect(result.oneOff).toBe(true);
+  });
+
+  it("omits the mark from an ordinary deposit", () => {
+    const result = budgetLedgerTransactionToFirebase(makeEntry());
+    expect("oneOff" in result).toBe(false);
+  });
+
+  it("drops the mark from an expense", () => {
+    const result = budgetLedgerTransactionToFirebase(
+      makeEntry({ type: BudgetLedgerTransactionType.Expense, oneOff: true }),
+    );
+    expect("oneOff" in result).toBe(false);
+  });
+
+  it("reads the mark on a deposit", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "tx-1",
+      "ledger-1",
+      makeRecord({ oneOff: true }),
+    );
+    expect(result.oneOff).toBe(true);
+  });
+
+  it("drops a stored mark from an expense", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "tx-1",
+      "ledger-1",
+      makeRecord({ type: BudgetLedgerTransactionType.Expense, oneOff: true }),
+    );
+    expect("oneOff" in result).toBe(false);
+  });
+});

@@ -61,6 +61,17 @@ describe("ledgerEventDays", () => {
     });
   });
 
+  it("keeps a one-off deposit in the day's net and counts it apart", () => {
+    const [day] = ledgerEventDays(
+      [trip],
+      [
+        makeDeposit("2026-01-05", 300),
+        makeDeposit("2026-01-05", 100, { oneOff: true }),
+      ],
+    );
+    expect(day).toMatchObject({ netCents: 40_000, oneOffCents: 10_000 });
+  });
+
   it("gives an earmark from a stay the goal left to that stay", () => {
     const left = makeGoal({
       id: "trip-old",
