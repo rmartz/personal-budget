@@ -27,7 +27,7 @@ import {
   type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import { singlePurchaseLock } from "@/lib/goal-closing";
+import { canSwitchGoalKind } from "@/lib/goal-closing";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { purchaseCancelledOnReopen } from "@/lib/goal-reopen";
 
@@ -173,27 +173,6 @@ export function GoalPurchaseView({
         </div>
       </div>
 
-      {/* A closed goal takes no purchases, so it shows none of the controls
-          for them: no kind, no form. Reopening brings them back. */}
-      {isOpen && (
-        <div className="max-w-xs">
-          <GoalKindField
-            value={goal.kind}
-            saving={isKindSaving}
-            confirmMulti={goal.purchases.length > 0}
-            singleLock={singlePurchaseLock(goal)}
-            onChange={(kind) => {
-              void handleKindChange(kind);
-            }}
-          />
-          {kindError !== undefined && (
-            <p role="alert" className="mt-1 text-xs text-destructive">
-              {kindError}
-            </p>
-          )}
-        </div>
-      )}
-
       {!isOpen && goal.closedAt !== undefined && (
         <ClosedGoalNotice
           closedAt={goal.closedAt}
@@ -222,6 +201,27 @@ export function GoalPurchaseView({
             ledgerCashBalance={ledgerCashBalance}
             ledgerName={ledgerName}
             initial={draft}
+            kindField={
+              // Only while the goal can still take either kind: once it has
+              // a purchase, or as a budget, its kind is settled. A closed goal
+              // shows no form, so no kind either; reopening brings both back.
+              canSwitchGoalKind(goal, "single") ? (
+                <>
+                  <GoalKindField
+                    value={goal.kind}
+                    saving={isKindSaving}
+                    onChange={(kind) => {
+                      void handleKindChange(kind);
+                    }}
+                  />
+                  {kindError !== undefined && (
+                    <p role="alert" className="mt-1 text-xs text-destructive">
+                      {kindError}
+                    </p>
+                  )}
+                </>
+              ) : undefined
+            }
             startBlank={formKey > 0}
             onSubmit={async (data) => {
               await onSubmit(data);

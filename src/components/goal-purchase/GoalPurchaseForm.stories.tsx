@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import { GoalKindField } from "@/components/savings-goals";
 
 const meta: Meta<typeof GoalPurchaseForm> = {
   component: GoalPurchaseForm,
@@ -74,5 +75,17 @@ export const NothingLeftToSpend: Story = {
     defaultAmount: 0,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSubmit: () => {},
+  },
+};
+
+/** A goal with no purchases yet: its kind sits first, under the heading. */
+export const WithKindField: Story = {
+  args: {
+    ...Default.args,
+    closesGoal: true,
+    kindField: (
+      // eslint-disable-next-line @typescript-eslint/no-empty-function
+      <GoalKindField value="single" onChange={() => {}} />
+    ),
   },
 };

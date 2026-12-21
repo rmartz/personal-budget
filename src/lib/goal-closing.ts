@@ -95,18 +95,6 @@ export function canSwitchGoalKind(
 }
 
 /**
- * Why a goal can't become single-purchase, if it can't: it is a budget, or it
- * has purchases. Follows `canSwitchGoalKind`, so a form can say why before the
- * save would be refused.
- */
-export function singlePurchaseLock(
-  goal: Pick<BudgetLedgerSavingsGoal, "purchases" | "refills">,
-): "budget" | "purchases" | undefined {
-  if (canSwitchGoalKind(goal, "single")) return undefined;
-  return isBudget(goal) ? "budget" : "purchases";
-}
-
-/**
  * `day`, or the day the goal was created or last reopened if later: closing
  * never reaches back past the time the goal was last open.
  */

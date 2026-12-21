@@ -187,36 +187,34 @@ describe("GoalPurchaseView — switching kind", () => {
     });
   });
 
-  it("keeps a multi-purchase goal with purchases from going single", () => {
-    renderView();
-    const option = screen.getByRole("button", {
-      name: GOAL_KIND_FIELD_COPY.singleOption,
+  it("sits in the purchase card, under its heading", () => {
+    renderView({ goal: makeGoal({ kind: "single", purchases: [] }) });
+    const heading = screen.getByText(GOAL_PURCHASE_FORM_COPY.title);
+    const toggle = screen.getByRole("group", {
+      name: GOAL_KIND_FIELD_COPY.label,
     });
-    expect(option.hasAttribute("disabled")).toBe(true);
-  });
-
-  it("asks before a one-purchase goal with purchases takes several", () => {
-    renderView({
-      goal: makeGoal({
-        kind: "single",
-        purchases: [
-          { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
-        ],
-      }),
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+    expect(heading.compareDocumentPosition(toggle)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(
-      screen.getByText(GOAL_KIND_FIELD_COPY.confirmDescription),
-    ).toBeDefined();
+      toggle.compareDocumentPosition(
+        screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.amountLabel),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("says a budget refills", () => {
+  it("hides the kind once the goal has a purchase", () => {
+    renderView();
+    expect(
+      screen.queryByRole("group", { name: GOAL_KIND_FIELD_COPY.label }),
+    ).toBeNull();
+  });
+
+  it("hides the kind on a budget", () => {
     renderView({ goal: makeGoal({ purchases: [], refills: true }) });
     expect(
-      screen.getByText(GOAL_KIND_FIELD_COPY.singleLockedHint.budget),
-    ).toBeDefined();
+      screen.queryByRole("group", { name: GOAL_KIND_FIELD_COPY.label }),
+    ).toBeNull();
   });
 
   it("shows an error when the kind is not saved", async () => {

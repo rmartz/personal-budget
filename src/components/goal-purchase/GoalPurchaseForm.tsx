@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
@@ -36,6 +36,8 @@ export interface GoalPurchaseFormProps {
    * `defaultAmount`.
    */
   initial?: PurchaseFormData;
+  /** The goal's purchase kind, shown first under the card's heading. */
+  kindField?: ReactNode;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
   ledgerName: string;
@@ -51,6 +53,7 @@ export function GoalPurchaseForm({
   closesGoal = false,
   defaultAmount,
   initial,
+  kindField,
   ledgerCashBalance,
   ledgerName,
   onSubmit,
@@ -124,6 +127,7 @@ export function GoalPurchaseForm({
         <CardTitle>{GOAL_PURCHASE_FORM_COPY.title}</CardTitle>
       </CardHeader>
       <CardContent>
+        {kindField !== undefined && <div className="mb-5">{kindField}</div>}
         <form
           noValidate
           className="flex flex-col gap-5"
