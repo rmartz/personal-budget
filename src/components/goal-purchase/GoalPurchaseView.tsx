@@ -176,22 +176,26 @@ export function GoalPurchaseView({
         </div>
       </div>
 
-      <div className="max-w-xs">
-        <GoalKindField
-          value={goal.kind}
-          saving={isKindSaving}
-          confirmMulti={goal.purchases.length > 0}
-          singleLock={singlePurchaseLock(goal)}
-          onChange={(kind) => {
-            void handleKindChange(kind);
-          }}
-        />
-        {kindError !== undefined && (
-          <p role="alert" className="mt-1 text-xs text-destructive">
-            {kindError}
-          </p>
-        )}
-      </div>
+      {/* A closed goal takes no purchases, so it shows none of the controls
+          for them: no kind, no form. Reopening brings them back. */}
+      {isOpen && (
+        <div className="max-w-xs">
+          <GoalKindField
+            value={goal.kind}
+            saving={isKindSaving}
+            confirmMulti={goal.purchases.length > 0}
+            singleLock={singlePurchaseLock(goal)}
+            onChange={(kind) => {
+              void handleKindChange(kind);
+            }}
+          />
+          {kindError !== undefined && (
+            <p role="alert" className="mt-1 text-xs text-destructive">
+              {kindError}
+            </p>
+          )}
+        </div>
+      )}
 
       {!isOpen && goal.closedAt !== undefined && (
         <ClosedGoalNotice

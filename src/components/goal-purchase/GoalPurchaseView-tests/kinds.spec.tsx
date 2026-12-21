@@ -62,8 +62,14 @@ function renderView(overrides: Partial<GoalPurchaseViewProps> = {}) {
     onSubmit: vi.fn(),
     ...overrides,
   };
-  render(<GoalPurchaseView {...props} />);
-  return props;
+  const { rerender } = render(<GoalPurchaseView {...props} />);
+  return {
+    ...props,
+    /** Shows the page again with the goal as it now stands. */
+    showGoal: (goal: FundedSavingsGoal) => {
+      rerender(<GoalPurchaseView {...props} goal={goal} />);
+    },
+  };
 }
 
 const closeButton = { name: CLOSE_GOAL_DIALOG_COPY.triggerButton };
@@ -124,6 +130,13 @@ describe("GoalPurchaseView — a closed goal", () => {
     ).toBeNull();
   });
 
+  it("offers no kind toggle", () => {
+    renderView({ goal: closed });
+    expect(
+      screen.queryByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+    ).toBeNull();
+  });
+
   it("offers no close", () => {
     renderView({ goal: closed });
     expect(screen.queryByRole("button", closeButton)).toBeNull();
@@ -152,6 +165,16 @@ describe("GoalPurchaseView — a closed goal", () => {
 });
 
 describe("GoalPurchaseView — switching kind", () => {
+  it("offers the kind toggle once reopened", () => {
+    const { showGoal } = renderView({
+      goal: makeGoal({ closedAt: "2026-03-20", kind: "single", purchases: [] }),
+    });
+    showGoal(makeGoal({ kind: "single", purchases: [] }));
+    expect(
+      screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+    ).toBeDefined();
+  });
+
   it("saves the chosen kind", async () => {
     const { onKindChange } = renderView({
       goal: makeGoal({ kind: "single", purchases: [] }),
