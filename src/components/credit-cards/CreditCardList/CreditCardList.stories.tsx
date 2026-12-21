@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CreditCardList } from "@/components/credit-cards/CreditCardList";
+import { CreditCardList } from "@/components/credit-cards/CreditCardList/CreditCardList";
 
 const meta: Meta<typeof CreditCardList> = {
   title: "CreditCards/CreditCardList",

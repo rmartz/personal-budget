@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CreditCardList,
   type CreditCardListProps,
-} from "@/components/credit-cards/CreditCardList";
-import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList.copy";
+} from "@/components/credit-cards/CreditCardList/CreditCardList";
+import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 
 afterEach(cleanup);
 

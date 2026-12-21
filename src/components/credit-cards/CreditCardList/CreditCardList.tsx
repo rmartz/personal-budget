@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList.copy";
+import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
