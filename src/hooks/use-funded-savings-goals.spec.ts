@@ -53,6 +53,15 @@ describe("useFundedSavingsGoals", () => {
     expect(result.current.savingsGoals[0]?.fundedAmount).toBe(250);
   });
 
+  it("reports the money no goal holds", () => {
+    reads.goals = { savingsGoals: [{ ...goal, targetAmount: 100 }], ...ready };
+    reads.transactions = { transactions: [deposit], ...ready };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.unassigned).toBe(150);
+  });
+
   it("is loading while the transactions are", () => {
     reads.goals = { savingsGoals: [goal], ...ready };
     reads.transactions = { transactions: [], ...ready, isLoading: true };

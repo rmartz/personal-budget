@@ -10,7 +10,8 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 /**
  * A ledger's goals with their funding, derived from the ledger's
  * transactions (`computeLedgerGoalFunding`), the replay's daily inflows,
- * which project goal ETAs, and the transactions themselves. Both sources are
+ * which project goal ETAs, the ledger's unassigned money (which no goal
+ * holds), and the transactions themselves. Both sources are
  * kept live, so any deposit, expense or goal change re-derives every goal's
  * funding. Deleted goals take part in the replay but are left out of
  * `savingsGoals`. `hasUnreadable` says a goal or transaction in the ledger
@@ -32,6 +33,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   return {
     savingsGoals,
     inflows: funding.inflows,
+    unassigned: funding.unassigned,
     transactions: transactions.transactions,
     hasUnreadable: goals.hasUnreadable || transactions.hasUnreadable,
     isLoading: goals.isLoading || transactions.isLoading,

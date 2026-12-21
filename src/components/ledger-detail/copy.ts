@@ -28,6 +28,9 @@ export const LEDGER_DETAIL_COPY = {
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,
+  unassigned: (amount: string) => `${amount} not held by any goal`,
+  unassignedHint:
+    "Money in this ledger that no goal holds yet. Goals take their share of each new deposit, by priority; money already here stays unassigned.",
 } as const;
 
 export const LEDGER_GOALS_SUMMARY_COPY = {

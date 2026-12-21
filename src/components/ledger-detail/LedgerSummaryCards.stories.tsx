@@ -62,6 +62,10 @@ export const WithoutSplit: Story = {
   },
 };
 
+export const WithUnassignedMoney: Story = {
+  args: { unassigned: 1250 },
+};
+
 export const Loading: Story = {
   args: { isLoading: true },
 };

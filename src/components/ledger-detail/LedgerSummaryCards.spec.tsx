@@ -122,6 +122,44 @@ describe("LedgerSummaryCards", () => {
     expect(screen.queryByTestId("overspent-notice")).toBeNull();
   });
 
+  describe("unassigned money", () => {
+    it("says how much money no goal holds", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[]}
+          unassigned={250}
+        />,
+      );
+      expect(
+        screen.getByText(LEDGER_DETAIL_COPY.unassigned("$250.00")),
+      ).toBeDefined();
+    });
+
+    it("says nothing when no money is unassigned", () => {
+      render(
+        <LedgerSummaryCards ledger={ledger} transactions={[]} unassigned={0} />,
+      );
+      expect(screen.queryByTestId("unassigned-money")).toBeNull();
+    });
+
+    it("says nothing when goal spending has eaten into it", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[]}
+          unassigned={-40}
+        />,
+      );
+      expect(screen.queryByTestId("unassigned-money")).toBeNull();
+    });
+
+    it("says nothing when it can't be known", () => {
+      render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
+      expect(screen.queryByTestId("unassigned-money")).toBeNull();
+    });
+  });
+
   describe("this month's change in cash and invested", () => {
     const now = new Date();
     const lastMonth = calendarDayOf(
