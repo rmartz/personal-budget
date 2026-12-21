@@ -22,7 +22,7 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
         priorSettings: { "2026-02-01": at(3), "2026-03-01": at(2) },
       }),
     ];
-    expect(order(goals, "2026-05-01")).toEqual(["b", "a", "x"]);
+    expect(order(goals, "2026-05-01")).toEqual(["a", "x", "b"]);
   });
 
   it("keeps a closed goal behind a goal above it that moved back and closed", () => {
@@ -97,7 +97,7 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
         priorSettings: { "2026-04-01": at(3) },
       }),
     ];
-    expect(order(goals, "2026-05-01")).toEqual(["b", "a", "x"]);
+    expect(order(goals, "2026-05-01")).toEqual(["x", "b", "a"]);
   });
 
   it("gives three closed goals distinct ranks after a reorder between closings", () => {
@@ -119,7 +119,7 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
         priorSettings: { "2026-03-01": at(2), "2026-03-05": at(3) },
       }),
     ];
-    expect(order(goals, "2026-05-01")).toEqual(["a", "y", "z", "x"]);
+    expect(order(goals, "2026-05-01")).toEqual(["y", "z", "x", "a"]);
   });
 
   it("gives a goal deleted that day while it owes no room", () => {

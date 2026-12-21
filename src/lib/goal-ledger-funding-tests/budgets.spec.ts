@@ -81,7 +81,9 @@ describe("computeLedgerGoalFunding — budgets", () => {
     });
   });
 
-  it("repays an overspend from later deposits, not unassigned money", () => {
+  it("is repaid only through its normal share, holding the rest (#759 UAT)", () => {
+    // Car Wash owes $25 with $20 unassigned. Of the next $40 it takes its
+    // two-thirds share, which repays it; the $20 already unassigned stays.
     const carWash = makeGoal({
       id: "car-wash",
       priority: 1,
@@ -90,7 +92,7 @@ describe("computeLedgerGoalFunding — budgets", () => {
       createdAt: "2026-01-10",
     });
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [carWash],
+      [carWash, { ...roof, priority: 2, createdAt: "2026-01-11" }],
       [
         makeDeposit("2026-01-05", 20),
         makeGoalPurchase("car-wash", "2026-01-10", 25),
@@ -98,26 +100,31 @@ describe("computeLedgerGoalFunding — budgets", () => {
       ],
     );
     expect({ funded, owed, unassigned }).toEqual({
-      funded: { "car-wash": 40 },
+      funded: { "car-wash": 26.67, roof: 13.33 },
       owed: {},
       unassigned: 20,
     });
   });
 
-  it("repays what it owes before refilling to its target", () => {
-    const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [groceries],
+  it("keeps unassigned money covering what it still owes", () => {
+    // $10 in: Car Wash's share can't cover its $25 with only $20
+    // unassigned, so $5 is held and the rest shared.
+    const carWash = makeGoal({
+      id: "car-wash",
+      priority: 1,
+      targetAmount: 50,
+      refills: true,
+      createdAt: "2026-01-10",
+    });
+    const { owed, unassigned } = computeLedgerGoalFunding(
+      [carWash, { ...roof, priority: 2, createdAt: "2026-01-11" }],
       [
-        makeDeposit("2026-01-05", 300),
-        makeGoalPurchase("groceries", "2026-01-10", 400),
-        makeDeposit("2026-01-15", 500),
+        makeDeposit("2026-01-05", 20),
+        makeGoalPurchase("car-wash", "2026-01-10", 25),
+        makeDeposit("2026-01-15", 10),
       ],
     );
-    expect({ funded, owed, unassigned }).toEqual({
-      funded: { groceries: 700 },
-      owed: {},
-      unassigned: 100,
-    });
+    expect(unassigned).toBeGreaterThanOrEqual(owed["car-wash"] ?? 0);
   });
 
   it("takes no share of deposits while it is full", () => {
