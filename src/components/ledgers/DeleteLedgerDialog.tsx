@@ -13,6 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 
 export interface DeleteLedgerDialogProps {
+  /** Deleting the user's only ledger gives them a new, empty one. */
+  isOnlyLedger?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
@@ -20,6 +22,7 @@ export interface DeleteLedgerDialogProps {
 
 /** Asks the user to confirm deleting a ledger from the list. */
 export function DeleteLedgerDialog({
+  isOnlyLedger = false,
   open,
   onOpenChange,
   onConfirm,
@@ -34,6 +37,7 @@ export function DeleteLedgerDialog({
           </AlertDialogTitle>
           <AlertDialogDescription>
             {LEDGER_LIST_ITEM_COPY.deleteConfirmDescription}
+            {isOnlyLedger && ` ${LEDGER_LIST_ITEM_COPY.deleteOnlyLedgerNote}`}
           </AlertDialogDescription>
           <div className="mt-6 flex justify-end gap-3">
             <AlertDialogClose>

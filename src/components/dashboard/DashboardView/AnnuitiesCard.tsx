@@ -6,31 +6,30 @@ import {
   type DashboardCardStatus,
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
-import { totalMonthlyAmount } from "@/lib/annuity-totals";
-import type { Annuity } from "@/lib/firebase/schema/annuities";
+import {
+  type AnnuityForTotals,
+  summarizeActiveAnnuities,
+} from "@/lib/annuity-totals";
 import { currencyFormatter } from "@/lib/formatters";
 
 export interface AnnuitiesCardProps {
-  annuities: Pick<Annuity, "monthlyAmount">[];
+  annuities: AnnuityForTotals[];
   status: DashboardCardStatus;
 }
 
-/** What the annuities come to each month. */
+/**
+ * What the annuities still being paid come to each month. The dashboard leaves
+ * this card out for someone with no annuities, who can't create one.
+ */
 export function AnnuitiesCard({ annuities, status }: AnnuitiesCardProps) {
-  const isEmpty = annuities.length === 0;
+  const active = summarizeActiveAnnuities(annuities, new Date());
 
   return (
     <DashboardCard
-      detail={
-        isEmpty ? COPY.noAnnuities : COPY.annuitiesActive(annuities.length)
-      }
-      figure={
-        isEmpty
-          ? undefined
-          : COPY.annuitiesMonthly(
-              currencyFormatter.format(totalMonthlyAmount(annuities)),
-            )
-      }
+      detail={COPY.annuitiesActive(active.count)}
+      figure={COPY.annuitiesMonthly(
+        currencyFormatter.format(active.monthlyTotal),
+      )}
       href="/annuities"
       status={status}
       title={APP_SHELL_COPY.linkAnnuities}
