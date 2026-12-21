@@ -4,19 +4,22 @@ import { useSearchParams } from "next/navigation";
 
 import { GOALS_LEDGER_PARAM } from "@/components/goals/goals-href";
 import { GoalsListView } from "@/components/goals/GoalsListView";
+import { useGoalsStatus } from "@/components/goals/use-goals-status";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useLedgers } from "@/hooks/use-ledgers";
 
 /**
- * The Goals page: every goal, or one ledger's when its URL names one
- * (`goalsHref`). It reads the URL, so its page wraps it in Suspense.
+ * The Goals page: every goal, or one ledger's when its URL names one, on the
+ * tab `?status=` names (`goalsHref`). It reads the URL, so its page wraps it in
+ * Suspense.
  */
 export function GoalsPageContent() {
   // `?ledger=<id>` shows one ledger's goals (#869); an empty one filters nothing.
   const ledgerParam = useSearchParams().get(GOALS_LEDGER_PARAM);
   const ledgerFilter =
     ledgerParam === null || ledgerParam === "" ? undefined : ledgerParam;
+  const { status, selectStatus } = useGoalsStatus();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const {
@@ -48,6 +51,8 @@ export function GoalsPageContent() {
         isLoading={goalsLoading}
         error={goalsError}
         ledgerFilter={ledgerFilter}
+        status={status}
+        onStatusChange={selectStatus}
       />
     </div>
   );

@@ -37,7 +37,7 @@ export const CLOSE_GOAL_DIALOG_COPY = {
   cancelButton: "Keep open",
   confirmButton: "Close goal",
   description: (goalName: string) =>
-    `${goalName} will close and move to Completed Goals. Its purchases stay in the ledger, and you can reopen it later.`,
+    `${goalName} will close and move to Closed Goals. Its purchases stay in the ledger, and you can reopen it later.`,
   owedFunding: (amount: string) =>
     `It spent ${amount} ahead of its funding. After it closes, later deposits keep funding it at its priority until that is made up.`,
   releasedFunding: (amount: string) =>

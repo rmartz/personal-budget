@@ -14,6 +14,7 @@ import {
 } from "@/components/goal-purchase/GoalPurchaseHistory";
 import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
+import { goalsHref } from "@/components/goals/goals-href";
 import type { EditTransactionInput } from "@/components/ledger-transactions";
 import {
   type EditSavingsGoalData,
@@ -93,7 +94,11 @@ export function GoalPurchaseView({
     <div className="flex flex-col gap-6">
       <PageBreadcrumb
         ancestors={[
-          { href: "/goals", label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent },
+          {
+            // Back to the tab that lists this goal (#765).
+            href: goalsHref(undefined, isOpen ? "open" : "closed"),
+            label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent,
+          },
         ]}
         current={goal.name}
       />

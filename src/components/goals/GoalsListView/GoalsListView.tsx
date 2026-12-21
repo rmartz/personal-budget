@@ -3,6 +3,11 @@
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
+import {
+  DEFAULT_GOALS_STATUS,
+  type GoalsStatus,
+  isGoalsStatus,
+} from "@/components/goals/goals-href";
 import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,6 +28,10 @@ export interface GoalsListViewProps {
   error?: Error;
   /** Show only this ledger's goals, as `/goals?ledger=<id>` asks (#869). */
   ledgerFilter?: string;
+  /** The goal status whose tab is shown, as `/goals?status=<status>` names it (#765). */
+  status?: GoalsStatus;
+  /** Called with the status of the tab the user picks; the page puts it in the URL. */
+  onStatusChange?: (status: GoalsStatus) => void;
 }
 
 interface GoalGridProps {
@@ -61,6 +70,8 @@ export function GoalsListView({
   isLoading,
   error,
   ledgerFilter,
+  status = DEFAULT_GOALS_STATUS,
+  onStatusChange,
 }: GoalsListViewProps) {
   const shownGoals =
     ledgerFilter === undefined
@@ -138,6 +149,7 @@ export function GoalsListView({
               ? ledgerNames[ledgerFilter]
               : undefined
           }
+          status={status}
         />
       )}
 
@@ -155,13 +167,21 @@ export function GoalsListView({
           </Card>
         </div>
       ) : (
-        <TabsRoot defaultValue="open" className="flex flex-col gap-4">
+        <TabsRoot
+          // Without a handler (stories, tests) the tabs still switch locally.
+          value={onStatusChange === undefined ? undefined : status}
+          defaultValue={status}
+          onValueChange={(value) => {
+            if (isGoalsStatus(value)) onStatusChange?.(value);
+          }}
+          className="flex flex-col gap-4"
+        >
           <TabsList>
             <TabsTab value="open">
               {GOALS_LIST_COPY.openTab(openGoals.length)}
             </TabsTab>
-            <TabsTab value="completed">
-              {GOALS_LIST_COPY.completedTab(closedGoals.length)}
+            <TabsTab value="closed">
+              {GOALS_LIST_COPY.closedTab(closedGoals.length)}
             </TabsTab>
           </TabsList>
           <TabsPanel value="open">
@@ -176,9 +196,9 @@ export function GoalsListView({
               ledgerNames={ledgerNames}
             />
           </TabsPanel>
-          <TabsPanel value="completed">
+          <TabsPanel value="closed">
             <GoalGrid
-              emptyMessage={GOALS_LIST_COPY.completedEmptyMessage}
+              emptyMessage={GOALS_LIST_COPY.closedEmptyMessage}
               goals={closedGoals}
               ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}

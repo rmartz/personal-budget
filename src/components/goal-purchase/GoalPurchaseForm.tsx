@@ -6,6 +6,7 @@ import { useState } from "react";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
 import { PurchaseDetailsFields } from "@/components/goal-purchase/PurchaseDetailsFields";
+import { goalsHref } from "@/components/goals/goals-href";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -166,7 +167,7 @@ export function GoalPurchaseForm({
 
           <div className="flex items-center justify-between">
             <Link
-              href="/goals"
+              href={goalsHref()}
               className="text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
               {GOAL_PURCHASE_FORM_COPY.cancelButton}
