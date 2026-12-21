@@ -79,8 +79,8 @@ export function firebaseToBudgetLedgerSavingsGoal(
     targetAmount: parsed.targetAmount,
     priority: parsed.priority,
     ...(parsed.createdAt !== undefined ? { createdAt: parsed.createdAt } : {}),
-    // Stored in one form, so it compares as text with a transaction's
-    // `createdAt`.
+    // Read into one form, so it compares as text with a transaction's
+    // formatted `createdAt`.
     ...(parsed.createdAtTime !== undefined
       ? {
           createdAtTime: formatIsoTimestamp(

@@ -107,6 +107,22 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
     });
   });
 
+  it("counts a split day's deposits toward the rate as an unsplit day", () => {
+    // Unassigned money starts $50 below zero. The earmark's $50 rest (tires
+    // is full) comes before deck; the plain deposit refills first either way.
+    const tires = makeGoal({ id: "tires", priority: 1, targetAmount: 10 });
+    const { inflows } = computeLedgerGoalFunding(
+      [tires, createdAt("deck", "10:00", 2)],
+      [
+        makeDeposit("2026-03-09", 10),
+        makeExpense("2026-03-09", 60),
+        makeDeposit(DAY, 50, { goalId: "tires", createdAt: at("09:00") }),
+        makeDeposit(DAY, 100, { createdAt: at("11:00") }),
+      ],
+    );
+    expect(inflows.find(({ date }) => date === DAY)?.amount).toBe(50);
+  });
+
   it("shares the whole day with a goal that has no creation time", () => {
     const { funded } = computeLedgerGoalFunding(
       [roof, makeGoal({ id: "deck", priority: 2, createdAt: DAY })],

@@ -183,32 +183,35 @@ export function computeLedgerGoalFunding(
     // Each part of the day settles in turn, shared only among the goals
     // created by then (#1039); a day with no timed creation is one part.
     // The day's spending nets against its deposits first.
-    const ordinaryParts = withSpendingNetted(day.netParts);
     const parts = withSpendingNetted(
       day.netParts.map((cents, part) => cents + (earmarkedRest[part] ?? 0)),
     );
-    let offered = 0;
+    let toGoalsToday = 0;
     parts.forEach((netCents, part) => {
-      const partCents = ordinaryParts[part] ?? 0;
       if (netCents > 0) {
         // A goal closing today still takes today's deposits: they come
         // before its purchase, and its closing gives back what it doesn't
         // spend.
-        const toGoals = fundGoals(
+        toGoalsToday += fundGoals(
           day.date,
           netCents,
           day.closingGoalIds,
           notYetCreated(part),
         );
-        // Only what the other deposits would have offered on their own:
-        // they refill unassigned money before the rest of an earmark does,
-        // and a negative earmark takes away from them.
-        const refill = netCents - toGoals;
-        offered += Math.max(0, Math.min(partCents, netCents) - refill);
       } else {
         unassigned += netCents;
       }
     });
+    // Only what the other deposits would have offered on their own, over
+    // the whole day, so splitting it never changes the rate: they refill
+    // unassigned money before the rest of an earmark does, and a negative
+    // earmark takes away from them.
+    const dayCents = Math.max(
+      0,
+      parts.reduce((sum, cents) => sum + cents, 0),
+    );
+    const refill = dayCents - toGoalsToday;
+    const offered = Math.max(0, Math.min(day.netCents, dayCents) - refill);
     if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
 
     for (const { goalId, cents } of day.purchases) {

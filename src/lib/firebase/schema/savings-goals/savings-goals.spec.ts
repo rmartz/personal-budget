@@ -173,6 +173,16 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect(result.createdAtTime).toBe("2026-03-10T09:30:00.000Z");
   });
 
+  it("reads a goal saved without a creation time", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Tires",
+      targetAmount: 100,
+      priority: 1,
+      createdAt: "2026-03-10",
+    });
+    expect(result.createdAtTime).toBeUndefined();
+  });
+
   it("refuses an unreadable creation time", () => {
     expect(() =>
       firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
