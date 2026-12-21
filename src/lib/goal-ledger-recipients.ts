@@ -4,13 +4,17 @@ import {
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
 import {
+  goalIdentity,
+  inRankOrder,
+  type Placed,
+} from "@/lib/goal-ledger-ranking";
+import {
   closedSince,
   isGoalOpenOn,
   type ReflowRecipient,
 } from "@/lib/goal-reflow";
 import { goalSettingsOn } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-import { settingsInForceBefore } from "@/lib/settings-history";
 
 /** Each goal's funding and spending so far in a replay, in cents by goal id. */
 export interface GoalBalances {
@@ -71,9 +75,6 @@ export function goalRoomCents(
   return goal.createdAt !== undefined && date < goal.createdAt ? upToCap : 0;
 }
 
-/** The same goal across its records here, before and after a move. */
-const identity = (goal: BudgetLedgerSavingsGoal) => goal.movedGoalId ?? goal.id;
-
 /**
  * A goal that moves away and back on one day shares that day once, through
  * whichever of its records here arrived first: the funding a later one
@@ -93,25 +94,13 @@ function isBackOn(
     goals.some(
       (other) =>
         other.id !== goal.id &&
-        identity(other) === identity(goal) &&
+        goalIdentity(other) === goalIdentity(goal) &&
         // It took part that day: open, or closing as it left.
         (isGoalOpenOn(other, date) || other.closedAt === date) &&
         (other.arrivalTransferId === undefined ||
           other.arrivalTransferId < arrival),
     )
   );
-}
-
-/** A goal taking a share that day, before its rank among the others. */
-interface Placed {
-  /** The day it closed, if it is closing that day or closed. */
-  closedOn?: CalendarDay;
-  goal: BudgetLedgerSavingsGoal;
-  /** Closed before that day and still owed: it ranks above the open goals. */
-  owing?: true;
-  /** Its priority that day. */
-  priority: number;
-  roomCents: number;
 }
 
 function placedOn(
@@ -134,87 +123,14 @@ function placedOn(
     : [{ closedOn, goal, owing: true, priority, roomCents }];
 }
 
-/** Whether a goal was open at the end of the day before `day`. */
-function wasOpenBefore(goal: BudgetLedgerSavingsGoal, day: CalendarDay) {
-  if (goal.createdAt !== undefined && goal.createdAt >= day) return false;
-  if (goal.closedAt !== undefined && goal.closedAt < day) return false;
-  return !goal.closedPeriods.some(
-    (period) => period.closedAt < day && day <= period.reopenedAt,
-  );
-}
-
-/** A goal's priority at the end of the day before `day`. */
-const priorityBefore = (goal: BudgetLedgerSavingsGoal, day: CalendarDay) =>
-  settingsInForceBefore(
-    { priority: goal.priority, targetAmount: goal.targetAmount },
-    goal.priorSettings,
-    day,
-  ).priority;
-
-/**
- * The goals taking a share in rank order. The open goals keep their order
- * by priority. Each closing or closed goal then goes just after the last of
- * them, open or closed, that ranked above it the day before it closed,
- * matched across moves, or first if none of those is still taking a share.
- * Goals are placed latest-closed first: a goal that ranked above another
- * when it closed was open then, so it closed later or the same day from a
- * better priority, and is already in place. Last, the closed goals still
- * owed move ahead of every other rank, keeping their order among themselves
- * (#759 UAT).
- */
-function inRankOrder(
-  goals: BudgetLedgerSavingsGoal[],
-  placed: Placed[],
-): Placed[][] {
-  const order: Placed[][] = [];
-  const open = placed
-    .filter((p) => p.closedOn === undefined)
-    .sort((a, b) => a.priority - b.priority);
-  for (const p of open) {
-    const last = order.at(-1)?.[0];
-    if (last?.closedOn === undefined && last?.priority === p.priority) {
-      order[order.length - 1]?.push(p); // Equal priorities share a rank.
-    } else order.push([p]);
-  }
-  const closed = placed
-    .flatMap((p) =>
-      p.closedOn === undefined ? [] : [{ ...p, closedOn: p.closedOn }],
-    )
-    .sort(
-      (a, b) =>
-        b.closedOn.localeCompare(a.closedOn) ||
-        priorityBefore(a.goal, a.closedOn) -
-          priorityBefore(b.goal, b.closedOn) ||
-        a.goal.id.localeCompare(b.goal.id),
-    );
-  for (const p of closed) {
-    const closedWith = priorityBefore(p.goal, p.closedOn);
-    const wasAbove = new Set(
-      goals
-        .filter(
-          (other) =>
-            identity(other) !== identity(p.goal) &&
-            wasOpenBefore(other, p.closedOn) &&
-            priorityBefore(other, p.closedOn) < closedWith,
-        )
-        .map(identity),
-    );
-    const above = order.findLastIndex((rank) =>
-      rank.some((other) => wasAbove.has(identity(other.goal))),
-    );
-    order.splice(above + 1, 0, [p]);
-  }
-  const isOwing = (rank: Placed[]) => rank.some((p) => p.owing === true);
-  return [...order.filter(isOwing), ...order.filter((r) => !isOwing(r))];
-}
-
 /**
  * The goals that take a share of money coming to the ledger on `date`, each
  * with its room and its rank (1 the best, as `priority`): the goals open that
  * day, up to their cap (`goalCapCents`); the goals closing that day
  * (`closingToday`), likewise; and the closed goals still owed for their
- * purchases, up to what they owe. A closing goal ranks where it stood when
- * it closed, and the closed goals still owed rank ahead of the rest
+ * purchases, up to what they owe. A closing or closed goal ranks where it
+ * stood when it closed, a goal leaving that day (`leavingToday`) where it
+ * stood that day, and the closed goals still owed rank ahead of the rest
  * (`inRankOrder`).
  */
 export function ledgerReflowRecipients(
@@ -222,15 +138,19 @@ export function ledgerReflowRecipients(
   date: CalendarDay,
   closingToday: readonly string[],
   balances: GoalBalances,
+  leavingToday: readonly string[] = [],
 ): ReflowRecipient[] {
   const placed = goals.flatMap((goal) =>
     placedOn(goals, goal, date, closingToday, balances),
   );
-  return inRankOrder(goals, placed).flatMap((rank, index) =>
+  return inRankOrder(goals, placed, leavingToday).flatMap((rank, index) =>
     rank.map((p) => ({
       id: p.goal.id,
       priority: index + 1,
       roomCents: p.roomCents,
+      ...(p.goal.movedGoalId === undefined
+        ? {}
+        : { tieBreakId: p.goal.movedGoalId }),
     })),
   );
 }

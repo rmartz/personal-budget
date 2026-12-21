@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
 export interface GoalInflow {
@@ -30,4 +31,27 @@ export interface LedgerGoalFunding {
    * rate that projects goal ETAs, which is built from this, ignores them.
    */
   inflows: GoalInflow[];
+}
+
+/**
+ * A replay's result in dollars, from each goal's funding and spending, the
+ * ledger's unassigned money in cents, and the day's inflows.
+ */
+export function ledgerGoalFundingFrom(
+  balances: GoalBalances,
+  unassignedCents: number,
+  inflows: GoalInflow[],
+): LedgerGoalFunding {
+  return {
+    funded: Object.fromEntries(
+      [...balances.funded].map(([id, cents]) => [id, cents / 100]),
+    ),
+    owed: Object.fromEntries(
+      [...balances.funded.keys()]
+        .map((id) => [id, owedCents(id, balances) / 100] as const)
+        .filter(([, amount]) => amount > 0),
+    ),
+    unassigned: unassignedCents / 100,
+    inflows,
+  };
 }
