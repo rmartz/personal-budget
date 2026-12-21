@@ -1,6 +1,9 @@
 export const LEDGER_DETAIL_COPY = {
   addDepositButton: "+ Deposit",
   addExpenseButton: "+ Expense",
+  available: (amount: string) => `${amount} not held by any goal`,
+  availableHint:
+    "Money in this ledger that no goal holds, less what any goal has spent beyond what it holds: that spending is still owed, so the money isn't free. Creating a goal or raising its target doesn't take it: goals fill from money that comes in later.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
@@ -28,9 +31,6 @@ export const LEDGER_DETAIL_COPY = {
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,
-  unassigned: (amount: string) => `${amount} not held by any goal`,
-  unassignedHint:
-    "Money in this ledger that no goal holds. Creating a goal or raising its target doesn't take it: goals fill from money that comes in later. It does cover a goal purchase that costs more than the goal holds.",
 } as const;
 
 export const LEDGER_GOALS_SUMMARY_COPY = {

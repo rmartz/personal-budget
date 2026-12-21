@@ -122,43 +122,43 @@ describe("LedgerSummaryCards", () => {
     expect(screen.queryByTestId("overspent-notice")).toBeNull();
   });
 
-  describe("unassigned money", () => {
+  describe("money the ledger has free", () => {
     it("says how much money no goal holds", () => {
       render(
         <LedgerSummaryCards
           ledger={ledger}
           transactions={[]}
-          unassigned={250}
+          available={250}
         />,
       );
       expect(
         screen
-          .getByTestId("unassigned-money")
-          .textContent.startsWith(LEDGER_DETAIL_COPY.unassigned("$250.00")),
+          .getByTestId("available-money")
+          .textContent.startsWith(LEDGER_DETAIL_COPY.available("$250.00")),
       ).toBe(true);
     });
 
-    it("says nothing when no money is unassigned", () => {
+    it("says nothing when no money is free", () => {
       render(
-        <LedgerSummaryCards ledger={ledger} transactions={[]} unassigned={0} />,
+        <LedgerSummaryCards ledger={ledger} transactions={[]} available={0} />,
       );
-      expect(screen.queryByTestId("unassigned-money")).toBeNull();
+      expect(screen.queryByTestId("available-money")).toBeNull();
     });
 
-    it("says nothing when goal spending has eaten into it", () => {
+    it("says nothing when goals hold or owe more than the ledger has", () => {
       render(
         <LedgerSummaryCards
           ledger={ledger}
           transactions={[]}
-          unassigned={-40}
+          available={-40}
         />,
       );
-      expect(screen.queryByTestId("unassigned-money")).toBeNull();
+      expect(screen.queryByTestId("available-money")).toBeNull();
     });
 
     it("says nothing when it can't be known", () => {
       render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
-      expect(screen.queryByTestId("unassigned-money")).toBeNull();
+      expect(screen.queryByTestId("available-money")).toBeNull();
     });
   });
 

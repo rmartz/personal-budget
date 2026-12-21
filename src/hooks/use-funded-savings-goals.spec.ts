@@ -53,13 +53,33 @@ describe("useFundedSavingsGoals", () => {
     expect(result.current.savingsGoals[0]?.fundedAmount).toBe(250);
   });
 
-  it("reports the money no goal holds", () => {
+  it("reports the money the ledger has free", () => {
     reads.goals = { savingsGoals: [{ ...goal, targetAmount: 100 }], ...ready };
     reads.transactions = { transactions: [deposit], ...ready };
     const { result } = renderHook(() =>
       useFundedSavingsGoals("uid-1", "ledger-1"),
     );
-    expect(result.current.unassigned).toBe(150);
+    expect(result.current.available).toBe(150);
+  });
+
+  it("leaves out what an overspent goal owes", () => {
+    // The $250 deposit funds the goal; its $400 purchase leaves it owing $150.
+    const purchase = {
+      ...deposit,
+      id: "tx-2",
+      type: BudgetLedgerTransactionType.Expense,
+      date: "2026-01-06",
+      amount: 400,
+      description: "Flights",
+      goalId: "goal-1",
+      order: "W",
+    };
+    reads.goals = { savingsGoals: [goal], ...ready };
+    reads.transactions = { transactions: [deposit, purchase], ...ready };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.available).toBe(-150);
   });
 
   // Each case would otherwise report $150: the deposit is $250 and the
@@ -97,13 +117,13 @@ describe("useFundedSavingsGoals", () => {
   };
 
   for (const [when, read] of Object.entries(gated)) {
-    it(`can't say what no goal holds while ${when}`, () => {
+    it(`can't say what the ledger has free while ${when}`, () => {
       reads.goals = read.goals;
       reads.transactions = read.transactions;
       const { result } = renderHook(() =>
         useFundedSavingsGoals("uid-1", "ledger-1"),
       );
-      expect(result.current.unassigned).toBeUndefined();
+      expect(result.current.available).toBeUndefined();
     });
   }
 

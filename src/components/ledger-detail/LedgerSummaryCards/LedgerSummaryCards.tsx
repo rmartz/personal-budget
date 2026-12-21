@@ -27,10 +27,11 @@ export interface LedgerSummaryCardsProps {
   /** Break the balance down into cash and investments. */
   showSplit?: boolean;
   /**
-   * The ledger's money that no goal holds (`computeLedgerGoalFunding`).
-   * Shown when above zero; leave it undefined when it can't be known.
+   * The money the ledger has free (`availableLedgerMoney`): unassigned money
+   * less what overspent goals owe. Shown when above zero; leave it undefined
+   * when it can't be known.
    */
-  unassigned?: number;
+  available?: number;
 }
 
 export function LedgerSummaryCards({
@@ -38,14 +39,14 @@ export function LedgerSummaryCards({
   transactions,
   isLoading = false,
   showSplit = false,
-  unassigned,
+  available,
 }: LedgerSummaryCardsProps) {
   const cashBalance = ledger?.cashBalance ?? 0;
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
   const shownUnassigned =
-    unassigned !== undefined && unassigned > 0 ? unassigned : undefined;
+    available !== undefined && available > 0 ? available : undefined;
   const cashPercent =
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
@@ -116,10 +117,10 @@ export function LedgerSummaryCards({
         {shownUnassigned !== undefined && (
           <p
             className="mt-1 text-sm text-muted-foreground"
-            data-testid="unassigned-money"
+            data-testid="available-money"
           >
-            <InfoTooltip label={LEDGER_DETAIL_COPY.unassignedHint}>
-              {LEDGER_DETAIL_COPY.unassigned(
+            <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
+              {LEDGER_DETAIL_COPY.available(
                 currencyFormatter.format(shownUnassigned),
               )}
             </InfoTooltip>
