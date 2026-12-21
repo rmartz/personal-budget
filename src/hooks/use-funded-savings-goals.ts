@@ -51,6 +51,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     budgets: shown.budgets,
     budgetIds,
     inflows: funding.inflows,
+    budgetInflows: funding.budgetInflows,
     available:
       isLoading || error !== undefined || hasUnreadable
         ? undefined

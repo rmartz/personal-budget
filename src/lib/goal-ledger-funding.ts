@@ -239,6 +239,7 @@ export function computeLedgerGoalFunding(
     // What budgets collected never reaches the goals, so it stays out of the
     // goal-ETA deposit rate; they collect from the day's deposits first.
     const taken = Object.values(takes).reduce((sum, take) => sum + take, 0);
+    rate.collected(day.date, taken);
     const fromCents = Math.min(low, cents - refill);
     rate.flowed(day.date, {
       released: low - Math.max(fromCents, taken),
@@ -385,5 +386,5 @@ export function computeLedgerGoalFunding(
     rate.endDay(day.date, held);
   }
 
-  return ledgerGoalFundingFrom(balances, unassigned, rate.inflows, collected);
+  return ledgerGoalFundingFrom(balances, unassigned, rate, collected);
 }

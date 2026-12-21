@@ -10,6 +10,7 @@ type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 
 /** What the hook last found for its goal, with the ledger it came from. */
 interface FoundGoal {
+  budgetInflows: FundedLedger["budgetInflows"];
   budgets: FundedLedger["budgets"];
   goal: FundedLedger["savingsGoals"][number];
   inflows: FundedLedger["inflows"];
@@ -47,6 +48,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     goal === undefined
       ? undefined
       : {
+          budgetInflows: ledger.budgetInflows,
           budgets: ledger.budgets,
           goal,
           inflows: ledger.inflows,
@@ -62,6 +64,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
   if (
     isLedgerReady &&
     (last?.goal !== current.goal ||
+      last.budgetInflows !== current.budgetInflows ||
       last.budgets !== current.budgets ||
       last.inflows !== current.inflows ||
       last.ledgerGoals !== current.ledgerGoals ||
@@ -84,6 +87,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
 
   return {
     goal: shown?.goal,
+    budgetInflows: shown?.budgetInflows ?? ledger.budgetInflows,
     budgets: shown?.budgets ?? ledger.budgets,
     inflows: shown?.inflows ?? ledger.inflows,
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,

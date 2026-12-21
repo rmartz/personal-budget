@@ -33,6 +33,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const queryClient = useQueryClient();
   const {
     goal,
+    budgetInflows,
     budgets,
     inflows,
     ledgerGoals,
@@ -108,6 +109,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   });
   const monthlyAllocation = goalDepositRate(
     inflows,
+    budgetInflows,
     budgets,
     budgetSpentAmounts(transactions),
     referenceDate,

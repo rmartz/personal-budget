@@ -27,6 +27,17 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     expect(funded).toEqual({ movies: 60, roof: 40 });
   });
 
+  it("records what it collected apart from what reached the goals", () => {
+    const { budgetInflows, inflows } = computeLedgerGoalFunding(
+      [movies, roof],
+      [makeDeposit("2026-01-05", 100)],
+    );
+    expect({ budgetInflows, inflows }).toEqual({
+      budgetInflows: [{ amount: 60, date: "2026-01-05" }],
+      inflows: [{ amount: 40, date: "2026-01-05" }],
+    });
+  });
+
   it("collects nothing more once it has its monthly amount", () => {
     const { funded } = computeLedgerGoalFunding(
       [movies, roof],

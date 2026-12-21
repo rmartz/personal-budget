@@ -29,6 +29,8 @@ interface DayDeposits {
  */
 export function goalInflowTracker() {
   const inflows: GoalInflow[] = [];
+  // What budgets collected of each day's deposits, apart from `inflows`.
+  const budgetInflows: GoalInflow[] = [];
   // The part of the held money that came from deposits on earlier days that
   // the rate counts: it counts when it flows on.
   let heldFromDeposits = 0;
@@ -48,7 +50,12 @@ export function goalInflowTracker() {
 
   return {
     inflows,
+    budgetInflows,
     clamp,
+    /** What budgets collected from deposits on `date`. */
+    collected: (date: CalendarDay, cents: number) => {
+      if (cents > 0) budgetInflows.push({ date, amount: cents / 100 });
+    },
     startDay: () => {
       heldToday = 0;
       releasedToday = 0;

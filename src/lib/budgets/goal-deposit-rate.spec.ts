@@ -8,7 +8,6 @@ import {
 // Holds $40 of its $300 target: $100 collected, $60 spent.
 const movies = {
   closedAt: undefined,
-  collected: [],
   fundedAmount: 100,
   id: "movies",
   monthlyAmount: 60,
@@ -48,7 +47,7 @@ describe("budgetsMonthlyDraw", () => {
 
   it("takes a closed budget's monthly amount until what it owes is repaid", () => {
     const closed = { ...movies, closedAt: "2026-03-01", owedAmount: 45 };
-    expect(budgetsMonthlyDraw([closed], { movies: 145 })).toBe(45);
+    expect(budgetsMonthlyDraw([closed], {})).toBe(45);
   });
 
   it("takes nothing for a closed budget that owes nothing", () => {
@@ -65,37 +64,69 @@ describe("goalDepositRate", () => {
       amount,
       date,
     }));
+  // A new budget, empty, that will take $200 a month.
+  const fresh = { ...movies, fundedAmount: 0, monthlyAmount: 200 };
 
   it("counts a budget already in the deposits' history only once", () => {
     // $1,000 a month came in; the budget collected $200 of each and spent it.
-    const budget = {
-      ...movies,
-      collected: ["2026-01", "2026-02", "2026-03", "2026-04"].map((month) => ({
-        amount: 200,
-        month,
-      })),
-      fundedAmount: 800,
-      monthlyAmount: 200,
-    };
+    const spentAll = { ...fresh, fundedAmount: 800 };
     expect(
-      goalDepositRate(monthly(800), [budget], { movies: 800 }, referenceDate),
+      goalDepositRate(
+        monthly(800),
+        monthly(200),
+        [spentAll],
+        { movies: 800 },
+        referenceDate,
+      ),
     ).toBe(800);
   });
 
   it("lowers the rate by what a new budget will take", () => {
-    const budget = { ...movies, fundedAmount: 0, monthlyAmount: 200 };
-    expect(goalDepositRate(monthly(1000), [budget], {}, referenceDate)).toBe(
+    expect(goalDepositRate(monthly(1000), [], [fresh], {}, referenceDate)).toBe(
       800,
     );
   });
 
+  it("keeps the deposits' rate when budgets will take less than before", () => {
+    // It took $300 a month, and now it is full: it will take nothing.
+    const full = { ...movies, fundedAmount: 300, monthlyAmount: 300 };
+    expect(
+      goalDepositRate(monthly(700), monthly(300), [full], {}, referenceDate),
+    ).toBe(700);
+  });
+
+  it("still counts what a deleted budget collected", () => {
+    // A deleted budget took $200 a month; the new one will take as much.
+    expect(
+      goalDepositRate(monthly(800), monthly(200), [fresh], {}, referenceDate),
+    ).toBe(800);
+  });
+
+  it("leaves out collections dated after the reference date", () => {
+    const ahead = [{ amount: 1000, date: "2026-05-20" }];
+    expect(
+      goalDepositRate(monthly(1000), ahead, [fresh], {}, referenceDate),
+    ).toBe(800);
+  });
+
+  it("starts the window at a collection before the first goal inflow", () => {
+    // January's $1,000 all went to the budget: four months, $4,000 in all.
+    const january = [{ amount: 1000, date: "2026-01-05" }];
+    expect(
+      goalDepositRate(
+        monthly(1000).slice(1),
+        january,
+        [fresh],
+        {},
+        referenceDate,
+      ),
+    ).toBe(800);
+  });
+
   it("never goes below zero", () => {
-    const budget = {
-      ...movies,
-      fundedAmount: 0,
-      monthlyAmount: 2000,
-      targetAmount: 5000,
-    };
-    expect(goalDepositRate(monthly(1000), [budget], {}, referenceDate)).toBe(0);
+    const greedy = { ...fresh, monthlyAmount: 2000, targetAmount: 5000 };
+    expect(
+      goalDepositRate(monthly(1000), [], [greedy], {}, referenceDate),
+    ).toBe(0);
   });
 });

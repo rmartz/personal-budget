@@ -91,11 +91,6 @@ export function calendarDayMonth(day: CalendarDay): string {
   return day.slice(0, 7);
 }
 
-/** The first calendar day of a `YYYY-MM` month. */
-export function monthFirstDay(month: string): CalendarDay {
-  return `${month}-01`;
-}
-
 /** Months since year 0 of the month a calendar day falls in. */
 export function calendarDayMonthIndex(day: CalendarDay): number {
   return Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;

@@ -36,6 +36,12 @@ export interface LedgerGoalFunding {
    */
   inflows: GoalInflow[];
   /**
+   * Per day, what budgets collected of the day's deposits, deleted budgets
+   * included: with `inflows`, what the deposits offered goals and budgets
+   * together, which goal ETAs compare against what budgets will take ahead.
+   */
+  budgetInflows: GoalInflow[];
+  /**
    * What each budget collected in each month it collected anything, oldest
    * first, keyed by budget id (#759). Collected in one month, it is
    * spendable from the next.
@@ -51,7 +57,10 @@ export interface LedgerGoalFunding {
 export function ledgerGoalFundingFrom(
   balances: GoalBalances,
   unassignedCents: number,
-  inflows: GoalInflow[],
+  {
+    budgetInflows,
+    inflows,
+  }: Pick<LedgerGoalFunding, "budgetInflows" | "inflows">,
   collected: CollectedCents,
 ): LedgerGoalFunding {
   return {
@@ -65,6 +74,7 @@ export function ledgerGoalFundingFrom(
     ),
     unassigned: unassignedCents / 100,
     inflows,
+    budgetInflows,
     collected: Object.fromEntries(
       [...collected].map(([id, months]) => [
         id,
