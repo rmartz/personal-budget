@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { applyInvestmentsChange } from "@/hooks/apply-investments-change";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { createInvestmentAccount } from "@/services/investment-accounts";
 
 /** Adds a holding and shows the change on the Investments page. */
@@ -13,7 +14,7 @@ export function useCreateInvestmentAccount(uid: string) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const createOne = async (
-    data: Omit<InvestmentAccount, "id">,
+    data: Omit<InvestmentAccount, "createdMonth" | "id">,
   ): Promise<InvestmentAccount> => {
     if (!uid) {
       throw new Error(
@@ -22,7 +23,10 @@ export function useCreateInvestmentAccount(uid: string) {
     }
     setIsSubmitting(true);
     try {
-      const created = await createInvestmentAccount(uid, data);
+      const created = await createInvestmentAccount(uid, {
+        ...data,
+        createdMonth: currentReconciliationMonth(),
+      });
       applyInvestmentsChange(queryClient, uid, ({ accounts }) => ({
         // A refetch already under way may have picked up the new holding.
         accounts: [

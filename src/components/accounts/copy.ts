@@ -56,6 +56,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Pursue Checking",
   nameRequiredError: "Name is required.",
+  retryButton: "Try again",
   startingBalanceHint:
     "Optional. What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
   startingBalanceLabel: "Starting Balance",
@@ -70,4 +71,6 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   },
   typePlaceholder: "Select a type…",
   typeRequiredError: "Account type is required.",
+  unclearError:
+    "We couldn't confirm the account was added. Try again to finish adding it, or cancel.",
 } as const;

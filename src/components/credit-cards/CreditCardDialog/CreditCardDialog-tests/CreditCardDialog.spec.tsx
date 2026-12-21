@@ -11,7 +11,8 @@ import {
   CreditCardDialog,
   type CreditCardDialogProps,
 } from "@/components/credit-cards/CreditCardDialog";
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
+import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
 
@@ -81,7 +82,11 @@ describe("CreditCardDialog", () => {
   });
 
   it("shows an error when saving fails", async () => {
-    renderDialog({ onSubmit: vi.fn().mockRejectedValue(new Error("network")) });
+    renderDialog({
+      onSubmit: vi
+        .fn()
+        .mockRejectedValue(new RequestRefusedError(400, "refused")),
+    });
     enterName("Rewards Card");
     submit();
     expect((await screen.findByRole("alert")).textContent).toBe(
@@ -107,5 +112,37 @@ describe("CreditCardDialog", () => {
     expect(screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).value).toBe(
       "Rewards Card",
     );
+  });
+
+  describe("when an add may have been saved", () => {
+    it("says it couldn't confirm the card was added", () => {
+      renderDialog({ mustRetry: true });
+      expect(screen.getByText(COPY.unclearAddError)).toBeDefined();
+    });
+
+    it("locks the name", () => {
+      renderDialog({ mustRetry: true });
+      expect(
+        screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
+      ).toBe(true);
+    });
+
+    it("offers Try again", () => {
+      renderDialog({ mustRetry: true });
+      expect(
+        screen.getByRole("button", { name: COPY.retryButton }),
+      ).toBeDefined();
+    });
+  });
+
+  it("keeps the name editable after a refusal", async () => {
+    const { onSubmit } = renderDialog();
+    onSubmit.mockRejectedValueOnce(new RequestRefusedError(400, "refused"));
+    enterName("Rewards Card");
+    submit();
+    await screen.findByText(COPY.submitError);
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
+    ).toBe(false);
   });
 });
