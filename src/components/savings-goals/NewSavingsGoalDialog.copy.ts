@@ -3,7 +3,7 @@ export const NEW_SAVINGS_GOAL_DIALOG_COPY = {
   nameError: "Name is required.",
   nameLabel: "Name",
   namePlaceholder: "e.g. Emergency Fund",
-  submitButton: "Create Goal",
+  submitButton: "Create goal",
   submitError: "Something went wrong. Please try again.",
   targetAmountError: "Target amount must be a positive number.",
   targetAmountLabel: "Target Amount",

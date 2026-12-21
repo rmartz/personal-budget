@@ -71,7 +71,7 @@ export const EDIT_ANNUITY_DIALOG_COPY = {
   namePlaceholder: "e.g. Car loan",
   nameRequiredError: "Name is required.",
   savingButton: "Saving…",
-  submitButton: "Save Changes",
+  submitButton: "Save changes",
   submitError: "Failed to save changes. Please try again.",
   title: "Edit Annuity",
 } as const;
