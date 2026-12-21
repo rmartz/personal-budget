@@ -3,25 +3,22 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { AppShellNavMobile } from "@/components/app-shell/AppShellNav/AppShellNavMobile";
 import {
   isActiveLink,
   type NavState,
   primaryLinks,
-  toNavState,
 } from "@/components/app-shell/AppShellNav/nav-links";
 import { ProfileLink } from "@/components/app-shell/AppShellNav/ProfileLink";
+import { useNavState } from "@/components/app-shell/AppShellNav/use-nav-state";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonthsOnLoad } from "@/hooks/use-close-ended-months";
 import { useLedgers } from "@/hooks/use-ledgers";
 import { cn } from "@/lib/utils";
-
-/** How long the nav waits for the annuities before showing its links anyway. */
-const ANNUITIES_WAIT_MS = 2000;
 
 export interface AppShellNavViewProps {
   avatarInitials?: string;
@@ -147,17 +144,14 @@ export function AppShellNav({ children }: AppShellNavProps) {
     hasFailed: ledgersFailed,
   } = useLedgers(uid, { refetchOnWindowFocus: false, staleTime: Infinity });
   const { annuities, isLoading: annuitiesLoading } = useAnnuities(uid);
-  // The annuities subscription neither answers nor fails while the database
-  // is unreachable, so the nav stops waiting for it after a while.
-  const [annuitiesWaitOver, setAnnuitiesWaitOver] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setAnnuitiesWaitOver(true);
-    }, ANNUITIES_WAIT_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
+  const nav = useNavState(uid, {
+    annuitiesLoading,
+    authLoading,
+    hasAnnuities: annuities.length > 0,
+    ledgers,
+    ledgersFailed,
+    ledgersLoading,
+  });
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;
@@ -165,15 +159,7 @@ export function AppShellNav({ children }: AppShellNavProps) {
     <AppShellNavView
       pathname={pathname}
       avatarInitials={avatarInitials}
-      nav={toNavState({
-        annuitiesLoading,
-        annuitiesWaitOver,
-        authLoading,
-        hasAnnuities: annuities.length > 0,
-        ledgers,
-        ledgersFailed,
-        ledgersLoading,
-      })}
+      nav={nav}
     >
       {children}
     </AppShellNavView>

@@ -35,7 +35,7 @@ function ledgerNavLink(target: LedgerNavTarget): NavLink {
     : { href: LEDGERS_HREF, label: APP_SHELL_COPY.linkLedgers };
 }
 
-interface NavStateInput {
+export interface NavStateInput {
   annuitiesLoading: boolean;
   /** The nav has waited as long as it will for the annuities. */
   annuitiesWaitOver: boolean;
