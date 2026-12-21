@@ -70,6 +70,7 @@ export default function LedgerDetailPage() {
     budgets,
     budgetIds,
     available,
+    earmarksFrozenThrough,
     isLoading: goalsLoading,
     error: goalsError,
   } = useFundedSavingsGoals(uid, id);
@@ -197,6 +198,7 @@ export default function LedgerDetailPage() {
         onSubmit={handleAddDeposit}
         isSubmitting={isDepositPending}
         goals={depositGoalOptions}
+        earmarksFrozenThrough={earmarksFrozenThrough}
       />
       <AddExpenseDialog
         open={expenseDialogOpen}
@@ -243,6 +245,7 @@ export default function LedgerDetailPage() {
             [...savingsGoals, ...budgets],
             EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
           )}
+          earmarksFrozenThrough={earmarksFrozenThrough}
         />
       )}
     </>

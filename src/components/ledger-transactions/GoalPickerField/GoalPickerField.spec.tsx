@@ -61,6 +61,12 @@ describe("GoalPickerField", () => {
     expect(shownOptions()[0]).toBe("Every one of them");
   });
 
+  it("shows a disabled choice with its hint", () => {
+    renderField({ disabled: true, hint: "Locked for now" });
+    expect(screen.getByLabelText<HTMLSelectElement>(label).disabled).toBe(true);
+    expect(screen.getByText("Locked for now")).toBeDefined();
+  });
+
   it("offers goals and budgets together when asked for both", () => {
     renderField({ kinds: ["budget", "goal"] });
     expect(shownOptions()).toHaveLength(4);
