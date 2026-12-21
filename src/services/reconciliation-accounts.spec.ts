@@ -3,9 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("firebase/database", () => ({
   getDatabase: vi.fn(),
   ref: vi.fn(),
-  set: vi.fn(),
   update: vi.fn(),
-  push: vi.fn(),
   remove: vi.fn(),
 }));
 
@@ -13,9 +11,10 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import { getDatabase, push, ref, remove, set, update } from "firebase/database";
+import { getDatabase, ref, remove, update } from "firebase/database";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import {
   createReconciliationAccount,
   deleteReconciliationAccount,
@@ -72,31 +71,42 @@ describe("getReconciliationAccounts", () => {
 });
 
 describe("createReconciliationAccount", () => {
-  it("pushes to firebase and returns the new account", async () => {
-    const newRef = { key: "account-new", type: "new-ref" };
-    vi.mocked(push).mockReturnValue(newRef as never);
-    vi.mocked(set).mockResolvedValue(undefined);
+  const input = {
+    name: "Savings",
+    startingBalance: { amount: 1250, month: "2026-12" },
+    targetFloat: 5000,
+    tier: ReconciliationAccountTier.Reserve,
+  };
 
-    const result = await createReconciliationAccount("uid-1", {
-      name: "Savings",
-      tier: ReconciliationAccountTier.Reserve,
-      targetFloat: 5000,
-    });
+  function respondWith(status: number) {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status }));
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
 
-    expect(push).toHaveBeenCalledWith(mockRef);
-    expect(result.id).toBe("account-new");
-    expect(result.name).toBe("Savings");
+  it("posts the account and its starting balance to the API", async () => {
+    const fetchMock = respondWith(201);
+    await createReconciliationAccount(input);
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/reconciliation-accounts",
+      {
+        body: JSON.stringify(input),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      },
+    );
   });
 
-  it("throws when the new ref has no key", async () => {
-    vi.mocked(push).mockReturnValue({ key: null } as never);
-    await expect(
-      createReconciliationAccount("uid-1", {
-        name: "Savings",
-        tier: ReconciliationAccountTier.Reserve,
-        targetFloat: 5000,
-      }),
-    ).rejects.toThrow("Failed to generate reconciliation account key");
+  it("throws MonthClosedError when the balance's month has ended", async () => {
+    respondWith(409);
+    await expect(createReconciliationAccount(input)).rejects.toBeInstanceOf(
+      MonthClosedError,
+    );
+  });
+
+  it("throws when the request fails", async () => {
+    respondWith(500);
+    await expect(createReconciliationAccount(input)).rejects.toThrow("500");
   });
 });
 

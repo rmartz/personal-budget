@@ -111,7 +111,7 @@ describe("ReconcilePage — loading a month", () => {
   it("shows the stored values in the inputs", () => {
     mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
     renderPage();
-    expect(checkingInput().value).toBe("5000");
+    expect(checkingInput().value).toBe("5,000.00");
   });
 
   it("says when the inputs were last updated", () => {
@@ -140,7 +140,7 @@ describe("ReconcilePage — loading a month", () => {
       storedState({ ...storedMonth, accountBalances: { a1: 6200 } }),
     );
     rerender();
-    expect(checkingInput().value).toBe("6200");
+    expect(checkingInput().value).toBe("6,200.00");
   });
 
   it("shows a value entered elsewhere over one saved here once stored", async () => {
@@ -169,7 +169,7 @@ describe("ReconcilePage — loading a month", () => {
       }),
     );
     rerender();
-    expect(checkingInput().value).toBe("6200");
+    expect(checkingInput().value).toBe("6,200.00");
   });
 
   it("waits for the month's inputs before showing any", () => {

@@ -11,3 +11,8 @@ export function isGoalDeleted(
 export function isGoalOpen(goal: Pick<BudgetLedgerSavingsGoal, "closedAt">) {
   return goal.closedAt === undefined;
 }
+
+/** Whether the goal is a budget: one that refills (`refills`). */
+export function isBudget(goal: Pick<BudgetLedgerSavingsGoal, "refills">) {
+  return goal.refills === true;
+}
