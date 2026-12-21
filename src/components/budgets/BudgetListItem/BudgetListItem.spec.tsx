@@ -86,11 +86,17 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
-  it("says when it has spent ahead, without a warning", () => {
+  it("says how much it has spent ahead, without a warning", () => {
+    // $30 held of the $60 collected: $30 spent ahead.
     renderRow(makeBudget(), 470);
     expect(
-      screen.getByText(BUDGET_LIST_ITEM_COPY.spentAheadLabel),
+      screen.getByText(BUDGET_LIST_ITEM_COPY.spentAheadLabel("$30.00")),
     ).toBeDefined();
+  });
+
+  it("takes its spending ahead out of next month's bar, in grey", () => {
+    renderRow(makeBudget(), 470);
+    expect(screen.getByTestId("bar-owed").style.width).toBe("50%");
   });
 
   it("fills its bar once it has collected next month's amount", () => {

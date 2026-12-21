@@ -111,6 +111,30 @@ describe("computeBudgetFigures", () => {
       expect(computeBudgetFigures(full, 0, "2026-04").fundedPercent).toBe(100);
     });
 
+    it("is unchanged by spending within what is available", () => {
+      const monthly = { ...budget, monthlyAmount: 60 };
+      expect(
+        computeBudgetFigures(monthly, 70, "2026-03").spentAheadPercent,
+      ).toBe(0);
+    });
+
+    it("marks the part of next month that spending ahead takes", () => {
+      // $130 spent of $100 available: $30 of March's $60 is taken.
+      const monthly = { ...budget, monthlyAmount: 60 };
+      expect(computeBudgetFigures(monthly, 130, "2026-03")).toMatchObject({
+        fundedPercent: 100,
+        spentAheadPercent: 50,
+      });
+    });
+
+    it("marks no more than it collected", () => {
+      // $200 spent of $100 available: all $60 collected is taken.
+      const monthly = { ...budget, monthlyAmount: 60 };
+      expect(
+        computeBudgetFigures(monthly, 200, "2026-03").spentAheadPercent,
+      ).toBe(100);
+    });
+
     it("measures what it holds against its cap with no monthly amount", () => {
       expect(computeBudgetFigures(budget, 70, "2026-03").fundedPercent).toBe(
         45,

@@ -33,6 +33,12 @@ export interface BudgetFigures {
    * since it can't collect more then.
    */
   fundedPercent: number;
+  /**
+   * The part of `fundedPercent` this month's spending ahead takes from next
+   * month (#1037 UAT), on the same scale, 0 if none. Only against a monthly
+   * amount: what it holds against its cap is already net of its spending.
+   */
+  spentAheadPercent: number;
 }
 
 function wholePercent(cents: number, ofCents: number): number {
@@ -87,17 +93,26 @@ export function computeBudgetFigures(
       0,
     );
   const availableCents = heldCents - collectingCents;
+  const spentAheadCents = Math.max(0, -availableCents);
+  const againstCap =
+    budget.monthlyAmount === undefined || heldCents >= capCents;
+  const monthlyCents = dollarsToWholeCents(budget.monthlyAmount ?? 0);
+  const fundedPercent = againstCap
+    ? wholePercent(heldCents, capCents)
+    : wholePercent(collectingCents, monthlyCents);
   return {
     spentAmount,
     availableAmount: availableCents / 100,
     collectingAmount: collectingCents / 100,
-    spentAheadAmount: Math.max(0, -availableCents) / 100,
-    fundedPercent:
-      budget.monthlyAmount === undefined || heldCents >= capCents
-        ? wholePercent(heldCents, capCents)
-        : wholePercent(
-            collectingCents,
-            dollarsToWholeCents(budget.monthlyAmount),
+    spentAheadAmount: spentAheadCents / 100,
+    fundedPercent,
+    // Rounded up, so a little spending ahead still shows.
+    spentAheadPercent:
+      againstCap || monthlyCents <= 0
+        ? 0
+        : Math.min(
+            fundedPercent,
+            Math.ceil((spentAheadCents * 100) / monthlyCents),
           ),
   };
 }

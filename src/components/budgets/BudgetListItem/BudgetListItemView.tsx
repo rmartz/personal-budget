@@ -79,6 +79,14 @@ export function BudgetListItemView({
   const collecting = currencyFormatter.format(figures.collectingAmount);
   const cap = currencyFormatter.format(budget.targetAmount);
   const spentAhead = figures.spentAheadAmount > 0;
+  const spentAheadText = currencyFormatter.format(figures.spentAheadAmount);
+  const barText =
+    budget.monthlyAmount === undefined
+      ? COPY.capValueText(figures.fundedPercent, cap)
+      : COPY.monthlyValueText(
+          figures.fundedPercent,
+          currencyFormatter.format(budget.monthlyAmount),
+        );
 
   return (
     <tr className="group border-b last:border-b-0 hover:bg-muted/30">
@@ -100,15 +108,15 @@ export function BudgetListItemView({
       <td className={`${CELL} text-right font-mono text-sm`}>{available}</td>
       <td className={CELL}>
         <div className="flex flex-col items-start gap-1" data-budget-left>
+          {/* Spending ahead is taken out of next month's collection, in the
+              goals' neutral grey, never a warning (#1037 UAT). */}
           <Bar
-            value={figures.fundedPercent}
+            value={figures.fundedPercent - figures.spentAheadPercent}
+            owed={figures.spentAheadPercent}
             aria-valuetext={
-              budget.monthlyAmount === undefined
-                ? COPY.capValueText(figures.fundedPercent, cap)
-                : COPY.monthlyValueText(
-                    figures.fundedPercent,
-                    currencyFormatter.format(budget.monthlyAmount),
-                  )
+              spentAhead
+                ? COPY.spentAheadValueText(barText, spentAheadText)
+                : barText
             }
             className="min-w-12 max-w-24"
           />
@@ -118,11 +126,14 @@ export function BudgetListItemView({
           {spentAhead && (
             <InfoTooltip
               label={COPY.spentAheadHint(
-                currencyFormatter.format(figures.spentAheadAmount),
+                spentAheadText,
+                currencyFormatter.format(
+                  figures.collectingAmount - figures.spentAheadAmount,
+                ),
               )}
               className="font-mono text-xs text-muted-foreground"
             >
-              <span>{COPY.spentAheadLabel}</span>
+              <span>{COPY.spentAheadLabel(spentAheadText)}</span>
             </InfoTooltip>
           )}
         </div>
