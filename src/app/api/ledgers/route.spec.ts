@@ -79,6 +79,19 @@ describe("POST /api/ledgers", () => {
       await post({ id: KEY, name: "Rent" });
       expect(createLedger).not.toHaveBeenCalled();
     });
+
+    it("refuses a retry whose details differ", async () => {
+      const response = await post({ id: KEY, name: "Rent and bills" });
+      expect([response.status, await response.json()]).toEqual([
+        409,
+        { error: "changed" },
+      ]);
+    });
+
+    it("adds nothing for a retry whose details differ", async () => {
+      await post({ id: KEY, name: "Rent and bills" });
+      expect(createLedger).not.toHaveBeenCalled();
+    });
   });
 
   it("refuses a key that holds a record it can't read", async () => {

@@ -142,4 +142,20 @@ describe("POST /api/credit-cards", () => {
     );
     expect(response.status).toBe(400);
   });
+
+  it("refuses a retry whose details differ", async () => {
+    vi.mocked(findExistingRecord).mockResolvedValue({
+      data: { name: "Rewards Card" },
+      found: true,
+      key: KEY,
+    });
+    const response = await POST(
+      postRequest(JSON.stringify({ id: KEY, name: "Travel Card" })),
+      undefined,
+    );
+    expect([response.status, await response.json()]).toEqual([
+      409,
+      { error: "changed" },
+    ]);
+  });
 });

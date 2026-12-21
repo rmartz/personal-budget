@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
@@ -41,6 +43,23 @@ export async function createReconciliationAccount(
       : {}),
   });
   return { id, ...account };
+}
+
+/**
+ * The balance entered for the account in `month`, if there is one, so a
+ * create sent again can be checked against the starting balance its first
+ * attempt stored.
+ */
+export async function readEnteredBalance(
+  uid: string,
+  month: string,
+  accountId: string,
+): Promise<number | undefined> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/reconciliations/${month}/accountBalances/${accountId}`)
+    .get();
+  const parsed = z.number().safeParse(snapshot.val());
+  return parsed.success ? parsed.data : undefined;
 }
 
 // Single fields, so the month's other inputs are left as they are.

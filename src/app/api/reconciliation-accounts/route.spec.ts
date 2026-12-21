@@ -10,6 +10,7 @@ vi.mock("@/server/data/existing-record", () => ({
 }));
 vi.mock("@/server/data/reconciliation-accounts", () => ({
   createReconciliationAccount: vi.fn(),
+  readEnteredBalance: vi.fn(),
 }));
 vi.mock("@/server/data/reconciliation-lists", () => ({
   listReconciliationAccounts: vi.fn(),
@@ -20,7 +21,10 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { findExistingRecord } from "@/server/data/existing-record";
-import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
+import {
+  createReconciliationAccount,
+  readEnteredBalance,
+} from "@/server/data/reconciliation-accounts";
 import { listReconciliationAccounts } from "@/server/data/reconciliation-lists";
 
 const ACCOUNTS = [
@@ -187,6 +191,7 @@ describe("POST /api/reconciliation-accounts", () => {
         found: true,
         key: KEY,
       });
+      vi.mocked(readEnteredBalance).mockResolvedValue(startingBalance.amount);
     });
 
     it("answers with the account already at its key", async () => {
@@ -206,6 +211,29 @@ describe("POST /api/reconciliation-accounts", () => {
     it("adds nothing", async () => {
       await post({ ...account, id: KEY, startingBalance });
       expect(createReconciliationAccount).not.toHaveBeenCalled();
+    });
+
+    it("compares the balance entered in the starting balance's month", async () => {
+      await post({ ...account, id: KEY, startingBalance });
+      expect(readEnteredBalance).toHaveBeenCalledExactlyOnceWith(
+        "uid-1",
+        "2026-11",
+        KEY,
+      );
+    });
+
+    it.each([
+      ["a different name", { ...account, name: "Spending" }],
+      [
+        "a different starting balance",
+        { ...account, startingBalance: { amount: 99, month: "2026-11" } },
+      ],
+    ])("refuses a retry with %s", async (_name, body) => {
+      const response = await post({ ...body, id: KEY });
+      expect([response.status, await response.json()]).toEqual([
+        409,
+        { error: "changed" },
+      ]);
     });
 
     it("refuses a key that names an unreadable record", async () => {

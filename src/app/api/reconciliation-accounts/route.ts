@@ -6,7 +6,10 @@ import { readOrReport } from "@/lib/firebase/read-or-report";
 import { firebaseToReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { findExistingRecord } from "@/server/data/existing-record";
-import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
+import {
+  createReconciliationAccount,
+  readEnteredBalance,
+} from "@/server/data/reconciliation-accounts";
 import { listReconciliationAccounts } from "@/server/data/reconciliation-lists";
 import { existingRecordResponse } from "@/server/http/existing-record-response";
 import { withIdentity } from "@/server/http/with-identity";
@@ -46,9 +49,18 @@ export const POST = withIdentity(async (uid, request) => {
   const existing = await findExistingRecord(uid, "reconciliationAccounts", id);
   if (existing.found) {
     const { data, key } = existing;
+    const enteredBalance =
+      startingBalance === undefined
+        ? undefined
+        : await readEnteredBalance(uid, startingBalance.month, key);
     return existingRecordResponse(
       "account",
       readOrReport(key, () => firebaseToReconciliationAccount(key, data)),
+      (account) =>
+        account.name === input.name &&
+        account.tier === input.tier &&
+        account.targetFloat === input.targetFloat &&
+        enteredBalance === startingBalance?.amount,
     );
   }
   const now = new Date();

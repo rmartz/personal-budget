@@ -39,6 +39,7 @@ export const POST = withIdentity(async (uid, request) => {
     return existingRecordResponse(
       "creditCard",
       readOrReport(key, () => firebaseToCreditCard(key, data)),
+      (card) => card.name === input.name,
     );
   }
   const creditCard = await createCreditCard(uid, input, id);

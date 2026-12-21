@@ -38,6 +38,8 @@ export const POST = withIdentity(async (uid, request) => {
     return existingRecordResponse(
       "ledger",
       readOrReport(key, () => firebaseToBudgetLedger(key, data)),
+      (ledger) =>
+        ledger.name === input.name && ledger.cashCap === input.cashCap,
     );
   }
   const ledger = await createLedger(uid, input, id);
