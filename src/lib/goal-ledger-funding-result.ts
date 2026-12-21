@@ -1,4 +1,6 @@
+import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
@@ -27,20 +29,52 @@ export interface LedgerGoalFunding {
   /**
    * Per day, the part of the day's net deposit that went on to the goals
    * after refilling negative unassigned money, whether or not the goals could
-   * take it all. Deposits earmarked for a goal are left out, so the deposit
-   * rate that projects goal ETAs, which is built from this, ignores them.
+   * take it all. Deposits earmarked for a goal and one-off deposits
+   * (`isOneOffDeposit`) are left out, so the deposit rate that projects goal
+   * ETAs, which is built from this, ignores them. The ordinary deposits
+   * refill negative unassigned money first, so only what they would have
+   * offered on their own counts.
+   * A deposit held for overspending counts on the day it is let go, so a
+   * day can have more than one entry.
    */
   inflows: GoalInflow[];
+  /**
+   * Per day, what budgets collected of the day's ordinary deposits, deleted
+   * budgets included, never of one-off money or an earmark's rest: with
+   * `inflows`, what the deposits offered goals and budgets
+   * together, which goal ETAs compare against what budgets will take ahead.
+   */
+  budgetInflows: GoalInflow[];
+  /**
+   * What each budget collected in each month it collected anything, oldest
+   * first, keyed by budget id (#759). Collected in one month, it is
+   * spendable from the next.
+   */
+  collected: Record<string, BudgetCollection[]>;
+  /**
+   * What each record created with an opening amount took from the ledger's
+   * free money when it was created (#1068), keyed by id; one that took
+   * nothing is left out.
+   */
+  opened: Record<string, number>;
 }
 
 /**
  * A replay's result in dollars, from each goal's funding and spending, the
- * ledger's unassigned money in cents, and the day's inflows.
+ * ledger's unassigned money in cents, the day's inflows, and what each
+ * budget collected and each record opened with, in cents.
  */
 export function ledgerGoalFundingFrom(
   balances: GoalBalances,
   unassignedCents: number,
-  inflows: GoalInflow[],
+  {
+    budgetInflows,
+    inflows,
+  }: Pick<LedgerGoalFunding, "budgetInflows" | "inflows">,
+  {
+    collected,
+    opened,
+  }: { collected: CollectedCents; opened: ReadonlyMap<string, number> },
 ): LedgerGoalFunding {
   return {
     funded: Object.fromEntries(
@@ -53,5 +87,17 @@ export function ledgerGoalFundingFrom(
     ),
     unassigned: unassignedCents / 100,
     inflows,
+    budgetInflows,
+    collected: Object.fromEntries(
+      [...collected].map(([id, months]) => [
+        id,
+        [...months]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([month, cents]) => ({ amount: cents / 100, month })),
+      ]),
+    ),
+    opened: Object.fromEntries(
+      [...opened].map(([id, cents]) => [id, cents / 100]),
+    ),
   };
 }

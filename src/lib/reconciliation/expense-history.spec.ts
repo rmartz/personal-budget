@@ -77,6 +77,24 @@ describe("buildExpenseHistory", () => {
     expect(months[0]).toEqual({ estimated: false, month: "2026-11" });
   });
 
+  it("has no amount for an open month before the expense was added", () => {
+    const { months } = buildExpenseHistory(
+      { ...electric, createdMonth: "2026-12" },
+      [makeReconciliation({ expenseAmounts: {}, month: "2026-11" })],
+      "2026-12",
+    );
+    expect(months[1]).toEqual({ estimated: false, month: "2026-11" });
+  });
+
+  it("keeps what a closed month counted, whenever the expense was added", () => {
+    const { months } = buildExpenseHistory(
+      { ...electric, createdMonth: "2026-12" },
+      [closedWith("2026-11", {})],
+      "2026-12",
+    );
+    expect(months[1]?.amount).toBe(130);
+  });
+
   it("puts each month's amount on its own row", () => {
     const { months } = buildExpenseHistory(
       electric,

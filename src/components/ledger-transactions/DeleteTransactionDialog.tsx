@@ -11,20 +11,31 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
+
+/**
+ * A closed goal's purchase: the one it closed on ("Record and close goal"),
+ * or another, including any purchase of a goal closed by hand.
+ */
+export type ClosedGoalPurchase = "closing" | "other";
 
 export interface DeleteTransactionDialogProps {
   /** The goal the transaction was a purchase for, when there is one. */
   goalName?: string;
   /**
-   * The kind of the goal, when it is closed: the dialog then asks what
-   * becomes of it. A single-purchase goal is reopened or deleted; a
-   * multi-purchase one is kept closed or reopened.
+   * Which purchase of its goal this is, when the goal is closed: the dialog
+   * then asks what becomes of it. A goal closed on this purchase is reopened
+   * or deleted; one closed otherwise is kept closed or reopened.
    */
-  closedGoalKind?: SavingsGoalKind;
+  closedGoalPurchase?: ClosedGoalPurchase;
   /** Whether the transaction was a purchase for a goal since deleted. */
   isGoalDeleted?: boolean;
+  /**
+   * The goal a deposit is earmarked for (#981), when it is in this ledger:
+   * deleting the deposit takes its funding from that goal, and asks nothing
+   * about the goal itself.
+   */
+  earmarkGoalName?: string;
   open: boolean;
   /** Deletes the transaction, with what becomes of a closed goal. */
   onConfirm: (closedGoal?: ClosedGoalPurchaseDelete) => void;
@@ -33,7 +44,7 @@ export interface DeleteTransactionDialogProps {
 
 function descriptionOf(
   goalName: string | undefined,
-  closedGoalKind: SavingsGoalKind | undefined,
+  closedGoalPurchase: ClosedGoalPurchase | undefined,
   isGoalDeleted: boolean,
 ): string {
   if (goalName === undefined) {
@@ -41,10 +52,10 @@ function descriptionOf(
       ? COPY.deleteDeletedGoalPurchaseDescription
       : COPY.deleteConfirmDescription;
   }
-  if (closedGoalKind === "single")
-    return COPY.deleteClosedSingleGoalPurchaseDescription(goalName);
-  if (closedGoalKind === "multi")
-    return COPY.deleteClosedMultiGoalPurchaseDescription(goalName);
+  if (closedGoalPurchase === "closing")
+    return COPY.deleteClosingPurchaseDescription(goalName);
+  if (closedGoalPurchase === "other")
+    return COPY.deleteClosedGoalPurchaseDescription(goalName);
   return COPY.deleteGoalPurchaseDescription(goalName);
 }
 
@@ -54,13 +65,15 @@ function descriptionOf(
  */
 export function DeleteTransactionDialog({
   goalName,
-  closedGoalKind,
+  closedGoalPurchase,
   isGoalDeleted = false,
+  earmarkGoalName,
   open,
   onConfirm,
   onOpenChange,
 }: DeleteTransactionDialogProps) {
-  const asksAboutGoal = goalName !== undefined && closedGoalKind !== undefined;
+  const asksAboutGoal =
+    goalName !== undefined && closedGoalPurchase !== undefined;
   return (
     <AlertDialogRoot open={open} onOpenChange={onOpenChange}>
       <AlertDialogPortal>
@@ -68,11 +81,13 @@ export function DeleteTransactionDialog({
         <AlertDialogPopup>
           <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            {descriptionOf(goalName, closedGoalKind, isGoalDeleted)}
+            {earmarkGoalName !== undefined
+              ? COPY.deleteEarmarkDescription(earmarkGoalName)
+              : descriptionOf(goalName, closedGoalPurchase, isGoalDeleted)}
           </AlertDialogDescription>
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>
-            {asksAboutGoal && closedGoalKind === "multi" && (
+            {asksAboutGoal && closedGoalPurchase === "other" && (
               <Button
                 variant="outline"
                 onClick={() => {
@@ -84,7 +99,9 @@ export function DeleteTransactionDialog({
             )}
             {asksAboutGoal && (
               <Button
-                variant={closedGoalKind === "single" ? "outline" : "default"}
+                variant={
+                  closedGoalPurchase === "closing" ? "outline" : "default"
+                }
                 onClick={() => {
                   onConfirm("reopen");
                 }}
@@ -92,7 +109,7 @@ export function DeleteTransactionDialog({
                 {COPY.deleteReopenGoalButton}
               </Button>
             )}
-            {asksAboutGoal && closedGoalKind === "single" && (
+            {asksAboutGoal && closedGoalPurchase === "closing" && (
               <Button
                 variant="destructive"
                 onClick={() => {

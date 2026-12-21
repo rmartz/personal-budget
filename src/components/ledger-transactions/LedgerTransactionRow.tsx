@@ -15,7 +15,10 @@ import {
 } from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  BudgetLedgerTransactionType,
+  isOneOffDeposit,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +59,7 @@ export function LedgerTransactionRow({
         )}
         <LedgerTransactionGoalNote
           isGoalTransfer={tx.isGoalTransfer}
+          isOneOff={isOneOffDeposit(tx)}
           goalLink={tx.goalLink}
         />
       </td>

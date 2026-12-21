@@ -28,8 +28,16 @@ export function budgetLedgerSavingsGoalToFirebase(
     name: goal.name,
     targetAmount: goal.targetAmount,
     priority: goal.priority,
-    kind: goal.kind,
+    ...(goal.closedByPurchase !== undefined
+      ? { closedByPurchase: goal.closedByPurchase }
+      : {}),
     ...(goal.refills === true ? { refills: true } : {}),
+    ...(goal.monthlyAmount !== undefined
+      ? { monthlyAmount: goal.monthlyAmount }
+      : {}),
+    ...(goal.openingAmount !== undefined
+      ? { openingAmount: goal.openingAmount }
+      : {}),
     ...(goal.createdAt !== undefined ? { createdAt: goal.createdAt } : {}),
     ...(goal.createdAtTime !== undefined
       ? { createdAtTime: goal.createdAtTime }
@@ -72,7 +80,7 @@ export function firebaseToBudgetLedgerSavingsGoal(
   data: unknown,
 ): BudgetLedgerSavingsGoal {
   const parsed = FirebaseBudgetLedgerSavingsGoalSchema.parse(data);
-  return {
+  const goal: BudgetLedgerSavingsGoal = {
     id,
     ledgerId,
     name: parsed.name,
@@ -88,18 +96,13 @@ export function firebaseToBudgetLedgerSavingsGoal(
           ),
         }
       : {}),
-    // A goal saved before kinds existed stayed open across purchases, so one
-    // with purchases reads as multi-purchase. A budget never closes on a
-    // purchase, so it reads as multi-purchase whatever an older client
-    // stored.
-    kind:
-      parsed.refills === true
-        ? "multi"
-        : (parsed.kind ??
-          (Object.keys(parsed.purchases ?? {}).length > 0
-            ? "multi"
-            : "single")),
     ...(parsed.refills === true ? { refills: true } : {}),
+    ...(parsed.monthlyAmount !== undefined
+      ? { monthlyAmount: parsed.monthlyAmount }
+      : {}),
+    ...(parsed.openingAmount !== undefined
+      ? { openingAmount: parsed.openingAmount }
+      : {}),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
     ...(parsed.deletedAt !== undefined ? { deletedAt: parsed.deletedAt } : {}),
     ...(parsed.movedGoalId !== undefined
@@ -125,4 +128,25 @@ export function firebaseToBudgetLedgerSavingsGoal(
       }))
       .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)),
   };
+  const closedByPurchase = closingPurchaseOf(parsed);
+  return closedByPurchase === undefined ? goal : { ...goal, closedByPurchase };
+}
+
+/**
+ * The purchase a closed goal closed on. Stored as `closedByPurchase` since
+ * #768; before that, a single-purchase goal (`kind` "single") closed on its
+ * latest purchase. A budget never closed on a purchase.
+ */
+function closingPurchaseOf(
+  parsed: FirebaseBudgetLedgerSavingsGoal,
+): string | undefined {
+  if (parsed.closedAt === undefined) return undefined;
+  if (parsed.closedByPurchase !== undefined) return parsed.closedByPurchase;
+  if (parsed.kind !== "single" || parsed.refills === true) return undefined;
+  return Object.entries(parsed.purchases ?? {})
+    .sort(
+      ([aId, a], [bId, b]) =>
+        a.date.localeCompare(b.date) || aId.localeCompare(bId),
+    )
+    .at(-1)?.[0];
 }

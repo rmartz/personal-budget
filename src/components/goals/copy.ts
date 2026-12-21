@@ -1,4 +1,5 @@
 export const GOALS_LIST_COPY = {
+  addGoalButton: "Add goal",
   completedEmptyMessage:
     "No completed goals yet. A goal moves here once it closes.",
   completedTab: (count: number) => `Completed Goals (${String(count)})`,
@@ -16,7 +17,6 @@ export const GOALS_LIST_COPY = {
   fullyFundedCount: (count: number) => `${String(count)} fully funded`,
   goalCount: (count: number) =>
     count === 1 ? "1 goal" : `${String(count)} goals`,
-  newGoalButton: "+ New goal",
   openTab: (count: number) => `Open Goals (${String(count)})`,
   sortByEta: "By ETA",
   sortByLedger: "By ledger",
@@ -56,7 +56,7 @@ export const GOAL_BAR_COPY = {
 } as const;
 
 export const GOAL_OWED_COPY = {
-  hint: `More was spent than has been earmarked for this goal so far. Later deposits fill its funding at its own priority, even once it is closed, so goals below it may wait for cash. ${GOAL_BAR_COPY.legend}`,
+  hint: `More was spent than has been earmarked for this goal so far. As much of each deposit is held back until the ledger's unassigned money matches it, and the goal is repaid only through its usual share of the rest, ahead of the open goals once it is closed. ${GOAL_BAR_COPY.legend}`,
 } as const;
 
 export const GOAL_OVERSPENT_BAR_COPY = {
@@ -65,5 +65,5 @@ export const GOAL_OVERSPENT_BAR_COPY = {
 
 export const GOAL_CASH_CAP_WARNING_COPY = {
   label: (cashCap: string) =>
-    `This target is above the ledger's ${cashCap} cash reserve, so part of its funding is held in investments, and buying it will draw on them.`,
+    `This target is above the ledger's ${cashCap} cash cap, so part of its funding is held in investments, and buying it will draw on them.`,
 } as const;

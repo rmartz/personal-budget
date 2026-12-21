@@ -13,7 +13,3 @@ export default meta;
 type Story = StoryObj<typeof ClosedGoalNotice>;
 
 export const Default: Story = {};
-
-export const ReopeningCancelsPurchase: Story = {
-  args: { cancelledPurchaseAmount: 150 },
-};

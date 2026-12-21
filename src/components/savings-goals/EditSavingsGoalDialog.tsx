@@ -11,6 +11,7 @@ import {
   type GoalLedgerLock,
   type GoalLedgerOption,
 } from "@/components/savings-goals/GoalLedgerField";
+import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,6 +34,12 @@ export interface EditSavingsGoalData {
 }
 
 export interface EditSavingsGoalDialogProps {
+  /**
+   * The cash cap of the goal's ledger, when `ledgers` is left out: a target
+   * typed above it shows a warning. With `ledgers`, each ledger's own cap is
+   * used instead, so the warning follows the ledger picked.
+   */
+  cashCap?: number;
   goal: FundedSavingsGoal;
   /**
    * A record in the goal's ledger can't be read, so its funding can't be
@@ -56,6 +63,7 @@ function ledgerLock(
 }
 
 export function EditSavingsGoalDialog({
+  cashCap,
   goal,
   isLedgerUnreadable = false,
   ledgers,
@@ -87,6 +95,10 @@ export function EditSavingsGoalDialog({
       ? targetChangeOutcome(goal, typedTarget)
       : undefined;
   const { spentAmount } = computeGoalProgress(goal);
+  const selectedCashCap =
+    ledgers === undefined
+      ? cashCap
+      : ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap;
   const spent = currencyFormatter.format(spentAmount);
 
   const resetForm = () => {
@@ -201,6 +213,14 @@ export function EditSavingsGoalDialog({
           <GoalFormField
             id={targetAmountInputId}
             label={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
+            aria-describedby={`${targetAmountInputId}-cash-cap`}
+            note={
+              <TargetCashCapWarning
+                cashCap={selectedCashCap}
+                id={`${targetAmountInputId}-cash-cap`}
+                targetAmount={targetAmountRaw}
+              />
+            }
             type="number"
             min="0.01"
             step="0.01"

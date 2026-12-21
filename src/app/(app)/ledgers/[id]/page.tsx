@@ -2,8 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
@@ -11,7 +12,16 @@ import {
   AddExpenseDialog,
   EditTransactionDialog,
 } from "@/components/ledger-transactions";
-import { AddDepositDialog } from "@/components/ledgers";
+import {
+  EDIT_TRANSACTION_DIALOG_COPY,
+  oneOffChoiceFor,
+} from "@/components/ledger-transactions/EditTransactionDialog";
+import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
+import {
+  AddDepositDialog,
+  depositDefaultDescriptionFor,
+  depositGoalOptionsOf,
+} from "@/components/ledgers";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateDeposit } from "@/hooks/use-create-deposit";
@@ -23,13 +33,18 @@ import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
+import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
+import { budgetOpeningFreeMoney } from "@/lib/budgets/budget-opening";
+import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import type {
   BudgetLedgerTransaction,
   NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
+import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
+import { type BudgetInput, createBudget } from "@/services/budgets";
+import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { updateLedger } from "@/services/ledgers";
 import { createSavingsGoal } from "@/services/savings-goals";
 
@@ -58,7 +73,12 @@ export default function LedgerDetailPage() {
   const { mutate: deleteTransaction } = useDeleteTransaction(uid, id);
   const {
     savingsGoals,
+    budgets,
+    budgetIds,
     available,
+    records: goalRecords,
+    transactions: replayedTransactions,
+    earmarksFrozenThrough,
     isLoading: goalsLoading,
     error: goalsError,
   } = useFundedSavingsGoals(uid, id);
@@ -70,6 +90,11 @@ export default function LedgerDetailPage() {
   const [depositDialogOpen, setDepositDialogOpen] = useState(false);
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [goalDialogOpen, setGoalDialogOpen] = useState(false);
+  // When the Add budget dialog opened, while it is open: the moment its
+  // free money preview stands for.
+  const [budgetDialogOpenedAt, setBudgetDialogOpenedAt] = useState<
+    Date | undefined
+  >(undefined);
   const [editingTransaction, setEditingTransaction] = useState<
     BudgetLedgerTransaction | undefined
   >(undefined);
@@ -100,16 +125,47 @@ export default function LedgerDetailPage() {
   const handleAddGoal = async (
     name: string,
     targetAmount: number,
-    kind: SavingsGoalKind,
   ): Promise<void> => {
     await createSavingsGoal(uid, id, {
       name,
       targetAmount,
-      kind,
       purchases: [],
     });
   };
 
+  const handleAddBudget = async (data: BudgetInput): Promise<void> => {
+    await createBudget(uid, id, data);
+  };
+
+  const handleEditBudget = async (
+    budgetId: string,
+    data: BudgetInput,
+  ): Promise<void> => {
+    await updateLedgerRecord(uid, id, budgetId, data);
+  };
+
+  // The budgets an expense can be spent from: the open ones, by priority.
+  const budgetOptions = budgets
+    .filter(isGoalOpen)
+    .sort((a, b) => a.priority - b.priority)
+    .map(goalPickerOptionOf);
+
+  // What a budget created now would start from, only while the dialog is
+  // open and the ledger was read whole (`available`).
+  const budgetFreeMoney = useMemo(
+    () =>
+      budgetDialogOpenedAt === undefined || available === undefined
+        ? undefined
+        : budgetOpeningFreeMoney(
+            goalRecords,
+            replayedTransactions,
+            budgetDialogOpenedAt,
+          ),
+    [budgetDialogOpenedAt, available, goalRecords, replayedTransactions],
+  );
+
+  const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
+  const goalsRead = !goalsLoading && goalsError === undefined;
   if (authLoading || !user) {
     return null;
   }
@@ -126,7 +182,10 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
+        budgets={budgets}
+        budgetIds={budgetIds}
         available={available}
+        movedOutThrough={earmarksFrozenThrough}
         // A failed ledgers refetch still leaves the cached ledger to show.
         ledgerState={toLoadState(
           ledgersLoading,
@@ -141,6 +200,9 @@ export default function LedgerDetailPage() {
         onAddDeposit={() => {
           setDepositDialogOpen(true);
         }}
+        onAddBudget={() => {
+          setBudgetDialogOpenedAt(new Date());
+        }}
         onAddGoal={() => {
           setGoalDialogOpen(true);
         }}
@@ -153,12 +215,15 @@ export default function LedgerDetailPage() {
         onDeleteGoal={deleteGoal}
         onEditGoal={editGoal}
         onReorderGoal={reorderGoal}
+        onEditBudget={handleEditBudget}
       />
       <AddDepositDialog
         open={depositDialogOpen}
         onOpenChange={setDepositDialogOpen}
         onSubmit={handleAddDeposit}
         isSubmitting={isDepositPending}
+        goals={depositGoalOptions}
+        earmarksFrozenThrough={earmarksFrozenThrough}
       />
       <AddExpenseDialog
         open={expenseDialogOpen}
@@ -167,11 +232,21 @@ export default function LedgerDetailPage() {
           setExpenseDialogOpen(false);
         }}
         isSubmitting={isExpenseSubmitting}
+        budgets={budgetOptions}
       />
       <NewSavingsGoalDialog
+        cashCap={budgetLedger?.cashCap}
         open={goalDialogOpen}
         onOpenChange={setGoalDialogOpen}
         onSubmit={handleAddGoal}
+      />
+      <BudgetDialog
+        open={budgetDialogOpenedAt !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setBudgetDialogOpenedAt(undefined);
+        }}
+        onSubmit={handleAddBudget}
+        freeMoney={budgetFreeMoney}
       />
       {editingTransaction !== undefined && (
         <EditTransactionDialog
@@ -187,6 +262,21 @@ export default function LedgerDetailPage() {
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
+          // No picker until the goals are read, so the record a transaction
+          // names is never shown as gone while they load or after they fail.
+          {...budgetChoiceFor(
+            goalsRead ? budgetOptions : undefined,
+            editingTransaction,
+          )}
+          {...earmarkChoiceFor(
+            goalsRead ? depositGoalOptions : undefined,
+            editingTransaction,
+            [...savingsGoals, ...budgets],
+            EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
+          )}
+          earmarksFrozenThrough={earmarksFrozenThrough}
+          {...depositDefaultDescriptionFor(editingTransaction)}
+          {...oneOffChoiceFor(editingTransaction)}
         />
       )}
     </>

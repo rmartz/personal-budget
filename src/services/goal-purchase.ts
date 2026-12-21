@@ -8,6 +8,7 @@ import { storedCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
+  isBudget,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { closeGoalAmong, purchaseClosingDay } from "@/lib/goal-closing";
@@ -31,6 +32,8 @@ export interface PurchaseGoalInput {
   description: string;
   /** Longer detail for the expense, left off when blank. */
   notes?: string;
+  /** "Record and close goal": the goal closes on this purchase. */
+  closesGoal?: boolean;
 }
 
 function db() {
@@ -50,16 +53,20 @@ function goalRef(uid: string, ledgerId: string, goalId: string) {
 
 /**
  * Records a purchase towards a goal as an expense in the goal's ledger, and
- * adds it, linked to the expense, to the goal's purchases. A single-purchase
- * goal then closes (see `closeGoalAmong`); a multi-purchase goal stays open.
+ * adds it, linked to the expense, to the goal's purchases. With `closesGoal`
+ * the goal then closes on it (see `closeGoalAmong`); otherwise it stays open.
  * The expense is removed again if the goal cannot be updated, including when
- * it has closed or gone meanwhile.
+ * it has closed or gone meanwhile. Refused for a budget: its spending is an
+ * expense naming it (`createExpense`), never copied into its record.
  */
 export async function purchaseGoal(
   uid: string,
   goal: BudgetLedgerSavingsGoal,
   data: PurchaseGoalInput,
 ): Promise<void> {
+  if (isBudget(goal)) {
+    throw new Error(`Savings goal ${goal.id} is a budget`);
+  }
   const description =
     data.description.trim() !== "" ? data.description.trim() : goal.name;
   const transaction = await createTransaction(uid, goal.ledgerId, {
@@ -93,9 +100,9 @@ export async function purchaseGoal(
         ],
       };
       const withPurchase = goals.map((g) => (g.id === goal.id ? purchased : g));
-      // A single-purchase goal closes on the day of its purchase.
-      return purchased.kind === "single"
-        ? closeGoalAmong(withPurchase, goal.id, data.date)
+      // "Record and close goal" closes it on the day of its purchase.
+      return data.closesGoal === true
+        ? closeGoalAmong(withPurchase, goal.id, data.date, purchaseId)
         : withPurchase;
     });
     if (!saved) {
@@ -156,7 +163,7 @@ async function linkedPurchases(
 
 /**
  * Saves an edited ledger transaction, and gives any goal purchase linked to
- * it the same amount and date. A single-purchase goal that closed on its
+ * it the same amount and date. A goal that closed on the
  * purchase keeps closing on that purchase's day (`purchaseClosingDay`): goal
  * funding replays by date, and a stale closing day would give the goal's
  * funding away before (or after) the purchase it was for.

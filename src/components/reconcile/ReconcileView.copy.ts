@@ -1,5 +1,5 @@
 export const RECONCILE_VIEW_COPY = {
-  actionNewExpense: "New expense",
+  actionAddExpense: "Add expense",
   inputsHeading: "Inputs",
   investmentTierNote:
     "Investment-tier accounts aren't counted here. Track investments as holdings on the Investments page.",

@@ -30,7 +30,6 @@ function makeGoal(
     name: "Bike",
     targetAmount: 800,
     priority: 1,
-    kind: "multi",
     purchases: [],
     closedPeriods: [],
     ...overrides,

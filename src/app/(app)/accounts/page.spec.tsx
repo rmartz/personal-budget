@@ -64,6 +64,13 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+const PUSH_KEY = expect.stringMatching(/^[-0-9A-Za-z_]{20}$/) as unknown;
+
+/** The key sent with each attempt to add an account. */
+function sentKeys(): unknown[] {
+  return mocks.create.mock.calls.map(([body]) => (body as { id: string }).id);
+}
+
 function renderPage() {
   const queryClient = new QueryClient();
   render(
@@ -83,8 +90,13 @@ function fill(label: string, value: string) {
 }
 
 function createAccount(startingBalance: string) {
-  // The page has two add buttons, one in its header.
-  fireEvent.click(screen.getByText(ACCOUNTS_PAGE_COPY.addAccountButton));
+  // The dialog's submit button shares the label; the page's header button
+  // comes first, since the dialog renders at the end of the body.
+  const [openButton] = screen.getAllByRole("button", {
+    name: ACCOUNTS_PAGE_COPY.addAccountButton,
+  });
+  if (!openButton) throw new Error("The Add account button was not found");
+  fireEvent.click(openButton);
   fill(CREATE_ACCOUNT_DIALOG_COPY.nameLabel, "Everyday");
   fill(
     CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
@@ -109,6 +121,8 @@ describe("AccountsPage — creating an account", () => {
     createAccount("1250.5");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: "2026-11",
+        id: PUSH_KEY,
         name: "Everyday",
         startingBalance: { amount: 1250.5, month: "2026-11" },
         targetFloat: 500,
@@ -122,11 +136,40 @@ describe("AccountsPage — creating an account", () => {
     createAccount("");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: "2026-11",
+        id: PUSH_KEY,
         name: "Everyday",
         targetFloat: 500,
         tier: ReconciliationAccountTier.ShortTerm,
       });
     });
+  });
+
+  it("sends a retry of a failed add with the same key", async () => {
+    mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    renderPage();
+    createAccount("100");
+    await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError);
+    clickButton(CREATE_ACCOUNT_DIALOG_COPY.retryButton);
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+    const [first, second] = sentKeys();
+    expect(second).toBe(first);
+  });
+
+  it("gives the next account a new key", async () => {
+    renderPage();
+    createAccount("100");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(1);
+    });
+    createAccount("200");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+    const [first, second] = sentKeys();
+    expect(second).not.toBe(first);
   });
 
   it.each([

@@ -125,7 +125,7 @@ export function GoalsListView({
             disabled
             className="font-medium text-primary"
           >
-            {GOALS_LIST_COPY.newGoalButton}
+            {GOALS_LIST_COPY.addGoalButton}
           </Button>
         </div>
       </div>

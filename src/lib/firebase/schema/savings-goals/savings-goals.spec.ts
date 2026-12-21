@@ -11,7 +11,6 @@ describe("budgetLedgerSavingsGoalToFirebase", () => {
       name: "Emergency Fund",
       targetAmount: 10000,
       priority: 1,
-      kind: "single",
       closedPeriods: [],
       purchases: [],
     });
@@ -19,7 +18,6 @@ describe("budgetLedgerSavingsGoalToFirebase", () => {
       name: "Emergency Fund",
       targetAmount: 10000,
       priority: 1,
-      kind: "single",
     });
   });
 });
@@ -30,7 +28,6 @@ describe("budgetLedgerSavingsGoalToFirebase purchases", () => {
       name: "Trip",
       targetAmount: 3000,
       priority: 1,
-      kind: "single",
       closedPeriods: [],
       purchases: [
         { id: "p1", amount: 640, date: "2026-03-09", transactionId: "txn-1" },
@@ -46,7 +43,6 @@ describe("budgetLedgerSavingsGoalToFirebase purchases", () => {
       name: "Trip",
       targetAmount: 3000,
       priority: 1,
-      kind: "single",
       closedPeriods: [],
       purchases: [],
     });
@@ -128,7 +124,6 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect(result.closedPeriods).toEqual(original.closedPeriods);
     expect(result.priorSettings).toEqual(original.priorSettings);
     expect(result.priority).toBe(original.priority);
-    expect(result.kind).toBe("multi");
     expect(result.closedAt).toBe("2026-04-02");
     expect(result.deletedAt).toBe("2026-04-02");
   });
@@ -148,7 +143,6 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
       name: "Tires",
       targetAmount: 100,
       priority: 1,
-      kind: "single",
       createdAt: "2026-03-10",
       createdAtTime: "2026-03-10T09:30:00.000Z",
       closedPeriods: [],
@@ -231,24 +225,57 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
   });
 });
 
-describe("firebaseToBudgetLedgerSavingsGoal kind and closing", () => {
-  it("reads a goal stored without a kind or purchases as single-purchase", () => {
+describe("firebaseToBudgetLedgerSavingsGoal closing", () => {
+  it("round-trips the purchase a goal closed on", () => {
     const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
       name: "Laptop",
       targetAmount: 1500,
       priority: 1,
+      closedAt: "2026-03-09",
+      closedByPurchase: "p1",
+      purchases: { p1: { amount: 1400, date: "2026-03-09" } },
     });
-    expect(result.kind).toBe("single");
+    expect(budgetLedgerSavingsGoalToFirebase(result).closedByPurchase).toBe(
+      "p1",
+    );
   });
 
-  it("reads a goal stored with purchases but no kind as multi-purchase", () => {
+  it("reads an older closed single-purchase goal as closed by its latest purchase", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Laptop",
+      targetAmount: 1500,
+      priority: 1,
+      kind: "single",
+      closedAt: "2026-03-09",
+      purchases: {
+        p1: { amount: 100, date: "2026-02-01" },
+        p2: { amount: 1400, date: "2026-03-09" },
+      },
+    });
+    expect(result.closedByPurchase).toBe("p2");
+  });
+
+  it("reads an older closed multi-purchase goal as closed by hand", () => {
     const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
       name: "Trip",
       targetAmount: 3000,
       priority: 1,
+      kind: "multi",
+      closedAt: "2026-03-09",
       purchases: { p1: { amount: 400, date: "2026-03-09" } },
     });
-    expect(result.kind).toBe("multi");
+    expect(result.closedByPurchase).toBeUndefined();
+  });
+
+  it("reads an open goal as closed by no purchase", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Laptop",
+      targetAmount: 1500,
+      priority: 1,
+      kind: "single",
+      purchases: { p1: { amount: 1400, date: "2026-03-09" } },
+    });
+    expect(result.closedByPurchase).toBeUndefined();
   });
 
   it("rejects a closing day that is not a calendar day", () => {
@@ -290,7 +317,6 @@ describe("budgetLedgerSavingsGoalToFirebase closing", () => {
       name: "Laptop",
       targetAmount: 1500,
       priority: 1,
-      kind: "single",
       closedPeriods: [],
       purchases: [],
     });
@@ -324,15 +350,17 @@ describe("savings goal converters for budgets", () => {
     expect(result.refills).toBe(true);
   });
 
-  it("reads a budget stored as single-purchase as multi-purchase", () => {
+  it("reads an older closed budget stored as single-purchase as closed by hand", () => {
     const result = firebaseToBudgetLedgerSavingsGoal("b1", "ledger-1", {
       name: "Groceries",
       targetAmount: 300,
       priority: 1,
       kind: "single",
       refills: true,
+      closedAt: "2026-03-09",
+      purchases: { p1: { amount: 40, date: "2026-03-09" } },
     });
-    expect(result.kind).toBe("multi");
+    expect(result.closedByPurchase).toBeUndefined();
   });
 
   it("reads a goal stored without refills as no budget", () => {

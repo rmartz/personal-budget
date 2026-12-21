@@ -1,5 +1,6 @@
 import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
+import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
 import { fetchApi } from "@/services/api-fetch";
 
@@ -14,9 +15,7 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("Content-Type", "application/json");
   const response = await fetchApi(input, { ...init, headers });
-  if (!response.ok) {
-    throw new Error(`Ledger request failed: ${String(response.status)}`);
-  }
+  throwForFailedResponse(response, "Ledger request");
   return response.json() as Promise<T>;
 }
 
@@ -24,7 +23,14 @@ export async function getLedgers(): Promise<Ledger[]> {
   return (await requestJson<{ ledgers: Ledger[] }>("/api/ledgers")).ledgers;
 }
 
-export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {
+/** A ledger to add, with the key its dialog made for it (`useRecordKey`). */
+export type NewLedger = CreateLedgerInput & { id: string };
+
+/**
+ * Adds the ledger at its key. Sent again with the same key, the API answers
+ * with the ledger already there instead of adding another.
+ */
+export async function createLedger(data: NewLedger): Promise<Ledger> {
   const { ledger } = await requestJson<{ ledger: BudgetLedger }>(
     "/api/ledgers",
     { method: "POST", body: JSON.stringify(data) },
@@ -55,7 +61,5 @@ export async function deleteLedger(id: string): Promise<void> {
   const response = await fetchApi(`/api/ledgers/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
-  if (!response.ok) {
-    throw new Error(`Ledger request failed: ${String(response.status)}`);
-  }
+  throwForFailedResponse(response, "Ledger request");
 }

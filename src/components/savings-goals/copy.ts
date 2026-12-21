@@ -37,11 +37,15 @@ export const GOAL_LEDGER_FIELD_COPY = {
 
 export const SAVINGS_GOAL_LIST_COPY = {
   columnActions: "Actions",
+  // A list with budgets: a budget shows what it has left, not "funded" (#759).
+  columnAvailableWithBudgets: "Available",
   columnFunded: "Funded",
   columnName: "Goal",
+  columnNameWithBudgets: "Budget or Goal",
   columnPriority: "#",
   columnProgress: "Progress",
   columnTarget: "Target",
+  columnTargetWithBudgets: "Amount",
   emptyStateMessage:
     "No savings goals yet. Create your first goal to get started.",
   moveDownButton: "Move down",
@@ -63,4 +67,6 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   owedLabel: "Spent ahead",
   reorderFailedToast:
     "Couldn't reorder the goals. One of them may have been closed, deleted or moved.",
+  // Read before the name, so a screen reader says "Goal: Buy a car".
+  screenReaderPrefix: "Goal: ",
 } as const;

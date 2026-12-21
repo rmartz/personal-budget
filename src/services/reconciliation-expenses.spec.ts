@@ -78,6 +78,7 @@ describe("createReconciliationExpense", () => {
     vi.mocked(set).mockResolvedValue(undefined);
 
     const result = await createReconciliationExpense("uid-1", {
+      createdMonth: "2026-12",
       name: "Internet",
       type: ReconciliationExpenseType.RunningBalance,
       typicalAmount: 80,
@@ -92,6 +93,7 @@ describe("createReconciliationExpense", () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
     await expect(
       createReconciliationExpense("uid-1", {
+        createdMonth: "2026-12",
         name: "Internet",
         type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 80,
