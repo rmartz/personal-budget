@@ -1,5 +1,5 @@
-import type { CalendarDay } from "@/lib/calendar-day";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
