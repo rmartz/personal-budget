@@ -165,6 +165,35 @@ describe("computeLedgerGoalFunding — holding deposits for overspending (#759 U
     });
   });
 
+  it("settles a deleted goal's debt from what was held for it", () => {
+    // $100 is unassigned before any goal opens. A owes $100 and C $200, so
+    // $200 of the next deposit is held. Deleting A settles its $100 from
+    // that, and once an earmark repays C the rest flows on: the first $100
+    // is never handed out.
+    const opened = { createdAt: "2026-01-02", targetAmount: 1000 };
+    const { unassigned } = computeLedgerGoalFunding(
+      [
+        makeGoal({
+          id: "a",
+          priority: 1,
+          ...opened,
+          deletedAt: "2026-01-05",
+          closedAt: "2026-01-05",
+        }),
+        makeGoal({ id: "c", priority: 2, ...opened }),
+        makeGoal({ id: "b", priority: 3, ...opened }),
+      ],
+      [
+        makeDeposit("2026-01-01", 100),
+        makeGoalPurchase("a", "2026-01-03", 100),
+        makeGoalPurchase("c", "2026-01-03", 200),
+        makeDeposit("2026-01-04", 200),
+        makeEarmark("c", "2026-01-06", 200),
+      ],
+    );
+    expect(unassigned).toBeCloseTo(100, 1);
+  });
+
   it("repays a closed goal ahead of the open goals", () => {
     // Trip closed owing $500 ranks first; open, at priority 2, it would take
     // a third of what flows rather than two thirds.

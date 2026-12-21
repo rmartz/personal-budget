@@ -123,9 +123,6 @@ function placedOn(
 ): Placed[] {
   const isCreated = goal.createdAt === undefined || goal.createdAt <= date;
   if (!isCreated || isBackOn(goals, goal, date)) return [];
-  // An overspent budget takes no shares: its overspending stays until the
-  // budget resets, rather than being erased by deposits (#759 UAT).
-  if (isBudget(goal) && owedCents(goal.id, balances) > 0) return [];
   const { priority } = goalSettingsOn(goal, date);
   const roomCents = goalRoomCents(goal, date, closingToday, balances);
   if (isGoalOpenOn(goal, date)) return [{ goal, priority, roomCents }];

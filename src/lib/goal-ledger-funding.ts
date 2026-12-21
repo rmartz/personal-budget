@@ -50,9 +50,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    `reflowToLedgerGoals`. The closed goals still owed rank first, then
  *    the others as they stood (`ledgerReflowRecipients`). An overspent
  *    goal takes only its normal share, which repays it; the hold shrinks by
- *    as much, and that much of the held money flows on too. An overspent
- *    budget takes none until it resets. A goal deleted that day while it
- *    still owes takes none (step 6 settles it). Deposits come before the
+ *    as much, and that much of the held money flows on too. Budgets alike.
+ *    A goal deleted that day while it still owes takes none (step 6 settles it). Deposits come before the
  *    day's purchases (step 4), so a goal's cap and what it owes here leave
  *    those out. What they can't take stays unassigned. A negative net comes
  *    out of unassigned money, held or not.
@@ -107,6 +106,8 @@ export function computeLedgerGoalFunding(
     const debt = owed(goalId);
     if (debt === 0) return;
     unassigned -= debt;
+    // Money held for the debt settles it, before free money does.
+    held = Math.max(0, held - debt);
     clampHeld();
     funded.set(goalId, spent.get(goalId) ?? 0);
   };
@@ -146,8 +147,9 @@ export function computeLedgerGoalFunding(
       const slack = free + available - given - (owedNow - repaid);
       return { given, shares, slack };
     };
-    // The largest whole number of cents that keeps the overspending covered.
-    let low = 0;
+    // The largest whole number of cents that keeps the overspending covered:
+    // all of it when nothing would stay overspent, as on most days.
+    let low = outcome(available).slack >= 0 ? available : 0;
     let high = available;
     while (low < high) {
       const mid = Math.ceil((low + high) / 2);
@@ -159,6 +161,10 @@ export function computeLedgerGoalFunding(
       funded.set(id, (funded.get(id) ?? 0) + share);
     unassigned = free + available - given;
     held = available - low;
+    // Held money from earlier deposits that flows now counts as offered
+    // today, for the goal-ETA deposit rate.
+    const fromHeld = Math.max(0, low - (cents - refill));
+    if (fromHeld > 0) inflows.push({ date, amount: fromHeld / 100 });
     return Math.min(low, cents - refill);
   };
 
