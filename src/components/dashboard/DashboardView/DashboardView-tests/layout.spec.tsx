@@ -50,16 +50,24 @@ describe("DashboardView", () => {
       COPY.noOpenGoals,
       COPY.noAccounts,
       COPY.noExpenses,
-      COPY.noAnnuities,
       MISSING_INPUTS_CARD_COPY.cashAccounts.title,
     ]) {
       expect(screen.getByText(text)).toBeDefined();
     }
   });
 
+  it("leaves out the annuities card for someone with none", () => {
+    render(<DashboardView {...makeEmptyDashboardProps()} />);
+    expect(
+      screen
+        .getAllByRole("link")
+        .find((link) => link.getAttribute("href") === "/annuities"),
+    ).toBeUndefined();
+  });
+
   it("says there are no ledgers where they are needed", () => {
     render(<DashboardView {...makeEmptyDashboardProps()} />);
-    expect(screen.getAllByText(COPY.noLedgers)).toHaveLength(2);
+    expect(screen.getAllByText(COPY.noLedgers)).toHaveLength(1);
   });
 
   it("notes the reconcile and investments figures that may be out of date", () => {
@@ -88,6 +96,23 @@ describe("DashboardView setup areas", () => {
   it("totals the annuities by month", () => {
     renderView();
     expect(screen.getByText(COPY.annuitiesMonthly("$435.50"))).toBeDefined();
+  });
+
+  it("leaves a finished annuity out of the annuities figures", () => {
+    const startDate = new Date(2001, 0, 1);
+    renderView({
+      annuities: {
+        annuities: [
+          { durationMonths: 12, monthlyAmount: 420, startDate },
+          { durationMonths: undefined, monthlyAmount: 15.5, startDate },
+        ],
+        status: "ready",
+      },
+    });
+    expect(
+      screen.getByText(COPY.annuitiesMonthly("$15.50")).parentElement
+        ?.textContent,
+    ).toContain(COPY.annuitiesActive(1));
   });
 
   it("names its areas as the navigation does", () => {
