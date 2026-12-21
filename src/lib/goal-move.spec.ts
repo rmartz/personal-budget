@@ -144,6 +144,15 @@ describe("moveGoal", () => {
     expect(moved()["to"]?.["bike"]?.priorSettings).toBeUndefined();
   });
 
+  it("drops the opening amount it took from its old ledger", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      ...goals["from"],
+      bike: makeStoredGoal({ name: "Bike", priority: 2, openingAmount: 200 }),
+    };
+    expect(moved(goals)["to"]?.["bike"]?.openingAmount).toBeUndefined();
+  });
+
   it("gives the goals left behind their new priorities from the day it moved", () => {
     expect(moved()["from"]?.["tent"]?.priorSettings).toEqual({
       "2026-05-04": { priority: 3, targetAmount: 1000 },

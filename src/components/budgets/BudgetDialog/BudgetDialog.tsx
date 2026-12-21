@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
+import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { capBelowMonthly } from "@/lib/budgets/budget-opening";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface BudgetDialogProps {
@@ -26,6 +28,13 @@ export interface BudgetDialogProps {
   budget?: Omit<BudgetInput, "monthlyAmount"> &
     Partial<Pick<BudgetInput, "monthlyAmount">>;
   onSubmit: (data: BudgetInput) => Promise<void>;
+  /**
+   * When creating: the ledger's free money a budget created now opens with
+   * (`budgetOpeningFreeMoney`), so the form says what it will start with
+   * before it is saved (#1068). Leave it out while the ledger is still
+   * being read, and when editing.
+   */
+  freeMoney?: number;
 }
 
 /** Creates a budget, or edits one's name, monthly amount and cap (#759). */
@@ -34,6 +43,7 @@ export function BudgetDialog({
   onOpenChange,
   budget,
   onSubmit,
+  freeMoney,
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
   const [name, setName] = useState(budget?.name ?? "");
@@ -78,6 +88,26 @@ export function BudgetDialog({
     onOpenChange(next);
   };
 
+  // What it will start with shows once both amounts are valid.
+  const enteredCap = parseFloat(amount);
+  const enteredMonthly = parseFloat(monthly);
+  // Shown as soon as both amounts are entered, so the form is right first time.
+  const capTooLow =
+    enteredCap > 0 &&
+    enteredMonthly > 0 &&
+    capBelowMonthly({
+      monthlyAmount: enteredMonthly,
+      targetAmount: enteredCap,
+    });
+  const startingBudget =
+    !isEdit &&
+    !capTooLow &&
+    freeMoney !== undefined &&
+    enteredCap > 0 &&
+    enteredMonthly > 0
+      ? { monthlyAmount: enteredMonthly, targetAmount: enteredCap }
+      : undefined;
+
   const handleSubmit = async () => {
     if (isSubmitting) return;
     const trimmed = name.trim();
@@ -89,7 +119,7 @@ export function BudgetDialog({
     setNameError(nameMissing ? COPY.nameRequired : undefined);
     setAmountError(amountBad ? COPY.amountInvalid : undefined);
     setMonthlyError(monthlyBad ? COPY.amountInvalid : undefined);
-    if (nameMissing || amountBad || monthlyBad) return;
+    if (nameMissing || amountBad || monthlyBad || capTooLow) return;
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
@@ -152,7 +182,9 @@ export function BudgetDialog({
           <GoalFormField
             id={`${baseId}-amount`}
             label={COPY.amountLabel}
-            error={amountError}
+            error={
+              amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
+            }
             type="number"
             min="0.01"
             step="0.01"
@@ -163,6 +195,9 @@ export function BudgetDialog({
               setAmountError(undefined);
             }}
           />
+          {startingBudget !== undefined && freeMoney !== undefined && (
+            <BudgetOpeningNote budget={startingBudget} freeMoney={freeMoney} />
+          )}
           {submitError !== undefined && (
             <p role="alert" className="text-xs text-destructive">
               {submitError}

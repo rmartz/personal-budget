@@ -35,7 +35,8 @@ export interface LedgerEventDay {
    * creation.
    */
   netParts: number[];
-  purchases: { goalId: string; cents: number }[];
+  /** Goal purchases, each with the part of the day it was recorded in. */
+  purchases: { goalId: string; cents: number; part: number }[];
   /**
    * Each goal's funding leaving with it as it moves to another ledger, from
    * the record it leaves behind (`isLeftBehindOn`).
@@ -186,11 +187,10 @@ export function ledgerEventDays(
             fromCreation: false,
             unclaimed: false,
           });
-          if (goalId !== undefined) {
-            const list =
-              link.kind === "purchase" ? day.purchases : day.transfersOut;
-            list.push({ goalId, cents });
-          } else counted();
+          if (goalId === undefined) counted();
+          else if (link.kind === "purchase")
+            day.purchases.push({ goalId, cents, part });
+          else day.transfersOut.push({ goalId, cents });
           break;
         }
         case "transferIn": {
@@ -244,6 +244,9 @@ export function ledgerEventDays(
       dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.
     for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
+    // A record with an opening amount takes it on the day it was created.
+    if (goal.openingAmount !== undefined && goal.createdAt !== undefined)
+      dayOf(goal.createdAt);
   }
   // A day with no transactions still knows its timed creations, for what
   // it hands out at its start.
@@ -258,4 +261,14 @@ export function ledgerEventDays(
   return [...days.values()].sort((a, b) =>
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   );
+}
+
+/** `of` less the goals among `notYetCreated`, created later that day. */
+export function createdGoals<Goal extends { id: string }>(
+  of: Goal[],
+  notYetCreated: readonly string[],
+): Goal[] {
+  return notYetCreated.length === 0
+    ? of
+    : of.filter((goal) => !notYetCreated.includes(goal.id));
 }

@@ -37,6 +37,11 @@ export interface BudgetListItemViewProps {
   cashCap?: number;
   /** Everything spent from it: the ledger expenses naming it. */
   spentAmount: number;
+  /**
+   * No transaction names it, so deleting it removes it as if it never
+   * existed (#1068); the delete dialog says so.
+   */
+  removedOutright?: boolean;
   /** The current month, as `YYYY-MM`: what it collects in it is for next. */
   month: string;
   prevId: string | undefined;
@@ -62,6 +67,7 @@ export function BudgetListItemView({
   budget,
   cashCap,
   spentAmount,
+  removedOutright = false,
   month,
   prevId,
   nextId,
@@ -202,7 +208,9 @@ export function BudgetListItemView({
               <AlertDialogPopup>
                 <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {COPY.deleteConfirmDescription}
+                  {removedOutright
+                    ? COPY.deleteUnusedDescription
+                    : COPY.deleteConfirmDescription}
                 </AlertDialogDescription>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>

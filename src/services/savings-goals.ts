@@ -11,6 +11,7 @@ import {
   firebaseToBudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import { withGoalDeleted } from "@/lib/goal-delete";
 import {
   type LedgerGoalsChange,
   rewriteLedgerGoals,
@@ -192,12 +193,12 @@ export async function changeLedgerGoals(
 }
 
 /**
- * Deletes a goal, and closes up the priorities of the ledger's open goals.
- * The goal is kept, hidden, as of today (`deletedAt`): it closes today if it
- * was open, so its unspent funding goes to the open goals from today on and
- * its purchases stay its own. Funding before today is untouched. A stored
- * goal the app can't read is removed outright. Refused for a goal deleted
- * already, so its deletion keeps its day.
+ * Deletes a goal, and closes up the priorities of the ledger's open goals
+ * (`withGoalDeleted`). The goal is kept, hidden, as of today: its unspent
+ * funding goes to the open goals from today on and its purchases stay its
+ * own. Funding before today is untouched. A stored goal the app can't read
+ * is removed outright.
+ * Refused for a goal deleted already, so its deletion keeps its day.
  */
 export async function deleteSavingsGoalAndReorder(
   uid: string,
@@ -208,25 +209,7 @@ export async function deleteSavingsGoalAndReorder(
   const saved = await changeLedgerGoals(
     uid,
     ledgerId,
-    (goals) => {
-      const others = goals.filter((goal) => goal.id !== id);
-      const deleted = goals
-        .filter((goal) => goal.id === id)
-        .map((goal) => ({
-          ...goal,
-          closedAt: goal.closedAt ?? today,
-          deletedAt: today,
-        }));
-      const open = others
-        .filter(isGoalOpen)
-        .sort((a, b) => a.priority - b.priority)
-        .map((goal, index) => ({ ...goal, priority: index + 1 }));
-      return [
-        ...others.filter((goal) => !isGoalOpen(goal)),
-        ...deleted,
-        ...open,
-      ];
-    },
+    (goals) => withGoalDeleted(goals, id, today),
     id,
   );
   if (!saved) throw new Error(`Savings goal ${id} no longer exists`);

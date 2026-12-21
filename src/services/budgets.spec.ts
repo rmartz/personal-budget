@@ -23,8 +23,19 @@ describe("createBudget", () => {
       targetAmount: 300,
       kind: "multi",
       monthlyAmount: 60,
+      openingAmount: 60,
       purchases: [],
       refills: true,
     });
+  });
+
+  it("refuses a cap below its monthly amount", async () => {
+    await expect(
+      createBudget("uid", "ledger", {
+        monthlyAmount: 80,
+        name: "Fuel",
+        targetAmount: 50,
+      }),
+    ).rejects.toThrow();
   });
 });
