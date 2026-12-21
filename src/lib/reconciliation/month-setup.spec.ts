@@ -86,13 +86,13 @@ describe("setupForMonth", () => {
     expect(accounts.map((a) => a.id)).toEqual(["acct-1"]);
   });
 
-  it("keeps later holdings when the month has none of its own", () => {
+  it("leaves out later holdings even when the month has none of its own", () => {
     const { holdings } = setupForMonth(
       "2026-11",
       makeSetup("2026-12"),
       NO_ENTRIES,
     );
-    expect(holdings.map((h) => h.id)).toEqual(["hold-1"]);
+    expect(holdings).toEqual([]);
   });
 
   it("keeps what was added in the month itself", () => {

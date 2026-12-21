@@ -76,4 +76,26 @@ describe("deriveLiveMonth", () => {
 
     expect(setup.accounts.map((a) => a.id)).toEqual(["checking"]);
   });
+
+  it("works a month out without a first holding added after it", async () => {
+    useUser({
+      investmentAccounts: {
+        stocks: {
+          createdMonth: "2026-12",
+          name: "Rearguard Brokerage",
+          targetPercent: 100,
+        },
+      },
+      reconciliationAccounts: {
+        checking: { name: "Pursue Checking", tier: "short-term" },
+      },
+      reconciliations: {
+        [NOVEMBER]: { accountBalances: { checking: 2500 } },
+      },
+    });
+
+    const { outcome } = await deriveNovember();
+
+    expect(outcome.result).toBeDefined();
+  });
 });

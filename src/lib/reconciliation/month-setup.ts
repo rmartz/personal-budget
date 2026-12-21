@@ -42,9 +42,11 @@ export function countsInMonth(
  * after it would otherwise count in it with no balance and leave it without a
  * result (#984). Something entered for the month keeps a record in it, whenever
  * it was added. A record with no `createdMonth` counts in every month. A month
- * that would be left with no cash account, or no holding, of its own counts
- * the later ones instead, so it asks for their balances rather than for an
- * account or holding to be added.
+ * that would be left with no cash account of its own counts the later ones
+ * instead, so it asks for their balances rather than for an account to be
+ * added: with no cash account it has no result either way. Holdings have no
+ * such fallback, since a month needs none unless its ledgers hold investments,
+ * and counting a later one would leave a fully entered month without a result.
  */
 export function setupForMonth(
   month: string,
@@ -54,13 +56,12 @@ export function setupForMonth(
   const counts = (entered: Record<string, unknown>) => (record: SetupRecord) =>
     countsInMonth(month, record, entered);
   const monthAccounts = accounts.filter(counts(entries.accountBalances));
-  const monthHoldings = holdings.filter(counts(entries.holdingBalances));
   return {
     accounts: monthAccounts.some((a) => CASH_TIERS.has(a.tier))
       ? monthAccounts
       : accounts,
     cards: cards.filter(counts(entries.cardBalances)),
     expenses: expenses.filter(counts(entries.expenseAmounts)),
-    holdings: monthHoldings.length > 0 ? monthHoldings : holdings,
+    holdings: holdings.filter(counts(entries.holdingBalances)),
   };
 }
