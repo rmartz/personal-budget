@@ -75,14 +75,6 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    it). Deposits come before the day's purchases (step 4), so a goal's cap
  *    and what it owes here leave those out. What they can't take stays
  *    unassigned. A negative net comes out of unassigned money, held or not.
- *    A one-off deposit (`isOneOffDeposit`, #849) is part of the net and
- *    funds goals the same way, but the day's inflow, which the deposit rate
- *    is built from, counts only what the ordinary deposits offered on their
- *    own, as with the rest of an earmark: they refill unassigned money below
- *    zero first, and one-off money held for overspending never counts when
- *    it flows. The date matters: a one-off deposit dated before an ordinary
- *    one refills overspending first, as any earlier deposit does, while one
- *    on the same day refills after the ordinary deposits.
  * 4. Each goal purchase spends its goal's unspent funding. What the funding
  *    can't cover is owed, all of it: the goal's funding stays below what it
  *    spent, and unassigned money, which no goal holds, is never drawn on for
@@ -378,14 +370,12 @@ export function computeLedgerGoalFunding(
           fundGoals(day, 0, day.closingGoalIds, notYetCreated(part), true);
       }
     });
-    rate.countDeposits(day.date, {
-      netCents: day.netCents,
+    rate.countDeposits(day, {
       dayCents: Math.max(
         0,
         parts.reduce((sum, cents) => sum + cents, 0),
       ),
       toGoalsCents: toGoalsToday,
-      oneOffCents: day.oneOffCents,
     });
 
     for (const { goalId, cents } of day.purchases)

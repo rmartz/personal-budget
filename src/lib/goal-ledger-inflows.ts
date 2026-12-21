@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { LedgerEventDay } from "@/lib/goal-ledger-events";
 import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 
 /** What one flow of money to the goals did, for the deposit rate. */
@@ -13,15 +14,17 @@ interface GoalFlow {
 
 /** What the day's deposits did, once its parts have settled. */
 interface DayDeposits {
-  /** The day's net deposits, earmarks left out. */
-  netCents: number;
   /** The day's parts summed with their earmark rests, at least zero. */
   dayCents: number;
   /** What the parts offered the goals. */
   toGoalsCents: number;
-  /** The day's one-off deposits (`isOneOffDeposit`), which never count. */
-  oneOffCents: number;
 }
+
+/**
+ * The replay's day: its net deposits, earmarks left out, and its one-off
+ * deposits (`isOneOffDeposit`), which never count.
+ */
+type DepositDay = Pick<LedgerEventDay, "date" | "netCents" | "oneOffCents">;
 
 /**
  * Builds the goal-ETA deposit rate's `inflows` as the replay runs. Each plain
@@ -83,9 +86,12 @@ export function goalInflowTracker() {
      * comes off after the earmark's rest is weighed, so a negative rest
      * still takes away from the ordinary deposits.
      */
-    countDeposits: (date: CalendarDay, day: DayDeposits) => {
+    countDeposits: (
+      { date, netCents, oneOffCents }: DepositDay,
+      day: DayDeposits,
+    ) => {
       const refill = day.dayCents - day.toGoalsCents;
-      const counted = Math.min(day.netCents, day.dayCents) - day.oneOffCents;
+      const counted = Math.min(netCents, day.dayCents) - oneOffCents;
       const offered = Math.max(0, counted - refill);
       push(date, offered);
       // The budgets collected from the deposits only what is left of them
