@@ -39,7 +39,9 @@ describe("ledgerEventDays", () => {
       [trip],
       [makeDeposit("2026-01-05", 300, { goalId: "trip", transferId: "t1" })],
     );
-    expect(day?.transfersIn).toEqual([{ goalId: "trip", cents: 30_000 }]);
+    expect(day?.transfersIn).toEqual([
+      { goalId: "trip", cents: 30_000, part: 0 },
+    ]);
   });
 
   it("keeps a transfer in for a goal not in the ledger in the day's net", () => {
@@ -61,6 +63,28 @@ describe("ledgerEventDays", () => {
     });
   });
 
+  it("splits the day's net at a goal created during it", () => {
+    const at = (time: string) => new Date(`2026-01-05T${time}:00.000Z`);
+    const [day] = ledgerEventDays(
+      [
+        makeGoal({
+          id: "deck",
+          createdAt: "2026-01-05",
+          createdAtTime: at("10:00").toISOString(),
+        }),
+      ],
+      [
+        makeDeposit("2026-01-05", 300, { createdAt: at("09:00") }),
+        makeExpense("2026-01-05", 50, { createdAt: at("09:30") }),
+        makeDeposit("2026-01-05", 100, { createdAt: at("11:00") }),
+      ],
+    );
+    expect(day).toMatchObject({
+      timedCreations: ["deck"],
+      netParts: [25_000, 10_000],
+    });
+  });
+
   it("gives an earmark from a stay the goal left to that stay", () => {
     const left = makeGoal({
       id: "trip-old",
@@ -72,7 +96,9 @@ describe("ledgerEventDays", () => {
       [left, { ...trip, createdAt: "2026-03-01" }],
       [makeEarmark("trip", "2026-01-05", 100)],
     );
-    expect(day?.earmarks).toEqual([{ goalId: "trip-old", cents: 10_000 }]);
+    expect(day?.earmarks).toEqual([
+      { goalId: "trip-old", cents: 10_000, part: 0 },
+    ]);
   });
 
   it("adds a day for a closing with no transactions", () => {

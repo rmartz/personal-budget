@@ -99,10 +99,13 @@ export function computeLedgerGoalFunding(
   const reflow = (
     date: CalendarDay,
     cents: number,
-    closingToday: readonly string[] = [],
+    closingToday: readonly string[],
+    notYetCreated: readonly string[],
   ) => {
     const recipients = ledgerReflowRecipients(
-      goals,
+      notYetCreated.length === 0
+        ? goals
+        : goals.filter((goal) => !notYetCreated.includes(goal.id)),
       date,
       closingToday,
       balances,
@@ -118,16 +121,18 @@ export function computeLedgerGoalFunding(
   };
 
   // Money coming to the goals refills unassigned money below zero first, as
-  // a deposit does; the rest flows to them. Returns what flowed on.
+  // a deposit does; the rest flows to them, leaving out the goals created
+  // later that day (#1039). Returns what flowed on.
   const fundGoals = (
     date: CalendarDay,
     cents: number,
     closingToday: readonly string[] = [],
+    notYetCreated: readonly string[] = [],
   ) => {
     const refill = Math.min(cents, Math.max(0, -unassigned));
     unassigned += refill;
     const toGoals = cents - refill;
-    if (toGoals > 0) reflow(date, toGoals, closingToday);
+    if (toGoals > 0) reflow(date, toGoals, closingToday, notYetCreated);
     return toGoals;
   };
 
@@ -145,43 +150,60 @@ export function computeLedgerGoalFunding(
   };
 
   for (const day of ledgerEventDays(goals, transactions)) {
+    // The goals created later than part `part` of the day take no share of it.
+    const notYetCreated = (part: number) => day.timedCreations.slice(part);
+
     for (const goal of goals) {
       const keep = capOn(goal, day.date);
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
         funded.set(goal.id, keep);
-        fundGoals(day.date, excess);
+        // A lowered target applies from the start of the day.
+        fundGoals(day.date, excess, [], notYetCreated(0));
       }
     }
 
-    for (const { goalId, cents } of day.transfersIn) {
+    for (const { goalId, cents, part } of day.transfersIn) {
       const rest = fundUpTo(goalId, cents, (goal) =>
         Math.max(0, capOn(goal, day.date) - (funded.get(goalId) ?? 0)),
       );
-      if (rest > 0) fundGoals(day.date, rest);
+      if (rest > 0) fundGoals(day.date, rest, [], notYetCreated(part));
     }
 
-    let earmarkedRest = 0;
-    for (const { goalId, cents } of day.earmarks) {
-      earmarkedRest += fundUpTo(goalId, cents, (goal) =>
-        goalRoomCents(goal, day.date, day.closingGoalIds, balances),
-      );
+    const earmarkedRest = day.netParts.map(() => 0);
+    for (const { goalId, cents, part } of day.earmarks) {
+      earmarkedRest[part] =
+        (earmarkedRest[part] ?? 0) +
+        fundUpTo(goalId, cents, (goal) =>
+          goalRoomCents(goal, day.date, day.closingGoalIds, balances),
+        );
     }
 
-    const netCents = day.netCents + earmarkedRest;
-    if (netCents > 0) {
-      // A goal closing today still takes today's deposits: they come before
-      // its purchase, and its closing gives back what it doesn't spend.
-      const toGoals = fundGoals(day.date, netCents, day.closingGoalIds);
-      // Only what the day's other deposits would have offered on their own:
-      // they refill unassigned money before the rest of an earmark does, and
-      // a negative earmark takes away from them.
-      const refill = netCents - toGoals;
-      const offered = Math.max(0, Math.min(day.netCents, netCents) - refill);
-      if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
-    } else {
-      unassigned += netCents;
-    }
+    // Each part of the day settles in turn, shared only among the goals
+    // created by then (#1039); a day with no timed creation is one part.
+    let offered = 0;
+    day.netParts.forEach((partCents, part) => {
+      const netCents = partCents + (earmarkedRest[part] ?? 0);
+      if (netCents > 0) {
+        // A goal closing today still takes today's deposits: they come
+        // before its purchase, and its closing gives back what it doesn't
+        // spend.
+        const toGoals = fundGoals(
+          day.date,
+          netCents,
+          day.closingGoalIds,
+          notYetCreated(part),
+        );
+        // Only what the other deposits would have offered on their own:
+        // they refill unassigned money before the rest of an earmark does,
+        // and a negative earmark takes away from them.
+        const refill = netCents - toGoals;
+        offered += Math.max(0, Math.min(partCents, netCents) - refill);
+      } else {
+        unassigned += netCents;
+      }
+    });
+    if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
 
     for (const { goalId, cents } of day.purchases) {
       spent.set(goalId, (spent.get(goalId) ?? 0) + cents);

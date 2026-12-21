@@ -19,6 +19,12 @@ export interface GoalMove {
   /** The calendar day of the move: the goal is funded in its new ledger from then on. */
   movedAt: CalendarDay;
   /**
+   * When the move is made, as an ISO timestamp: the goal's `createdAtTime` in
+   * its new ledger, so that day it shares only money recorded after it
+   * arrived (#1039).
+   */
+  movedAtTime: string;
+  /**
    * The id the goal leaves behind in its old ledger, as a deleted goal that
    * keeps that ledger's history (see `moveGoal`). A push key, so later moves
    * sort after earlier ones (`computeLedgerGoalFunding`). It also names the move:
@@ -154,6 +160,7 @@ export function moveGoal(
           // Set even when no funding moves, so the goal claims no transfer.
           arrivalTransferId: move.tombstoneId,
           createdAt: move.movedAt,
+          createdAtTime: move.movedAtTime,
           name: move.name,
           targetAmount: move.targetAmount,
           priority: isOpen ? nextOpenPriority(toGoals) : goal.priority,

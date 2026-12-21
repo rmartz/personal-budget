@@ -117,6 +117,15 @@ describe("createSavingsGoal", () => {
     expect(result.createdAt).toBe(todayCalendarDay());
   });
 
+  it("records when the goal was created", async () => {
+    storing(null);
+    const before = Date.now();
+    const result = await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(Date.parse(result.createdAtTime ?? "")).toBeGreaterThanOrEqual(
+      before,
+    );
+  });
+
   it("puts the goal after the open goals stored", async () => {
     storing(stored);
     const result = await createSavingsGoal("uid-1", "ledger-1", input);

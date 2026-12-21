@@ -143,6 +143,36 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect("fundedAmount" in result).toBe(false);
   });
 
+  it("round-trips a creation time", () => {
+    const firebase = budgetLedgerSavingsGoalToFirebase({
+      name: "Tires",
+      targetAmount: 100,
+      priority: 1,
+      kind: "single",
+      createdAt: "2026-03-10",
+      createdAtTime: "2026-03-10T09:30:00.000Z",
+      closedPeriods: [],
+      purchases: [],
+    });
+    const result = firebaseToBudgetLedgerSavingsGoal(
+      "goal-1",
+      "ledger-1",
+      firebase,
+    );
+    expect(result.createdAtTime).toBe("2026-03-10T09:30:00.000Z");
+  });
+
+  it("reads an unreadable creation time as absent", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Tires",
+      targetAmount: 100,
+      priority: 1,
+      createdAt: "2026-03-10",
+      createdAtTime: "half past nine",
+    });
+    expect(result.createdAtTime).toBeUndefined();
+  });
+
   it("reads a record with no creation day as having none", () => {
     const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
       name: "Legacy",
