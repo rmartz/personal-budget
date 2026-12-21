@@ -1,5 +1,9 @@
-import type { CreditCardInput } from "@/lib/credit-cards/schema";
+import type {
+  CreateCreditCardRequest,
+  CreditCardInput,
+} from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { fetchApi } from "@/services/api-fetch";
 
 /**
@@ -9,13 +13,14 @@ import { fetchApi } from "@/services/api-fetch";
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetchApi(`/api/credit-cards${path}`, init);
-  if (!response.ok) {
-    throw new Error(`Credit card request failed: ${String(response.status)}`);
-  }
+  throwForFailedResponse(response, "Credit card request");
   return response;
 }
 
-function jsonInit(method: string, body: CreditCardInput): RequestInit {
+function jsonInit(
+  method: string,
+  body: CreateCreditCardRequest | CreditCardInput,
+): RequestInit {
   return {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
@@ -35,8 +40,16 @@ export async function getCreditCards(): Promise<CreditCard[]> {
   return creditCards;
 }
 
-export async function createCreditCard(input: CreditCardInput): Promise<void> {
-  await request("", jsonInit("POST", input));
+/**
+ * Adds the card at `key`, the key its dialog made (`useRecordKey`). Sent again
+ * with the same key, the API answers with the card already there instead of
+ * adding another.
+ */
+export async function createCreditCard(
+  input: CreditCardInput,
+  key: string,
+): Promise<void> {
+  await request("", jsonInit("POST", { ...input, id: key }));
 }
 
 export async function updateCreditCard(

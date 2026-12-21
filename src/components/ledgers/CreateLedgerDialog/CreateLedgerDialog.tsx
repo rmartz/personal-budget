@@ -20,6 +20,11 @@ export interface CreateLedgerDialogProps {
   onSubmit: (data: CreateLedgerInput) => Promise<void>;
   onClose: () => void;
   isSubmitting: boolean;
+  /**
+   * An attempt may have been saved (`useIdempotentCreate`): the fields are
+   * locked and it can only be sent again unchanged, or cancelled.
+   */
+  mustRetry?: boolean;
 }
 
 export function CreateLedgerDialog({
@@ -27,10 +32,15 @@ export function CreateLedgerDialog({
   onSubmit,
   onClose,
   isSubmitting,
+  mustRetry = false,
 }: CreateLedgerDialogProps) {
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
+
+  const shownError = mustRetry
+    ? CREATE_LEDGER_DIALOG_COPY.unclearError
+    : submitError;
 
   const baseId = useId();
   const nameInputId = `${baseId}-name`;
@@ -94,6 +104,7 @@ export function CreateLedgerDialog({
                 id={nameInputId}
                 type="text"
                 value={name}
+                disabled={isSubmitting || mustRetry}
                 onChange={handleNameChange}
                 placeholder={CREATE_LEDGER_DIALOG_COPY.namePlaceholder}
                 aria-invalid={nameError !== undefined}
@@ -109,9 +120,9 @@ export function CreateLedgerDialog({
                 </p>
               )}
             </div>
-            {submitError !== undefined && (
+            {shownError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
-                {submitError}
+                {shownError}
               </p>
             )}
           </div>
@@ -127,7 +138,9 @@ export function CreateLedgerDialog({
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? CREATE_LEDGER_DIALOG_COPY.createButton
-                : CREATE_LEDGER_DIALOG_COPY.submitButton}
+                : mustRetry
+                  ? CREATE_LEDGER_DIALOG_COPY.retryButton
+                  : CREATE_LEDGER_DIALOG_COPY.submitButton}
             </Button>
           </DialogFooter>
         </form>

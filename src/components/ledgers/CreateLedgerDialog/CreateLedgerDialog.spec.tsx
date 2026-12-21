@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog";
+import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
 
@@ -151,7 +152,9 @@ describe("CreateLedgerDialog", () => {
     });
 
     it("shows submit error when onSubmit rejects", async () => {
-      const mockSubmit = vi.fn().mockRejectedValue(new Error("Firebase error"));
+      const mockSubmit = vi
+        .fn()
+        .mockRejectedValue(new RequestRefusedError(400, "refused"));
       render(
         <CreateLedgerDialog
           open={true}
@@ -175,7 +178,9 @@ describe("CreateLedgerDialog", () => {
     });
 
     it("clears the submit error when re-submitting with a validation failure", async () => {
-      const mockSubmit = vi.fn().mockRejectedValue(new Error("Firebase error"));
+      const mockSubmit = vi
+        .fn()
+        .mockRejectedValue(new RequestRefusedError(400, "refused"));
       render(
         <CreateLedgerDialog
           open={true}
@@ -251,5 +256,60 @@ describe("CreateLedgerDialog", () => {
       fireEvent.keyDown(document, { key: "Escape", bubbles: true });
       expect(onCloseMock).not.toHaveBeenCalled();
     });
+  });
+
+  describe("when a create may have been saved", () => {
+    function renderMustRetry() {
+      render(
+        <CreateLedgerDialog
+          open={true}
+          onSubmit={onSubmit}
+          onClose={onClose}
+          isSubmitting={false}
+          mustRetry
+        />,
+      );
+    }
+
+    it("says it couldn't confirm the ledger was created", () => {
+      renderMustRetry();
+      expect(
+        screen.getByText(CREATE_LEDGER_DIALOG_COPY.unclearError),
+      ).toBeDefined();
+    });
+
+    it("locks the name", () => {
+      renderMustRetry();
+      expect(
+        screen.getByLabelText<HTMLInputElement>(
+          CREATE_LEDGER_DIALOG_COPY.nameLabel,
+        ).disabled,
+      ).toBe(true);
+    });
+
+    it("offers Try again", () => {
+      renderMustRetry();
+      expect(
+        screen.getByRole("button", {
+          name: CREATE_LEDGER_DIALOG_COPY.retryButton,
+        }),
+      ).toBeDefined();
+    });
+  });
+
+  it("locks the name while creating", () => {
+    render(
+      <CreateLedgerDialog
+        open={true}
+        onSubmit={onSubmit}
+        onClose={onClose}
+        isSubmitting
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        CREATE_LEDGER_DIALOG_COPY.nameLabel,
+      ).disabled,
+    ).toBe(true);
   });
 });

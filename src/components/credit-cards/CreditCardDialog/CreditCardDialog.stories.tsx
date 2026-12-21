@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
-import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialogView";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
+import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 
 const meta: Meta<typeof CreditCardDialogView> = {
   title: "CreditCards/CreditCardDialog",
@@ -37,5 +37,14 @@ export const SubmitFailed: Story = {
   args: {
     name: "Rewards Card",
     submitError: CREDIT_CARD_DIALOG_COPY.submitError,
+  },
+};
+
+/** An add that may have been saved: it can only be sent again unchanged. */
+export const MustRetry: Story = {
+  args: {
+    mustRetry: true,
+    name: "Rewards Card",
+    submitError: CREDIT_CARD_DIALOG_COPY.unclearAddError,
   },
 };
