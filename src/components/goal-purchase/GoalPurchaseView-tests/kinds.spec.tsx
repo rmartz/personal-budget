@@ -156,9 +156,9 @@ describe("GoalPurchaseView — switching kind", () => {
     const { onKindChange } = renderView({
       goal: makeGoal({ kind: "single", purchases: [] }),
     });
-    fireEvent.change(screen.getByLabelText(GOAL_KIND_FIELD_COPY.label), {
-      target: { value: "multi" },
-    });
+    fireEvent.click(
+      screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+    );
     await waitFor(() => {
       expect(onKindChange).toHaveBeenCalledWith("multi");
     });
@@ -166,10 +166,25 @@ describe("GoalPurchaseView — switching kind", () => {
 
   it("keeps a multi-purchase goal with purchases from going single", () => {
     renderView();
-    const option = screen.getByRole("option", {
+    const option = screen.getByRole("button", {
       name: GOAL_KIND_FIELD_COPY.singleOption,
     });
     expect(option.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("asks before a one-purchase goal with purchases takes several", () => {
+    const { onKindChange } = renderView({
+      goal: makeGoal({
+        kind: "single",
+        purchases: [
+          { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
+        ],
+      }),
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+    );
+    expect(onKindChange).not.toHaveBeenCalled();
   });
 
   it("shows an error when the kind is not saved", async () => {
@@ -177,9 +192,9 @@ describe("GoalPurchaseView — switching kind", () => {
       goal: makeGoal({ kind: "single", purchases: [] }),
       onKindChange: vi.fn().mockRejectedValue(new Error("offline")),
     });
-    fireEvent.change(screen.getByLabelText(GOAL_KIND_FIELD_COPY.label), {
-      target: { value: "multi" },
-    });
+    fireEvent.click(
+      screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+    );
     expect((await screen.findByRole("alert")).textContent).toBe(
       GOAL_PURCHASE_VIEW_COPY.kindError,
     );

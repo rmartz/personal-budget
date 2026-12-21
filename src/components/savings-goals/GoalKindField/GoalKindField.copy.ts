@@ -1,4 +1,9 @@
 export const GOAL_KIND_FIELD_COPY = {
+  confirmButton: "Switch to several purchases",
+  confirmCancelButton: "Cancel",
+  confirmDescription:
+    "This goal has purchases already, so once it takes several purchases it can't go back to one. It stays open for more purchases until you close it.",
+  confirmTitle: "Switch to Several Purchases?",
   label: "Purchases",
   multiHint: "Stays open for more purchases until you close it.",
   multiOption: "Several purchases",

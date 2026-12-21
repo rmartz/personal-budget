@@ -177,9 +177,9 @@ export function GoalPurchaseView({
 
       <div className="max-w-xs">
         <GoalKindField
-          id="goal-kind"
           value={goal.kind}
           disabled={isKindSaving}
+          confirmMulti={goal.purchases.length > 0}
           singleLocked={goal.kind === "multi" && goal.purchases.length > 0}
           onChange={(kind) => {
             void handleKindChange(kind);

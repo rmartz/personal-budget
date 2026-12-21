@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals/GoalKindField.copy";
+import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals/GoalKindField/GoalKindField.copy";
 import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 
@@ -166,9 +166,9 @@ describe("NewSavingsGoalDialog", () => {
         screen.getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel),
         { target: { value: "3000" } },
       );
-      fireEvent.change(screen.getByLabelText(GOAL_KIND_FIELD_COPY.label), {
-        target: { value: "multi" },
-      });
+      fireEvent.click(
+        screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
+      );
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {

@@ -132,11 +132,7 @@ export function NewSavingsGoalDialogView({
                   </p>
                 )}
               </div>
-              <GoalKindField
-                id="new-savings-goal-kind"
-                value={kind}
-                onChange={onKindChange}
-              />
+              <GoalKindField value={kind} onChange={onKindChange} />
             </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">

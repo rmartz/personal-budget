@@ -11,7 +11,7 @@ export type {
 export { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 export type { GoalKindFieldProps } from "@/components/savings-goals/GoalKindField";
 export { GoalKindField } from "@/components/savings-goals/GoalKindField";
-export { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals/GoalKindField.copy";
+export { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals/GoalKindField";
 export type {
   GoalLedgerFieldProps,
   GoalLedgerOption,
