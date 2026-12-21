@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList.copy";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";

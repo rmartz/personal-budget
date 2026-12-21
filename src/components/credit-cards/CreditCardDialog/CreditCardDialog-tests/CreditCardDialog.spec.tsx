@@ -11,7 +11,7 @@ import {
   CreditCardDialog,
   type CreditCardDialogProps,
 } from "@/components/credit-cards/CreditCardDialog";
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 
 afterEach(cleanup);
 

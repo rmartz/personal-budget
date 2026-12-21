@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
-import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialogView";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
+import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 

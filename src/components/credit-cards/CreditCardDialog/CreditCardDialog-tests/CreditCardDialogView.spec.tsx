@@ -1,11 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import {
   CreditCardDialogView,
   type CreditCardDialogViewProps,
-} from "@/components/credit-cards/CreditCardDialogView";
+} from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 
 afterEach(cleanup);
 

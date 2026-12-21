@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
