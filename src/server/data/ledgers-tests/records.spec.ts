@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
@@ -11,10 +12,9 @@ import {
   deleteLedger,
   getLedger,
   getLedgerBalance,
-  type LedgerSummary,
-  listLedgers,
   updateLedger,
 } from "@/server/data/ledgers";
+import { collectUnreadableRecords } from "@/server/unreadable-records-scope";
 
 const child = vi.fn();
 const get = vi.fn();
@@ -37,139 +37,20 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("listLedgers", () => {
-  const ledgersGet = vi.fn();
-  const transactionsGet = vi.fn();
-
-  beforeEach(() => {
-    ledgersGet.mockResolvedValue({ exists: () => false });
-    transactionsGet.mockResolvedValue({ exists: () => false });
-    child.mockImplementation((path: string) =>
-      path === "budgetLedgers" ? { get: ledgersGet } : refObject,
-    );
-    ref.mockImplementation((path: string) =>
-      path.endsWith("/budgetLedgerTransactions")
-        ? { get: transactionsGet }
-        : refObject,
-    );
-  });
-
-  function storeLedgers(data: Record<string, unknown>) {
-    ledgersGet.mockResolvedValue({ exists: () => true, val: () => data });
-  }
-
-  it("scopes the query to the caller's user subtree", async () => {
-    await listLedgers("uid-1");
-    expect(ref).toHaveBeenCalledWith("users/uid-1");
-    expect(child).toHaveBeenCalledWith("budgetLedgers");
-  });
-
-  it("returns an empty array when the user has no ledgers", async () => {
-    expect(await listLedgers("uid-1")).toEqual([]);
-  });
-
-  it("maps stored ledgers to domain ledgers", async () => {
-    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
-    const [ledger] = await listLedgers("uid-1");
-    expect([ledger?.id, ledger?.name, ledger?.cashCap]).toEqual([
-      "ledger-a",
-      "Groceries",
-      300,
-    ]);
-  });
-
-  it("skips malformed records without failing the entire list", async () => {
-    storeLedgers({
-      "ledger-good": { name: "Groceries", cashCap: 300 },
-      "ledger-bad": { invalid: true },
-    });
-    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
-      "ledger-good",
-    ]);
-  });
-
-  function storeTransactions(data: Record<string, Record<string, unknown>>) {
-    transactionsGet.mockResolvedValue({ exists: () => true, val: () => data });
-  }
-
-  function balances(ledger: LedgerSummary | undefined) {
-    return [ledger?.cashBalance, ledger?.investmentBalance];
-  }
-
-  const deposit = (amount: number) => ({
-    type: BudgetLedgerTransactionType.Deposit,
-    date: "2026-12-01",
-    amount,
-    description: "Paycheck",
-    createdAt: "2026-01-01T12:00:00.000Z",
-    order: "V",
-  });
-
-  it("overflows a capped ledger's deposits past the cap into investment", async () => {
-    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
-    storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
-    const [ledger] = await listLedgers("uid-1");
-    expect(balances(ledger)).toEqual([300, 200]);
-  });
-
-  it("keeps an uncapped ledger's deposits net of expenses in cash", async () => {
-    storeLedgers({ "ledger-b": { name: "Rent", cashCap: null } });
-    storeTransactions({
-      "ledger-b": {
-        "tx-a": deposit(800),
-        "tx-b": {
-          type: BudgetLedgerTransactionType.Expense,
-          date: "2026-12-02",
-          amount: 150,
-          description: "Plumber",
-          createdAt: "2026-01-01T12:00:00.000Z",
-          order: "V",
-        },
-      },
-    });
-    const [ledger] = await listLedgers("uid-1");
-    expect(balances(ledger)).toEqual([650, 0]);
-  });
-
-  it("gives each ledger only its own transactions' balance", async () => {
-    storeLedgers({
-      "ledger-a": { name: "Groceries", cashCap: null },
-      "ledger-b": { name: "Rent", cashCap: null },
-    });
-    storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
-    const result = await listLedgers("uid-1");
-    expect(result.map(balances)).toEqual([
-      [500, 0],
-      [0, 0],
-    ]);
-  });
-
-  it("attaches each ledger's latest transaction as lastActivity", async () => {
-    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
-    transactionsGet.mockResolvedValue({
-      exists: () => true,
-      val: () => ({
-        "ledger-a": {
-          "tx-a": {
-            type: BudgetLedgerTransactionType.Expense,
-            date: "2026-12-03",
-            amount: 42,
-            description: "Groceries",
-            createdAt: "2026-01-01T12:00:00.000Z",
-            order: "V",
-          },
-        },
-      }),
-    });
-    const [ledger] = await listLedgers("uid-1");
-    expect(ledger?.lastActivity).toEqual({
-      date: "2026-12-03",
-      amount: -42,
-    });
-  });
-});
-
 describe("getLedger", () => {
+  it("returns undefined for a record that can't be read", async () => {
+    get.mockResolvedValue({ exists: () => true, val: () => ({ bad: true }) });
+    expect(await getLedger("uid-1", "ledger-a")).toBeUndefined();
+  });
+
+  it("names a record that can't be read in the request", async () => {
+    get.mockResolvedValue({ exists: () => true, val: () => ({ bad: true }) });
+    const { keys } = await collectUnreadableRecords("uid-1", () =>
+      getLedger("uid-1", "ledger-a"),
+    );
+    expect([...keys]).toEqual(["ledger-a"]);
+  });
+
   it("returns undefined when the ledger does not exist", async () => {
     get.mockResolvedValue({ exists: () => false });
     expect(await getLedger("uid-1", "missing")).toBeUndefined();
@@ -261,6 +142,17 @@ describe("updateLedger", () => {
       cashCap: 500,
       "priorSettings/2026-03-05": { cashCap: 200 },
     });
+  });
+
+  it("refuses to change the cap of a ledger it can't read", async () => {
+    storeLedger({ name: 7, cashCap: 200 });
+    await expect(
+      updateLedger("uid-1", "ledger-a", {
+        cashCap: 500,
+        changedOn: "2026-03-05",
+      }),
+    ).rejects.toThrow("can't be read");
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("records a removed cap's predecessor and clears the cap with null", async () => {

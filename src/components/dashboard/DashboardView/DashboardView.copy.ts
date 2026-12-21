@@ -17,6 +17,7 @@ export const DASHBOARD_VIEW_COPY = {
   },
   lastUnavailable: (month: string) => `${month} couldn't be shown`,
   ledgersActive: (count: number) => `${String(count)} active`,
+  ledgersUnused: "No money in ledgers as of this month",
   noAccounts: "No accounts yet",
   noExpenses: "No recurring expenses yet",
   noLedgers: "No ledgers yet",
@@ -24,4 +25,5 @@ export const DASHBOARD_VIEW_COPY = {
   sharesFrom: (month: string) => `Holdings as of ${month}`,
   title: "Dashboard",
   unallocatedCash: (amount: string) => `${amount} unallocated`,
+  unreadableHolding: "Some investments couldn't be read",
 } as const;

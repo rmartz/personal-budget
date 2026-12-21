@@ -1,5 +1,6 @@
 import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedger,
   budgetLedgerSettingsToFirebase,
@@ -8,15 +9,13 @@ import {
   type FirebaseBudgetLedgerSettings,
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
-import {
-  parseCollection,
-  storedCollection,
-} from "@/lib/firebase/schema/parse-collection";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   latestActivityByLedger,
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
 import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
+import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
 import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
@@ -38,17 +37,53 @@ function userRef(uid: string) {
 }
 
 /**
+ * Gives a user with no stored ledgers one empty default ledger, and returns
+ * what is stored afterwards. The transaction writes only if there is still
+ * nothing, so of several tabs or retries at once only the first creates one.
+ * Another write to the user's data in this process can abort the transaction,
+ * so what is stored is read again whatever its outcome, and a failure matters
+ * only if it leaves the user without a ledger.
+ */
+async function createDefaultLedger(uid: string) {
+  const ledgersRef = userRef(uid).child("budgetLedgers");
+  const { key } = ledgersRef.push();
+  if (!key) {
+    throw new Error("Failed to generate ledger key");
+  }
+  const ledger = budgetLedgerToFirebase({
+    name: DEFAULT_LEDGER_NAME,
+    cashCap: undefined,
+  });
+  const [write] = await Promise.allSettled([
+    ledgersRef.transaction((current: unknown) =>
+      current === null ? { [key]: ledger } : undefined,
+    ),
+  ]);
+  const stored = await ledgersRef.get();
+  if (write.status === "rejected" && !stored.exists()) {
+    throw write.reason;
+  }
+  return stored;
+}
+
+/**
  * The stored ledger records alone, from one read of `budgetLedgers`. Callers
  * that also need transactions read them once themselves and combine the two,
  * so the transactions subtree is never read twice per request.
+ *
+ * A user with nothing stored there gets the default ledger first. Records that
+ * are stored but can't be read count as ledgers: nothing is created beside
+ * them, so the list is empty when none can be read.
  */
 export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
-  const snapshot = await userRef(uid).child("budgetLedgers").get();
+  const stored = await userRef(uid).child("budgetLedgers").get();
+  const snapshot = stored.exists() ? stored : await createDefaultLedger(uid);
   if (!snapshot.exists()) {
     return [];
   }
   return parseCollection(
-    storedCollection("budgetLedgers", snapshot.val()),
+    "budgetLedgers",
+    snapshot.val(),
     firebaseToBudgetLedger,
   );
 }
@@ -86,6 +121,7 @@ export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
   });
 }
 
+/** The ledger, or `undefined` if there is none or it can't be read. */
 export async function getLedger(
   uid: string,
   id: string,
@@ -94,7 +130,7 @@ export async function getLedger(
   if (!snapshot.exists()) {
     return undefined;
   }
-  return firebaseToBudgetLedger(id, snapshot.val() as FirebaseBudgetLedger);
+  return readOrReport(id, () => firebaseToBudgetLedger(id, snapshot.val()));
 }
 
 export interface LedgerBalance {
@@ -160,17 +196,18 @@ export async function updateLedger(
     // before it keep settling with that cap. Only that day's entry is
     // written, so the rest of the history is never rewritten.
     const before = await getLedger(uid, id);
-    if (before) {
-      const day = cashCapChangeDay(before, input.changedOn);
-      const recorded = withCashCapRecorded(
-        before,
-        { ...before, cashCap: input.cashCap ?? undefined },
-        day,
-      ).priorSettings?.[day];
-      if (recorded) {
-        updates[`priorSettings/${day}`] =
-          budgetLedgerSettingsToFirebase(recorded);
-      }
+    if (before === undefined) {
+      throw new Error(`Ledger ${id} is missing or can't be read`);
+    }
+    const day = cashCapChangeDay(before, input.changedOn);
+    const recorded = withCashCapRecorded(
+      before,
+      { ...before, cashCap: input.cashCap ?? undefined },
+      day,
+    ).priorSettings?.[day];
+    if (recorded) {
+      updates[`priorSettings/${day}`] =
+        budgetLedgerSettingsToFirebase(recorded);
     }
   }
   await userRef(uid).child(`budgetLedgers/${id}`).update(updates);

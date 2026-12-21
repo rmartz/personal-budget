@@ -32,13 +32,15 @@ other.
    pages opens the address's test user page. Click one:
    - **Start with sample data** replaces the user's data with the `active` profile
      below.
-   - **Start empty** clears the user's data.
+   - **Start empty** clears the user's data, like a new user's. The app then
+     gives them an empty "General" ledger the first time it reads their ledgers.
    - **Keep existing data** only signs in.
 
    You land on the page you asked for.
 
 To reset later, or after signing out, open `/test-user` at the same address and
-choose again. A reset changes only that address's user.
+choose again. A reset changes only that address's user. Add `?next=%2F<page>`
+(such as `/test-user?next=%2Finvestments`) to land on a page of your choice.
 
 Good to know:
 
@@ -89,6 +91,9 @@ Good to know:
   target put it over target, and may overspend its ledger too. To complete the
   current month, enter every balance still missing on `/reconcile`: a low
   checking balance leaves a cash gap, and a high one leaves unallocated cash.
+- **To see the "no money in your ledgers" message,** choose **Start empty** and
+  open `/investments` or `/dashboard`. `/reconcile` shows it once the month has a
+  result: add a Short-term account on `/accounts` and enter its balance.
 - **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
   change shows on the goals at once. Closing, deleting or moving a goal uses up
   one of the sample data's open goals, so reset with **Start with sample data**
@@ -99,6 +104,14 @@ Good to know:
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.
+- **To test a record that can't be read,** use **Export my data** on `/profile`,
+  break a value in a copy of the file (a string for an amount, say), and load the
+  copy with **Restore from a file…**. Restoring the original repairs it. An agent
+  can attach the file with Claude in Chrome's `file_upload`, on the hidden file
+  input beside the button.
+- **Each browser signs in separately:** Chrome and the app's built-in browser each
+  need their own click on **Keep existing data**.
+- **There is no dark theme,** so there is nothing to check in dark mode.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
@@ -123,7 +136,7 @@ which the local test users share (its reconciliations are in
 
 | Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `new-user@staging.test` | **New user** — no data until the app first reads its ledgers, which creates its empty "General" one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one of them, Car Maintenance, with a cap raised from $250 on Feb 1 so its January deposit keeps the split it had under the old cap; one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), three annuities (one whose term has ended), reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts, a partly entered current month on Reconcile (checking, the rewards card, electric), a fully entered last month, a closed month before it and eight older closed months with only their bills entered, and a Balanced posture. |
 | `edge@staging.test`     | **Edge cases** — a goal fully funded by its ledger's deposit, whose target is above that ledger's cash cap (it shows the cash-cap warning).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 

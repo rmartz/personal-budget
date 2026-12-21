@@ -71,6 +71,17 @@ describe("DashboardView reconcile", () => {
     ).toBeDefined();
   });
 
+  it.each([true, false])(
+    "says a holding can't be read rather than asking for one (others needed: %s)",
+    (holdingsNeeded) => {
+      renderReconcile({
+        hasUnreadableHolding: true,
+        outcome: makeOutcome({ holdingsNeeded, result: undefined }),
+      });
+      expect(screen.getByText(COPY.unreadableHolding)).toBeDefined();
+    },
+  );
+
   it("gives a sale last month closed with", () => {
     renderReconcile({
       lastClosed: makeClosedMonth({

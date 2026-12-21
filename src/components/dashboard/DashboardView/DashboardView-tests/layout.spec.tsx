@@ -67,7 +67,7 @@ describe("DashboardView", () => {
 
   it("says there are no ledgers where they are needed", () => {
     render(<DashboardView {...makeEmptyDashboardProps()} />);
-    expect(screen.getAllByText(COPY.noLedgers)).toHaveLength(2);
+    expect(screen.getAllByText(COPY.noLedgers)).toHaveLength(1);
   });
 
   it("notes the reconcile and investments figures that may be out of date", () => {

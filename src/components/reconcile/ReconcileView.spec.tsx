@@ -75,6 +75,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       expenses={[]}
       fieldSaves={{}}
       onRetrySave={vi.fn()}
+      hasUnreadableHolding={false}
       holdingBalances={{}}
       holdings={[]}
       latestMonth="2026-12"
@@ -109,6 +110,23 @@ describe("ReconcileView", () => {
     renderView();
     expect(
       screen.getByRole("heading", { name: RECONCILE_VIEW_COPY.pageHeading }),
+    ).toBeDefined();
+  });
+
+  it("says why there is no recommendation when a holding can't be read", () => {
+    renderView({
+      hasUnreadableHolding: true,
+      outcome: { ...complete, result: undefined },
+    });
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.unreadableHolding),
+    ).toBeDefined();
+  });
+
+  it("says the holdings couldn't be read in place of an empty list", () => {
+    renderView({ hasUnreadableHolding: true });
+    expect(
+      screen.getByText(RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.unreadableState),
     ).toBeDefined();
   });
 
@@ -173,7 +191,7 @@ describe("ReconcileView", () => {
   it("passes on that there are no ledgers", () => {
     renderView({ hasNoLedgers: true, outcome: complete });
     expect(
-      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.noLedgers),
+      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.ledgersUnused),
     ).toBeDefined();
   });
 

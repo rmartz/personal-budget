@@ -31,6 +31,8 @@ import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export interface LedgerListItemViewProps {
+  /** The user has no other ledger. */
+  isOnlyLedger?: boolean;
   ledger: Ledger;
   /** Show the investment and cap usage cells. */
   showSplit?: boolean;
@@ -42,6 +44,7 @@ export interface LedgerListItemViewProps {
 }
 
 export function LedgerListItemView({
+  isOnlyLedger = false,
   ledger,
   showSplit = false,
   onEdit,
@@ -176,6 +179,7 @@ export function LedgerListItemView({
             </DropdownMenuPortal>
           </DropdownMenuRoot>
           <DeleteLedgerDialog
+            isOnlyLedger={isOnlyLedger}
             open={deleteDialogOpen}
             onOpenChange={onDeleteDialogOpenChange}
             onConfirm={onDeleteConfirm}
@@ -187,6 +191,7 @@ export function LedgerListItemView({
 }
 
 interface LedgerListItemProps {
+  isOnlyLedger?: boolean;
   ledger: Ledger;
   showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
@@ -194,6 +199,7 @@ interface LedgerListItemProps {
 }
 
 export function LedgerListItem({
+  isOnlyLedger = false,
   ledger,
   showSplit = false,
   onEdit,
@@ -212,6 +218,7 @@ export function LedgerListItem({
 
   return (
     <LedgerListItemView
+      isOnlyLedger={isOnlyLedger}
       ledger={ledger}
       showSplit={showSplit}
       onEdit={onEdit}

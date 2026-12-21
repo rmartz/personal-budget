@@ -173,6 +173,18 @@ describe("DashboardPage", () => {
     expect(screen.queryByText(DASHBOARD_VIEW_COPY.noLedgers)).toBeNull();
   });
 
+  it("says when a holding behind the month can't be read", () => {
+    mocks.month.mockReturnValue({
+      ...monthLoaded,
+      hasUnreadableHolding: true,
+      outcome: makeOutcome({ result: undefined }),
+    });
+    render(<DashboardPage />);
+    expect(
+      screen.getByText(DASHBOARD_VIEW_COPY.unreadableHolding),
+    ).toBeDefined();
+  });
+
   it("shows nothing until the user is known", () => {
     mocks.auth.mockReturnValue({ loading: true, user: null });
     mocks.ledgers.mockReturnValue({
