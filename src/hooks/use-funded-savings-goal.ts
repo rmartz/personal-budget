@@ -10,9 +10,10 @@ type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 
 /** What the hook last found for its goal, with the ledger it came from. */
 interface FoundGoal {
+  budgetInflows: FundedLedger["budgetInflows"];
+  budgets: FundedLedger["budgets"];
   goal: FundedLedger["savingsGoals"][number];
   inflows: FundedLedger["inflows"];
-  ledgerBudgets: FundedLedger["budgets"];
   ledgerGoals: FundedLedger["savingsGoals"];
   ledgerId: string;
   transactions: FundedLedger["transactions"];
@@ -21,9 +22,10 @@ interface FoundGoal {
 /**
  * One goal with its funding, derived from its ledger's transactions and its
  * sibling goals, which it shares deposits with (`useFundedSavingsGoals`).
- * Also returns those siblings, funded, open and closed, the ledger's daily
- * inflows to its goals, which project goal ETAs, the ledger's transactions,
- * and `fundedLedgerId`, the ledger all of these come from. A deleted goal
+ * Also returns those siblings, funded, open and closed, the ledger's budgets,
+ * the daily inflows to its goals and to its budgets, which project goal ETAs
+ * together (`goalDepositRate`), the ledger's transactions, and
+ * `fundedLedgerId`, the ledger all of these come from. A deleted goal
  * reads as not found. `isLedgerUnreadable` says a goal or transaction in the
  * goal's current ledger couldn't be read, so its funding can't be moved.
  *
@@ -46,9 +48,10 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     goal === undefined
       ? undefined
       : {
+          budgetInflows: ledger.budgetInflows,
+          budgets: ledger.budgets,
           goal,
           inflows: ledger.inflows,
-          ledgerBudgets: ledger.budgets,
           ledgerGoals: ledger.savingsGoals,
           ledgerId,
           transactions: ledger.transactions,
@@ -61,8 +64,9 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
   if (
     isLedgerReady &&
     (last?.goal !== current.goal ||
+      last.budgetInflows !== current.budgetInflows ||
+      last.budgets !== current.budgets ||
       last.inflows !== current.inflows ||
-      last.ledgerBudgets !== current.ledgerBudgets ||
       last.ledgerGoals !== current.ledgerGoals ||
       last.ledgerId !== current.ledgerId ||
       last.transactions !== current.transactions)
@@ -83,10 +87,10 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
 
   return {
     goal: shown?.goal,
+    budgetInflows: shown?.budgetInflows ?? ledger.budgetInflows,
+    budgets: shown?.budgets ?? ledger.budgets,
     inflows: shown?.inflows ?? ledger.inflows,
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,
-    // The ledger's budgets, which share its deposits with the goals.
-    ledgerBudgets: shown?.ledgerBudgets ?? ledger.budgets,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,
     transactions: shown?.transactions ?? ledger.transactions,
     isLedgerUnreadable: ledger.hasUnreadable,
