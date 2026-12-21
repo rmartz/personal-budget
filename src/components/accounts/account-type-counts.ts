@@ -3,8 +3,8 @@ import {
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 
-/** Most to least liquid: the order the account types are counted in. */
-const TIER_ORDER = [
+/** Most to least liquid: the order the account types are listed in. */
+export const TIER_ORDER = [
   ReconciliationAccountTier.ShortTerm,
   ReconciliationAccountTier.Reserve,
   ReconciliationAccountTier.LongTerm,

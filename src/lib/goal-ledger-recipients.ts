@@ -1,5 +1,8 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import {
   closedSince,
   isGoalOpenOn,
@@ -19,17 +22,21 @@ export interface GoalBalances {
  * What a goal can be funded up to on `date`, in cents: its target in force
  * that day, or what it has spent if that is more, so a goal bought ahead of
  * its funding is owed the difference. The stored target never changes, so
- * deleting a purchase brings the cap back down to it.
+ * deleting a purchase brings the cap back down to it. A budget's cap is its
+ * target plus what it has spent, so its unspent funding refills to the
+ * target however much was spent before.
  */
 export function goalCapCents(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   spentCents: number,
 ): number {
-  return Math.max(
-    dollarsToWholeCents(goalSettingsOn(goal, date).targetAmount),
-    spentCents,
+  const targetCents = dollarsToWholeCents(
+    goalSettingsOn(goal, date).targetAmount,
   );
+  return isBudget(goal)
+    ? targetCents + spentCents
+    : Math.max(targetCents, spentCents);
 }
 
 /** What a goal owes for purchases beyond its funding, in cents; 0 if none. */
@@ -38,6 +45,30 @@ export function owedCents(goalId: string, balances: GoalBalances): number {
     0,
     (balances.spent.get(goalId) ?? 0) - (balances.funded.get(goalId) ?? 0),
   );
+}
+
+/**
+ * What a goal can take on `date`, in cents: up to its cap while it is open or
+ * on the day it closes; once closed, only what it still owes; nothing once
+ * deleted, or on the day it is deleted while it owes, since unassigned money
+ * settles that. A goal not created yet has its whole cap, unless it had
+ * already closed by then, as a goal that moved here closed can have: only a
+ * deposit earmarked for it reaches it that early.
+ */
+export function goalRoomCents(
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+  closingToday: readonly string[],
+  balances: GoalBalances,
+): number {
+  const owed = owedCents(goal.id, balances);
+  const cap = goalCapCents(goal, date, balances.spent.get(goal.id) ?? 0);
+  const upToCap = Math.max(0, cap - (balances.funded.get(goal.id) ?? 0));
+  if (isGoalOpenOn(goal, date)) return upToCap;
+  if (closingToday.includes(goal.id))
+    return goal.deletedAt === date && owed > 0 ? 0 : upToCap;
+  if (closedSince(goal, date) !== undefined) return owed;
+  return goal.createdAt !== undefined && date < goal.createdAt ? upToCap : 0;
 }
 
 /** The same goal across its records here, before and after a move. */
@@ -88,26 +119,17 @@ function placedOn(
   closingToday: readonly string[],
   balances: GoalBalances,
 ): Placed[] {
-  if (isBackOn(goals, goal, date)) return [];
-  const started = goal.createdAt === undefined || goal.createdAt <= date;
-  const funded = balances.funded.get(goal.id) ?? 0;
-  const spent = balances.spent.get(goal.id) ?? 0;
-  const cap = goalCapCents(goal, date, spent);
+  const isCreated = goal.createdAt === undefined || goal.createdAt <= date;
+  if (!isCreated || isBackOn(goals, goal, date)) return [];
   const { priority } = goalSettingsOn(goal, date);
-  if (isGoalOpenOn(goal, date)) {
-    return [{ goal, priority, roomCents: Math.max(0, cap - funded) }];
-  }
-  if (started && closingToday.includes(goal.id)) {
-    // A goal deleted that day while it owes takes no share of the day's
-    // deposits: unassigned money settles what it owes instead.
-    const owesOnDeletion = goal.deletedAt === date && spent > funded;
-    const roomCents = owesOnDeletion ? 0 : Math.max(0, cap - funded);
+  const roomCents = goalRoomCents(goal, date, closingToday, balances);
+  if (isGoalOpenOn(goal, date)) return [{ goal, priority, roomCents }];
+  if (closingToday.includes(goal.id))
     return [{ closedOn: date, goal, priority, roomCents }];
-  }
-  const closedOn = started ? closedSince(goal, date) : undefined;
-  const owed = owedCents(goal.id, balances);
-  if (closedOn === undefined || owed === 0) return [];
-  return [{ closedOn, goal, priority, roomCents: owed }];
+  const closedOn = closedSince(goal, date);
+  return closedOn === undefined || roomCents === 0
+    ? []
+    : [{ closedOn, goal, priority, roomCents }];
 }
 
 /** Whether a goal was open at the end of the day before `day`. */

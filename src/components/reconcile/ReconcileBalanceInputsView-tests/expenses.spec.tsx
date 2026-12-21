@@ -46,7 +46,7 @@ describe("ReconcileBalanceInputsView — each expense renders with name and amou
         expenseAmounts={{ "exp-1": 350 }}
       />,
     );
-    expect(screen.getByDisplayValue("350")).toBeDefined();
+    expect(screen.getByDisplayValue("350.00")).toBeDefined();
   });
 });
 
@@ -67,7 +67,7 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
     );
     expect(
       screen
-        .getAllByRole("spinbutton")
+        .getAllByRole("textbox")
         .map((input) => input.getAttribute("aria-label")),
     ).toEqual([
       RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
@@ -135,7 +135,7 @@ describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => 
     );
     expect(
       screen
-        .getAllByRole("spinbutton")
+        .getAllByRole("textbox")
         .map((input) => input.getAttribute("aria-label")),
     ).toEqual([
       RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
@@ -197,5 +197,21 @@ describe("ReconcileBalanceInputsView — changing an expense amount input fires 
     );
     fireEvent.change(input, { target: { value: "" } });
     expect(onExpenseAmountChange).toHaveBeenCalledWith("exp-7", undefined);
+  });
+
+  it("refuses a negative expense amount", () => {
+    const onExpenseAmountChange = vi.fn();
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[makeExpense({ id: "exp-7", name: "Electric bill" })]}
+        onExpenseAmountChange={onExpenseAmountChange}
+      />,
+    );
+    const input = screen.getByLabelText(
+      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
+    );
+    fireEvent.change(input, { target: { value: "-5" } });
+    expect(onExpenseAmountChange).not.toHaveBeenCalled();
   });
 });
