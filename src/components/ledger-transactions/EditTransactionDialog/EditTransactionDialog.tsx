@@ -63,6 +63,11 @@ export interface EditTransactionDialogProps {
    * re-dated there.
    */
   earmarksFrozenThrough?: CalendarDay;
+  /**
+   * What a blank description saves as, for a deposit (#1015); it is shown as
+   * the placeholder. Without it the description is required.
+   */
+  defaultDescription?: string;
 }
 
 export function EditTransactionDialog({
@@ -79,6 +84,7 @@ export function EditTransactionDialog({
   goals = [],
   initialGoalId = "",
   earmarksFrozenThrough,
+  defaultDescription,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
@@ -161,7 +167,7 @@ export function EditTransactionDialog({
       valid = false;
     }
 
-    if (description.trim().length === 0) {
+    if (description.trim().length === 0 && defaultDescription === undefined) {
       setDescriptionError(
         EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError,
       );
@@ -190,7 +196,7 @@ export function EditTransactionDialog({
       await onSubmit({
         date,
         amount: parsedAmount,
-        description: description.trim(),
+        description: description.trim() || (defaultDescription ?? ""),
         notes: notes.trim(),
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
@@ -228,6 +234,7 @@ export function EditTransactionDialog({
       notes={notes}
       onNotesChange={setNotes}
       descriptionError={descriptionError}
+      descriptionPlaceholder={defaultDescription}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       linkField={

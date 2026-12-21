@@ -30,6 +30,8 @@ export interface EditTransactionDialogViewProps {
   dateError: string | undefined;
   amountError: string | undefined;
   descriptionError: string | undefined;
+  /** The description's placeholder, when not the usual example. */
+  descriptionPlaceholder?: string;
   submitError: string | undefined;
   onSubmit: () => void;
   /**
@@ -54,6 +56,7 @@ export function EditTransactionDialogView({
   dateError,
   amountError,
   descriptionError,
+  descriptionPlaceholder = EDIT_TRANSACTION_DIALOG_COPY.descriptionPlaceholder,
   submitError,
   onSubmit,
   linkField,
@@ -150,9 +153,7 @@ export function EditTransactionDialogView({
                 onChange={(e) => {
                   onDescriptionChange(e.target.value);
                 }}
-                placeholder={
-                  EDIT_TRANSACTION_DIALOG_COPY.descriptionPlaceholder
-                }
+                placeholder={descriptionPlaceholder}
                 aria-invalid={descriptionError !== undefined}
                 aria-describedby={
                   descriptionError ? descriptionErrorId : undefined

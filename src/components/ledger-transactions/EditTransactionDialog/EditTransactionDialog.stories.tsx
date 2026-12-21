@@ -63,7 +63,8 @@ export const SpentFromBudget: Story = {
 export const DepositForAGoal: Story = {
   args: {
     initialAmount: 500,
-    initialDescription: "Bonus",
+    initialDescription: "",
+    defaultDescription: "Deposit",
     goals: [
       { id: "italy", name: "Italy", kind: "goal" },
       { id: "bike", name: "Bike", kind: "goal" },

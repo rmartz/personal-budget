@@ -14,7 +14,11 @@ import {
 } from "@/components/ledger-transactions";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog";
 import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
-import { AddDepositDialog, depositGoalOptionsOf } from "@/components/ledgers";
+import {
+  ADD_DEPOSIT_DIALOG_COPY,
+  AddDepositDialog,
+  depositGoalOptionsOf,
+} from "@/components/ledgers";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateDeposit } from "@/hooks/use-create-deposit";
@@ -32,6 +36,7 @@ import type {
   BudgetLedgerTransaction,
   NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   isGoalOpen,
   type SavingsGoalKind,
@@ -244,6 +249,9 @@ export default function LedgerDetailPage() {
             EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
           )}
           earmarksFrozenThrough={earmarksFrozenThrough}
+          {...(editingTransaction.type === BudgetLedgerTransactionType.Deposit
+            ? { defaultDescription: ADD_DEPOSIT_DIALOG_COPY.defaultDescription }
+            : {})}
         />
       )}
     </>
