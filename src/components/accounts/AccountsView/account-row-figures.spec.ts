@@ -5,7 +5,7 @@ import {
   balanceFreshness,
 } from "@/components/accounts/AccountsView/account-row-figures";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
-import { formatIsoMonthLong, formatIsoMonthName } from "@/lib/dates";
+import { formatIsoMonthLong } from "@/lib/dates";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
 
@@ -51,10 +51,7 @@ describe("accountRowFigures", () => {
         .balanceNote,
     ).toEqual({
       freshness: "recent",
-      text: recentBalanceNote(
-        formatIsoMonthName("2026-12"),
-        formatIsoMonthName("2026-11"),
-      ),
+      text: recentBalanceNote,
     });
   });
 

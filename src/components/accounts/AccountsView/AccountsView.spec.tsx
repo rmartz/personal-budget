@@ -7,7 +7,7 @@ import {
 } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
-import { formatIsoMonthLong, formatIsoMonthName } from "@/lib/dates";
+import { formatIsoMonthLong } from "@/lib/dates";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -161,7 +161,7 @@ describe("AccountsView", () => {
       balances: { "account-1": { amount: 4257, month: "2026-11" } },
     });
     const trigger = screen.getByRole("button", {
-      name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.recentBalanceNote(formatIsoMonthName("2026-12"), formatIsoMonthName("2026-11"))}`,
+      name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.recentBalanceNote}`,
     });
     expect(trigger.className).not.toContain("opacity-60");
   });

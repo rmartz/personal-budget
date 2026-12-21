@@ -1,10 +1,6 @@
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import type { LatestBalance } from "@/lib/accounts/latest-balances";
-import {
-  formatIsoMonthLong,
-  formatIsoMonthName,
-  shiftIsoMonth,
-} from "@/lib/dates";
+import { formatIsoMonthLong, shiftIsoMonth } from "@/lib/dates";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
@@ -63,10 +59,7 @@ function balanceNote(
     freshness,
     text:
       freshness === "recent"
-        ? ACCOUNTS_PAGE_COPY.recentBalanceNote(
-            formatIsoMonthName(currentMonth),
-            formatIsoMonthName(balanceMonth),
-          )
+        ? ACCOUNTS_PAGE_COPY.recentBalanceNote
         : ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong(balanceMonth)),
   };
 }

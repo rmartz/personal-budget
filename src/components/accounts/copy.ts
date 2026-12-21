@@ -32,12 +32,8 @@ export const ACCOUNTS_PAGE_COPY = {
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
   loading: "Loading accounts…",
   noBalance: "No balance yet",
-  /**
-   * Why last month's balance is shown: this month's isn't entered yet. Takes
-   * month names alone, such as "December" and "November".
-   */
-  recentBalanceNote: (currentMonth: string, balanceMonth: string) =>
-    `${currentMonth}'s balance hasn't been entered yet, so this is ${balanceMonth}'s.`,
+  /** Last month's balance, shown because this month's isn't entered yet. */
+  recentBalanceNote: "Balance from previous month",
   /** A no-break space keeps the bracket on one line. */
   reserve: (amount: string) => `(${amount}\u00a0reserve)`,
   setupSectionHeading: "SETUP",
@@ -46,7 +42,7 @@ export const ACCOUNTS_PAGE_COPY = {
    * "October 2026".
    */
   staleBalanceNote: (month: string) =>
-    `The latest balance is from ${month}. Enter a newer one before relying on it.`,
+    `Balance from ${month}, missing recent data`,
   tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;

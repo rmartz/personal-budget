@@ -20,7 +20,6 @@ export {
 } from "@/lib/dates/formatters";
 export {
   formatIsoMonthLong,
-  formatIsoMonthName,
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,

@@ -49,22 +49,6 @@ export function formatIsoMonthLong(month: string): string {
   );
 }
 
-const monthNameFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "long",
-  timeZone: "UTC",
-});
-
-/**
- * A `YYYY-MM` month's name alone, such as "November". Read and formatted in
- * UTC, like `formatIsoMonthLong`.
- */
-export function formatIsoMonthName(month: string): string {
-  const [year, monthNumber] = month.split("-").map(Number);
-  return monthNameFormatter.format(
-    Date.UTC(year ?? 0, (monthNumber ?? 1) - 1, 1),
-  );
-}
-
 // The last zone to see a month end is UTC−12, whose midnight falls at 12:00
 // UTC on the next month's 1st.
 const LAST_MIDNIGHT_UTC_HOUR = 12;
