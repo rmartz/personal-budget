@@ -9,6 +9,9 @@ const TIER_LABELS = {
   [ShortTerm]: "Everyday",
 } as const;
 
+/** The header button's label, which the empty state names. */
+const ADD_ACCOUNT = "Add account";
+
 export const ACCOUNTS_PAGE_COPY = {
   accountsLabel: "Accounts",
   accountsSublabel: (
@@ -17,7 +20,7 @@ export const ACCOUNTS_PAGE_COPY = {
     typeCounts
       .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
       .join(" · "),
-  addAccountButton: "+ Add account",
+  addAccountButton: ADD_ACCOUNT,
   balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,
@@ -26,9 +29,8 @@ export const ACCOUNTS_PAGE_COPY = {
   detailSeparator: " · ",
   editAriaLabel: (name: string) => `Edit ${name}`,
   editButton: "Edit",
-  emptyStateBody: `Organize your cash across three account types: ${TIER_LABELS[ShortTerm]} (checking), ${TIER_LABELS[Reserve]}, and ${TIER_LABELS[LongTerm]} (money market). Investment holdings live on the Investments page. Add your first account to get started.`,
+  emptyStateBody: `Organize your cash across three account types: ${TIER_LABELS[ShortTerm]} (checking), ${TIER_LABELS[Reserve]}, and ${TIER_LABELS[LongTerm]} (money market). Investment holdings live on the Investments page. Add your first one with “${ADD_ACCOUNT}” above.`,
   emptyStateHeading: "No accounts yet",
-  headerAddButton: "+",
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
   loading: "Loading accounts…",
   noBalance: "No balance yet",
@@ -58,7 +60,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   startingBalanceHint:
     "Optional. What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
   startingBalanceLabel: "Starting Balance",
-  submitButton: "Add Account",
+  submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",
   typeLabel: "Account Type",
