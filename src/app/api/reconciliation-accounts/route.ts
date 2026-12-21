@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createAccountSchema } from "@/lib/accounts/schema";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
+import { isCreatedMonthAhead } from "@/lib/firebase/schema/created-month";
 import { firebaseToReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { findExistingRecord } from "@/server/data/existing-record";
@@ -46,6 +47,13 @@ export const POST = withIdentity(async (uid, request) => {
   }
 
   const { id, startingBalance, ...input } = parsed.data;
+  const now = new Date();
+  if (isCreatedMonthAhead(input.createdMonth, now)) {
+    return NextResponse.json(
+      { error: "createdMonth is later than any timezone's month" },
+      { status: 400 },
+    );
+  }
   const existing = await findExistingRecord(uid, "reconciliationAccounts", id);
   if (existing.found) {
     const { data, key } = existing;
@@ -63,7 +71,6 @@ export const POST = withIdentity(async (uid, request) => {
         enteredBalance === startingBalance?.amount,
     );
   }
-  const now = new Date();
   await closeEndedMonths(uid, now);
   if (
     startingBalance !== undefined &&

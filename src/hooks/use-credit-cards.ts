@@ -2,7 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { CreditCardInput } from "@/lib/credit-cards/schema";
+import type {
+  CreateCreditCardInput,
+  CreditCardInput,
+} from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
@@ -82,7 +85,7 @@ export function useCreditCards(
 /** A card to add at its dialog's `key`, or to rename by its `id`. */
 type SaveCreditCard =
   | { id: string; input: CreditCardInput }
-  | { input: CreditCardInput; key: string };
+  | { input: CreateCreditCardInput; key: string };
 
 /** Adds a card, or renames the one with `id`. Settles once the list is fresh. */
 export function useSaveCreditCard(uid: string) {

@@ -5,6 +5,7 @@ import {
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,
+  latestIsoMonthAnywhere,
   shiftIsoMonth,
 } from "@/lib/dates/months";
 
@@ -67,5 +68,19 @@ describe("hasIsoMonthEndedEverywhere", () => {
     expect(
       hasIsoMonthEndedEverywhere("2027-03", new Date("2026-12-16T00:00:00Z")),
     ).toBe(false);
+  });
+});
+
+describe("latestIsoMonthAnywhere", () => {
+  it("is next month once it has begun at UTC+14", () => {
+    expect(latestIsoMonthAnywhere(new Date("2026-11-30T10:00:00.000Z"))).toBe(
+      "2026-12",
+    );
+  });
+
+  it("is this month before next month begins at UTC+14", () => {
+    expect(latestIsoMonthAnywhere(new Date("2026-11-30T09:59:59.999Z"))).toBe(
+      "2026-11",
+    );
   });
 });

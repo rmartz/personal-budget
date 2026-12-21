@@ -6,21 +6,24 @@ import type { CreateAccountInput } from "@/components/accounts/CreateAccountDial
 import { accountBalancesQueryKey } from "@/hooks/use-account-balances";
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import type { CreateAccountBody } from "@/lib/accounts/schema";
+import type { WithCreatedMonth } from "@/lib/firebase/schema/created-month";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { createReconciliationAccount } from "@/services/reconciliation-accounts";
 
 function requestBody(
   key: string,
   input: CreateAccountInput,
-): CreateAccountBody {
+): WithCreatedMonth<CreateAccountBody> {
+  const month = currentReconciliationMonth();
   return {
+    createdMonth: month,
     id: key,
     name: input.name,
     ...(input.startingBalance !== undefined
       ? {
           startingBalance: {
             amount: input.startingBalance,
-            month: currentReconciliationMonth(),
+            month,
           },
         }
       : {}),
@@ -32,7 +35,7 @@ function requestBody(
 /**
  * Adds accounts from the Accounts page's dialog through
  * `useIdempotentCreate`, so a retry can't add two (#985). A retry resends the
- * first request exactly, starting balance month included, even if the month
+ * first request exactly, its months included, even if the month
  * has turned since. Call `close` when the dialog closes.
  */
 export function useCreateAccount(uid: string) {

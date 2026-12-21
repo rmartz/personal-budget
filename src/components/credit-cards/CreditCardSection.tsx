@@ -16,6 +16,7 @@ import {
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 export interface CreditCardSectionProps {
   uid: string;
@@ -66,7 +67,12 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
           setIsAdding(open);
           if (!open) addCard.close();
         }}
-        onSubmit={(input) => addCard.create((key) => ({ input, key }))}
+        onSubmit={(input) =>
+          addCard.create((key) => ({
+            input: { ...input, createdMonth: currentReconciliationMonth() },
+            key,
+          }))
+        }
       />
       <CreditCardDialog
         key={editing?.id ?? "none"}
