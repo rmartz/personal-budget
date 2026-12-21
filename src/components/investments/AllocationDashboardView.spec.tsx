@@ -70,6 +70,14 @@ describe("AllocationDashboardView — actions", () => {
     expect(onAdd).toHaveBeenCalledOnce();
   });
 
+  it("puts Add holding in the heading's row (#1079)", () => {
+    render(<AllocationDashboardView {...handlers} accounts={[]} />);
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.addButton).closest("div")
+        ?.parentElement,
+    ).toBe(screen.getByRole("heading").parentElement);
+  });
+
   it("edits the chosen holding", () => {
     const onEdit = vi.fn();
     render(

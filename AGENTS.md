@@ -241,7 +241,7 @@ When you add a rule or check:
 
 ### Create Buttons
 
-- A create button sits in line with the heading of the section that manages what it creates, right-aligned beside it, never at the section's foot. For a section heading, put the buttons in `SectionHeader`'s `actions` (`src/components/section-header/`); a page's own create buttons sit beside its `h1` the same way. Labels name the action in words, in sentence case ("Add holding"). No lint rule can tell which section manages what, so this is a judgment call.
+- A create button sits in line with the heading of the section that manages what it creates, right-aligned beside it, never at the section's foot. For a section heading, put the buttons in `SectionHeader`'s `actions` (`src/components/section-header/`). A page's own create buttons sit right-aligned beside its `h1`, in `SectionHeader` or its own flex row. Labels name the action in words, in sentence case ("Add holding"). No lint rule can tell which section manages what, so this is a judgment call.
 - Add buttons that sit together on one page share a size.
 
 ### Page Width

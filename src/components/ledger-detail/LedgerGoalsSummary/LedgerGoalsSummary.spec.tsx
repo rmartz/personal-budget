@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals";
+import { buttonVariants } from "@/components/ui/button";
 import type {
   FundedBudget,
   FundedGoal,
@@ -129,6 +130,16 @@ describe("LedgerGoalsSummary", () => {
       }),
     );
     expect(onAddBudget).toHaveBeenCalledOnce();
+  });
+
+  // The same as the page header's Add deposit: default size and variant (#1072).
+  it("shows Add goal as a default-size primary button", () => {
+    renderSummary([]);
+    expect(
+      screen.getByRole("button", {
+        name: LEDGER_GOALS_SUMMARY_COPY.addGoalButton,
+      }).className,
+    ).toBe(buttonVariants());
   });
 
   it("lists every budget and goal while the ledger has budgets", () => {
