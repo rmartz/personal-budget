@@ -21,7 +21,7 @@ describe("AdvancedLedgerOptions", () => {
     const onNewLedger = vi.fn();
     render(<AdvancedLedgerOptions onNewLedger={onNewLedger} />);
     fireEvent.click(
-      screen.getByText(ADVANCED_LEDGER_OPTIONS_COPY.newLedgerButton),
+      screen.getByText(ADVANCED_LEDGER_OPTIONS_COPY.addLedgerButton),
     );
     expect(onNewLedger).toHaveBeenCalledOnce();
   });

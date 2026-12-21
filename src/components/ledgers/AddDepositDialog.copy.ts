@@ -8,7 +8,7 @@ export const ADD_DEPOSIT_DIALOG_COPY = {
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Paycheck",
   descriptionRequiredError: "Description is required.",
-  submitButton: "Add Deposit",
+  submitButton: "Add deposit",
   submitError: "Failed to add deposit. Please try again.",
   submittingButton: "Adding…",
   title: "Add Deposit",

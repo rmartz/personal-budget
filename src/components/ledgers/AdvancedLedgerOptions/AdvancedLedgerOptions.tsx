@@ -27,7 +27,7 @@ export function AdvancedLedgerOptions({
           {ADVANCED_LEDGER_OPTIONS_COPY.description}
         </p>
         <Button variant="outline" onClick={onNewLedger}>
-          {ADVANCED_LEDGER_OPTIONS_COPY.newLedgerButton}
+          {ADVANCED_LEDGER_OPTIONS_COPY.addLedgerButton}
         </Button>
       </div>
     </details>

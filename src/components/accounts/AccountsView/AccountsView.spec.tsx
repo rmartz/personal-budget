@@ -142,6 +142,18 @@ describe("AccountsView", () => {
     expect(onAddAccount).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["no accounts", []],
+    ["accounts", [makeAccount()]],
+  ])("offers one add account button with %s", (_, accounts) => {
+    renderView({ accounts });
+    expect(
+      screen.getAllByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.addAccountButton,
+      }).length,
+    ).toBe(1);
+  });
+
   it("shows the type, balance and reserve under the name", () => {
     renderView({
       accounts: [makeAccount({ targetFloat: 1000 })],

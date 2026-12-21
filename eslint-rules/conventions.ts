@@ -264,13 +264,13 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "local/copy-file-exports": "error",
     },
   },
-  // Label actions in words, never "+ Deposit": every string in a copy file,
-  // and text written straight into JSX.
+  // Label actions in words, never "+ Deposit", "+" or "New goal": every string
+  // in a copy file, and text written straight into JSX.
   {
     files: ["src/**/*.tsx", "src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },
     rules: {
-      "local/no-plus-label": "error",
+      "local/add-labels-in-words": "error",
     },
   },
   {

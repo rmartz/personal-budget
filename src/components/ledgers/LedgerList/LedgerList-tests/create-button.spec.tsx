@@ -35,7 +35,7 @@ function renderCreateButtons({
       onDeleteLedger={vi.fn()}
     />,
   );
-  return screen.queryAllByText(ADVANCED_LEDGER_OPTIONS_COPY.newLedgerButton);
+  return screen.queryAllByText(ADVANCED_LEDGER_OPTIONS_COPY.addLedgerButton);
 }
 
 describe("LedgerList — create button", () => {

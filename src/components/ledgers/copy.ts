@@ -6,7 +6,7 @@ export const CREATE_LEDGER_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   nameRequiredError: "Name is required.",
-  submitButton: "Create Ledger",
+  submitButton: "Create ledger",
   submitError: "Failed to create ledger. Please try again.",
   title: "New Ledger",
 } as const;

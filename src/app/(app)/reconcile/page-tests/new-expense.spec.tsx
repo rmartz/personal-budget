@@ -45,7 +45,7 @@ describe("ReconcilePage — new expense", () => {
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", {
-        name: RECONCILE_VIEW_COPY.actionNewExpense,
+        name: RECONCILE_VIEW_COPY.actionAddExpense,
       }),
     );
     fireEvent.change(

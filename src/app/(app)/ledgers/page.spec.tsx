@@ -59,7 +59,7 @@ describe("LedgersPage", () => {
     renderPage();
 
     fireEvent.click(
-      await screen.findByText(ADVANCED_LEDGER_OPTIONS_COPY.newLedgerButton),
+      await screen.findByText(ADVANCED_LEDGER_OPTIONS_COPY.addLedgerButton),
     );
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
