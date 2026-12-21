@@ -5,8 +5,6 @@ export interface NavLink {
   label: string;
   /** The path whose pages mark this link active, when it isn't `href`. */
   matchHref?: string;
-  /** Holds the link's place without a label while its target is unknown. */
-  pending?: boolean;
 }
 
 /**
@@ -14,31 +12,33 @@ export interface NavLink {
  * straight to it, as "Transactions"; anyone else gets the Ledgers list.
  */
 export type LedgerNavTarget =
-  { kind: "list" } | { kind: "loading" } | { kind: "single"; ledgerId: string };
+  { kind: "list" } | { kind: "single"; ledgerId: string };
+
+/**
+ * What the nav's links depend on. Until all of it is known the nav shows no
+ * links at all, then shows them together, so no item is ever blank and none
+ * appears or changes after the rest.
+ */
+export type NavState =
+  | { kind: "loading" }
+  | { hasAnnuities: boolean; kind: "ready"; ledger: LedgerNavTarget };
 
 const LEDGERS_HREF = "/ledgers";
 
 function ledgerNavLink(target: LedgerNavTarget): NavLink {
-  switch (target.kind) {
-    case "list":
-      return { href: LEDGERS_HREF, label: APP_SHELL_COPY.linkLedgers };
-    case "loading":
-      return {
-        href: LEDGERS_HREF,
-        label: APP_SHELL_COPY.linkTransactions,
-        pending: true,
-      };
-    case "single":
-      return {
+  return target.kind === "single"
+    ? {
         href: `${LEDGERS_HREF}/${encodeURIComponent(target.ledgerId)}`,
         label: APP_SHELL_COPY.linkTransactions,
         matchHref: LEDGERS_HREF,
-      };
-  }
+      }
+    : { href: LEDGERS_HREF, label: APP_SHELL_COPY.linkLedgers };
 }
 
-interface LedgerNavInput {
+interface NavStateInput {
+  annuitiesLoading: boolean;
   authLoading: boolean;
+  hasAnnuities: boolean;
   ledgers: { id: string }[];
   /** A load attempt failed; retries may still be under way. */
   ledgersFailed: boolean;
@@ -46,23 +46,27 @@ interface LedgerNavInput {
 }
 
 /**
- * Until the ledgers are known the item waits, rather than show one label and
- * then switch to the other. A failed attempt falls back to the list at once,
- * rather than leave the item blank through the retries; if a retry then
- * finds a single ledger, the item switches to it.
+ * The nav waits for the ledgers rather than show one label and then switch
+ * to the other. A failed attempt falls back to the list at once, rather than
+ * hold the nav through the retries; if a retry then finds a single ledger,
+ * the item switches to it.
  */
-export function toLedgerNavTarget({
+export function toNavState({
+  annuitiesLoading,
   authLoading,
+  hasAnnuities,
   ledgers,
   ledgersFailed,
   ledgersLoading,
-}: LedgerNavInput): LedgerNavTarget {
-  if (authLoading) return { kind: "loading" };
+}: NavStateInput): NavState {
+  if (authLoading || annuitiesLoading) return { kind: "loading" };
   if (ledgersLoading && !ledgersFailed) return { kind: "loading" };
   const [only] = ledgers;
-  return ledgers.length === 1 && only !== undefined
-    ? { kind: "single", ledgerId: only.id }
-    : { kind: "list" };
+  const ledger: LedgerNavTarget =
+    ledgers.length === 1 && only !== undefined
+      ? { kind: "single", ledgerId: only.id }
+      : { kind: "list" };
+  return { hasAnnuities, kind: "ready", ledger };
 }
 
 const ANNUITIES_HREF = "/annuities";

@@ -28,7 +28,10 @@ describe("AppShellNavView — desktop top nav", () => {
 
   it("renders a Ledgers link pointing to /ledgers", () => {
     render(
-      <AppShellNavView pathname="/reconcile" ledgerTarget={{ kind: "list" }}>
+      <AppShellNavView
+        pathname="/reconcile"
+        nav={{ hasAnnuities: false, kind: "ready", ledger: { kind: "list" } }}
+      >
         content
       </AppShellNavView>,
     );
@@ -56,7 +59,10 @@ describe("AppShellNavView — desktop top nav", () => {
 
   it("renders an Annuities link pointing to /annuities for someone with annuities", () => {
     render(
-      <AppShellNavView pathname="/reconcile" hasAnnuities>
+      <AppShellNavView
+        pathname="/reconcile"
+        nav={{ hasAnnuities: true, kind: "ready", ledger: { kind: "list" } }}
+      >
         content
       </AppShellNavView>,
     );
@@ -93,7 +99,10 @@ describe("AppShellNavView — desktop top nav", () => {
 describe("AppShellNavView — active-route styling", () => {
   it("marks the Ledgers desktop link as active when pathname is /ledgers", () => {
     render(
-      <AppShellNavView pathname="/ledgers" ledgerTarget={{ kind: "list" }}>
+      <AppShellNavView
+        pathname="/ledgers"
+        nav={{ hasAnnuities: false, kind: "ready", ledger: { kind: "list" } }}
+      >
         content
       </AppShellNavView>,
     );
@@ -110,7 +119,7 @@ describe("AppShellNavView — active-route styling", () => {
     render(
       <AppShellNavView
         pathname="/ledgers/abc123"
-        ledgerTarget={{ kind: "list" }}
+        nav={{ hasAnnuities: false, kind: "ready", ledger: { kind: "list" } }}
       >
         content
       </AppShellNavView>,

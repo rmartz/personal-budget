@@ -1,71 +1,72 @@
 import { describe, expect, it } from "vitest";
 
-import { toLedgerNavTarget } from "@/components/app-shell/AppShellNav/nav-links";
+import { toNavState } from "@/components/app-shell/AppShellNav/nav-links";
 
-describe("toLedgerNavTarget", () => {
+/** Everything loaded, one ledger, no annuities: each test changes one thing. */
+const LOADED = {
+  annuitiesLoading: false,
+  authLoading: false,
+  hasAnnuities: false,
+  ledgers: [{ id: "only-ledger" }],
+  ledgersFailed: false,
+  ledgersLoading: false,
+};
+
+describe("toNavState", () => {
   it("waits while the user is still being signed in", () => {
-    expect(
-      toLedgerNavTarget({
-        authLoading: true,
-        ledgers: [],
-        ledgersFailed: false,
-        ledgersLoading: false,
-      }),
-    ).toEqual({ kind: "loading" });
+    expect(toNavState({ ...LOADED, authLoading: true })).toEqual({
+      kind: "loading",
+    });
   });
 
   it("waits while the ledgers load", () => {
-    expect(
-      toLedgerNavTarget({
-        authLoading: false,
-        ledgers: [],
-        ledgersFailed: false,
-        ledgersLoading: true,
-      }),
-    ).toEqual({ kind: "loading" });
+    expect(toNavState({ ...LOADED, ledgersLoading: true })).toEqual({
+      kind: "loading",
+    });
+  });
+
+  it("waits while the annuities load", () => {
+    expect(toNavState({ ...LOADED, annuitiesLoading: true })).toEqual({
+      kind: "loading",
+    });
   });
 
   it("falls back to the list once an attempt fails, while it retries", () => {
     expect(
-      toLedgerNavTarget({
-        authLoading: false,
+      toNavState({
+        ...LOADED,
         ledgers: [],
         ledgersFailed: true,
         ledgersLoading: true,
       }),
-    ).toEqual({ kind: "list" });
+    ).toEqual({ hasAnnuities: false, kind: "ready", ledger: { kind: "list" } });
   });
 
   it("goes straight to the only ledger", () => {
-    expect(
-      toLedgerNavTarget({
-        authLoading: false,
-        ledgers: [{ id: "only-ledger" }],
-        ledgersFailed: false,
-        ledgersLoading: false,
-      }),
-    ).toEqual({ kind: "single", ledgerId: "only-ledger" });
+    expect(toNavState(LOADED)).toEqual({
+      hasAnnuities: false,
+      kind: "ready",
+      ledger: { kind: "single", ledgerId: "only-ledger" },
+    });
   });
 
   it("goes to the list for two ledgers", () => {
     expect(
-      toLedgerNavTarget({
-        authLoading: false,
-        ledgers: [{ id: "first" }, { id: "second" }],
-        ledgersFailed: false,
-        ledgersLoading: false,
-      }),
-    ).toEqual({ kind: "list" });
+      toNavState({ ...LOADED, ledgers: [{ id: "first" }, { id: "second" }] }),
+    ).toEqual({ hasAnnuities: false, kind: "ready", ledger: { kind: "list" } });
   });
 
   it("goes to the list when no ledgers loaded", () => {
-    expect(
-      toLedgerNavTarget({
-        authLoading: false,
-        ledgers: [],
-        ledgersFailed: false,
-        ledgersLoading: false,
-      }),
-    ).toEqual({ kind: "list" });
+    expect(toNavState({ ...LOADED, ledgers: [] })).toEqual({
+      hasAnnuities: false,
+      kind: "ready",
+      ledger: { kind: "list" },
+    });
+  });
+
+  it("carries whether the user has an annuity", () => {
+    expect(toNavState({ ...LOADED, hasAnnuities: true })).toMatchObject({
+      hasAnnuities: true,
+    });
   });
 });

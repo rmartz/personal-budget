@@ -55,7 +55,10 @@ describe("AppShellNavView — More overflow", () => {
 
   it("exposes an Annuities link inside the More overflow once opened", () => {
     render(
-      <AppShellNavView pathname="/reconcile" hasAnnuities>
+      <AppShellNavView
+        pathname="/reconcile"
+        nav={{ hasAnnuities: true, kind: "ready", ledger: { kind: "list" } }}
+      >
         content
       </AppShellNavView>,
     );

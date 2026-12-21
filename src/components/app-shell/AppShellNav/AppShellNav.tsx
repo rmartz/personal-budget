@@ -8,9 +8,9 @@ import { useState } from "react";
 import { AppShellNavMobile } from "@/components/app-shell/AppShellNav/AppShellNavMobile";
 import {
   isActiveLink,
-  type LedgerNavTarget,
+  type NavState,
   primaryLinks,
-  toLedgerNavTarget,
+  toNavState,
 } from "@/components/app-shell/AppShellNav/nav-links";
 import { ProfileLink } from "@/components/app-shell/AppShellNav/ProfileLink";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
@@ -23,23 +23,31 @@ import { cn } from "@/lib/utils";
 export interface AppShellNavViewProps {
   avatarInitials?: string;
   children: React.ReactNode;
-  /** Whether the user has an annuity; the Annuities link shows only then. */
-  hasAnnuities?: boolean;
-  /** Where the ledgers item leads; the Ledgers list unless given. */
-  ledgerTarget?: LedgerNavTarget;
+  /**
+   * What the links depend on; while it loads the nav shows none. Unless
+   * given, the links are ready, with the Ledgers list and no Annuities.
+   */
+  nav?: NavState;
   pathname: string;
 }
+
+const READY_WITHOUT_EXTRAS: NavState = {
+  hasAnnuities: false,
+  kind: "ready",
+  ledger: { kind: "list" },
+};
 
 export function AppShellNavView({
   avatarInitials,
   children,
-  hasAnnuities = false,
-  ledgerTarget = { kind: "list" },
+  nav = READY_WITHOUT_EXTRAS,
   pathname,
 }: AppShellNavViewProps) {
   const [overflowOpen, setOverflowOpen] = useState(false);
   const linkClass =
     "rounded-md px-2 py-2 text-sm transition-colors hover:bg-muted lg:px-3";
+  const links =
+    nav.kind === "ready" ? primaryLinks(nav.ledger, nav.hasAnnuities) : [];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -52,27 +60,17 @@ export function AppShellNavView({
             {APP_SHELL_COPY.brand}
           </Link>
           <ul className="flex items-center gap-1">
-            {primaryLinks(ledgerTarget, hasAnnuities).map((link) => {
+            {links.map((link) => {
               const active = isActiveLink(pathname, link);
               return (
-                <li
-                  key={link.href}
-                  aria-hidden={link.pending ? "true" : undefined}
-                >
-                  {link.pending ? (
-                    // Holds the item's place while its label isn't known yet.
-                    <span className={cn(linkClass, "invisible")}>
-                      {link.label}
-                    </span>
-                  ) : (
-                    <Link
-                      href={link.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(linkClass, active && "font-semibold")}
-                    >
-                      {link.label}
-                    </Link>
-                  )}
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(linkClass, active && "font-semibold")}
+                  >
+                    {link.label}
+                  </Link>
                 </li>
               );
             })}
@@ -101,8 +99,7 @@ export function AppShellNavView({
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
 
       <AppShellNavMobile
-        hasAnnuities={hasAnnuities}
-        ledgerTarget={ledgerTarget}
+        nav={nav}
         onOverflowOpenChange={setOverflowOpen}
         overflowOpen={overflowOpen}
         pathname={pathname}
@@ -147,7 +144,7 @@ export function AppShellNav({ children }: AppShellNavProps) {
     isLoading: ledgersLoading,
     hasFailed: ledgersFailed,
   } = useLedgers(uid, { refetchOnWindowFocus: false, staleTime: Infinity });
-  const { annuities } = useAnnuities(uid);
+  const { annuities, isLoading: annuitiesLoading } = useAnnuities(uid);
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;
@@ -155,9 +152,10 @@ export function AppShellNav({ children }: AppShellNavProps) {
     <AppShellNavView
       pathname={pathname}
       avatarInitials={avatarInitials}
-      hasAnnuities={annuities.length > 0}
-      ledgerTarget={toLedgerNavTarget({
+      nav={toNavState({
+        annuitiesLoading,
         authLoading,
+        hasAnnuities: annuities.length > 0,
         ledgers,
         ledgersFailed,
         ledgersLoading,

@@ -3,7 +3,9 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
 
 const meta: Meta<typeof AppShellNavView> = {
-  args: { hasAnnuities: true },
+  args: {
+    nav: { hasAnnuities: true, kind: "ready", ledger: { kind: "list" } },
+  },
   component: AppShellNavView,
   title: "App Shell/AppShellNav",
   parameters: {
@@ -46,23 +48,27 @@ export const DesktopLedgerDetail: Story = {
 
 export const DesktopSingleLedger: Story = {
   args: {
-    ledgerTarget: { kind: "single", ledgerId: "abc123" },
+    nav: {
+      hasAnnuities: true,
+      kind: "ready",
+      ledger: { kind: "single", ledgerId: "abc123" },
+    },
     pathname: "/ledgers/abc123",
     children: placeholderChild,
   },
 };
 
-export const DesktopLedgersLoading: Story = {
+export const DesktopLoading: Story = {
   args: {
-    ledgerTarget: { kind: "loading" },
+    nav: { kind: "loading" },
     pathname: "/reconcile",
     children: placeholderChild,
   },
 };
 
-export const MobileLedgersLoading: Story = {
+export const MobileLoading: Story = {
   args: {
-    ledgerTarget: { kind: "loading" },
+    nav: { kind: "loading" },
     pathname: "/reconcile",
     children: placeholderChild,
   },
@@ -73,7 +79,11 @@ export const MobileLedgersLoading: Story = {
 
 export const MobileSingleLedger: Story = {
   args: {
-    ledgerTarget: { kind: "single", ledgerId: "abc123" },
+    nav: {
+      hasAnnuities: true,
+      kind: "ready",
+      ledger: { kind: "single", ledgerId: "abc123" },
+    },
     pathname: "/ledgers/abc123",
     children: placeholderChild,
   },
@@ -123,7 +133,7 @@ export const MobileMoreActive: Story = {
 
 export const DesktopNoAnnuities: Story = {
   args: {
-    hasAnnuities: false,
+    nav: { hasAnnuities: false, kind: "ready", ledger: { kind: "list" } },
     pathname: "/reconcile",
     children: placeholderChild,
   },
