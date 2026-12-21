@@ -139,6 +139,7 @@ export default function LedgerDetailPage() {
     .map(goalPickerOptionOf);
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
+  const goalsRead = !goalsLoading && goalsError === undefined;
   if (authLoading || !user) {
     return null;
   }
@@ -228,13 +229,14 @@ export default function LedgerDetailPage() {
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
-          {...budgetChoiceFor(budgetOptions, editingTransaction)}
+          // No picker until the goals are read, so the record a transaction
+          // names is never shown as gone while they load or after they fail.
+          {...budgetChoiceFor(
+            goalsRead ? budgetOptions : undefined,
+            editingTransaction,
+          )}
           {...earmarkChoiceFor(
-            // No picker until the goals are read, so a deposit's goal is
-            // never shown as gone while they load or after they fail.
-            goalsLoading || goalsError !== undefined
-              ? undefined
-              : depositGoalOptions,
+            goalsRead ? depositGoalOptions : undefined,
             editingTransaction,
             [...savingsGoals, ...budgets],
             EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,

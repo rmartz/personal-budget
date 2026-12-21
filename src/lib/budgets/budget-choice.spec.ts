@@ -41,14 +41,27 @@ describe("budgetChoiceFor", () => {
 
   it("offers none to a goal's purchase", () => {
     expect(
-      budgetChoiceFor([food], makeTransaction({ goalId: "trip" })),
-    ).toEqual({});
+      budgetChoiceFor([food], makeTransaction({ goalId: "trip" })).budgets,
+    ).toBeUndefined();
+  });
+
+  it("keeps the same starting budget while budgets load", () => {
+    const spent = makeTransaction({ goalId: "food" });
+    expect(budgetChoiceFor(undefined, spent).initialBudgetId).toBe(
+      budgetChoiceFor([food], spent).initialBudgetId,
+    );
+  });
+
+  it("offers no picker while budgets load", () => {
+    expect(
+      budgetChoiceFor(undefined, makeTransaction()).budgets,
+    ).toBeUndefined();
   });
 
   it("offers none to a transfer", () => {
     expect(
-      budgetChoiceFor([food], makeTransaction({ transferId: "move" })),
-    ).toEqual({});
+      budgetChoiceFor([food], makeTransaction({ transferId: "move" })).budgets,
+    ).toBeUndefined();
   });
 
   it("offers none to a deposit", () => {
@@ -56,7 +69,7 @@ describe("budgetChoiceFor", () => {
       budgetChoiceFor(
         [food],
         makeTransaction({ type: BudgetLedgerTransactionType.Deposit }),
-      ),
-    ).toEqual({});
+      ).budgets,
+    ).toBeUndefined();
   });
 });
