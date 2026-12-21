@@ -90,7 +90,7 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
     expect(funded).toEqual({ roof: 150, fuel: 50 });
   });
 
-  it("never takes the money held for a goal's overspending", () => {
+  it("never takes what a goal owes", () => {
     // $200 came in before the roof; the roof then spent $50 it didn't have.
     const roof = makeGoal({
       id: "roof",
@@ -142,19 +142,23 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
     });
   });
 
-  it("draws on deposits recorded before it that day, not after", () => {
-    const { funded, opened } = computeLedgerGoalFunding(
+  // A budget created at 10:00 between a $40 and a $100 deposit.
+  const between = () =>
+    computeLedgerGoalFunding(
       [makeBudget(60, { createdAtTime: at("10:00").toISOString() })],
       [
         makeDeposit(DAY, 40, { createdAt: at("09:00") }),
         makeDeposit(DAY, 100, { createdAt: at("11:00") }),
       ],
     );
-    // It opens with the $40 there was, then collects $60 for next month.
-    expect({ funded, opened }).toEqual({
-      funded: { fuel: 100 },
-      opened: { fuel: 40 },
-    });
+
+  it("draws on deposits recorded before it that day, not after", () => {
+    expect(between().opened).toEqual({ fuel: 40 });
+  });
+
+  it("collects its next month from a deposit recorded after it that day", () => {
+    // $40 opening, then $60 collected for next month.
+    expect(between().funded).toEqual({ fuel: 100 });
   });
 
   it("opens at the start of its day when it was saved with no time", () => {
@@ -249,5 +253,43 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
       ],
     );
     expect(opened).toEqual({});
+  });
+
+  // A roof goal from before the budget's day.
+  const roof = () =>
+    makeGoal({
+      id: "roof",
+      priority: 1,
+      targetAmount: 1000,
+      createdAt: "2026-03-05",
+    });
+
+  it("leaves how goals share its day alone when it opens with nothing", () => {
+    // The roof took the 09:00 deposit, so the budget opens with nothing;
+    // the day still nets to $20 for the roof.
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [roof(), makeBudget(60, { createdAtTime: at("10:00").toISOString() })],
+      [
+        makeDeposit(DAY, 100, { createdAt: at("09:00") }),
+        makeExpense(DAY, 80, { createdAt: at("11:00") }),
+      ],
+    );
+    expect({ funded, unassigned }).toEqual({
+      funded: { fuel: 0, roof: 20 },
+      unassigned: 0,
+    });
+  });
+
+  it("never grows from an earmark recorded after it", () => {
+    // The roof spent $150 it didn't have; a later earmark repays it.
+    const { opened } = computeLedgerGoalFunding(
+      [roof(), makeBudget(200, { createdAtTime: at("10:00").toISOString() })],
+      [
+        savedEarlier(200),
+        makeExpense(DAY, 150, { createdAt: at("09:00"), goalId: "roof" }),
+        makeDeposit(DAY, 150, { createdAt: at("11:00"), goalId: "roof" }),
+      ],
+    );
+    expect(opened).toEqual({ fuel: 50 });
   });
 });

@@ -262,3 +262,13 @@ export function ledgerEventDays(
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   );
 }
+
+/** `of` less the goals among `notYetCreated`, created later that day. */
+export function createdGoals<Goal extends { id: string }>(
+  of: Goal[],
+  notYetCreated: readonly string[],
+): Goal[] {
+  return notYetCreated.length === 0
+    ? of
+    : of.filter((goal) => !notYetCreated.includes(goal.id));
+}

@@ -39,13 +39,9 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
-import {
-  type BudgetInput,
-  createBudget,
-  updateBudget,
-} from "@/services/budgets";
+import { type BudgetInput, createBudget } from "@/services/budgets";
 import { updateLedger } from "@/services/ledgers";
-import { createSavingsGoal } from "@/services/savings-goals";
+import { createSavingsGoal, updateSavingsGoal } from "@/services/savings-goals";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
@@ -141,7 +137,7 @@ export default function LedgerDetailPage() {
     budgetId: string,
     data: BudgetInput,
   ): Promise<void> => {
-    await updateBudget(uid, id, budgetId, data);
+    await updateSavingsGoal(uid, id, budgetId, data);
   };
 
   // The budgets an expense can be spent from: the open ones, by priority.

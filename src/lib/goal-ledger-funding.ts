@@ -10,13 +10,18 @@ import {
   type BudgetLedgerSavingsGoal,
   isGoalNotBudget,
 } from "@/lib/firebase/schema/savings-goals";
-import { type LedgerEventDay, ledgerEventDays } from "@/lib/goal-ledger-events";
+import {
+  createdGoals,
+  type LedgerEventDay,
+  ledgerEventDays,
+  withSpendingNetted,
+} from "@/lib/goal-ledger-events";
 import {
   type LedgerGoalFunding,
   ledgerGoalFundingFrom,
 } from "@/lib/goal-ledger-funding-result";
 import { goalInflowTracker } from "@/lib/goal-ledger-inflows";
-import { ledgerOpenings } from "@/lib/goal-ledger-opening";
+import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import {
   goalCapCents,
   goalRoomCents,
@@ -83,9 +88,9 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * 6. Each goal deleted that day settles what it still owes from unassigned
  *    money, so a hidden goal never takes deposits.
  *
- * A record created with an opening amount takes it from the ledger's free
- * money at the moment it was created, between the money recorded before it
- * that day and the money recorded after (step 3, `ledgerOpenings`, #1068).
+ * A record created with an opening amount takes, as the day reaches the
+ * moment it was created, what the ledger had free then (`fixedOpenings`):
+ * money recorded later never changes it (step 3, `ledgerOpenings`, #1068).
  *
  * A goal moving away open that day (`leavingGoalIds`) takes part in the whole
  * day as it did before the move, since its funding was fixed at the end of
@@ -105,10 +110,16 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *
  * @param goals - The ledger's goals, open and closed.
  * @param transactions - The ledger's transactions, all of them.
+ * @param fixed - What each opening takes, in cents by id (`fixedOpenings`).
  */
 export function computeLedgerGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
+  fixed: ReadonlyMap<string, number> = fixedOpenings(
+    goals,
+    transactions,
+    computeLedgerGoalFunding,
+  ),
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
@@ -129,15 +140,7 @@ export function computeLedgerGoalFunding(
   const goalsOnly = goals.filter(isGoalNotBudget);
 
   const balances = { funded, spent };
-  const openings = ledgerOpenings(goals, balances);
-  // The goals not among those created later that day.
-  const created = (
-    of: BudgetLedgerSavingsGoal[],
-    notYetCreated: readonly string[],
-  ) =>
-    notYetCreated.length === 0
-      ? of
-      : of.filter((goal) => !notYetCreated.includes(goal.id));
+  const openings = ledgerOpenings(goals, balances, fixed);
   const spentOf = (goalId: string) => spent.get(goalId) ?? 0;
   const owed = (goalId: string) => owedCents(goalId, balances);
   const totalOwed = () =>
@@ -195,7 +198,7 @@ export function computeLedgerGoalFunding(
     const free = unassigned - held;
     const owedNow = totalOwed();
     const recipients = ledgerReflowRecipients(
-      created(goalsOnly, notYetCreated),
+      createdGoals(goalsOnly, notYetCreated),
       day.date,
       closingToday,
       balances,
@@ -205,7 +208,7 @@ export function computeLedgerGoalFunding(
     const outcome = (flowing: number) => {
       const takes = fromDeposits
         ? budgetCollections(
-            created(goals, notYetCreated),
+            createdGoals(goals, notYetCreated),
             day.date,
             flowing,
             balances,
@@ -341,13 +344,13 @@ export function computeLedgerGoalFunding(
     // Each part of the day settles in turn, shared only among the goals
     // created by then (#1039); a day with no timed creation is one part.
     // The day's spending nets against its deposits first.
-    const parts = openings.netted(
-      day,
+    const parts = withSpendingNetted(
       day.netParts.map((cents, part) => cents + (earmarkedRest[part] ?? 0)),
     );
     let toGoalsToday = 0;
     parts.forEach((netCents, part) => {
       unassigned -= openings.open(day, part, unassigned, held);
+      clampHeld();
       if (netCents > 0) {
         // A goal closing today still takes today's deposits: they come
         // before its purchase, and its closing gives back what it doesn't
