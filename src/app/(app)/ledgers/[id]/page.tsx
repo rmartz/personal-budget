@@ -59,7 +59,6 @@ export default function LedgerDetailPage() {
   const {
     savingsGoals,
     unassigned,
-    hasUnreadable: goalsUnreadable,
     isLoading: goalsLoading,
     error: goalsError,
   } = useFundedSavingsGoals(uid, id);
@@ -127,12 +126,7 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
-        // Only a full, clean read can say how much no goal holds.
-        unassigned={
-          goalsLoading || goalsError !== undefined || goalsUnreadable
-            ? undefined
-            : unassigned
-        }
+        unassigned={unassigned}
         // A failed ledgers refetch still leaves the cached ledger to show.
         ledgerState={toLoadState(
           ledgersLoading,

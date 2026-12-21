@@ -62,6 +62,41 @@ describe("useFundedSavingsGoals", () => {
     expect(result.current.unassigned).toBe(150);
   });
 
+  it("can't say what no goal holds while the goals load", () => {
+    reads.goals = { savingsGoals: [], ...ready, isLoading: true };
+    reads.transactions = { transactions: [deposit], ...ready };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.unassigned).toBeUndefined();
+  });
+
+  it("can't say what no goal holds after a failed read", () => {
+    reads.goals = { savingsGoals: [goal], ...ready };
+    reads.transactions = {
+      transactions: [],
+      isLoading: false,
+      error: new Error("denied"),
+    };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.unassigned).toBeUndefined();
+  });
+
+  it("can't say what no goal holds when a record couldn't be read", () => {
+    reads.goals = { savingsGoals: [goal], ...ready };
+    reads.transactions = {
+      transactions: [deposit],
+      ...ready,
+      hasUnreadable: true,
+    };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.unassigned).toBeUndefined();
+  });
+
   it("is loading while the transactions are", () => {
     reads.goals = { savingsGoals: [goal], ...ready };
     reads.transactions = { transactions: [], ...ready, isLoading: true };

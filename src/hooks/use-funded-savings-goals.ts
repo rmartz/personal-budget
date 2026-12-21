@@ -11,7 +11,9 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
  * A ledger's goals with their funding, derived from the ledger's
  * transactions (`computeLedgerGoalFunding`), the replay's daily inflows,
  * which project goal ETAs, the ledger's unassigned money (which no goal
- * holds), and the transactions themselves. Both sources are
+ * holds), and the transactions themselves. `unassigned` is undefined until
+ * both reads are complete and clean: a replay missing a record could
+ * offer money that isn't there. Both sources are
  * kept live, so any deposit, expense or goal change re-derives every goal's
  * funding. Deleted goals take part in the replay but are left out of
  * `savingsGoals`. `hasUnreadable` says a goal or transaction in the ledger
@@ -30,13 +32,20 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     [goals.savingsGoals, funding],
   );
 
+  const hasUnreadable = goals.hasUnreadable || transactions.hasUnreadable;
+  const isLoading = goals.isLoading || transactions.isLoading;
+  const error = goals.error ?? transactions.error;
+
   return {
     savingsGoals,
     inflows: funding.inflows,
-    unassigned: funding.unassigned,
+    unassigned:
+      isLoading || error !== undefined || hasUnreadable
+        ? undefined
+        : funding.unassigned,
     transactions: transactions.transactions,
-    hasUnreadable: goals.hasUnreadable || transactions.hasUnreadable,
-    isLoading: goals.isLoading || transactions.isLoading,
-    error: goals.error ?? transactions.error,
+    hasUnreadable,
+    isLoading,
+    error,
   };
 }

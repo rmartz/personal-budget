@@ -132,8 +132,10 @@ describe("LedgerSummaryCards", () => {
         />,
       );
       expect(
-        screen.getByText(LEDGER_DETAIL_COPY.unassigned("$250.00")),
-      ).toBeDefined();
+        screen
+          .getByTestId("unassigned-money")
+          .textContent.startsWith(LEDGER_DETAIL_COPY.unassigned("$250.00")),
+      ).toBe(true);
     });
 
     it("says nothing when no money is unassigned", () => {
