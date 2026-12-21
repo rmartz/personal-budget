@@ -3,7 +3,6 @@
 import { useId } from "react";
 
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
-import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
@@ -34,27 +33,12 @@ export function CreditCardList({
       aria-labelledby={headingId}
       className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-8"
     >
-      <SectionHeader
-        actions={
-          isReady ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onAddCard}
-            >
-              {COPY.addButton}
-            </Button>
-          ) : undefined
-        }
+      <h2
+        id={headingId}
+        className="text-xs font-semibold tracking-widest text-muted-foreground"
       >
-        <h2
-          id={headingId}
-          className="text-xs font-semibold tracking-widest text-muted-foreground"
-        >
-          {COPY.heading}
-        </h2>
-      </SectionHeader>
+        {COPY.heading}
+      </h2>
 
       {hasError && (
         <p role="alert" className="text-sm text-destructive">
@@ -107,6 +91,17 @@ export function CreditCardList({
             </li>
           ))}
         </ul>
+      )}
+
+      {isReady && (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={onAddCard}
+        >
+          {COPY.addButton}
+        </Button>
       )}
     </section>
   );
