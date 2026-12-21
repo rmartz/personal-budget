@@ -67,6 +67,7 @@ export const LEDGERS_PAGE_COPY = {
   loadError: "Couldn't load your ledgers. Refresh the page to try again.",
   loadingMessage: "Loading ledgers…",
   mobileTotalLabel: "Total",
+  newLedgerButton: "+ New ledger",
   noCashCapLabel: "no cash cap",
   title: "Ledgers",
 } as const;

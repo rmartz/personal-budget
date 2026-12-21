@@ -1,7 +1,6 @@
 "use client";
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
-import { AdvancedLedgerOptions } from "@/components/ledgers/AdvancedLedgerOptions";
 import { LEDGERS_PAGE_COPY } from "@/components/ledgers/copy";
 import { LedgerListItem } from "@/components/ledgers/LedgerListItem";
 import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
@@ -60,6 +59,9 @@ export function LedgerList({
           {/* eslint-disable-next-line @typescript-eslint/no-empty-function */}
           <Button variant="outline" onClick={() => {}}>
             {LEDGERS_PAGE_COPY.importButton}
+          </Button>
+          <Button onClick={onNewLedger}>
+            {LEDGERS_PAGE_COPY.newLedgerButton}
           </Button>
         </div>
       </div>
@@ -163,7 +165,6 @@ export function LedgerList({
           </div>
         </>
       )}
-      {!isLoading && <AdvancedLedgerOptions onNewLedger={onNewLedger} />}
     </div>
   );
 }
