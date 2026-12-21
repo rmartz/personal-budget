@@ -35,9 +35,8 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   priority: z.number(),
   // Absent on goals saved before it existed; see `isGoalOpenOn`.
   createdAt: calendarDaySchema.optional(),
-  // Absent on goals saved before it existed (#1039); an unreadable value
-  // reads as absent, so the goal shares its whole first day.
-  createdAtTime: z.iso.datetime().optional().catch(undefined),
+  // Absent on goals saved before it existed (#1039).
+  createdAtTime: z.iso.datetime().optional(),
   purchases: z.record(z.string(), FirebaseSavingsGoalPurchaseSchema).optional(),
   // Absent on goals saved before kinds existed; see the converter.
   kind: z.enum(SAVINGS_GOAL_KINDS).optional(),

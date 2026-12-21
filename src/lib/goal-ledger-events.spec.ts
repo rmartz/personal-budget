@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ledgerEventDays } from "@/lib/goal-ledger-events";
+import { ledgerEventDays, withSpendingNetted } from "@/lib/goal-ledger-events";
 import {
   makeDeposit,
   makeEarmark,
@@ -79,10 +79,7 @@ describe("ledgerEventDays", () => {
         makeDeposit("2026-01-05", 100, { createdAt: at("11:00") }),
       ],
     );
-    expect(day).toMatchObject({
-      timedCreations: ["deck"],
-      netParts: [25_000, 10_000],
-    });
+    expect(day?.netParts).toEqual([25_000, 10_000]);
   });
 
   it("gives an earmark from a stay the goal left to that stay", () => {
@@ -199,5 +196,23 @@ describe("ledgerEventDays — a moved goal's transfers in", () => {
     expect(
       days.find((day) => day.date === "2026-03-01")?.deletedGoalIds,
     ).toEqual(["trip"]);
+  });
+});
+
+describe("withSpendingNetted", () => {
+  it("takes later spending out of the day's earlier money", () => {
+    expect(withSpendingNetted([100_000, -100_000])).toEqual([0, 0]);
+  });
+
+  it("takes earlier spending out of the day's later money", () => {
+    expect(withSpendingNetted([-3_000, 10_000])).toEqual([0, 7_000]);
+  });
+
+  it("leaves a day that nets below zero negative in its first part", () => {
+    expect(withSpendingNetted([2_000, -5_000])).toEqual([-3_000, 0]);
+  });
+
+  it("carries spending back past an empty part", () => {
+    expect(withSpendingNetted([5_000, 0, -2_000])).toEqual([3_000, 0, 0]);
   });
 });

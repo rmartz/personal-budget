@@ -1,3 +1,4 @@
+import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoalSchema,
@@ -78,8 +79,14 @@ export function firebaseToBudgetLedgerSavingsGoal(
     targetAmount: parsed.targetAmount,
     priority: parsed.priority,
     ...(parsed.createdAt !== undefined ? { createdAt: parsed.createdAt } : {}),
+    // Stored in one form, so it compares as text with a transaction's
+    // `createdAt`.
     ...(parsed.createdAtTime !== undefined
-      ? { createdAtTime: parsed.createdAtTime }
+      ? {
+          createdAtTime: formatIsoTimestamp(
+            parseIsoTimestamp(parsed.createdAtTime),
+          ),
+        }
       : {}),
     // A goal saved before kinds existed stayed open across purchases, so one
     // with purchases reads as multi-purchase. A budget never closes on a

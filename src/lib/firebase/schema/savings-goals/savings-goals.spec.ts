@@ -162,15 +162,27 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect(result.createdAtTime).toBe("2026-03-10T09:30:00.000Z");
   });
 
-  it("reads an unreadable creation time as absent", () => {
+  it("reads a creation time without milliseconds in the stored form", () => {
     const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
       name: "Tires",
       targetAmount: 100,
       priority: 1,
       createdAt: "2026-03-10",
-      createdAtTime: "half past nine",
+      createdAtTime: "2026-03-10T09:30:00Z",
     });
-    expect(result.createdAtTime).toBeUndefined();
+    expect(result.createdAtTime).toBe("2026-03-10T09:30:00.000Z");
+  });
+
+  it("refuses an unreadable creation time", () => {
+    expect(() =>
+      firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+        name: "Tires",
+        targetAmount: 100,
+        priority: 1,
+        createdAt: "2026-03-10",
+        createdAtTime: "half past nine",
+      }),
+    ).toThrow();
   });
 
   it("reads a record with no creation day as having none", () => {

@@ -1,7 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { ledgerEventDays } from "@/lib/goal-ledger-events";
+import { ledgerEventDays, withSpendingNetted } from "@/lib/goal-ledger-events";
 import type {
   GoalInflow,
   LedgerGoalFunding,
@@ -158,7 +158,8 @@ export function computeLedgerGoalFunding(
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
         funded.set(goal.id, keep);
-        // A lowered target applies from the start of the day.
+        // A lowered target applies from the start of the day: its change
+        // has no time, so goals created later that day take none of it.
         fundGoals(day.date, excess, [], notYetCreated(0));
       }
     }
@@ -181,9 +182,14 @@ export function computeLedgerGoalFunding(
 
     // Each part of the day settles in turn, shared only among the goals
     // created by then (#1039); a day with no timed creation is one part.
+    // The day's spending nets against its deposits first.
+    const ordinaryParts = withSpendingNetted(day.netParts);
+    const parts = withSpendingNetted(
+      day.netParts.map((cents, part) => cents + (earmarkedRest[part] ?? 0)),
+    );
     let offered = 0;
-    day.netParts.forEach((partCents, part) => {
-      const netCents = partCents + (earmarkedRest[part] ?? 0);
+    parts.forEach((netCents, part) => {
+      const partCents = ordinaryParts[part] ?? 0;
       if (netCents > 0) {
         // A goal closing today still takes today's deposits: they come
         // before its purchase, and its closing gives back what it doesn't

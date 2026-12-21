@@ -58,6 +58,32 @@ function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
 }
 
 /**
+ * Nets a day's spending against its deposits before any part settles
+ * (#1039): each negative part moves into the parts before it, latest first,
+ * and what is still negative in the first part then comes out of the parts
+ * after it, earliest first. The parts still add up to the day's net, and on
+ * a day that nets to zero or more none is left negative, so creating a goal
+ * never takes unassigned money below zero; it only changes which goals
+ * share what the day has left over.
+ */
+export function withSpendingNetted(parts: readonly number[]): number[] {
+  const netted = [...parts];
+  for (let part = netted.length - 1; part > 0; part -= 1) {
+    const cents = netted[part] ?? 0;
+    if (cents < 0) {
+      netted[part - 1] = (netted[part - 1] ?? 0) + cents;
+      netted[part] = 0;
+    }
+  }
+  for (let part = 1; part < netted.length && (netted[0] ?? 0) < 0; part += 1) {
+    const taken = Math.min(netted[part] ?? 0, -(netted[0] ?? 0));
+    netted[part] = (netted[part] ?? 0) - taken;
+    netted[0] = (netted[0] ?? 0) + taken;
+  }
+  return netted;
+}
+
+/**
  * The goals created (or moved in) with a `createdAtTime`, by their
  * `createdAt` day, in the order they were created (ties by id, so the
  * replay is deterministic).

@@ -75,18 +75,34 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
     expect(funded).toEqual({ tires: 50 });
   });
 
-  it("lets spending before a goal and deposits after it settle in order", () => {
-    // The 09:00 expense takes unassigned money below zero; the 11:00 deposit
-    // refills it before any goal shares the rest.
+  it("takes spending before a goal out of the day's later deposits", () => {
+    // The $30 left unassigned the day before stays unassigned: the 09:00
+    // expense comes out of the 11:00 deposit, as it would with no goal.
     const { funded, unassigned } = computeLedgerGoalFunding(
       [createdAt("tires", "10:00", 1)],
       [
-        makeExpense(DAY, 30, { createdAt: at("09:00") }),
+        makeDeposit("2026-03-09", 30),
+        makeExpense(DAY, 50, { createdAt: at("09:00") }),
         makeDeposit(DAY, 100, { createdAt: at("11:00") }),
       ],
     );
     expect({ funded, unassigned }).toEqual({
-      funded: { tires: 70 },
+      funded: { tires: 50 },
+      unassigned: 30,
+    });
+  });
+
+  it("takes spending after a goal out of the day's earlier deposits", () => {
+    // The day nets to zero, as it would with no goal created in it.
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [roof, createdAt("deck", "10:00", 2)],
+      [
+        makeDeposit(DAY, 1000, { createdAt: at("09:00") }),
+        makeExpense(DAY, 1000, { createdAt: at("11:00") }),
+      ],
+    );
+    expect({ funded, unassigned }).toEqual({
+      funded: { roof: 0, deck: 0 },
       unassigned: 0,
     });
   });
