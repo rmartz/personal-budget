@@ -139,6 +139,10 @@ export function ledgerOpenings(
       unassignedCents: number,
       heldCents: number,
     ) => {
+      const opensNow = opening.filter(
+        (goal) => openingPart(goal, day) === part,
+      );
+      if (opensNow.length === 0) return 0;
       // What each record had spent by then: the day's purchases settle after
       // its deposits, but those recorded earlier already owe.
       const spent = new Map(balances.spent);
@@ -149,8 +153,7 @@ export function ledgerOpenings(
             (spent.get(purchase.goalId) ?? 0) + purchase.cents,
           );
       let taken = 0;
-      for (const goal of opening) {
-        if (openingPart(goal, day) !== part) continue;
+      for (const goal of opensNow) {
         const owed = goals.reduce(
           (sum, other) =>
             sum + owedCents(other.id, { funded: balances.funded, spent }),
