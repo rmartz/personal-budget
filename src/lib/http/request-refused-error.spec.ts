@@ -23,10 +23,17 @@ describe("throwForFailedResponse", () => {
     }).toThrow(RequestRefusedError);
   });
 
-  it("throws a plain error for a 5xx", () => {
-    expect(() => {
+  it("throws an error that isn't a refusal for a 5xx", () => {
+    let thrown: unknown;
+    try {
       throwForFailedResponse(respond(503), "Adding");
-    }).not.toThrow(RequestRefusedError);
+    } catch (error) {
+      thrown = error;
+    }
+    expect([
+      thrown instanceof Error,
+      thrown instanceof RequestRefusedError,
+    ]).toEqual([true, false]);
   });
 
   it("names the status", () => {

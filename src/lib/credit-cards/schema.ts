@@ -17,6 +17,10 @@ export const createCreditCardRequestSchema = creditCardInputSchema.extend({
   id: recordKeySchema.optional(),
 });
 
+export type CreateCreditCardRequest = z.infer<
+  typeof createCreditCardRequestSchema
+>;
+
 // An id is used as an RTDB key, so it must be a legal single path segment.
 export const creditCardIdSchema = z
   .string()

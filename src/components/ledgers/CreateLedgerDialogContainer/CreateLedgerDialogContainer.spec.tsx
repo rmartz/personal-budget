@@ -63,7 +63,7 @@ describe("CreateLedgerDialogContainer", () => {
     expect(screen.queryByText(CREATE_LEDGER_DIALOG_COPY.title)).toBeNull();
   });
 
-  it("calls mutateAsync with CreateLedgerInput on valid submission", async () => {
+  it("calls mutateAsync with the ledger and its key on valid submission", async () => {
     mockMutateAsync.mockResolvedValue({ id: "ledger-9" });
     render(
       <CreateLedgerDialogContainer

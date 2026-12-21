@@ -91,7 +91,7 @@ export function CreateAccountDialogView({
                   id="create-account-name"
                   type="text"
                   value={name}
-                  disabled={mustRetry}
+                  disabled={isSubmitting || mustRetry}
                   onChange={(e) => {
                     onNameChange(e.target.value);
                   }}
@@ -120,7 +120,7 @@ export function CreateAccountDialogView({
                 <Select
                   id="create-account-type"
                   value={accountType ?? ""}
-                  disabled={mustRetry}
+                  disabled={isSubmitting || mustRetry}
                   onChange={(e) => {
                     const tier = TIERS_BY_VALUE.get(e.target.value);
                     if (tier !== undefined) {
@@ -157,12 +157,12 @@ export function CreateAccountDialogView({
               </div>
               <StartingBalanceField
                 amount={startingBalance}
-                disabled={mustRetry}
+                disabled={isSubmitting || mustRetry}
                 id="create-account-starting-balance"
                 onAmountChange={onStartingBalanceChange}
               />
               <TargetFloatField
-                disabled={mustRetry}
+                disabled={isSubmitting || mustRetry}
                 error={targetFloatError}
                 id="create-account-target-float"
                 onChange={onTargetFloatChange}

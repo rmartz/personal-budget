@@ -296,4 +296,20 @@ describe("CreateLedgerDialog", () => {
       ).toBeDefined();
     });
   });
+
+  it("locks the name while creating", () => {
+    render(
+      <CreateLedgerDialog
+        open={true}
+        onSubmit={onSubmit}
+        onClose={onClose}
+        isSubmitting
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        CREATE_LEDGER_DIALOG_COPY.nameLabel,
+      ).disabled,
+    ).toBe(true);
+  });
 });

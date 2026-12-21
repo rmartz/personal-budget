@@ -1,4 +1,7 @@
-import type { CreditCardInput } from "@/lib/credit-cards/schema";
+import type {
+  CreateCreditCardRequest,
+  CreditCardInput,
+} from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { fetchApi } from "@/services/api-fetch";
@@ -16,7 +19,7 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
 function jsonInit(
   method: string,
-  body: CreditCardInput & { id?: string },
+  body: CreateCreditCardRequest | CreditCardInput,
 ): RequestInit {
   return {
     body: JSON.stringify(body),

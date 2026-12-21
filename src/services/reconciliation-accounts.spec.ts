@@ -106,7 +106,7 @@ describe("createReconciliationAccount", () => {
     );
   });
 
-  it("throws a plain error when its key names an unreadable account", async () => {
+  it("doesn't report a closed month when its key names an unreadable account", async () => {
     respondWith(409, { error: "exists" });
     await expect(createReconciliationAccount(input)).rejects.not.toBeInstanceOf(
       MonthClosedError,

@@ -258,11 +258,9 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   // file in a block of its own here, with the reason. Never disable it inline,
   // which would tempt disabling local/component-folder with it.
   {
-    // These only wire data hooks (queries, mutations, auth) to views that
-    // have stories of their own (CreditCardList, CreditCardDialog,
-    // CreateLedgerDialog). A story can't use those hooks' providers.
+    // Only wires the auth and create-ledger hooks to CreateLedgerDialog,
+    // which has the stories; a story can't provide those hooks.
     files: [
-      "src/components/credit-cards/CreditCardSection/CreditCardSection.tsx",
       "src/components/ledgers/CreateLedgerDialogContainer/CreateLedgerDialogContainer.tsx",
     ],
     plugins: { local: localPlugin },

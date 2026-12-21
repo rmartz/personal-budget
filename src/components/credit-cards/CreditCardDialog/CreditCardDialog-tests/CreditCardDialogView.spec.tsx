@@ -25,6 +25,13 @@ function renderView(props: Partial<CreditCardDialogViewProps> = {}) {
 }
 
 describe("CreditCardDialogView", () => {
+  it("locks the name while saving", () => {
+    renderView({ isSubmitting: true });
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
+    ).toBe(true);
+  });
+
   it.each([COPY.submittingButton, COPY.cancelButton])(
     "disables the %s button while saving",
     (name) => {

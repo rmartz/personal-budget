@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
+import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
@@ -83,5 +84,31 @@ describe("CreateAccountDialog after a refused add", () => {
     );
     await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.submitError);
     expect(isDisabled(label)).toBe(false);
+  });
+});
+
+describe("CreateAccountDialogView while an add is being sent", () => {
+  it.each(FIELD_LABELS)("locks the %s field", (label) => {
+    render(
+      <CreateAccountDialogView
+        open={true}
+        onOpenChange={vi.fn()}
+        name="Checking"
+        onNameChange={vi.fn()}
+        accountType={ReconciliationAccountTier.ShortTerm}
+        onAccountTypeChange={vi.fn()}
+        targetFloat=""
+        onTargetFloatChange={vi.fn()}
+        startingBalance={undefined}
+        onStartingBalanceChange={vi.fn()}
+        nameError={undefined}
+        accountTypeError={undefined}
+        targetFloatError={undefined}
+        submitError={undefined}
+        onSubmit={vi.fn()}
+        isSubmitting
+      />,
+    );
+    expect(isDisabled(label)).toBe(true);
   });
 });

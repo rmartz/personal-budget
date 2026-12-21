@@ -104,7 +104,7 @@ export function CreateLedgerDialog({
                 id={nameInputId}
                 type="text"
                 value={name}
-                disabled={mustRetry}
+                disabled={isSubmitting || mustRetry}
                 onChange={handleNameChange}
                 placeholder={CREATE_LEDGER_DIALOG_COPY.namePlaceholder}
                 aria-invalid={nameError !== undefined}

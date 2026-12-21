@@ -63,7 +63,7 @@ export function CreditCardDialogView({
                 id={nameId}
                 type="text"
                 value={name}
-                disabled={mustRetry}
+                disabled={isSubmitting || mustRetry}
                 onChange={(e) => {
                   onNameChange(e.target.value);
                 }}
