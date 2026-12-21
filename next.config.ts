@@ -5,6 +5,11 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { makeSentryBuildOptions } from "./src/lib/sentry-build-options";
 
 const nextConfig: NextConfig = {
+  // Stop `next dev` from writing its managed blocks into the hand-authored
+  // AGENTS.md (#825). scripts/check-next-agent-blocks.mjs backs this up in
+  // pre-commit and CI, in case a later Next.js version adds another block.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   reactCompiler: true,
   // Bundle firebase-admin instead of loading it as a runtime external (Next
   // externalises it by default). As an external, its jwks-rsa dependency
