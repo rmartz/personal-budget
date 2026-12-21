@@ -21,6 +21,6 @@ export const AccountsPopulated: Story = {
   args: {
     label: "Accounts",
     count: 4,
-    sublabel: "2 Short-term · 1 Reserve · 1 Long-term",
+    sublabel: "2 Everyday · 1 Savings · 1 Long-term",
   },
 };

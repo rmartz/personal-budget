@@ -6,6 +6,10 @@ import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
+import {
+  HOVER_ROW_ACTIONS_CELL,
+  HOVER_ROW_ACTIONS_PANEL,
+} from "@/components/row-actions/hover-row-actions";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import {
   AlertDialogBackdrop,
@@ -22,6 +26,7 @@ import { computeBudgetFigures } from "@/lib/budgets/budget-figures";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { isTargetAboveCashCap } from "@/lib/goal-progress";
+import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
 const CELL = "px-3 py-3 @xl:px-4";
@@ -119,8 +124,15 @@ export function BudgetListItemView({
           {amount}
         </span>
       </td>
-      <td className="sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]">
-        <div className="flex items-center gap-1">
+      {/* The goal rows' hover-only actions (#826, #959). A budget has no
+          page yet, so touch screens keep the pencil beside the menu. */}
+      <td
+        className={cn(
+          "sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]",
+          HOVER_ROW_ACTIONS_CELL,
+        )}
+      >
+        <div className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}>
           <Button
             variant="ghost"
             size="icon"
