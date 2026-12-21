@@ -176,6 +176,34 @@ describe("updateLedger", () => {
     expect(update).toHaveBeenCalledWith({ name: "New" });
   });
 
+  // The starting balance's lock (#849) covers only that deposit: the ledger
+  // itself stays editable once its creation month has closed.
+  describe("after the month its starting balance is dated in has closed", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date("2027-02-15T12:00:00.000Z") });
+      storeLedger({ name: "Travel" });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("still renames the ledger", async () => {
+      await updateLedger("uid-1", "ledger-a", { name: "Trips" });
+      expect(update).toHaveBeenCalledWith({ name: "Trips" });
+    });
+
+    it("still changes its cash cap", async () => {
+      await updateLedger("uid-1", "ledger-a", {
+        cashCap: 500,
+        changedOn: "2027-02-15",
+      });
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ cashCap: 500 }),
+      );
+    });
+  });
+
   it("records the replaced cap under the day of the change", async () => {
     storeLedger({ name: "Savings", cashCap: 200 });
     await updateLedger("uid-1", "ledger-a", {
