@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
 
@@ -159,6 +160,25 @@ describe("NewSavingsGoalDialogView", () => {
           .getByText(NEW_SAVINGS_GOAL_DIALOG_COPY.cancelButton)
           .hasAttribute("disabled"),
       ).toBe(true);
+    });
+  });
+
+  describe("Cash cap warning beside the target", () => {
+    const warning = GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00");
+
+    it("warns of a target above the ledger's cash cap", () => {
+      renderView({ cashCap: 1000, targetAmount: "1500" });
+      expect(screen.getByText(warning)).toBeDefined();
+    });
+
+    it("says nothing of a target at the cash cap", () => {
+      renderView({ cashCap: 1000, targetAmount: "1000" });
+      expect(screen.queryByText(warning)).toBeNull();
+    });
+
+    it("says nothing when the ledger has no cash cap", () => {
+      renderView({ targetAmount: "1500" });
+      expect(screen.queryByText(/cash reserve/)).toBeNull();
     });
   });
 });

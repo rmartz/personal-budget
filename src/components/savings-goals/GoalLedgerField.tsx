@@ -9,6 +9,8 @@ import { Select } from "@/components/ui/select";
 
 /** A ledger a goal can belong to. */
 export interface GoalLedgerOption {
+  /** The ledger's cash cap, which a goal's target is checked against. */
+  cashCap?: number;
   id: string;
   name: string;
 }

@@ -3,6 +3,7 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
+import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -22,7 +23,11 @@ import {
 } from "@/components/ui/dialog";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
+import {
+  computeGoalProgress,
+  isTargetAboveCashCap,
+  targetChangeOutcome,
+} from "@/lib/goal-progress";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 export interface EditSavingsGoalData {
@@ -33,6 +38,12 @@ export interface EditSavingsGoalData {
 }
 
 export interface EditSavingsGoalDialogProps {
+  /**
+   * The cash cap of the goal's ledger, when `ledgers` is left out: a target
+   * typed above it shows a warning. With `ledgers`, each ledger's own cap is
+   * used instead, so the warning follows the ledger picked.
+   */
+  cashCap?: number;
   goal: FundedSavingsGoal;
   /**
    * A record in the goal's ledger can't be read, so its funding can't be
@@ -56,6 +67,7 @@ function ledgerLock(
 }
 
 export function EditSavingsGoalDialog({
+  cashCap,
   goal,
   isLedgerUnreadable = false,
   ledgers,
@@ -87,6 +99,10 @@ export function EditSavingsGoalDialog({
       ? targetChangeOutcome(goal, typedTarget)
       : undefined;
   const { spentAmount } = computeGoalProgress(goal);
+  const selectedCashCap =
+    ledgers === undefined
+      ? cashCap
+      : ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap;
   const spent = currencyFormatter.format(spentAmount);
 
   const resetForm = () => {
@@ -201,6 +217,12 @@ export function EditSavingsGoalDialog({
           <GoalFormField
             id={targetAmountInputId}
             label={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
+            labelAddon={
+              targetAmountRaw.trim() !== "" &&
+              isTargetAboveCashCap(typedTarget, selectedCashCap) && (
+                <GoalCashCapWarning cashCap={selectedCashCap} />
+              )
+            }
             type="number"
             min="0.01"
             step="0.01"

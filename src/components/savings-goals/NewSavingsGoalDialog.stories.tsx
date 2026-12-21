@@ -64,3 +64,12 @@ export const SeveralPurchases: Story = {
     kind: "multi",
   },
 };
+
+/** A target above the ledger's cash cap shows the warning beside it. */
+export const AboveCashCap: Story = {
+  args: {
+    cashCap: 1000,
+    name: "New car",
+    targetAmount: "1500",
+  },
+};

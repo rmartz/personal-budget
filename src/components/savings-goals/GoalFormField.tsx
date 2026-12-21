@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,8 @@ export interface GoalFormFieldProps extends Omit<
 > {
   id: string;
   label: string;
+  /** Shown beside the label, such as a warning about what was typed. */
+  labelAddon?: ReactNode;
   error: string | undefined;
   onValueChange: (value: string) => void;
 }
@@ -19,6 +21,7 @@ export interface GoalFormFieldProps extends Omit<
 export function GoalFormField({
   id,
   label,
+  labelAddon,
   error,
   onValueChange,
   ...inputProps
@@ -27,7 +30,10 @@ export function GoalFormField({
 
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-1">
+        <Label htmlFor={id}>{label}</Label>
+        {labelAddon}
+      </div>
       <Input
         {...inputProps}
         id={id}

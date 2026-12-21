@@ -203,6 +203,7 @@ export default function LedgerDetailPage() {
         budgets={budgetOptions}
       />
       <NewSavingsGoalDialog
+        cashCap={budgetLedger?.cashCap}
         open={goalDialogOpen}
         onOpenChange={setGoalDialogOpen}
         onSubmit={handleAddGoal}

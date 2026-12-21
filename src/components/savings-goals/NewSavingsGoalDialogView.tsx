@@ -1,5 +1,6 @@
 "use client";
 
+import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { GoalKindField } from "@/components/savings-goals/GoalKindField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
+import { isTargetAboveCashCap } from "@/lib/goal-progress";
 
 export interface NewSavingsGoalDialogViewProps {
+  /** The ledger's cash cap: a target typed above it shows a warning. */
+  cashCap?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
@@ -31,6 +35,7 @@ export interface NewSavingsGoalDialogViewProps {
 }
 
 export function NewSavingsGoalDialogView({
+  cashCap,
   open,
   onOpenChange,
   name,
@@ -89,9 +94,15 @@ export function NewSavingsGoalDialogView({
                 )}
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="new-savings-goal-target-amount">
-                  {NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="new-savings-goal-target-amount">
+                    {NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
+                  </Label>
+                  {targetAmount.trim() !== "" &&
+                    isTargetAboveCashCap(Number(targetAmount), cashCap) && (
+                      <GoalCashCapWarning cashCap={cashCap} />
+                    )}
+                </div>
                 <Input
                   id="new-savings-goal-target-amount"
                   type="number"

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY,
   GOAL_LEDGER_FIELD_COPY,
@@ -169,5 +170,29 @@ export const MoveRefused: Story = {
     await expect(await page.findByRole("alert")).toHaveTextContent(
       EDIT_SAVINGS_GOAL_DIALOG_COPY.unreadableLedgerError,
     );
+  },
+};
+
+/**
+ * A target typed above the cash cap of the ledger picked shows the warning
+ * beside it; picking a ledger with a higher cap drops it.
+ */
+export const AboveCashCap: Story = {
+  args: {
+    ledgers: [
+      { cashCap: 10000, id: "ledger-1", name: "Emergency Fund" },
+      { cashCap: 2000, id: "ledger-2", name: "Travel" },
+    ],
+    showTriggerLabel: true,
+  },
+  play: async ({ canvasElement }) => {
+    const page = await typeTarget(canvasElement, "6000");
+    const warning = GOAL_CASH_CAP_WARNING_COPY.label("$2,000.00");
+    await expect(page.queryByText(warning)).toBeNull();
+    await userEvent.selectOptions(
+      page.getByLabelText(GOAL_LEDGER_FIELD_COPY.label),
+      "ledger-2",
+    );
+    await expect(page.queryByText(warning)).not.toBeNull();
   },
 };
