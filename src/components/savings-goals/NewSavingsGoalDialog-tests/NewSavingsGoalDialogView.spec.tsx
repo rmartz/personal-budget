@@ -171,6 +171,12 @@ describe("NewSavingsGoalDialogView", () => {
       expect(screen.getByText(warning)).toBeDefined();
     });
 
+    it("opens the warning without submitting when it is clicked", () => {
+      const { onSubmit } = renderView({ cashCap: 1000, targetAmount: "1500" });
+      fireEvent.click(screen.getByRole("button", { name: warning }));
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
     it("says nothing of a target at the cash cap", () => {
       renderView({ cashCap: 1000, targetAmount: "1000" });
       expect(screen.queryByText(warning)).toBeNull();

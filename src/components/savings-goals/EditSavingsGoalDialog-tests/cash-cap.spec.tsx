@@ -39,16 +39,18 @@ interface OpenDialogOptions {
 }
 
 function openDialog({ cashCap, ledgers }: OpenDialogOptions) {
+  const onSave = vi.fn().mockResolvedValue(undefined);
   render(
     <EditSavingsGoalDialog
       cashCap={cashCap}
       goal={GOAL}
       ledgers={ledgers}
       showTriggerLabel
-      onSave={vi.fn().mockResolvedValue(undefined)}
+      onSave={onSave}
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: COPY.editGoalButton }));
+  return onSave;
 }
 
 function typeTarget(value: string) {
@@ -68,6 +70,13 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
     openDialog({ cashCap: 1000 });
     typeTarget("1500");
     expect(screen.getByText(WARNING_1000)).toBeDefined();
+  });
+
+  it("opens the warning without saving when it is clicked", () => {
+    const onSave = openDialog({ cashCap: 1000 });
+    typeTarget("1500");
+    fireEvent.click(screen.getByRole("button", { name: WARNING_1000 }));
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it("says nothing of a target at or below the cash cap", () => {
