@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { AccountsView } from "@/components/accounts/AccountsView";
@@ -10,9 +11,14 @@ import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountD
 import type { EditAccountInput } from "@/components/accounts/EditAccountDialog";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
+import {
+  accountBalancesQueryKey,
+  useAccountBalances,
+} from "@/hooks/use-account-balances";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationAccount,
   deleteReconciliationAccount,
@@ -20,9 +26,11 @@ import {
 } from "@/services/reconciliation-accounts";
 
 export default function AccountsPage() {
+  const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
+  const { balances, error: balancesError } = useAccountBalances(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<
     ReconciliationAccount | undefined
@@ -38,11 +46,30 @@ export default function AccountsPage() {
   }
 
   async function handleCreateAccount(input: CreateAccountInput) {
-    await createReconciliationAccount(uid, {
+    await createReconciliationAccount({
       name: input.name,
+      ...(input.startingBalance !== undefined
+        ? {
+            startingBalance: {
+              amount: input.startingBalance,
+              month: currentReconciliationMonth(),
+            },
+          }
+        : {}),
       targetFloat: input.targetFloat,
       tier: input.type,
     });
+    // The balances aren't live. The accounts and month are refreshed too,
+    // in case their live updates have failed.
+    for (const queryKey of [
+      ["reconciliationAccounts", uid],
+      ["reconciliation", uid],
+      accountBalancesQueryKey(uid),
+    ]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+    // Investments loads its figures once, so drop them to load afresh.
+    void queryClient.resetQueries({ queryKey: ["investments-summary"] });
   }
 
   async function handleUpdateAccount(
@@ -70,6 +97,10 @@ export default function AccountsPage() {
     <>
       <AccountsView
         accounts={accountsQuery.reconciliationAccounts}
+        balances={
+          balances ?? (balancesError === undefined ? undefined : "unavailable")
+        }
+        currentMonth={currentReconciliationMonth()}
         hasError={accountsQuery.error !== undefined}
         isLoading={accountsQuery.isLoading}
         onAddAccount={() => {

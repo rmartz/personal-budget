@@ -27,10 +27,11 @@ export interface EditSavingsGoalInput {
  * `data.ledgerId` differs from its own. A moved goal goes last in the new
  * ledger's priorities and takes its unspent funding with it, as a transfer
  * out of the old ledger and in to the new one on the day of the move, all in
- * one write (`moveGoalWithFunding`); the old ledger keeps its history, and
- * the goals left behind close up. A goal with purchases can't move: their
- * expenses stay in its ledger. Nor can one whose ledger has a record the app
- * can't read (`UnreadableLedgerError`), since its funding would be wrong.
+ * one write (`moveGoalWithFunding`), which also settles the deposits
+ * earmarked for it; the old ledger keeps its history, and the goals left
+ * behind close up. A goal with purchases can't move: their expenses stay in
+ * its ledger. Nor can one whose ledger has a record the app can't read
+ * (`UnreadableLedgerError`), since its funding would be wrong.
  */
 export async function editSavingsGoal(
   uid: string,
@@ -81,6 +82,9 @@ export async function editSavingsGoal(
   }
   if (failure === "has-purchases") {
     throw new Error(`Savings goal ${goal.id} has purchases and can't move`);
+  }
+  if (failure === "is-budget") {
+    throw new Error(`Savings goal ${goal.id} is a budget and can't move`);
   }
   if (failure === "unreadable-ledger") {
     throw new UnreadableLedgerError(goal.ledgerId);

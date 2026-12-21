@@ -39,7 +39,8 @@ export interface GoalProgress {
   leftToSpend: number;
   /**
    * What the goal's ledger purchases cost beyond its funding, still to be
-   * repaid from later deposits at its own priority; 0 once repaid.
+   * repaid from later deposits at its own priority, or first by one earmarked
+   * for it; 0 once repaid.
    */
   owedAmount: number;
   /** How far purchases have gone past the target; 0 until they do. */

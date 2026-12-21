@@ -122,7 +122,29 @@ export const WithLedgerChoice: Story = {
   },
 };
 
-/** A move refused because the goal's ledger has a record that can't be read. */
+/** The goal's ledger has a record that can't be read, so it can't move. */
+export const LedgerUnreadable: Story = {
+  args: {
+    ...WithLedgerChoice.args,
+    isLedgerUnreadable: true,
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      page.getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+      }),
+    );
+    await expect(
+      await page.findByLabelText(GOAL_LEDGER_FIELD_COPY.label),
+    ).toBeDisabled();
+  },
+};
+
+/**
+ * A move the server refused because the goal's ledger has a record that can't
+ * be read, which the page didn't know of when the dialog opened.
+ */
 export const MoveRefused: Story = {
   args: {
     ...WithLedgerChoice.args,

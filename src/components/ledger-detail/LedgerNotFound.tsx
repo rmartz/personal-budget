@@ -1,13 +1,23 @@
 import Link from "next/link";
 
-import { LEDGER_NOT_FOUND_COPY } from "@/components/ledger-detail/copy";
+import { PageContainer } from "@/components/app-shell/PageContainer";
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import {
+  LEDGER_DETAIL_COPY,
+  LEDGER_NOT_FOUND_COPY,
+} from "@/components/ledger-detail/copy";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 /** Shown in place of the ledger page when no ledger has the page's ID. */
 export function LedgerNotFound() {
   return (
-    <div className="px-4 py-8">
+    <PageContainer className="flex flex-col gap-6">
+      <PageBreadcrumb
+        ancestors={[
+          { href: "/ledgers", label: LEDGER_DETAIL_COPY.breadcrumbParent },
+        ]}
+      />
       <Card className="mx-auto flex w-full max-w-md flex-col items-center gap-4 p-8 text-center">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
@@ -21,6 +31,6 @@ export function LedgerNotFound() {
           {LEDGER_NOT_FOUND_COPY.backLink}
         </Link>
       </Card>
-    </div>
+    </PageContainer>
   );
 }

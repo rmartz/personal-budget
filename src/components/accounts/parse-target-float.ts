@@ -1,6 +1,4 @@
-import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 
 const AMOUNT = /^(\d+\.?\d*|\.\d+)$/;
 
@@ -10,20 +8,12 @@ export interface ParsedTargetFloat {
 }
 
 /**
- * Reads a typed target float. Short-term and Reserve accounts need one, which
- * can be 0. It is optional for Long-term, and other types have none.
+ * Reads a typed reserve (stored as `targetFloat`). It is optional: a blank
+ * one has no value, and counts as 0 wherever it is used.
  */
-export function parseTargetFloat(
-  text: string,
-  tier: ReconciliationAccountTier,
-): ParsedTargetFloat {
-  if (!CASH_TIERS.has(tier)) return {};
+export function parseTargetFloat(text: string): ParsedTargetFloat {
   const trimmed = text.trim();
-  if (trimmed === "") {
-    return tier === ReconciliationAccountTier.LongTerm
-      ? {}
-      : { error: TARGET_FLOAT_FIELD_COPY.requiredError };
-  }
+  if (trimmed === "") return {};
   return AMOUNT.test(trimmed)
     ? { value: Number(trimmed) }
     : { error: TARGET_FLOAT_FIELD_COPY.invalidError };

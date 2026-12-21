@@ -4,13 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
+vi.mock("@/server/data/close-months", () => ({ closeEndedMonths: vi.fn() }));
+vi.mock("@/server/data/reconciliation-accounts", () => ({
+  createReconciliationAccount: vi.fn(),
+}));
 vi.mock("@/server/data/reconciliation-lists", () => ({
   listReconciliationAccounts: vi.fn(),
 }));
 
-import { GET } from "@/app/api/reconciliation-accounts/route";
+import { GET, POST } from "@/app/api/reconciliation-accounts/route";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
+import { closeEndedMonths } from "@/server/data/close-months";
+import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
 import { listReconciliationAccounts } from "@/server/data/reconciliation-lists";
 
 const ACCOUNTS = [
@@ -52,5 +58,110 @@ describe("GET /api/reconciliation-accounts", () => {
   it("returns the accounts", async () => {
     const response = await GET(makeRequest(), undefined);
     expect(await response.json()).toEqual({ accounts: ACCOUNTS });
+  });
+});
+
+describe("POST /api/reconciliation-accounts", () => {
+  const { LongTerm, ShortTerm } = ReconciliationAccountTier;
+  const account = { name: "Checking", targetFloat: 1500, tier: ShortTerm };
+  // November ends at UTC−12 at 12:00 UTC on 1 December.
+  const beforeNovemberEnds = new Date("2026-12-01T11:59:00.000Z");
+  const afterNovemberEnds = new Date("2026-12-01T12:00:00.000Z");
+  const startingBalance = { amount: -20.5, month: "2026-11" };
+
+  function post(body: unknown) {
+    return POST(
+      new NextRequest("http://localhost/api/reconciliation-accounts", {
+        body: typeof body === "string" ? body : JSON.stringify(body),
+        method: "POST",
+      }),
+      undefined,
+    );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: beforeNovemberEnds });
+    vi.mocked(createReconciliationAccount).mockResolvedValue({
+      id: "acct-new",
+      ...account,
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("returns 401 without an identity", async () => {
+    vi.mocked(resolveIdentity).mockResolvedValue(undefined);
+    expect((await post(account)).status).toBe(401);
+  });
+
+  it.each([
+    ["malformed JSON", "{"],
+    ["a blank name", { ...account, name: " " }],
+    ["a negative target float", { ...account, targetFloat: -1 }],
+    [
+      "an investment account",
+      { ...account, tier: ReconciliationAccountTier.Investment },
+    ],
+    [
+      "a month that isn't YYYY-MM",
+      { ...account, startingBalance: { amount: 5, month: "2026-13" } },
+    ],
+    [
+      "a starting balance without a month",
+      { ...account, startingBalance: { amount: 5 } },
+    ],
+  ])("rejects %s", async (_name, body) => {
+    expect((await post(body)).status).toBe(400);
+  });
+
+  it("adds the account with its starting balance", async () => {
+    await post({ ...account, startingBalance });
+    expect(createReconciliationAccount).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      account,
+      startingBalance,
+      beforeNovemberEnds,
+    );
+  });
+
+  it("adds an everyday account without a reserve", async () => {
+    const everyday = { name: "Checking", tier: ShortTerm };
+    expect((await post(everyday)).status).toBe(201);
+  });
+
+  it("adds a long-term account without a float or balance", async () => {
+    const longTerm = { name: "Money Market", tier: LongTerm };
+    await post(longTerm);
+    expect(createReconciliationAccount).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      longTerm,
+      undefined,
+      beforeNovemberEnds,
+    );
+  });
+
+  it("closes the ended months before adding the account", async () => {
+    await post(account);
+    const [closed] = vi.mocked(closeEndedMonths).mock.invocationCallOrder;
+    const [created] = vi.mocked(createReconciliationAccount).mock
+      .invocationCallOrder;
+    expect(closed).toBeLessThan(created ?? 0);
+  });
+
+  it("returns 201 with the new account", async () => {
+    const response = await post(account);
+    expect([response.status, await response.json()]).toEqual([
+      201,
+      { account: { id: "acct-new", ...account } },
+    ]);
+  });
+
+  it("refuses a balance for a month that has ended, adding nothing", async () => {
+    vi.setSystemTime(afterNovemberEnds);
+    const response = await post({ ...account, startingBalance });
+    expect(response.status).toBe(409);
+    expect(createReconciliationAccount).not.toHaveBeenCalled();
   });
 });

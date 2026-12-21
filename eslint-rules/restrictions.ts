@@ -37,9 +37,29 @@ export const noRestrictedSyntax = [
       'No hazard icon inside `InfoTooltip`. Use `variant="warning"`, which shows the warning triangle in place of the info icon.',
   },
   {
+    // The page column is set once, in PageContainer, so pages can't drift
+    // apart (#955).
+    selector:
+      "JSXAttribute[name.name='className'] :matches(Literal[value=/\\bmax-w-5xl\\b/], TemplateElement[value.raw=/\\bmax-w-5xl\\b/])",
+    message:
+      "Wrap the page in `PageContainer` (src/components/app-shell/PageContainer/) instead of setting the page width here.",
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
+  },
+];
+
+// Stored-schema superset: Realtime Database never stores null, it removes the
+// key. A field that only tolerates null therefore rejects the record its own
+// writer saved, and the collection read drops that record.
+export const storedSchemaNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "CallExpression[callee.property.name=/^(null|nullable)$/]",
+    message:
+      "Realtime Database removes a key written as null, so a stored field can't require one. Use `.nullish()` or `.optional()`.",
   },
 ];
 

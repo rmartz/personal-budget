@@ -93,6 +93,24 @@ describe("useSavingsGoals", () => {
       });
     });
 
+    it("says when a goal couldn't be read", async () => {
+      mockOnValue.mockImplementation(
+        (_ref: unknown, callback: (snap: unknown) => void) => {
+          callback({
+            exists: () => true,
+            val: () => ({ "goal-1": makeFirebaseGoal(), "goal-2": 42 }),
+          });
+          return mockUnsubscribe;
+        },
+      );
+
+      const { result } = renderHook(() => useSavingsGoals("uid-1", "ledger-1"));
+
+      await waitFor(() => {
+        expect(result.current.hasUnreadable).toBe(true);
+      });
+    });
+
     it("unsubscribes on unmount", () => {
       mockOnValue.mockReturnValue(mockUnsubscribe);
 

@@ -20,13 +20,17 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
       `You've already spent ${spent} on this goal, which is more than this target.`,
   },
   unreadableLedgerError:
-    "Nothing was saved. This goal can't move while some records in its current ledger can't be read, because its funding would be wrong.",
+    "Nothing was saved. This goal can't move while some records in its current ledger can't be read.",
 } as const;
 
 export const GOAL_LEDGER_FIELD_COPY = {
   label: "Ledger",
-  lockedHint:
-    "This goal has purchases, so it stays in this ledger with their expenses.",
+  lockedHint: {
+    purchases:
+      "This goal has purchases, so it stays in this ledger with their expenses.",
+    "unreadable-ledger":
+      "This goal can't move while some records in this ledger can't be read.",
+  },
   moveWarning:
     "The goal's funding moves with it, out of this ledger. It goes last in the new ledger's priorities.",
 } as const;

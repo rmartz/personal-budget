@@ -82,6 +82,31 @@ describe("MonthlyAggregationSummaryView — row data", () => {
   });
 });
 
+describe("MonthlyAggregationSummaryView — net buy/sell colour", () => {
+  it("leaves a net sell in the default colour", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(screen.getByText("-$360.00").className).not.toMatch(
+      /text-(green|red|destructive)/,
+    );
+  });
+
+  it("shows a net buy in green", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(screen.getByText("$800.00").className).toContain("text-green-600");
+  });
+});
+
+// happy-dom has no layout, so this pins the Tailwind class. The
+// InvestmentsView Layout story measures the real layout.
+describe("MonthlyAggregationSummaryView — table scrolling", () => {
+  it("scrolls the table inside its own box", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(screen.getByRole("table").parentElement?.className).toContain(
+      "overflow-x-auto",
+    );
+  });
+});
+
 describe("MonthlyAggregationSummaryView — empty state", () => {
   it("renders the empty state message when rows is empty", () => {
     render(<MonthlyAggregationSummaryView rows={[]} />);

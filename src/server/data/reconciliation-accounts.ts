@@ -1,0 +1,55 @@
+import { formatIsoTimestamp } from "@/lib/dates";
+import { getAdminDatabase } from "@/lib/firebase/admin";
+import {
+  type ReconciliationAccount,
+  reconciliationAccountToFirebase,
+} from "@/lib/firebase/schema/reconciliation-accounts";
+import { patchPaths } from "@/lib/reconciliation/reconciliation-patch";
+
+/** An account's balance for a month that hasn't ended. */
+export interface StartingBalance {
+  amount: number;
+  /** A validated `YYYY-MM`. */
+  month: string;
+}
+
+/**
+ * Creates a cash account over the Firebase Admin SDK, scoped to a `uid` derived
+ * from a verified identity. A starting balance is stored as the account's
+ * entered balance in that month's reconciliation, in the same write, so there
+ * is never an account without the balance it was created with. `now` stamps the
+ * month's `updatedAt`.
+ */
+export async function createReconciliationAccount(
+  uid: string,
+  account: Omit<ReconciliationAccount, "id">,
+  startingBalance: StartingBalance | undefined,
+  now: Date,
+): Promise<ReconciliationAccount> {
+  const userRef = getAdminDatabase().ref(`users/${uid}`);
+  const id = userRef.child("reconciliationAccounts").push().key;
+  if (!id) {
+    throw new Error("Failed to generate reconciliation account key");
+  }
+  await userRef.update({
+    [`reconciliationAccounts/${id}`]: reconciliationAccountToFirebase(account),
+    ...(startingBalance !== undefined
+      ? monthPaths(id, startingBalance, now)
+      : {}),
+  });
+  return { id, ...account };
+}
+
+// Single fields, so the month's other inputs are left as they are.
+function monthPaths(
+  accountId: string,
+  { amount, month }: StartingBalance,
+  now: Date,
+): Record<string, unknown> {
+  const inputs = patchPaths({ accountBalances: { [accountId]: amount } });
+  return Object.fromEntries(
+    Object.entries({ ...inputs, updatedAt: formatIsoTimestamp(now) }).map(
+      ([path, value]) => [`reconciliations/${month}/${path}`, value],
+    ),
+  );
+}

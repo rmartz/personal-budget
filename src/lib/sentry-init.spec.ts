@@ -3,6 +3,7 @@ import { join } from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@sentry/nextjs", () => ({
+  captureRequestError: vi.fn(),
   init: vi.fn(),
 }));
 
@@ -133,6 +134,19 @@ describe("Sentry errors from staging are distinguishable from production errors 
 
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({ environment: "production" }),
+    );
+  });
+
+  it("initSentry reports 'development' from a dev server whatever NEXT_PUBLIC_APP_ENV says", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "preview");
+    const { initSentry } = await import("@/lib/sentry-init");
+    const { init } = await import("@sentry/nextjs");
+
+    initSentry("https://abc@o1.ingest.sentry.io/1");
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ environment: "development" }),
     );
   });
 

@@ -35,6 +35,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     ledgerGoals,
     fundedLedgerId,
     transactions,
+    isLedgerUnreadable,
     isLoading: goalLoading,
     error: goalError,
   } = useFundedSavingsGoal(uid, goalId);
@@ -134,6 +135,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <GoalPurchaseView
         goal={goal}
+        isLedgerUnreadable={isLedgerUnreadable}
         ledgerCashBalance={ledgerCashBalance}
         ledgerCashCap={budgetLedger.cashCap}
         ledgerName={ledgerName}

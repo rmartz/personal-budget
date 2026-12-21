@@ -9,7 +9,8 @@ export enum AnnuityMonthlyMode {
 
 const FirebaseAnnuitySchema = z.object({
   annualRatePercent: z.number().optional(),
-  durationMonths: z.number().nullable(),
+  // Absent when there is no end date: the database drops the `null` written.
+  durationMonths: z.number().nullish(),
   monthlyAmount: z.number(),
   monthlyMode: z.enum(AnnuityMonthlyMode).optional(),
   name: z.string(),
@@ -34,12 +35,16 @@ export function annuityToFirebase(
   annuity: Omit<Annuity, "id">,
 ): FirebaseAnnuity {
   return {
-    annualRatePercent: annuity.annualRatePercent,
+    ...(annuity.annualRatePercent !== undefined
+      ? { annualRatePercent: annuity.annualRatePercent }
+      : {}),
     durationMonths: annuity.durationMonths ?? null,
     monthlyAmount: annuity.monthlyAmount,
     monthlyMode: annuity.monthlyMode,
     name: annuity.name,
-    presentValue: annuity.presentValue,
+    ...(annuity.presentValue !== undefined
+      ? { presentValue: annuity.presentValue }
+      : {}),
     startDate: formatIsoTimestamp(annuity.startDate),
   };
 }
