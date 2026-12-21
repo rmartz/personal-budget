@@ -111,7 +111,10 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
   it("says nothing when the ledger has no cash cap", () => {
     openDialog({});
     typeTarget("1500");
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(
+      document.getElementById(`edit-goal-target-${GOAL.id}-cash-cap`)
+        ?.textContent,
+    ).toBe("");
   });
 
   it("warns once a ledger with a lower cash cap is picked", () => {

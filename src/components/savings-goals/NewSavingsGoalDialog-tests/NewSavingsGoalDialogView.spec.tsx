@@ -187,7 +187,10 @@ describe("NewSavingsGoalDialogView", () => {
 
     it("says nothing when the ledger has no cash cap", () => {
       renderView({ targetAmount: "1500" });
-      expect(screen.getByRole("status").textContent).toBe("");
+      expect(
+        document.getElementById("new-savings-goal-target-amount-cash-cap")
+          ?.textContent,
+      ).toBe("");
     });
   });
 });
