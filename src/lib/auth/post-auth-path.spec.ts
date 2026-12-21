@@ -5,7 +5,7 @@ import { AUTHENTICATED_HOME_PATH } from "@/lib/auth-constants";
 
 describe("postAuthPath", () => {
   it("honours a same-origin relative path", () => {
-    expect(postAuthPath("/goals?tab=active")).toBe("/goals?tab=active");
+    expect(postAuthPath("/goals?status=closed")).toBe("/goals?status=closed");
   });
 
   it("falls back to the dashboard when next is absent", () => {

@@ -62,7 +62,7 @@ function AnnuityCardGrid({
 
 /**
  * Active annuities, with finished ones kept on a tab of their own, as the
- * Goals page keeps completed goals.
+ * Goals page keeps closed goals.
  */
 export function AnnuityCardTabs({
   activeAnnuities,
