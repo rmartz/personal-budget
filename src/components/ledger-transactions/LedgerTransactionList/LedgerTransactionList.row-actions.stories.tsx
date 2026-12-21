@@ -3,7 +3,7 @@ import { expect, waitFor } from "storybook/test";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
-import { Populated } from "@/components/ledger-transactions/LedgerTransactionList.stories";
+import { Populated } from "@/components/ledger-transactions/LedgerTransactionList/LedgerTransactionList.stories";
 
 /**
  * With a pointer that can hover, as in the Storybook test browser, each row's

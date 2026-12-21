@@ -56,6 +56,11 @@ describe("GoalPickerField", () => {
     ]);
   });
 
+  it("names the empty choice as the caller asks", () => {
+    renderField({ kinds: ["goal"], noneLabel: "Every one of them" });
+    expect(shownOptions()[0]).toBe("Every one of them");
+  });
+
   it("offers goals and budgets together when asked for both", () => {
     renderField({ kinds: ["budget", "goal"] });
     expect(shownOptions()).toHaveLength(4);

@@ -100,6 +100,18 @@ export function buildProfiles() {
             description: "Concert tickets",
             goalId: "concert-tickets",
           },
+          // A deposit earmarked for Vacation (#981): the goal takes all of it
+          // first, before any share by priority. Dated this month, so the
+          // closed months' stored ledger cash still holds.
+          "tx-4": {
+            type: "deposit",
+            date: thisMonth,
+            amount: 200,
+            description: "Birthday money for the trip",
+            createdAt: `${thisMonth}T12:00:00.000Z`,
+            order: "V",
+            goalId: "vacation",
+          },
         },
         "long-term": {
           "tx-1": {
@@ -150,7 +162,8 @@ export function buildProfiles() {
       reconciliations: buildReconciliations(now),
       // Funding is derived from the ledger's transactions: the $1,500 deposit
       // splits by priority, and Concert tickets, full at $150, passes the rest
-      // on, so the buffer has $900 and Vacation $450.
+      // on, so the buffer has $900 and Vacation $450. This month's $200
+      // earmarked deposit then goes to Vacation alone, for $650.
       budgetLedgerSavingsGoals: {
         // A budget (#759): January's deposit collects its $60 for the month,
         // and the $40 of gas leaves $20 until next month's deposits collect

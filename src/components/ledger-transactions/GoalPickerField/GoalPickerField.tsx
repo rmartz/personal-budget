@@ -36,6 +36,8 @@ export interface GoalPickerFieldProps {
    * an earmarked deposit counts whatever its date, so it leaves this off.
    */
   checksStartDay?: boolean;
+  /** The empty choice's text: "None" unless the caller names it. */
+  noneLabel?: string;
 }
 
 /** A budget's or goal's picker option: its kind follows `refills`. */
@@ -101,6 +103,7 @@ export function GoalPickerField({
   onChange,
   date,
   checksStartDay = false,
+  noneLabel = GOAL_PICKER_FIELD_COPY.none,
 }: GoalPickerFieldProps) {
   const selectId = useId();
   const errorId = `${selectId}-error`;
@@ -128,7 +131,7 @@ export function GoalPickerField({
           onChange(e.target.value);
         }}
       >
-        <option value="">{GOAL_PICKER_FIELD_COPY.none}</option>
+        <option value="">{noneLabel}</option>
         {shown.map((option) => (
           <option key={option.id} value={option.id}>
             {option.name}

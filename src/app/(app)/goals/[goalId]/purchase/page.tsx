@@ -12,6 +12,7 @@ import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
+import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import {
   editSavingsGoal,
@@ -143,7 +144,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         monthlyAllocation={monthlyAllocation}
         purchaseEntries={Object.fromEntries(
           transactions
-            .filter((tx) => tx.goalId === goal.id)
+            .filter((tx) => isPurchaseOf(tx, goal.id))
             .map((tx) => [
               tx.id,
               {

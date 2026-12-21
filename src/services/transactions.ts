@@ -23,6 +23,7 @@ import {
   assertCanSpendFromBudget,
   getStoredBudget,
 } from "@/services/budget-spending";
+import { assertCanEarmark, checkEarmarkEdit } from "@/services/earmarks";
 
 function db() {
   return getDatabase(getClientApp());
@@ -98,6 +99,24 @@ export async function createExpense(
   });
 }
 
+/**
+ * Saves a deposit, perhaps earmarked for one goal in `goalId` (#981).
+ * Refused when the goal can't take a new earmark (`assertCanEarmark`).
+ */
+export async function createDeposit(
+  uid: string,
+  ledgerId: string,
+  data: Omit<NewBudgetLedgerTransaction, "type">,
+): Promise<BudgetLedgerTransaction> {
+  if (data.goalId !== undefined) {
+    await assertCanEarmark(uid, ledgerId, data.goalId);
+  }
+  return createTransaction(uid, ledgerId, {
+    ...data,
+    type: BudgetLedgerTransactionType.Deposit,
+  });
+}
+
 /** The fields an edit saves. */
 export type TransactionEdit = Pick<
   BudgetLedgerTransaction,
@@ -109,6 +128,12 @@ export type TransactionEdit = Pick<
    * is no goal's purchase and no transfer.
    */
   budgetId?: string | null;
+  /**
+   * The goal a deposit is earmarked for (#981): an id to earmark it, `null`
+   * for all goals, absent to leave it as it is. Only for a deposit that is
+   * no half of a goal transfer; never with `budgetId`.
+   */
+  earmarkGoalId?: string | null;
 };
 
 /**
@@ -130,7 +155,13 @@ export async function updateTransaction(
   if (!current) {
     throw new Error(`Transaction ${id} not found`);
   }
+  if (data.budgetId !== undefined && data.earmarkGoalId !== undefined) {
+    throw new Error("An edit can't name both a budget and an earmark");
+  }
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
+  if (data.earmarkGoalId !== undefined) {
+    await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId);
+  }
   await update(transactionRef(uid, ledgerId, id), {
     date,
     amount: data.amount,
@@ -143,6 +174,7 @@ export async function updateTransaction(
       ? { notes: data.notes.trim() === "" ? null : data.notes.trim() }
       : {}),
     ...(data.budgetId !== undefined ? { goalId: data.budgetId } : {}),
+    ...(data.earmarkGoalId !== undefined ? { goalId: data.earmarkGoalId } : {}),
   });
 }
 
