@@ -27,10 +27,17 @@ export interface BudgetFigures {
    */
   spentAheadAmount: number;
   /**
-   * What it holds, available and collected, as a whole percentage of its
-   * cap, 0 to 100.
+   * How much of next month's amount it has collected, as a whole percentage,
+   * 0 to 100 (#1037 UAT): what it collected against its monthly amount, or,
+   * with none, what it holds against its cap. 100 once it holds its cap,
+   * since it can't collect more then.
    */
-  heldPercent: number;
+  fundedPercent: number;
+}
+
+function wholePercent(cents: number, ofCents: number): number {
+  if (ofCents <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.floor((cents * 100) / ofCents)));
 }
 
 /**
@@ -61,7 +68,10 @@ export function budgetSpentAmounts(
  * replayed funding and what it has spent.
  */
 export function computeBudgetFigures(
-  budget: Pick<FundedBudget, "collected" | "fundedAmount" | "targetAmount">,
+  budget: Pick<
+    FundedBudget,
+    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+  >,
   spentAmount: number,
   month: string,
 ): BudgetFigures {
@@ -82,10 +92,13 @@ export function computeBudgetFigures(
     availableAmount: availableCents / 100,
     collectingAmount: collectingCents / 100,
     spentAheadAmount: Math.max(0, -availableCents) / 100,
-    heldPercent:
-      capCents <= 0
-        ? 0
-        : Math.max(0, Math.min(100, Math.floor((heldCents * 100) / capCents))),
+    fundedPercent:
+      budget.monthlyAmount === undefined || heldCents >= capCents
+        ? wholePercent(heldCents, capCents)
+        : wholePercent(
+            collectingCents,
+            dollarsToWholeCents(budget.monthlyAmount),
+          ),
   };
 }
 

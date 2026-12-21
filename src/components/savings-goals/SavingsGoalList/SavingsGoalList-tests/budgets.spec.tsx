@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem";
+import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type {
   FundedBudget,
@@ -64,9 +65,9 @@ describe("SavingsGoalListView with budgets", () => {
       .slice(1)
       .map((row) => row.cells[1]?.textContent);
     expect(names).toEqual([
-      "Trip",
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Trip`,
       `${BUDGET_LIST_ITEM_COPY.screenReaderPrefix}Eating Out`,
-      "Roof",
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Roof`,
     ]);
   });
 

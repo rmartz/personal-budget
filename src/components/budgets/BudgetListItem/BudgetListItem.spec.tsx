@@ -93,6 +93,14 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
+  it("fills its bar once it has collected next month's amount", () => {
+    // $180 held, well under its $300 cap, but all $60 collected.
+    renderRow(makeBudget(), 320);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      BUDGET_LIST_ITEM_COPY.monthlyValueText(100, "$60.00"),
+    );
+  });
+
   it("names itself a budget to screen readers", () => {
     renderRow(makeBudget(), 0);
     expect(

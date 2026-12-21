@@ -101,8 +101,15 @@ export function BudgetListItemView({
       <td className={CELL}>
         <div className="flex flex-col items-start gap-1" data-budget-left>
           <Bar
-            value={figures.heldPercent}
-            aria-valuetext={COPY.heldValueText(figures.heldPercent, cap)}
+            value={figures.fundedPercent}
+            aria-valuetext={
+              budget.monthlyAmount === undefined
+                ? COPY.capValueText(figures.fundedPercent, cap)
+                : COPY.monthlyValueText(
+                    figures.fundedPercent,
+                    currencyFormatter.format(budget.monthlyAmount),
+                  )
+            }
             className="min-w-12 max-w-24"
           />
           <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">

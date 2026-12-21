@@ -89,8 +89,33 @@ describe("computeBudgetFigures", () => {
     });
   });
 
-  it("counts both parts towards its cap", () => {
-    expect(computeBudgetFigures(budget, 70, "2026-03").heldPercent).toBe(45);
+  describe("fundedPercent", () => {
+    it("measures this month's collection against its monthly amount", () => {
+      const monthly = { ...budget, monthlyAmount: 80 };
+      expect(computeBudgetFigures(monthly, 70, "2026-03").fundedPercent).toBe(
+        75,
+      );
+    });
+
+    it("is full once it has collected its monthly amount", () => {
+      // $60 collected for next month, of $60 a month, though $40 below its cap.
+      const monthly = { ...budget, monthlyAmount: 60 };
+      expect(computeBudgetFigures(monthly, 0, "2026-03").fundedPercent).toBe(
+        100,
+      );
+    });
+
+    it("is full once it holds its cap, whatever it collected", () => {
+      // Nothing collected in April: it already held its $200 cap.
+      const full = { ...budget, fundedAmount: 200, monthlyAmount: 60 };
+      expect(computeBudgetFigures(full, 0, "2026-04").fundedPercent).toBe(100);
+    });
+
+    it("measures what it holds against its cap with no monthly amount", () => {
+      expect(computeBudgetFigures(budget, 70, "2026-03").fundedPercent).toBe(
+        45,
+      );
+    });
   });
 });
 
