@@ -1,0 +1,132 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  BUDGET_LIST_ITEM_COPY,
+  BudgetListItemView,
+} from "@/components/budgets/BudgetListItem";
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+
+afterEach(cleanup);
+
+function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
+  return {
+    id: "eating-out",
+    ledgerId: "ledger-1",
+    name: "Eating Out",
+    targetAmount: 300,
+    monthlyAmount: 60,
+    priority: 2,
+    kind: "multi",
+    refills: true,
+    createdAt: "2026-01-01",
+    closedPeriods: [],
+    purchases: [],
+    // $500 collected in all, $60 of it in March; the row shows March.
+    collected: [{ amount: 60, month: "2026-03" }],
+    fundedAmount: 500,
+    owedAmount: 0,
+    ...overrides,
+  };
+}
+
+function renderRow(
+  budget: FundedBudget,
+  spentAmount: number,
+  cashCap?: number,
+) {
+  render(
+    <table>
+      <tbody>
+        <BudgetListItemView
+          budget={budget}
+          cashCap={cashCap}
+          spentAmount={spentAmount}
+          month="2026-03"
+          prevId={undefined}
+          nextId={undefined}
+          deleteDialogOpen={false}
+          editDialogOpen={false}
+          onDeleteDialogOpenChange={vi.fn()}
+          onEditDialogOpenChange={vi.fn()}
+          onDeleteConfirm={vi.fn()}
+          onEdit={vi.fn()}
+          onReorder={vi.fn()}
+        />
+      </tbody>
+    </table>,
+  );
+}
+
+describe("BudgetListItemView", () => {
+  it("shows what it can spend now", () => {
+    renderRow(makeBudget(), 320);
+    expect(screen.getByText("$120.00")).toBeDefined();
+  });
+
+  it("shows what it is collecting for next month", () => {
+    renderRow(makeBudget(), 320);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$60.00")),
+    ).toBeDefined();
+  });
+
+  it("shows its monthly amount", () => {
+    renderRow(makeBudget(), 320);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.monthlyLabel("$60.00")),
+    ).toBeDefined();
+  });
+
+  it("shows its cap", () => {
+    renderRow(makeBudget(), 320);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.capLabel("$300.00")),
+    ).toBeDefined();
+  });
+
+  it("shows next month net of its spending ahead", () => {
+    // $20 held of the $60 collected: $40 spent ahead, so next month has $20.
+    renderRow(makeBudget(), 480);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$20.00")),
+    ).toBeDefined();
+  });
+
+  it("explains a reduced next month, without a warning", () => {
+    renderRow(makeBudget(), 480);
+    expect(
+      screen.getByText(
+        BUDGET_LIST_ITEM_COPY.spentAheadHint("$60.00", "$40.00"),
+      ),
+    ).toBeDefined();
+  });
+
+  it("takes its spending ahead out of next month's bar, in grey", () => {
+    renderRow(makeBudget(), 470);
+    expect(screen.getByTestId("bar-owed").style.width).toBe("50%");
+  });
+
+  it("fills its bar once it has collected next month's amount", () => {
+    // $180 held, well under its $300 cap, but all $60 collected.
+    renderRow(makeBudget(), 320);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      BUDGET_LIST_ITEM_COPY.monthlyValueText(100, "$60.00"),
+    );
+  });
+
+  it("names itself a budget to screen readers", () => {
+    renderRow(makeBudget(), 0);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.screenReaderPrefix.trim()),
+    ).toBeDefined();
+  });
+
+  it("shows the cash cap notice when its cap is above the cash cap", () => {
+    renderRow(makeBudget({ targetAmount: 600 }), 0, 500);
+    expect(
+      screen.getByText(GOAL_CASH_CAP_WARNING_COPY.label("$500.00")),
+    ).toBeDefined();
+  });
+});

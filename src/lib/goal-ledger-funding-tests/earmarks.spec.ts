@@ -172,8 +172,9 @@ describe("computeLedgerGoalFunding — earmarks and closed goals", () => {
         makeEarmark("italy", "2026-02-01", 300),
       ],
     );
-    // Deleting it settles the 100 from unassigned money, not from the earmark.
-    expect(funded["roof"]).toBe(300);
+    // The earmark joins the day's net, which holds the $100 it owes; deleting
+    // it then settles that from unassigned money.
+    expect(funded["roof"]).toBe(200);
   });
 
   it("shares an earmark dated while a reopened goal was closed", () => {

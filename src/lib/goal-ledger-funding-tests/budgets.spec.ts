@@ -13,6 +13,9 @@ const groceries = makeGoal({
   priority: 1,
   targetAmount: 300,
   refills: true,
+  // Above its cap, so these specs see the cap alone; allowance.spec.ts
+  // covers the monthly amount.
+  monthlyAmount: 1000,
 });
 const roof = makeGoal({ id: "roof", priority: 2, targetAmount: 10_000 });
 
@@ -57,19 +60,28 @@ describe("computeLedgerGoalFunding — budgets", () => {
     expect(owed).toEqual({ groceries: 100 });
   });
 
-  it("repays what it owes before refilling to its target", () => {
+  it("owes all of an overspend, leaving unassigned money alone (#759 UAT)", () => {
+    // Car Wash: a $50 budget with nothing funded yet, while the ledger holds
+    // $20 that no goal does. Spending $25 from it owes the whole $25.
+    const carWash = makeGoal({
+      id: "car-wash",
+      priority: 1,
+      targetAmount: 50,
+      refills: true,
+      monthlyAmount: 1000,
+      createdAt: "2026-01-10",
+    });
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [groceries],
+      [carWash],
       [
-        makeDeposit("2026-01-05", 300),
-        makeGoalPurchase("groceries", "2026-01-10", 400),
-        makeDeposit("2026-01-15", 500),
+        makeDeposit("2026-01-05", 20),
+        makeGoalPurchase("car-wash", "2026-01-10", 25),
       ],
     );
     expect({ funded, owed, unassigned }).toEqual({
-      funded: { groceries: 700 },
-      owed: {},
-      unassigned: 100,
+      funded: { "car-wash": 0 },
+      owed: { "car-wash": 25 },
+      unassigned: 20,
     });
   });
 

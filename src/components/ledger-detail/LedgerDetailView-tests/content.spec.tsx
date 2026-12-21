@@ -115,7 +115,7 @@ describe("LedgerDetailView — content", () => {
       expect(screen.getByText(LEDGER_GOALS_SUMMARY_COPY.title)).toBeDefined();
     });
 
-    it("renders the Add Goal button", () => {
+    it("renders the Add goal button", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       expect(
         screen.getByRole("button", {

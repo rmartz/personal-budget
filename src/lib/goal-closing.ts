@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
+  isBudget,
   isGoalOpen,
   type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
@@ -83,13 +84,14 @@ export function reopenGoalAmong(
 /**
  * Whether a goal may become `kind`. Any goal may become multi-purchase, even
  * once closed; a goal may become single-purchase only while it has no
- * purchases, since its one purchase is what closes it.
+ * purchases, since its one purchase is what closes it. A budget stays
+ * multi-purchase: as single-purchase its first spending would close it.
  */
 export function canSwitchGoalKind(
-  goal: Pick<BudgetLedgerSavingsGoal, "purchases">,
+  goal: Pick<BudgetLedgerSavingsGoal, "purchases" | "refills">,
   kind: SavingsGoalKind,
 ): boolean {
-  return kind === "multi" || goal.purchases.length === 0;
+  return kind === "multi" || (!isBudget(goal) && goal.purchases.length === 0);
 }
 
 /**

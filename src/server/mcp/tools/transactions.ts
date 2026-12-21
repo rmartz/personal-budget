@@ -10,7 +10,7 @@ const listSchema = z.object({ ledgerId: ledgerIdSchema });
 const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 
 const GOAL_LINK_DESCRIPTION =
-  "goalId, when present, names a savings goal: on an expense, the goal it was a purchase for; on a deposit, the goal it is earmarked for, which it funds first. Once that goal has moved to another ledger, it may name the record the goal left behind, which goal reads leave out, or no goal at all. With a transferId as well, the transaction is half of a moved goal's funding transfer between ledgers.";
+  "goalId, when present, names a savings goal: on an expense, the goal it was a purchase for, or the budget it was spent from (a budget collects a monthly allowance from deposits, up to its cap; goal reads leave budgets out); on a deposit, the goal it is earmarked for, which it funds first. Once that goal has moved to another ledger, it may name the record the goal left behind, which goal reads leave out, or no goal at all. With a transferId as well, the transaction is half of a moved goal's funding transfer between ledgers.";
 
 const listTransactionsTool = defineTool({
   name: "list_transactions",

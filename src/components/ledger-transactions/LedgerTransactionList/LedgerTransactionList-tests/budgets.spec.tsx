@@ -1,0 +1,52 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
+import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
+import {
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+
+afterEach(cleanup);
+
+const gas: BudgetLedgerTransaction = {
+  id: "tx-gas",
+  ledgerId: "ledger-1",
+  type: BudgetLedgerTransactionType.Expense,
+  date: "2026-03-09",
+  createdAt: new Date("2026-03-09T12:00:00.000Z"),
+  order: "V",
+  amount: 40,
+  description: "Gas",
+  goalId: "fuel",
+};
+
+function renderList() {
+  render(
+    <LedgerTransactionListView
+      ledgerName="Car"
+      transactions={[gas]}
+      goalNames={{ fuel: "Fuel" }}
+      budgetIds={new Set(["fuel"])}
+      isLoading={false}
+      onAddExpense={vi.fn()}
+      onDeleteTransaction={vi.fn()}
+    />,
+  );
+}
+
+describe("LedgerTransactionListView — budget spending", () => {
+  it("names the budget, with no goal link", () => {
+    renderList();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("warns as for any expense when deleting it, naming no goal purchase", () => {
+    renderList();
+    fireEvent.click(
+      screen.getByRole("button", { name: `${COPY.deleteButtonLabel}: Gas` }),
+    );
+    expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+});

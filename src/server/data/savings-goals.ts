@@ -4,7 +4,8 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
-  type FundedSavingsGoal,
+  type FundedGoal,
+  splitBudgets,
 } from "@/lib/firebase/schema/savings-goals";
 import { withGoalFunding } from "@/lib/funded-savings-goals";
 import { listTransactions } from "@/server/data/transactions";
@@ -53,28 +54,30 @@ export async function getSavingsGoal(
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
- * transactions (`withGoalFunding`), as the app shows them.
+ * transactions (`withGoalFunding`), as the app shows them. Its budgets share
+ * the replay but are left out (`splitBudgets`).
  */
 export async function listFundedSavingsGoals(
   uid: string,
   ledgerId: string,
-): Promise<FundedSavingsGoal[]> {
+): Promise<FundedGoal[]> {
   const [goals, transactions] = await Promise.all([
     listSavingsGoals(uid, ledgerId),
     listTransactions(uid, ledgerId),
   ]);
-  return withGoalFunding(goals, transactions);
+  return splitBudgets(withGoalFunding(goals, transactions)).goals;
 }
 
 /**
- * One goal with its funding. Its sibling goals share the ledger's deposits,
- * so the whole ledger is derived (`listFundedSavingsGoals`).
+ * One goal with its funding, or `undefined` for a budget. Its sibling goals
+ * share the ledger's deposits, so the whole ledger is derived
+ * (`listFundedSavingsGoals`).
  */
 export async function getFundedSavingsGoal(
   uid: string,
   ledgerId: string,
   id: string,
-): Promise<FundedSavingsGoal | undefined> {
+): Promise<FundedGoal | undefined> {
   const goals = await listFundedSavingsGoals(uid, ledgerId);
   return goals.find((goal) => goal.id === id);
 }

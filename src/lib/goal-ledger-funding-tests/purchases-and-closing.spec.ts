@@ -34,7 +34,7 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
     expect(funded["trip"]).toBe(100);
   });
 
-  it("pays a purchase beyond the goal's funding from unassigned money", () => {
+  it("never pays a purchase beyond the goal's funding from unassigned money", () => {
     const { unassigned } = computeLedgerGoalFunding(
       [{ ...trip, targetAmount: 100 }],
       [
@@ -42,7 +42,7 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
         makeGoalPurchase("trip", "2026-01-03", 400),
       ],
     );
-    expect(unassigned).toBe(100);
+    expect(unassigned).toBe(400);
   });
 
   it("repays an overspending purchase once", () => {

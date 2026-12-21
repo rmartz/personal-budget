@@ -27,7 +27,7 @@ export interface GoalBalances {
  * that day, or what it has spent if that is more, so a goal bought ahead of
  * its funding is owed the difference. The stored target never changes, so
  * deleting a purchase brings the cap back down to it. A budget's cap is its
- * target plus what it has spent, so its unspent funding refills to the
+ * target plus what it has spent, so what it holds unspent never passes the
  * target however much was spent before.
  */
 export function goalCapCents(
@@ -120,7 +120,7 @@ function placedOn(
   const closedOn = closedSince(goal, date);
   return closedOn === undefined || roomCents === 0
     ? []
-    : [{ closedOn, goal, priority, roomCents }];
+    : [{ closedOn, goal, owing: true, priority, roomCents }];
 }
 
 /**
@@ -129,8 +129,9 @@ function placedOn(
  * day, up to their cap (`goalCapCents`); the goals closing that day
  * (`closingToday`), likewise; and the closed goals still owed for their
  * purchases, up to what they owe. A closing or closed goal ranks where it
- * stood when it closed, and a goal leaving that day (`leavingToday`) where
- * it stood that day (`inRankOrder`).
+ * stood when it closed, a goal leaving that day (`leavingToday`) where it
+ * stood that day, and the closed goals still owed rank ahead of the rest
+ * (`inRankOrder`).
  */
 export function ledgerReflowRecipients(
   goals: BudgetLedgerSavingsGoal[],

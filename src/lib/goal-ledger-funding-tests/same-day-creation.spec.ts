@@ -5,6 +5,7 @@ import {
   makeDeposit,
   makeExpense,
   makeGoal,
+  makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 
 const DAY = "2026-03-10";
@@ -129,6 +130,60 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
       [makeDeposit(DAY, 90, { createdAt: at("09:00") })],
     );
     expect(funded).toEqual({ roof: 60, deck: 30 });
+  });
+
+  it("holds money for overspending among the goals created by then", () => {
+    // Trip closed owing $60, and roof opened after the January deposit, so
+    // that funded trip alone. The hold lets only part of the 09:00 $70 flow,
+    // shared between trip and roof: deck, created later, takes no share, and
+    // counting it would let less flow.
+    const trip = makeGoal({
+      id: "trip",
+      priority: 2,
+      targetAmount: 100,
+      closedAt: "2026-01-03",
+    });
+    const laterRoof = { ...roof, createdAt: "2026-02-01" };
+    const { funded } = computeLedgerGoalFunding(
+      [trip, laterRoof, createdAt("deck", "10:00", 3)],
+      [
+        makeDeposit("2026-01-02", 100),
+        makeGoalPurchase("trip", "2026-01-03", 160),
+        makeDeposit(DAY, 70, { createdAt: at("09:00") }),
+      ],
+    );
+    expect({ roof: funded["roof"], deck: funded["deck"] }).toEqual({
+      roof: 10,
+      deck: 0,
+    });
+  });
+
+  it("lets held money go to the goals sharing when a later deposit frees it", () => {
+    // The 09:00 $70 is mostly held for trip's $60; the 11:00 $200 repays
+    // trip and frees it, so it flows on with the 11:00 money to roof and to
+    // deck, created at 10:00, as held money does across days: deck takes $80,
+    // where the 11:00 money alone would give it $56.
+    const trip = makeGoal({
+      id: "trip",
+      priority: 2,
+      targetAmount: 100,
+      closedAt: "2026-01-03",
+    });
+    const laterRoof = { ...roof, createdAt: "2026-02-01" };
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
+      [trip, laterRoof, createdAt("deck", "10:00", 3)],
+      [
+        makeDeposit("2026-01-02", 100),
+        makeGoalPurchase("trip", "2026-01-03", 160),
+        makeDeposit(DAY, 70, { createdAt: at("09:00") }),
+        makeDeposit(DAY, 200, { createdAt: at("11:00") }),
+      ],
+    );
+    expect({ owed, unassigned, deck: funded["deck"] }).toEqual({
+      owed: {},
+      unassigned: 0,
+      deck: 80,
+    });
   });
 
   it("counts every part of the day toward the deposit rate", () => {

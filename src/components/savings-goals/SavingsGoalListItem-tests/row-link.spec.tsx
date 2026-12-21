@@ -6,9 +6,9 @@ import {
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
-const goal: FundedSavingsGoal = {
+const goal: FundedGoal = {
   id: "goal-7",
   ledgerId: "ledger-1",
   name: "Winter tires",
@@ -57,6 +57,15 @@ describe("SavingsGoalListView — columns", () => {
       SAVINGS_GOAL_LIST_COPY.columnProgress,
       SAVINGS_GOAL_LIST_COPY.columnTarget,
     ]);
+  });
+});
+
+describe("SavingsGoalListView — name", () => {
+  it("names itself a goal to screen readers", () => {
+    renderGoal();
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix.trim()),
+    ).toBeDefined();
   });
 });
 

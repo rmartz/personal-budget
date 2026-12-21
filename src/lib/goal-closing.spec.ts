@@ -154,6 +154,12 @@ describe("canSwitchGoalKind", () => {
   it("lets a goal without purchases become single-purchase", () => {
     expect(canSwitchGoalKind(makeGoal(), "single")).toBe(true);
   });
+
+  it("keeps a budget multi-purchase", () => {
+    expect(canSwitchGoalKind(makeGoal({ refills: true }), "single")).toBe(
+      false,
+    );
+  });
 });
 
 describe("purchaseClosingDay", () => {
