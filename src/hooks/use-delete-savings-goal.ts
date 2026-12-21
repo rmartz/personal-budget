@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 
-import { deleteSavingsGoalAndReorder } from "@/services/savings-goals";
+import { deleteLedgerRecord } from "@/services/budgets";
 
 export function useDeleteSavingsGoal(uid: string, ledgerId: string) {
   return useMutation({
@@ -17,7 +17,7 @@ export function useDeleteSavingsGoal(uid: string, ledgerId: string) {
           new Error("Cannot delete savings goal: ledger id is required"),
         );
       }
-      return deleteSavingsGoalAndReorder(uid, ledgerId, id);
+      return deleteLedgerRecord(uid, ledgerId, id);
     },
   });
 }

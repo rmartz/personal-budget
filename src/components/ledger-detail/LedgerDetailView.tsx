@@ -14,6 +14,7 @@ import { EditLedgerDialog } from "@/components/ledgers";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
+import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
@@ -91,6 +92,10 @@ export function LedgerDetailView({
 
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
+  const named = recordsNamedIn(transactions);
+  const unusedBudgetIds = new Set(
+    openBudgets.filter((budget) => !named.has(budget.id)).map(({ id }) => id),
+  );
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
   const states = [ledgerState, transactionsState, goalsState];
   const hasError = states.includes("error");
@@ -226,6 +231,7 @@ export function LedgerDetailView({
             budgets={{
               items: openBudgets,
               spent: budgetSpentAmounts(transactions),
+              unused: unusedBudgetIds,
               onEdit: onEditBudget,
             }}
             onAddBudget={onAddBudget}

@@ -6,8 +6,10 @@ export const BUDGET_LIST_ITEM_COPY = {
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
-    "Its spending stays in the ledger. What it has left goes to this ledger's other budgets and goals.",
+    "Its spending stays in the ledger. What it has left of the money it started with goes back to free cash, and the rest goes to this ledger's other budgets and goals.",
   deleteConfirmTitle: "Delete budget?",
+  deleteUnusedDescription:
+    "Nothing has been spent from it, so it's removed as if it never existed. The money it started with stays free cash, and what it collected goes to this ledger's other budgets and goals.",
   editButton: "Edit",
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>

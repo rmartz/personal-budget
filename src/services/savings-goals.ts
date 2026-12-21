@@ -1,6 +1,6 @@
 import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 
-import { todayCalendarDay } from "@/lib/calendar-day";
+import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
@@ -9,6 +9,7 @@ import {
   budgetLedgerSavingsGoalToFirebase,
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
+  isBudget,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -192,41 +193,52 @@ export async function changeLedgerGoals(
 }
 
 /**
- * Deletes a goal, and closes up the priorities of the ledger's open goals.
- * The goal is kept, hidden, as of today (`deletedAt`): it closes today if it
- * was open, so its unspent funding goes to the open goals from today on and
- * its purchases stay its own. Funding before today is untouched. A stored
- * goal the app can't read is removed outright. Refused for a goal deleted
- * already, so its deletion keeps its day.
+ * `goals` with goal `id` deleted as of `today`, and the open goals'
+ * priorities closed up. The goal is kept, hidden (`deletedAt`), and closes
+ * today if it was open. With `removeIfBudget`, a budget is removed outright
+ * instead, as if it never existed (#1068): the caller has checked that no
+ * transaction names it.
+ */
+export function withGoalDeleted(
+  goals: BudgetLedgerSavingsGoal[],
+  id: string,
+  today: CalendarDay,
+  { removeIfBudget = false }: { removeIfBudget?: boolean } = {},
+): BudgetLedgerSavingsGoal[] {
+  const others = goals.filter((goal) => goal.id !== id);
+  const deleted = goals
+    .filter((goal) => goal.id === id && !(removeIfBudget && isBudget(goal)))
+    .map((goal) => ({
+      ...goal,
+      closedAt: goal.closedAt ?? today,
+      deletedAt: today,
+    }));
+  const open = others
+    .filter(isGoalOpen)
+    .sort((a, b) => a.priority - b.priority)
+    .map((goal, index) => ({ ...goal, priority: index + 1 }));
+  return [...others.filter((goal) => !isGoalOpen(goal)), ...deleted, ...open];
+}
+
+/**
+ * Deletes a goal, and closes up the priorities of the ledger's open goals
+ * (`withGoalDeleted`). The goal is kept, hidden, as of today: its unspent
+ * funding goes to the open goals from today on and its purchases stay its
+ * own. Funding before today is untouched. With `removeIfBudget`, a budget is
+ * removed outright. A stored goal the app can't read is removed outright.
+ * Refused for a goal deleted already, so its deletion keeps its day.
  */
 export async function deleteSavingsGoalAndReorder(
   uid: string,
   ledgerId: string,
   id: string,
+  options: { removeIfBudget?: boolean } = {},
 ): Promise<void> {
   const today = todayCalendarDay();
   const saved = await changeLedgerGoals(
     uid,
     ledgerId,
-    (goals) => {
-      const others = goals.filter((goal) => goal.id !== id);
-      const deleted = goals
-        .filter((goal) => goal.id === id)
-        .map((goal) => ({
-          ...goal,
-          closedAt: goal.closedAt ?? today,
-          deletedAt: today,
-        }));
-      const open = others
-        .filter(isGoalOpen)
-        .sort((a, b) => a.priority - b.priority)
-        .map((goal, index) => ({ ...goal, priority: index + 1 }));
-      return [
-        ...others.filter((goal) => !isGoalOpen(goal)),
-        ...deleted,
-        ...open,
-      ];
-    },
+    (goals) => withGoalDeleted(goals, id, today, options),
     id,
   );
   if (!saved) throw new Error(`Savings goal ${id} no longer exists`);
