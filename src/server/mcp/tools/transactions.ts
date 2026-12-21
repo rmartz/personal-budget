@@ -9,11 +9,13 @@ import { TRANSACTIONS_READ } from "@/server/mcp/scopes";
 const listSchema = z.object({ ledgerId: ledgerIdSchema });
 const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 
+const GOAL_LINK_DESCRIPTION =
+  "goalId, when present, names a savings goal: on an expense, the goal it was a purchase for; on a deposit, the goal it is earmarked for, which it funds first. Once that goal has moved to another ledger, it may name the record the goal left behind, which goal reads leave out, or no goal at all. With a transferId as well, the transaction is half of a moved goal's funding transfer between ledgers.";
+
 const listTransactionsTool = defineTool({
   name: "list_transactions",
   title: "List transactions",
-  description:
-    "List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered; order is a key that sorts transactions on the same day.",
+  description: `List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered; order is a key that sorts transactions on the same day. ${GOAL_LINK_DESCRIPTION}`,
   inputSchema: listSchema,
   scopes: [TRANSACTIONS_READ],
   handler: (ctx, { ledgerId }) =>
@@ -23,7 +25,7 @@ const listTransactionsTool = defineTool({
 const getTransactionTool = defineTool({
   name: "get_transaction",
   title: "Get transaction",
-  description: "Get a single transaction from a budget ledger by its id.",
+  description: `Get a single transaction from a budget ledger by its id. ${GOAL_LINK_DESCRIPTION}`,
   inputSchema: getSchema,
   scopes: [TRANSACTIONS_READ],
   handler: (ctx, { ledgerId, id }) =>

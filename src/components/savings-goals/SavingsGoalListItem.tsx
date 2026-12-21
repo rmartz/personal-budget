@@ -12,6 +12,10 @@ import { goalBarParts, goalBarSegments } from "@/components/goals/goal-bar";
 import { goalBarValueText } from "@/components/goals/goal-bar-value-text";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
+import {
+  HOVER_ROW_ACTIONS_CELL,
+  HOVER_ROW_ACTIONS_PANEL,
+} from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
@@ -208,9 +212,14 @@ export function SavingsGoalListItemView({
           shown (#826 UAT). Touch screens can't hover, so they keep a narrow
           cell with just the menu; the pencil's edit is on the goal's page,
           which a tap on the row opens (#826 UAT). */}
-      <td className="sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:p-0 [@media(hover:hover)]:shadow-none">
+      <td
+        className={cn(
+          "sticky right-0 bg-card px-1 py-3 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]",
+          HOVER_ROW_ACTIONS_CELL,
+        )}
+      >
         <div
-          className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-y-0 [@media(hover:hover)]:right-0 [@media(hover:hover)]:bg-card [@media(hover:hover)]:bg-linear-to-r [@media(hover:hover)]:from-muted/30 [@media(hover:hover)]:to-muted/30 [@media(hover:hover)]:px-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:shadow-[-8px_0_8px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]:opacity-100 [@media(hover:hover)]:has-data-popup-open:opacity-100"
+          className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}
           data-goal-actions
         >
           <span className="hidden [@media(hover:hover)]:contents">

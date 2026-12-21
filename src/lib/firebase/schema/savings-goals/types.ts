@@ -53,6 +53,14 @@ export interface BudgetLedgerSavingsGoal {
   purchases: SavingsGoalPurchase[];
   kind: SavingsGoalKind;
   /**
+   * Present on a budget (#759): a goal that refills. Its cap is its target
+   * plus everything spent from it, so what is left refills to the target
+   * however much was spent (`goalCapCents`). A budget is stored with `kind`
+   * "multi", so a client from before budgets reads it as a multi-purchase
+   * goal.
+   */
+  refills?: true;
+  /**
    * The calendar day the goal closed, as `YYYY-MM-DD`; absent while it is
    * open. A closed goal keeps its purchases but takes no part in funding, and
    * its `priority` is no longer meaningful.

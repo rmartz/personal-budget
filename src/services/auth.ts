@@ -14,6 +14,7 @@ import {
 } from "firebase/auth";
 
 import { getClientAuth } from "@/lib/firebase/client";
+import { fetchApi } from "@/services/api-fetch";
 
 // Exchange the freshly-signed-in user's ID token for the httpOnly session
 // cookie the middleware reads. Client Firebase auth alone leaves the server
@@ -23,7 +24,7 @@ import { getClientAuth } from "@/lib/firebase/client";
 export async function establishServerSession(user: User): Promise<void> {
   try {
     const idToken = await user.getIdToken();
-    const response = await fetch("/api/auth/session", {
+    const response = await fetchApi("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken }),

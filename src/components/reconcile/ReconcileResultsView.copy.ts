@@ -1,4 +1,9 @@
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+
+// The account types' names, as the Accounts page shows them.
+const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
@@ -22,21 +27,21 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   heading: "Recommendation",
   investmentMargin: "Investment margin",
   ledgerCash: "Ledger cash",
-  longTerm: "Long-term",
+  longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   posture: "Posture",
   postureLabels: {
     [Posture.Aggressive]: "Aggressive",
     [Posture.Balanced]: "Balanced",
     [Posture.Conservative]: "Conservative",
   },
-  reserve: "Reserve",
+  reserve: tierLabels[ReconciliationAccountTier.Reserve],
   sellHint: {
     beforeTransfers: (amount: string) =>
       `The ${amount} you sell goes into Long-term cash, so sell it before you make the transfers below. The targets are for after you sell it.`,
     inAnyOrder: (amount: string) =>
       `The ${amount} you sell goes into Long-term cash. The targets are for after you sell it.`,
   },
-  shortTerm: "Short-term",
+  shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
   target: "Target",
   tier: "Tier",
   tierTargetsHeading: "Cash tiers",

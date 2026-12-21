@@ -3,6 +3,7 @@ import {
   DataExportTooLargeError,
 } from "@/lib/data-export/format";
 import { formatLocalFilenameTimestamp } from "@/lib/dates";
+import { fetchApi } from "@/services/api-fetch";
 
 const REVOKE_DELAY_MS = 60_000;
 
@@ -13,7 +14,7 @@ const REVOKE_DELAY_MS = 60_000;
  * `DataExportTooLargeError` when the export is too large to serve.
  */
 export async function downloadDataExport(): Promise<string> {
-  const response = await fetch("/api/export", { cache: "no-store" });
+  const response = await fetchApi("/api/export", { cache: "no-store" });
   if (response.status === 413) {
     throw new DataExportTooLargeError();
   }
