@@ -23,8 +23,22 @@ describe("createBudget", () => {
       targetAmount: 300,
       kind: "multi",
       monthlyAmount: 60,
+      openingAmount: 60,
       purchases: [],
       refills: true,
     });
+  });
+
+  it("asks to open with its cap when the cap is below its monthly amount", async () => {
+    await createBudget("uid", "ledger", {
+      monthlyAmount: 80,
+      name: "Fuel",
+      targetAmount: 50,
+    });
+    expect(createSavingsGoal).toHaveBeenCalledWith(
+      "uid",
+      "ledger",
+      expect.objectContaining({ openingAmount: 50 }),
+    );
   });
 });

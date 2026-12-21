@@ -244,6 +244,9 @@ export function ledgerEventDays(
       dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.
     for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
+    // A record with an opening amount takes it on the day it was created.
+    if (goal.openingAmount !== undefined && goal.createdAt !== undefined)
+      dayOf(goal.createdAt);
   }
   // A day with no transactions still knows its timed creations, for what
   // it hands out at its start.

@@ -1,0 +1,68 @@
+import { calendarDayOf, formatIsoTimestamp } from "@/lib/dates";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+
+/**
+ * What a new budget asks to start with (#1068): its first month's
+ * allowance, at most its cap. The replay bounds it by the ledger's free money
+ * when the budget is created (`ledgerOpenings`).
+ */
+export function budgetOpeningAmount({
+  monthlyAmount,
+  targetAmount,
+}: {
+  monthlyAmount: number;
+  targetAmount: number;
+}): number {
+  return Math.min(monthlyAmount, targetAmount);
+}
+
+// Far more than any ledger holds, so the probe takes all the free money.
+const PROBE_AMOUNT = 1_000_000_000;
+const PROBE_ID = "budget-opening-probe";
+
+/**
+ * The ledger's free money a budget created at `now` would open with, in
+ * dollars: the replay run with a stand-in budget created then, which asks
+ * for more than any ledger holds. So the Create Budget dialog says exactly
+ * what the replay will give the budget it saves, whatever the deposits,
+ * spending and overspending around `now`, deposits dated ahead included.
+ */
+export function budgetOpeningFreeMoney(
+  goals: readonly BudgetLedgerSavingsGoal[],
+  transactions: BudgetLedgerTransaction[],
+  now: Date,
+): number {
+  const probe: BudgetLedgerSavingsGoal = {
+    id: PROBE_ID,
+    ledgerId: goals[0]?.ledgerId ?? "",
+    name: "",
+    targetAmount: PROBE_AMOUNT,
+    priority: Number.MAX_SAFE_INTEGER,
+    closedPeriods: [],
+    purchases: [],
+    kind: "multi",
+    refills: true,
+    monthlyAmount: PROBE_AMOUNT,
+    openingAmount: PROBE_AMOUNT,
+    createdAt: calendarDayOf(now),
+    createdAtTime: formatIsoTimestamp(now),
+  };
+  return (
+    computeLedgerGoalFunding([...goals, probe], transactions).opened[
+      PROBE_ID
+    ] ?? 0
+  );
+}
+
+/**
+ * What a new budget will start with (#1068): what it asks for
+ * (`budgetOpeningAmount`), at most the ledger's free money, never below zero.
+ */
+export function budgetStartingAmount(
+  budget: { monthlyAmount: number; targetAmount: number },
+  freeMoney: number,
+): number {
+  return Math.max(0, Math.min(budgetOpeningAmount(budget), freeMoney));
+}

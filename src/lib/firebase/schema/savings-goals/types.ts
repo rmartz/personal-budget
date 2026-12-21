@@ -77,6 +77,14 @@ export interface BudgetLedgerSavingsGoal {
    */
   monthlyAmount?: number;
   /**
+   * What it takes when it is created, at most (#1068): a new budget starts
+   * funded for its first month from the ledger's free money, up to its room
+   * below its cap and never below zero (`ledgerOpenings`). Not a deposit, so
+   * it counts towards no month's collection. Absent on records saved
+   * without one, which start at zero.
+   */
+  openingAmount?: number;
+  /**
    * The calendar day the goal closed, as `YYYY-MM-DD`; absent while it is
    * open. A closed goal keeps its purchases but takes no part in funding, and
    * its `priority` is no longer meaningful.

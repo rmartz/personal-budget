@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
+import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +27,13 @@ export interface BudgetDialogProps {
   budget?: Omit<BudgetInput, "monthlyAmount"> &
     Partial<Pick<BudgetInput, "monthlyAmount">>;
   onSubmit: (data: BudgetInput) => Promise<void>;
+  /**
+   * When creating: the ledger's free money a budget created now opens with
+   * (`budgetOpeningFreeMoney`), so the form says what it will start with
+   * before it is saved (#1068). Leave it out while the ledger is still
+   * being read, and when editing.
+   */
+  freeMoney?: number;
 }
 
 /** Creates a budget, or edits one's name, monthly amount and cap (#759). */
@@ -34,6 +42,7 @@ export function BudgetDialog({
   onOpenChange,
   budget,
   onSubmit,
+  freeMoney,
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
   const [name, setName] = useState(budget?.name ?? "");
@@ -77,6 +86,14 @@ export function BudgetDialog({
     if (!next) reset();
     onOpenChange(next);
   };
+
+  // What it will start with shows once both amounts are valid.
+  const enteredCap = parseFloat(amount);
+  const enteredMonthly = parseFloat(monthly);
+  const startingBudget =
+    !isEdit && freeMoney !== undefined && enteredCap > 0 && enteredMonthly > 0
+      ? { monthlyAmount: enteredMonthly, targetAmount: enteredCap }
+      : undefined;
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
@@ -163,6 +180,9 @@ export function BudgetDialog({
               setAmountError(undefined);
             }}
           />
+          {startingBudget !== undefined && freeMoney !== undefined && (
+            <BudgetOpeningNote budget={startingBudget} freeMoney={freeMoney} />
+          )}
           {submitError !== undefined && (
             <p role="alert" className="text-xs text-destructive">
               {submitError}

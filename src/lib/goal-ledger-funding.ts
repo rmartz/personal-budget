@@ -20,6 +20,7 @@ import {
   ledgerGoalFundingFrom,
 } from "@/lib/goal-ledger-funding-result";
 import { goalInflowTracker } from "@/lib/goal-ledger-inflows";
+import { ledgerOpenings } from "@/lib/goal-ledger-opening";
 import {
   goalCapCents,
   goalRoomCents,
@@ -52,7 +53,10 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    goal up to its room (`goalRoomCents`), even while unassigned money is
  *    below zero; the rest joins the day's net (step 3). Its room counts the
  *    goal's purchases that day, so it pays what they spend past the target.
- * 3. The day's net, leaving out purchases for `goals` (`goalLinkOf`; a
+ * 3. A record created with an opening amount takes it from the ledger's
+ *    free money at the moment it was created, before the money recorded
+ *    after it settles (`ledgerOpenings`, #1068).
+ *    The day's net, leaving out purchases for `goals` (`goalLinkOf`; a
  *    purchase for any other goal is a plain expense), settles on the
  *    ledger's unassigned money. The whole deposit counts, whether the cash
  *    cap keeps it in cash or sends it to investments. A positive net first
@@ -128,6 +132,7 @@ export function computeLedgerGoalFunding(
   const goalsOnly = goals.filter(isGoalNotBudget);
 
   const balances = { funded, spent };
+  const openings = ledgerOpenings(goals, balances);
   // The goals not among those created later that day.
   const created = (
     of: BudgetLedgerSavingsGoal[],
@@ -344,6 +349,7 @@ export function computeLedgerGoalFunding(
     );
     let toGoalsToday = 0;
     parts.forEach((netCents, part) => {
+      unassigned -= openings.open(day, part, unassigned);
       if (netCents > 0) {
         // A goal closing today still takes today's deposits: they come
         // before its purchase, and its closing gives back what it doesn't
@@ -386,5 +392,8 @@ export function computeLedgerGoalFunding(
     rate.endDay(day.date, held);
   }
 
-  return ledgerGoalFundingFrom(balances, unassigned, rate, collected);
+  return ledgerGoalFundingFrom(balances, unassigned, rate, {
+    collected,
+    opened: openings.opened,
+  });
 }

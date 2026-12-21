@@ -1,3 +1,4 @@
+import { budgetOpeningAmount } from "@/lib/budgets/budget-opening";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { createSavingsGoal } from "@/services/savings-goals";
 
@@ -16,7 +17,10 @@ export interface BudgetInput {
  * deposits, ahead of the goals, last in their shared priority order. It is
  * stored with `kind` "multi", so a client from before budgets reads it as a
  * multi-purchase goal.
- * Like a new goal, it takes funding from today on.
+ * Like a new goal, it takes funding from today on. It starts funded for its
+ * first month from the ledger's free money (#1068): it asks for its monthly
+ * amount, at most its cap (`budgetOpeningAmount`), and the replay gives it
+ * what the free money covers when it is created (`ledgerOpenings`).
  */
 export async function createBudget(
   uid: string,
@@ -28,6 +32,7 @@ export async function createBudget(
     targetAmount,
     kind: "multi",
     monthlyAmount,
+    openingAmount: budgetOpeningAmount({ monthlyAmount, targetAmount }),
     purchases: [],
     refills: true,
   });

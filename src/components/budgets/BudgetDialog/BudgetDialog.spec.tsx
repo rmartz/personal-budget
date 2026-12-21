@@ -141,3 +141,62 @@ describe("BudgetDialog", () => {
     ).toBe("150");
   });
 });
+
+describe("BudgetDialog — what a new budget starts with (#1068)", () => {
+  function enter(monthly: string, cap: string) {
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, monthly);
+    fill(BUDGET_DIALOG_COPY.amountLabel, cap);
+  }
+
+  it("says it starts with its monthly amount when free cash covers it", () => {
+    renderDialog({ freeMoney: 500 });
+    enter("60", "300");
+    expect(screen.getByRole("status").textContent).toBe(
+      BUDGET_DIALOG_COPY.openingFunded("$60.00"),
+    );
+  });
+
+  it("warns when free cash covers only part of its first month", () => {
+    renderDialog({ freeMoney: 40 });
+    enter("60", "300");
+    expect(screen.getByRole("status").textContent).toBe(
+      BUDGET_DIALOG_COPY.openingPartlyFunded("$40.00", "$60.00"),
+    );
+  });
+
+  it("warns when the ledger has no free cash", () => {
+    renderDialog({ freeMoney: -25 });
+    enter("60", "300");
+    expect(screen.getByRole("status").textContent).toBe(
+      BUDGET_DIALOG_COPY.openingUnfunded("$60.00"),
+    );
+  });
+
+  it("counts its first month only up to its cap", () => {
+    renderDialog({ freeMoney: 40 });
+    enter("80", "30");
+    expect(screen.getByRole("status").textContent).toBe(
+      BUDGET_DIALOG_COPY.openingFunded("$30.00"),
+    );
+  });
+
+  it("says nothing until both amounts are entered", () => {
+    renderDialog({ freeMoney: 500 });
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("says nothing while the ledger's free cash is unknown", () => {
+    renderDialog();
+    enter("60", "300");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("says nothing when editing a budget", () => {
+    renderDialog({
+      budget: { monthlyAmount: 60, name: "Clothes", targetAmount: 300 },
+      freeMoney: 0,
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});

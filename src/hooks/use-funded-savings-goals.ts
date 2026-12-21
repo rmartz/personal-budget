@@ -22,7 +22,9 @@ import { availableLedgerMoney } from "@/lib/ledgers/available-money";
  * `hasUnreadable` says a goal or transaction in the ledger couldn't be read,
  * so the funding worked out without it may be wrong. `available` is
  * undefined until both reads are complete and clean: a replay missing a
- * record could offer money that isn't there.
+ * record could offer money that isn't there. `records` are the goals and
+ * budgets as stored, deleted ones included, for a replay of their own
+ * (`budgetOpeningFreeMoney`).
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);
@@ -58,6 +60,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
         ? undefined
         : availableLedgerMoney(funding),
     transactions: transactions.transactions,
+    records: goals.savingsGoals,
     hasUnreadable,
     isLoading,
     error,

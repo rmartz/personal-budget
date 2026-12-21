@@ -1,0 +1,170 @@
+import { describe, expect, it } from "vitest";
+
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import {
+  makeDeposit,
+  makeExpense,
+  makeGoal,
+  makeGoalPurchase,
+} from "@/lib/goal-ledger-funding-tests/fixtures";
+
+const DAY = "2026-03-10";
+const at = (time: string) => new Date(`${DAY}T${time}:00.000Z`);
+
+/** A budget created on `DAY`, asking to open with `openingAmount`. */
+function makeBudget(
+  openingAmount: number,
+  overrides: Parameters<typeof makeGoal>[0] = {},
+) {
+  return makeGoal({
+    id: "fuel",
+    priority: 2,
+    targetAmount: 300,
+    monthlyAmount: 60,
+    refills: true,
+    openingAmount,
+    createdAt: DAY,
+    ...overrides,
+  });
+}
+
+// What the ledger held before the budget, with no goal to take it.
+const savedEarlier = (amount: number) => makeDeposit("2026-03-01", amount);
+
+describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () => {
+  it("gives a new budget its opening amount from free money", () => {
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(500)],
+    );
+    expect({ funded, unassigned }).toEqual({
+      funded: { fuel: 60 },
+      unassigned: 440,
+    });
+  });
+
+  it("reports what it opened with", () => {
+    const { opened } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(500)],
+    );
+    expect(opened).toEqual({ fuel: 60 });
+  });
+
+  it("gives only the free money there is when it is less", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(40)],
+    );
+    expect(funded).toEqual({ fuel: 40 });
+  });
+
+  it("gives nothing when the ledger has no free money", () => {
+    // The roof took the whole deposit.
+    const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 1000 });
+    const { opened } = computeLedgerGoalFunding(
+      [roof, makeBudget(60)],
+      [savedEarlier(200)],
+    );
+    expect(opened).toEqual({});
+  });
+
+  it("never takes on a negative ledger balance", () => {
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [makeExpense("2026-03-01", 25)],
+    );
+    expect({ funded, unassigned }).toEqual({
+      funded: { fuel: 0 },
+      unassigned: -25,
+    });
+  });
+
+  it("never takes what other goals hold", () => {
+    const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 150 });
+    // The roof holds $150 of the $200; $50 is free.
+    const { funded } = computeLedgerGoalFunding(
+      [roof, makeBudget(60)],
+      [savedEarlier(200)],
+    );
+    expect(funded).toEqual({ roof: 150, fuel: 50 });
+  });
+
+  it("never takes the money held for a goal's overspending", () => {
+    // $200 came in before the roof; the roof then spent $50 it didn't have.
+    const roof = makeGoal({
+      id: "roof",
+      priority: 1,
+      targetAmount: 1000,
+      createdAt: "2026-03-05",
+    });
+    const { funded } = computeLedgerGoalFunding(
+      [roof, makeBudget(200)],
+      [savedEarlier(200), makeGoalPurchase("roof", "2026-03-05", 50)],
+    );
+    expect(funded["fuel"]).toBe(150);
+  });
+
+  it("never fills it past its cap", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [makeBudget(100, { targetAmount: 60 })],
+      [savedEarlier(500)],
+    );
+    expect(funded).toEqual({ fuel: 60 });
+  });
+
+  it("doesn't count towards the month's collection", () => {
+    // It still collects its $60 for April from a later March deposit.
+    const { collected, funded } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(500), makeDeposit("2026-03-12", 100)],
+    );
+    expect({ collected, fundedFuel: funded["fuel"] }).toEqual({
+      collected: { fuel: [{ amount: 60, month: "2026-03" }] },
+      fundedFuel: 120,
+    });
+  });
+
+  it("is never counted as a deposit for goal ETAs", () => {
+    const { budgetInflows, inflows } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(500)],
+    );
+    // Only the deposit counts, on its own day.
+    expect({ budgetInflows, inflows }).toEqual({
+      budgetInflows: [],
+      inflows: [{ amount: 500, date: "2026-03-01" }],
+    });
+  });
+
+  it("draws on deposits recorded before it that day, not after", () => {
+    const { funded, opened } = computeLedgerGoalFunding(
+      [makeBudget(60, { createdAtTime: at("10:00").toISOString() })],
+      [
+        makeDeposit(DAY, 40, { createdAt: at("09:00") }),
+        makeDeposit(DAY, 100, { createdAt: at("11:00") }),
+      ],
+    );
+    // It opens with the $40 there was, then collects $60 for next month.
+    expect({ funded, opened }).toEqual({
+      funded: { fuel: 100 },
+      opened: { fuel: 40 },
+    });
+  });
+
+  it("opens at the start of its day when it was saved with no time", () => {
+    const { opened } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(10), makeDeposit(DAY, 100)],
+    );
+    expect(opened).toEqual({ fuel: 10 });
+  });
+
+  it("takes nothing for a record saved without an opening amount", () => {
+    const { opened } = computeLedgerGoalFunding(
+      [makeBudget(60, { openingAmount: undefined })],
+      [savedEarlier(500)],
+    );
+    expect(opened).toEqual({});
+  });
+});
