@@ -6,6 +6,7 @@ import type {
   FirebaseReconciliationAccount,
   ReconciliationAccount,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { fetchApi } from "@/services/api-fetch";
 
@@ -57,11 +58,7 @@ export async function createReconciliationAccount(
   ) {
     throw new MonthClosedError(input.startingBalance.month);
   }
-  if (!response.ok) {
-    throw new Error(
-      `Creating the reconciliation account failed: ${String(response.status)}`,
-    );
-  }
+  throwForFailedResponse(response, "Creating the reconciliation account");
 }
 
 /** Updates the given fields. An undefined `targetFloat` removes the stored one. */

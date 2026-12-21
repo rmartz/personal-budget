@@ -1,5 +1,6 @@
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { fetchApi } from "@/services/api-fetch";
 
 /**
@@ -9,9 +10,7 @@ import { fetchApi } from "@/services/api-fetch";
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetchApi(`/api/credit-cards${path}`, init);
-  if (!response.ok) {
-    throw new Error(`Credit card request failed: ${String(response.status)}`);
-  }
+  throwForFailedResponse(response, "Credit card request");
   return response;
 }
 
