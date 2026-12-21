@@ -40,7 +40,7 @@ describe("LedgerList — phone width", () => {
   it("lets the header's buttons wrap among themselves", () => {
     renderList();
     const actions = screen.getByRole("button", {
-      name: LEDGERS_PAGE_COPY.newLedgerButton,
+      name: LEDGERS_PAGE_COPY.addLedgerButton,
     }).parentElement;
     expect(actions?.className).toContain("flex-wrap");
   });

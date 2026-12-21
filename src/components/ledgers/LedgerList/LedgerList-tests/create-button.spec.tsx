@@ -41,7 +41,7 @@ function renderList({
 
 function createButtons() {
   return screen.queryAllByRole("button", {
-    name: LEDGERS_PAGE_COPY.newLedgerButton,
+    name: LEDGERS_PAGE_COPY.addLedgerButton,
   });
 }
 
@@ -52,7 +52,7 @@ describe("LedgerList — create button", () => {
       name: LEDGERS_PAGE_COPY.importButton,
     });
     const createButton = screen.getByRole("button", {
-      name: LEDGERS_PAGE_COPY.newLedgerButton,
+      name: LEDGERS_PAGE_COPY.addLedgerButton,
     });
     expect(createButton.parentElement).toBe(importButton.parentElement);
   });
@@ -66,7 +66,7 @@ describe("LedgerList — create button", () => {
     const onNewLedger = vi.fn();
     renderList({ ledgers: [LEDGER], onNewLedger });
     fireEvent.click(
-      screen.getByRole("button", { name: LEDGERS_PAGE_COPY.newLedgerButton }),
+      screen.getByRole("button", { name: LEDGERS_PAGE_COPY.addLedgerButton }),
     );
     expect(onNewLedger).toHaveBeenCalledOnce();
   });

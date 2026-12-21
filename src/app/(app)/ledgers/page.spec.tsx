@@ -57,7 +57,7 @@ describe("LedgersPage", () => {
     });
     renderPage();
 
-    fireEvent.click(await screen.findByText(LEDGERS_PAGE_COPY.newLedgerButton));
+    fireEvent.click(await screen.findByText(LEDGERS_PAGE_COPY.addLedgerButton));
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
       { target: { value: "Vacation" } },

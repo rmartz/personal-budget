@@ -61,7 +61,7 @@ export function LedgerList({
             {LEDGERS_PAGE_COPY.importButton}
           </Button>
           <Button onClick={onNewLedger}>
-            {LEDGERS_PAGE_COPY.newLedgerButton}
+            {LEDGERS_PAGE_COPY.addLedgerButton}
           </Button>
         </div>
       </div>
