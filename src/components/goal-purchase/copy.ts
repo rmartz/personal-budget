@@ -9,7 +9,6 @@ export const GOAL_PURCHASE_VIEW_COPY = {
   headerPrefix: "Purchases",
   headerSummary: (ledgerName: string, targetAmount: string) =>
     `${ledgerName} · ${targetAmount} target`,
-  kindError: "Couldn't change how this goal is paid for. Please try again.",
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
@@ -19,7 +18,7 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
   fundedLabel: "Currently funded",
   overTargetLabel: "Over target",
   owedLabel: "Spent ahead of funding",
-  purchasesTitle: "Purchases so far",
+  purchasesTitle: "Purchases",
   remainingTargetLabel: "Remaining target",
   spentLabel: "Spent so far",
 } as const;
@@ -51,23 +50,9 @@ export const CLOSE_GOAL_DIALOG_COPY = {
 export const CLOSED_GOAL_NOTICE_COPY = {
   closedOn: (day: string) => `Closed on ${day}.`,
   reopenButton: "Reopen goal",
-  reopenCancelsPurchaseHint:
-    "Reopen it to change its purchase: reopening takes the purchase out of the ledger so you can record it again.",
   reopenHint:
     "Reopen it to record another purchase. It reopens funded only for what it spent, or less if it spent ahead of its funding.",
   submitError: "Something went wrong. Please try again.",
-} as const;
-
-export const REOPEN_GOAL_DIALOG_COPY = {
-  cancelButton: "Keep closed",
-  confirmButton: "Reopen and remove purchase",
-  description: (amount: string) =>
-    `Reopening removes its ${amount} purchase, and that expense, from the ledger, as if it had never been bought. The goal gets back the funding it had for it.`,
-  draftNote:
-    "The purchase's amount, date, summary and notes fill in the purchase form, ready to record again. They're kept only on this page: leave without recording it and they're gone.",
-  submitError: "Something went wrong. Please try again.",
-  title: "Reopen this goal?",
-  triggerButton: "Reopen goal",
 } as const;
 
 export const GOAL_PURCHASE_FORM_COPY = {
@@ -75,8 +60,6 @@ export const GOAL_PURCHASE_FORM_COPY = {
   amountLabel: "Amount",
   amountPrefix: "$",
   cancelButton: "Cancel",
-  closesGoalHint:
-    "This goal takes one purchase, so recording it closes the goal.",
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",
   expenseNote: (ledgerName: string) =>
@@ -84,7 +67,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
   notesLabel: "Notes",
   notesPlaceholder:
     "Details worth keeping, like a flight's booking reference or where the receipt is",
-  submitButton: "Record purchase",
+  submitButton: "Record",
   submitClosingButton: "Record and close goal",
   submitError: "Something went wrong. Please try again.",
   summaryLabel: "Summary",

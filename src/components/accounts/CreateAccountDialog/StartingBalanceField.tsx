@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 
 export interface StartingBalanceFieldProps {
   amount: number | undefined;
+  disabled?: boolean;
   id: string;
   onAmountChange: (amount: number | undefined) => void;
 }
@@ -13,6 +14,7 @@ export interface StartingBalanceFieldProps {
 /** What the account holds now. It can be negative, as on /reconcile. */
 export function StartingBalanceField({
   amount,
+  disabled = false,
   id,
   onAmountChange,
 }: StartingBalanceFieldProps) {
@@ -25,6 +27,7 @@ export function StartingBalanceField({
       <CurrencyInput
         id={id}
         amount={amount}
+        disabled={disabled}
         aria-describedby={hintId}
         onAmountChange={onAmountChange}
       />

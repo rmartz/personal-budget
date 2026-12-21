@@ -46,6 +46,7 @@ describe("GoalPurchaseForm — summary and notes", () => {
           description: "Flights to Lisbon",
           notes: "Booking ref QX4T7B",
         }),
+        false,
       );
     });
   });

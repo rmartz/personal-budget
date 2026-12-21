@@ -29,7 +29,6 @@ export function makeDashboardGoal(
     closedPeriods: [],
     fundedAmount: 400,
     id: "goal-1",
-    kind: "single",
     ledgerId: "ledger-1",
     name: "Vacation",
     owedAmount: 0,

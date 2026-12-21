@@ -1,4 +1,8 @@
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals/types";
+import type {
+  BudgetLedgerSavingsGoal,
+  BudgetOnly,
+  GoalOnly,
+} from "@/lib/firebase/schema/savings-goals/types";
 
 /** Whether the goal was deleted: kept only for its ledger's history. */
 export function isGoalDeleted(
@@ -13,6 +17,30 @@ export function isGoalOpen(goal: Pick<BudgetLedgerSavingsGoal, "closedAt">) {
 }
 
 /** Whether the goal is a budget: one that refills (`refills`). */
-export function isBudget(goal: Pick<BudgetLedgerSavingsGoal, "refills">) {
+export function isBudget<T extends Pick<BudgetLedgerSavingsGoal, "refills">>(
+  goal: T,
+): goal is BudgetOnly<T> {
   return goal.refills === true;
+}
+
+/** Whether the goal is a goal proper, not a budget. */
+export function isGoalNotBudget<
+  T extends Pick<BudgetLedgerSavingsGoal, "refills">,
+>(goal: T): goal is GoalOnly<T> {
+  return goal.refills === undefined;
+}
+
+/**
+ * Splits a ledger's records into its budgets and its goals proper, each typed
+ * apart, so a goal list can't show a budget by accident (#759). Both are
+ * stored together and share one priority order, so the replay takes them
+ * whole; anything shown to the user is split first.
+ */
+export function splitBudgets<
+  T extends Pick<BudgetLedgerSavingsGoal, "refills">,
+>(records: readonly T[]): { budgets: BudgetOnly<T>[]; goals: GoalOnly<T>[] } {
+  return {
+    budgets: records.filter(isBudget),
+    goals: records.filter(isGoalNotBudget),
+  };
 }

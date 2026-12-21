@@ -16,9 +16,7 @@ const meta: Meta<typeof NewSavingsGoalDialogView> = {
     targetAmount: "",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onTargetAmountChange: () => {},
-    kind: "single",
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onKindChange: () => {},
+
     nameError: undefined,
     targetAmountError: undefined,
     submitError: undefined,
@@ -61,6 +59,14 @@ export const SeveralPurchases: Story = {
   args: {
     name: "Vacation",
     targetAmount: "3000",
-    kind: "multi",
+  },
+};
+
+/** A target above the ledger's cash cap shows the warning under it. */
+export const AboveCashCap: Story = {
+  args: {
+    cashCap: 1000,
+    name: "New car",
+    targetAmount: "1500",
   },
 };

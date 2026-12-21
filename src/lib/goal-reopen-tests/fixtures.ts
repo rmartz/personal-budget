@@ -25,14 +25,16 @@ export function makeDeposit(date: string, amount: number) {
 /** A stored open goal of the "fun" ledger, created on New Year's Day. */
 export function makeOpenGoal(
   name: string,
-  kind: "multi" | "single",
   targetAmount: number,
   priority: number,
 ) {
-  return { name, targetAmount, priority, kind, createdAt: "2026-01-01" };
+  return { name, targetAmount, priority, createdAt: "2026-01-01" };
 }
 
-/** Records the concert's purchase on `today`, as `purchaseGoal` does. */
+/**
+ * Records the concert's purchase on `today` with "Record and close goal", as
+ * `purchaseGoal` does.
+ */
 export function recordConcert(
   data: StoredUserData,
   purchase: CancelledPurchase,
@@ -62,6 +64,7 @@ export function recordConcert(
         ),
         "concert",
         purchase.date,
+        ids.purchaseId,
       ),
     today,
   );

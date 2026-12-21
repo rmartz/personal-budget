@@ -8,6 +8,7 @@ import type {
   LedgerMonthFigures,
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
+import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { storedEntries } from "@/lib/reconciliation/stored-entries";
@@ -51,7 +52,8 @@ export interface LiveMonth extends DerivedMonth {
 /**
  * Works out a month (a validated `YYYY-MM` and its bounds) from the inputs
  * stored for it and today's setup: cash accounts, cards, expenses, holdings,
- * posture and the ledgers' figures for the month. It runs the same
+ * posture and the ledgers' figures for the month. What was added in a later
+ * month with nothing entered for this one is left out (`setupForMonth`). It runs the same
  * `calculateReconciliation` that /reconcile runs in the browser over the same
  * inputs, so both show the same result, except that /reconcile gives none while a
  * holding can't be read (#926 covers this path). Nothing is stored: a change to an
@@ -70,17 +72,24 @@ export async function deriveLiveMonth(
   month: string,
   bounds: MonthBounds,
 ): Promise<LiveMonth> {
-  const [holdings, ledgerFigures, posture, setup, stored] = await Promise.all([
-    listInvestmentAccounts(uid),
-    listLedgerMonthFigures(uid, bounds),
-    getReconciliationPosture(uid),
-    getReconciliationSetup(uid),
-    getReconciliation(uid, month),
-  ]);
+  const [allHoldings, ledgerFigures, posture, todaysSetup, stored] =
+    await Promise.all([
+      listInvestmentAccounts(uid),
+      listLedgerMonthFigures(uid, bounds),
+      getReconciliationPosture(uid),
+      getReconciliationSetup(uid),
+      getReconciliation(uid, month),
+    ]);
+  const entries = storedEntries(stored);
+  const { holdings, ...setup } = setupForMonth(
+    month,
+    { ...todaysSetup, holdings: allHoldings },
+    entries,
+  );
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
       ...setup,
-      ...storedEntries(stored),
+      ...entries,
       holdings,
       ledgers: ledgerFigures,
       posture: p,

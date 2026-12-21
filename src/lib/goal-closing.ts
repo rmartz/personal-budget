@@ -3,7 +3,6 @@ import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
   isGoalOpen,
-  type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
 
 /** The ledger's open goals, in priority order and numbered from 1. */
@@ -25,6 +24,10 @@ function renumberOpenGoals(
  *   before the goal was created or last reopened, such as a backdated
  *   purchase's, closes it on that later day instead: closing never reaches
  *   back past the time the goal was last open.
+ * @param closedByPurchase - The purchase that closes it, recorded with
+ *   "Record and close goal"; left out when it is closed by hand. A goal
+ *   closed by a purchase closes no earlier than its latest purchase, so none
+ *   of its purchases is spent from it after it closed.
  * @returns Every goal of the ledger after closing, or `undefined` when the
  *   goal is missing or already closed.
  */
@@ -32,18 +35,28 @@ export function closeGoalAmong(
   goals: BudgetLedgerSavingsGoal[],
   goalId: string,
   closedAt: CalendarDay,
+  closedByPurchase?: string,
 ): BudgetLedgerSavingsGoal[] | undefined {
   const goal = goals.find((g) => g.id === goalId);
   if (goal === undefined || !isGoalOpen(goal)) return undefined;
   const closingDay = closingDayFrom(
     goal.createdAt,
     goal.closedPeriods,
-    closedAt,
+    closedByPurchase === undefined
+      ? closedAt
+      : latestDay(
+          closedAt,
+          goal.purchases.map((p) => p.date),
+        ),
   );
 
   return [
     ...goals.filter((g) => g.id !== goalId && !isGoalOpen(g)),
-    { ...goal, closedAt: closingDay },
+    {
+      ...goal,
+      closedAt: closingDay,
+      ...(closedByPurchase !== undefined ? { closedByPurchase } : {}),
+    },
     ...renumberOpenGoals(goals.filter((g) => g.id !== goalId)),
   ];
 }
@@ -70,6 +83,8 @@ export function reopenGoalAmong(
   const { closedAt, ...rest } = goal;
   const reopened: BudgetLedgerSavingsGoal = {
     ...rest,
+    // Reopened, it no longer closed on any purchase.
+    closedByPurchase: undefined,
     closedPeriods: [...goal.closedPeriods, { closedAt, reopenedAt }],
     priority: open.length + 1,
   };
@@ -78,18 +93,6 @@ export function reopenGoalAmong(
     ...open,
     reopened,
   ];
-}
-
-/**
- * Whether a goal may become `kind`. Any goal may become multi-purchase, even
- * once closed; a goal may become single-purchase only while it has no
- * purchases, since its one purchase is what closes it.
- */
-export function canSwitchGoalKind(
-  goal: Pick<BudgetLedgerSavingsGoal, "purchases">,
-  kind: SavingsGoalKind,
-): boolean {
-  return kind === "multi" || goal.purchases.length === 0;
 }
 
 /**
@@ -111,12 +114,18 @@ function closingDayFrom(
   );
 }
 
+/** The latest of `day` and `days`. */
+function latestDay(day: CalendarDay, days: Iterable<CalendarDay>): CalendarDay {
+  return [...days].reduce((latest, d) => (d > latest ? d : latest), day);
+}
+
 /**
- * The day a goal that closed when `purchaseId` was recorded should now close,
- * following that purchase to `newDate`: a single-purchase goal closed on the
- * day of this, its latest, purchase (no earlier than it was created or last
- * reopened, `closingDayFrom`). `undefined` for a goal closed by hand, on
- * another purchase, or since deleted, which keeps its closing day.
+ * The day a goal closed by a purchase (`closedByPurchase`) should now close,
+ * once its purchase `purchaseId` moves to `newDate`: the day of its latest
+ * purchase (no earlier than it was created or last reopened,
+ * `closingDayFrom`), as `closeGoalAmong` closed it. `undefined` for a goal
+ * closed by hand, one whose closing day was since set otherwise, or one
+ * since deleted, which keeps its closing day.
  */
 export function purchaseClosingDay(
   goal: Partial<FirebaseBudgetLedgerSavingsGoal>,
@@ -126,18 +135,17 @@ export function purchaseClosingDay(
   const purchase = goal.purchases?.[purchaseId];
   // A deleted goal stays closed where it was: it must never take funding
   // after it was deleted.
-  if (
-    goal.kind !== "single" ||
-    purchase === undefined ||
-    goal.deletedAt !== undefined
-  )
+  if (purchase === undefined || goal.deletedAt !== undefined) return undefined;
+  // Before #768 a single-purchase goal closed on its latest purchase too.
+  if (goal.closedByPurchase === undefined && goal.kind !== "single")
     return undefined;
   const periods = Object.values(goal.closedPeriods ?? {});
-  const isLatest = Object.entries(goal.purchases ?? {}).every(
-    ([id, other]) => id === purchaseId || other.date < purchase.date,
-  );
-  return isLatest &&
-    goal.closedAt === closingDayFrom(goal.createdAt, periods, purchase.date)
-    ? closingDayFrom(goal.createdAt, periods, newDate)
+  const others = Object.entries(goal.purchases ?? {})
+    .filter(([id]) => id !== purchaseId)
+    .map(([, other]) => other.date);
+  const closedOn = (day: CalendarDay) =>
+    closingDayFrom(goal.createdAt, periods, latestDay(day, others));
+  return goal.closedAt === closedOn(purchase.date)
+    ? closedOn(newDate)
     : undefined;
 }

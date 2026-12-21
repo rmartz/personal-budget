@@ -11,7 +11,7 @@ export type {
   EditTransactionInput,
 } from "@/components/ledger-transactions/EditTransactionDialog";
 export { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
-export type { EditTransactionDialogViewProps } from "@/components/ledger-transactions/EditTransactionDialogView";
-export { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialogView";
+export type { EditTransactionDialogViewProps } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
+export { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 export type { LedgerTransactionListViewProps } from "@/components/ledger-transactions/LedgerTransactionList";
 export { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";

@@ -11,6 +11,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
 
@@ -131,7 +132,9 @@ describe("CreateAccountDialog integration", () => {
     });
 
     it("shows submit error when onSubmit rejects", async () => {
-      const onSubmit = vi.fn().mockRejectedValue(new Error("Network error"));
+      const onSubmit = vi
+        .fn()
+        .mockRejectedValue(new RequestRefusedError(400, "refused"));
       render(
         <CreateAccountDialog
           open={true}

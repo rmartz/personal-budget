@@ -24,5 +24,3 @@ export type { GoalSiblingProjectionsProps } from "@/components/goal-purchase/Goa
 export { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 export type { PurchaseAmountFieldProps } from "@/components/goal-purchase/PurchaseAmountField";
 export { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
-export type { ReopenGoalDialogProps } from "@/components/goal-purchase/ReopenGoalDialog";
-export { ReopenGoalDialog } from "@/components/goal-purchase/ReopenGoalDialog";

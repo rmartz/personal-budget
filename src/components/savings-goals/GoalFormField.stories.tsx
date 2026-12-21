@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
+import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 
 const meta: Meta<typeof GoalFormField> = {
   component: GoalFormField,
@@ -23,4 +24,18 @@ export const Default: Story = {};
 
 export const WithError: Story = {
   args: { value: "", error: "Target amount must be a positive number." },
+};
+
+/** A note under the input: here, the cash-cap warning. */
+export const WithNote: Story = {
+  args: {
+    "aria-describedby": "goal-target-cash-cap",
+    note: (
+      <TargetCashCapWarning
+        cashCap={1000}
+        id="goal-target-cash-cap"
+        targetAmount="3000"
+      />
+    ),
+  },
 };

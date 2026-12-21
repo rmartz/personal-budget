@@ -3,6 +3,7 @@ import { formatIsoTimestamp } from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  isOneOffDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -35,7 +36,8 @@ export interface LedgerEventDay {
    * creation.
    */
   netParts: number[];
-  purchases: { goalId: string; cents: number }[];
+  /** Goal purchases, each with the part of the day it was recorded in. */
+  purchases: { goalId: string; cents: number; part: number }[];
   /**
    * Each goal's funding leaving with it as it moves to another ledger, from
    * the record it leaves behind (`isLeftBehindOn`).
@@ -48,6 +50,12 @@ export interface LedgerEventDay {
    * ordinary deposit, but still never counts toward the deposit rate.
    */
   earmarks: { goalId: string; cents: number; part: number }[];
+  /**
+   * One-off deposits in cents (`isOneOffDeposit`, #849), starting balances
+   * included. They stay in `netCents`, funding goals
+   * as any deposit does, but never count toward the deposit rate.
+   */
+  oneOffCents: number;
   closingGoalIds: string[];
   /**
    * The records goals left behind as they moved away open that day: each
@@ -143,6 +151,7 @@ export function ledgerEventDays(
         transfersOut: [],
         transfersIn: [],
         earmarks: [],
+        oneOffCents: 0,
         closingGoalIds: [],
         leavingGoalIds: [],
         deletedGoalIds: [],
@@ -175,6 +184,10 @@ export function ledgerEventDays(
       };
       if (link === undefined) {
         counted();
+        // Only a plain deposit has a kind; it stays in the day's net. A
+        // negative one-off amount (only a restored file can hold one) counts
+        // as ordinary spending, so it can't raise the day's inflow.
+        if (isOneOffDeposit(tx)) day.oneOffCents += Math.max(0, cents);
         continue;
       }
       // A purchase or transfer in that no goal here owns stays in the day's
@@ -186,11 +199,10 @@ export function ledgerEventDays(
             fromCreation: false,
             unclaimed: false,
           });
-          if (goalId !== undefined) {
-            const list =
-              link.kind === "purchase" ? day.purchases : day.transfersOut;
-            list.push({ goalId, cents });
-          } else counted();
+          if (goalId === undefined) counted();
+          else if (link.kind === "purchase")
+            day.purchases.push({ goalId, cents, part });
+          else day.transfersOut.push({ goalId, cents });
           break;
         }
         case "transferIn": {
@@ -244,6 +256,9 @@ export function ledgerEventDays(
       dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.
     for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
+    // A record with an opening amount takes it on the day it was created.
+    if (goal.openingAmount !== undefined && goal.createdAt !== undefined)
+      dayOf(goal.createdAt);
   }
   // A day with no transactions still knows its timed creations, for what
   // it hands out at its start.
@@ -258,4 +273,14 @@ export function ledgerEventDays(
   return [...days.values()].sort((a, b) =>
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   );
+}
+
+/** `of` less the goals among `notYetCreated`, created later that day. */
+export function createdGoals<Goal extends { id: string }>(
+  of: Goal[],
+  notYetCreated: readonly string[],
+): Goal[] {
+  return notYetCreated.length === 0
+    ? of
+    : of.filter((goal) => !notYetCreated.includes(goal.id));
 }

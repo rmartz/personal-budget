@@ -43,7 +43,6 @@ function makeGoal(
     name: "Trip to Lisbon",
     targetAmount: 3000,
     priority: 1,
-    kind: "multi",
     purchases: [],
     closedPeriods: [],
     ...overrides,
@@ -75,11 +74,12 @@ function committed(exists: boolean) {
   return { committed: true, snapshot: { exists: () => exists } } as never;
 }
 
-async function recordPurchase(): Promise<void> {
+async function recordPurchase(closesGoal = false): Promise<void> {
   await purchaseGoal("uid-1", makeGoal(), {
     amount: 640,
     date: "2026-03-09",
     description: "Airfare",
+    closesGoal,
   });
 }
 
@@ -195,22 +195,40 @@ describe("purchaseGoal on a multi-purchase goal", () => {
   });
 });
 
-describe("purchaseGoal on a single-purchase goal", () => {
+describe("purchaseGoal with Record and close goal", () => {
   it("closes the goal on the day of the purchase", async () => {
+    vi.mocked(runTransaction).mockResolvedValue(committed(true));
+
+    await recordPurchase(true);
+
+    const goals = capturedUpdater()(storedGoals());
+    expect(goals?.["goal-1"]?.closedAt).toBe("2026-03-09");
+  });
+
+  it("records the purchase the goal closed on", async () => {
+    vi.mocked(runTransaction).mockResolvedValue(committed(true));
+
+    await recordPurchase(true);
+
+    const goals = capturedUpdater()(storedGoals());
+    expect(goals?.["goal-1"]?.closedByPurchase).toBe("purchase-new");
+  });
+
+  it("leaves the goal open with Record", async () => {
     vi.mocked(runTransaction).mockResolvedValue(committed(true));
 
     await recordPurchase();
 
-    const goals = capturedUpdater()(storedGoals({ kind: "single" }));
-    expect(goals?.["goal-1"]?.closedAt).toBe("2026-03-09");
+    const goals = capturedUpdater()(storedGoals());
+    expect(goals?.["goal-1"]?.closedAt).toBeUndefined();
   });
 
   it("keeps the purchase on the closed goal", async () => {
     vi.mocked(runTransaction).mockResolvedValue(committed(true));
 
-    await recordPurchase();
+    await recordPurchase(true);
 
-    const goals = capturedUpdater()(storedGoals({ kind: "single" }));
+    const goals = capturedUpdater()(storedGoals());
     expect(goals?.["goal-1"]?.purchases?.["purchase-new"]?.amount).toBe(640);
   });
 });

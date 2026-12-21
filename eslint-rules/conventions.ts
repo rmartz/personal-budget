@@ -258,10 +258,28 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   // file in a block of its own here, with the reason. Never disable it inline,
   // which would tempt disabling local/component-folder with it.
   {
+    // Only wires the auth and create-ledger hooks to CreateLedgerDialog,
+    // which has the stories; a story can't provide those hooks.
+    files: [
+      "src/components/ledgers/CreateLedgerDialogContainer/CreateLedgerDialogContainer.tsx",
+    ],
+    plugins: { local: localPlugin },
+    rules: { "local/component-companions": "off" },
+  },
+  {
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },
     rules: {
       "local/copy-file-exports": "error",
+    },
+  },
+  // Label actions in words, never "+ Deposit", "+" or "New goal": every string
+  // in a copy file, and text written straight into JSX.
+  {
+    files: ["src/**/*.tsx", "src/**/copy.ts", "src/**/*.copy.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/button-label-wording": "error",
     },
   },
   {

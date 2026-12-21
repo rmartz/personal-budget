@@ -2,10 +2,12 @@ import { getDatabase, ref, remove, update } from "firebase/database";
 
 import type { CreateAccountBody } from "@/lib/accounts/schema";
 import { getClientApp } from "@/lib/firebase/client";
+import type { WithCreatedMonth } from "@/lib/firebase/schema/created-month";
 import type {
   FirebaseReconciliationAccount,
   ReconciliationAccount,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { fetchApi } from "@/services/api-fetch";
 
@@ -38,24 +40,26 @@ export async function getReconciliationAccounts(): Promise<
 /**
  * Adds an account through the API, along with its starting balance if it has
  * one. Throws `MonthClosedError`, adding nothing, if the balance's month has
- * ended by the server's clock.
+ * ended by the server's clock. Sent again with the same `id`, the API answers
+ * with the account already there instead of adding another.
  */
 export async function createReconciliationAccount(
-  input: CreateAccountBody,
+  input: WithCreatedMonth<CreateAccountBody>,
 ): Promise<void> {
   const response = await fetchApi("/api/reconciliation-accounts", {
     body: JSON.stringify(input),
     headers: { "Content-Type": "application/json" },
     method: "POST",
   });
-  if (response.status === 409 && input.startingBalance !== undefined) {
+  if (
+    response.status === 409 &&
+    input.startingBalance !== undefined &&
+    // A 409 also answers a key that names a record that can't be read.
+    ((await response.json()) as { error?: unknown }).error === "closed"
+  ) {
     throw new MonthClosedError(input.startingBalance.month);
   }
-  if (!response.ok) {
-    throw new Error(
-      `Creating the reconciliation account failed: ${String(response.status)}`,
-    );
-  }
+  throwForFailedResponse(response, "Creating the reconciliation account");
 }
 
 /** Updates the given fields. An undefined `targetFloat` removes the stored one. */

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
-  canSwitchGoalKind,
   closeGoalAmong,
   purchaseClosingDay,
   reopenGoalAmong,
@@ -17,7 +16,6 @@ function makeGoal(
     name: "Goal",
     targetAmount: 1000,
     priority: 1,
-    kind: "single",
     purchases: [],
     closedPeriods: [],
     ...overrides,
@@ -138,24 +136,6 @@ describe("reopenGoalAmong", () => {
   });
 });
 
-describe("canSwitchGoalKind", () => {
-  const purchased = makeGoal({
-    purchases: [{ id: "p", amount: 10, date: "2026-03-01" }],
-  });
-
-  it("lets a goal with purchases become multi-purchase", () => {
-    expect(canSwitchGoalKind(purchased, "multi")).toBe(true);
-  });
-
-  it("refuses single-purchase to a goal with purchases", () => {
-    expect(canSwitchGoalKind(purchased, "single")).toBe(false);
-  });
-
-  it("lets a goal without purchases become single-purchase", () => {
-    expect(canSwitchGoalKind(makeGoal(), "single")).toBe(true);
-  });
-});
-
 describe("purchaseClosingDay", () => {
   const bought = {
     kind: "single" as const,
@@ -224,5 +204,58 @@ describe("purchaseClosingDay", () => {
         "2026-03-12",
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("purchaseClosingDay — a goal closed by a stored purchase", () => {
+  const closed = {
+    closedAt: "2026-03-10",
+    closedByPurchase: "hotel",
+    purchases: {
+      airfare: { amount: 400, date: "2026-03-10" },
+      hotel: { amount: 200, date: "2026-03-05" },
+    },
+  };
+
+  it("keeps closing on its latest purchase when the closing one moves earlier", () => {
+    expect(purchaseClosingDay(closed, "hotel", "2026-03-01")).toBe(
+      "2026-03-10",
+    );
+  });
+
+  it("follows the closing purchase past its other purchases", () => {
+    expect(purchaseClosingDay(closed, "hotel", "2026-03-20")).toBe(
+      "2026-03-20",
+    );
+  });
+
+  it("follows its latest purchase when that one moves", () => {
+    expect(purchaseClosingDay(closed, "airfare", "2026-03-15")).toBe(
+      "2026-03-15",
+    );
+  });
+
+  it("keeps a closing day set by hand", () => {
+    expect(
+      purchaseClosingDay(
+        { ...closed, closedAt: "2026-03-30" },
+        "hotel",
+        "2026-03-20",
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe("closeGoalAmong — by a purchase", () => {
+  it("closes no earlier than the goal's latest purchase", () => {
+    const goal = makeGoal({
+      purchases: [
+        { id: "airfare", amount: 400, date: "2026-03-10" },
+        { id: "hotel", amount: 200, date: "2026-03-05" },
+      ],
+    });
+    expect(
+      closeGoalAmong([goal], goal.id, "2026-03-05", "hotel")?.[0]?.closedAt,
+    ).toBe("2026-03-10");
   });
 });

@@ -14,7 +14,10 @@ import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
-import { latestReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  currentReconciliationMonth,
+  latestReconciliationMonth,
+} from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
@@ -128,7 +131,12 @@ export default function ReconcilePage() {
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
         onSubmit={async (data) => {
-          await createReconciliationExpense(uid, data);
+          const current = currentReconciliationMonth();
+          // Added while an earlier month is open, it counts in that month too.
+          await createReconciliationExpense(uid, {
+            ...data,
+            createdMonth: month < current ? month : current,
+          });
         }}
       />
       <EditExpenseDialog
