@@ -11,7 +11,9 @@ import { rankedByPriority } from "@/lib/goal-reflow";
  * deposits earmarked for a goal and one-off deposits (`isOneOffDeposit`),
  * and only what is left once negative unassigned money is refilled. So
  * fulfilling goals does not drag the rate toward zero, and neither a gift
- * for one goal nor a one-off bonus raises it.
+ * for one goal nor a one-off bonus raises it. What budgets collect is left
+ * out too: goal ETAs read the rate through `goalDepositRate`, which also
+ * counts what the budgets will take ahead.
  *
  * The time window runs from the calendar month of the first inflow to the
  * calendar month of the reference date (exclusive of the start month — e.g.

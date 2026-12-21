@@ -19,5 +19,7 @@ type Story = StoryObj<typeof meta>;
 export const New: Story = {};
 
 export const Edit: Story = {
-  args: { budget: { name: "Eating Out", targetAmount: 300 } },
+  args: {
+    budget: { monthlyAmount: 60, name: "Eating Out", targetAmount: 300 },
+  },
 };

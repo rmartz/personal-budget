@@ -1,4 +1,6 @@
+import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
@@ -36,16 +38,33 @@ export interface LedgerGoalFunding {
    * day can have more than one entry.
    */
   inflows: GoalInflow[];
+  /**
+   * Per day, what budgets collected of the day's deposits, deleted budgets
+   * included: with `inflows`, what the deposits offered goals and budgets
+   * together, which goal ETAs compare against what budgets will take ahead.
+   */
+  budgetInflows: GoalInflow[];
+  /**
+   * What each budget collected in each month it collected anything, oldest
+   * first, keyed by budget id (#759). Collected in one month, it is
+   * spendable from the next.
+   */
+  collected: Record<string, BudgetCollection[]>;
 }
 
 /**
  * A replay's result in dollars, from each goal's funding and spending, the
- * ledger's unassigned money in cents, and the day's inflows.
+ * ledger's unassigned money in cents, the day's inflows, and what each
+ * budget collected in cents.
  */
 export function ledgerGoalFundingFrom(
   balances: GoalBalances,
   unassignedCents: number,
-  inflows: GoalInflow[],
+  {
+    budgetInflows,
+    inflows,
+  }: Pick<LedgerGoalFunding, "budgetInflows" | "inflows">,
+  collected: CollectedCents,
 ): LedgerGoalFunding {
   return {
     funded: Object.fromEntries(
@@ -58,5 +77,14 @@ export function ledgerGoalFundingFrom(
     ),
     unassigned: unassignedCents / 100,
     inflows,
+    budgetInflows,
+    collected: Object.fromEntries(
+      [...collected].map(([id, months]) => [
+        id,
+        [...months]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([month, cents]) => ({ amount: cents / 100, month })),
+      ]),
+    ),
   };
 }

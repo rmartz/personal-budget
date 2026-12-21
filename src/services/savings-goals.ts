@@ -103,7 +103,10 @@ export async function updateSavingsGoal(
   ledgerId: string,
   id: string,
   data: Partial<
-    Pick<BudgetLedgerSavingsGoal, "name" | "priority" | "targetAmount">
+    Pick<
+      BudgetLedgerSavingsGoal,
+      "monthlyAmount" | "name" | "priority" | "targetAmount"
+    >
   >,
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, ledgerId, (goals) =>

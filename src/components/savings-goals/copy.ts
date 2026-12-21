@@ -67,4 +67,6 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   owedLabel: "Spent ahead",
   reorderFailedToast:
     "Couldn't reorder the goals. One of them may have been closed, deleted or moved.",
+  // Read before the name, so a screen reader says "Goal: Buy a car".
+  screenReaderPrefix: "Goal: ",
 } as const;
