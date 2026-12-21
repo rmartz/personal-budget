@@ -12,6 +12,11 @@ export const DialogClose = DialogPrimitive.Close;
 // Alias for use as <Dialog> in components that use the higher-level wrappers
 const Dialog = DialogPrimitive.Root;
 
+// Base UI renders no backdrop for a nested dialog, so a popup dims itself while
+// one is open on top of it.
+const NESTED_DIM =
+  "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-black/0 after:transition-colors data-[nested-dialog-open]:after:bg-black/40";
+
 function DialogBackdrop({
   className,
   ...props
@@ -29,6 +34,7 @@ function DialogPopup({ className, ...props }: DialogPrimitive.Popup.Props) {
     <DialogPrimitive.Popup
       className={cn(
         "fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
+        NESTED_DIM,
         className,
       )}
       {...props}
@@ -49,6 +55,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         className={cn(
           "fixed left-1/2 top-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
+          NESTED_DIM,
           className,
         )}
         {...props}
