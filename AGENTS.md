@@ -239,6 +239,11 @@ When you add a rule or check:
 - Never use a bare `title` attribute for information (ESLint-blocked on DOM elements). It shows only after a delay, has no visual cue, and never appears on touch screens.
 - An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
 
+### Create Buttons
+
+- A create button sits in line with the heading of the section that manages what it creates, right-aligned beside it, never at the section's foot. For a section heading, put the buttons in `SectionHeader`'s `actions` (`src/components/section-header/`); a page's own create buttons sit beside its `h1` the same way. Labels name the action in words, in sentence case ("Add holding"). No lint rule can tell which section manages what, so this is a judgment call.
+- Add buttons that sit together on one page share a size.
+
 ### Page Width
 
 - Wrap a full-width page in `PageContainer` (`src/components/app-shell/PageContainer/`), so every page's breadcrumb and heading start at the same left edge. Setting its width by hand (`max-w-5xl`) is ESLint-blocked. The rule can't see a page with no width at all, so check for one. Pages that are narrower on purpose (Goals, Accounts, Expenses, Profile) set their own width.

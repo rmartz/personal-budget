@@ -2,6 +2,7 @@
 
 import { AllocationRow } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
+import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -39,11 +40,19 @@ export function AllocationDashboardView({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-semibold">
-          {month === undefined
-            ? TARGET_ALLOCATION_COPY.title
-            : TARGET_ALLOCATION_COPY.titleWithCurrent}
-        </CardTitle>
+        <SectionHeader
+          actions={
+            <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+              {TARGET_ALLOCATION_COPY.addButton}
+            </Button>
+          }
+        >
+          <CardTitle className="text-sm font-semibold">
+            {month === undefined
+              ? TARGET_ALLOCATION_COPY.title
+              : TARGET_ALLOCATION_COPY.titleWithCurrent}
+          </CardTitle>
+        </SectionHeader>
         {month !== undefined && (
           <CardDescription>
             {allocation?.complete === false
@@ -76,15 +85,6 @@ export function AllocationDashboardView({
             {TARGET_ALLOCATION_COPY.totalNotFull(totalPercent)}
           </p>
         )}
-
-        <Button
-          type="button"
-          variant="outline"
-          className="self-start"
-          onClick={onAdd}
-        >
-          {TARGET_ALLOCATION_COPY.addButton}
-        </Button>
       </CardContent>
     </Card>
   );
