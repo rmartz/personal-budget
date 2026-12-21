@@ -83,8 +83,10 @@ export function ledgerEventDays(
       const link = goalLinkOf(tx);
       const cents = dollarsToWholeCents(tx.amount);
       if (link === undefined) {
-        // Only a plain deposit has a kind; it stays in the day's net.
-        if (isOneOffDeposit(tx)) day.oneOffCents += cents;
+        // Only a plain deposit has a kind; it stays in the day's net. A
+        // negative one-off amount (only a restored file can hold one) counts
+        // as ordinary spending, so it can't raise the day's inflow.
+        if (isOneOffDeposit(tx)) day.oneOffCents += Math.max(0, cents);
         continue;
       }
       // A purchase or transfer in that no goal here owns stays in the day's

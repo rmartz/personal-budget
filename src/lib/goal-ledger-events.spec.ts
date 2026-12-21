@@ -72,6 +72,17 @@ describe("ledgerEventDays", () => {
     expect(day).toMatchObject({ netCents: 40_000, oneOffCents: 10_000 });
   });
 
+  it("counts a negative one-off amount as ordinary spending", () => {
+    const [day] = ledgerEventDays(
+      [trip],
+      [
+        makeDeposit("2026-01-05", 200),
+        makeDeposit("2026-01-05", -150, { kind: "oneOff" }),
+      ],
+    );
+    expect(day).toMatchObject({ netCents: 5_000, oneOffCents: 0 });
+  });
+
   it("gives an earmark from a stay the goal left to that stay", () => {
     const left = makeGoal({
       id: "trip-old",
