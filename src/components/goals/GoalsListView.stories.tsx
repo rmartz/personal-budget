@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { userEvent, within } from "storybook/test";
 
-import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalsListView } from "@/components/goals/GoalsListView";
 
 const meta: Meta<typeof GoalsListView> = {
@@ -191,14 +189,13 @@ export const CompletedGoals: Story = {
     goals: completedGoals,
     ledgerNames,
     isLoading: false,
+    tab: "completed",
   },
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole("tab", {
-        name: GOALS_LIST_COPY.completedTab(2),
-      }),
-    );
-  },
+};
+
+/** `/goals?ledger=ledger-1&tab=completed`: the clear link keeps the tab. */
+export const CompletedGoalsFilteredByLedger: Story = {
+  args: { ...CompletedGoals.args, ledgerFilter: "ledger-1" },
 };
 
 /** `/goals?ledger=ledger-2`: only Travel Fund's goals, with a way back to all. */

@@ -1,16 +1,19 @@
 import Link from "next/link";
 
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
-import { goalsHref } from "@/components/goals/goals-href";
+import { goalsHref, type GoalsTab } from "@/components/goals/goals-href";
 
 export interface GoalsLedgerFilterNoticeProps {
   /** The ledger's name, unknown while ledgers load or once it is deleted. */
   ledgerName?: string;
+  /** The Goals tab shown, which the link back to every goal keeps. */
+  tab?: GoalsTab;
 }
 
 /** Says the Goals page shows one ledger's goals, with a way back to all. */
 export function GoalsLedgerFilterNotice({
   ledgerName,
+  tab,
 }: GoalsLedgerFilterNoticeProps) {
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-muted/50 px-4 py-2 text-sm">
@@ -20,7 +23,7 @@ export function GoalsLedgerFilterNotice({
           : GOALS_LIST_COPY.filterNotice(ledgerName)}
       </span>
       <Link
-        href={goalsHref()}
+        href={goalsHref(undefined, tab)}
         className="font-medium text-primary hover:underline"
       >
         {GOALS_LIST_COPY.filterClearLink}

@@ -3,6 +3,11 @@
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
+import {
+  DEFAULT_GOALS_TAB,
+  type GoalsTab,
+  isGoalsTab,
+} from "@/components/goals/goals-href";
 import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,6 +28,10 @@ export interface GoalsListViewProps {
   error?: Error;
   /** Show only this ledger's goals, as `/goals?ledger=<id>` asks (#869). */
   ledgerFilter?: string;
+  /** The selected tab, as `/goals?tab=<tab>` names it (#765). */
+  tab?: GoalsTab;
+  /** Called with the tab the user picks; the page puts it in the URL. */
+  onTabChange?: (tab: GoalsTab) => void;
 }
 
 interface GoalGridProps {
@@ -61,6 +70,8 @@ export function GoalsListView({
   isLoading,
   error,
   ledgerFilter,
+  tab = DEFAULT_GOALS_TAB,
+  onTabChange,
 }: GoalsListViewProps) {
   const shownGoals =
     ledgerFilter === undefined
@@ -138,6 +149,7 @@ export function GoalsListView({
               ? ledgerNames[ledgerFilter]
               : undefined
           }
+          tab={tab}
         />
       )}
 
@@ -155,7 +167,13 @@ export function GoalsListView({
           </Card>
         </div>
       ) : (
-        <TabsRoot defaultValue="open" className="flex flex-col gap-4">
+        <TabsRoot
+          value={tab}
+          onValueChange={(value) => {
+            if (isGoalsTab(value)) onTabChange?.(value);
+          }}
+          className="flex flex-col gap-4"
+        >
           <TabsList>
             <TabsTab value="open">
               {GOALS_LIST_COPY.openTab(openGoals.length)}
