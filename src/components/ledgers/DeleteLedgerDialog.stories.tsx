@@ -12,4 +12,6 @@ const meta: Meta<typeof DeleteLedgerDialog> = {
 export default meta;
 type Story = StoryObj<typeof DeleteLedgerDialog>;
 
+export const OnlyLedger: Story = { args: { isOnlyLedger: true } };
+
 export const Open: Story = {};

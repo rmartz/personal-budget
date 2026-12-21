@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LedgersPage from "@/app/(app)/ledgers/page";
 import {
+  ADVANCED_LEDGER_OPTIONS_COPY,
   CREATE_LEDGER_DIALOG_COPY,
   LEDGERS_PAGE_COPY,
 } from "@/components/ledgers";
@@ -46,7 +47,9 @@ function renderPage() {
 
 describe("LedgersPage", () => {
   it("opens the new ledger's page after creating it", async () => {
-    service.getLedgers.mockResolvedValue([]);
+    service.getLedgers.mockResolvedValue([
+      { id: "ledger-1", name: "Rent", cashBalance: 0, investmentBalance: 0 },
+    ]);
     service.createLedger.mockResolvedValue({
       id: "ledger-9",
       name: "Vacation",
@@ -56,9 +59,7 @@ describe("LedgersPage", () => {
     renderPage();
 
     fireEvent.click(
-      await screen.findByRole("button", {
-        name: LEDGERS_PAGE_COPY.emptyStateCreateButton,
-      }),
+      await screen.findByText(ADVANCED_LEDGER_OPTIONS_COPY.newLedgerButton),
     );
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
@@ -71,10 +72,11 @@ describe("LedgersPage", () => {
     });
   });
 
-  it("shows an error, not the empty state, when the ledgers fail to load", async () => {
+  it("shows an error when the ledgers fail to load", async () => {
     service.getLedgers.mockRejectedValue(new Error("500"));
     renderPage();
-    await screen.findByText(LEDGERS_PAGE_COPY.loadError);
-    expect(screen.queryByText(LEDGERS_PAGE_COPY.emptyStateMessage)).toBeNull();
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      LEDGERS_PAGE_COPY.loadError,
+    );
   });
 });
