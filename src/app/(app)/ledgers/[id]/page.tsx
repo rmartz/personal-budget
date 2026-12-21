@@ -67,6 +67,7 @@ export default function LedgerDetailPage() {
     savingsGoals,
     budgets,
     budgetIds,
+    available,
     isLoading: goalsLoading,
     error: goalsError,
   } = useFundedSavingsGoals(uid, id);
@@ -154,6 +155,7 @@ export default function LedgerDetailPage() {
         savingsGoals={savingsGoals}
         budgets={budgets}
         budgetIds={budgetIds}
+        available={available}
         // A failed ledgers refetch still leaves the cached ledger to show.
         ledgerState={toLoadState(
           ledgersLoading,

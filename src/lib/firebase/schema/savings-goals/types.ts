@@ -44,6 +44,13 @@ export interface BudgetLedgerSavingsGoal {
    */
   createdAt?: CalendarDay;
   /**
+   * When on its `createdAt` day the goal was created (or moved in), as an ISO
+   * timestamp (#1039): that day it takes a share only of money recorded
+   * after it (a transaction's `createdAt`). Absent on goals saved before it
+   * existed, which share the whole of their first day.
+   */
+  createdAtTime?: string;
+  /**
    * The settings in force before each change, keyed by the calendar day the
    * change took effect: a change applies only from its day on (see
    * `goalSettingsOn`). Absent until the goal's settings first change.

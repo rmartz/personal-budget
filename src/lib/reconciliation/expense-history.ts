@@ -2,6 +2,7 @@ import { shiftIsoMonth } from "@/lib/dates";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { monthExpenses } from "@/lib/reconciliation/counted-expenses";
+import { countsInMonth } from "@/lib/reconciliation/month-setup";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /** How many months an expense's history covers. */
@@ -36,9 +37,17 @@ function historyMonth(
   reconciliation: Reconciliation | undefined,
 ): ExpenseHistoryMonth {
   // By id: the expense may have had another name that month.
+  // An open month leaves out an expense added after it, as its result does. A
+  // closed month's snapshot says what it counted.
   const counted =
     reconciliation &&
-    monthExpenses(reconciliation, [expense]).find((e) => e.id === expense.id);
+    monthExpenses(
+      reconciliation,
+      reconciliation.closed !== undefined ||
+        countsInMonth(month, expense, reconciliation.expenseAmounts)
+        ? [expense]
+        : [],
+    ).find((e) => e.id === expense.id);
   if (!counted) return { estimated: false, month };
   return {
     amount: counted.amount,

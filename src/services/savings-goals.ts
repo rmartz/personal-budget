@@ -1,6 +1,7 @@
 import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 
 import { todayCalendarDay } from "@/lib/calendar-day";
+import { formatIsoTimestamp } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
@@ -51,7 +52,12 @@ export async function createSavingsGoal(
   ledgerId: string,
   data: Omit<
     BudgetLedgerSavingsGoal,
-    "closedPeriods" | "createdAt" | "id" | "ledgerId" | "priority"
+    | "closedPeriods"
+    | "createdAt"
+    | "createdAtTime"
+    | "id"
+    | "ledgerId"
+    | "priority"
   >,
 ): Promise<BudgetLedgerSavingsGoal> {
   const goalsRef = savingsGoalsRef(uid, ledgerId);
@@ -59,7 +65,13 @@ export async function createSavingsGoal(
   if (!id) {
     throw new Error("Failed to generate savings goal key");
   }
-  const created = { ...data, closedPeriods: [], createdAt: todayCalendarDay() };
+  const created = {
+    ...data,
+    closedPeriods: [],
+    createdAt: todayCalendarDay(),
+    // Same-day deposits recorded before it don't fund it (#1039).
+    createdAtTime: formatIsoTimestamp(new Date()),
+  };
   let goal: BudgetLedgerSavingsGoal | undefined;
   const result = await runTransaction(
     goalsRef,

@@ -44,6 +44,7 @@ function makeGoals(): StoredGoalsByLedger {
 const MOVE: GoalMove = {
   goalId: "bike",
   movedAt: "2026-05-04",
+  movedAtTime: "2026-05-04T15:30:00.000Z",
   tombstoneId: "bike-old",
   fromLedgerId: "from",
   toLedgerId: "to",
@@ -119,6 +120,12 @@ describe("moveGoal", () => {
     expect(moved()["to"]?.["bike"]?.createdAt).toBe("2026-05-04");
   });
 
+  it("records when the goal arrived in its new ledger", () => {
+    expect(moved()["to"]?.["bike"]?.createdAtTime).toBe(
+      "2026-05-04T15:30:00.000Z",
+    );
+  });
+
   it("drops the closed periods it had in its old ledger", () => {
     expect(moved()["to"]?.["bike"]?.closedPeriods).toBeUndefined();
   });
@@ -141,6 +148,17 @@ describe("moveGoal", () => {
     expect(moved()["from"]?.["tent"]?.priorSettings).toEqual({
       "2026-05-04": { priority: 3, targetAmount: 1000 },
     });
+  });
+
+  it("keeps goals left behind that shared a priority sharing one", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      ...goals["from"],
+      tent: makeStoredGoal({ name: "Tent", priority: 3 }),
+      yak: makeStoredGoal({ name: "Yak", priority: 3 }),
+    };
+    const from = moved(goals)["from"];
+    expect([from?.["tent"]?.priority, from?.["yak"]?.priority]).toEqual([2, 2]);
   });
 
   it("closes up the priorities of the goals left behind", () => {

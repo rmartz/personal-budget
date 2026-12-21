@@ -1,5 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
+import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
 export interface GoalInflow {
@@ -29,6 +31,8 @@ export interface LedgerGoalFunding {
    * after refilling negative unassigned money, whether or not the goals could
    * take it all. Deposits earmarked for a goal are left out, so the deposit
    * rate that projects goal ETAs, which is built from this, ignores them.
+   * A deposit held for overspending counts on the day it is let go, so a
+   * day can have more than one entry.
    */
   inflows: GoalInflow[];
   /**
@@ -37,4 +41,35 @@ export interface LedgerGoalFunding {
    * the next.
    */
   collected: Record<string, BudgetCollection>;
+}
+
+/**
+ * A replay's result in dollars, from each goal's funding and spending, the
+ * ledger's unassigned money in cents, the day's inflows, and what each
+ * budget collected in cents.
+ */
+export function ledgerGoalFundingFrom(
+  balances: GoalBalances,
+  unassignedCents: number,
+  inflows: GoalInflow[],
+  collected: CollectedCents,
+): LedgerGoalFunding {
+  return {
+    funded: Object.fromEntries(
+      [...balances.funded].map(([id, cents]) => [id, cents / 100]),
+    ),
+    owed: Object.fromEntries(
+      [...balances.funded.keys()]
+        .map((id) => [id, owedCents(id, balances) / 100] as const)
+        .filter(([, amount]) => amount > 0),
+    ),
+    unassigned: unassignedCents / 100,
+    inflows,
+    collected: Object.fromEntries(
+      [...collected].map(([id, { cents, month }]) => [
+        id,
+        { amount: cents / 100, month },
+      ]),
+    ),
+  };
 }

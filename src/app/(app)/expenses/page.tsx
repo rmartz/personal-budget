@@ -14,6 +14,7 @@ import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationExpense,
   deleteReconciliationExpense,
@@ -40,7 +41,10 @@ export default function ExpensesPage() {
   if (authLoading || !user) return null;
 
   async function handleCreate(data: CreateExpenseInput): Promise<void> {
-    await createReconciliationExpense(uid, data);
+    await createReconciliationExpense(uid, {
+      ...data,
+      createdMonth: currentReconciliationMonth(),
+    });
   }
 
   async function handleUpdate(

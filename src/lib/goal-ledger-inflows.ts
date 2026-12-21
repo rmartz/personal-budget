@@ -1,0 +1,98 @@
+import type { CalendarDay } from "@/lib/calendar-day";
+import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
+
+/** What one flow of money to the goals did, for the deposit rate. */
+interface GoalFlow {
+  /** Money held earlier that reached the goals. */
+  released: number;
+  /** What of the day's deposits this flow put on hold. */
+  newlyHeld: number;
+  /** All the money held after the flow. */
+  held: number;
+}
+
+/** What the day's deposits did, once its parts have settled. */
+interface DayDeposits {
+  /** The day's net deposits, earmarks left out. */
+  netCents: number;
+  /** The day's parts summed with their earmark rests, at least zero. */
+  dayCents: number;
+  /** What the parts offered the goals. */
+  toGoalsCents: number;
+}
+
+/**
+ * Builds the goal-ETA deposit rate's `inflows` as the replay runs. Each plain
+ * deposit counts once, when it reaches the goals: on its day, or, held for
+ * overspending, on the day it is let go. An earmark's rest and what a
+ * closing gives back never count.
+ */
+export function goalInflowTracker() {
+  const inflows: GoalInflow[] = [];
+  // The part of the held money that came from deposits on earlier days that
+  // the rate counts: it counts when it flows on.
+  let heldFromDeposits = 0;
+  // What the day's deposits put on hold, and what held money let go today
+  // beyond `heldFromDeposits`: `endDay` settles both, once `countDeposits`
+  // knows what the rate counts of the day's deposits.
+  let heldToday = 0;
+  let releasedToday = 0;
+  let countable = 0;
+  const push = (date: CalendarDay, cents: number) => {
+    if (cents > 0) inflows.push({ date, amount: cents / 100 });
+  };
+  // Held money can shrink: what came from deposits shrinks with it.
+  const clamp = (held: number) => {
+    heldFromDeposits = Math.min(heldFromDeposits, held);
+  };
+
+  return {
+    inflows,
+    clamp,
+    startDay: () => {
+      heldToday = 0;
+      releasedToday = 0;
+    },
+    /** Held deposits from earlier days that flow now count today. */
+    flowed: (date: CalendarDay, { released, newlyHeld, held }: GoalFlow) => {
+      const fromHeld = Math.min(heldFromDeposits, released);
+      heldFromDeposits -= fromHeld;
+      releasedToday += released - fromHeld;
+      push(date, fromHeld);
+      heldToday += newlyHeld;
+      clamp(held);
+    },
+    /**
+     * Counts only what the other deposits would have offered on their own,
+     * over the whole day, so splitting it never changes the rate: they
+     * refill unassigned money before the rest of an earmark does, and a
+     * negative earmark takes away from them.
+     */
+    countDeposits: (date: CalendarDay, day: DayDeposits) => {
+      const refill = day.dayCents - day.toGoalsCents;
+      const counted = Math.min(day.netCents, day.dayCents);
+      const offered = Math.max(0, counted - refill);
+      push(date, offered);
+      // Of what the day's deposits put on hold, only what the rate would
+      // have counted without the hold counts once it flows.
+      countable = Math.max(
+        0,
+        Math.max(0, counted - (refill - heldToday)) - offered,
+      );
+    },
+    /**
+     * What the day held and let go again counts today; what it still holds
+     * counts once it flows, each up to what `countDeposits` found countable.
+     */
+    endDay: (date: CalendarDay, held: number) => {
+      const releasedHere = Math.min(releasedToday, heldToday);
+      const countedNow = Math.min(releasedHere, countable);
+      push(date, countedNow);
+      heldFromDeposits = Math.min(
+        held,
+        heldFromDeposits +
+          Math.min(heldToday - releasedHere, countable - countedNow),
+      );
+    },
+  };
+}

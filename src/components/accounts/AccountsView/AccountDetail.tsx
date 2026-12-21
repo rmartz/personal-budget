@@ -11,18 +11,24 @@ export interface AccountDetailProps {
 
 /**
  * The line under an account's name: its type, then its balance and reserve.
- * A balance from an earlier month is faded, with a note saying why.
+ * A balance from an earlier month carries a note saying which; only a stale
+ * one (two or more months old) is faded.
  */
 export function AccountDetail({ figures, tierLabel }: AccountDetailProps) {
-  const { balance, reserve, staleNote } = figures;
+  const { balance, balanceNote, reserve } = figures;
   return (
     <span className="text-xs text-muted-foreground">
       {tierLabel}
       {reserve !== undefined && ACCOUNTS_PAGE_COPY.detailSeparator}
-      {staleNote === undefined ? (
+      {balanceNote === undefined ? (
         balance
       ) : (
-        <InfoTooltip label={staleNote} className="opacity-60">
+        <InfoTooltip
+          label={balanceNote.text}
+          className={
+            balanceNote.freshness === "stale" ? "opacity-60" : undefined
+          }
+        >
           {balance}
         </InfoTooltip>
       )}

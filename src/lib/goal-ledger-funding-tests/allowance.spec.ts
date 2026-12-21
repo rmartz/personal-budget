@@ -202,4 +202,23 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     );
     expect(funded).toEqual({ movies: 100, roof: 50 });
   });
+  it("collects only from money recorded after it was created that day", () => {
+    // Created at 10:00 on January 5, the budget takes none of the 09:00 $100,
+    // which the roof takes, but all of the 11:00 $30 towards its $60.
+    const day = "2026-01-05";
+    const at = (time: string) => new Date(`${day}T${time}:00.000Z`);
+    const lateMovies = {
+      ...movies,
+      createdAt: day,
+      createdAtTime: at("10:00").toISOString(),
+    };
+    const { funded } = computeLedgerGoalFunding(
+      [lateMovies, roof],
+      [
+        makeDeposit(day, 100, { createdAt: at("09:00") }),
+        makeDeposit(day, 30, { createdAt: at("11:00") }),
+      ],
+    );
+    expect(funded).toEqual({ movies: 30, roof: 100 });
+  });
 });
