@@ -1,9 +1,9 @@
 export const LEDGER_DETAIL_COPY = {
   addDepositButton: "+ Deposit",
   addExpenseButton: "+ Expense",
-  available: (amount: string) => `${amount} not held by any goal`,
+  available: (amount: string) => `${amount} free`,
   availableHint:
-    "Money in this ledger that no goal holds, less what any goal has spent beyond what it holds: that spending is still owed, so the money isn't free. Creating a goal or raising its target doesn't take it: goals fill from money that comes in later.",
+    "Money in this ledger that no goal holds, less what any goal has spent beyond what it holds: that spending is still owed, so it isn't free. Creating a goal or raising its target doesn't take this money on its own: goals fill from money that comes in later.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>

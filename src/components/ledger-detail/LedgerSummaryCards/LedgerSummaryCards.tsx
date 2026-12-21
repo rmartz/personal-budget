@@ -45,7 +45,7 @@ export function LedgerSummaryCards({
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
-  const shownUnassigned =
+  const shownAvailable =
     available !== undefined && available > 0 ? available : undefined;
   const cashPercent =
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
@@ -114,14 +114,14 @@ export function LedgerSummaryCards({
             )}
           </p>
         )}
-        {shownUnassigned !== undefined && (
+        {shownAvailable !== undefined && (
           <p
             className="mt-1 text-sm text-muted-foreground"
             data-testid="available-money"
           >
             <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
               {LEDGER_DETAIL_COPY.available(
-                currencyFormatter.format(shownUnassigned),
+                currencyFormatter.format(shownAvailable),
               )}
             </InfoTooltip>
           </p>

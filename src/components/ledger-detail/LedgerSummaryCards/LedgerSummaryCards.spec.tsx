@@ -123,7 +123,7 @@ describe("LedgerSummaryCards", () => {
   });
 
   describe("money the ledger has free", () => {
-    it("says how much money no goal holds", () => {
+    it("says how much money the ledger has free", () => {
       render(
         <LedgerSummaryCards
           ledger={ledger}
