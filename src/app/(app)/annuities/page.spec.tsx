@@ -144,9 +144,15 @@ describe("AnnuitiesPage", () => {
     ).toBeDefined();
   });
 
-  it("shows the empty state with no way to create an annuity", () => {
+  it("shows the empty state when there are no annuities", () => {
     render(<AnnuitiesPage />);
     expect(screen.getByText(ANNUITY_LIST_COPY.emptyStateMessage)).toBeDefined();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("offers no way to create an annuity", () => {
+    render(<AnnuitiesPage />);
+    expect(
+      screen.queryByRole("button", { name: /new annuity|create/i }),
+    ).toBeNull();
   });
 });

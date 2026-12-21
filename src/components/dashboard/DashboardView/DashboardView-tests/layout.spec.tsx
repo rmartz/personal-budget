@@ -50,11 +50,19 @@ describe("DashboardView", () => {
       COPY.noOpenGoals,
       COPY.noAccounts,
       COPY.noExpenses,
-      COPY.noAnnuities,
       MISSING_INPUTS_CARD_COPY.cashAccounts.title,
     ]) {
       expect(screen.getByText(text)).toBeDefined();
     }
+  });
+
+  it("leaves out the annuities card for someone with none", () => {
+    render(<DashboardView {...makeEmptyDashboardProps()} />);
+    expect(
+      screen
+        .getAllByRole("link")
+        .find((link) => link.getAttribute("href") === "/annuities"),
+    ).toBeUndefined();
   });
 
   it("says there are no ledgers where they are needed", () => {

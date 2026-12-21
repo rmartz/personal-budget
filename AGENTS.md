@@ -162,7 +162,7 @@ When you add a rule or check:
 - **Client code never calls `fetch` directly; it calls the app's `/api` through `fetchApi` (`@/services/api-fetch`)** (`no-restricted-globals` / `no-restricted-properties`, scoped in `eslint-rules/conventions.ts`): `fetchApi` counts the records the server couldn't read, which the app then tells the user about. Any other client fetch needs a scoped exception in that config.
 - **Format and parse dates only through `@/lib/dates`** (`local/no-ad-hoc-date-format`): `CalendarDay` for `YYYY-MM-DD` days (still defined in `@/lib/calendar-day` until #804 moves it), plus the named formatters, `YYYY-MM` months and ISO timestamps. When you need a new format, add a named function there that says whether it reads the local or the UTC calendar. The rule follows date parts into a string or rendered JSX text, directly or through one variable assigned once, not through a helper or an array `.join()`, so don't route around it that way. Tests, stories and fixtures are exempt.
 - **No IIFEs** (ESLint-enforced). Extract the logic into a named helper function, or compute the value with a plain expression.
-- **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. Dynamic `await import("…")` for services that require conditional loading (e.g., Sentry instrumentation) remains acceptable — only the inline type form is blocked.
+- **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. Dynamic `await import("…")` for services that require conditional loading (e.g., Sentry instrumentation) remains acceptable — only the inline type form is blocked — except in component specs (see [Component Tests](#component-tests)).
 - **No unnecessary helpers.** Do not extract logic into a helper function unless it separates significant logic or belongs in a different module. Three similar lines is better than a premature abstraction.
 - **Alphabetical ordering** applies wherever sequence has no semantic value, to minimize merge conflicts:
   - **Import statements** — enforced automatically by ESLint (`simple-import-sort`). Run `pnpm lint --fix` to auto-correct.
@@ -258,6 +258,7 @@ When you add a rule or check:
 - When adding or modifying a UI component, add or update its test to verify rendering behavior and key prop-driven states.
 - Use `@testing-library/react` with `vitest`. Always call `afterEach(cleanup)` (`local/require-rtl-cleanup`).
 - Do not use `.toBeInTheDocument()` (ESLint-enforced) — use `.toBeDefined()` or check `.textContent` instead.
+- Import the component under test at the top of the file. A dynamic `import()` in a component spec is ESLint-blocked: loading inside a test counts against that test's timeout, so it fails on a busy machine.
 - Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings.
 - Test presentational view components directly; avoid mocking hooks in tests where possible.
 
