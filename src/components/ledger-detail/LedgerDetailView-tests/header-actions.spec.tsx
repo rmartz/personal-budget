@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
@@ -12,12 +12,20 @@ import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 
 afterEach(cleanup);
 
-/** Names of the header's deposit and expense buttons that are on screen. */
-const headerActions = () =>
-  [
+/**
+ * Names of the page header's deposit and expense buttons that are on screen.
+ * The transaction list repeats the name in a second h1, with buttons of the
+ * same names, so this looks only inside the first h1's header.
+ */
+const headerActions = () => {
+  const header = screen.getAllByRole("heading", { level: 1 })[0]
+    ?.parentElement?.parentElement;
+  if (header === null || header === undefined) return [];
+  return [
     LEDGER_DETAIL_COPY.addDepositButton,
     LEDGER_DETAIL_COPY.addExpenseButton,
-  ].filter((name) => screen.queryByRole("button", { name }) !== null);
+  ].filter((name) => within(header).queryByRole("button", { name }) !== null);
+};
 
 const bothActions = [
   LEDGER_DETAIL_COPY.addDepositButton,

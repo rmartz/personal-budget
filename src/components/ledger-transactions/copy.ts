@@ -1,6 +1,6 @@
 export const LEDGER_TRANSACTION_LIST_COPY = {
-  addDepositButton: "Add Deposit",
-  addExpenseButton: "Add Expense",
+  addDepositButton: "Add deposit",
+  addExpenseButton: "Add expense",
   cashCapChanged: (cashCap: string) => `Cash cap changed to ${cashCap}`,
   cashCapChangeSeparator: "·",
   cashCapRemoved: "Cash cap removed",
