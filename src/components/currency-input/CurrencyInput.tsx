@@ -31,11 +31,20 @@ export interface CurrencyInputProps extends Omit<
 > {
   /** The amount shown, or `undefined` for an empty input. */
   amount: number | undefined;
+  /**
+   * Leave an empty input blank, with no 0.00 placeholder, for a figure whose
+   * blank means "not entered yet", such as a balance on Reconcile.
+   */
+  blankWhenEmpty?: boolean;
   /** Refuse a minus sign, and stop the down arrow at zero. */
   nonNegative?: boolean;
   /** Called with each new amount as it is typed, `undefined` when cleared. */
   onAmountChange: (amount: number | undefined) => void;
-  /** An amount to show greyed out until one is typed, such as an estimate. */
+  /**
+   * An amount to show greyed out until one is typed, such as an estimate.
+   * Without one an empty input shows a greyed-out 0.00, never a real 0 that
+   * typing would add digits to (#1106).
+   */
   placeholderAmount?: number;
 }
 
@@ -87,6 +96,7 @@ function stepAmount(amount: number | undefined, direction: 1 | -1): number {
 export function CurrencyInput({
   amount,
   "aria-describedby": ariaDescribedBy,
+  blankWhenEmpty = false,
   className,
   nonNegative = false,
   onAmountChange,
@@ -153,7 +163,10 @@ export function CurrencyInput({
             ? currencyId
             : `${currencyId} ${ariaDescribedBy}`
         }
-        placeholder={formatAmount(placeholderAmount) || undefined}
+        placeholder={
+          formatAmount(placeholderAmount ?? (blankWhenEmpty ? undefined : 0)) ||
+          undefined
+        }
         value={draft ?? formatAmount(amount)}
         onFocus={(e) => {
           const input = e.currentTarget;

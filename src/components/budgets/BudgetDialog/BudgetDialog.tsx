@@ -169,11 +169,8 @@ export function BudgetDialog({
             id={`${baseId}-monthly`}
             label={COPY.monthlyLabel}
             error={monthlyError}
-            type="number"
-            min="0.01"
-            step="0.01"
+            currency
             value={monthly}
-            placeholder={COPY.amountPlaceholder}
             onValueChange={(value) => {
               setMonthly(value);
               setMonthlyError(undefined);
@@ -185,11 +182,8 @@ export function BudgetDialog({
             error={
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }
-            type="number"
-            min="0.01"
-            step="0.01"
+            currency
             value={amount}
-            placeholder={COPY.amountPlaceholder}
             onValueChange={(value) => {
               setAmount(value);
               setAmountError(undefined);

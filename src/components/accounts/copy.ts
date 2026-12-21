@@ -58,7 +58,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   nameRequiredError: "Name is required.",
   retryButton: "Try again",
   startingBalanceHint:
-    "Optional. What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
+    "What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
   startingBalanceLabel: "Starting Balance",
   submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",

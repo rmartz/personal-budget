@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { CurrencyInput } from "@/components/currency-input/CurrencyInput";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -136,9 +137,9 @@ export function CreateLedgerDialog({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={cashInputId}>
+                <FieldLabel htmlFor={cashInputId} optional>
                   {CREATE_LEDGER_DIALOG_COPY.startingCashLabel}
-                </Label>
+                </FieldLabel>
                 <CurrencyInput
                   id={cashInputId}
                   amount={startingCash}
@@ -149,9 +150,9 @@ export function CreateLedgerDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={investedInputId}>
+                <FieldLabel htmlFor={investedInputId} optional>
                   {CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel}
-                </Label>
+                </FieldLabel>
                 <CurrencyInput
                   id={investedInputId}
                   amount={startingInvested}

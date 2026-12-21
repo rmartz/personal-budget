@@ -16,6 +16,7 @@ import {
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -102,8 +103,8 @@ function createAccount(startingBalance: string) {
     CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
     ReconciliationAccountTier.ShortTerm,
   );
-  fill(TARGET_FLOAT_FIELD_COPY.label, "500");
-  fill(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel, startingBalance);
+  fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "500");
+  fill(optionalLabelText(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel), startingBalance);
   clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
 }
 

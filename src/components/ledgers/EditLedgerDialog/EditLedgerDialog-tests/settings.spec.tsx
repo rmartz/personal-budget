@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
 
@@ -68,16 +69,16 @@ describe("EditLedgerDialog", () => {
       renderDialog({ initialCashCap: 1200 });
       openDialog();
       const cashCapInput = screen.getByLabelText(
-        EDIT_LEDGER_DIALOG_COPY.cashCapLabel,
+        optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
       );
-      expect((cashCapInput as HTMLInputElement).value).toBe("1200");
+      expect((cashCapInput as HTMLInputElement).value).toBe("1,200.00");
     });
 
     it("leaves cash cap empty when initial cash cap is undefined", () => {
       renderDialog({ initialCashCap: undefined });
       openDialog();
       const cashCapInput = screen.getByLabelText(
-        EDIT_LEDGER_DIALOG_COPY.cashCapLabel,
+        optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
       );
       expect((cashCapInput as HTMLInputElement).value).toBe("");
     });
@@ -114,7 +115,7 @@ describe("EditLedgerDialog", () => {
       });
       openDialog("Groceries");
       fireEvent.change(
-        screen.getByLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
+        screen.getByLabelText(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel)),
         { target: { value: "750" } },
       );
       fireEvent.click(
@@ -148,12 +149,12 @@ describe("EditLedgerDialog", () => {
       ).toBeDefined();
     });
 
-    it("does not call onSave when cash cap is negative", () => {
+    it("does not call onSave when cash cap is zero", () => {
       const { onSave } = renderDialog();
       openDialog();
       fireEvent.change(
-        screen.getByLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
-        { target: { value: "-100" } },
+        screen.getByLabelText(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel)),
+        { target: { value: "0" } },
       );
       fireEvent.click(
         screen.getByRole("button", {
@@ -328,9 +329,9 @@ describe("EditLedgerDialog", () => {
       );
       expect((nameInput as HTMLInputElement).value).toBe("New Name");
       const cashCapInput = screen.getByLabelText(
-        EDIT_LEDGER_DIALOG_COPY.cashCapLabel,
+        optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
       );
-      expect((cashCapInput as HTMLInputElement).value).toBe("200");
+      expect((cashCapInput as HTMLInputElement).value).toBe("200.00");
     });
   });
 });

@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY } from "@/components/savings-goals/copy";
 import {
@@ -46,7 +47,7 @@ function openDialog(
   return onSave;
 }
 
-const field = () => screen.queryByLabelText(ALREADY_SAVED_FIELD_COPY.label);
+const field = () => screen.queryByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label));
 const save = () => {
   fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
 };

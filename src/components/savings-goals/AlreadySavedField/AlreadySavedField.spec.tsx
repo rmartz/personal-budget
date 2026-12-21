@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { alreadySavedError } from "@/components/savings-goals/AlreadySavedField/already-saved-error";
 import { AlreadySavedField } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField";
 import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField.copy";
@@ -17,7 +18,7 @@ function renderField(freeMoney: number, amount?: number) {
     />,
   );
   return screen.getByLabelText<HTMLInputElement>(
-    ALREADY_SAVED_FIELD_COPY.label,
+    optionalLabelText(ALREADY_SAVED_FIELD_COPY.label),
   );
 }
 

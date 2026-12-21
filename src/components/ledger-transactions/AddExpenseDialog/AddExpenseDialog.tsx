@@ -2,6 +2,11 @@
 
 import { useId, useState } from "react";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog/AddExpenseDialog.copy";
 import {
   GoalPickerField,
@@ -164,17 +169,14 @@ export function AddExpenseDialog({
               <Label htmlFor={amountInputId}>
                 {ADD_EXPENSE_DIALOG_COPY.amountLabel}
               </Label>
-              <Input
+              <CurrencyInput
                 id={amountInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(e) => {
-                  setAmount(e.target.value);
+                nonNegative
+                amount={amountFromText(amount)}
+                onAmountChange={(next) => {
+                  setAmount(textFromAmount(next));
                   setAmountError(undefined);
                 }}
-                placeholder={ADD_EXPENSE_DIALOG_COPY.amountPlaceholder}
                 aria-invalid={amountError !== undefined}
                 aria-describedby={amountError ? amountErrorId : undefined}
               />

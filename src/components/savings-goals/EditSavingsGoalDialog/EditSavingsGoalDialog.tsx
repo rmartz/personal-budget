@@ -226,12 +226,9 @@ export function EditSavingsGoalDialog({
                 targetAmount={targetAmountRaw}
               />
             }
-            type="number"
-            min="0.01"
-            step="0.01"
+            currency
             value={targetAmountRaw}
             onValueChange={setTargetAmountRaw}
-            placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder}
             error={targetAmountError}
           />
           <TargetOutcomeNote goal={goal} targetAmountRaw={targetAmountRaw} />

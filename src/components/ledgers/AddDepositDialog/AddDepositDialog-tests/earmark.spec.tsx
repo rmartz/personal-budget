@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   ADD_DEPOSIT_DIALOG_COPY as COPY,
   AddDepositDialog,
@@ -40,13 +41,13 @@ function fillIn(amount: string) {
   fireEvent.change(screen.getByLabelText(COPY.amountLabel), {
     target: { value: amount },
   });
-  fireEvent.change(screen.getByLabelText(COPY.descriptionLabel), {
+  fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)), {
     target: { value: "Bonus" },
   });
 }
 
 function pick(goalId: string) {
-  fireEvent.change(screen.getByLabelText(COPY.goalLabel), {
+  fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.goalLabel)), {
     target: { value: goalId },
   });
 }
@@ -58,12 +59,12 @@ function save() {
 describe("AddDepositDialog — For", () => {
   it("offers no For field in a ledger with no open goals", () => {
     renderDialog([]);
-    expect(screen.queryByLabelText(COPY.goalLabel)).toBeNull();
+    expect(screen.queryByLabelText(optionalLabelText(COPY.goalLabel))).toBeNull();
   });
 
   it("is for all goals by default", () => {
     renderDialog([italy, bike]);
-    expect(screen.getByLabelText<HTMLSelectElement>(COPY.goalLabel).value).toBe(
+    expect(screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).value).toBe(
       "",
     );
   });

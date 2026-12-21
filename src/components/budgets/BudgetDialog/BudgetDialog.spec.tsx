@@ -97,7 +97,7 @@ describe("BudgetDialog", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.amountLabel)
         .value,
-    ).toBe("120");
+    ).toBe("120.00");
   });
 
   it("starts an edit from the budget's monthly amount", () => {
@@ -107,7 +107,7 @@ describe("BudgetDialog", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.monthlyLabel)
         .value,
-    ).toBe("40");
+    ).toBe("40.00");
   });
 
   it("asks for a monthly amount", () => {
@@ -158,7 +158,7 @@ describe("BudgetDialog", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.amountLabel)
         .value,
-    ).toBe("150");
+    ).toBe("150.00");
   });
 });
 
@@ -189,14 +189,6 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     enter("60", "300");
     expect(screen.getByRole("status").textContent).toBe(
       BUDGET_DIALOG_COPY.openingUnfunded("$60.00"),
-    );
-  });
-
-  it("counts an amount entered past the cent as the replay does", () => {
-    renderDialog({ freeMoney: 60 });
-    enter("60.004", "300");
-    expect(screen.getByRole("status").textContent).toBe(
-      BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
   });
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { CurrencyInput } from "@/components/currency-input/CurrencyInput";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
-import { Label } from "@/components/ui/label";
 
 export interface StartingBalanceFieldsProps {
   ledgerId: string;
@@ -31,9 +31,9 @@ export function StartingBalanceFields({
   return (
     <div className="grid grid-cols-2 gap-3">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={cashId}>
+        <FieldLabel htmlFor={cashId} optional>
           {EDIT_LEDGER_DIALOG_COPY.startingCashLabel}
-        </Label>
+        </FieldLabel>
         <CurrencyInput
           id={cashId}
           amount={cash}
@@ -44,9 +44,9 @@ export function StartingBalanceFields({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={investedId}>
+        <FieldLabel htmlFor={investedId} optional>
           {EDIT_LEDGER_DIALOG_COPY.startingInvestedLabel}
-        </Label>
+        </FieldLabel>
         <CurrencyInput
           id={investedId}
           amount={invested}

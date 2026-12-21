@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GOAL_PICKER_FIELD_COPY } from "@/components/ledger-transactions/GoalPickerField";
 import {
   ADD_DEPOSIT_DIALOG_COPY as COPY,
@@ -41,7 +42,7 @@ describe("AddDepositDialog — earmark lock", () => {
     renderDialog();
     backdate("2026-03-15");
     expect(
-      screen.getByLabelText<HTMLSelectElement>(COPY.goalLabel).disabled,
+      screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).disabled,
     ).toBe(true);
   });
 
@@ -53,14 +54,14 @@ describe("AddDepositDialog — earmark lock", () => {
 
   it("saves a backdated deposit for all goals", async () => {
     const onSubmit = renderDialog();
-    fireEvent.change(screen.getByLabelText(COPY.goalLabel), {
+    fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.goalLabel)), {
       target: { value: "italy" },
     });
     backdate("2026-03-01");
     fireEvent.change(screen.getByLabelText(COPY.amountLabel), {
       target: { value: "50" },
     });
-    fireEvent.change(screen.getByLabelText(COPY.descriptionLabel), {
+    fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)), {
       target: { value: "Bonus" },
     });
     fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
@@ -77,7 +78,7 @@ describe("AddDepositDialog — earmark lock", () => {
     renderDialog();
     backdate("2026-03-16");
     expect(
-      screen.getByLabelText<HTMLSelectElement>(COPY.goalLabel).disabled,
+      screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).disabled,
     ).toBe(false);
   });
 });

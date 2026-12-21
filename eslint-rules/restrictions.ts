@@ -45,6 +45,23 @@ export const noRestrictedSyntax = [
       "Wrap the page in `PageContainer` (src/components/app-shell/PageContainer/) instead of setting the page width here.",
   },
   {
+    // A number input shows a typo as blank, has no thousands separators and
+    // lets a stored 0 sit in front of what is typed (#1092, #1106). An amount
+    // goes through `CurrencyInput`.
+    selector:
+      "JSXAttribute[name.name='type'][value.type='Literal'][value.value='number']",
+    message:
+      'No `type="number"` input. Use `CurrencyInput` (src/components/currency-input/) for an amount, or a text input with `inputMode="decimal"` for another number.',
+  },
+  {
+    // An optional field's "(optional)" marker is written once, in FieldLabel
+    // (#1084), so every optional field reads the same.
+    selector:
+      ":matches(Literal[value=/\\(optional\\)/i], TemplateElement[value.raw=/\\(optional\\)/i], JSXText[value=/\\(optional\\)/i])",
+    message:
+      'No hand-written optional marker in parentheses. Use `FieldLabel`\'s `optional` prop (src/components/field-label/).',
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",

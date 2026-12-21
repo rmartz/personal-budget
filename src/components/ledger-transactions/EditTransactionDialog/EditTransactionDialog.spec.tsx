@@ -285,7 +285,7 @@ describe("EditTransactionDialog container — validation", () => {
     );
     fireEvent.change(
       screen.getByLabelText(EDIT_TRANSACTION_DIALOG_COPY.amountLabel),
-      { target: { value: "-5" } },
+      { target: { value: "0" } },
     );
     fireEvent.click(
       screen.getByRole("button", {
@@ -452,7 +452,7 @@ describe("EditTransactionDialog container — state sync across transactions", (
     const amountInputB = screen.getByLabelText(
       EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
     );
-    expect((amountInputB as HTMLInputElement).value).toBe("1000");
+    expect((amountInputB as HTMLInputElement).value).toBe("1,000.00");
     const descriptionInputB = screen.getByLabelText(
       EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel,
     );

@@ -2,6 +2,11 @@
 
 import { type ReactNode, useId } from "react";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +40,7 @@ export interface EditTransactionDialogViewProps {
   submitError: string | undefined;
   onSubmit: () => void;
   /**
-   * The "From Budget" field, for an expense that can be spent from one, or
+   * The "From budget" field, for an expense that can be spent from one, or
    * the "For" field, for a deposit that can be for a goal.
    */
   linkField?: ReactNode;
@@ -122,16 +127,13 @@ export function EditTransactionDialogView({
               <Label htmlFor={amountInputId}>
                 {EDIT_TRANSACTION_DIALOG_COPY.amountLabel}
               </Label>
-              <Input
+              <CurrencyInput
                 id={amountInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(e) => {
-                  onAmountChange(e.target.value);
+                nonNegative
+                amount={amountFromText(amount)}
+                onAmountChange={(next) => {
+                  onAmountChange(textFromAmount(next));
                 }}
-                placeholder={EDIT_TRANSACTION_DIALOG_COPY.amountPlaceholder}
                 aria-invalid={amountError !== undefined}
                 aria-describedby={amountError ? amountErrorId : undefined}
               />

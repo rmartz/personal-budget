@@ -3,6 +3,12 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { StartingBalanceFields } from "@/components/ledgers/EditLedgerDialog/StartingBalanceFields";
 import { useStartingFields } from "@/components/ledgers/EditLedgerDialog/use-starting-fields";
@@ -182,19 +188,16 @@ export function EditLedgerDialog({
             )}
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor={cashCapInputId}>
+            <FieldLabel htmlFor={cashCapInputId} optional>
               {EDIT_LEDGER_DIALOG_COPY.cashCapLabel}
-            </Label>
-            <Input
+            </FieldLabel>
+            <CurrencyInput
               id={cashCapInputId}
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={cashCapRaw}
-              onChange={(e) => {
-                setCashCapRaw(e.target.value);
+              nonNegative
+              amount={amountFromText(cashCapRaw)}
+              onAmountChange={(next) => {
+                setCashCapRaw(textFromAmount(next));
               }}
-              placeholder={EDIT_LEDGER_DIALOG_COPY.cashCapPlaceholder}
               aria-invalid={cashCapError !== undefined}
               aria-describedby={
                 cashCapError !== undefined ? cashCapErrorId : undefined

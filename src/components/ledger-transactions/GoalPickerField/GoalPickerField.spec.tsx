@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   GOAL_PICKER_FIELD_COPY,
   GoalPickerField,
@@ -63,7 +64,7 @@ describe("GoalPickerField", () => {
 
   it("shows a disabled choice with its hint", () => {
     renderField({ disabled: true, hint: "Locked for now" });
-    expect(screen.getByLabelText<HTMLSelectElement>(label).disabled).toBe(true);
+    expect(screen.getByLabelText<HTMLSelectElement>(optionalLabelText(label)).disabled).toBe(true);
     expect(screen.getByText("Locked for now")).toBeDefined();
   });
 
@@ -74,7 +75,7 @@ describe("GoalPickerField", () => {
 
   it("hands back the picked option's id", () => {
     const onChange = renderField();
-    fireEvent.change(screen.getByLabelText(label), {
+    fireEvent.change(screen.getByLabelText(optionalLabelText(label)), {
       target: { value: "clothes" },
     });
     expect(onChange).toHaveBeenCalledWith("clothes");
