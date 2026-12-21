@@ -8,8 +8,8 @@ const meta: Meta<typeof GoalLedgerField> = {
   title: "Savings Goals/GoalLedgerField",
   args: {
     ledgers: [
-      { id: "ledger-1", name: "Emergency Fund" },
-      { id: "ledger-2", name: "Travel" },
+      { cashCap: undefined, id: "ledger-1", name: "Emergency Fund" },
+      { cashCap: undefined, id: "ledger-2", name: "Travel" },
     ],
     currentLedgerId: "ledger-1",
     value: "ledger-1",

@@ -147,7 +147,11 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerCashBalance={ledgerCashBalance}
         ledgerCashCap={budgetLedger.cashCap}
         ledgerName={ledgerName}
-        ledgers={ledgers.map(({ id, name }) => ({ id, name }))}
+        ledgers={ledgers.map(({ cashCap, id, name }) => ({
+          cashCap,
+          id,
+          name,
+        }))}
         monthlyAllocation={monthlyAllocation}
         purchaseEntries={Object.fromEntries(
           transactions

@@ -65,5 +65,5 @@ export const GOAL_OVERSPENT_BAR_COPY = {
 
 export const GOAL_CASH_CAP_WARNING_COPY = {
   label: (cashCap: string) =>
-    `This target is above the ledger's ${cashCap} cash reserve, so part of its funding is held in investments, and buying it will draw on them.`,
+    `This target is above the ledger's ${cashCap} cash cap, so part of its funding is held in investments, and buying it will draw on them.`,
 } as const;

@@ -234,7 +234,11 @@ export function SavingsGoalListItemView({
           data-goal-actions
         >
           <span className="hidden [@media(hover:hover)]:contents">
-            <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
+            <EditSavingsGoalDialog
+              cashCap={cashCap}
+              goal={goal}
+              onSave={onEdit}
+            />
           </span>
           <SavingsGoalActionsMenu
             goal={goal}
