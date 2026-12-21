@@ -30,10 +30,9 @@ function compareByPriority(a: AllocationGoal, b: AllocationGoal): number {
  * unit (e.g. cents). Each goal gets the whole cents of its exact share; the
  * cents left over go one each to the goals with the largest fractional
  * remainders, ties going to the higher priority (then the lower tie-break
- * id). So the
- * total always exactly equals `depositAmountCents`, and the same inputs always
- * give the same split: goal funding is derived by replaying the ledger, so it
- * must come out the same on every read.
+ * id). So the total always exactly equals `depositAmountCents`, and the same
+ * inputs always give the same split: goal funding is derived by replaying
+ * the ledger, so it must come out the same on every read.
  *
  * @param goals - The goals to allocate the deposit across. Order does not
  *   matter — shares are determined by each goal's `priority` field.

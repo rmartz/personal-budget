@@ -6,7 +6,7 @@ import {
   goalEarmarkedOn,
   goalHolding,
 } from "@/lib/goal-ledger-holders";
-import { isLeavingOn } from "@/lib/goal-ledger-ranking";
+import { isLeavingOn } from "@/lib/goal-reflow";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -32,7 +32,10 @@ export interface LedgerEventDay {
    */
   earmarks: { goalId: string; cents: number }[];
   closingGoalIds: string[];
-  /** The closing goals that are moving away that day (`isLeavingOn`). */
+  /**
+   * The records goals left behind as they moved away open that day: each
+   * closing that day (`isLeavingOn`) with a transfer out.
+   */
   leavingGoalIds: string[];
   /** Goals deleted that day, which settle any money they still owe. */
   deletedGoalIds: string[];
@@ -131,8 +134,14 @@ export function ledgerEventDays(
   for (const goal of goals) {
     for (const date of closingDays(goal))
       dayOf(date).closingGoalIds.push(goal.id);
-    if (goal.deletedAt !== undefined && isLeavingOn(goal, goal.deletedAt))
-      dayOf(goal.deletedAt).leavingGoalIds.push(goal.id);
+    const leftOn = goal.deletedAt;
+    const leaving = leftOn === undefined ? undefined : days.get(leftOn);
+    if (
+      leaving !== undefined &&
+      isLeavingOn(goal, leaving.date) &&
+      leaving.transfersOut.some((transfer) => transfer.goalId === goal.id)
+    )
+      leaving.leavingGoalIds.push(goal.id);
     if (goal.deletedAt !== undefined)
       dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.

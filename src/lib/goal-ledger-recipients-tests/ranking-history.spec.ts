@@ -161,36 +161,68 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
 
 describe("ledgerReflowRecipients — a goal moving away", () => {
   const day = "2026-01-13";
-  // One=1, Three=2 and Five=3; Three and Five were created that day, and
-  // Five moved away the same day.
-  const goals = [
-    makeGoal({ id: "one", priority: 1, createdAt: "2026-01-10" }),
-    makeGoal({ id: "three", priority: 2, createdAt: day }),
-    makeGoal({
-      id: "five-old",
-      movedGoalId: "five",
-      priority: 3,
-      createdAt: day,
-      closedAt: day,
-      deletedAt: day,
-    }),
-  ];
+  const leaving = makeGoal({
+    id: "bike-old",
+    movedGoalId: "bike",
+    priority: 2,
+    closedAt: day,
+    deletedAt: day,
+  });
 
   it("ranks behind a goal above it created that day", () => {
-    expect(order(goals, day, ["five-old"])).toEqual([
-      "one",
-      "three",
-      "five-old",
+    const goals = [
+      makeGoal({ id: "one", priority: 1, createdAt: "2026-01-10" }),
+      makeGoal({ id: "new", priority: 1, createdAt: day }),
+      makeGoal({ id: "low", priority: 3, createdAt: "2026-01-10" }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"], ["bike-old"])).toEqual([
+      "one=new",
+      "bike-old",
+      "low",
     ]);
   });
 
+  it("ranks behind a goal above it reopened that day", () => {
+    const goals = [
+      makeGoal({
+        id: "one",
+        priority: 1,
+        closedPeriods: [{ closedAt: "2026-01-05", reopenedAt: day }],
+      }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"], ["bike-old"])).toEqual([
+      "one",
+      "bike-old",
+    ]);
+  });
+
+  it("shares a rank with the goals that had its priority", () => {
+    const goals = [
+      makeGoal({ id: "car", priority: 2 }),
+      makeGoal({ id: "van", priority: 3 }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"], ["bike-old"])).toEqual([
+      "car=bike-old",
+      "van",
+    ]);
+  });
+
+  it("ranks as a closing goal when it isn't leaving open", () => {
+    const goals = [
+      makeGoal({ id: "one", priority: 1, createdAt: day }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"])).toEqual(["bike-old", "one"]);
+  });
+
   it("breaks ties by the moving goal's own id", () => {
-    const recipients = ledgerReflowRecipients(goals, day, ["five-old"], {
+    const recipients = ledgerReflowRecipients([leaving], day, ["bike-old"], {
       funded: new Map(),
       spent: new Map(),
     });
-    expect(recipients.find((r) => r.id === "five-old")?.tieBreakId).toBe(
-      "five",
-    );
+    expect(recipients[0]?.tieBreakId).toBe("bike");
   });
 });

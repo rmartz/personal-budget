@@ -129,18 +129,20 @@ function placedOn(
  * day, up to their cap (`goalCapCents`); the goals closing that day
  * (`closingToday`), likewise; and the closed goals still owed for their
  * purchases, up to what they owe. A closing or closed goal ranks where it
- * stood when it closed (`inRankOrder`).
+ * stood when it closed, and a goal leaving that day (`leavingToday`) where
+ * it stood that day (`inRankOrder`).
  */
 export function ledgerReflowRecipients(
   goals: BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   closingToday: readonly string[],
   balances: GoalBalances,
+  leavingToday: readonly string[] = [],
 ): ReflowRecipient[] {
   const placed = goals.flatMap((goal) =>
     placedOn(goals, goal, date, closingToday, balances),
   );
-  return inRankOrder(goals, placed).flatMap((rank, index) =>
+  return inRankOrder(goals, placed, leavingToday).flatMap((rank, index) =>
     rank.map((p) => ({
       id: p.goal.id,
       priority: index + 1,

@@ -199,15 +199,12 @@ describe("ledgerEventDays — a goal moving away", () => {
   });
 
   it("lists the record it leaves behind as leaving that day", () => {
-    const [event] = ledgerEventDays([left], []);
+    const [event] = ledgerEventDays([left], [transferOut]);
     expect(event?.leavingGoalIds).toEqual(["bike-old"]);
   });
 
-  it("doesn't list a goal that moved away already closed", () => {
-    const [, moveDay] = ledgerEventDays(
-      [{ ...left, closedAt: "2026-02-01" }],
-      [],
-    );
-    expect(moveDay?.leavingGoalIds).toEqual([]);
+  it("doesn't list a record with no transfer out, as a goal closed first leaves", () => {
+    const [event] = ledgerEventDays([left], []);
+    expect(event?.leavingGoalIds).toEqual([]);
   });
 });

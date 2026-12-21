@@ -41,6 +41,23 @@ export function closedSince(
   )?.closedAt;
 }
 
+/**
+ * Whether `goal` is a record a goal left behind here on `date` as it moved
+ * away (`moveGoal`): closed and deleted that day. Only one that takes a
+ * transfer out that day left open, and so takes part in the day as the goal
+ * did (`ledgerEventDays`); one closed before it moved has nothing to take.
+ */
+export function isLeavingOn(
+  goal: Pick<BudgetLedgerSavingsGoal, "closedAt" | "deletedAt" | "movedGoalId">,
+  date: CalendarDay,
+): boolean {
+  return (
+    goal.movedGoalId !== undefined &&
+    goal.deletedAt === date &&
+    goal.closedAt === date
+  );
+}
+
 /** A goal that can take funding, with how much more it can take. */
 export interface ReflowRecipient {
   id: string;
