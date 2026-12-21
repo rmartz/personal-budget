@@ -86,8 +86,9 @@ export function goalInflowTracker() {
       push(date, offered);
       // The budgets collected from the deposits only what is left of them
       // once they refilled unassigned money: the rest came from an
-      // earmark's rest or from money let go.
-      const refilled = Math.max(0, refill - takenToday);
+      // earmark's rest or from money let go. The budgets collect ahead of
+      // the hold, as `countable` below also has it.
+      const refilled = Math.max(0, refill - takenToday - heldToday);
       const fromDeposits = Math.min(
         takenToday,
         Math.max(0, counted - offered - refilled),

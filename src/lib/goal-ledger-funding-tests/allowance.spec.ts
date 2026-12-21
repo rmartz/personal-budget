@@ -57,6 +57,35 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     expect(budgetInflows).toEqual([{ amount: 20, date: "2026-01-05" }]);
   });
 
+  it("counts every plain deposit once on a day that holds money and has an earmark", () => {
+    // The closed trip owes $60, so money is held for it; on Feb 5 the budget
+    // takes $10 and $60 is held. Each plain dollar counts once in all.
+    const trip = makeGoal({
+      id: "trip",
+      priority: 2,
+      targetAmount: 100,
+      closedAt: "2026-01-03",
+    });
+    const late = { createdAt: "2026-02-01" };
+    const italy = makeGoal({ id: "italy", priority: 3, targetAmount: 50 });
+    const { budgetInflows, inflows } = computeLedgerGoalFunding(
+      [trip, { ...roof, ...late }, { ...movies, ...late }, italy],
+      [
+        makeDeposit("2026-01-02", 100),
+        makeGoalPurchase("trip", "2026-01-03", 160),
+        makeEarmark("italy", "2026-02-05", 100),
+        makeDeposit("2026-02-05", 20),
+        makeDeposit("2026-04-05", 30),
+        makeDeposit("2026-06-05", 1000),
+      ],
+    );
+    const total = [...inflows, ...budgetInflows].reduce(
+      (sum, { amount }) => sum + amount,
+      0,
+    );
+    expect(total).toBe(1150);
+  });
+
   it("collects nothing more once it has its monthly amount", () => {
     const { funded } = computeLedgerGoalFunding(
       [movies, roof],
