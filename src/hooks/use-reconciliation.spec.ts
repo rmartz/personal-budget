@@ -61,8 +61,11 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
   }),
 }));
 
+const holdingsRead = vi.hoisted(() => ({ hasUnreadable: false }));
+
 vi.mock("@/hooks/use-investment-accounts", () => ({
   useInvestmentAccounts: () => ({
+    hasUnreadable: holdingsRead.hasUnreadable,
     accounts: [{ id: "stocks", name: "Stocks", targetPercent: 100 }],
     error: undefined,
     isLoading: false,
@@ -85,6 +88,7 @@ vi.mock("@/services/ledger-figures", () => ({
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+  holdingsRead.hasUnreadable = false;
   onlineManager.setOnline(true);
 });
 
@@ -104,6 +108,30 @@ const entries = {
 };
 
 describe("useReconciliation", () => {
+  it("gives a result when every holding could be read", async () => {
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.outcome.result).toBeDefined();
+    });
+  });
+
+  it("gives no result while a holding can't be read", async () => {
+    holdingsRead.hasUnreadable = true;
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.outcome.result).toBeUndefined();
+  });
+
   it("requests the ledger figures for the selected month", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue([]);
     renderHook(() => useReconciliation("uid-1", "2026-05", entries), {

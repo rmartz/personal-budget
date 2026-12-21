@@ -26,12 +26,19 @@ export function useMonthStanding(uid: string) {
     () => storedEntries(stored.data ?? undefined),
     [stored.data],
   );
-  const { accounts, error, isLoading, outcome, refreshFailed } =
-    useReconciliation(uid, month, entries);
+  const {
+    accounts,
+    error,
+    hasUnreadableHolding,
+    isLoading,
+    outcome,
+    refreshFailed,
+  } = useReconciliation(uid, month, entries);
 
   return {
     error: error ?? stored.error,
     hasCashAccounts: accounts.some((a) => CASH_TIERS.has(a.tier)),
+    hasUnreadableHolding,
     isLastUnavailable:
       last.error !== undefined || last.data?.closedUnreadable === true,
     isLoading: isLoading || stored.isLoading || last.isLoading,
