@@ -72,19 +72,8 @@ describe("LedgerDetailView — content", () => {
       ).toBeDefined();
     });
 
-    it("renders the Add Expense button", () => {
-      render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
-      expect(
-        screen.getAllByText(LEDGER_DETAIL_COPY.addExpenseButton).length,
-      ).toBeGreaterThan(0);
-    });
-
-    it("renders the Add Deposit button", () => {
-      render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
-      expect(
-        screen.getAllByText(LEDGER_DETAIL_COPY.addDepositButton).length,
-      ).toBeGreaterThan(0);
-    });
+    // header-actions.spec.tsx covers the deposit and expense buttons, within
+    // the page header: the transaction list has buttons of the same names.
   });
 
   describe("summary cards", () => {

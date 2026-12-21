@@ -20,7 +20,9 @@ afterEach(cleanup);
 const headerActions = () => {
   const header = screen.getAllByRole("heading", { level: 1 })[0]?.parentElement
     ?.parentElement;
-  if (header === null || header === undefined) return [];
+  // Fail loudly if the layout changes, rather than finding no buttons.
+  if (header === null || header === undefined)
+    throw new Error("The page header was not found");
   return [
     LEDGER_DETAIL_COPY.addDepositButton,
     LEDGER_DETAIL_COPY.addExpenseButton,

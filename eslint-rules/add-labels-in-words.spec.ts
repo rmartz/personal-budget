@@ -46,6 +46,28 @@ ruleTester.run("add-labels-in-words", addLabelsInWords, {
     { code: "const el = <span>{total} + {fee}</span>;", filename: COMPONENT },
     { code: "const el = <span>{cash} + invested</span>;", filename: COMPONENT },
     { code: "const el = <span>+$12</span>;", filename: COMPONENT },
+    { code: "const el = <span>+{amount}</span>;", filename: COMPONENT },
+    // A sign before an amount, chosen or written apart.
+    {
+      code: "const el = <span>{up ? '+' : '−'}{amount}</span>;",
+      filename: COMPONENT,
+    },
+    { code: "const el = <span>{'+'}{amount}</span>;", filename: COMPONENT },
+    {
+      code: "export const ROW_COPY = { sign: (n: number) => (n > 0 ? '+' : '') } as const;",
+      filename: COPY,
+    },
+    // Sentence case keeps a proper noun's capital, and a heading may be
+    // Title Case.
+    {
+      code: "export const ROW_COPY = { googleButton: 'Continue with Google', title: 'Add Deposit' } as const;",
+      filename: COPY,
+    },
+    // An acronym is not Title Case.
+    {
+      code: "export const ROW_COPY = { sortButton: 'Sort by ETA' } as const;",
+      filename: COPY,
+    },
   ],
   invalid: [
     {
@@ -69,6 +91,21 @@ ruleTester.run("add-labels-in-words", addLabelsInWords, {
       errors: [{ messageId: "plus" }],
     },
     {
+      code: "export const ROW_COPY = { add: (n: string) => `+ ${n}` } as const;",
+      filename: COPY,
+      errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "export const ROW_COPY = { addButton: 'Add Deposit', saveCta: 'Save Changes' } as const;",
+      filename: COPY,
+      errors: [{ messageId: "sentenceCase" }, { messageId: "sentenceCase" }],
+    },
+    {
+      code: "export const ROW_COPY = { addButton: (n: string) => `New ${n}` } as const;",
+      filename: COPY,
+      errors: [{ messageId: "newLabel" }],
+    },
+    {
       code: "export const ROW_COPY = { newGoalButton: 'New goal' } as const;",
       filename: COPY,
       errors: [{ messageId: "newLabel" }],
@@ -85,6 +122,11 @@ ruleTester.run("add-labels-in-words", addLabelsInWords, {
     },
     {
       code: "const el = <button>+</button>;",
+      filename: COMPONENT,
+      errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "const el = <button>{'+'}</button>;",
       filename: COMPONENT,
       errors: [{ messageId: "plus" }],
     },

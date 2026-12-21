@@ -238,14 +238,14 @@ describe("ReconcileView", () => {
     );
   });
 
-  it("calls onNewExpense when New expense is clicked", () => {
+  it("calls onNewExpense when Add expense is clicked", () => {
     const onNewExpense = vi.fn();
     renderView({ onNewExpense });
     fireEvent.click(screen.getByText(RECONCILE_VIEW_COPY.actionAddExpense));
     expect(onNewExpense).toHaveBeenCalledTimes(1);
   });
 
-  it("does not render the New expense button when onNewExpense is undefined", () => {
+  it("does not render the Add expense button when onNewExpense is undefined", () => {
     renderView({ onNewExpense: undefined });
     expect(screen.queryByText(RECONCILE_VIEW_COPY.actionAddExpense)).toBeNull();
   });
@@ -305,7 +305,7 @@ describe("ReconcileView", () => {
       expect(screen.queryByRole("textbox")).toBeNull();
     });
 
-    it("offers no new expense, which would change only today's setup", () => {
+    it("offers no Add expense, which would change only today's setup", () => {
       renderView({
         closedMonth: makeClosedMonth(),
         isMonthOver: true,
@@ -318,7 +318,7 @@ describe("ReconcileView", () => {
       ).toBeNull();
     });
 
-    it("keeps the hidden New expense's space, so the month arrows stay put", () => {
+    it("keeps the hidden Add expense's space, so the month arrows stay put", () => {
       renderView({
         closedMonth: makeClosedMonth(),
         isMonthOver: true,

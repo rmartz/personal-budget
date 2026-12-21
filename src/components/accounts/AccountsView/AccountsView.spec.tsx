@@ -142,6 +142,19 @@ describe("AccountsView", () => {
     expect(onAddAccount).toHaveBeenCalledTimes(1);
   });
 
+  // With no accounts, the header button stands in for the empty state's own
+  // button, so it takes the primary style.
+  it.each([
+    ["primary with no accounts", [], true],
+    ["outlined with accounts", [makeAccount()], false],
+  ])("styles the add account button %s", (_, accounts, isPrimary) => {
+    renderView({ accounts });
+    const button = screen.getByRole("button", {
+      name: ACCOUNTS_PAGE_COPY.addAccountButton,
+    });
+    expect(button.className.includes("bg-primary")).toBe(isPrimary);
+  });
+
   it.each([
     ["no accounts", []],
     ["accounts", [makeAccount()]],
