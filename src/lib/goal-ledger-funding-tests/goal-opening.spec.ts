@@ -57,4 +57,21 @@ describe("computeLedgerGoalFunding — a goal's already saved (#849)", () => {
     );
     expect(funded).toEqual({ trip: 2000 });
   });
+
+  it("leaves a budget created after it nothing to open with", () => {
+    const fuel = makeGoal({
+      id: "fuel",
+      priority: 2,
+      targetAmount: 300,
+      monthlyAmount: 60,
+      refills: true,
+      openingAmount: 60,
+      createdAt: "2026-03-11",
+    });
+    const { opened } = computeLedgerGoalFunding(
+      [trip(800), fuel],
+      [savedEarlier(500)],
+    );
+    expect(opened).toEqual({ trip: 800 });
+  });
 });

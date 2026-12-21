@@ -66,6 +66,18 @@ describe("goalOpeningFreeMoney", () => {
     ];
     expect(goalOpeningFreeMoney([trip], deposits, "trip")).toBe(1200);
   });
+
+  it("is nothing once an earlier goal took the free money below zero", () => {
+    const bike = makeGoal({
+      id: "bike",
+      priority: 2,
+      targetAmount: 2000,
+      openingAmount: 1500,
+      createdAt: "2026-03-05",
+    });
+    const deposits = [makeDeposit("2026-03-01", 1200)];
+    expect(goalOpeningFreeMoney([bike, trip], deposits, "trip")).toBe(0);
+  });
 });
 
 describe("editGoalOpeningIn", () => {

@@ -90,9 +90,10 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * 6. Each goal deleted that day settles what it still owes from unassigned
  *    money, so a hidden goal never takes deposits.
  *
- * A record created with an opening amount takes, as the day reaches the
- * moment it was created, what the ledger had free then (`fixedOpenings`):
- * money recorded later never changes it (step 3, #1068). Closing, it gives
+ * A record created with an opening amount takes it as the day reaches the
+ * moment it was created (`fixedOpenings`): a budget at most what the ledger
+ * had free then, a goal all of it up to its target, even past the free
+ * money (#849). Money recorded later never changes it (step 3, #1068). Closing, it gives
  * back what it hasn't spent of it (step 5).
  *
  * A goal moving away open that day (`leavingGoalIds`) takes part in the whole
