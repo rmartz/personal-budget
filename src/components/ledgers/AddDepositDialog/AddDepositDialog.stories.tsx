@@ -29,7 +29,6 @@ const meta: Meta<typeof AddDepositDialogView> = {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDescriptionChange: () => {},
     amountError: undefined,
-    descriptionError: undefined,
     submitError: undefined,
   },
 };
@@ -50,7 +49,6 @@ export const Submitting: Story = {
 export const WithValidationErrors: Story = {
   args: {
     amountError: ADD_DEPOSIT_DIALOG_COPY.amountRequiredError,
-    descriptionError: ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError,
   },
 };
 

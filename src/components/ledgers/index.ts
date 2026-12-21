@@ -5,6 +5,7 @@ export type {
 export {
   AddDepositDialog,
   AddDepositDialogView,
+  depositDefaultDescriptionFor,
   depositGoalOptionsOf,
 } from "@/components/ledgers/AddDepositDialog";
 export { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";

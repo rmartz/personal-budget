@@ -58,9 +58,6 @@ export function AddDepositDialog({
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
-  const [descriptionError, setDescriptionError] = useState<string | undefined>(
-    undefined,
-  );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const frozen =
@@ -74,7 +71,6 @@ export function AddDepositDialog({
     setDescription("");
     setGoalId("");
     setAmountError(undefined);
-    setDescriptionError(undefined);
     setSubmitError(undefined);
     onOpenChange(false);
   };
@@ -94,11 +90,6 @@ export function AddDepositDialog({
       valid = false;
     }
 
-    if (description.trim().length === 0) {
-      setDescriptionError(ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError);
-      valid = false;
-    }
-
     if (!valid) {
       return;
     }
@@ -110,7 +101,9 @@ export function AddDepositDialog({
       await onSubmit({
         date,
         amount: parsedAmount,
-        description: description.trim(),
+        // Left blank, a deposit is called "Deposit" (#1015).
+        description:
+          description.trim() || ADD_DEPOSIT_DIALOG_COPY.defaultDescription,
         ...(forGoalId !== "" ? { goalId: forGoalId } : {}),
       });
       handleClose();
@@ -137,12 +130,8 @@ export function AddDepositDialog({
         setAmountError(undefined);
       }}
       description={description}
-      onDescriptionChange={(value) => {
-        setDescription(value);
-        setDescriptionError(undefined);
-      }}
+      onDescriptionChange={setDescription}
       amountError={amountError}
-      descriptionError={descriptionError}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       goalField={

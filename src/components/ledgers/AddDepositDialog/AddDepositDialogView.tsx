@@ -25,7 +25,6 @@ export interface AddDepositDialogViewProps {
   description: string;
   onDescriptionChange: (value: string) => void;
   amountError: string | undefined;
-  descriptionError: string | undefined;
   submitError: string | undefined;
   onSubmit: () => void;
   /** The "For" field, when the ledger has goals a deposit can be for. */
@@ -43,7 +42,6 @@ export function AddDepositDialogView({
   description,
   onDescriptionChange,
   amountError,
-  descriptionError,
   submitError,
   onSubmit,
   goalField,
@@ -53,7 +51,6 @@ export function AddDepositDialogView({
   const amountInputId = `${baseId}-amount`;
   const amountErrorId = `${baseId}-amount-error`;
   const descriptionInputId = `${baseId}-description`;
-  const descriptionErrorId = `${baseId}-description-error`;
 
   return (
     <Dialog
@@ -126,21 +123,8 @@ export function AddDepositDialogView({
                 onChange={(e) => {
                   onDescriptionChange(e.target.value);
                 }}
-                placeholder={ADD_DEPOSIT_DIALOG_COPY.descriptionPlaceholder}
-                aria-invalid={descriptionError !== undefined}
-                aria-describedby={
-                  descriptionError ? descriptionErrorId : undefined
-                }
+                placeholder={ADD_DEPOSIT_DIALOG_COPY.defaultDescription}
               />
-              {descriptionError !== undefined && (
-                <p
-                  id={descriptionErrorId}
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {descriptionError}
-                </p>
-              )}
             </div>
             {goalField}
             {submitError !== undefined && (

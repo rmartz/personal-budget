@@ -34,7 +34,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
         type            string        "deposit" | "expense"
         date            string        Picked calendar day, "YYYY-MM-DD" (no time or timezone)
         amount          number        Transaction amount; sign is not enforced by the schema layer
-        description     string        Free-text description
+        description     string        Free-text description. A plain deposit saved or edited with none in the app is stored as "Deposit" (#1015), so readers show that; one stored blank before then reads blank until edited
         createdAt       string        UTC ISO 8601 timestamp (`…Z`, milliseconds) of when it was entered; set once on save
         order           string        Fractional order key (base-62 digits, never ending in "0"); orders transactions on the same date
         goalId          string|absent  Optional. A goal in budgetLedgerSavingsGoals/{ledgerId}. On an expense, the goal it was a purchase for: set on every goal purchase, the final one included, and kept after the goal closes; a moved goal's transfer out names its old-ledger record. On a deposit with a transferId, the goal whose funding it brought in when the goal moved to this ledger, which that deposit funds alone. On a deposit without one, the goal the deposit is earmarked for, which it funds first; after that goal moves, the record it left behind, or an id no goal here has (see the notes on goal funding)
