@@ -125,8 +125,17 @@ export const TabletPortrait: Story = {
     pathname: "/reconcile",
     children: placeholderChild,
   },
+  globals: { viewport: { value: "tablet820" } },
   parameters: {
-    viewport: { defaultViewport: "tablet820" },
+    viewport: {
+      options: {
+        tablet820: {
+          name: "Tablet (820px)",
+          styles: { height: "1180px", width: "820px" },
+          type: "tablet",
+        },
+      },
+    },
   },
 };
 
