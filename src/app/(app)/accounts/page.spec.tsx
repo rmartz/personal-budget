@@ -90,8 +90,13 @@ function fill(label: string, value: string) {
 }
 
 function createAccount(startingBalance: string) {
-  // The page has two add buttons, one in its header.
-  fireEvent.click(screen.getByText(ACCOUNTS_PAGE_COPY.addAccountButton));
+  // The dialog's submit button shares the label; the page's header button
+  // comes first, since the dialog renders at the end of the body.
+  const [openButton] = screen.getAllByRole("button", {
+    name: ACCOUNTS_PAGE_COPY.addAccountButton,
+  });
+  if (!openButton) throw new Error("The Add account button was not found");
+  fireEvent.click(openButton);
   fill(CREATE_ACCOUNT_DIALOG_COPY.nameLabel, "Everyday");
   fill(
     CREATE_ACCOUNT_DIALOG_COPY.typeLabel,

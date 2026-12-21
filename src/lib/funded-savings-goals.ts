@@ -16,7 +16,7 @@ export function withGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
 ): FundedSavingsGoal[] {
-  const funding: GoalFundingFigures = { funded: {}, owed: {} };
+  const funding = { collected: {}, funded: {}, owed: {} };
   for (const ledgerId of new Set(goals.map((goal) => goal.ledgerId))) {
     const ledger = computeLedgerGoalFunding(
       goals.filter((goal) => goal.ledgerId === ledgerId),
@@ -24,12 +24,16 @@ export function withGoalFunding(
     );
     Object.assign(funding.funded, ledger.funded);
     Object.assign(funding.owed, ledger.owed);
+    Object.assign(funding.collected, ledger.collected);
   }
   return shownWithFunding(goals, funding);
 }
 
 /** The per-goal figures of a replay that the app shows on each goal. */
-export type GoalFundingFigures = Pick<LedgerGoalFunding, "funded" | "owed">;
+export type GoalFundingFigures = Pick<
+  LedgerGoalFunding,
+  "collected" | "funded" | "owed"
+>;
 
 /**
  * The goals the app shows, each with its replayed funding and what it owes:
@@ -37,7 +41,7 @@ export type GoalFundingFigures = Pick<LedgerGoalFunding, "funded" | "owed">;
  */
 export function shownWithFunding(
   goals: BudgetLedgerSavingsGoal[],
-  { funded, owed }: GoalFundingFigures,
+  { collected, funded, owed }: GoalFundingFigures,
 ): FundedSavingsGoal[] {
   return goals
     .filter((goal) => !isGoalDeleted(goal))
@@ -45,5 +49,8 @@ export function shownWithFunding(
       ...goal,
       fundedAmount: funded[goal.id] ?? 0,
       owedAmount: owed[goal.id] ?? 0,
+      ...(collected[goal.id] !== undefined
+        ? { collected: collected[goal.id] }
+        : {}),
     }));
 }

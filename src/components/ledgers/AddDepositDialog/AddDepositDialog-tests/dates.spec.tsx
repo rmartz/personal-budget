@@ -8,7 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AddDepositDialog } from "@/components/ledgers/AddDepositDialog";
-import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 
 afterEach(cleanup);
 

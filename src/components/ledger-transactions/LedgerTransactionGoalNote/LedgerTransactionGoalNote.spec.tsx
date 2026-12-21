@@ -66,4 +66,40 @@ describe("LedgerTransactionGoalNote", () => {
     );
     expect(screen.getByText(COPY.deletedBudgetLabel)).toBeDefined();
   });
+
+  it("links the goal a deposit is for", () => {
+    render(
+      <LedgerTransactionGoalNote
+        goalLink={{
+          goalId: "trip",
+          goalName: "Trip",
+          isGoalDeleted: false,
+          isEarmark: true,
+        }}
+      />,
+    );
+    expect(
+      screen
+        .getByRole("link", { name: COPY.earmarkLinkLabel("Trip") })
+        .getAttribute("href"),
+    ).toBe("/goals/trip/purchase");
+  });
+
+  it("marks a deposit for a goal no longer in this ledger", () => {
+    render(
+      <LedgerTransactionGoalNote
+        goalLink={{ goalId: "trip", isGoalDeleted: true, isEarmark: true }}
+      />,
+    );
+    expect(screen.getByText(COPY.earmarkGoneLabel)).toBeDefined();
+  });
+
+  it("marks a deposit for a goal that hasn't loaded", () => {
+    render(
+      <LedgerTransactionGoalNote
+        goalLink={{ goalId: "trip", isGoalDeleted: false, isEarmark: true }}
+      />,
+    );
+    expect(screen.getByText(COPY.earmarkLabel)).toBeDefined();
+  });
 });

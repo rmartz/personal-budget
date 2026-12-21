@@ -13,6 +13,8 @@ vi.mock("@/hooks/use-auth", () => ({
 }));
 vi.mock("@/hooks/use-funded-savings-goal", () => ({
   useFundedSavingsGoal: () => ({
+    budgetInflows: [],
+    budgets: [],
     error: undefined,
     fundedLedgerId: "",
     goal: undefined,

@@ -30,6 +30,18 @@ export function goalLinkOf(
 }
 
 /**
+ * Whether a transaction is an expense that bought goal `goalId`: not a
+ * deposit earmarked for it, nor either half of its funding transfer.
+ */
+export function isPurchaseOf(
+  tx: Pick<BudgetLedgerTransaction, "goalId" | "transferId" | "type">,
+  goalId: string,
+): boolean {
+  const link = goalLinkOf(tx);
+  return link?.kind === "purchase" && link.goalId === goalId;
+}
+
+/**
  * Whether a transaction is half of a moved goal's funding transfer: the
  * expense that took it out of the old ledger, or the deposit that brought it
  * in to the new one. The two share a `transferId` and are never edited or

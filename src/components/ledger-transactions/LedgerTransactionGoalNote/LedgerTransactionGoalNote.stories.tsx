@@ -51,3 +51,22 @@ export const DeletedBudget: Story = {
     goalLink: { goalId: "food", isGoalDeleted: true, isBudget: true },
   },
 };
+
+/** A deposit earmarked for a goal (#981). */
+export const Earmark: Story = {
+  args: {
+    goalLink: {
+      goalId: "trip",
+      goalName: "Trip",
+      isGoalDeleted: false,
+      isEarmark: true,
+    },
+  },
+};
+
+/** A deposit whose goal has moved to another ledger, or been deleted. */
+export const EarmarkGoalGone: Story = {
+  args: {
+    goalLink: { goalId: "trip", isGoalDeleted: true, isEarmark: true },
+  },
+};
