@@ -19,3 +19,11 @@ export function monthsRemaining(
   );
   return Math.max(0, durationMonths - elapsed);
 }
+
+/**
+ * Whether an annuity's term has ended by the month of `now`. One with no end
+ * date never finishes.
+ */
+export function isAnnuityFinished(term: AnnuityTerm, now: Date): boolean {
+  return monthsRemaining(term, now) === 0;
+}

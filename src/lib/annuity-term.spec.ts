@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { monthsRemaining } from "@/lib/annuity-term";
+import { isAnnuityFinished, monthsRemaining } from "@/lib/annuity-term";
 
 const startDate = new Date(2025, 2, 31);
 
@@ -42,5 +42,34 @@ describe("monthsRemaining", () => {
         new Date(2030, 0, 1),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("isAnnuityFinished", () => {
+  it("is false in the last month of the term", () => {
+    expect(
+      isAnnuityFinished(
+        { durationMonths: 12, startDate },
+        new Date(2026, 1, 28),
+      ),
+    ).toBe(false);
+  });
+
+  it("is true from the month after the term", () => {
+    expect(
+      isAnnuityFinished(
+        { durationMonths: 12, startDate },
+        new Date(2026, 2, 1),
+      ),
+    ).toBe(true);
+  });
+
+  it("is false with no end date", () => {
+    expect(
+      isAnnuityFinished(
+        { durationMonths: undefined, startDate },
+        new Date(2030, 0, 1),
+      ),
+    ).toBe(false);
   });
 });

@@ -2,6 +2,11 @@ export type { AnnuityBalanceTrendProps } from "@/components/annuities/AnnuityBal
 export { AnnuityBalanceTrend } from "@/components/annuities/AnnuityBalanceTrend";
 export type { AnnuityCardProps } from "@/components/annuities/AnnuityCard";
 export { AnnuityCard } from "@/components/annuities/AnnuityCard";
+export type {
+  AnnuityCardTabsProps,
+  AnnuityTab,
+} from "@/components/annuities/AnnuityCardTabs";
+export { AnnuityCardTabs } from "@/components/annuities/AnnuityCardTabs";
 export { AnnuityListView } from "@/components/annuities/AnnuityListView";
 export type { AnnuityPaymentHistoryTableProps } from "@/components/annuities/AnnuityPaymentHistoryTable";
 export { AnnuityPaymentHistoryTable } from "@/components/annuities/AnnuityPaymentHistoryTable";
