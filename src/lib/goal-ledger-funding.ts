@@ -43,7 +43,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    A goal's cap is its target, or what it has spent if that is more: a
  *    goal bought ahead of its funding is owed the difference, and the stored
  *    target never changes, so deleting a purchase brings the cap back down.
- *    A budget's cap is its target plus what it has spent, so it refills.
+ *    A budget's cap is its target plus what it has spent, so what it holds
+ *    unspent never passes its target.
  * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding arriving
  *    with it, funds that goal up to its cap; the rest comes in as a deposit
  *    would (step 3).
