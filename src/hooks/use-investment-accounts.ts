@@ -2,23 +2,37 @@
 
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import {
-  type FirebaseInvestmentAccount,
   firebaseToInvestmentAccount,
   type InvestmentAccount,
 } from "@/lib/firebase/schema/investments";
+import { readCollection } from "@/lib/firebase/schema/parse-collection";
 
-const NO_ACCOUNTS: InvestmentAccount[] = [];
+interface InvestmentAccountsRead {
+  accounts: InvestmentAccount[];
+  /** Some stored accounts couldn't be read, so `accounts` leaves them out. */
+  hasUnreadable: boolean;
+}
+
+const NOTHING_READ: InvestmentAccountsRead = {
+  accounts: [],
+  hasUnreadable: false,
+};
+
+function readAccounts(value: unknown): InvestmentAccountsRead {
+  const { hasUnreadable, records } = readCollection(
+    "investmentAccounts",
+    value,
+    firebaseToInvestmentAccount,
+  );
+  return { accounts: records, hasUnreadable };
+}
 
 export function useInvestmentAccounts(uid: string) {
   const { data, isLoading, error } = useRealtimeSubscription(
     uid ? `users/${uid}/investmentAccounts` : undefined,
     (snapshot) =>
-      snapshot.exists()
-        ? Object.entries(
-            snapshot.val() as Record<string, FirebaseInvestmentAccount>,
-          ).map(([id, entry]) => firebaseToInvestmentAccount(id, entry))
-        : NO_ACCOUNTS,
+      snapshot.exists() ? readAccounts(snapshot.val()) : NOTHING_READ,
   );
 
-  return { accounts: data ?? NO_ACCOUNTS, isLoading, error };
+  return { ...(data ?? NOTHING_READ), isLoading, error };
 }

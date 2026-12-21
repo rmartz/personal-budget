@@ -46,6 +46,23 @@ interface CollectedResult<T> {
 }
 
 /**
+ * Runs part of a request's work for `uid` and says which records that part
+ * couldn't read, so it can refuse to store a result worked out without them.
+ * They still count as the request's: it reports and names them as usual.
+ * Outside a request, the part is treated as one.
+ */
+export async function findUnreadableRecords<T>(
+  uid: string,
+  work: () => Promise<T> | T,
+): Promise<CollectedResult<T>> {
+  const parent = requests.getStore();
+  if (parent === undefined) return collectUnreadableRecords(uid, work);
+  const part: UnreadableRecordsRequest = { errors: new Map(), parent, uid };
+  const result = await requests.run(part, work);
+  return { keys: new Set(part.errors.keys()), result };
+}
+
+/**
  * Runs one request's or tool call's work for `uid`, collecting the records it
  * couldn't read, and reports them to Sentry as one event naming the user, even
  * when the work throws. A record already reported for the user within

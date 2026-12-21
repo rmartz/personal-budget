@@ -160,6 +160,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "local/no-immediate-return": "error",
       "local/no-nullish-string-conversion": "error",
       "local/no-screaming-case-jsx": "error",
+      "local/no-undefined-firebase-field": "error",
     },
   },
   {
@@ -199,6 +200,21 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/lib/firebase/schema/budget-ledger-transactions.ts"],
     rules: {
       "local/no-ad-hoc-date-format": "off",
+    },
+  },
+  {
+    // Stored records are read through the helpers that report a bad one. The
+    // schema modules define those converters and build on each other's; tests
+    // read data they wrote themselves.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/lib/firebase/schema/**",
+      "src/**/*.spec.{ts,tsx}",
+      "src/**/*-tests/**",
+    ],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/no-unreported-read": "error",
     },
   },
   {

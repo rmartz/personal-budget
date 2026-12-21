@@ -87,6 +87,17 @@ export const CashGap: Story = {
   }),
 };
 
+/** A holding that can't be read, so the month has no result. */
+export const UnreadableHolding: Story = {
+  args: makeDashboardProps({
+    reconcile: {
+      ...makeDashboardProps().reconcile,
+      hasUnreadableHolding: true,
+      outcome: makeOutcome({ result: undefined }),
+    },
+  }),
+};
+
 export const Empty: Story = { args: makeEmptyDashboardProps() };
 
 export const Loading: Story = { args: withStatus("loading") };

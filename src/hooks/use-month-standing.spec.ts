@@ -134,6 +134,12 @@ describe("useMonthStanding", () => {
     expect(result.current.refreshFailed).toBe(true);
   });
 
+  it("says when a holding can't be read", () => {
+    mocks.status.mockReturnValue({ hasUnreadableHolding: true });
+    const { result } = renderHook(() => useMonthStanding("uid-1"));
+    expect(result.current.hasUnreadableHolding).toBe(true);
+  });
+
   it("doesn't count an investment-tier account as cash", () => {
     mocks.accounts.mockReturnValue([
       { id: "a", name: "401k", tier: ReconciliationAccountTier.Investment },

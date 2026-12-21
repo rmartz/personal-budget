@@ -6,11 +6,18 @@ import {
   firebaseToBudgetLedgerTransaction,
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  readCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { goalEarmarkedOn } from "@/lib/goal-ledger-holders";
-import { type GoalMove, type GoalMoveRefusal, moveGoal } from "@/lib/goal-move";
+import {
+  type GoalMove,
+  type GoalMoveRefusal as GoalRecordMoveRefusal,
+  moveGoal,
+} from "@/lib/goal-move";
 import { GOAL_MOVE_COPY } from "@/lib/goal-move-with-funding.copy";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
@@ -28,27 +35,47 @@ export interface GoalMoveWithFunding extends GoalMove {
   now: Date;
 }
 
+/**
+ * Why a goal can't move. `unreadable-ledger`: a goal or transaction in its old
+ * ledger can't be read.
+ */
+export type GoalMoveRefusal = GoalRecordMoveRefusal | "unreadable-ledger";
+
 export type GoalMoveWithFundingResult =
   { ok: true; data: StoredUserData } | { ok: false; reason: GoalMoveRefusal };
 
 /**
  * A goal's unspent funding in its old ledger at the end of the move day:
  * the ledger replayed through `movedAt`, so a deposit dated later, which the
- * ledger hasn't received yet, never travels with the goal.
+ * ledger hasn't received yet, never travels with the goal. `undefined` when a
+ * goal or transaction in that ledger can't be read: the amount is stored for
+ * good, so it is never worked out without one.
  */
-function fundingToMove(data: StoredUserData, move: GoalMove): number {
-  const goals = parseCollection(
-    data.budgetLedgerSavingsGoals?.[move.fromLedgerId] ?? {},
+function fundingToMove(
+  data: StoredUserData,
+  move: GoalMove,
+): number | undefined {
+  const goalsRead = readCollection(
+    `budgetLedgerSavingsGoals/${move.fromLedgerId}`,
+    data.budgetLedgerSavingsGoals?.[move.fromLedgerId],
     (id, entry) =>
       firebaseToBudgetLedgerSavingsGoal(id, move.fromLedgerId, entry),
   );
-  const goal = goals.find((g) => g.id === move.goalId);
-  if (goal === undefined) return 0;
-  const transactions = parseCollection(
-    data.budgetLedgerTransactions?.[move.fromLedgerId] ?? {},
+  const transactionsRead = readCollection(
+    `budgetLedgerTransactions/${move.fromLedgerId}`,
+    data.budgetLedgerTransactions?.[move.fromLedgerId],
     (id, entry) =>
       firebaseToBudgetLedgerTransaction(id, move.fromLedgerId, entry),
-  ).filter((tx) => tx.date <= move.movedAt);
+  );
+  if (goalsRead.hasUnreadable || transactionsRead.hasUnreadable) {
+    return undefined;
+  }
+  const goals = goalsRead.records;
+  const goal = goals.find((g) => g.id === move.goalId);
+  if (goal === undefined) return 0;
+  const transactions = transactionsRead.records.filter(
+    (tx) => tx.date <= move.movedAt,
+  );
   const { funded, owed } = computeLedgerGoalFunding(goals, transactions);
   return computeGoalProgress({
     ...goal,
@@ -64,8 +91,10 @@ function storedAtEndOfDay(
   record: NewBudgetLedgerTransaction & { date: CalendarDay },
   now: Date,
 ): FirebaseBudgetLedgerTransaction {
-  const existing = parseCollection(ledger, (id, entry) =>
-    firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+  const existing = parseCollection(
+    `budgetLedgerTransactions/${ledgerId}`,
+    ledger,
+    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
   );
   return budgetLedgerTransactionToFirebase({
     ...record,
@@ -95,15 +124,18 @@ function withEarmarksSettled(
     const ledger = transactions[ledgerId];
     if (ledger === undefined) continue;
     const goals = parseCollection(
-      data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
+      `budgetLedgerSavingsGoals/${ledgerId}`,
+      data.budgetLedgerSavingsGoals?.[ledgerId],
       (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
     );
     const settledId = (date: CalendarDay) => {
       const funded = goalEarmarkedOn(goals, move.goalId, date);
       return funded === move.goalId ? move.tombstoneId : funded;
     };
-    const settled = parseCollection(ledger, (id, entry) =>
-      firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    const settled = parseCollection(
+      `budgetLedgerTransactions/${ledgerId}`,
+      ledger,
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     ).filter(
       (tx) =>
         goalLinkOf(tx)?.kind === "earmark" &&
@@ -130,8 +162,9 @@ function withEarmarksSettled(
  * ledger as an expense against the goal's old-ledger record and arrives in
  * the new one as a deposit for the goal, both dated `movedAt` and sharing a
  * `transferId` (`isGoalTransfer`). The amount is the goal's funding at the end
- * of the move day, fixed from then on. Deposits earmarked for the goal stay
- * with the ledger they are in (`withEarmarksSettled`).
+ * of the move day, fixed from then on, so the move is refused while that can't
+ * be worked out. Deposits earmarked for the goal stay with the ledger they are
+ * in (`withEarmarksSettled`).
  */
 export function moveGoalWithFunding(
   data: StoredUserData,
@@ -140,6 +173,9 @@ export function moveGoalWithFunding(
   const moved = moveGoal(data.budgetLedgerSavingsGoals ?? {}, move);
   if (!moved.ok) return moved;
   const amount = fundingToMove(data, move);
+  if (amount === undefined) {
+    return { ok: false, reason: "unreadable-ledger" };
+  }
   const transactions = withEarmarksSettled(data, move);
   if (amount <= 0) {
     return {

@@ -3,6 +3,7 @@ import { get, getDatabase, ref } from "firebase/database";
 import { canSpendFromBudgetOn } from "@/lib/budgets/budget-figures";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerSavingsGoal,
   type BudgetOnly,
@@ -17,7 +18,8 @@ function db() {
 
 /**
  * The ledger's record `id` if it is a budget, as stored now. A record that
- * can't be read is no budget it can vouch for, so it is undefined too.
+ * can't be read is no budget it can vouch for, so it is undefined too, and
+ * reported (`readOrReport`).
  */
 export async function getStoredBudget(
   uid: string,
@@ -28,16 +30,10 @@ export async function getStoredBudget(
     ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${id}`),
   );
   if (!snapshot.exists()) return undefined;
-  try {
-    const record = firebaseToBudgetLedgerSavingsGoal(
-      id,
-      ledgerId,
-      snapshot.val(),
-    );
-    return isBudget(record) ? record : undefined;
-  } catch {
-    return undefined;
-  }
+  const record = readOrReport(id, () =>
+    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, snapshot.val()),
+  );
+  return record !== undefined && isBudget(record) ? record : undefined;
 }
 
 /**

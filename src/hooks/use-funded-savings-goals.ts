@@ -16,6 +16,8 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
  * funding. Deleted goals take part in the replay but are left out of
  * `savingsGoals` and `budgets`. Budgets share the replay and the priority
  * order, and come apart from the goals (`splitBudgets`).
+ * `hasUnreadable` says a goal or transaction in the ledger
+ * couldn't be read, so the funding worked out without it may be wrong.
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);
@@ -42,6 +44,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     budgetIds,
     inflows: funding.inflows,
     transactions: transactions.transactions,
+    hasUnreadable: goals.hasUnreadable || transactions.hasUnreadable,
     isLoading: goals.isLoading || transactions.isLoading,
     error: goals.error ?? transactions.error,
   };

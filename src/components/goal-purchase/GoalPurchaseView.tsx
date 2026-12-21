@@ -34,6 +34,11 @@ export interface GoalPurchaseViewProps {
   /** The ledger's budgets still refilling, which share its deposits. */
   competingBudgets?: Pick<FundedSavingsGoal, "id" | "priority">[];
   goal: FundedSavingsGoal;
+  /**
+   * A record in the goal's ledger can't be read, so the goal can't move to
+   * another ledger.
+   */
+  isLedgerUnreadable?: boolean;
   ledgerCashBalance: number;
   /** The ledger's cash cap: a target above it shows a warning. */
   ledgerCashCap?: number;
@@ -66,6 +71,7 @@ export interface GoalPurchaseViewProps {
 
 export function GoalPurchaseView({
   goal,
+  isLedgerUnreadable = false,
   ledgerCashBalance,
   ledgerCashCap,
   ledgerName,
@@ -149,6 +155,7 @@ export function GoalPurchaseView({
             {isOpen && (
               <EditSavingsGoalDialog
                 goal={goal}
+                isLedgerUnreadable={isLedgerUnreadable}
                 ledgers={ledgers}
                 showTriggerLabel
                 onSave={onEditGoal}
