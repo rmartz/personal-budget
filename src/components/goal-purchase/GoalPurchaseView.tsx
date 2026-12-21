@@ -26,7 +26,6 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
-import { purchaseCancelledOnReopen } from "@/lib/goal-reopen";
 
 export interface GoalPurchaseViewProps {
   goal: FundedSavingsGoal;
@@ -56,12 +55,8 @@ export interface GoalPurchaseViewProps {
     transactionId: string,
     data: EditTransactionInput,
   ) => Promise<void>;
-  /**
-   * Reopens the goal. For a goal closed by a purchase ("Record and close
-   * goal") this cancels that purchase, and resolves to its details, which
-   * refill the purchase form.
-   */
-  onReopen: () => Promise<PurchaseFormData | undefined>;
+  /** Reopens the goal, keeping all its purchases. */
+  onReopen: () => Promise<void> | void;
   /** Records a purchase; `closesGoal` closes the goal on it. */
   onSubmit: (
     data: PurchaseFormData,
@@ -88,29 +83,11 @@ export function GoalPurchaseView({
   onSubmit,
 }: GoalPurchaseViewProps) {
   const progress = computeGoalProgress(goal);
-  // What reopening would cancel, as its expense recorded it.
-  const toCancel = purchaseCancelledOnReopen(goal);
-  const toCancelExpense =
-    toCancel?.transactionId === undefined
-      ? undefined
-      : purchaseEntries[toCancel.transactionId];
   const isOpen = isGoalOpen(goal);
   // Bumped once a purchase is recorded, so the form starts afresh and blank.
   // Keyed on this rather than the goal's purchases, which change before the
   // save is confirmed.
   const [formKey, setFormKey] = useState(0);
-  // A purchase cancelled by reopening, to record again. Page state only:
-  // leaving the page drops it.
-  const [draft, setDraft] = useState<PurchaseFormData | undefined>();
-
-  // Remounted with the cancelled purchase, even if the goal's update
-  // already showed the form.
-  async function handleReopen() {
-    const cancelled = await onReopen();
-    if (cancelled === undefined) return;
-    setDraft(cancelled);
-    setFormKey((key) => key + 1);
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -160,11 +137,7 @@ export function GoalPurchaseView({
       </div>
 
       {!isOpen && goal.closedAt !== undefined && (
-        <ClosedGoalNotice
-          closedAt={goal.closedAt}
-          cancelledPurchaseAmount={toCancelExpense?.amount ?? toCancel?.amount}
-          onReopen={handleReopen}
-        />
+        <ClosedGoalNotice closedAt={goal.closedAt} onReopen={onReopen} />
       )}
 
       <GoalPurchaseHistory
@@ -185,11 +158,9 @@ export function GoalPurchaseView({
             defaultAmount={progress.leftToSpend}
             ledgerCashBalance={ledgerCashBalance}
             ledgerName={ledgerName}
-            initial={draft}
             startBlank={formKey > 0}
             onSubmit={async (data, closesGoal) => {
               await onSubmit(data, closesGoal);
-              setDraft(undefined);
               setFormKey((key) => key + 1);
             }}
           />

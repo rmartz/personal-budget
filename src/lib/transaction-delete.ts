@@ -64,9 +64,8 @@ export function closedByTransaction(
 
 /**
  * `data` with the closed goal `goal` done with as `choice` says, before its
- * purchase is removed: reopened as reopening it would
- * (`reopenGoalCancellingPurchase`), deleted from `deletedOn` as deleting it
- * would, already closed, or left as it is.
+ * purchase is removed: reopened (`reopenGoalCancellingPurchase`), deleted
+ * from `deletedOn` as deleting it would, already closed, or left as it is.
  */
 function withClosedGoal(
   data: StoredUserData,
@@ -133,10 +132,10 @@ function withoutPurchasesOf(
  * Deletes a ledger transaction with any goal purchase it records. When it is
  * the purchase of a closed goal, that goal is first reopened, deleted or kept
  * closed, as `closedGoal` says; unsaid, a goal this purchase closed is
- * reopened and any other kept closed. A goal reopened this way is reopened as
- * reopening it would (`reopenGoalCancellingPurchase`): when this purchase
- * closed it, its closing goes with the purchase, so deleting the expense and reopening the
- * goal leave the same history. Goals the app can't read are left as stored.
+ * reopened and any other kept closed. A goal reopened this way
+ * (`reopenGoalCancellingPurchase`) loses its closing too when this purchase
+ * closed it: the closing goes with the purchase, so the ledger replays as if
+ * it had never been bought. Goals the app can't read are left as stored.
  */
 export function deleteTransactionCancellingPurchase(
   data: StoredUserData,

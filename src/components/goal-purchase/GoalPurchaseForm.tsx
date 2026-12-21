@@ -28,12 +28,6 @@ export interface GoalPurchaseFormProps {
    * field follows it until the user types an amount of their own.
    */
   defaultAmount: number;
-  /**
-   * A purchase to fill the form with, such as one cancelled by reopening its
-   * goal. Its amount counts as the user's own: it no longer follows
-   * `defaultAmount`.
-   */
-  initial?: PurchaseFormData;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
   ledgerName: string;
@@ -54,7 +48,6 @@ export interface GoalPurchaseFormProps {
 
 export function GoalPurchaseForm({
   defaultAmount,
-  initial,
   ledgerCashBalance,
   ledgerName,
   onSubmit,
@@ -63,20 +56,12 @@ export function GoalPurchaseForm({
   // `undefined` until the user types: the field then follows `defaultAmount`,
   // which changes as the goal's target or purchases do. A blank start counts
   // as typed, so it stays blank.
-  const [typedAmount, setTypedAmount] = useState(
-    initial !== undefined
-      ? String(initial.amount)
-      : startBlank
-        ? ""
-        : undefined,
-  );
+  const [typedAmount, setTypedAmount] = useState(startBlank ? "" : undefined);
   const amountStr =
     typedAmount ?? (defaultAmount > 0 ? String(defaultAmount) : "");
-  const [dateStr, setDateStr] = useState(
-    () => initial?.date ?? todayCalendarDay(),
-  );
-  const [description, setDescription] = useState(initial?.description ?? "");
-  const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [dateStr, setDateStr] = useState(todayCalendarDay);
+  const [description, setDescription] = useState("");
+  const [notes, setNotes] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);

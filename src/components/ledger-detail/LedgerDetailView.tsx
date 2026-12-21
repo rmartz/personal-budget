@@ -24,7 +24,7 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { mayRemoveBudget } from "@/lib/goal-delete";
-import { purchaseCancelledOnReopen } from "@/lib/goal-reopen";
+import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
@@ -275,7 +275,7 @@ export function LedgerDetailView({
                     goal.id,
                     {
                       closingTransactionId:
-                        purchaseCancelledOnReopen(goal)?.transactionId,
+                        closingPurchaseOf(goal)?.transactionId,
                     },
                   ]),
               )}

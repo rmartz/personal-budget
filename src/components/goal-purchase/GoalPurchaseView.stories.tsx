@@ -150,7 +150,7 @@ export const PartlySpent: Story = {
   },
 };
 
-/** Closed by its purchase: reopening cancels it. */
+/** Closed by its purchase with Record and close goal. */
 export const Closed: Story = {
   args: {
     goal: {

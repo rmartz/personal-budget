@@ -61,8 +61,8 @@ export interface BudgetLedgerSavingsGoal {
   purchases: SavingsGoalPurchase[];
   /**
    * The purchase that closed the goal, recorded with "Record and close
-   * goal": reopening the goal cancels it. Absent on an open goal and on one
-   * closed by hand.
+   * goal". Reopening keeps it and clears this; deleting its expense undoes the
+   * closing. Absent on an open goal and on one closed by hand.
    */
   closedByPurchase?: string;
   /**

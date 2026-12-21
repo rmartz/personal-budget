@@ -11,7 +11,7 @@ import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
 import type { StoredGoalsByLedger } from "@/lib/goal-move";
 import type { StoredUserData } from "@/lib/user-data";
 
-/** A purchase cancelled by reopening its goal: what is needed to record it again. */
+/** A purchase cancelled by deleting the expense its goal closed on. */
 export interface CancelledPurchase {
   amount: number;
   date: CalendarDay;
@@ -39,11 +39,10 @@ export type GoalReopenResult =
   | { ok: false };
 
 /**
- * The purchase reopening `goal` cancels: the one it closed on, recorded with
- * "Record and close goal" (`closedByPurchase`). `undefined` for a goal closed
- * by hand, or open. Its earlier purchases stay.
+ * The purchase `goal` closed on, recorded with "Record and close goal"
+ * (`closedByPurchase`). `undefined` for a goal closed by hand, or open.
  */
-export function purchaseCancelledOnReopen(
+export function closingPurchaseOf(
   goal: Pick<BudgetLedgerSavingsGoal, "closedByPurchase" | "purchases">,
 ): SavingsGoalPurchase | undefined {
   return goal.purchases.find((p) => p.id === goal.closedByPurchase);
@@ -89,10 +88,13 @@ function undoClosing(
 }
 
 /**
- * Reopens a closed goal (`reopenGoalAmong`), all in one rewrite of the
- * user's data. A goal closed by a purchase (`closedByPurchase`) has that
- * purchase cancelled with it: the purchase and its ledger expense are
- * removed, and any earlier purchases stay. Its closing came from that purchase
+ * Reopens a closed goal while one of its purchases is deleted from the
+ * ledger (`deleteTransactionCancellingPurchase`), all in one rewrite of the
+ * user's data. Reopening from the goal's page keeps every purchase
+ * (`reopenGoal`) and doesn't come here. When the purchase being deleted is
+ * the one the goal closed on (`closedByPurchase`), it is cancelled here: the
+ * purchase and its ledger expense are removed, and any earlier purchases
+ * stay. Its closing came from that purchase
  * (`purchaseClosingDay`), so it goes too: no closed period is recorded, and
  * the goal goes back to the priority it closed with (`undoClosing`). The
  * ledger then replays as if the purchase had never been made, as when any
@@ -124,7 +126,7 @@ export function reopenGoalCancellingPurchase(
       cancelledPurchase =
         reopen.keepClosingPurchase === true
           ? undefined
-          : purchaseCancelledOnReopen(goal);
+          : closingPurchaseOf(goal);
       const cancelled = cancelledPurchase;
       if (cancelled === undefined) return reopened;
       return undoClosing(current, {

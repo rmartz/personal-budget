@@ -127,14 +127,6 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
       void invalidateLedgers(queryClient, uid);
     }
   };
-  // Reopening a goal closed by a purchase removes that purchase's expense.
-  const handleReopen = async () => {
-    const cancelled = await reopenGoal(uid, goal);
-    if (cancelled !== undefined) {
-      void invalidateLedgers(queryClient, uid);
-    }
-    return cancelled;
-  };
   const handleEditGoal = async (data: EditSavingsGoalInput): Promise<void> => {
     await editSavingsGoal(uid, goal, data);
     if (data.ledgerId !== goal.ledgerId) {
@@ -177,7 +169,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
-        onReopen={handleReopen}
+        onReopen={() => reopenGoal(uid, goal)}
         onSubmit={handlePurchase}
       />
     </div>

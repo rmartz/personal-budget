@@ -18,12 +18,6 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
       ledgerCashBalance={10000}
       ledgerName="Travel"
       defaultAmount={640}
-      initial={{
-        amount: 640,
-        date: "2026-12-01",
-        description: "Flights",
-        notes: "",
-      }}
       onSubmit={onSubmit}
     />,
   );
