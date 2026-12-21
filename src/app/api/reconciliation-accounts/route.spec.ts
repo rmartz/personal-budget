@@ -182,6 +182,10 @@ describe("POST /api/reconciliation-accounts", () => {
     expect(vi.mocked(createReconciliationAccount).mock.calls[0]?.[4]).toBe(KEY);
   });
 
+  it("rejects a key that isn't a push key", async () => {
+    expect((await post({ ...account, id: "a/b" })).status).toBe(400);
+  });
+
   describe("sent again with its key", () => {
     const stored = { id: KEY, ...account };
 
@@ -224,6 +228,9 @@ describe("POST /api/reconciliation-accounts", () => {
 
     it.each([
       ["a different name", { ...account, name: "Spending" }],
+      ["a different type", { ...account, tier: LongTerm }],
+      ["a different reserve", { ...account, targetFloat: 2000 }],
+      ["no reserve", { name: account.name, tier: account.tier }],
       [
         "a different starting balance",
         { ...account, startingBalance: { amount: 99, month: "2026-11" } },
@@ -247,10 +254,6 @@ describe("POST /api/reconciliation-accounts", () => {
         409,
         { error: "exists" },
       ]);
-    });
-
-    it("rejects a key that isn't a push key", async () => {
-      expect((await post({ ...account, id: "a/b" })).status).toBe(400);
     });
   });
 });
