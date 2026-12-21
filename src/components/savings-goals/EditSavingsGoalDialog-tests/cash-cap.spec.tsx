@@ -76,10 +76,20 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
     expect(screen.queryByText(WARNING_1000)).toBeNull();
   });
 
+  it("describes the target input with the warning", () => {
+    openDialog({ cashCap: 1000 });
+    typeTarget("1500");
+    expect(
+      screen
+        .getByLabelText(COPY.targetAmountLabel)
+        .getAttribute("aria-describedby"),
+    ).toBe(screen.getByText(WARNING_1000).closest("[role=status]")?.id);
+  });
+
   it("says nothing when the ledger has no cash cap", () => {
     openDialog({});
     typeTarget("1500");
-    expect(screen.queryByText(/cash reserve/)).toBeNull();
+    expect(document.querySelector('[data-icon="warning"]')).toBeNull();
   });
 
   it("warns once a ledger with a lower cash cap is picked", () => {
@@ -93,6 +103,7 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
     openDialog({ ledgers: LEDGERS });
     pickLedger("ledger-1");
     typeTarget("1500");
+    expect(screen.getByText(WARNING_1000)).toBeDefined();
     pickLedger("ledger-2");
     expect(screen.queryByText(WARNING_1000)).toBeNull();
   });

@@ -1,8 +1,8 @@
 "use client";
 
-import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { GoalKindField } from "@/components/savings-goals/GoalKindField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
+import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -14,7 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
-import { isTargetAboveCashCap } from "@/lib/goal-progress";
 
 export interface NewSavingsGoalDialogViewProps {
   /** The ledger's cash cap: a target typed above it shows a warning. */
@@ -98,10 +97,11 @@ export function NewSavingsGoalDialogView({
                   <Label htmlFor="new-savings-goal-target-amount">
                     {NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
                   </Label>
-                  {targetAmount.trim() !== "" &&
-                    isTargetAboveCashCap(Number(targetAmount), cashCap) && (
-                      <GoalCashCapWarning cashCap={cashCap} />
-                    )}
+                  <TargetCashCapWarning
+                    cashCap={cashCap}
+                    id="new-savings-goal-target-amount-cash-cap"
+                    targetAmount={targetAmount}
+                  />
                 </div>
                 <Input
                   id="new-savings-goal-target-amount"
@@ -118,8 +118,8 @@ export function NewSavingsGoalDialogView({
                   aria-invalid={targetAmountError !== undefined}
                   aria-describedby={
                     targetAmountError !== undefined
-                      ? "new-savings-goal-target-amount-error"
-                      : undefined
+                      ? "new-savings-goal-target-amount-error new-savings-goal-target-amount-cash-cap"
+                      : "new-savings-goal-target-amount-cash-cap"
                   }
                 />
                 {targetAmountError !== undefined && (

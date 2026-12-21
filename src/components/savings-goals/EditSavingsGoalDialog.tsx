@@ -3,7 +3,6 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
-import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -12,6 +11,7 @@ import {
   type GoalLedgerLock,
   type GoalLedgerOption,
 } from "@/components/savings-goals/GoalLedgerField";
+import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,11 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import {
-  computeGoalProgress,
-  isTargetAboveCashCap,
-  targetChangeOutcome,
-} from "@/lib/goal-progress";
+import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 export interface EditSavingsGoalData {
@@ -217,11 +213,13 @@ export function EditSavingsGoalDialog({
           <GoalFormField
             id={targetAmountInputId}
             label={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
+            aria-describedby={`${targetAmountInputId}-cash-cap`}
             labelAddon={
-              targetAmountRaw.trim() !== "" &&
-              isTargetAboveCashCap(typedTarget, selectedCashCap) && (
-                <GoalCashCapWarning cashCap={selectedCashCap} />
-              )
+              <TargetCashCapWarning
+                cashCap={selectedCashCap}
+                id={`${targetAmountInputId}-cash-cap`}
+                targetAmount={targetAmountRaw}
+              />
             }
             type="number"
             min="0.01"
