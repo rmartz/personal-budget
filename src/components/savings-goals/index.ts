@@ -10,7 +10,7 @@ export type {
 } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 export { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 export type {
-  AlreadySavedLimit,
+  AlreadySavedFreeMoney,
   LoadAlreadySaved,
 } from "@/components/savings-goals/EditSavingsGoalDialog/use-already-saved";
 export type {

@@ -3,6 +3,6 @@ export const ALREADY_SAVED_FIELD_COPY = {
     `Money this ledger already holds that no goal does. Up to ${free} is free.`,
   label: "Already saved (optional)",
   overFreeWarning: (free: string) =>
-    `This is more than the ${free} free in this ledger, so its free cash will go below zero.`,
+    `This is more than the ${free} free in this ledger, so the ledger's free money will go below zero.`,
   overTargetError: "Can't be more than the target.",
 } as const;
