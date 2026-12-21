@@ -6,7 +6,11 @@ import { createRule } from "./create-rule.ts";
 const CONVERTER = /^firebaseTo[A-Z]/;
 // Reads each setting on its own and reports one it can't read itself.
 const REPORTS_ITSELF = new Set(["firebaseToUserSettings"]);
-const REPORTING_HELPERS = new Set(["parseCollection", "readOrReport"]);
+const REPORTING_HELPERS = new Set([
+  "parseCollection",
+  "readCollection",
+  "readOrReport",
+]);
 
 /** True for `snapshot.val()`, also through `!`, `?.`, a logical operator, a ternary or a cast. */
 function isStoredValue(node: TSESTree.Node): boolean {
@@ -60,9 +64,9 @@ export const noUnreportedRead = createRule({
         "Require stored records to be read through the helpers that report one that can't be read.",
     },
     messages: {
-      cast: "Don't cast a stored value. Pass it to `parseCollection` or `storedCollection` (@/lib/firebase/schema/parse-collection), or to a converter in `readOrReport` (@/lib/firebase/read-or-report).",
+      cast: "Don't cast a stored value. Pass it to `parseCollection`, `readCollection` or `storedCollection` (@/lib/firebase/schema/parse-collection), or to a converter in `readOrReport` (@/lib/firebase/read-or-report).",
       convert:
-        "Use `{{name}}` inside `parseCollection` (@/lib/firebase/schema/parse-collection) or `readOrReport` (@/lib/firebase/read-or-report), which report a record that can't be read.",
+        "Use `{{name}}` inside `parseCollection` or `readCollection` (@/lib/firebase/schema/parse-collection) or `readOrReport` (@/lib/firebase/read-or-report), which report a record that can't be read.",
     },
     schema: [],
   },

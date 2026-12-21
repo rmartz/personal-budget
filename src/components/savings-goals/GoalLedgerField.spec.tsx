@@ -60,7 +60,7 @@ describe("GoalLedgerField", () => {
         ledgers={LEDGERS}
         currentLedgerId="ledger-1"
         value="ledger-1"
-        isLocked
+        lock="purchases"
         onChange={vi.fn()}
       />,
     );
@@ -73,10 +73,25 @@ describe("GoalLedgerField", () => {
         ledgers={LEDGERS}
         currentLedgerId="ledger-1"
         value="ledger-1"
-        isLocked
+        lock="purchases"
         onChange={vi.fn()}
       />,
     );
-    expect(screen.getByText(COPY.lockedHint)).toBeDefined();
+    expect(screen.getByText(COPY.lockedHint.purchases)).toBeDefined();
+  });
+
+  it("says when a record in the ledger can't be read", () => {
+    render(
+      <GoalLedgerField
+        ledgers={LEDGERS}
+        currentLedgerId="ledger-1"
+        value="ledger-1"
+        lock="unreadable-ledger"
+        onChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.lockedHint["unreadable-ledger"]),
+    ).toBeDefined();
   });
 });
