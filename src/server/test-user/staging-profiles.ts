@@ -203,7 +203,7 @@ export function buildProfiles() {
             },
           },
           // Closed by its one purchase ("Record and close goal"); listed
-          // under Completed Goals. A closed goal's priority no longer counts.
+          // under Closed Goals. A closed goal's priority no longer counts.
           "concert-tickets": {
             name: "Concert tickets",
             targetAmount: 150,
