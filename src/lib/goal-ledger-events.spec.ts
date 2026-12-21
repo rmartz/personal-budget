@@ -203,7 +203,7 @@ describe("ledgerEventDays — a goal moving away", () => {
     expect(event?.leavingGoalIds).toEqual(["bike-old"]);
   });
 
-  it("doesn't list a record with no transfer out, as a goal closed first leaves", () => {
+  it("doesn't list a record with no transfer out", () => {
     const [event] = ledgerEventDays([left], []);
     expect(event?.leavingGoalIds).toEqual([]);
   });

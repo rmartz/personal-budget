@@ -63,6 +63,10 @@ describe("moveGoalWithFunding — a move on the day other goals were created", (
       g3: funded["g3"],
     });
   });
+
+  it("leaves unassigned money as it was", () => {
+    expect(replayHome(after).unassigned).toBe(replayHome(before).unassigned);
+  });
 });
 
 describe("moveGoalWithFunding — a leftover cent between equal priorities", () => {

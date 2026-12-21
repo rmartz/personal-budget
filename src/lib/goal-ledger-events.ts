@@ -6,7 +6,7 @@ import {
   goalEarmarkedOn,
   goalHolding,
 } from "@/lib/goal-ledger-holders";
-import { isLeavingOn } from "@/lib/goal-reflow";
+import { isLeftBehindOn } from "@/lib/goal-reflow";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -21,7 +21,7 @@ export interface LedgerEventDay {
   purchases: { goalId: string; cents: number }[];
   /**
    * Each goal's funding leaving with it as it moves to another ledger, from
-   * the record it leaves behind (`isLeavingOn`).
+   * the record it leaves behind (`isLeftBehindOn`).
    */
   transfersOut: { goalId: string; cents: number }[];
   /** Deposits that bring a goal's funding along with it. */
@@ -34,7 +34,7 @@ export interface LedgerEventDay {
   closingGoalIds: string[];
   /**
    * The records goals left behind as they moved away open that day: each
-   * closing that day (`isLeavingOn`) with a transfer out.
+   * left behind that day (`isLeftBehindOn`) with a transfer out.
    */
   leavingGoalIds: string[];
   /** Goals deleted that day, which settle any money they still owe. */
@@ -138,7 +138,7 @@ export function ledgerEventDays(
     const leaving = leftOn === undefined ? undefined : days.get(leftOn);
     if (
       leaving !== undefined &&
-      isLeavingOn(goal, leaving.date) &&
+      isLeftBehindOn(goal, leaving.date) &&
       leaving.transfersOut.some((transfer) => transfer.goalId === goal.id)
     )
       leaving.leavingGoalIds.push(goal.id);

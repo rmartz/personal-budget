@@ -40,22 +40,37 @@ const priorityBefore = (goal: BudgetLedgerSavingsGoal, day: CalendarDay) =>
  *
  * Each goes by its priority at the end of the day before, as do the others:
  * the gap it left closes up that day. A closing goal ranks among the goals
- * open the day before. A goal leaving that day (`leavingToday`) took part
- * in the whole day as it did before the move, so it ranks among the goals
- * open that day, those created or reopened that day included, and shares
- * a rank with those that had its priority.
+ * open the day before. A goal leaving that day (`isLeaving`) took part in
+ * the whole day as it did before the move, so it ranks among the goals open
+ * that day, those created or reopened that day included, behind those that
+ * closed that day from its priority, as they ranked ahead of it then, and
+ * level with the rest that had its priority.
  */
-function standingOn(p: Placed & { closedOn: CalendarDay }, isLeaving: boolean) {
+function standingOn(
+  p: Placed & { closedOn: CalendarDay },
+  isLeaving: (goalId: string) => boolean,
+) {
   const day = p.closedOn;
+  const leaving = isLeaving(p.goal.id);
   const priority = priorityBefore(p.goal, day);
   const wasThere = (other: BudgetLedgerSavingsGoal) =>
-    wasOpenBefore(other, day) || (isLeaving && isGoalOpenOn(other, day));
+    wasOpenBefore(other, day) || (leaving && isGoalOpenOn(other, day));
+  const closedThatDay = (other: BudgetLedgerSavingsGoal) =>
+    wasOpenBefore(other, day) &&
+    !isGoalOpenOn(other, day) &&
+    !isLeaving(other.id);
   return {
-    priority,
     isAbove: (other: BudgetLedgerSavingsGoal) =>
-      wasThere(other) && priorityBefore(other, day) < priority,
+      wasThere(other) &&
+      (priorityBefore(other, day) < priority ||
+        (leaving &&
+          priorityBefore(other, day) === priority &&
+          closedThatDay(other))),
     isLevel: (other: BudgetLedgerSavingsGoal) =>
-      isLeaving && wasThere(other) && priorityBefore(other, day) === priority,
+      leaving &&
+      wasThere(other) &&
+      priorityBefore(other, day) === priority &&
+      !closedThatDay(other),
   };
 }
 
@@ -64,17 +79,19 @@ function standingOn(p: Placed & { closedOn: CalendarDay }, isLeaving: boolean) {
  * by priority. Each closing or closed goal then goes just after the last of
  * them, open or closed, that ranked above it when it closed (`standingOn`),
  * matched across moves, or first if none of those is still taking a share.
- * A goal leaving that day shares the rank after that with the open goals
- * that had its priority, if they are next; any other closing or closed goal
- * takes a rank of its own. Goals are placed latest-closed first: a goal that
- * ranked above another when it closed was open then, so it closed later or
- * the same day from a better priority, and is already in place.
+ * A goal leaving that day shares the rank after that with the open or
+ * leaving goals that had its priority, if they are next; any other closing
+ * or closed goal takes a rank of its own. Goals are placed latest-closed
+ * first, a day's leaving goals after its other closings: a goal that ranked
+ * above another when it closed was open then, so it closed later or the
+ * same day from a better priority, and is already in place.
  */
 export function inRankOrder(
   goals: BudgetLedgerSavingsGoal[],
   placed: Placed[],
   leavingToday: readonly string[],
 ): Placed[][] {
+  const isLeaving = (goalId: string) => leavingToday.includes(goalId);
   const order: Placed[][] = [];
   const open = placed
     .filter((p) => p.closedOn === undefined)
@@ -92,12 +109,13 @@ export function inRankOrder(
     .sort(
       (a, b) =>
         b.closedOn.localeCompare(a.closedOn) ||
+        Number(isLeaving(a.goal.id)) - Number(isLeaving(b.goal.id)) ||
         priorityBefore(a.goal, a.closedOn) -
           priorityBefore(b.goal, b.closedOn) ||
         a.goal.id.localeCompare(b.goal.id),
     );
   for (const p of closed) {
-    const standing = standingOn(p, leavingToday.includes(p.goal.id));
+    const standing = standingOn(p, isLeaving);
     const others = goals.filter(
       (other) => goalIdentity(other) !== goalIdentity(p.goal),
     );
@@ -109,7 +127,8 @@ export function inRankOrder(
     const next = order[above + 1];
     const sharesNext = next?.every(
       (other) =>
-        other.closedOn === undefined && wasLevel.has(goalIdentity(other.goal)),
+        (other.closedOn === undefined || isLeaving(other.goal.id)) &&
+        wasLevel.has(goalIdentity(other.goal)),
     );
     if (next !== undefined && sharesNext === true) next.push(p);
     else order.splice(above + 1, 0, [p]);

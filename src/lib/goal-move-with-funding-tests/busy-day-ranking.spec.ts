@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   fundingLeftBehind,
   makeGoal,
@@ -12,10 +13,7 @@ const MOVE_DAY = "2026-02-01";
 
 /** Ledger "home" with `goals`, a deposit on 01-05 and one on the move day. */
 function makeUserData(
-  goals: StoredUserData["budgetLedgerSavingsGoals"] extends
-    Record<string, infer L> | undefined
-    ? L
-    : never,
+  goals: Record<string, FirebaseBudgetLedgerSavingsGoal>,
   moveDayDeposit = 300,
 ): StoredUserData {
   return {
@@ -81,5 +79,41 @@ describe("moveGoalWithFunding — a move the day a goal above it reopened", () =
       van: makeGoal("Van", 100_000, 3),
     });
     expectUnchangedByMove(before, "bike", ["roof", "van"]);
+  });
+});
+
+describe("moveGoalWithFunding — goals sharing a priority on a busy move day", () => {
+  it("leaves the other goals' funding as it was when both move away", () => {
+    const before = makeUserData({
+      roof: makeGoal("Roof", 100_000, 1),
+      bike: makeGoal("Bike", 100_000, 2),
+      van: makeGoal("Van", 100_000, 2),
+      tent: makeGoal("Tent", 100_000, 3),
+    });
+    const after = moveOut(
+      moveOut(before, "bike", MOVE_DAY, "-B-bike"),
+      "van",
+      MOVE_DAY,
+      "-C-van",
+    );
+    expect(fundingLeftBehind(after, ["roof", "tent"])).toEqual(
+      fundingLeftBehind(before, ["roof", "tent"]),
+    );
+  });
+
+  it("leaves the other goals' funding as it was when one of them closes", () => {
+    // The record left behind sorts after the closing goal, as a push key
+    // made later does.
+    const before = makeUserData({
+      roof: makeGoal("Roof", 100_000, 1),
+      cot: makeGoal("Cot", 300, 2, { closedAt: MOVE_DAY }),
+      bike: makeGoal("Bike", 100_000, 2),
+      car: makeGoal("Car", 100_000, 2),
+      van: makeGoal("Van", 100_000, 3),
+    });
+    const after = moveOut(before, "bike", MOVE_DAY, "zz-bike");
+    expect(fundingLeftBehind(after, ["roof", "car", "van"])).toEqual(
+      fundingLeftBehind(before, ["roof", "car", "van"]),
+    );
   });
 });

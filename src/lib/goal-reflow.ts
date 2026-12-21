@@ -43,11 +43,11 @@ export function closedSince(
 
 /**
  * Whether `goal` is a record a goal left behind here on `date` as it moved
- * away (`moveGoal`): closed and deleted that day. Only one that takes a
- * transfer out that day left open, and so takes part in the day as the goal
- * did (`ledgerEventDays`); one closed before it moved has nothing to take.
+ * away (`moveGoal`): closed and deleted that day. Whether it left open, and
+ * so takes part in that day as the goal did, also takes a transfer out that
+ * day (`leavingGoalIds` in `ledgerEventDays`).
  */
-export function isLeavingOn(
+export function isLeftBehindOn(
   goal: Pick<BudgetLedgerSavingsGoal, "closedAt" | "deletedAt" | "movedGoalId">,
   date: CalendarDay,
 ): boolean {
