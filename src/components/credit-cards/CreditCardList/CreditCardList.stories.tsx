@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CreditCardList } from "@/components/credit-cards/CreditCardList";
+import { CreditCardList } from "@/components/credit-cards/CreditCardList/CreditCardList";
 
 const meta: Meta<typeof CreditCardList> = {
   title: "CreditCards/CreditCardList",
@@ -30,8 +30,4 @@ export const Populated: Story = {
       { id: "store", name: "Store card" },
     ],
   },
-};
-
-export const WithReplaceHint: Story = {
-  args: { ...Populated.args, showReplaceHint: true },
 };
