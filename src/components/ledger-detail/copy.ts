@@ -30,7 +30,7 @@ export const LEDGER_DETAIL_COPY = {
     `${cash} cash + ${invested} invested`,
   unassigned: (amount: string) => `${amount} not held by any goal`,
   unassignedHint:
-    "Money in this ledger that no goal holds. New deposits go to your goals by priority, unless one is marked for a goal.",
+    "Money in this ledger that no goal holds. Goals fill only from new deposits, so creating or raising a goal doesn't take it.",
 } as const;
 
 export const LEDGER_GOALS_SUMMARY_COPY = {
