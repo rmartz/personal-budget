@@ -3,12 +3,13 @@
 import { useState } from "react";
 
 import type {
+  AnnuityTab,
   CreateAnnuityInput,
   EditAnnuityInput,
 } from "@/components/annuities";
 import {
   AnnuityBalanceTrend,
-  AnnuityCard,
+  AnnuityCardTabs,
   AnnuityPaymentHistoryTable,
   CreateAnnuityDialog,
   DeleteAnnuityDialog,
@@ -26,7 +27,8 @@ import { useAnnuityPayments } from "@/hooks/use-annuity-payments";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteAnnuity } from "@/hooks/use-delete-annuity";
 import { useUpdateAnnuity } from "@/hooks/use-update-annuity";
-import { totalMonthlyAmount } from "@/lib/annuity-totals";
+import { isAnnuityFinished } from "@/lib/annuity-term";
+import { summarizeActiveAnnuities } from "@/lib/annuity-totals";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { createAnnuity } from "@/services/annuities";
 
@@ -43,6 +45,7 @@ export default function AnnuitiesPage() {
   const { deleteOne, isDeleting } = useDeleteAnnuity(uid);
 
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+  const [tab, setTab] = useState<AnnuityTab>("active");
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editingAnnuity, setEditingAnnuity] = useState<Annuity | undefined>(
     undefined,
@@ -52,20 +55,23 @@ export default function AnnuitiesPage() {
   );
   const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
 
-  const selectedAnnuityId =
-    (annuities.find((a) => a.id === selectedId) ?? annuities[0])?.id ?? "";
+  const now = new Date();
+  const activeAnnuities = annuities.filter((a) => !isAnnuityFinished(a, now));
+  const finishedAnnuities = annuities.filter((a) => isAnnuityFinished(a, now));
+  // The details below follow the shown tab: its selected annuity, else its first.
+  const shownAnnuities = tab === "active" ? activeAnnuities : finishedAnnuities;
+  const selectedAnnuity =
+    shownAnnuities.find((a) => a.id === selectedId) ?? shownAnnuities[0];
   const { payments: selectedPayments } = useAnnuityPayments(
     uid,
-    selectedAnnuityId,
+    selectedAnnuity?.id ?? "",
   );
 
   if (authLoading || !user) {
     return null;
   }
 
-  const selectedAnnuity =
-    annuities.find((a) => a.id === selectedId) ?? annuities[0];
-  const totalMonthly = totalMonthlyAmount(annuities);
+  const active = summarizeActiveAnnuities(annuities, now);
 
   const handleCreate = async (data: CreateAnnuityInput) => {
     await createAnnuity(uid, { ...data, startDate: new Date() });
@@ -102,8 +108,8 @@ export default function AnnuitiesPage() {
           {!isLoading && annuities.length > 0 && (
             <p className="mt-0.5 text-sm text-muted-foreground">
               {ANNUITY_LIST_COPY.summaryLine(
-                annuities.length,
-                currencyFormatter.format(totalMonthly),
+                active.count,
+                currencyFormatter.format(active.monthlyTotal),
               )}
             </p>
           )}
@@ -123,24 +129,18 @@ export default function AnnuitiesPage() {
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {annuities.map((annuity) => (
-              <AnnuityCard
-                key={annuity.id}
-                annuity={annuity}
-                isSelected={annuity.id === selectedAnnuity?.id}
-                onSelect={() => {
-                  setSelectedId(annuity.id);
-                }}
-                onEdit={() => {
-                  setEditingAnnuity(annuity);
-                }}
-                onDelete={() => {
-                  setDeletingAnnuity(annuity);
-                }}
-              />
-            ))}
-          </div>
+          <AnnuityCardTabs
+            activeAnnuities={activeAnnuities}
+            finishedAnnuities={finishedAnnuities}
+            selectedId={selectedAnnuity?.id}
+            tab={tab}
+            onTabChange={setTab}
+            onSelect={(annuity) => {
+              setSelectedId(annuity.id);
+            }}
+            onEdit={setEditingAnnuity}
+            onDelete={setDeletingAnnuity}
+          />
 
           {selectedAnnuity !== undefined && (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
