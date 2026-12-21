@@ -11,6 +11,6 @@ export const BUDGET_LIST_ITEM_COPY = {
   // Read before the name, so a screen reader says "Budget: Eating Out".
   screenReaderPrefix: "Budget: ",
   spentAheadHint: (amount: string) =>
-    `${amount} was spent beyond what this budget had. Your next deposits cover it before refilling the budget.`,
+    `${amount} was spent beyond what this budget had. It is repaid through its usual share of deposits, and until then as much of the ledger's money is held back so it isn't shown as free.`,
   spentAheadLabel: "Spent ahead",
 } as const;
