@@ -7,8 +7,8 @@ describe("toLedgerNavTarget", () => {
     expect(
       toLedgerNavTarget({
         authLoading: true,
-        ledgersFailed: false,
         ledgers: [],
+        ledgersFailed: false,
         ledgersLoading: false,
       }),
     ).toEqual({ kind: "loading" });
@@ -18,8 +18,8 @@ describe("toLedgerNavTarget", () => {
     expect(
       toLedgerNavTarget({
         authLoading: false,
-        ledgersFailed: false,
         ledgers: [],
+        ledgersFailed: false,
         ledgersLoading: true,
       }),
     ).toEqual({ kind: "loading" });
@@ -29,8 +29,8 @@ describe("toLedgerNavTarget", () => {
     expect(
       toLedgerNavTarget({
         authLoading: false,
-        ledgersFailed: true,
         ledgers: [],
+        ledgersFailed: true,
         ledgersLoading: true,
       }),
     ).toEqual({ kind: "list" });
@@ -40,8 +40,8 @@ describe("toLedgerNavTarget", () => {
     expect(
       toLedgerNavTarget({
         authLoading: false,
-        ledgersFailed: false,
         ledgers: [{ id: "only-ledger" }],
+        ledgersFailed: false,
         ledgersLoading: false,
       }),
     ).toEqual({ kind: "single", ledgerId: "only-ledger" });
@@ -51,8 +51,8 @@ describe("toLedgerNavTarget", () => {
     expect(
       toLedgerNavTarget({
         authLoading: false,
-        ledgersFailed: false,
         ledgers: [{ id: "first" }, { id: "second" }],
+        ledgersFailed: false,
         ledgersLoading: false,
       }),
     ).toEqual({ kind: "list" });
@@ -62,8 +62,8 @@ describe("toLedgerNavTarget", () => {
     expect(
       toLedgerNavTarget({
         authLoading: false,
-        ledgersFailed: false,
         ledgers: [],
+        ledgersFailed: false,
         ledgersLoading: false,
       }),
     ).toEqual({ kind: "list" });

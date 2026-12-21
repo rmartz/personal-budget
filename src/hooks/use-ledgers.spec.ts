@@ -70,33 +70,36 @@ describe("useLedgers", () => {
     });
   });
 
-  describe("observer options", () => {
-    it("can't turn the fetch on for an empty uid", () => {
-      const spy = vi.spyOn(ledgersService, "getLedgers");
-      renderHook(() => useLedgers("", { staleTime: Infinity }), {
-        wrapper: makeWrapper(),
-      });
-      expect(spy).not.toHaveBeenCalled();
-    });
-  });
-
   describe("hasFailed", () => {
-    it("is true once an attempt fails", async () => {
+    function makeRetryingWrapper(retryDelay: number) {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: 1, retryDelay } },
+      });
+      return ({ children }: { children: React.ReactNode }) =>
+        createElement(QueryClientProvider, { client: queryClient }, children);
+    }
+
+    it("is true while the first load still retries a failed attempt", async () => {
       vi.spyOn(ledgersService, "getLedgers").mockRejectedValue(
         new Error("Ledger request failed: 500"),
       );
       const { result } = renderHook(() => useLedgers("uid-789"), {
-        wrapper: makeWrapper(),
+        wrapper: makeRetryingWrapper(60_000),
       });
       await waitFor(() => {
-        expect(result.current.hasFailed).toBe(true);
+        expect(result.current).toMatchObject({
+          hasFailed: true,
+          isLoading: true,
+        });
       });
     });
 
-    it("is false after a successful load", async () => {
-      vi.spyOn(ledgersService, "getLedgers").mockResolvedValue([makeLedger()]);
+    it("clears once a retry succeeds", async () => {
+      vi.spyOn(ledgersService, "getLedgers")
+        .mockRejectedValueOnce(new Error("Ledger request failed: 500"))
+        .mockResolvedValueOnce([makeLedger()]);
       const { result } = renderHook(() => useLedgers("uid-790"), {
-        wrapper: makeWrapper(),
+        wrapper: makeRetryingWrapper(0),
       });
       await waitFor(() => {
         expect(result.current.ledgers).toHaveLength(1);

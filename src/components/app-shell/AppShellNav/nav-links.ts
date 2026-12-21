@@ -48,7 +48,8 @@ interface LedgerNavInput {
 /**
  * Until the ledgers are known the item waits, rather than show one label and
  * then switch to the other. A failed attempt falls back to the list at once,
- * rather than leave the item blank through the retries.
+ * rather than leave the item blank through the retries; if a retry then
+ * finds a single ledger, the item switches to it.
  */
 export function toLedgerNavTarget({
   authLoading,
