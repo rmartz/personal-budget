@@ -70,6 +70,44 @@ describe("useLedgers", () => {
     });
   });
 
+  describe("hasFailed", () => {
+    function makeRetryingWrapper(retryDelay: number) {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: 1, retryDelay } },
+      });
+      return ({ children }: { children: React.ReactNode }) =>
+        createElement(QueryClientProvider, { client: queryClient }, children);
+    }
+
+    it("is true while the first load still retries a failed attempt", async () => {
+      vi.spyOn(ledgersService, "getLedgers").mockRejectedValue(
+        new Error("Ledger request failed: 500"),
+      );
+      const { result } = renderHook(() => useLedgers("uid-789"), {
+        wrapper: makeRetryingWrapper(60_000),
+      });
+      await waitFor(() => {
+        expect(result.current).toMatchObject({
+          hasFailed: true,
+          isLoading: true,
+        });
+      });
+    });
+
+    it("clears once a retry succeeds", async () => {
+      vi.spyOn(ledgersService, "getLedgers")
+        .mockRejectedValueOnce(new Error("Ledger request failed: 500"))
+        .mockResolvedValueOnce([makeLedger()]);
+      const { result } = renderHook(() => useLedgers("uid-790"), {
+        wrapper: makeRetryingWrapper(0),
+      });
+      await waitFor(() => {
+        expect(result.current.ledgers).toHaveLength(1);
+      });
+      expect(result.current.hasFailed).toBe(false);
+    });
+  });
+
   describe("data default", () => {
     it("returns an empty array when data is undefined (query disabled)", () => {
       const { result } = renderHook(() => useLedgers(""), {

@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LedgersPage from "@/app/(app)/ledgers/page";
 import {
-  ADVANCED_LEDGER_OPTIONS_COPY,
   CREATE_LEDGER_DIALOG_COPY,
   LEDGERS_PAGE_COPY,
 } from "@/components/ledgers";
@@ -58,9 +57,7 @@ describe("LedgersPage", () => {
     });
     renderPage();
 
-    fireEvent.click(
-      await screen.findByText(ADVANCED_LEDGER_OPTIONS_COPY.addLedgerButton),
-    );
+    fireEvent.click(await screen.findByText(LEDGERS_PAGE_COPY.addLedgerButton));
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
       { target: { value: "Vacation" } },
