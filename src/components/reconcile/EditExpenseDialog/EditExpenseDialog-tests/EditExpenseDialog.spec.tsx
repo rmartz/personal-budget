@@ -271,3 +271,49 @@ describe("EditExpenseDialog — form reset on close", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
+
+describe("EditExpenseDialog — the card form", () => {
+  async function openCardForm() {
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: {
+          value: screen
+            .getByRole("option", { name: EXPENSE_PAID_FROM_FIELD_COPY.addCard })
+            .getAttribute("value"),
+        },
+      },
+    );
+    return within(
+      await screen.findByRole("dialog", {
+        name: CREDIT_CARD_DIALOG_COPY.addTitle,
+      }),
+    );
+  }
+
+  it("tells the card adder when the card form is cancelled", async () => {
+    const cardAdder = { close: vi.fn(), create: vi.fn(), mustRetry: false };
+    renderExpenseContainer({ cardAdder });
+    const cardForm = await openCardForm();
+    fireEvent.click(
+      cardForm.getByRole("button", {
+        name: CREDIT_CARD_DIALOG_COPY.cancelButton,
+      }),
+    );
+    await waitFor(() => {
+      expect(cardAdder.close).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("offers only to send again a card that may have been saved", async () => {
+    renderExpenseContainer({
+      cardAdder: { close: vi.fn(), create: vi.fn(), mustRetry: true },
+    });
+    const cardForm = await openCardForm();
+    expect(
+      cardForm.getByRole("button", {
+        name: CREDIT_CARD_DIALOG_COPY.retryButton,
+      }),
+    ).toBeDefined();
+  });
+});

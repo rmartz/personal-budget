@@ -13,9 +13,10 @@ export const DialogClose = DialogPrimitive.Close;
 const Dialog = DialogPrimitive.Root;
 
 // Base UI renders no backdrop for a nested dialog, so a popup dims itself while
-// one is open on top of it.
+// one is open on top of it. A filter, not an overlay, so a popup scrolled down
+// is dimmed all over; the nested dialog is portaled outside it.
 const NESTED_DIM =
-  "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-black/0 after:transition-colors data-[nested-dialog-open]:after:bg-black/40";
+  "transition-[filter] data-[nested-dialog-open]:brightness-60";
 
 function DialogBackdrop({
   className,
