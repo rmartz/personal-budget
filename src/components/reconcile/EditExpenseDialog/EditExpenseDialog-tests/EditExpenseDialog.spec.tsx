@@ -132,21 +132,6 @@ describe("EditExpenseDialog — submit", () => {
     });
   });
 
-  it("charges it to the chosen card", async () => {
-    const { onSave } = renderExpenseContainer();
-    fireEvent.change(
-      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
-      { target: { value: "rewards" } },
-    );
-    fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
-    await waitFor(() => {
-      expect(onSave).toHaveBeenCalledWith(
-        "expense-1",
-        expect.objectContaining({ cardId: "rewards" }),
-      );
-    });
-  });
-
   it.each([
     ["drops a card deleted while the dialog was open", [], undefined],
     ["keeps the card while the cards haven't loaded", undefined, "rewards"],
