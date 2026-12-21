@@ -100,7 +100,8 @@ export async function createExpense(
 
 /**
  * Saves a deposit, perhaps earmarked for one goal in `goalId` (#981).
- * Refused when the goal can't take a new earmark (`assertCanEarmark`).
+ * Refused when the goal can't take a new earmark on that date
+ * (`assertCanEarmark`).
  */
 export async function createDeposit(
   uid: string,
@@ -108,7 +109,7 @@ export async function createDeposit(
   data: Omit<NewBudgetLedgerTransaction, "type">,
 ): Promise<BudgetLedgerTransaction> {
   if (data.goalId !== undefined) {
-    await assertCanEarmark(uid, ledgerId, data.goalId);
+    await assertCanEarmark(uid, ledgerId, data.goalId, data.date);
   }
   return createTransaction(uid, ledgerId, {
     ...data,
@@ -158,9 +159,7 @@ export async function updateTransaction(
     throw new Error("An edit can't name both a budget and an earmark");
   }
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
-  if (data.earmarkGoalId !== undefined) {
-    await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId);
-  }
+  await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
   await update(transactionRef(uid, ledgerId, id), {
     date,
     amount: data.amount,

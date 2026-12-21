@@ -6,12 +6,18 @@ import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/E
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
 import {
+  GOAL_PICKER_FIELD_COPY,
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
-import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
+import {
+  type CalendarDay,
+  formatCalendarDay,
+  isCalendarDay,
+} from "@/lib/calendar-day";
+import { isEarmarkFrozenOn } from "@/lib/earmarks/earmark-lock";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 export type EditTransactionInput = Pick<
@@ -56,6 +62,12 @@ export interface EditTransactionDialogProps {
   goals?: GoalPickerOption[];
   /** The goal the deposit is for, if any. */
   initialGoalId?: string;
+  /**
+   * The ledger's latest move out (`latestMoveOut`, #991). A deposit dated
+   * then or earlier keeps what it is for, and an earmarked one can't be
+   * re-dated there.
+   */
+  earmarksFrozenThrough?: CalendarDay;
 }
 
 export function EditTransactionDialog({
@@ -71,6 +83,7 @@ export function EditTransactionDialog({
   initialBudgetId = "",
   goals = [],
   initialGoalId = "",
+  earmarksFrozenThrough,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
@@ -108,10 +121,15 @@ export function EditTransactionDialog({
     resetForm();
   }
 
+  // On or before the ledger's latest move out, whether as dated or as
+  // re-dated, the deposit keeps what it is for.
+  const goalLocked =
+    isEarmarkFrozenOn(initialDate, earmarksFrozenThrough) ||
+    (isCalendarDay(date) && isEarmarkFrozenOn(date, earmarksFrozenThrough));
   // A goal picked and then closed or deleted elsewhere falls back to the
   // goal the deposit had, so a save never drops an earmark the user didn't.
   const shownGoalId =
-    goalId === "" || goals.some((goal) => goal.id === goalId)
+    !goalLocked && (goalId === "" || goals.some((goal) => goal.id === goalId))
       ? goalId
       : offeredGoalChoice(goals, initialGoalId);
 
@@ -131,6 +149,18 @@ export function EditTransactionDialog({
       valid = false;
     } else if (!isCalendarDay(date)) {
       setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
+      valid = false;
+    } else if (
+      earmarksFrozenThrough !== undefined &&
+      initialGoalId !== "" &&
+      date !== initialDate &&
+      isEarmarkFrozenOn(date, earmarksFrozenThrough)
+    ) {
+      setDateError(
+        EDIT_TRANSACTION_DIALOG_COPY.earmarkDateFrozenError(
+          formatCalendarDay(earmarksFrozenThrough),
+        ),
+      );
       valid = false;
     }
 
@@ -227,6 +257,13 @@ export function EditTransactionDialog({
           goals={goals}
           goalId={shownGoalId}
           onGoalChange={setGoalId}
+          goalHint={
+            goalLocked && earmarksFrozenThrough !== undefined
+              ? GOAL_PICKER_FIELD_COPY.earmarkFrozenHint(
+                  formatCalendarDay(earmarksFrozenThrough),
+                )
+              : undefined
+          }
           date={date}
         />
       }

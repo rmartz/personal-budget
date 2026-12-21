@@ -17,6 +17,8 @@ interface EditTransactionLinkFieldProps {
   goals: GoalPickerOption[];
   goalId: string;
   onGoalChange: (id: string) => void;
+  /** Why the goal can't change (#991); with it, "For" is read-only. */
+  goalHint?: string;
   date: CalendarDay;
 }
 
@@ -31,6 +33,7 @@ export function EditTransactionLinkField({
   goals,
   goalId,
   onGoalChange,
+  goalHint,
   date,
 }: EditTransactionLinkFieldProps) {
   return budgets.length > 0 ? (
@@ -52,6 +55,8 @@ export function EditTransactionLinkField({
         kinds={["goal"]}
         value={goalId}
         onChange={onGoalChange}
+        disabled={goalHint !== undefined}
+        hint={goalHint}
         date={date}
       />
     )

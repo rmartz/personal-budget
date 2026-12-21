@@ -38,6 +38,10 @@ export interface GoalPickerFieldProps {
   checksStartDay?: boolean;
   /** The empty choice's text: "None" unless the caller names it. */
   noneLabel?: string;
+  /** Shows the choice without letting it change. */
+  disabled?: boolean;
+  /** A note under the field, such as why it is disabled. */
+  hint?: string;
 }
 
 /** A budget's or goal's picker option: its kind follows `refills`. */
@@ -104,9 +108,12 @@ export function GoalPickerField({
   date,
   checksStartDay = false,
   noneLabel = GOAL_PICKER_FIELD_COPY.none,
+  disabled = false,
+  hint,
 }: GoalPickerFieldProps) {
   const selectId = useId();
   const errorId = `${selectId}-error`;
+  const hintId = `${selectId}-hint`;
   const shown = goalPickerOptionsOf(options, kinds);
   const picked = shown.find((option) => option.id === value);
   const tooEarly =
@@ -126,7 +133,14 @@ export function GoalPickerField({
         id={selectId}
         value={value}
         aria-invalid={tooEarly !== undefined}
-        aria-describedby={tooEarly !== undefined ? errorId : undefined}
+        disabled={disabled}
+        aria-describedby={
+          tooEarly !== undefined
+            ? errorId
+            : hint !== undefined
+              ? hintId
+              : undefined
+        }
         onChange={(e) => {
           onChange(e.target.value);
         }}
@@ -138,6 +152,11 @@ export function GoalPickerField({
           </option>
         ))}
       </Select>
+      {hint !== undefined && (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {tooEarly !== undefined && (
         <p id={errorId} role="alert" className="text-xs text-destructive">
           {tooEarly}

@@ -45,3 +45,11 @@ export const DatedBeforeItBegan: Story = {
 export const BudgetsAndGoals: Story = {
   args: { label: "For", kinds: ["budget", "goal"], checksStartDay: false },
 };
+
+export const Locked: Story = {
+  args: {
+    value: "eating-out",
+    disabled: true,
+    hint: "Locked: a goal moved out of this ledger on Mar 15, 2026, so deposits dated then or earlier keep what they're for.",
+  },
+};
