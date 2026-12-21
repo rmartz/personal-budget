@@ -27,4 +27,5 @@ This is a `type` convention, not a closed set — add a new value when none fits
 
 # Design
 
+- [Versioned data roots](data-versioning.md) - How stored data changes shape after launch: each user's data in a folder named for its version, upgraded all at once by the server with the old folder kept as a backup, and older tabs kept from writing.
 - [Savings Goal Liquidity Planning](savings-goal-liquidity-planning.md) - Purchase-date-aware savings goals that glide funds between investments and cash to hit expected purchase dates without forced sales, via a planning layer that emits a thin liquidity target the reconcile engine executes.
