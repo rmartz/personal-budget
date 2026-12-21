@@ -230,7 +230,11 @@ export default function LedgerDetailPage() {
           initialNotes={editingTransaction.notes}
           {...budgetChoiceFor(budgetOptions, editingTransaction)}
           {...earmarkChoiceFor(
-            goalsLoading ? undefined : depositGoalOptions,
+            // No picker until the goals are read, so a deposit's goal is
+            // never shown as gone while they load or after they fail.
+            goalsLoading || goalsError !== undefined
+              ? undefined
+              : depositGoalOptions,
             editingTransaction,
             [...savingsGoals, ...budgets],
             EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,

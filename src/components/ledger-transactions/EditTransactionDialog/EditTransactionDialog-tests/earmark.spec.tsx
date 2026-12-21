@@ -136,4 +136,25 @@ describe("EditTransactionDialog — earmark", () => {
       );
     });
   });
+
+  it("keeps what the user typed when the goals arrive", () => {
+    const props = {
+      initialAmount: 500,
+      initialDate: "2026-03-09",
+      initialDescription: "Bonus",
+      initialGoalId: "bike",
+      isSubmitting: false,
+      onOpenChange: vi.fn(),
+      onSubmit: vi.fn(),
+      open: true,
+    } as const;
+    const { rerender } = render(<EditTransactionDialog {...props} />);
+    fireEvent.change(screen.getByLabelText(COPY.descriptionLabel), {
+      target: { value: "Holiday bonus" },
+    });
+    rerender(<EditTransactionDialog {...props} goals={goals} />);
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.descriptionLabel).value,
+    ).toBe("Holiday bonus");
+  });
 });
