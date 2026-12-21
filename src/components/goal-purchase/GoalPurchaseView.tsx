@@ -20,6 +20,7 @@ import {
   type EditSavingsGoalData,
   EditSavingsGoalDialog,
   type GoalLedgerOption,
+  type LoadAlreadySaved,
 } from "@/components/savings-goals";
 import {
   type FundedSavingsGoal,
@@ -51,6 +52,8 @@ export interface GoalPurchaseViewProps {
   /** Deletes a purchase's ledger expense, and the purchase with it. */
   onDeletePurchase: (transactionId: string) => Promise<void>;
   onEditGoal: (id: string, data: EditSavingsGoalData) => Promise<void>;
+  /** Loads the goal's "Already saved" (#849) limit when its edit opens. */
+  onLoadAlreadySaved?: LoadAlreadySaved;
   /** Saves a purchase's ledger expense; the purchase follows it. */
   onEditPurchase: (
     transactionId: string,
@@ -79,6 +82,7 @@ export function GoalPurchaseView({
   onClose,
   onDeletePurchase,
   onEditGoal,
+  onLoadAlreadySaved,
   onEditPurchase,
   onReopen,
   onSubmit,
@@ -123,6 +127,11 @@ export function GoalPurchaseView({
                 goal={goal}
                 isLedgerUnreadable={isLedgerUnreadable}
                 ledgers={ledgers}
+                loadAlreadySaved={
+                  onLoadAlreadySaved === undefined
+                    ? undefined
+                    : () => onLoadAlreadySaved(goal)
+                }
                 showTriggerLabel
                 onSave={onEditGoal}
               />

@@ -30,21 +30,29 @@ describe("withGoalDeleted", () => {
 
   it("removes a budget outright when asked (#1068)", () => {
     const ids = withGoalDeleted([fuel, roof], "fuel", TODAY, {
-      removeIfBudget: true,
+      removeIfNew: true,
     }).map((goal) => goal.id);
     expect(ids).toEqual(["roof"]);
   });
 
   it("never removes a goal outright", () => {
     const deleted = withGoalDeleted([fuel, roof], "roof", TODAY, {
-      removeIfBudget: true,
+      removeIfNew: true,
     }).find((goal) => goal.id === "roof");
     expect(deleted?.deletedAt).toBe(TODAY);
   });
 
+  it("removes a goal created with money already saved (#849)", () => {
+    const saved = makeGoal({ id: "roof", priority: 2, openingAmount: 300 });
+    const ids = withGoalDeleted([fuel, saved], "roof", TODAY, {
+      removeIfNew: true,
+    }).map((goal) => goal.id);
+    expect(ids).toEqual(["fuel"]);
+  });
+
   it("closes up the priorities of the goals left open", () => {
     const left = withGoalDeleted([fuel, roof], "fuel", TODAY, {
-      removeIfBudget: true,
+      removeIfNew: true,
     });
     expect(left.map((goal) => goal.priority)).toEqual([1]);
   });
@@ -172,5 +180,27 @@ describe("deleteLedgerRecordIn", () => {
     expect(
       Object.keys(data?.budgetLedgerSavingsGoals?.["ledger"] ?? {}),
     ).toContain("fuel");
+  });
+
+  // #849: a goal created with "Already saved" goes as a new budget does.
+  it("removes a goal created with money already saved outright", () => {
+    const saved = makeGoal({
+      id: "fuel",
+      priority: 1,
+      openingAmount: 200,
+      createdAt: "2026-03-10",
+    });
+    expect(
+      storedAfterDelete([saved, roof], [makeDeposit("2026-03-10", 100)]),
+    ).toEqual(["roof"]);
+  });
+
+  it("keeps a goal created with nothing saved, hidden", () => {
+    const plain = makeGoal({
+      id: "fuel",
+      priority: 1,
+      createdAt: "2026-03-10",
+    });
+    expect(storedAfterDelete([plain, roof], [])).toContain("fuel");
   });
 });

@@ -3,8 +3,17 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
+import {
+  alreadySavedError,
+  AlreadySavedField,
+} from "@/components/savings-goals/AlreadySavedField";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
-import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
+import { editGoalErrors } from "@/components/savings-goals/EditSavingsGoalDialog/edit-goal-errors";
+import { TargetOutcomeNote } from "@/components/savings-goals/EditSavingsGoalDialog/TargetOutcomeNote";
+import {
+  type AlreadySavedLimit,
+  useAlreadySaved,
+} from "@/components/savings-goals/EditSavingsGoalDialog/use-already-saved";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import {
   GoalLedgerField,
@@ -22,8 +31,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
-import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 export interface EditSavingsGoalData {
@@ -31,6 +38,8 @@ export interface EditSavingsGoalData {
   targetAmount: number;
   /** The goal's ledger: its own unless it was moved to another. */
   ledgerId: string;
+  /** A changed "Already saved" (#849); $0 removes it. */
+  openingAmount?: number;
 }
 
 export interface EditSavingsGoalDialogProps {
@@ -48,6 +57,12 @@ export interface EditSavingsGoalDialogProps {
   isLedgerUnreadable?: boolean;
   /** Ledgers the goal can move to; leave out to keep the goal where it is. */
   ledgers?: GoalLedgerOption[];
+  /**
+   * Loads, on each opening, how much the goal's "Already saved" (#849) may
+   * be, or `undefined` once it can no longer change. Leave out to never
+   * offer it.
+   */
+  loadAlreadySaved?: () => Promise<AlreadySavedLimit | undefined>;
   /** Name the trigger "Edit goal" in words rather than with an icon only. */
   showTriggerLabel?: boolean;
   onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;
@@ -67,9 +82,12 @@ export function EditSavingsGoalDialog({
   goal,
   isLedgerUnreadable = false,
   ledgers,
+  loadAlreadySaved,
   showTriggerLabel = false,
   onSave,
 }: EditSavingsGoalDialogProps) {
+  const saved = useAlreadySaved(goal.openingAmount, loadAlreadySaved);
+  const [savedError, setSavedError] = useState<string | undefined>();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(goal.name);
   const [ledgerId, setLedgerId] = useState(goal.ledgerId);
@@ -86,20 +104,10 @@ export function EditSavingsGoalDialog({
   const nameInputId = `edit-goal-name-${goal.id}`;
   const targetAmountInputId = `edit-goal-target-${goal.id}`;
 
-  // Say what a changed target would make of the goal before it is saved.
-  const typedTarget = Number(targetAmountRaw);
-  const outcome =
-    targetAmountRaw.trim() !== "" &&
-    typedTarget > 0 &&
-    typedTarget !== goal.targetAmount
-      ? targetChangeOutcome(goal, typedTarget)
-      : undefined;
-  const { spentAmount } = computeGoalProgress(goal);
   const selectedCashCap =
     ledgers === undefined
       ? cashCap
       : ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap;
-  const spent = currencyFormatter.format(spentAmount);
 
   const resetForm = () => {
     setName(goal.name);
@@ -108,6 +116,7 @@ export function EditSavingsGoalDialog({
     setIsSubmitting(false);
     setNameError(undefined);
     setTargetAmountError(undefined);
+    setSavedError(undefined);
     setSubmitError(undefined);
   };
 
@@ -116,6 +125,7 @@ export function EditSavingsGoalDialog({
     // Reset on open as well as close, so the form always starts from the
     // current props (e.g. after a save updates the parent's data).
     resetForm();
+    if (nextOpen) saved.start();
     setOpen(nextOpen);
   };
 
@@ -128,29 +138,21 @@ export function EditSavingsGoalDialog({
     if (isSubmitting) return;
     setSubmitError(undefined);
 
-    let valid = true;
-
     const trimmedName = name.trim();
-    if (!trimmedName) {
-      setNameError(EDIT_SAVINGS_GOAL_DIALOG_COPY.nameRequired);
-      valid = false;
-    } else {
-      setNameError(undefined);
-    }
-
     const parsedTarget = Number(targetAmountRaw);
-    if (
-      targetAmountRaw.trim() === "" ||
-      isNaN(parsedTarget) ||
-      parsedTarget <= 0
-    ) {
-      setTargetAmountError(EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountInvalid);
-      valid = false;
-    } else {
-      setTargetAmountError(undefined);
-    }
-
-    if (!valid) return;
+    // Never with a move: the goal leaves its opening behind.
+    const savedShown = saved.limit !== undefined && ledgerId === goal.ledgerId;
+    const errors = editGoalErrors({
+      name: trimmedName,
+      target: targetAmountRaw,
+      alreadySaved: savedShown
+        ? alreadySavedError(saved.amount, parsedTarget)
+        : undefined,
+    });
+    setNameError(errors.name);
+    setTargetAmountError(errors.target);
+    setSavedError(errors.alreadySaved);
+    if (Object.values(errors).some((error) => error !== undefined)) return;
 
     setIsSubmitting(true);
     try {
@@ -158,6 +160,9 @@ export function EditSavingsGoalDialog({
         name: trimmedName,
         targetAmount: parsedTarget,
         ledgerId,
+        ...(savedShown && saved.changed
+          ? { openingAmount: saved.amount ?? 0 }
+          : {}),
       });
       resetForm();
       setOpen(false);
@@ -229,21 +234,16 @@ export function EditSavingsGoalDialog({
             placeholder={EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder}
             error={targetAmountError}
           />
-          {outcome === "excess-funding" && (
-            <GoalFieldWarning className="-mt-2">
-              {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
-            </GoalFieldWarning>
-          )}
-          {outcome === "fully-spent" && (
-            <p className="-mt-2 text-xs text-muted-foreground">
-              {typedTarget === spentAmount
-                ? EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[
-                    "spent-meets-target"
-                  ](spent)
-                : EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[
-                    "spent-past-target"
-                  ](spent)}
-            </p>
+          <TargetOutcomeNote goal={goal} targetAmountRaw={targetAmountRaw} />
+          {saved.limit !== undefined && ledgerId === goal.ledgerId && (
+            <AlreadySavedField
+              id={`edit-goal-already-saved-${goal.id}`}
+              amount={saved.amount}
+              disabled={isSubmitting}
+              error={savedError}
+              freeMoney={saved.limit.freeMoney}
+              onAmountChange={saved.setAmount}
+            />
           )}
           {ledgers !== undefined && (
             <GoalLedgerField

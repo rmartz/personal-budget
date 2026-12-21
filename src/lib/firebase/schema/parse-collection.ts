@@ -22,7 +22,7 @@ export function parseCollection<T>(
   return readCollection(path, value, convert).records;
 }
 
-interface CollectionRead<T> {
+export interface CollectionRead<T> {
   /** Something stored couldn't be read, so `records` leaves it out. */
   hasUnreadable: boolean;
   records: T[];

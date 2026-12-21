@@ -19,6 +19,7 @@ import {
   type EditSavingsGoalInput,
 } from "@/services/goal-edit";
 import { closeGoal, reopenGoal } from "@/services/goal-lifecycle";
+import { loadGoalOpening } from "@/services/goal-opening";
 import { purchaseGoal, type PurchaseGoalInput } from "@/services/goal-purchase";
 
 interface GoalPurchasePageProps {
@@ -168,6 +169,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
           await deleteTransaction({ transactionId });
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
+        onLoadAlreadySaved={(opened) => loadGoalOpening(uid, opened)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
         onReopen={() => reopenGoal(uid, goal)}
         onSubmit={handlePurchase}

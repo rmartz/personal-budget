@@ -7,6 +7,7 @@ import {
   type GoalMoveRefusal,
   moveGoalWithFunding,
 } from "@/lib/goal-move-with-funding";
+import { editGoalOpeningIn, type GoalOpeningEdit } from "@/lib/goal-opening";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 import { updateSavingsGoal } from "@/services/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
@@ -20,6 +21,43 @@ export interface EditSavingsGoalInput {
   targetAmount: number;
   /** The ledger the goal belongs to; a different one moves the goal there. */
   ledgerId: string;
+  /**
+   * A changed "Already saved" (#849), in dollars; $0 removes it. Only while
+   * the goal is still new (`mayEditGoalOpening`), and never with a move.
+   */
+  openingAmount?: number;
+}
+
+/**
+ * Saves a goal's name, target and "Already saved" (#849) in one transaction
+ * over the user's data, so the check that it is still new and the write
+ * agree (`editGoalOpeningIn`). Refused once it isn't, or when the goal is
+ * gone.
+ */
+async function editGoalOpening(
+  uid: string,
+  goal: Pick<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
+  edit: GoalOpeningEdit,
+): Promise<void> {
+  // An object, not a `let`: the transaction sets it from a callback.
+  const pass = { refused: false };
+  const result = await runUserDataTransaction(uid, (current) => {
+    const edited = editGoalOpeningIn(
+      current,
+      goal.ledgerId,
+      goal.id,
+      edit,
+      todayCalendarDay(),
+      new Date(),
+    );
+    pass.refused = edited === undefined;
+    return edited;
+  });
+  if (!result.committed || pass.refused) {
+    throw new Error(
+      `Savings goal ${goal.id}'s money already saved can no longer change`,
+    );
+  }
 }
 
 /**
@@ -38,6 +76,14 @@ export async function editSavingsGoal(
   goal: Pick<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
   data: EditSavingsGoalInput,
 ): Promise<void> {
+  if (data.ledgerId === goal.ledgerId && data.openingAmount !== undefined) {
+    await editGoalOpening(uid, goal, {
+      name: data.name,
+      openingAmount: data.openingAmount,
+      targetAmount: data.targetAmount,
+    });
+    return;
+  }
   if (data.ledgerId === goal.ledgerId) {
     // A transaction, not a plain update: a goal deleted or moved meanwhile
     // is refused, never written back as a half-written stub.

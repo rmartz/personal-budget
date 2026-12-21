@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
-import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 
 const meta: Meta<typeof NewSavingsGoalDialogView> = {
   component: NewSavingsGoalDialogView,
@@ -68,5 +68,25 @@ export const AboveCashCap: Story = {
     cashCap: 1000,
     name: "New car",
     targetAmount: "1500",
+  },
+};
+
+/** "Already saved" (#849): money the ledger holds that no goal does. */
+export const WithAlreadySaved: Story = {
+  args: {
+    name: "Trip",
+    targetAmount: "2000",
+    freeMoney: 1200,
+    alreadySaved: 500,
+    onAlreadySavedChange: () => undefined,
+  },
+};
+
+export const NoFreeMoney: Story = {
+  args: {
+    name: "Trip",
+    targetAmount: "2000",
+    freeMoney: 0,
+    onAlreadySavedChange: () => undefined,
   },
 };

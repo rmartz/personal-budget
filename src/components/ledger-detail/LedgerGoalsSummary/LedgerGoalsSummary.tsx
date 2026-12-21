@@ -9,6 +9,7 @@ import {
   type SavingsGoalListBudgets,
   SavingsGoalListView,
 } from "@/components/savings-goals";
+import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
@@ -31,8 +32,10 @@ export interface LedgerGoalsSummaryProps {
   onDeleteGoal: (id: string) => void;
   onEditGoal: (
     id: string,
-    data: { name: string; targetAmount: number },
+    data: { name: string; openingAmount?: number; targetAmount: number },
   ) => Promise<void>;
+  /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
+  onLoadAlreadySaved?: LoadAlreadySaved;
   onReorderGoal: (goalId: string, swapWithId: string) => Promise<void>;
 }
 
@@ -53,6 +56,7 @@ export function LedgerGoalsSummary({
   onAddGoal,
   onDeleteGoal,
   onEditGoal,
+  onLoadAlreadySaved,
   onReorderGoal,
 }: LedgerGoalsSummaryProps) {
   const headingId = useId();
@@ -90,6 +94,7 @@ export function LedgerGoalsSummary({
               limit={hasBudgets ? undefined : LEDGER_PAGE_GOAL_LIMIT}
               onDelete={onDeleteGoal}
               onEdit={onEditGoal}
+              onLoadAlreadySaved={onLoadAlreadySaved}
               onReorder={onReorderGoal}
             />
             {moreGoalsLedgerId !== undefined && (

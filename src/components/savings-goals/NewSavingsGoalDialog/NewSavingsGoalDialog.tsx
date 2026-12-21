@@ -2,23 +2,36 @@
 
 import { useState } from "react";
 
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
-import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
+import { alreadySavedError } from "@/components/savings-goals/AlreadySavedField";
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 
 export interface NewSavingsGoalDialogProps {
   /** The ledger's cash cap: a target typed above it shows a warning. */
   cashCap?: number;
+  /**
+   * The ledger's free money a goal created now would start from (#849);
+   * leave out to offer no "Already saved".
+   */
+  freeMoney?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (name: string, targetAmount: number) => Promise<unknown>;
+  onSubmit: (
+    name: string,
+    targetAmount: number,
+    alreadySaved?: number,
+  ) => Promise<unknown>;
 }
 
 export function NewSavingsGoalDialog({
   cashCap,
+  freeMoney,
   open,
   onOpenChange,
   onSubmit,
 }: NewSavingsGoalDialogProps) {
+  const [alreadySaved, setAlreadySaved] = useState<number | undefined>();
+  const [savedError, setSavedError] = useState<string | undefined>();
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
@@ -33,6 +46,8 @@ export function NewSavingsGoalDialog({
     if (!nextOpen) {
       setName("");
       setTargetAmount("");
+      setAlreadySaved(undefined);
+      setSavedError(undefined);
       setNameError(undefined);
       setTargetAmountError(undefined);
       setSubmitError(undefined);
@@ -60,11 +75,20 @@ export function NewSavingsGoalDialog({
       setTargetAmountError(undefined);
     }
 
+    const nextSavedError =
+      freeMoney === undefined
+        ? undefined
+        : alreadySavedError(alreadySaved, parsed);
+    setSavedError(nextSavedError);
+    if (nextSavedError !== undefined) valid = false;
+
     if (!valid) return;
 
     setIsSubmitting(true);
     try {
-      await onSubmit(name.trim(), parsed);
+      await (freeMoney === undefined
+        ? onSubmit(name.trim(), parsed)
+        : onSubmit(name.trim(), parsed, alreadySaved));
       handleOpenChange(false);
     } catch {
       setSubmitError(NEW_SAVINGS_GOAL_DIALOG_COPY.submitError);
@@ -75,7 +99,11 @@ export function NewSavingsGoalDialog({
 
   return (
     <NewSavingsGoalDialogView
+      alreadySaved={alreadySaved}
+      alreadySavedError={savedError}
       cashCap={cashCap}
+      freeMoney={freeMoney}
+      onAlreadySavedChange={setAlreadySaved}
       open={open}
       onOpenChange={handleOpenChange}
       name={name}

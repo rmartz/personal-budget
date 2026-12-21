@@ -42,6 +42,8 @@ function overStoredGoal(
   delete base["closedPeriods"];
   delete base["deletedAt"];
   delete base["movedGoalId"];
+  // Cleared when "Already saved" is set to $0 (#849).
+  delete base["openingAmount"];
   delete base["priorSettings"];
   // Funding is derived now; drop what older versions stored.
   delete base["fundedAmount"];

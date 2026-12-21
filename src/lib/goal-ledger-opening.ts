@@ -1,7 +1,10 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import type { LedgerEventDay } from "@/lib/goal-ledger-events";
 import type { LedgerGoalFunding } from "@/lib/goal-ledger-funding-result";
 import {
@@ -108,11 +111,13 @@ export function fixedOpenings(
 /**
  * Opens the ledger's records that have an opening amount as the replay
  * reaches the moment each was created (`openingPart`). One listed in `fixed`
- * takes that much (`fixedOpenings`), up to its room. Any other takes its
- * opening (`openingCents`) from the ledger's free money: unassigned money
+ * takes that much (`fixedOpenings`), up to its room. Any other budget takes
+ * its opening (`openingCents`) from the ledger's free money: unassigned money
  * less everything every goal and budget owes by then, or the money held for
  * overspending if that is more. So it is never below zero, and leaves alone
- * what other records hold and what is held.
+ * what other records hold and what is held. A goal takes its whole "Already
+ * saved" (#849) up to its room, even when that takes the free money below
+ * zero.
  * It isn't a deposit, so it never counts towards a budget's monthly
  * collection or the goal-ETA deposit rate. `opened` keeps what each took, in
  * cents. What a record hasn't spent of it goes back to unassigned money when
@@ -166,10 +171,15 @@ export function ledgerOpenings(
           0,
         );
         // Held money stays held even once what it covered is repaid: it
-        // goes to the goals when it is let go.
+        // goes to the goals when it is let go. A goal's "Already saved"
+        // (#849) is what the user says the goal already holds, so it opens
+        // in full even past the free money, taking unassigned money below
+        // zero for later deposits to refill.
         const source =
           fixed.get(goal.id) ??
-          unassignedCents - taken - Math.max(owed, heldCents);
+          (isBudget(goal)
+            ? unassignedCents - taken - Math.max(owed, heldCents)
+            : Infinity);
         const take = openingCents(goal, day.date, balances, source);
         if (take <= 0) continue;
         balances.funded.set(
