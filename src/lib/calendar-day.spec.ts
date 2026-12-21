@@ -8,6 +8,7 @@ import {
   formatCalendarDay,
   isCalendarDay,
   isTodaySomewhere,
+  monthFirstDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
 
@@ -47,6 +48,12 @@ describe("calendarDayMonthIndex", () => {
 describe("calendarDayMonth", () => {
   it("returns the YYYY-MM month", () => {
     expect(calendarDayMonth("2026-12-03")).toBe("2026-12");
+  });
+});
+
+describe("monthFirstDay", () => {
+  it("returns the month's first calendar day", () => {
+    expect(monthFirstDay("2026-12")).toBe("2026-12-01");
   });
 });
 

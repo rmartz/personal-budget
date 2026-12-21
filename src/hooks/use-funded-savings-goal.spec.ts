@@ -60,6 +60,21 @@ describe("useFundedSavingsGoal", () => {
     expect(result.current.transactions).toBe(transactions);
   });
 
+  it("gives the ledger's budgets", () => {
+    const budgets = [{ id: "budget-1", fundedAmount: 40 }];
+    reads.found = { goal, ...ready };
+    reads.ledger = {
+      savingsGoals: [{ ...goal, fundedAmount: 250 }],
+      budgets,
+      inflows: [],
+      ...ready,
+    };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoal("uid-1", "goal-1"),
+    );
+    expect(result.current.budgets).toBe(budgets);
+  });
+
   it("gives the goal's ledger as the one its figures come from", () => {
     reads.found = { goal, ...ready };
     reads.ledger = {
