@@ -26,6 +26,12 @@ export interface LedgerSummaryCardsProps {
   isLoading?: boolean;
   /** Break the balance down into cash and investments. */
   showSplit?: boolean;
+  /**
+   * The money the ledger has free (`availableLedgerMoney`): unassigned money
+   * less what overspent goals owe. Shown when above zero; leave it undefined
+   * when it can't be known.
+   */
+  available?: number;
 }
 
 export function LedgerSummaryCards({
@@ -33,11 +39,14 @@ export function LedgerSummaryCards({
   transactions,
   isLoading = false,
   showSplit = false,
+  available,
 }: LedgerSummaryCardsProps) {
   const cashBalance = ledger?.cashBalance ?? 0;
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
+  const shownAvailable =
+    available !== undefined && available > 0 ? available : undefined;
   const cashPercent =
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
@@ -103,6 +112,18 @@ export function LedgerSummaryCards({
               currencyFormatter.format(cashBalance),
               currencyFormatter.format(investmentBalance),
             )}
+          </p>
+        )}
+        {shownAvailable !== undefined && (
+          <p
+            className="mt-1 text-sm text-muted-foreground"
+            data-testid="available-money"
+          >
+            <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
+              {LEDGER_DETAIL_COPY.available(
+                currencyFormatter.format(shownAvailable),
+              )}
+            </InfoTooltip>
           </p>
         )}
       </Card>

@@ -42,7 +42,7 @@ export function InvestmentsCard({
 
   return (
     <DashboardCard
-      detail={hasLedgers ? undefined : COPY.noLedgers}
+      detail={hasLedgers ? undefined : COPY.ledgersUnused}
       figure={
         !hasLedgers
           ? undefined

@@ -43,10 +43,44 @@ describe("listLedgerMonthFigures", () => {
     expect(vi.mocked(listAllTransactions).mock.calls).toEqual([["uid-1"]]);
   });
 
-  it("returns an empty list when the user has no ledgers", async () => {
+  it("returns an empty list when no ledger can be read", async () => {
     vi.mocked(listLedgerRecords).mockResolvedValue([]);
     vi.mocked(listAllTransactions).mockResolvedValue([makeDeposit("a", 50)]);
     expect(await listLedgerMonthFigures("uid-1", DECEMBER)).toEqual([]);
+  });
+
+  it("returns an empty list while no ledger has been used", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([
+      { id: "a", name: "Primary", cashCap: undefined },
+    ]);
+    vi.mocked(listAllTransactions).mockResolvedValue([]);
+    expect(await listLedgerMonthFigures("uid-1", DECEMBER)).toEqual([]);
+  });
+
+  it("returns an empty list for a month before the ledgers were used", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([
+      { id: "a", name: "Primary", cashCap: undefined },
+    ]);
+    vi.mocked(listAllTransactions).mockResolvedValue([makeDeposit("a", 50)]);
+    expect(
+      await listLedgerMonthFigures("uid-1", monthBounds("2026-11")!),
+    ).toEqual([]);
+  });
+
+  it("keeps ledgers that were spent down to zero", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([
+      { id: "a", name: "Primary", cashCap: undefined },
+    ]);
+    vi.mocked(listAllTransactions).mockResolvedValue([
+      makeDeposit("a", 50),
+      {
+        ...makeDeposit("a", 50),
+        id: "tx-spent",
+        type: BudgetLedgerTransactionType.Expense,
+      },
+    ]);
+    const figures = await listLedgerMonthFigures("uid-1", DECEMBER);
+    expect(figures.map((f) => f.ledgerId)).toEqual(["a"]);
   });
 
   it("gives each ledger figures from only its own transactions", async () => {
