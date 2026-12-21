@@ -3,7 +3,10 @@ import {
   type BudgetLedgerTransaction,
   firebaseToBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 
 /**
  * Server-side transaction reads over the Firebase Admin SDK — the shared layer
@@ -25,16 +28,16 @@ export async function listTransactions(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, (id, entry) =>
-    firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+  return parseCollection(
+    storedCollection(`budgetLedgerTransactions/${ledgerId}`, snapshot.val()),
+    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
   );
 }
 
 /**
  * Every transaction across all of the user's ledgers, from one read of
- * `budgetLedgerTransactions`. Malformed records are skipped, as are ledger
- * nodes that are not objects.
+ * `budgetLedgerTransactions`. Malformed records are skipped and reported, as
+ * are ledger nodes that are not objects.
  */
 export async function listAllTransactions(
   uid: string,
@@ -45,13 +48,12 @@ export async function listAllTransactions(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return Object.entries(data).flatMap(([ledgerId, entries]) =>
-    entries !== null && typeof entries === "object"
-      ? parseCollection(entries as Record<string, unknown>, (id, entry) =>
-          firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
-        )
-      : [],
+  const ledgers = storedCollection("budgetLedgerTransactions", snapshot.val());
+  return Object.entries(ledgers).flatMap(([ledgerId, entries]) =>
+    parseCollection(
+      storedCollection(`budgetLedgerTransactions/${ledgerId}`, entries),
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    ),
   );
 }
 

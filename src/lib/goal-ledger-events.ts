@@ -1,17 +1,30 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { isGoalPurchase, isGoalTransferIn } from "@/lib/ledgers/goal-purchase";
+import {
+  goalArrivingWith,
+  goalEarmarkedOn,
+  goalHolding,
+} from "@/lib/goal-ledger-holders";
+import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 export interface LedgerEventDay {
   date: CalendarDay;
-  /** Deposits less expenses other than goal purchases, in cents. */
+  /**
+   * Deposits less expenses in cents, leaving out those listed apart below:
+   * goal purchases, transfers in and earmarked deposits.
+   */
   netCents: number;
   purchases: { goalId: string; cents: number }[];
-  /** Deposits that bring a goal's funding along with it (`isGoalTransferIn`). */
+  /** Deposits that bring a goal's funding along with it. */
   transfersIn: { goalId: string; cents: number }[];
+  /**
+   * Deposits earmarked for a goal. One whose goal isn't here is shared as an
+   * ordinary deposit, but still never counts toward the deposit rate.
+   */
+  earmarks: { goalId: string; cents: number }[];
   closingGoalIds: string[];
   /** Goals deleted that day, which settle any money they still owe. */
   deletedGoalIds: string[];
@@ -25,62 +38,6 @@ function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
       .map((period) => period.closedAt),
     ...(goal.closedAt !== undefined ? [goal.closedAt] : []),
   ];
-}
-
-/**
- * The goal among `goals` that a transaction naming `goalId` on `date` belongs
- * to, if any. A goal that moved here later doesn't own a transfer from before
- * it arrived; a goal that moved away left a record (`movedGoalId`) that owns
- * this ledger's transactions from while it was here. With `unclaimed`, only
- * a record that claims no transfer in (`arrivalTransferId`) qualifies.
- */
-function goalHolding(
-  goals: BudgetLedgerSavingsGoal[],
-  goalId: string,
-  date: CalendarDay,
-  { fromCreation, unclaimed }: { fromCreation: boolean; unclaimed: boolean },
-): string | undefined {
-  const qualifies = (candidate: BudgetLedgerSavingsGoal) =>
-    !unclaimed || candidate.arrivalTransferId === undefined;
-  const goal = goals.find((candidate) => candidate.id === goalId);
-  if (
-    goal !== undefined &&
-    qualifies(goal) &&
-    (!fromCreation || goal.createdAt === undefined || goal.createdAt <= date)
-  )
-    return goal.id;
-  return goals.find(
-    (candidate) =>
-      candidate.movedGoalId === goalId &&
-      qualifies(candidate) &&
-      (candidate.createdAt === undefined || candidate.createdAt <= date) &&
-      (candidate.deletedAt === undefined || date <= candidate.deletedAt),
-  )?.id;
-}
-
-/**
- * The goal among `goals` that a transfer in naming `goalId` on `date`
- * brought here: the record that claims it (`arrivalTransferId`), so a goal
- * that moves away and back on one day takes each transfer in once. A
- * transfer no record claims, from before records claimed theirs, goes by
- * `goalHolding` among the records that claim none.
- */
-function goalArrivingWith(
-  goals: BudgetLedgerSavingsGoal[],
-  goalId: string,
-  date: CalendarDay,
-  transferId: string | undefined,
-): string | undefined {
-  const claimant = goals.find(
-    (candidate) =>
-      transferId !== undefined &&
-      candidate.arrivalTransferId === transferId &&
-      (candidate.id === goalId || candidate.movedGoalId === goalId),
-  );
-  return (
-    claimant?.id ??
-    goalHolding(goals, goalId, date, { fromCreation: true, unclaimed: true })
-  );
 }
 
 /**
@@ -101,6 +58,7 @@ export function ledgerEventDays(
         netCents: 0,
         purchases: [],
         transfersIn: [],
+        earmarks: [],
         closingGoalIds: [],
         deletedGoalIds: [],
       };
@@ -112,33 +70,48 @@ export function ledgerEventDays(
   for (const ledgerDay of groupLedgerDays(transactions)) {
     const day = dayOf(ledgerDay.date);
     for (const tx of ledgerDay.transactions) {
-      if (tx.goalId === undefined) continue;
+      const link = goalLinkOf(tx);
+      if (link === undefined) continue;
       const cents = dollarsToWholeCents(tx.amount);
       // A purchase or transfer in that no goal here owns stays in the day's
       // net, as the plain expense or deposit it now is.
-      if (isGoalPurchase(tx)) {
-        const goalId = goalHolding(goals, tx.goalId, ledgerDay.date, {
-          fromCreation: false,
-          unclaimed: false,
-        });
-        if (goalId !== undefined) day.purchases.push({ goalId, cents });
-      }
-      if (isGoalTransferIn(tx)) {
-        const goalId = goalArrivingWith(
-          goals,
-          tx.goalId,
-          ledgerDay.date,
-          tx.transferId,
-        );
-        if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
+      switch (link.kind) {
+        case "purchase":
+        case "transferOut": {
+          const goalId = goalHolding(goals, link.goalId, ledgerDay.date, {
+            fromCreation: false,
+            unclaimed: false,
+          });
+          if (goalId !== undefined) day.purchases.push({ goalId, cents });
+          break;
+        }
+        case "transferIn": {
+          const goalId = goalArrivingWith(
+            goals,
+            link.goalId,
+            ledgerDay.date,
+            link.transferId,
+          );
+          if (goalId !== undefined) day.transfersIn.push({ goalId, cents });
+          break;
+        }
+        case "earmark": {
+          day.earmarks.push({
+            goalId: goalEarmarkedOn(goals, link.goalId, ledgerDay.date),
+            cents,
+          });
+          break;
+        }
       }
     }
     // The ledger's own daily net, with the goal purchases added back and the
-    // goal transfers in taken out: they settle on their own in the replay.
+    // goal transfers in and earmarks taken out: they settle on their own in
+    // the replay.
     day.netCents =
       dollarsToWholeCents(ledgerDay.net) +
       day.purchases.reduce((sum, purchase) => sum + purchase.cents, 0) -
-      day.transfersIn.reduce((sum, transfer) => sum + transfer.cents, 0);
+      day.transfersIn.reduce((sum, transfer) => sum + transfer.cents, 0) -
+      day.earmarks.reduce((sum, earmark) => sum + earmark.cents, 0);
   }
   for (const goal of goals) {
     for (const date of closingDays(goal))

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { ProfileSettingsView } from "@/components/profile";
 import { useAuth } from "@/hooks/use-auth";
+import { fetchApi } from "@/services/api-fetch";
 import { signOut } from "@/services/auth";
 import { downloadDataExport } from "@/services/data-export";
 import { restoreDataExport } from "@/services/data-restore";
@@ -42,7 +43,7 @@ export default function ProfilePage() {
 
   async function handleSignOut() {
     try {
-      await fetch("/api/auth/session", { method: "DELETE" });
+      await fetchApi("/api/auth/session", { method: "DELETE" });
     } finally {
       await signOut();
       router.push("/sign-in");
