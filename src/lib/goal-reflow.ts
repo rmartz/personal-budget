@@ -50,6 +50,12 @@ export interface ReflowRecipient {
    * that is more, so a goal that owes for its purchases is repaid.
    */
   roomCents: number;
+  /**
+   * Breaks ties in place of `id` (`allocateDeposit`): the goal's own id for
+   * the record it left behind in a move, so a leftover cent goes where it
+   * went before the move.
+   */
+  tieBreakId?: string;
 }
 
 /**

@@ -158,3 +158,39 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
     ).toBe(60_000);
   });
 });
+
+describe("ledgerReflowRecipients — a goal moving away", () => {
+  const day = "2026-01-13";
+  // One=1, Three=2 and Five=3; Three and Five were created that day, and
+  // Five moved away the same day.
+  const goals = [
+    makeGoal({ id: "one", priority: 1, createdAt: "2026-01-10" }),
+    makeGoal({ id: "three", priority: 2, createdAt: day }),
+    makeGoal({
+      id: "five-old",
+      movedGoalId: "five",
+      priority: 3,
+      createdAt: day,
+      closedAt: day,
+      deletedAt: day,
+    }),
+  ];
+
+  it("ranks behind a goal above it created that day", () => {
+    expect(order(goals, day, ["five-old"])).toEqual([
+      "one",
+      "three",
+      "five-old",
+    ]);
+  });
+
+  it("breaks ties by the moving goal's own id", () => {
+    const recipients = ledgerReflowRecipients(goals, day, ["five-old"], {
+      funded: new Map(),
+      spent: new Map(),
+    });
+    expect(recipients.find((r) => r.id === "five-old")?.tieBreakId).toBe(
+      "five",
+    );
+  });
+});

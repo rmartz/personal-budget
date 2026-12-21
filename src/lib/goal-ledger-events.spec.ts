@@ -175,3 +175,39 @@ describe("ledgerEventDays — a moved goal's transfers in", () => {
     ).toEqual(["trip"]);
   });
 });
+
+describe("ledgerEventDays — a goal moving away", () => {
+  const day = "2026-05-04";
+  const left = makeGoal({
+    id: "bike-old",
+    movedGoalId: "bike",
+    closedAt: day,
+    deletedAt: day,
+  });
+  const transferOut = {
+    ...makeGoalPurchase("bike-old", day, 300),
+    transferId: "bike-old",
+  };
+
+  it("records its transfer out apart from its purchases", () => {
+    const [event] = ledgerEventDays([left], [transferOut]);
+    expect(event).toMatchObject({
+      netCents: 0,
+      purchases: [],
+      transfersOut: [{ goalId: "bike-old", cents: 30_000 }],
+    });
+  });
+
+  it("lists the record it leaves behind as leaving that day", () => {
+    const [event] = ledgerEventDays([left], []);
+    expect(event?.leavingGoalIds).toEqual(["bike-old"]);
+  });
+
+  it("doesn't list a goal that moved away already closed", () => {
+    const [, moveDay] = ledgerEventDays(
+      [{ ...left, closedAt: "2026-02-01" }],
+      [],
+    );
+    expect(moveDay?.leavingGoalIds).toEqual([]);
+  });
+});

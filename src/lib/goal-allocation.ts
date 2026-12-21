@@ -1,10 +1,22 @@
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-type AllocationGoal = Pick<BudgetLedgerSavingsGoal, "id" | "priority">;
+interface AllocationGoal extends Pick<
+  BudgetLedgerSavingsGoal,
+  "id" | "priority"
+> {
+  /** Breaks ties in place of `id`, when set. */
+  tieBreakId?: string;
+}
 
-/** Higher priority (lower number) first, then by id, so ties always break the same way. */
+/**
+ * Higher priority (lower number) first, then by tie-break id (`tieBreakId`,
+ * else `id`), then by id, so ties always break the same way.
+ */
 function compareByPriority(a: AllocationGoal, b: AllocationGoal): number {
   if (a.priority !== b.priority) return a.priority - b.priority;
+  const aKey = a.tieBreakId ?? a.id;
+  const bKey = b.tieBreakId ?? b.id;
+  if (aKey !== bKey) return aKey < bKey ? -1 : 1;
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
@@ -17,7 +29,8 @@ function compareByPriority(a: AllocationGoal, b: AllocationGoal): number {
  * The deposit amount is treated as an integer number of the smallest currency
  * unit (e.g. cents). Each goal gets the whole cents of its exact share; the
  * cents left over go one each to the goals with the largest fractional
- * remainders, ties going to the higher priority (then the lower id). So the
+ * remainders, ties going to the higher priority (then the lower tie-break
+ * id). So the
  * total always exactly equals `depositAmountCents`, and the same inputs always
  * give the same split: goal funding is derived by replaying the ledger, so it
  * must come out the same on every read.

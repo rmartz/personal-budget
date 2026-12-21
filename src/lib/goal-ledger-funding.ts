@@ -63,6 +63,12 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * 6. Each goal deleted that day settles what it still owes from unassigned
  *    money, so a hidden goal never takes deposits.
  *
+ * A goal moving away that day (`isLeavingOn`) takes its part in the whole
+ * day as it did before the move, since its funding was fixed at the end of
+ * the day: it shares the money handed out in every step, ranked where it
+ * stood, and its transfer out and closing come after the day's other
+ * closings (step 5), so the goals it leaves keep the funding they had.
+ *
  * Each day uses the priorities and targets in force that day
  * (`goalSettingsOn`): a change applies from its day on, the whole of that
  * day included, and never rewrites funding before it. Unassigned money is
@@ -144,13 +150,40 @@ export function computeLedgerGoalFunding(
     return cents - kept;
   };
 
+  const spend = (date: CalendarDay, goalId: string, cents: number) => {
+    spent.set(goalId, (spent.get(goalId) ?? 0) + cents);
+    // Money no goal holds covers what the funding can't; the rest is owed,
+    // and later deposits repay it (step 4).
+    const covered = Math.min(owed(goalId), Math.max(0, unassigned));
+    if (covered > 0) {
+      unassigned -= covered;
+      funded.set(goalId, (funded.get(goalId) ?? 0) + covered);
+    }
+    // A purchase dated after its goal was deleted owes nothing either.
+    const deletedAt = goals.find((goal) => goal.id === goalId)?.deletedAt;
+    if (deletedAt !== undefined && date > deletedAt) settleDeleted(goalId);
+  };
+
+  // A goal still owed for its purchases keeps its funding, and its debt.
+  const close = (
+    date: CalendarDay,
+    goalId: string,
+    leavingToday: readonly string[] = [],
+  ) => {
+    const release = (funded.get(goalId) ?? 0) - (spent.get(goalId) ?? 0);
+    if (release > 0) {
+      funded.set(goalId, spent.get(goalId) ?? 0);
+      fundGoals(date, release, leavingToday);
+    }
+  };
+
   for (const day of ledgerEventDays(goals, transactions)) {
     for (const goal of goals) {
       const keep = capOn(goal, day.date);
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
         funded.set(goal.id, keep);
-        fundGoals(day.date, excess);
+        fundGoals(day.date, excess, day.leavingGoalIds);
       }
     }
 
@@ -158,7 +191,7 @@ export function computeLedgerGoalFunding(
       const rest = fundUpTo(goalId, cents, (goal) =>
         Math.max(0, capOn(goal, day.date) - (funded.get(goalId) ?? 0)),
       );
-      if (rest > 0) fundGoals(day.date, rest);
+      if (rest > 0) fundGoals(day.date, rest, day.leavingGoalIds);
     }
 
     let earmarkedRest = 0;
@@ -183,29 +216,15 @@ export function computeLedgerGoalFunding(
       unassigned += netCents;
     }
 
-    for (const { goalId, cents } of day.purchases) {
-      spent.set(goalId, (spent.get(goalId) ?? 0) + cents);
-      // Money no goal holds covers what the funding can't; the rest is owed,
-      // and later deposits repay it (step 4).
-      const covered = Math.min(owed(goalId), Math.max(0, unassigned));
-      if (covered > 0) {
-        unassigned -= covered;
-        funded.set(goalId, (funded.get(goalId) ?? 0) + covered);
-      }
-      // A purchase dated after its goal was deleted owes nothing either.
-      const deletedAt = goals.find((goal) => goal.id === goalId)?.deletedAt;
-      if (deletedAt !== undefined && day.date > deletedAt)
-        settleDeleted(goalId);
-    }
+    for (const { goalId, cents } of day.purchases)
+      spend(day.date, goalId, cents);
 
-    for (const goalId of day.closingGoalIds) {
-      // A goal still owed for its purchases keeps its funding, and its debt.
-      const release = (funded.get(goalId) ?? 0) - (spent.get(goalId) ?? 0);
-      if (release > 0) {
-        funded.set(goalId, spent.get(goalId) ?? 0);
-        fundGoals(day.date, release);
-      }
-    }
+    const isLeaving = (goalId: string) => day.leavingGoalIds.includes(goalId);
+    for (const goalId of day.closingGoalIds.filter((id) => !isLeaving(id)))
+      close(day.date, goalId, day.leavingGoalIds);
+    for (const { goalId, cents } of day.transfersOut)
+      spend(day.date, goalId, cents);
+    for (const goalId of day.leavingGoalIds) close(day.date, goalId);
 
     for (const goalId of day.deletedGoalIds) settleDeleted(goalId);
   }
