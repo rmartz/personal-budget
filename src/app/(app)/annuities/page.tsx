@@ -18,6 +18,7 @@ import {
   ANNUITY_LIST_COPY,
   DELETE_ANNUITY_DIALOG_COPY,
 } from "@/components/annuities/copy";
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { useAnnuities } from "@/hooks/use-annuities";
@@ -67,13 +68,7 @@ export default function AnnuitiesPage() {
   const totalMonthly = totalMonthlyAmount(annuities);
 
   const handleCreate = async (data: CreateAnnuityInput) => {
-    await createAnnuity(uid, {
-      name: data.name,
-      monthlyAmount: data.monthlyAmount,
-      monthlyMode: data.monthlyMode,
-      startDate: new Date(),
-      durationMonths: data.durationMonths,
-    });
+    await createAnnuity(uid, { ...data, startDate: new Date() });
   };
 
   const handleSaveEdit = async (data: EditAnnuityInput) => {
@@ -97,7 +92,7 @@ export default function AnnuitiesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
+    <PageContainer className="flex flex-col gap-6">
       <PageBreadcrumb current={ANNUITY_LIST_COPY.title} />
       <div className="flex items-start justify-between">
         <div>
@@ -196,6 +191,6 @@ export default function AnnuitiesPage() {
           deleteError={deleteError}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }

@@ -7,7 +7,12 @@ import {
   type LedgerTransactionGoalLink,
   LedgerTransactionGoalNote,
 } from "@/components/ledger-transactions/LedgerTransactionGoalNote";
+import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
 import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
+import {
+  HOVER_ROW_ACTIONS_CELL,
+  HOVER_ROW_ACTIONS_PANEL,
+} from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -33,7 +38,7 @@ export function LedgerTransactionRow({
   onEdit,
 }: LedgerTransactionRowProps) {
   return (
-    <tr className="border-b last:border-b-0">
+    <tr className="group border-b last:border-b-0 hover:bg-muted/30">
       <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-foreground">
         {formatCalendarDay(tx.date)}
       </td>
@@ -69,9 +74,24 @@ export function LedgerTransactionRow({
       >
         {formatCurrency(tx.runningBalance)}
       </td>
-      <td className="px-4 py-3 text-right">
+      {/* With a pointer that can hover, the actions float over the row's end
+          only while it is hovered or holds keyboard focus, as in the goals
+          table. Touch screens keep the pinned column (#850). */}
+      <td
+        className={cn(
+          PINNED_ACTIONS_CELL,
+          "bg-card text-right",
+          HOVER_ROW_ACTIONS_CELL,
+        )}
+      >
         {!tx.isGoalTransfer && (
-          <div className="flex items-center justify-end gap-1">
+          <div
+            className={cn(
+              "flex items-center justify-end gap-1",
+              HOVER_ROW_ACTIONS_PANEL,
+            )}
+            data-transaction-actions
+          >
             {onEdit !== undefined && (
               <Button
                 variant="ghost"

@@ -1,31 +1,37 @@
 import { z } from "zod";
 
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import { Posture } from "@/lib/firebase/schema/investments";
 
-const FirebaseUserSettingsSchema = z.object({
-  reconciliationPosture: z.string().optional(),
+const StoredUserSettingsSchema = z.object({
+  reconciliationPosture: z.unknown().optional(),
 });
 
-export type FirebaseUserSettings = z.infer<typeof FirebaseUserSettingsSchema>;
+export interface FirebaseUserSettings {
+  reconciliationPosture?: string;
+}
 
 export interface UserSettings {
   reconciliationPosture: Posture;
 }
 
+const PostureSchema = z.enum(Posture);
+
 // User settings must never crash the app on a bad value: an unknown or absent
-// posture falls back to Balanced rather than throwing.
-const ReconciliationPostureSchema = z
-  .enum(Posture)
-  .catch(Posture.Balanced)
-  .default(Posture.Balanced);
+// posture falls back to Balanced rather than throwing. An unknown one is the
+// user's choice being lost, so it is reported like any unreadable record.
+function readPosture(stored: unknown): Posture {
+  if (stored === undefined) return Posture.Balanced;
+  return (
+    readOrReport("settings/reconciliationPosture", () =>
+      PostureSchema.parse(stored),
+    ) ?? Posture.Balanced
+  );
+}
 
 export function firebaseToUserSettings(data: unknown): UserSettings {
-  const parsed = FirebaseUserSettingsSchema.parse(data);
-  return {
-    reconciliationPosture: ReconciliationPostureSchema.parse(
-      parsed.reconciliationPosture,
-    ),
-  };
+  const stored = StoredUserSettingsSchema.parse(data);
+  return { reconciliationPosture: readPosture(stored.reconciliationPosture) };
 }
 
 export function userSettingsToFirebase(

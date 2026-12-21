@@ -1,5 +1,6 @@
 import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedger,
   budgetLedgerSettingsToFirebase,
@@ -44,8 +45,11 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, firebaseToBudgetLedger);
+  return parseCollection(
+    "budgetLedgers",
+    snapshot.val(),
+    firebaseToBudgetLedger,
+  );
 }
 
 export interface LedgerSummary extends BudgetLedger {
@@ -81,6 +85,7 @@ export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
   });
 }
 
+/** The ledger, or `undefined` if there is none or it can't be read. */
 export async function getLedger(
   uid: string,
   id: string,
@@ -89,7 +94,7 @@ export async function getLedger(
   if (!snapshot.exists()) {
     return undefined;
   }
-  return firebaseToBudgetLedger(id, snapshot.val() as FirebaseBudgetLedger);
+  return readOrReport(id, () => firebaseToBudgetLedger(id, snapshot.val()));
 }
 
 export interface LedgerBalance {
@@ -155,17 +160,18 @@ export async function updateLedger(
     // before it keep settling with that cap. Only that day's entry is
     // written, so the rest of the history is never rewritten.
     const before = await getLedger(uid, id);
-    if (before) {
-      const day = cashCapChangeDay(before, input.changedOn);
-      const recorded = withCashCapRecorded(
-        before,
-        { ...before, cashCap: input.cashCap ?? undefined },
-        day,
-      ).priorSettings?.[day];
-      if (recorded) {
-        updates[`priorSettings/${day}`] =
-          budgetLedgerSettingsToFirebase(recorded);
-      }
+    if (before === undefined) {
+      throw new Error(`Ledger ${id} is missing or can't be read`);
+    }
+    const day = cashCapChangeDay(before, input.changedOn);
+    const recorded = withCashCapRecorded(
+      before,
+      { ...before, cashCap: input.cashCap ?? undefined },
+      day,
+    ).priorSettings?.[day];
+    if (recorded) {
+      updates[`priorSettings/${day}`] =
+        budgetLedgerSettingsToFirebase(recorded);
     }
   }
   await userRef(uid).child(`budgetLedgers/${id}`).update(updates);

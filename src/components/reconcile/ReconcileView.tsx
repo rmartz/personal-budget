@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
@@ -45,6 +46,8 @@ export interface ReconcileViewProps {
   /** Loading any of the data failed. */
   hasError?: boolean;
   hasNoLedgers?: boolean;
+  /** A holding couldn't be read, so there is no recommendation. */
+  hasUnreadableHolding: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
   /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
@@ -102,6 +105,7 @@ export function ReconcileView({
   fieldSaves,
   hasError = false,
   hasNoLedgers = false,
+  hasUnreadableHolding,
   holdingBalances,
   holdings,
   isLoading = false,
@@ -131,7 +135,7 @@ export function ReconcileView({
   const hasInvestmentTierAccounts = cashAccounts.length < accounts.length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
+    <PageContainer className="space-y-8">
       <div className="space-y-6">
         <PageBreadcrumb current={RECONCILE_VIEW_COPY.pageHeading} />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -233,6 +237,7 @@ export function ReconcileView({
                 alreadyInvested={alreadyInvested}
                 fieldSaves={fieldSaves}
                 onRetrySave={onRetrySave}
+                hasUnreadableHolding={hasUnreadableHolding}
                 holdingBalances={holdingBalances}
                 holdings={holdings}
                 onAlreadyInvestedChange={onAlreadyInvestedChange}
@@ -245,6 +250,7 @@ export function ReconcileView({
             accounts={cashAccounts}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
+            hasUnreadableHolding={hasUnreadableHolding}
             holdings={holdings}
             outcome={outcome}
             posture={posture}
@@ -252,6 +258,6 @@ export function ReconcileView({
           />
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }
