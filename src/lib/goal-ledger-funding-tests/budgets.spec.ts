@@ -81,6 +81,29 @@ describe("computeLedgerGoalFunding — budgets", () => {
     });
   });
 
+  it("repays an overspend from later deposits, not unassigned money", () => {
+    const carWash = makeGoal({
+      id: "car-wash",
+      priority: 1,
+      targetAmount: 50,
+      refills: true,
+      createdAt: "2026-01-10",
+    });
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
+      [carWash],
+      [
+        makeDeposit("2026-01-05", 20),
+        makeGoalPurchase("car-wash", "2026-01-10", 25),
+        makeDeposit("2026-01-15", 40),
+      ],
+    );
+    expect({ funded, owed, unassigned }).toEqual({
+      funded: { "car-wash": 40 },
+      owed: {},
+      unassigned: 20,
+    });
+  });
+
   it("still lets unassigned money cover a goal's overspend", () => {
     // Created after the deposit, so the $20 stays unassigned until spent.
     const newRoof = { ...roof, createdAt: "2026-01-10" };

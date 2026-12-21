@@ -52,9 +52,10 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    of unassigned money.
  * 4. Each goal purchase spends its goal's unspent funding. Unassigned money
  *    above zero, which no goal holds, covers what the funding can't, and the
- *    goal's funding rises by that much. A budget's spending never draws on
- *    unassigned money (#759 UAT): the budget alone owes all of it. The rest
- *    is owed: the goal's funding stays below what it spent. A deposit earmarked for it repays it first
+ *    goal's funding rises by that much. The rest is owed: the goal's funding
+ *    stays below what it spent. A budget's spending never draws on
+ *    unassigned money (#759 UAT), so a budget owes all it spent beyond its
+ *    funding. A deposit earmarked for it repays it first
  *    (step 2); other later deposits repay it at the goal's own priority
  *    (step 3), never ahead of the goals above it.
  * 5. Each goal closing that day keeps funding only for what it spent; the
