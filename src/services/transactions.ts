@@ -29,6 +29,7 @@ import {
   getStoredBudget,
 } from "@/services/budget-spending";
 import { assertCanEarmark, checkEarmarkEdit } from "@/services/earmarks";
+import { assertStartingBalanceEditable } from "@/services/starting-balance-lock";
 
 function db() {
   return getDatabase(getClientApp());
@@ -179,6 +180,7 @@ export async function updateTransaction(
     throw new Error("An edit can't name both a budget and an earmark");
   }
   assertDepositKindEdit(current, data);
+  await assertStartingBalanceEditable(uid, current);
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
   await update(transactionRef(uid, ledgerId, id), {
@@ -237,10 +239,17 @@ async function checkBudgetSpending(
   });
 }
 
+/** Removes the transaction; a locked starting balance stays (#849). */
 export async function deleteTransaction(
   uid: string,
   ledgerId: string,
   id: string,
 ): Promise<void> {
+  const current = (await getTransactions(uid, ledgerId)).find(
+    (tx) => tx.id === id,
+  );
+  if (current !== undefined) {
+    await assertStartingBalanceEditable(uid, current);
+  }
   await remove(transactionRef(uid, ledgerId, id));
 }

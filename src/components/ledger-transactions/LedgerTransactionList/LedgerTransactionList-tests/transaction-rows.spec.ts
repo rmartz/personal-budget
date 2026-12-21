@@ -9,6 +9,8 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
+const NOW = new Date("2026-03-20T12:00:00.000Z");
+
 function makeDeposit(goalId: string): BudgetLedgerTransaction {
   return {
     id: "tx-1",
@@ -28,6 +30,7 @@ function rowFor(goalId: string, budgetIds = new Set<string>()) {
     [makeDeposit(goalId)],
     { italy: "Italy", fuel: "Fuel" },
     budgetIds,
+    NOW,
   );
   return row;
 }
@@ -39,6 +42,33 @@ describe("transactionRowsOf", () => {
 
   it("reads a deposit naming a budget as the budget's, not an earmark", () => {
     expect(rowFor("fuel", new Set(["fuel"]))?.goalLink?.isEarmark).toBe(false);
+  });
+});
+
+describe("transactionRowsOf — a starting balance", () => {
+  function startingRow(date: string) {
+    const [row] = transactionRowsOf(
+      [
+        {
+          ...makeDeposit("italy"),
+          goalId: undefined,
+          kind: "startingBalance",
+          date,
+        },
+      ],
+      {},
+      new Set(),
+      NOW,
+    );
+    return row;
+  }
+
+  it("can still change in its own month", () => {
+    expect(startingRow("2026-03-09")?.isLockedStartingBalance).toBe(false);
+  });
+
+  it("is locked once its month has closed", () => {
+    expect(startingRow("2026-02-09")?.isLockedStartingBalance).toBe(true);
   });
 });
 
@@ -71,6 +101,7 @@ describe("deleteDialogPropsOf — a closed goal's purchase", () => {
       ],
       { italy: "Italy" },
       new Set(),
+      NOW,
     );
     return row;
   }

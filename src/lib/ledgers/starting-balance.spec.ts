@@ -7,7 +7,10 @@ import {
   firebaseToBudgetLedgerTransaction,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { startingBalanceOf } from "@/lib/ledgers/starting-balance";
+import {
+  isStartingBalanceLocked,
+  startingBalanceOf,
+} from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
@@ -59,6 +62,36 @@ describe("startingBalanceOf", () => {
     expect(
       startingBalanceOf({ startedOn: "2026-12-21", startingCash: 0 }),
     ).toBeUndefined();
+  });
+});
+
+describe("isStartingBalanceLocked", () => {
+  const now = new Date("2027-01-15T12:00:00.000Z");
+
+  it("leaves a starting balance in an open month editable", () => {
+    expect(
+      isStartingBalanceLocked({ ...startingBalance, date: "2027-01-02" }, now),
+    ).toBe(false);
+  });
+
+  it("locks one once its month has ended everywhere", () => {
+    expect(isStartingBalanceLocked(startingBalance, now)).toBe(true);
+  });
+
+  it("locks one whose month the server has closed", () => {
+    expect(
+      isStartingBalanceLocked(
+        { ...startingBalance, date: "2027-01-02" },
+        now,
+        true,
+      ),
+    ).toBe(true);
+  });
+
+  it("never locks another deposit", () => {
+    expect(
+      isStartingBalanceLocked({ ...startingBalance, kind: "oneOff" }, now),
+    ).toBe(false);
   });
 });
 

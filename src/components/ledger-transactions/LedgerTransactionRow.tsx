@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils";
 export interface LedgerTransactionRowData extends TransactionWithBalance {
   /** Half of a moved goal's funding transfer: read-only. */
   isGoalTransfer: boolean;
+  /** A starting balance whose month has closed (#849): read-only. */
+  isLockedStartingBalance?: boolean;
   goalLink?: LedgerTransactionGoalLink | undefined;
 }
 
@@ -59,6 +61,7 @@ export function LedgerTransactionRow({
         )}
         <LedgerTransactionGoalNote
           isGoalTransfer={tx.isGoalTransfer}
+          isLockedStartingBalance={tx.isLockedStartingBalance}
           isOneOff={isOneOffDeposit(tx)}
           goalLink={tx.goalLink}
         />
@@ -88,7 +91,7 @@ export function LedgerTransactionRow({
           HOVER_ROW_ACTIONS_CELL,
         )}
       >
-        {!tx.isGoalTransfer && (
+        {!tx.isGoalTransfer && tx.isLockedStartingBalance !== true && (
           <div
             className={cn(
               "flex items-center justify-end gap-1",

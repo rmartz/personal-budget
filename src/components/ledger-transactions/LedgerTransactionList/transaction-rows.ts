@@ -3,17 +3,20 @@ import type { LedgerTransactionRowData } from "@/components/ledger-transactions/
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
+import { isStartingBalanceLocked } from "@/lib/ledgers/starting-balance";
 
 /**
  * The history's rows: each transaction with its running balance and the
  * goal or budget it names. A row's goal is looked up only among this
  * ledger's goals (`goalNames`, left out until they load): a goal missing
- * from them has been deleted, or, for a deposit, has moved away.
+ * from them has been deleted, or, for a deposit, has moved away. A starting
+ * balance whose month has closed by `now` is locked (#849).
  */
 export function transactionRowsOf(
   transactions: BudgetLedgerTransaction[],
   goalNames: Partial<Record<string, string>> | undefined,
   budgetIds: ReadonlySet<string> | undefined,
+  now: Date,
 ): LedgerTransactionRowData[] {
   return computeRunningBalances(transactions).map((tx) => {
     const link = goalLinkOf(tx);
@@ -26,6 +29,7 @@ export function transactionRowsOf(
     return {
       ...tx,
       isGoalTransfer,
+      isLockedStartingBalance: isStartingBalanceLocked(tx, now),
       // A purchase or deposit keeps its mark when its goal is gone.
       goalLink:
         link === undefined || isGoalTransfer

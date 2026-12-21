@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth, hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -47,4 +48,24 @@ export function startingBalanceOf({
       ? { investedAmount: toCents(startingInvested) }
       : {}),
   };
+}
+
+/**
+ * Whether a starting balance is locked (#849): once the month it is dated in
+ * has closed, it can't be edited or deleted, so no closed month is rewritten.
+ * Before then it can be, to fix a slip made setting the ledger up. A month
+ * has closed once it has ended everywhere (`hasIsoMonthEndedEverywhere`, the
+ * boundary closing months goes by), or when the server has stored a closed
+ * snapshot for it (`monthClosed`), whatever this device's clock says. Any
+ * other transaction is never locked by this rule.
+ */
+export function isStartingBalanceLocked(
+  tx: Pick<BudgetLedgerTransaction, "date" | "kind">,
+  now: Date,
+  monthClosed = false,
+): boolean {
+  return (
+    tx.kind === "startingBalance" &&
+    (monthClosed || hasIsoMonthEndedEverywhere(calendarDayMonth(tx.date), now))
+  );
 }
