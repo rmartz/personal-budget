@@ -122,6 +122,46 @@ describe("LedgerSummaryCards", () => {
     expect(screen.queryByTestId("overspent-notice")).toBeNull();
   });
 
+  describe("money the ledger has free", () => {
+    it("says how much money the ledger has free", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[]}
+          available={250}
+        />,
+      );
+      expect(
+        screen
+          .getByTestId("available-money")
+          .textContent.startsWith(LEDGER_DETAIL_COPY.available("$250.00")),
+      ).toBe(true);
+    });
+
+    it("says nothing when no money is free", () => {
+      render(
+        <LedgerSummaryCards ledger={ledger} transactions={[]} available={0} />,
+      );
+      expect(screen.queryByTestId("available-money")).toBeNull();
+    });
+
+    it("says nothing when goals hold or owe more than the ledger has", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[]}
+          available={-40}
+        />,
+      );
+      expect(screen.queryByTestId("available-money")).toBeNull();
+    });
+
+    it("says nothing when it can't be known", () => {
+      render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
+      expect(screen.queryByTestId("available-money")).toBeNull();
+    });
+  });
+
   describe("this month's change in cash and invested", () => {
     const now = new Date();
     const lastMonth = calendarDayOf(

@@ -46,12 +46,20 @@ export const Populated: Story = {
         name: "Employer 401k",
         tier: ReconciliationAccountTier.Investment,
       },
+      {
+        id: "5",
+        name: "Holdout Credit Union",
+        targetFloat: 500,
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
     ],
-    // This month, an older month (faded, with a tooltip) and none yet.
-    // Investment accounts take none.
+    // Fresh (this month), Recent (last month: a tooltip, not faded), none
+    // yet, and Stale (two months back: faded, with a tooltip). Investment
+    // accounts take none.
     balances: {
       "1": { amount: 4257, month: "2026-12" },
       "2": { amount: 18250.5, month: "2026-11" },
+      "5": { amount: 912.4, month: "2026-10" },
     },
   },
 };
