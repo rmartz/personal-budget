@@ -30,8 +30,10 @@ export function withGoalFunding(
 }
 
 /** The per-goal figures of a replay that the app shows on each goal. */
-export type GoalFundingFigures = Pick<LedgerGoalFunding, "funded" | "owed"> &
-  Partial<Pick<LedgerGoalFunding, "collected">>;
+export type GoalFundingFigures = Pick<
+  LedgerGoalFunding,
+  "collected" | "funded" | "owed"
+>;
 
 /**
  * The goals the app shows, each with its replayed funding and what it owes:
@@ -47,7 +49,7 @@ export function shownWithFunding(
       ...goal,
       fundedAmount: funded[goal.id] ?? 0,
       owedAmount: owed[goal.id] ?? 0,
-      ...(collected?.[goal.id] !== undefined
+      ...(collected[goal.id] !== undefined
         ? { collected: collected[goal.id] }
         : {}),
     }));

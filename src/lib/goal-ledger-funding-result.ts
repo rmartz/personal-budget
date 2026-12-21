@@ -36,11 +36,11 @@ export interface LedgerGoalFunding {
    */
   inflows: GoalInflow[];
   /**
-   * What each budget collected in the last month it collected anything,
-   * keyed by budget id (#759). Collected in one month, it is spendable from
-   * the next.
+   * What each budget collected in each month it collected anything, oldest
+   * first, keyed by budget id (#759). Collected in one month, it is
+   * spendable from the next.
    */
-  collected: Record<string, BudgetCollection>;
+  collected: Record<string, BudgetCollection[]>;
 }
 
 /**
@@ -66,9 +66,11 @@ export function ledgerGoalFundingFrom(
     unassigned: unassignedCents / 100,
     inflows,
     collected: Object.fromEntries(
-      [...collected].map(([id, { cents, month }]) => [
+      [...collected].map(([id, months]) => [
         id,
-        { amount: cents / 100, month },
+        [...months]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([month, cents]) => ({ amount: cents / 100, month })),
       ]),
     ),
   };

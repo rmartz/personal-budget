@@ -16,7 +16,10 @@ export interface BudgetFigures {
    * spending. Below zero once it has spent more than that.
    */
   availableAmount: number;
-  /** What it has collected this month: spendable from the 1st. */
+  /**
+   * What it has collected this month, and in any later month a deposit was
+   * dated ahead into: spendable from the 1st of the next.
+   */
   collectingAmount: number;
   /**
    * What it spent beyond what was available, 0 if none: next month starts
@@ -65,10 +68,14 @@ export function computeBudgetFigures(
   const capCents = dollarsToWholeCents(budget.targetAmount);
   const heldCents =
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
-  const collectingCents =
-    budget.collected?.month === month
-      ? dollarsToWholeCents(budget.collected.amount)
-      : 0;
+  // What it collected this month, or in a later one through a deposit dated
+  // ahead, isn't spendable yet.
+  const collectingCents = (budget.collected ?? [])
+    .filter((collection) => collection.month >= month)
+    .reduce(
+      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
+      0,
+    );
   const availableCents = heldCents - collectingCents;
   return {
     spentAmount,

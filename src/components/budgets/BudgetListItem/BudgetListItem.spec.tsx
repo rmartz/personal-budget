@@ -24,7 +24,7 @@ function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
     closedPeriods: [],
     purchases: [],
     // $500 collected in all, $60 of it in March; the row shows March.
-    collected: { amount: 60, month: "2026-03" },
+    collected: [{ amount: 60, month: "2026-03" }],
     fundedAmount: 500,
     owedAmount: 0,
     ...overrides,

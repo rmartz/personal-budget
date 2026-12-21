@@ -42,7 +42,12 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       [makeDeposit("2026-01-05", 100), makeDeposit("2026-02-05", 100)],
     );
     expect({ collected, funded }).toEqual({
-      collected: { movies: { amount: 40, month: "2026-02" } },
+      collected: {
+        movies: [
+          { amount: 60, month: "2026-01" },
+          { amount: 40, month: "2026-02" },
+        ],
+      },
       funded: { movies: 100, roof: 100 },
     });
   });
@@ -109,7 +114,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       [movies, { ...roof, closedAt: "2026-01-10" }],
       [makeDeposit("2026-01-05", 20), makeEarmark("roof", "2026-01-05", 40)],
     );
-    expect(collected).toEqual({ movies: { amount: 20, month: "2026-01" } });
+    expect(collected).toEqual({ movies: [{ amount: 20, month: "2026-01" }] });
   });
 
   it("keeps collecting while closed until its overspend is repaid", () => {
@@ -143,7 +148,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       ],
       [makeDeposit("2026-01-05", 100)],
     );
-    expect(collected).toEqual({ movies: { amount: 50, month: "2026-01" } });
+    expect(collected).toEqual({ movies: [{ amount: 50, month: "2026-01" }] });
   });
 
   it("collects up to the monthly amount in force that month", () => {
@@ -166,7 +171,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       ],
       [makeDeposit("2026-02-05", 200)],
     );
-    expect(collected).toEqual({ movies: { amount: 60, month: "2026-02" } });
+    expect(collected).toEqual({ movies: [{ amount: 60, month: "2026-02" }] });
   });
 
   it("leaves the goals' hold alone when deleted while it owes", () => {

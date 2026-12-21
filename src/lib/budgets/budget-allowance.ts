@@ -9,11 +9,12 @@ import { goalSettingsOn } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What each budget has collected in the month it last collected, in cents
- * by budget id: the replay keeps one month per budget, since only the
- * current month's collection limits it.
+ * What each budget has collected, in cents by budget id and then by month
+ * (`YYYY-MM`): a month's collection limits it that month, and the app shows
+ * what it collected this month and any later one apart from what it can
+ * spend now.
  */
-export type CollectedCents = Map<string, { cents: number; month: string }>;
+export type CollectedCents = Map<string, Map<string, number>>;
 
 /** What a budget has collected in the month `date` falls in, in cents. */
 function collectedIn(
@@ -21,8 +22,18 @@ function collectedIn(
   goalId: string,
   date: CalendarDay,
 ): number {
-  const entry = collected.get(goalId);
-  return entry?.month === calendarDayMonth(date) ? entry.cents : 0;
+  return collected.get(goalId)?.get(calendarDayMonth(date)) ?? 0;
+}
+
+function setCollected(
+  collected: CollectedCents,
+  goalId: string,
+  date: CalendarDay,
+  cents: number,
+) {
+  const months = collected.get(goalId) ?? new Map<string, number>();
+  months.set(calendarDayMonth(date), cents);
+  collected.set(goalId, months);
 }
 
 /**
@@ -90,10 +101,12 @@ export function trimCollected(
 ) {
   const cents = collectedIn(collected, goalId, date);
   if (cents === 0) return;
-  collected.set(goalId, {
-    cents: Math.max(0, Math.min(cents - removedCents, heldCents)),
-    month: calendarDayMonth(date),
-  });
+  setCollected(
+    collected,
+    goalId,
+    date,
+    Math.max(0, Math.min(cents - removedCents, heldCents)),
+  );
 }
 
 /** Adds what budgets collected on `date` to their month's collection. */
@@ -102,10 +115,11 @@ export function recordCollections(
   date: CalendarDay,
   takes: Record<string, number>,
 ) {
-  const month = calendarDayMonth(date);
   for (const [goalId, cents] of Object.entries(takes))
-    collected.set(goalId, {
-      cents: collectedIn(collected, goalId, date) + cents,
-      month,
-    });
+    setCollected(
+      collected,
+      goalId,
+      date,
+      collectedIn(collected, goalId, date) + cents,
+    );
 }

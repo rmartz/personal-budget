@@ -43,7 +43,10 @@ describe("budgetSpentAmounts", () => {
 describe("computeBudgetFigures", () => {
   // $160 collected in all, $60 of it in March; $70 spent.
   const budget = {
-    collected: { amount: 60, month: "2026-03" },
+    collected: [
+      { amount: 100, month: "2026-02" },
+      { amount: 60, month: "2026-03" },
+    ],
     fundedAmount: 160,
     targetAmount: 200,
   };
@@ -64,6 +67,19 @@ describe("computeBudgetFigures", () => {
     expect(computeBudgetFigures(budget, 70, "2026-04").availableAmount).toBe(
       90,
     );
+  });
+
+  it("keeps a later month's collection, dated ahead, from spending now", () => {
+    // A deposit dated in April already collected $25 of April's amount.
+    const ahead = {
+      ...budget,
+      collected: [...budget.collected, { amount: 25, month: "2026-04" }],
+      fundedAmount: 185,
+    };
+    expect(computeBudgetFigures(ahead, 70, "2026-03")).toMatchObject({
+      availableAmount: 30,
+      collectingAmount: 85,
+    });
   });
 
   it("goes below zero when it spends more than is available", () => {

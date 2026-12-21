@@ -133,10 +133,10 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    */
   owedAmount: number;
   /**
-   * On a budget: what it collected in the last month it collected anything.
-   * Collected in one month, it is spendable from the next.
+   * On a budget: what it collected in each month it collected anything,
+   * oldest first. Collected in one month, it is spendable from the next.
    */
-  collected?: BudgetCollection;
+  collected?: BudgetCollection[];
 }
 
 /** A budget (#759): a record that refills (`isBudget`). */
