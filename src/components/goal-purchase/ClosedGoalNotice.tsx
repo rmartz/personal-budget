@@ -12,7 +12,7 @@ export interface ClosedGoalNoticeProps {
   /** The day the goal closed, as `YYYY-MM-DD`. */
   closedAt: string;
   /**
-   * The amount of the purchase reopening cancels, for a single-purchase goal:
+   * The amount of the purchase reopening cancels, for a goal closed by one:
    * reopening then asks first (`ReopenGoalDialog`).
    */
   cancelledPurchaseAmount?: number;

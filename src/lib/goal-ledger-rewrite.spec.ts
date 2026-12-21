@@ -48,3 +48,31 @@ describe("rewriteLedgerGoals — deleted goals", () => {
     expect(rewrite((goals) => goals, "sofa")).toBeUndefined();
   });
 });
+
+describe("rewriteLedgerGoals — closing purchase", () => {
+  const closedByPurchase = {
+    bike: {
+      name: "Bike",
+      targetAmount: 600,
+      priority: 1,
+      kind: "single",
+      closedAt: "2026-02-01",
+      purchases: { p1: { amount: 600, date: "2026-02-01" } },
+    },
+  };
+  const reopened = rewriteLedgerGoals(
+    closedByPurchase,
+    "ledger-1",
+    (goals) =>
+      goals.map(({ closedAt: _closedAt, closedByPurchase: _by, ...g }) => g),
+    "2026-03-01",
+  );
+
+  it("clears the purchase a goal closed on once it reopens", () => {
+    expect(reopened?.["bike"]).not.toHaveProperty("closedByPurchase");
+  });
+
+  it("drops the legacy kind it was read from", () => {
+    expect(reopened?.["bike"]).not.toHaveProperty("kind");
+  });
+});

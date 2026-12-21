@@ -27,7 +27,6 @@ function makeGoal(
     fundedAmount: 500,
     owedAmount: 0,
     priority: 1,
-    kind: "multi",
     purchases: [],
     closedPeriods: [],
     ...overrides,

@@ -25,21 +25,18 @@ const trip: FundedGoal = {
   id: "trip",
   name: "Trip",
   priority: 1,
-  kind: "single",
 };
 const roof: FundedGoal = {
   ...shared,
   id: "roof",
   name: "Roof",
   priority: 3,
-  kind: "single",
 };
 const food: FundedBudget = {
   ...shared,
   id: "food",
   name: "Eating Out",
   priority: 2,
-  kind: "multi",
   refills: true,
   monthlyAmount: 60,
   fundedAmount: 300,

@@ -1,5 +1,4 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals/firebase";
 
 /** Money spent on a goal: one piece of paying for it. */
 export interface SavingsGoalPurchase {
@@ -60,14 +59,17 @@ export interface BudgetLedgerSavingsGoal {
   closedPeriods: SavingsGoalClosedPeriod[];
   /** Purchases made towards the goal, oldest first. */
   purchases: SavingsGoalPurchase[];
-  kind: SavingsGoalKind;
+  /**
+   * The purchase that closed the goal, recorded with "Record and close
+   * goal": reopening the goal cancels it. Absent on an open goal and on one
+   * closed by hand.
+   */
+  closedByPurchase?: string;
   /**
    * Present on a budget (#759): a record that collects up to
    * `monthlyAmount` from each month's deposits, ahead of the goals. Its cap
    * is its target plus everything spent from it, so what it holds never
-   * passes the target (`goalCapCents`). A budget is stored with `kind`
-   * "multi", so a client from before budgets reads it as a multi-purchase
-   * goal.
+   * passes the target (`goalCapCents`).
    */
   refills?: true;
   /**

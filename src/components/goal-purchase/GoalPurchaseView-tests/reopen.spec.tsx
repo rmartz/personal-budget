@@ -22,8 +22,8 @@ const CLOSED: FundedSavingsGoal = {
   fundedAmount: 150,
   owedAmount: 0,
   priority: 1,
-  kind: "single",
   closedAt: "2026-02-20",
+  closedByPurchase: "p1",
   closedPeriods: [],
   purchases: [
     { id: "p1", amount: 140, date: "2026-02-20", transactionId: "tx-1" },
@@ -55,7 +55,6 @@ function makeProps(
     onDeletePurchase: vi.fn(),
     onEditGoal: vi.fn(),
     onEditPurchase: vi.fn(),
-    onKindChange: vi.fn(),
     onReopen: vi.fn().mockResolvedValue(CANCELLED),
     onSubmit: vi.fn(),
     ...overrides,
@@ -84,7 +83,7 @@ async function reopen() {
   return screen.findByDisplayValue("Front row");
 }
 
-describe("GoalPurchaseView — reopening a single-purchase goal", () => {
+describe("GoalPurchaseView — reopening a goal closed by its purchase", () => {
   it("names the purchase it will remove", () => {
     render(<GoalPurchaseView {...makeProps()} />);
     fireEvent.click(

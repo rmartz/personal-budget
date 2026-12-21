@@ -26,6 +26,12 @@ export interface GoalReopen {
   goalId: string;
   /** The calendar day of reopening, as `YYYY-MM-DD`. */
   reopenedAt: CalendarDay;
+  /**
+   * Keep the purchase the goal closed on: reopen it as if closed by hand.
+   * For deleting another of its purchases, which reopens the goal but leaves
+   * the closing purchase to stand.
+   */
+  keepClosingPurchase?: boolean;
 }
 
 export type GoalReopenResult =
@@ -33,19 +39,14 @@ export type GoalReopenResult =
   | { ok: false };
 
 /**
- * The purchase reopening `goal` cancels: a single-purchase goal's purchase,
- * the latest if it somehow has more. `undefined` for a multi-purchase goal,
- * or one with no purchases.
+ * The purchase reopening `goal` cancels: the one it closed on, recorded with
+ * "Record and close goal" (`closedByPurchase`). `undefined` for a goal closed
+ * by hand, or open. Its earlier purchases stay.
  */
 export function purchaseCancelledOnReopen(
-  goal: Pick<BudgetLedgerSavingsGoal, "kind" | "purchases">,
+  goal: Pick<BudgetLedgerSavingsGoal, "closedByPurchase" | "purchases">,
 ): SavingsGoalPurchase | undefined {
-  if (goal.kind !== "single") return undefined;
-  return goal.purchases.reduce<SavingsGoalPurchase | undefined>(
-    (latest, purchase) =>
-      latest === undefined || purchase.date >= latest.date ? purchase : latest,
-    undefined,
-  );
+  return goal.purchases.find((p) => p.id === goal.closedByPurchase);
 }
 
 /** The expense stored as `transactionId`, if the app can read it. */
@@ -89,9 +90,9 @@ function undoClosing(
 
 /**
  * Reopens a closed goal (`reopenGoalAmong`), all in one rewrite of the
- * user's data. A single-purchase goal's purchase is cancelled with it: the
- * purchase and its ledger expense are removed, so an open single-purchase
- * goal never has a purchase. Its closing came from that purchase
+ * user's data. A goal closed by a purchase (`closedByPurchase`) has that
+ * purchase cancelled with it: the purchase and its ledger expense are
+ * removed, and any earlier purchases stay. Its closing came from that purchase
  * (`purchaseClosingDay`), so it goes too: no closed period is recorded, and
  * the goal goes back to the priority it closed with (`undoClosing`). The
  * ledger then replays as if the purchase had never been made, as when any
@@ -120,12 +121,16 @@ export function reopenGoalCancellingPurchase(
       if (goal === undefined) return undefined;
       const reopened = reopenGoalAmong(current, goalId, reopenedAt);
       if (reopened === undefined) return undefined;
-      cancelledPurchase = purchaseCancelledOnReopen(goal);
+      cancelledPurchase =
+        reopen.keepClosingPurchase === true
+          ? undefined
+          : purchaseCancelledOnReopen(goal);
       const cancelled = cancelledPurchase;
       if (cancelled === undefined) return reopened;
       return undoClosing(current, {
         ...goal,
         closedAt: undefined,
+        closedByPurchase: undefined,
         purchases: goal.purchases.filter((p) => p.id !== cancelled.id),
       });
     },

@@ -67,7 +67,6 @@ describe("listSavingsGoals", () => {
         name: "New laptop",
         targetAmount: 2000,
         priority: 1,
-        kind: "single",
         purchases: [],
         closedPeriods: [],
       },
@@ -128,7 +127,6 @@ describe("getSavingsGoal", () => {
       name: "Emergency buffer",
       targetAmount: 5000,
       priority: 3,
-      kind: "single",
       purchases: [],
       closedPeriods: [],
     });

@@ -17,7 +17,6 @@ function makeGoal(
     fundedAmount,
     owedAmount: 0,
     priority,
-    kind: "single",
     purchases: [],
     closedPeriods: [],
   };
@@ -67,7 +66,6 @@ export const WithBudgets: Story = {
       items: [
         {
           ...makeGoal("food", "Eating Out", 3, 500),
-          kind: "multi",
           refills: true,
           monthlyAmount: 60,
         },

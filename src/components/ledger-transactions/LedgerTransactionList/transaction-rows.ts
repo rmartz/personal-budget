@@ -2,7 +2,6 @@ import type { DeleteTransactionDialogProps } from "@/components/ledger-transacti
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 
 /**
@@ -45,6 +44,12 @@ export function transactionRowsOf(
   });
 }
 
+/** A closed goal, as deleting one of its purchases needs it. */
+export interface ClosedGoal {
+  /** The expense of the purchase it closed on, if it closed on one. */
+  closingTransactionId?: string;
+}
+
 /**
  * What the delete dialog says about a row's goal. Only a goal's purchase
  * asks what becomes of its goal. Budget spending is a plain expense (#759).
@@ -54,22 +59,25 @@ export function transactionRowsOf(
  */
 export function deleteDialogPropsOf(
   row: LedgerTransactionRowData | undefined,
-  closedGoalKinds: Partial<Record<string, SavingsGoalKind>> | undefined,
+  closedGoals: Partial<Record<string, ClosedGoal>> | undefined,
 ): Pick<
   DeleteTransactionDialogProps,
-  "closedGoalKind" | "earmarkGoalName" | "goalName" | "isGoalDeleted"
+  "closedGoalPurchase" | "earmarkGoalName" | "goalName" | "isGoalDeleted"
 > {
   const link = row?.goalLink;
   if (link === undefined || link.isBudget === true) return {};
-  const closedGoalKind = closedGoalKinds?.[link.goalId];
+  const closedGoal = closedGoals?.[link.goalId];
   if (link.isEarmark === true) {
-    return closedGoalKind === undefined
-      ? { earmarkGoalName: link.goalName }
-      : {};
+    return closedGoal === undefined ? { earmarkGoalName: link.goalName } : {};
   }
   return {
     goalName: link.goalName,
-    closedGoalKind,
+    ...(closedGoal === undefined
+      ? {}
+      : {
+          closedGoalPurchase:
+            closedGoal.closingTransactionId === row?.id ? "closing" : "other",
+        }),
     isGoalDeleted: link.isGoalDeleted,
   };
 }

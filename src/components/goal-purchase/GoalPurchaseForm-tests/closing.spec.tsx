@@ -1,4 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_PURCHASE_FORM_COPY as COPY } from "@/components/goal-purchase/copy";
@@ -12,6 +18,12 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
       ledgerCashBalance={10000}
       ledgerName="Travel"
       defaultAmount={640}
+      initial={{
+        amount: 640,
+        date: "2026-12-01",
+        description: "Flights",
+        notes: "",
+      }}
       onSubmit={onSubmit}
     />,
   );
@@ -19,43 +31,39 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
 }
 
 describe("GoalPurchaseForm — closing the goal", () => {
-  it("offers to record and close a single-purchase goal", () => {
-    render(
-      <GoalPurchaseForm
-        closesGoal
-        ledgerCashBalance={10000}
-        ledgerName="Travel"
-        defaultAmount={640}
-        onSubmit={vi.fn()}
-      />,
-    );
-    expect(
+  it("records a purchase that leaves the goal open", async () => {
+    const onSubmit = renderForm();
+    fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 640 }),
+        false,
+      );
+    });
+  });
+
+  it("records a purchase that closes the goal", async () => {
+    const onSubmit = renderForm();
+    fireEvent.click(
       screen.getByRole("button", { name: COPY.submitClosingButton }),
-    ).toBeDefined();
-  });
-
-  it("explains that recording closes a single-purchase goal", () => {
-    render(
-      <GoalPurchaseForm
-        closesGoal
-        ledgerCashBalance={10000}
-        ledgerName="Travel"
-        defaultAmount={640}
-        onSubmit={vi.fn()}
-      />,
     );
-    expect(screen.getByText(COPY.closesGoalHint)).toBeDefined();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 640 }),
+        true,
+      );
+    });
   });
 
-  it("only records a purchase for a multi-purchase goal", () => {
-    renderForm();
-    expect(
-      screen.getByRole("button", { name: COPY.submitButton }),
-    ).toBeDefined();
-  });
-
-  it("does not say a multi-purchase goal will close", () => {
-    renderForm();
-    expect(screen.queryByText(COPY.closesGoalHint)).toBeNull();
+  it("only records when the form is submitted with Enter", async () => {
+    const onSubmit = renderForm();
+    const form = screen
+      .getByRole("button", { name: COPY.submitButton })
+      .closest("form");
+    if (form === null) throw new Error("no form");
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(expect.anything(), false);
+    });
   });
 });

@@ -3,15 +3,8 @@ import {
   type LedgerRecordEdit,
 } from "@/lib/budgets/budget-edit";
 import { todayCalendarDay } from "@/lib/calendar-day";
-import type {
-  BudgetLedgerSavingsGoal,
-  SavingsGoalKind,
-} from "@/lib/firebase/schema/savings-goals";
-import {
-  canSwitchGoalKind,
-  closeGoalAmong,
-  reopenGoalAmong,
-} from "@/lib/goal-closing";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { closeGoalAmong, reopenGoalAmong } from "@/lib/goal-closing";
 import { deleteLedgerRecordIn } from "@/lib/goal-delete";
 import {
   type CancelledPurchase,
@@ -41,7 +34,7 @@ export async function closeGoal(
 
 /**
  * Reopens a closed goal: it fills again from today (see `reopenGoalAmong`).
- * A single-purchase goal's purchase is undone with it instead: the purchase,
+ * A goal closed by a purchase has that purchase undone with it instead: it,
  * its expense and the closing it caused are removed, all in one transaction
  * over the user's data (`reopenGoalCancellingPurchase`). Refused for a goal
  * that has reopened or gone meanwhile, and for one stored with a purchase to
@@ -82,27 +75,6 @@ export async function reopenGoal(
     throw new Error(`Savings goal ${goal.id} can't be reopened`);
   }
   return outcome.cancelled;
-}
-
-/**
- * Makes a goal single- or multi-purchase. Refused for a goal that has
- * purchases becoming single-purchase (see `canSwitchGoalKind`).
- */
-export async function setGoalKind(
-  uid: string,
-  goal: BudgetLedgerSavingsGoal,
-  kind: SavingsGoalKind,
-): Promise<void> {
-  const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) => {
-    const current = goals.find((g) => g.id === goal.id);
-    if (current === undefined || !canSwitchGoalKind(current, kind)) {
-      return undefined;
-    }
-    return goals.map((g) => (g.id === goal.id ? { ...g, kind } : g));
-  });
-  if (!saved) {
-    throw new Error(`Savings goal ${goal.id} cannot become ${kind}`);
-  }
 }
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
@@ -23,8 +23,6 @@ export interface PurchaseFormData {
 }
 
 export interface GoalPurchaseFormProps {
-  /** Whether recording the purchase closes the goal: a single-purchase goal. */
-  closesGoal?: boolean;
   /**
    * What is left of the goal's target to spend: the pre-filled amount. The
    * field follows it until the user types an amount of their own.
@@ -36,12 +34,17 @@ export interface GoalPurchaseFormProps {
    * `defaultAmount`.
    */
   initial?: PurchaseFormData;
-  /** The goal's purchase kind, shown first under the card's heading. */
-  kindField?: ReactNode;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
   ledgerName: string;
-  onSubmit: (data: PurchaseFormData) => Promise<void> | void;
+  /**
+   * Records the purchase. `closesGoal` is set by "Record and close goal",
+   * which closes the goal on it; "Record" leaves the goal open.
+   */
+  onSubmit: (
+    data: PurchaseFormData,
+    closesGoal: boolean,
+  ) => Promise<void> | void;
   /**
    * Leave the amount empty instead of pre-filling what is left. Used after a
    * purchase is recorded, so a second click cannot record it again.
@@ -50,10 +53,8 @@ export interface GoalPurchaseFormProps {
 }
 
 export function GoalPurchaseForm({
-  closesGoal = false,
   defaultAmount,
   initial,
-  kindField,
   ledgerCashBalance,
   ledgerName,
   onSubmit,
@@ -84,7 +85,7 @@ export function GoalPurchaseForm({
   // An overspent ledger has no cash to spend, not a negative amount of it.
   const availableCash = Math.max(0, ledgerCashBalance);
 
-  async function handleSubmit() {
+  async function handleSubmit(closesGoal = false) {
     if (isSubmitting) return;
     setSubmitError(undefined);
     let valid = true;
@@ -108,12 +109,15 @@ export function GoalPurchaseForm({
 
     setIsSubmitting(true);
     try {
-      await onSubmit({
-        amount,
-        date: dateStr,
-        description,
-        notes,
-      });
+      await onSubmit(
+        {
+          amount,
+          date: dateStr,
+          description,
+          notes,
+        },
+        closesGoal,
+      );
     } catch {
       setSubmitError(GOAL_PURCHASE_FORM_COPY.submitError);
     } finally {
@@ -127,13 +131,12 @@ export function GoalPurchaseForm({
         <CardTitle>{GOAL_PURCHASE_FORM_COPY.title}</CardTitle>
       </CardHeader>
       <CardContent>
-        {kindField !== undefined && <div className="mb-5">{kindField}</div>}
         <form
           noValidate
           className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
-            void handleSubmit();
+            void handleSubmit(false);
           }}
         >
           <PurchaseAmountField
@@ -159,13 +162,6 @@ export function GoalPurchaseForm({
             onNotesChange={setNotes}
           />
 
-          {/* The kind field's own hint says this when it is shown. */}
-          {closesGoal && kindField === undefined && (
-            <p className="text-xs text-muted-foreground">
-              {GOAL_PURCHASE_FORM_COPY.closesGoalHint}
-            </p>
-          )}
-
           <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
             <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
             <span className="font-mono font-medium text-foreground">
@@ -190,11 +186,23 @@ export function GoalPurchaseForm({
             >
               {GOAL_PURCHASE_FORM_COPY.cancelButton}
             </Link>
-            <Button type="submit" disabled={isSubmitting}>
-              {closesGoal
-                ? GOAL_PURCHASE_FORM_COPY.submitClosingButton
-                : GOAL_PURCHASE_FORM_COPY.submitButton}
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              {/* Like GitHub's "Close with comment": always offered, also
+                  for the last of several purchases. Enter records only. */}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => {
+                  void handleSubmit(true);
+                }}
+              >
+                {GOAL_PURCHASE_FORM_COPY.submitClosingButton}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {GOAL_PURCHASE_FORM_COPY.submitButton}
+              </Button>
+            </div>
           </div>
         </form>
       </CardContent>

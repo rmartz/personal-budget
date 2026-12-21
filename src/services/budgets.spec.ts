@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("createBudget", () => {
-  it("stores a multi-purchase record that refills", async () => {
+  it("stores a record that refills", async () => {
     await createBudget("uid", "ledger", {
       monthlyAmount: 60,
       name: "Eating Out",
@@ -21,7 +21,6 @@ describe("createBudget", () => {
     expect(createSavingsGoal).toHaveBeenCalledWith("uid", "ledger", {
       name: "Eating Out",
       targetAmount: 300,
-      kind: "multi",
       monthlyAmount: 60,
       openingAmount: 60,
       purchases: [],

@@ -22,9 +22,8 @@ export interface TransactionDelete {
   /** The calendar day of the delete, as `YYYY-MM-DD`. */
   deletedOn: CalendarDay;
   /**
-   * For the purchase of a closed goal. Unset, a single-purchase goal, which
-   * closed on that purchase, is reopened, and a multi-purchase one stays
-   * closed.
+   * For the purchase of a closed goal. Unset, a goal closed on that purchase
+   * is reopened, and one closed otherwise stays closed.
    */
   closedGoal?: ClosedGoalPurchaseDelete;
 }
@@ -53,6 +52,16 @@ function closedGoalWith(
   return undefined;
 }
 
+/** Whether `goal` closed on the purchase that transaction `transactionId` records. */
+export function closedByTransaction(
+  goal: Pick<BudgetLedgerSavingsGoal, "closedByPurchase" | "purchases">,
+  transactionId: string,
+): boolean {
+  return goal.purchases.some(
+    (p) => p.id === goal.closedByPurchase && p.transactionId === transactionId,
+  );
+}
+
 /**
  * `data` with the closed goal `goal` done with as `choice` says, before its
  * purchase is removed: reopened as reopening it would
@@ -63,15 +72,19 @@ function withClosedGoal(
   data: StoredUserData,
   ledgerId: string,
   goal: BudgetLedgerSavingsGoal,
+  transactionId: string,
   choice: ClosedGoalPurchaseDelete,
   deletedOn: CalendarDay,
 ): StoredUserData {
   if (choice === "keep-closed") return data;
   if (choice === "reopen") {
+    // The purchase it closed on goes with the reopening only when that is
+    // the purchase being deleted; another stays.
     const reopened = reopenGoalCancellingPurchase(data, {
       ledgerId,
       goalId: goal.id,
       reopenedAt: deletedOn,
+      keepClosingPurchase: !closedByTransaction(goal, transactionId),
     });
     return reopened.ok ? reopened.data : data;
   }
@@ -119,9 +132,10 @@ function withoutPurchasesOf(
 /**
  * Deletes a ledger transaction with any goal purchase it records. When it is
  * the purchase of a closed goal, that goal is first reopened, deleted or kept
- * closed, as `closedGoal` says. A single-purchase goal reopened this way is
- * reopened as reopening it would (`reopenGoalCancellingPurchase`): its
- * closing goes with the purchase, so deleting the expense and reopening the
+ * closed, as `closedGoal` says; unsaid, a goal this purchase closed is
+ * reopened and any other kept closed. A goal reopened this way is reopened as
+ * reopening it would (`reopenGoalCancellingPurchase`): when this purchase
+ * closed it, its closing goes with the purchase, so deleting the expense and reopening the
  * goal leave the same history. Goals the app can't read are left as stored.
  */
 export function deleteTransactionCancellingPurchase(
@@ -141,7 +155,11 @@ export function deleteTransactionCancellingPurchase(
           data,
           ledgerId,
           goal,
-          del.closedGoal ?? (goal.kind === "single" ? "reopen" : "keep-closed"),
+          transactionId,
+          del.closedGoal ??
+            (closedByTransaction(goal, transactionId)
+              ? "reopen"
+              : "keep-closed"),
           deletedOn,
         );
 

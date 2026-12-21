@@ -16,7 +16,6 @@ const goal: FundedGoal = {
   fundedAmount: 300,
   owedAmount: 0,
   priority: 1,
-  kind: "single",
   purchases: [],
   closedPeriods: [],
 };

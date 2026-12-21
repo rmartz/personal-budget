@@ -3,11 +3,11 @@ import { z } from "zod";
 import { calendarDaySchema } from "@/lib/calendar-day";
 
 /**
- * How a goal is paid for: a single-purchase goal closes when its purchase is
- * recorded; a multi-purchase goal stays open until the user closes it.
+ * How a goal was paid for before #768: a single-purchase goal closed when its
+ * purchase was recorded. No longer written; read only to find the purchase
+ * an older goal closed on (see the converter).
  */
-export const SAVINGS_GOAL_KINDS = ["multi", "single"] as const;
-export type SavingsGoalKind = (typeof SAVINGS_GOAL_KINDS)[number];
+const LEGACY_SAVINGS_GOAL_KINDS = ["multi", "single"] as const;
 
 const FirebaseSavingsGoalPurchaseSchema = z.object({
   amount: z.number(),
@@ -40,9 +40,12 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   // Absent on goals saved before it existed (#1039).
   createdAtTime: z.iso.datetime().optional(),
   purchases: z.record(z.string(), FirebaseSavingsGoalPurchaseSchema).optional(),
-  // Absent on goals saved before kinds existed; see the converter.
-  kind: z.enum(SAVINGS_GOAL_KINDS).optional(),
-  // Present only on a budget, which is stored as a multi-purchase goal.
+  // The purchase recorded with "Record and close goal", which closed the
+  // goal; absent on a goal closed by hand, or open.
+  closedByPurchase: z.string().optional(),
+  // Legacy (#768): written by older versions, read only by the converter.
+  kind: z.enum(LEGACY_SAVINGS_GOAL_KINDS).optional(),
+  // Present only on a budget.
   refills: z.literal(true).optional(),
   // A budget's monthly allowance; absent means no monthly limit.
   monthlyAmount: z.number().positive().optional(),

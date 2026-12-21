@@ -9,7 +9,6 @@ export const GOAL_PURCHASE_VIEW_COPY = {
   headerPrefix: "Purchases",
   headerSummary: (ledgerName: string, targetAmount: string) =>
     `${ledgerName} · ${targetAmount} target`,
-  kindError: "Couldn't change how this goal is paid for. Please try again.",
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
@@ -75,8 +74,6 @@ export const GOAL_PURCHASE_FORM_COPY = {
   amountLabel: "Amount",
   amountPrefix: "$",
   cancelButton: "Cancel",
-  closesGoalHint:
-    "This purchase fulfills the goal, so recording it closes the goal.",
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",
   expenseNote: (ledgerName: string) =>
@@ -84,7 +81,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
   notesLabel: "Notes",
   notesPlaceholder:
     "Details worth keeping, like a flight's booking reference or where the receipt is",
-  submitButton: "Record purchase",
+  submitButton: "Record",
   submitClosingButton: "Record and close goal",
   submitError: "Something went wrong. Please try again.",
   summaryLabel: "Summary",

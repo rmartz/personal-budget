@@ -4,18 +4,13 @@ import { useState } from "react";
 
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 
 export interface NewSavingsGoalDialogProps {
   /** The ledger's cash cap: a target typed above it shows a warning. */
   cashCap?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (
-    name: string,
-    targetAmount: number,
-    kind: SavingsGoalKind,
-  ) => Promise<unknown>;
+  onSubmit: (name: string, targetAmount: number) => Promise<unknown>;
 }
 
 export function NewSavingsGoalDialog({
@@ -26,7 +21,6 @@ export function NewSavingsGoalDialog({
 }: NewSavingsGoalDialogProps) {
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
-  const [kind, setKind] = useState<SavingsGoalKind>("single");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [targetAmountError, setTargetAmountError] = useState<
     string | undefined
@@ -39,7 +33,6 @@ export function NewSavingsGoalDialog({
     if (!nextOpen) {
       setName("");
       setTargetAmount("");
-      setKind("single");
       setNameError(undefined);
       setTargetAmountError(undefined);
       setSubmitError(undefined);
@@ -71,7 +64,7 @@ export function NewSavingsGoalDialog({
 
     setIsSubmitting(true);
     try {
-      await onSubmit(name.trim(), parsed, kind);
+      await onSubmit(name.trim(), parsed);
       handleOpenChange(false);
     } catch {
       setSubmitError(NEW_SAVINGS_GOAL_DIALOG_COPY.submitError);
@@ -89,8 +82,6 @@ export function NewSavingsGoalDialog({
       onNameChange={setName}
       targetAmount={targetAmount}
       onTargetAmountChange={setTargetAmount}
-      kind={kind}
-      onKindChange={setKind}
       nameError={nameError}
       targetAmountError={targetAmountError}
       submitError={submitError}

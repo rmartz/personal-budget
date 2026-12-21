@@ -18,7 +18,6 @@ function renderView(
     targetAmount: "",
     onTargetAmountChange: vi.fn(),
     kind: "single" as const,
-    onKindChange: vi.fn(),
     nameError: undefined,
     targetAmountError: undefined,
     submitError: undefined,

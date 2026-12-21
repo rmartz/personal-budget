@@ -202,10 +202,10 @@ describe("reopenGoalCancellingPurchase — other goals", () => {
 });
 
 describe("purchaseCancelledOnReopen", () => {
-  it("is the single-purchase goal's latest purchase", () => {
+  it("is the purchase the goal closed on", () => {
     expect(
       purchaseCancelledOnReopen({
-        kind: "single",
+        closedByPurchase: "b",
         purchases: [
           { id: "a", amount: 10, date: "2026-02-01" },
           { id: "b", amount: 20, date: "2026-02-03" },
@@ -215,10 +215,9 @@ describe("purchaseCancelledOnReopen", () => {
     ).toBe("b");
   });
 
-  it("is nothing for a multi-purchase goal", () => {
+  it("is nothing for a goal closed by hand", () => {
     expect(
       purchaseCancelledOnReopen({
-        kind: "multi",
         purchases: [{ id: "a", amount: 10, date: "2026-02-01" }],
       }),
     ).toBeUndefined();

@@ -21,7 +21,7 @@ import type {
   FirebaseBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
-import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
+import { closeGoal, reopenGoal } from "@/services/goal-lifecycle";
 
 type StoredGoals = Record<string, FirebaseBudgetLedgerSavingsGoal>;
 type GoalsUpdater = (
@@ -34,7 +34,6 @@ const goal: BudgetLedgerSavingsGoal = {
   name: "Vacation",
   targetAmount: 3000,
   priority: 1,
-  kind: "multi",
   purchases: [{ id: "p", amount: 400, date: "2026-03-09" }],
   closedPeriods: [],
 };
@@ -134,8 +133,8 @@ describe("reopenGoal", () => {
 
   const singleGoal: BudgetLedgerSavingsGoal = {
     ...goal,
-    kind: "single",
     closedAt: "2026-03-09",
+    closedByPurchase: "p",
     purchases: [
       { id: "p", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
     ],
@@ -241,27 +240,5 @@ describe("reopenGoal", () => {
       capturedUpdater()(stored({ closedAt: "2026-03-09" }))?.["goal-1"]
         ?.closedAt,
     ).toBeUndefined();
-  });
-});
-
-describe("setGoalKind", () => {
-  it("stores the new kind", async () => {
-    resolves(true);
-    await setGoalKind("uid-1", { ...goal, purchases: [] }, "single");
-    const goals = capturedUpdater()(stored({ purchases: undefined }));
-    expect(goals?.["goal-1"]?.kind).toBe("single");
-  });
-
-  it("fails when the goal can no longer take the kind", async () => {
-    resolves(false);
-    await expect(setGoalKind("uid-1", goal, "single")).rejects.toThrow(
-      "Savings goal goal-1 cannot become single",
-    );
-  });
-
-  it("leaves the goals untouched when a goal with purchases would become single-purchase", async () => {
-    resolves(false);
-    await expect(setGoalKind("uid-1", goal, "single")).rejects.toThrow();
-    expect(capturedUpdater()(stored())).toBeUndefined();
   });
 });

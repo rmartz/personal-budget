@@ -20,7 +20,6 @@ function makeSavingsGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
     fundedAmount: 100,
     owedAmount: 0,
     priority: 1,
-    kind: "single",
     purchases: [],
     closedPeriods: [],
     ...overrides,

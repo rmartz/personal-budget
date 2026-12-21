@@ -147,6 +147,7 @@ describe("GoalPurchaseForm — actions", () => {
       });
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ amount: 1250.5 }),
+        false,
       );
     });
 
@@ -223,6 +224,7 @@ describe("GoalPurchaseForm — actions", () => {
       });
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ description: "Monitor refurb" }),
+        false,
       );
     });
 

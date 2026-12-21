@@ -33,7 +33,6 @@ describe("GoalPurchaseView — panels", () => {
           onDeletePurchase={vi.fn()}
           onEditGoal={vi.fn()}
           onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
@@ -58,7 +57,6 @@ describe("GoalPurchaseView — panels", () => {
           onDeletePurchase={vi.fn()}
           onEditGoal={vi.fn()}
           onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
@@ -83,7 +81,6 @@ describe("GoalPurchaseView — panels", () => {
           onDeletePurchase={vi.fn()}
           onEditGoal={vi.fn()}
           onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
@@ -106,7 +103,6 @@ describe("GoalPurchaseView — panels", () => {
           onDeletePurchase={vi.fn()}
           onEditGoal={vi.fn()}
           onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
@@ -117,7 +113,6 @@ describe("GoalPurchaseView — panels", () => {
 });
 
 const partlySpentGoal = makeGoal({
-  kind: "multi",
   targetAmount: 3000,
   fundedAmount: 2500,
   owedAmount: 0,
@@ -141,7 +136,6 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       onDeletePurchase={vi.fn()}
       onEditGoal={vi.fn()}
       onEditPurchase={vi.fn()}
-      onKindChange={vi.fn()}
       onReopen={vi.fn()}
       onSubmit={vi.fn()}
     />,
@@ -206,7 +200,6 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         onDeletePurchase={vi.fn()}
         onEditGoal={vi.fn()}
         onEditPurchase={vi.fn()}
-        onKindChange={vi.fn()}
         onReopen={vi.fn()}
         onSubmit={vi.fn().mockResolvedValue(undefined)}
       />,
@@ -241,7 +234,6 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         onDeletePurchase={vi.fn()}
         onEditGoal={vi.fn()}
         onEditPurchase={vi.fn()}
-        onKindChange={vi.fn()}
         onReopen={vi.fn()}
         onSubmit={vi.fn().mockRejectedValue(new Error("offline"))}
       />,

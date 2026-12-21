@@ -15,7 +15,6 @@ export function makeGoal(
     name: "Goal",
     targetAmount: 10_000,
     priority: 1,
-    kind: "multi",
     purchases: [],
     closedPeriods: [],
     ...overrides,

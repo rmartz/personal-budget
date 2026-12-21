@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
 import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
+import type { ClosedGoal } from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -24,14 +25,14 @@ const bonus: BudgetLedgerTransaction = {
 
 function renderList(
   goalNames: Partial<Record<string, string>>,
-  closedGoalKinds: Partial<Record<string, "multi" | "single">> = {},
+  closedGoals: Partial<Record<string, ClosedGoal>> = {},
 ) {
   render(
     <LedgerTransactionListView
       ledgerName="Travel"
       transactions={[bonus]}
       goalNames={goalNames}
-      closedGoalKinds={closedGoalKinds}
+      closedGoals={closedGoals}
       isLoading={false}
       onAddExpense={vi.fn()}
       onDeleteTransaction={vi.fn()}
@@ -67,7 +68,7 @@ describe("LedgerTransactionListView — earmarked deposits", () => {
   });
 
   it("never asks to reopen or delete a closed goal when deleting it", () => {
-    renderList({ italy: "Italy" }, { italy: "single" });
+    renderList({ italy: "Italy" }, { italy: {} });
     clickDelete();
     expect(
       screen.queryByRole("button", { name: COPY.deleteReopenGoalButton }),
@@ -81,7 +82,7 @@ describe("LedgerTransactionListView — earmarked deposits", () => {
   });
 
   it("warns as for any transaction when its goal has closed", () => {
-    renderList({ italy: "Italy" }, { italy: "single" });
+    renderList({ italy: "Italy" }, { italy: {} });
     clickDelete();
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });

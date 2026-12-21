@@ -59,7 +59,6 @@ export function budgetOpeningFreeMoney(
     priority: Number.MAX_SAFE_INTEGER,
     closedPeriods: [],
     purchases: [],
-    kind: "multi",
     refills: true,
     monthlyAmount: PROBE_AMOUNT,
     openingAmount: PROBE_AMOUNT,

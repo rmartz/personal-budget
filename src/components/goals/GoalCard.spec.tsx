@@ -22,7 +22,6 @@ function makeGoal(
     fundedAmount: 1000,
     owedAmount: 0,
     priority: 2,
-    kind: "single",
     purchases: [],
     closedPeriods: [],
     ...overrides,
@@ -151,7 +150,6 @@ describe("GoalCard — content", () => {
     const overspent = makeGoal({
       fundedAmount: 7228.96,
       owedAmount: 0,
-      kind: "multi",
       purchases: [
         { id: "p1", amount: 5025.31, date: "2026-11-24" },
         { id: "p2", amount: 2203.65, date: "2026-12-16" },
@@ -296,7 +294,6 @@ describe("GoalCard — owed", () => {
     render(
       <GoalCard
         goal={makeGoal({
-          kind: "multi",
           owedAmount: 4000,
           purchases: [purchase],
         })}

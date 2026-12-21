@@ -18,7 +18,7 @@ import {
   editSavingsGoal,
   type EditSavingsGoalInput,
 } from "@/services/goal-edit";
-import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
+import { closeGoal, reopenGoal } from "@/services/goal-lifecycle";
 import { purchaseGoal, type PurchaseGoalInput } from "@/services/goal-purchase";
 
 interface GoalPurchasePageProps {
@@ -117,14 +117,17 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   // A purchase adds an expense, and moving a goal transfers its funding, so
   // both change ledger balances in the Ledgers list. The list refreshes even
   // after a failure: a purchase whose rollback failed keeps its expense.
-  const handlePurchase = async (data: PurchaseGoalInput): Promise<void> => {
+  const handlePurchase = async (
+    data: PurchaseGoalInput,
+    closesGoal: boolean,
+  ): Promise<void> => {
     try {
-      await purchaseGoal(uid, goal, data);
+      await purchaseGoal(uid, goal, { ...data, closesGoal });
     } finally {
       void invalidateLedgers(queryClient, uid);
     }
   };
-  // Reopening a single-purchase goal removes its purchase expense.
+  // Reopening a goal closed by a purchase removes that purchase's expense.
   const handleReopen = async () => {
     const cancelled = await reopenGoal(uid, goal);
     if (cancelled !== undefined) {
@@ -174,7 +177,6 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
-        onKindChange={(kind) => setGoalKind(uid, goal, kind)}
         onReopen={handleReopen}
         onSubmit={handlePurchase}
       />

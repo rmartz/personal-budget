@@ -23,7 +23,7 @@ export interface ReopenGoalDialogProps {
 }
 
 /**
- * Reopens a single-purchase goal, after saying that its purchase will be
+ * Reopens a goal closed by a purchase, after saying that this purchase will be
  * removed from the ledger and refilled in the purchase form.
  */
 export function ReopenGoalDialog({

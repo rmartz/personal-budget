@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals/GoalKindField/GoalKindField.copy";
 import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 
@@ -140,39 +139,7 @@ describe("NewSavingsGoalDialog", () => {
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {
-        expect(onSubmit).toHaveBeenCalledWith(
-          "Emergency Fund",
-          5000.5,
-          "single",
-        );
-      });
-    });
-
-    it("passes the chosen kind to onSubmit", async () => {
-      const onSubmit = vi.fn().mockResolvedValue(undefined);
-      render(
-        <NewSavingsGoalDialog
-          open={true}
-          onOpenChange={vi.fn()}
-          onSubmit={onSubmit}
-        />,
-      );
-
-      fireEvent.change(
-        screen.getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel),
-        { target: { value: "Vacation" } },
-      );
-      fireEvent.change(
-        screen.getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel),
-        { target: { value: "3000" } },
-      );
-      fireEvent.click(
-        screen.getByRole("button", { name: GOAL_KIND_FIELD_COPY.multiOption }),
-      );
-      fireEvent.submit(document.querySelector("form")!);
-
-      await waitFor(() => {
-        expect(onSubmit).toHaveBeenCalledWith("Vacation", 3000, "multi");
+        expect(onSubmit).toHaveBeenCalledWith("Emergency Fund", 5000.5);
       });
     });
 
