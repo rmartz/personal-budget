@@ -84,10 +84,41 @@ describe("CreditCardSection", () => {
     await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
     enterNameAndSave("Store card");
     await waitFor(() => {
-      expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
-        name: "Store card",
-      });
+      expect(mocks.create).toHaveBeenCalledExactlyOnceWith(
+        { name: "Store card" },
+        expect.stringMatching(/^[-0-9A-Za-z_]{20}$/),
+      );
     });
+  });
+
+  it("sends a retry of a failed add with the same key", async () => {
+    mocks.create.mockRejectedValueOnce(new Error("Network error"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    enterNameAndSave("Store card");
+    await screen.findByText(CREDIT_CARD_DIALOG_COPY.submitError);
+    enterNameAndSave("Store card");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+    const [first, second] = mocks.create.mock.calls.map(([, key]) => key);
+    expect(second).toBe(first);
+  });
+
+  it("gives the next card a new key", async () => {
+    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    enterNameAndSave("Store card");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(1);
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: CREDIT_CARD_LIST_COPY.addButton }),
+    );
+    enterNameAndSave("Fuel card");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+    const [first, second] = mocks.create.mock.calls.map(([, key]) => key);
+    expect(second).not.toBe(first);
   });
 
   it("renames the chosen card", async () => {

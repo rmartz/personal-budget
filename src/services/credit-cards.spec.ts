@@ -30,9 +30,9 @@ describe("credit card service", () => {
 
   it("posts a new card", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
-    await createCreditCard({ name: "Rewards Card" });
+    await createCreditCard({ name: "Rewards Card" }, "card-key");
     expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards", {
-      body: JSON.stringify({ name: "Rewards Card" }),
+      body: JSON.stringify({ name: "Rewards Card", id: "card-key" }),
       headers,
       method: "POST",
     });

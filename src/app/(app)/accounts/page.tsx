@@ -17,6 +17,7 @@ import {
 } from "@/hooks/use-account-balances";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
+import { useRecordKey } from "@/hooks/use-record-key";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
@@ -32,6 +33,9 @@ export default function AccountsPage() {
   const accountsQuery = useReconciliationAccounts(uid);
   const { balances, error: balancesError } = useAccountBalances(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  // Every attempt to add an account sends the same key, so a retry can't add
+  // two.
+  const newAccountKey = useRecordKey();
   const [editingAccount, setEditingAccount] = useState<
     ReconciliationAccount | undefined
   >(undefined);
@@ -47,6 +51,7 @@ export default function AccountsPage() {
 
   async function handleCreateAccount(input: CreateAccountInput) {
     await createReconciliationAccount({
+      id: newAccountKey.key,
       name: input.name,
       ...(input.startingBalance !== undefined
         ? {
@@ -112,7 +117,11 @@ export default function AccountsPage() {
       <CreditCardSection uid={uid} />
       <CreateAccountDialog
         open={accountDialogOpen}
-        onOpenChange={setAccountDialogOpen}
+        onOpenChange={(open) => {
+          setAccountDialogOpen(open);
+          // It closes after an add too, so the next account gets a new key.
+          if (!open) newAccountKey.renew();
+        }}
         onSubmit={handleCreateAccount}
       />
 

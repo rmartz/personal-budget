@@ -109,4 +109,19 @@ describe("createReconciliationAccount", () => {
     ).rejects.toThrow("Failed to generate reconciliation account key");
     expect(update).not.toHaveBeenCalled();
   });
+
+  it("adds the account at the key it is given", async () => {
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 5, month: "2026-12" },
+      NOW,
+      "client-key",
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/client-key": ACCOUNT,
+      "reconciliations/2026-12/accountBalances/client-key": 5,
+      "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
+    });
+  });
 });

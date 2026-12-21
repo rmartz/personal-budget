@@ -23,7 +23,6 @@ const get = vi.fn();
 const set = vi.fn();
 const update = vi.fn();
 const push = vi.fn();
-const pushedSet = vi.fn();
 const ref = vi.fn();
 
 const refObject = { child, get, set, update, push };
@@ -31,7 +30,7 @@ const refObject = { child, get, set, update, push };
 beforeEach(() => {
   child.mockReturnValue(refObject);
   ref.mockReturnValue(refObject);
-  push.mockReturnValue({ key: "generated-id", set: pushedSet });
+  push.mockReturnValue({ key: "generated-id" });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
 
@@ -242,7 +241,22 @@ describe("createLedger", () => {
   it("writes the converted ledger under the user's subtree", async () => {
     await createLedger("uid-1", { name: "Rent", cashCap: 100 });
     expect(ref).toHaveBeenCalledWith("users/uid-1");
-    expect(pushedSet).toHaveBeenCalledWith({ name: "Rent", cashCap: 100 });
+    expect(set).toHaveBeenCalledWith({ name: "Rent", cashCap: 100 });
+  });
+
+  it("adds the ledger at a new push key when given none", async () => {
+    await createLedger("uid-1", { name: "Rent" });
+    expect(child).toHaveBeenLastCalledWith("generated-id");
+  });
+
+  it("adds the ledger at the key it is given", async () => {
+    await createLedger("uid-1", { name: "Rent" }, "client-key");
+    expect(child).toHaveBeenLastCalledWith("client-key");
+  });
+
+  it("makes no push key when given one", async () => {
+    await createLedger("uid-1", { name: "Rent" }, "client-key");
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("returns the created ledger with the generated id", async () => {

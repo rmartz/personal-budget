@@ -24,7 +24,14 @@ export async function getLedgers(): Promise<Ledger[]> {
   return (await requestJson<{ ledgers: Ledger[] }>("/api/ledgers")).ledgers;
 }
 
-export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {
+/** A ledger to add, with the key its dialog made for it (`useRecordKey`). */
+export type NewLedger = CreateLedgerInput & { id: string };
+
+/**
+ * Adds the ledger at its key. Sent again with the same key, the API answers
+ * with the ledger already there instead of adding another.
+ */
+export async function createLedger(data: NewLedger): Promise<Ledger> {
   const { ledger } = await requestJson<{ ledger: BudgetLedger }>(
     "/api/ledgers",
     { method: "POST", body: JSON.stringify(data) },

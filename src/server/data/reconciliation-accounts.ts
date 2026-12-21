@@ -18,16 +18,19 @@ export interface StartingBalance {
  * from a verified identity. A starting balance is stored as the account's
  * entered balance in that month's reconciliation, in the same write, so there
  * is never an account without the balance it was created with. `now` stamps the
- * month's `updatedAt`.
+ * month's `updatedAt`. The account is added at `key`, a validated key the client
+ * made, or at a new push key; a caller passing a key first checks nothing is
+ * stored there (`findExistingRecord`).
  */
 export async function createReconciliationAccount(
   uid: string,
   account: Omit<ReconciliationAccount, "id">,
   startingBalance: StartingBalance | undefined,
   now: Date,
+  key?: string,
 ): Promise<ReconciliationAccount> {
   const userRef = getAdminDatabase().ref(`users/${uid}`);
-  const id = userRef.child("reconciliationAccounts").push().key;
+  const id = key ?? userRef.child("reconciliationAccounts").push().key;
   if (!id) {
     throw new Error("Failed to generate reconciliation account key");
   }

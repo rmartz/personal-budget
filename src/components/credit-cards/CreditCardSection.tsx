@@ -12,6 +12,7 @@ import {
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
+import { useRecordKey } from "@/hooks/use-record-key";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
 export interface CreditCardSectionProps {
@@ -25,6 +26,8 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
   const saveCard = useSaveCreditCard(uid);
   const deleteCard = useDeleteCreditCard(uid);
   const [isAdding, setIsAdding] = useState(false);
+  // Every attempt to add a card sends the same key, so a retry can't add two.
+  const newCardKey = useRecordKey();
   const [editing, setEditing] = useState<CreditCard>();
   const [deleting, setDeleting] = useState<CreditCard>();
 
@@ -53,8 +56,14 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
       />
       <CreditCardDialog
         open={isAdding}
-        onOpenChange={setIsAdding}
-        onSubmit={(input) => saveCard.mutateAsync({ input })}
+        onOpenChange={(open) => {
+          setIsAdding(open);
+          // It closes after an add too, so the next card gets a new key.
+          if (!open) newCardKey.renew();
+        }}
+        onSubmit={(input) =>
+          saveCard.mutateAsync({ input, key: newCardKey.key })
+        }
       />
       <CreditCardDialog
         key={editing?.id ?? "none"}
@@ -63,7 +72,11 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         onOpenChange={(open) => {
           if (!open) setEditing(undefined);
         }}
-        onSubmit={(input) => saveCard.mutateAsync({ id: editing?.id, input })}
+        onSubmit={async (input) => {
+          if (editing !== undefined) {
+            await saveCard.mutateAsync({ id: editing.id, input });
+          }
+        }}
       />
       <DeleteCreditCardDialog
         cardName={deleting?.name ?? ""}

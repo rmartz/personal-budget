@@ -38,7 +38,8 @@ export async function getReconciliationAccounts(): Promise<
 /**
  * Adds an account through the API, along with its starting balance if it has
  * one. Throws `MonthClosedError`, adding nothing, if the balance's month has
- * ended by the server's clock.
+ * ended by the server's clock. Sent again with the same `id`, the API answers
+ * with the account already there instead of adding another.
  */
 export async function createReconciliationAccount(
   input: CreateAccountBody,
@@ -48,7 +49,11 @@ export async function createReconciliationAccount(
     headers: { "Content-Type": "application/json" },
     method: "POST",
   });
-  if (response.status === 409 && input.startingBalance !== undefined) {
+  if (
+    response.status === 409 &&
+    input.startingBalance !== undefined &&
+    (await isMonthClosedResponse(response))
+  ) {
     throw new MonthClosedError(input.startingBalance.month);
   }
   if (!response.ok) {
@@ -56,6 +61,12 @@ export async function createReconciliationAccount(
       `Creating the reconciliation account failed: ${String(response.status)}`,
     );
   }
+}
+
+// A 409 also answers a key that names a record that can't be read.
+async function isMonthClosedResponse(response: Response): Promise<boolean> {
+  const body = (await response.json()) as { error?: unknown };
+  return body.error === "closed";
 }
 
 /** Updates the given fields. An undefined `targetFloat` removes the stored one. */

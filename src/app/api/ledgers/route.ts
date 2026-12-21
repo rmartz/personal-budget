@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { createLedgerSchema } from "@/lib/ledgers/schema";
+import { readOrReport } from "@/lib/firebase/read-or-report";
+import { firebaseToBudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
+import { createLedgerRequestSchema } from "@/lib/ledgers/schema";
+import { findExistingRecord } from "@/server/data/existing-record";
 import { createLedger, listLedgers } from "@/server/data/ledgers";
+import { existingRecordResponse } from "@/server/http/existing-record-response";
 import { withIdentity } from "@/server/http/with-identity";
 
 export const GET = withIdentity(async (uid) => {
@@ -9,6 +13,11 @@ export const GET = withIdentity(async (uid) => {
   return NextResponse.json({ ledgers });
 });
 
+/**
+ * `POST /api/ledgers` — adds a ledger, at the key sent with it if there is one.
+ * Sent again with that key, it answers with the ledger already there and adds
+ * nothing (#985).
+ */
 export const POST = withIdentity(async (uid, request) => {
   let body: unknown;
   try {
@@ -17,11 +26,20 @@ export const POST = withIdentity(async (uid, request) => {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = createLedgerSchema.safeParse(body);
+  const parsed = createLedgerRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
   }
 
-  const ledger = await createLedger(uid, parsed.data);
+  const { id, ...input } = parsed.data;
+  const existing = await findExistingRecord(uid, "budgetLedgers", id);
+  if (existing.found) {
+    const { data, key } = existing;
+    return existingRecordResponse(
+      "ledger",
+      readOrReport(key, () => firebaseToBudgetLedger(key, data)),
+    );
+  }
+  const ledger = await createLedger(uid, input, id);
   return NextResponse.json({ ledger }, { status: 201 });
 });

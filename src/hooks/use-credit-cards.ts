@@ -79,12 +79,19 @@ export function useCreditCards(
   };
 }
 
+/** A card to add at its dialog's `key`, or to rename by its `id`. */
+type SaveCreditCard =
+  | { id: string; input: CreditCardInput }
+  | { input: CreditCardInput; key: string };
+
 /** Adds a card, or renames the one with `id`. Settles once the list is fresh. */
 export function useSaveCreditCard(uid: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id?: string; input: CreditCardInput }) =>
-      id === undefined ? createCreditCard(input) : updateCreditCard(id, input),
+    mutationFn: (save: SaveCreditCard) =>
+      "id" in save
+        ? updateCreditCard(save.id, save.input)
+        : createCreditCard(save.input, save.key),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) }),
   });

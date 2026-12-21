@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
+vi.mock("@/server/data/existing-record", () => ({
+  findExistingRecord: vi.fn(),
+}));
 vi.mock("@/server/data/credit-cards", () => ({
   createCreditCard: vi.fn(),
   listCreditCards: vi.fn(),
@@ -12,9 +15,11 @@ vi.mock("@/server/data/credit-cards", () => ({
 import { GET, POST } from "@/app/api/credit-cards/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
+import { findExistingRecord } from "@/server/data/existing-record";
 
 const URL = "http://localhost/api/credit-cards";
 const rewards = { id: "rewards", name: "Rewards Card" };
+const KEY = "-OaBcDeFgHiJkLmNopqr";
 
 function postRequest(body: string): NextRequest {
   return new NextRequest(URL, { body, method: "POST" });
@@ -22,6 +27,7 @@ function postRequest(body: string): NextRequest {
 
 beforeEach(() => {
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
+  vi.mocked(findExistingRecord).mockResolvedValue({ found: false });
   vi.mocked(createCreditCard).mockResolvedValue(rewards);
   vi.mocked(listCreditCards).mockResolvedValue([rewards]);
 });
@@ -57,9 +63,11 @@ describe("POST /api/credit-cards", () => {
       postRequest(JSON.stringify({ name: " Rewards Card " })),
       undefined,
     );
-    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith("uid-1", {
-      name: "Rewards Card",
-    });
+    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      { name: "Rewards Card" },
+      undefined,
+    );
   });
 
   it("returns 201 with the new card", async () => {
@@ -71,5 +79,67 @@ describe("POST /api/credit-cards", () => {
       201,
       { creditCard: rewards },
     ]);
+  });
+
+  it("adds the card at the key it is sent", async () => {
+    await POST(
+      postRequest(JSON.stringify({ id: KEY, name: "Rewards Card" })),
+      undefined,
+    );
+    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      { name: "Rewards Card" },
+      KEY,
+    );
+  });
+
+  it("answers a retry with the card already at its key", async () => {
+    vi.mocked(findExistingRecord).mockResolvedValue({
+      data: { name: "Rewards Card" },
+      found: true,
+      key: KEY,
+    });
+    const response = await POST(
+      postRequest(JSON.stringify({ id: KEY, name: "Rewards Card" })),
+      undefined,
+    );
+    expect([response.status, await response.json()]).toEqual([
+      200,
+      { creditCard: { id: KEY, name: "Rewards Card" } },
+    ]);
+  });
+
+  it("adds nothing for a retry", async () => {
+    vi.mocked(findExistingRecord).mockResolvedValue({
+      data: { name: "Rewards Card" },
+      found: true,
+      key: KEY,
+    });
+    await POST(
+      postRequest(JSON.stringify({ id: KEY, name: "Rewards Card" })),
+      undefined,
+    );
+    expect(createCreditCard).not.toHaveBeenCalled();
+  });
+
+  it("refuses a key that names an unreadable record", async () => {
+    vi.mocked(findExistingRecord).mockResolvedValue({
+      data: { name: 42 },
+      found: true,
+      key: KEY,
+    });
+    const response = await POST(
+      postRequest(JSON.stringify({ id: KEY, name: "Rewards Card" })),
+      undefined,
+    );
+    expect(response.status).toBe(409);
+  });
+
+  it("rejects a key that isn't a push key", async () => {
+    const response = await POST(
+      postRequest(JSON.stringify({ id: "a/b", name: "Rewards Card" })),
+      undefined,
+    );
+    expect(response.status).toBe(400);
   });
 });

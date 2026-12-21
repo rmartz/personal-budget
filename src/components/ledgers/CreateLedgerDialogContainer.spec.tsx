@@ -69,6 +69,7 @@ describe("CreateLedgerDialogContainer", () => {
 
     await waitFor(() => {
       expect(mockMutateAsync).toHaveBeenCalledWith({
+        id: expect.stringMatching(/^[-0-9A-Za-z_]{20}$/) as unknown,
         name: "My New Ledger",
       });
     });
@@ -137,5 +138,62 @@ describe("CreateLedgerDialogContainer", () => {
 
     await screen.findByText(CREATE_LEDGER_DIALOG_COPY.submitError);
     expect(onCreated).not.toHaveBeenCalled();
+  });
+
+  describe("its record key", () => {
+    function submit(name: string) {
+      fireEvent.change(
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+        { target: { value: name } },
+      );
+      fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
+    }
+
+    function sentKeys(): unknown[] {
+      return mockMutateAsync.mock.calls.map(
+        ([data]) => (data as { id: string }).id,
+      );
+    }
+
+    it("is sent again with a retry after a failure", async () => {
+      mockMutateAsync.mockRejectedValueOnce(new Error("Network error"));
+      mockMutateAsync.mockResolvedValueOnce({ id: "ledger-9" });
+      render(
+        <CreateLedgerDialogContainer
+          open={true}
+          onClose={vi.fn()}
+          onCreated={vi.fn()}
+        />,
+      );
+      submit("Budget");
+      await screen.findByText(CREATE_LEDGER_DIALOG_COPY.submitError);
+      submit("Budget");
+      await waitFor(() => {
+        expect(mockMutateAsync).toHaveBeenCalledTimes(2);
+      });
+      const [first, second] = sentKeys();
+      expect(second).toBe(first);
+    });
+
+    it("is new for the next ledger", async () => {
+      mockMutateAsync.mockResolvedValue({ id: "ledger-9" });
+      render(
+        <CreateLedgerDialogContainer
+          open={true}
+          onClose={vi.fn()}
+          onCreated={vi.fn()}
+        />,
+      );
+      submit("Budget");
+      await waitFor(() => {
+        expect(mockMutateAsync).toHaveBeenCalledTimes(1);
+      });
+      submit("Savings");
+      await waitFor(() => {
+        expect(mockMutateAsync).toHaveBeenCalledTimes(2);
+      });
+      const [first, second] = sentKeys();
+      expect(second).not.toBe(first);
+    });
   });
 });

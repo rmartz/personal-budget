@@ -15,7 +15,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
-function jsonInit(method: string, body: CreditCardInput): RequestInit {
+function jsonInit(
+  method: string,
+  body: CreditCardInput & { id?: string },
+): RequestInit {
   return {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
@@ -35,8 +38,16 @@ export async function getCreditCards(): Promise<CreditCard[]> {
   return creditCards;
 }
 
-export async function createCreditCard(input: CreditCardInput): Promise<void> {
-  await request("", jsonInit("POST", input));
+/**
+ * Adds the card at `key`, the key its dialog made (`useRecordKey`). Sent again
+ * with the same key, the API answers with the card already there instead of
+ * adding another.
+ */
+export async function createCreditCard(
+  input: CreditCardInput,
+  key: string,
+): Promise<void> {
+  await request("", jsonInit("POST", { ...input, id: key }));
 }
 
 export async function updateCreditCard(

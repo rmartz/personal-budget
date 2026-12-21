@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { creditCardInputSchema } from "@/lib/credit-cards/schema";
+import { createCreditCardRequestSchema } from "@/lib/credit-cards/schema";
+import { readOrReport } from "@/lib/firebase/read-or-report";
+import { firebaseToCreditCard } from "@/lib/firebase/schema/credit-cards";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
+import { findExistingRecord } from "@/server/data/existing-record";
+import { existingRecordResponse } from "@/server/http/existing-record-response";
 import { withIdentity } from "@/server/http/with-identity";
 
 /** `GET /api/credit-cards` — the user's credit cards. */
@@ -10,7 +14,11 @@ export const GET = withIdentity(async (uid) => {
   return NextResponse.json({ creditCards });
 });
 
-/** `POST /api/credit-cards` — adds a credit card. */
+/**
+ * `POST /api/credit-cards` — adds a credit card, at the key sent with it if
+ * there is one. Sent again with that key, it answers with the card already
+ * there and adds nothing (#985).
+ */
 export const POST = withIdentity(async (uid, request) => {
   let body: unknown;
   try {
@@ -19,11 +27,20 @@ export const POST = withIdentity(async (uid, request) => {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = creditCardInputSchema.safeParse(body);
+  const parsed = createCreditCardRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
   }
 
-  const creditCard = await createCreditCard(uid, parsed.data);
+  const { id, ...input } = parsed.data;
+  const existing = await findExistingRecord(uid, "creditCards", id);
+  if (existing.found) {
+    const { data, key } = existing;
+    return existingRecordResponse(
+      "creditCard",
+      readOrReport(key, () => firebaseToCreditCard(key, data)),
+    );
+  }
+  const creditCard = await createCreditCard(uid, input, id);
   return NextResponse.json({ creditCard }, { status: 201 });
 });
