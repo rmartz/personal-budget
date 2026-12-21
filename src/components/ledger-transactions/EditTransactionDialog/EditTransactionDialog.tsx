@@ -3,37 +3,25 @@
 import { useState } from "react";
 
 import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
+import {
+  editOneOffOf,
+  type OneOffChoice,
+} from "@/components/ledger-transactions/EditTransactionDialog/edit-one-off";
+import type { EditTransactionInput } from "@/components/ledger-transactions/EditTransactionDialog/edit-transaction-input";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
+import { editFieldErrors } from "@/components/ledger-transactions/EditTransactionDialog/validate-edit";
 import {
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
-import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { OneOffDepositField } from "@/components/ledger-transactions/OneOffDepositField";
+import type { CalendarDay } from "@/lib/calendar-day";
 
-export type EditTransactionInput = Pick<
-  BudgetLedgerTransaction,
-  "date" | "amount" | "description"
-> & {
-  /** The expense's notes; blank removes them. */
-  notes: string;
-  /**
-   * The budget it was spent from, `null` for none; absent when the dialog
-   * offered no budget field.
-   */
-  budgetId?: string | null;
-  /**
-   * The goal a deposit is for, `null` for all goals; absent when the dialog
-   * offered no goal field, or the user left it as it was.
-   */
-  earmarkGoalId?: string | null;
-};
-
-export interface EditTransactionDialogProps {
+export interface EditTransactionDialogProps extends OneOffChoice {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: EditTransactionInput) => Promise<void>;
@@ -85,6 +73,8 @@ export function EditTransactionDialog({
   initialGoalId = "",
   earmarksFrozenThrough,
   defaultDescription,
+  offersOneOff = false,
+  initialOneOff = false,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
@@ -92,6 +82,7 @@ export function EditTransactionDialog({
   const [notes, setNotes] = useState(initialNotes);
   const [budgetId, setBudgetId] = useState(initialBudgetId);
   const [goalId, setGoalId] = useState(initialGoalId);
+  const [oneOff, setOneOff] = useState(initialOneOff);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [descriptionError, setDescriptionError] = useState<string | undefined>(
@@ -106,6 +97,7 @@ export function EditTransactionDialog({
     setNotes(initialNotes);
     setBudgetId(initialBudgetId);
     setGoalId(initialGoalId);
+    setOneOff(initialOneOff);
     setDateError(undefined);
     setAmountError(undefined);
     setDescriptionError(undefined);
@@ -115,7 +107,7 @@ export function EditTransactionDialog({
   // Reset local state when the dialog is reused for a different transaction
   // (initial* props change while the component stays mounted). Adjusting
   // state during render avoids an extra effect-driven render pass.
-  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}|${initialGoalId}`;
+  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}|${initialGoalId}|${String(initialOneOff)}`;
   const [syncedInitialKey, setSyncedInitialKey] = useState(initialKey);
   if (initialKey !== syncedInitialKey) {
     setSyncedInitialKey(initialKey);
@@ -135,6 +127,12 @@ export function EditTransactionDialog({
     initialGoalId,
     frozenThrough: earmarksFrozenThrough,
   });
+  const { showsOneOff, oneOffEdit } = editOneOffOf({
+    offersOneOff,
+    oneOff,
+    initialOneOff,
+    shownGoalId,
+  });
 
   const handleClose = () => {
     resetForm();
@@ -145,63 +143,42 @@ export function EditTransactionDialog({
     if (isSubmitting) return;
     setSubmitError(undefined);
 
-    let valid = true;
+    const errors = editFieldErrors({
+      date,
+      amount,
+      description,
+      defaultDescription,
+      lockDateError,
+    });
+    // An error already shown stays until its field changes.
+    if (errors.dateError !== undefined) setDateError(errors.dateError);
+    if (errors.amountError !== undefined) setAmountError(errors.amountError);
+    if (errors.descriptionError !== undefined)
+      setDescriptionError(errors.descriptionError);
 
-    if (date.trim().length === 0) {
-      setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateRequiredError);
-      valid = false;
-    } else if (!isCalendarDay(date)) {
-      setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
-      valid = false;
-    } else if (lockDateError !== undefined) {
-      setDateError(lockDateError);
-      valid = false;
-    }
-
-    const parsedAmount = parseFloat(amount);
-    if (amount.trim().length === 0) {
-      setAmountError(EDIT_TRANSACTION_DIALOG_COPY.amountRequiredError);
-      valid = false;
-    } else if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      setAmountError(EDIT_TRANSACTION_DIALOG_COPY.amountInvalidError);
-      valid = false;
-    }
-
-    if (description.trim().length === 0 && defaultDescription === undefined) {
-      setDescriptionError(
-        EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError,
-      );
-      valid = false;
-    }
-
-    // The budget field already says why.
     const offersBudgets = budgets.length > 0;
     const offered = goalPickerOptionsOf(budgets, ["budget"]);
     // A budget deleted while the dialog was open shows as None.
     const pickedBudgetId = offeredGoalChoice(offered, budgetId);
-    if (
+    // The budget field already says why.
+    const budgetInvalid =
       offersBudgets &&
       !isGoalChoiceValid(offered, pickedBudgetId, date, {
         checksStartDay: true,
-      })
-    ) {
-      valid = false;
-    }
-
-    if (!valid) {
-      return;
-    }
+      });
+    if (Object.keys(errors).length > 0 || budgetInvalid) return;
 
     try {
       await onSubmit({
         date,
-        amount: parsedAmount,
+        amount: parseFloat(amount),
         description: description.trim() || (defaultDescription ?? ""),
         notes: notes.trim(),
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),
         ...earmarkEdit,
+        ...oneOffEdit,
       });
       handleClose();
     } catch {
@@ -237,6 +214,11 @@ export function EditTransactionDialog({
       descriptionPlaceholder={defaultDescription}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
+      oneOffField={
+        showsOneOff && (
+          <OneOffDepositField checked={oneOff} onCheckedChange={setOneOff} />
+        )
+      }
       linkField={
         <EditTransactionLinkField
           budgets={budgets}
@@ -244,7 +226,11 @@ export function EditTransactionDialog({
           onBudgetChange={setBudgetId}
           goals={goals}
           goalId={shownGoalId}
-          onGoalChange={setGoalId}
+          onGoalChange={(id) => {
+            setGoalId(id);
+            // Choosing a goal clears the mark (#849).
+            if (id !== "") setOneOff(false);
+          }}
           goalHint={goalHint}
           date={date}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, PiggyBank, Target, Wallet } from "lucide-react";
+import { ArrowLeftRight, Gift, PiggyBank, Target, Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
@@ -24,19 +24,29 @@ export interface LedgerTransactionGoalLink {
 interface LedgerTransactionGoalNoteProps {
   /** Half of a moved goal's funding transfer (`isGoalTransfer`). */
   isGoalTransfer?: boolean;
+  /** A one-off deposit (#849), left out of goal projections. */
+  isOneOff?: boolean;
   goalLink?: LedgerTransactionGoalLink;
 }
 
 /**
  * The goal a ledger row belongs to, under its description: the goal a
- * purchase bought or a deposit is for, or the budget spending came from.
+ * purchase bought or a deposit is for, or the budget spending came from;
+ * or that a deposit is one-off.
  */
 export function LedgerTransactionGoalNote({
   isGoalTransfer = false,
+  isOneOff = false,
   goalLink,
 }: LedgerTransactionGoalNoteProps) {
   return (
     <>
+      {isOneOff && (
+        <span className={NOTE_CLASS}>
+          <Gift aria-hidden="true" className={ICON_CLASS} />
+          {COPY.oneOffLabel}
+        </span>
+      )}
       {isGoalTransfer && (
         <span className={NOTE_CLASS}>
           <ArrowLeftRight aria-hidden="true" className={ICON_CLASS} />

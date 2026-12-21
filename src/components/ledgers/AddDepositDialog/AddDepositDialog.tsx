@@ -8,6 +8,7 @@ import {
   type GoalPickerOption,
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
+import { OneOffDepositField } from "@/components/ledger-transactions/OneOffDepositField";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { AddDepositDialogView } from "@/components/ledgers/AddDepositDialog/AddDepositDialogView";
 import { depositOverflowNote } from "@/components/ledgers/AddDepositDialog/deposit-overflow-note";
@@ -57,6 +58,7 @@ export function AddDepositDialog({
   const [goalId, setGoalId] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [oneOff, setOneOff] = useState(false);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
@@ -64,12 +66,16 @@ export function AddDepositDialog({
     isCalendarDay(date) && isEarmarkFrozenOn(date, earmarksFrozenThrough);
   // Backdated on or before a move out, the deposit is for all goals.
   const shownGoalId = frozen ? "" : offeredGoalChoice(goals, goalId);
+  // An earmark is already left out of projections (#849), so a deposit for
+  // one goal is never also one-off.
+  const offersOneOff = shownGoalId === "";
 
   const handleClose = () => {
     setDate(todayCalendarDay());
     setAmount("");
     setDescription("");
     setGoalId("");
+    setOneOff(false);
     setAmountError(undefined);
     setSubmitError(undefined);
     onOpenChange(false);
@@ -105,6 +111,7 @@ export function AddDepositDialog({
         description:
           description.trim() || ADD_DEPOSIT_DIALOG_COPY.defaultDescription,
         ...(forGoalId !== "" ? { goalId: forGoalId } : {}),
+        ...(offersOneOff && oneOff ? { oneOff: true as const } : {}),
       });
       handleClose();
     } catch {
@@ -134,6 +141,11 @@ export function AddDepositDialog({
       amountError={amountError}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
+      oneOffField={
+        offersOneOff && (
+          <OneOffDepositField checked={oneOff} onCheckedChange={setOneOff} />
+        )
+      }
       goalField={
         goals.length > 0 && (
           <div className="flex flex-col gap-1.5">
@@ -143,7 +155,11 @@ export function AddDepositDialog({
               options={goals}
               kinds={["goal"]}
               value={shownGoalId}
-              onChange={setGoalId}
+              onChange={(value) => {
+                setGoalId(value);
+                // Choosing a goal clears the mark.
+                if (value !== "") setOneOff(false);
+              }}
               date={date}
               disabled={frozen}
               hint={

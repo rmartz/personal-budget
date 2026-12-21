@@ -42,6 +42,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
   goalPurchaseLabel: "Goal purchase",
   goalTransferLabel: "Goal funding moved between ledgers",
+  oneOffLabel: "One-off: left out of projections",
   showEarlierMonthsButton: "Show earlier months",
   title: "Transaction History",
   typeDeposit: "Deposit",

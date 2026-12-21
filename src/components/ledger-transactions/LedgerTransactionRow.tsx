@@ -56,6 +56,7 @@ export function LedgerTransactionRow({
         )}
         <LedgerTransactionGoalNote
           isGoalTransfer={tx.isGoalTransfer}
+          isOneOff={tx.oneOff === true}
           goalLink={tx.goalLink}
         />
       </td>

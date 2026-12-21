@@ -70,3 +70,8 @@ export const EarmarkGoalGone: Story = {
     goalLink: { goalId: "trip", isGoalDeleted: true, isEarmark: true },
   },
 };
+
+/** A one-off deposit (#849), left out of goal projections. */
+export const OneOffDeposit: Story = {
+  args: { isOneOff: true },
+};
