@@ -151,6 +151,7 @@ describe("computeLedgerGoalFunding — the day a goal leaves", () => {
           targetAmount: 5000,
           closedAt: "2026-05-04",
           deletedAt: "2026-05-04",
+          movedGoalId: "bike",
         }),
         makeGoal({
           id: "tent",

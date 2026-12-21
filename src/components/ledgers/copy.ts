@@ -56,6 +56,7 @@ export const OVERSPENT_LABEL_COPY = {
 } as const;
 
 export const LEDGERS_PAGE_COPY = {
+  addLedgerButton: "Add ledger",
   capUsageBarLabel: (name: string) => `Cash cap usage for ${name}`,
   columnActivity: "Activity",
   columnCapUsage: "Cap usage",
