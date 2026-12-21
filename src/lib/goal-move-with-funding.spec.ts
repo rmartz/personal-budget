@@ -60,6 +60,13 @@ function moved(data: StoredUserData) {
 }
 
 describe("moveGoalWithFunding", () => {
+  it("has the goal arrive when its transfer in is recorded", () => {
+    const data = moved(userData({ pay: deposit("2026-01-05", 300) }));
+    expect(data.budgetLedgerSavingsGoals?.["to"]?.["bike"]?.createdAtTime).toBe(
+      MOVE.now.toISOString(),
+    );
+  });
+
   it("moves the goal's funding out of its old ledger", () => {
     const data = moved(userData({ pay: deposit("2026-01-05", 300) }));
     expect(data.budgetLedgerTransactions?.["from"]?.["tx-out"]).toMatchObject({

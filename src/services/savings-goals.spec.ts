@@ -117,6 +117,18 @@ describe("createSavingsGoal", () => {
     expect(result.createdAt).toBe(todayCalendarDay());
   });
 
+  it("records when the goal was created", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-10T09:30:00.000Z"));
+    try {
+      storing(null);
+      const result = await createSavingsGoal("uid-1", "ledger-1", input);
+      expect(result.createdAtTime).toBe("2026-03-10T09:30:00.000Z");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("puts the goal after the open goals stored", async () => {
     storing(stored);
     const result = await createSavingsGoal("uid-1", "ledger-1", input);
