@@ -161,7 +161,8 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
   it("lets held money go to the goals sharing when a later deposit frees it", () => {
     // The 09:00 $70 is mostly held for trip's $60; the 11:00 $200 repays
     // trip and frees it, so it flows on with the 11:00 money to roof and to
-    // deck, created at 10:00, as held money does across days.
+    // deck, created at 10:00, as held money does across days: deck takes $80,
+    // where the 11:00 money alone would give it $56.
     const trip = makeGoal({
       id: "trip",
       priority: 2,
@@ -178,10 +179,10 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
         makeDeposit(DAY, 200, { createdAt: at("11:00") }),
       ],
     );
-    expect({ owed, unassigned, deck: (funded["deck"] ?? 0) > 0 }).toEqual({
+    expect({ owed, unassigned, deck: funded["deck"] }).toEqual({
       owed: {},
       unassigned: 0,
-      deck: true,
+      deck: 80,
     });
   });
 

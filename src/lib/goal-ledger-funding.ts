@@ -103,11 +103,15 @@ export function computeLedgerGoalFunding(
   // The part of unassigned money held back for overspending (step 3): it
   // flows on as a deposit would once the overspending shrinks.
   let held = 0;
-  // The part of `held` that came from deposits the goal-ETA rate counts: it
-  // counts when it flows on. Money a closing gave back was counted already.
+  // The part of `held` that came from deposits on earlier days that the
+  // goal-ETA rate counts: it counts when it flows on. Money a closing gave
+  // back was counted already, and an earmark's rest never counts.
   let heldFromDeposits = 0;
-  // What the day's deposits put on hold, for capping `heldFromDeposits`.
+  // What the day's deposits put on hold, and what held money let go today
+  // beyond `heldFromDeposits`: the end of the day settles both, once it
+  // knows what the rate counts of the day's deposits.
   let heldToday = 0;
+  let releasedToday = 0;
   // What was owed when money was last held: a zero release only runs once
   // that shrinks, so it never lets one more cent go on its own.
   let owedWhenHeld = 0;
@@ -133,6 +137,8 @@ export function computeLedgerGoalFunding(
     held = Math.max(0, held - debt);
     clampHeld();
     funded.set(goalId, spent.get(goalId) ?? 0);
+    // Nothing was repaid, so a zero release still has nothing to let go.
+    owedWhenHeld = Math.min(owedWhenHeld, totalOwed());
   };
 
   // Money coming to the goals refills unassigned money below zero first.
@@ -195,19 +201,15 @@ export function computeLedgerGoalFunding(
     unassigned = free + available - given;
     held = available - low;
     owedWhenHeld = totalOwed();
-    // Held deposits that flow now count as offered today, for the goal-ETA
-    // deposit rate; held money a closing gave back doesn't count again.
-    const fromHeld = Math.min(
-      heldFromDeposits,
-      Math.max(0, low - (cents - refill)),
-    );
+    // Held deposits from earlier days that flow now count as offered today,
+    // for the goal-ETA deposit rate; held money a closing gave back doesn't
+    // count again. What flows beyond them waits for the day's own count.
+    const released = Math.max(0, low - (cents - refill));
+    const fromHeld = Math.min(heldFromDeposits, released);
     heldFromDeposits -= fromHeld;
+    releasedToday += released - fromHeld;
     if (fromHeld > 0) inflows.push({ date: day.date, amount: fromHeld / 100 });
-    if (fromDeposits) {
-      const newlyHeld = Math.max(0, cents - refill - low);
-      heldFromDeposits += newlyHeld;
-      heldToday += newlyHeld;
-    }
+    if (fromDeposits) heldToday += Math.max(0, cents - refill - low);
     heldFromDeposits = Math.min(heldFromDeposits, held);
     return Math.min(low, cents - refill);
   };
@@ -250,6 +252,8 @@ export function computeLedgerGoalFunding(
   };
 
   for (const day of ledgerEventDays(goals, transactions)) {
+    heldToday = 0;
+    releasedToday = 0;
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
 
@@ -297,7 +301,6 @@ export function computeLedgerGoalFunding(
       day.netParts.map((cents, part) => cents + (earmarkedRest[part] ?? 0)),
     );
     let toGoalsToday = 0;
-    heldToday = 0;
     parts.forEach((netCents, part) => {
       if (netCents > 0) {
         // A goal closing today still takes today's deposits: they come
@@ -333,10 +336,9 @@ export function computeLedgerGoalFunding(
     // Of what the day's deposits put on hold, only what the rate would have
     // counted without the hold counts once it flows: an earmark's rest never
     // does.
-    const countable = Math.max(0, counted - (refill - heldToday)) - offered;
-    heldFromDeposits = Math.max(
+    const countable = Math.max(
       0,
-      heldFromDeposits - Math.max(0, heldToday - countable),
+      Math.max(0, counted - (refill - heldToday)) - offered,
     );
 
     for (const { goalId, cents } of day.purchases)
@@ -350,6 +352,18 @@ export function computeLedgerGoalFunding(
     for (const goalId of day.leavingGoalIds) close(day, goalId, []);
 
     for (const goalId of day.deletedGoalIds) settleDeleted(goalId);
+
+    // What the day held and let go again counts today; what it still holds
+    // counts once it flows (`heldFromDeposits`), each up to `countable`.
+    const releasedHere = Math.min(releasedToday, heldToday);
+    const countedNow = Math.min(releasedHere, countable);
+    if (countedNow > 0)
+      inflows.push({ date: day.date, amount: countedNow / 100 });
+    heldFromDeposits = Math.min(
+      held,
+      heldFromDeposits +
+        Math.min(heldToday - releasedHere, countable - countedNow),
+    );
   }
 
   return ledgerGoalFundingFrom(balances, unassigned, inflows);
