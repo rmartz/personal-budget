@@ -19,7 +19,7 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
   fundedLabel: "Currently funded",
   overTargetLabel: "Over target",
   owedLabel: "Spent ahead of funding",
-  purchasesTitle: "Purchases so far",
+  purchasesTitle: "Purchases",
   remainingTargetLabel: "Remaining target",
   spentLabel: "Spent so far",
 } as const;
