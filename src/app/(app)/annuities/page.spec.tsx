@@ -1,24 +1,16 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AnnuitiesPage from "@/app/(app)/annuities/page";
 import {
   ANNUITY_CARD_COPY,
   ANNUITY_LIST_COPY,
-  CREATE_ANNUITY_DIALOG_COPY,
 } from "@/components/annuities/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   type Annuity,
   AnnuityMonthlyMode,
 } from "@/lib/firebase/schema/annuities";
-import { createAnnuity } from "@/services/annuities";
 
 const mocks = vi.hoisted(() => ({ annuities: vi.fn(), payments: vi.fn() }));
 
@@ -41,8 +33,6 @@ vi.mock("@/hooks/use-delete-annuity", () => ({
 vi.mock("@/hooks/use-update-annuity", () => ({
   useUpdateAnnuity: () => ({ isSubmitting: false, updateOne: vi.fn() }),
 }));
-
-vi.mock("@/services/annuities", () => ({ createAnnuity: vi.fn() }));
 
 function makeAnnuity(overrides: Partial<Annuity> = {}): Annuity {
   return {
@@ -154,34 +144,9 @@ describe("AnnuitiesPage", () => {
     ).toBeDefined();
   });
 
-  it("creates an annuity from loan terms with its starting value and rate", async () => {
+  it("shows the empty state with no way to create an annuity", () => {
     render(<AnnuitiesPage />);
-    fireEvent.click(
-      screen.getByRole("button", { name: ANNUITY_LIST_COPY.newAnnuityButton }),
-    );
-    fireEvent.click(
-      screen.getByText(CREATE_ANNUITY_DIALOG_COPY.modeLoanButton),
-    );
-    for (const [label, value] of [
-      [CREATE_ANNUITY_DIALOG_COPY.nameLabel, "Car Loan"],
-      [CREATE_ANNUITY_DIALOG_COPY.presentValueLabel, "10000"],
-      [CREATE_ANNUITY_DIALOG_COPY.annualRateLabel, "5"],
-      [CREATE_ANNUITY_DIALOG_COPY.durationLabel, "12"],
-    ] as const) {
-      fireEvent.change(screen.getByLabelText(label), { target: { value } });
-    }
-    fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton));
-
-    await waitFor(() => {
-      expect(createAnnuity).toHaveBeenCalledWith(
-        "uid-1",
-        expect.objectContaining({
-          annualRatePercent: 5,
-          durationMonths: 12,
-          monthlyMode: AnnuityMonthlyMode.PVDerived,
-          presentValue: 10000,
-        }),
-      );
-    });
+    expect(screen.getByText(ANNUITY_LIST_COPY.emptyStateMessage)).toBeDefined();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });
