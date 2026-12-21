@@ -19,6 +19,13 @@ describe("the app shell breakpoint", () => {
     ).toContain(`${SHELL_BREAKPOINT}:hidden`);
   });
 
+  it("swaps the headers and drops the tab bar padding at the shell breakpoint", () => {
+    const shell = read("src/components/app-shell/AppShellNav/AppShellNav.tsx");
+    for (const utility of ["flex", "hidden", "pb-0"]) {
+      expect(shell).toContain(`${SHELL_BREAKPOINT}:${utility}`);
+    }
+  });
+
   it("lowers the toasts at the same width", () => {
     const css = read("src/app/globals.css");
     const toastRule =
