@@ -47,12 +47,18 @@ export interface LedgerGoalFunding {
    * spendable from the next.
    */
   collected: Record<string, BudgetCollection[]>;
+  /**
+   * What each record created with an opening amount took from the ledger's
+   * free money when it was created (#1068), keyed by id; one that took
+   * nothing is left out.
+   */
+  opened: Record<string, number>;
 }
 
 /**
  * A replay's result in dollars, from each goal's funding and spending, the
  * ledger's unassigned money in cents, the day's inflows, and what each
- * budget collected in cents.
+ * budget collected and each record opened with, in cents.
  */
 export function ledgerGoalFundingFrom(
   balances: GoalBalances,
@@ -61,7 +67,10 @@ export function ledgerGoalFundingFrom(
     budgetInflows,
     inflows,
   }: Pick<LedgerGoalFunding, "budgetInflows" | "inflows">,
-  collected: CollectedCents,
+  {
+    collected,
+    opened,
+  }: { collected: CollectedCents; opened: ReadonlyMap<string, number> },
 ): LedgerGoalFunding {
   return {
     funded: Object.fromEntries(
@@ -82,6 +91,9 @@ export function ledgerGoalFundingFrom(
           .sort(([a], [b]) => a.localeCompare(b))
           .map(([month, cents]) => ({ amount: cents / 100, month })),
       ]),
+    ),
+    opened: Object.fromEntries(
+      [...opened].map(([id, cents]) => [id, cents / 100]),
     ),
   };
 }

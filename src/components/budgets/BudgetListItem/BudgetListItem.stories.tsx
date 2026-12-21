@@ -57,3 +57,9 @@ export const PartlySpent: Story = {};
 export const Full: Story = { args: { spentAmount: 200 } };
 
 export const SpentAhead: Story = { args: { spentAmount: 490 } };
+
+export const DeleteUsed: Story = { args: { deleteDialogOpen: true } };
+
+export const DeleteUnused: Story = {
+  args: { deleteDialogOpen: true, removedOutright: true, spentAmount: 0 },
+};

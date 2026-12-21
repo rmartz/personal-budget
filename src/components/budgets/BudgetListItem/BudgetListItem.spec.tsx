@@ -130,3 +130,43 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 });
+
+describe("BudgetListItemView — its delete dialog (#1068)", () => {
+  function renderDeleteDialog(removedOutright: boolean) {
+    render(
+      <table>
+        <tbody>
+          <BudgetListItemView
+            budget={makeBudget()}
+            spentAmount={0}
+            removedOutright={removedOutright}
+            month="2026-03"
+            prevId={undefined}
+            nextId={undefined}
+            deleteDialogOpen
+            editDialogOpen={false}
+            onDeleteDialogOpenChange={vi.fn()}
+            onEditDialogOpenChange={vi.fn()}
+            onDeleteConfirm={vi.fn()}
+            onEdit={vi.fn()}
+            onReorder={vi.fn()}
+          />
+        </tbody>
+      </table>,
+    );
+  }
+
+  it("says a budget nothing names is removed as if it never existed", () => {
+    renderDeleteDialog(true);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.deleteUnusedDescription),
+    ).toBeDefined();
+  });
+
+  it("says where a used budget's money goes", () => {
+    renderDeleteDialog(false);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.deleteConfirmDescription),
+    ).toBeDefined();
+  });
+});

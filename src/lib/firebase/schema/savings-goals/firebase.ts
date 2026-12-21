@@ -46,6 +46,8 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   refills: z.literal(true).optional(),
   // A budget's monthly allowance; absent means no monthly limit.
   monthlyAmount: z.number().positive().optional(),
+  // What it takes from the ledger's free money when created (#1068).
+  openingAmount: z.number().positive().optional(),
   closedAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
