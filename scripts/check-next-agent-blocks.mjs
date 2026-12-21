@@ -29,16 +29,18 @@ function git(args) {
   return execFileSync("git", args, { encoding: "utf8" });
 }
 
-function lines(output) {
-  return output.split("\n").filter(Boolean);
+// -z: unquoted, NUL-separated paths, so any file name reads back as is.
+function paths(output) {
+  return output.split("\0").filter(Boolean);
 }
 
 function stagedFiles() {
-  return lines(
+  return paths(
     git([
       "diff",
       "--cached",
       "--name-only",
+      "-z",
       "--diff-filter=ACMR",
       "--",
       ...AGENTS_FILES,
@@ -47,7 +49,7 @@ function stagedFiles() {
 }
 
 function trackedFiles() {
-  return lines(git(["ls-files", "--", ...AGENTS_FILES])).map((file) => ({
+  return paths(git(["ls-files", "-z", "--", ...AGENTS_FILES])).map((file) => ({
     file,
     content: readFileSync(file, "utf8"),
   }));
