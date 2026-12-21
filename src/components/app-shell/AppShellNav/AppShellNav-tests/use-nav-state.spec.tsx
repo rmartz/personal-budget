@@ -71,6 +71,21 @@ describe("useNavState — the wait for the annuities", () => {
     expect(result.current.kind).toBe("loading");
   });
 
+  it("gives a new user a full wait when the user changes mid-wait", () => {
+    const { result, rerender } = renderNavState({
+      input: { ...LOADED, annuitiesLoading: true },
+      uid: "user-1",
+    });
+    act(() => {
+      vi.advanceTimersByTime(ANNUITIES_WAIT_MS - 500);
+    });
+    rerender({ input: { ...LOADED, annuitiesLoading: true }, uid: "user-2" });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(result.current.kind).toBe("loading");
+  });
+
   it("waits again after the user signs out and back in", () => {
     const { result, rerender } = renderNavState({
       input: { ...LOADED, annuitiesLoading: true },
