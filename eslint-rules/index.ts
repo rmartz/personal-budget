@@ -10,6 +10,7 @@ import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
 import { noRelativeImports } from "./no-relative-imports.ts";
 import { noScreamingCaseJsx } from "./no-screaming-case-jsx.ts";
 import { noUndefinedFirebaseField } from "./no-undefined-firebase-field.ts";
+import { noUnreportedRead } from "./no-unreported-read.ts";
 import { requireRtlCleanup } from "./require-rtl-cleanup.ts";
 import { requireUserDataTransaction } from "./require-user-data-transaction.ts";
 
@@ -29,6 +30,7 @@ export const localPlugin = {
     "no-relative-imports": noRelativeImports,
     "no-screaming-case-jsx": noScreamingCaseJsx,
     "no-undefined-firebase-field": noUndefinedFirebaseField,
+    "no-unreported-read": noUnreportedRead,
     "require-rtl-cleanup": requireRtlCleanup,
     "require-user-data-transaction": requireUserDataTransaction,
   },
