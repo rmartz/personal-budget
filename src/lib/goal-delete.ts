@@ -66,10 +66,23 @@ export function mayRemoveBudget(
   );
 }
 
+/** What is stored for `month` under the user's reconciliations, if anything. */
+function reconciliationOf(
+  reconciliations: unknown,
+  month: string,
+): object | undefined {
+  if (typeof reconciliations !== "object" || reconciliations === null) {
+    return undefined;
+  }
+  const stored: unknown = (reconciliations as Record<string, unknown>)[month];
+  return typeof stored === "object" && stored !== null ? stored : undefined;
+}
+
 /**
  * `mayRemoveBudget` for a stored record, judged against what is stored:
  * whether the budget is still new enough that changing it may rewrite its
- * history. Never when a record can't be read: it may hide spending or a move.
+ * history. Never when a record can't be read, since it may hide spending or
+ * a move, nor once the month it was created in has a closed snapshot.
  */
 export function removableBudget(
   data: StoredUserData,
@@ -77,6 +90,14 @@ export function removableBudget(
   budget: BudgetLedgerSavingsGoal,
   now: Date,
 ): boolean {
+  // The server closes months by its own clock: a closed snapshot for the
+  // month it was created in rules it out, whatever this device's clock says.
+  const reconciliations = data["reconciliations"];
+  const createdMonth =
+    budget.createdAt === undefined
+      ? undefined
+      : reconciliationOf(reconciliations, calendarDayMonth(budget.createdAt));
+  if (createdMonth !== undefined && "closed" in createdMonth) return false;
   const transactions = readCollection(
     `budgetLedgerTransactions/${ledgerId}`,
     data.budgetLedgerTransactions?.[ledgerId],

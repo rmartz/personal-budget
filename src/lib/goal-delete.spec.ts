@@ -147,4 +147,30 @@ describe("deleteLedgerRecordIn", () => {
     const lastMonth = { ...budget, createdAt: "2026-02-27" };
     expect(storedAfterDelete([lastMonth, roof], [])).toContain("fuel");
   });
+
+  it("keeps a budget saved before it had a creation day", () => {
+    const legacy = { ...budget, createdAt: undefined };
+    expect(storedAfterDelete([legacy, roof], [])).toContain("fuel");
+  });
+
+  it("keeps a budget whose month the server has closed already", () => {
+    const data = deleteLedgerRecordIn(
+      {
+        budgetLedgerSavingsGoals: {
+          ledger: {
+            fuel: budgetLedgerSavingsGoalToFirebase(budget),
+            roof: budgetLedgerSavingsGoalToFirebase(roof),
+          },
+        },
+        reconciliations: { "2026-03": { closed: {} } },
+      },
+      "ledger",
+      "fuel",
+      TODAY,
+      NOW,
+    );
+    expect(
+      Object.keys(data?.budgetLedgerSavingsGoals?.["ledger"] ?? {}),
+    ).toContain("fuel");
+  });
 });
