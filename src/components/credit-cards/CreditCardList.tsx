@@ -15,8 +15,6 @@ export interface CreditCardListProps {
   onAddCard: () => void;
   onDeleteCard: (card: CreditCard) => void;
   onEditCard: (card: CreditCard) => void;
-  /** Explain replacing an expense that stands in for a card's bill. */
-  showReplaceHint?: boolean;
 }
 
 export function CreditCardList({
@@ -26,7 +24,6 @@ export function CreditCardList({
   onAddCard,
   onDeleteCard,
   onEditCard,
-  showReplaceHint = false,
 }: CreditCardListProps) {
   const headingId = useId();
   const isReady = !isLoading && !hasError;
@@ -58,50 +55,42 @@ export function CreditCardList({
       )}
 
       {isReady && cards.length > 0 && (
-        <>
-          <ul
-            aria-labelledby={headingId}
-            className="divide-y rounded-lg border"
-          >
-            {cards.map((card) => (
-              <li
-                key={card.id}
-                className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
-              >
-                <span className="min-w-0 font-medium break-words">
-                  {card.name}
-                </span>
-                <div className="flex shrink-0 gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={COPY.editAriaLabel(card.name)}
-                    onClick={() => {
-                      onEditCard(card);
-                    }}
-                  >
-                    {COPY.editButton}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={COPY.deleteAriaLabel(card.name)}
-                    onClick={() => {
-                      onDeleteCard(card);
-                    }}
-                  >
-                    {COPY.deleteButton}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {showReplaceHint && (
-            <p className="text-xs text-muted-foreground">{COPY.replaceHint}</p>
-          )}
-        </>
+        <ul aria-labelledby={headingId} className="divide-y rounded-lg border">
+          {cards.map((card) => (
+            <li
+              key={card.id}
+              className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+            >
+              <span className="min-w-0 font-medium break-words">
+                {card.name}
+              </span>
+              <div className="flex shrink-0 gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={COPY.editAriaLabel(card.name)}
+                  onClick={() => {
+                    onEditCard(card);
+                  }}
+                >
+                  {COPY.editButton}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={COPY.deleteAriaLabel(card.name)}
+                  onClick={() => {
+                    onDeleteCard(card);
+                  }}
+                >
+                  {COPY.deleteButton}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {isReady && (

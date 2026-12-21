@@ -70,12 +70,4 @@ describe("CreditCardList", () => {
     );
     expect(onDeleteCard).toHaveBeenCalledExactlyOnceWith(rewards);
   });
-
-  it.each([
-    ["shows", true, 1],
-    ["hides", false, 0],
-  ])("%s the stand-in expense hint", (_name, showReplaceHint, count) => {
-    renderList({ showReplaceHint });
-    expect(screen.queryAllByText(COPY.replaceHint)).toHaveLength(count);
-  });
 });

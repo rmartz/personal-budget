@@ -31,7 +31,3 @@ export const Populated: Story = {
     ],
   },
 };
-
-export const WithReplaceHint: Story = {
-  args: { ...Populated.args, showReplaceHint: true },
-};
