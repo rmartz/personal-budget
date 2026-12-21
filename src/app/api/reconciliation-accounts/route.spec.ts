@@ -108,6 +108,7 @@ describe("POST /api/reconciliation-accounts", () => {
       "a month that isn't YYYY-MM",
       { ...account, startingBalance: { amount: 5, month: "2026-13" } },
     ],
+    ["a created month that isn't YYYY-MM", { ...account, createdMonth: "Dec" }],
     [
       "a starting balance without a month",
       { ...account, startingBalance: { amount: 5 } },
@@ -156,6 +157,24 @@ describe("POST /api/reconciliation-accounts", () => {
       201,
       { account: { id: "acct-new", ...account } },
     ]);
+  });
+
+  it("adds the account with the month it was added in", async () => {
+    await post({ ...account, createdMonth: "2026-12" });
+    expect(createReconciliationAccount).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      { ...account, createdMonth: "2026-12" },
+      undefined,
+      beforeNovemberEnds,
+    );
+  });
+
+  it("refuses a month later than any timezone's, adding nothing", async () => {
+    const response = await post({ ...account, createdMonth: "2027-01" });
+    expect([
+      response.status,
+      vi.mocked(createReconciliationAccount).mock.calls.length,
+    ]).toEqual([400, 0]);
   });
 
   it("refuses a balance for a month that has ended, adding nothing", async () => {

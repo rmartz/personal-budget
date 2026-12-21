@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { createdMonthSchema } from "@/lib/firebase/schema/created-month";
+import {
+  createdMonthSchema,
+  type WithCreatedMonth,
+} from "@/lib/firebase/schema/created-month";
 
 /** Input contract for adding or renaming a credit card. */
 export const creditCardInputSchema = z.object({
@@ -17,7 +20,7 @@ export const createCreditCardSchema = creditCardInputSchema.extend({
   createdMonth: createdMonthSchema,
 });
 
-export type CreateCreditCardInput = CreditCardInput & { createdMonth: string };
+export type CreateCreditCardInput = WithCreatedMonth<CreditCardInput>;
 
 // An id is used as an RTDB key, so it must be a legal single path segment.
 export const creditCardIdSchema = z

@@ -122,7 +122,7 @@ describe("useReconciliation", () => {
     });
   });
 
-  it("leaves out an account added after the month", async () => {
+  function withLaterAccount() {
     mockAccounts.mockReturnValue({
       error: undefined,
       isLoading: false,
@@ -132,13 +132,42 @@ describe("useReconciliation", () => {
       ],
     });
     mockGetLedgerMonthFigures.mockResolvedValue([]);
+    return renderHook(() => useReconciliation("uid-1", "2026-05", entries), {
+      wrapper,
+    });
+  }
+
+  it("leaves an account added after the month out of its outcome", async () => {
+    const { result } = withLaterAccount();
+    await waitFor(() => {
+      expect(result.current.outcome.result).toBeDefined();
+    });
+  });
+
+  it("still gives a row to an account added after the month", () => {
+    const { result } = withLaterAccount();
+    expect(result.current.accounts.map((a) => a.id)).toEqual([
+      "checking",
+      "savings",
+    ]);
+  });
+
+  it("leaves an expense added after the month out of its rows", () => {
+    mockExpenses.mockReturnValue([
+      {
+        createdMonth: "2026-06",
+        id: "gym",
+        name: "Gym",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 40,
+      },
+    ]);
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
     );
-    await waitFor(() => {
-      expect(result.current.outcome.result).toBeDefined();
-    });
+    expect(result.current.expenses).toEqual([]);
   });
 
   it("gives no result while a holding can't be read", async () => {

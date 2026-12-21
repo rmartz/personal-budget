@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { createCreditCardSchema } from "@/lib/credit-cards/schema";
+import { isCreatedMonthAhead } from "@/lib/firebase/schema/created-month";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
 import { withIdentity } from "@/server/http/with-identity";
 
@@ -22,6 +23,13 @@ export const POST = withIdentity(async (uid, request) => {
   const parsed = createCreditCardSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
+  }
+
+  if (isCreatedMonthAhead(parsed.data.createdMonth, new Date())) {
+    return NextResponse.json(
+      { error: "createdMonth is later than any timezone's month" },
+      { status: 400 },
+    );
   }
 
   const creditCard = await createCreditCard(uid, parsed.data);

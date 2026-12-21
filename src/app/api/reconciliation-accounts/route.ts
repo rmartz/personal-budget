@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createAccountSchema } from "@/lib/accounts/schema";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
+import { isCreatedMonthAhead } from "@/lib/firebase/schema/created-month";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { createReconciliationAccount } from "@/server/data/reconciliation-accounts";
 import { listReconciliationAccounts } from "@/server/data/reconciliation-lists";
@@ -36,6 +37,12 @@ export const POST = withIdentity(async (uid, request) => {
 
   const { startingBalance, ...input } = parsed.data;
   const now = new Date();
+  if (isCreatedMonthAhead(input.createdMonth, now)) {
+    return NextResponse.json(
+      { error: "createdMonth is later than any timezone's month" },
+      { status: 400 },
+    );
+  }
   await closeEndedMonths(uid, now);
   if (
     startingBalance !== undefined &&

@@ -2,6 +2,7 @@ import { getDatabase, ref, remove, update } from "firebase/database";
 
 import type { CreateAccountBody } from "@/lib/accounts/schema";
 import { getClientApp } from "@/lib/firebase/client";
+import type { WithCreatedMonth } from "@/lib/firebase/schema/created-month";
 import type {
   FirebaseReconciliationAccount,
   ReconciliationAccount,
@@ -41,7 +42,7 @@ export async function getReconciliationAccounts(): Promise<
  * ended by the server's clock.
  */
 export async function createReconciliationAccount(
-  input: CreateAccountBody & { createdMonth: string },
+  input: WithCreatedMonth<CreateAccountBody>,
 ): Promise<void> {
   const response = await fetchApi("/api/reconciliation-accounts", {
     body: JSON.stringify(input),

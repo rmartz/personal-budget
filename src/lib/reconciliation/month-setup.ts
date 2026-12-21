@@ -18,6 +18,23 @@ interface SetupRecord {
 }
 
 /**
+ * Whether `record` counts in `month` (`YYYY-MM`): it was added in that month or
+ * before (or before records said when), or something was entered for it there
+ * (`entered`, the month's values by record id).
+ */
+export function countsInMonth(
+  month: string,
+  { createdMonth, id }: SetupRecord,
+  entered: Record<string, unknown>,
+): boolean {
+  return (
+    createdMonth === undefined ||
+    createdMonth <= month ||
+    entered[id] !== undefined
+  );
+}
+
+/**
  * Today's setup as `month` (`YYYY-MM`) counts it: without what was added in a
  * later month and has nothing entered for this one. A month that has ended
  * keeps being worked out, and closes, with today's setup, so an account added
@@ -30,12 +47,8 @@ export function setupForMonth(
   { accounts, cards, expenses, holdings }: MonthSetup,
   entries: ReconciliationEntryValues,
 ): MonthSetup {
-  const counts =
-    (entered: Record<string, unknown>) =>
-    ({ createdMonth, id }: SetupRecord) =>
-      createdMonth === undefined ||
-      createdMonth <= month ||
-      entered[id] !== undefined;
+  const counts = (entered: Record<string, unknown>) => (record: SetupRecord) =>
+    countsInMonth(month, record, entered);
   return {
     accounts: accounts.filter(counts(entries.accountBalances)),
     cards: cards.filter(counts(entries.cardBalances)),

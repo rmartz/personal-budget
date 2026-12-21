@@ -70,7 +70,10 @@ async function addGym(month?: string) {
 
 describe("ReconcilePage — new expense", () => {
   it("dates an expense added while an earlier month is open to that month", async () => {
-    // November has ended locally (in most timezones) but not everywhere.
+    const originalTZ = process.env["TZ"];
+    process.env["TZ"] = "America/New_York";
+    // 06:00 on 1 December in New York: November has ended there, but not at
+    // UTC−12, so it is still open.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-01T11:00:00.000Z"));
     try {
@@ -83,6 +86,8 @@ describe("ReconcilePage — new expense", () => {
       });
     } finally {
       vi.useRealTimers();
+      if (originalTZ === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = originalTZ;
     }
   });
 

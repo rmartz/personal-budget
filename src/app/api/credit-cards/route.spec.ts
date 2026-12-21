@@ -47,6 +47,14 @@ describe("POST /api/credit-cards", () => {
   it.each([
     ["malformed JSON", "{"],
     ["a blank name", JSON.stringify({ name: "  " })],
+    [
+      "a created month that isn't YYYY-MM",
+      JSON.stringify({ createdMonth: "Dec", name: "Rewards Card" }),
+    ],
+    [
+      "a created month later than any timezone's",
+      JSON.stringify({ createdMonth: "9999-12", name: "Rewards Card" }),
+    ],
   ])("rejects %s", async (_name, body) => {
     const response = await POST(postRequest(body), undefined);
     expect(response.status).toBe(400);
@@ -58,6 +66,19 @@ describe("POST /api/credit-cards", () => {
       undefined,
     );
     expect(createCreditCard).toHaveBeenCalledExactlyOnceWith("uid-1", {
+      name: "Rewards Card",
+    });
+  });
+
+  it("adds the card with the month it was added in", async () => {
+    await POST(
+      postRequest(
+        JSON.stringify({ createdMonth: "2026-12", name: "Rewards Card" }),
+      ),
+      undefined,
+    );
+    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith("uid-1", {
+      createdMonth: "2026-12",
       name: "Rewards Card",
     });
   });
