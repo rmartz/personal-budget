@@ -17,6 +17,8 @@ import { Label } from "@/components/ui/label";
 export interface CreditCardDialogViewProps {
   isEditing?: boolean;
   isSubmitting?: boolean;
+  /** An add that may have been saved: only Try again (unchanged) or Cancel. */
+  mustRetry?: boolean;
   name: string;
   nameError: string | undefined;
   onNameChange: (name: string) => void;
@@ -29,6 +31,7 @@ export interface CreditCardDialogViewProps {
 export function CreditCardDialogView({
   isEditing = false,
   isSubmitting = false,
+  mustRetry = false,
   name,
   nameError,
   onNameChange,
@@ -60,6 +63,7 @@ export function CreditCardDialogView({
                 id={nameId}
                 type="text"
                 value={name}
+                disabled={mustRetry}
                 onChange={(e) => {
                   onNameChange(e.target.value);
                 }}
@@ -96,7 +100,11 @@ export function CreditCardDialogView({
                 {COPY.cancelButton}
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? COPY.submittingButton : COPY.submitButton}
+                {isSubmitting
+                  ? COPY.submittingButton
+                  : mustRetry
+                    ? COPY.retryButton
+                    : COPY.submitButton}
               </Button>
             </div>
           </form>

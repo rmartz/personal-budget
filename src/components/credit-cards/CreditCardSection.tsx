@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
@@ -7,6 +8,7 @@ import { CreditCardList } from "@/components/credit-cards/CreditCardList";
 import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 import {
+  creditCardsQueryKey,
   useCreditCards,
   useDeleteCreditCard,
   useSaveCreditCard,
@@ -14,6 +16,7 @@ import {
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useRecordKey } from "@/hooks/use-record-key";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { isUnclearFailure } from "@/lib/http/request-refused-error";
 
 export interface CreditCardSectionProps {
   uid: string;
@@ -23,6 +26,7 @@ export interface CreditCardSectionProps {
 export function CreditCardSection({ uid }: CreditCardSectionProps) {
   const cardsQuery = useCreditCards(uid);
   const expensesQuery = useReconciliationExpenses(uid);
+  const queryClient = useQueryClient();
   const saveCard = useSaveCreditCard(uid);
   const deleteCard = useDeleteCreditCard(uid);
   const [isAdding, setIsAdding] = useState(false);
@@ -58,8 +62,17 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         open={isAdding}
         onOpenChange={(open) => {
           setIsAdding(open);
+          if (open) return;
+          // Closed after an add that may have been saved, the list shows
+          // whether it was.
+          if (saveCard.isError && isUnclearFailure(saveCard.error)) {
+            void queryClient.invalidateQueries({
+              queryKey: creditCardsQueryKey(uid),
+            });
+          }
+          saveCard.reset();
           // It closes after an add too, so the next card gets a new key.
-          if (!open) newCardKey.renew();
+          newCardKey.renew();
         }}
         onSubmit={(input) =>
           saveCard.mutateAsync({ input, key: newCardKey.key })

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog";
+import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
 
@@ -151,7 +152,9 @@ describe("CreateLedgerDialog", () => {
     });
 
     it("shows submit error when onSubmit rejects", async () => {
-      const mockSubmit = vi.fn().mockRejectedValue(new Error("Firebase error"));
+      const mockSubmit = vi
+        .fn()
+        .mockRejectedValue(new RequestRefusedError(400, "refused"));
       render(
         <CreateLedgerDialog
           open={true}
@@ -175,7 +178,9 @@ describe("CreateLedgerDialog", () => {
     });
 
     it("clears the submit error when re-submitting with a validation failure", async () => {
-      const mockSubmit = vi.fn().mockRejectedValue(new Error("Firebase error"));
+      const mockSubmit = vi
+        .fn()
+        .mockRejectedValue(new RequestRefusedError(400, "refused"));
       render(
         <CreateLedgerDialog
           open={true}
@@ -250,6 +255,51 @@ describe("CreateLedgerDialog", () => {
       );
       fireEvent.keyDown(document, { key: "Escape", bubbles: true });
       expect(onCloseMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("after a create that may have been saved", () => {
+    async function failUnclearly() {
+      const mockSubmit = vi
+        .fn()
+        .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+        .mockResolvedValue(undefined);
+      render(
+        <CreateLedgerDialog
+          open={true}
+          onSubmit={mockSubmit}
+          onClose={onClose}
+          isSubmitting={false}
+        />,
+      );
+      fireEvent.change(
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+        { target: { value: "Groceries" } },
+      );
+      fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
+      await screen.findByText(CREATE_LEDGER_DIALOG_COPY.unclearError);
+      return mockSubmit;
+    }
+
+    it("locks the name", async () => {
+      await failUnclearly();
+      expect(
+        screen.getByLabelText<HTMLInputElement>(
+          CREATE_LEDGER_DIALOG_COPY.nameLabel,
+        ).disabled,
+      ).toBe(true);
+    });
+
+    it("sends the same ledger again on Try again", async () => {
+      const mockSubmit = await failUnclearly();
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: CREATE_LEDGER_DIALOG_COPY.retryButton,
+        }),
+      );
+      await waitFor(() => {
+        expect(mockSubmit).toHaveBeenLastCalledWith({ name: "Groceries" });
+      });
     });
   });
 });

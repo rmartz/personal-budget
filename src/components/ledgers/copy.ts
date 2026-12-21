@@ -4,9 +4,12 @@ export const CREATE_LEDGER_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   nameRequiredError: "Name is required.",
+  retryButton: "Try again",
   submitButton: "Create Ledger",
   submitError: "Failed to create ledger. Please try again.",
   title: "New Ledger",
+  unclearError:
+    "We couldn't confirm the ledger was created. Try again to finish creating it, or cancel.",
 } as const;
 
 export const EDIT_LEDGER_DIALOG_COPY = {

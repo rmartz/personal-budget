@@ -97,16 +97,37 @@ describe("CreditCardSection", () => {
   });
 
   it("sends a retry of a failed add with the same key", async () => {
-    mocks.create.mockRejectedValueOnce(new Error("Network error"));
+    mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
     enterNameAndSave("Store card");
-    await screen.findByText(CREDIT_CARD_DIALOG_COPY.submitError);
-    enterNameAndSave("Store card");
+    await screen.findByText(CREDIT_CARD_DIALOG_COPY.unclearAddError);
+    fireEvent.click(
+      screen.getByRole("button", { name: CREDIT_CARD_DIALOG_COPY.retryButton }),
+    );
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledTimes(2);
     });
     const [first, second] = sentKeys();
     expect(second).toBe(first);
+  });
+
+  it("reloads the cards when an add that may have been saved is cancelled", async () => {
+    mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    enterNameAndSave("Store card");
+    await screen.findByText(CREDIT_CARD_DIALOG_COPY.unclearAddError);
+    // Let the refetch after the failed add finish first.
+    await waitFor(() => {
+      expect(mocks.list).toHaveBeenCalledTimes(2);
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: CREDIT_CARD_DIALOG_COPY.cancelButton,
+      }),
+    );
+    await waitFor(() => {
+      expect(mocks.list).toHaveBeenCalledTimes(3);
+    });
   });
 
   it("gives the next card a new key", async () => {

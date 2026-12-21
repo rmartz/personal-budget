@@ -39,3 +39,12 @@ export const SubmitFailed: Story = {
     submitError: CREDIT_CARD_DIALOG_COPY.submitError,
   },
 };
+
+/** An add that may have been saved: it can only be sent again unchanged. */
+export const MustRetry: Story = {
+  args: {
+    mustRetry: true,
+    name: "Rewards Card",
+    submitError: CREDIT_CARD_DIALOG_COPY.unclearAddError,
+  },
+};

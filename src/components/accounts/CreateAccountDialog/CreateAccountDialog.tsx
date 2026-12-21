@@ -6,6 +6,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { isUnclearFailure } from "@/lib/http/request-refused-error";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 export interface CreateAccountInput {
@@ -45,6 +46,9 @@ export function CreateAccountDialog({
   );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // An add that may have been saved can only be sent again unchanged, under
+  // the same key, so the retry can't add a second account (#985).
+  const [mustRetry, setMustRetry] = useState(false);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
@@ -57,6 +61,7 @@ export function CreateAccountDialog({
       setAccountTypeError(undefined);
       setTargetFloatError(undefined);
       setSubmitError(undefined);
+      setMustRetry(false);
     }
     onOpenChange(nextOpen);
   }
@@ -105,10 +110,14 @@ export function CreateAccountDialog({
       });
       handleOpenChange(false);
     } catch (error) {
+      const unclear = isUnclearFailure(error);
+      setMustRetry(unclear);
       setSubmitError(
-        error instanceof MonthClosedError
-          ? CREATE_ACCOUNT_DIALOG_COPY.monthClosedError
-          : CREATE_ACCOUNT_DIALOG_COPY.submitError,
+        unclear
+          ? CREATE_ACCOUNT_DIALOG_COPY.unclearError
+          : error instanceof MonthClosedError
+            ? CREATE_ACCOUNT_DIALOG_COPY.monthClosedError
+            : CREATE_ACCOUNT_DIALOG_COPY.submitError,
       );
     } finally {
       setIsSubmitting(false);
@@ -133,6 +142,7 @@ export function CreateAccountDialog({
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       isSubmitting={isSubmitting}
+      mustRetry={mustRetry}
     />
   );
 }

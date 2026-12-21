@@ -42,4 +42,20 @@ describe("CreditCardDialogView", () => {
     renderView({ isEditing });
     expect(screen.getByRole("heading", { name: title })).toBeDefined();
   });
+
+  describe("when it can only send the same card again", () => {
+    it("locks the name", () => {
+      renderView({ mustRetry: true });
+      expect(
+        screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).disabled,
+      ).toBe(true);
+    });
+
+    it("offers Try again", () => {
+      renderView({ mustRetry: true });
+      expect(
+        screen.getByRole("button", { name: COPY.retryButton }),
+      ).toBeDefined();
+    });
+  });
 });

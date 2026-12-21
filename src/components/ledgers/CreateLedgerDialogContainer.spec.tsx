@@ -1,31 +1,52 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
-  render,
+  render as renderWithoutClient,
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialogContainer } from "@/components/ledgers/CreateLedgerDialogContainer";
+import { ledgersQueryKey } from "@/hooks/use-ledgers";
+import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ user: { uid: "test-uid" }, loading: false }),
 }));
 
 const mockMutateAsync = vi.fn();
+const mutationState = vi.hoisted(() => ({
+  error: undefined,
+  isError: false,
+}));
 
 vi.mock("@/hooks/use-create-ledger", () => ({
   useCreateLedger: () => ({
-    mutateAsync: mockMutateAsync,
+    ...mutationState,
     isPending: false,
+    mutateAsync: mockMutateAsync,
+    reset: vi.fn(),
   }),
 }));
+
+let queryClient = new QueryClient();
+
+function render(ui: ReactElement) {
+  queryClient = new QueryClient();
+  return renderWithoutClient(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+  );
+}
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mutationState.error = undefined;
+  mutationState.isError = false;
 });
 
 describe("CreateLedgerDialogContainer", () => {
@@ -136,7 +157,7 @@ describe("CreateLedgerDialogContainer", () => {
     );
     fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
 
-    await screen.findByText(CREATE_LEDGER_DIALOG_COPY.submitError);
+    await screen.findByText(CREATE_LEDGER_DIALOG_COPY.unclearError);
     expect(onCreated).not.toHaveBeenCalled();
   });
 
@@ -166,8 +187,12 @@ describe("CreateLedgerDialogContainer", () => {
         />,
       );
       submit("Budget");
-      await screen.findByText(CREATE_LEDGER_DIALOG_COPY.submitError);
-      submit("Budget");
+      await screen.findByText(CREATE_LEDGER_DIALOG_COPY.unclearError);
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: CREATE_LEDGER_DIALOG_COPY.retryButton,
+        }),
+      );
       await waitFor(() => {
         expect(mockMutateAsync).toHaveBeenCalledTimes(2);
       });
@@ -194,6 +219,39 @@ describe("CreateLedgerDialogContainer", () => {
       });
       const [first, second] = sentKeys();
       expect(second).not.toBe(first);
+    });
+  });
+
+  describe("closed after a failed create", () => {
+    function closeAfter(error: unknown) {
+      mutationState.error = error;
+      mutationState.isError = true;
+      render(
+        <CreateLedgerDialogContainer
+          open={true}
+          onClose={vi.fn()}
+          onCreated={vi.fn()}
+        />,
+      );
+      const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: CREATE_LEDGER_DIALOG_COPY.cancelButton,
+        }),
+      );
+      return invalidate;
+    }
+
+    it("refreshes the ledgers when the create may have been saved", () => {
+      const invalidate = closeAfter(new TypeError("Failed to fetch"));
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ledgersQueryKey("test-uid"),
+      });
+    });
+
+    it("leaves the ledgers alone after a refused create", () => {
+      const invalidate = closeAfter(new RequestRefusedError(400, "refused"));
+      expect(invalidate).not.toHaveBeenCalled();
     });
   });
 });

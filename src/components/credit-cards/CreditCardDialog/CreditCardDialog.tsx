@@ -6,6 +6,7 @@ import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/Credi
 import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { isUnclearFailure } from "@/lib/http/request-refused-error";
 
 export interface CreditCardDialogProps {
   /** The card to edit; absent to add one. Key the dialog by it. */
@@ -25,6 +26,9 @@ export function CreditCardDialog({
   const [nameError, setNameError] = useState<string>();
   const [submitError, setSubmitError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // An add that may have been saved can only be sent again unchanged, under
+  // the same key, so the retry can't add a second card (#985).
+  const [mustRetry, setMustRetry] = useState(false);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
@@ -32,6 +36,7 @@ export function CreditCardDialog({
       setName(card?.name ?? "");
       setNameError(undefined);
       setSubmitError(undefined);
+      setMustRetry(false);
     }
     onOpenChange(nextOpen);
   }
@@ -47,9 +52,12 @@ export function CreditCardDialog({
     try {
       await onSubmit({ name: trimmed });
       setName(card === undefined ? "" : trimmed);
+      setMustRetry(false);
       onOpenChange(false);
-    } catch {
-      setSubmitError(COPY.submitError);
+    } catch (error) {
+      const unclear = card === undefined && isUnclearFailure(error);
+      setMustRetry(unclear);
+      setSubmitError(unclear ? COPY.unclearAddError : COPY.submitError);
     } finally {
       setIsSubmitting(false);
     }
@@ -59,6 +67,7 @@ export function CreditCardDialog({
     <CreditCardDialogView
       isEditing={card !== undefined}
       isSubmitting={isSubmitting}
+      mustRetry={mustRetry}
       name={name}
       nameError={nameError}
       onNameChange={setName}

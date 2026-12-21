@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isUnclearFailure } from "@/lib/http/request-refused-error";
 import type { CreateLedgerInput } from "@/lib/types";
 
 export interface CreateLedgerDialogProps {
@@ -31,6 +32,9 @@ export function CreateLedgerDialog({
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
+  // A create that may have been saved can only be sent again unchanged, under
+  // the same key, so the retry can't add a second ledger (#985).
+  const [mustRetry, setMustRetry] = useState(false);
 
   const baseId = useId();
   const nameInputId = `${baseId}-name`;
@@ -45,6 +49,7 @@ export function CreateLedgerDialog({
     setName("");
     setNameError(undefined);
     setSubmitError(undefined);
+    setMustRetry(false);
     onClose();
   };
 
@@ -62,8 +67,14 @@ export function CreateLedgerDialog({
     try {
       await onSubmit({ name: trimmedName });
       handleClose();
-    } catch {
-      setSubmitError(CREATE_LEDGER_DIALOG_COPY.submitError);
+    } catch (error) {
+      const unclear = isUnclearFailure(error);
+      setMustRetry(unclear);
+      setSubmitError(
+        unclear
+          ? CREATE_LEDGER_DIALOG_COPY.unclearError
+          : CREATE_LEDGER_DIALOG_COPY.submitError,
+      );
     }
   };
 
@@ -94,6 +105,7 @@ export function CreateLedgerDialog({
                 id={nameInputId}
                 type="text"
                 value={name}
+                disabled={mustRetry}
                 onChange={handleNameChange}
                 placeholder={CREATE_LEDGER_DIALOG_COPY.namePlaceholder}
                 aria-invalid={nameError !== undefined}
@@ -127,7 +139,9 @@ export function CreateLedgerDialog({
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? CREATE_LEDGER_DIALOG_COPY.createButton
-                : CREATE_LEDGER_DIALOG_COPY.submitButton}
+                : mustRetry
+                  ? CREATE_LEDGER_DIALOG_COPY.retryButton
+                  : CREATE_LEDGER_DIALOG_COPY.submitButton}
             </Button>
           </DialogFooter>
         </form>

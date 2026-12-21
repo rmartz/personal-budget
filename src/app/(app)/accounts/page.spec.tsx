@@ -139,11 +139,11 @@ describe("AccountsPage — creating an account", () => {
   });
 
   it("sends a retry of a failed add with the same key", async () => {
-    mocks.create.mockRejectedValueOnce(new Error("Network error"));
+    mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     renderPage();
     createAccount("100");
-    await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.submitError);
-    clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
+    await screen.findByText(CREATE_ACCOUNT_DIALOG_COPY.unclearError);
+    clickButton(CREATE_ACCOUNT_DIALOG_COPY.retryButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledTimes(2);
     });
