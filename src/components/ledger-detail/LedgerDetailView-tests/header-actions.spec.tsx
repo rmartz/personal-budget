@@ -18,8 +18,8 @@ afterEach(cleanup);
  * same names, so this looks only inside the first h1's header.
  */
 const headerActions = () => {
-  const header = screen.getAllByRole("heading", { level: 1 })[0]
-    ?.parentElement?.parentElement;
+  const header = screen.getAllByRole("heading", { level: 1 })[0]?.parentElement
+    ?.parentElement;
   if (header === null || header === undefined) return [];
   return [
     LEDGER_DETAIL_COPY.addDepositButton,
