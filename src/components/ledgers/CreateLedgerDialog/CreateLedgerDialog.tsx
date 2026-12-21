@@ -136,7 +136,7 @@ export function CreateLedgerDialog({
               )}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col justify-end gap-1.5">
                 <FieldLabel htmlFor={cashInputId} optional>
                   {CREATE_LEDGER_DIALOG_COPY.startingCashLabel}
                 </FieldLabel>
@@ -150,7 +150,7 @@ export function CreateLedgerDialog({
                   aria-describedby={startingHintId}
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col justify-end gap-1.5">
                 <FieldLabel htmlFor={investedInputId} optional>
                   {CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel}
                 </FieldLabel>

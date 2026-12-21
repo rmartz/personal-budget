@@ -30,7 +30,7 @@ export function StartingBalanceFields({
   const hintId = `edit-ledger-starting-hint-${ledgerId}`;
   return (
     <div className="grid grid-cols-2 gap-3">
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col justify-end gap-1.5">
         <FieldLabel htmlFor={cashId} optional>
           {EDIT_LEDGER_DIALOG_COPY.startingCashLabel}
         </FieldLabel>
@@ -44,7 +44,7 @@ export function StartingBalanceFields({
           aria-describedby={hintId}
         />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col justify-end gap-1.5">
         <FieldLabel htmlFor={investedId} optional>
           {EDIT_LEDGER_DIALOG_COPY.startingInvestedLabel}
         </FieldLabel>
