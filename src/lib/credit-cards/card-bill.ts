@@ -23,7 +23,7 @@ function wordsPattern(words: string): RegExp {
   const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(
     `(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`,
-    "u",
+    "gu",
   );
 }
 
@@ -36,8 +36,8 @@ function namesCard(name: string, card: CreditCard): boolean {
   const cardName = normalizeExpenseName(card.name);
   if (name === cardName) return true;
   if (cardName.length < MIN_CARD_NAME_LENGTH) return false;
-  const pattern = wordsPattern(cardName);
-  return pattern.test(name) && BILL_WORDS.test(name.replace(pattern, " "));
+  const rest = name.replaceAll(wordsPattern(cardName), " ");
+  return rest !== name && BILL_WORDS.test(rest);
 }
 
 /**

@@ -53,6 +53,20 @@ describe("cardBillMatch", () => {
     expect(cardBillMatch("Balance Rewards groceries", balance)).toBeUndefined();
   });
 
+  it("matches the bill of a card whose name has a bill word", () => {
+    const balance = [{ id: "balance", name: "Balance Rewards" }];
+    expect(cardBillMatch("Balance Rewards bill", balance)).toBe(
+      "existing-card",
+    );
+  });
+
+  it("doesn't count a card's name twice as its bill", () => {
+    const balance = [{ id: "balance", name: "Balance Rewards" }];
+    expect(
+      cardBillMatch("Balance Rewards at Balance Rewards", balance),
+    ).toBeUndefined();
+  });
+
   it("matches a card whose name is spelled with a combining accent", () => {
     const cafe = [{ id: "cafe", name: "Caf\u00e9 Card" }];
     expect(cardBillMatch("Cafe\u0301 Card bill", cafe)).toBe("existing-card");
