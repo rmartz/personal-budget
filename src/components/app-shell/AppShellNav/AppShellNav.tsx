@@ -13,6 +13,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonthsOnLoad } from "@/hooks/use-close-ended-months";
 import { cn } from "@/lib/utils";
@@ -22,12 +23,14 @@ interface NavLink {
   label: string;
 }
 
+const ANNUITIES_HREF = "/annuities";
+
 const PRIMARY_LINKS: NavLink[] = [
   { href: "/reconcile", label: APP_SHELL_COPY.linkReconcile },
   { href: "/ledgers", label: APP_SHELL_COPY.linkLedgers },
   { href: "/goals", label: APP_SHELL_COPY.linkGoals },
   { href: "/investments", label: APP_SHELL_COPY.linkInvestments },
-  { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
+  { href: ANNUITIES_HREF, label: APP_SHELL_COPY.linkAnnuities },
   { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
   { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
 ];
@@ -40,10 +43,20 @@ const MOBILE_TABS: NavLink[] = [
 ];
 
 const OVERFLOW_LINKS: NavLink[] = [
-  { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
+  { href: ANNUITIES_HREF, label: APP_SHELL_COPY.linkAnnuities },
   { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
   { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
 ];
+
+/** Annuities shows only to someone who has one: they can't create one here. */
+function withoutEmptyAnnuities(
+  links: NavLink[],
+  hasAnnuities: boolean,
+): NavLink[] {
+  return hasAnnuities
+    ? links
+    : links.filter((link) => link.href !== ANNUITIES_HREF);
+}
 
 function isActiveRoute(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -74,16 +87,21 @@ function ProfileLink({ initials, pathname }: ProfileLinkProps) {
 export interface AppShellNavViewProps {
   avatarInitials?: string;
   children: React.ReactNode;
+  /** Whether the user has an annuity; the Annuities link shows only then. */
+  hasAnnuities?: boolean;
   pathname: string;
 }
 
 export function AppShellNavView({
   avatarInitials,
   children,
+  hasAnnuities = false,
   pathname,
 }: AppShellNavViewProps) {
   const [overflowOpen, setOverflowOpen] = useState(false);
-  const moreActive = OVERFLOW_LINKS.some((link) =>
+  const primaryLinks = withoutEmptyAnnuities(PRIMARY_LINKS, hasAnnuities);
+  const overflowLinks = withoutEmptyAnnuities(OVERFLOW_LINKS, hasAnnuities);
+  const moreActive = overflowLinks.some((link) =>
     isActiveRoute(pathname, link.href),
   );
 
@@ -98,7 +116,7 @@ export function AppShellNavView({
             {APP_SHELL_COPY.brand}
           </Link>
           <ul className="flex items-center gap-1">
-            {PRIMARY_LINKS.map((link) => {
+            {primaryLinks.map((link) => {
               const active = isActiveRoute(pathname, link.href);
               return (
                 <li key={link.href}>
@@ -180,7 +198,7 @@ export function AppShellNavView({
           <DialogPopup className="max-w-sm">
             <DialogTitle>{APP_SHELL_COPY.moreOverflowTitle}</DialogTitle>
             <ul className="mt-4 flex flex-col gap-1">
-              {OVERFLOW_LINKS.map((link) => {
+              {overflowLinks.map((link) => {
                 const active = isActiveRoute(pathname, link.href);
                 return (
                   <li key={link.href}>
@@ -234,11 +252,16 @@ export function AppShellNav({ children }: AppShellNavProps) {
   const pathname = usePathname();
   const { user } = useAuth();
   useCloseEndedMonthsOnLoad(user?.uid ?? "");
+  const { annuities } = useAnnuities(user?.uid ?? "");
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;
   return (
-    <AppShellNavView pathname={pathname} avatarInitials={avatarInitials}>
+    <AppShellNavView
+      pathname={pathname}
+      avatarInitials={avatarInitials}
+      hasAnnuities={annuities.length > 0}
+    >
       {children}
     </AppShellNavView>
   );
