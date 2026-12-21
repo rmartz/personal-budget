@@ -5,15 +5,8 @@
  * moves a component deletes its entry, and CI rejects a PR that adds one.
  */
 export const componentFolderAllowlist: readonly string[] = [
-  "src/components/accounts/AccountsView.tsx",
-  "src/components/accounts/AdvancedTargetFloat.tsx",
-  "src/components/accounts/CreateAccountDialog.tsx",
-  "src/components/accounts/CreateAccountDialogView.tsx",
   "src/components/accounts/DeleteAccountDialog.tsx",
-  "src/components/accounts/EditAccountDialog.tsx",
-  "src/components/accounts/EditAccountDialogView.tsx",
   "src/components/accounts/SetupSummaryRow.tsx",
-  "src/components/accounts/TargetFloatField.tsx",
   "src/components/annuities/AnnuityBalanceTrend.tsx",
   "src/components/annuities/AnnuityCard.tsx",
   "src/components/annuities/AnnuityListView.tsx",
@@ -62,7 +55,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/goals/GoalsPageContent.tsx",
   "src/components/home/LandingPage.tsx",
   "src/components/home/PublicHeader.tsx",
-  "src/components/info-tooltip/InfoTooltip.tsx",
   "src/components/investments/AllocationDashboardView.tsx",
   "src/components/investments/AllocationRow.tsx",
   "src/components/investments/DeleteHoldingDialog.tsx",

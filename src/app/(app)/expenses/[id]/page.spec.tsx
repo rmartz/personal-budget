@@ -115,7 +115,7 @@ describe("ExpenseDetailPage", () => {
     expect(screen.getByText(EXPENSE_DETAIL_VIEW_COPY.loading)).toBeDefined();
   });
 
-  it("shows an expense charged to a deleted card as Short-term", () => {
+  it("shows an expense charged to a deleted card as Everyday", () => {
     mockExpenses({
       reconciliationExpenses: [
         {
