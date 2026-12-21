@@ -102,6 +102,13 @@ describe("assertCanEarmark", () => {
     ).rejects.toThrow("not open in this ledger");
   });
 
+  it("refuses when a goal record can't be read", async () => {
+    stored({ italy, broken: { name: 7 } });
+    await expect(
+      assertCanEarmark("uid", "ledger", "italy", "2026-03-20"),
+    ).rejects.toThrow("couldn't be read");
+  });
+
   it("refuses a budget", async () => {
     stored({ italy: { ...italy, refills: true } });
     await expect(
@@ -144,6 +151,19 @@ describe("checkEarmarkEdit", () => {
       "2026-03-10",
     );
     expect(get).not.toHaveBeenCalled();
+  });
+
+  it("keeps a deposit's own goal once closed, re-dated after the move", async () => {
+    stored({ italy: { ...italy, closedAt: "2026-03-18" } });
+    await expect(
+      checkEarmarkEdit(
+        "uid",
+        "ledger",
+        deposit({ goalId: "italy" }),
+        undefined,
+        "2026-03-25",
+      ),
+    ).resolves.toBeUndefined();
   });
 
   it("takes an earmark off after the latest move out", async () => {

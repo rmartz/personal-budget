@@ -100,10 +100,27 @@ describe("EditTransactionDialog — earmark lock", () => {
   });
 
   it("refuses re-dating a deposit for one goal out of the frozen span", () => {
-    const onSubmit = renderDialog("2026-03-10", "italy");
+    renderDialog("2026-03-10", "italy");
     redate("2026-03-20");
     save();
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(COPY.earmarkDateFrozenError("Mar 15, 2026")),
+    ).toBeDefined();
+  });
+
+  it("drops a goal picked before re-dating into the frozen span", async () => {
+    const onSubmit = renderDialog("2026-03-20");
+    fireEvent.change(goalField(), { target: { value: "italy" } });
+    redate("2026-03-15");
+    save();
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({
+        date: "2026-03-15",
+        amount: 500,
+        description: "Bonus",
+        notes: "",
+      });
+    });
   });
 
   it("re-dates a deposit for all goals into the frozen span", async () => {
@@ -111,9 +128,12 @@ describe("EditTransactionDialog — earmark lock", () => {
     redate("2026-03-15");
     save();
     await vi.waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ date: "2026-03-15" }),
-      );
+      expect(onSubmit).toHaveBeenCalledWith({
+        date: "2026-03-15",
+        amount: 500,
+        description: "Bonus",
+        notes: "",
+      });
     });
   });
 });

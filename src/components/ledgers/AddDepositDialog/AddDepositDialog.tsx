@@ -14,6 +14,7 @@ import { depositOverflowNote } from "@/components/ledgers/AddDepositDialog/depos
 import {
   type CalendarDay,
   formatCalendarDay,
+  isCalendarDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
 import { isEarmarkFrozenOn } from "@/lib/earmarks/earmark-lock";
@@ -62,7 +63,8 @@ export function AddDepositDialog({
   );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
-  const frozen = isEarmarkFrozenOn(date, earmarksFrozenThrough);
+  const frozen =
+    isCalendarDay(date) && isEarmarkFrozenOn(date, earmarksFrozenThrough);
   // Backdated on or before a move out, the deposit is for all goals.
   const shownGoalId = frozen ? "" : offeredGoalChoice(goals, goalId);
 
