@@ -45,8 +45,8 @@ export function LedgerList({
   return (
     <div className="flex flex-col gap-6">
       <PageBreadcrumb current={LEDGERS_PAGE_COPY.title} />
-      {/* Header */}
-      <div className="flex items-start justify-between">
+      {/* Header: at phone width the buttons wrap below the title. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             {LEDGERS_PAGE_COPY.title}
@@ -55,7 +55,7 @@ export function LedgerList({
             <p className="mt-1 text-sm text-muted-foreground">{summaryLine}</p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* eslint-disable-next-line @typescript-eslint/no-empty-function */}
           <Button variant="outline" onClick={() => {}}>
             {LEDGERS_PAGE_COPY.importButton}

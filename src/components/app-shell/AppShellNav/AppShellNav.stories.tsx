@@ -60,6 +60,17 @@ export const DesktopLedgersLoading: Story = {
   },
 };
 
+export const MobileLedgersLoading: Story = {
+  args: {
+    ledgerTarget: { kind: "loading" },
+    pathname: "/reconcile",
+    children: placeholderChild,
+  },
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+  },
+};
+
 export const MobileSingleLedger: Story = {
   args: {
     ledgerTarget: { kind: "single", ledgerId: "abc123" },
