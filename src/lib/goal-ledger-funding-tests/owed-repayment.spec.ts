@@ -11,28 +11,39 @@ const trip = makeGoal({ id: "trip", priority: 1, targetAmount: 1000 });
 const buffer = makeGoal({ id: "buffer", priority: 2 });
 
 describe("computeLedgerGoalFunding — a purchase beyond the goal's funding", () => {
-  it("covers it from unassigned money above zero", () => {
-    // The goal takes $100 of $500; its $400 purchase takes $300 more from
-    // the $400 no goal holds.
-    const { funded } = computeLedgerGoalFunding(
+  it("owes all of it, leaving unassigned money alone (#759 UAT)", () => {
+    // The goal takes $100 of $500; its $400 purchase owes the other $300,
+    // and the $400 no goal holds stays unassigned.
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
       [{ ...trip, targetAmount: 100 }],
       [
         makeDeposit("2026-01-02", 500),
         makeGoalPurchase("trip", "2026-01-03", 400),
       ],
     );
-    expect(funded["trip"]).toBe(400);
+    expect({ funded, owed, unassigned }).toEqual({
+      funded: { trip: 100 },
+      owed: { trip: 300 },
+      unassigned: 400,
+    });
   });
 
-  it("leaves owed only what unassigned money can't cover", () => {
-    const { funded } = computeLedgerGoalFunding(
-      [{ ...trip, targetAmount: 100 }],
+  it("keeps the debt of a goal its purchase closes, and repays it from later deposits", () => {
+    // A single purchase closes the goal the day it is bought: the closed
+    // goal keeps owing $300 and takes the next deposit up to that.
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
+      [{ ...trip, targetAmount: 100, closedAt: "2026-01-03" }],
       [
-        makeDeposit("2026-01-02", 150),
+        makeDeposit("2026-01-02", 500),
         makeGoalPurchase("trip", "2026-01-03", 400),
+        makeDeposit("2026-01-10", 350),
       ],
     );
-    expect(funded["trip"]).toBe(150);
+    expect({ funded, owed, unassigned }).toEqual({
+      funded: { trip: 400 },
+      owed: {},
+      unassigned: 450,
+    });
   });
 
   it("never takes unassigned money below zero", () => {
