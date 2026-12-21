@@ -59,7 +59,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   retryButton: "Try again",
   startingBalanceHint:
     "What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
-  startingBalanceLabel: "Starting Balance",
+  startingBalanceLabel: "Starting balance",
   submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",

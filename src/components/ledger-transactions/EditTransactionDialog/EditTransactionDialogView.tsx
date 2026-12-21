@@ -7,6 +7,7 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,8 @@ export interface EditTransactionDialogViewProps {
   descriptionError: string | undefined;
   /** The description's placeholder, when not the usual example. */
   descriptionPlaceholder?: string;
+  /** A deposit's description may be left blank, for its default (#1015). */
+  descriptionOptional?: boolean;
   submitError: string | undefined;
   onSubmit: () => void;
   /**
@@ -64,6 +67,7 @@ export function EditTransactionDialogView({
   amountError,
   descriptionError,
   descriptionPlaceholder = EDIT_TRANSACTION_DIALOG_COPY.descriptionPlaceholder,
+  descriptionOptional = false,
   submitError,
   onSubmit,
   linkField,
@@ -148,9 +152,12 @@ export function EditTransactionDialogView({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={descriptionInputId}>
+              <FieldLabel
+                htmlFor={descriptionInputId}
+                optional={descriptionOptional}
+              >
                 {EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel}
-              </Label>
+              </FieldLabel>
               <Input
                 id={descriptionInputId}
                 type="text"
@@ -175,9 +182,9 @@ export function EditTransactionDialogView({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={notesInputId}>
+              <FieldLabel htmlFor={notesInputId} optional>
                 {EDIT_TRANSACTION_DIALOG_COPY.notesLabel}
-              </Label>
+              </FieldLabel>
               <Textarea
                 id={notesInputId}
                 rows={3}

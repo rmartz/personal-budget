@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY as COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 
@@ -25,7 +26,9 @@ describe("GoalPurchaseForm — layout", () => {
 
   it("offers a multi-line notes field", () => {
     renderForm();
-    expect(screen.getByLabelText(COPY.notesLabel).tagName).toBe("TEXTAREA");
+    expect(
+      screen.getByLabelText(optionalLabelText(COPY.notesLabel)).tagName,
+    ).toBe("TEXTAREA");
   });
 });
 
@@ -33,12 +36,18 @@ describe("GoalPurchaseForm — summary and notes", () => {
   it("passes the notes to onSubmit apart from the summary", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderForm(onSubmit);
-    fireEvent.change(screen.getByLabelText(COPY.summaryLabel), {
-      target: { value: "Flights to Lisbon" },
-    });
-    fireEvent.change(screen.getByLabelText(COPY.notesLabel), {
-      target: { value: "Booking ref QX4T7B" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(COPY.summaryLabel)),
+      {
+        target: { value: "Flights to Lisbon" },
+      },
+    );
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(COPY.notesLabel)),
+      {
+        target: { value: "Booking ref QX4T7B" },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(

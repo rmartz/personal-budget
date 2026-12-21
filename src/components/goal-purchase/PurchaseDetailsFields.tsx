@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,9 +56,9 @@ export function PurchaseDetailsFields({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="purchase-summary">
+        <FieldLabel htmlFor="purchase-summary" optional>
           {GOAL_PURCHASE_FORM_COPY.summaryLabel}
-        </Label>
+        </FieldLabel>
         <Input
           id="purchase-summary"
           placeholder={GOAL_PURCHASE_FORM_COPY.summaryPlaceholder}
@@ -69,9 +70,9 @@ export function PurchaseDetailsFields({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="purchase-notes">
+        <FieldLabel htmlFor="purchase-notes" optional>
           {GOAL_PURCHASE_FORM_COPY.notesLabel}
-        </Label>
+        </FieldLabel>
         <Textarea
           id="purchase-notes"
           rows={4}

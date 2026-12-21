@@ -18,7 +18,8 @@ export interface GoalFormFieldProps extends Omit<
   label: string;
   /**
    * An amount: shown in a `CurrencyInput`, with `value` as its number's text
-   * ("" for none). Leave out `type`, `min`, `step` and `placeholder` then.
+   * ("" for none). The other input props apply only to a plain input, so a
+   * stray `type` or `placeholder` can't override the currency input's own.
    */
   currency?: boolean;
   value: string;
@@ -54,8 +55,8 @@ export function GoalFormField({
       <Label htmlFor={id}>{label}</Label>
       {currency ? (
         <CurrencyInput
-          {...inputProps}
           id={id}
+          disabled={inputProps.disabled}
           nonNegative
           amount={amountFromText(value)}
           onAmountChange={(next) => {
