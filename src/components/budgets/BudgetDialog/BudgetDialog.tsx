@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { capBelowMonthly } from "@/lib/budgets/budget-opening";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface BudgetDialogProps {
@@ -90,8 +91,20 @@ export function BudgetDialog({
   // What it will start with shows once both amounts are valid.
   const enteredCap = parseFloat(amount);
   const enteredMonthly = parseFloat(monthly);
+  // Shown as soon as both amounts are entered, so the form is right first time.
+  const capTooLow =
+    enteredCap > 0 &&
+    enteredMonthly > 0 &&
+    capBelowMonthly({
+      monthlyAmount: enteredMonthly,
+      targetAmount: enteredCap,
+    });
   const startingBudget =
-    !isEdit && freeMoney !== undefined && enteredCap > 0 && enteredMonthly > 0
+    !isEdit &&
+    !capTooLow &&
+    freeMoney !== undefined &&
+    enteredCap > 0 &&
+    enteredMonthly > 0
       ? { monthlyAmount: enteredMonthly, targetAmount: enteredCap }
       : undefined;
 
@@ -106,7 +119,7 @@ export function BudgetDialog({
     setNameError(nameMissing ? COPY.nameRequired : undefined);
     setAmountError(amountBad ? COPY.amountInvalid : undefined);
     setMonthlyError(monthlyBad ? COPY.amountInvalid : undefined);
-    if (nameMissing || amountBad || monthlyBad) return;
+    if (nameMissing || amountBad || monthlyBad || capTooLow) return;
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
@@ -169,7 +182,9 @@ export function BudgetDialog({
           <GoalFormField
             id={`${baseId}-amount`}
             label={COPY.amountLabel}
-            error={amountError}
+            error={
+              amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
+            }
             type="number"
             min="0.01"
             step="0.01"

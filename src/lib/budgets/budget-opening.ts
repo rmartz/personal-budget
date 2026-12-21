@@ -3,6 +3,21 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 
+/** Whether a budget's cap is below its monthly amount, which it never may be. */
+export function capBelowMonthly({
+  monthlyAmount,
+  targetAmount,
+}: {
+  monthlyAmount?: number;
+  targetAmount: number;
+}): boolean {
+  // In whole cents, as the replay counts them.
+  return (
+    monthlyAmount !== undefined &&
+    Math.round(targetAmount * 100) < Math.round(monthlyAmount * 100)
+  );
+}
+
 /**
  * What a new budget asks to start with (#1068): its first month's
  * allowance, at most its cap. The replay bounds it by the ledger's free money

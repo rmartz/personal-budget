@@ -3,6 +3,7 @@ export const BUDGET_DIALOG_COPY = {
   amountLabel: "Cap",
   amountPlaceholder: "0.00",
   cancelButton: "Cancel",
+  capBelowMonthly: "The cap can't be less than the amount each month.",
   createButton: "Create budget",
   editTitle: "Edit Budget",
   monthlyLabel: "Each month",

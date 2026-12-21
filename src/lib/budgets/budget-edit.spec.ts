@@ -75,17 +75,19 @@ describe("editLedgerRecordIn (#1068)", () => {
 
   it("rewrites a new budget's history when its cap is lowered", () => {
     expect(
-      fuelAfter({ targetAmount: 40 }, [saved]).priorSettings,
+      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).priorSettings,
     ).toBeUndefined();
   });
 
   it("lowers a new budget's opening to its lower cap", () => {
-    expect(fuelAfter({ targetAmount: 40 }, [saved]).openingAmount).toBe(40);
+    expect(
+      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).openingAmount,
+    ).toBe(40);
   });
 
   it("leaves what the opening didn't take free", () => {
     const { unassigned } = computeLedgerGoalFunding(
-      [roof, fuelAfter({ targetAmount: 40 }, [saved])],
+      [roof, fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved])],
       [saved],
     );
     // The roof was created before any money came in, so all $100 was free:
@@ -96,8 +98,8 @@ describe("editLedgerRecordIn (#1068)", () => {
   it("lowers a budget spent from only from today", () => {
     const spent = makeExpense("2026-03-11", 20, { goalId: "fuel" });
     expect(
-      fuelAfter({ targetAmount: 40 }, [saved, spent]).priorSettings?.[TODAY]
-        ?.targetAmount,
+      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved, spent])
+        .priorSettings?.[TODAY]?.targetAmount,
     ).toBe(300);
   });
 
@@ -144,5 +146,45 @@ describe("editLedgerRecordIn (#1068)", () => {
       [saved],
     );
     expect(unassigned).toBe(60);
+  });
+
+  it("refuses a cap below the monthly amount", () => {
+    const data = editLedgerRecordIn(
+      {
+        budgetLedgerSavingsGoals: {
+          ledger: { fuel: budgetLedgerSavingsGoalToFirebase(fuel) },
+        },
+      },
+      "ledger",
+      "fuel",
+      { targetAmount: 40 },
+      TODAY,
+    );
+    expect(data).toBeUndefined();
+  });
+
+  it("limits an earlier setting that had no monthly amount", () => {
+    const unlimitedBefore = {
+      ...fuel,
+      priorSettings: { "2026-03-11": { priority: 2, targetAmount: 300 } },
+    };
+    const data = editLedgerRecordIn(
+      {
+        budgetLedgerSavingsGoals: {
+          ledger: { fuel: budgetLedgerSavingsGoalToFirebase(unlimitedBefore) },
+        },
+      },
+      "ledger",
+      "fuel",
+      { monthlyAmount: 40 },
+      TODAY,
+    );
+    expect(
+      firebaseToBudgetLedgerSavingsGoal(
+        "fuel",
+        "ledger",
+        data?.budgetLedgerSavingsGoals?.["ledger"]?.["fuel"],
+      ).priorSettings?.["2026-03-11"]?.monthlyAmount,
+    ).toBe(40);
   });
 });

@@ -1,4 +1,7 @@
-import { budgetOpeningAmount } from "@/lib/budgets/budget-opening";
+import {
+  budgetOpeningAmount,
+  capBelowMonthly,
+} from "@/lib/budgets/budget-opening";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { createSavingsGoal } from "@/services/savings-goals";
 
@@ -28,6 +31,9 @@ export async function createBudget(
   ledgerId: string,
   { monthlyAmount, name, targetAmount }: BudgetInput,
 ): Promise<BudgetLedgerSavingsGoal> {
+  if (capBelowMonthly({ monthlyAmount, targetAmount })) {
+    throw new Error("A budget's cap can't be below its monthly amount");
+  }
   return createSavingsGoal(uid, ledgerId, {
     name,
     targetAmount,

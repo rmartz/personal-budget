@@ -1,9 +1,11 @@
+import { capBelowMonthly } from "@/lib/budgets/budget-opening";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
   firebaseToBudgetLedgerSavingsGoal,
+  isBudget,
   isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
 import { removableBudget } from "@/lib/goal-delete";
@@ -67,8 +69,14 @@ function withHistoryRewritten(
     ...(settings.targetAmount !== undefined
       ? { targetAmount: lowered(settings.targetAmount, to.targetAmount) }
       : {}),
-    ...(settings.monthlyAmount !== undefined
-      ? { monthlyAmount: lowered(settings.monthlyAmount, to.monthlyAmount) }
+    // An earlier setting with no monthly amount collected without limit.
+    ...(settings.monthlyAmount !== undefined || to.monthlyAmount !== undefined
+      ? {
+          monthlyAmount: lowered(
+            settings.monthlyAmount ?? Infinity,
+            to.monthlyAmount,
+          ),
+        }
       : {}),
   });
   return {
@@ -99,9 +107,11 @@ function withHistoryRewritten(
  * `today`. A change applies from today on (`rewriteLedgerGoals`), except
  * lowering the cap or monthly amount of a budget still new (`removableBudget`,
  * the test that lets deleting it remove it as if it never existed): that
- * rewrites its history, as if it had been created with the lower amount, so
- * the excess was never taken and stays free. `undefined` when the record is
- * gone.
+ * rewrites its history, as if it had been created with the lower amount: the
+ * opening it no longer takes stays free, and what it no longer collected in
+ * earlier months goes where those deposits would have gone, the goals
+ * first. `undefined` when the record is gone, or when the edit would leave a
+ * budget's cap below its monthly amount.
  */
 export function editLedgerRecordIn(
   data: StoredUserData,
@@ -117,6 +127,10 @@ export function editLedgerRecordIn(
     firebaseToBudgetLedgerSavingsGoal(id, ledgerId, stored[id]),
   );
   if (record === undefined || isGoalDeleted(record)) return undefined;
+  // A budget's cap is never below its monthly amount.
+  if (isBudget(record) && capBelowMonthly({ ...record, ...edit })) {
+    return undefined;
+  }
   const lower = settingsLowered(record, edit);
   // Written first, so the edit below finds them already lowered and records
   // no earlier setting for them.

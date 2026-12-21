@@ -130,8 +130,8 @@ export async function deleteLedgerRecord(
 
 /**
  * Edits a ledger's goal or budget from today on, in one transaction over
- * the user's data (`editLedgerRecordIn`). Lowering the cap of a budget
- * still new rewrites its history instead, so the excess stays free (#1068).
+ * the user's data (`editLedgerRecordIn`). Lowering the cap or monthly
+ * amount of a budget still new rewrites its history instead (#1068).
  */
 export async function updateLedgerRecord(
   uid: string,

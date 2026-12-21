@@ -57,6 +57,26 @@ describe("BudgetDialog", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("says as soon as the cap is below the monthly amount", () => {
+    renderDialog();
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabel, "40");
+    expect(screen.getByRole("alert").textContent).toBe(
+      BUDGET_DIALOG_COPY.capBelowMonthly,
+    );
+  });
+
+  it("won't save a cap below the monthly amount", () => {
+    const { onSubmit } = renderDialog();
+    fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabel, "40");
+    fireEvent.click(
+      screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("asks for an amount above zero", () => {
     renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
@@ -169,14 +189,6 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     enter("60", "300");
     expect(screen.getByRole("status").textContent).toBe(
       BUDGET_DIALOG_COPY.openingUnfunded("$60.00"),
-    );
-  });
-
-  it("counts its first month only up to its cap", () => {
-    renderDialog({ freeMoney: 40 });
-    enter("80", "30");
-    expect(screen.getByRole("status").textContent).toBe(
-      BUDGET_DIALOG_COPY.openingFunded("$30.00"),
     );
   });
 
