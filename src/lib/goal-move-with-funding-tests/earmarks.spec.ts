@@ -80,11 +80,13 @@ function withDeposit(
 function fundedAtHome(data: StoredUserData): Record<string, number> {
   return computeLedgerGoalFunding(
     parseCollection(
-      data.budgetLedgerSavingsGoals?.["home"] ?? {},
+      "budgetLedgerSavingsGoals/home",
+      data.budgetLedgerSavingsGoals?.["home"],
       (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, "home", entry),
     ),
     parseCollection(
-      data.budgetLedgerTransactions?.["home"] ?? {},
+      "budgetLedgerTransactions/home",
+      data.budgetLedgerTransactions?.["home"],
       (id, entry) => firebaseToBudgetLedgerTransaction(id, "home", entry),
     ),
   ).funded;
