@@ -1,6 +1,6 @@
 "use client";
 
-import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
+import { TIER_ORDER } from "@/components/accounts/account-type-counts";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { StartingBalanceField } from "@/components/accounts/CreateAccountDialog/StartingBalanceField";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 // ReconciliationAccountTier is a string enum, so its values double as the
@@ -25,6 +25,9 @@ import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 const TIERS_BY_VALUE: ReadonlyMap<string, ReconciliationAccountTier> = new Map(
   [...CASH_TIERS].map((tier) => [tier, tier]),
 );
+
+const TYPE_OPTIONS: Partial<Record<ReconciliationAccountTier, string>> =
+  CREATE_ACCOUNT_DIALOG_COPY.typeOptions;
 
 export interface CreateAccountDialogViewProps {
   open: boolean;
@@ -63,10 +66,6 @@ export function CreateAccountDialogView({
   onSubmit,
   isSubmitting,
 }: CreateAccountDialogViewProps) {
-  const showTargetFloat =
-    accountType === ReconciliationAccountTier.Reserve ||
-    accountType === ReconciliationAccountTier.ShortTerm;
-
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
@@ -133,27 +132,13 @@ export function CreateAccountDialogView({
                   <option value="" disabled>
                     {CREATE_ACCOUNT_DIALOG_COPY.typePlaceholder}
                   </option>
-                  <option value={ReconciliationAccountTier.LongTerm}>
-                    {
-                      CREATE_ACCOUNT_DIALOG_COPY.typeOptions[
-                        ReconciliationAccountTier.LongTerm
-                      ]
-                    }
-                  </option>
-                  <option value={ReconciliationAccountTier.Reserve}>
-                    {
-                      CREATE_ACCOUNT_DIALOG_COPY.typeOptions[
-                        ReconciliationAccountTier.Reserve
-                      ]
-                    }
-                  </option>
-                  <option value={ReconciliationAccountTier.ShortTerm}>
-                    {
-                      CREATE_ACCOUNT_DIALOG_COPY.typeOptions[
-                        ReconciliationAccountTier.ShortTerm
-                      ]
-                    }
-                  </option>
+                  {TIER_ORDER.filter((tier) => CASH_TIERS.has(tier)).map(
+                    (tier) => (
+                      <option key={tier} value={tier}>
+                        {TYPE_OPTIONS[tier]}
+                      </option>
+                    ),
+                  )}
                 </Select>
                 {accountTypeError !== undefined && (
                   <p
@@ -170,22 +155,12 @@ export function CreateAccountDialogView({
                 id="create-account-starting-balance"
                 onAmountChange={onStartingBalanceChange}
               />
-              {showTargetFloat && (
-                <TargetFloatField
-                  error={targetFloatError}
-                  id="create-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
-              {accountType === ReconciliationAccountTier.LongTerm && (
-                <AdvancedTargetFloat
-                  error={targetFloatError}
-                  id="create-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
+              <TargetFloatField
+                error={targetFloatError}
+                id="create-account-target-float"
+                onChange={onTargetFloatChange}
+                value={targetFloat}
+              />
             </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">

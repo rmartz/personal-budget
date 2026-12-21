@@ -99,7 +99,6 @@ describe("POST /api/reconciliation-accounts", () => {
   it.each([
     ["malformed JSON", "{"],
     ["a blank name", { ...account, name: " " }],
-    ["a missing target float", { name: "Checking", tier: ShortTerm }],
     ["a negative target float", { ...account, targetFloat: -1 }],
     [
       "an investment account",
@@ -125,6 +124,11 @@ describe("POST /api/reconciliation-accounts", () => {
       startingBalance,
       beforeNovemberEnds,
     );
+  });
+
+  it("adds an everyday account without a reserve", async () => {
+    const everyday = { name: "Checking", tier: ShortTerm };
+    expect((await post(everyday)).status).toBe(201);
   });
 
   it("adds a long-term account without a float or balance", async () => {

@@ -8,6 +8,8 @@ const meta: Meta<typeof AccountsView> = {
   title: "Accounts/AccountsView",
   args: {
     accounts: [],
+    balances: {},
+    currentMonth: "2026-12",
     onAddAccount: () => undefined,
     onDeleteAccount: () => undefined,
     onEditAccount: () => undefined,
@@ -45,7 +47,18 @@ export const Populated: Story = {
         tier: ReconciliationAccountTier.Investment,
       },
     ],
+    // This month, an older month (faded, with a tooltip) and none yet.
+    // Investment accounts take none.
+    balances: {
+      "1": { amount: 4257, month: "2026-12" },
+      "2": { amount: 18250.5, month: "2026-11" },
+    },
   },
+};
+
+/** The balances haven't loaded yet: only the reserves show. */
+export const BalancesNotLoaded: Story = {
+  args: { ...Populated.args, balances: undefined },
 };
 
 export const Loading: Story = {
@@ -54,4 +67,9 @@ export const Loading: Story = {
 
 export const LoadError: Story = {
   args: { hasError: true },
+};
+
+/** The balances failed to load. */
+export const BalancesUnavailable: Story = {
+  args: { ...Populated.args, balances: "unavailable" },
 };

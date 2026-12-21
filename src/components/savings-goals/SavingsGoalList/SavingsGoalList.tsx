@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 
 import { BudgetListItem } from "@/components/budgets/BudgetListItem";
+import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import { Card } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import {
   type FundedGoal,
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
+import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
 /** A ledger's budgets, listed among its goals in one priority order (#759). */
@@ -122,7 +124,12 @@ export function SavingsGoalListView({
                   heading is for screen readers only. On touch screens it
                   tops the narrow menu column, opaque so scrolled cells
                   don't show through. */}
-              <th className="sticky right-0 bg-card bg-linear-to-r from-muted/50 to-muted/50 p-0 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-none [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:shadow-none">
+              <th
+                className={cn(
+                  "sticky right-0 bg-card bg-linear-to-r from-muted/50 to-muted/50 p-0 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]",
+                  HOVER_ROW_ACTIONS_CELL,
+                )}
+              >
                 <span className="sr-only">
                   {SAVINGS_GOAL_LIST_COPY.columnActions}
                 </span>

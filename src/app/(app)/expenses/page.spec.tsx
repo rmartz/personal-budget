@@ -100,7 +100,7 @@ describe("ExpensesPage", () => {
     expect(screen.getByText(EXPENSES_VIEW_COPY.loading)).toBeDefined();
   });
 
-  it("shows an expense charged to a deleted card as Short-term", () => {
+  it("shows an expense charged to a deleted card as Everyday", () => {
     mocks.useReconciliationExpenses.mockReturnValue({
       error: undefined,
       isLoading: false,
