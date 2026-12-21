@@ -1,7 +1,11 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { type LedgerEventDay, ledgerEventDays } from "@/lib/goal-ledger-events";
+import {
+  type LedgerEventDay,
+  ledgerEventDays,
+  withSpendingNetted,
+} from "@/lib/goal-ledger-events";
 import {
   type GoalInflow,
   type LedgerGoalFunding,
@@ -125,12 +129,14 @@ export function computeLedgerGoalFunding(
   // normal split can share while unassigned money still covers what is
   // overspent after it. Shares that repay overspent goals shrink what must
   // be held, so they let that much more flow. Returns what was offered to
-  // the goals, taken or not, at most `cents`.
+  // the goals, taken or not, at most `cents`. The goals created later that
+  // day take no share (#1039).
   // A goal leaving that day always takes its share (`leavingGoalIds`).
   const fundGoals = (
     day: LedgerEventDay,
     cents: number,
     closingToday: readonly string[] = day.leavingGoalIds,
+    notYetCreated: readonly string[] = [],
   ) => {
     const refill = Math.min(cents, Math.max(0, -unassigned));
     unassigned += refill;
@@ -139,7 +145,9 @@ export function computeLedgerGoalFunding(
     const free = unassigned - held;
     const owedNow = totalOwed();
     const recipients = ledgerReflowRecipients(
-      goals,
+      notYetCreated.length === 0
+        ? goals
+        : goals.filter((goal) => !notYetCreated.includes(goal.id)),
       day.date,
       closingToday,
       balances,
@@ -213,20 +221,26 @@ export function computeLedgerGoalFunding(
   };
 
   for (const day of ledgerEventDays(goals, transactions)) {
+    // The goals created later than part `part` of the day take no share of it.
+    const notYetCreated = (part: number) => day.timedCreations.slice(part);
+
     for (const goal of goals) {
       const keep = capOn(goal, day.date);
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
         funded.set(goal.id, keep);
-        fundGoals(day, excess);
+        // A lowered target applies from the start of the day: its change
+        // has no time, so goals created later that day take none of it.
+        fundGoals(day, excess, day.leavingGoalIds, notYetCreated(0));
       }
     }
 
-    for (const { goalId, cents } of day.transfersIn) {
+    for (const { goalId, cents, part } of day.transfersIn) {
       const rest = fundUpTo(goalId, cents, (goal) =>
         Math.max(0, capOn(goal, day.date) - (funded.get(goalId) ?? 0)),
       );
-      if (rest > 0) fundGoals(day, rest);
+      if (rest > 0)
+        fundGoals(day, rest, day.leavingGoalIds, notYetCreated(part));
     }
 
     // An earmark has room for its goal's purchases that same day too, so a
@@ -235,34 +249,56 @@ export function computeLedgerGoalFunding(
     const spentToday = new Map(spent);
     for (const { goalId, cents } of day.purchases)
       spentToday.set(goalId, (spentToday.get(goalId) ?? 0) + cents);
-    let earmarkedRest = 0;
-    for (const { goalId, cents } of day.earmarks) {
-      earmarkedRest += fundUpTo(goalId, cents, (goal) =>
-        goalRoomCents(goal, day.date, day.closingGoalIds, {
-          funded,
-          spent: spentToday,
-        }),
-      );
+    const earmarkedRest = day.netParts.map(() => 0);
+    for (const { goalId, cents, part } of day.earmarks) {
+      earmarkedRest[part] =
+        (earmarkedRest[part] ?? 0) +
+        fundUpTo(goalId, cents, (goal) =>
+          goalRoomCents(goal, day.date, day.closingGoalIds, {
+            funded,
+            spent: spentToday,
+          }),
+        );
     }
 
-    // An earmark repaying an overspent goal lets go of held money too.
-    const netCents = day.netCents + earmarkedRest;
-    if (netCents > 0) {
-      // A goal closing today still takes today's deposits: they come before
-      // its purchase, and its closing gives back what it doesn't spend.
-      const toGoals = fundGoals(day, netCents, day.closingGoalIds);
-      // Only what the day's other deposits would have offered on their own:
-      // they refill unassigned money before the rest of an earmark does, and
-      // a negative earmark takes away from them.
-      const refill = netCents - toGoals;
-      const offered = Math.max(0, Math.min(day.netCents, netCents) - refill);
-      if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
-    } else {
-      unassigned += netCents;
-      clampHeld();
-      // An earmark that repaid an overspent goal can let held money go.
-      if (held > 0) fundGoals(day, 0, day.closingGoalIds);
-    }
+    // Each part of the day settles in turn, shared only among the goals
+    // created by then (#1039); a day with no timed creation is one part.
+    // The day's spending nets against its deposits first. An earmark
+    // repaying an overspent goal lets go of held money too.
+    const parts = withSpendingNetted(
+      day.netParts.map((cents, part) => cents + (earmarkedRest[part] ?? 0)),
+    );
+    let toGoalsToday = 0;
+    parts.forEach((netCents, part) => {
+      if (netCents > 0) {
+        // A goal closing today still takes today's deposits: they come
+        // before its purchase, and its closing gives back what it doesn't
+        // spend.
+        toGoalsToday += fundGoals(
+          day,
+          netCents,
+          day.closingGoalIds,
+          notYetCreated(part),
+        );
+      } else {
+        unassigned += netCents;
+        clampHeld();
+        // An earmark that repaid an overspent goal can let held money go.
+        if (held > 0)
+          fundGoals(day, 0, day.closingGoalIds, notYetCreated(part));
+      }
+    });
+    // Only what the other deposits would have offered on their own, over
+    // the whole day, so splitting it never changes the rate: they refill
+    // unassigned money before the rest of an earmark does, and a negative
+    // earmark takes away from them.
+    const dayCents = Math.max(
+      0,
+      parts.reduce((sum, cents) => sum + cents, 0),
+    );
+    const refill = dayCents - toGoalsToday;
+    const offered = Math.max(0, Math.min(day.netCents, dayCents) - refill);
+    if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
 
     for (const { goalId, cents } of day.purchases)
       spend(day.date, goalId, cents);
