@@ -20,25 +20,44 @@ function db() {
   return getDatabase(getClientApp());
 }
 
+interface StoredGoalRecords {
+  records: BudgetLedgerSavingsGoal[];
+  /** Whether a record couldn't be read, which may hide a move out. */
+  hasUnreadable: boolean;
+}
+
 /** The ledger's goal records as stored now, deleted and moved ones too. */
 async function storedGoalRecords(
   uid: string,
   ledgerId: string,
-): Promise<BudgetLedgerSavingsGoal[]> {
+): Promise<StoredGoalRecords> {
   const snapshot = await get(
     ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}`),
   );
-  if (!snapshot.exists()) return [];
-  return parseCollection(
-    snapshot.val() as Record<string, unknown>,
-    (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+  if (!snapshot.exists()) return { records: [], hasUnreadable: false };
+  const data = snapshot.val() as Record<string, unknown>;
+  const records = parseCollection(data, (id, entry) =>
+    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
   );
+  return {
+    records,
+    hasUnreadable: records.length < Object.keys(data).length,
+  };
 }
 
+/**
+ * Throws if a deposit dated `date` keeps what it is for (`latestMoveOut`),
+ * or if an unreadable record leaves that unknown: the lock fails closed.
+ */
 function assertUnfrozen(
-  records: BudgetLedgerSavingsGoal[],
+  { records, hasUnreadable }: StoredGoalRecords,
   date: CalendarDay,
 ): void {
+  if (hasUnreadable) {
+    throw new Error(
+      "A goal in this ledger couldn't be read, so what a deposit is for can't be checked",
+    );
+  }
   if (isEarmarkFrozenOn(date, latestMoveOut(records))) {
     throw new Error(
       `A deposit dated ${date} keeps what it is for: a goal moved out of this ledger then or later`,
@@ -74,9 +93,9 @@ export async function assertCanEarmark(
   goalId: string,
   date: CalendarDay,
 ): Promise<void> {
-  const records = await storedGoalRecords(uid, ledgerId);
-  assertOpenGoal(records, goalId);
-  assertUnfrozen(records, date);
+  const stored = await storedGoalRecords(uid, ledgerId);
+  assertOpenGoal(stored.records, goalId);
+  assertUnfrozen(stored, date);
 }
 
 /**
@@ -86,8 +105,8 @@ export async function assertCanEarmark(
  * goal transfer has an earmark. A newly picked goal must be open. On or
  * before the ledger's latest move out (#991), the earmark can't be set,
  * changed or removed, whichever of the old and new dates falls there, and an
- * earmarked deposit can't be re-dated into that span. Keeping the earmark
- * and the date needs no read, so amounts always stay editable.
+ * earmarked deposit can't be re-dated into or out of that span. Keeping the
+ * earmark and the date needs no read, so amounts always stay editable.
  */
 export async function checkEarmarkEdit(
   uid: string,
@@ -108,13 +127,14 @@ export async function checkEarmarkEdit(
   const changesGoal =
     goalId !== undefined && (goalId ?? undefined) !== current.goalId;
   const nextGoalId = goalId === undefined ? current.goalId : goalId;
-  const redatesEarmark =
-    date !== current.date && nextGoalId !== undefined && nextGoalId !== null;
-  if (!changesGoal && !redatesEarmark) return;
-  const records = await storedGoalRecords(uid, ledgerId);
-  if (changesGoal) {
-    assertUnfrozen(records, current.date);
-    if (goalId !== null) assertOpenGoal(records, goalId);
-  }
-  assertUnfrozen(records, date);
+  const redates = date !== current.date;
+  // Each date that has, or would have, an earmark it can't lose or gain.
+  const checkFrom = changesGoal || (redates && current.goalId !== undefined);
+  const checkTo =
+    changesGoal || (redates && nextGoalId !== undefined && nextGoalId !== null);
+  if (!checkFrom && !checkTo) return;
+  const stored = await storedGoalRecords(uid, ledgerId);
+  if (changesGoal && goalId !== null) assertOpenGoal(stored.records, goalId);
+  if (checkFrom) assertUnfrozen(stored, current.date);
+  if (checkTo) assertUnfrozen(stored, date);
 }

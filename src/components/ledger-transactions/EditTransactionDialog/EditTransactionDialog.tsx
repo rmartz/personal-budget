@@ -2,22 +2,17 @@
 
 import { useState } from "react";
 
+import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
 import {
-  GOAL_PICKER_FIELD_COPY,
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
-import {
-  type CalendarDay,
-  formatCalendarDay,
-  isCalendarDay,
-} from "@/lib/calendar-day";
-import { isEarmarkFrozenOn } from "@/lib/earmarks/earmark-lock";
+import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 export type EditTransactionInput = Pick<
@@ -121,17 +116,19 @@ export function EditTransactionDialog({
     resetForm();
   }
 
-  // On or before the ledger's latest move out, whether as dated or as
-  // re-dated, the deposit keeps what it is for.
-  const goalLocked =
-    isEarmarkFrozenOn(initialDate, earmarksFrozenThrough) ||
-    (isCalendarDay(date) && isEarmarkFrozenOn(date, earmarksFrozenThrough));
-  // A goal picked and then closed or deleted elsewhere falls back to the
-  // goal the deposit had, so a save never drops an earmark the user didn't.
-  const shownGoalId =
-    !goalLocked && (goalId === "" || goals.some((goal) => goal.id === goalId))
-      ? goalId
-      : offeredGoalChoice(goals, initialGoalId);
+  const {
+    shownGoalId,
+    earmarkEdit,
+    goalHint,
+    dateError: lockDateError,
+  } = editEarmarkOf({
+    goals,
+    goalId,
+    initialDate,
+    date,
+    initialGoalId,
+    frozenThrough: earmarksFrozenThrough,
+  });
 
   const handleClose = () => {
     resetForm();
@@ -150,17 +147,8 @@ export function EditTransactionDialog({
     } else if (!isCalendarDay(date)) {
       setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
       valid = false;
-    } else if (
-      earmarksFrozenThrough !== undefined &&
-      initialGoalId !== "" &&
-      date !== initialDate &&
-      isEarmarkFrozenOn(date, earmarksFrozenThrough)
-    ) {
-      setDateError(
-        EDIT_TRANSACTION_DIALOG_COPY.earmarkDateFrozenError(
-          formatCalendarDay(earmarksFrozenThrough),
-        ),
-      );
+    } else if (lockDateError !== undefined) {
+      setDateError(lockDateError);
       valid = false;
     }
 
@@ -198,11 +186,6 @@ export function EditTransactionDialog({
       return;
     }
 
-    // Written only when changed, so an earmark the user left alone stays as
-    // stored, even one naming a goal that has since moved or closed.
-    const pickedGoalId = shownGoalId;
-    const changesGoal = goals.length > 0 && pickedGoalId !== initialGoalId;
-
     try {
       await onSubmit({
         date,
@@ -212,9 +195,7 @@ export function EditTransactionDialog({
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),
-        ...(changesGoal
-          ? { earmarkGoalId: pickedGoalId === "" ? null : pickedGoalId }
-          : {}),
+        ...earmarkEdit,
       });
       handleClose();
     } catch {
@@ -257,13 +238,7 @@ export function EditTransactionDialog({
           goals={goals}
           goalId={shownGoalId}
           onGoalChange={setGoalId}
-          goalHint={
-            goalLocked && earmarksFrozenThrough !== undefined
-              ? GOAL_PICKER_FIELD_COPY.earmarkFrozenHint(
-                  formatCalendarDay(earmarksFrozenThrough),
-                )
-              : undefined
-          }
+          goalHint={goalHint}
           date={date}
         />
       }

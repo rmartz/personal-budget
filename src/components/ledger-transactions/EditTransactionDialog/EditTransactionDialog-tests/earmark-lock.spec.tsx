@@ -99,6 +99,13 @@ describe("EditTransactionDialog — earmark lock", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("refuses re-dating a deposit for one goal out of the frozen span", () => {
+    const onSubmit = renderDialog("2026-03-10", "italy");
+    redate("2026-03-20");
+    save();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("re-dates a deposit for all goals into the frozen span", async () => {
     const onSubmit = renderDialog("2026-03-20");
     redate("2026-03-15");

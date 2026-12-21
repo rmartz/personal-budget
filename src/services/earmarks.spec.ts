@@ -213,6 +213,25 @@ describe("checkEarmarkEdit", () => {
     ).rejects.toThrow("keeps what it is for");
   });
 
+  it("refuses re-dating a settled earmark out of the span", async () => {
+    await expect(
+      checkEarmarkEdit(
+        "uid",
+        "ledger",
+        deposit({ date: "2026-03-10", goalId: "bike-left" }),
+        undefined,
+        "2026-03-20",
+      ),
+    ).rejects.toThrow("keeps what it is for");
+  });
+
+  it("refuses an earmark change when a goal record can't be read", async () => {
+    stored({ italy, broken: { name: 7 } });
+    await expect(
+      checkEarmarkEdit("uid", "ledger", deposit(), "italy", "2026-03-20"),
+    ).rejects.toThrow("couldn't be read");
+  });
+
   it("re-dates a deposit for all goals into the span without a read", async () => {
     await checkEarmarkEdit("uid", "ledger", deposit(), undefined, "2026-03-10");
     expect(get).not.toHaveBeenCalled();

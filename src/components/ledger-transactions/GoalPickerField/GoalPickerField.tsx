@@ -135,11 +135,10 @@ export function GoalPickerField({
         aria-invalid={tooEarly !== undefined}
         disabled={disabled}
         aria-describedby={
-          tooEarly !== undefined
-            ? errorId
-            : hint !== undefined
-              ? hintId
-              : undefined
+          [
+            ...(hint !== undefined ? [hintId] : []),
+            ...(tooEarly !== undefined ? [errorId] : []),
+          ].join(" ") || undefined
         }
         onChange={(e) => {
           onChange(e.target.value);

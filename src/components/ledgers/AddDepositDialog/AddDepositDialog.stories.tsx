@@ -74,3 +74,17 @@ export const ForAGoal: Story = {
     />
   ),
 };
+
+/** Dated on or before a goal's move out of the ledger (#991). */
+export const ForLockedAfterAMove: Story = {
+  render: () => (
+    <AddDepositDialog
+      open
+      onOpenChange={() => undefined}
+      onSubmit={() => Promise.resolve()}
+      isSubmitting={false}
+      goals={goals}
+      earmarksFrozenThrough="2099-12-31"
+    />
+  ),
+};

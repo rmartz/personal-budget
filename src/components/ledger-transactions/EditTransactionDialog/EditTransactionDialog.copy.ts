@@ -12,7 +12,7 @@ export const EDIT_TRANSACTION_DIALOG_COPY = {
   descriptionPlaceholder: "e.g. Groceries",
   descriptionRequiredError: "Description is required.",
   earmarkDateFrozenError: (moveDay: string) =>
-    `A deposit for one goal can't be dated on or before ${moveDay}, when a goal moved out of this ledger.`,
+    `A deposit for one goal can't move into or out of the days through ${moveDay}, when a goal moved out of this ledger.`,
   goalLabel: "For",
   goalNotInLedgerOption: "A goal no longer in this ledger",
   notesLabel: "Notes",
