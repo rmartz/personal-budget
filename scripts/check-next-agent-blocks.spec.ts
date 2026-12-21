@@ -14,14 +14,19 @@ describe("findGeneratedBlocks", () => {
     expect(findGeneratedBlocks(content)).toEqual(["nextjs-agent-rules"]);
   });
 
-  it("names every block, including ones a later version may add", () => {
+  it("names every block in order, including ones a later version may add", () => {
     const content =
       "<!-- BEGIN:nextjs-agent-upgrade -->\n<!-- END:nextjs-agent-upgrade -->\n" +
-      "<!--BEGIN:nextjs-agent-feedback-->\n";
+      "<!-- BEGIN:nextjs-agent-feedback -->\n";
     expect(findGeneratedBlocks(content)).toEqual([
       "nextjs-agent-upgrade",
       "nextjs-agent-feedback",
     ]);
+  });
+
+  it("finds a marker written without spaces", () => {
+    const content = "<!--BEGIN:nextjs-agent-rules-->\n";
+    expect(findGeneratedBlocks(content)).toEqual(["nextjs-agent-rules"]);
   });
 
   it("ignores a mention of the marker name outside a comment", () => {

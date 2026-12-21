@@ -1,6 +1,4 @@
 export default {
-  // A pattern with no slash matches the file name at any depth.
-  "AGENTS.md": ["node scripts/check-next-agent-blocks.mjs"],
   "*.{js,mjs,cjs,ts,tsx,jsx}": [
     "eslint --fix --max-warnings 0 --no-warn-ignored",
   ],

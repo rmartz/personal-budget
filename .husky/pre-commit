@@ -1,4 +1,12 @@
 #!/bin/sh
+# Runs in every checkout, worktrees included: AGENTS.md is hand-authored, so
+# never commit a block `next dev` generated (#825). Cheap, and needs no deps.
+# Husky runs the root checkout's copy of this file in every worktree, so skip
+# the check on a branch that predates the script.
+guard=scripts/check-next-agent-blocks.mjs
+if [ -f "$guard" ]; then
+  node "$guard" --staged || exit 1
+fi
 # Skip in git worktrees — .git is a file there (not a directory).
 # Agent worktrees get claude/hooks/pre-commit via core.hooksPath instead.
 if [ -f ".git" ]; then

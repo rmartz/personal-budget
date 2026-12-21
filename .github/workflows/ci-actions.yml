@@ -79,7 +79,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm lint
       # AGENTS.md is hand-authored: no block that `next dev` generated (#825).
-      - run: pnpm run check:agents-md
+      - run: pnpm run check:next-agent-blocks
       # The component-folder allowlist (eslint-rules/component-folder-allowlist.ts)
       # only shrinks: a new component goes in its own folder, never on the list.
       # Fails a PR that lists a path its merge base did not. The merge base, not
