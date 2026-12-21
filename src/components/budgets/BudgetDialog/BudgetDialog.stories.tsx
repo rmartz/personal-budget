@@ -19,5 +19,12 @@ type Story = StoryObj<typeof meta>;
 export const New: Story = {};
 
 export const Edit: Story = {
+  args: {
+    budget: { monthlyAmount: 60, name: "Eating Out", targetAmount: 300 },
+  },
+};
+
+/** A budget saved before allowances: the form asks for its monthly amount. */
+export const EditWithoutMonthlyAmount: Story = {
   args: { budget: { name: "Eating Out", targetAmount: 300 } },
 };

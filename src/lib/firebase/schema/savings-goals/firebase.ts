@@ -25,6 +25,8 @@ const FirebaseSavingsGoalClosedPeriodSchema = z.object({
 const FirebaseSavingsGoalSettingsSchema = z.object({
   priority: z.number(),
   targetAmount: z.number(),
+  // A budget's monthly amount then; absent means none (#759).
+  monthlyAmount: z.number().positive().optional(),
 });
 
 // A goal's funding is derived from its ledger (`computeLedgerGoalFunding`), so

@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   baseProps,
@@ -50,7 +49,7 @@ describe("LedgerDetailView — budgets", () => {
     expect(nextSteps()).toBeNull();
   });
 
-  it("shows what a budget has left after its spending", () => {
+  it("shows what a budget can spend after its spending", () => {
     render(
       <LedgerDetailView
         {...baseProps}
@@ -60,9 +59,8 @@ describe("LedgerDetailView — budgets", () => {
         transactions={[gas]}
       />,
     );
-    expect(
-      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$0.00")),
-    ).toBeDefined();
+    // $100 funded, none of it this month, less $40 of gas.
+    expect(screen.getByText("$60.00")).toBeDefined();
   });
 
   it("names the budget an expense was spent from", () => {

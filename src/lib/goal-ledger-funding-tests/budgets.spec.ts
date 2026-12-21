@@ -8,6 +8,7 @@ import {
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 
+// Saved before allowances: no monthly amount, so it refills up to its cap.
 const groceries = makeGoal({
   id: "groceries",
   priority: 1,
@@ -17,7 +18,7 @@ const groceries = makeGoal({
 const roof = makeGoal({ id: "roof", priority: 2, targetAmount: 10_000 });
 
 describe("computeLedgerGoalFunding — budgets", () => {
-  it("refills what was spent from later deposits", () => {
+  it("without a monthly amount, refills what was spent from later deposits", () => {
     const { funded, unassigned } = computeLedgerGoalFunding(
       [groceries],
       [
@@ -32,7 +33,7 @@ describe("computeLedgerGoalFunding — budgets", () => {
     });
   });
 
-  it("refills again after each spend", () => {
+  it("without a monthly amount, refills again after each spend", () => {
     const { funded } = computeLedgerGoalFunding(
       [groceries],
       [

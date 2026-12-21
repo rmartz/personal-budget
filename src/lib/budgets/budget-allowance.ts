@@ -1,10 +1,10 @@
-import { type CalendarDay, calendarDayMonth } from "@/lib/calendar-day";
+import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, goalRoomCents } from "@/lib/goal-ledger-recipients";
-import { isGoalOpenOn } from "@/lib/goal-reflow";
+import { closedSince, isGoalOpenOn } from "@/lib/goal-reflow";
 import { goalSettingsOn } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
@@ -44,21 +44,25 @@ export function budgetCollections(
     .filter(
       (goal) =>
         isBudget(goal) &&
-        isGoalOpenOn(goal, date) &&
+        // A closed budget still owed collects until it is repaid: its room
+        // is then only what it owes (`goalRoomCents`).
+        (isGoalOpenOn(goal, date) || closedSince(goal, date) !== undefined) &&
         (goal.createdAt === undefined || goal.createdAt <= date),
     )
-    .map((goal) => ({ goal, priority: goalSettingsOn(goal, date).priority }))
+    .map((goal) => ({ goal, settings: goalSettingsOn(goal, date) }))
     .sort(
-      (a, b) => a.priority - b.priority || a.goal.id.localeCompare(b.goal.id),
+      (a, b) =>
+        a.settings.priority - b.settings.priority ||
+        a.goal.id.localeCompare(b.goal.id),
     );
   const takes: Record<string, number> = {};
   let left = cents;
-  for (const { goal } of budgets) {
+  for (const { goal, settings } of budgets) {
     if (left <= 0) break;
     const monthLeft =
-      goal.monthlyAmount === undefined
+      settings.monthlyAmount === undefined
         ? Infinity
-        : dollarsToWholeCents(goal.monthlyAmount) -
+        : dollarsToWholeCents(settings.monthlyAmount) -
           collectedIn(collected, goal.id, date);
     const take = Math.max(
       0,
@@ -70,6 +74,26 @@ export function budgetCollections(
     }
   }
   return takes;
+}
+
+/**
+ * Takes `removedCents` that left a budget on `date` (a lowered cap, or its
+ * closing) off that month's collection first, the newest money in it, and
+ * keeps the collection within the `heldCents` the budget still holds.
+ */
+export function trimCollected(
+  collected: CollectedCents,
+  goalId: string,
+  date: CalendarDay,
+  removedCents: number,
+  heldCents: number,
+) {
+  const cents = collectedIn(collected, goalId, date);
+  if (cents === 0) return;
+  collected.set(goalId, {
+    cents: Math.max(0, Math.min(cents - removedCents, heldCents)),
+    month: calendarDayMonth(date),
+  });
 }
 
 /** Adds what budgets collected on `date` to their month's collection. */

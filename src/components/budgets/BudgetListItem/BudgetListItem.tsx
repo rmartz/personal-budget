@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import { BudgetListItemView } from "@/components/budgets/BudgetListItem/BudgetListItemView";
-import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import type { BudgetInput } from "@/services/budgets";
 

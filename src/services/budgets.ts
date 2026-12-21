@@ -13,8 +13,9 @@ export interface BudgetInput {
 /**
  * Creates a budget: a record stored with the ledger's goals that refills
  * (`refills`) by collecting up to its monthly amount from each month's
- * deposits, ahead of the goals, last in their shared priority order. It is stored with `kind`
- * "multi", so a client from before budgets reads it as a multi-purchase goal.
+ * deposits, ahead of the goals, last in their shared priority order. It is
+ * stored with `kind` "multi", so a client from before budgets reads it as a
+ * multi-purchase goal.
  * Like a new goal, it takes funding from today on.
  */
 export async function createBudget(

@@ -23,6 +23,8 @@ export interface SavingsGoalClosedPeriod {
 export interface SavingsGoalSettings {
   priority: number;
   targetAmount: number;
+  /** A budget's monthly amount; absent on goals and older budgets. */
+  monthlyAmount?: number;
 }
 
 /**

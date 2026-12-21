@@ -50,6 +50,19 @@ describe("withSettingsRecorded", () => {
     ).toEqual({ "2026-04-01": { priority: 1, targetAmount: 900 } });
   });
 
+  it("keeps a budget's replaced monthly amount", () => {
+    const budget = { ...before, monthlyAmount: 60 };
+    expect(
+      withSettingsRecorded(
+        budget,
+        { ...budget, monthlyAmount: 100 },
+        "2026-04-01",
+      ).priorSettings,
+    ).toEqual({
+      "2026-04-01": { monthlyAmount: 60, priority: 1, targetAmount: 900 },
+    });
+  });
+
   it("records nothing when the settings are unchanged", () => {
     expect(
       withSettingsRecorded(before, { ...before }, "2026-04-01").priorSettings,

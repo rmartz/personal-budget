@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
+  makeEarmark,
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
@@ -99,6 +100,73 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       [makeDeposit("2026-01-05", 100)],
     );
     expect(inflows).toEqual([{ amount: 40, date: "2026-01-05" }]);
+  });
+
+  it("collects nothing from what a closing goal gives back", () => {
+    // $20 comes in for the budget's month; $40 earmarked for the roof comes
+    // back when it closes on the 10th, and the budget's month stays at $20.
+    const { collected } = computeLedgerGoalFunding(
+      [movies, { ...roof, closedAt: "2026-01-10" }],
+      [makeDeposit("2026-01-05", 20), makeEarmark("roof", "2026-01-05", 40)],
+    );
+    expect(collected).toEqual({ movies: { amount: 20, month: "2026-01" } });
+  });
+
+  it("keeps collecting while closed until its overspend is repaid", () => {
+    // Closed on the 25th owing $20: February's deposit repays it first.
+    const { funded, owed } = computeLedgerGoalFunding(
+      [{ ...movies, closedAt: "2026-01-25" }, roof],
+      [
+        makeDeposit("2026-01-05", 60),
+        makeGoalPurchase("movies", "2026-01-20", 80),
+        makeDeposit("2026-02-05", 100),
+      ],
+    );
+    expect({ funded, owed }).toEqual({
+      funded: { movies: 80, roof: 80 },
+      owed: {},
+    });
+  });
+
+  it("takes money a lowered cap removes off the month's collection", () => {
+    // $60 collected on the 5th; the cap comes down to $50 on the 10th.
+    const { collected } = computeLedgerGoalFunding(
+      [
+        {
+          ...movies,
+          targetAmount: 50,
+          priorSettings: {
+            "2026-01-10": { monthlyAmount: 60, priority: 2, targetAmount: 100 },
+          },
+        },
+        roof,
+      ],
+      [makeDeposit("2026-01-05", 100)],
+    );
+    expect(collected).toEqual({ movies: { amount: 50, month: "2026-01" } });
+  });
+
+  it("collects up to the monthly amount in force that month", () => {
+    // $60 a month until March, when it went up to $100.
+    const { collected } = computeLedgerGoalFunding(
+      [
+        {
+          ...movies,
+          monthlyAmount: 100,
+          targetAmount: 1000,
+          priorSettings: {
+            "2026-03-01": {
+              monthlyAmount: 60,
+              priority: 2,
+              targetAmount: 1000,
+            },
+          },
+        },
+        roof,
+      ],
+      [makeDeposit("2026-02-05", 200)],
+    );
+    expect(collected).toEqual({ movies: { amount: 60, month: "2026-02" } });
   });
 
   it("collects up to its cap when it has no monthly amount", () => {

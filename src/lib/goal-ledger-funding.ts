@@ -2,6 +2,7 @@ import {
   budgetCollections,
   type CollectedCents,
   recordCollections,
+  trimCollected,
 } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -107,6 +108,7 @@ export function computeLedgerGoalFunding(
   const goalsOnly = goals.filter(isGoalNotBudget);
 
   const balances = { funded, spent };
+  const spentOf = (goalId: string) => spent.get(goalId) ?? 0;
   const owed = (goalId: string) => owedCents(goalId, balances);
   const totalOwed = () =>
     goalsOnly.reduce((sum, goal) => sum + owed(goal.id), 0);
@@ -134,13 +136,16 @@ export function computeLedgerGoalFunding(
   // 3): what flows on, with what was held before, is the most that one
   // normal split can share while unassigned money still covers what is
   // overspent after it. Shares that repay overspent goals shrink what must
-  // be held, so they let that much more flow. Budgets collect their
-  // allowance from what flows before the goals share it. Returns what of
+  // be held, so they let that much more flow. When the money came from
+  // deposits (`fromDeposits`), budgets collect their allowance from what
+  // flows before the goals share it; money a goal gives back never counts
+  // towards a budget's month. Returns what of
   // `cents` was offered to the goals, taken or not.
   const fundGoals = (
     date: CalendarDay,
     cents: number,
     closingToday: readonly string[] = [],
+    fromDeposits = false,
   ) => {
     const refill = Math.min(cents, Math.max(0, -unassigned));
     unassigned += refill;
@@ -156,13 +161,9 @@ export function computeLedgerGoalFunding(
     );
     // Budgets collect first, then the goals share the rest.
     const outcome = (flowing: number) => {
-      const takes = budgetCollections(
-        goals,
-        date,
-        flowing,
-        balances,
-        collected,
-      );
+      const takes = fromDeposits
+        ? budgetCollections(goals, date, flowing, balances, collected)
+        : {};
       let given = Object.values(takes).reduce((sum, take) => sum + take, 0);
       const shares = reflowToLedgerGoals(recipients, flowing - given);
       let repaid = 0;
@@ -217,6 +218,13 @@ export function computeLedgerGoalFunding(
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
         funded.set(goal.id, keep);
+        trimCollected(
+          collected,
+          goal.id,
+          day.date,
+          excess,
+          keep - spentOf(goal.id),
+        );
         fundGoals(day.date, excess);
       }
     }
@@ -249,7 +257,7 @@ export function computeLedgerGoalFunding(
     if (netCents > 0) {
       // A goal closing today still takes today's deposits: they come before
       // its purchase, and its closing gives back what it doesn't spend.
-      const toGoals = fundGoals(day.date, netCents, day.closingGoalIds);
+      const toGoals = fundGoals(day.date, netCents, day.closingGoalIds, true);
       // Only what the day's other deposits would have offered on their own:
       // they refill unassigned money before the rest of an earmark does, and
       // a negative earmark takes away from them.
@@ -260,7 +268,7 @@ export function computeLedgerGoalFunding(
       unassigned += netCents;
       clampHeld();
       // An earmark that repaid an overspent goal can let held money go.
-      if (held > 0) fundGoals(day.date, 0, day.closingGoalIds);
+      if (held > 0) fundGoals(day.date, 0, day.closingGoalIds, true);
     }
 
     for (const { goalId, cents } of day.purchases) {
@@ -278,6 +286,7 @@ export function computeLedgerGoalFunding(
       const release = (funded.get(goalId) ?? 0) - (spent.get(goalId) ?? 0);
       if (release > 0) {
         funded.set(goalId, spent.get(goalId) ?? 0);
+        trimCollected(collected, goalId, day.date, release, 0);
         fundGoals(day.date, release);
       }
     }

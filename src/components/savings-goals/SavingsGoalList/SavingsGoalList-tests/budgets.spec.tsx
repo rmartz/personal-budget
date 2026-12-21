@@ -69,10 +69,9 @@ describe("SavingsGoalListView with budgets", () => {
     ]);
   });
 
-  it("shows a budget's row with what it has left", () => {
+  it("shows a budget's row with what it can spend", () => {
     renderList();
-    expect(
-      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$0.00")),
-    ).toBeDefined();
+    // $300 funded, none of it this month, less $120 spent.
+    expect(screen.getByText("$180.00")).toBeDefined();
   });
 });
