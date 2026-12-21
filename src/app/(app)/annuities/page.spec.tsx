@@ -151,8 +151,6 @@ describe("AnnuitiesPage", () => {
 
   it("offers no way to create an annuity", () => {
     render(<AnnuitiesPage />);
-    expect(
-      screen.queryByRole("button", { name: /new annuity|create/i }),
-    ).toBeNull();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });
