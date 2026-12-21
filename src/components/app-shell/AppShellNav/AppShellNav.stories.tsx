@@ -22,6 +22,23 @@ const placeholderChild = (
   </div>
 );
 
+export const DesktopDashboardActive: Story = {
+  args: {
+    pathname: "/dashboard",
+    children: placeholderChild,
+  },
+};
+
+export const MobileDashboardActive: Story = {
+  args: {
+    pathname: "/dashboard",
+    children: placeholderChild,
+  },
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+  },
+};
+
 export const DesktopReconcileActive: Story = {
   args: {
     pathname: "/reconcile",
