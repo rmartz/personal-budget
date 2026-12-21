@@ -31,6 +31,8 @@ import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { purchaseCancelledOnReopen } from "@/lib/goal-reopen";
 
 export interface GoalPurchaseViewProps {
+  /** The ledger's budgets still refilling, which share its deposits. */
+  competingBudgets?: Pick<FundedSavingsGoal, "id" | "priority">[];
   goal: FundedSavingsGoal;
   /**
    * A record in the goal's ledger can't be read, so the goal can't move to
@@ -73,6 +75,7 @@ export function GoalPurchaseView({
   ledgerCashBalance,
   ledgerCashCap,
   ledgerName,
+  competingBudgets = [],
   ledgers,
   monthlyAllocation,
   purchaseEntries,
@@ -226,6 +229,7 @@ export function GoalPurchaseView({
           />
 
           <GoalSiblingProjections
+            competingBudgets={competingBudgets}
             monthlyAllocation={monthlyAllocation}
             purchasedGoal={goal}
             referenceDate={referenceDate}

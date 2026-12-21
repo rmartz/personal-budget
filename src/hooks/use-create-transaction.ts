@@ -5,8 +5,7 @@ import { useState } from "react";
 
 import type { AddExpenseInput } from "@/components/ledger-transactions/AddExpenseDialog";
 import { invalidateLedgers } from "@/hooks/use-ledgers";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { createTransaction } from "@/services/transactions";
+import { createExpense } from "@/services/transactions";
 
 export function useCreateTransaction(uid: string, ledgerId: string) {
   const queryClient = useQueryClient();
@@ -18,12 +17,7 @@ export function useCreateTransaction(uid: string, ledgerId: string) {
     }
     setIsSubmitting(true);
     try {
-      await createTransaction(uid, ledgerId, {
-        type: BudgetLedgerTransactionType.Expense,
-        date: data.date,
-        amount: data.amount,
-        description: data.description,
-      });
+      await createExpense(uid, ledgerId, data);
       void invalidateLedgers(queryClient, uid);
     } finally {
       setIsSubmitting(false);

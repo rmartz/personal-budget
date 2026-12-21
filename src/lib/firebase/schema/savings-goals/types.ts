@@ -103,9 +103,8 @@ export interface BudgetLedgerSavingsGoal {
 export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
   /**
    * Everything set aside for the goal so far, including what has since been
-   * spent on it. It can be less than its ledger purchases: what unassigned
-   * money couldn't cover when a purchase went past the goal's funding is
-   * owed, and later deposits repay it. See `computeGoalProgress` for the
+   * spent on it. It can be less than its ledger purchases: what a purchase
+   * spent beyond the goal's funding is owed, and later deposits repay it. See `computeGoalProgress` for the
    * derived figures.
    */
   fundedAmount: number;
@@ -117,3 +116,18 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    */
   owedAmount: number;
 }
+
+/** A budget (#759): a record that refills (`isBudget`). */
+export type BudgetOnly<T extends Pick<BudgetLedgerSavingsGoal, "refills">> =
+  T & { refills: true };
+
+/** A goal proper, never a budget (`isGoalNotBudget`). */
+export type GoalOnly<T extends Pick<BudgetLedgerSavingsGoal, "refills">> = T & {
+  refills?: never;
+};
+
+/** A goal with its funding, never a budget: what goal lists show. */
+export type FundedGoal = GoalOnly<FundedSavingsGoal>;
+
+/** A budget with its funding. */
+export type FundedBudget = BudgetOnly<FundedSavingsGoal>;

@@ -12,6 +12,8 @@ export interface Placed {
   /** The day it closed, if it is closing that day or closed. */
   closedOn?: CalendarDay;
   goal: BudgetLedgerSavingsGoal;
+  /** Closed before that day and still owed: it ranks above the open goals. */
+  owing?: true;
   /** Its priority that day. */
   priority: number;
   roomCents: number;
@@ -84,7 +86,9 @@ function standingOn(
  * or closed goal takes a rank of its own. Goals are placed latest-closed
  * first, a day's leaving goals after its other closings: a goal that ranked
  * above another when it closed was open then, so it closed later or the
- * same day from a better priority, and is already in place.
+ * same day from a better priority, and is already in place. Last, the closed
+ * goals still owed move ahead of every other rank, keeping their order among
+ * themselves (#759 UAT).
  */
 export function inRankOrder(
   goals: BudgetLedgerSavingsGoal[],
@@ -134,5 +138,6 @@ export function inRankOrder(
     if (next !== undefined && sharesNext === true) next.push(p);
     else order.splice(above + 1, 0, [p]);
   }
-  return order;
+  const isOwing = (rank: Placed[]) => rank.some((p) => p.owing === true);
+  return [...order.filter(isOwing), ...order.filter((r) => !isOwing(r))];
 }

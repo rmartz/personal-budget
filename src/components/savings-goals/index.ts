@@ -22,7 +22,10 @@ export { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalD
 export { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 export type { NewSavingsGoalDialogViewProps } from "@/components/savings-goals/NewSavingsGoalDialogView";
 export { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
-export type { SavingsGoalListViewProps } from "@/components/savings-goals/SavingsGoalList";
+export type {
+  SavingsGoalListBudgets,
+  SavingsGoalListViewProps,
+} from "@/components/savings-goals/SavingsGoalList";
 export { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 export type { SavingsGoalListItemViewProps } from "@/components/savings-goals/SavingsGoalListItem";
 export {
