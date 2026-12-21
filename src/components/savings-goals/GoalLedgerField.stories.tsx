@@ -27,5 +27,9 @@ export const Moving: Story = {
 };
 
 export const LockedByPurchases: Story = {
-  args: { isLocked: true },
+  args: { lock: "purchases" },
+};
+
+export const LockedByUnreadableLedger: Story = {
+  args: { lock: "unreadable-ledger" },
 };

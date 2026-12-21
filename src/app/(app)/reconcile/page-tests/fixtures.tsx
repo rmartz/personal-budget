@@ -51,6 +51,7 @@ export function reconciliationState(complete: boolean) {
     error: undefined,
     expenses: [],
     hasNoLedgers: false,
+    hasUnreadableHolding: false,
     holdings: [],
     isLoading: false,
     isRefreshing: false,
