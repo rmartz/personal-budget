@@ -34,3 +34,20 @@ export const GoalNotLoaded: Story = {
 export const GoalTransfer: Story = {
   args: { isGoalTransfer: true },
 };
+
+export const BudgetSpending: Story = {
+  args: {
+    goalLink: {
+      goalId: "food",
+      goalName: "Eating Out",
+      isGoalDeleted: false,
+      isBudget: true,
+    },
+  },
+};
+
+export const DeletedBudget: Story = {
+  args: {
+    goalLink: { goalId: "food", isGoalDeleted: true, isBudget: true },
+  },
+};

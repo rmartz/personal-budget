@@ -267,8 +267,9 @@ describe("seed-staging — data matches the Firebase schema", () => {
     ).map(([id, tx]) =>
       firebaseToBudgetLedgerTransaction(id, "car-maintenance", tx),
     );
+    // $70 after February, less this month's $40 of gas from the Fuel budget.
     expect(calculateLedgerBalance({ ledger, transactions })).toEqual({
-      cashBalance: 70,
+      cashBalance: 30,
       investmentBalance: 50,
     });
   });

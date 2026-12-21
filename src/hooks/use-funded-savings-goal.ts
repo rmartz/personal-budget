@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
 import { useSavingsGoal } from "@/hooks/use-savings-goal";
-import { isGoalDeleted } from "@/lib/firebase/schema/savings-goals";
+import { isBudget, isGoalDeleted } from "@/lib/firebase/schema/savings-goals";
 
 type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 
@@ -12,6 +12,7 @@ type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 interface FoundGoal {
   goal: FundedLedger["savingsGoals"][number];
   inflows: FundedLedger["inflows"];
+  ledgerBudgets: FundedLedger["budgets"];
   ledgerGoals: FundedLedger["savingsGoals"];
   ledgerId: string;
   transactions: FundedLedger["transactions"];
@@ -33,6 +34,8 @@ interface FoundGoal {
  * ledger: its figures, siblings, inflows and transactions, and that ledger's
  * id as `fundedLedgerId`. A page showing it stays up, with its dialogs and
  * half-typed forms, and catches up once the new ledger has loaded.
+ *
+ * A budget is not a goal (#759): its id reads as not found here.
  */
 export function useFundedSavingsGoal(uid: string, goalId: string) {
   const found = useSavingsGoal(uid, goalId);
@@ -45,6 +48,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
       : {
           goal,
           inflows: ledger.inflows,
+          ledgerBudgets: ledger.budgets,
           ledgerGoals: ledger.savingsGoals,
           ledgerId,
           transactions: ledger.transactions,
@@ -58,6 +62,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     isLedgerReady &&
     (last?.goal !== current.goal ||
       last.inflows !== current.inflows ||
+      last.ledgerBudgets !== current.ledgerBudgets ||
       last.ledgerGoals !== current.ledgerGoals ||
       last.ledgerId !== current.ledgerId ||
       last.transactions !== current.transactions)
@@ -66,7 +71,9 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
   }
 
   const live =
-    found.goal !== undefined && !isGoalDeleted(found.goal)
+    found.goal !== undefined &&
+    !isGoalDeleted(found.goal) &&
+    !isBudget(found.goal)
       ? found.goal
       : undefined;
   const shown =
@@ -78,6 +85,8 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     goal: shown?.goal,
     inflows: shown?.inflows ?? ledger.inflows,
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,
+    // The ledger's budgets, which share its deposits with the goals.
+    ledgerBudgets: shown?.ledgerBudgets ?? ledger.budgets,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,
     transactions: shown?.transactions ?? ledger.transactions,
     isLedgerUnreadable: ledger.hasUnreadable,

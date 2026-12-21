@@ -28,7 +28,8 @@ export function buildProfiles() {
       budgetLedgers: {
         // The cap was raised from $250 on Feb 1 (#750). January's $300
         // deposit keeps the split it had then, $250 cash and $50 invested, so
-        // the ledger holds $70 cash and $50 invested after February's expense.
+        // the ledger holds $70 cash and $50 invested after February's
+        // expense, and $30 cash after this month's gas.
         "car-maintenance": {
           name: "Car Maintenance",
           cashCap: 2000,
@@ -54,6 +55,18 @@ export function buildProfiles() {
             description: "Oil change + tires",
             createdAt: "2026-02-14T12:00:00.000Z",
             order: "V",
+          },
+          // Spent from the Fuel budget (#759): it names the budget, and is
+          // not copied into the budget's record. Dated this month, so the
+          // closed months' stored ledger cash still holds.
+          "tx-3": {
+            type: "expense",
+            date: thisMonth,
+            amount: 40,
+            description: "Gas",
+            createdAt: `${thisMonth}T12:00:00.000Z`,
+            order: "V",
+            goalId: "fuel",
           },
         },
         "emergency-fund": {
@@ -139,6 +152,18 @@ export function buildProfiles() {
       // splits by priority, and Concert tickets, full at $150, passes the rest
       // on, so the buffer has $900 and Vacation $450.
       budgetLedgerSavingsGoals: {
+        // A budget (#759): January's deposit fills it to its $100, and the
+        // $40 of gas leaves $60 until the next deposit refills it.
+        "car-maintenance": {
+          fuel: {
+            name: "Fuel",
+            targetAmount: 100,
+            priority: 1,
+            kind: "multi",
+            refills: true,
+            createdAt: "2026-01-05",
+          },
+        },
         "emergency-fund": {
           "three-month-buffer": {
             name: "Three-month buffer",

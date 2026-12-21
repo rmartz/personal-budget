@@ -37,11 +37,15 @@ export const GOAL_LEDGER_FIELD_COPY = {
 
 export const SAVINGS_GOAL_LIST_COPY = {
   columnActions: "Actions",
+  // A list with budgets: a budget shows what it has left, not "funded" (#759).
+  columnAvailableWithBudgets: "Available",
   columnFunded: "Funded",
   columnName: "Goal",
+  columnNameWithBudgets: "Budget or Goal",
   columnPriority: "#",
   columnProgress: "Progress",
   columnTarget: "Target",
+  columnTargetWithBudgets: "Amount",
   emptyStateMessage:
     "No savings goals yet. Create your first goal to get started.",
   moveDownButton: "Move down",
