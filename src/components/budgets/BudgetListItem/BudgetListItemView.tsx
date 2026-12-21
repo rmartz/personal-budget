@@ -37,6 +37,8 @@ export interface BudgetListItemViewProps {
   cashCap?: number;
   /** Everything spent from it: the ledger expenses naming it. */
   spentAmount: number;
+  /** The current month, as `YYYY-MM`: what it collects in it is for next. */
+  month: string;
   prevId: string | undefined;
   nextId: string | undefined;
   deleteDialogOpen: boolean;
@@ -51,14 +53,16 @@ export interface BudgetListItemViewProps {
 }
 
 /**
- * A budget's row in a ledger's list of budgets and goals (#759): what it has
- * left, never a warning. It shares the goal rows' columns and ⋯ menu, since
+ * A budget's row in a ledger's list of budgets and goals (#759): what it can
+ * spend now, what it is collecting for next month, and its monthly amount
+ * and cap, never a warning. It shares the goal rows' columns and ⋯ menu, since
  * the two share one priority order.
  */
 export function BudgetListItemView({
   budget,
   cashCap,
   spentAmount,
+  month,
   prevId,
   nextId,
   deleteDialogOpen,
@@ -70,9 +74,10 @@ export function BudgetListItemView({
   onReorder,
   reorderDisabled = false,
 }: BudgetListItemViewProps) {
-  const figures = computeBudgetFigures(budget, spentAmount);
-  const left = currencyFormatter.format(figures.leftAmount);
-  const amount = currencyFormatter.format(budget.targetAmount);
+  const figures = computeBudgetFigures(budget, spentAmount, month);
+  const available = currencyFormatter.format(figures.availableAmount);
+  const collecting = currencyFormatter.format(figures.collectingAmount);
+  const cap = currencyFormatter.format(budget.targetAmount);
   const spentAhead = figures.spentAheadAmount > 0;
 
   return (
@@ -92,15 +97,18 @@ export function BudgetListItemView({
           {budget.name}
         </span>
       </td>
-      <td className={`${CELL} text-right font-mono text-sm`}>{left}</td>
+      <td className={`${CELL} text-right font-mono text-sm`}>{available}</td>
       <td className={CELL}>
         <div className="flex flex-col items-start gap-1" data-budget-left>
           <Bar
-            value={figures.leftPercent}
-            aria-valuetext={COPY.leftValueText(left, amount)}
+            value={figures.heldPercent}
+            aria-valuetext={COPY.heldValueText(figures.heldPercent, cap)}
             className="min-w-12 max-w-24"
           />
-          {spentAhead ? (
+          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+            {COPY.collectingLabel(collecting)}
+          </span>
+          {spentAhead && (
             <InfoTooltip
               label={COPY.spentAheadHint(
                 currencyFormatter.format(figures.spentAheadAmount),
@@ -109,20 +117,25 @@ export function BudgetListItemView({
             >
               <span>{COPY.spentAheadLabel}</span>
             </InfoTooltip>
-          ) : (
-            <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-              {COPY.leftLabel(figures.leftPercent)}
-            </span>
           )}
         </div>
       </td>
       <td className={`${CELL} text-right font-mono text-sm`}>
-        <span className="inline-flex items-center justify-end gap-1">
-          {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
-            <GoalCashCapWarning cashCap={cashCap} />
-          )}
-          {amount}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span>
+            {budget.monthlyAmount === undefined
+              ? COPY.noMonthlyAmount
+              : COPY.monthlyLabel(
+                  currencyFormatter.format(budget.monthlyAmount),
+                )}
+          </span>
+          <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
+            {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
+              <GoalCashCapWarning cashCap={cashCap} />
+            )}
+            {COPY.capLabel(cap)}
+          </span>
+        </div>
       </td>
       {/* The goal rows' hover-only actions (#826, #959). A budget has no
           page yet, so touch screens keep the pencil beside the menu. */}
@@ -146,7 +159,11 @@ export function BudgetListItemView({
           <BudgetDialog
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
-            budget={{ name: budget.name, targetAmount: budget.targetAmount }}
+            budget={{
+              monthlyAmount: budget.monthlyAmount,
+              name: budget.name,
+              targetAmount: budget.targetAmount,
+            }}
             onSubmit={(data) => onEdit(budget.id, data)}
           />
           <SavingsGoalActionsMenu

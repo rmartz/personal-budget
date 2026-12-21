@@ -40,6 +40,8 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   kind: z.enum(SAVINGS_GOAL_KINDS).optional(),
   // Present only on a budget, which is stored as a multi-purchase goal.
   refills: z.literal(true).optional(),
+  // A budget's monthly allowance; absent means no monthly limit.
+  monthlyAmount: z.number().positive().optional(),
   closedAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)

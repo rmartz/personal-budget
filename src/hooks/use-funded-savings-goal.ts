@@ -12,7 +12,6 @@ type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 interface FoundGoal {
   goal: FundedLedger["savingsGoals"][number];
   inflows: FundedLedger["inflows"];
-  ledgerBudgets: FundedLedger["budgets"];
   ledgerGoals: FundedLedger["savingsGoals"];
   ledgerId: string;
   transactions: FundedLedger["transactions"];
@@ -48,7 +47,6 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
       : {
           goal,
           inflows: ledger.inflows,
-          ledgerBudgets: ledger.budgets,
           ledgerGoals: ledger.savingsGoals,
           ledgerId,
           transactions: ledger.transactions,
@@ -62,7 +60,6 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     isLedgerReady &&
     (last?.goal !== current.goal ||
       last.inflows !== current.inflows ||
-      last.ledgerBudgets !== current.ledgerBudgets ||
       last.ledgerGoals !== current.ledgerGoals ||
       last.ledgerId !== current.ledgerId ||
       last.transactions !== current.transactions)
@@ -85,8 +82,6 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     goal: shown?.goal,
     inflows: shown?.inflows ?? ledger.inflows,
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,
-    // The ledger's budgets, which share its deposits with the goals.
-    ledgerBudgets: shown?.ledgerBudgets ?? ledger.budgets,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,
     transactions: shown?.transactions ?? ledger.transactions,
     isLedgerUnreadable: ledger.hasUnreadable,

@@ -1,6 +1,14 @@
+import {
+  budgetCollections,
+  type CollectedCents,
+  recordCollections,
+} from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isGoalNotBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import { ledgerEventDays } from "@/lib/goal-ledger-events";
 import type {
   GoalInflow,
@@ -43,15 +51,19 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    cap keeps it in cash or sends it to investments. A positive net first
  *    refills unassigned money that is below zero (an overspent ledger, or
  *    spending that ate into goal money). Then it is held as unassigned
- *    money until unassigned money matches what every goal and budget has
- *    overspent (#759 UAT). The rest flows to the goals open that day
- *    (`isGoalOpenOn`) or closing that day, each up to its cap, and to the
- *    closed goals still owed for their purchases (`closedSince`), through
+ *    money until unassigned money matches what every goal has overspent
+ *    (#759 UAT). Of the rest, the open budgets collect first, each up to
+ *    what is left of its monthly amount and its cap (`budgetCollections`).
+ *    What is left flows to the goals open that day (`isGoalOpenOn`) or
+ *    closing that day, each up to its cap, and to the closed goals still
+ *    owed for their purchases (`closedSince`), through
  *    `reflowToLedgerGoals`. The closed goals still owed rank first, then
  *    the others as they stood (`ledgerReflowRecipients`). An overspent
  *    goal takes only its normal share, which repays it; the hold shrinks by
- *    as much, and that much of the held money flows on too. Budgets alike.
- *    A goal deleted that day while it still owes takes none (step 6 settles it). Deposits come before the
+ *    as much, and that much of the held money flows on too. A budget's
+ *    overspending is repaid by its collection, so none is held for it. A
+ *    goal deleted that day while it still owes takes none (step 6 settles
+ *    it). Deposits come before the
  *    day's purchases (step 4), so a goal's cap and what it owes here leave
  *    those out. What they can't take stays unassigned. A negative net comes
  *    out of unassigned money, held or not.
@@ -89,10 +101,15 @@ export function computeLedgerGoalFunding(
   // The part of unassigned money held back for overspending (step 3): it
   // came from deposits, so it flows on as one once the overspending shrinks.
   let held = 0;
+  const collected: CollectedCents = new Map();
+  // Budgets collect their allowance apart from the goals' split, and their
+  // overspending is repaid by that collection, never held for.
+  const goalsOnly = goals.filter(isGoalNotBudget);
 
   const balances = { funded, spent };
   const owed = (goalId: string) => owedCents(goalId, balances);
-  const totalOwed = () => goals.reduce((sum, goal) => sum + owed(goal.id), 0);
+  const totalOwed = () =>
+    goalsOnly.reduce((sum, goal) => sum + owed(goal.id), 0);
   const capOn = (goal: BudgetLedgerSavingsGoal, date: CalendarDay) =>
     goalCapCents(goal, date, spent.get(goal.id) ?? 0);
   // Unassigned money can fall below what is held: the held part shrinks too.
@@ -117,8 +134,9 @@ export function computeLedgerGoalFunding(
   // 3): what flows on, with what was held before, is the most that one
   // normal split can share while unassigned money still covers what is
   // overspent after it. Shares that repay overspent goals shrink what must
-  // be held, so they let that much more flow. Returns what was offered to
-  // the goals, taken or not, at most `cents`.
+  // be held, so they let that much more flow. Budgets collect their
+  // allowance from what flows before the goals share it. Returns what of
+  // `cents` was offered to the goals, taken or not.
   const fundGoals = (
     date: CalendarDay,
     cents: number,
@@ -131,21 +149,29 @@ export function computeLedgerGoalFunding(
     const free = unassigned - held;
     const owedNow = totalOwed();
     const recipients = ledgerReflowRecipients(
-      goals,
+      goalsOnly,
       date,
       closingToday,
       balances,
     );
+    // Budgets collect first, then the goals share the rest.
     const outcome = (flowing: number) => {
-      const shares = reflowToLedgerGoals(recipients, flowing);
-      let given = 0;
+      const takes = budgetCollections(
+        goals,
+        date,
+        flowing,
+        balances,
+        collected,
+      );
+      let given = Object.values(takes).reduce((sum, take) => sum + take, 0);
+      const shares = reflowToLedgerGoals(recipients, flowing - given);
       let repaid = 0;
       for (const [id, share] of Object.entries(shares)) {
         given += share;
         repaid += Math.min(share, owed(id));
       }
       const slack = free + available - given - (owedNow - repaid);
-      return { given, shares, slack };
+      return { given, shares, slack, takes };
     };
     // The largest whole number of cents that keeps the overspending covered:
     // all of it when nothing would stay overspent, as on most days.
@@ -156,16 +182,20 @@ export function computeLedgerGoalFunding(
       if (outcome(mid).slack >= 0) low = mid;
       else high = mid - 1;
     }
-    const { given, shares } = outcome(low);
-    for (const [id, share] of Object.entries(shares))
+    const { given, shares, takes } = outcome(low);
+    for (const [id, share] of Object.entries({ ...shares, ...takes }))
       funded.set(id, (funded.get(id) ?? 0) + share);
+    recordCollections(collected, date, takes);
     unassigned = free + available - given;
     held = available - low;
-    // Held money from earlier deposits that flows now counts as offered
-    // today, for the goal-ETA deposit rate.
-    const fromHeld = Math.max(0, low - (cents - refill));
+    // What budgets collected never reaches the goals, so it stays out of the
+    // goal-ETA deposit rate. Held money from earlier deposits that reaches
+    // them now counts as offered today.
+    const taken = Object.values(takes).reduce((sum, take) => sum + take, 0);
+    const offered = Math.max(0, Math.min(low, cents - refill) - taken);
+    const fromHeld = low - taken - offered;
     if (fromHeld > 0) inflows.push({ date, amount: fromHeld / 100 });
-    return Math.min(low, cents - refill);
+    return offered;
   };
 
   // Funds one goal up to its room, and returns what it couldn't take.
@@ -266,5 +296,11 @@ export function computeLedgerGoalFunding(
     ),
     unassigned: unassigned / 100,
     inflows,
+    collected: Object.fromEntries(
+      [...collected].map(([id, { cents, month }]) => [
+        id,
+        { amount: cents / 100, month },
+      ]),
+    ),
   };
 }

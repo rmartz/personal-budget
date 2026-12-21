@@ -10,7 +10,6 @@ import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import { refillingBudgets } from "@/lib/budgets/budget-figures";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
@@ -34,7 +33,6 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     goal,
     inflows,
     ledgerGoals,
-    ledgerBudgets,
     fundedLedgerId,
     transactions,
     isLedgerUnreadable,
@@ -158,7 +156,6 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         )}
         referenceDate={referenceDate}
         siblingGoals={siblings}
-        competingBudgets={refillingBudgets(ledgerBudgets, transactions)}
         onClose={() => closeGoal(uid, goal)}
         onDeletePurchase={async (transactionId) => {
           await deleteTransaction({ transactionId });

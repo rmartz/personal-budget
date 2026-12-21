@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
 
 /** What a day's deposits offered the ledger's goals. */
 export interface GoalInflow {
@@ -30,4 +31,10 @@ export interface LedgerGoalFunding {
    * rate that projects goal ETAs, which is built from this, ignores them.
    */
   inflows: GoalInflow[];
+  /**
+   * What each budget collected in the last month it collected anything,
+   * keyed by budget id (#759). Collected in one month, it is spendable from
+   * the next.
+   */
+  collected: Record<string, BudgetCollection>;
 }

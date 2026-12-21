@@ -4,7 +4,6 @@ import {
   budgetSpentAmounts,
   canSpendFromBudgetOn,
   computeBudgetFigures,
-  refillingBudgets,
 } from "@/lib/budgets/budget-figures";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -42,30 +41,40 @@ describe("budgetSpentAmounts", () => {
 });
 
 describe("computeBudgetFigures", () => {
-  const budget = { fundedAmount: 500, owedAmount: 0, targetAmount: 300 };
+  // $160 collected in all, $60 of it in March; $70 spent.
+  const budget = {
+    collected: { amount: 60, month: "2026-03" },
+    fundedAmount: 160,
+    targetAmount: 200,
+  };
 
-  it("leaves what was funded and not spent", () => {
-    expect(computeBudgetFigures(budget, 320).leftAmount).toBe(180);
+  it("makes what carried in, less spending, available now", () => {
+    expect(computeBudgetFigures(budget, 70, "2026-03").availableAmount).toBe(
+      30,
+    );
   });
 
-  it("needs what was spent from its amount to refill", () => {
-    expect(computeBudgetFigures(budget, 320).toRefillAmount).toBe(120);
+  it("shows this month's collection as collecting for next month", () => {
+    expect(computeBudgetFigures(budget, 70, "2026-03").collectingAmount).toBe(
+      60,
+    );
   });
 
-  it("gives what is left as a whole percentage of its amount", () => {
-    expect(computeBudgetFigures(budget, 320).leftPercent).toBe(60);
+  it("makes last month's collection available once the month turns", () => {
+    expect(computeBudgetFigures(budget, 70, "2026-04").availableAmount).toBe(
+      90,
+    );
   });
 
-  it("leaves nothing once it has spent ahead", () => {
-    expect(
-      computeBudgetFigures({ ...budget, fundedAmount: 300 }, 400).leftAmount,
-    ).toBe(0);
+  it("goes below zero when it spends more than is available", () => {
+    expect(computeBudgetFigures(budget, 130, "2026-03")).toMatchObject({
+      availableAmount: -30,
+      spentAheadAmount: 30,
+    });
   });
 
-  it("shows what it owes as spent ahead", () => {
-    expect(
-      computeBudgetFigures({ ...budget, owedAmount: 25 }, 0).spentAheadAmount,
-    ).toBe(25);
+  it("counts both parts towards its cap", () => {
+    expect(computeBudgetFigures(budget, 70, "2026-03").heldPercent).toBe(45);
   });
 });
 
@@ -78,33 +87,5 @@ describe("canSpendFromBudgetOn", () => {
 
   it("refuses spending dated before it was created", () => {
     expect(canSpendFromBudgetOn(budget, "2026-03-09")).toBe(false);
-  });
-});
-
-describe("refillingBudgets", () => {
-  const full = {
-    id: "full",
-    fundedAmount: 300,
-    owedAmount: 0,
-    targetAmount: 300,
-  };
-  const spent = { ...full, id: "spent" };
-
-  it("keeps a budget its spending left below its amount", () => {
-    expect(
-      refillingBudgets(
-        [full, spent],
-        [{ type: expense, amount: 50, goalId: "spent" }],
-      ).map((b) => b.id),
-    ).toEqual(["spent"]);
-  });
-
-  it("leaves out a deleted budget", () => {
-    expect(
-      refillingBudgets(
-        [{ ...spent, closedAt: "2026-03-01" }],
-        [{ type: expense, amount: 50, goalId: "spent" }],
-      ),
-    ).toEqual([]);
   });
 });

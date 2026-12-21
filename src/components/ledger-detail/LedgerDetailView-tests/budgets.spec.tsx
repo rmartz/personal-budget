@@ -60,7 +60,9 @@ describe("LedgerDetailView — budgets", () => {
         transactions={[gas]}
       />,
     );
-    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.leftLabel(60))).toBeDefined();
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$0.00")),
+    ).toBeDefined();
   });
 
   it("names the budget an expense was spent from", () => {

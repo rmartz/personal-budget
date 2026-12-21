@@ -71,6 +71,8 @@ describe("SavingsGoalListView with budgets", () => {
 
   it("shows a budget's row with what it has left", () => {
     renderList();
-    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.leftLabel(60))).toBeDefined();
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$0.00")),
+    ).toBeDefined();
   });
 });

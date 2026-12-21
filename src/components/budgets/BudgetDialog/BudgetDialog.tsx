@@ -18,12 +18,16 @@ import type { BudgetInput } from "@/services/budgets";
 export interface BudgetDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The budget being edited; leave it out to create one. */
-  budget?: BudgetInput;
+  /**
+   * The budget being edited; leave it out to create one. One saved before
+   * allowances has no monthly amount yet: the form asks for one.
+   */
+  budget?: Omit<BudgetInput, "monthlyAmount"> &
+    Partial<Pick<BudgetInput, "monthlyAmount">>;
   onSubmit: (data: BudgetInput) => Promise<void>;
 }
 
-/** Creates a budget, or edits one's name and amount (#759). */
+/** Creates a budget, or edits one's name, monthly amount and cap (#759). */
 export function BudgetDialog({
   open,
   onOpenChange,
@@ -35,8 +39,14 @@ export function BudgetDialog({
   const [amount, setAmount] = useState(
     budget === undefined ? "" : String(budget.targetAmount),
   );
+  const [monthly, setMonthly] = useState(
+    budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
+  );
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
+  const [monthlyError, setMonthlyError] = useState<string | undefined>(
+    undefined,
+  );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const baseId = useId();
@@ -44,8 +54,12 @@ export function BudgetDialog({
   const reset = () => {
     setName(budget?.name ?? "");
     setAmount(budget === undefined ? "" : String(budget.targetAmount));
+    setMonthly(
+      budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
+    );
     setNameError(undefined);
     setAmountError(undefined);
+    setMonthlyError(undefined);
     setSubmitError(undefined);
   };
 
@@ -69,13 +83,20 @@ export function BudgetDialog({
     const parsed = parseFloat(amount);
     const nameMissing = trimmed === "";
     const amountBad = isNaN(parsed) || parsed <= 0;
+    const parsedMonthly = parseFloat(monthly);
+    const monthlyBad = isNaN(parsedMonthly) || parsedMonthly <= 0;
     setNameError(nameMissing ? COPY.nameRequired : undefined);
     setAmountError(amountBad ? COPY.amountInvalid : undefined);
-    if (nameMissing || amountBad) return;
+    setMonthlyError(monthlyBad ? COPY.amountInvalid : undefined);
+    if (nameMissing || amountBad || monthlyBad) return;
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
-      await onSubmit({ name: trimmed, targetAmount: parsed });
+      await onSubmit({
+        monthlyAmount: parsedMonthly,
+        name: trimmed,
+        targetAmount: parsed,
+      });
       if (!isEdit) reset();
       onOpenChange(false);
     } catch {
@@ -111,6 +132,20 @@ export function BudgetDialog({
             onValueChange={(value) => {
               setName(value);
               setNameError(undefined);
+            }}
+          />
+          <GoalFormField
+            id={`${baseId}-monthly`}
+            label={COPY.monthlyLabel}
+            error={monthlyError}
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={monthly}
+            placeholder={COPY.amountPlaceholder}
+            onValueChange={(value) => {
+              setMonthly(value);
+              setMonthlyError(undefined);
             }}
           />
           <GoalFormField

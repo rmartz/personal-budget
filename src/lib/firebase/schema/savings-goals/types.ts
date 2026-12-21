@@ -53,13 +53,20 @@ export interface BudgetLedgerSavingsGoal {
   purchases: SavingsGoalPurchase[];
   kind: SavingsGoalKind;
   /**
-   * Present on a budget (#759): a goal that refills. Its cap is its target
-   * plus everything spent from it, so what is left refills to the target
-   * however much was spent (`goalCapCents`). A budget is stored with `kind`
+   * Present on a budget (#759): a record that collects up to
+   * `monthlyAmount` from each month's deposits, ahead of the goals. Its cap
+   * is its target plus everything spent from it, so what it holds never
+   * passes the target (`goalCapCents`). A budget is stored with `kind`
    * "multi", so a client from before budgets reads it as a multi-purchase
    * goal.
    */
   refills?: true;
+  /**
+   * On a budget: the most it collects from deposits in one calendar month,
+   * for spending from the next (#759). Absent on a budget saved before
+   * allowances, which collects up to its cap with no monthly limit.
+   */
+  monthlyAmount?: number;
   /**
    * The calendar day the goal closed, as `YYYY-MM-DD`; absent while it is
    * open. A closed goal keeps its purchases but takes no part in funding, and
@@ -89,6 +96,14 @@ export interface BudgetLedgerSavingsGoal {
   arrivalTransferId?: string;
 }
 
+/** What a budget collected in one calendar month (#759). */
+export interface BudgetCollection {
+  /** The month, as `YYYY-MM`. */
+  month: string;
+  /** What it collected that month. */
+  amount: number;
+}
+
 /**
  * A goal with its funding, derived by replaying its ledger
  * (`computeLedgerGoalFunding`).
@@ -108,6 +123,11 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    * two can briefly disagree.
    */
   owedAmount: number;
+  /**
+   * On a budget: what it collected in the last month it collected anything.
+   * Collected in one month, it is spendable from the next.
+   */
+  collected?: BudgetCollection;
 }
 
 /** A budget (#759): a record that refills (`isBudget`). */
