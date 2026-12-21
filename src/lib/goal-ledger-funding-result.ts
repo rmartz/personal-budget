@@ -39,8 +39,9 @@ export interface LedgerGoalFunding {
    */
   inflows: GoalInflow[];
   /**
-   * Per day, what budgets collected of the day's deposits, deleted budgets
-   * included: with `inflows`, what the deposits offered goals and budgets
+   * Per day, what budgets collected of the day's ordinary deposits, deleted
+   * budgets included, never of one-off money or an earmark's rest: with
+   * `inflows`, what the deposits offered goals and budgets
    * together, which goal ETAs compare against what budgets will take ahead.
    */
   budgetInflows: GoalInflow[];
