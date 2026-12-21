@@ -68,9 +68,9 @@ describe("CreditCardDialog", () => {
   });
 
   it("starts a new card from the name it is given", () => {
-    renderDialog({ initialName: "Visa" });
+    renderDialog({ initialName: "Store Card" });
     expect(screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).value).toBe(
-      "Visa",
+      "Store Card",
     );
   });
 

@@ -14,10 +14,11 @@ import { CREATE_EXPENSE_DIALOG_COPY as COPY } from "@/components/reconcile/Creat
 
 afterEach(cleanup);
 
-const visa = { id: "visa", name: "Visa bill" };
+const billName = "Credit card bill";
+const billCard = { id: "store", name: billName };
 
 function renderDialog() {
-  const onAddCard = vi.fn().mockResolvedValue(visa);
+  const onAddCard = vi.fn().mockResolvedValue(billCard);
   const onOpenChange = vi.fn();
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
@@ -56,7 +57,7 @@ async function saveCardForm() {
 describe("CreateExpenseDialog — a name that reads like a card's bill", () => {
   it("prompts to add it as a card", () => {
     renderDialog();
-    enterName("Visa bill");
+    enterName(billName);
     expect(screen.getByText(COPY.cardBillNote)).toBeDefined();
   });
 
@@ -68,14 +69,22 @@ describe("CreateExpenseDialog — a name that reads like a card's bill", () => {
 
   it("stops prompting once told it isn't a card's bill", () => {
     renderDialog();
-    enterName("Visa bill");
+    enterName(billName);
     click(COPY.keepAsExpenseButton);
     expect(screen.queryByText(COPY.cardBillNote)).toBeNull();
   });
 
+  it("prompts again for a different name", () => {
+    renderDialog();
+    enterName(billName);
+    click(COPY.keepAsExpenseButton);
+    enterName("Card payment");
+    expect(screen.getByText(COPY.cardBillNote)).toBeDefined();
+  });
+
   it("starts the card form with the name", async () => {
     renderDialog();
-    enterName("  Visa bill ");
+    enterName(`  ${billName} `);
     click(COPY.addAsCardButton);
     const form = within(
       await screen.findByRole("dialog", {
@@ -85,23 +94,35 @@ describe("CreateExpenseDialog — a name that reads like a card's bill", () => {
     expect(
       form.getByLabelText<HTMLInputElement>(CREDIT_CARD_DIALOG_COPY.nameLabel)
         .value,
-    ).toBe("Visa bill");
+    ).toBe(billName);
   });
 
   it("adds the card instead of the expense", async () => {
     const { onAddCard, onSubmit } = renderDialog();
-    enterName("Visa bill");
+    enterName(billName);
     click(COPY.addAsCardButton);
     await saveCardForm();
     await waitFor(() => {
-      expect(onAddCard).toHaveBeenCalledExactlyOnceWith("Visa bill");
+      expect(onAddCard).toHaveBeenCalledExactlyOnceWith(billName);
     });
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("stays open when the card can't be added", async () => {
+    const { onAddCard, onOpenChange } = renderDialog();
+    onAddCard.mockRejectedValue(new Error("offline"));
+    enterName(billName);
+    click(COPY.addAsCardButton);
+    await saveCardForm();
+    await waitFor(() => {
+      expect(onAddCard).toHaveBeenCalledOnce();
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("closes once the card is added", async () => {
     const { onOpenChange } = renderDialog();
-    enterName("Visa bill");
+    enterName(billName);
     click(COPY.addAsCardButton);
     await saveCardForm();
     await waitFor(() => {

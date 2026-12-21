@@ -12,6 +12,8 @@ describe("cardBillMatch", () => {
     "Card payment",
     "Store card bill",
     "Card balance",
+    "Credit cards",
+    "Card payments",
     "Visa",
     "Mastercard bill",
     "AMEX",
@@ -29,6 +31,24 @@ describe("cardBillMatch", () => {
 
   it("matches one of the user's cards by name, ignoring case and spaces", () => {
     expect(cardBillMatch("  rewards card ", cards)).toBe("existing-card");
+  });
+
+  it.each(["Rewards Card payment", "Bill for rewards card"])(
+    "matches %s, which names one of the user's cards",
+    (name) => {
+      expect(cardBillMatch(name, cards)).toBe("existing-card");
+    },
+  );
+
+  it("doesn't match a card's name inside another word", () => {
+    expect(
+      cardBillMatch("Gymnastics", [{ id: "gym", name: "Gym" }]),
+    ).toBeUndefined();
+  });
+
+  it("matches a very short card name only as the whole name", () => {
+    const short = [{ id: "x", name: "X1" }];
+    expect(cardBillMatch("X1 rent", short)).toBeUndefined();
   });
 
   it("checks only the words while the cards haven't loaded", () => {

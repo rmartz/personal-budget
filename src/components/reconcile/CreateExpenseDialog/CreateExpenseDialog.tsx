@@ -49,7 +49,7 @@ export function CreateExpenseDialog({
   const [isFixed, setIsFixed] = useState(true);
   const [typicalAmount, setTypicalAmount] = useState("");
   const [addingCard, setAddingCard] = useState<AddingCard>();
-  const [isCardBillDismissed, setIsCardBillDismissed] = useState(false);
+  const [cardBillDismissedFor, setCardBillDismissedFor] = useState<string>();
 
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [typicalAmountError, setTypicalAmountError] = useState<
@@ -59,7 +59,10 @@ export function CreateExpenseDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   // The card can be deleted elsewhere while the dialog is open.
   const cardId = availableCardId(chosenCardId, cards);
-  const cardBill = isCardBillDismissed ? undefined : cardBillMatch(name, cards);
+  const cardBill =
+    cardBillDismissedFor === name.trim()
+      ? undefined
+      : cardBillMatch(name, cards);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
@@ -69,7 +72,7 @@ export function CreateExpenseDialog({
       setIsFixed(true);
       setTypicalAmount("");
       setAddingCard(undefined);
-      setIsCardBillDismissed(false);
+      setCardBillDismissedFor(undefined);
       setNameError(undefined);
       setTypicalAmountError(undefined);
       setSubmitError(undefined);
@@ -153,7 +156,7 @@ export function CreateExpenseDialog({
       }}
       onCardIdChange={setChosenCardId}
       onDismissCardBill={() => {
-        setIsCardBillDismissed(true);
+        setCardBillDismissedFor(name.trim());
       }}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}

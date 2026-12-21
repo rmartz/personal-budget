@@ -44,7 +44,7 @@ export const ChargedToCard: Story = {
 };
 
 export const LooksLikeCardBill: Story = {
-  args: { ...baseProps, cardBill: "card-bill", name: "Visa bill" },
+  args: { ...baseProps, cardBill: "card-bill", name: "Credit card bill" },
 };
 
 export const NamesExistingCard: Story = {

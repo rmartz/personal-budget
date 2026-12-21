@@ -142,7 +142,11 @@ describe("EditExpenseDialog — submit", () => {
     fireEvent.change(
       screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
       {
-        target: { value: "#add-card" },
+        target: {
+          value: screen
+            .getByRole("option", { name: EXPENSE_PAID_FROM_FIELD_COPY.addCard })
+            .getAttribute("value"),
+        },
       },
     );
     const cardForm = within(
