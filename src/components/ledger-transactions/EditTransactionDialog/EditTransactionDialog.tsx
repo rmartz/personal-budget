@@ -127,11 +127,13 @@ export function EditTransactionDialog({
     initialGoalId,
     frozenThrough: earmarksFrozenThrough,
   });
-  const { showsOneOff, oneOffEdit } = editOneOffOf({
+  const { showsOneOff, kindEdit } = editOneOffOf({
     offersOneOff,
     oneOff,
     initialOneOff,
     shownGoalId,
+    initialGoalId,
+    offersGoals: goals.length > 0,
   });
 
   const handleClose = () => {
@@ -178,7 +180,7 @@ export function EditTransactionDialog({
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),
         ...earmarkEdit,
-        ...oneOffEdit,
+        ...kindEdit,
       });
       handleClose();
     } catch {

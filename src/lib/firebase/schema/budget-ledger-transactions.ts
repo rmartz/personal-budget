@@ -8,6 +8,16 @@ export enum BudgetLedgerTransactionType {
   Expense = "expense",
 }
 
+/**
+ * What sets a deposit apart from an ordinary one (#849). A `"oneOff"` deposit
+ * is a bonus, gift or tax refund; a `"startingBalance"` is the money a ledger
+ * starts with, reserved for #849's starting balance and also one-off. Either
+ * funds goals as any deposit does, but stays out of the deposit rate that
+ * projects goal ETAs (`isOneOffDeposit`).
+ */
+export const DEPOSIT_KINDS = ["oneOff", "startingBalance"] as const;
+export type DepositKind = (typeof DEPOSIT_KINDS)[number];
+
 const FirebaseBudgetLedgerTransactionSchema = z.object({
   type: z.enum(BudgetLedgerTransactionType),
   date: calendarDaySchema,
@@ -17,7 +27,8 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   order: orderKeySchema,
   goalId: z.string().optional(),
   notes: z.string().optional(),
-  oneOff: z.literal(true).optional(),
+  // A kind this release doesn't know reads as an ordinary deposit.
+  kind: z.enum(DEPOSIT_KINDS).optional().catch(undefined),
   transferId: z.string().optional(),
 });
 
@@ -49,12 +60,10 @@ export interface BudgetLedgerTransaction {
   /** Longer detail kept with the expense, such as a receipt or booking reference. */
   notes?: string;
   /**
-   * Marks a deposit as one-off, such as a bonus, gift or tax refund (#849).
-   * It funds goals as any deposit does, but stays out of the deposit rate
-   * that projects goal ETAs. Only a deposit carries it: the converters drop
-   * it from an expense.
+   * What sets a deposit apart from an ordinary one (`DepositKind`, #849).
+   * Only a deposit carries it: the converters drop it from an expense.
    */
-  oneOff?: true;
+  kind?: DepositKind;
   /**
    * Shared by the two halves of a transfer between ledgers, such as a moved
    * goal's funding (`isGoalTransfer`). Neither half is edited or deleted on
@@ -63,11 +72,27 @@ export interface BudgetLedgerTransaction {
   transferId?: string;
 }
 
+/**
+ * Whether a deposit is one-off (#849): a `"oneOff"` deposit or a starting
+ * balance. It funds goals but stays out of the deposit rate.
+ */
+export function isOneOffDeposit(
+  tx: Pick<BudgetLedgerTransaction, "kind">,
+): boolean {
+  return tx.kind === "oneOff" || tx.kind === "startingBalance";
+}
+
+/**
+ * The kinds a user can give a deposit. Only the app writes a
+ * `"startingBalance"` (#849), so no form or service caller can.
+ */
+export type EnteredDepositKind = Extract<DepositKind, "oneOff">;
+
 /** A transaction as the user enters it, before it is saved. */
 export type NewBudgetLedgerTransaction = Omit<
   BudgetLedgerTransaction,
-  "id" | "ledgerId" | "createdAt" | "order"
->;
+  "id" | "ledgerId" | "createdAt" | "order" | "kind"
+> & { kind?: EnteredDepositKind };
 
 /**
  * Throws when `date` is not a `YYYY-MM-DD` calendar day or `order` is not an
@@ -85,9 +110,9 @@ export function budgetLedgerTransactionToFirebase(
     order: orderKeySchema.parse(transaction.order),
     ...(transaction.goalId !== undefined ? { goalId: transaction.goalId } : {}),
     ...(transaction.notes !== undefined ? { notes: transaction.notes } : {}),
-    ...(transaction.oneOff === true &&
+    ...(transaction.kind !== undefined &&
     transaction.type === BudgetLedgerTransactionType.Deposit
-      ? { oneOff: true as const }
+      ? { kind: transaction.kind }
       : {}),
     ...(transaction.transferId !== undefined
       ? { transferId: transaction.transferId }
@@ -112,9 +137,9 @@ export function firebaseToBudgetLedgerTransaction(
     order: parsed.order,
     ...(parsed.goalId !== undefined ? { goalId: parsed.goalId } : {}),
     ...(parsed.notes !== undefined ? { notes: parsed.notes } : {}),
-    ...(parsed.oneOff === true &&
+    ...(parsed.kind !== undefined &&
     parsed.type === BudgetLedgerTransactionType.Deposit
-      ? { oneOff: true as const }
+      ? { kind: parsed.kind }
       : {}),
     ...(parsed.transferId !== undefined
       ? { transferId: parsed.transferId }

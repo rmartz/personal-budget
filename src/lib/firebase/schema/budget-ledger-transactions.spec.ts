@@ -5,6 +5,7 @@ import {
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
   firebaseToBudgetLedgerTransaction,
+  isOneOffDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 function makeEntry(
@@ -265,41 +266,64 @@ describe("budget ledger transaction notes", () => {
   });
 });
 
-describe("budget ledger transaction oneOff", () => {
-  it("stores the mark on a one-off deposit", () => {
+describe("budget ledger transaction kind", () => {
+  it("stores the kind of a one-off deposit", () => {
     const result = budgetLedgerTransactionToFirebase(
-      makeEntry({ oneOff: true }),
+      makeEntry({ kind: "oneOff" }),
     );
-    expect(result.oneOff).toBe(true);
+    expect(result.kind).toBe("oneOff");
   });
 
-  it("omits the mark from an ordinary deposit", () => {
+  it("omits the kind from an ordinary deposit", () => {
     const result = budgetLedgerTransactionToFirebase(makeEntry());
-    expect("oneOff" in result).toBe(false);
+    expect("kind" in result).toBe(false);
   });
 
-  it("drops the mark from an expense", () => {
+  it("drops the kind from an expense", () => {
     const result = budgetLedgerTransactionToFirebase(
-      makeEntry({ type: BudgetLedgerTransactionType.Expense, oneOff: true }),
+      makeEntry({ type: BudgetLedgerTransactionType.Expense, kind: "oneOff" }),
     );
-    expect("oneOff" in result).toBe(false);
+    expect("kind" in result).toBe(false);
   });
 
-  it("reads the mark on a deposit", () => {
+  it("reads the kind of a deposit", () => {
     const result = firebaseToBudgetLedgerTransaction(
       "tx-1",
       "ledger-1",
-      makeRecord({ oneOff: true }),
+      makeRecord({ kind: "startingBalance" }),
     );
-    expect(result.oneOff).toBe(true);
+    expect(result.kind).toBe("startingBalance");
   });
 
-  it("drops a stored mark from an expense", () => {
+  it("drops a stored kind from an expense", () => {
     const result = firebaseToBudgetLedgerTransaction(
       "tx-1",
       "ledger-1",
-      makeRecord({ type: BudgetLedgerTransactionType.Expense, oneOff: true }),
+      makeRecord({ type: BudgetLedgerTransactionType.Expense, kind: "oneOff" }),
     );
-    expect("oneOff" in result).toBe(false);
+    expect("kind" in result).toBe(false);
+  });
+
+  it("reads a kind it doesn't know as an ordinary deposit", () => {
+    const result = firebaseToBudgetLedgerTransaction(
+      "tx-1",
+      "ledger-1",
+      makeRecord({ kind: "windfall" }),
+    );
+    expect("kind" in result).toBe(false);
+  });
+});
+
+describe("isOneOffDeposit", () => {
+  it("counts a one-off deposit", () => {
+    expect(isOneOffDeposit({ kind: "oneOff" })).toBe(true);
+  });
+
+  it("counts a starting balance", () => {
+    expect(isOneOffDeposit({ kind: "startingBalance" })).toBe(true);
+  });
+
+  it("leaves out an ordinary deposit", () => {
+    expect(isOneOffDeposit({})).toBe(false);
   });
 });

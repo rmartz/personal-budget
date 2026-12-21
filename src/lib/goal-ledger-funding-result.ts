@@ -27,7 +27,7 @@ export interface LedgerGoalFunding {
    * Per day, the part of the day's net deposit that went on to the goals
    * after refilling negative unassigned money, whether or not the goals could
    * take it all. Deposits earmarked for a goal and one-off deposits
-   * (`oneOff`) are left out, so the deposit rate that projects goal ETAs,
+   * (`isOneOffDeposit`) are left out, so the deposit rate that projects goal ETAs,
    * which is built from this, ignores them. The ordinary deposits refill
    * negative unassigned money first, so only what they would have offered on
    * their own counts.

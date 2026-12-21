@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
+  makeEarmark,
   makeExpense,
   makeGoal,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
@@ -20,7 +21,7 @@ describe("computeLedgerGoalFunding — one-off deposits", () => {
       [roof, italy],
       [
         makeExpense("2026-01-04", 50),
-        makeDeposit("2026-01-05", 330, { oneOff: true }),
+        makeDeposit("2026-01-05", 330, { kind: "oneOff" }),
       ],
     );
     expect({ funded: oneOff.funded, unassigned: oneOff.unassigned }).toEqual({
@@ -32,7 +33,7 @@ describe("computeLedgerGoalFunding — one-off deposits", () => {
   it("adds nothing to the inflows", () => {
     const { inflows } = computeLedgerGoalFunding(
       [roof, italy],
-      [makeDeposit("2026-01-05", 300, { oneOff: true })],
+      [makeDeposit("2026-01-05", 300, { kind: "oneOff" })],
     );
     expect(inflows).toEqual([]);
   });
@@ -41,7 +42,7 @@ describe("computeLedgerGoalFunding — one-off deposits", () => {
     const { inflows } = computeLedgerGoalFunding(
       [roof, italy],
       [
-        makeDeposit("2026-01-05", 800, { oneOff: true }),
+        makeDeposit("2026-01-05", 800, { kind: "oneOff" }),
         makeDeposit("2026-01-05", 200),
       ],
     );
@@ -54,10 +55,31 @@ describe("computeLedgerGoalFunding — one-off deposits", () => {
       [roof, italy],
       [
         makeExpense("2026-01-04", 150),
-        makeDeposit("2026-01-05", 800, { oneOff: true }),
+        makeDeposit("2026-01-05", 800, { kind: "oneOff" }),
         makeDeposit("2026-01-05", 200),
       ],
     );
     expect(inflows).toEqual([{ date: "2026-01-05", amount: 50 }]);
+  });
+
+  it("takes a negative earmark rest from the plain deposit", () => {
+    // A negative-amount earmark leaves a rest of -150 in the day's net.
+    const { inflows } = computeLedgerGoalFunding(
+      [roof, italy],
+      [
+        makeDeposit("2026-01-05", 100),
+        makeEarmark("roof", "2026-01-05", -150),
+        makeDeposit("2026-01-05", 500, { kind: "oneOff" }),
+      ],
+    );
+    expect(inflows).toEqual([]);
+  });
+
+  it("leaves out a starting balance", () => {
+    const { inflows } = computeLedgerGoalFunding(
+      [roof, italy],
+      [makeDeposit("2026-01-05", 300, { kind: "startingBalance" })],
+    );
+    expect(inflows).toEqual([]);
   });
 });

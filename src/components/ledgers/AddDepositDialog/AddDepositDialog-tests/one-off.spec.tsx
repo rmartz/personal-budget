@@ -85,7 +85,7 @@ describe("AddDepositDialog — one-off", () => {
     expect(oneOffBox()?.checked).toBe(false);
   });
 
-  it("saves a checked deposit with oneOff", async () => {
+  it("saves a checked deposit as one-off", async () => {
     const onSubmit = renderDialog([italy]);
     fillIn("50");
     checkOneOff();
@@ -95,12 +95,12 @@ describe("AddDepositDialog — one-off", () => {
         date: expect.any(String) as unknown,
         amount: 50,
         description: "Bonus",
-        oneOff: true,
+        kind: "oneOff",
       });
     });
   });
 
-  it("saves an unchecked deposit without oneOff", async () => {
+  it("saves an unchecked deposit with no kind", async () => {
     const onSubmit = renderDialog([italy]);
     fillIn("50");
     save();
@@ -113,7 +113,7 @@ describe("AddDepositDialog — one-off", () => {
     });
   });
 
-  it("saves a deposit for a goal without oneOff", async () => {
+  it("saves a deposit for a goal with no kind", async () => {
     const onSubmit = renderDialog([italy]);
     fillIn("50");
     checkOneOff();

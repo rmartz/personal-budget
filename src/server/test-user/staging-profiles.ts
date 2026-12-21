@@ -123,7 +123,7 @@ export function buildProfiles() {
             description: "Opening balance",
             createdAt: "2026-01-10T12:00:00.000Z",
             order: "V",
-            oneOff: true,
+            kind: "oneOff",
           },
           // An expense larger than the ledger's cash and a deposit that covers
           // it, on one day. The day nets to zero, so the balance is unchanged

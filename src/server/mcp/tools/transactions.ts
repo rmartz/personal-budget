@@ -10,7 +10,7 @@ const listSchema = z.object({ ledgerId: ledgerIdSchema });
 const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 
 const GOAL_LINK_DESCRIPTION =
-  "goalId, when present, names a savings goal: on an expense, the goal it was a purchase for, or the budget it was spent from (a budget refills to its amount; goal reads leave budgets out); on a deposit, the goal it is earmarked for, which it funds first. Once that goal has moved to another ledger, it may name the record the goal left behind, which goal reads leave out, or no goal at all. With a transferId as well, the transaction is half of a moved goal's funding transfer between ledgers. oneOff, when true, marks a deposit for all goals as one-off, such as a bonus, gift or refund: it funds goals as any deposit does, but goal ETA projections leave it out of the deposit rate.";
+  'goalId, when present, names a savings goal: on an expense, the goal it was a purchase for, or the budget it was spent from (a budget refills to its amount; goal reads leave budgets out); on a deposit, the goal it is earmarked for, which it funds first. Once that goal has moved to another ledger, it may name the record the goal left behind, which goal reads leave out, or no goal at all. With a transferId as well, the transaction is half of a moved goal\'s funding transfer between ledgers. kind, when present, sets a deposit for all goals apart: "oneOff" for a one-off deposit such as a bonus, gift or refund, or "startingBalance" for the money a ledger started with. Either funds goals as any deposit does, but goal ETA projections leave it out of the deposit rate.';
 
 const listTransactionsTool = defineTool({
   name: "list_transactions",

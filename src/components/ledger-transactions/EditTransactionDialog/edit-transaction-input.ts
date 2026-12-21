@@ -1,4 +1,7 @@
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type {
+  BudgetLedgerTransaction,
+  EnteredDepositKind,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 
 /** What the edit dialog saves. */
 export type EditTransactionInput = Pick<
@@ -18,8 +21,8 @@ export type EditTransactionInput = Pick<
    */
   earmarkGoalId?: string | null;
   /**
-   * `true` to mark a deposit one-off (#849), `null` to clear the mark;
+   * `"oneOff"` to mark a deposit one-off (#849), `null` to clear the mark;
    * absent when the dialog offered none, or the user left it as it was.
    */
-  oneOff?: true | null;
+  kind?: EnteredDepositKind | null;
 };

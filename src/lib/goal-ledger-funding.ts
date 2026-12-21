@@ -50,11 +50,16 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    purchases (step 4), so a goal's cap and what it owes here leave those
  *    out. What they can't take stays unassigned. A negative net comes out
  *    of unassigned money.
- *    A one-off deposit (`oneOff`, #849) is part of the net and funds goals
- *    the same way, but the day's inflow, which the deposit rate is built
- *    from, counts only what the ordinary deposits offered: they refill
- *    unassigned money below zero first, and one-off money and the rest of
- *    an earmark refill what is left.
+ *    A one-off deposit (`isOneOffDeposit`, #849) is part of the net and
+ *    funds goals the same way, but the day's inflow, which the deposit rate
+ *    is built from, counts only what the ordinary deposits offered on their
+ *    own: they refill unassigned money below zero first, a negative earmark
+ *    rest takes away from them, and one-off money and the rest of an
+ *    earmark refill what is left. So the inflow is what the day would offer
+ *    without its one-off deposits. The date matters: a one-off deposit
+ *    dated before an ordinary one refills overspending first, as any
+ *    earlier deposit does, while one on the same day refills after the
+ *    ordinary deposits, the same as an earmark.
  * 4. Each goal purchase spends its goal's unspent funding. Unassigned money
  *    above zero, which no goal holds, covers what the funding can't, and the
  *    goal's funding rises by that much. The rest is owed: the goal's funding
@@ -180,10 +185,15 @@ export function computeLedgerGoalFunding(
       const toGoals = fundGoals(day.date, netCents, day.closingGoalIds);
       // Only what the day's ordinary deposits would have offered on their
       // own: they refill unassigned money before one-off money and the rest
-      // of an earmark do, and a negative earmark takes away from them.
+      // of an earmark do, and a negative earmark takes away from them, not
+      // from the one-off money. This is the inflow the day would have
+      // without its one-off deposits.
       const ordinaryCents = day.netCents - day.oneOffCents;
       const refill = netCents - toGoals;
-      const offered = Math.max(0, Math.min(ordinaryCents, netCents) - refill);
+      const offered = Math.max(
+        0,
+        ordinaryCents + Math.min(0, earmarkedRest) - refill,
+      );
       if (offered > 0) inflows.push({ date: day.date, amount: offered / 100 });
     } else {
       unassigned += netCents;

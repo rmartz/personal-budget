@@ -66,7 +66,7 @@ describe("ledgerEventDays", () => {
       [trip],
       [
         makeDeposit("2026-01-05", 300),
-        makeDeposit("2026-01-05", 100, { oneOff: true }),
+        makeDeposit("2026-01-05", 100, { kind: "oneOff" }),
       ],
     );
     expect(day).toMatchObject({ netCents: 40_000, oneOffCents: 10_000 });

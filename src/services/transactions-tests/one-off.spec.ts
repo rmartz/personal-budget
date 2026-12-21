@@ -21,7 +21,10 @@ vi.mock("@/services/earmarks", () => ({
 
 import { get, set, update } from "firebase/database";
 
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  BudgetLedgerTransactionType,
+  type EnteredDepositKind,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   createDeposit,
   createTransaction,
@@ -38,6 +41,9 @@ const storedDeposit = {
 };
 
 const newDeposit = { date: "2026-03-20", amount: 500, description: "Bonus" };
+
+// Only the app writes a starting balance; a caller past the types can't.
+const startingBalance = "startingBalance" as unknown as EnteredDepositKind;
 
 function storeTransaction(record: Record<string, unknown>) {
   vi.mocked(get).mockResolvedValue({
@@ -56,8 +62,8 @@ afterEach(() => {
 
 describe("createDeposit with a one-off mark", () => {
   it("saves the mark", async () => {
-    await createDeposit("uid", "ledger", { ...newDeposit, oneOff: true });
-    expect(vi.mocked(set).mock.calls[0]?.[1]).toMatchObject({ oneOff: true });
+    await createDeposit("uid", "ledger", { ...newDeposit, kind: "oneOff" });
+    expect(vi.mocked(set).mock.calls[0]?.[1]).toMatchObject({ kind: "oneOff" });
   });
 
   it("refuses it on an earmarked deposit", async () => {
@@ -65,7 +71,7 @@ describe("createDeposit with a one-off mark", () => {
       createDeposit("uid", "ledger", {
         ...newDeposit,
         goalId: "italy",
-        oneOff: true,
+        kind: "oneOff",
       }),
     ).rejects.toThrow("earmarked");
     expect(set).not.toHaveBeenCalled();
@@ -76,38 +82,55 @@ describe("createDeposit with a one-off mark", () => {
       createTransaction("uid", "ledger", {
         ...newDeposit,
         type: BudgetLedgerTransactionType.Expense,
-        oneOff: true,
+        kind: "oneOff",
       }),
     ).rejects.toThrow("Only a deposit");
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it("refuses a starting balance", async () => {
+    await expect(
+      createDeposit("uid", "ledger", { ...newDeposit, kind: startingBalance }),
+    ).rejects.toThrow("starting balance");
     expect(set).not.toHaveBeenCalled();
   });
 });
 
 describe("updateTransaction with a one-off mark", () => {
+  it("refuses a starting balance", async () => {
+    await expect(
+      updateTransaction("uid", "ledger", "tx", {
+        ...newDeposit,
+        kind: startingBalance,
+      }),
+    ).rejects.toThrow("starting balance");
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("writes the mark", async () => {
     await updateTransaction("uid", "ledger", "tx", {
       ...newDeposit,
-      oneOff: true,
+      kind: "oneOff",
     });
     expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
-      oneOff: true,
+      kind: "oneOff",
     });
   });
 
   it("clears the mark with null", async () => {
-    storeTransaction({ ...storedDeposit, oneOff: true });
+    storeTransaction({ ...storedDeposit, kind: "oneOff" });
     await updateTransaction("uid", "ledger", "tx", {
       ...newDeposit,
-      oneOff: null,
+      kind: null,
     });
     expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
-      oneOff: null,
+      kind: null,
     });
   });
 
   it("leaves the mark alone when none is given", async () => {
     await updateTransaction("uid", "ledger", "tx", newDeposit);
-    expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty("oneOff");
+    expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty("kind");
   });
 
   it("refuses it on an expense", async () => {
@@ -116,7 +139,10 @@ describe("updateTransaction with a one-off mark", () => {
       type: BudgetLedgerTransactionType.Expense,
     });
     await expect(
-      updateTransaction("uid", "ledger", "tx", { ...newDeposit, oneOff: true }),
+      updateTransaction("uid", "ledger", "tx", {
+        ...newDeposit,
+        kind: "oneOff",
+      }),
     ).rejects.toThrow("Only a deposit");
     expect(update).not.toHaveBeenCalled();
   });
@@ -126,7 +152,7 @@ describe("updateTransaction with a one-off mark", () => {
       updateTransaction("uid", "ledger", "tx", {
         ...newDeposit,
         earmarkGoalId: "italy",
-        oneOff: true,
+        kind: "oneOff",
       }),
     ).rejects.toThrow("earmarked");
     expect(update).not.toHaveBeenCalled();

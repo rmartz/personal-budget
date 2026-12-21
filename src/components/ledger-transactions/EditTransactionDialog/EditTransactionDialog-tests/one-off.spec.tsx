@@ -17,6 +17,7 @@ interface RenderProps {
   offersOneOff?: boolean;
   initialOneOff?: boolean;
   initialGoalId?: string;
+  goals?: typeof goals;
 }
 
 function renderDialog(props: RenderProps = {}) {
@@ -80,6 +81,15 @@ describe("EditTransactionDialog — one-off", () => {
     expect(oneOffBox()).toBeNull();
   });
 
+  it("hides the mark on a deposit for one goal while no goals are offered", () => {
+    renderDialog({
+      offersOneOff: true,
+      initialGoalId: "italy",
+      goals: undefined,
+    });
+    expect(oneOffBox()).toBeNull();
+  });
+
   it("sends nothing when the mark is left alone", async () => {
     const onSubmit = renderDialog({ offersOneOff: true, initialOneOff: true });
     save();
@@ -88,12 +98,12 @@ describe("EditTransactionDialog — one-off", () => {
     });
   });
 
-  it("sets the mark with true", async () => {
+  it("sets the mark with oneOff", async () => {
     const onSubmit = renderDialog({ offersOneOff: true });
     toggleOneOff();
     save();
     await vi.waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith({ ...savedFields, oneOff: true });
+      expect(onSubmit).toHaveBeenCalledWith({ ...savedFields, kind: "oneOff" });
     });
   });
 
@@ -102,7 +112,7 @@ describe("EditTransactionDialog — one-off", () => {
     toggleOneOff();
     save();
     await vi.waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith({ ...savedFields, oneOff: null });
+      expect(onSubmit).toHaveBeenCalledWith({ ...savedFields, kind: null });
     });
   });
 
@@ -114,7 +124,7 @@ describe("EditTransactionDialog — one-off", () => {
       expect(onSubmit).toHaveBeenCalledWith({
         ...savedFields,
         earmarkGoalId: "italy",
-        oneOff: null,
+        kind: null,
       });
     });
   });
@@ -125,6 +135,15 @@ describe("oneOffChoiceFor", () => {
     expect(
       oneOffChoiceFor({ type: BudgetLedgerTransactionType.Deposit }),
     ).toEqual({ offersOneOff: true, initialOneOff: false });
+  });
+
+  it("starts from a stored one-off kind", () => {
+    expect(
+      oneOffChoiceFor({
+        type: BudgetLedgerTransactionType.Deposit,
+        kind: "oneOff",
+      }),
+    ).toEqual({ offersOneOff: true, initialOneOff: true });
   });
 
   it("offers none on an expense", () => {

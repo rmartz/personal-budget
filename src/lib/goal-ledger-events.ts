@@ -1,5 +1,8 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerTransaction,
+  isOneOffDeposit,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   goalArrivingWith,
@@ -26,7 +29,8 @@ export interface LedgerEventDay {
    */
   earmarks: { goalId: string; cents: number }[];
   /**
-   * One-off deposits in cents (#849). They stay in `netCents`, funding goals
+   * One-off deposits in cents (`isOneOffDeposit`, #849), starting balances
+   * included. They stay in `netCents`, funding goals
    * as any deposit does, but never count toward the deposit rate.
    */
   oneOffCents: number;
@@ -79,8 +83,8 @@ export function ledgerEventDays(
       const link = goalLinkOf(tx);
       const cents = dollarsToWholeCents(tx.amount);
       if (link === undefined) {
-        // Only a plain deposit carries the mark; it stays in the day's net.
-        if (tx.oneOff === true) day.oneOffCents += cents;
+        // Only a plain deposit has a kind; it stays in the day's net.
+        if (isOneOffDeposit(tx)) day.oneOffCents += cents;
         continue;
       }
       // A purchase or transfer in that no goal here owns stays in the day's

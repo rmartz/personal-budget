@@ -111,7 +111,7 @@ export function AddDepositDialog({
         description:
           description.trim() || ADD_DEPOSIT_DIALOG_COPY.defaultDescription,
         ...(forGoalId !== "" ? { goalId: forGoalId } : {}),
-        ...(offersOneOff && oneOff ? { oneOff: true as const } : {}),
+        ...(offersOneOff && oneOff ? { kind: "oneOff" as const } : {}),
       });
       handleClose();
     } catch {
