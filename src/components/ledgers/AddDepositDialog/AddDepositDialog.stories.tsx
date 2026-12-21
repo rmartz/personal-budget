@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { AddDepositDialogView } from "@/components/ledgers/AddDepositDialog";
-import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
+import {
+  AddDepositDialog,
+  AddDepositDialogView,
+  type DepositGoalOption,
+} from "@/components/ledgers/AddDepositDialog";
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -48,4 +52,25 @@ export const WithValidationErrors: Story = {
     amountError: ADD_DEPOSIT_DIALOG_COPY.amountRequiredError,
     descriptionError: ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError,
   },
+};
+
+const goals: DepositGoalOption[] = [
+  { id: "italy", name: "Italy", kind: "goal", leftToFund: 100 },
+  { id: "bike", name: "Bike", kind: "goal", leftToFund: 450 },
+];
+
+/**
+ * In a ledger with open goals: "For" picks one goal, or all of them by
+ * priority (#981). Picking Italy for more than $100 shows where the rest goes.
+ */
+export const ForAGoal: Story = {
+  render: () => (
+    <AddDepositDialog
+      open
+      onOpenChange={() => undefined}
+      onSubmit={() => Promise.resolve()}
+      isSubmitting={false}
+      goals={goals}
+    />
+  ),
 };

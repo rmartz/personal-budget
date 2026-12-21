@@ -48,9 +48,9 @@ const depositInput = {
 };
 
 describe("useCreateDeposit", () => {
-  it("creates a deposit on the ledger", async () => {
+  it("saves the deposit through createDeposit, which checks its goal", async () => {
     const spy = vi
-      .spyOn(transactionsService, "createTransaction")
+      .spyOn(transactionsService, "createDeposit")
       .mockResolvedValue(makeDeposit());
 
     const { result } = renderHook(
@@ -59,14 +59,11 @@ describe("useCreateDeposit", () => {
     );
     await result.current.mutateAsync(depositInput);
 
-    expect(spy).toHaveBeenCalledWith("uid-123", "ledger-abc", {
-      ...depositInput,
-      type: BudgetLedgerTransactionType.Deposit,
-    });
+    expect(spy).toHaveBeenCalledWith("uid-123", "ledger-abc", depositInput);
   });
 
   it("marks the user's ledgers list stale once the deposit lands", async () => {
-    vi.spyOn(transactionsService, "createTransaction").mockResolvedValue(
+    vi.spyOn(transactionsService, "createDeposit").mockResolvedValue(
       makeDeposit(),
     );
     const queryClient = makeQueryClient();
@@ -84,7 +81,7 @@ describe("useCreateDeposit", () => {
   });
 
   it("rejects without writing when uid is empty", async () => {
-    const spy = vi.spyOn(transactionsService, "createTransaction");
+    const spy = vi.spyOn(transactionsService, "createDeposit");
 
     const { result } = renderHook(() => useCreateDeposit("", "ledger-abc"), {
       wrapper: makeWrapper(),
