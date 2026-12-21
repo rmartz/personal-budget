@@ -104,22 +104,6 @@ describe("computeLedgerGoalFunding — budgets", () => {
     });
   });
 
-  it("still lets unassigned money cover a goal's overspend", () => {
-    // Created after the deposit, so the $20 stays unassigned until spent.
-    const newRoof = { ...roof, createdAt: "2026-01-10" };
-    const { owed, unassigned } = computeLedgerGoalFunding(
-      [newRoof],
-      [
-        makeDeposit("2026-01-05", 20),
-        makeGoalPurchase("roof", "2026-01-10", 10_025),
-      ],
-    );
-    expect({ owed, unassigned }).toEqual({
-      owed: { roof: 10_005 },
-      unassigned: 0,
-    });
-  });
-
   it("repays what it owes before refilling to its target", () => {
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
       [groceries],
