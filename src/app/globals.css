@@ -42,12 +42,12 @@
   --ring: oklch(0.6 0.13 258);
 }
 
-/* Toasts sit above the bottom navigation, which shows below the md width. */
+/* Toasts sit above the bottom navigation, which shows below the lg width (64rem). */
 :root {
   --toast-offset-bottom: 5rem;
 }
 
-@media (width >= 48rem) {
+@media (width >= 64rem) {
   :root {
     --toast-offset-bottom: 1.5rem;
   }

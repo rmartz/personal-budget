@@ -22,6 +22,23 @@ const placeholderChild = (
   </div>
 );
 
+export const DesktopDashboardActive: Story = {
+  args: {
+    pathname: "/dashboard",
+    children: placeholderChild,
+  },
+};
+
+export const MobileDashboardActive: Story = {
+  args: {
+    pathname: "/dashboard",
+    children: placeholderChild,
+  },
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+  },
+};
+
 export const DesktopReconcileActive: Story = {
   args: {
     pathname: "/reconcile",
@@ -99,6 +116,26 @@ export const Mobile: Story = {
   },
   parameters: {
     viewport: { defaultViewport: "mobile1" },
+  },
+};
+
+/** A portrait tablet, below the desktop header's 1024px, gets the phone tab bar. */
+export const TabletPortrait: Story = {
+  args: {
+    pathname: "/reconcile",
+    children: placeholderChild,
+  },
+  globals: { viewport: { value: "tablet820" } },
+  parameters: {
+    viewport: {
+      options: {
+        tablet820: {
+          name: "Tablet (820px)",
+          styles: { height: "1180px", width: "820px" },
+          type: "tablet",
+        },
+      },
+    },
   },
 };
 

@@ -39,18 +39,6 @@ describe("AppShellNavView — mobile bottom tab bar", () => {
     expect(tabs.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("renders an Invest mobile tab pointing to /investments", () => {
-    render(
-      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
-        content
-      </AppShellNavView>,
-    );
-    const tab = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkInvest })
-      .find((el) => el.getAttribute("href") === "/investments");
-    expect(tab).toBeDefined();
-  });
-
   it("renders a More mobile tab as a button (not a link)", () => {
     render(
       <AppShellNavView nav={makeNavState()} pathname="/reconcile">

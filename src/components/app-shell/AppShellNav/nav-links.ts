@@ -89,40 +89,65 @@ function withoutEmptyAnnuities(
     : links.filter((link) => link.href !== ANNUITIES_HREF);
 }
 
+const DASHBOARD: NavLink = {
+  href: "/dashboard",
+  label: APP_SHELL_COPY.linkDashboard,
+};
+const ACCOUNTS: NavLink = {
+  href: "/accounts",
+  label: APP_SHELL_COPY.linkAccounts,
+};
+const EXPENSES: NavLink = {
+  href: "/expenses",
+  label: APP_SHELL_COPY.linkExpenses,
+};
+const INVESTMENTS: NavLink = {
+  href: "/investments",
+  label: APP_SHELL_COPY.linkInvestments,
+};
+const ANNUITIES: NavLink = {
+  href: ANNUITIES_HREF,
+  label: APP_SHELL_COPY.linkAnnuities,
+};
+const GOALS: NavLink = { href: "/goals", label: APP_SHELL_COPY.linkGoals };
+const RECONCILE: NavLink = {
+  href: "/reconcile",
+  label: APP_SHELL_COPY.linkReconcile,
+};
+
+/**
+ * The desktop links: the dashboard, then the order a new user works through
+ * the app. Set up accounts, record transactions, expenses and investments,
+ * then plan goals and reconcile.
+ */
 export function primaryLinks(
   ledgerTarget: LedgerNavTarget,
   hasAnnuities: boolean,
 ): NavLink[] {
   return withoutEmptyAnnuities(
     [
-      { href: "/reconcile", label: APP_SHELL_COPY.linkReconcile },
+      DASHBOARD,
+      ACCOUNTS,
       ledgerNavLink(ledgerTarget),
-      { href: "/goals", label: APP_SHELL_COPY.linkGoals },
-      { href: "/investments", label: APP_SHELL_COPY.linkInvestments },
-      { href: ANNUITIES_HREF, label: APP_SHELL_COPY.linkAnnuities },
-      { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
-      { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
+      EXPENSES,
+      INVESTMENTS,
+      ANNUITIES,
+      GOALS,
+      RECONCILE,
     ],
     hasAnnuities,
   );
 }
 
+/** The phone tab bar holds the pages used day to day. */
 export function mobileTabs(ledgerTarget: LedgerNavTarget): NavLink[] {
-  return [
-    { href: "/reconcile", label: APP_SHELL_COPY.linkReconcile },
-    ledgerNavLink(ledgerTarget),
-    { href: "/goals", label: APP_SHELL_COPY.linkGoals },
-    { href: "/investments", label: APP_SHELL_COPY.linkInvest },
-  ];
+  return [DASHBOARD, ledgerNavLink(ledgerTarget), GOALS, RECONCILE];
 }
 
+/** The phone's More menu holds the rest, in the desktop order. */
 export function overflowLinks(hasAnnuities: boolean): NavLink[] {
   return withoutEmptyAnnuities(
-    [
-      { href: ANNUITIES_HREF, label: APP_SHELL_COPY.linkAnnuities },
-      { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
-      { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
-    ],
+    [ACCOUNTS, EXPENSES, INVESTMENTS, ANNUITIES],
     hasAnnuities,
   );
 }
