@@ -65,16 +65,34 @@ export function toLedgerNavTarget({
     : { kind: "list" };
 }
 
-export function primaryLinks(ledgerTarget: LedgerNavTarget): NavLink[] {
-  return [
-    { href: "/reconcile", label: APP_SHELL_COPY.linkReconcile },
-    ledgerNavLink(ledgerTarget),
-    { href: "/goals", label: APP_SHELL_COPY.linkGoals },
-    { href: "/investments", label: APP_SHELL_COPY.linkInvestments },
-    { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
-    { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
-    { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
-  ];
+const ANNUITIES_HREF = "/annuities";
+
+/** Annuities shows only to someone who has one: they can't create one here. */
+function withoutEmptyAnnuities(
+  links: NavLink[],
+  hasAnnuities: boolean,
+): NavLink[] {
+  return hasAnnuities
+    ? links
+    : links.filter((link) => link.href !== ANNUITIES_HREF);
+}
+
+export function primaryLinks(
+  ledgerTarget: LedgerNavTarget,
+  hasAnnuities: boolean,
+): NavLink[] {
+  return withoutEmptyAnnuities(
+    [
+      { href: "/reconcile", label: APP_SHELL_COPY.linkReconcile },
+      ledgerNavLink(ledgerTarget),
+      { href: "/goals", label: APP_SHELL_COPY.linkGoals },
+      { href: "/investments", label: APP_SHELL_COPY.linkInvestments },
+      { href: ANNUITIES_HREF, label: APP_SHELL_COPY.linkAnnuities },
+      { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
+      { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
+    ],
+    hasAnnuities,
+  );
 }
 
 export function mobileTabs(ledgerTarget: LedgerNavTarget): NavLink[] {
@@ -86,11 +104,16 @@ export function mobileTabs(ledgerTarget: LedgerNavTarget): NavLink[] {
   ];
 }
 
-export const OVERFLOW_LINKS: NavLink[] = [
-  { href: "/annuities", label: APP_SHELL_COPY.linkAnnuities },
-  { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
-  { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
-];
+export function overflowLinks(hasAnnuities: boolean): NavLink[] {
+  return withoutEmptyAnnuities(
+    [
+      { href: ANNUITIES_HREF, label: APP_SHELL_COPY.linkAnnuities },
+      { href: "/accounts", label: APP_SHELL_COPY.linkAccounts },
+      { href: "/expenses", label: APP_SHELL_COPY.linkExpenses },
+    ],
+    hasAnnuities,
+  );
+}
 
 export function isActiveRoute(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

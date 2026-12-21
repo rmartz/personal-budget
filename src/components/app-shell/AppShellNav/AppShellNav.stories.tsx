@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
 
 const meta: Meta<typeof AppShellNavView> = {
+  args: { hasAnnuities: true },
   component: AppShellNavView,
   title: "App Shell/AppShellNav",
   parameters: {
@@ -106,5 +107,13 @@ export const MobileMoreActive: Story = {
   },
   parameters: {
     viewport: { defaultViewport: "mobile1" },
+  },
+};
+
+export const DesktopNoAnnuities: Story = {
+  args: {
+    hasAnnuities: false,
+    pathname: "/reconcile",
+    children: placeholderChild,
   },
 };

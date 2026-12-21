@@ -19,7 +19,6 @@ export const DASHBOARD_VIEW_COPY = {
   ledgersActive: (count: number) => `${String(count)} active`,
   ledgersUnused: "No money in ledgers as of this month",
   noAccounts: "No accounts yet",
-  noAnnuities: "No annuities yet",
   noExpenses: "No recurring expenses yet",
   noLedgers: "No ledgers yet",
   noOpenGoals: "No open goals",

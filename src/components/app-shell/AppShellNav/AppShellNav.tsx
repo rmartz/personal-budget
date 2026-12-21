@@ -14,6 +14,7 @@ import {
 } from "@/components/app-shell/AppShellNav/nav-links";
 import { ProfileLink } from "@/components/app-shell/AppShellNav/ProfileLink";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
+import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonthsOnLoad } from "@/hooks/use-close-ended-months";
 import { useLedgers } from "@/hooks/use-ledgers";
@@ -22,6 +23,8 @@ import { cn } from "@/lib/utils";
 export interface AppShellNavViewProps {
   avatarInitials?: string;
   children: React.ReactNode;
+  /** Whether the user has an annuity; the Annuities link shows only then. */
+  hasAnnuities?: boolean;
   /** Where the ledgers item leads; the Ledgers list unless given. */
   ledgerTarget?: LedgerNavTarget;
   pathname: string;
@@ -30,6 +33,7 @@ export interface AppShellNavViewProps {
 export function AppShellNavView({
   avatarInitials,
   children,
+  hasAnnuities = false,
   ledgerTarget = { kind: "list" },
   pathname,
 }: AppShellNavViewProps) {
@@ -48,7 +52,7 @@ export function AppShellNavView({
             {APP_SHELL_COPY.brand}
           </Link>
           <ul className="flex items-center gap-1">
-            {primaryLinks(ledgerTarget).map((link) => {
+            {primaryLinks(ledgerTarget, hasAnnuities).map((link) => {
               const active = isActiveLink(pathname, link);
               return (
                 <li
@@ -97,6 +101,7 @@ export function AppShellNavView({
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
 
       <AppShellNavMobile
+        hasAnnuities={hasAnnuities}
         ledgerTarget={ledgerTarget}
         onOverflowOpenChange={setOverflowOpen}
         overflowOpen={overflowOpen}
@@ -142,6 +147,7 @@ export function AppShellNav({ children }: AppShellNavProps) {
     isLoading: ledgersLoading,
     hasFailed: ledgersFailed,
   } = useLedgers(uid, { refetchOnWindowFocus: false, staleTime: Infinity });
+  const { annuities } = useAnnuities(uid);
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;
@@ -149,6 +155,7 @@ export function AppShellNav({ children }: AppShellNavProps) {
     <AppShellNavView
       pathname={pathname}
       avatarInitials={avatarInitials}
+      hasAnnuities={annuities.length > 0}
       ledgerTarget={toLedgerNavTarget({
         authLoading,
         ledgers,

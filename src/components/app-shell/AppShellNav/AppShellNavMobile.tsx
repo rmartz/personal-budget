@@ -6,7 +6,7 @@ import {
   isActiveLink,
   type LedgerNavTarget,
   mobileTabs,
-  OVERFLOW_LINKS,
+  overflowLinks,
 } from "@/components/app-shell/AppShellNav/nav-links";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 import {
@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface AppShellNavMobileProps {
+  hasAnnuities: boolean;
   ledgerTarget: LedgerNavTarget;
   onOverflowOpenChange: (open: boolean) => void;
   overflowOpen: boolean;
@@ -27,14 +28,14 @@ interface AppShellNavMobileProps {
 
 /** The phone-width bottom tab bar and its More overflow menu. */
 export function AppShellNavMobile({
+  hasAnnuities,
   ledgerTarget,
   onOverflowOpenChange,
   overflowOpen,
   pathname,
 }: AppShellNavMobileProps) {
-  const moreActive = OVERFLOW_LINKS.some((link) =>
-    isActiveLink(pathname, link),
-  );
+  const moreLinks = overflowLinks(hasAnnuities);
+  const moreActive = moreLinks.some((link) => isActiveLink(pathname, link));
   const tabClass = "flex flex-1 items-center justify-center text-xs";
 
   return (
@@ -82,7 +83,7 @@ export function AppShellNavMobile({
           <DialogPopup className="max-w-sm">
             <DialogTitle>{APP_SHELL_COPY.moreOverflowTitle}</DialogTitle>
             <ul className="mt-4 flex flex-col gap-1">
-              {OVERFLOW_LINKS.map((link) => {
+              {moreLinks.map((link) => {
                 const active = isActiveLink(pathname, link);
                 return (
                   <li key={link.href}>
