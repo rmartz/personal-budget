@@ -32,26 +32,34 @@ describe("AppShellNavView — while the nav loads", () => {
     ).toBeNull();
   });
 
-  it("keeps the brand in place", () => {
+  it("holds the phone menu button, which would open an empty menu", () => {
+    renderLoadingNav();
+    expect(
+      screen.queryByRole("button", { name: APP_SHELL_COPY.menuButtonLabel }),
+    ).toBeNull();
+  });
+
+  it("marks both navigation regions busy", () => {
+    renderLoadingNav();
+    expect(
+      screen
+        .getAllByRole("navigation")
+        .map((nav) => nav.getAttribute("aria-busy")),
+    ).toEqual(["true", "true"]);
+  });
+
+  it("keeps the brand", () => {
     renderLoadingNav();
     expect(
       screen.getAllByRole("link", { name: APP_SHELL_COPY.brand }),
     ).toHaveLength(2);
   });
 
-  it("keeps the profile link in place", () => {
+  it("keeps the profile link", () => {
     renderLoadingNav();
     expect(
       screen.getAllByRole("link", { name: APP_SHELL_COPY.linkProfile }),
     ).toHaveLength(2);
-  });
-
-  it("keeps the phone tab bar's place", () => {
-    renderLoadingNav();
-    expect(
-      screen.getByRole("navigation", { name: APP_SHELL_COPY.mobileNavLabel })
-        .className,
-    ).toContain("h-16");
   });
 
   it("still shows the page", () => {

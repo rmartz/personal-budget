@@ -8,13 +8,18 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
+import { makeNavState } from "@/components/app-shell/AppShellNav/AppShellNav-tests/make-nav-state";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
 afterEach(cleanup);
 
 describe("AppShellNavView — mobile bottom tab bar", () => {
   it("renders the mobile nav with the correct aria-label from copy", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const nav = screen.getByRole("navigation", {
       name: APP_SHELL_COPY.mobileNavLabel,
     });
@@ -22,7 +27,11 @@ describe("AppShellNavView — mobile bottom tab bar", () => {
   });
 
   it("renders a mobile Reconcile tab link pointing to /reconcile", () => {
-    render(<AppShellNavView pathname="/ledgers">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/ledgers">
+        content
+      </AppShellNavView>,
+    );
     const tabs = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkReconcile })
       .filter((el) => el.getAttribute("href") === "/reconcile");
@@ -31,7 +40,11 @@ describe("AppShellNavView — mobile bottom tab bar", () => {
   });
 
   it("renders an Invest mobile tab pointing to /investments", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const tab = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkInvest })
       .find((el) => el.getAttribute("href") === "/investments");
@@ -39,7 +52,11 @@ describe("AppShellNavView — mobile bottom tab bar", () => {
   });
 
   it("renders a More mobile tab as a button (not a link)", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const moreBtn = screen.getByRole("button", {
       name: APP_SHELL_COPY.moreLabel,
     });
@@ -49,7 +66,11 @@ describe("AppShellNavView — mobile bottom tab bar", () => {
 
 describe("AppShellNavView — More overflow", () => {
   it("does not expose a dialog before the More button is clicked", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -57,7 +78,7 @@ describe("AppShellNavView — More overflow", () => {
     render(
       <AppShellNavView
         pathname="/reconcile"
-        nav={{ hasAnnuities: true, kind: "ready", ledger: { kind: "list" } }}
+        nav={makeNavState({ hasAnnuities: true })}
       >
         content
       </AppShellNavView>,
@@ -73,7 +94,14 @@ describe("AppShellNavView — More overflow", () => {
   });
 
   it("leaves Annuities out of the More overflow for someone with none", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView
+        nav={makeNavState({ hasAnnuities: false })}
+        pathname="/reconcile"
+      >
+        content
+      </AppShellNavView>,
+    );
     fireEvent.click(
       screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
     );
@@ -85,7 +113,11 @@ describe("AppShellNavView — More overflow", () => {
   });
 
   it("exposes an Accounts link inside the More overflow once opened", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     fireEvent.click(
       screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
     );
@@ -97,7 +129,11 @@ describe("AppShellNavView — More overflow", () => {
   });
 
   it("exposes an Expenses link inside the More overflow once opened", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     fireEvent.click(
       screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
     );
@@ -109,7 +145,11 @@ describe("AppShellNavView — More overflow", () => {
   });
 
   it("renders the overflow title when opened", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     fireEvent.click(
       screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
     );
@@ -122,7 +162,11 @@ describe("AppShellNavView — More overflow", () => {
 
 describe("AppShellNavView — More tab active-route styling", () => {
   it("marks the More button as active when pathname is an overflow destination like /accounts", () => {
-    render(<AppShellNavView pathname="/accounts">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/accounts">
+        content
+      </AppShellNavView>,
+    );
     const moreBtn = screen.getByRole("button", {
       name: APP_SHELL_COPY.moreLabel,
     });
@@ -131,7 +175,9 @@ describe("AppShellNavView — More tab active-route styling", () => {
 
   it("marks the More button as active for nested paths under an overflow destination like /accounts/savings", () => {
     render(
-      <AppShellNavView pathname="/accounts/savings">content</AppShellNavView>,
+      <AppShellNavView nav={makeNavState()} pathname="/accounts/savings">
+        content
+      </AppShellNavView>,
     );
     const moreBtn = screen.getByRole("button", {
       name: APP_SHELL_COPY.moreLabel,
@@ -140,7 +186,11 @@ describe("AppShellNavView — More tab active-route styling", () => {
   });
 
   it("does not mark the More button as active when pathname is a primary tab like /reconcile", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView nav={makeNavState()} pathname="/reconcile">
+        content
+      </AppShellNavView>,
+    );
     const moreBtn = screen.getByRole("button", {
       name: APP_SHELL_COPY.moreLabel,
     });

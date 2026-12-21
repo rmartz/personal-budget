@@ -37,6 +37,8 @@ function ledgerNavLink(target: LedgerNavTarget): NavLink {
 
 interface NavStateInput {
   annuitiesLoading: boolean;
+  /** The nav has waited as long as it will for the annuities. */
+  annuitiesWaitOver: boolean;
   authLoading: boolean;
   hasAnnuities: boolean;
   ledgers: { id: string }[];
@@ -49,18 +51,24 @@ interface NavStateInput {
  * The nav waits for the ledgers rather than show one label and then switch
  * to the other. A failed attempt falls back to the list at once, rather than
  * hold the nav through the retries; if a retry then finds a single ledger,
- * the item switches to it.
+ * the item switches to it. It also waits for the annuities, so Annuities
+ * appears with the rest, but not past a ledgers failure or the wait's end:
+ * then the links show, and Annuities joins them if the annuities arrive.
  */
 export function toNavState({
   annuitiesLoading,
+  annuitiesWaitOver,
   authLoading,
   hasAnnuities,
   ledgers,
   ledgersFailed,
   ledgersLoading,
 }: NavStateInput): NavState {
-  if (authLoading || annuitiesLoading) return { kind: "loading" };
+  if (authLoading) return { kind: "loading" };
   if (ledgersLoading && !ledgersFailed) return { kind: "loading" };
+  if (annuitiesLoading && !annuitiesWaitOver && !ledgersFailed) {
+    return { kind: "loading" };
+  }
   const [only] = ledgers;
   const ledger: LedgerNavTarget =
     ledgers.length === 1 && only !== undefined

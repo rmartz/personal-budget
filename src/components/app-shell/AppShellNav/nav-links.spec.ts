@@ -5,6 +5,7 @@ import { toNavState } from "@/components/app-shell/AppShellNav/nav-links";
 /** Everything loaded, one ledger, no annuities: each test changes one thing. */
 const LOADED = {
   annuitiesLoading: false,
+  annuitiesWaitOver: false,
   authLoading: false,
   hasAnnuities: false,
   ledgers: [{ id: "only-ledger" }],
@@ -29,6 +30,34 @@ describe("toNavState", () => {
     expect(toNavState({ ...LOADED, annuitiesLoading: true })).toEqual({
       kind: "loading",
     });
+  });
+
+  it("stops waiting for the annuities once the wait is over", () => {
+    expect(
+      toNavState({
+        ...LOADED,
+        annuitiesLoading: true,
+        annuitiesWaitOver: true,
+      }),
+    ).toMatchObject({ hasAnnuities: false, kind: "ready" });
+  });
+
+  it("stops waiting for the annuities once the ledgers fail", () => {
+    expect(
+      toNavState({
+        ...LOADED,
+        annuitiesLoading: true,
+        ledgers: [],
+        ledgersFailed: true,
+        ledgersLoading: true,
+      }),
+    ).toEqual({ hasAnnuities: false, kind: "ready", ledger: { kind: "list" } });
+  });
+
+  it("still waits for the ledgers once the annuities wait is over", () => {
+    expect(
+      toNavState({ ...LOADED, annuitiesWaitOver: true, ledgersLoading: true }),
+    ).toEqual({ kind: "loading" });
   });
 
   it("falls back to the list once an attempt fails, while it retries", () => {

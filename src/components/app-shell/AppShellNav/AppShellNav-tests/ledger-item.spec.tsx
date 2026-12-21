@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
+import { makeNavState } from "@/components/app-shell/AppShellNav/AppShellNav-tests/make-nav-state";
 import type { LedgerNavTarget } from "@/components/app-shell/AppShellNav/nav-links";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
@@ -11,10 +12,7 @@ const SINGLE: LedgerNavTarget = { kind: "single", ledgerId: "ledger-77" };
 
 function renderNav(pathname: string, ledger: LedgerNavTarget) {
   render(
-    <AppShellNavView
-      pathname={pathname}
-      nav={{ hasAnnuities: false, kind: "ready", ledger }}
-    >
+    <AppShellNavView pathname={pathname} nav={makeNavState({ ledger })}>
       content
     </AppShellNavView>,
   );
