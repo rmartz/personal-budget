@@ -23,6 +23,7 @@ export {
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,
+  latestIsoMonthAnywhere,
   shiftIsoMonth,
 } from "@/lib/dates/months";
 export {

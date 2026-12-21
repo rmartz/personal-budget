@@ -36,6 +36,8 @@ export interface LedgerDetailViewProps {
   budgets: FundedBudget[];
   /** The ledger's budgets, deleted ones too, which their spending names. */
   budgetIds?: ReadonlySet<string>;
+  /** The money the ledger has free (`availableLedgerMoney`); undefined when it can't be known. */
+  available?: number;
   ledgerState: LoadState;
   transactionsState: LoadState;
   goalsState: LoadState;
@@ -64,6 +66,7 @@ export function LedgerDetailView({
   savingsGoals,
   budgets,
   budgetIds,
+  available,
   ledgerState,
   transactionsState,
   goalsState,
@@ -182,6 +185,7 @@ export function LedgerDetailView({
         <LedgerSummaryCards
           ledger={ledger}
           transactions={transactions}
+          available={available}
           isLoading={
             ledgerState === "loading" || transactionsState === "loading"
           }

@@ -8,11 +8,12 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
-import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList.copy";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
+import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -79,15 +80,72 @@ function enterNameAndSave(name: string) {
   );
 }
 
+/** The key sent with each attempt to add a card. */
+function sentKeys(): unknown[] {
+  return mocks.create.mock.calls.map((call: unknown[]) => call[1]);
+}
+
 describe("CreditCardSection", () => {
   it("adds a card", async () => {
     await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
     enterNameAndSave("Store card");
     await waitFor(() => {
-      expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
-        name: "Store card",
-      });
+      expect(mocks.create).toHaveBeenCalledExactlyOnceWith(
+        { createdMonth: currentReconciliationMonth(), name: "Store card" },
+        expect.stringMatching(/^[-0-9A-Za-z_]{20}$/),
+      );
     });
+  });
+
+  it("sends a retry of a failed add with the same key", async () => {
+    mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    enterNameAndSave("Store card");
+    await screen.findByText(CREDIT_CARD_DIALOG_COPY.unclearAddError);
+    fireEvent.click(
+      screen.getByRole("button", { name: CREDIT_CARD_DIALOG_COPY.retryButton }),
+    );
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+    const [first, second] = sentKeys();
+    expect(second).toBe(first);
+  });
+
+  it("reloads the cards when an add that may have been saved is cancelled", async () => {
+    mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    enterNameAndSave("Store card");
+    await screen.findByText(CREDIT_CARD_DIALOG_COPY.unclearAddError);
+    // Let the refetch after the failed add finish first.
+    await waitFor(() => {
+      expect(mocks.list).toHaveBeenCalledTimes(2);
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: CREDIT_CARD_DIALOG_COPY.cancelButton,
+      }),
+    );
+    await waitFor(() => {
+      expect(mocks.list).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  it("gives the next card a new key", async () => {
+    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    enterNameAndSave("Store card");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(1);
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: CREDIT_CARD_LIST_COPY.addButton }),
+    );
+    enterNameAndSave("Fuel card");
+    await waitFor(() => {
+      expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+    const [first, second] = sentKeys();
+    expect(second).not.toBe(first);
   });
 
   it("renames the chosen card", async () => {

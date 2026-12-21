@@ -1,6 +1,7 @@
 import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
 import { getClientApp } from "@/lib/firebase/client";
+import type { NewSetupRecord } from "@/lib/firebase/schema/created-month";
 import {
   type FirebaseReconciliationExpense,
   type ReconciliationExpense,
@@ -40,7 +41,7 @@ export async function getReconciliationExpenses(): Promise<
 
 export async function createReconciliationExpense(
   uid: string,
-  data: Omit<ReconciliationExpense, "id">,
+  data: NewSetupRecord<ReconciliationExpense>,
 ): Promise<ReconciliationExpense> {
   const newRef = push(reconciliationExpensesRef(uid));
   if (!newRef.key) {

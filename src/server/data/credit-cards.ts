@@ -30,16 +30,23 @@ export async function listCreditCards(uid: string): Promise<CreditCard[]> {
   return parseCollection("creditCards", snapshot.val(), firebaseToCreditCard);
 }
 
+/**
+ * Adds a card at `key`, a validated key the client made, or at a new push key.
+ * A caller passing a key first checks nothing is stored there
+ * (`findExistingRecord`).
+ */
 export async function createCreditCard(
   uid: string,
   input: Omit<CreditCard, "id">,
+  key?: string,
 ): Promise<CreditCard> {
-  const newRef = userRef(uid).child("creditCards").push();
-  if (!newRef.key) {
+  const cards = userRef(uid).child("creditCards");
+  const id = key ?? cards.push().key;
+  if (!id) {
     throw new Error("Failed to generate credit card key");
   }
-  await newRef.set(creditCardToFirebase(input));
-  return { id: newRef.key, ...input };
+  await cards.child(id).set(creditCardToFirebase(input));
+  return { id, ...input };
 }
 
 /** Updates the card; `undefined` if there is no such card. */

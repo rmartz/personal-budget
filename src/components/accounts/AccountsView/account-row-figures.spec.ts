@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { accountRowFigures } from "@/components/accounts/AccountsView/account-row-figures";
+import {
+  accountRowFigures,
+  balanceFreshness,
+} from "@/components/accounts/AccountsView/account-row-figures";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { formatIsoMonthLong } from "@/lib/dates";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -24,26 +27,41 @@ function figures(
   });
 }
 
-const { balanceUnavailable, noBalance, reserve, staleBalanceNote } =
-  ACCOUNTS_PAGE_COPY;
+const {
+  balanceUnavailable,
+  noBalance,
+  recentBalanceNote,
+  reserve,
+  staleBalanceNote,
+} = ACCOUNTS_PAGE_COPY;
 const RESERVE = reserve(formatCurrency(1000));
 
 describe("accountRowFigures", () => {
   it("shows this month's balance and the reserve", () => {
     expect(figures()).toEqual({
       balance: formatCurrency(4257),
+      balanceNote: undefined,
       reserve: RESERVE,
-      staleNote: undefined,
     });
   });
 
-  it("notes the month of an older balance", () => {
+  it("notes last month's balance as recent, naming both months", () => {
     expect(
-      figures({ balances: { a1: { amount: 4257, month: "2026-11" } } }),
+      figures({ balances: { a1: { amount: 4257, month: "2026-11" } } })
+        .balanceNote,
     ).toEqual({
-      balance: formatCurrency(4257),
-      reserve: RESERVE,
-      staleNote: staleBalanceNote(formatIsoMonthLong("2026-11")),
+      freshness: "recent",
+      text: recentBalanceNote,
+    });
+  });
+
+  it("notes an older balance as stale, naming its month and year", () => {
+    expect(
+      figures({ balances: { a1: { amount: 4257, month: "2026-10" } } })
+        .balanceNote,
+    ).toEqual({
+      freshness: "stale",
+      text: staleBalanceNote(formatIsoMonthLong("2026-10")),
     });
   });
 
@@ -84,5 +102,35 @@ describe("accountRowFigures", () => {
         account: { ...ACCOUNT, tier: ReconciliationAccountTier.Investment },
       }),
     ).toEqual({});
+  });
+});
+
+describe("balanceFreshness", () => {
+  it("is fresh for the current month", () => {
+    expect(balanceFreshness("2026-12", "2026-12")).toBe("fresh");
+  });
+
+  it("is fresh for a month after the current one", () => {
+    expect(balanceFreshness("2027-01", "2026-12")).toBe("fresh");
+  });
+
+  it("is recent for the previous month", () => {
+    expect(balanceFreshness("2026-11", "2026-12")).toBe("recent");
+  });
+
+  it("is recent for December in January", () => {
+    expect(balanceFreshness("2026-12", "2027-01")).toBe("recent");
+  });
+
+  it("is stale two months back", () => {
+    expect(balanceFreshness("2026-10", "2026-12")).toBe("stale");
+  });
+
+  it("is stale for November in January", () => {
+    expect(balanceFreshness("2026-11", "2027-01")).toBe("stale");
+  });
+
+  it("is stale for the same month a year earlier", () => {
+    expect(balanceFreshness("2025-12", "2026-12")).toBe("stale");
   });
 });

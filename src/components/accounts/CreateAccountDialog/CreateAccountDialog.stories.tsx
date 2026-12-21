@@ -104,3 +104,15 @@ export const Submitting: Story = {
     isSubmitting: true,
   },
 };
+
+/** An add that may have been saved: it can only be sent again unchanged. */
+export const MustRetry: Story = {
+  args: {
+    accountType: ReconciliationAccountTier.ShortTerm,
+    mustRetry: true,
+    name: "Pursue Checking",
+    startingBalance: 1250,
+    submitError: CREATE_ACCOUNT_DIALOG_COPY.unclearError,
+    targetFloat: "500",
+  },
+};

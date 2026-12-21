@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
 export interface GoalInflow {
@@ -27,10 +28,35 @@ export interface LedgerGoalFunding {
    * Per day, the part of the day's net deposit that went on to the goals
    * after refilling negative unassigned money, whether or not the goals could
    * take it all. Deposits earmarked for a goal and one-off deposits
-   * (`isOneOffDeposit`) are left out, so the deposit rate that projects goal ETAs,
-   * which is built from this, ignores them. The ordinary deposits refill
-   * negative unassigned money first, so only what they would have offered on
-   * their own counts.
+   * (`isOneOffDeposit`) are left out, so the deposit rate that projects goal
+   * ETAs, which is built from this, ignores them. The ordinary deposits
+   * refill negative unassigned money first, so only what they would have
+   * offered on their own counts.
+   * A deposit held for overspending counts on the day it is let go, so a
+   * day can have more than one entry.
    */
   inflows: GoalInflow[];
+}
+
+/**
+ * A replay's result in dollars, from each goal's funding and spending, the
+ * ledger's unassigned money in cents, and the day's inflows.
+ */
+export function ledgerGoalFundingFrom(
+  balances: GoalBalances,
+  unassignedCents: number,
+  inflows: GoalInflow[],
+): LedgerGoalFunding {
+  return {
+    funded: Object.fromEntries(
+      [...balances.funded].map(([id, cents]) => [id, cents / 100]),
+    ),
+    owed: Object.fromEntries(
+      [...balances.funded.keys()]
+        .map((id) => [id, owedCents(id, balances) / 100] as const)
+        .filter(([, amount]) => amount > 0),
+    ),
+    unassigned: unassignedCents / 100,
+    inflows,
+  };
 }
