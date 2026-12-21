@@ -111,19 +111,86 @@ describe("computeLedgerGoalFunding — a purchase beyond the goal's funding", ()
   });
 });
 
-describe("computeLedgerGoalFunding — repaying an owed goal", () => {
-  it("repays it at its own priority, not ahead of the goals above it", () => {
+describe("computeLedgerGoalFunding — holding deposits for overspending (#759 UAT)", () => {
+  // A ($1,000, priority 1) is funded $100 and spends $300, so it is $200
+  // overspent; B (priority 2) opens after that.
+  const a = makeGoal({ id: "a", priority: 1, targetAmount: 1000 });
+  const b = makeGoal({
+    id: "b",
+    priority: 2,
+    targetAmount: 1000,
+    createdAt: "2026-01-03",
+  });
+  const overspent = [
+    makeDeposit("2026-01-01", 100),
+    makeGoalPurchase("a", "2026-01-02", 300),
+  ];
+
+  it("gives an overspent goal only its normal share of a deposit", () => {
+    // $500 shared 2:1 is $333.33 to A: the $200 held to match A's overspend
+    // flows on as A's share repays it.
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
+      [a, b],
+      [...overspent, makeDeposit("2026-01-04", 500)],
+    );
+    expect({ funded, owed, unassigned }).toEqual({
+      funded: { a: 433.33, b: 166.67 },
+      owed: {},
+      unassigned: 0,
+    });
+  });
+
+  it("holds as much of a deposit as the overspending still to repay", () => {
+    // Of $250, $150 can flow (A $100, B $50) while the $100 A still owes
+    // stays held.
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
+      [a, b],
+      [...overspent, makeDeposit("2026-01-04", 250)],
+    );
+    expect({ funded, owed, unassigned }).toEqual({
+      funded: { a: 200.01, b: 50 },
+      owed: { a: 99.99 },
+      unassigned: 99.99,
+    });
+  });
+
+  it("holds the whole of a deposit smaller than the overspending", () => {
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [a, b],
+      [...overspent, makeDeposit("2026-01-04", 150)],
+    );
+    expect({ funded, unassigned }).toEqual({
+      funded: { a: 100, b: 0 },
+      unassigned: 150,
+    });
+  });
+
+  it("repays a closed goal ahead of the open goals", () => {
+    // Trip closed owing $500 ranks first; open, at priority 2, it would take
+    // a third of what flows rather than two thirds.
+    const closed = { ...trip, closedAt: "2026-02-01" };
+    const { funded } = computeLedgerGoalFunding(
+      [closed, { ...buffer, priority: 1 }],
+      [
+        makeGoalPurchase("trip", "2026-02-01", 500),
+        makeDeposit("2026-03-01", 650),
+      ],
+    );
+    expect(funded).toEqual({ trip: 300.01, buffer: 150 });
+  });
+
+  it("repays an open goal at its own priority", () => {
     const { funded } = computeLedgerGoalFunding(
       [
         { ...trip, priority: 2 },
         { ...buffer, priority: 1 },
       ],
       [
-        makeGoalPurchase("trip", "2026-01-03", 600),
-        makeDeposit("2026-01-05", 300),
+        makeGoalPurchase("trip", "2026-02-01", 500),
+        makeDeposit("2026-03-01", 650),
       ],
     );
-    expect(funded).toEqual({ buffer: 200, trip: 100 });
+    expect(funded).toEqual({ trip: 75, buffer: 150 });
   });
 
   it("funds it up to what it spent, past its target", () => {
@@ -156,12 +223,15 @@ describe("computeLedgerGoalFunding — a closed goal still owed", () => {
   };
   const purchase = makeGoalPurchase("trip", "2026-02-01", 500);
 
-  it("keeps being repaid, at the priority it closed with", () => {
-    const { funded } = computeLedgerGoalFunding(
+  it("holds a deposit no larger than what it still owes", () => {
+    const { funded, unassigned } = computeLedgerGoalFunding(
       [closedTrip, movedUp],
       [purchase, makeDeposit("2026-03-01", 300)],
     );
-    expect(funded).toEqual({ buffer: 100, trip: 200 });
+    expect({ funded, unassigned }).toEqual({
+      funded: { buffer: 0, trip: 0 },
+      unassigned: 300,
+    });
   });
 
   it("is repaid only what it owes", () => {
@@ -209,10 +279,10 @@ describe("computeLedgerGoalFunding — owed goals' edge cases", () => {
       [reopened],
       [
         makeGoalPurchase("trip", "2026-02-01", 500),
-        makeDeposit("2026-03-01", 200),
+        makeDeposit("2026-03-01", 700),
       ],
     );
-    expect(funded["trip"]).toBe(200);
+    expect(funded["trip"]).toBe(500);
   });
 });
 
@@ -225,15 +295,17 @@ describe("computeLedgerGoalFunding — what each goal owes", () => {
       ],
       [
         makeGoalPurchase("trip", "2026-01-03", 600),
-        makeDeposit("2026-01-05", 300),
+        makeDeposit("2026-01-05", 900),
       ],
     );
-    expect(owed).toEqual({ trip: 500 });
+    // $600 is held; trip, at priority 2, takes a third of what flows.
+    expect(owed).toEqual({ trip: 450 });
   });
 
   it("settles an open goal deleted while owed from unassigned money, taking none of that day's deposit", () => {
     // Deleting an open goal closes it the same day. While it owes, it takes
-    // no share of the day's deposit; unassigned money settles what it owes.
+    // no share of the day's deposit, which is held for its overspending;
+    // unassigned money then settles what it owes.
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
       [{ ...trip, closedAt: "2026-01-05", deletedAt: "2026-01-05" }, buffer],
       [
@@ -241,12 +313,10 @@ describe("computeLedgerGoalFunding — what each goal owes", () => {
         makeDeposit("2026-01-05", 300),
       ],
     );
-    // Buffer takes the whole $300; trip's $600 owed comes out of unassigned
-    // money.
     expect({ funded, owed, unassigned }).toEqual({
-      funded: { buffer: 300, trip: 600 },
+      funded: { buffer: 0, trip: 600 },
       owed: {},
-      unassigned: -600,
+      unassigned: -300,
     });
   });
 
@@ -261,10 +331,10 @@ describe("computeLedgerGoalFunding — what each goal owes", () => {
         makeGoalPurchase("trip", "2026-01-05", 1000),
       ],
     );
-    // Trip spends its $200 and owes $800; buffer's $100 release repays it.
+    // Trip spends its $200 and owes $800; buffer's $100 release is held.
     expect({ funded, owed }).toEqual({
-      funded: { buffer: 0, trip: 300 },
-      owed: { trip: 700 },
+      funded: { buffer: 0, trip: 200 },
+      owed: { trip: 800 },
     });
   });
 });

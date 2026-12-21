@@ -81,7 +81,9 @@ describe("computeLedgerGoalFunding — budgets", () => {
     });
   });
 
-  it("repays an overspend from later deposits, not unassigned money", () => {
+  it("keeps its overspend, holding deposits up to it (#759 UAT)", () => {
+    // Car Wash owes $25 with $20 unassigned: $5 of the next $40 is held to
+    // match it, and the budget takes none of the rest while overspent.
     const carWash = makeGoal({
       id: "car-wash",
       priority: 1,
@@ -90,7 +92,7 @@ describe("computeLedgerGoalFunding — budgets", () => {
       createdAt: "2026-01-10",
     });
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [carWash],
+      [carWash, { ...roof, priority: 2, createdAt: "2026-01-11" }],
       [
         makeDeposit("2026-01-05", 20),
         makeGoalPurchase("car-wash", "2026-01-10", 25),
@@ -98,25 +100,9 @@ describe("computeLedgerGoalFunding — budgets", () => {
       ],
     );
     expect({ funded, owed, unassigned }).toEqual({
-      funded: { "car-wash": 40 },
-      owed: {},
-      unassigned: 20,
-    });
-  });
-
-  it("repays what it owes before refilling to its target", () => {
-    const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [groceries],
-      [
-        makeDeposit("2026-01-05", 300),
-        makeGoalPurchase("groceries", "2026-01-10", 400),
-        makeDeposit("2026-01-15", 500),
-      ],
-    );
-    expect({ funded, owed, unassigned }).toEqual({
-      funded: { groceries: 700 },
-      owed: {},
-      unassigned: 100,
+      funded: { "car-wash": 0, roof: 35 },
+      owed: { "car-wash": 25 },
+      unassigned: 25,
     });
   });
 

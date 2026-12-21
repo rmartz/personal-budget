@@ -107,6 +107,8 @@ interface Placed {
   /** The day it closed, if it is closing that day or closed. */
   closedOn?: CalendarDay;
   goal: BudgetLedgerSavingsGoal;
+  /** Closed before that day and still owed: it ranks above the open goals. */
+  owing?: true;
   /** Its priority that day. */
   priority: number;
   roomCents: number;
@@ -121,6 +123,9 @@ function placedOn(
 ): Placed[] {
   const isCreated = goal.createdAt === undefined || goal.createdAt <= date;
   if (!isCreated || isBackOn(goals, goal, date)) return [];
+  // An overspent budget takes no shares: its overspending stays until the
+  // budget resets, rather than being erased by deposits (#759 UAT).
+  if (isBudget(goal) && owedCents(goal.id, balances) > 0) return [];
   const { priority } = goalSettingsOn(goal, date);
   const roomCents = goalRoomCents(goal, date, closingToday, balances);
   if (isGoalOpenOn(goal, date)) return [{ goal, priority, roomCents }];
@@ -129,7 +134,7 @@ function placedOn(
   const closedOn = closedSince(goal, date);
   return closedOn === undefined || roomCents === 0
     ? []
-    : [{ closedOn, goal, priority, roomCents }];
+    : [{ closedOn, goal, owing: true, priority, roomCents }];
 }
 
 /** Whether a goal was open at the end of the day before `day`. */
@@ -156,7 +161,9 @@ const priorityBefore = (goal: BudgetLedgerSavingsGoal, day: CalendarDay) =>
  * matched across moves, or first if none of those is still taking a share.
  * Goals are placed latest-closed first: a goal that ranked above another
  * when it closed was open then, so it closed later or the same day from a
- * better priority, and is already in place.
+ * better priority, and is already in place. Last, the closed goals still
+ * owed move ahead of every other rank, keeping their order among themselves
+ * (#759 UAT).
  */
 function inRankOrder(
   goals: BudgetLedgerSavingsGoal[],
@@ -200,7 +207,8 @@ function inRankOrder(
     );
     order.splice(above + 1, 0, [p]);
   }
-  return order;
+  const isOwing = (rank: Placed[]) => rank.some((p) => p.owing === true);
+  return [...order.filter(isOwing), ...order.filter((r) => !isOwing(r))];
 }
 
 /**
@@ -208,8 +216,9 @@ function inRankOrder(
  * with its room and its rank (1 the best, as `priority`): the goals open that
  * day, up to their cap (`goalCapCents`); the goals closing that day
  * (`closingToday`), likewise; and the closed goals still owed for their
- * purchases, up to what they owe. A closing or closed goal ranks where it
- * stood when it closed (`inRankOrder`).
+ * purchases, up to what they owe. A closing goal ranks where it stood when
+ * it closed, and the closed goals still owed rank ahead of the rest
+ * (`inRankOrder`).
  */
 export function ledgerReflowRecipients(
   goals: BudgetLedgerSavingsGoal[],
