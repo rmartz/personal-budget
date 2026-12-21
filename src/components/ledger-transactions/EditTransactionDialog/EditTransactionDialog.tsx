@@ -4,8 +4,8 @@ import { useState } from "react";
 
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
+import { EditTransactionGoalField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionGoalField";
 import {
-  GoalPickerField,
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
@@ -25,6 +25,11 @@ export type EditTransactionInput = Pick<
    * offered no budget field.
    */
   budgetId?: string | null;
+  /**
+   * The goal a deposit is for, `null` for all goals; absent when the dialog
+   * offered no goal field, or the user left it as it was.
+   */
+  earmarkGoalId?: string | null;
 };
 
 export interface EditTransactionDialogProps {
@@ -44,6 +49,13 @@ export interface EditTransactionDialogProps {
   budgets?: GoalPickerOption[];
   /** The budget it was spent from, if any. */
   initialBudgetId?: string;
+  /**
+   * The goals a deposit can be for (#981), its own goal among them even once
+   * closed. With any, the dialog offers them; leave it out for an expense.
+   */
+  goals?: GoalPickerOption[];
+  /** The goal the deposit is for, if any. */
+  initialGoalId?: string;
 }
 
 export function EditTransactionDialog({
@@ -57,12 +69,15 @@ export function EditTransactionDialog({
   initialNotes = "",
   budgets = [],
   initialBudgetId = "",
+  goals = [],
+  initialGoalId = "",
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
   const [description, setDescription] = useState(initialDescription);
   const [notes, setNotes] = useState(initialNotes);
   const [budgetId, setBudgetId] = useState(initialBudgetId);
+  const [goalId, setGoalId] = useState(initialGoalId);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [descriptionError, setDescriptionError] = useState<string | undefined>(
@@ -76,6 +91,7 @@ export function EditTransactionDialog({
     setDescription(initialDescription);
     setNotes(initialNotes);
     setBudgetId(initialBudgetId);
+    setGoalId(initialGoalId);
     setDateError(undefined);
     setAmountError(undefined);
     setDescriptionError(undefined);
@@ -85,7 +101,7 @@ export function EditTransactionDialog({
   // Reset local state when the dialog is reused for a different transaction
   // (initial* props change while the component stays mounted). Adjusting
   // state during render avoids an extra effect-driven render pass.
-  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}`;
+  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}|${initialGoalId}`;
   const [syncedInitialKey, setSyncedInitialKey] = useState(initialKey);
   if (initialKey !== syncedInitialKey) {
     setSyncedInitialKey(initialKey);
@@ -145,6 +161,11 @@ export function EditTransactionDialog({
       return;
     }
 
+    // Written only when changed, so an earmark the user left alone stays as
+    // stored, even one naming a goal that has since moved or closed.
+    const pickedGoalId = offeredGoalChoice(goals, goalId);
+    const changesGoal = goals.length > 0 && pickedGoalId !== initialGoalId;
+
     try {
       await onSubmit({
         date,
@@ -153,6 +174,9 @@ export function EditTransactionDialog({
         notes: notes.trim(),
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
+          : {}),
+        ...(changesGoal
+          ? { earmarkGoalId: pickedGoalId === "" ? null : pickedGoalId }
           : {}),
       });
       handleClose();
@@ -189,17 +213,15 @@ export function EditTransactionDialog({
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       budgetField={
-        budgets.length > 0 && (
-          <GoalPickerField
-            label={EDIT_TRANSACTION_DIALOG_COPY.budgetLabel}
-            options={budgets}
-            kinds={["budget"]}
-            checksStartDay
-            value={budgetId}
-            onChange={setBudgetId}
-            date={date}
-          />
-        )
+        <EditTransactionGoalField
+          budgets={budgets}
+          budgetId={budgetId}
+          onBudgetChange={setBudgetId}
+          goals={goals}
+          goalId={offeredGoalChoice(goals, goalId)}
+          onGoalChange={setGoalId}
+          date={date}
+        />
       }
     />
   );

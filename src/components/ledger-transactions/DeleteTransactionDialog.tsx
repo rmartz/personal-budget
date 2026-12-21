@@ -25,6 +25,12 @@ export interface DeleteTransactionDialogProps {
   closedGoalKind?: SavingsGoalKind;
   /** Whether the transaction was a purchase for a goal since deleted. */
   isGoalDeleted?: boolean;
+  /**
+   * The goal a deposit is earmarked for (#981), when it is in this ledger:
+   * deleting the deposit takes its funding from that goal, and asks nothing
+   * about the goal itself.
+   */
+  earmarkGoalName?: string;
   open: boolean;
   /** Deletes the transaction, with what becomes of a closed goal. */
   onConfirm: (closedGoal?: ClosedGoalPurchaseDelete) => void;
@@ -56,6 +62,7 @@ export function DeleteTransactionDialog({
   goalName,
   closedGoalKind,
   isGoalDeleted = false,
+  earmarkGoalName,
   open,
   onConfirm,
   onOpenChange,
@@ -68,7 +75,9 @@ export function DeleteTransactionDialog({
         <AlertDialogPopup>
           <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            {descriptionOf(goalName, closedGoalKind, isGoalDeleted)}
+            {earmarkGoalName !== undefined
+              ? COPY.deleteEarmarkDescription(earmarkGoalName)
+              : descriptionOf(goalName, closedGoalKind, isGoalDeleted)}
           </AlertDialogDescription>
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>

@@ -1,4 +1,5 @@
 export const EDIT_TRANSACTION_DIALOG_COPY = {
+  allGoalsOption: "All goals, by priority",
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
   amountPlaceholder: "0.00",
@@ -11,6 +12,8 @@ export const EDIT_TRANSACTION_DIALOG_COPY = {
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
   descriptionRequiredError: "Description is required.",
+  goalLabel: "For",
+  goalNotInLedgerOption: "A goal no longer in this ledger",
   notesLabel: "Notes",
   notesPlaceholder: "Details worth keeping, like a booking reference",
   submitButton: "Save",

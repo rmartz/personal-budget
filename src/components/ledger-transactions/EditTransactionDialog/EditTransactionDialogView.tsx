@@ -32,7 +32,10 @@ export interface EditTransactionDialogViewProps {
   descriptionError: string | undefined;
   submitError: string | undefined;
   onSubmit: () => void;
-  /** The "From Budget" field, for an expense that can be spent from one. */
+  /**
+   * The "From Budget" field, for an expense that can be spent from one, or
+   * the "For" field, for a deposit that can be for a goal.
+   */
   budgetField?: ReactNode;
 }
 

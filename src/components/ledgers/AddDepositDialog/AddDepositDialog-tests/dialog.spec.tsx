@@ -11,7 +11,7 @@ import {
   AddDepositDialog,
   AddDepositDialogView,
 } from "@/components/ledgers/AddDepositDialog";
-import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { todayCalendarDay } from "@/lib/calendar-day";
 
 afterEach(cleanup);

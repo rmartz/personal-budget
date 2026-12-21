@@ -12,8 +12,9 @@ import {
   AddExpenseDialog,
   EditTransactionDialog,
 } from "@/components/ledger-transactions";
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog";
 import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
-import { AddDepositDialog } from "@/components/ledgers";
+import { AddDepositDialog, depositGoalOptionsOf } from "@/components/ledgers";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateDeposit } from "@/hooks/use-create-deposit";
@@ -26,6 +27,7 @@ import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
+import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import type {
   BudgetLedgerTransaction,
   NewBudgetLedgerTransaction,
@@ -136,6 +138,16 @@ export default function LedgerDetailPage() {
     .sort((a, b) => a.priority - b.priority)
     .map(goalPickerOptionOf);
 
+  const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
+  // A deposit's own goal stays on offer once closed, moved or deleted.
+  const currentGoalOption = (goalId: string) => ({
+    id: goalId,
+    name:
+      savingsGoals.find((goal) => goal.id === goalId)?.name ??
+      EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
+    kind: "goal" as const,
+  });
+
   if (authLoading || !user) {
     return null;
   }
@@ -190,6 +202,7 @@ export default function LedgerDetailPage() {
         onOpenChange={setDepositDialogOpen}
         onSubmit={handleAddDeposit}
         isSubmitting={isDepositPending}
+        goals={depositGoalOptions}
       />
       <AddExpenseDialog
         open={expenseDialogOpen}
@@ -225,6 +238,11 @@ export default function LedgerDetailPage() {
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
           {...budgetChoiceFor(budgetOptions, editingTransaction)}
+          {...earmarkChoiceFor(
+            depositGoalOptions,
+            editingTransaction,
+            currentGoalOption,
+          )}
         />
       )}
     </>

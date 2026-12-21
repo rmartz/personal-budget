@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
-import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
+import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 
 export interface LedgerTransactionListViewProps {
@@ -75,23 +75,31 @@ export function LedgerTransactionListView({
 }: LedgerTransactionListViewProps) {
   const rows: LedgerTransactionRowData[] = computeRunningBalances(
     transactions,
-  ).map((tx) => ({
-    ...tx,
+  ).map((tx) => {
+    const link = goalLinkOf(tx);
     // Half of a moved goal's funding transfer: read-only, so the two halves
     // never come apart.
-    isGoalTransfer: isGoalTransfer(tx),
-    // A goal purchase whose goal was deleted keeps its mark, without a name.
-    goalLink:
-      tx.goalId === undefined || isGoalTransfer(tx)
-        ? undefined
-        : {
-            goalId: tx.goalId,
-            goalName: goalNames?.[tx.goalId],
-            isGoalDeleted:
-              goalNames !== undefined && goalNames[tx.goalId] === undefined,
-            isBudget: budgetIds?.has(tx.goalId) ?? false,
-          },
-  }));
+    const isGoalTransfer =
+      link?.kind === "transferIn" || link?.kind === "transferOut";
+    return {
+      ...tx,
+      isGoalTransfer,
+      // A row's goal is looked up only among this ledger's goals: a goal
+      // missing from them has been deleted, or (for a deposit) has moved
+      // away. A purchase or deposit keeps its mark either way.
+      goalLink:
+        link === undefined || isGoalTransfer
+          ? undefined
+          : {
+              goalId: link.goalId,
+              goalName: goalNames?.[link.goalId],
+              isGoalDeleted:
+                goalNames !== undefined && goalNames[link.goalId] === undefined,
+              isBudget: budgetIds?.has(link.goalId) ?? false,
+              isEarmark: link.kind === "earmark",
+            },
+    };
+  });
   const months = groupByMonthNewestFirst(
     withCashCapChanges(rows, cashCapChanges),
   );
@@ -114,10 +122,17 @@ export function LedgerTransactionListView({
     setIsDeleteOpen(false);
   }
 
+  // Only a goal's purchase asks about its goal: budget spending and an
+  // earmarked deposit take nothing from a goal's purchases.
   const purchaseLink =
-    deleteTarget?.goalLink?.isBudget === true
+    deleteTarget?.goalLink?.isBudget === true ||
+    deleteTarget?.goalLink?.isEarmark === true
       ? undefined
       : deleteTarget?.goalLink;
+  const earmarkGoalName =
+    deleteTarget?.goalLink?.isEarmark === true
+      ? deleteTarget.goalLink.goalName
+      : undefined;
 
   return (
     <div className="flex flex-col gap-4">
@@ -237,6 +252,7 @@ export function LedgerTransactionListView({
             : closedGoalKinds?.[purchaseLink.goalId]
         }
         isGoalDeleted={purchaseLink?.isGoalDeleted ?? false}
+        earmarkGoalName={earmarkGoalName}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

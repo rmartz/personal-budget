@@ -96,6 +96,10 @@ Good to know:
   page (`/goals/<id>/purchase`); a single-purchase goal closes when its purchase
   is recorded. Moving a goal is in **Edit goal** on that page, which has the
   Ledger field.
+- **A deposit can be for one goal.** Emergency Fund's "Birthday money for the
+  trip", dated this month, is earmarked for Vacation: its row reads "For goal:
+  Vacation", and Vacation takes all $200 before any share by priority. Add
+  Deposit's **For** field earmarks a new deposit, and Edit changes or clears it.
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.

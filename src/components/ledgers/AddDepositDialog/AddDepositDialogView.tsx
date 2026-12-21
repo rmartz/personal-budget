@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type ReactNode, useId } from "react";
 
-import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,10 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { todayCalendarDay } from "@/lib/calendar-day";
-import type { NewBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
 export interface AddDepositDialogViewProps {
   open: boolean;
@@ -32,6 +28,8 @@ export interface AddDepositDialogViewProps {
   descriptionError: string | undefined;
   submitError: string | undefined;
   onSubmit: () => void;
+  /** The "For" field, when the ledger has goals a deposit can be for. */
+  goalField?: ReactNode;
 }
 
 export function AddDepositDialogView({
@@ -48,6 +46,7 @@ export function AddDepositDialogView({
   descriptionError,
   submitError,
   onSubmit,
+  goalField,
 }: AddDepositDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -143,6 +142,7 @@ export function AddDepositDialogView({
                 </p>
               )}
             </div>
+            {goalField}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}
@@ -167,98 +167,5 @@ export function AddDepositDialogView({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-export interface AddDepositDialogProps {
-  open: boolean;
-  onSubmit: (data: DepositInput) => Promise<void>;
-  onOpenChange: (open: boolean) => void;
-  isSubmitting: boolean;
-}
-
-export function AddDepositDialog({
-  open,
-  onSubmit,
-  onOpenChange,
-  isSubmitting,
-}: AddDepositDialogProps) {
-  const [date, setDate] = useState(todayCalendarDay);
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-  const [amountError, setAmountError] = useState<string | undefined>(undefined);
-  const [descriptionError, setDescriptionError] = useState<string | undefined>(
-    undefined,
-  );
-  const [submitError, setSubmitError] = useState<string | undefined>(undefined);
-
-  const handleClose = () => {
-    setDate(todayCalendarDay());
-    setAmount("");
-    setDescription("");
-    setAmountError(undefined);
-    setDescriptionError(undefined);
-    setSubmitError(undefined);
-    onOpenChange(false);
-  };
-
-  const handleSubmit = async () => {
-    if (isSubmitting) return;
-    setSubmitError(undefined);
-
-    let valid = true;
-
-    const parsedAmount = parseFloat(amount);
-    if (amount.trim().length === 0) {
-      setAmountError(ADD_DEPOSIT_DIALOG_COPY.amountRequiredError);
-      valid = false;
-    } else if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      setAmountError(ADD_DEPOSIT_DIALOG_COPY.amountInvalidError);
-      valid = false;
-    }
-
-    if (description.trim().length === 0) {
-      setDescriptionError(ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError);
-      valid = false;
-    }
-
-    if (!valid) {
-      return;
-    }
-
-    try {
-      await onSubmit({
-        date,
-        amount: parsedAmount,
-        description: description.trim(),
-      });
-      handleClose();
-    } catch {
-      setSubmitError(ADD_DEPOSIT_DIALOG_COPY.submitError);
-    }
-  };
-
-  return (
-    <AddDepositDialogView
-      open={open}
-      onClose={handleClose}
-      isSubmitting={isSubmitting}
-      date={date}
-      onDateChange={setDate}
-      amount={amount}
-      onAmountChange={(value) => {
-        setAmount(value);
-        setAmountError(undefined);
-      }}
-      description={description}
-      onDescriptionChange={(value) => {
-        setDescription(value);
-        setDescriptionError(undefined);
-      }}
-      amountError={amountError}
-      descriptionError={descriptionError}
-      submitError={submitError}
-      onSubmit={() => void handleSubmit()}
-    />
   );
 }
