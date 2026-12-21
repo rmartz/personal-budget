@@ -40,7 +40,7 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 export default function AnnuitiesPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
-  const { annuities, isLoading } = useAnnuities(uid);
+  const { annuities, error, isLoading } = useAnnuities(uid);
   const { updateOne, isSubmitting: isUpdating } = useUpdateAnnuity(uid);
   const { deleteOne, isDeleting } = useDeleteAnnuity(uid);
 
@@ -62,10 +62,8 @@ export default function AnnuitiesPage() {
   const shownAnnuities = tab === "active" ? activeAnnuities : finishedAnnuities;
   const selectedAnnuity =
     shownAnnuities.find((a) => a.id === selectedId) ?? shownAnnuities[0];
-  const { payments: selectedPayments } = useAnnuityPayments(
-    uid,
-    selectedAnnuity?.id ?? "",
-  );
+  const { error: paymentsError, payments: selectedPayments } =
+    useAnnuityPayments(uid, selectedAnnuity?.id ?? "");
 
   if (authLoading || !user) {
     return null;
@@ -105,7 +103,7 @@ export default function AnnuitiesPage() {
           <h1 className="text-2xl font-semibold tracking-tight">
             {ANNUITY_LIST_COPY.title}
           </h1>
-          {!isLoading && annuities.length > 0 && (
+          {error === undefined && annuities.length > 0 && (
             <p className="mt-0.5 text-sm text-muted-foreground">
               {ANNUITY_LIST_COPY.summaryLine(
                 active.count,
@@ -123,7 +121,11 @@ export default function AnnuitiesPage() {
         </Button>
       </div>
 
-      {!isLoading && annuities.length === 0 ? (
+      {error !== undefined ? (
+        <p role="alert" className="text-sm text-destructive">
+          {ANNUITY_LIST_COPY.loadError}
+        </p>
+      ) : !isLoading && annuities.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
           {ANNUITY_LIST_COPY.emptyStateMessage}
         </p>
@@ -142,7 +144,13 @@ export default function AnnuitiesPage() {
             onDelete={setDeletingAnnuity}
           />
 
-          {selectedAnnuity !== undefined && (
+          {paymentsError !== undefined && (
+            <p role="alert" className="text-sm text-destructive">
+              {ANNUITY_LIST_COPY.paymentsLoadError}
+            </p>
+          )}
+
+          {selectedAnnuity !== undefined && paymentsError === undefined && (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <AnnuityPaymentHistoryTable
                 annuity={selectedAnnuity}

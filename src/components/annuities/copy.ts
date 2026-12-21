@@ -48,7 +48,10 @@ export const ANNUITY_LIST_COPY = {
     "No finished annuities yet. An annuity moves here once its term ends.",
   finishedTab: (count: number) => `Finished Annuities (${String(count)})`,
   indefiniteTerm: "Indefinite",
+  loadError: "Couldn't load your annuities. Refresh the page to try again.",
   newAnnuityButton: "New Annuity",
+  paymentsLoadError:
+    "Couldn't load this annuity's payments. Refresh the page to try again.",
   summaryLine: (count: number, total: string) =>
     `${String(count)} active · ${total} / month total`,
   termSuffix: "months",
