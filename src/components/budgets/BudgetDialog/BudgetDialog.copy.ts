@@ -3,7 +3,7 @@ export const BUDGET_DIALOG_COPY = {
   amountLabel: "Cap",
   amountPlaceholder: "0.00",
   cancelButton: "Cancel",
-  createButton: "Create Budget",
+  createButton: "Create budget",
   editTitle: "Edit Budget",
   monthlyLabel: "Each month",
   nameLabel: "Name",

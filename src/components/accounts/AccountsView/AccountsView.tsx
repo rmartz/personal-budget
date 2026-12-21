@@ -39,6 +39,8 @@ export function AccountsView({
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
+  // With no accounts yet, adding one is the page's only next step.
+  const isEmpty = isReady && accounts.length === 0;
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
@@ -48,12 +50,11 @@ export function AccountsView({
           {ACCOUNTS_PAGE_COPY.title}
         </h1>
         <Button
-          variant="ghost"
+          variant={isEmpty ? "default" : "outline"}
           size="sm"
           onClick={onAddAccount}
-          aria-label={ACCOUNTS_PAGE_COPY.addAccountButton}
         >
-          {ACCOUNTS_PAGE_COPY.headerAddButton}
+          {ACCOUNTS_PAGE_COPY.addAccountButton}
         </Button>
       </div>
 
@@ -93,75 +94,63 @@ export function AccountsView({
               <p className="mt-1 text-sm text-muted-foreground">
                 {ACCOUNTS_PAGE_COPY.emptyStateBody}
               </p>
-              <Button variant="outline" className="mt-4" onClick={onAddAccount}>
-                {ACCOUNTS_PAGE_COPY.addAccountButton}
-              </Button>
             </div>
           )}
 
           {accounts.length > 0 && (
-            <>
-              <ul
-                aria-label={ACCOUNTS_PAGE_COPY.accountsLabel}
-                className="divide-y rounded-lg border"
-              >
-                {accounts.map((account) => (
-                  <li
-                    key={account.id}
-                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
-                  >
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-medium break-words">
-                        {account.name}
-                      </span>
-                      <AccountDetail
-                        figures={accountRowFigures({
-                          account,
-                          balances,
-                          currentMonth,
-                        })}
-                        tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
-                      />
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={ACCOUNTS_PAGE_COPY.editAriaLabel(
-                          account.name,
-                        )}
-                        onClick={() => {
-                          onEditAccount(account);
-                        }}
-                      >
-                        {ACCOUNTS_PAGE_COPY.editButton}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={ACCOUNTS_PAGE_COPY.deleteAriaLabel(
-                          account.name,
-                        )}
-                        onClick={() => {
-                          onDeleteAccount(account);
-                        }}
-                      >
-                        {ACCOUNTS_PAGE_COPY.deleteButton}
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={onAddAccount}
-              >
-                {ACCOUNTS_PAGE_COPY.addAccountButton}
-              </Button>
-            </>
+            <ul
+              aria-label={ACCOUNTS_PAGE_COPY.accountsLabel}
+              className="divide-y rounded-lg border"
+            >
+              {accounts.map((account) => (
+                <li
+                  key={account.id}
+                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                >
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="font-medium break-words">
+                      {account.name}
+                    </span>
+                    <AccountDetail
+                      figures={accountRowFigures({
+                        account,
+                        balances,
+                        currentMonth,
+                      })}
+                      tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
+                    />
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ACCOUNTS_PAGE_COPY.editAriaLabel(
+                        account.name,
+                      )}
+                      onClick={() => {
+                        onEditAccount(account);
+                      }}
+                    >
+                      {ACCOUNTS_PAGE_COPY.editButton}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ACCOUNTS_PAGE_COPY.deleteAriaLabel(
+                        account.name,
+                      )}
+                      onClick={() => {
+                        onDeleteAccount(account);
+                      }}
+                    >
+                      {ACCOUNTS_PAGE_COPY.deleteButton}
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       )}

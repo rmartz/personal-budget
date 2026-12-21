@@ -30,7 +30,7 @@ function renderView(
 }
 
 describe("NewSavingsGoalDialogView", () => {
-  describe("A 'New goal' action opens a creation dialog", () => {
+  describe("An 'Add goal' action opens a creation dialog", () => {
     it("renders the dialog title when open", () => {
       renderView();
       expect(
