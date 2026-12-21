@@ -42,4 +42,20 @@ describe("GoalPurchaseForm — kind field", () => {
     );
     expect(screen.getByText("Kind goes here").closest("form")).toBeNull();
   });
+
+  it("leaves the closing hint to the kind field when it is shown", () => {
+    render(
+      <GoalPurchaseForm
+        closesGoal
+        ledgerCashBalance={10000}
+        ledgerName="Primary"
+        defaultAmount={5000}
+        kindField={<span>Kind goes here</span>}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(
+      screen.queryByText(GOAL_PURCHASE_FORM_COPY.closesGoalHint),
+    ).toBeNull();
+  });
 });

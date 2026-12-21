@@ -103,8 +103,8 @@ Good to know:
 - **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
   change shows on the goals at once. Closing, deleting or moving a goal uses up
   one of the sample data's open goals, so reset with **Start with sample data**
-  between such tries. A multi-purchase goal closes from **Close goal** on its
-  page (`/goals/<id>/purchase`); a single-purchase goal closes when its purchase
+  between such tries. Any open goal closes from **Close goal** on its page
+  (`/goals/<id>/purchase`); a single-purchase goal also closes when its purchase
   is recorded. Moving a goal is in **Edit goal** on that page, which has the
   Ledger field.
 - **A deposit can be for one goal.** Emergency Fund's "Birthday money for the

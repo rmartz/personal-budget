@@ -159,7 +159,8 @@ export function GoalPurchaseForm({
             onNotesChange={setNotes}
           />
 
-          {closesGoal && (
+          {/* The kind field's own hint says this when it is shown. */}
+          {closesGoal && kindField === undefined && (
             <p className="text-xs text-muted-foreground">
               {GOAL_PURCHASE_FORM_COPY.closesGoalHint}
             </p>
