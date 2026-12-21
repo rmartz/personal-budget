@@ -119,6 +119,17 @@ export const Mobile: Story = {
   },
 };
 
+/** A portrait tablet, below the desktop header's 1024px, gets the phone tab bar. */
+export const TabletPortrait: Story = {
+  args: {
+    pathname: "/reconcile",
+    children: placeholderChild,
+  },
+  parameters: {
+    viewport: { defaultViewport: "tablet820" },
+  },
+};
+
 export const DesktopProfileActive: Story = {
   args: {
     avatarInitials: "JD",
