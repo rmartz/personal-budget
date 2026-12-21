@@ -17,6 +17,7 @@ export const DASHBOARD_VIEW_COPY = {
   },
   lastUnavailable: (month: string) => `${month} couldn't be shown`,
   ledgersActive: (count: number) => `${String(count)} active`,
+  ledgersUnused: "No money in ledgers as of this month",
   noAccounts: "No accounts yet",
   noAnnuities: "No annuities yet",
   noExpenses: "No recurring expenses yet",

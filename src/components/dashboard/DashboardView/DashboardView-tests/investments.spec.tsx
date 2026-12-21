@@ -71,6 +71,6 @@ describe("DashboardView investments", () => {
         status: "ready",
       },
     });
-    expect(screen.getByText(COPY.noLedgers)).toBeDefined();
+    expect(screen.getByText(COPY.ledgersUnused)).toBeDefined();
   });
 });
