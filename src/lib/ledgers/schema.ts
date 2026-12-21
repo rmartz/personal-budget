@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { calendarDaySchema, isTodaySomewhere } from "@/lib/dates";
+import { recordKeySchema } from "@/lib/firebase/record-key";
 
 /**
  * Shared input contracts for ledger writes, validated identically at every
@@ -23,6 +24,14 @@ export const ledgerIdSchema = z
 export const createLedgerSchema = z.object({
   name: ledgerName,
   cashCap: ledgerCashCap.optional(),
+});
+
+/**
+ * `POST /api/ledgers`: also the key the dialog made for the ledger
+ * (`newRecordKey`), so a retried create finds it. The MCP tool takes no key.
+ */
+export const createLedgerRequestSchema = createLedgerSchema.extend({
+  id: recordKeySchema.optional(),
 });
 
 export const ledgerUpdateFields = {

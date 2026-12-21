@@ -15,6 +15,7 @@ import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpense
 import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
   cardsArgs: vi.fn(),
@@ -145,6 +146,7 @@ describe("ExpensesPage", () => {
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
         cardId: "rewards",
+        createdMonth: currentReconciliationMonth(),
         isFixed: true,
         name: "Internet",
         type: ReconciliationExpenseType.NotSetAside,

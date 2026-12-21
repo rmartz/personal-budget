@@ -9,6 +9,7 @@ import {
 } from "firebase/database";
 
 import { getClientApp } from "@/lib/firebase/client";
+import type { NewSetupRecord } from "@/lib/firebase/schema/created-month";
 import {
   type FirebaseInvestmentAccount,
   firebaseToInvestmentAccount,
@@ -45,7 +46,7 @@ export async function getInvestmentAccounts(
 
 export async function createInvestmentAccount(
   uid: string,
-  data: Omit<InvestmentAccount, "id">,
+  data: NewSetupRecord<InvestmentAccount>,
 ): Promise<InvestmentAccount> {
   const newRef = push(investmentAccountsRef(uid));
   if (!newRef.key) {
