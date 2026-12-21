@@ -107,17 +107,48 @@ describe("createLedger", () => {
   it("writes the converted ledger under the user's subtree", async () => {
     await createLedger("uid-1", { name: "Rent", cashCap: 100 });
     expect(ref).toHaveBeenCalledWith("users/uid-1");
-    expect(set).toHaveBeenCalledWith({ name: "Rent", cashCap: 100 });
+    expect(update).toHaveBeenCalledWith({
+      "budgetLedgers/generated-id": { name: "Rent", cashCap: 100 },
+    });
   });
 
   it("adds the ledger at a new push key when given none", async () => {
     await createLedger("uid-1", { name: "Rent" });
-    expect(child).toHaveBeenLastCalledWith("generated-id");
+    expect(Object.keys(update.mock.calls[0]?.[0] ?? {})).toEqual([
+      "budgetLedgers/generated-id",
+    ]);
   });
 
   it("adds the ledger at the key it is given", async () => {
     await createLedger("uid-1", { name: "Rent" }, "client-key");
-    expect(child).toHaveBeenLastCalledWith("client-key");
+    expect(Object.keys(update.mock.calls[0]?.[0] ?? {})).toEqual([
+      "budgetLedgers/client-key",
+    ]);
+  });
+
+  it("writes its starting balance with it, invested part and all", async () => {
+    push.mockReturnValue({ key: "deposit-key" });
+    await createLedger(
+      "uid-1",
+      {
+        name: "Rent",
+        startingCash: 250,
+        startingInvested: 1000,
+        startedOn: "2026-12-21",
+      },
+      "client-key",
+    );
+    expect(
+      update.mock.calls[0]?.[0][
+        "budgetLedgerTransactions/client-key/deposit-key"
+      ],
+    ).toMatchObject({
+      amount: 1250,
+      date: "2026-12-21",
+      investedAmount: 1000,
+      kind: "startingBalance",
+      type: BudgetLedgerTransactionType.Deposit,
+    });
   });
 
   it("makes no push key when given one", async () => {

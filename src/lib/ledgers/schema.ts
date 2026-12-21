@@ -21,18 +21,47 @@ export const ledgerIdSchema = z
   .min(1)
   .regex(/^[^/]+$/, "id must be a single path segment");
 
-export const createLedgerSchema = z.object({
-  name: ledgerName,
-  cashCap: ledgerCashCap.optional(),
-});
+const startingAmount = z.number().nonnegative();
+
+/**
+ * A new ledger, with the money it starts with (#849): `startingCash` and
+ * `startingInvested`, saved as its starting balance on `startedOn`, the
+ * user's today, which either amount requires.
+ */
+export const createLedgerSchema = z
+  .object({
+    name: ledgerName,
+    cashCap: ledgerCashCap.optional(),
+    startingCash: startingAmount.optional(),
+    startingInvested: startingAmount.optional(),
+    startedOn: calendarDaySchema.optional(),
+  })
+  .refine(
+    (data) =>
+      (data.startingCash ?? 0) + (data.startingInvested ?? 0) === 0 ||
+      data.startedOn !== undefined,
+    {
+      error: "startedOn is required with a starting balance",
+      path: ["startedOn"],
+    },
+  )
+  // As for a cash cap's `changedOn`: the server can't know the user's
+  // timezone, so this bounds the day to about a day either side of today.
+  .refine(
+    (data) =>
+      data.startedOn === undefined ||
+      isTodaySomewhere(data.startedOn, new Date()),
+    { error: "startedOn must be today", path: ["startedOn"] },
+  );
 
 /**
  * `POST /api/ledgers`: also the key the dialog made for the ledger
  * (`newRecordKey`), so a retried create finds it. The MCP tool takes no key.
  */
-export const createLedgerRequestSchema = createLedgerSchema.extend({
-  id: recordKeySchema.optional(),
-});
+export const createLedgerRequestSchema = z.intersection(
+  createLedgerSchema,
+  z.object({ id: recordKeySchema.optional() }),
+);
 
 export const ledgerUpdateFields = {
   name: ledgerName.optional(),

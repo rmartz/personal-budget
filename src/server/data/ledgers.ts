@@ -1,6 +1,7 @@
 import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
+import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedger,
   budgetLedgerSettingsToFirebase,
@@ -17,6 +18,7 @@ import {
 import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
 import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
 import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
+import { startingBalanceOf } from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
 import {
@@ -173,14 +175,30 @@ export async function createLedger(
   input: CreateLedgerInput,
   key?: string,
 ): Promise<BudgetLedger> {
-  const ledgers = userRef(uid).child("budgetLedgers");
-  const id = key ?? ledgers.push().key;
+  const root = userRef(uid);
+  const id = key ?? root.child("budgetLedgers").push().key;
   if (!id) {
     throw new Error("Failed to generate ledger key");
   }
-  await ledgers
-    .child(id)
-    .set(budgetLedgerToFirebase({ name: input.name, cashCap: input.cashCap }));
+  const ledger = budgetLedgerToFirebase({
+    name: input.name,
+    cashCap: input.cashCap,
+  });
+  const starting = startingBalanceOf(input);
+  const depositKey =
+    starting === undefined
+      ? undefined
+      : root.child(`budgetLedgerTransactions/${id}`).push().key;
+  // The ledger and its starting balance land together, or neither does.
+  await root.update({
+    [`budgetLedgers/${id}`]: ledger,
+    ...(starting !== undefined && depositKey
+      ? {
+          [`budgetLedgerTransactions/${id}/${depositKey}`]:
+            budgetLedgerTransactionToFirebase(starting),
+        }
+      : {}),
+  });
   return { id, name: input.name, cashCap: input.cashCap };
 }
 

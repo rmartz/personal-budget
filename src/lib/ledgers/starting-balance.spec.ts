@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  type BudgetLedgerTransaction,
+  budgetLedgerTransactionToFirebase,
+  BudgetLedgerTransactionType,
+  firebaseToBudgetLedgerTransaction,
+  startingInvestedOf,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  hasStartingBalance,
+  startingBalanceOf,
+} from "@/lib/ledgers/starting-balance";
+import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
+import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
+
+function makeTransaction(
+  overrides: Partial<BudgetLedgerTransaction> = {},
+): BudgetLedgerTransaction {
+  return {
+    amount: 1500,
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    date: "2026-12-10",
+    description: "Starting balance",
+    id: "tx-1",
+    ledgerId: "ledger-1",
+    order: "V",
+    type: BudgetLedgerTransactionType.Deposit,
+    ...overrides,
+  };
+}
+
+const startingBalance = makeTransaction({
+  investedAmount: 1000,
+  kind: "startingBalance",
+});
+
+describe("startingBalanceOf", () => {
+  it("makes one starting-balance deposit of cash and invested together", () => {
+    expect(
+      startingBalanceOf({
+        startedOn: "2026-12-21",
+        startingCash: 250.5,
+        startingInvested: 1000,
+      }),
+    ).toMatchObject({
+      amount: 1250.5,
+      date: "2026-12-21",
+      investedAmount: 1000,
+      kind: "startingBalance",
+      type: BudgetLedgerTransactionType.Deposit,
+    });
+  });
+
+  it("leaves out the invested part when there is none", () => {
+    expect(
+      startingBalanceOf({ startedOn: "2026-12-21", startingCash: 250 }),
+    ).not.toHaveProperty("investedAmount");
+  });
+
+  it("makes none when there is no money", () => {
+    expect(
+      startingBalanceOf({ startedOn: "2026-12-21", startingCash: 0 }),
+    ).toBeUndefined();
+  });
+});
+
+describe("hasStartingBalance", () => {
+  it("finds a starting balance among a ledger's transactions", () => {
+    expect(hasStartingBalance([makeTransaction(), startingBalance])).toBe(true);
+  });
+
+  it("finds none in ordinary deposits", () => {
+    expect(hasStartingBalance([makeTransaction({ kind: "oneOff" })])).toBe(
+      false,
+    );
+  });
+});
+
+describe("startingInvestedOf", () => {
+  it("is a starting balance's invested part", () => {
+    expect(startingInvestedOf(startingBalance)).toBe(1000);
+  });
+
+  it("is at most the deposit's amount", () => {
+    expect(startingInvestedOf({ ...startingBalance, amount: 400 })).toBe(400);
+  });
+
+  it("ignores an invested part on any other deposit", () => {
+    expect(startingInvestedOf({ ...startingBalance, kind: "oneOff" })).toBe(0);
+  });
+});
+
+describe("investedAmount storage", () => {
+  it("round-trips on a starting balance", () => {
+    const { id, ledgerId, ...rest } = startingBalance;
+    expect(
+      firebaseToBudgetLedgerTransaction(
+        id,
+        ledgerId,
+        budgetLedgerTransactionToFirebase(rest),
+      ).investedAmount,
+    ).toBe(1000);
+  });
+
+  it("is dropped from a deposit that isn't a starting balance", () => {
+    expect(
+      budgetLedgerTransactionToFirebase({
+        ...startingBalance,
+        kind: "oneOff",
+      }),
+    ).not.toHaveProperty("investedAmount");
+  });
+});
+
+describe("a starting balance in the ledger's balance", () => {
+  it("puts its invested part straight into investments, under the cap", () => {
+    expect(
+      calculateLedgerBalance({
+        ledger: { cashCap: 2000 },
+        transactions: [startingBalance],
+      }),
+    ).toEqual({ cashBalance: 500, investmentBalance: 1000 });
+  });
+
+  it("still fills cash only to the cap", () => {
+    expect(
+      calculateLedgerBalance({
+        ledger: { cashCap: 200 },
+        transactions: [startingBalance],
+      }),
+    ).toEqual({ cashBalance: 200, investmentBalance: 1300 });
+  });
+
+  it("is spent from its cash before its investments on the same day", () => {
+    expect(
+      calculateLedgerBalance({
+        ledger: {},
+        transactions: [
+          startingBalance,
+          makeTransaction({
+            amount: 700,
+            id: "tx-2",
+            type: BudgetLedgerTransactionType.Expense,
+          }),
+        ],
+      }),
+    ).toEqual({ cashBalance: 0, investmentBalance: 800 });
+  });
+
+  it("counts its invested part as no buy in the month", () => {
+    expect(
+      calculateLedgerPeriodChange({
+        inPeriod: () => true,
+        ledger: { cashCap: 2000 },
+        transactions: [startingBalance],
+      }),
+    ).toEqual({ cashChange: 500, investmentChange: 0 });
+  });
+});

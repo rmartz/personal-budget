@@ -29,6 +29,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   notes: z.string().optional(),
   // A kind this release doesn't know reads as an ordinary deposit.
   kind: z.enum(DEPOSIT_KINDS).optional().catch(undefined),
+  investedAmount: z.number().nonnegative().optional().catch(undefined),
   transferId: z.string().optional(),
 });
 
@@ -65,6 +66,13 @@ export interface BudgetLedgerTransaction {
    */
   kind?: DepositKind;
   /**
+   * The part of a starting balance's `amount` that was already invested when
+   * the ledger started (#849): it goes straight to the ledger's invested
+   * balance, past the cash cap. Only a starting balance carries it
+   * (`startingInvestedOf`).
+   */
+  investedAmount?: number;
+  /**
    * Shared by the two halves of a transfer between ledgers, such as a moved
    * goal's funding (`isGoalTransfer`). Neither half is edited or deleted on
    * its own.
@@ -83,6 +91,17 @@ export function isOneOffDeposit(
 }
 
 /**
+ * The already-invested part of a deposit (#849): a starting balance's
+ * `investedAmount`, at most its amount, or 0 for any other transaction.
+ */
+export function startingInvestedOf(
+  tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
+): number {
+  if (tx.kind !== "startingBalance") return 0;
+  return Math.min(tx.amount, Math.max(0, tx.investedAmount ?? 0));
+}
+
+/**
  * The kinds a user can give a deposit. Only the app writes a
  * `"startingBalance"` (#849), so no form or service caller can.
  */
@@ -91,7 +110,7 @@ export type EnteredDepositKind = Extract<DepositKind, "oneOff">;
 /** A transaction as the user enters it, before it is saved. */
 export type NewBudgetLedgerTransaction = Omit<
   BudgetLedgerTransaction,
-  "id" | "ledgerId" | "createdAt" | "order" | "kind"
+  "id" | "ledgerId" | "createdAt" | "order" | "kind" | "investedAmount"
 > & { kind?: EnteredDepositKind };
 
 /**
@@ -113,6 +132,10 @@ export function budgetLedgerTransactionToFirebase(
     ...(transaction.kind !== undefined &&
     transaction.type === BudgetLedgerTransactionType.Deposit
       ? { kind: transaction.kind }
+      : {}),
+    ...(transaction.investedAmount !== undefined &&
+    transaction.kind === "startingBalance"
+      ? { investedAmount: transaction.investedAmount }
       : {}),
     ...(transaction.transferId !== undefined
       ? { transferId: transaction.transferId }
@@ -140,6 +163,11 @@ export function firebaseToBudgetLedgerTransaction(
     ...(parsed.kind !== undefined &&
     parsed.type === BudgetLedgerTransactionType.Deposit
       ? { kind: parsed.kind }
+      : {}),
+    ...(parsed.investedAmount !== undefined &&
+    parsed.kind === "startingBalance" &&
+    parsed.type === BudgetLedgerTransactionType.Deposit
+      ? { investedAmount: parsed.investedAmount }
       : {}),
     ...(parsed.transferId !== undefined
       ? { transferId: parsed.transferId }
