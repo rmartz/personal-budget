@@ -18,7 +18,8 @@ import {
   HOVER_ROW_ACTIONS_PANEL,
 } from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
-import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import {
   AlertDialogBackdrop,
@@ -65,8 +66,10 @@ export interface SavingsGoalListItemViewProps {
   onDeleteConfirm: () => void;
   onEdit: (
     id: string,
-    data: { name: string; targetAmount: number },
+    data: { name: string; openingAmount?: number; targetAmount: number },
   ) => Promise<void>;
+  /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
+  onLoadAlreadySaved?: LoadAlreadySaved;
   onReorder: (goalId: string, swapWithId: string) => void;
   /** A swap is still saving: the move items are disabled (#864). */
   reorderDisabled?: boolean;
@@ -85,6 +88,7 @@ export function SavingsGoalListItemView({
   onDeleteMenuClick,
   onDeleteConfirm,
   onEdit,
+  onLoadAlreadySaved,
   onReorder,
   reorderDisabled = false,
 }: SavingsGoalListItemViewProps) {
@@ -237,6 +241,11 @@ export function SavingsGoalListItemView({
             <EditSavingsGoalDialog
               cashCap={cashCap}
               goal={goal}
+              loadAlreadySaved={
+                onLoadAlreadySaved === undefined
+                  ? undefined
+                  : () => onLoadAlreadySaved(goal)
+              }
               onSave={onEdit}
             />
           </span>
@@ -293,8 +302,10 @@ interface SavingsGoalListItemProps {
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
-    data: { name: string; targetAmount: number },
+    data: { name: string; openingAmount?: number; targetAmount: number },
   ) => Promise<void>;
+  /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
+  onLoadAlreadySaved?: LoadAlreadySaved;
   onReorder: (goalId: string, swapWithId: string) => Promise<void>;
   reorderDisabled?: boolean;
 }
@@ -308,6 +319,7 @@ export function SavingsGoalListItem({
   nextGoalId,
   onDelete,
   onEdit,
+  onLoadAlreadySaved,
   onReorder,
   reorderDisabled = false,
 }: SavingsGoalListItemProps) {
@@ -343,6 +355,7 @@ export function SavingsGoalListItem({
       onDeleteMenuClick={handleDeleteMenuClick}
       onDeleteConfirm={handleDeleteConfirm}
       onEdit={onEdit}
+      onLoadAlreadySaved={onLoadAlreadySaved}
       onReorder={(goalId, swapWithId) => {
         void handleReorder(goalId, swapWithId);
       }}

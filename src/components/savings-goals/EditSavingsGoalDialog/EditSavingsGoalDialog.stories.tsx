@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
+import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField";
 import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY,
   GOAL_LEDGER_FIELD_COPY,
 } from "@/components/savings-goals/copy";
-import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
@@ -205,5 +206,37 @@ export const AboveCashCapOnLedgerPage: Story = {
     await expect(
       page.queryByText(TARGET_CASH_CAP_WARNING_COPY.message("$2,000.00")),
     ).not.toBeNull();
+  },
+};
+
+/** A goal still new: its "Already saved" (#849) can still change. */
+export const AlreadySavedEditable: Story = {
+  args: {
+    goal: {
+      id: "goal-3",
+      ledgerId: "ledger-1",
+      name: "Trip",
+      targetAmount: 2000,
+      fundedAmount: 500,
+      openingAmount: 500,
+      owedAmount: 0,
+      priority: 1,
+      purchases: [],
+      closedPeriods: [],
+    },
+    loadAlreadySaved: () => Promise.resolve({ freeMoney: 1200 }),
+    showTriggerLabel: true,
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+      }),
+    );
+    await expect(
+      await within(document.body).findByLabelText(
+        ALREADY_SAVED_FIELD_COPY.label,
+      ),
+    ).toBeVisible();
   },
 };

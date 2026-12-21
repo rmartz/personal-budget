@@ -45,6 +45,7 @@ import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
 import { updateLedgerRecord } from "@/services/goal-lifecycle";
+import { loadGoalOpening } from "@/services/goal-opening";
 import { updateLedger } from "@/services/ledgers";
 import { createSavingsGoal } from "@/services/savings-goals";
 import { loadEditableStartingParts } from "@/services/starting-balance";
@@ -90,7 +91,10 @@ export default function LedgerDetailPage() {
 
   const [depositDialogOpen, setDepositDialogOpen] = useState(false);
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
-  const [goalDialogOpen, setGoalDialogOpen] = useState(false);
+  // When the New Goal dialog opened, while it is open.
+  const [goalDialogOpenedAt, setGoalDialogOpenedAt] = useState<
+    Date | undefined
+  >(undefined);
   // When the Add budget dialog opened, while it is open: the moment its
   // free money preview stands for.
   const [budgetDialogOpenedAt, setBudgetDialogOpenedAt] = useState<
@@ -126,11 +130,15 @@ export default function LedgerDetailPage() {
   const handleAddGoal = async (
     name: string,
     targetAmount: number,
+    openingAmount?: number,
   ): Promise<void> => {
     await createSavingsGoal(uid, id, {
       name,
       targetAmount,
       purchases: [],
+      ...(openingAmount !== undefined && openingAmount > 0
+        ? { openingAmount }
+        : {}),
     });
   };
 
@@ -163,6 +171,21 @@ export default function LedgerDetailPage() {
             budgetDialogOpenedAt,
           ),
     [budgetDialogOpenedAt, available, goalRecords, replayedTransactions],
+  );
+
+  // What a goal created now could start with as "Already saved" (#849): the
+  // same replay as a budget's opening, while the dialog is open and the
+  // ledger was read whole.
+  const goalFreeMoney = useMemo(
+    () =>
+      goalDialogOpenedAt === undefined || available === undefined
+        ? undefined
+        : budgetOpeningFreeMoney(
+            goalRecords,
+            replayedTransactions,
+            goalDialogOpenedAt,
+          ),
+    [goalDialogOpenedAt, available, goalRecords, replayedTransactions],
   );
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
@@ -206,7 +229,7 @@ export default function LedgerDetailPage() {
           setBudgetDialogOpenedAt(new Date());
         }}
         onAddGoal={() => {
-          setGoalDialogOpen(true);
+          setGoalDialogOpenedAt(new Date());
         }}
         onDeleteTransaction={(transactionId, closedGoal) => {
           deleteTransaction({ transactionId, closedGoal });
@@ -216,6 +239,7 @@ export default function LedgerDetailPage() {
         }}
         onDeleteGoal={deleteGoal}
         onEditGoal={editGoal}
+        onLoadAlreadySaved={(goal) => loadGoalOpening(uid, goal)}
         onReorderGoal={reorderGoal}
         onEditBudget={handleEditBudget}
       />
@@ -238,8 +262,11 @@ export default function LedgerDetailPage() {
       />
       <NewSavingsGoalDialog
         cashCap={budgetLedger?.cashCap}
-        open={goalDialogOpen}
-        onOpenChange={setGoalDialogOpen}
+        freeMoney={goalFreeMoney}
+        open={goalDialogOpenedAt !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setGoalDialogOpenedAt(undefined);
+        }}
         onSubmit={handleAddGoal}
       />
       <BudgetDialog

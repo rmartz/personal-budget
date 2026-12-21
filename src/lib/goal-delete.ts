@@ -2,8 +2,14 @@ import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { calendarDayMonth, hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
-import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { readCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  type BudgetLedgerTransaction,
+  firebaseToBudgetLedgerTransaction,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type CollectionRead,
+  readCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -15,20 +21,34 @@ import type { StoredGoalsByLedger } from "@/lib/goal-move";
 import type { StoredUserData } from "@/lib/user-data";
 
 /**
+ * Whether deleting `record` while it is still new removes it outright, as
+ * if it never existed: a budget (#1068), or a goal created with money
+ * already saved (`openingAmount`, #849), whose opening then stays free.
+ */
+export function removesOutrightWhenNew(
+  record: Pick<BudgetLedgerSavingsGoal, "openingAmount" | "refills">,
+): boolean {
+  return isBudget(record) || record.openingAmount !== undefined;
+}
+
+/**
  * `goals` with goal `id` deleted as of `today`, and the open goals'
  * priorities closed up. The goal is kept, hidden (`deletedAt`), and closes
- * today if it was open. With `removeIfBudget`, a budget is removed outright
- * instead, as if it never existed (#1068).
+ * today if it was open. With `removeIfNew`, a record that goes outright when
+ * new (`removesOutrightWhenNew`) is removed instead, as if it never existed.
  */
 export function withGoalDeleted(
   goals: BudgetLedgerSavingsGoal[],
   id: string,
   today: CalendarDay,
-  { removeIfBudget = false }: { removeIfBudget?: boolean } = {},
+  { removeIfNew = false }: { removeIfNew?: boolean } = {},
 ): BudgetLedgerSavingsGoal[] {
   const others = goals.filter((goal) => goal.id !== id);
   const deleted = goals
-    .filter((goal) => goal.id === id && !(removeIfBudget && isBudget(goal)))
+    .filter(
+      (goal) =>
+        goal.id === id && !(removeIfNew && removesOutrightWhenNew(goal)),
+    )
     .map((goal) => ({
       ...goal,
       closedAt: goal.closedAt ?? today,
@@ -78,53 +98,85 @@ function reconciliationOf(
   return typeof stored === "object" && stored !== null ? stored : undefined;
 }
 
+/** What a ledger's records read as, for judging whether one is still new. */
+export interface LedgerRead {
+  /** The month the record was created in has a closed snapshot. */
+  createdMonthClosed: boolean;
+  records: CollectionRead<BudgetLedgerSavingsGoal>;
+  transactions: CollectionRead<BudgetLedgerTransaction>;
+}
+
 /**
- * `mayRemoveBudget` for a stored record, judged against what is stored:
- * whether the budget is still new enough that changing it may rewrite its
- * history. Never when a record can't be read, since it may hide spending or
- * a move, nor once the month it was created in has a closed snapshot.
+ * Whether `record` is still new enough that changing it may rewrite its
+ * history (`mayRemoveBudget`), judged against its ledger as read. Never when
+ * a record can't be read, since it may hide spending or a move, nor once the
+ * month it was created in has a closed snapshot: the server closes months by
+ * its own clock, whatever this device's clock says. A goal's "Already saved"
+ * (#849) can change only while this holds.
  */
+export function isStillNewIn(
+  read: LedgerRead,
+  record: BudgetLedgerSavingsGoal,
+  now: Date,
+): boolean {
+  return (
+    !read.createdMonthClosed &&
+    !read.transactions.hasUnreadable &&
+    !read.records.hasUnreadable &&
+    mayRemoveBudget(
+      record,
+      recordsNamedIn(read.transactions.records),
+      latestMoveOut(read.records.records),
+      now,
+    )
+  );
+}
+
+/** `isStillNewIn` for a record of ledger `ledgerId`, judged against `data`. */
+export function isRecordStillNew(
+  data: StoredUserData,
+  ledgerId: string,
+  record: BudgetLedgerSavingsGoal,
+  now: Date,
+): boolean {
+  const createdMonth =
+    record.createdAt === undefined
+      ? undefined
+      : reconciliationOf(
+          data["reconciliations"],
+          calendarDayMonth(record.createdAt),
+        );
+  const read: LedgerRead = {
+    createdMonthClosed: createdMonth !== undefined && "closed" in createdMonth,
+    transactions: readCollection(
+      `budgetLedgerTransactions/${ledgerId}`,
+      data.budgetLedgerTransactions?.[ledgerId],
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    ),
+    records: readCollection(
+      `budgetLedgerSavingsGoals/${ledgerId}`,
+      data.budgetLedgerSavingsGoals?.[ledgerId],
+      (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+    ),
+  };
+  return isStillNewIn(read, record, now);
+}
+
+/** `isRecordStillNew` for a budget: one only. */
 export function removableBudget(
   data: StoredUserData,
   ledgerId: string,
   budget: BudgetLedgerSavingsGoal,
   now: Date,
 ): boolean {
-  // The server closes months by its own clock: a closed snapshot for the
-  // month it was created in rules it out, whatever this device's clock says.
-  const reconciliations = data["reconciliations"];
-  const createdMonth =
-    budget.createdAt === undefined
-      ? undefined
-      : reconciliationOf(reconciliations, calendarDayMonth(budget.createdAt));
-  if (createdMonth !== undefined && "closed" in createdMonth) return false;
-  const transactions = readCollection(
-    `budgetLedgerTransactions/${ledgerId}`,
-    data.budgetLedgerTransactions?.[ledgerId],
-    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
-  );
-  const records = readCollection(
-    `budgetLedgerSavingsGoals/${ledgerId}`,
-    data.budgetLedgerSavingsGoals?.[ledgerId],
-    (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
-  );
-  return (
-    isBudget(budget) &&
-    !transactions.hasUnreadable &&
-    !records.hasUnreadable &&
-    mayRemoveBudget(
-      budget,
-      recordsNamedIn(transactions.records),
-      latestMoveOut(records.records),
-      now,
-    )
-  );
+  return isBudget(budget) && isRecordStillNew(data, ledgerId, budget, now);
 }
 
 /**
  * The user's data with record `id` of ledger `ledgerId` deleted as of
- * `today` (`withGoalDeleted`): a budget that may go as if it never existed
- * (`removableBudget`) is removed outright, any other record is kept,
+ * `today` (`withGoalDeleted`): a budget, or a goal with money already
+ * saved, that may go as if it never existed (`isRecordStillNew`) is removed
+ * outright, any other record is kept,
  * hidden; one the app can't read is removed outright. `undefined` when it
  * was deleted already.
  */
@@ -142,8 +194,8 @@ export function deleteLedgerRecordIn(
       // One the app can't read isn't among `current`: it is removed outright.
       const record = current.find((goal) => goal.id === id);
       return withGoalDeleted(current, id, today, {
-        removeIfBudget:
-          record !== undefined && removableBudget(data, ledgerId, record, now),
+        removeIfNew:
+          record !== undefined && isRecordStillNew(data, ledgerId, record, now),
       });
     },
     today,

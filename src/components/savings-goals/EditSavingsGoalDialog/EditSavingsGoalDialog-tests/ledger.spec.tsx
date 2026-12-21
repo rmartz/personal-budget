@@ -5,7 +5,7 @@ import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY,
   GOAL_LEDGER_FIELD_COPY,
 } from "@/components/savings-goals/copy";
-import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 

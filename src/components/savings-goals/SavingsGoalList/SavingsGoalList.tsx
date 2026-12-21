@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { BudgetListItem } from "@/components/budgets/BudgetListItem";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import { Card } from "@/components/ui/card";
 import {
@@ -48,8 +49,10 @@ export interface SavingsGoalListViewProps {
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
-    data: { name: string; targetAmount: number },
+    data: { name: string; openingAmount?: number; targetAmount: number },
   ) => Promise<void>;
+  /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
+  onLoadAlreadySaved?: LoadAlreadySaved;
   onReorder: (goalId: string, swapWithId: string) => Promise<void>;
 }
 
@@ -60,6 +63,7 @@ export function SavingsGoalListView({
   limit,
   onDelete,
   onEdit,
+  onLoadAlreadySaved,
   onReorder,
 }: SavingsGoalListViewProps) {
   const sorted = [...goals, ...(budgets?.items ?? [])].sort(
@@ -170,6 +174,7 @@ export function SavingsGoalListView({
                   goal={goal}
                   onDelete={onDelete}
                   onEdit={onEdit}
+                  onLoadAlreadySaved={onLoadAlreadySaved}
                   onReorder={handleReorder}
                   reorderDisabled={reorderSaving}
                   isFirst={isFirst}

@@ -1,6 +1,7 @@
 "use client";
 
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
+import { AlreadySavedField } from "@/components/savings-goals/AlreadySavedField";
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
 import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +18,15 @@ import { Label } from "@/components/ui/label";
 const CASH_CAP_WARNING_ID = "new-savings-goal-target-amount-cash-cap";
 
 export interface NewSavingsGoalDialogViewProps {
+  /** "Already saved" (#849), shown when `freeMoney` is known. */
+  alreadySaved?: number;
+  alreadySavedError?: string;
+  /**
+   * The ledger's free money a goal created now would start from; leave out
+   * to offer no "Already saved".
+   */
+  freeMoney?: number;
+  onAlreadySavedChange?: (amount: number | undefined) => void;
   /** The ledger's cash cap: a target typed above it shows a warning. */
   cashCap?: number;
   open: boolean;
@@ -33,6 +43,10 @@ export interface NewSavingsGoalDialogViewProps {
 }
 
 export function NewSavingsGoalDialogView({
+  alreadySaved,
+  alreadySavedError,
+  freeMoney,
+  onAlreadySavedChange,
   cashCap,
   open,
   onOpenChange,
@@ -128,6 +142,17 @@ export function NewSavingsGoalDialogView({
                   targetAmount={targetAmount}
                 />
               </div>
+              {freeMoney !== undefined &&
+                onAlreadySavedChange !== undefined && (
+                  <AlreadySavedField
+                    id="new-savings-goal-already-saved"
+                    amount={alreadySaved}
+                    disabled={isSubmitting}
+                    error={alreadySavedError}
+                    freeMoney={freeMoney}
+                    onAmountChange={onAlreadySavedChange}
+                  />
+                )}
             </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">

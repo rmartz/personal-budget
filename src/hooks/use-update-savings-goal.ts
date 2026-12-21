@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 
-import { editSavingsGoal } from "@/services/goal-edit";
+import {
+  editSavingsGoal,
+  type EditSavingsGoalInput,
+} from "@/services/goal-edit";
 import { swapSavingsGoalPriorities } from "@/services/savings-goals";
 
 export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
@@ -14,7 +17,7 @@ export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
    */
   const editGoal = async (
     id: string,
-    data: { name: string; targetAmount: number },
+    data: Omit<EditSavingsGoalInput, "ledgerId">,
   ): Promise<void> => {
     if (!uid || !ledgerId) {
       throw new Error("Cannot update goal: missing uid or ledgerId");

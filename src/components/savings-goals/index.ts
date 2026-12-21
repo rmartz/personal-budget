@@ -7,18 +7,22 @@ export {
 export type {
   EditSavingsGoalData,
   EditSavingsGoalDialogProps,
-} from "@/components/savings-goals/EditSavingsGoalDialog";
-export { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+} from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
+export { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
+export type {
+  AlreadySavedLimit,
+  LoadAlreadySaved,
+} from "@/components/savings-goals/EditSavingsGoalDialog/use-already-saved";
 export type {
   GoalLedgerFieldProps,
   GoalLedgerOption,
 } from "@/components/savings-goals/GoalLedgerField";
 export { GoalLedgerField } from "@/components/savings-goals/GoalLedgerField";
-export type { NewSavingsGoalDialogProps } from "@/components/savings-goals/NewSavingsGoalDialog";
-export { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
-export { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
-export type { NewSavingsGoalDialogViewProps } from "@/components/savings-goals/NewSavingsGoalDialogView";
-export { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
+export type { NewSavingsGoalDialogProps } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog";
+export { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog";
+export { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
+export type { NewSavingsGoalDialogViewProps } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
+export { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 export type {
   SavingsGoalListBudgets,
   SavingsGoalListViewProps,

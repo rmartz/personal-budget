@@ -11,6 +11,7 @@ import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCard
 import type { LoadState } from "@/components/ledger-detail/load-state";
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
+import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
@@ -63,8 +64,10 @@ export interface LedgerDetailViewProps {
   onDeleteGoal: (id: string) => void;
   onEditGoal: (
     id: string,
-    data: { name: string; targetAmount: number },
+    data: { name: string; openingAmount?: number; targetAmount: number },
   ) => Promise<void>;
+  /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
+  onLoadAlreadySaved?: LoadAlreadySaved;
   onReorderGoal: (goalId: string, swapWithId: string) => Promise<void>;
   onEditBudget: (id: string, data: BudgetInput) => Promise<void>;
 }
@@ -90,6 +93,7 @@ export function LedgerDetailView({
   onEditTransaction,
   onDeleteGoal,
   onEditGoal,
+  onLoadAlreadySaved,
   onReorderGoal,
   onEditBudget,
 }: LedgerDetailViewProps) {
@@ -257,6 +261,7 @@ export function LedgerDetailView({
             onAddGoal={onAddGoal}
             onDeleteGoal={onDeleteGoal}
             onEditGoal={onEditGoal}
+            onLoadAlreadySaved={onLoadAlreadySaved}
             onReorderGoal={onReorderGoal}
           />
 
