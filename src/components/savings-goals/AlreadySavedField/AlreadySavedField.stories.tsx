@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { AlreadySavedField } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField";
-import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField.copy";
 
 const meta: Meta<typeof AlreadySavedField> = {
   component: AlreadySavedField,
@@ -21,11 +20,6 @@ export const Empty: Story = {};
 
 export const Entered: Story = { args: { amount: 500 } };
 
-export const OverFreeMoney: Story = {
-  args: {
-    amount: 1500,
-    error: ALREADY_SAVED_FIELD_COPY.overFreeError("$1,200.00"),
-  },
-};
+export const OverFreeMoney: Story = { args: { amount: 1500 } };
 
-export const NoFreeMoney: Story = { args: { freeMoney: 0 } };
+export const NoFreeMoney: Story = { args: { amount: 300, freeMoney: 0 } };

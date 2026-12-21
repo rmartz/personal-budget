@@ -53,16 +53,13 @@ describe("NewSavingsGoalDialog — already saved", () => {
     });
   });
 
-  it("refuses more than the ledger has free", async () => {
+  it("saves more than the ledger has free", async () => {
     const onSubmit = renderDialog(1200);
     enterAlreadySaved("1500");
     submit();
-    expect(
-      await screen.findByText(
-        ALREADY_SAVED_FIELD_COPY.overFreeError("$1,200.00"),
-      ),
-    ).toBeDefined();
-    expect(onSubmit).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith("Trip", 2000, 1500);
+    });
   });
 
   it("isn't offered when the ledger's free money isn't known", () => {

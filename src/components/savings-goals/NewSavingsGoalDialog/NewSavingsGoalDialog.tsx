@@ -78,7 +78,7 @@ export function NewSavingsGoalDialog({
     const nextSavedError =
       freeMoney === undefined
         ? undefined
-        : alreadySavedError(alreadySaved, parsed, freeMoney);
+        : alreadySavedError(alreadySaved, parsed);
     setSavedError(nextSavedError);
     if (nextSavedError !== undefined) valid = false;
 

@@ -145,10 +145,9 @@ export function EditSavingsGoalDialog({
     const errors = editGoalErrors({
       name: trimmedName,
       target: targetAmountRaw,
-      alreadySaved:
-        savedShown && saved.limit !== undefined
-          ? alreadySavedError(saved.amount, parsedTarget, saved.limit.freeMoney)
-          : undefined,
+      alreadySaved: savedShown
+        ? alreadySavedError(saved.amount, parsedTarget)
+        : undefined,
     });
     setNameError(errors.name);
     setTargetAmountError(errors.target);

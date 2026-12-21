@@ -22,11 +22,12 @@ import type { StoredUserData } from "@/lib/user-data";
 const PROBE_AMOUNT = 1_000_000_000;
 
 /**
- * What a goal's "Already saved" (#849) can be at most, in dollars: what the
- * ledger had free at the moment the goal was created, as the replay works
- * it out (`fixedOpenings`), with the goal standing in as one that asks for
- * more than any ledger holds. Its target bounds it too; the dialog checks
- * that. `undefined` for a goal that isn't among `goals`.
+ * What the ledger had free at the moment goal `goalId` was created, in
+ * dollars, leaving out its own "Already saved" (#849): an amount above it
+ * takes the free money below zero, which the dialog warns of. Worked out by
+ * the replay (`fixedOpenings`) with the goal standing in as a budget that
+ * asks for more than any ledger holds, since a budget's opening stops at the
+ * free money. `undefined` for a goal that isn't among `goals`.
  */
 export function goalOpeningFreeMoney(
   goals: readonly BudgetLedgerSavingsGoal[],
@@ -34,14 +35,15 @@ export function goalOpeningFreeMoney(
   goalId: string,
 ): number | undefined {
   if (!goals.some((goal) => goal.id === goalId)) return undefined;
-  const probed = goals.map((goal) =>
+  const probed = goals.map((goal): BudgetLedgerSavingsGoal =>
     goal.id === goalId
       ? {
           ...goal,
+          monthlyAmount: PROBE_AMOUNT,
           openingAmount: PROBE_AMOUNT,
-          // Its earlier targets go too: the cap on its creation day is
-          // the target the dialog checks.
+          // Its earlier targets go too, so only the free money stops it.
           priorSettings: undefined,
+          refills: true as const,
           targetAmount: PROBE_AMOUNT,
         }
       : goal,

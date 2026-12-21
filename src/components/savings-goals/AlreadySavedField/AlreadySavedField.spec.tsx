@@ -7,11 +7,11 @@ import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySave
 
 afterEach(cleanup);
 
-function renderField(freeMoney: number) {
+function renderField(freeMoney: number, amount?: number) {
   render(
     <AlreadySavedField
       id="saved"
-      amount={undefined}
+      amount={amount}
       freeMoney={freeMoney}
       onAmountChange={() => undefined}
     />,
@@ -29,29 +29,35 @@ describe("AlreadySavedField", () => {
     ).toBeDefined();
   });
 
-  it("is disabled when nothing is free", () => {
-    expect(renderField(0).disabled).toBe(true);
+  it("stays open when nothing is free", () => {
+    expect(renderField(0).disabled).toBe(false);
+  });
+
+  it("warns of more than the free money", () => {
+    renderField(500, 600);
+    expect(
+      screen.getByText(ALREADY_SAVED_FIELD_COPY.overFreeWarning("$500.00")),
+    ).toBeDefined();
+  });
+
+  it("doesn't warn within the free money", () => {
+    renderField(500, 500);
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 });
 
 describe("alreadySavedError", () => {
-  it("allows an amount within the free money and the target", () => {
-    expect(alreadySavedError(400, 1000, 500)).toBeUndefined();
-  });
-
-  it("refuses more than the free money", () => {
-    expect(alreadySavedError(600, 1000, 500)).toBe(
-      ALREADY_SAVED_FIELD_COPY.overFreeError("$500.00"),
-    );
+  it("allows an amount within the target", () => {
+    expect(alreadySavedError(400, 1000)).toBeUndefined();
   });
 
   it("refuses more than the target", () => {
-    expect(alreadySavedError(600, 500, 900)).toBe(
+    expect(alreadySavedError(600, 500)).toBe(
       ALREADY_SAVED_FIELD_COPY.overTargetError,
     );
   });
 
   it("allows none", () => {
-    expect(alreadySavedError(undefined, 500, 0)).toBeUndefined();
+    expect(alreadySavedError(undefined, 500)).toBeUndefined();
   });
 });
