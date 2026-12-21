@@ -4,21 +4,52 @@ import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
-/** What a budget shows: what is left to spend, and how it stands (#759). */
+/**
+ * What a budget shows (#759): what it can spend now, and what it is
+ * collecting for next month.
+ */
 export interface BudgetFigures {
   /** Everything spent from the budget so far. */
   spentAmount: number;
-  /** What is left to spend: its funding less what was spent, never below 0. */
-  leftAmount: number;
   /**
-   * What was spent beyond its funding and is still owed: later deposits
-   * cover it at the budget's own priority. Neutral, never a warning.
+   * What it can spend now: what carried into this month, less this month's
+   * spending. Below zero once it has spent more than that.
+   */
+  availableAmount: number;
+  /**
+   * What it has collected this month, and in any later month a deposit was
+   * dated ahead into: spendable from the 1st of the next.
+   */
+  collectingAmount: number;
+  /**
+   * What it spent beyond what was available, 0 if none: next month starts
+   * at what it collects this month less this. Neutral, never a warning.
    */
   spentAheadAmount: number;
-  /** What it takes to refill it to its amount. */
-  toRefillAmount: number;
-  /** What is left as a whole percentage of its amount, 0 to 100. */
-  leftPercent: number;
+  /**
+   * What next month will actually start with (#1037 UAT): what it is
+   * collecting less what it spent ahead. Below zero if it spent ahead more
+   * than it collected.
+   */
+  nextMonthAmount: number;
+  /**
+   * How much of next month's amount it has collected, as a whole percentage,
+   * 0 to 100 (#1037 UAT): what it collected against its monthly amount, or,
+   * with none, what it holds against its cap. 100 once it holds its cap,
+   * since it can't collect more then.
+   */
+  fundedPercent: number;
+  /**
+   * The part of `fundedPercent` this month's spending ahead takes from next
+   * month (#1037 UAT), on the same scale, 0 if none. Only against a monthly
+   * amount: what it holds against its cap is already net of its spending.
+   */
+  spentAheadPercent: number;
+}
+
+function wholePercent(cents: number, ofCents: number): number {
+  if (ofCents <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.floor((cents * 100) / ofCents)));
 }
 
 /**
@@ -44,25 +75,52 @@ export function budgetSpentAmounts(
   );
 }
 
-/** A budget's figures, from its replayed funding and what it has spent. */
+/**
+ * A budget's figures in `month` (`YYYY-MM`, the current month), from its
+ * replayed funding and what it has spent.
+ */
 export function computeBudgetFigures(
-  budget: Pick<FundedBudget, "fundedAmount" | "owedAmount" | "targetAmount">,
+  budget: Pick<
+    FundedBudget,
+    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+  >,
   spentAmount: number,
+  month: string,
 ): BudgetFigures {
-  const targetCents = dollarsToWholeCents(budget.targetAmount);
-  const leftCents = Math.max(
-    0,
-    dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount),
-  );
+  const capCents = dollarsToWholeCents(budget.targetAmount);
+  const heldCents =
+    dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
+  // What it collected this month, or in a later one through a deposit dated
+  // ahead, isn't spendable yet.
+  const collectingCents = (budget.collected ?? [])
+    .filter((collection) => collection.month >= month)
+    .reduce(
+      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
+      0,
+    );
+  const availableCents = heldCents - collectingCents;
+  const spentAheadCents = Math.max(0, -availableCents);
+  const againstCap =
+    budget.monthlyAmount === undefined || heldCents >= capCents;
+  const monthlyCents = dollarsToWholeCents(budget.monthlyAmount ?? 0);
+  const fundedPercent = againstCap
+    ? wholePercent(heldCents, capCents)
+    : wholePercent(collectingCents, monthlyCents);
   return {
     spentAmount,
-    leftAmount: leftCents / 100,
-    spentAheadAmount: budget.owedAmount,
-    toRefillAmount: Math.max(0, targetCents - leftCents) / 100,
-    leftPercent:
-      targetCents <= 0
+    availableAmount: availableCents / 100,
+    collectingAmount: collectingCents / 100,
+    spentAheadAmount: spentAheadCents / 100,
+    nextMonthAmount: (collectingCents - spentAheadCents) / 100,
+    fundedPercent,
+    // Rounded up, so a little spending ahead still shows.
+    spentAheadPercent:
+      againstCap || monthlyCents <= 0
         ? 0
-        : Math.min(100, Math.floor((leftCents * 100) / targetCents)),
+        : Math.min(
+            fundedPercent,
+            Math.ceil((spentAheadCents * 100) / monthlyCents),
+          ),
   };
 }
 
@@ -76,22 +134,4 @@ export function canSpendFromBudgetOn(
   date: CalendarDay,
 ): boolean {
   return budget.createdAt === undefined || date >= budget.createdAt;
-}
-
-/**
- * The open budgets still refilling: below their amount, so they take a share
- * of each deposit, as goal ETAs must allow for.
- */
-export function refillingBudgets<
-  T extends Pick<
-    FundedBudget,
-    "closedAt" | "fundedAmount" | "id" | "owedAmount" | "targetAmount"
-  >,
->(budgets: T[], transactions: Parameters<typeof budgetSpentAmounts>[0]): T[] {
-  const spent = budgetSpentAmounts(transactions);
-  return budgets.filter(
-    (budget) =>
-      budget.closedAt === undefined &&
-      computeBudgetFigures(budget, spent[budget.id] ?? 0).toRefillAmount > 0,
-  );
 }

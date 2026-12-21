@@ -16,11 +16,18 @@ export function goalSettingsOn(
   goal: GoalWithSettings,
   day: CalendarDay,
 ): SavingsGoalSettings {
-  return settingsInForceOn(
-    { priority: goal.priority, targetAmount: goal.targetAmount },
-    goal.priorSettings,
-    day,
-  );
+  return settingsInForceOn(settingsOf(goal), goal.priorSettings, day);
+}
+
+/** A goal's current settings, leaving out a monthly amount it lacks. */
+function settingsOf(goal: GoalWithSettings): SavingsGoalSettings {
+  return {
+    priority: goal.priority,
+    targetAmount: goal.targetAmount,
+    ...(goal.monthlyAmount !== undefined
+      ? { monthlyAmount: goal.monthlyAmount }
+      : {}),
+  };
 }
 
 /**
@@ -38,7 +45,8 @@ export function withSettingsRecorded<T extends GoalWithSettings>(
   if (
     before === undefined ||
     (before.priority === after.priority &&
-      before.targetAmount === after.targetAmount)
+      before.targetAmount === after.targetAmount &&
+      before.monthlyAmount === after.monthlyAmount)
   ) {
     return after;
   }
@@ -46,7 +54,7 @@ export function withSettingsRecorded<T extends GoalWithSettings>(
     ...after,
     priorSettings: withPriorSettings(
       after.priorSettings,
-      { priority: before.priority, targetAmount: before.targetAmount },
+      settingsOf(before),
       day,
     ),
   };

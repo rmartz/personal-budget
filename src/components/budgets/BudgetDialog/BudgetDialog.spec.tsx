@@ -27,15 +27,17 @@ function fill(label: string, value: string) {
 }
 
 describe("BudgetDialog", () => {
-  it("creates a budget with its name and amount", async () => {
+  it("creates a budget with its name, monthly amount and cap", async () => {
     const { onSubmit } = renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "  Eating Out ");
     fill(BUDGET_DIALOG_COPY.amountLabel, "300");
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith({
+        monthlyAmount: 60,
         name: "Eating Out",
         targetAmount: 300,
       });
@@ -45,6 +47,7 @@ describe("BudgetDialog", () => {
   it("asks for a name", () => {
     const { onSubmit } = renderDialog();
     fill(BUDGET_DIALOG_COPY.amountLabel, "300");
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -58,6 +61,7 @@ describe("BudgetDialog", () => {
     renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
     fill(BUDGET_DIALOG_COPY.amountLabel, "0");
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -66,18 +70,44 @@ describe("BudgetDialog", () => {
     );
   });
 
-  it("starts an edit from the budget's name and amount", () => {
-    renderDialog({ budget: { name: "Clothes", targetAmount: 120 } });
+  it("starts an edit from the budget's cap", () => {
+    renderDialog({
+      budget: { monthlyAmount: 40, name: "Clothes", targetAmount: 120 },
+    });
     expect(
       screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.amountLabel)
         .value,
     ).toBe("120");
   });
 
+  it("starts an edit from the budget's monthly amount", () => {
+    renderDialog({
+      budget: { monthlyAmount: 40, name: "Clothes", targetAmount: 120 },
+    });
+    expect(
+      screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.monthlyLabel)
+        .value,
+    ).toBe("40");
+  });
+
+  it("asks for a monthly amount", () => {
+    const { onSubmit } = renderDialog({
+      budget: { name: "Clothes", targetAmount: 120 },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: BUDGET_DIALOG_COPY.saveButton }),
+    );
+    expect(screen.getByRole("alert").textContent).toBe(
+      BUDGET_DIALOG_COPY.amountInvalid,
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("says when the budget couldn't be saved", async () => {
     renderDialog({ onSubmit: vi.fn().mockRejectedValue(new Error("offline")) });
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
     fill(BUDGET_DIALOG_COPY.amountLabel, "300");
+    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );

@@ -69,6 +69,7 @@ export const WithBudgets: Story = {
           ...makeGoal("food", "Eating Out", 3, 500),
           kind: "multi",
           refills: true,
+          monthlyAmount: 60,
         },
       ],
       spent: { food: 320 },
