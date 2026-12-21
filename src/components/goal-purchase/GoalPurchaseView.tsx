@@ -179,11 +179,9 @@ export function GoalPurchaseView({
       <div className="max-w-xs">
         <GoalKindField
           value={goal.kind}
-          disabled={isKindSaving}
+          saving={isKindSaving}
           confirmMulti={goal.purchases.length > 0}
-          singleLock={
-            goal.kind === "multi" ? singlePurchaseLock(goal) : undefined
-          }
+          singleLock={singlePurchaseLock(goal)}
           onChange={(kind) => {
             void handleKindChange(kind);
           }}

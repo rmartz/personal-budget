@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GoalKindField } from "@/components/savings-goals/GoalKindField";
@@ -81,9 +87,25 @@ describe("GoalKindField", () => {
     });
   });
 
+  it("says the kind is unavailable while it saves", () => {
+    render(<GoalKindField value="single" onChange={vi.fn()} saving />);
+    expect(button(COPY.multiOption).getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("leaves one purchase pressed on a single-purchase goal however locked", () => {
+    render(
+      <GoalKindField
+        value="single"
+        onChange={vi.fn()}
+        singleLock="purchases"
+      />,
+    );
+    expect(button(COPY.singleOption).hasAttribute("disabled")).toBe(false);
+  });
+
   it("ignores presses while the kind saves", () => {
     const onChange = vi.fn();
-    render(<GoalKindField value="single" onChange={onChange} disabled />);
+    render(<GoalKindField value="single" onChange={onChange} saving />);
     fireEvent.click(button(COPY.multiOption));
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -103,6 +125,14 @@ describe("GoalKindField", () => {
     it("does not switch before it is confirmed", () => {
       const onChange = chooseMulti();
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("hands focus back to several purchases once confirmed", async () => {
+      chooseMulti();
+      fireEvent.click(button(COPY.confirmButton));
+      await waitFor(() => {
+        expect(document.activeElement).toBe(button(COPY.multiOption));
+      });
     });
 
     it("switches once confirmed", () => {

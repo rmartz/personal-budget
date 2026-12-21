@@ -21,7 +21,7 @@ export interface GoalKindFieldProps {
   value: SavingsGoalKind;
   onChange: (kind: SavingsGoalKind) => void;
   /** The kind is saving: presses wait for it. */
-  disabled?: boolean;
+  saving?: boolean;
   /**
    * The goal has purchases, so several purchases can't be undone: switching to
    * it asks first.
@@ -29,7 +29,8 @@ export interface GoalKindFieldProps {
   confirmMulti?: boolean;
   /**
    * Why the goal can't take a single purchase, if it can't: "One purchase" is
-   * disabled, and the hint says why.
+   * disabled, and the hint says why. Only a multi-purchase goal is locked: a
+   * single-purchase one already has its kind.
    */
   singleLock?: "budget" | "purchases";
 }
@@ -38,10 +39,11 @@ export interface GoalKindFieldProps {
 export function GoalKindField({
   value,
   onChange,
-  disabled = false,
+  saving = false,
   confirmMulti = false,
-  singleLock,
+  singleLock: singleLockProp,
 }: GoalKindFieldProps) {
+  const singleLock = value === "multi" ? singleLockProp : undefined;
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
@@ -64,12 +66,12 @@ export function GoalKindField({
       <ToggleGroup
         aria-labelledby={labelId}
         aria-describedby={hintId}
-        aria-busy={disabled}
-        className={cn(disabled && "opacity-60")}
+        aria-busy={saving || undefined}
+        className={cn(saving && "opacity-60")}
         value={[value]}
         onValueChange={([kind]) => {
           // Pressing the kind already chosen would leave none: keep it.
-          if (disabled || (kind !== "single" && kind !== "multi")) return;
+          if (saving || (kind !== "single" && kind !== "multi")) return;
           if (kind === "multi" && confirmMulti) {
             setConfirmOpen(true);
             return;
@@ -77,10 +79,19 @@ export function GoalKindField({
           onChange(kind);
         }}
       >
-        <ToggleGroupItem value="single" disabled={singleLock !== undefined}>
+        {/* While saving, the items stay focusable but say they are unavailable. */}
+        <ToggleGroupItem
+          value="single"
+          disabled={singleLock !== undefined}
+          aria-disabled={saving || undefined}
+        >
           {COPY.singleOption}
         </ToggleGroupItem>
-        <ToggleGroupItem ref={multiRef} value="multi">
+        <ToggleGroupItem
+          ref={multiRef}
+          value="multi"
+          aria-disabled={saving || undefined}
+        >
           {COPY.multiOption}
         </ToggleGroupItem>
       </ToggleGroup>

@@ -32,7 +32,7 @@ export const BudgetLocked: Story = {
 };
 
 /** Saving the kind: the toggle waits. */
-export const Saving: Story = { args: { disabled: true } };
+export const Saving: Story = { args: { saving: true } };
 
 /** A one-purchase goal with purchases asks before taking several. */
 export const ConfirmSeveralPurchases: Story = {
