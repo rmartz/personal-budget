@@ -1,4 +1,4 @@
-import { type AnnuityTerm, monthsRemaining } from "@/lib/annuity-term";
+import { type AnnuityTerm, isAnnuityFinished } from "@/lib/annuity-term";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 
 export type AnnuityForTotals = AnnuityTerm & Pick<Annuity, "monthlyAmount">;
@@ -17,7 +17,7 @@ export function summarizeActiveAnnuities(
   now: Date,
 ): ActiveAnnuitiesSummary {
   const active = annuities.filter(
-    (annuity) => monthsRemaining(annuity, now) !== 0,
+    (annuity) => !isAnnuityFinished(annuity, now),
   );
   return {
     count: active.length,

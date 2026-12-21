@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AnnuitiesPage from "@/app/(app)/annuities/page";
 import {
+  ANNUITY_CARD_COPY,
   ANNUITY_LIST_COPY,
   CREATE_ANNUITY_DIALOG_COPY,
 } from "@/components/annuities/copy";
@@ -81,6 +82,25 @@ describe("AnnuitiesPage", () => {
     render(<AnnuitiesPage />);
     expect(
       screen.getByText(ANNUITY_LIST_COPY.summaryLine(1, "$15.50")),
+    ).toBeDefined();
+  });
+
+  it("shows a finished annuity only on the finished tab", () => {
+    mocks.annuities.mockReturnValue({
+      annuities: [
+        makeAnnuity(),
+        makeAnnuity({ durationMonths: 12, id: "annuity-2", name: "Car Loan" }),
+      ],
+      isLoading: false,
+    });
+    render(<AnnuitiesPage />);
+    fireEvent.click(
+      screen.getByRole("tab", { name: ANNUITY_LIST_COPY.finishedTab(1) }),
+    );
+    expect(
+      screen.getByRole("button", {
+        name: ANNUITY_CARD_COPY.selectAriaLabel("Car Loan"),
+      }),
     ).toBeDefined();
   });
 

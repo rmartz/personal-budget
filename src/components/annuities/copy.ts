@@ -38,10 +38,15 @@ export const ANNUITY_CARD_COPY = {
 } as const;
 
 export const ANNUITY_LIST_COPY = {
+  activeEmptyMessage: "No active annuities. Every annuity here has finished.",
+  activeTab: (count: number) => `Active Annuities (${String(count)})`,
   columnMonthly: "Monthly",
   columnName: "Name",
   columnTerm: "Term",
   emptyStateMessage: "You don't have any annuities yet.",
+  finishedEmptyMessage:
+    "No finished annuities yet. An annuity moves here once its term ends.",
+  finishedTab: (count: number) => `Finished Annuities (${String(count)})`,
   indefiniteTerm: "Indefinite",
   newAnnuityButton: "New Annuity",
   summaryLine: (count: number, total: string) =>
