@@ -48,7 +48,7 @@ function renderView(overrides: Partial<GoalPurchaseViewProps> = {}) {
     goal: makeGoal(),
     ledgerCashBalance: 5000,
     ledgerName: "Travel",
-    ledgers: [{ id: "ledger-1", name: "Travel" }],
+    ledgers: [{ cashCap: undefined, id: "ledger-1", name: "Travel" }],
     monthlyAllocation: 500,
     purchaseEntries: {},
     referenceDate: new Date(2026, 3, 1),
