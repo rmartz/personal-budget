@@ -168,7 +168,9 @@ export function GoalsListView({
         </div>
       ) : (
         <TabsRoot
-          value={tab}
+          // Without a handler (stories, tests) the tabs still switch locally.
+          value={onTabChange === undefined ? undefined : tab}
+          defaultValue={tab}
           onValueChange={(value) => {
             if (isGoalsTab(value)) onTabChange?.(value);
           }}

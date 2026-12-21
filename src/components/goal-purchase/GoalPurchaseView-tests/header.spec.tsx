@@ -40,6 +40,34 @@ describe("GoalPurchaseView — header", () => {
     expect(link.getAttribute("href")).toBe("/goals");
   });
 
+  it("links a completed goal back to Completed Goals", () => {
+    render(
+      <GoalPurchaseView
+        goal={makeGoal({ closedAt: "2026-03-05" })}
+        ledgerCashBalance={10000}
+        ledgerName="Tech Fund"
+        ledgers={[]}
+        purchaseEntries={{}}
+        monthlyAllocation={500}
+        referenceDate={referenceDate}
+        siblingGoals={[]}
+        onClose={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
+        onKindChange={vi.fn()}
+        onReopen={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: PAGE_BREADCRUMB_COPY.backLabel(
+        GOAL_PURCHASE_VIEW_COPY.breadcrumbParent,
+      ),
+    });
+    expect(link.getAttribute("href")).toBe("/goals?tab=completed");
+  });
+
   it("ends the breadcrumb with the goal's name", () => {
     render(
       <GoalPurchaseView

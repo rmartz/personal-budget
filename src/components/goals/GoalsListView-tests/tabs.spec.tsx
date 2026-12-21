@@ -96,6 +96,22 @@ describe("GoalsListView — selected tab", () => {
     expect(onTabChange).toHaveBeenCalledWith("completed");
   });
 
+  it("switches tabs by itself when nothing handles the change", () => {
+    renderGoals({});
+    fireEvent.click(
+      screen.getByRole("tab", { name: GOALS_LIST_COPY.completedTab(2) }),
+    );
+    expect(screen.getByText("Concert")).toBeDefined();
+  });
+
+  it("follows the URL, not the click, when the page handles the change", () => {
+    renderGoals({ onTabChange: vi.fn() });
+    fireEvent.click(
+      screen.getByRole("tab", { name: GOALS_LIST_COPY.completedTab(2) }),
+    );
+    expect(screen.queryByText("Concert")).toBeNull();
+  });
+
   it("keeps Completed Goals in the link back to every ledger's goals", () => {
     renderGoals({ tab: "completed", ledgerFilter: "ledger-1" });
     expect(
