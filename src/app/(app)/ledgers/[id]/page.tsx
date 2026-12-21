@@ -224,7 +224,12 @@ export default function LedgerDetailPage() {
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
-          {...budgetChoiceFor(budgetOptions, editingTransaction)}
+          {...budgetChoiceFor(
+            goalsLoading || goalsError !== undefined
+              ? undefined
+              : budgetOptions,
+            editingTransaction,
+          )}
         />
       )}
     </>
