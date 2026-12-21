@@ -80,6 +80,7 @@ export function BudgetListItemView({
   const cap = currencyFormatter.format(budget.targetAmount);
   const spentAhead = figures.spentAheadAmount > 0;
   const spentAheadText = currencyFormatter.format(figures.spentAheadAmount);
+  const nextMonth = currencyFormatter.format(figures.nextMonthAmount);
   const barText =
     budget.monthlyAmount === undefined
       ? COPY.capValueText(figures.fundedPercent, cap)
@@ -120,21 +121,19 @@ export function BudgetListItemView({
             }
             className="min-w-12 max-w-24"
           />
-          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-            {COPY.collectingLabel(collecting)}
-          </span>
-          {spentAhead && (
+          {/* What next month will actually have: its collection less this
+              month's spending ahead, which the tooltip explains (#1037 UAT). */}
+          {spentAhead ? (
             <InfoTooltip
-              label={COPY.spentAheadHint(
-                spentAheadText,
-                currencyFormatter.format(
-                  figures.collectingAmount - figures.spentAheadAmount,
-                ),
-              )}
-              className="font-mono text-xs text-muted-foreground"
+              label={COPY.spentAheadHint(collecting, spentAheadText)}
+              className="whitespace-nowrap font-mono text-xs text-muted-foreground"
             >
-              <span>{COPY.spentAheadLabel(spentAheadText)}</span>
+              <span>{COPY.collectingLabel(nextMonth)}</span>
             </InfoTooltip>
+          ) : (
+            <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+              {COPY.collectingLabel(collecting)}
+            </span>
           )}
         </div>
       </td>

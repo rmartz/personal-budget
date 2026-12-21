@@ -86,11 +86,20 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
-  it("says how much it has spent ahead, without a warning", () => {
-    // $30 held of the $60 collected: $30 spent ahead.
-    renderRow(makeBudget(), 470);
+  it("shows next month net of its spending ahead", () => {
+    // $20 held of the $60 collected: $40 spent ahead, so next month has $20.
+    renderRow(makeBudget(), 480);
     expect(
-      screen.getByText(BUDGET_LIST_ITEM_COPY.spentAheadLabel("$30.00")),
+      screen.getByText(BUDGET_LIST_ITEM_COPY.collectingLabel("$20.00")),
+    ).toBeDefined();
+  });
+
+  it("explains a reduced next month, without a warning", () => {
+    renderRow(makeBudget(), 480);
+    expect(
+      screen.getByText(
+        BUDGET_LIST_ITEM_COPY.spentAheadHint("$60.00", "$40.00"),
+      ),
     ).toBeDefined();
   });
 

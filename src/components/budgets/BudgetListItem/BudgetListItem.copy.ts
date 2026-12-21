@@ -15,9 +15,8 @@ export const BUDGET_LIST_ITEM_COPY = {
   reorderFailedToast: "The new order couldn't be saved. Try again.",
   // Read before the name, so a screen reader says "Budget: Eating Out".
   screenReaderPrefix: "Budget: ",
-  spentAheadHint: (amount: string, nextMonth: string) =>
-    `${amount} was spent beyond what this budget had available, so next month starts ${amount} lower, at ${nextMonth}.`,
-  spentAheadLabel: (amount: string) => `${amount} spent ahead`,
+  spentAheadHint: (collected: string, spentAhead: string) =>
+    `${collected} collected, less ${spentAhead} spent ahead this month, beyond what was available.`,
   spentAheadValueText: (base: string, amount: string) =>
     `${base}, less ${amount} spent ahead`,
 } as const;

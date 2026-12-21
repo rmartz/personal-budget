@@ -89,6 +89,19 @@ describe("computeBudgetFigures", () => {
     });
   });
 
+  it("starts next month with its collection less what it spent ahead", () => {
+    // $60 collected in March, $30 of it spent ahead.
+    expect(computeBudgetFigures(budget, 130, "2026-03").nextMonthAmount).toBe(
+      30,
+    );
+  });
+
+  it("starts next month with its whole collection when nothing is ahead", () => {
+    expect(computeBudgetFigures(budget, 70, "2026-03").nextMonthAmount).toBe(
+      60,
+    );
+  });
+
   describe("fundedPercent", () => {
     it("measures this month's collection against its monthly amount", () => {
       const monthly = { ...budget, monthlyAmount: 80 };

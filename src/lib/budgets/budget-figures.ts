@@ -27,6 +27,12 @@ export interface BudgetFigures {
    */
   spentAheadAmount: number;
   /**
+   * What next month will actually start with (#1037 UAT): what it is
+   * collecting less what it spent ahead. Below zero if it spent ahead more
+   * than it collected.
+   */
+  nextMonthAmount: number;
+  /**
    * How much of next month's amount it has collected, as a whole percentage,
    * 0 to 100 (#1037 UAT): what it collected against its monthly amount, or,
    * with none, what it holds against its cap. 100 once it holds its cap,
@@ -105,6 +111,7 @@ export function computeBudgetFigures(
     availableAmount: availableCents / 100,
     collectingAmount: collectingCents / 100,
     spentAheadAmount: spentAheadCents / 100,
+    nextMonthAmount: (collectingCents - spentAheadCents) / 100,
     fundedPercent,
     // Rounded up, so a little spending ahead still shows.
     spentAheadPercent:
