@@ -87,9 +87,9 @@ function roundCents(value: number): number {
  *
  * `fundedAmount` counts everything set aside for the goal, spent or not, so a
  * purchase moves money from "funded" to "spent" without changing what is left
- * to fund. A ledger purchase beyond the goal's funding that unassigned money
- * couldn't cover leaves the goal owed: its funding stays below what it spent
- * until later deposits repay it, so the goal is funded up to the larger of
+ * to fund. A ledger purchase beyond the goal's funding leaves the goal owed
+ * the difference, never drawn from unassigned money: its funding stays below
+ * what it spent until later deposits repay it, so the goal is funded up to the larger of
  * its target and what it spent. What it owes comes from the replay
  * (`owedAmount`), never from the stored purchases. A purchase not linked to a
  * ledger expense (planned ahead) is not in the replay, so it counts as

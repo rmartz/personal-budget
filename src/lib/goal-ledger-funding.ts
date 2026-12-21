@@ -60,12 +60,10 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    dated before an ordinary one refills overspending first, as any
  *    earlier deposit does, while one on the same day refills after the
  *    ordinary deposits, the same as an earmark.
- * 4. Each goal purchase spends its goal's unspent funding. Unassigned money
- *    above zero, which no goal holds, covers what the funding can't, and the
- *    goal's funding rises by that much. The rest is owed: the goal's funding
- *    stays below what it spent. A budget's spending never draws on
- *    unassigned money (#759 UAT), so a budget owes all it spent beyond its
- *    funding. A deposit earmarked for it repays it first
+ * 4. Each goal purchase spends its goal's unspent funding. What the funding
+ *    can't cover is owed, all of it: the goal's funding stays below what it
+ *    spent, and unassigned money, which no goal holds, is never drawn on for
+ *    it (#759 UAT). A goal the purchase closes keeps the debt (step 5). A deposit earmarked for it repays it first
  *    (step 2); other later deposits repay it at the goal's own priority
  *    (step 3), never ahead of the goals above it.
  * 5. Each goal closing that day keeps funding only for what it spent; the
@@ -203,19 +201,10 @@ export function computeLedgerGoalFunding(
 
     for (const { goalId, cents } of day.purchases) {
       spent.set(goalId, (spent.get(goalId) ?? 0) + cents);
-      const goal = goals.find((g) => g.id === goalId);
-      // Money no goal holds covers what a goal's funding can't, but never a
-      // budget's; the rest is owed, and later deposits repay it (step 4).
-      const covered =
-        goal?.refills === true
-          ? 0
-          : Math.min(owed(goalId), Math.max(0, unassigned));
-      if (covered > 0) {
-        unassigned -= covered;
-        funded.set(goalId, (funded.get(goalId) ?? 0) + covered);
-      }
+      // What the goal's funding can't cover is owed, never taken from money
+      // no goal holds; later deposits repay it (step 4).
       // A purchase dated after its goal was deleted owes nothing either.
-      const deletedAt = goal?.deletedAt;
+      const deletedAt = goals.find((goal) => goal.id === goalId)?.deletedAt;
       if (deletedAt !== undefined && day.date > deletedAt)
         settleDeleted(goalId);
     }
