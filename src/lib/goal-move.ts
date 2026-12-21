@@ -19,6 +19,12 @@ export interface GoalMove {
   /** The calendar day of the move: the goal is funded in its new ledger from then on. */
   movedAt: CalendarDay;
   /**
+   * When the move is made, as an ISO timestamp: the goal's `createdAtTime` in
+   * its new ledger, so that day it shares only money recorded after it
+   * arrived (#1039).
+   */
+  movedAtTime: string;
+  /**
    * The id the goal leaves behind in its old ledger, as a deleted goal that
    * keeps that ledger's history (see `moveGoal`). A push key, so later moves
    * sort after earlier ones (`computeLedgerGoalFunding`). It also names the move:
@@ -122,15 +128,19 @@ export function moveGoal(
   const staying = Object.entries(fromGoals).filter(
     ([id]) => id !== move.goalId,
   );
-  const renumbered = openGoals(Object.fromEntries(staying))
-    .sort(([, a], [, b]) => a.priority - b.priority)
-    .map(
-      ([id, g], index) =>
-        [
-          id,
-          withSettingsRecorded(g, { ...g, priority: index + 1 }, move.movedAt),
-        ] as const,
-    );
+  const stayingOpen = openGoals(Object.fromEntries(staying));
+  // Closing up the gap keeps goals that share a priority sharing one, so the
+  // move day's split is the one it had before the move.
+  const priorities = [...new Set(stayingOpen.map(([, g]) => g.priority))].sort(
+    (a, b) => a - b,
+  );
+  const renumbered = stayingOpen.map(([id, g]) => {
+    const priority = priorities.indexOf(g.priority) + 1;
+    return [
+      id,
+      withSettingsRecorded(g, { ...g, priority }, move.movedAt),
+    ] as const;
+  });
   const toGoals = goals[move.toLedgerId] ?? {};
 
   return {
@@ -154,6 +164,7 @@ export function moveGoal(
           // Set even when no funding moves, so the goal claims no transfer.
           arrivalTransferId: move.tombstoneId,
           createdAt: move.movedAt,
+          createdAtTime: move.movedAtTime,
           name: move.name,
           targetAmount: move.targetAmount,
           priority: isOpen ? nextOpenPriority(toGoals) : goal.priority,

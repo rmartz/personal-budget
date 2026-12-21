@@ -20,6 +20,29 @@ describe("DeleteLedgerDialog", () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
+  it("says a new ledger replaces the user's only one", () => {
+    render(
+      <DeleteLedgerDialog
+        isOnlyLedger
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("alertdialog").textContent).toContain(
+      LEDGER_LIST_ITEM_COPY.deleteOnlyLedgerNote,
+    );
+  });
+
+  it("mentions no replacement while the user has other ledgers", () => {
+    render(
+      <DeleteLedgerDialog open onOpenChange={vi.fn()} onConfirm={vi.fn()} />,
+    );
+    expect(screen.getByRole("alertdialog").textContent).not.toContain(
+      LEDGER_LIST_ITEM_COPY.deleteOnlyLedgerNote,
+    );
+  });
+
   it("renders nothing while closed", () => {
     render(
       <DeleteLedgerDialog

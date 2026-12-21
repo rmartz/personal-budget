@@ -29,6 +29,8 @@ export interface LedgerDetailViewProps {
   transactions: BudgetLedgerTransaction[];
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
   savingsGoals: FundedSavingsGoal[];
+  /** The money the ledger has free (`availableLedgerMoney`); undefined when it can't be known. */
+  available?: number;
   ledgerState: LoadState;
   transactionsState: LoadState;
   goalsState: LoadState;
@@ -53,6 +55,7 @@ export function LedgerDetailView({
   ledger,
   transactions,
   savingsGoals,
+  available,
   ledgerState,
   transactionsState,
   goalsState,
@@ -164,6 +167,7 @@ export function LedgerDetailView({
         <LedgerSummaryCards
           ledger={ledger}
           transactions={transactions}
+          available={available}
           isLoading={
             ledgerState === "loading" || transactionsState === "loading"
           }
