@@ -120,8 +120,9 @@ export async function deleteLedgerRecord(
   id: string,
 ): Promise<void> {
   const today = todayCalendarDay();
+  const now = new Date();
   const result = await runUserDataTransaction(uid, (current) =>
-    deleteLedgerRecordIn(current, ledgerId, id, today),
+    deleteLedgerRecordIn(current, ledgerId, id, today, now),
   );
   if (!result.committed || !result.snapshot.exists()) {
     throw new Error(`Savings goal ${id} no longer exists`);
@@ -140,8 +141,9 @@ export async function updateLedgerRecord(
   edit: LedgerRecordEdit,
 ): Promise<void> {
   const today = todayCalendarDay();
+  const now = new Date();
   const result = await runUserDataTransaction(uid, (current) =>
-    editLedgerRecordIn(current, ledgerId, id, edit, today),
+    editLedgerRecordIn(current, ledgerId, id, edit, today, now),
   );
   if (!result.committed || !result.snapshot.exists()) {
     throw new Error(`Savings goal ${id} no longer exists`);

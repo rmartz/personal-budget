@@ -119,6 +119,7 @@ export function editLedgerRecordIn(
   id: string,
   edit: LedgerRecordEdit,
   today: CalendarDay,
+  now: Date,
 ): StoredUserData | undefined {
   const stored = data.budgetLedgerSavingsGoals?.[ledgerId] ?? {};
   // Gone, perhaps removed outright meanwhile: nothing to edit or report.
@@ -135,7 +136,8 @@ export function editLedgerRecordIn(
   // Written first, so the edit below finds them already lowered and records
   // no earlier setting for them.
   const base =
-    Object.keys(lower).length > 0 && removableBudget(data, ledgerId, record)
+    Object.keys(lower).length > 0 &&
+    removableBudget(data, ledgerId, record, now)
       ? {
           ...stored,
           [id]: {

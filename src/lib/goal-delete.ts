@@ -1,5 +1,6 @@
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth, hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { readCollection } from "@/lib/firebase/schema/parse-collection";
@@ -41,21 +42,27 @@ export function withGoalDeleted(
 }
 
 /**
- * Whether deleting `budget` may remove it as if it never existed (#1068):
- * nothing was spent from it, nor earmarked for it (`named`, from
- * `recordsNamedIn`), and no goal has moved out of the ledger since it was
- * created (`movedOutThrough`, from `latestMoveOut`), whose transfer fixed
- * funding that re-sharing its collections would change.
+ * Whether `budget` is still new (#1068), so deleting it may remove it as if
+ * it never existed and lowering its cap or monthly amount may rewrite its
+ * history: it was created in a month that hasn't closed yet, by the
+ * boundary closing months goes by (`hasIsoMonthEndedEverywhere`), so no
+ * closed month is ever rewritten; nothing was spent from it, nor earmarked
+ * for it (`named`, from `recordsNamedIn`); and no goal has moved out of the
+ * ledger since it was created (`movedOutThrough`, from `latestMoveOut`),
+ * whose transfer fixed funding that re-sharing its collections would change.
  */
 export function mayRemoveBudget(
   budget: Pick<BudgetLedgerSavingsGoal, "createdAt" | "id">,
   named: ReadonlySet<string>,
   movedOutThrough: CalendarDay | undefined,
+  now: Date,
 ): boolean {
+  const { createdAt } = budget;
   return (
+    createdAt !== undefined &&
+    !hasIsoMonthEndedEverywhere(calendarDayMonth(createdAt), now) &&
     !named.has(budget.id) &&
-    (movedOutThrough === undefined ||
-      (budget.createdAt !== undefined && movedOutThrough < budget.createdAt))
+    (movedOutThrough === undefined || movedOutThrough < createdAt)
   );
 }
 
@@ -68,6 +75,7 @@ export function removableBudget(
   data: StoredUserData,
   ledgerId: string,
   budget: BudgetLedgerSavingsGoal,
+  now: Date,
 ): boolean {
   const transactions = readCollection(
     `budgetLedgerTransactions/${ledgerId}`,
@@ -87,6 +95,7 @@ export function removableBudget(
       budget,
       recordsNamedIn(transactions.records),
       latestMoveOut(records.records),
+      now,
     )
   );
 }
@@ -103,6 +112,7 @@ export function deleteLedgerRecordIn(
   ledgerId: string,
   id: string,
   today: CalendarDay,
+  now: Date,
 ): StoredUserData | undefined {
   const goals = rewriteLedgerGoals(
     data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
@@ -112,7 +122,7 @@ export function deleteLedgerRecordIn(
       const record = current.find((goal) => goal.id === id);
       return withGoalDeleted(current, id, today, {
         removeIfBudget:
-          record !== undefined && removableBudget(data, ledgerId, record),
+          record !== undefined && removableBudget(data, ledgerId, record, now),
       });
     },
     today,

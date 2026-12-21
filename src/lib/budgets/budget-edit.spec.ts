@@ -20,6 +20,7 @@ import {
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 
 const TODAY = "2026-03-12";
+const NOW = new Date("2026-03-12T12:00:00Z");
 const fuel = makeGoal({
   id: "fuel",
   priority: 2,
@@ -62,6 +63,7 @@ function fuelAfter(
     "fuel",
     edit,
     TODAY,
+    NOW,
   );
   return firebaseToBudgetLedgerSavingsGoal(
     "fuel",
@@ -118,6 +120,7 @@ describe("editLedgerRecordIn (#1068)", () => {
         "fuel",
         { targetAmount: 40 },
         TODAY,
+        NOW,
       ),
     ).toBeUndefined();
   });
@@ -159,6 +162,7 @@ describe("editLedgerRecordIn (#1068)", () => {
       "fuel",
       { targetAmount: 40 },
       TODAY,
+      NOW,
     );
     expect(data).toBeUndefined();
   });
@@ -178,6 +182,7 @@ describe("editLedgerRecordIn (#1068)", () => {
       "fuel",
       { monthlyAmount: 40 },
       TODAY,
+      NOW,
     );
     expect(
       firebaseToBudgetLedgerSavingsGoal(
@@ -186,5 +191,28 @@ describe("editLedgerRecordIn (#1068)", () => {
         data?.budgetLedgerSavingsGoals?.["ledger"]?.["fuel"],
       ).priorSettings?.["2026-03-11"]?.monthlyAmount,
     ).toBe(40);
+  });
+
+  it("lowers a budget created in a closed month only from today", () => {
+    const lastMonth = { ...fuel, createdAt: "2026-02-27" };
+    const data = editLedgerRecordIn(
+      {
+        budgetLedgerSavingsGoals: {
+          ledger: { fuel: budgetLedgerSavingsGoalToFirebase(lastMonth) },
+        },
+      },
+      "ledger",
+      "fuel",
+      { monthlyAmount: 40 },
+      TODAY,
+      NOW,
+    );
+    expect(
+      firebaseToBudgetLedgerSavingsGoal(
+        "fuel",
+        "ledger",
+        data?.budgetLedgerSavingsGoals?.["ledger"]?.["fuel"],
+      ).priorSettings?.[TODAY]?.monthlyAmount,
+    ).toBe(60);
   });
 });

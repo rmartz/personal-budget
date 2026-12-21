@@ -103,7 +103,9 @@ export function LedgerDetailView({
   const unusedBudgetIds = new Set(
     transactionsState === "ready" && available !== undefined
       ? openBudgets
-          .filter((budget) => mayRemoveBudget(budget, named, movedOutThrough))
+          .filter((budget) =>
+            mayRemoveBudget(budget, named, movedOutThrough, new Date()),
+          )
           .map(({ id }) => id)
       : [],
   );

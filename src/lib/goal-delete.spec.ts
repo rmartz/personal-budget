@@ -16,6 +16,7 @@ import {
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 
 const TODAY = "2026-03-12";
+const NOW = new Date("2026-03-12T12:00:00Z");
 const fuel = makeGoal({ id: "fuel", priority: 1, refills: true });
 const roof = makeGoal({ id: "roof", priority: 2 });
 
@@ -85,6 +86,7 @@ describe("deleteLedgerRecordIn", () => {
       "ledger",
       "fuel",
       TODAY,
+      NOW,
     );
     return Object.keys(data?.budgetLedgerSavingsGoals?.["ledger"] ?? {});
   }
@@ -139,5 +141,10 @@ describe("deleteLedgerRecordIn", () => {
     expect(
       storedAfterDelete([budget, roof], [], { bad: { amount: "unreadable" } }),
     ).toContain("fuel");
+  });
+
+  it("keeps a budget created in a month that has closed", () => {
+    const lastMonth = { ...budget, createdAt: "2026-02-27" };
+    expect(storedAfterDelete([lastMonth, roof], [])).toContain("fuel");
   });
 });
