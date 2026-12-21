@@ -139,10 +139,30 @@ describe("GoalPurchaseSummary", () => {
         progress={makeProgress()}
         purchases={[
           { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
+          { id: "p2", amount: 85.5, date: "2026-04-02", transactionId: "t2" },
         ]}
       />,
     );
-    expect(screen.getByRole("listitem").textContent).toBe("Mar 9, 2026$640.00");
+    expect(
+      screen.getAllByRole("listitem").map((item) => item.textContent),
+    ).toEqual(["Mar 9, 2026$640.00", "Apr 2, 2026$85.50"]);
+  });
+
+  it("shows a single purchase on its own, not as a list", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[
+          { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
+        ]}
+      />,
+    );
+    expect([
+      screen.queryByRole("list"),
+      screen.getByText(COPY.purchaseTitle).textContent,
+    ]).toEqual([null, COPY.purchaseTitle]);
   });
 
   it("marks a purchase with no ledger expense", () => {
@@ -154,9 +174,9 @@ describe("GoalPurchaseSummary", () => {
         purchases={[{ id: "p1", amount: 640, date: "2026-03-09" }]}
       />,
     );
-    expect(screen.getByRole("listitem").textContent).toBe(
-      `${GOAL_PURCHASE_ROW_COPY.unlinkedPurchase("Mar 9, 2026")}$640.00`,
-    );
+    expect(
+      screen.getByText(GOAL_PURCHASE_ROW_COPY.unlinkedPurchase("Mar 9, 2026")),
+    ).toBeDefined();
   });
 });
 

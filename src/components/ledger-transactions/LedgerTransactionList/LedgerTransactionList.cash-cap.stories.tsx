@@ -46,7 +46,11 @@ const meta: Meta<typeof LedgerTransactionListView> = {
 export default meta;
 type Story = StoryObj<typeof LedgerTransactionListView>;
 
-/** A raised cap, on a day with a deposit: the change sits below that day. */
+/**
+ * A raised cap, on a day with a deposit: the change sits below that day, the
+ * last row of February, directly above January's marker. One line separates
+ * the two tinted rows (#1069).
+ */
 export const CapChanged: Story = {
   args: {
     cashCapChanges: [
@@ -65,6 +69,12 @@ export const CapChanged: Story = {
         LEDGER_TRANSACTION_LIST_COPY.cashCapChanged("$2,000.00"),
       ),
     ).toBeVisible();
+    const januaryMarker = canvas.getByText("January 2026").closest("tr");
+    await expect(
+      januaryMarker === null
+        ? undefined
+        : getComputedStyle(januaryMarker).borderTopStyle,
+    ).toBe("solid");
   },
 };
 

@@ -180,6 +180,16 @@ describe("AccountsView", () => {
     );
   });
 
+  it("shows only the type and balance when no reserve is set", () => {
+    renderView({ accounts: [makeAccount()] });
+    const list = screen.getByRole("list", {
+      name: ACCOUNTS_PAGE_COPY.accountsLabel,
+    });
+    expect(list.textContent).toContain(
+      `${ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm]}${ACCOUNTS_PAGE_COPY.detailSeparator}${ACCOUNTS_PAGE_COPY.noBalance}`,
+    );
+  });
+
   it("explains last month's balance in a tooltip, at full strength", () => {
     renderView({
       accounts: [makeAccount({ targetFloat: 1000 })],

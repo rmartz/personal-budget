@@ -112,7 +112,7 @@ export function GoalPurchaseSummary({
       </CardContent>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold">
-          {COPY.purchasesTitle}
+          {rows.length === 1 ? COPY.purchaseTitle : COPY.purchasesTitle}
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -120,6 +120,15 @@ export function GoalPurchaseSummary({
           <p className="px-4 pb-3 text-sm text-muted-foreground">
             {COPY.emptyPurchases}
           </p>
+        ) : rows.length === 1 && rows[0] !== undefined ? (
+          // One purchase reads better on its own than as a one-row list.
+          <GoalPurchaseRow
+            entry={rows[0].entry}
+            purchase={rows[0]}
+            onDelete={onDeletePurchase}
+            onEdit={onEditPurchase}
+            standalone
+          />
         ) : (
           <ul>
             {rows.map((purchase) => (

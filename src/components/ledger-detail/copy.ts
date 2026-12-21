@@ -23,6 +23,9 @@ export const LEDGER_DETAIL_COPY = {
   nextStepsExpenseButton: "Add an expense",
   nextStepsGoalButton: "Add a goal",
   nextStepsTitle: "This ledger is empty",
+  overallocated: (amount: string) => `${amount} overallocated`,
+  overallocatedHint:
+    "This ledger's budgets and goals hold, or have spent, more than it has. The next deposits cover the shortfall first, before any of them reaches a goal.",
   overspentNotice: (amount: string) =>
     `Overspent by ${amount}: this ledger has spent more than it holds.`,
   splitCashLabel: "Cash",

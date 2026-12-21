@@ -145,12 +145,27 @@ describe("LedgerSummaryCards", () => {
       expect(screen.queryByTestId("available-money")).toBeNull();
     });
 
-    it("says nothing when goals hold or owe more than the ledger has", () => {
+    it("says how far the ledger is overallocated when goals hold or owe more than it has", () => {
       render(
         <LedgerSummaryCards
           ledger={ledger}
           transactions={[]}
           available={-40}
+        />,
+      );
+      expect(
+        screen
+          .getByTestId("available-money")
+          .textContent.startsWith(LEDGER_DETAIL_COPY.overallocated("$40.00")),
+      ).toBe(true);
+    });
+
+    it("says nothing when only float dust is left", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[]}
+          available={-0.001}
         />,
       );
       expect(screen.queryByTestId("available-money")).toBeNull();
