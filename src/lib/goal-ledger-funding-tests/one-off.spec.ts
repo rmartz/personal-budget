@@ -6,6 +6,7 @@ import {
   makeEarmark,
   makeExpense,
   makeGoal,
+  makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 
 const roof = makeGoal({ id: "roof", priority: 1 });
@@ -73,6 +74,35 @@ describe("computeLedgerGoalFunding — one-off deposits", () => {
       ],
     );
     expect(inflows).toEqual([]);
+  });
+
+  describe("held for overspending", () => {
+    // Roof's purchase leaves it owing, so the 7th's deposit is held; the
+    // earmark on the 8th repays roof and lets the held money flow.
+    const heldThenFlowing = (kind: "oneOff" | undefined) =>
+      computeLedgerGoalFunding(
+        [
+          makeGoal({ id: "roof", priority: 1, targetAmount: 1000 }),
+          makeGoal({ id: "italy", priority: 2, targetAmount: 1000 }),
+        ],
+        [
+          makeDeposit("2026-01-05", 300, { kind: "oneOff" }),
+          makeGoalPurchase("roof", "2026-01-06", 500),
+          makeDeposit("2026-01-07", 300, kind === undefined ? {} : { kind }),
+          makeEarmark("roof", "2026-01-08", 400),
+        ],
+      ).inflows;
+
+    it("counts a plain deposit when its held money flows", () => {
+      expect(heldThenFlowing(undefined)).toEqual([
+        { date: "2026-01-07", amount: 0.01 },
+        { date: "2026-01-08", amount: 299.99 },
+      ]);
+    });
+
+    it("leaves out a one-off deposit's held money when it flows", () => {
+      expect(heldThenFlowing("oneOff")).toEqual([]);
+    });
   });
 
   it("leaves out a starting balance", () => {
