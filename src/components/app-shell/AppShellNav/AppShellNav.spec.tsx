@@ -56,12 +56,23 @@ describe("AppShellNavView — desktop top nav", () => {
     expect(link).toBeDefined();
   });
 
-  it("renders an Annuities link pointing to /annuities", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+  it("renders an Annuities link pointing to /annuities for someone with annuities", () => {
+    render(
+      <AppShellNavView pathname="/reconcile" hasAnnuities>
+        content
+      </AppShellNavView>,
+    );
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkAnnuities })
       .find((el) => el.getAttribute("href") === "/annuities");
     expect(link).toBeDefined();
+  });
+
+  it("leaves Annuities out for someone with none", () => {
+    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    expect(
+      screen.queryByRole("link", { name: APP_SHELL_COPY.linkAnnuities }),
+    ).toBeNull();
   });
 
   it("renders an Accounts link pointing to /accounts", () => {
@@ -157,7 +168,11 @@ describe("AppShellNavView — More overflow", () => {
   });
 
   it("exposes an Annuities link inside the More overflow once opened", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    render(
+      <AppShellNavView pathname="/reconcile" hasAnnuities>
+        content
+      </AppShellNavView>,
+    );
     fireEvent.click(
       screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
     );
@@ -166,6 +181,18 @@ describe("AppShellNavView — More overflow", () => {
       .getAllByRole("link", { name: APP_SHELL_COPY.linkAnnuities })
       .find((el) => el.getAttribute("href") === "/annuities");
     expect(annuitiesLink).toBeDefined();
+  });
+
+  it("leaves Annuities out of the More overflow for someone with none", () => {
+    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    fireEvent.click(
+      screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
+    );
+    expect(
+      within(screen.getByRole("dialog")).queryByRole("link", {
+        name: APP_SHELL_COPY.linkAnnuities,
+      }),
+    ).toBeNull();
   });
 
   it("exposes an Accounts link inside the More overflow once opened", () => {

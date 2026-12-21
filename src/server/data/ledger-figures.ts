@@ -12,6 +12,11 @@ import { listAllTransactions } from "@/server/data/transactions";
  * transactions. Shared by the HTTP endpoint (UI) and, later, MCP tools.
  * Reads ledger records with `listLedgerRecords`, never `listLedgers`, so
  * derived ledger fields can never add a second transactions read.
+ *
+ * Empty while no ledger has a transaction dated by the month's end. A ledger
+ * nobody has used, such as the default one, says nothing about how much to
+ * invest: counted, it would make all the user's holdings look like a gain to
+ * sell. A ledger that was used and spent down to zero does count.
  */
 export async function listLedgerMonthFigures(
   uid: string,
@@ -21,6 +26,11 @@ export async function listLedgerMonthFigures(
     listLedgerRecords(uid),
     listAllTransactions(uid),
   ]);
+  const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
+  const hasBeenUsed = transactions.some(
+    (tx) => ledgerIds.has(tx.ledgerId) && tx.date < bounds.end,
+  );
+  if (!hasBeenUsed) return [];
   return ledgers.map((ledger) =>
     calculateLedgerMonthFigures({
       bounds,

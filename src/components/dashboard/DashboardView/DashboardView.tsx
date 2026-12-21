@@ -64,7 +64,9 @@ export function DashboardView({
         <InvestmentsCard {...investments} />
         <AccountsCard {...accounts} />
         <ExpensesCard {...expenses} />
-        <AnnuitiesCard {...annuities} />
+        {(annuities.status !== "ready" || annuities.annuities.length > 0) && (
+          <AnnuitiesCard {...annuities} />
+        )}
       </div>
     </PageContainer>
   );

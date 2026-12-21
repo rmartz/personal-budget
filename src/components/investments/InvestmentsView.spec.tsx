@@ -273,7 +273,7 @@ describe("InvestmentsView — no ledgers", () => {
 
   it("links to ledgers", () => {
     render(<InvestmentsView {...props} />);
-    const link = screen.getByText(INVESTMENTS_VIEW_COPY.noLedgers);
+    const link = screen.getByText(INVESTMENTS_VIEW_COPY.ledgersUnused);
     expect(link.closest("a")?.getAttribute("href")).toBe("/ledgers");
   });
 
