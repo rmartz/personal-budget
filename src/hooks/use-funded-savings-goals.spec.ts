@@ -53,6 +53,80 @@ describe("useFundedSavingsGoals", () => {
     expect(result.current.savingsGoals[0]?.fundedAmount).toBe(250);
   });
 
+  it("reports the money the ledger has free", () => {
+    reads.goals = { savingsGoals: [{ ...goal, targetAmount: 100 }], ...ready };
+    reads.transactions = { transactions: [deposit], ...ready };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.available).toBe(150);
+  });
+
+  it("leaves out what an overspent goal owes", () => {
+    // The $250 deposit funds the goal; its $400 purchase leaves it owing $150.
+    const purchase = {
+      ...deposit,
+      id: "tx-2",
+      type: BudgetLedgerTransactionType.Expense,
+      date: "2026-01-06",
+      amount: 400,
+      description: "Flights",
+      goalId: "goal-1",
+      order: "W",
+    };
+    reads.goals = { savingsGoals: [goal], ...ready };
+    reads.transactions = { transactions: [deposit, purchase], ...ready };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.available).toBe(-150);
+  });
+
+  // Each case would otherwise report $150: the deposit is $250 and the
+  // goal takes $100.
+  const smallGoal = { ...goal, targetAmount: 100 };
+  const gated = {
+    "the goals load": {
+      goals: { savingsGoals: [smallGoal], ...ready, isLoading: true },
+      transactions: { transactions: [deposit], ...ready },
+    },
+    "the transactions load": {
+      goals: { savingsGoals: [smallGoal], ...ready },
+      transactions: { transactions: [deposit], ...ready, isLoading: true },
+    },
+    "the goals fail to read": {
+      goals: { savingsGoals: [smallGoal], ...ready, error: new Error("x") },
+      transactions: { transactions: [deposit], ...ready },
+    },
+    "the transactions fail to read": {
+      goals: { savingsGoals: [smallGoal], ...ready },
+      transactions: {
+        transactions: [deposit],
+        ...ready,
+        error: new Error("x"),
+      },
+    },
+    "a goal couldn't be read": {
+      goals: { savingsGoals: [smallGoal], ...ready, hasUnreadable: true },
+      transactions: { transactions: [deposit], ...ready },
+    },
+    "a transaction couldn't be read": {
+      goals: { savingsGoals: [smallGoal], ...ready },
+      transactions: { transactions: [deposit], ...ready, hasUnreadable: true },
+    },
+  };
+
+  for (const [when, read] of Object.entries(gated)) {
+    it(`can't say what the ledger has free while ${when}`, () => {
+      reads.goals = read.goals;
+      reads.transactions = read.transactions;
+      const { result } = renderHook(() =>
+        useFundedSavingsGoals("uid-1", "ledger-1"),
+      );
+      expect(result.current.available).toBeUndefined();
+    });
+  }
+
   it("is loading while the transactions are", () => {
     reads.goals = { savingsGoals: [goal], ...ready };
     reads.transactions = { transactions: [], ...ready, isLoading: true };
