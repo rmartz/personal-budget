@@ -57,7 +57,3 @@ export const PartlySpent: Story = {};
 export const Full: Story = { args: { spentAmount: 200 } };
 
 export const SpentAhead: Story = { args: { spentAmount: 490 } };
-
-export const NoMonthlyAmount: Story = {
-  args: { budget: { ...budget, monthlyAmount: undefined } },
-};

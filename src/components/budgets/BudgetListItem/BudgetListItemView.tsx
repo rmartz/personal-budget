@@ -122,13 +122,13 @@ export function BudgetListItemView({
       </td>
       <td className={`${CELL} text-right font-mono text-sm`}>
         <div className="flex flex-col items-end gap-1">
-          <span>
-            {budget.monthlyAmount === undefined
-              ? COPY.noMonthlyAmount
-              : COPY.monthlyLabel(
-                  currencyFormatter.format(budget.monthlyAmount),
-                )}
-          </span>
+          {budget.monthlyAmount !== undefined && (
+            <span>
+              {COPY.monthlyLabel(
+                currencyFormatter.format(budget.monthlyAmount),
+              )}
+            </span>
+          )}
           <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
             {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
               <GoalCashCapWarning cashCap={cashCap} />

@@ -19,8 +19,9 @@ export interface BudgetDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /**
-   * The budget being edited; leave it out to create one. One saved before
-   * allowances has no monthly amount yet: the form asks for one.
+   * The budget being edited; leave it out to create one. A stored budget
+   * may lack a monthly amount (the converter's defensive default); the form
+   * requires one before it saves.
    */
   budget?: Omit<BudgetInput, "monthlyAmount"> &
     Partial<Pick<BudgetInput, "monthlyAmount">>;

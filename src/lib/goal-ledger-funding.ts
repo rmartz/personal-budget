@@ -99,8 +99,9 @@ export function computeLedgerGoalFunding(
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
   const inflows: GoalInflow[] = [];
   let unassigned = 0;
-  // The part of unassigned money held back for overspending (step 3): it
-  // came from deposits, so it flows on as one once the overspending shrinks.
+  // The part of unassigned money held back for goals' overspending (step
+  // 3). It flows on once the overspending shrinks, with whatever money is
+  // flowing then: budgets collect from it on a deposit day, not otherwise.
   let held = 0;
   const collected: CollectedCents = new Map();
   // Budgets collect their allowance apart from the goals' split, and their
@@ -125,8 +126,10 @@ export function computeLedgerGoalFunding(
     const debt = owed(goalId);
     if (debt === 0) return;
     unassigned -= debt;
-    // Money held for the debt settles it, before free money does.
-    held = Math.max(0, held - debt);
+    // Money held for a goal's debt settles it, before free money does.
+    // Nothing is held for a budget's, so its debt leaves the hold alone.
+    if (goalsOnly.some((goal) => goal.id === goalId))
+      held = Math.max(0, held - debt);
     clampHeld();
     funded.set(goalId, spent.get(goalId) ?? 0);
   };

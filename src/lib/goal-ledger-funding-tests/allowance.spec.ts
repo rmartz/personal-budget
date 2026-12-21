@@ -169,7 +169,33 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     expect(collected).toEqual({ movies: { amount: 60, month: "2026-02" } });
   });
 
-  it("collects up to its cap when it has no monthly amount", () => {
+  it("leaves the goals' hold alone when deleted while it owes", () => {
+    // $50 unassigned. The roof owes $300 and the budget $50, so January's
+    // $100 is held for the roof. Deleting the budget settles its $50 from
+    // the free $50; once an earmark repays the roof, all $100 held flows on.
+    const { unassigned } = computeLedgerGoalFunding(
+      [
+        {
+          ...movies,
+          createdAt: "2026-01-01",
+          closedAt: "2026-01-10",
+          deletedAt: "2026-01-10",
+        },
+        { ...roof, createdAt: "2026-01-01" },
+        makeGoal({ id: "trip", priority: 3, createdAt: "2026-01-01" }),
+      ],
+      [
+        makeDeposit("2025-12-20", 50),
+        makeGoalPurchase("roof", "2026-01-02", 300),
+        makeGoalPurchase("movies", "2026-01-02", 50),
+        makeDeposit("2026-01-03", 100),
+        makeEarmark("roof", "2026-01-15", 300),
+      ],
+    );
+    expect(unassigned).toBe(0);
+  });
+
+  it("collects up to its cap if stored without a monthly amount", () => {
     const { funded } = computeLedgerGoalFunding(
       [{ ...movies, monthlyAmount: undefined }, roof],
       [makeDeposit("2026-01-05", 150)],

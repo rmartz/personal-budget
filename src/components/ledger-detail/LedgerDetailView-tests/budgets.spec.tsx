@@ -24,6 +24,7 @@ const fuel: FundedBudget = {
   priority: 1,
   kind: "multi",
   refills: true,
+  monthlyAmount: 60,
   purchases: [],
   closedPeriods: [],
 };

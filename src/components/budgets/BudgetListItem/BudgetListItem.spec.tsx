@@ -86,13 +86,6 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
-  it("shows it has no monthly amount when saved before allowances", () => {
-    renderRow(makeBudget({ monthlyAmount: undefined }), 320);
-    expect(
-      screen.getByText(BUDGET_LIST_ITEM_COPY.noMonthlyAmount),
-    ).toBeDefined();
-  });
-
   it("says when it has spent ahead, without a warning", () => {
     renderRow(makeBudget(), 470);
     expect(

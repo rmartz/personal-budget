@@ -40,6 +40,7 @@ const food: FundedBudget = {
   priority: 2,
   kind: "multi",
   refills: true,
+  monthlyAmount: 60,
   fundedAmount: 300,
 };
 
