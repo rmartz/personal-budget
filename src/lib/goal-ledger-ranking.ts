@@ -112,6 +112,7 @@ export function inRankOrder(
         Number(isLeaving(a.goal.id)) - Number(isLeaving(b.goal.id)) ||
         priorityBefore(a.goal, a.closedOn) -
           priorityBefore(b.goal, b.closedOn) ||
+        goalIdentity(a.goal).localeCompare(goalIdentity(b.goal)) ||
         a.goal.id.localeCompare(b.goal.id),
     );
   for (const p of closed) {

@@ -226,3 +226,21 @@ describe("ledgerReflowRecipients — a goal moving away", () => {
     expect(recipients[0]?.tieBreakId).toBe("bike");
   });
 });
+
+describe("ledgerReflowRecipients — a goal that closed and later moved away", () => {
+  it("keeps its place among the goals that closed with it", () => {
+    const g1 = makeGoal({ id: "g1", priority: 1, closedAt: "2026-01-20" });
+    const a2 = makeGoal({ id: "a2", priority: 1, closedAt: "2026-01-20" });
+    const left = {
+      ...a2,
+      id: "zz-a2",
+      movedGoalId: "a2",
+      deletedAt: "2026-03-01",
+    };
+    const named = (ids: string[]) =>
+      ids.map((id) => (id === "zz-a2" ? "a2" : id));
+    expect(named(order([g1, left], "2026-02-01"))).toEqual(
+      order([g1, a2], "2026-02-01"),
+    );
+  });
+});
