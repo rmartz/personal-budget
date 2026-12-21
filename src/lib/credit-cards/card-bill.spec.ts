@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { cardBillMatch } from "@/lib/credit-cards/card-bill";
+import {
+  cardBillMatch,
+  normalizeExpenseName,
+} from "@/lib/credit-cards/card-bill";
 
 const cards = [{ id: "rewards", name: "Rewards Card" }];
 
@@ -34,24 +37,49 @@ describe("cardBillMatch", () => {
   });
 
   it.each(["Rewards Card payment", "Bill for rewards card"])(
-    "matches %s, which names one of the user's cards",
+    "matches %s, the bill of one of the user's cards",
     (name) => {
       expect(cardBillMatch(name, cards)).toBe("existing-card");
     },
   );
 
-  it("doesn't match a card's name inside another word", () => {
-    expect(
-      cardBillMatch("Gymnastics", [{ id: "gym", name: "Gym" }]),
-    ).toBeUndefined();
+  it("doesn't match a purchase at a store a card is named after", () => {
+    const store = [{ id: "store", name: "Gizmo Mart" }];
+    expect(cardBillMatch("Gizmo Mart membership", store)).toBeUndefined();
   });
 
-  it("matches a very short card name only as the whole name", () => {
+  it("doesn't match a card's name inside another word", () => {
+    const gym = [{ id: "gym", name: "Gym" }];
+    expect(cardBillMatch("Gymnastics bill", gym)).toBeUndefined();
+  });
+
+  it("doesn't match a card's name before an accented letter", () => {
+    const caf = [{ id: "caf", name: "Caf" }];
+    expect(cardBillMatch("Café bill", caf)).toBeUndefined();
+  });
+
+  it("matches a card whose name has extra spaces", () => {
+    const spaced = [{ id: "spaced", name: "Rewards  Card" }];
+    expect(cardBillMatch("rewards card bill", spaced)).toBe("existing-card");
+  });
+
+  it("matches a very short card name as the whole name", () => {
     const short = [{ id: "x", name: "X1" }];
-    expect(cardBillMatch("X1 rent", short)).toBeUndefined();
+    expect(cardBillMatch("x1", short)).toBe("existing-card");
+  });
+
+  it("doesn't match a very short card name inside a longer name", () => {
+    const short = [{ id: "x", name: "X1" }];
+    expect(cardBillMatch("X1 bill", short)).toBeUndefined();
   });
 
   it("checks only the words while the cards haven't loaded", () => {
     expect(cardBillMatch("Rewards Card", undefined)).toBeUndefined();
+  });
+});
+
+describe("normalizeExpenseName", () => {
+  it("lowercases, trims and single-spaces a name", () => {
+    expect(normalizeExpenseName("  Card   Payment ")).toBe("card payment");
   });
 });

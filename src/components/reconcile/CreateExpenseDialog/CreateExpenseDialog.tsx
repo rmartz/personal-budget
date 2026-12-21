@@ -6,7 +6,10 @@ import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
-import { cardBillMatch } from "@/lib/credit-cards/card-bill";
+import {
+  cardBillMatch,
+  normalizeExpenseName,
+} from "@/lib/credit-cards/card-bill";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
   expenseTypeFor,
@@ -60,7 +63,7 @@ export function CreateExpenseDialog({
   // The card can be deleted elsewhere while the dialog is open.
   const cardId = availableCardId(chosenCardId, cards);
   const cardBill =
-    cardBillDismissedFor === name.trim()
+    cardBillDismissedFor === normalizeExpenseName(name)
       ? undefined
       : cardBillMatch(name, cards);
 
@@ -156,7 +159,7 @@ export function CreateExpenseDialog({
       }}
       onCardIdChange={setChosenCardId}
       onDismissCardBill={() => {
-        setCardBillDismissedFor(name.trim());
+        setCardBillDismissedFor(normalizeExpenseName(name));
       }}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}

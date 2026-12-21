@@ -11,7 +11,7 @@ export const CREATE_EXPENSE_DIALOG_COPY = {
   creatingButton: "Creating…",
   /** Shown when the name is one of the user's cards. */
   existingCardNote:
-    "That's one of your cards. Its balances on Reconcile already count its bill, so it isn't an expense.",
+    "That looks like the bill for one of your cards. Its balances on Reconcile already count the bill, so it isn't an expense.",
   keepAsExpenseButton: "It's not a card's bill",
   nameLabel: "Name",
   namePlaceholder: "e.g. Rent",

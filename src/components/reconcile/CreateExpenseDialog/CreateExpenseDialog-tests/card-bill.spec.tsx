@@ -82,6 +82,14 @@ describe("CreateExpenseDialog — a name that reads like a card's bill", () => {
     expect(screen.getByText(COPY.cardBillNote)).toBeDefined();
   });
 
+  it("stays dismissed when only the name's case or spacing changes", () => {
+    renderDialog();
+    enterName(billName);
+    click(COPY.keepAsExpenseButton);
+    enterName("credit  card BILL");
+    expect(screen.queryByText(COPY.cardBillNote)).toBeNull();
+  });
+
   it("starts the card form with the name", async () => {
     renderDialog();
     enterName(`  ${billName} `);
@@ -114,9 +122,7 @@ describe("CreateExpenseDialog — a name that reads like a card's bill", () => {
     enterName(billName);
     click(COPY.addAsCardButton);
     await saveCardForm();
-    await waitFor(() => {
-      expect(onAddCard).toHaveBeenCalledOnce();
-    });
+    await screen.findByText(CREDIT_CARD_DIALOG_COPY.submitError);
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 

@@ -4,31 +4,57 @@ import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 const CARD_BILL_WORDS =
   /\b(credit[\s-]*cards?|card[\s-]+(bill|payment|balance)s?|visa|mastercard|amex|american\s+express)\b/i;
 
+/** Words that make a card's name in an expense mean its bill ("Rewards Card payment"). */
+const BILL_WORDS = /\b(bills?|payments?|balances?|statements?)\b/;
+
 /** Card names shorter than this are too likely to turn up in other names. */
 const MIN_CARD_NAME_LENGTH = 3;
 
-/** `"existing-card"`: names one of the user's cards. */
+/** `"existing-card"`: names one of the user's cards, or its bill. */
 export type CardBillMatch = "card-bill" | "existing-card";
 
+/** A name as the matching compares it: lowercase, single-spaced, trimmed. */
+export function normalizeExpenseName(name: string): string {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function containsWords(name: string, words: string): boolean {
+  const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`,
+    "u",
+  ).test(name);
+}
+
+/**
+ * Whether the name is one of the user's cards, or that card's bill. A card's
+ * name alongside other words ("Store Card groceries") is a purchase, not the
+ * card, unless the words say bill or payment.
+ */
 function namesCard(name: string, card: CreditCard): boolean {
-  const cardName = card.name.trim().toLowerCase();
-  if (cardName.length < MIN_CARD_NAME_LENGTH) return name === cardName;
-  const escaped = cardName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|\\W)${escaped}($|\\W)`).test(name);
+  const cardName = normalizeExpenseName(card.name);
+  if (name === cardName) return true;
+  return (
+    cardName.length >= MIN_CARD_NAME_LENGTH &&
+    BILL_WORDS.test(name) &&
+    containsWords(name, cardName)
+  );
 }
 
 /**
  * Whether an expense's name looks like a card's bill, which the card's own
  * balances already count: `"existing-card"` when it names one of the user's
- * cards ("Rewards Card payment"), `"card-bill"` when it reads like one, else
- * undefined.
+ * cards or that card's bill, `"card-bill"` when it reads like a card's bill,
+ * else undefined.
  */
 export function cardBillMatch(
   name: string,
   cards: CreditCard[] | undefined,
 ): CardBillMatch | undefined {
-  const trimmed = name.trim().toLowerCase();
-  if (trimmed === "") return undefined;
-  if (cards?.some((card) => namesCard(trimmed, card))) return "existing-card";
-  return CARD_BILL_WORDS.test(trimmed) ? "card-bill" : undefined;
+  const normalized = normalizeExpenseName(name);
+  if (normalized === "") return undefined;
+  if (cards?.some((card) => namesCard(normalized, card))) {
+    return "existing-card";
+  }
+  return CARD_BILL_WORDS.test(normalized) ? "card-bill" : undefined;
 }
