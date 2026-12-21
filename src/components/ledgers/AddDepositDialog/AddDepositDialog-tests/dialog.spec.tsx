@@ -32,7 +32,6 @@ function renderView(
     description: "",
     onDescriptionChange: vi.fn(),
     amountError: undefined,
-    descriptionError: undefined,
     submitError: undefined,
     onSubmit: vi.fn(),
     ...overrides,
@@ -104,20 +103,13 @@ describe("AddDepositDialogView", () => {
       ).toBeNull();
     });
 
-    it("renders the description error message when descriptionError is set", () => {
-      renderView({
-        descriptionError: ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError,
-      });
+    it("shows the default description as the placeholder", () => {
+      renderView();
       expect(
-        screen.getByText(ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError),
-      ).toBeDefined();
-    });
-
-    it("does not render description error when descriptionError is undefined", () => {
-      renderView({ descriptionError: undefined });
-      expect(
-        screen.queryByText(ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError),
-      ).toBeNull();
+        screen
+          .getByLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)
+          .getAttribute("placeholder"),
+      ).toBe(ADD_DEPOSIT_DIALOG_COPY.defaultDescription);
     });
 
     it("renders the submit error message when submitError is set", () => {
@@ -335,11 +327,12 @@ describe("AddDepositDialog", () => {
       });
     });
 
-    it("shows description required error when description is empty", async () => {
+    it("saves a deposit left with no description as the default", async () => {
+      const mockSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <AddDepositDialog
           open={true}
-          onSubmit={vi.fn()}
+          onSubmit={mockSubmit}
           onOpenChange={vi.fn()}
           isSubmitting={false}
         />,
@@ -348,11 +341,17 @@ describe("AddDepositDialog", () => {
         screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.amountLabel),
         { target: { value: "100" } },
       );
+      fireEvent.change(
+        screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        { target: { value: "   " } },
+      );
       fireEvent.submit(document.querySelector("form")!);
       await waitFor(() => {
-        expect(
-          screen.getByText(ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError),
-        ).toBeDefined();
+        expect(mockSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({
+            description: ADD_DEPOSIT_DIALOG_COPY.defaultDescription,
+          }),
+        );
       });
     });
 

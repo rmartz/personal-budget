@@ -8,5 +8,6 @@ export {
   AddDepositDialogView,
   type AddDepositDialogViewProps,
 } from "@/components/ledgers/AddDepositDialog/AddDepositDialogView";
+export { depositDefaultDescriptionFor } from "@/components/ledgers/AddDepositDialog/deposit-default-description";
 export { depositGoalOptionsOf } from "@/components/ledgers/AddDepositDialog/deposit-goal-options";
 export { depositOverflowNote } from "@/components/ledgers/AddDepositDialog/deposit-overflow-note";

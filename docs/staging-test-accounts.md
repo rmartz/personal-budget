@@ -111,6 +111,10 @@ Good to know:
   trip", dated this month, is earmarked for Vacation: its row reads "For goal:
   Vacation", and Vacation takes all $200 before any share by priority. Add
   Deposit's **For** field earmarks a new deposit, and Edit changes or clears it.
+  Once a goal moves out of a ledger, every deposit there dated on or before the
+  move keeps what it is for: to see the lock, move Emergency Fund's Three-month
+  buffer to another ledger (Vacation has a purchase, so it stays), then edit
+  "Birthday money for the trip" or backdate a new deposit. The **For** field shows locked, with the move day.
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.

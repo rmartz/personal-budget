@@ -14,7 +14,11 @@ import {
 } from "@/components/ledger-transactions";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog";
 import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
-import { AddDepositDialog, depositGoalOptionsOf } from "@/components/ledgers";
+import {
+  AddDepositDialog,
+  depositDefaultDescriptionFor,
+  depositGoalOptionsOf,
+} from "@/components/ledgers";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateDeposit } from "@/hooks/use-create-deposit";
@@ -73,6 +77,7 @@ export default function LedgerDetailPage() {
     available,
     records: goalRecords,
     transactions: replayedTransactions,
+    earmarksFrozenThrough,
     isLoading: goalsLoading,
     error: goalsError,
   } = useFundedSavingsGoals(uid, id);
@@ -218,6 +223,7 @@ export default function LedgerDetailPage() {
         onSubmit={handleAddDeposit}
         isSubmitting={isDepositPending}
         goals={depositGoalOptions}
+        earmarksFrozenThrough={earmarksFrozenThrough}
       />
       <AddExpenseDialog
         open={expenseDialogOpen}
@@ -267,6 +273,8 @@ export default function LedgerDetailPage() {
             [...savingsGoals, ...budgets],
             EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
           )}
+          earmarksFrozenThrough={earmarksFrozenThrough}
+          {...depositDefaultDescriptionFor(editingTransaction)}
         />
       )}
     </>

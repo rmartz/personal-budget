@@ -58,7 +58,12 @@ describe("createDeposit", () => {
 
   it("checks the goal can take a new earmark", async () => {
     await createDeposit("uid", "ledger", { ...newDeposit, goalId: "italy" });
-    expect(assertCanEarmark).toHaveBeenCalledWith("uid", "ledger", "italy");
+    expect(assertCanEarmark).toHaveBeenCalledWith(
+      "uid",
+      "ledger",
+      "italy",
+      "2026-03-20",
+    );
   });
 
   it("saves nothing when the goal can't take it", async () => {
@@ -99,6 +104,20 @@ describe("updateTransaction with an earmark", () => {
   it("leaves goalId alone when no earmark is given", async () => {
     await updateTransaction("uid", "ledger", "tx", newDeposit);
     expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty("goalId");
+  });
+
+  it("checks a re-dated deposit's earmark even with no new goal", async () => {
+    await updateTransaction("uid", "ledger", "tx", {
+      ...newDeposit,
+      date: "2026-03-10",
+    });
+    expect(checkEarmarkEdit).toHaveBeenCalledWith(
+      "uid",
+      "ledger",
+      expect.objectContaining({ id: "tx" }),
+      undefined,
+      "2026-03-10",
+    );
   });
 
   it("checks the edit before writing", async () => {

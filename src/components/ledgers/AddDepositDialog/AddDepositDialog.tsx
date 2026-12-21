@@ -11,7 +11,13 @@ import {
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { AddDepositDialogView } from "@/components/ledgers/AddDepositDialog/AddDepositDialogView";
 import { depositOverflowNote } from "@/components/ledgers/AddDepositDialog/deposit-overflow-note";
-import { todayCalendarDay } from "@/lib/calendar-day";
+import {
+  type CalendarDay,
+  formatCalendarDay,
+  isCalendarDay,
+  todayCalendarDay,
+} from "@/lib/calendar-day";
+import { isEarmarkFrozenOn } from "@/lib/earmarks/earmark-lock";
 import type { NewBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
@@ -32,6 +38,11 @@ export interface AddDepositDialogProps {
    * which goal the deposit is for; by default it is for all of them.
    */
   goals?: DepositGoalOption[];
+  /**
+   * The ledger's latest move out (`latestMoveOut`, #991): a deposit dated
+   * then or earlier is for all goals, and the "For" field says why.
+   */
+  earmarksFrozenThrough?: CalendarDay;
 }
 
 export function AddDepositDialog({
@@ -40,16 +51,19 @@ export function AddDepositDialog({
   onOpenChange,
   isSubmitting,
   goals = [],
+  earmarksFrozenThrough,
 }: AddDepositDialogProps) {
   const [date, setDate] = useState(todayCalendarDay);
   const [goalId, setGoalId] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
-  const [descriptionError, setDescriptionError] = useState<string | undefined>(
-    undefined,
-  );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
+
+  const frozen =
+    isCalendarDay(date) && isEarmarkFrozenOn(date, earmarksFrozenThrough);
+  // Backdated on or before a move out, the deposit is for all goals.
+  const shownGoalId = frozen ? "" : offeredGoalChoice(goals, goalId);
 
   const handleClose = () => {
     setDate(todayCalendarDay());
@@ -57,7 +71,6 @@ export function AddDepositDialog({
     setDescription("");
     setGoalId("");
     setAmountError(undefined);
-    setDescriptionError(undefined);
     setSubmitError(undefined);
     onOpenChange(false);
   };
@@ -77,23 +90,20 @@ export function AddDepositDialog({
       valid = false;
     }
 
-    if (description.trim().length === 0) {
-      setDescriptionError(ADD_DEPOSIT_DIALOG_COPY.descriptionRequiredError);
-      valid = false;
-    }
-
     if (!valid) {
       return;
     }
 
     // A goal closed or deleted while the dialog was open shows as "All
     // goals", so the deposit is saved for all of them.
-    const forGoalId = offeredGoalChoice(goals, goalId);
+    const forGoalId = shownGoalId;
     try {
       await onSubmit({
         date,
         amount: parsedAmount,
-        description: description.trim(),
+        // Left blank, a deposit is called "Deposit" (#1015).
+        description:
+          description.trim() || ADD_DEPOSIT_DIALOG_COPY.defaultDescription,
         ...(forGoalId !== "" ? { goalId: forGoalId } : {}),
       });
       handleClose();
@@ -103,7 +113,7 @@ export function AddDepositDialog({
   };
 
   const overflowNote = depositOverflowNote(
-    goals.find((goal) => goal.id === goalId),
+    goals.find((goal) => goal.id === shownGoalId),
     parseFloat(amount),
   );
 
@@ -120,12 +130,8 @@ export function AddDepositDialog({
         setAmountError(undefined);
       }}
       description={description}
-      onDescriptionChange={(value) => {
-        setDescription(value);
-        setDescriptionError(undefined);
-      }}
+      onDescriptionChange={setDescription}
       amountError={amountError}
-      descriptionError={descriptionError}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       goalField={
@@ -136,9 +142,17 @@ export function AddDepositDialog({
               noneLabel={GOAL_PICKER_FIELD_COPY.allGoals}
               options={goals}
               kinds={["goal"]}
-              value={offeredGoalChoice(goals, goalId)}
+              value={shownGoalId}
               onChange={setGoalId}
               date={date}
+              disabled={frozen}
+              hint={
+                frozen && earmarksFrozenThrough !== undefined
+                  ? GOAL_PICKER_FIELD_COPY.earmarkFrozenHint(
+                      formatCalendarDay(earmarksFrozenThrough),
+                    )
+                  : undefined
+              }
             />
             {overflowNote !== undefined && (
               <p className="text-xs text-muted-foreground">{overflowNote}</p>

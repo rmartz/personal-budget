@@ -1,12 +1,15 @@
 import { get, getDatabase, ref } from "firebase/database";
 
+import type { CalendarDay } from "@/lib/calendar-day";
+import { isEarmarkFrozenOn, latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { getClientApp } from "@/lib/firebase/client";
-import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { readCollection } from "@/lib/firebase/schema/parse-collection";
 import {
+  type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
   isGoalDeleted,
   isGoalNotBudget,
@@ -17,27 +20,49 @@ function db() {
   return getDatabase(getClientApp());
 }
 
-/**
- * Throws unless a deposit can be newly earmarked for `goalId` (#981): an
- * open goal, not a budget, in this ledger, as stored now. The form offers
- * only these, but another tab, or a goal closed or deleted meanwhile, can
- * still get here. A deposit keeping its earmark needs no check: it stays
- * as stored, whatever has become of the goal since.
- */
-export async function assertCanEarmark(
+interface StoredGoalRecords {
+  records: BudgetLedgerSavingsGoal[];
+  /** Whether a record couldn't be read, which may hide a move out. */
+  hasUnreadable: boolean;
+}
+
+/** The ledger's goal records as stored now, deleted and moved ones too. */
+async function storedGoalRecords(
   uid: string,
   ledgerId: string,
-  goalId: string,
-): Promise<void> {
-  const snapshot = await get(
-    ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${goalId}`),
+): Promise<StoredGoalRecords> {
+  const path = `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}`;
+  const snapshot = await get(ref(db(), path));
+  return readCollection(path, snapshot.val(), (id, entry) =>
+    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
   );
-  // A goal that can't be read is refused like a missing one.
-  const goal = snapshot.exists()
-    ? readOrReport(goalId, () =>
-        firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, snapshot.val()),
-      )
-    : undefined;
+}
+
+/**
+ * Throws if a deposit dated `date` keeps what it is for (`latestMoveOut`),
+ * or if an unreadable record leaves that unknown: the lock fails closed.
+ */
+function assertUnfrozen(
+  { records, hasUnreadable }: StoredGoalRecords,
+  date: CalendarDay,
+): void {
+  if (hasUnreadable) {
+    throw new Error(
+      "A goal in this ledger couldn't be read, so what a deposit is for can't be checked",
+    );
+  }
+  if (isEarmarkFrozenOn(date, latestMoveOut(records))) {
+    throw new Error(
+      `A deposit dated ${date} keeps what it is for: a goal moved out of this ledger then or later`,
+    );
+  }
+}
+
+function assertOpenGoal(
+  records: BudgetLedgerSavingsGoal[],
+  goalId: string,
+): void {
+  const goal = records.find((record) => record.id === goalId);
   if (
     goal === undefined ||
     !isGoalNotBudget(goal) ||
@@ -49,23 +74,60 @@ export async function assertCanEarmark(
 }
 
 /**
- * Throws unless an edit may give the transaction the earmark `goalId`
- * (`null` to take its earmark off): only a deposit that is no half of a
- * goal transfer has one, and a new goal must pass `assertCanEarmark`.
+ * Throws unless a new deposit dated `date` can be earmarked for `goalId`
+ * (#981): an open goal, not a budget, in this ledger, as stored now, and a
+ * date after the ledger's latest move out (`latestMoveOut`, #991). The form
+ * offers only these, but another tab, or a goal closed or moved meanwhile,
+ * can still get here.
+ */
+export async function assertCanEarmark(
+  uid: string,
+  ledgerId: string,
+  goalId: string,
+  date: CalendarDay,
+): Promise<void> {
+  const stored = await storedGoalRecords(uid, ledgerId);
+  assertOpenGoal(stored.records, goalId);
+  assertUnfrozen(stored, date);
+}
+
+/**
+ * Throws unless an edit may leave the transaction with the earmark it asks
+ * for, dated `date`. `goalId` is the new earmark (`null` for all goals), or
+ * undefined to keep the current one. Only a deposit that is no half of a
+ * goal transfer has an earmark. A newly picked goal must be open. On or
+ * before the ledger's latest move out (#991), the earmark can't be set,
+ * changed or removed, whichever of the old and new dates falls there, and an
+ * earmarked deposit can't be re-dated into or out of that span. Keeping the
+ * earmark and the date needs no read, so amounts always stay editable.
  */
 export async function checkEarmarkEdit(
   uid: string,
   ledgerId: string,
   current: BudgetLedgerTransaction,
-  goalId: string | null,
+  goalId: string | null | undefined,
+  date: CalendarDay,
 ): Promise<void> {
-  if (
-    current.type !== BudgetLedgerTransactionType.Deposit ||
-    current.transferId !== undefined
-  ) {
-    throw new Error(`Transaction ${current.id} can't be earmarked`);
+  const isPlainDeposit =
+    current.type === BudgetLedgerTransactionType.Deposit &&
+    current.transferId === undefined;
+  if (!isPlainDeposit) {
+    if (goalId !== undefined) {
+      throw new Error(`Transaction ${current.id} can't be earmarked`);
+    }
+    return;
   }
-  if (goalId !== null && goalId !== current.goalId) {
-    await assertCanEarmark(uid, ledgerId, goalId);
-  }
+  const changesGoal =
+    goalId !== undefined && (goalId ?? undefined) !== current.goalId;
+  const nextGoalId = goalId === undefined ? current.goalId : goalId;
+  const redates = date !== current.date;
+  // Each date that has, or would have, an earmark it can't lose or gain.
+  const checkFrom = changesGoal || (redates && current.goalId !== undefined);
+  const checkTo =
+    changesGoal || (redates && nextGoalId !== undefined && nextGoalId !== null);
+  if (!checkFrom && !checkTo) return;
+  const stored = await storedGoalRecords(uid, ledgerId);
+  if (changesGoal && goalId !== null) assertOpenGoal(stored.records, goalId);
+  if (checkFrom) assertUnfrozen(stored, current.date);
+  if (checkTo) assertUnfrozen(stored, date);
 }

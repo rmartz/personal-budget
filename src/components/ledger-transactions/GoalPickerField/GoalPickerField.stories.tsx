@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
 import {
+  GOAL_PICKER_FIELD_COPY,
   GoalPickerField,
   type GoalPickerOption,
 } from "@/components/ledger-transactions/GoalPickerField";
@@ -44,4 +45,12 @@ export const DatedBeforeItBegan: Story = {
 
 export const BudgetsAndGoals: Story = {
   args: { label: "For", kinds: ["budget", "goal"], checksStartDay: false },
+};
+
+export const Locked: Story = {
+  args: {
+    value: "eating-out",
+    disabled: true,
+    hint: GOAL_PICKER_FIELD_COPY.earmarkFrozenHint("Mar 15, 2026"),
+  },
 };

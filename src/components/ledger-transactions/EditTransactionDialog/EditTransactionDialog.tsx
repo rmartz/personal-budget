@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
@@ -56,6 +57,17 @@ export interface EditTransactionDialogProps {
   goals?: GoalPickerOption[];
   /** The goal the deposit is for, if any. */
   initialGoalId?: string;
+  /**
+   * The ledger's latest move out (`latestMoveOut`, #991). A deposit dated
+   * then or earlier keeps what it is for, and an earmarked one can't be
+   * re-dated there.
+   */
+  earmarksFrozenThrough?: CalendarDay;
+  /**
+   * What a blank description saves as, for a deposit (#1015); it is shown as
+   * the placeholder. Without it the description is required.
+   */
+  defaultDescription?: string;
 }
 
 export function EditTransactionDialog({
@@ -71,6 +83,8 @@ export function EditTransactionDialog({
   initialBudgetId = "",
   goals = [],
   initialGoalId = "",
+  earmarksFrozenThrough,
+  defaultDescription,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
@@ -108,12 +122,19 @@ export function EditTransactionDialog({
     resetForm();
   }
 
-  // A goal picked and then closed or deleted elsewhere falls back to the
-  // goal the deposit had, so a save never drops an earmark the user didn't.
-  const shownGoalId =
-    goalId === "" || goals.some((goal) => goal.id === goalId)
-      ? goalId
-      : offeredGoalChoice(goals, initialGoalId);
+  const {
+    shownGoalId,
+    earmarkEdit,
+    goalHint,
+    dateError: lockDateError,
+  } = editEarmarkOf({
+    goals,
+    goalId,
+    initialDate,
+    date,
+    initialGoalId,
+    frozenThrough: earmarksFrozenThrough,
+  });
 
   const handleClose = () => {
     resetForm();
@@ -132,6 +153,9 @@ export function EditTransactionDialog({
     } else if (!isCalendarDay(date)) {
       setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
       valid = false;
+    } else if (lockDateError !== undefined) {
+      setDateError(lockDateError);
+      valid = false;
     }
 
     const parsedAmount = parseFloat(amount);
@@ -143,7 +167,7 @@ export function EditTransactionDialog({
       valid = false;
     }
 
-    if (description.trim().length === 0) {
+    if (description.trim().length === 0 && defaultDescription === undefined) {
       setDescriptionError(
         EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError,
       );
@@ -168,23 +192,16 @@ export function EditTransactionDialog({
       return;
     }
 
-    // Written only when changed, so an earmark the user left alone stays as
-    // stored, even one naming a goal that has since moved or closed.
-    const pickedGoalId = shownGoalId;
-    const changesGoal = goals.length > 0 && pickedGoalId !== initialGoalId;
-
     try {
       await onSubmit({
         date,
         amount: parsedAmount,
-        description: description.trim(),
+        description: description.trim() || (defaultDescription ?? ""),
         notes: notes.trim(),
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),
-        ...(changesGoal
-          ? { earmarkGoalId: pickedGoalId === "" ? null : pickedGoalId }
-          : {}),
+        ...earmarkEdit,
       });
       handleClose();
     } catch {
@@ -217,6 +234,7 @@ export function EditTransactionDialog({
       notes={notes}
       onNotesChange={setNotes}
       descriptionError={descriptionError}
+      descriptionPlaceholder={defaultDescription}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       linkField={
@@ -227,6 +245,7 @@ export function EditTransactionDialog({
           goals={goals}
           goalId={shownGoalId}
           onGoalChange={setGoalId}
+          goalHint={goalHint}
           date={date}
         />
       }
