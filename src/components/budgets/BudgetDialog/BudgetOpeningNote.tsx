@@ -5,6 +5,7 @@ import {
   budgetStartingAmount,
 } from "@/lib/budgets/budget-opening";
 import { formatCurrency } from "@/lib/formatters";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 export interface BudgetOpeningNoteProps {
   /** The budget's monthly amount and cap, as entered. */
@@ -24,7 +25,10 @@ export function BudgetOpeningNote({
 }: BudgetOpeningNoteProps) {
   const asked = budgetOpeningAmount(budget);
   const starting = budgetStartingAmount(budget, freeMoney);
-  return starting >= asked ? (
+  // In whole cents, as the replay counts: an amount entered past the cent
+  // never reads as short of free money that covers it.
+  const covered = dollarsToWholeCents(starting) >= dollarsToWholeCents(asked);
+  return covered ? (
     <p role="status" className="text-xs text-muted-foreground">
       {COPY.openingFunded(formatCurrency(starting))}
     </p>

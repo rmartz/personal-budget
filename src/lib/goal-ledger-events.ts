@@ -35,7 +35,8 @@ export interface LedgerEventDay {
    * creation.
    */
   netParts: number[];
-  purchases: { goalId: string; cents: number }[];
+  /** Goal purchases, each with the part of the day it was recorded in. */
+  purchases: { goalId: string; cents: number; part: number }[];
   /**
    * Each goal's funding leaving with it as it moves to another ledger, from
    * the record it leaves behind (`isLeftBehindOn`).
@@ -186,11 +187,10 @@ export function ledgerEventDays(
             fromCreation: false,
             unclaimed: false,
           });
-          if (goalId !== undefined) {
-            const list =
-              link.kind === "purchase" ? day.purchases : day.transfersOut;
-            list.push({ goalId, cents });
-          } else counted();
+          if (goalId === undefined) counted();
+          else if (link.kind === "purchase")
+            day.purchases.push({ goalId, cents, part });
+          else day.transfersOut.push({ goalId, cents });
           break;
         }
         case "transferIn": {

@@ -10,11 +10,7 @@ import {
   type BudgetLedgerSavingsGoal,
   isGoalNotBudget,
 } from "@/lib/firebase/schema/savings-goals";
-import {
-  type LedgerEventDay,
-  ledgerEventDays,
-  withSpendingNetted,
-} from "@/lib/goal-ledger-events";
+import { type LedgerEventDay, ledgerEventDays } from "@/lib/goal-ledger-events";
 import {
   type LedgerGoalFunding,
   ledgerGoalFundingFrom,
@@ -53,10 +49,7 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    goal up to its room (`goalRoomCents`), even while unassigned money is
  *    below zero; the rest joins the day's net (step 3). Its room counts the
  *    goal's purchases that day, so it pays what they spend past the target.
- * 3. A record created with an opening amount takes it from the ledger's
- *    free money at the moment it was created, before the money recorded
- *    after it settles (`ledgerOpenings`, #1068).
- *    The day's net, leaving out purchases for `goals` (`goalLinkOf`; a
+ * 3. The day's net, leaving out purchases for `goals` (`goalLinkOf`; a
  *    purchase for any other goal is a plain expense), settles on the
  *    ledger's unassigned money. The whole deposit counts, whether the cash
  *    cap keeps it in cash or sends it to investments. A positive net first
@@ -89,6 +82,10 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    keeps its debt, and is repaid while closed.
  * 6. Each goal deleted that day settles what it still owes from unassigned
  *    money, so a hidden goal never takes deposits.
+ *
+ * A record created with an opening amount takes it from the ledger's free
+ * money at the moment it was created, between the money recorded before it
+ * that day and the money recorded after (step 3, `ledgerOpenings`, #1068).
  *
  * A goal moving away open that day (`leavingGoalIds`) takes part in the whole
  * day as it did before the move, since its funding was fixed at the end of
@@ -344,12 +341,13 @@ export function computeLedgerGoalFunding(
     // Each part of the day settles in turn, shared only among the goals
     // created by then (#1039); a day with no timed creation is one part.
     // The day's spending nets against its deposits first.
-    const parts = withSpendingNetted(
+    const parts = openings.netted(
+      day,
       day.netParts.map((cents, part) => cents + (earmarkedRest[part] ?? 0)),
     );
     let toGoalsToday = 0;
     parts.forEach((netCents, part) => {
-      unassigned -= openings.open(day, part, unassigned);
+      unassigned -= openings.open(day, part, unassigned, held);
       if (netCents > 0) {
         // A goal closing today still takes today's deposits: they come
         // before its purchase, and its closing gives back what it doesn't

@@ -180,6 +180,14 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     );
   });
 
+  it("counts an amount entered past the cent as the replay does", () => {
+    renderDialog({ freeMoney: 60 });
+    enter("60.004", "300");
+    expect(screen.getByRole("status").textContent).toBe(
+      BUDGET_DIALOG_COPY.openingFunded("$60.00"),
+    );
+  });
+
   it("says nothing until both amounts are entered", () => {
     renderDialog({ freeMoney: 500 });
     fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");

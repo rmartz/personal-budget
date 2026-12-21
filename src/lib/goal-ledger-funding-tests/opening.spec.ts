@@ -115,14 +115,19 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
 
   it("doesn't count towards the month's collection", () => {
     // It still collects its $60 for April from a later March deposit.
-    const { collected, funded } = computeLedgerGoalFunding(
+    const { collected } = computeLedgerGoalFunding(
       [makeBudget(60)],
       [savedEarlier(500), makeDeposit("2026-03-12", 100)],
     );
-    expect({ collected, fundedFuel: funded["fuel"] }).toEqual({
-      collected: { fuel: [{ amount: 60, month: "2026-03" }] },
-      fundedFuel: 120,
-    });
+    expect(collected).toEqual({ fuel: [{ amount: 60, month: "2026-03" }] });
+  });
+
+  it("holds its opening and its collection together", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [makeBudget(60)],
+      [savedEarlier(500), makeDeposit("2026-03-12", 100)],
+    );
+    expect(funded).toEqual({ fuel: 120 });
   });
 
   it("is never counted as a deposit for goal ETAs", () => {
@@ -164,6 +169,84 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
     const { opened } = computeLedgerGoalFunding(
       [makeBudget(60, { openingAmount: undefined })],
       [savedEarlier(500)],
+    );
+    expect(opened).toEqual({});
+  });
+
+  it("keeps its opening when spending recorded after it that day eats into free money", () => {
+    const { opened } = computeLedgerGoalFunding(
+      [makeBudget(60, { createdAtTime: at("09:00").toISOString() })],
+      [savedEarlier(100), makeExpense(DAY, 80, { createdAt: at("10:00") })],
+    );
+    expect(opened).toEqual({ fuel: 60 });
+  });
+
+  it("takes spending recorded after it from unassigned money, below zero if need be", () => {
+    const { unassigned } = computeLedgerGoalFunding(
+      [makeBudget(60, { createdAtTime: at("09:00").toISOString() })],
+      [savedEarlier(100), makeExpense(DAY, 80, { createdAt: at("10:00") })],
+    );
+    expect(unassigned).toBe(-40);
+  });
+
+  it("never owes for spending its opening when later spending eats into free money", () => {
+    const { owed } = computeLedgerGoalFunding(
+      [makeBudget(60, { createdAtTime: at("09:00").toISOString() })],
+      [
+        savedEarlier(100),
+        makeExpense(DAY, 60, { createdAt: at("09:30"), goalId: "fuel" }),
+        makeExpense(DAY, 80, { createdAt: at("10:00") }),
+      ],
+    );
+    expect(owed).toEqual({});
+  });
+
+  it("never opens from a deposit recorded after it to cover spending before it", () => {
+    const { opened } = computeLedgerGoalFunding(
+      [makeBudget(60, { createdAtTime: at("10:00").toISOString() })],
+      [
+        savedEarlier(100),
+        makeExpense(DAY, 80, { createdAt: at("09:00") }),
+        makeDeposit(DAY, 100, { createdAt: at("11:00") }),
+      ],
+    );
+    expect(opened).toEqual({ fuel: 20 });
+  });
+
+  it("never takes what a goal spent earlier that day beyond its funding", () => {
+    // The roof spent $150 it didn't have before the budget was created.
+    const roof = makeGoal({
+      id: "roof",
+      priority: 1,
+      targetAmount: 1000,
+      createdAt: "2026-03-05",
+    });
+    const { opened } = computeLedgerGoalFunding(
+      [roof, makeBudget(200, { createdAtTime: at("10:00").toISOString() })],
+      [
+        savedEarlier(200),
+        makeExpense(DAY, 150, { createdAt: at("09:00"), goalId: "roof" }),
+      ],
+    );
+    expect(opened).toEqual({ fuel: 50 });
+  });
+
+  it("leaves held money for the goals once an earmark repays what it covered", () => {
+    const roof = makeGoal({
+      id: "roof",
+      priority: 1,
+      targetAmount: 1000,
+      createdAt: "2026-03-05",
+    });
+    // The roof overspent by $50, then a $30 deposit was held for it; a $50
+    // earmark repays it on the day the budget is created.
+    const { opened } = computeLedgerGoalFunding(
+      [roof, makeBudget(100)],
+      [
+        makeGoalPurchase("roof", "2026-03-05", 50),
+        makeDeposit("2026-03-06", 30),
+        makeDeposit(DAY, 50, { goalId: "roof" }),
+      ],
     );
     expect(opened).toEqual({});
   });
