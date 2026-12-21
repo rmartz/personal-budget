@@ -3,8 +3,11 @@ import { getDatabase, push, ref } from "firebase/database";
 import { todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import type { GoalMoveRefusal } from "@/lib/goal-move";
-import { moveGoalWithFunding } from "@/lib/goal-move-with-funding";
+import {
+  type GoalMoveRefusal,
+  moveGoalWithFunding,
+} from "@/lib/goal-move-with-funding";
+import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 import { updateSavingsGoal } from "@/services/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
@@ -26,8 +29,9 @@ export interface EditSavingsGoalInput {
  * out of the old ledger and in to the new one on the day of the move, all in
  * one write (`moveGoalWithFunding`), which also settles the deposits
  * earmarked for it; the old ledger keeps its history, and the goals left
- * behind close up. A goal with purchases can't move: their
- * expenses stay in its ledger.
+ * behind close up. A goal with purchases can't move: their expenses stay in
+ * its ledger. Nor can one whose ledger has a record the app can't read
+ * (`UnreadableLedgerError`), since its funding would be wrong.
  */
 export async function editSavingsGoal(
   uid: string,
@@ -81,6 +85,9 @@ export async function editSavingsGoal(
   }
   if (failure === "is-budget") {
     throw new Error(`Savings goal ${goal.id} is a budget and can't move`);
+  }
+  if (failure === "unreadable-ledger") {
+    throw new UnreadableLedgerError(goal.ledgerId);
   }
   if (!result.committed || failure === "missing") {
     throw new Error(`Savings goal ${goal.id} no longer exists`);
