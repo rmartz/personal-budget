@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem";
+import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type {
   FundedBudget,
@@ -40,6 +41,7 @@ const food: FundedBudget = {
   priority: 2,
   kind: "multi",
   refills: true,
+  monthlyAmount: 60,
   fundedAmount: 300,
 };
 
@@ -63,14 +65,15 @@ describe("SavingsGoalListView with budgets", () => {
       .slice(1)
       .map((row) => row.cells[1]?.textContent);
     expect(names).toEqual([
-      "Trip",
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Trip`,
       `${BUDGET_LIST_ITEM_COPY.screenReaderPrefix}Eating Out`,
-      "Roof",
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Roof`,
     ]);
   });
 
-  it("shows a budget's row with what it has left", () => {
+  it("shows a budget's row with what it can spend", () => {
     renderList();
-    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.leftLabel(60))).toBeDefined();
+    // $300 funded, none of it this month, less $120 spent.
+    expect(screen.getByText("$180.00")).toBeDefined();
   });
 });

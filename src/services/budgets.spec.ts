@@ -14,6 +14,7 @@ afterEach(() => {
 describe("createBudget", () => {
   it("stores a multi-purchase record that refills", async () => {
     await createBudget("uid", "ledger", {
+      monthlyAmount: 60,
       name: "Eating Out",
       targetAmount: 300,
     });
@@ -21,6 +22,7 @@ describe("createBudget", () => {
       name: "Eating Out",
       targetAmount: 300,
       kind: "multi",
+      monthlyAmount: 60,
       purchases: [],
       refills: true,
     });

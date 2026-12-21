@@ -201,6 +201,7 @@ export const WithBudgets: Story = {
           priority: 2,
           kind: "multi",
           refills: true,
+          monthlyAmount: 60,
           purchases: [],
           closedPeriods: [],
         },

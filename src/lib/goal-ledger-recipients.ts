@@ -27,7 +27,7 @@ export interface GoalBalances {
  * that day, or what it has spent if that is more, so a goal bought ahead of
  * its funding is owed the difference. The stored target never changes, so
  * deleting a purchase brings the cap back down to it. A budget's cap is its
- * target plus what it has spent, so its unspent funding refills to the
+ * target plus what it has spent, so what it holds unspent never passes the
  * target however much was spent before.
  */
 export function goalCapCents(

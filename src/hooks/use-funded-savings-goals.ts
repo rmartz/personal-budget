@@ -12,8 +12,9 @@ import { availableLedgerMoney } from "@/lib/ledgers/available-money";
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
- * transactions (`computeLedgerGoalFunding`), the replay's daily inflows,
- * which project goal ETAs, the money the ledger has free
+ * transactions (`computeLedgerGoalFunding`), the replay's daily inflows to
+ * the goals and to the budgets, which project goal ETAs together
+ * (`goalDepositRate`), the money the ledger has free
  * (`availableLedgerMoney`), and the transactions themselves. Both sources
  * are kept live, so any deposit, expense or goal change re-derives every
  * goal's funding. Deleted goals take part in the replay but are left out of
@@ -59,6 +60,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     budgetIds,
     earmarksFrozenThrough,
     inflows: funding.inflows,
+    budgetInflows: funding.budgetInflows,
     available:
       isLoading || error !== undefined || hasUnreadable
         ? undefined

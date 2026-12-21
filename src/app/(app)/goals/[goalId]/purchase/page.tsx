@@ -10,9 +10,8 @@ import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import { refillingBudgets } from "@/lib/budgets/budget-figures";
+import { goalDepositRate } from "@/lib/budgets/goal-deposit-rate";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
-import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import {
@@ -33,9 +32,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const queryClient = useQueryClient();
   const {
     goal,
+    budgetInflows,
+    budgets,
     inflows,
     ledgerGoals,
-    ledgerBudgets,
     fundedLedgerId,
     transactions,
     isLedgerUnreadable,
@@ -106,7 +106,12 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     ledger: budgetLedger,
     transactions,
   });
-  const monthlyAllocation = computeMonthlyDepositRate(inflows, referenceDate);
+  const monthlyAllocation = goalDepositRate(
+    inflows,
+    budgetInflows,
+    budgets,
+    referenceDate,
+  );
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));
 
   // A purchase adds an expense, and moving a goal transfers its funding, so
@@ -159,7 +164,6 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         )}
         referenceDate={referenceDate}
         siblingGoals={siblings}
-        competingBudgets={refillingBudgets(ledgerBudgets, transactions)}
         onClose={() => closeGoal(uid, goal)}
         onDeletePurchase={async (transactionId) => {
           await deleteTransaction({ transactionId });
