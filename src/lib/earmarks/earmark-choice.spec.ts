@@ -89,6 +89,17 @@ describe("earmarkChoiceFor", () => {
     ).toEqual({});
   });
 
+  it("offers nothing to a starting balance", () => {
+    expect(
+      earmarkChoiceFor(
+        [italy],
+        makeTransaction({ kind: "startingBalance" }),
+        records,
+        unknownName,
+      ),
+    ).toEqual({});
+  });
+
   it("offers nothing to a goal transfer's deposit half", () => {
     expect(
       earmarkChoiceFor(

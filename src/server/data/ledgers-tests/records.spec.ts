@@ -126,8 +126,7 @@ describe("createLedger", () => {
     ]);
   });
 
-  it("writes its starting balance with it, invested part and all", async () => {
-    push.mockReturnValue({ key: "deposit-key" });
+  it("writes its starting balance with it, keyed by the ledger", async () => {
     await createLedger(
       "uid-1",
       {
@@ -140,7 +139,7 @@ describe("createLedger", () => {
     );
     expect(
       update.mock.calls[0]?.[0][
-        "budgetLedgerTransactions/client-key/deposit-key"
+        "budgetLedgerTransactions/client-key/client-key"
       ],
     ).toMatchObject({
       amount: 1250,

@@ -82,7 +82,9 @@ export function balanceCents(amount: number): number {
  * filling cash to the cap, overflowing to investment); a negative net is
  * spent (from cash, then investment, then overspending cash); zero changes
  * nothing. The part of it that came in already invested (`invested`, a
- * starting balance's, #849) goes straight to investment first, past the cap.
+ * starting balance's, #849) goes straight to investment first, past the cap,
+ * except what overspent cash needs: that much is repaid from it, as any
+ * deposit repays overspent cash first.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -91,9 +93,10 @@ export function settleLedgerDay(
   invested = 0,
 ): LedgerBalanceResult {
   if (net === 0 && invested === 0) return balance;
+  const repaid = Math.min(Math.max(0, -balance.cashBalance), invested);
   const start = {
-    ...balance,
-    investmentBalance: balance.investmentBalance + invested,
+    cashBalance: balance.cashBalance + repaid,
+    investmentBalance: balance.investmentBalance + invested - repaid,
   };
   const rest = net - invested;
   const next =

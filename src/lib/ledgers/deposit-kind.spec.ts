@@ -21,6 +21,24 @@ describe("assertDepositKindAllowed", () => {
     }).not.toThrow();
   });
 
+  it("refuses unmarking a starting balance", () => {
+    expect(() => {
+      assertDepositKindEdit(
+        { type: deposit, kind: startingBalance },
+        { kind: null },
+      );
+    }).toThrow("starting balance");
+  });
+
+  it("refuses earmarking a starting balance", () => {
+    expect(() => {
+      assertDepositKindEdit(
+        { type: deposit, kind: startingBalance },
+        { earmarkGoalId: "goal-1" },
+      );
+    }).toThrow("starting balance");
+  });
+
   it("refuses a starting balance from a caller", () => {
     expect(() => {
       assertDepositKindAllowed({ type: deposit, kind: startingBalance });

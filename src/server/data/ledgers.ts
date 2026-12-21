@@ -185,16 +185,14 @@ export async function createLedger(
     cashCap: input.cashCap,
   });
   const starting = startingBalanceOf(input);
-  const depositKey =
-    starting === undefined
-      ? undefined
-      : root.child(`budgetLedgerTransactions/${id}`).push().key;
-  // The ledger and its starting balance land together, or neither does.
+  // The ledger and its starting balance land together, or neither does. The
+  // starting balance is keyed by the ledger's own id, so two overlapping
+  // retries of one create write it once.
   await root.update({
     [`budgetLedgers/${id}`]: ledger,
-    ...(starting !== undefined && depositKey
+    ...(starting !== undefined
       ? {
-          [`budgetLedgerTransactions/${id}/${depositKey}`]:
+          [`budgetLedgerTransactions/${id}/${id}`]:
             budgetLedgerTransactionToFirebase(starting),
         }
       : {}),

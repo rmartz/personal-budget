@@ -48,10 +48,3 @@ export function startingBalanceOf({
       : {}),
   };
 }
-
-/** Whether a ledger's transactions already hold its starting balance. */
-export function hasStartingBalance(
-  transactions: readonly Pick<BudgetLedgerTransaction, "kind">[],
-): boolean {
-  return transactions.some((tx) => tx.kind === "startingBalance");
-}

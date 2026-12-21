@@ -35,9 +35,7 @@ export interface LedgerPeriodChange {
  * the period's days made to each balance. The figures therefore reconcile
  * with the ledger's balances: the cash and invested changes add up to the
  * period's deposits minus expenses, and each is the period's step in that
- * balance's settlement. The one exception is a starting balance's invested
- * part (#849): it came in already invested, so it is no buy, and stays out of
- * `investmentChange` while still raising the invested balance.
+ * balance's settlement.
  */
 export function calculateLedgerPeriodChange({
   ledger,
@@ -56,9 +54,7 @@ export function calculateLedgerPeriodChange({
     );
     if (inPeriod(day.date)) {
       cashChange += next.cashBalance - balance.cashBalance;
-      // Money that came in already invested is no buy (#849).
-      investmentChange +=
-        next.investmentBalance - balance.investmentBalance - day.invested;
+      investmentChange += next.investmentBalance - balance.investmentBalance;
     }
     balance = next;
   }

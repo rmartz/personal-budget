@@ -60,8 +60,9 @@ interface DepositKindEdit {
 /**
  * Throws if an edit asks for a kind a caller can't give, or if an edit that
  * sets or clears the kind or the earmark would leave `current` with a kind
- * where `assertKindOnPlainDeposit` refuses it. An edit that changes neither
- * is left alone, so a record stored with both stays editable.
+ * where `assertKindOnPlainDeposit` refuses it, or would change a starting
+ * balance's kind or earmark. An edit that changes neither is left alone, so a
+ * record stored with both stays editable.
  */
 export function assertDepositKindEdit(
   current: DepositKindFields,
@@ -69,6 +70,10 @@ export function assertDepositKindEdit(
 ): void {
   assertEnteredKind(kind);
   if (kind === undefined && earmarkGoalId === undefined) return;
+  // Its invested part counts only while it is a starting balance (#849).
+  if (current.kind === "startingBalance") {
+    throw new Error("A starting balance stays one-off and for no goal");
+  }
   assertKindOnPlainDeposit({
     type: current.type,
     transferId: current.transferId,

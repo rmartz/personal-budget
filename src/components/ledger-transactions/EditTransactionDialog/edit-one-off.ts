@@ -15,13 +15,15 @@ export interface OneOffChoice {
 
 /**
  * The edit dialog's one-off props for a transaction: a plain deposit can be
- * marked or unmarked; an expense and either half of a goal transfer never.
+ * marked or unmarked; an expense, either half of a goal transfer and a
+ * starting balance, which is always one-off (#849), never.
  */
 export function oneOffChoiceFor(
   tx: Pick<BudgetLedgerTransaction, "kind" | "transferId" | "type">,
 ): OneOffChoice {
   return tx.type === BudgetLedgerTransactionType.Deposit &&
-    tx.transferId === undefined
+    tx.transferId === undefined &&
+    tx.kind !== "startingBalance"
     ? { offersOneOff: true, initialOneOff: isOneOffDeposit(tx) }
     : {};
 }

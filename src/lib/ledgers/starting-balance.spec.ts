@@ -7,12 +7,9 @@ import {
   firebaseToBudgetLedgerTransaction,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import {
-  hasStartingBalance,
-  startingBalanceOf,
-} from "@/lib/ledgers/starting-balance";
+import { startingBalanceOf } from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
-import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
+import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},
@@ -62,18 +59,6 @@ describe("startingBalanceOf", () => {
     expect(
       startingBalanceOf({ startedOn: "2026-12-21", startingCash: 0 }),
     ).toBeUndefined();
-  });
-});
-
-describe("hasStartingBalance", () => {
-  it("finds a starting balance among a ledger's transactions", () => {
-    expect(hasStartingBalance([makeTransaction(), startingBalance])).toBe(true);
-  });
-
-  it("finds none in ordinary deposits", () => {
-    expect(hasStartingBalance([makeTransaction({ kind: "oneOff" })])).toBe(
-      false,
-    );
   });
 });
 
@@ -148,13 +133,46 @@ describe("a starting balance in the ledger's balance", () => {
     ).toEqual({ cashBalance: 0, investmentBalance: 800 });
   });
 
-  it("counts its invested part as no buy in the month", () => {
+  it("repays overspent cash from its invested part first", () => {
     expect(
-      calculateLedgerPeriodChange({
-        inPeriod: () => true,
+      calculateLedgerBalance({
+        ledger: {},
+        transactions: [
+          makeTransaction({
+            amount: 100,
+            date: "2026-12-01",
+            id: "tx-0",
+            type: BudgetLedgerTransactionType.Expense,
+          }),
+          makeTransaction({
+            amount: 1000,
+            investedAmount: 1000,
+            kind: "startingBalance",
+          }),
+        ],
+      }),
+    ).toEqual({ cashBalance: 0, investmentBalance: 900 });
+  });
+
+  it("counts its invested part as no buy in the month's target", () => {
+    expect(
+      calculateMonthlyInvestmentTarget({
         ledger: { cashCap: 2000 },
+        startingCashBalance: 0,
+        startingInvestmentBalance: 0,
         transactions: [startingBalance],
       }),
-    ).toEqual({ cashChange: 500, investmentChange: 0 });
+    ).toEqual({ netInvestmentTarget: 0 });
+  });
+
+  it("still counts its cash past the cap as a buy", () => {
+    expect(
+      calculateMonthlyInvestmentTarget({
+        ledger: { cashCap: 200 },
+        startingCashBalance: 0,
+        startingInvestmentBalance: 0,
+        transactions: [startingBalance],
+      }),
+    ).toEqual({ netInvestmentTarget: 300 });
   });
 });
