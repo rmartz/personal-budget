@@ -37,12 +37,14 @@ function historyMonth(
   reconciliation: Reconciliation | undefined,
 ): ExpenseHistoryMonth {
   // By id: the expense may have had another name that month.
-  // An open month leaves out an expense added after it, as its result does.
+  // An open month leaves out an expense added after it, as its result does. A
+  // closed month's snapshot says what it counted.
   const counted =
     reconciliation &&
     monthExpenses(
       reconciliation,
-      countsInMonth(month, expense, reconciliation.expenseAmounts)
+      reconciliation.closed !== undefined ||
+        countsInMonth(month, expense, reconciliation.expenseAmounts)
         ? [expense]
         : [],
     ).find((e) => e.id === expense.id);
