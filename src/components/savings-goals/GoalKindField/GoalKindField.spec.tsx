@@ -89,10 +89,14 @@ describe("GoalKindField", () => {
 
   it("says the kind is unavailable while it saves", () => {
     render(<GoalKindField value="single" onChange={vi.fn()} saving />);
-    expect(button(COPY.multiOption).getAttribute("aria-disabled")).toBe("true");
+    expect(
+      [COPY.singleOption, COPY.multiOption].map((name) =>
+        button(name).getAttribute("aria-disabled"),
+      ),
+    ).toEqual(["true", "true"]);
   });
 
-  it("leaves one purchase pressed on a single-purchase goal however locked", () => {
+  it("leaves one purchase enabled on a single-purchase goal however locked", () => {
     render(
       <GoalKindField
         value="single"
@@ -101,6 +105,17 @@ describe("GoalKindField", () => {
       />,
     );
     expect(button(COPY.singleOption).hasAttribute("disabled")).toBe(false);
+  });
+
+  it("explains a single-purchase goal however locked", () => {
+    render(
+      <GoalKindField
+        value="single"
+        onChange={vi.fn()}
+        singleLock="purchases"
+      />,
+    );
+    expect(screen.getByText(COPY.singleHint)).toBeDefined();
   });
 
   it("ignores presses while the kind saves", () => {

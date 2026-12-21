@@ -83,7 +83,7 @@ export function GoalKindField({
         <ToggleGroupItem
           value="single"
           disabled={singleLock !== undefined}
-          aria-disabled={saving || undefined}
+          aria-disabled={saving || singleLock !== undefined || undefined}
         >
           {COPY.singleOption}
         </ToggleGroupItem>
