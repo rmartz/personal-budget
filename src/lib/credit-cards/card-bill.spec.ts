@@ -48,6 +48,16 @@ describe("cardBillMatch", () => {
     expect(cardBillMatch("Gizmo Mart membership", store)).toBeUndefined();
   });
 
+  it("doesn't count a bill word that is part of the card's name", () => {
+    const balance = [{ id: "balance", name: "Balance Rewards" }];
+    expect(cardBillMatch("Balance Rewards groceries", balance)).toBeUndefined();
+  });
+
+  it("matches a card whose name is spelled with a combining accent", () => {
+    const cafe = [{ id: "cafe", name: "Caf\u00e9 Card" }];
+    expect(cardBillMatch("Cafe\u0301 Card bill", cafe)).toBe("existing-card");
+  });
+
   it("doesn't match a card's name inside another word", () => {
     const gym = [{ id: "gym", name: "Gym" }];
     expect(cardBillMatch("Gymnastics bill", gym)).toBeUndefined();

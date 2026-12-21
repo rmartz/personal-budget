@@ -113,6 +113,22 @@ describe("firebaseToReconciliationExpense", () => {
     },
   );
 
+  it("keeps every other field of an older running-balance save", () => {
+    const result = firebaseToReconciliationExpense("exp-1", {
+      isFixed: false,
+      name: "Gas",
+      type: "running-balance",
+      typicalAmount: 80,
+    });
+    expect(result).toEqual({
+      id: "exp-1",
+      isFixed: false,
+      name: "Gas",
+      type: ReconciliationExpenseType.StatementBalance,
+      typicalAmount: 80,
+    });
+  });
+
   it("rejects a stored type it doesn't know", () => {
     expect(() =>
       firebaseToReconciliationExpense("exp-1", {

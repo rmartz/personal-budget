@@ -15,30 +15,29 @@ export type CardBillMatch = "card-bill" | "existing-card";
 
 /** A name as the matching compares it: lowercase, single-spaced, trimmed. */
 export function normalizeExpenseName(name: string): string {
-  return name.trim().replace(/\s+/g, " ").toLowerCase();
+  return name.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-function containsWords(name: string, words: string): boolean {
+/** Finds `words` in a name as whole words, not inside a longer word. */
+function wordsPattern(words: string): RegExp {
   const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(
-    `(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`,
+    `(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`,
     "u",
-  ).test(name);
+  );
 }
 
 /**
  * Whether the name is one of the user's cards, or that card's bill. A card's
  * name alongside other words ("Store Card groceries") is a purchase, not the
- * card, unless the words say bill or payment.
+ * card, unless the other words say bill or payment.
  */
 function namesCard(name: string, card: CreditCard): boolean {
   const cardName = normalizeExpenseName(card.name);
   if (name === cardName) return true;
-  return (
-    cardName.length >= MIN_CARD_NAME_LENGTH &&
-    BILL_WORDS.test(name) &&
-    containsWords(name, cardName)
-  );
+  if (cardName.length < MIN_CARD_NAME_LENGTH) return false;
+  const pattern = wordsPattern(cardName);
+  return pattern.test(name) && BILL_WORDS.test(name.replace(pattern, " "));
 }
 
 /**
