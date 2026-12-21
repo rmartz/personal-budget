@@ -1,7 +1,10 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
+  budgetLedgerSavingsGoalToFirebase,
+  firebaseToBudgetLedgerSavingsGoal,
   isBudget,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
@@ -33,7 +36,14 @@ export function goalOpeningFreeMoney(
   if (!goals.some((goal) => goal.id === goalId)) return undefined;
   const probed = goals.map((goal) =>
     goal.id === goalId
-      ? { ...goal, openingAmount: PROBE_AMOUNT, targetAmount: PROBE_AMOUNT }
+      ? {
+          ...goal,
+          openingAmount: PROBE_AMOUNT,
+          // Its earlier targets go too: the cap on its creation day is
+          // the target the dialog checks.
+          priorSettings: undefined,
+          targetAmount: PROBE_AMOUNT,
+        }
       : goal,
   );
   return computeLedgerGoalFunding(probed, transactions).opened[goalId] ?? 0;
@@ -76,31 +86,49 @@ export function editGoalOpeningIn(
   today: CalendarDay,
   now: Date,
 ): StoredUserData | undefined {
+  const stored = data.budgetLedgerSavingsGoals?.[ledgerId] ?? {};
+  const entry = stored[id];
+  const record =
+    entry === undefined
+      ? undefined
+      : readOrReport(id, () =>
+          firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+        );
+  if (
+    record === undefined ||
+    isBudget(record) ||
+    !isGoalOpen(record) ||
+    !isRecordStillNew(data, ledgerId, record, now)
+  ) {
+    return undefined;
+  }
+  // The replay caps the opening by the target on the day the goal was
+  // created, so the new target is written over its whole history first, as
+  // if it had been created with it: the edit below then records no earlier
+  // target.
+  const base = {
+    ...stored,
+    [id]: {
+      ...(entry as object),
+      ...budgetLedgerSavingsGoalToFirebase(
+        withTargetFromCreation(record, edit.targetAmount),
+      ),
+    },
+  } as typeof stored;
   const goals = rewriteLedgerGoals(
-    data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
+    base,
     ledgerId,
-    (current) => {
-      const record = current.find((goal) => goal.id === id);
-      if (
-        record === undefined ||
-        isBudget(record) ||
-        !isGoalOpen(record) ||
-        !isRecordStillNew(data, ledgerId, record, now)
-      ) {
-        return undefined;
-      }
-      return current.map((goal) => {
+    (current) =>
+      current.map((goal) => {
         if (goal.id !== id) return goal;
         const edited: BudgetLedgerSavingsGoal = {
           ...goal,
           name: edit.name,
           openingAmount: edit.openingAmount,
-          targetAmount: edit.targetAmount,
         };
         if (edit.openingAmount <= 0) delete edited.openingAmount;
         return edited;
-      });
-    },
+      }),
     today,
   );
   if (goals === undefined) return undefined;
@@ -111,5 +139,26 @@ export function editGoalOpeningIn(
       // Goals the app can't read stay as stored (`rewriteLedgerGoals`).
       [ledgerId]: goals as StoredGoalsByLedger[string],
     },
+  };
+}
+
+/** `goal` as if its target had been `targetAmount` since it was created. */
+function withTargetFromCreation(
+  goal: BudgetLedgerSavingsGoal,
+  targetAmount: number,
+): BudgetLedgerSavingsGoal {
+  return {
+    ...goal,
+    targetAmount,
+    ...(goal.priorSettings !== undefined
+      ? {
+          priorSettings: Object.fromEntries(
+            Object.entries(goal.priorSettings).map(([day, settings]) => [
+              day,
+              { ...settings, targetAmount },
+            ]),
+          ),
+        }
+      : {}),
   };
 }

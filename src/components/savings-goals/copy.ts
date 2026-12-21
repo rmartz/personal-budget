@@ -61,6 +61,8 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
     `This removes the savings goal, and its purchases stay in the ledger. It spent ${amount} ahead of its funding: later deposits make that up before they fund the other goals. This can't be undone.`,
   deleteConfirmTitle: "Delete savings goal?",
   deleteMenuLabel: "Delete",
+  deleteNewDescription:
+    "This removes the savings goal as if it never existed: the money already saved for it goes back to the ledger's free money. This can't be undone.",
   fundedLabel: "Funded",
   overflowMenuLabel: "More options",
   overspentLabel: "Overspent",

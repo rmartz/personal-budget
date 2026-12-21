@@ -4,7 +4,9 @@ import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
+  firebaseToBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
   makeExpense,
@@ -89,5 +91,27 @@ describe("editGoalOpeningIn", () => {
 
   it("refuses for a budget", () => {
     expect(edit(stored({ ...trip, refills: true }), 800)).toBeUndefined();
+  });
+
+  // The replay caps an opening by the target on the creation day.
+  it("opens with the amount when the same edit raises the target", () => {
+    const small = { ...trip, targetAmount: 500, openingAmount: undefined };
+    const data = editGoalOpeningIn(
+      stored(small, {}, [makeDeposit("2026-03-01", 1800)]),
+      "ledger",
+      "trip",
+      { name: "Trip", openingAmount: 1500, targetAmount: 2000 },
+      TODAY,
+      NOW,
+    );
+    const goals = Object.entries(
+      data?.budgetLedgerSavingsGoals?.["ledger"] ?? {},
+    ).map(([id, entry]) =>
+      firebaseToBudgetLedgerSavingsGoal(id, "ledger", entry),
+    );
+    const { opened } = computeLedgerGoalFunding(goals, [
+      makeDeposit("2026-03-01", 1800),
+    ]);
+    expect(opened["trip"]).toBe(1500);
   });
 });

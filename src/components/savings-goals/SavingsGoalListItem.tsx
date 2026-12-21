@@ -70,6 +70,8 @@ export interface SavingsGoalListItemViewProps {
   ) => Promise<void>;
   /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
   onLoadAlreadySaved?: LoadAlreadySaved;
+  /** Deleting removes it as if it never existed (#849). */
+  removedOutright?: boolean;
   onReorder: (goalId: string, swapWithId: string) => void;
   /** A swap is still saving: the move items are disabled (#864). */
   reorderDisabled?: boolean;
@@ -90,6 +92,7 @@ export function SavingsGoalListItemView({
   onEdit,
   onLoadAlreadySaved,
   onReorder,
+  removedOutright = false,
   reorderDisabled = false,
 }: SavingsGoalListItemViewProps) {
   const progress = computeGoalProgress(goal);
@@ -273,7 +276,9 @@ export function SavingsGoalListItemView({
                     ? SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed(
                         currencyFormatter.format(progress.owedAmount),
                       )
-                    : SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
+                    : removedOutright
+                      ? SAVINGS_GOAL_LIST_ITEM_COPY.deleteNewDescription
+                      : SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
                 </AlertDialogDescription>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialogClose>
@@ -306,6 +311,8 @@ interface SavingsGoalListItemProps {
   ) => Promise<void>;
   /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
   onLoadAlreadySaved?: LoadAlreadySaved;
+  /** Deleting removes it as if it never existed (#849). */
+  removedOutright?: boolean;
   onReorder: (goalId: string, swapWithId: string) => Promise<void>;
   reorderDisabled?: boolean;
 }
@@ -321,6 +328,7 @@ export function SavingsGoalListItem({
   onEdit,
   onLoadAlreadySaved,
   onReorder,
+  removedOutright = false,
   reorderDisabled = false,
 }: SavingsGoalListItemProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -359,6 +367,7 @@ export function SavingsGoalListItem({
       onReorder={(goalId, swapWithId) => {
         void handleReorder(goalId, swapWithId);
       }}
+      removedOutright={removedOutright}
       reorderDisabled={reorderDisabled}
     />
   );

@@ -22,8 +22,8 @@ export interface SavingsGoalListBudgets {
   /** What each has spent, keyed by its id (`budgetSpentAmounts`). */
   spent: Record<string, number>;
   /**
-   * The ones no transaction names, which deleting removes as if they never
-   * existed (#1068).
+   * The budgets, and goals with money already saved (#849), that deleting
+   * removes as if they never existed (#1068): still new, nothing names them.
    */
   unused?: ReadonlySet<string>;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
@@ -175,6 +175,7 @@ export function SavingsGoalListView({
                   onDelete={onDelete}
                   onEdit={onEdit}
                   onLoadAlreadySaved={onLoadAlreadySaved}
+                  removedOutright={budgets?.unused?.has(goal.id) ?? false}
                   onReorder={handleReorder}
                   reorderDisabled={reorderSaving}
                   isFirst={isFirst}

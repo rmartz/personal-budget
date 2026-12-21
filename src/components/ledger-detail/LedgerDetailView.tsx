@@ -24,7 +24,7 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import { mayRemoveBudget } from "@/lib/goal-delete";
+import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
@@ -106,14 +106,17 @@ export function LedgerDetailView({
 
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
-  // Which budgets deleting removes outright, as `deleteLedgerRecord` decides:
-  // only once every transaction and record was read (`available`).
+  // Which budgets, and goals with money already saved (#849), deleting
+  // removes outright, as `deleteLedgerRecord` decides: only once every
+  // transaction and record was read (`available`).
   const named = recordsNamedIn(transactions);
   const unusedBudgetIds = new Set(
     transactionsState === "ready" && available !== undefined
-      ? openBudgets
-          .filter((budget) =>
-            mayRemoveBudget(budget, named, movedOutThrough, new Date()),
+      ? [...openBudgets, ...openGoals]
+          .filter(
+            (record) =>
+              removesOutrightWhenNew(record) &&
+              mayRemoveBudget(record, named, movedOutThrough, new Date()),
           )
           .map(({ id }) => id)
       : [],
