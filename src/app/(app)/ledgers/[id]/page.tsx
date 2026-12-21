@@ -58,6 +58,7 @@ export default function LedgerDetailPage() {
   const { mutate: deleteTransaction } = useDeleteTransaction(uid, id);
   const {
     savingsGoals,
+    available,
     isLoading: goalsLoading,
     error: goalsError,
   } = useFundedSavingsGoals(uid, id);
@@ -125,6 +126,7 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
+        available={available}
         // A failed ledgers refetch still leaves the cached ledger to show.
         ledgerState={toLoadState(
           ledgersLoading,

@@ -12,7 +12,7 @@ import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
-interface LedgerListProps {
+export interface LedgerListProps {
   ledgers: Ledger[];
   /** The ledgers failed to load. */
   hasError?: boolean;
@@ -32,7 +32,9 @@ export function LedgerList({
 }: LedgerListProps) {
   const totalBalance = totalLedgerBalance(ledgers);
 
-  const showEmptyState = !isLoading && !hasError && ledgers.length === 0;
+  // The server gives every user at least one ledger, so an empty list means
+  // the stored ledgers couldn't be read.
+  const loadFailed = !isLoading && (hasError || ledgers.length === 0);
   const showSplit = ledgers.some(hasInvestmentSplit);
 
   const summaryLine = LEDGERS_PAGE_COPY.headerSummary(
@@ -43,27 +45,24 @@ export function LedgerList({
   return (
     <div className="flex flex-col gap-6">
       <PageBreadcrumb current={LEDGERS_PAGE_COPY.title} />
-      {/* Header */}
-      <div className="flex items-start justify-between">
+      {/* Header: at phone width the buttons wrap below the title. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             {LEDGERS_PAGE_COPY.title}
           </h1>
-          {!isLoading && !hasError && (
+          {!isLoading && !loadFailed && (
             <p className="mt-1 text-sm text-muted-foreground">{summaryLine}</p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* eslint-disable-next-line @typescript-eslint/no-empty-function */}
           <Button variant="outline" onClick={() => {}}>
             {LEDGERS_PAGE_COPY.importButton}
           </Button>
-          {/* The empty state has its own create button. */}
-          {!showEmptyState && (
-            <Button onClick={onNewLedger}>
-              {LEDGERS_PAGE_COPY.newLedgerButton}
-            </Button>
-          )}
+          <Button onClick={onNewLedger}>
+            {LEDGERS_PAGE_COPY.addLedgerButton}
+          </Button>
         </div>
       </div>
 
@@ -76,23 +75,10 @@ export function LedgerList({
             <Skeleton className="h-12 w-full" />
           </div>
         </Card>
-      ) : hasError ? (
+      ) : loadFailed ? (
         <p role="alert" className="text-sm text-destructive">
           {LEDGERS_PAGE_COPY.loadError}
         </p>
-      ) : showEmptyState ? (
-        /* Empty state */
-        <div className="flex flex-col items-center gap-4 py-8 text-center">
-          <div>
-            <p className="font-medium">{LEDGERS_PAGE_COPY.emptyStateMessage}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {LEDGERS_PAGE_COPY.emptyStateDescription}
-            </p>
-          </div>
-          <Button onClick={onNewLedger}>
-            {LEDGERS_PAGE_COPY.emptyStateCreateButton}
-          </Button>
-        </div>
       ) : (
         <>
           {/* Desktop table — hidden on mobile */}
@@ -135,6 +121,7 @@ export function LedgerList({
                   {ledgers.map((ledger) => (
                     <LedgerListItem
                       key={ledger.id}
+                      isOnlyLedger={ledgers.length === 1}
                       ledger={ledger}
                       showSplit={showSplit}
                       onEdit={onEditLedger}

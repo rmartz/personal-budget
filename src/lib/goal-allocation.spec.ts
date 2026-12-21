@@ -168,3 +168,16 @@ describe("allocateDeposit — deterministic penny rounding", () => {
     }
   });
 });
+
+describe("allocateDeposit — tie-break id", () => {
+  it("gives a leftover cent by tie-break id ahead of id", () => {
+    const result = allocateDeposit(
+      [
+        { id: "a", priority: 1 },
+        { id: "z", priority: 1, tieBreakId: "0" },
+      ],
+      101,
+    );
+    expect(result).toEqual({ a: 50, z: 51 });
+  });
+});

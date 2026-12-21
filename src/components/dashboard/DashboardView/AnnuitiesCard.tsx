@@ -17,19 +17,19 @@ export interface AnnuitiesCardProps {
   status: DashboardCardStatus;
 }
 
-/** What the annuities still being paid come to each month. */
+/**
+ * What the annuities still being paid come to each month. The dashboard leaves
+ * this card out for someone with no annuities, who can't create one.
+ */
 export function AnnuitiesCard({ annuities, status }: AnnuitiesCardProps) {
-  const isEmpty = annuities.length === 0;
   const active = summarizeActiveAnnuities(annuities, new Date());
 
   return (
     <DashboardCard
-      detail={isEmpty ? COPY.noAnnuities : COPY.annuitiesActive(active.count)}
-      figure={
-        isEmpty
-          ? undefined
-          : COPY.annuitiesMonthly(currencyFormatter.format(active.monthlyTotal))
-      }
+      detail={COPY.annuitiesActive(active.count)}
+      figure={COPY.annuitiesMonthly(
+        currencyFormatter.format(active.monthlyTotal),
+      )}
       href="/annuities"
       status={status}
       title={APP_SHELL_COPY.linkAnnuities}

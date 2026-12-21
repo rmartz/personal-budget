@@ -114,7 +114,7 @@ export function InvestmentsView({
         <Card>
           <CardContent className="pt-6 text-sm">
             <Link href="/ledgers" className="text-primary hover:underline">
-              {INVESTMENTS_VIEW_COPY.noLedgers}
+              {INVESTMENTS_VIEW_COPY.ledgersUnused}
             </Link>
           </CardContent>
         </Card>

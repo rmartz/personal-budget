@@ -13,12 +13,19 @@ export function order(
   goals: BudgetLedgerSavingsGoal[],
   date: CalendarDay = "2026-04-01",
   closingToday: string[] = [],
+  leavingToday: string[] = [],
 ): string[] {
   const closed = goals.filter((g) => g.closedAt !== undefined);
-  const recipients = ledgerReflowRecipients(goals, date, closingToday, {
-    funded: new Map(),
-    spent: new Map(closed.map((g) => [g.id, 100_000])),
-  });
+  const recipients = ledgerReflowRecipients(
+    goals,
+    date,
+    closingToday,
+    {
+      funded: new Map(),
+      spent: new Map(closed.map((g) => [g.id, 100_000])),
+    },
+    leavingToday,
+  );
   const ranks = [...new Set(recipients.map((r) => r.priority))].sort(
     (a, b) => a - b,
   );

@@ -8,7 +8,7 @@ export interface TradeRecommendationInput {
   cashGap: number;
   /**
    * What the ledgers call for this month: a buy (+) or a sale (−). Undefined
-   * when there are no ledgers.
+   * when there are no ledgers, or none has been used (`listLedgerMonthFigures`).
    */
   ledgerTarget: number | undefined;
   /**
@@ -32,7 +32,7 @@ export const TRADE_RULES = [
 ] as const;
 export type TradeRule = (typeof TRADE_RULES)[number];
 
-/** Only a trade with no ledgers has no ledger target. */
+/** Only a trade with no ledgers, or none used, has no ledger target. */
 export function ruleMatchesLedgers({
   ledgerTarget,
   rule,
