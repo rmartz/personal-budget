@@ -1,12 +1,10 @@
-import type { CalendarDay } from "@/lib/dates";
+import { earliestTodayCalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
+import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedger,
-  budgetLedgerSettingsToFirebase,
   budgetLedgerToFirebase,
-  type FirebaseBudgetLedger,
-  type FirebaseBudgetLedgerSettings,
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
@@ -14,9 +12,8 @@ import {
   latestActivityByLedger,
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
-import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
 import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
-import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
+import { startingBalanceOf } from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
 import {
@@ -50,9 +47,13 @@ async function createDefaultLedger(uid: string) {
   if (!key) {
     throw new Error("Failed to generate ledger key");
   }
+  // The server can't know the user's today, so the default ledger is dated
+  // the earliest day it is anywhere: its starting balance can then be set
+  // until that month has ended everywhere, never into a later one (#849).
   const ledger = budgetLedgerToFirebase({
     name: DEFAULT_LEDGER_NAME,
     cashCap: undefined,
+    createdOn: earliestTodayCalendarDay(new Date()),
   });
   const [write] = await Promise.allSettled([
     ledgersRef.transaction((current: unknown) =>
@@ -173,51 +174,35 @@ export async function createLedger(
   input: CreateLedgerInput,
   key?: string,
 ): Promise<BudgetLedger> {
-  const ledgers = userRef(uid).child("budgetLedgers");
-  const id = key ?? ledgers.push().key;
+  const root = userRef(uid);
+  const id = key ?? root.child("budgetLedgers").push().key;
   if (!id) {
     throw new Error("Failed to generate ledger key");
   }
-  await ledgers
-    .child(id)
-    .set(budgetLedgerToFirebase({ name: input.name, cashCap: input.cashCap }));
-  return { id, name: input.name, cashCap: input.cashCap };
-}
-
-export async function updateLedger(
-  uid: string,
-  id: string,
-  input: UpdateLedgerBody,
-): Promise<void> {
-  const updates: Partial<FirebaseBudgetLedger> &
-    Record<`priorSettings/${CalendarDay}`, FirebaseBudgetLedgerSettings> = {};
-  if (input.name !== undefined) {
-    updates.name = input.name;
-  }
-  if (input.cashCap !== undefined) {
-    if (input.changedOn === undefined) {
-      throw new Error("changedOn is required when changing the cash cap");
-    }
-    updates.cashCap = input.cashCap ?? null;
-    // Record the cap in force before the change under its day, so the days
-    // before it keep settling with that cap. Only that day's entry is
-    // written, so the rest of the history is never rewritten.
-    const before = await getLedger(uid, id);
-    if (before === undefined) {
-      throw new Error(`Ledger ${id} is missing or can't be read`);
-    }
-    const day = cashCapChangeDay(before, input.changedOn);
-    const recorded = withCashCapRecorded(
-      before,
-      { ...before, cashCap: input.cashCap ?? undefined },
-      day,
-    ).priorSettings?.[day];
-    if (recorded) {
-      updates[`priorSettings/${day}`] =
-        budgetLedgerSettingsToFirebase(recorded);
-    }
-  }
-  await userRef(uid).child(`budgetLedgers/${id}`).update(updates);
+  const ledger = budgetLedgerToFirebase({
+    name: input.name,
+    cashCap: input.cashCap,
+    ...(input.startedOn !== undefined ? { createdOn: input.startedOn } : {}),
+  });
+  const starting = startingBalanceOf(input);
+  // The ledger and its starting balance land together, or neither does. The
+  // starting balance is keyed by the ledger's own id, so two overlapping
+  // retries of one create write it once.
+  await root.update({
+    [`budgetLedgers/${id}`]: ledger,
+    ...(starting !== undefined
+      ? {
+          [`budgetLedgerTransactions/${id}/${id}`]:
+            budgetLedgerTransactionToFirebase(starting),
+        }
+      : {}),
+  });
+  return {
+    id,
+    name: input.name,
+    cashCap: input.cashCap,
+    ...(input.startedOn !== undefined ? { createdOn: input.startedOn } : {}),
+  };
 }
 
 export async function deleteLedger(uid: string, id: string): Promise<void> {

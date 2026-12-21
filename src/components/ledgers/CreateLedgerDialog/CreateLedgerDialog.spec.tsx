@@ -44,7 +44,7 @@ describe("CreateLedgerDialog", () => {
       ).toBeDefined();
     });
 
-    it("asks only for a name", () => {
+    it("asks for a name and the money it starts with", () => {
       render(
         <CreateLedgerDialog
           open={true}
@@ -58,6 +58,8 @@ describe("CreateLedgerDialog", () => {
         .querySelectorAll("input, select, textarea");
       expect([...inputs]).toEqual([
         screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingCashLabel),
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel),
       ]);
     });
 
@@ -148,6 +150,38 @@ describe("CreateLedgerDialog", () => {
       fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
       await waitFor(() => {
         expect(mockSubmit).toHaveBeenCalledWith({ name: "My Ledger" });
+      });
+    });
+
+    it("sends the starting cash and invested amounts typed", async () => {
+      const mockSubmit = vi.fn().mockResolvedValue(undefined);
+      render(
+        <CreateLedgerDialog
+          open={true}
+          onSubmit={mockSubmit}
+          onClose={onClose}
+          isSubmitting={false}
+        />,
+      );
+      fireEvent.change(
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+        { target: { value: "Travel" } },
+      );
+      fireEvent.change(
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingCashLabel),
+        { target: { value: "250" } },
+      );
+      fireEvent.change(
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel),
+        { target: { value: "1000" } },
+      );
+      fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
+      await waitFor(() => {
+        expect(mockSubmit).toHaveBeenCalledWith({
+          name: "Travel",
+          startingCash: 250,
+          startingInvested: 1000,
+        });
       });
     });
 

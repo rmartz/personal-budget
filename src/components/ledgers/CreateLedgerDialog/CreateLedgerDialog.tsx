@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { CurrencyInput } from "@/components/currency-input/CurrencyInput";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +37,10 @@ export function CreateLedgerDialog({
 }: CreateLedgerDialogProps) {
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
+  const [startingCash, setStartingCash] = useState<number | undefined>();
+  const [startingInvested, setStartingInvested] = useState<
+    number | undefined
+  >();
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const shownError = mustRetry
@@ -45,6 +50,9 @@ export function CreateLedgerDialog({
   const baseId = useId();
   const nameInputId = `${baseId}-name`;
   const nameErrorId = `${baseId}-name-error`;
+  const cashInputId = `${baseId}-starting-cash`;
+  const investedInputId = `${baseId}-starting-invested`;
+  const startingHintId = `${baseId}-starting-hint`;
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -54,6 +62,8 @@ export function CreateLedgerDialog({
   const handleClose = () => {
     setName("");
     setNameError(undefined);
+    setStartingCash(undefined);
+    setStartingInvested(undefined);
     setSubmitError(undefined);
     onClose();
   };
@@ -70,7 +80,11 @@ export function CreateLedgerDialog({
     }
 
     try {
-      await onSubmit({ name: trimmedName });
+      await onSubmit({
+        name: trimmedName,
+        ...(startingCash ? { startingCash } : {}),
+        ...(startingInvested ? { startingInvested } : {}),
+      });
       handleClose();
     } catch {
       setSubmitError(CREATE_LEDGER_DIALOG_COPY.submitError);
@@ -119,6 +133,40 @@ export function CreateLedgerDialog({
                   {nameError}
                 </p>
               )}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={cashInputId}>
+                  {CREATE_LEDGER_DIALOG_COPY.startingCashLabel}
+                </Label>
+                <CurrencyInput
+                  id={cashInputId}
+                  amount={startingCash}
+                  onAmountChange={setStartingCash}
+                  nonNegative
+                  disabled={isSubmitting || mustRetry}
+                  aria-describedby={startingHintId}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={investedInputId}>
+                  {CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel}
+                </Label>
+                <CurrencyInput
+                  id={investedInputId}
+                  amount={startingInvested}
+                  onAmountChange={setStartingInvested}
+                  nonNegative
+                  disabled={isSubmitting || mustRetry}
+                  aria-describedby={startingHintId}
+                />
+              </div>
+              <p
+                id={startingHintId}
+                className="col-span-2 text-xs text-muted-foreground"
+              >
+                {CREATE_LEDGER_DIALOG_COPY.startingHint}
+              </p>
             </div>
             {shownError !== undefined && (
               <p role="alert" className="text-xs text-destructive">

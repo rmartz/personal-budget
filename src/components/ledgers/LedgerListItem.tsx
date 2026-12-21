@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
+import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,8 @@ export interface LedgerListItemViewProps {
   /** Show the investment and cap usage cells. */
   showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
+  /** Loads a ledger's starting balance parts for Edit ledger (#849). */
+  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
   deleteDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
   onDeleteMenuClick: () => void;
@@ -48,6 +51,7 @@ export function LedgerListItemView({
   ledger,
   showSplit = false,
   onEdit,
+  onLoadStarting,
   deleteDialogOpen,
   onDeleteDialogOpenChange,
   onDeleteMenuClick,
@@ -156,6 +160,7 @@ export function LedgerListItemView({
             ledgerId={ledger.id}
             initialName={ledger.name}
             initialCashCap={ledger.cashCap}
+            loadStarting={onLoadStarting && (() => onLoadStarting(ledger))}
             onSave={onEdit}
           />
           <DropdownMenuRoot>
@@ -195,6 +200,8 @@ interface LedgerListItemProps {
   ledger: Ledger;
   showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
+  /** Loads a ledger's starting balance parts for Edit ledger (#849). */
+  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
   onDelete: (id: string) => void;
 }
 
@@ -203,6 +210,7 @@ export function LedgerListItem({
   ledger,
   showSplit = false,
   onEdit,
+  onLoadStarting,
   onDelete,
 }: LedgerListItemProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -222,6 +230,7 @@ export function LedgerListItem({
       ledger={ledger}
       showSplit={showSplit}
       onEdit={onEdit}
+      onLoadStarting={onLoadStarting}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={setDeleteDialogOpen}
       onDeleteMenuClick={handleDeleteMenuClick}

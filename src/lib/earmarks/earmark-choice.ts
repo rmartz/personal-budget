@@ -24,7 +24,8 @@ export interface EarmarkChoice<T> {
  * closed, moved away or been deleted: named from `records` (the ledger's
  * goals and budgets, closed ones too), else `unknownName`. The dialog writes
  * the choice only when the user changes it. A transfer's deposit half and
- * an expense get no picker. `openGoals` is undefined while the goals load:
+ * an expense get no picker, nor does a starting balance (#849), which stays
+ * for all goals. `openGoals` is undefined while the goals load:
  * then there is no picker yet, but `initialGoalId` is already the deposit's
  * own, so the dialog doesn't reset once they arrive.
  */
@@ -37,7 +38,8 @@ export function earmarkChoiceFor<T extends { id: string }>(
   const { goalId } = transaction;
   const isPlainDeposit =
     transaction.type === BudgetLedgerTransactionType.Deposit &&
-    transaction.transferId === undefined;
+    transaction.transferId === undefined &&
+    transaction.kind !== "startingBalance";
   if (!isPlainDeposit) return {};
   if (openGoals === undefined) return { initialGoalId: goalId };
   if (openGoals.length === 0 && goalId === undefined) return {};

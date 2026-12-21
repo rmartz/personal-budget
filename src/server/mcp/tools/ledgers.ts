@@ -8,6 +8,7 @@ import {
   ledgerUpdateFields,
   updateLedgerSchema,
 } from "@/lib/ledgers/schema";
+import { updateLedger } from "@/server/data/ledger-update";
 import * as ledgers from "@/server/data/ledgers";
 import { defineTool } from "@/server/mcp/define-tool";
 import { LEDGERS_READ, LEDGERS_WRITE } from "@/server/mcp/scopes";
@@ -46,7 +47,8 @@ const getLedgerBalanceTool = defineTool({
 const createLedgerTool = defineTool({
   name: "create_ledger",
   title: "Create ledger",
-  description: "Create a new budget ledger with a name and optional cash cap.",
+  description:
+    "Create a new budget ledger with a name and optional cash cap. startingCash and startingInvested, optional, are the money it starts with in cash and already invested; together they are saved as its starting balance, a one-off deposit left out of goal projections, with the invested part going straight to investments. Either needs startedOn, the user's today as a YYYY-MM-DD calendar day.",
   inputSchema: createLedgerSchema,
   scopes: [LEDGERS_WRITE],
   handler: (ctx, input) => ledgers.createLedger(ctx.uid, input),
@@ -56,7 +58,7 @@ const updateLedgerTool = defineTool({
   name: "update_ledger",
   title: "Update ledger",
   description:
-    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change.",
+    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change. startingCash and startingInvested, given together, set the ledger's starting balance (both 0 removes it); this works only during the month the ledger was created.",
   inputSchema: updateSchema,
   scopes: [LEDGERS_WRITE],
   handler: async (ctx, { id, ...updates }) => {
@@ -71,7 +73,7 @@ const updateLedgerTool = defineTool({
     if (!existing) {
       throw new Error(`Ledger not found: ${id}`);
     }
-    await ledgers.updateLedger(ctx.uid, id, validation.data);
+    await updateLedger(ctx.uid, id, validation.data);
     return ledgers.getLedger(ctx.uid, id);
   },
 });

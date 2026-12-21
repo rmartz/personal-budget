@@ -80,6 +80,7 @@ describe("listLedgers", () => {
         id: "generated-id",
         name: DEFAULT_LEDGER_NAME,
         cashCap: undefined,
+        createdOn: expect.any(String) as unknown,
         cashBalance: 0,
         investmentBalance: 0,
       },
@@ -93,13 +94,21 @@ describe("listLedgers", () => {
     ]);
   });
 
+  // Dated the earliest day it is anywhere, so its starting balance (#849)
+  // can be set until that month has ended everywhere.
   it("stores the default ledger in the documented shape", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-01T05:00:00.000Z") });
     await listLedgers("uid-1");
+    vi.useRealTimers();
     const update = ledgersTransaction.mock.calls[0]?.[0] as (
       current: unknown,
     ) => unknown;
     expect(update(null)).toEqual({
-      "generated-id": { name: DEFAULT_LEDGER_NAME, cashCap: null },
+      "generated-id": {
+        name: DEFAULT_LEDGER_NAME,
+        cashCap: null,
+        createdOn: "2026-12-31",
+      },
     });
   });
 

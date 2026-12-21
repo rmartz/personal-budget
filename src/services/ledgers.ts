@@ -33,10 +33,20 @@ export type NewLedger = CreateLedgerInput & { id: string };
 export async function createLedger(data: NewLedger): Promise<Ledger> {
   const { ledger } = await requestJson<{ ledger: BudgetLedger }>(
     "/api/ledgers",
-    { method: "POST", body: JSON.stringify(data) },
+    {
+      method: "POST",
+      // The ledger is created, and any starting balance dated, today in the
+      // user's timezone (#849).
+      body: JSON.stringify({ ...data, startedOn: todayCalendarDay() }),
+    },
   );
-  // A just-created ledger has no transactions yet.
-  return { ...ledger, cashBalance: 0, investmentBalance: 0 };
+  // A just-created ledger holds only its starting balance, if any; with no
+  // cash cap yet, its cash stays cash.
+  return {
+    ...ledger,
+    cashBalance: data.startingCash ?? 0,
+    investmentBalance: data.startingInvested ?? 0,
+  };
 }
 
 export async function updateLedger(

@@ -1,6 +1,9 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  BudgetLedgerTransactionType,
+  startingInvestedOf,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 import { applyDepositSplit } from "@/lib/reconciliation/deposit-split";
@@ -25,6 +28,11 @@ export interface LedgerDay {
   date: CalendarDay;
   /** The day's deposits minus its expenses, to the cent. */
   net: number;
+  /**
+   * The part of `net` that came in already invested: a starting balance's
+   * invested part (`startingInvestedOf`, #849), to the cent.
+   */
+  invested: number;
   /** The day's transactions, in `compareLedgerTransactions` order. */
   transactions: BudgetLedgerTransaction[];
 }
@@ -41,12 +49,19 @@ export function groupLedgerDays(
   for (const tx of [...transactions].sort(compareLedgerTransactions)) {
     const signed =
       tx.type === BudgetLedgerTransactionType.Deposit ? tx.amount : -tx.amount;
+    const invested = startingInvestedOf(tx);
     const day = days.at(-1);
     if (day?.date === tx.date) {
       day.net = toCents(day.net + signed);
+      day.invested = toCents(day.invested + invested);
       day.transactions.push(tx);
     } else {
-      days.push({ date: tx.date, net: toCents(signed), transactions: [tx] });
+      days.push({
+        date: tx.date,
+        invested: toCents(invested),
+        net: toCents(signed),
+        transactions: [tx],
+      });
     }
   }
   return days;
@@ -66,21 +81,31 @@ export function balanceCents(amount: number): number {
  * (`cashCapOn`). A positive net is deposited (repaying overspent cash,
  * filling cash to the cap, overflowing to investment); a negative net is
  * spent (from cash, then investment, then overspending cash); zero changes
- * nothing.
+ * nothing. The part of it that came in already invested (`invested`, a
+ * starting balance's, #849) goes straight to investment, past the cap,
+ * except what cash is still overspent once the rest of the day has settled:
+ * that much repays it, as any deposit repays overspent cash first.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
   net: number,
   cashCap: number | undefined,
+  invested = 0,
 ): LedgerBalanceResult {
-  if (net === 0) return balance;
-  const next =
-    net > 0
-      ? applyDepositSplit({ ...balance, cashCap, depositAmount: net })
-      : applyExpenseDeduction({ ...balance, expenseAmount: -net });
+  if (net === 0 && invested === 0) return balance;
+  const rest = net - invested;
+  const settled =
+    rest >= 0
+      ? applyDepositSplit({ ...balance, cashCap, depositAmount: rest })
+      : applyExpenseDeduction({ ...balance, expenseAmount: -rest });
+  // The day's own cash repays overspending first; the invested part covers
+  // only what is still overspent after it.
+  const repaid = Math.min(Math.max(0, -settled.cashBalance), invested);
   return {
-    cashBalance: balanceCents(next.cashBalance),
-    investmentBalance: balanceCents(next.investmentBalance),
+    cashBalance: balanceCents(settled.cashBalance + repaid),
+    investmentBalance: balanceCents(
+      settled.investmentBalance + invested - repaid,
+    ),
   };
 }
 
@@ -127,7 +152,12 @@ export function calculateLedgerBalance({
 }: LedgerBalanceInput): LedgerBalanceResult {
   return groupLedgerDays(transactions).reduce<LedgerBalanceResult>(
     (balance, day) =>
-      settleLedgerDay(balance, day.net, cashCapOn(ledger, day.date)),
+      settleLedgerDay(
+        balance,
+        day.net,
+        cashCapOn(ledger, day.date),
+        day.invested,
+      ),
     {
       cashBalance: startingCashBalance,
       investmentBalance: startingInvestmentBalance,

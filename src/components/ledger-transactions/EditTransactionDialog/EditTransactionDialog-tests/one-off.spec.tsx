@@ -146,6 +146,15 @@ describe("oneOffChoiceFor", () => {
     ).toEqual({ offersOneOff: true, initialOneOff: true });
   });
 
+  it("offers none on a starting balance", () => {
+    expect(
+      oneOffChoiceFor({
+        type: BudgetLedgerTransactionType.Deposit,
+        kind: "startingBalance",
+      }),
+    ).toEqual({});
+  });
+
   it("offers none on an expense", () => {
     expect(
       oneOffChoiceFor({ type: BudgetLedgerTransactionType.Expense }),

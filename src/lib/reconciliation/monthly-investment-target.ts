@@ -1,6 +1,10 @@
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerTransaction,
+  startingInvestedOf,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface MonthlyInvestmentTargetInput {
   /** The ledger's cash caps; each day settles with the cap in force on it. */
@@ -28,7 +32,9 @@ export interface MonthlyInvestmentTargetResult {
  * the rest goes to investment; a day that nets negative draws from cash first,
  * then from investment, and anything left overspends cash, never investment.
  * So the target counts only money that really moved in or out of the
- * investment portion.
+ * investment portion. A starting balance's invested part (#849) came in
+ * already invested, so it is no buy: it counts as invested before the period
+ * starts, and the target leaves it out.
  */
 export function calculateMonthlyInvestmentTarget({
   ledger,
@@ -42,5 +48,13 @@ export function calculateMonthlyInvestmentTarget({
     startingInvestmentBalance,
     transactions,
   });
-  return { netInvestmentTarget: investmentBalance - startingInvestmentBalance };
+  const arrivedInvested = transactions.reduce(
+    (sum, tx) => sum + startingInvestedOf(tx),
+    0,
+  );
+  return {
+    netInvestmentTarget: toCents(
+      investmentBalance - startingInvestmentBalance - arrivedInvested,
+    ),
+  };
 }

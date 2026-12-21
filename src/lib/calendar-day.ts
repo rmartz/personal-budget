@@ -60,6 +60,16 @@ export function isTodaySomewhere(day: CalendarDay, now: Date): boolean {
   );
 }
 
+/**
+ * The earliest calendar day it is anywhere on Earth at `now`: the day in
+ * UTC−12. A server, which can't know the user's timezone, dates with it
+ * what must never fall in a month the user hasn't reached; its month ends
+ * everywhere exactly when `hasIsoMonthEndedEverywhere` says.
+ */
+export function earliestTodayCalendarDay(now: Date): CalendarDay {
+  return utcCalendarDayOf(new Date(now.getTime() - 12 * HOUR_MS));
+}
+
 /** Today in the local timezone. */
 export function todayCalendarDay(): CalendarDay {
   return calendarDayOf(new Date());

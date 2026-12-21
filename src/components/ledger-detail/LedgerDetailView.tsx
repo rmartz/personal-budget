@@ -27,6 +27,7 @@ import { mayRemoveBudget } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
+import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import type { BudgetInput } from "@/services/budgets";
@@ -48,6 +49,8 @@ export interface LedgerDetailViewProps {
   transactionsState: LoadState;
   goalsState: LoadState;
   onSaveLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
+  /** Loads a ledger's starting balance parts for Edit ledger (#849). */
+  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
   onAddExpense: () => void;
   onAddDeposit: () => void;
   onAddBudget: () => void;
@@ -78,6 +81,7 @@ export function LedgerDetailView({
   transactionsState,
   goalsState,
   onSaveLedger,
+  onLoadStarting,
   onAddExpense,
   onAddDeposit,
   onAddBudget,
@@ -183,6 +187,7 @@ export function LedgerDetailView({
               ledgerId={ledger.id}
               initialName={ledger.name}
               initialCashCap={ledger.cashCap}
+              loadStarting={onLoadStarting && (() => onLoadStarting(ledger))}
               onSave={onSaveLedger}
             />
           )}

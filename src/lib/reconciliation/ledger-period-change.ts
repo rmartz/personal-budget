@@ -46,7 +46,12 @@ export function calculateLedgerPeriodChange({
   let cashChange = 0;
   let investmentChange = 0;
   for (const day of groupLedgerDays(transactions)) {
-    const next = settleLedgerDay(balance, day.net, cashCapOn(ledger, day.date));
+    const next = settleLedgerDay(
+      balance,
+      day.net,
+      cashCapOn(ledger, day.date),
+      day.invested,
+    );
     if (inPeriod(day.date)) {
       cashChange += next.cashBalance - balance.cashBalance;
       investmentChange += next.investmentBalance - balance.investmentBalance;

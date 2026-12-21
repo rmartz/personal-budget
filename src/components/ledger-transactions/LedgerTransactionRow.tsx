@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Flag, Pencil, Trash2 } from "lucide-react";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import {
@@ -18,6 +18,7 @@ import { formatCalendarDay } from "@/lib/dates";
 import {
   BudgetLedgerTransactionType,
   isOneOffDeposit,
+  startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -35,23 +36,58 @@ export interface LedgerTransactionRowProps {
   onEdit?: ((transaction: LedgerTransactionRowData) => void) | undefined;
 }
 
+/**
+ * One transaction in a ledger's history. A starting balance (#849) is marked
+ * as where the history begins: a muted band with a top border, like the
+ * month markers, labelled "Start of history" with a flag, with its cash and
+ * invested parts. It is always read-only: it changes only through Edit
+ * ledger, so it has no edit or delete actions.
+ */
 export function LedgerTransactionRow({
   transaction: tx,
   onDelete,
   onEdit,
 }: LedgerTransactionRowProps) {
+  const isStart = tx.kind === "startingBalance";
+  const invested = startingInvestedOf(tx);
   return (
-    <tr className="group border-b last:border-b-0 hover:bg-muted/30">
+    <tr
+      className={cn(
+        "group border-b last:border-b-0",
+        isStart ? "border-t bg-muted/40" : "hover:bg-muted/30",
+      )}
+      data-starting-balance={isStart || undefined}
+    >
       <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-foreground">
         {formatCalendarDay(tx.date)}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-sm">
-        {tx.type === BudgetLedgerTransactionType.Deposit
-          ? LEDGER_TRANSACTION_LIST_COPY.typeDeposit
-          : LEDGER_TRANSACTION_LIST_COPY.typeExpense}
+      <td
+        className={cn(
+          "whitespace-nowrap px-4 py-3 text-sm",
+          isStart && "font-semibold",
+        )}
+      >
+        {isStart ? (
+          <span className="flex items-center gap-1">
+            <Flag aria-hidden="true" className="size-3.5 shrink-0" />
+            {LEDGER_TRANSACTION_LIST_COPY.typeStartingBalance}
+          </span>
+        ) : tx.type === BudgetLedgerTransactionType.Deposit ? (
+          LEDGER_TRANSACTION_LIST_COPY.typeDeposit
+        ) : (
+          LEDGER_TRANSACTION_LIST_COPY.typeExpense
+        )}
       </td>
       <td className="w-full px-4 py-3 text-sm wrap-anywhere">
         {tx.description}
+        {isStart && (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {LEDGER_TRANSACTION_LIST_COPY.startingBalanceParts(
+              formatCurrency(tx.amount - invested),
+              formatCurrency(invested),
+            )}
+          </p>
+        )}
         {tx.notes !== undefined && (
           <p className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">
             {tx.notes}
@@ -88,7 +124,7 @@ export function LedgerTransactionRow({
           HOVER_ROW_ACTIONS_CELL,
         )}
       >
-        {!tx.isGoalTransfer && (
+        {!tx.isGoalTransfer && !isStart && (
           <div
             className={cn(
               "flex items-center justify-end gap-1",

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { currencyFormatter } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
+import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 export interface LedgerListProps {
@@ -19,6 +20,8 @@ export interface LedgerListProps {
   isLoading: boolean;
   onNewLedger: () => void;
   onEditLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
+  /** Loads a ledger's starting balance parts for Edit ledger (#849). */
+  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
   onDeleteLedger: (id: string) => void;
 }
 
@@ -28,6 +31,7 @@ export function LedgerList({
   isLoading,
   onNewLedger,
   onEditLedger,
+  onLoadStarting,
   onDeleteLedger,
 }: LedgerListProps) {
   const totalBalance = totalLedgerBalance(ledgers);
@@ -125,6 +129,7 @@ export function LedgerList({
                       ledger={ledger}
                       showSplit={showSplit}
                       onEdit={onEditLedger}
+                      onLoadStarting={onLoadStarting}
                       onDelete={onDeleteLedger}
                     />
                   ))}

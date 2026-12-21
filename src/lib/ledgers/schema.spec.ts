@@ -43,6 +43,52 @@ describe("createLedgerSchema", () => {
   });
 });
 
+describe("createLedgerSchema starting balance", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-03-05T12:00:00.000Z") });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("accepts starting money dated today", () => {
+    const result = createLedgerSchema.safeParse({
+      name: "Travel",
+      startedOn: "2026-03-05",
+      startingCash: 250,
+      startingInvested: 1000,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("requires a day with starting money", () => {
+    const result = createLedgerSchema.safeParse({
+      name: "Travel",
+      startingInvested: 1000,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses a day that isn't today", () => {
+    const result = createLedgerSchema.safeParse({
+      name: "Travel",
+      startedOn: "2026-01-05",
+      startingCash: 250,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses negative starting money", () => {
+    const result = createLedgerSchema.safeParse({
+      name: "Travel",
+      startedOn: "2026-03-05",
+      startingCash: -1,
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
 describe("updateLedgerSchema", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date("2026-03-05T12:00:00.000Z") });

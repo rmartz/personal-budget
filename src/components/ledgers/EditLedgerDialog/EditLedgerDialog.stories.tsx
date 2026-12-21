@@ -24,3 +24,15 @@ export const WithoutCashCap: Story = {
     initialCashCap: undefined,
   },
 };
+
+/**
+ * During the month the ledger was created (#849): Starting cash and
+ * Starting invested can still change. Afterwards they are hidden.
+ */
+export const WithStartingBalance: Story = {
+  args: {
+    initialName: "Travel",
+    initialCashCap: undefined,
+    loadStarting: () => Promise.resolve({ cash: 500, invested: 2000 }),
+  },
+};
