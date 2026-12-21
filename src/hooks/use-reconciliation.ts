@@ -9,6 +9,7 @@ import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
+import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
@@ -16,7 +17,9 @@ import { getLedgerMonthFigures } from "@/services/ledger-figures";
 /**
  * Combines the user's accounts, credit cards, expenses, investment holdings,
  * posture and the month's ledger figures with the values entered for the month,
- * and runs the reconciliation engine over them. The computation lives in the pure
+ * and runs the reconciliation engine over them. What was added in a later month
+ * with nothing entered for this one is left out (`setupForMonth`), as the
+ * server leaves it out when the month closes. The computation lives in the pure
  * `calculateReconciliation`, so a server path can run it too.
  */
 export function useReconciliation(
@@ -35,14 +38,33 @@ export function useReconciliation(
     enabled: uid.length > 0,
   });
 
-  const accounts = accountsQuery.reconciliationAccounts;
-  const { creditCards: cards, loadedCards } = cardsQuery;
+  const { creditCards: todaysCards, loadedCards } = cardsQuery;
   const storedExpenses = expensesQuery.reconciliationExpenses;
-  const expenses = useMemo(
+  const todaysExpenses = useMemo(
     () => unlinkMissingCards(storedExpenses, loadedCards),
     [storedExpenses, loadedCards],
   );
-  const holdings = holdingsQuery.accounts;
+  const { accounts, cards, expenses, holdings } = useMemo(
+    () =>
+      setupForMonth(
+        month,
+        {
+          accounts: accountsQuery.reconciliationAccounts,
+          cards: todaysCards,
+          expenses: todaysExpenses,
+          holdings: holdingsQuery.accounts,
+        },
+        entries,
+      ),
+    [
+      accountsQuery.reconciliationAccounts,
+      entries,
+      holdingsQuery.accounts,
+      month,
+      todaysCards,
+      todaysExpenses,
+    ],
+  );
   const { posture } = postureQuery;
   const ledgers = figuresQuery.data;
   // Not react-query's own `isLoading`, which is false while a first load waits

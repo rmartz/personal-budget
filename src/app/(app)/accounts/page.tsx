@@ -46,15 +46,12 @@ export default function AccountsPage() {
   }
 
   async function handleCreateAccount(input: CreateAccountInput) {
+    const month = currentReconciliationMonth();
     await createReconciliationAccount({
+      createdMonth: month,
       name: input.name,
       ...(input.startingBalance !== undefined
-        ? {
-            startingBalance: {
-              amount: input.startingBalance,
-              month: currentReconciliationMonth(),
-            },
-          }
+        ? { startingBalance: { amount: input.startingBalance, month } }
         : {}),
       targetFloat: input.targetFloat,
       tier: input.type,

@@ -1,0 +1,79 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { getAdminDatabase } from "@/lib/firebase/admin";
+import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { deriveLiveMonth } from "@/server/data/live-month";
+
+vi.mock("@/lib/firebase/admin", () => ({ getAdminDatabase: vi.fn() }));
+
+/** A read-only stand-in for the Admin SDK over `root`. */
+function refAt(root: unknown, path: string): unknown {
+  let value: unknown = root;
+  for (const key of path.split("/").filter(Boolean)) {
+    value =
+      value !== null && typeof value === "object"
+        ? ((value as Record<string, unknown>)[key] ?? null)
+        : null;
+  }
+  return {
+    child: (child: string) => refAt(root, `${path}/${child}`),
+    get: () =>
+      Promise.resolve({ exists: () => value !== null, val: () => value }),
+  };
+}
+
+function useUser(user: Record<string, unknown>) {
+  vi.mocked(getAdminDatabase).mockReturnValue({
+    ref: (path: string) => refAt({ users: { "uid-1": user } }, path),
+  } as never);
+}
+
+const NOVEMBER = "2026-11";
+
+async function deriveNovember() {
+  const bounds = monthBounds(NOVEMBER);
+  if (!bounds) throw new Error("Not a month");
+  return deriveLiveMonth("uid-1", NOVEMBER, bounds);
+}
+
+describe("deriveLiveMonth", () => {
+  it("works a month out without an account added after it", async () => {
+    useUser({
+      reconciliationAccounts: {
+        checking: { name: "Pursue Checking", tier: "short-term" },
+        later: {
+          createdMonth: "2026-12",
+          name: "Thrifty Savings",
+          tier: "reserve",
+        },
+      },
+      reconciliations: {
+        [NOVEMBER]: { accountBalances: { checking: 2500 } },
+      },
+    });
+
+    const { outcome } = await deriveNovember();
+
+    expect(outcome.result).toBeDefined();
+  });
+
+  it("leaves out an account added after it from the month's setup", async () => {
+    useUser({
+      reconciliationAccounts: {
+        checking: { name: "Pursue Checking", tier: "short-term" },
+        later: {
+          createdMonth: "2026-12",
+          name: "Thrifty Savings",
+          tier: "reserve",
+        },
+      },
+      reconciliations: {
+        [NOVEMBER]: { accountBalances: { checking: 2500 } },
+      },
+    });
+
+    const { setup } = await deriveNovember();
+
+    expect(setup.accounts.map((a) => a.id)).toEqual(["checking"]);
+  });
+});

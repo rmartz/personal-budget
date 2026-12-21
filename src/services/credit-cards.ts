@@ -1,4 +1,7 @@
-import type { CreditCardInput } from "@/lib/credit-cards/schema";
+import type {
+  CreateCreditCardInput,
+  CreditCardInput,
+} from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { fetchApi } from "@/services/api-fetch";
 
@@ -15,7 +18,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
-function jsonInit(method: string, body: CreditCardInput): RequestInit {
+function jsonInit(
+  method: string,
+  body: CreateCreditCardInput | CreditCardInput,
+): RequestInit {
   return {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
@@ -35,7 +41,9 @@ export async function getCreditCards(): Promise<CreditCard[]> {
   return creditCards;
 }
 
-export async function createCreditCard(input: CreditCardInput): Promise<void> {
+export async function createCreditCard(
+  input: CreateCreditCardInput,
+): Promise<void> {
   await request("", jsonInit("POST", input));
 }
 

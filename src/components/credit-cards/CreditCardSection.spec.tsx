@@ -13,6 +13,7 @@ import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList.
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -85,6 +86,7 @@ describe("CreditCardSection", () => {
     enterNameAndSave("Store card");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: currentReconciliationMonth(),
         name: "Store card",
       });
     });

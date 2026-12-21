@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isIsoMonth } from "@/lib/dates";
+import { createdMonthSchema } from "@/lib/firebase/schema/created-month";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
@@ -10,6 +11,8 @@ import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
  */
 export const createAccountSchema = z
   .object({
+    /** The user's local month (`createdMonthSchema`). */
+    createdMonth: createdMonthSchema,
     name: z.string().trim().min(1),
     /**
      * What the account holds now, entered as its balance for `month`, the

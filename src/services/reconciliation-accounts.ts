@@ -41,7 +41,7 @@ export async function getReconciliationAccounts(): Promise<
  * ended by the server's clock.
  */
 export async function createReconciliationAccount(
-  input: CreateAccountBody,
+  input: CreateAccountBody & { createdMonth: string },
 ): Promise<void> {
   const response = await fetchApi("/api/reconciliation-accounts", {
     body: JSON.stringify(input),

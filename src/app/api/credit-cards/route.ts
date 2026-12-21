@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { creditCardInputSchema } from "@/lib/credit-cards/schema";
+import { createCreditCardSchema } from "@/lib/credit-cards/schema";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
 import { withIdentity } from "@/server/http/with-identity";
 
@@ -19,7 +19,7 @@ export const POST = withIdentity(async (uid, request) => {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = creditCardInputSchema.safeParse(body);
+  const parsed = createCreditCardSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
   }

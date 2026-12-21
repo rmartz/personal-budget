@@ -109,6 +109,7 @@ describe("AccountsPage — creating an account", () => {
     createAccount("1250.5");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: "2026-11",
         name: "Everyday",
         startingBalance: { amount: 1250.5, month: "2026-11" },
         targetFloat: 500,
@@ -122,6 +123,7 @@ describe("AccountsPage — creating an account", () => {
     createAccount("");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+        createdMonth: "2026-11",
         name: "Everyday",
         targetFloat: 500,
         tier: ReconciliationAccountTier.ShortTerm,

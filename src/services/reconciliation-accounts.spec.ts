@@ -72,6 +72,7 @@ describe("getReconciliationAccounts", () => {
 
 describe("createReconciliationAccount", () => {
   const input = {
+    createdMonth: "2026-12",
     name: "Savings",
     startingBalance: { amount: 1250, month: "2026-12" },
     targetFloat: 5000,

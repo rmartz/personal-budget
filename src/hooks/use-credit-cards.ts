@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   createCreditCard,
   deleteCreditCard,
@@ -84,7 +85,12 @@ export function useSaveCreditCard(uid: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input }: { id?: string; input: CreditCardInput }) =>
-      id === undefined ? createCreditCard(input) : updateCreditCard(id, input),
+      id === undefined
+        ? createCreditCard({
+            ...input,
+            createdMonth: currentReconciliationMonth(),
+          })
+        : updateCreditCard(id, input),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) }),
   });
