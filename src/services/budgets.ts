@@ -1,28 +1,45 @@
+import {
+  budgetOpeningAmount,
+  capBelowMonthly,
+} from "@/lib/budgets/budget-opening";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { createSavingsGoal } from "@/services/savings-goals";
 
 /** What the user enters for a budget (#759). */
 export interface BudgetInput {
   name: string;
-  /** What it refills to. */
+  /** Its cap: the most it holds, available and collected together. */
   targetAmount: number;
+  /** What it collects from deposits each month, for spending the next. */
+  monthlyAmount: number;
 }
 
 /**
  * Creates a budget: a record stored with the ledger's goals that refills
- * (`refills`), last in their shared priority order. It is stored with `kind`
- * "multi", so a client from before budgets reads it as a multi-purchase goal.
- * Like a new goal, it takes funding from today on.
+ * (`refills`) by collecting up to its monthly amount from each month's
+ * deposits, ahead of the goals, last in their shared priority order. It is
+ * stored with `kind` "multi", so a client from before budgets reads it as a
+ * multi-purchase goal.
+ * Like a new goal, it takes funding from today on. It starts funded for its
+ * first month from the ledger's free money (#1068): it asks for its monthly
+ * amount, at most its cap (`budgetOpeningAmount`), and the replay gives it
+ * what the free money covers when it is created (`fixedOpenings`). Editing it
+ * later never changes its opening.
  */
 export async function createBudget(
   uid: string,
   ledgerId: string,
-  { name, targetAmount }: BudgetInput,
+  { monthlyAmount, name, targetAmount }: BudgetInput,
 ): Promise<BudgetLedgerSavingsGoal> {
+  if (capBelowMonthly({ monthlyAmount, targetAmount })) {
+    throw new Error("A budget's cap can't be below its monthly amount");
+  }
   return createSavingsGoal(uid, ledgerId, {
     name,
     targetAmount,
     kind: "multi",
+    monthlyAmount,
+    openingAmount: budgetOpeningAmount({ monthlyAmount, targetAmount }),
     purchases: [],
     refills: true,
   });

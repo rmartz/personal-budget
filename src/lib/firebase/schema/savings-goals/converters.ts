@@ -30,6 +30,12 @@ export function budgetLedgerSavingsGoalToFirebase(
     priority: goal.priority,
     kind: goal.kind,
     ...(goal.refills === true ? { refills: true } : {}),
+    ...(goal.monthlyAmount !== undefined
+      ? { monthlyAmount: goal.monthlyAmount }
+      : {}),
+    ...(goal.openingAmount !== undefined
+      ? { openingAmount: goal.openingAmount }
+      : {}),
     ...(goal.createdAt !== undefined ? { createdAt: goal.createdAt } : {}),
     ...(goal.createdAtTime !== undefined
       ? { createdAtTime: goal.createdAtTime }
@@ -100,6 +106,12 @@ export function firebaseToBudgetLedgerSavingsGoal(
             ? "multi"
             : "single")),
     ...(parsed.refills === true ? { refills: true } : {}),
+    ...(parsed.monthlyAmount !== undefined
+      ? { monthlyAmount: parsed.monthlyAmount }
+      : {}),
+    ...(parsed.openingAmount !== undefined
+      ? { openingAmount: parsed.openingAmount }
+      : {}),
     ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
     ...(parsed.deletedAt !== undefined ? { deletedAt: parsed.deletedAt } : {}),
     ...(parsed.movedGoalId !== undefined

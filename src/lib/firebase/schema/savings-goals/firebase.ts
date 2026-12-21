@@ -25,6 +25,8 @@ const FirebaseSavingsGoalClosedPeriodSchema = z.object({
 const FirebaseSavingsGoalSettingsSchema = z.object({
   priority: z.number(),
   targetAmount: z.number(),
+  // A budget's monthly amount then; absent means none (#759).
+  monthlyAmount: z.number().positive().optional(),
 });
 
 // A goal's funding is derived from its ledger (`computeLedgerGoalFunding`), so
@@ -42,6 +44,10 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   kind: z.enum(SAVINGS_GOAL_KINDS).optional(),
   // Present only on a budget, which is stored as a multi-purchase goal.
   refills: z.literal(true).optional(),
+  // A budget's monthly allowance; absent means no monthly limit.
+  monthlyAmount: z.number().positive().optional(),
+  // What it takes from the ledger's free money when created (#1068).
+  openingAmount: z.number().positive().optional(),
   closedAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)

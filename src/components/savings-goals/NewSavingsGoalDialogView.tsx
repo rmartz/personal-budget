@@ -96,16 +96,9 @@ export function NewSavingsGoalDialogView({
                 )}
               </div>
               <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="new-savings-goal-target-amount">
-                    {NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
-                  </Label>
-                  <TargetCashCapWarning
-                    cashCap={cashCap}
-                    id={CASH_CAP_WARNING_ID}
-                    targetAmount={targetAmount}
-                  />
-                </div>
+                <Label htmlFor="new-savings-goal-target-amount">
+                  {NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
+                </Label>
                 <Input
                   id="new-savings-goal-target-amount"
                   type="number"
@@ -134,6 +127,12 @@ export function NewSavingsGoalDialogView({
                     {targetAmountError}
                   </p>
                 )}
+                <TargetCashCapWarning
+                  cashCap={cashCap}
+                  className="text-sm empty:-mt-1.5"
+                  id={CASH_CAP_WARNING_ID}
+                  targetAmount={targetAmount}
+                />
               </div>
               <GoalKindField value={kind} onChange={onKindChange} />
             </div>

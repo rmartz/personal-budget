@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY as COPY,
   GOAL_LEDGER_FIELD_COPY,
 } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 import type { GoalLedgerOption } from "@/components/savings-goals/GoalLedgerField";
+import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -31,7 +31,7 @@ const LEDGERS: GoalLedgerOption[] = [
   { cashCap: 5000, id: "ledger-2", name: "Travel" },
 ];
 
-const WARNING_1000 = GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00");
+const WARNING_1000 = TARGET_CASH_CAP_WARNING_COPY.message("$1,000.00");
 
 interface OpenDialogOptions {
   cashCap?: number;
@@ -72,11 +72,24 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
     expect(screen.getByText(WARNING_1000)).toBeDefined();
   });
 
-  it("opens the warning without saving when it is clicked", () => {
+  it("shows the warning under the target input", () => {
+    openDialog({ cashCap: 1000 });
+    typeTarget("1500");
+    expect(
+      screen
+        .getByLabelText(COPY.targetAmountLabel)
+        .compareDocumentPosition(screen.getByText(WARNING_1000)),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("still saves a target above the cash cap", () => {
     const onSave = openDialog({ cashCap: 1000 });
     typeTarget("1500");
-    fireEvent.click(screen.getByRole("button", { name: WARNING_1000 }));
-    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
+    expect(onSave).toHaveBeenCalledWith(
+      GOAL.id,
+      expect.objectContaining({ targetAmount: 1500 }),
+    );
   });
 
   it("says nothing of a target at or below the cash cap", () => {
@@ -98,7 +111,10 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
   it("says nothing when the ledger has no cash cap", () => {
     openDialog({});
     typeTarget("1500");
-    expect(document.querySelector('[data-icon="warning"]')).toBeNull();
+    expect(
+      document.getElementById(`edit-goal-target-${GOAL.id}-cash-cap`)
+        ?.textContent,
+    ).toBe("");
   });
 
   it("warns once a ledger with a lower cash cap is picked", () => {

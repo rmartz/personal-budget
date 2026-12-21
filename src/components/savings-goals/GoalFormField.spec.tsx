@@ -38,18 +38,18 @@ describe("GoalFormField", () => {
     );
   });
 
-  it("shows its label addon", () => {
+  it("shows its note", () => {
     render(
       <GoalFormField
         id="goal-target"
         label="Target"
-        labelAddon={<span>Beside the label</span>}
+        note={<span>Under the input</span>}
         value=""
         error={undefined}
         onValueChange={vi.fn()}
       />,
     );
-    expect(screen.getByText("Beside the label")).toBeDefined();
+    expect(screen.getByText("Under the input")).toBeDefined();
   });
 
   it("keeps a describer it is given alongside its error", () => {

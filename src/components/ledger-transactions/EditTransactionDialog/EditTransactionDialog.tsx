@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 
+import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
+import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
 import {
-  GoalPickerField,
   type GoalPickerOption,
   goalPickerOptionsOf,
   isGoalChoiceValid,
@@ -25,6 +26,11 @@ export type EditTransactionInput = Pick<
    * offered no budget field.
    */
   budgetId?: string | null;
+  /**
+   * The goal a deposit is for, `null` for all goals; absent when the dialog
+   * offered no goal field, or the user left it as it was.
+   */
+  earmarkGoalId?: string | null;
 };
 
 export interface EditTransactionDialogProps {
@@ -44,6 +50,24 @@ export interface EditTransactionDialogProps {
   budgets?: GoalPickerOption[];
   /** The budget it was spent from, if any. */
   initialBudgetId?: string;
+  /**
+   * The goals a deposit can be for (#981), its own goal among them even once
+   * closed. With any, the dialog offers them; leave it out for an expense.
+   */
+  goals?: GoalPickerOption[];
+  /** The goal the deposit is for, if any. */
+  initialGoalId?: string;
+  /**
+   * The ledger's latest move out (`latestMoveOut`, #991). A deposit dated
+   * then or earlier keeps what it is for, and an earmarked one can't be
+   * re-dated there.
+   */
+  earmarksFrozenThrough?: CalendarDay;
+  /**
+   * What a blank description saves as, for a deposit (#1015); it is shown as
+   * the placeholder. Without it the description is required.
+   */
+  defaultDescription?: string;
 }
 
 export function EditTransactionDialog({
@@ -57,12 +81,17 @@ export function EditTransactionDialog({
   initialNotes = "",
   budgets = [],
   initialBudgetId = "",
+  goals = [],
+  initialGoalId = "",
+  earmarksFrozenThrough,
+  defaultDescription,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
   const [description, setDescription] = useState(initialDescription);
   const [notes, setNotes] = useState(initialNotes);
   const [budgetId, setBudgetId] = useState(initialBudgetId);
+  const [goalId, setGoalId] = useState(initialGoalId);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [descriptionError, setDescriptionError] = useState<string | undefined>(
@@ -76,6 +105,7 @@ export function EditTransactionDialog({
     setDescription(initialDescription);
     setNotes(initialNotes);
     setBudgetId(initialBudgetId);
+    setGoalId(initialGoalId);
     setDateError(undefined);
     setAmountError(undefined);
     setDescriptionError(undefined);
@@ -85,12 +115,26 @@ export function EditTransactionDialog({
   // Reset local state when the dialog is reused for a different transaction
   // (initial* props change while the component stays mounted). Adjusting
   // state during render avoids an extra effect-driven render pass.
-  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}`;
+  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}|${initialBudgetId}|${initialGoalId}`;
   const [syncedInitialKey, setSyncedInitialKey] = useState(initialKey);
   if (initialKey !== syncedInitialKey) {
     setSyncedInitialKey(initialKey);
     resetForm();
   }
+
+  const {
+    shownGoalId,
+    earmarkEdit,
+    goalHint,
+    dateError: lockDateError,
+  } = editEarmarkOf({
+    goals,
+    goalId,
+    initialDate,
+    date,
+    initialGoalId,
+    frozenThrough: earmarksFrozenThrough,
+  });
 
   const handleClose = () => {
     resetForm();
@@ -109,6 +153,9 @@ export function EditTransactionDialog({
     } else if (!isCalendarDay(date)) {
       setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
       valid = false;
+    } else if (lockDateError !== undefined) {
+      setDateError(lockDateError);
+      valid = false;
     }
 
     const parsedAmount = parseFloat(amount);
@@ -120,7 +167,7 @@ export function EditTransactionDialog({
       valid = false;
     }
 
-    if (description.trim().length === 0) {
+    if (description.trim().length === 0 && defaultDescription === undefined) {
       setDescriptionError(
         EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError,
       );
@@ -149,11 +196,12 @@ export function EditTransactionDialog({
       await onSubmit({
         date,
         amount: parsedAmount,
-        description: description.trim(),
+        description: description.trim() || (defaultDescription ?? ""),
         notes: notes.trim(),
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),
+        ...earmarkEdit,
       });
       handleClose();
     } catch {
@@ -186,20 +234,20 @@ export function EditTransactionDialog({
       notes={notes}
       onNotesChange={setNotes}
       descriptionError={descriptionError}
+      descriptionPlaceholder={defaultDescription}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
-      budgetField={
-        budgets.length > 0 && (
-          <GoalPickerField
-            label={EDIT_TRANSACTION_DIALOG_COPY.budgetLabel}
-            options={budgets}
-            kinds={["budget"]}
-            checksStartDay
-            value={budgetId}
-            onChange={setBudgetId}
-            date={date}
-          />
-        )
+      linkField={
+        <EditTransactionLinkField
+          budgets={budgets}
+          budgetId={budgetId}
+          onBudgetChange={setBudgetId}
+          goals={goals}
+          goalId={shownGoalId}
+          onGoalChange={setGoalId}
+          goalHint={goalHint}
+          date={date}
+        />
       }
     />
   );

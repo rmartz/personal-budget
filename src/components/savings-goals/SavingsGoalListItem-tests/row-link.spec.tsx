@@ -60,6 +60,15 @@ describe("SavingsGoalListView — columns", () => {
   });
 });
 
+describe("SavingsGoalListView — name", () => {
+  it("names itself a goal to screen readers", () => {
+    renderGoal();
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix.trim()),
+    ).toBeDefined();
+  });
+});
+
 describe("SavingsGoalListView — row link", () => {
   it("links the goal's name to its page", () => {
     renderGoal();

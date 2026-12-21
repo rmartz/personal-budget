@@ -10,12 +10,15 @@ import {
   withCashCapChanges,
 } from "@/components/ledger-transactions/history-rows";
 import {
+  deleteDialogPropsOf,
+  transactionRowsOf,
+} from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
+import {
   LedgerTransactionRow,
   type LedgerTransactionRowData,
 } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
 import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
-import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,7 +26,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
-import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import { cn } from "@/lib/utils";
 
@@ -76,25 +78,7 @@ export function LedgerTransactionListView({
   onDeleteTransaction,
   onEditTransaction,
 }: LedgerTransactionListViewProps) {
-  const rows: LedgerTransactionRowData[] = computeRunningBalances(
-    transactions,
-  ).map((tx) => ({
-    ...tx,
-    // Half of a moved goal's funding transfer: read-only, so the two halves
-    // never come apart.
-    isGoalTransfer: isGoalTransfer(tx),
-    // A goal purchase whose goal was deleted keeps its mark, without a name.
-    goalLink:
-      tx.goalId === undefined || isGoalTransfer(tx)
-        ? undefined
-        : {
-            goalId: tx.goalId,
-            goalName: goalNames?.[tx.goalId],
-            isGoalDeleted:
-              goalNames !== undefined && goalNames[tx.goalId] === undefined,
-            isBudget: budgetIds?.has(tx.goalId) ?? false,
-          },
-  }));
+  const rows = transactionRowsOf(transactions, goalNames, budgetIds);
   const months = groupByMonthNewestFirst(
     withCashCapChanges(rows, cashCapChanges),
   );
@@ -116,11 +100,6 @@ export function LedgerTransactionListView({
     }
     setIsDeleteOpen(false);
   }
-
-  const purchaseLink =
-    deleteTarget?.goalLink?.isBudget === true
-      ? undefined
-      : deleteTarget?.goalLink;
 
   return (
     <div className="flex flex-col gap-4">
@@ -242,16 +221,8 @@ export function LedgerTransactionListView({
         </Button>
       )}
 
-      {/* Budget spending is a plain expense: deleting it removes no goal
-          purchase, so it gets the plain warning (#759). */}
       <DeleteTransactionDialog
-        goalName={purchaseLink?.goalName}
-        closedGoalKind={
-          purchaseLink === undefined
-            ? undefined
-            : closedGoalKinds?.[purchaseLink.goalId]
-        }
-        isGoalDeleted={purchaseLink?.isGoalDeleted ?? false}
+        {...deleteDialogPropsOf(deleteTarget, closedGoalKinds)}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

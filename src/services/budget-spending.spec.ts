@@ -30,6 +30,7 @@ const budget = {
   priority: 1,
   kind: "multi",
   refills: true,
+  monthlyAmount: 60,
   createdAt: "2026-03-10",
 };
 

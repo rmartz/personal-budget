@@ -48,7 +48,7 @@ async function addGym(month?: string) {
   renderPage(month);
   fireEvent.click(
     await screen.findByRole("button", {
-      name: RECONCILE_VIEW_COPY.actionNewExpense,
+      name: RECONCILE_VIEW_COPY.actionAddExpense,
     }),
   );
   fireEvent.change(
@@ -105,7 +105,7 @@ describe("ReconcilePage — new expense", () => {
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", {
-        name: RECONCILE_VIEW_COPY.actionNewExpense,
+        name: RECONCILE_VIEW_COPY.actionAddExpense,
       }),
     );
     fireEvent.change(

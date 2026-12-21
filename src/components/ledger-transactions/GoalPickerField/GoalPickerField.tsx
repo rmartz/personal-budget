@@ -36,6 +36,12 @@ export interface GoalPickerFieldProps {
    * an earmarked deposit counts whatever its date, so it leaves this off.
    */
   checksStartDay?: boolean;
+  /** The empty choice's text: "None" unless the caller names it. */
+  noneLabel?: string;
+  /** Shows the choice without letting it change. */
+  disabled?: boolean;
+  /** A note under the field, such as why it is disabled. */
+  hint?: string;
 }
 
 /** A budget's or goal's picker option: its kind follows `refills`. */
@@ -101,9 +107,13 @@ export function GoalPickerField({
   onChange,
   date,
   checksStartDay = false,
+  noneLabel = GOAL_PICKER_FIELD_COPY.none,
+  disabled = false,
+  hint,
 }: GoalPickerFieldProps) {
   const selectId = useId();
   const errorId = `${selectId}-error`;
+  const hintId = `${selectId}-hint`;
   const shown = goalPickerOptionsOf(options, kinds);
   const picked = shown.find((option) => option.id === value);
   const tooEarly =
@@ -123,18 +133,29 @@ export function GoalPickerField({
         id={selectId}
         value={value}
         aria-invalid={tooEarly !== undefined}
-        aria-describedby={tooEarly !== undefined ? errorId : undefined}
+        disabled={disabled}
+        aria-describedby={
+          [
+            ...(hint !== undefined ? [hintId] : []),
+            ...(tooEarly !== undefined ? [errorId] : []),
+          ].join(" ") || undefined
+        }
         onChange={(e) => {
           onChange(e.target.value);
         }}
       >
-        <option value="">{GOAL_PICKER_FIELD_COPY.none}</option>
+        <option value="">{noneLabel}</option>
         {shown.map((option) => (
           <option key={option.id} value={option.id}>
             {option.name}
           </option>
         ))}
       </Select>
+      {hint !== undefined && (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {tooEarly !== undefined && (
         <p id={errorId} role="alert" className="text-xs text-destructive">
           {tooEarly}

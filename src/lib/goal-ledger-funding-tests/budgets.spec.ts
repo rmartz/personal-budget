@@ -13,6 +13,9 @@ const groceries = makeGoal({
   priority: 1,
   targetAmount: 300,
   refills: true,
+  // Above its cap, so these specs see the cap alone; allowance.spec.ts
+  // covers the monthly amount.
+  monthlyAmount: 1000,
 });
 const roof = makeGoal({ id: "roof", priority: 2, targetAmount: 10_000 });
 
@@ -65,6 +68,7 @@ describe("computeLedgerGoalFunding — budgets", () => {
       priority: 1,
       targetAmount: 50,
       refills: true,
+      monthlyAmount: 1000,
       createdAt: "2026-01-10",
     });
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
@@ -79,52 +83,6 @@ describe("computeLedgerGoalFunding — budgets", () => {
       owed: { "car-wash": 25 },
       unassigned: 20,
     });
-  });
-
-  it("is repaid only through its normal share, holding the rest (#759 UAT)", () => {
-    // Car Wash owes $25 with $20 unassigned. Of the next $40 it takes its
-    // two-thirds share, which repays it; the $20 already unassigned stays.
-    const carWash = makeGoal({
-      id: "car-wash",
-      priority: 1,
-      targetAmount: 50,
-      refills: true,
-      createdAt: "2026-01-10",
-    });
-    const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [carWash, { ...roof, priority: 2, createdAt: "2026-01-11" }],
-      [
-        makeDeposit("2026-01-05", 20),
-        makeGoalPurchase("car-wash", "2026-01-10", 25),
-        makeDeposit("2026-01-15", 40),
-      ],
-    );
-    expect({ funded, owed, unassigned }).toEqual({
-      funded: { "car-wash": 26.67, roof: 13.33 },
-      owed: {},
-      unassigned: 20,
-    });
-  });
-
-  it("keeps unassigned money covering what it still owes", () => {
-    // $10 in: Car Wash's share can't cover its $25 with only $20
-    // unassigned, so $5 is held and the rest shared.
-    const carWash = makeGoal({
-      id: "car-wash",
-      priority: 1,
-      targetAmount: 50,
-      refills: true,
-      createdAt: "2026-01-10",
-    });
-    const { owed, unassigned } = computeLedgerGoalFunding(
-      [carWash, { ...roof, priority: 2, createdAt: "2026-01-11" }],
-      [
-        makeDeposit("2026-01-05", 20),
-        makeGoalPurchase("car-wash", "2026-01-10", 25),
-        makeDeposit("2026-01-15", 10),
-      ],
-    );
-    expect(unassigned).toBeGreaterThanOrEqual(owed["car-wash"] ?? 0);
   });
 
   it("takes no share of deposits while it is full", () => {

@@ -58,3 +58,31 @@ export const SubmitError: Story = {
 export const SpentFromBudget: Story = {
   args: { budgets, initialBudgetId: "fuel" },
 };
+
+/** A deposit for one goal, which it can change, or put back to all goals. */
+export const DepositForAGoal: Story = {
+  args: {
+    initialAmount: 500,
+    initialDescription: "",
+    defaultDescription: "Deposit",
+    goals: [
+      { id: "italy", name: "Italy", kind: "goal" },
+      { id: "bike", name: "Bike", kind: "goal" },
+    ],
+    initialGoalId: "italy",
+  },
+};
+
+export const DepositForAGoalLocked: Story = {
+  args: {
+    initialDate: "2026-03-10",
+    initialAmount: 500,
+    initialDescription: "Bonus",
+    goals: [
+      { id: "italy", name: "Italy", kind: "goal" },
+      { id: "bike", name: "Bike", kind: "goal" },
+    ],
+    initialGoalId: "italy",
+    earmarksFrozenThrough: "2026-03-15",
+  },
+};
