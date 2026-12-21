@@ -270,7 +270,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/**/*.tsx", "src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },
     rules: {
-      "local/add-labels-in-words": "error",
+      "local/button-label-wording": "error",
     },
   },
   {

@@ -21,20 +21,36 @@ const PROPER_NOUNS = new Set(["Google"]);
 const BUTTON_KEY = /Button$|Cta$|^action[A-Z]/;
 
 /**
- * Whether a string is written into JSX: directly in braces or an attribute,
- * or as a branch of a conditional or logical expression there.
+ * Climbs from a string out of the conditional and logical expressions that
+ * choose it, and with `throughArrows` out of arrow functions that return it,
+ * to the node that holds the choice.
  */
-function isJsxValue(node: TSESTree.Node): boolean {
-  let child: TSESTree.Node = node;
+function climbBranches(
+  node: TSESTree.Node,
+  throughArrows: boolean,
+): { child: TSESTree.Node; parent: TSESTree.Node | undefined } {
+  let child = node;
   let parent = node.parent;
   while (
     (parent?.type === AST_NODE_TYPES.ConditionalExpression &&
       parent.test !== child) ||
-    parent?.type === AST_NODE_TYPES.LogicalExpression
+    parent?.type === AST_NODE_TYPES.LogicalExpression ||
+    (throughArrows &&
+      parent?.type === AST_NODE_TYPES.ArrowFunctionExpression &&
+      parent.body === child)
   ) {
     child = parent;
     parent = parent.parent;
   }
+  return { child, parent };
+}
+
+/**
+ * Whether a string is written into JSX: directly in braces or an attribute,
+ * or as a branch of a conditional or logical expression there.
+ */
+function isJsxValue(node: TSESTree.Node): boolean {
+  const { parent } = climbBranches(node, false);
   return (
     parent?.type === AST_NODE_TYPES.JSXExpressionContainer ||
     parent?.type === AST_NODE_TYPES.JSXAttribute
@@ -51,23 +67,25 @@ function nonBlankChildren(
 }
 
 /**
- * Whether a string is a whole label on its own: a copy key's value, an
- * attribute's, or an element's only child. A "+" in a conditional branch or
- * beside other children is a sign before an amount (`{up ? "+" : "−"}{n}`).
+ * Whether a string is a whole label on its own, possibly chosen in a
+ * conditional: a copy key's value, an attribute's, or an element's only
+ * child. A "+" beside other children, or returned by a function that isn't
+ * a button's label, is a sign before an amount (`{up ? "+" : "−"}{n}`,
+ * `sign: (n) => (n > 0 ? "+" : "")`).
  */
 function standsAlone(node: TSESTree.Literal): boolean {
-  const { parent } = node;
-  if (
-    parent.type === AST_NODE_TYPES.Property ||
-    parent.type === AST_NODE_TYPES.JSXAttribute
-  )
-    return true;
-  const element = parent.parent;
+  // A button's label function returns a label, never a sign.
+  if (isButtonLabel(node)) return true;
+  const { child, parent } = climbBranches(node, false);
+  if (parent?.type === AST_NODE_TYPES.Property) return parent.value === child;
+  if (parent?.type === AST_NODE_TYPES.JSXAttribute) return true;
+  if (parent?.type !== AST_NODE_TYPES.JSXExpressionContainer) return false;
+  const holder = parent.parent;
   return (
-    parent.type === AST_NODE_TYPES.JSXExpressionContainer &&
-    (element?.type === AST_NODE_TYPES.JSXElement ||
-      element?.type === AST_NODE_TYPES.JSXFragment) &&
-    nonBlankChildren(element).length === 1
+    holder.type === AST_NODE_TYPES.JSXAttribute ||
+    ((holder.type === AST_NODE_TYPES.JSXElement ||
+      holder.type === AST_NODE_TYPES.JSXFragment) &&
+      nonBlankChildren(holder).length === 1)
   );
 }
 
@@ -91,17 +109,7 @@ function jsxTextPlace(node: TSESTree.JSXText): {
  * `…Cta` or `action…` key, directly or as what a label function returns.
  */
 function isButtonLabel(node: TSESTree.Node): boolean {
-  let child: TSESTree.Node = node;
-  let parent = node.parent;
-  while (
-    (parent?.type === AST_NODE_TYPES.ArrowFunctionExpression &&
-      parent.body === child) ||
-    (parent?.type === AST_NODE_TYPES.ConditionalExpression &&
-      parent.test !== child)
-  ) {
-    child = parent;
-    parent = parent.parent;
-  }
+  const { child, parent } = climbBranches(node, true);
   return (
     parent?.type === AST_NODE_TYPES.Property &&
     parent.value === child &&
@@ -129,12 +137,13 @@ function hasTitleCase(text: string): boolean {
  * with "New" or capitalizes a later word other than a proper noun.
  *
  * Out of its reach: a label that reaches JSX through a variable or a call,
- * a "+" that isn't the first thing in its element, and a quoted or computed
- * copy key. `+ ${count} more` (with a space) is flagged; write a count as
+ * a "+" that isn't the first thing in its element, a quoted or computed
+ * copy key, and the text after a template's first value. `+ ${count} more`
+ * and `+ {count} more` (with a space) are flagged; write a count as
  * `+${count} more`.
  */
-export const addLabelsInWords = createRule({
-  name: "add-labels-in-words",
+export const buttonLabelWording = createRule({
+  name: "button-label-wording",
   meta: {
     type: "suggestion",
     docs: {
@@ -176,9 +185,10 @@ export const addLabelsInWords = createRule({
       JSXText(node) {
         const { isFirst, isOnly } = jsxTextPlace(node);
         if (!isFirst) return;
+        // As in a template, "+ " before a value is a label, "+" alone a sign.
         if (
           PLUS_WORD.test(node.value) ||
-          (isOnly && PLUS_ONLY.test(node.value))
+          (isOnly ? PLUS_ONLY : PLUS_GAP).test(node.value)
         )
           context.report({ node, messageId: "plus" });
       },

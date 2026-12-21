@@ -2,7 +2,7 @@ import "./rule-tester.ts";
 
 import { RuleTester } from "@typescript-eslint/rule-tester";
 
-import { addLabelsInWords } from "./add-labels-in-words.ts";
+import { buttonLabelWording } from "./button-label-wording.ts";
 
 // A syntax-only rule that keys on the file's name: no type information, so
 // any file path will do.
@@ -14,7 +14,7 @@ const COPY = "src/components/ledgers/LedgerRow.copy.ts";
 const SHARED_COPY = "src/components/ledgers/copy.ts";
 const COMPONENT = "src/components/ledgers/LedgerRow.tsx";
 
-ruleTester.run("add-labels-in-words", addLabelsInWords, {
+ruleTester.run("button-label-wording", buttonLabelWording, {
   valid: [
     {
       code: "export const ROW_COPY = { addButton: 'Add deposit' } as const;",
@@ -124,6 +124,37 @@ ruleTester.run("add-labels-in-words", addLabelsInWords, {
       code: "const el = <button>+</button>;",
       filename: COMPONENT,
       errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "const el = <button>{open ? 'Close' : '+'}</button>;",
+      filename: COMPONENT,
+      errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "const el = <button aria-label={'+'} />;",
+      filename: COMPONENT,
+      errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "const el = <button>+ {COPY.deposit}</button>;",
+      filename: COMPONENT,
+      errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "export const ROW_COPY = { addButton: (n: boolean) => (n ? '+' : 'Add') } as const;",
+      filename: COPY,
+      errors: [{ messageId: "plus" }],
+    },
+    {
+      code: "export const ROW_COPY = { addCta: () => 'Add Goal' } as const;",
+      filename: COPY,
+      errors: [{ messageId: "sentenceCase" }],
+    },
+    // "New" is reported once, not also as Title Case.
+    {
+      code: "export const ROW_COPY = { addButton: 'New Goal' } as const;",
+      filename: COPY,
+      errors: [{ messageId: "newLabel" }],
     },
     {
       code: "const el = <button>{'+'}</button>;",

@@ -43,7 +43,7 @@ A rule here is the favored way to stop a recurring review comment (see
   `component-companions`) is tested against a scratch tree that its spec builds with
   `mkdtempSync`, and a plain `new RuleTester()`, since it needs no type information.
   So is a syntax-only rule that keys on the file's path (`no-relative-imports`,
-  `add-labels-in-words`), since the shared tester fixes the path.
+  `button-label-wording`), since the shared tester fixes the path.
 - Specs run in Vitest's `node` project: `pnpm exec vitest run eslint-rules`.
 
 ## Enabling a Rule
