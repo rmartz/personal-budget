@@ -216,3 +216,36 @@ describe("withSpendingNetted", () => {
     expect(withSpendingNetted([5_000, 0, -2_000])).toEqual([3_000, 0, 0]);
   });
 });
+
+describe("ledgerEventDays — a goal moving away", () => {
+  const day = "2026-05-04";
+  const left = makeGoal({
+    id: "bike-old",
+    movedGoalId: "bike",
+    closedAt: day,
+    deletedAt: day,
+  });
+  const transferOut = {
+    ...makeGoalPurchase("bike-old", day, 300),
+    transferId: "bike-old",
+  };
+
+  it("records its transfer out apart from its purchases", () => {
+    const [event] = ledgerEventDays([left], [transferOut]);
+    expect(event).toMatchObject({
+      netCents: 0,
+      purchases: [],
+      transfersOut: [{ goalId: "bike-old", cents: 30_000 }],
+    });
+  });
+
+  it("lists the record it leaves behind as leaving that day", () => {
+    const [event] = ledgerEventDays([left], [transferOut]);
+    expect(event?.leavingGoalIds).toEqual(["bike-old"]);
+  });
+
+  it("doesn't list a record with no transfer out", () => {
+    const [event] = ledgerEventDays([left], []);
+    expect(event?.leavingGoalIds).toEqual([]);
+  });
+});

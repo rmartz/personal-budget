@@ -150,6 +150,17 @@ describe("moveGoal", () => {
     });
   });
 
+  it("keeps goals left behind that shared a priority sharing one", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      ...goals["from"],
+      tent: makeStoredGoal({ name: "Tent", priority: 3 }),
+      yak: makeStoredGoal({ name: "Yak", priority: 3 }),
+    };
+    const from = moved(goals)["from"];
+    expect([from?.["tent"]?.priority, from?.["yak"]?.priority]).toEqual([2, 2]);
+  });
+
   it("closes up the priorities of the goals left behind", () => {
     const from = moved()["from"];
     expect([from?.["car"]?.priority, from?.["tent"]?.priority]).toEqual([1, 2]);

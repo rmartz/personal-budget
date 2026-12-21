@@ -128,15 +128,19 @@ export function moveGoal(
   const staying = Object.entries(fromGoals).filter(
     ([id]) => id !== move.goalId,
   );
-  const renumbered = openGoals(Object.fromEntries(staying))
-    .sort(([, a], [, b]) => a.priority - b.priority)
-    .map(
-      ([id, g], index) =>
-        [
-          id,
-          withSettingsRecorded(g, { ...g, priority: index + 1 }, move.movedAt),
-        ] as const,
-    );
+  const stayingOpen = openGoals(Object.fromEntries(staying));
+  // Closing up the gap keeps goals that share a priority sharing one, so the
+  // move day's split is the one it had before the move.
+  const priorities = [...new Set(stayingOpen.map(([, g]) => g.priority))].sort(
+    (a, b) => a - b,
+  );
+  const renumbered = stayingOpen.map(([id, g]) => {
+    const priority = priorities.indexOf(g.priority) + 1;
+    return [
+      id,
+      withSettingsRecorded(g, { ...g, priority }, move.movedAt),
+    ] as const;
+  });
   const toGoals = goals[move.toLedgerId] ?? {};
 
   return {

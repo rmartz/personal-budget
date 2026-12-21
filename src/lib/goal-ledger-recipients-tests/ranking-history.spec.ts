@@ -158,3 +158,89 @@ describe("ledgerReflowRecipients — closings among later changes", () => {
     ).toBe(60_000);
   });
 });
+
+describe("ledgerReflowRecipients — a goal moving away", () => {
+  const day = "2026-01-13";
+  const leaving = makeGoal({
+    id: "bike-old",
+    movedGoalId: "bike",
+    priority: 2,
+    closedAt: day,
+    deletedAt: day,
+  });
+
+  it("ranks behind a goal above it created that day", () => {
+    const goals = [
+      makeGoal({ id: "one", priority: 1, createdAt: "2026-01-10" }),
+      makeGoal({ id: "new", priority: 1, createdAt: day }),
+      makeGoal({ id: "low", priority: 3, createdAt: "2026-01-10" }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"], ["bike-old"])).toEqual([
+      "one=new",
+      "bike-old",
+      "low",
+    ]);
+  });
+
+  it("ranks behind a goal above it reopened that day", () => {
+    const goals = [
+      makeGoal({
+        id: "one",
+        priority: 1,
+        closedPeriods: [{ closedAt: "2026-01-05", reopenedAt: day }],
+      }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"], ["bike-old"])).toEqual([
+      "one",
+      "bike-old",
+    ]);
+  });
+
+  it("shares a rank with the goals that had its priority", () => {
+    const goals = [
+      makeGoal({ id: "car", priority: 2 }),
+      makeGoal({ id: "van", priority: 3 }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"], ["bike-old"])).toEqual([
+      "car=bike-old",
+      "van",
+    ]);
+  });
+
+  it("ranks as a closing goal when it isn't leaving open", () => {
+    const goals = [
+      makeGoal({ id: "one", priority: 1, createdAt: day }),
+      leaving,
+    ];
+    expect(order(goals, day, ["bike-old"])).toEqual(["bike-old", "one"]);
+  });
+
+  it("breaks ties by the moving goal's own id", () => {
+    const recipients = ledgerReflowRecipients([leaving], day, ["bike-old"], {
+      funded: new Map(),
+      spent: new Map(),
+    });
+    expect(recipients[0]?.tieBreakId).toBe("bike");
+  });
+});
+
+describe("ledgerReflowRecipients — a goal that closed and later moved away", () => {
+  it("keeps its place among the goals that closed with it", () => {
+    const g1 = makeGoal({ id: "g1", priority: 1, closedAt: "2026-01-20" });
+    const a2 = makeGoal({ id: "a2", priority: 1, closedAt: "2026-01-20" });
+    const left = {
+      ...a2,
+      id: "zz-a2",
+      movedGoalId: "a2",
+      deletedAt: "2026-03-01",
+    };
+    const named = (ids: string[]) =>
+      ids.map((id) => (id === "zz-a2" ? "a2" : id));
+    expect(named(order([g1, left], "2026-02-01"))).toEqual(
+      order([g1, a2], "2026-02-01"),
+    );
+  });
+});
