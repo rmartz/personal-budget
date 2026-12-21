@@ -44,8 +44,9 @@ import {
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
+import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { updateLedger } from "@/services/ledgers";
-import { createSavingsGoal, updateSavingsGoal } from "@/services/savings-goals";
+import { createSavingsGoal } from "@/services/savings-goals";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
@@ -142,7 +143,7 @@ export default function LedgerDetailPage() {
     budgetId: string,
     data: BudgetInput,
   ): Promise<void> => {
-    await updateSavingsGoal(uid, id, budgetId, data);
+    await updateLedgerRecord(uid, id, budgetId, data);
   };
 
   // The budgets an expense can be spent from: the open ones, by priority.

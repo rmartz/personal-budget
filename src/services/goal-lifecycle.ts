@@ -1,3 +1,7 @@
+import {
+  editLedgerRecordIn,
+  type LedgerRecordEdit,
+} from "@/lib/budgets/budget-edit";
 import { todayCalendarDay } from "@/lib/calendar-day";
 import type {
   BudgetLedgerSavingsGoal,
@@ -118,6 +122,26 @@ export async function deleteLedgerRecord(
   const today = todayCalendarDay();
   const result = await runUserDataTransaction(uid, (current) =>
     deleteLedgerRecordIn(current, ledgerId, id, today),
+  );
+  if (!result.committed || !result.snapshot.exists()) {
+    throw new Error(`Savings goal ${id} no longer exists`);
+  }
+}
+
+/**
+ * Edits a ledger's goal or budget from today on, in one transaction over
+ * the user's data (`editLedgerRecordIn`). Lowering the cap of a budget
+ * still new rewrites its history instead, so the excess stays free (#1068).
+ */
+export async function updateLedgerRecord(
+  uid: string,
+  ledgerId: string,
+  id: string,
+  edit: LedgerRecordEdit,
+): Promise<void> {
+  const today = todayCalendarDay();
+  const result = await runUserDataTransaction(uid, (current) =>
+    editLedgerRecordIn(current, ledgerId, id, edit, today),
   );
   if (!result.committed || !result.snapshot.exists()) {
     throw new Error(`Savings goal ${id} no longer exists`);

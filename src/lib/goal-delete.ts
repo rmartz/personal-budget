@@ -60,10 +60,11 @@ export function mayRemoveBudget(
 }
 
 /**
- * `mayRemoveBudget` for a stored record, judged against what is stored.
- * Never when a record can't be read: it may hide spending or a move.
+ * `mayRemoveBudget` for a stored record, judged against what is stored:
+ * whether the budget is still new enough that changing it may rewrite its
+ * history. Never when a record can't be read: it may hide spending or a move.
  */
-function removableBudget(
+export function removableBudget(
   data: StoredUserData,
   ledgerId: string,
   budget: BudgetLedgerSavingsGoal,
