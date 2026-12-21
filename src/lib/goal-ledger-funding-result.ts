@@ -29,6 +29,8 @@ export interface LedgerGoalFunding {
    * after refilling negative unassigned money, whether or not the goals could
    * take it all. Deposits earmarked for a goal are left out, so the deposit
    * rate that projects goal ETAs, which is built from this, ignores them.
+   * A deposit held for overspending counts on the day it is let go, so a
+   * day can have more than one entry.
    */
   inflows: GoalInflow[];
 }
