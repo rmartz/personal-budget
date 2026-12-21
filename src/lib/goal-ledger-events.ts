@@ -3,6 +3,7 @@ import { formatIsoTimestamp } from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  isOneOffDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -49,6 +50,12 @@ export interface LedgerEventDay {
    * ordinary deposit, but still never counts toward the deposit rate.
    */
   earmarks: { goalId: string; cents: number; part: number }[];
+  /**
+   * One-off deposits in cents (`isOneOffDeposit`, #849), starting balances
+   * included. They stay in `netCents`, funding goals
+   * as any deposit does, but never count toward the deposit rate.
+   */
+  oneOffCents: number;
   closingGoalIds: string[];
   /**
    * The records goals left behind as they moved away open that day: each
@@ -144,6 +151,7 @@ export function ledgerEventDays(
         transfersOut: [],
         transfersIn: [],
         earmarks: [],
+        oneOffCents: 0,
         closingGoalIds: [],
         leavingGoalIds: [],
         deletedGoalIds: [],
@@ -176,6 +184,10 @@ export function ledgerEventDays(
       };
       if (link === undefined) {
         counted();
+        // Only a plain deposit has a kind; it stays in the day's net. A
+        // negative one-off amount (only a restored file can hold one) counts
+        // as ordinary spending, so it can't raise the day's inflow.
+        if (isOneOffDeposit(tx)) day.oneOffCents += Math.max(0, cents);
         continue;
       }
       // A purchase or transfer in that no goal here owns stays in the day's

@@ -39,6 +39,8 @@ export interface EditTransactionDialogViewProps {
    * the "For" field, for a deposit that can be for a goal.
    */
   linkField?: ReactNode;
+  /** The one-off checkbox (#849), for a deposit for all goals. */
+  oneOffField?: ReactNode;
 }
 
 export function EditTransactionDialogView({
@@ -60,6 +62,7 @@ export function EditTransactionDialogView({
   submitError,
   onSubmit,
   linkField,
+  oneOffField,
 }: EditTransactionDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -184,6 +187,7 @@ export function EditTransactionDialogView({
               />
             </div>
             {linkField}
+            {oneOffField}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}

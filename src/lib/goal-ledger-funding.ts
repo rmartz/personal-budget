@@ -370,8 +370,7 @@ export function computeLedgerGoalFunding(
           fundGoals(day, 0, day.closingGoalIds, notYetCreated(part), true);
       }
     });
-    rate.countDeposits(day.date, {
-      netCents: day.netCents,
+    rate.countDeposits(day, {
       dayCents: Math.max(
         0,
         parts.reduce((sum, cents) => sum + cents, 0),

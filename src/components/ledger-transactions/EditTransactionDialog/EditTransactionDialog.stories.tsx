@@ -86,3 +86,24 @@ export const DepositForAGoalLocked: Story = {
     earmarksFrozenThrough: "2026-03-15",
   },
 };
+
+/** A deposit marked one-off (#849), which it can unmark. */
+export const OneOffDeposit: Story = {
+  args: {
+    initialAmount: 2000,
+    initialDescription: "Year-end bonus",
+    defaultDescription: "Deposit",
+    offersOneOff: true,
+    initialOneOff: true,
+  },
+};
+
+/** A plain deposit, which can be marked one-off. */
+export const DepositOfferingOneOff: Story = {
+  args: {
+    initialAmount: 1000,
+    initialDescription: "Paycheck",
+    defaultDescription: "Deposit",
+    offersOneOff: true,
+  },
+};

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { OneOffDepositField } from "@/components/ledger-transactions/OneOffDepositField";
 import {
   AddDepositDialog,
   AddDepositDialogView,
@@ -49,6 +50,17 @@ export const Submitting: Story = {
 export const WithValidationErrors: Story = {
   args: {
     amountError: ADD_DEPOSIT_DIALOG_COPY.amountRequiredError,
+  },
+};
+
+/** A bonus marked one-off (#849), left out of goal projections. */
+export const OneOff: Story = {
+  args: {
+    amount: "2000.00",
+    description: "Year-end bonus",
+    oneOffField: (
+      <OneOffDepositField checked onCheckedChange={() => undefined} />
+    ),
   },
 };
 

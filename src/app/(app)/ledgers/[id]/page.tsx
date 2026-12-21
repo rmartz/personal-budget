@@ -12,7 +12,10 @@ import {
   AddExpenseDialog,
   EditTransactionDialog,
 } from "@/components/ledger-transactions";
-import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog";
+import {
+  EDIT_TRANSACTION_DIALOG_COPY,
+  oneOffChoiceFor,
+} from "@/components/ledger-transactions/EditTransactionDialog";
 import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
 import {
   AddDepositDialog,
@@ -273,6 +276,7 @@ export default function LedgerDetailPage() {
           )}
           earmarksFrozenThrough={earmarksFrozenThrough}
           {...depositDefaultDescriptionFor(editingTransaction)}
+          {...oneOffChoiceFor(editingTransaction)}
         />
       )}
     </>

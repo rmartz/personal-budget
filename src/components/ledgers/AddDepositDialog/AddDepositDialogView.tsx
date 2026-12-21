@@ -29,6 +29,8 @@ export interface AddDepositDialogViewProps {
   onSubmit: () => void;
   /** The "For" field, when the ledger has goals a deposit can be for. */
   goalField?: ReactNode;
+  /** The one-off checkbox (#849), while the deposit is for all goals. */
+  oneOffField?: ReactNode;
 }
 
 export function AddDepositDialogView({
@@ -45,6 +47,7 @@ export function AddDepositDialogView({
   submitError,
   onSubmit,
   goalField,
+  oneOffField,
 }: AddDepositDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -127,6 +130,7 @@ export function AddDepositDialogView({
               />
             </div>
             {goalField}
+            {oneOffField}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}
