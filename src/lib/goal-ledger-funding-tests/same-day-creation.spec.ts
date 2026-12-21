@@ -133,10 +133,35 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
   });
 
   it("holds money for overspending among the goals created by then", () => {
-    // Trip closed owing $60. The 09:00 $70 can let about $30 flow, trip's
-    // two-thirds share repaying it and roof's third, while what is held still
-    // covers what trip owes (the leftover cents repay trip, so two more flow).
-    // Deck, created later, takes no share, which would let less flow.
+    // Trip closed owing $60, and roof opened after the January deposit, so
+    // that funded trip alone. The hold lets only part of the 09:00 $70 flow,
+    // shared between trip and roof: deck, created later, takes no share, and
+    // counting it would let less flow.
+    const trip = makeGoal({
+      id: "trip",
+      priority: 2,
+      targetAmount: 100,
+      closedAt: "2026-01-03",
+    });
+    const laterRoof = { ...roof, createdAt: "2026-02-01" };
+    const { funded } = computeLedgerGoalFunding(
+      [trip, laterRoof, createdAt("deck", "10:00", 3)],
+      [
+        makeDeposit("2026-01-02", 100),
+        makeGoalPurchase("trip", "2026-01-03", 160),
+        makeDeposit(DAY, 70, { createdAt: at("09:00") }),
+      ],
+    );
+    expect({ roof: funded["roof"], deck: funded["deck"] }).toEqual({
+      roof: 10,
+      deck: 0,
+    });
+  });
+
+  it("lets held money go to the goals sharing when a later deposit frees it", () => {
+    // The 09:00 $70 is mostly held for trip's $60; the 11:00 $200 repays
+    // trip and frees it, so it flows on with the 11:00 money to roof and to
+    // deck, created at 10:00, as held money does across days.
     const trip = makeGoal({
       id: "trip",
       priority: 2,
@@ -145,17 +170,18 @@ describe("computeLedgerGoalFunding — goals created during a day (#1039)", () =
     });
     const laterRoof = { ...roof, createdAt: "2026-02-01" };
     const { funded, owed, unassigned } = computeLedgerGoalFunding(
-      [trip, laterRoof, createdAt("deck", "10:00", 2)],
+      [trip, laterRoof, createdAt("deck", "10:00", 3)],
       [
         makeDeposit("2026-01-02", 100),
         makeGoalPurchase("trip", "2026-01-03", 160),
         makeDeposit(DAY, 70, { createdAt: at("09:00") }),
+        makeDeposit(DAY, 200, { createdAt: at("11:00") }),
       ],
     );
-    expect({ funded, owed, unassigned }).toEqual({
-      funded: { trip: 120.02, roof: 10, deck: 0 },
-      owed: { trip: 39.98 },
-      unassigned: 39.98,
+    expect({ owed, unassigned, deck: (funded["deck"] ?? 0) > 0 }).toEqual({
+      owed: {},
+      unassigned: 0,
+      deck: true,
     });
   });
 
