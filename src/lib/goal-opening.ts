@@ -76,7 +76,7 @@ export function mayEditGoalOpening(
  * The user's data with goal `id` of ledger `ledgerId` given `edit`: its name
  * and target from `today` on, as any edit (`rewriteLedgerGoals`), and its
  * "Already saved" rewritten as if the goal had been created with it, which
- * the replay bounds by the ledger's free money then. `undefined`, writing
+ * the replay opens in full up to its target, even past the free money. `undefined`, writing
  * nothing, when the goal is gone or its opening can no longer change
  * (`mayEditGoalOpening`).
  */

@@ -11,7 +11,7 @@ import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { editGoalErrors } from "@/components/savings-goals/EditSavingsGoalDialog/edit-goal-errors";
 import { TargetOutcomeNote } from "@/components/savings-goals/EditSavingsGoalDialog/TargetOutcomeNote";
 import {
-  type AlreadySavedLimit,
+  type AlreadySavedFreeMoney,
   useAlreadySaved,
 } from "@/components/savings-goals/EditSavingsGoalDialog/use-already-saved";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -62,7 +62,7 @@ export interface EditSavingsGoalDialogProps {
    * be, or `undefined` once it can no longer change. Leave out to never
    * offer it.
    */
-  loadAlreadySaved?: () => Promise<AlreadySavedLimit | undefined>;
+  loadAlreadySaved?: () => Promise<AlreadySavedFreeMoney | undefined>;
   /** Name the trigger "Edit goal" in words rather than with an icon only. */
   showTriggerLabel?: boolean;
   onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;

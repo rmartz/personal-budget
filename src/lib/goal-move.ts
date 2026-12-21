@@ -65,8 +65,9 @@ function withoutLedgerHistory(
   const rest = { ...goal };
   delete rest.closedPeriods;
   delete rest.priorSettings;
-  // Its opening came from the old ledger's money, and travels with its
-  // funding: it never takes the new ledger's.
+  // Its opening was set against the old ledger, and travels with its
+  // funding: it never takes the new ledger's. One that went past the old
+  // ledger's free money leaves it below zero, for its own deposits to refill.
   delete rest.openingAmount;
   return rest;
 }

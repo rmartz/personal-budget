@@ -4,19 +4,22 @@ import { useRef, useState } from "react";
 
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-/** How much a goal's "Already saved" (#849) may be, while it can change. */
-export interface AlreadySavedLimit {
+/**
+ * The ledger's free money for a goal's "Already saved" (#849), while it can
+ * change: an amount above it is allowed, with a warning.
+ */
+export interface AlreadySavedFreeMoney {
   /** The ledger's free money when the goal was created, in dollars. */
   freeMoney: number;
 }
 
 /**
- * Loads, each time a goal's edit dialog opens, how much its "Already saved"
- * (#849) may be, or `undefined` once it can no longer change.
+ * Loads, each time a goal's edit dialog opens, the ledger's free money for
+ * its "Already saved" (#849), or `undefined` once it can no longer change.
  */
 export type LoadAlreadySaved = (
   goal: FundedSavingsGoal,
-) => Promise<AlreadySavedLimit | undefined>;
+) => Promise<AlreadySavedFreeMoney | undefined>;
 
 /**
  * Edit goal's "Already saved" (#849): `start` resets it to the goal's own
@@ -27,10 +30,10 @@ export type LoadAlreadySaved = (
  */
 export function useAlreadySaved(
   openingAmount: number | undefined,
-  load: (() => Promise<AlreadySavedLimit | undefined>) | undefined,
+  load: (() => Promise<AlreadySavedFreeMoney | undefined>) | undefined,
 ) {
   const [amount, setAmount] = useState(openingAmount);
-  const [limit, setLimit] = useState<AlreadySavedLimit | undefined>();
+  const [limit, setLimit] = useState<AlreadySavedFreeMoney | undefined>();
   const opening = useRef(0);
 
   const start = () => {
