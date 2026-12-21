@@ -15,6 +15,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 
+/** The target input points at the cash-cap warning with this id. */
+const CASH_CAP_WARNING_ID = "new-savings-goal-target-amount-cash-cap";
+
 export interface NewSavingsGoalDialogViewProps {
   /** The ledger's cash cap: a target typed above it shows a warning. */
   cashCap?: number;
@@ -99,7 +102,7 @@ export function NewSavingsGoalDialogView({
                   </Label>
                   <TargetCashCapWarning
                     cashCap={cashCap}
-                    id="new-savings-goal-target-amount-cash-cap"
+                    id={CASH_CAP_WARNING_ID}
                     targetAmount={targetAmount}
                   />
                 </div>
@@ -118,8 +121,8 @@ export function NewSavingsGoalDialogView({
                   aria-invalid={targetAmountError !== undefined}
                   aria-describedby={
                     targetAmountError !== undefined
-                      ? "new-savings-goal-target-amount-error new-savings-goal-target-amount-cash-cap"
-                      : "new-savings-goal-target-amount-cash-cap"
+                      ? `new-savings-goal-target-amount-error ${CASH_CAP_WARNING_ID}`
+                      : CASH_CAP_WARNING_ID
                   }
                 />
                 {targetAmountError !== undefined && (

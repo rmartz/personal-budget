@@ -116,8 +116,8 @@ export const TargetBelowSpending: Story = {
 export const WithLedgerChoice: Story = {
   args: {
     ledgers: [
-      { id: "ledger-1", name: "Emergency Fund" },
-      { id: "ledger-2", name: "Travel" },
+      { cashCap: undefined, id: "ledger-1", name: "Emergency Fund" },
+      { cashCap: undefined, id: "ledger-2", name: "Travel" },
     ],
     showTriggerLabel: true,
   },
@@ -194,5 +194,19 @@ export const AboveCashCap: Story = {
       "ledger-2",
     );
     await expect(page.queryByText(warning)).not.toBeNull();
+  },
+};
+
+/**
+ * On a ledger's goal list the goal can't move: the dialog takes that ledger's
+ * cash cap, and a target typed above it shows the warning.
+ */
+export const AboveCashCapOnLedgerPage: Story = {
+  args: { cashCap: 2000, showTriggerLabel: true },
+  play: async ({ canvasElement }) => {
+    const page = await typeTarget(canvasElement, "6000");
+    await expect(
+      page.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$2,000.00")),
+    ).not.toBeNull();
   },
 };

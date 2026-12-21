@@ -12,8 +12,8 @@ import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 afterEach(cleanup);
 
 const LEDGERS = [
-  { id: "ledger-1", name: "Emergency Fund" },
-  { id: "ledger-2", name: "Travel" },
+  { cashCap: undefined, id: "ledger-1", name: "Emergency Fund" },
+  { cashCap: undefined, id: "ledger-2", name: "Travel" },
 ];
 
 function makeGoal(

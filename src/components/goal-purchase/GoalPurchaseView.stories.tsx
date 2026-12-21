@@ -8,8 +8,8 @@ const meta: Meta<typeof GoalPurchaseView> = {
   title: "GoalPurchase/GoalPurchaseView",
   args: {
     ledgers: [
-      { id: "ledger-1", name: "Tech Fund" },
-      { id: "ledger-2", name: "Travel" },
+      { cashCap: undefined, id: "ledger-1", name: "Tech Fund" },
+      { cashCap: undefined, id: "ledger-2", name: "Travel" },
     ],
     onClose: fn(),
     onDeletePurchase: fn(),
