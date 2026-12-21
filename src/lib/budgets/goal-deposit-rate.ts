@@ -6,38 +6,28 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 type DrawingBudget = Pick<
   FundedBudget,
-  | "closedAt"
-  | "fundedAmount"
-  | "id"
-  | "monthlyAmount"
-  | "owedAmount"
-  | "targetAmount"
+  "closedAt" | "monthlyAmount" | "owedAmount" | "targetAmount"
 >;
 
 /**
  * What the budgets will take each month of the deposits the goals would
- * otherwise share (#759): an open budget its monthly amount, at most its
- * room below its target. A closed budget still owed keeps collecting until
- * it is repaid, so it takes its monthly amount, at most what it owes. A
- * budget with no monthly amount takes all its room, or all it owes, every
- * month: only one saved before allowances has none.
+ * otherwise share (#759). An open budget takes its monthly amount: even a
+ * full one collects it again once it is spent, and an ETA spans months. A
+ * closed budget still owed keeps collecting until it is repaid, so it takes
+ * its monthly amount, at most what it owes. A budget with no monthly amount
+ * takes its whole target, or all it owes: only one saved before allowances
+ * has none.
  */
-export function budgetsMonthlyDraw(
-  budgets: readonly DrawingBudget[],
-  spentAmounts: Record<string, number>,
-): number {
+export function budgetsMonthlyDraw(budgets: readonly DrawingBudget[]): number {
   const cents = budgets.reduce((sum, budget) => {
-    const heldCents =
-      dollarsToWholeCents(budget.fundedAmount) -
-      dollarsToWholeCents(spentAmounts[budget.id] ?? 0);
-    const roomCents = isGoalOpen(budget)
-      ? Math.max(0, dollarsToWholeCents(budget.targetAmount) - heldCents)
-      : dollarsToWholeCents(budget.owedAmount);
+    const limitCents = dollarsToWholeCents(
+      isGoalOpen(budget) ? budget.targetAmount : budget.owedAmount,
+    );
     const monthlyCents =
       budget.monthlyAmount === undefined
-        ? roomCents
+        ? limitCents
         : dollarsToWholeCents(budget.monthlyAmount);
-    return sum + Math.min(monthlyCents, roomCents);
+    return sum + Math.min(monthlyCents, limitCents);
   }, 0);
   return cents / 100;
 }
@@ -56,7 +46,6 @@ export function goalDepositRate(
   inflows: readonly GoalInflow[],
   budgetInflows: readonly GoalInflow[],
   budgets: readonly DrawingBudget[],
-  spentAmounts: Record<string, number>,
   referenceDate: Date,
 ): number {
   const pastRate = computeMonthlyDepositRate([...inflows], referenceDate);
@@ -64,6 +53,6 @@ export function goalDepositRate(
     [...inflows, ...budgetInflows].sort((a, b) => a.date.localeCompare(b.date)),
     referenceDate,
   );
-  const aheadRate = grossRate - budgetsMonthlyDraw(budgets, spentAmounts);
+  const aheadRate = grossRate - budgetsMonthlyDraw(budgets);
   return Math.max(0, Math.min(pastRate, aheadRate));
 }

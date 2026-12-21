@@ -22,10 +22,10 @@ interface FoundGoal {
 /**
  * One goal with its funding, derived from its ledger's transactions and its
  * sibling goals, which it shares deposits with (`useFundedSavingsGoals`).
- * Also returns those siblings, funded, open and closed, the ledger's budgets
- * and daily inflows to its goals, which project goal ETAs together, the
- * ledger's transactions,
- * and `fundedLedgerId`, the ledger all of these come from. A deleted goal
+ * Also returns those siblings, funded, open and closed, the ledger's budgets,
+ * the daily inflows to its goals and to its budgets, which project goal ETAs
+ * together (`goalDepositRate`), the ledger's transactions, and
+ * `fundedLedgerId`, the ledger all of these come from. A deleted goal
  * reads as not found. `isLedgerUnreadable` says a goal or transaction in the
  * goal's current ledger couldn't be read, so its funding can't be moved.
  *

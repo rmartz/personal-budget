@@ -38,6 +38,25 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     });
   });
 
+  it("records none of what it collected from an earmark's rest", () => {
+    const italy = makeGoal({ id: "italy", priority: 3, targetAmount: 50 });
+    const { budgetInflows } = computeLedgerGoalFunding(
+      [movies, roof, italy],
+      [makeEarmark("italy", "2026-01-05", 300)],
+    );
+    expect(budgetInflows).toEqual([]);
+  });
+
+  it("records only what it collected of the day's plain deposits", () => {
+    // Of the $60 it collects that day, only the $20 deposit counts.
+    const italy = makeGoal({ id: "italy", priority: 3, targetAmount: 50 });
+    const { budgetInflows } = computeLedgerGoalFunding(
+      [movies, roof, italy],
+      [makeEarmark("italy", "2026-01-05", 300), makeDeposit("2026-01-05", 20)],
+    );
+    expect(budgetInflows).toEqual([{ amount: 20, date: "2026-01-05" }]);
+  });
+
   it("collects nothing more once it has its monthly amount", () => {
     const { funded } = computeLedgerGoalFunding(
       [movies, roof],

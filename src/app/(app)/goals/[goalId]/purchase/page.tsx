@@ -10,7 +10,6 @@ import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { goalDepositRate } from "@/lib/budgets/goal-deposit-rate";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
@@ -111,7 +110,6 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     inflows,
     budgetInflows,
     budgets,
-    budgetSpentAmounts(transactions),
     referenceDate,
   );
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));

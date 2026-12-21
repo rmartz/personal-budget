@@ -75,6 +75,21 @@ describe("useFundedSavingsGoal", () => {
     expect(result.current.budgets).toBe(budgets);
   });
 
+  it("gives what the ledger's budgets collected", () => {
+    const budgetInflows = [{ amount: 60, date: "2026-01-05" }];
+    reads.found = { goal, ...ready };
+    reads.ledger = {
+      savingsGoals: [{ ...goal, fundedAmount: 250 }],
+      budgetInflows,
+      inflows: [],
+      ...ready,
+    };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoal("uid-1", "goal-1"),
+    );
+    expect(result.current.budgetInflows).toBe(budgetInflows);
+  });
+
   it("gives the goal's ledger as the one its figures come from", () => {
     reads.found = { goal, ...ready };
     reads.ledger = {

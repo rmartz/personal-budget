@@ -25,12 +25,15 @@ interface DayDeposits {
  * Builds the goal-ETA deposit rate's `inflows` as the replay runs. Each plain
  * deposit counts once, when it reaches the goals: on its day, or, held for
  * overspending, on the day it is let go. An earmark's rest and what a
- * closing gives back never count.
+ * closing gives back never count. `budgetInflows` holds, the same way, what
+ * budgets collected of the day's plain deposits.
  */
 export function goalInflowTracker() {
   const inflows: GoalInflow[] = [];
   // What budgets collected of each day's deposits, apart from `inflows`.
   const budgetInflows: GoalInflow[] = [];
+  // All the budgets collected today, from deposits or not.
+  let takenToday = 0;
   // The part of the held money that came from deposits on earlier days that
   // the rate counts: it counts when it flows on.
   let heldFromDeposits = 0;
@@ -52,11 +55,12 @@ export function goalInflowTracker() {
     inflows,
     budgetInflows,
     clamp,
-    /** What budgets collected from deposits on `date`. */
-    collected: (date: CalendarDay, cents: number) => {
-      if (cents > 0) budgetInflows.push({ date, amount: cents / 100 });
+    /** What budgets collected, from the day's deposits or not. */
+    collected: (cents: number) => {
+      takenToday += cents;
     },
     startDay: () => {
+      takenToday = 0;
       heldToday = 0;
       releasedToday = 0;
     },
@@ -80,6 +84,16 @@ export function goalInflowTracker() {
       const counted = Math.min(day.netCents, day.dayCents);
       const offered = Math.max(0, counted - refill);
       push(date, offered);
+      // The budgets collected from the deposits only what is left of them
+      // once they refilled unassigned money: the rest came from an
+      // earmark's rest or from money let go.
+      const refilled = Math.max(0, refill - takenToday);
+      const fromDeposits = Math.min(
+        takenToday,
+        Math.max(0, counted - offered - refilled),
+      );
+      if (fromDeposits > 0)
+        budgetInflows.push({ date, amount: fromDeposits / 100 });
       // Of what the day's deposits put on hold, only what the rate would
       // have counted without the hold counts once it flows.
       countable = Math.max(
