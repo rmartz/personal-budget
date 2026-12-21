@@ -24,15 +24,18 @@ export function invalidateLedgers(
   return queryClient.invalidateQueries({ queryKey: ledgersQueryKey(uid) });
 }
 
-/** How eagerly one caller keeps the shared list fresh; defaults otherwise. */
-export interface LedgersObserverOptions {
+/**
+ * How eagerly one caller keeps the shared list fresh; defaults otherwise.
+ * Only options react-query judges per caller belong here: one like `retry`
+ * would also change fetches that other callers start.
+ */
+interface LedgersObserverOptions {
   refetchOnWindowFocus?: boolean;
-  retry?: number;
   staleTime?: number;
 }
 
 export function useLedgers(uid: string, options: LedgersObserverOptions = {}) {
-  const { data, isPending, error } = useQuery({
+  const { data, isPending, error, failureCount } = useQuery({
     ...options,
     queryKey: ledgersQueryKey(uid),
     queryFn: () => getLedgers(),
@@ -43,5 +46,11 @@ export function useLedgers(uid: string, options: LedgersObserverOptions = {}) {
 
   // Not react-query's own `isLoading`, which is false while a first load waits
   // for the network and would make "not loaded" look like "no ledgers".
-  return { ledgers, isLoading: uid.length > 0 && isPending, error };
+  return {
+    ledgers,
+    isLoading: uid.length > 0 && isPending,
+    error,
+    // True from the first failed attempt, while react-query still retries.
+    hasFailed: failureCount > 0,
+  };
 }

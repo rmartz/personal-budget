@@ -40,19 +40,24 @@ function ledgerNavLink(target: LedgerNavTarget): NavLink {
 interface LedgerNavInput {
   authLoading: boolean;
   ledgers: { id: string }[];
+  /** A load attempt failed; retries may still be under way. */
+  ledgersFailed: boolean;
   ledgersLoading: boolean;
 }
 
 /**
  * Until the ledgers are known the item waits, rather than show one label and
- * then switch to the other. A failed load falls back to the list.
+ * then switch to the other. A failed attempt falls back to the list at once,
+ * rather than leave the item blank through the retries.
  */
 export function toLedgerNavTarget({
   authLoading,
   ledgers,
+  ledgersFailed,
   ledgersLoading,
 }: LedgerNavInput): LedgerNavTarget {
-  if (authLoading || ledgersLoading) return { kind: "loading" };
+  if (authLoading) return { kind: "loading" };
+  if (ledgersLoading && !ledgersFailed) return { kind: "loading" };
   const [only] = ledgers;
   return ledgers.length === 1 && only !== undefined
     ? { kind: "single", ledgerId: only.id }

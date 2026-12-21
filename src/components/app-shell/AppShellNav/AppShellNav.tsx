@@ -135,13 +135,13 @@ export function AppShellNav({ children }: AppShellNavProps) {
   useCloseEndedMonthsOnLoad(uid);
   // The list reads every transaction for its balances, and the nav needs only
   // the count: it never refetches on its own account. Pages that show the list
-  // keep it fresh, and every ledger create or delete invalidates it. One retry
-  // keeps a failed load from leaving the item blank for long.
-  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid, {
-    refetchOnWindowFocus: false,
-    retry: 1,
-    staleTime: Infinity,
-  });
+  // keep it fresh, and the app's ledger creates and deletes invalidate it. A
+  // change made elsewhere (through MCP) shows once such a page refetches.
+  const {
+    ledgers,
+    isLoading: ledgersLoading,
+    hasFailed: ledgersFailed,
+  } = useLedgers(uid, { refetchOnWindowFocus: false, staleTime: Infinity });
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;
@@ -149,7 +149,12 @@ export function AppShellNav({ children }: AppShellNavProps) {
     <AppShellNavView
       pathname={pathname}
       avatarInitials={avatarInitials}
-      ledgerTarget={toLedgerNavTarget({ authLoading, ledgers, ledgersLoading })}
+      ledgerTarget={toLedgerNavTarget({
+        authLoading,
+        ledgers,
+        ledgersFailed,
+        ledgersLoading,
+      })}
     >
       {children}
     </AppShellNavView>

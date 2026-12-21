@@ -70,6 +70,41 @@ describe("useLedgers", () => {
     });
   });
 
+  describe("observer options", () => {
+    it("can't turn the fetch on for an empty uid", () => {
+      const spy = vi.spyOn(ledgersService, "getLedgers");
+      renderHook(() => useLedgers("", { staleTime: Infinity }), {
+        wrapper: makeWrapper(),
+      });
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("hasFailed", () => {
+    it("is true once an attempt fails", async () => {
+      vi.spyOn(ledgersService, "getLedgers").mockRejectedValue(
+        new Error("Ledger request failed: 500"),
+      );
+      const { result } = renderHook(() => useLedgers("uid-789"), {
+        wrapper: makeWrapper(),
+      });
+      await waitFor(() => {
+        expect(result.current.hasFailed).toBe(true);
+      });
+    });
+
+    it("is false after a successful load", async () => {
+      vi.spyOn(ledgersService, "getLedgers").mockResolvedValue([makeLedger()]);
+      const { result } = renderHook(() => useLedgers("uid-790"), {
+        wrapper: makeWrapper(),
+      });
+      await waitFor(() => {
+        expect(result.current.ledgers).toHaveLength(1);
+      });
+      expect(result.current.hasFailed).toBe(false);
+    });
+  });
+
   describe("data default", () => {
     it("returns an empty array when data is undefined (query disabled)", () => {
       const { result } = renderHook(() => useLedgers(""), {
