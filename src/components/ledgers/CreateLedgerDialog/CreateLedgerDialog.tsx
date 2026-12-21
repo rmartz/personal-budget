@@ -141,6 +141,7 @@ export function CreateLedgerDialog({
                   {CREATE_LEDGER_DIALOG_COPY.startingCashLabel}
                 </FieldLabel>
                 <CurrencyInput
+                  emptyIsZero
                   id={cashInputId}
                   amount={startingCash}
                   onAmountChange={setStartingCash}
@@ -154,6 +155,7 @@ export function CreateLedgerDialog({
                   {CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel}
                 </FieldLabel>
                 <CurrencyInput
+                  emptyIsZero
                   id={investedInputId}
                   amount={startingInvested}
                   onAmountChange={setStartingInvested}

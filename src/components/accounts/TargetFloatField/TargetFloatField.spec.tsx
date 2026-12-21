@@ -18,9 +18,12 @@ describe("TargetFloatField", () => {
         value=""
       />,
     );
-    fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-      target: { value: "12x" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "12x" },
+      },
+    );
     expect(onChange).toHaveBeenCalledExactlyOnceWith("12x");
   });
 
@@ -67,6 +70,9 @@ describe("TargetFloatField", () => {
     );
     expect(
       screen.getByText(TARGET_FLOAT_FIELD_COPY.label).getAttribute("for"),
-    ).toBe(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)).id);
+    ).toBe(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))
+        .id,
+    );
   });
 });

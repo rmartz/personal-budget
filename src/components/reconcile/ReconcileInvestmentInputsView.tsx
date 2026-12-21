@@ -62,7 +62,6 @@ export function ReconcileInvestmentInputsView({
                 {holding.name}
               </Label>
               <CurrencyInput
-                blankWhenEmpty
                 id={`${instanceId}-holding-${holding.id}`}
                 aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
                 aria-describedby={`${instanceId}-holding-${holding.id}-save`}
@@ -87,7 +86,6 @@ export function ReconcileInvestmentInputsView({
           {COPY.alreadyInvestedLabel}
         </Label>
         <CurrencyInput
-          blankWhenEmpty
           id={alreadyInvestedId}
           aria-describedby={`${alreadyInvestedId}-save`}
           className="w-36 text-right"

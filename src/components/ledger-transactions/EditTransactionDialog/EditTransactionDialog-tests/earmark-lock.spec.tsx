@@ -35,7 +35,9 @@ function renderDialog(initialDate: string, initialGoalId?: string) {
 }
 
 function goalField() {
-  return screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel));
+  return screen.getByLabelText<HTMLSelectElement>(
+    optionalLabelText(COPY.goalLabel),
+  );
 }
 
 function redate(date: string) {

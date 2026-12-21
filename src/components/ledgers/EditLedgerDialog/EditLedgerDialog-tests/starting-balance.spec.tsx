@@ -48,7 +48,9 @@ function save() {
 describe("EditLedgerDialog — starting balance", () => {
   it("shows its loaded parts while it can change", async () => {
     renderOpen({ cash: 500, invested: 2000 });
-    const cash = await findField(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel));
+    const cash = await findField(
+      optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel),
+    );
     const invested = await findField(
       optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingInvestedLabel),
     );
@@ -61,13 +63,17 @@ describe("EditLedgerDialog — starting balance", () => {
       expect(load).toHaveBeenCalled();
     });
     expect(
-      screen.queryByLabelText(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel)),
+      screen.queryByLabelText(
+        optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel),
+      ),
     ).toBeNull();
   });
 
   it("saves changed parts", async () => {
     const { onSave } = renderOpen({ cash: 500, invested: 2000 });
-    const cash = await findField(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel));
+    const cash = await findField(
+      optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel),
+    );
     fireEvent.change(cash, { target: { value: "750" } });
     fireEvent.blur(cash);
     save();
@@ -83,7 +89,9 @@ describe("EditLedgerDialog — starting balance", () => {
 
   it("leaves it out of a save that didn't change it", async () => {
     const { onSave } = renderOpen({ cash: 500, invested: 2000 });
-    await findField(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel));
+    await findField(
+      optionalLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel),
+    );
     save();
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("ledger-1", {

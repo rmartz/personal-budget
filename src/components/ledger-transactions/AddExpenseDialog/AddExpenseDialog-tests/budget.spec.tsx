@@ -40,7 +40,9 @@ describe("AddExpenseDialog budget field", () => {
   it("offers no budget field to a ledger without budgets", () => {
     renderDialog(false);
     expect(
-      screen.queryByLabelText(optionalLabelText(ADD_EXPENSE_DIALOG_COPY.budgetLabel)),
+      screen.queryByLabelText(
+        optionalLabelText(ADD_EXPENSE_DIALOG_COPY.budgetLabel),
+      ),
     ).toBeNull();
   });
 

@@ -104,7 +104,10 @@ function createAccount(startingBalance: string) {
     ReconciliationAccountTier.ShortTerm,
   );
   fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "500");
-  fill(optionalLabelText(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel), startingBalance);
+  fill(
+    optionalLabelText(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel),
+    startingBalance,
+  );
   clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
 }
 

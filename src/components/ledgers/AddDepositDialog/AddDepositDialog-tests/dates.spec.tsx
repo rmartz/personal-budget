@@ -32,7 +32,9 @@ describe("AddDepositDialog — dates", () => {
       { target: { value: "150.00" } },
     );
     fireEvent.change(
-      screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+      screen.getByLabelText(
+        optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+      ),
       { target: { value: "Paycheck" } },
     );
     fireEvent.submit(document.querySelector("form")!);
@@ -95,7 +97,9 @@ describe("AddDepositDialog — dates", () => {
         { target: { value: "150.00" } },
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Paycheck" } },
       );
       fireEvent.submit(document.querySelector("form")!);

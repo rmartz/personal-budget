@@ -89,7 +89,6 @@ export function ReconcileCardInputsView({
                     </InfoTooltip>
                   )}
                 <CurrencyInput
-                  blankWhenEmpty
                   id={`${instanceId}-${card.id}-${field.key}`}
                   aria-label={field.ariaLabel(card.name)}
                   aria-describedby={

@@ -45,7 +45,9 @@ describe("EditAccountDialogView — rendering", () => {
         tier={ReconciliationAccountTier.ShortTerm}
       />,
     );
-    expect(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))).toBeDefined();
+    expect(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+    ).toBeDefined();
   });
 
   it("hides the reserve field for investment accounts", () => {
@@ -55,7 +57,9 @@ describe("EditAccountDialogView — rendering", () => {
         tier={ReconciliationAccountTier.Investment}
       />,
     );
-    expect(screen.queryByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))).toBeNull();
+    expect(
+      screen.queryByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+    ).toBeNull();
   });
 
   it("renders the submit button", () => {
@@ -158,9 +162,12 @@ describe("EditAccountDialogView — reserve field", () => {
         onTargetFloatChange={onTargetFloatChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-      target: { value: "3000" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "3000" },
+      },
+    );
     expect(onTargetFloatChange).toHaveBeenCalledWith("3000");
   });
 

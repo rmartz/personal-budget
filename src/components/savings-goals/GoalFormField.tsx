@@ -7,8 +7,8 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
-import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export interface GoalFormFieldProps extends Omit<
   ComponentPropsWithoutRef<typeof Input>,
@@ -21,8 +21,6 @@ export interface GoalFormFieldProps extends Omit<
    * ("" for none). Leave out `type`, `min`, `step` and `placeholder` then.
    */
   currency?: boolean;
-  /** Follow the label with the optional marker. */
-  optional?: boolean;
   value: string;
   /** Shown under the input, after any error, such as a warning about what was typed. */
   note?: ReactNode;
@@ -35,7 +33,6 @@ export function GoalFormField({
   id,
   label,
   currency = false,
-  optional = false,
   value,
   note,
   error,
@@ -54,9 +51,7 @@ export function GoalFormField({
 
   return (
     <div className="flex flex-col gap-1">
-      <FieldLabel htmlFor={id} optional={optional}>
-        {label}
-      </FieldLabel>
+      <Label htmlFor={id}>{label}</Label>
       {currency ? (
         <CurrencyInput
           {...inputProps}

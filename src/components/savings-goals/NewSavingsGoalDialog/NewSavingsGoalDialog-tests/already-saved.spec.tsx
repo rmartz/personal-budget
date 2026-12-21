@@ -35,9 +35,12 @@ function renderDialog(freeMoney: number | undefined) {
 }
 
 function enterAlreadySaved(value: string) {
-  fireEvent.change(screen.getByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label)), {
-    target: { value },
-  });
+  fireEvent.change(
+    screen.getByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label)),
+    {
+      target: { value },
+    },
+  );
 }
 
 function submit() {
@@ -65,6 +68,10 @@ describe("NewSavingsGoalDialog — already saved", () => {
 
   it("isn't offered when the ledger's free money isn't known", () => {
     renderDialog(undefined);
-    expect(screen.queryByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label))).toBeNull();
+    expect(
+      screen.queryByLabelText(
+        optionalLabelText(ALREADY_SAVED_FIELD_COPY.label),
+      ),
+    ).toBeNull();
   });
 });

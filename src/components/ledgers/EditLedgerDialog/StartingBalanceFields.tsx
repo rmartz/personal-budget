@@ -35,6 +35,7 @@ export function StartingBalanceFields({
           {EDIT_LEDGER_DIALOG_COPY.startingCashLabel}
         </FieldLabel>
         <CurrencyInput
+          emptyIsZero
           id={cashId}
           amount={cash}
           onAmountChange={onCashChange}
@@ -48,6 +49,7 @@ export function StartingBalanceFields({
           {EDIT_LEDGER_DIALOG_COPY.startingInvestedLabel}
         </FieldLabel>
         <CurrencyInput
+          emptyIsZero
           id={investedId}
           amount={invested}
           onAmountChange={onInvestedChange}

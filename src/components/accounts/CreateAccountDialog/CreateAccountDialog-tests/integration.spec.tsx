@@ -36,9 +36,12 @@ describe("CreateAccountDialog integration", () => {
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
         { target: { value: ReconciliationAccountTier.Reserve } },
       );
-      fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-        target: { value: "5000" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "5000" },
+        },
+      );
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {
@@ -64,9 +67,12 @@ describe("CreateAccountDialog integration", () => {
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
         { target: { value: ReconciliationAccountTier.ShortTerm } },
       );
-      fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-        target: { value: "1000" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "1000" },
+        },
+      );
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {
@@ -119,9 +125,12 @@ describe("CreateAccountDialog integration", () => {
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
         { target: { value: ReconciliationAccountTier.ShortTerm } },
       );
-      fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-        target: { value: "-500" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "-500" },
+        },
+      );
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {
@@ -152,9 +161,12 @@ describe("CreateAccountDialog integration", () => {
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
         { target: { value: ReconciliationAccountTier.ShortTerm } },
       );
-      fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-        target: { value: "2000" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "2000" },
+        },
+      );
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {
@@ -183,9 +195,12 @@ describe("CreateAccountDialog integration", () => {
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
         { target: { value: ReconciliationAccountTier.ShortTerm } },
       );
-      fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-        target: { value: "2000" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "2000" },
+        },
+      );
       fireEvent.submit(document.querySelector("form")!);
 
       await waitFor(() => {

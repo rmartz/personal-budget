@@ -84,7 +84,9 @@ describe("AddDepositDialogView", () => {
     it("renders the description field", () => {
       renderView();
       expect(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
       ).toBeDefined();
     });
   });
@@ -108,7 +110,9 @@ describe("AddDepositDialogView", () => {
       renderView();
       expect(
         screen
-          .getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel))
+          .getByLabelText(
+            optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+          )
           .getAttribute("placeholder"),
       ).toBe(ADD_DEPOSIT_DIALOG_COPY.defaultDescription);
     });
@@ -186,7 +190,9 @@ describe("AddDepositDialogView", () => {
       const onDescriptionChange = vi.fn();
       renderView({ onDescriptionChange });
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Paycheck" } },
       );
       expect(onDescriptionChange).toHaveBeenCalledWith("Paycheck");
@@ -212,7 +218,9 @@ describe("AddDepositDialog", () => {
         { target: { value: "150.00" } },
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Paycheck" } },
       );
       fireEvent.submit(document.querySelector("form")!);
@@ -243,7 +251,9 @@ describe("AddDepositDialog", () => {
         { target: { value: "50" } },
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Deposit" } },
       );
       fireEvent.submit(document.querySelector("form")!);
@@ -267,7 +277,9 @@ describe("AddDepositDialog", () => {
         />,
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Test" } },
       );
       fireEvent.submit(document.querySelector("form")!);
@@ -292,7 +304,9 @@ describe("AddDepositDialog", () => {
         { target: { value: "0" } },
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Test" } },
       );
       fireEvent.submit(document.querySelector("form")!);
@@ -317,7 +331,9 @@ describe("AddDepositDialog", () => {
         { target: { value: "0" } },
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Test" } },
       );
       fireEvent.submit(document.querySelector("form")!);
@@ -343,7 +359,9 @@ describe("AddDepositDialog", () => {
         { target: { value: "100" } },
       );
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel)),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "   " } },
       );
       fireEvent.submit(document.querySelector("form")!);

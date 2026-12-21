@@ -224,9 +224,12 @@ describe("CreateAccountDialogView", () => {
         accountType: ReconciliationAccountTier.Reserve,
         onTargetFloatChange,
       });
-      fireEvent.change(screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)), {
-        target: { value: "5000" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "5000" },
+        },
+      );
       expect(onTargetFloatChange).toHaveBeenCalledWith("5000");
     });
   });

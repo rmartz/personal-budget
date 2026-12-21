@@ -176,8 +176,8 @@ describe("NewSavingsGoalDialogView", () => {
         screen
           .getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel)
           .getAttribute("aria-describedby")
-        ?.split(" ")
-        .at(-1),
+          ?.split(" ")
+          .at(-1),
       ).toBe(screen.getByText(warning).closest("[role=status]")?.id);
     });
 

@@ -42,7 +42,9 @@ describe("AddDepositDialog — earmark lock", () => {
     renderDialog();
     backdate("2026-03-15");
     expect(
-      screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).disabled,
+      screen.getByLabelText<HTMLSelectElement>(
+        optionalLabelText(COPY.goalLabel),
+      ).disabled,
     ).toBe(true);
   });
 
@@ -61,9 +63,12 @@ describe("AddDepositDialog — earmark lock", () => {
     fireEvent.change(screen.getByLabelText(COPY.amountLabel), {
       target: { value: "50" },
     });
-    fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)), {
-      target: { value: "Bonus" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)),
+      {
+        target: { value: "Bonus" },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith({
@@ -78,7 +83,9 @@ describe("AddDepositDialog — earmark lock", () => {
     renderDialog();
     backdate("2026-03-16");
     expect(
-      screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).disabled,
+      screen.getByLabelText<HTMLSelectElement>(
+        optionalLabelText(COPY.goalLabel),
+      ).disabled,
     ).toBe(false);
   });
 });

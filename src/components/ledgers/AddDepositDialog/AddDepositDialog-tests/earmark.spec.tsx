@@ -41,9 +41,12 @@ function fillIn(amount: string) {
   fireEvent.change(screen.getByLabelText(COPY.amountLabel), {
     target: { value: amount },
   });
-  fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)), {
-    target: { value: "Bonus" },
-  });
+  fireEvent.change(
+    screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)),
+    {
+      target: { value: "Bonus" },
+    },
+  );
 }
 
 function pick(goalId: string) {
@@ -59,14 +62,18 @@ function save() {
 describe("AddDepositDialog — For", () => {
   it("offers no For field in a ledger with no open goals", () => {
     renderDialog([]);
-    expect(screen.queryByLabelText(optionalLabelText(COPY.goalLabel))).toBeNull();
+    expect(
+      screen.queryByLabelText(optionalLabelText(COPY.goalLabel)),
+    ).toBeNull();
   });
 
   it("is for all goals by default", () => {
     renderDialog([italy, bike]);
-    expect(screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).value).toBe(
-      "",
-    );
+    expect(
+      screen.getByLabelText<HTMLSelectElement>(
+        optionalLabelText(COPY.goalLabel),
+      ).value,
+    ).toBe("");
   });
 
   it("saves a deposit for all goals with no goalId", async () => {

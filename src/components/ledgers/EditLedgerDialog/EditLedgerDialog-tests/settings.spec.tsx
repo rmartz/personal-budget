@@ -115,7 +115,9 @@ describe("EditLedgerDialog", () => {
       });
       openDialog("Groceries");
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel)),
+        screen.getByLabelText(
+          optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
+        ),
         { target: { value: "750" } },
       );
       fireEvent.click(
@@ -153,7 +155,9 @@ describe("EditLedgerDialog", () => {
       const { onSave } = renderDialog();
       openDialog();
       fireEvent.change(
-        screen.getByLabelText(optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel)),
+        screen.getByLabelText(
+          optionalLabelText(EDIT_LEDGER_DIALOG_COPY.cashCapLabel),
+        ),
         { target: { value: "0" } },
       );
       fireEvent.click(

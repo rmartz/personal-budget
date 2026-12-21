@@ -47,7 +47,9 @@ function save() {
 describe("EditTransactionDialog — earmark", () => {
   it("offers no For field when it offers no goals", () => {
     renderDialog();
-    expect(screen.queryByLabelText(optionalLabelText(COPY.goalLabel))).toBeNull();
+    expect(
+      screen.queryByLabelText(optionalLabelText(COPY.goalLabel)),
+    ).toBeNull();
   });
 
   it("names the empty choice all goals", () => {
@@ -59,9 +61,11 @@ describe("EditTransactionDialog — earmark", () => {
 
   it("starts from the goal the deposit is for", () => {
     renderDialog({ goals, initialGoalId: "bike" });
-    expect(screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.goalLabel)).value).toBe(
-      "bike",
-    );
+    expect(
+      screen.getByLabelText<HTMLSelectElement>(
+        optionalLabelText(COPY.goalLabel),
+      ).value,
+    ).toBe("bike");
   });
 
   it("leaves the earmark alone when the user keeps it", async () => {

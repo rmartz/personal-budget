@@ -34,8 +34,8 @@ export const LabelFocusesInput: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText(TARGET_FLOAT_FIELD_COPY.label));
-    await expect(canvas.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))).toBe(
-      document.activeElement,
-    );
+    await expect(
+      canvas.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+    ).toBe(document.activeElement);
   },
 };

@@ -21,7 +21,8 @@ export function FieldLabel({
       {children}
       {optional && (
         <span className="font-normal text-muted-foreground">
-          {" "}({FIELD_LABEL_COPY.optional})
+          {" "}
+          ({FIELD_LABEL_COPY.optional})
         </span>
       )}
     </Label>

@@ -283,13 +283,13 @@ describe("CurrencyInput", () => {
     );
   });
 
-  it("shows 0.00 as a placeholder when empty, not as a value", () => {
-    const input = renderInput();
+  it("shows an empty amount that counts as 0 with a 0.00 as a placeholder, not a value", () => {
+    const input = renderInput({ emptyIsZero: true });
     expect([input.value, input.placeholder]).toEqual(["", "0.00"]);
   });
 
-  it("leaves an empty input blank when asked to", () => {
-    expect(renderInput({ blankWhenEmpty: true }).placeholder).toBe("");
+  it("leaves an empty required amount blank", () => {
+    expect(renderInput().placeholder).toBe("");
   });
 
   it("describes the amount as dollars to assistive technology", () => {

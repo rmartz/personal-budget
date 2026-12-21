@@ -47,7 +47,8 @@ function openDialog(
   return onSave;
 }
 
-const field = () => screen.queryByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label));
+const field = () =>
+  screen.queryByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label));
 const save = () => {
   fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
 };

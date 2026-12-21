@@ -84,7 +84,6 @@ export function ReconcileBalanceInputsView({
                     {account.name}
                   </Label>
                   <CurrencyInput
-                    blankWhenEmpty
                     id={inputId}
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                       account.name,
@@ -147,7 +146,6 @@ export function ReconcileBalanceInputsView({
                     </InfoTooltip>
                   )}
                   <CurrencyInput
-                    blankWhenEmpty
                     id={inputId}
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,

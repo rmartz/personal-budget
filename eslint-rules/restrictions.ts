@@ -59,7 +59,7 @@ export const noRestrictedSyntax = [
     selector:
       ":matches(Literal[value=/\\(optional\\)/i], TemplateElement[value.raw=/\\(optional\\)/i], JSXText[value=/\\(optional\\)/i])",
     message:
-      'No hand-written optional marker in parentheses. Use `FieldLabel`\'s `optional` prop (src/components/field-label/).',
+      "No hand-written optional marker in parentheses. Use `FieldLabel`'s `optional` prop (src/components/field-label/).",
   },
   {
     // "Use async/await, not `.then()` chains."

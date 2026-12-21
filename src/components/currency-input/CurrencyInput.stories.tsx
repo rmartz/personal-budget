@@ -51,7 +51,7 @@ export const LargeAmount: Story = { args: { amount: 1234567.8 } };
 
 export const Estimated: Story = { args: { placeholderAmount: 1650 } };
 
-export const BlankWhenEmpty: Story = { args: { blankWhenEmpty: true } };
+export const EmptyIsZero: Story = { args: { emptyIsZero: true } };
 
 export const Negative: Story = { args: { amount: -50 } };
 

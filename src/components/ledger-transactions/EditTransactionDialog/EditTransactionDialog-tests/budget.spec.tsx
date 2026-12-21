@@ -55,15 +55,20 @@ describe("EditTransactionDialog — budget", () => {
   it("starts from the budget the expense was spent from", () => {
     renderDialog({ budgets, initialBudgetId: "food" });
     expect(
-      screen.getByLabelText<HTMLSelectElement>(optionalLabelText(COPY.budgetLabel)).value,
+      screen.getByLabelText<HTMLSelectElement>(
+        optionalLabelText(COPY.budgetLabel),
+      ).value,
     ).toBe("food");
   });
 
   it("takes the expense off its budget as null", async () => {
     const onSubmit = renderDialog({ budgets, initialBudgetId: "food" });
-    fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.budgetLabel)), {
-      target: { value: "" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(COPY.budgetLabel)),
+      {
+        target: { value: "" },
+      },
+    );
     save();
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(

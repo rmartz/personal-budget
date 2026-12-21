@@ -64,7 +64,10 @@ describe("GoalPickerField", () => {
 
   it("shows a disabled choice with its hint", () => {
     renderField({ disabled: true, hint: "Locked for now" });
-    expect(screen.getByLabelText<HTMLSelectElement>(optionalLabelText(label)).disabled).toBe(true);
+    expect(
+      screen.getByLabelText<HTMLSelectElement>(optionalLabelText(label))
+        .disabled,
+    ).toBe(true);
     expect(screen.getByText("Locked for now")).toBeDefined();
   });
 

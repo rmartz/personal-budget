@@ -42,9 +42,12 @@ function fillIn(amount: string) {
   fireEvent.change(screen.getByLabelText(COPY.amountLabel), {
     target: { value: amount },
   });
-  fireEvent.change(screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)), {
-    target: { value: "Bonus" },
-  });
+  fireEvent.change(
+    screen.getByLabelText(optionalLabelText(COPY.descriptionLabel)),
+    {
+      target: { value: "Bonus" },
+    },
+  );
 }
 
 function pick(goalId: string) {

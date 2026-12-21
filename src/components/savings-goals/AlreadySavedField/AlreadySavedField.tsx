@@ -43,6 +43,7 @@ export function AlreadySavedField({
         {ALREADY_SAVED_FIELD_COPY.label}
       </FieldLabel>
       <CurrencyInput
+        emptyIsZero
         id={id}
         amount={amount}
         onAmountChange={onAmountChange}
