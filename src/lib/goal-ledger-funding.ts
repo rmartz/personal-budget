@@ -35,7 +35,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    would (step 3).
  *    Then each deposit earmarked for a goal (`goalLinkOf`) funds that
  *    goal up to its room (`goalRoomCents`), even while unassigned money is
- *    below zero; the rest joins the day's net (step 3).
+ *    below zero; the rest joins the day's net (step 3). Its room counts the
+ *    goal's purchases that day, so it pays what they spend past the target.
  * 3. The day's net, leaving out purchases for `goals` (`goalLinkOf`; a
  *    purchase for any other goal is a plain expense), settles on the
  *    ledger's unassigned money. The whole deposit counts, whether the cash
@@ -161,10 +162,19 @@ export function computeLedgerGoalFunding(
       if (rest > 0) fundGoals(day.date, rest);
     }
 
+    // An earmark has room for its goal's purchases that same day too, so a
+    // gift for a goal pays what the goal spends past its target that day,
+    // which unassigned money no longer covers (step 4).
+    const spentToday = new Map(spent);
+    for (const { goalId, cents } of day.purchases)
+      spentToday.set(goalId, (spentToday.get(goalId) ?? 0) + cents);
     let earmarkedRest = 0;
     for (const { goalId, cents } of day.earmarks) {
       earmarkedRest += fundUpTo(goalId, cents, (goal) =>
-        goalRoomCents(goal, day.date, day.closingGoalIds, balances),
+        goalRoomCents(goal, day.date, day.closingGoalIds, {
+          funded,
+          spent: spentToday,
+        }),
       );
     }
 

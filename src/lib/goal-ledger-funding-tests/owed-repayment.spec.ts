@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
+  makeEarmark,
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
@@ -46,7 +47,42 @@ describe("computeLedgerGoalFunding — a purchase beyond the goal's funding", ()
     });
   });
 
-  it("never takes unassigned money below zero", () => {
+  it("lets a gift earmarked on the purchase day pay past the target", () => {
+    // $100 funded; on the day it is bought for $150 and closes, a $50 gift
+    // earmarked for it pays the rest, so it owes nothing.
+    const { funded, owed, unassigned } = computeLedgerGoalFunding(
+      [{ ...trip, targetAmount: 100, closedAt: "2026-01-03" }],
+      [
+        makeDeposit("2026-01-02", 100),
+        makeEarmark("trip", "2026-01-03", 50),
+        makeGoalPurchase("trip", "2026-01-03", 150),
+      ],
+    );
+    expect({ funded, owed, unassigned }).toEqual({
+      funded: { trip: 150 },
+      owed: {},
+      unassigned: 0,
+    });
+  });
+
+  it("shares a plain deposit on the purchase day as on any other day", () => {
+    // Without an earmark the deposit isn't the goal's: it stays unassigned,
+    // and the closed goal owes the $50 until later deposits repay it.
+    const { owed, unassigned } = computeLedgerGoalFunding(
+      [{ ...trip, targetAmount: 100, closedAt: "2026-01-03" }],
+      [
+        makeDeposit("2026-01-02", 100),
+        makeDeposit("2026-01-03", 50),
+        makeGoalPurchase("trip", "2026-01-03", 150),
+      ],
+    );
+    expect({ owed, unassigned }).toEqual({
+      owed: { trip: 50 },
+      unassigned: 50,
+    });
+  });
+
+  it("leaves unassigned money where it was while the goal owes", () => {
     const { unassigned } = computeLedgerGoalFunding(
       [trip],
       [
