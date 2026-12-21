@@ -1,6 +1,7 @@
 import { get, getDatabase, ref } from "firebase/database";
 
 import { getClientApp } from "@/lib/firebase/client";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -31,8 +32,11 @@ export async function assertCanEarmark(
   const snapshot = await get(
     ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${goalId}`),
   );
+  // A goal that can't be read is refused like a missing one.
   const goal = snapshot.exists()
-    ? firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, snapshot.val())
+    ? readOrReport(goalId, () =>
+        firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, snapshot.val()),
+      )
     : undefined;
   if (
     goal === undefined ||

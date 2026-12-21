@@ -99,7 +99,10 @@ describe("get_reconciliation", () => {
 
   it("fails a month the read can't parse, behind the input schema", async () => {
     vi.mocked(readReconciliationMonth).mockResolvedValue(undefined);
-    await expect(callAs("uid-1", "2026-13")).rejects.toThrow("YYYY-MM");
+    expect(await callAs("uid-1", "2026-13")).toMatchObject({
+      content: [{ text: expect.stringContaining("YYYY-MM") }],
+      isError: true,
+    });
   });
 });
 
@@ -145,6 +148,9 @@ describe("get_expense_history", () => {
 
   it("fails for an expense that doesn't exist", async () => {
     vi.mocked(readExpenseHistory).mockResolvedValue(undefined);
-    await expect(callAs("uid-1", "2026-11", tool)).rejects.toThrow("electric");
+    expect(await callAs("uid-1", "2026-11", tool)).toEqual({
+      content: [{ type: "text", text: "Expense not found: electric" }],
+      isError: true,
+    });
   });
 });

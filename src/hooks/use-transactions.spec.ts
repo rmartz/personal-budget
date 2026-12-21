@@ -122,6 +122,21 @@ describe("useTransactions", () => {
       expect(result.current.transactions[0]!.date).toBe("2024-03-01");
     });
 
+    it("says when a transaction couldn't be read", async () => {
+      mockOnValue.mockImplementation(
+        (_ref: unknown, callback: (snap: unknown) => void) => {
+          callback({ exists: () => true, val: () => ({ "tx-1": 42 }) });
+          return mockUnsubscribe;
+        },
+      );
+
+      const { result } = renderHook(() => useTransactions("uid-1", "ledger-1"));
+
+      await waitFor(() => {
+        expect(result.current.hasUnreadable).toBe(true);
+      });
+    });
+
     it("unsubscribes on unmount", () => {
       mockOnValue.mockReturnValue(mockUnsubscribe);
       const { unmount } = renderHook(() =>
