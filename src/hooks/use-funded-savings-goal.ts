@@ -24,7 +24,8 @@ interface FoundGoal {
  * Also returns those siblings, funded, open and closed, the ledger's daily
  * inflows to its goals, which project goal ETAs, the ledger's transactions,
  * and `fundedLedgerId`, the ledger all of these come from. A deleted goal
- * reads as not found.
+ * reads as not found. `isLedgerUnreadable` says a goal or transaction in the
+ * goal's current ledger couldn't be read, so its funding can't be moved.
  *
  * A goal moved to another ledger is missing from the new ledger's goals,
  * or has no funding there, until that ledger's goals and transactions load.
@@ -88,6 +89,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     ledgerBudgets: shown?.ledgerBudgets ?? ledger.budgets,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,
     transactions: shown?.transactions ?? ledger.transactions,
+    isLedgerUnreadable: ledger.hasUnreadable,
     // Until the ledger's goals and transactions arrive, the goal has no
     // funding to show yet.
     isLoading:

@@ -7,7 +7,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import { readCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -31,18 +31,11 @@ async function storedGoalRecords(
   uid: string,
   ledgerId: string,
 ): Promise<StoredGoalRecords> {
-  const snapshot = await get(
-    ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}`),
-  );
-  if (!snapshot.exists()) return { records: [], hasUnreadable: false };
-  const data = snapshot.val() as Record<string, unknown>;
-  const records = parseCollection(data, (id, entry) =>
+  const path = `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}`;
+  const snapshot = await get(ref(db(), path));
+  return readCollection(path, snapshot.val(), (id, entry) =>
     firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
   );
-  return {
-    records,
-    hasUnreadable: records.length < Object.keys(data).length,
-  };
 }
 
 /**

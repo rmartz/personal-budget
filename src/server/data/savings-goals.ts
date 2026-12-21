@@ -1,4 +1,5 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
@@ -29,12 +30,14 @@ export async function listSavingsGoals(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, (id, entry) =>
-    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+  return parseCollection(
+    `budgetLedgerSavingsGoals/${ledgerId}`,
+    snapshot.val(),
+    (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
   );
 }
 
+/** The goal, or `undefined` if there is none or it can't be read. */
 export async function getSavingsGoal(
   uid: string,
   ledgerId: string,
@@ -44,7 +47,9 @@ export async function getSavingsGoal(
   if (!snapshot.exists()) {
     return undefined;
   }
-  return firebaseToBudgetLedgerSavingsGoal(id, ledgerId, snapshot.val());
+  return readOrReport(id, () =>
+    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, snapshot.val()),
+  );
 }
 
 /**

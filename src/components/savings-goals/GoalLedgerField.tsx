@@ -13,14 +13,21 @@ export interface GoalLedgerOption {
   name: string;
 }
 
+/**
+ * Why a goal can't move: it has purchases, whose expenses stay in its
+ * ledger, or a record in its ledger can't be read, so its funding can't be
+ * worked out.
+ */
+export type GoalLedgerLock = "purchases" | "unreadable-ledger";
+
 export interface GoalLedgerFieldProps {
   ledgers: GoalLedgerOption[];
   /** The ledger the goal is in now: picking another warns about the move. */
   currentLedgerId: string;
   value: string;
   onChange: (ledgerId: string) => void;
-  /** A goal with purchases stays in its ledger, where their expenses are. */
-  isLocked?: boolean;
+  /** Why the goal stays in its ledger, if it must. */
+  lock?: GoalLedgerLock;
 }
 
 /** Picks the ledger a goal belongs to. */
@@ -29,10 +36,11 @@ export function GoalLedgerField({
   currentLedgerId,
   value,
   onChange,
-  isLocked = false,
+  lock,
 }: GoalLedgerFieldProps) {
   const selectId = useId();
   const hintId = `${selectId}-hint`;
+  const isLocked = lock !== undefined;
   const isMoving = !isLocked && value !== currentLedgerId;
 
   return (
@@ -53,9 +61,9 @@ export function GoalLedgerField({
           </option>
         ))}
       </Select>
-      {isLocked && (
+      {lock !== undefined && (
         <p id={hintId} className="text-xs text-muted-foreground">
-          {COPY.lockedHint}
+          {COPY.lockedHint[lock]}
         </p>
       )}
       {isMoving && (

@@ -7,6 +7,7 @@ name: pr-policy
 #
 # This repo is a Next.js app, so it keeps the UAT gate: a PR stays pending until
 # it carries `no UAT needed` or a person's `UAT passed`. Don't set `skip-uat`.
+# With `stale-uat: disabled` that sign-off survives later pushes.
 #
 # pull_request_target is safe here only because nothing checks out or runs the
 # PR's code; the Action reads everything through the API. It is needed so fork
@@ -48,9 +49,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: rmartz/pr-policy-action@212fda9294b3c09bce1a21488421a3bbad573a9e # v2.0.5
+      - uses: rmartz/pr-policy-action@dc272a156531d836b33de0a10b28661abd15792c # v2.2.0
         with:
           pr: ${{ github.event.pull_request.number }}
+          # A UAT sign-off (`UAT passed`, `no UAT needed`) never goes stale here:
+          # a later push neither removes it nor stops it counting. The label is
+          # still required, and only counts from someone who could merge.
+          # Any value other than disabled/standard/strict fails every PR's run.
+          stale-uat: disabled
           # Retitle a Dependabot linter/formatter bump to ci(...), the type the
           # pr-policy title check requires for it, instead of blocking on a hand edit.
           retitle-dependabot-ci: true
