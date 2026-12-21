@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialogView";
+import type { CardAdder } from "@/hooks/use-credit-cards";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
@@ -23,20 +24,20 @@ export interface EditExpenseInput {
 }
 
 export interface EditExpenseDialogProps {
+  /** Adds a card from the form's card dialog. */
+  cardAdder: CardAdder;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   expense: ReconciliationExpense | undefined;
-  /** Adds a card by name and resolves with it. */
-  onAddCard: (name: string) => Promise<CreditCard>;
   onOpenChange: (open: boolean) => void;
   onSubmit: (id: string, data: EditExpenseInput) => Promise<unknown>;
   open: boolean;
 }
 
 export function EditExpenseDialog({
+  cardAdder,
   cards,
   expense,
-  onAddCard,
   onOpenChange,
   onSubmit,
   open,
@@ -117,10 +118,14 @@ export function EditExpenseDialog({
       cardId={cardId}
       cardDialog={
         <CreditCardDialog
+          mustRetry={cardAdder.mustRetry}
           open={isAddingCard}
-          onOpenChange={setIsAddingCard}
+          onOpenChange={(cardOpen) => {
+            setIsAddingCard(cardOpen);
+            if (!cardOpen) cardAdder.close();
+          }}
           onSubmit={async ({ name: cardName }) => {
-            const card = await onAddCard(cardName);
+            const card = await cardAdder.create(cardName);
             setChosenCardId(card.id);
           }}
         />

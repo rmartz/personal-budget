@@ -163,18 +163,25 @@ export async function getLedgerBalance(
   };
 }
 
+/**
+ * Adds a ledger at `key`, a validated key the client made, or at a new push
+ * key. A caller passing a key first checks nothing is stored there
+ * (`findExistingRecord`).
+ */
 export async function createLedger(
   uid: string,
   input: CreateLedgerInput,
+  key?: string,
 ): Promise<BudgetLedger> {
-  const newRef = userRef(uid).child("budgetLedgers").push();
-  if (!newRef.key) {
+  const ledgers = userRef(uid).child("budgetLedgers");
+  const id = key ?? ledgers.push().key;
+  if (!id) {
     throw new Error("Failed to generate ledger key");
   }
-  await newRef.set(
-    budgetLedgerToFirebase({ name: input.name, cashCap: input.cashCap }),
-  );
-  return { id: newRef.key, name: input.name, cashCap: input.cashCap };
+  await ledgers
+    .child(id)
+    .set(budgetLedgerToFirebase({ name: input.name, cashCap: input.cashCap }));
+  return { id, name: input.name, cashCap: input.cashCap };
 }
 
 export async function updateLedger(

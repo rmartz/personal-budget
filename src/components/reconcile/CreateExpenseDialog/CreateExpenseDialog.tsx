@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
+import type { CardAdder } from "@/hooks/use-credit-cards";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import {
   cardBillMatch,
@@ -25,10 +26,10 @@ export interface CreateExpenseInput {
 }
 
 export interface CreateExpenseDialogProps {
+  /** Adds a card from the form's card dialog. */
+  cardAdder: CardAdder;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  /** Adds a card by name and resolves with it. */
-  onAddCard: (name: string) => Promise<CreditCard>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: CreateExpenseInput) => Promise<void>;
@@ -41,8 +42,8 @@ interface AddingCard {
 }
 
 export function CreateExpenseDialog({
+  cardAdder,
   cards,
-  onAddCard,
   open,
   onOpenChange,
   onSubmit,
@@ -84,7 +85,7 @@ export function CreateExpenseDialog({
   }
 
   async function handleAddCard(cardName: string) {
-    const card = await onAddCard(cardName);
+    const card = await cardAdder.create(cardName);
     if (addingCard?.insteadOfExpense === true) {
       handleOpenChange(false);
     } else {
@@ -143,9 +144,12 @@ export function CreateExpenseDialog({
         <CreditCardDialog
           key={addingCard?.initialName ?? "none"}
           initialName={addingCard?.initialName}
+          mustRetry={cardAdder.mustRetry}
           open={addingCard !== undefined}
           onOpenChange={(cardOpen) => {
-            if (!cardOpen) setAddingCard(undefined);
+            if (cardOpen) return;
+            setAddingCard(undefined);
+            cardAdder.close();
           }}
           onSubmit={({ name: cardName }) => handleAddCard(cardName)}
         />

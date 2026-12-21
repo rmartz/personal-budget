@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
-import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialogView";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
+import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
@@ -12,6 +12,11 @@ export interface CreditCardDialogProps {
   card?: CreditCard;
   /** A name to start a new card with. Key the dialog by it. */
   initialName?: string;
+  /**
+   * An attempt may have been saved (`useIdempotentCreate`): the fields are
+   * locked and it can only be sent again unchanged, or cancelled.
+   */
+  mustRetry?: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (input: CreditCardInput) => Promise<unknown>;
   open: boolean;
@@ -20,6 +25,7 @@ export interface CreditCardDialogProps {
 export function CreditCardDialog({
   card,
   initialName = "",
+  mustRetry = false,
   onOpenChange,
   onSubmit,
   open,
@@ -63,13 +69,14 @@ export function CreditCardDialog({
     <CreditCardDialogView
       isEditing={card !== undefined}
       isSubmitting={isSubmitting}
+      mustRetry={mustRetry}
       name={name}
       nameError={nameError}
       onNameChange={setName}
       onOpenChange={handleOpenChange}
       onSubmit={() => void handleSubmit()}
       open={open}
-      submitError={submitError}
+      submitError={mustRetry ? COPY.unclearAddError : submitError}
     />
   );
 }

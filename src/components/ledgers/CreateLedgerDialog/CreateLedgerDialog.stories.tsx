@@ -25,3 +25,8 @@ export const Submitting: Story = {
     isSubmitting: true,
   },
 };
+
+/** A create that may have been saved: it can only be sent again unchanged. */
+export const MustRetry: Story = {
+  args: { mustRetry: true },
+};

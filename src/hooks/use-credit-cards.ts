@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -79,48 +80,75 @@ export function useCreditCards(
   };
 }
 
+/** A card to add at its dialog's `key`, or to rename by its `id`. */
+type SaveCreditCard =
+  | { id: string; input: CreditCardInput }
+  | { input: CreditCardInput; key: string };
+
 /** Adds a card, or renames the one with `id`. Settles once the list is fresh. */
 export function useSaveCreditCard(uid: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({
-      id,
-      input,
-    }: {
-      id?: string;
-      input: CreditCardInput;
-    }): Promise<void> => {
-      await (id === undefined
-        ? createCreditCard(input)
-        : updateCreditCard(id, input));
-    },
+    mutationFn: (save: SaveCreditCard) =>
+      "id" in save
+        ? updateCreditCard(save.id, save.input)
+        : createCreditCard(save.input, save.key),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) }),
   });
 }
 
+/** Adds a card from another form, such as an expense's Paid from. */
+export interface CardAdder {
+  /** Call when the card form closes; see `useIdempotentCreate`. */
+  close: () => void;
+  /** Adds a card by name and resolves with it, already in the list. */
+  create: (name: string) => Promise<CreditCard>;
+  /** An attempt may have been saved: the card form can only send it again. */
+  mustRetry: boolean;
+}
+
 /**
- * Adds a card by name and resolves with it. It joins the list at once, so a
- * form can choose it before the list is fetched again.
+ * Adds a card under one key, so sending it again can't add a second (#985),
+ * and puts it in the list at once, so the form that asked can select it.
  */
-export function useAddCreditCard(uid: string) {
+export function useAddCreditCard(uid: string): CardAdder {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (name: string) => createCreditCard({ name }),
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: creditCardsQueryKey(uid) });
+  };
+  const mutation = useMutation({
+    mutationFn: async ({
+      input,
+      key,
+    }: {
+      input: CreditCardInput;
+      key: string;
+    }): Promise<CreditCard> => {
+      await createCreditCard(input, key);
+      return { id: key, ...input };
+    },
     onSuccess: (card) => {
       queryClient.setQueryData(
         creditCardsQueryKey(uid),
         (cards: CreditCard[] | undefined) =>
-          cards === undefined ? undefined : [...cards, card],
+          cards === undefined
+            ? undefined
+            : [...cards.filter(({ id }) => id !== card.id), card],
       );
     },
     // Not awaited: the card is already in the list, so the form can go on.
-    onSettled: () => {
-      void queryClient.invalidateQueries({
-        queryKey: creditCardsQueryKey(uid),
-      });
-    },
+    onSettled: refresh,
   });
+  const { close, create, mustRetry } = useIdempotentCreate({
+    refresh,
+    send: mutation.mutateAsync,
+  });
+  return {
+    close,
+    create: (name) => create((key) => ({ input: { name }, key })),
+    mustRetry,
+  };
 }
 
 /** Deletes a card and drops it from the list, then refreshes the list. */

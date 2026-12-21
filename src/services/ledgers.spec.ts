@@ -73,7 +73,11 @@ describe("getLedgers", () => {
 describe("createLedger", () => {
   it("gives a just-created ledger zero balances", async () => {
     respondWithCreated({ id: "ledger-new", name: "Travel", cashCap: 500 });
-    const ledger = await createLedger({ name: "Travel", cashCap: 500 });
+    const ledger = await createLedger({
+      cashCap: 500,
+      id: "ledger-new",
+      name: "Travel",
+    });
     expect([ledger.cashBalance, ledger.investmentBalance]).toEqual([0, 0]);
   });
 });

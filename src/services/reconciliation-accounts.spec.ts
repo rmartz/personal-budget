@@ -78,8 +78,10 @@ describe("createReconciliationAccount", () => {
     tier: ReconciliationAccountTier.Reserve,
   };
 
-  function respondWith(status: number) {
-    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status }));
+  function respondWith(status: number, body: unknown = {}) {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(body), { status }));
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
   }
@@ -98,8 +100,15 @@ describe("createReconciliationAccount", () => {
   });
 
   it("throws MonthClosedError when the balance's month has ended", async () => {
-    respondWith(409);
+    respondWith(409, { error: "closed" });
     await expect(createReconciliationAccount(input)).rejects.toBeInstanceOf(
+      MonthClosedError,
+    );
+  });
+
+  it("doesn't report a closed month when its key names an unreadable account", async () => {
+    respondWith(409, { error: "exists" });
+    await expect(createReconciliationAccount(input)).rejects.not.toBeInstanceOf(
       MonthClosedError,
     );
   });

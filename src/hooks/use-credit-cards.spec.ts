@@ -176,16 +176,32 @@ describe("useCreditCards", () => {
 });
 
 describe("useAddCreditCard", () => {
-  it("adds the new card to the list before the list is fetched again", async () => {
+  async function addTravelCard() {
     const { result } = renderCards();
     await waitFor(() => {
       expect(result.current.cards.loadedCards).toEqual([rewards]);
     });
-    vi.mocked(createCreditCard).mockResolvedValue(travel);
+    vi.mocked(createCreditCard).mockResolvedValue(undefined);
     vi.mocked(getCreditCards).mockReturnValue(new Promise(() => undefined));
-    await act(() => result.current.add.mutateAsync("Travel Card"));
+    const card = await act(() => result.current.add.create("Travel Card"));
+    return { card, result };
+  }
+
+  it("adds the card under the key it sends", async () => {
+    const { card } = await addTravelCard();
+    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
+      { name: "Travel Card" },
+      card.id,
+    );
+  });
+
+  it("adds the new card to the list before the list is fetched again", async () => {
+    const { card, result } = await addTravelCard();
     await waitFor(() => {
-      expect(result.current.cards.loadedCards).toEqual([rewards, travel]);
+      expect(result.current.cards.loadedCards).toEqual([
+        rewards,
+        { id: card.id, name: "Travel Card" },
+      ]);
     });
   });
 });

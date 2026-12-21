@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
@@ -7,10 +8,12 @@ import { CreditCardList } from "@/components/credit-cards/CreditCardList";
 import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 import {
+  creditCardsQueryKey,
   useCreditCards,
   useDeleteCreditCard,
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
+import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
@@ -22,9 +25,17 @@ export interface CreditCardSectionProps {
 export function CreditCardSection({ uid }: CreditCardSectionProps) {
   const cardsQuery = useCreditCards(uid);
   const expensesQuery = useReconciliationExpenses(uid);
+  const queryClient = useQueryClient();
   const saveCard = useSaveCreditCard(uid);
   const deleteCard = useDeleteCreditCard(uid);
   const [isAdding, setIsAdding] = useState(false);
+  const addCard = useIdempotentCreate({
+    refresh: () =>
+      void queryClient.invalidateQueries({
+        queryKey: creditCardsQueryKey(uid),
+      }),
+    send: saveCard.mutateAsync,
+  });
   const [editing, setEditing] = useState<CreditCard>();
   const [deleting, setDeleting] = useState<CreditCard>();
 
@@ -49,9 +60,13 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         onEditCard={setEditing}
       />
       <CreditCardDialog
+        mustRetry={addCard.mustRetry}
         open={isAdding}
-        onOpenChange={setIsAdding}
-        onSubmit={(input) => saveCard.mutateAsync({ input })}
+        onOpenChange={(open) => {
+          setIsAdding(open);
+          if (!open) addCard.close();
+        }}
+        onSubmit={(input) => addCard.create((key) => ({ input, key }))}
       />
       <CreditCardDialog
         key={editing?.id ?? "none"}
@@ -60,7 +75,11 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         onOpenChange={(open) => {
           if (!open) setEditing(undefined);
         }}
-        onSubmit={(input) => saveCard.mutateAsync({ id: editing?.id, input })}
+        onSubmit={async (input) => {
+          if (editing !== undefined) {
+            await saveCard.mutateAsync({ id: editing.id, input });
+          }
+        }}
       />
       <DeleteCreditCardDialog
         cardName={deleting?.name ?? ""}

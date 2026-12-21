@@ -26,7 +26,7 @@ export default function ExpensesPage() {
   const { reconciliationExpenses, isLoading, error } =
     useReconciliationExpenses(uid);
   const { loadedCards } = useCreditCards(uid, reconciliationExpenses);
-  const addCard = useAddCreditCard(uid);
+  const cardAdder = useAddCreditCard(uid);
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<
@@ -81,7 +81,7 @@ export default function ExpensesPage() {
 
       <CreateExpenseDialog
         cards={loadedCards}
-        onAddCard={addCard.mutateAsync}
+        cardAdder={cardAdder}
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onSubmit={handleCreate}
@@ -90,7 +90,7 @@ export default function ExpensesPage() {
       <EditExpenseDialog
         cards={loadedCards}
         key={editingExpense?.id ?? "none"}
-        onAddCard={addCard.mutateAsync}
+        cardAdder={cardAdder}
         open={editingExpense !== undefined}
         onOpenChange={(open) => {
           if (!open) setEditingExpense(undefined);

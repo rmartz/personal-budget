@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog";
 import { CREATE_EXPENSE_DIALOG_COPY as COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 
@@ -19,12 +19,13 @@ const billCard = { id: "store", name: billName };
 
 function renderDialog() {
   const onAddCard = vi.fn().mockResolvedValue(billCard);
+  const cardAdder = { close: vi.fn(), create: onAddCard, mustRetry: false };
   const onOpenChange = vi.fn();
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
     <CreateExpenseDialog
       cards={[{ id: "rewards", name: "Rewards Card" }]}
-      onAddCard={onAddCard}
+      cardAdder={cardAdder}
       onOpenChange={onOpenChange}
       onSubmit={onSubmit}
       open

@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField/ExpensePaidFromField.copy";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog";
@@ -39,7 +39,7 @@ function renderExpenseContainer(
   const onOpenChange = vi.fn();
   const props = {
     cards,
-    onAddCard: vi.fn(),
+    cardAdder: { close: vi.fn(), create: vi.fn(), mustRetry: false },
     open: true,
     onOpenChange,
     expense: makeExpense(),
@@ -137,8 +137,12 @@ describe("EditExpenseDialog — submit", () => {
 
   it("charges it to a card added from the form", async () => {
     const travel = { id: "travel", name: "Travel Card" };
-    const onAddCard = vi.fn().mockResolvedValue(travel);
-    const { onSave, rerender } = renderExpenseContainer({ onAddCard });
+    const cardAdder = {
+      close: vi.fn(),
+      create: vi.fn().mockResolvedValue(travel),
+      mustRetry: false,
+    };
+    const { onSave, rerender } = renderExpenseContainer({ cardAdder });
     fireEvent.change(
       screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
       {
@@ -175,9 +179,9 @@ describe("EditExpenseDialog — submit", () => {
     // The new card joins the list the page passes in.
     rerender(
       <EditExpenseDialog
+        cardAdder={cardAdder}
         cards={[...cards, travel]}
         expense={makeExpense()}
-        onAddCard={onAddCard}
         onOpenChange={vi.fn()}
         onSubmit={onSave}
         open
