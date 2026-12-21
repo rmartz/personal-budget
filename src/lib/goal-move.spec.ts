@@ -44,6 +44,7 @@ function makeGoals(): StoredGoalsByLedger {
 const MOVE: GoalMove = {
   goalId: "bike",
   movedAt: "2026-05-04",
+  movedAtTime: "2026-05-04T15:30:00.000Z",
   tombstoneId: "bike-old",
   fromLedgerId: "from",
   toLedgerId: "to",
@@ -117,6 +118,12 @@ describe("moveGoal", () => {
 
   it("starts the goal's funding in the new ledger on the day it moved", () => {
     expect(moved()["to"]?.["bike"]?.createdAt).toBe("2026-05-04");
+  });
+
+  it("records when the goal arrived in its new ledger", () => {
+    expect(moved()["to"]?.["bike"]?.createdAtTime).toBe(
+      "2026-05-04T15:30:00.000Z",
+    );
   });
 
   it("drops the closed periods it had in its old ledger", () => {

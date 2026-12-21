@@ -1,3 +1,4 @@
+import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoalSchema,
@@ -30,6 +31,9 @@ export function budgetLedgerSavingsGoalToFirebase(
     kind: goal.kind,
     ...(goal.refills === true ? { refills: true } : {}),
     ...(goal.createdAt !== undefined ? { createdAt: goal.createdAt } : {}),
+    ...(goal.createdAtTime !== undefined
+      ? { createdAtTime: goal.createdAtTime }
+      : {}),
     ...(goal.closedAt !== undefined ? { closedAt: goal.closedAt } : {}),
     ...(goal.deletedAt !== undefined ? { deletedAt: goal.deletedAt } : {}),
     ...(goal.movedGoalId !== undefined
@@ -75,6 +79,15 @@ export function firebaseToBudgetLedgerSavingsGoal(
     targetAmount: parsed.targetAmount,
     priority: parsed.priority,
     ...(parsed.createdAt !== undefined ? { createdAt: parsed.createdAt } : {}),
+    // Read into one form, so it compares as text with a transaction's
+    // formatted `createdAt`.
+    ...(parsed.createdAtTime !== undefined
+      ? {
+          createdAtTime: formatIsoTimestamp(
+            parseIsoTimestamp(parsed.createdAtTime),
+          ),
+        }
+      : {}),
     // A goal saved before kinds existed stayed open across purchases, so one
     // with purchases reads as multi-purchase. A budget never closes on a
     // purchase, so it reads as multi-purchase whatever an older client
