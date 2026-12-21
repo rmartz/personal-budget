@@ -81,4 +81,13 @@ describe("isPurchaseOf", () => {
       ),
     ).toBe(false);
   });
+
+  it("refuses the goal's funding transfer out", () => {
+    expect(
+      isPurchaseOf(
+        makeTransaction({ goalId: "bike", transferId: "move-1" }),
+        "bike",
+      ),
+    ).toBe(false);
+  });
 });

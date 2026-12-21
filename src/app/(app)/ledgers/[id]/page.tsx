@@ -139,15 +139,6 @@ export default function LedgerDetailPage() {
     .map(goalPickerOptionOf);
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
-  // A deposit's own goal stays on offer once closed, moved or deleted.
-  const currentGoalOption = (goalId: string) => ({
-    id: goalId,
-    name:
-      [...savingsGoals, ...budgets].find((goal) => goal.id === goalId)?.name ??
-      EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
-    kind: "goal" as const,
-  });
-
   if (authLoading || !user) {
     return null;
   }
@@ -238,15 +229,12 @@ export default function LedgerDetailPage() {
           initialDescription={editingTransaction.description}
           initialNotes={editingTransaction.notes}
           {...budgetChoiceFor(budgetOptions, editingTransaction)}
-          // Offered once the goals have loaded, so a deposit's goal is
-          // never named as gone while they load.
-          {...(goalsLoading
-            ? {}
-            : earmarkChoiceFor(
-                depositGoalOptions,
-                editingTransaction,
-                currentGoalOption,
-              ))}
+          {...earmarkChoiceFor(
+            goalsLoading ? undefined : depositGoalOptions,
+            editingTransaction,
+            [...savingsGoals, ...budgets],
+            EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
+          )}
         />
       )}
     </>
