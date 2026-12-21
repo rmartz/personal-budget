@@ -58,9 +58,6 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         }}
         onDeleteCard={setDeleting}
         onEditCard={setEditing}
-        showReplaceHint={expensesQuery.reconciliationExpenses.some(
-          ({ cardId }) => cardId === undefined,
-        )}
       />
       <CreditCardDialog
         mustRetry={addCard.mustRetry}
