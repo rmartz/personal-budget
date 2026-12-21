@@ -159,9 +159,9 @@ export function GoalPurchaseView({
                 onSave={onEditGoal}
               />
             )}
-            {/* A single-purchase goal closes on its purchase. One open with
-                purchases, left by older versions, can be closed by hand. */}
-            {isOpen && (goal.kind === "multi" || goal.purchases.length > 0) && (
+            {/* Any open goal can be closed by hand, whatever its purchase
+                type: the type only changes what recording a purchase does. */}
+            {isOpen && (
               <CloseGoalDialog
                 goalName={goal.name}
                 owedAmount={progress.owedAmount}

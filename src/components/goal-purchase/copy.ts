@@ -76,7 +76,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
   amountPrefix: "$",
   cancelButton: "Cancel",
   closesGoalHint:
-    "This goal takes one purchase, so recording it closes the goal.",
+    "This purchase fulfills the goal, so recording it closes the goal.",
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",
   expenseNote: (ledgerName: string) =>

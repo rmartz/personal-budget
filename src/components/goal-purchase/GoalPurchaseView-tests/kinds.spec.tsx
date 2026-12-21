@@ -86,13 +86,8 @@ describe("GoalPurchaseView — a single-purchase goal", () => {
     ).toBeDefined();
   });
 
-  it("offers no separate close", () => {
+  it("offers to close the goal, as a multi-purchase goal does", () => {
     renderView({ goal: single });
-    expect(screen.queryByRole("button", closeButton)).toBeNull();
-  });
-
-  it("can be closed by hand once reopened with a purchase", () => {
-    renderView({ goal: makeGoal({ kind: "single" }) });
     expect(screen.getByRole("button", closeButton)).toBeDefined();
   });
 });
