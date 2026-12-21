@@ -27,11 +27,6 @@ import { cn } from "@/lib/utils";
 export interface LedgerTransactionRowData extends TransactionWithBalance {
   /** Half of a moved goal's funding transfer: read-only. */
   isGoalTransfer: boolean;
-  /**
-   * A starting balance whose month has closed (#849): read-only, with its
-   * actions hidden rather than disabled, as it no longer matters day to day.
-   */
-  isLockedStartingBalance: boolean;
   goalLink?: LedgerTransactionGoalLink | undefined;
 }
 
@@ -44,8 +39,9 @@ export interface LedgerTransactionRowProps {
 /**
  * One transaction in a ledger's history. A starting balance (#849) is marked
  * as where the history begins: a muted band with a top border, like the
- * month markers, labelled "Start of history" with a flag, and its cash and
- * invested parts in place of a description.
+ * month markers, labelled "Start of history" with a flag, with its cash and
+ * invested parts. It is always read-only: it changes only through Edit
+ * ledger, so it has no edit or delete actions.
  */
 export function LedgerTransactionRow({
   transaction: tx,
@@ -128,7 +124,7 @@ export function LedgerTransactionRow({
           HOVER_ROW_ACTIONS_CELL,
         )}
       >
-        {!tx.isGoalTransfer && !tx.isLockedStartingBalance && (
+        {!tx.isGoalTransfer && !isStart && (
           <div
             className={cn(
               "flex items-center justify-end gap-1",

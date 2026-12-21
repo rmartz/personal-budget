@@ -24,13 +24,13 @@ import {
   assertDepositKindAllowed,
   assertDepositKindEdit,
 } from "@/lib/ledgers/deposit-kind";
+import { assertNotStartingBalance } from "@/lib/ledgers/starting-balance";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
 import {
   assertCanSpendFromBudget,
   getStoredBudget,
 } from "@/services/budget-spending";
 import { assertCanEarmark, checkEarmarkEdit } from "@/services/earmarks";
-import { assertStartingBalanceEditable } from "@/services/starting-balance-lock";
 
 function db() {
   return getDatabase(getClientApp());
@@ -181,7 +181,7 @@ export async function updateTransaction(
     throw new Error("An edit can't name both a budget and an earmark");
   }
   assertDepositKindEdit(current, data);
-  await assertStartingBalanceEditable(uid, current, date);
+  assertNotStartingBalance(current);
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
   await update(transactionRef(uid, ledgerId, id), {
@@ -240,7 +240,7 @@ async function checkBudgetSpending(
   });
 }
 
-/** Removes the transaction; a locked starting balance stays (#849). */
+/** Removes the transaction; a starting balance stays: it changes only through Edit ledger (#849). */
 export async function deleteTransaction(
   uid: string,
   ledgerId: string,
@@ -254,8 +254,6 @@ export async function deleteTransaction(
         firebaseToBudgetLedgerTransaction(id, ledgerId, snapshot.val()),
       )
     : undefined;
-  if (current !== undefined) {
-    await assertStartingBalanceEditable(uid, current);
-  }
+  if (current !== undefined) assertNotStartingBalance(current);
   await remove(transactionRef(uid, ledgerId, id));
 }

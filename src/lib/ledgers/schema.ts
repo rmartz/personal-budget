@@ -69,13 +69,30 @@ export const ledgerUpdateFields = {
   // The calendar day the change is made, in the user's timezone: a new cash
   // cap applies from this day on, and earlier days keep the cap they had.
   changedOn: calendarDaySchema.optional(),
+  // The starting balance's new parts (#849), both together: both 0 removes
+  // it. Refused once the month of the ledger's creation day has closed.
+  startingCash: startingAmount.optional(),
+  startingInvested: startingAmount.optional(),
 };
 
 export const updateLedgerSchema = z
   .object(ledgerUpdateFields)
-  .refine((data) => data.name !== undefined || data.cashCap !== undefined, {
-    error: "At least one field must be provided",
-  })
+  .refine(
+    (data) =>
+      data.name !== undefined ||
+      data.cashCap !== undefined ||
+      data.startingCash !== undefined,
+    { error: "At least one field must be provided" },
+  )
+  .refine(
+    (data) =>
+      (data.startingCash === undefined) ===
+      (data.startingInvested === undefined),
+    {
+      error: "startingCash and startingInvested are set together",
+      path: ["startingInvested"],
+    },
+  )
   .refine(
     (data) => data.cashCap === undefined || data.changedOn !== undefined,
     {

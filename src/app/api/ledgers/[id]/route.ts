@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { ledgerIdSchema, updateLedgerSchema } from "@/lib/ledgers/schema";
-import { deleteLedger, getLedger, updateLedger } from "@/server/data/ledgers";
+import { StartingBalanceClosedError } from "@/server/data/ledger-starting-balance";
+import { updateLedger } from "@/server/data/ledger-update";
+import { deleteLedger, getLedger } from "@/server/data/ledgers";
 import { withIdentity } from "@/server/http/with-identity";
 
 interface LedgerRouteContext {
@@ -45,7 +47,14 @@ export const PATCH = withIdentity<LedgerRouteContext>(
       return NextResponse.json({ error: "Ledger not found" }, { status: 404 });
     }
 
-    await updateLedger(uid, id, parsed.data);
+    try {
+      await updateLedger(uid, id, parsed.data);
+    } catch (error) {
+      if (error instanceof StartingBalanceClosedError) {
+        return NextResponse.json({ error: error.message }, { status: 409 });
+      }
+      throw error;
+    }
     const ledger = await getLedger(uid, id);
     return NextResponse.json({ ledger });
   },

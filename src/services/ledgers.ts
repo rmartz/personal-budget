@@ -31,15 +31,13 @@ export type NewLedger = CreateLedgerInput & { id: string };
  * with the ledger already there instead of adding another.
  */
 export async function createLedger(data: NewLedger): Promise<Ledger> {
-  const starts = (data.startingCash ?? 0) + (data.startingInvested ?? 0) > 0;
   const { ledger } = await requestJson<{ ledger: BudgetLedger }>(
     "/api/ledgers",
     {
       method: "POST",
-      // A starting balance is dated today, in the user's timezone (#849).
-      body: JSON.stringify(
-        starts ? { ...data, startedOn: todayCalendarDay() } : data,
-      ),
+      // The ledger is created, and any starting balance dated, today in the
+      // user's timezone (#849).
+      body: JSON.stringify({ ...data, startedOn: todayCalendarDay() }),
     },
   );
   // A just-created ledger holds only its starting balance, if any; with no

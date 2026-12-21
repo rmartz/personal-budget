@@ -29,6 +29,10 @@ export const EDIT_LEDGER_DIALOG_COPY = {
   namePlaceholder: "e.g. Everyday Spending",
   nameRequired: "Name is required.",
   saveButton: "Save",
+  startingCashLabel: "Starting cash",
+  startingHint:
+    "What the ledger started with. You can change it until the month it was created in ends.",
+  startingInvestedLabel: "Starting invested",
   submitError: "Failed to save. Please try again.",
 } as const;
 

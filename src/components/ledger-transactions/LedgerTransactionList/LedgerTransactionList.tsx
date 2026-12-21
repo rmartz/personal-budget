@@ -78,12 +78,7 @@ export function LedgerTransactionListView({
   onDeleteTransaction,
   onEditTransaction,
 }: LedgerTransactionListViewProps) {
-  const rows = transactionRowsOf(
-    transactions,
-    goalNames,
-    budgetIds,
-    new Date(),
-  );
+  const rows = transactionRowsOf(transactions, goalNames, budgetIds);
   const months = groupByMonthNewestFirst(
     withCashCapChanges(rows, cashCapChanges),
   );

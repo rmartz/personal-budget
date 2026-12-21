@@ -7,12 +7,15 @@ vi.mock("@/server/auth/resolve-identity", () => ({
 vi.mock("@/server/data/ledgers", () => ({
   deleteLedger: vi.fn(),
   getLedger: vi.fn(),
+}));
+vi.mock("@/server/data/ledger-update", () => ({
   updateLedger: vi.fn(),
 }));
 
 import { PATCH } from "@/app/api/ledgers/[id]/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
-import { getLedger, updateLedger } from "@/server/data/ledgers";
+import { updateLedger } from "@/server/data/ledger-update";
+import { getLedger } from "@/server/data/ledgers";
 
 function context(id: string) {
   return { params: Promise.resolve({ id }) };

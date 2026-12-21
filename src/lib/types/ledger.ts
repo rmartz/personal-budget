@@ -7,6 +7,8 @@ export interface Ledger {
   name: string;
   cashCap?: number;
   priorSettings?: BudgetLedger["priorSettings"];
+  /** The day it was created (#849); absent on older ledgers. */
+  createdOn?: CalendarDay;
   cashBalance: number;
   investmentBalance: number;
   goalsCount?: number;
@@ -27,4 +29,10 @@ export interface CreateLedgerInput {
 export interface UpdateLedgerInput {
   name?: string;
   cashCap?: number | null;
+  /**
+   * The starting balance's new cash and invested parts (#849), sent
+   * together; both $0 removes it. Only while its month is open.
+   */
+  startingCash?: number;
+  startingInvested?: number;
 }

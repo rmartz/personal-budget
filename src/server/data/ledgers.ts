@@ -1,13 +1,9 @@
-import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedger,
-  budgetLedgerSettingsToFirebase,
   budgetLedgerToFirebase,
-  type FirebaseBudgetLedger,
-  type FirebaseBudgetLedgerSettings,
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
@@ -15,9 +11,7 @@ import {
   latestActivityByLedger,
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
-import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
 import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
-import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
 import { startingBalanceOf } from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
@@ -183,6 +177,7 @@ export async function createLedger(
   const ledger = budgetLedgerToFirebase({
     name: input.name,
     cashCap: input.cashCap,
+    ...(input.startedOn !== undefined ? { createdOn: input.startedOn } : {}),
   });
   const starting = startingBalanceOf(input);
   // The ledger and its starting balance land together, or neither does. The
@@ -197,43 +192,12 @@ export async function createLedger(
         }
       : {}),
   });
-  return { id, name: input.name, cashCap: input.cashCap };
-}
-
-export async function updateLedger(
-  uid: string,
-  id: string,
-  input: UpdateLedgerBody,
-): Promise<void> {
-  const updates: Partial<FirebaseBudgetLedger> &
-    Record<`priorSettings/${CalendarDay}`, FirebaseBudgetLedgerSettings> = {};
-  if (input.name !== undefined) {
-    updates.name = input.name;
-  }
-  if (input.cashCap !== undefined) {
-    if (input.changedOn === undefined) {
-      throw new Error("changedOn is required when changing the cash cap");
-    }
-    updates.cashCap = input.cashCap ?? null;
-    // Record the cap in force before the change under its day, so the days
-    // before it keep settling with that cap. Only that day's entry is
-    // written, so the rest of the history is never rewritten.
-    const before = await getLedger(uid, id);
-    if (before === undefined) {
-      throw new Error(`Ledger ${id} is missing or can't be read`);
-    }
-    const day = cashCapChangeDay(before, input.changedOn);
-    const recorded = withCashCapRecorded(
-      before,
-      { ...before, cashCap: input.cashCap ?? undefined },
-      day,
-    ).priorSettings?.[day];
-    if (recorded) {
-      updates[`priorSettings/${day}`] =
-        budgetLedgerSettingsToFirebase(recorded);
-    }
-  }
-  await userRef(uid).child(`budgetLedgers/${id}`).update(updates);
+  return {
+    id,
+    name: input.name,
+    cashCap: input.cashCap,
+    ...(input.startedOn !== undefined ? { createdOn: input.startedOn } : {}),
+  };
 }
 
 export async function deleteLedger(uid: string, id: string): Promise<void> {

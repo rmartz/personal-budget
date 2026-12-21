@@ -77,6 +77,12 @@ describe("LedgerTransactionListView — starting balance", () => {
     expect(rows.at(-1)).toBe(startingRow());
   });
 
+  // It changes only through Edit ledger (#849).
+  it("has no edit or delete actions", () => {
+    renderList();
+    expect(startingRow()?.querySelectorAll("button").length).toBe(0);
+  });
+
   it("marks only the starting balance", () => {
     renderList();
     expect(document.querySelectorAll("[data-starting-balance]").length).toBe(1);

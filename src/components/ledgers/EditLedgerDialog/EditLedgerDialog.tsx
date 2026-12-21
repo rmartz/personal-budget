@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
+import { StartingBalanceFields } from "@/components/ledgers/EditLedgerDialog/StartingBalanceFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,12 +16,18 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { UpdateLedgerInput } from "@/lib/types";
 
 export interface EditLedgerDialogProps {
   ledgerId: string;
   initialName: string;
   initialCashCap: number | undefined;
+  /**
+   * The starting balance's parts (#849), when it can still change: Starting
+   * cash and Starting invested show only then.
+   */
+  initialStarting?: StartingParts;
   onSave: (id: string, data: UpdateLedgerInput) => Promise<void>;
 }
 
@@ -28,12 +35,17 @@ export function EditLedgerDialog({
   ledgerId,
   initialName,
   initialCashCap,
+  initialStarting,
   onSave,
 }: EditLedgerDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initialName);
   const [cashCapRaw, setCashCapRaw] = useState(
     initialCashCap !== undefined ? String(initialCashCap) : "",
+  );
+  const [startingCash, setStartingCash] = useState(initialStarting?.cash);
+  const [startingInvested, setStartingInvested] = useState(
+    initialStarting?.invested,
   );
   const [nameError, setNameError] = useState<string | undefined>();
   const [cashCapError, setCashCapError] = useState<string | undefined>();
@@ -48,6 +60,8 @@ export function EditLedgerDialog({
   const resetForm = () => {
     setName(initialName);
     setCashCapRaw(initialCashCap !== undefined ? String(initialCashCap) : "");
+    setStartingCash(initialStarting?.cash);
+    setStartingInvested(initialStarting?.invested);
     setIsSubmitting(false);
     setNameError(undefined);
     setCashCapError(undefined);
@@ -99,7 +113,22 @@ export function EditLedgerDialog({
 
     setIsSubmitting(true);
     try {
-      await onSave(ledgerId, { name: trimmedName, cashCap });
+      // The starting balance is sent only when it changed, so a rename
+      // never needs its month to be open.
+      const changedStarting =
+        initialStarting !== undefined &&
+        ((startingCash ?? 0) !== initialStarting.cash ||
+          (startingInvested ?? 0) !== initialStarting.invested);
+      await onSave(ledgerId, {
+        name: trimmedName,
+        cashCap,
+        ...(changedStarting
+          ? {
+              startingCash: startingCash ?? 0,
+              startingInvested: startingInvested ?? 0,
+            }
+          : {}),
+      });
       // Close directly rather than via handleOpenChange(false) because the
       // guard there blocks close while isSubmitting is true, and isSubmitting
       // is still true here (the finally block resets it afterward).
@@ -192,6 +221,16 @@ export function EditLedgerDialog({
               </p>
             )}
           </div>
+          {initialStarting !== undefined && (
+            <StartingBalanceFields
+              ledgerId={ledgerId}
+              cash={startingCash}
+              invested={startingInvested}
+              disabled={isSubmitting}
+              onCashChange={setStartingCash}
+              onInvestedChange={setStartingInvested}
+            />
+          )}
           {submitError !== undefined && (
             <p role="alert" className="text-sm text-destructive">
               {submitError}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { calendarDaySchema } from "@/lib/calendar-day";
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import type { PriorSettings } from "@/lib/settings-history";
 
 // A ledger's settings as recorded in its `priorSettings`. The database drops
@@ -16,6 +16,9 @@ const FirebaseBudgetLedgerSchema = z.object({
   // deposit stays cash, nothing is invested (e.g. an emergency fund). The domain
   // layer already treats `undefined` this way; the read schema must not drop it.
   cashCap: z.number().nullish(),
+  // The day the ledger was created, in the user's timezone (#849); absent on
+  // ledgers created before it was recorded.
+  createdOn: calendarDaySchema.optional().catch(undefined),
   // Keyed by the calendar day each change took effect; see `cashCapOn`.
   priorSettings: z
     .record(calendarDaySchema, FirebaseBudgetLedgerSettingsSchema)
@@ -35,6 +38,8 @@ export interface BudgetLedgerSettings {
 export interface BudgetLedger extends BudgetLedgerSettings {
   id: string;
   name: string;
+  /** The day it was created (#849); absent on older ledgers. */
+  createdOn?: CalendarDay;
   /**
    * The settings in force before each change, keyed by the day of the
    * change; absent until a setting first changes. See `cashCapOn`.
@@ -63,6 +68,7 @@ export function budgetLedgerToFirebase(
   return {
     name: ledger.name,
     cashCap: ledger.cashCap ?? null,
+    ...(ledger.createdOn !== undefined ? { createdOn: ledger.createdOn } : {}),
     ...(priorSettings.length > 0
       ? {
           priorSettings: Object.fromEntries(
@@ -85,6 +91,7 @@ export function firebaseToBudgetLedger(
     id,
     name: parsed.name,
     cashCap: parsed.cashCap ?? undefined,
+    ...(parsed.createdOn !== undefined ? { createdOn: parsed.createdOn } : {}),
     ...(parsed.priorSettings !== undefined
       ? {
           priorSettings: Object.fromEntries(

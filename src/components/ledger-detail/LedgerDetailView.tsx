@@ -27,6 +27,7 @@ import { mayRemoveBudget } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
+import { editableStartingPartsOf } from "@/lib/ledgers/starting-balance";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import type { BudgetInput } from "@/services/budgets";
@@ -183,6 +184,11 @@ export function LedgerDetailView({
               ledgerId={ledger.id}
               initialName={ledger.name}
               initialCashCap={ledger.cashCap}
+              initialStarting={editableStartingPartsOf(
+                ledger,
+                transactions,
+                new Date(),
+              )}
               onSave={onSaveLedger}
             />
           )}

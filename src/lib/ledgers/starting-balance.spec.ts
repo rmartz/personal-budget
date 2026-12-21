@@ -8,8 +8,11 @@ import {
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
-  isStartingBalanceLocked,
+  assertNotStartingBalance,
+  isStartingBalanceOpen,
   startingBalanceOf,
+  startingDayOf,
+  startingPartsOf,
 } from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
@@ -65,33 +68,58 @@ describe("startingBalanceOf", () => {
   });
 });
 
-describe("isStartingBalanceLocked", () => {
+describe("isStartingBalanceOpen", () => {
   const now = new Date("2027-01-15T12:00:00.000Z");
 
-  it("leaves a starting balance in an open month editable", () => {
-    expect(
-      isStartingBalanceLocked({ ...startingBalance, date: "2027-01-02" }, now),
-    ).toBe(false);
+  it("is open during the month of its day", () => {
+    expect(isStartingBalanceOpen("2027-01-02", now)).toBe(true);
   });
 
-  it("locks one once its month has ended everywhere", () => {
-    expect(isStartingBalanceLocked(startingBalance, now)).toBe(true);
+  it("closes once that month has ended everywhere", () => {
+    expect(isStartingBalanceOpen("2026-12-10", now)).toBe(false);
   });
 
-  it("locks one whose month the server has closed", () => {
-    expect(
-      isStartingBalanceLocked(
-        { ...startingBalance, date: "2027-01-02" },
-        now,
-        true,
-      ),
-    ).toBe(true);
+  it("closes once the server has closed that month", () => {
+    expect(isStartingBalanceOpen("2027-01-02", now, true)).toBe(false);
   });
 
-  it("never locks another deposit", () => {
-    expect(
-      isStartingBalanceLocked({ ...startingBalance, kind: "oneOff" }, now),
-    ).toBe(false);
+  it("is closed when the day isn't known", () => {
+    expect(isStartingBalanceOpen(undefined, now)).toBe(false);
+  });
+});
+
+describe("startingDayOf", () => {
+  it("is the ledger's creation day", () => {
+    expect(startingDayOf({ createdOn: "2027-01-03" }, startingBalance)).toBe(
+      "2027-01-03",
+    );
+  });
+
+  it("falls back to its starting balance's day on an older ledger", () => {
+    expect(startingDayOf({}, startingBalance)).toBe("2026-12-10");
+  });
+});
+
+describe("startingPartsOf", () => {
+  it("splits a starting balance into its cash and invested parts", () => {
+    expect(startingPartsOf(startingBalance)).toEqual({
+      cash: 500,
+      invested: 1000,
+    });
+  });
+});
+
+describe("assertNotStartingBalance", () => {
+  it("refuses a starting balance", () => {
+    expect(() => {
+      assertNotStartingBalance(startingBalance);
+    }).toThrow("Edit ledger");
+  });
+
+  it("lets another deposit through", () => {
+    expect(() => {
+      assertNotStartingBalance({ kind: "oneOff" });
+    }).not.toThrow();
   });
 });
 

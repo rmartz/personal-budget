@@ -3,8 +3,10 @@ import { calendarDayMonth, hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { orderKeyBetween } from "@/lib/ledgers/order-key";
+import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
+import { type OrderKey, orderKeyBetween } from "@/lib/ledgers/order-key";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /** The description a starting balance is saved with (#849). */
@@ -25,15 +27,13 @@ export interface StartingMoney {
  * deposit of the cash and invested money together, `kind: "startingBalance"`,
  * with the invested part as `investedAmount`, so the ledger's balance puts it
  * straight into investments past the cash cap. Undefined when there is no
- * money or no day. A new ledger has no other transactions, so it takes the
- * first order key.
+ * money or no day. It sorts before `firstOrderOnDay`, the first order key
+ * already on its day, so it stays the oldest entry when added later.
  */
-export function startingBalanceOf({
-  startingCash = 0,
-  startingInvested = 0,
-  startedOn,
-}: StartingMoney):
-  Omit<BudgetLedgerTransaction, "id" | "ledgerId"> | undefined {
+export function startingBalanceOf(
+  { startingCash = 0, startingInvested = 0, startedOn }: StartingMoney,
+  firstOrderOnDay?: OrderKey,
+): Omit<BudgetLedgerTransaction, "id" | "ledgerId"> | undefined {
   const amount = toCents(startingCash + startingInvested);
   if (amount <= 0 || startedOn === undefined) return undefined;
   return {
@@ -42,7 +42,7 @@ export function startingBalanceOf({
     amount,
     description: STARTING_BALANCE_DESCRIPTION,
     createdAt: new Date(),
-    order: orderKeyBetween(),
+    order: orderKeyBetween(undefined, firstOrderOnDay),
     kind: "startingBalance",
     ...(startingInvested > 0
       ? { investedAmount: toCents(startingInvested) }
@@ -51,21 +51,87 @@ export function startingBalanceOf({
 }
 
 /**
- * Whether a starting balance is locked (#849): once the month it is dated in
- * has closed, it can't be edited or deleted, so no closed month is rewritten.
- * Before then it can be, to fix a slip made setting the ledger up. A month
- * has closed once it has ended everywhere (`hasIsoMonthEndedEverywhere`, the
- * boundary closing months goes by), or when the server has stored a closed
- * snapshot for it (`monthClosed`), whatever this device's clock says. Any
- * other transaction is never locked by this rule.
+ * Refuses any edit or delete of a starting balance as a transaction (#849):
+ * it changes only through Edit ledger (`startingBalanceUpdates`), which
+ * keeps its cash and invested parts and checks its month is still open.
  */
-export function isStartingBalanceLocked(
-  tx: Pick<BudgetLedgerTransaction, "date" | "kind">,
+export function assertNotStartingBalance(
+  tx: Pick<BudgetLedgerTransaction, "kind">,
+): void {
+  if (tx.kind === "startingBalance") {
+    throw new Error("A starting balance changes only through Edit ledger");
+  }
+}
+
+/** The ledger's starting balance (#849), if it has one. */
+export function startingBalanceIn<
+  T extends Pick<BudgetLedgerTransaction, "kind">,
+>(transactions: readonly T[]): T | undefined {
+  return transactions.find((tx) => tx.kind === "startingBalance");
+}
+
+/** A starting balance's cash and invested parts, in dollars (#849). */
+export interface StartingParts {
+  cash: number;
+  invested: number;
+}
+
+/** A starting balance's cash and invested parts (#849). */
+export function startingPartsOf(
+  tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
+): StartingParts {
+  const invested = startingInvestedOf(tx);
+  return { cash: toCents(tx.amount - invested), invested };
+}
+
+/**
+ * The day a ledger's starting balance belongs to (#849): the day the ledger
+ * was created, or, for a ledger created before that was recorded, its
+ * starting balance's own day. Undefined when neither is known.
+ */
+export function startingDayOf(
+  ledger: Pick<BudgetLedger, "createdOn">,
+  startingBalance: Pick<BudgetLedgerTransaction, "date"> | undefined,
+): CalendarDay | undefined {
+  return ledger.createdOn ?? startingBalance?.date;
+}
+
+/**
+ * Whether a ledger's starting balance can still be set (#849): only while
+ * the month of its day (`startingDayOf`) is open, so no closed month is
+ * rewritten. A month has closed once it has ended everywhere
+ * (`hasIsoMonthEndedEverywhere`, the boundary closing months goes by), or
+ * when the server has stored a closed snapshot for it (`monthClosed`),
+ * whatever this device's clock says.
+ */
+export function isStartingBalanceOpen(
+  day: CalendarDay | undefined,
   now: Date,
   monthClosed = false,
 ): boolean {
   return (
-    tx.kind === "startingBalance" &&
-    (monthClosed || hasIsoMonthEndedEverywhere(calendarDayMonth(tx.date), now))
+    day !== undefined &&
+    !monthClosed &&
+    !hasIsoMonthEndedEverywhere(calendarDayMonth(day), now)
   );
+}
+
+/**
+ * A ledger's starting balance parts while they can still change (#849), for
+ * Edit ledger: $0 each when it has none yet. Undefined once the month of its
+ * day has closed by `now`'s clock; the server also checks its own closed
+ * snapshot when they are saved.
+ */
+export function editableStartingPartsOf(
+  ledger: Pick<BudgetLedger, "createdOn">,
+  transactions: readonly BudgetLedgerTransaction[],
+  now: Date,
+): StartingParts | undefined {
+  const current = startingBalanceIn(transactions);
+  if (!isStartingBalanceOpen(startingDayOf(ledger, current), now)) {
+    return undefined;
+  }
+  return current !== undefined
+    ? startingPartsOf(current)
+    : { cash: 0, invested: 0 };
 }
