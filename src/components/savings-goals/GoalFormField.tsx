@@ -24,9 +24,16 @@ export function GoalFormField({
   labelAddon,
   error,
   onValueChange,
+  "aria-describedby": describedBy,
   ...inputProps
 }: GoalFormFieldProps) {
   const errorId = `${id}-error`;
+  const describedByIds = [
+    error !== undefined ? errorId : undefined,
+    describedBy,
+  ]
+    .filter((describer) => describer !== undefined)
+    .join(" ");
 
   return (
     <div className="flex flex-col gap-1">
@@ -41,7 +48,7 @@ export function GoalFormField({
           onValueChange(e.target.value);
         }}
         aria-invalid={error !== undefined}
-        aria-describedby={error !== undefined ? errorId : undefined}
+        aria-describedby={describedByIds === "" ? undefined : describedByIds}
       />
       {error !== undefined && (
         <p id={errorId} role="alert" className="text-xs text-destructive">
