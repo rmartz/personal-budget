@@ -1,5 +1,6 @@
 "use client";
 
+import { Target } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -124,9 +125,19 @@ export function SavingsGoalListItemView({
         {goal.priority}
       </td>
       <td className="px-3 py-3 @xl:px-4 font-medium">
-        <Link href={`/goals/${goal.id}/purchase`} className="hover:underline">
-          {goal.name}
-        </Link>
+        {/* Its own icon, beside the budget rows' wallet (#1037 UAT). */}
+        <span className="inline-flex items-center gap-2">
+          <Target
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+          <span className="sr-only">
+            {SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}
+          </span>
+          <Link href={`/goals/${goal.id}/purchase`} className="hover:underline">
+            {goal.name}
+          </Link>
+        </span>
       </td>
       <td className="px-3 py-3 @xl:px-4 text-right font-mono text-sm">
         {currencyFormatter.format(coveredAmount)}
@@ -223,7 +234,11 @@ export function SavingsGoalListItemView({
           data-goal-actions
         >
           <span className="hidden [@media(hover:hover)]:contents">
-            <EditSavingsGoalDialog goal={goal} onSave={onEdit} />
+            <EditSavingsGoalDialog
+              cashCap={cashCap}
+              goal={goal}
+              onSave={onEdit}
+            />
           </span>
           <SavingsGoalActionsMenu
             goal={goal}

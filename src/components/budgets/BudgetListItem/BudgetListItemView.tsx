@@ -37,6 +37,13 @@ export interface BudgetListItemViewProps {
   cashCap?: number;
   /** Everything spent from it: the ledger expenses naming it. */
   spentAmount: number;
+  /**
+   * No transaction names it, so deleting it removes it as if it never
+   * existed (#1068); the delete dialog says so.
+   */
+  removedOutright?: boolean;
+  /** The current month, as `YYYY-MM`: what it collects in it is for next. */
+  month: string;
   prevId: string | undefined;
   nextId: string | undefined;
   deleteDialogOpen: boolean;
@@ -51,14 +58,17 @@ export interface BudgetListItemViewProps {
 }
 
 /**
- * A budget's row in a ledger's list of budgets and goals (#759): what it has
- * left, never a warning. It shares the goal rows' columns and ⋯ menu, since
+ * A budget's row in a ledger's list of budgets and goals (#759): what it can
+ * spend now, what it is collecting for next month, and its monthly amount
+ * and cap, never a warning. It shares the goal rows' columns and ⋯ menu, since
  * the two share one priority order.
  */
 export function BudgetListItemView({
   budget,
   cashCap,
   spentAmount,
+  removedOutright = false,
+  month,
   prevId,
   nextId,
   deleteDialogOpen,
@@ -70,10 +80,20 @@ export function BudgetListItemView({
   onReorder,
   reorderDisabled = false,
 }: BudgetListItemViewProps) {
-  const figures = computeBudgetFigures(budget, spentAmount);
-  const left = currencyFormatter.format(figures.leftAmount);
-  const amount = currencyFormatter.format(budget.targetAmount);
+  const figures = computeBudgetFigures(budget, spentAmount, month);
+  const available = currencyFormatter.format(figures.availableAmount);
+  const collecting = currencyFormatter.format(figures.collectingAmount);
+  const cap = currencyFormatter.format(budget.targetAmount);
   const spentAhead = figures.spentAheadAmount > 0;
+  const spentAheadText = currencyFormatter.format(figures.spentAheadAmount);
+  const nextMonth = currencyFormatter.format(figures.nextMonthAmount);
+  const barText =
+    budget.monthlyAmount === undefined
+      ? COPY.capValueText(figures.fundedPercent, cap)
+      : COPY.monthlyValueText(
+          figures.fundedPercent,
+          currencyFormatter.format(budget.monthlyAmount),
+        );
 
   return (
     <tr className="group border-b last:border-b-0 hover:bg-muted/30">
@@ -92,37 +112,53 @@ export function BudgetListItemView({
           {budget.name}
         </span>
       </td>
-      <td className={`${CELL} text-right font-mono text-sm`}>{left}</td>
+      <td className={`${CELL} text-right font-mono text-sm`}>{available}</td>
       <td className={CELL}>
         <div className="flex flex-col items-start gap-1" data-budget-left>
+          {/* Spending ahead is taken out of next month's collection, in the
+              goals' neutral grey, never a warning (#1037 UAT). */}
           <Bar
-            value={figures.leftPercent}
-            aria-valuetext={COPY.leftValueText(left, amount)}
+            value={figures.fundedPercent - figures.spentAheadPercent}
+            owed={figures.spentAheadPercent}
+            aria-valuetext={
+              spentAhead
+                ? COPY.spentAheadValueText(barText, spentAheadText)
+                : barText
+            }
             className="min-w-12 max-w-24"
           />
+          {/* What next month will actually have: its collection less this
+              month's spending ahead, which the tooltip explains (#1037 UAT). */}
           {spentAhead ? (
             <InfoTooltip
-              label={COPY.spentAheadHint(
-                currencyFormatter.format(figures.spentAheadAmount),
-              )}
-              className="font-mono text-xs text-muted-foreground"
+              label={COPY.spentAheadHint(collecting, spentAheadText)}
+              className="whitespace-nowrap font-mono text-xs text-muted-foreground"
             >
-              <span>{COPY.spentAheadLabel}</span>
+              <span>{COPY.collectingLabel(nextMonth)}</span>
             </InfoTooltip>
           ) : (
             <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-              {COPY.leftLabel(figures.leftPercent)}
+              {COPY.collectingLabel(collecting)}
             </span>
           )}
         </div>
       </td>
       <td className={`${CELL} text-right font-mono text-sm`}>
-        <span className="inline-flex items-center justify-end gap-1">
-          {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
-            <GoalCashCapWarning cashCap={cashCap} />
+        <div className="flex flex-col items-end gap-1">
+          {budget.monthlyAmount !== undefined && (
+            <span>
+              {COPY.monthlyLabel(
+                currencyFormatter.format(budget.monthlyAmount),
+              )}
+            </span>
           )}
-          {amount}
-        </span>
+          <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
+            {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
+              <GoalCashCapWarning cashCap={cashCap} />
+            )}
+            {COPY.capLabel(cap)}
+          </span>
+        </div>
       </td>
       {/* The goal rows' hover-only actions (#826, #959). A budget has no
           page yet, so touch screens keep the pencil beside the menu. */}
@@ -146,7 +182,11 @@ export function BudgetListItemView({
           <BudgetDialog
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
-            budget={{ name: budget.name, targetAmount: budget.targetAmount }}
+            budget={{
+              monthlyAmount: budget.monthlyAmount,
+              name: budget.name,
+              targetAmount: budget.targetAmount,
+            }}
             onSubmit={(data) => onEdit(budget.id, data)}
           />
           <SavingsGoalActionsMenu
@@ -168,7 +208,9 @@ export function BudgetListItemView({
               <AlertDialogPopup>
                 <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {COPY.deleteConfirmDescription}
+                  {removedOutright
+                    ? COPY.deleteUnusedDescription
+                    : COPY.deleteConfirmDescription}
                 </AlertDialogDescription>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>

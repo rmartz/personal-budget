@@ -64,7 +64,6 @@ describe("getSavingsGoals", () => {
       name: "Emergency Fund",
       targetAmount: 5000,
       priority: 1,
-      kind: "single",
       purchases: [],
       closedPeriods: [],
     });
@@ -75,7 +74,6 @@ describe("createSavingsGoal", () => {
   const input: Parameters<typeof createSavingsGoal>[2] = {
     name: "Vacation",
     targetAmount: 2000,
-    kind: "single",
     purchases: [],
   };
 

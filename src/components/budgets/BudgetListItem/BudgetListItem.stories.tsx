@@ -9,12 +9,13 @@ const budget: FundedBudget = {
   ledgerId: "ledger-1",
   name: "Eating Out",
   targetAmount: 300,
+  monthlyAmount: 60,
   priority: 1,
-  kind: "multi",
   refills: true,
   createdAt: "2026-01-01",
   closedPeriods: [],
   purchases: [],
+  collected: [{ amount: 40, month: "2026-03" }],
   fundedAmount: 500,
   owedAmount: 0,
 };
@@ -34,6 +35,7 @@ const meta = {
   args: {
     budget,
     spentAmount: 318,
+    month: "2026-03",
     prevId: undefined,
     nextId: "trip",
     deleteDialogOpen: false,
@@ -53,9 +55,10 @@ export const PartlySpent: Story = {};
 
 export const Full: Story = { args: { spentAmount: 200 } };
 
-export const SpentAhead: Story = {
-  args: {
-    budget: { ...budget, fundedAmount: 300, owedAmount: 25 },
-    spentAmount: 325,
-  },
+export const SpentAhead: Story = { args: { spentAmount: 490 } };
+
+export const DeleteUsed: Story = { args: { deleteDialogOpen: true } };
+
+export const DeleteUnused: Story = {
+  args: { deleteDialogOpen: true, removedOutright: true, spentAmount: 0 },
 };

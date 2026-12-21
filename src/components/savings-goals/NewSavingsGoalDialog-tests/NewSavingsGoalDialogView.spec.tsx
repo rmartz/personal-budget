@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
 import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
+import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 
 afterEach(cleanup);
 
@@ -17,7 +18,6 @@ function renderView(
     targetAmount: "",
     onTargetAmountChange: vi.fn(),
     kind: "single" as const,
-    onKindChange: vi.fn(),
     nameError: undefined,
     targetAmountError: undefined,
     submitError: undefined,
@@ -30,7 +30,7 @@ function renderView(
 }
 
 describe("NewSavingsGoalDialogView", () => {
-  describe("A 'New goal' action opens a creation dialog", () => {
+  describe("An 'Add goal' action opens a creation dialog", () => {
     it("renders the dialog title when open", () => {
       renderView();
       expect(
@@ -159,6 +159,37 @@ describe("NewSavingsGoalDialogView", () => {
           .getByText(NEW_SAVINGS_GOAL_DIALOG_COPY.cancelButton)
           .hasAttribute("disabled"),
       ).toBe(true);
+    });
+  });
+
+  describe("Cash cap warning under the target", () => {
+    const warning = TARGET_CASH_CAP_WARNING_COPY.message("$1,000.00");
+
+    it("warns of a target above the ledger's cash cap", () => {
+      renderView({ cashCap: 1000, targetAmount: "1500" });
+      expect(screen.getByText(warning)).toBeDefined();
+    });
+
+    it("describes the target input with the warning", () => {
+      renderView({ cashCap: 1000, targetAmount: "1500" });
+      expect(
+        screen
+          .getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel)
+          .getAttribute("aria-describedby"),
+      ).toBe(screen.getByText(warning).closest("[role=status]")?.id);
+    });
+
+    it("says nothing of a target at the cash cap", () => {
+      renderView({ cashCap: 1000, targetAmount: "1000" });
+      expect(screen.queryByText(warning)).toBeNull();
+    });
+
+    it("says nothing when the ledger has no cash cap", () => {
+      renderView({ targetAmount: "1500" });
+      expect(
+        document.getElementById("new-savings-goal-target-amount-cash-cap")
+          ?.textContent,
+      ).toBe("");
     });
   });
 });

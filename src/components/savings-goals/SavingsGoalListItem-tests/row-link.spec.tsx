@@ -16,7 +16,6 @@ const goal: FundedGoal = {
   fundedAmount: 300,
   owedAmount: 0,
   priority: 1,
-  kind: "single",
   purchases: [],
   closedPeriods: [],
 };
@@ -57,6 +56,15 @@ describe("SavingsGoalListView — columns", () => {
       SAVINGS_GOAL_LIST_COPY.columnProgress,
       SAVINGS_GOAL_LIST_COPY.columnTarget,
     ]);
+  });
+});
+
+describe("SavingsGoalListView — name", () => {
+  it("names itself a goal to screen readers", () => {
+    renderGoal();
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix.trim()),
+    ).toBeDefined();
   });
 });
 

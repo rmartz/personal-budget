@@ -27,7 +27,6 @@ describe("GoalPurchaseView — header", () => {
         onDeletePurchase={vi.fn()}
         onEditGoal={vi.fn()}
         onEditPurchase={vi.fn()}
-        onKindChange={vi.fn()}
         onReopen={vi.fn()}
         onSubmit={vi.fn()}
       />,
@@ -83,7 +82,6 @@ describe("GoalPurchaseView — header", () => {
         onDeletePurchase={vi.fn()}
         onEditGoal={vi.fn()}
         onEditPurchase={vi.fn()}
-        onKindChange={vi.fn()}
         onReopen={vi.fn()}
         onSubmit={vi.fn()}
       />,
@@ -112,7 +110,6 @@ describe("GoalPurchaseView — header", () => {
           onDeletePurchase={vi.fn()}
           onEditGoal={vi.fn()}
           onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,
@@ -139,7 +136,6 @@ describe("GoalPurchaseView — header", () => {
           onDeletePurchase={vi.fn()}
           onEditGoal={vi.fn()}
           onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
         />,

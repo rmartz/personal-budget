@@ -1,7 +1,7 @@
 "use client";
 
-import { GoalKindField } from "@/components/savings-goals/GoalKindField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
+import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -12,17 +12,19 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
+
+/** The target input points at the cash-cap warning with this id. */
+const CASH_CAP_WARNING_ID = "new-savings-goal-target-amount-cash-cap";
 
 export interface NewSavingsGoalDialogViewProps {
+  /** The ledger's cash cap: a target typed above it shows a warning. */
+  cashCap?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
   onNameChange: (value: string) => void;
   targetAmount: string;
   onTargetAmountChange: (value: string) => void;
-  kind: SavingsGoalKind;
-  onKindChange: (kind: SavingsGoalKind) => void;
   nameError: string | undefined;
   targetAmountError: string | undefined;
   submitError: string | undefined;
@@ -31,14 +33,13 @@ export interface NewSavingsGoalDialogViewProps {
 }
 
 export function NewSavingsGoalDialogView({
+  cashCap,
   open,
   onOpenChange,
   name,
   onNameChange,
   targetAmount,
   onTargetAmountChange,
-  kind,
-  onKindChange,
   nameError,
   targetAmountError,
   submitError,
@@ -107,8 +108,8 @@ export function NewSavingsGoalDialogView({
                   aria-invalid={targetAmountError !== undefined}
                   aria-describedby={
                     targetAmountError !== undefined
-                      ? "new-savings-goal-target-amount-error"
-                      : undefined
+                      ? `new-savings-goal-target-amount-error ${CASH_CAP_WARNING_ID}`
+                      : CASH_CAP_WARNING_ID
                   }
                 />
                 {targetAmountError !== undefined && (
@@ -120,12 +121,13 @@ export function NewSavingsGoalDialogView({
                     {targetAmountError}
                   </p>
                 )}
+                <TargetCashCapWarning
+                  cashCap={cashCap}
+                  className="text-sm empty:-mt-1.5"
+                  id={CASH_CAP_WARNING_ID}
+                  targetAmount={targetAmount}
+                />
               </div>
-              <GoalKindField
-                id="new-savings-goal-kind"
-                value={kind}
-                onChange={onKindChange}
-              />
             </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">

@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import {
   isActiveLink,
-  type LedgerNavTarget,
   mobileTabs,
+  type NavState,
   overflowLinks,
 } from "@/components/app-shell/AppShellNav/nav-links";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
@@ -19,22 +19,25 @@ import {
 import { cn } from "@/lib/utils";
 
 interface AppShellNavMobileProps {
-  hasAnnuities: boolean;
-  ledgerTarget: LedgerNavTarget;
+  nav: NavState;
   onOverflowOpenChange: (open: boolean) => void;
   overflowOpen: boolean;
   pathname: string;
 }
 
-/** The phone-width bottom tab bar and its More overflow menu. */
+/**
+ * The phone-width bottom tab bar and its More overflow menu. While the nav
+ * loads, the bar keeps its place with no tabs in it.
+ */
 export function AppShellNavMobile({
-  hasAnnuities,
-  ledgerTarget,
+  nav,
   onOverflowOpenChange,
   overflowOpen,
   pathname,
 }: AppShellNavMobileProps) {
-  const moreLinks = overflowLinks(hasAnnuities);
+  const ready = nav.kind === "ready";
+  const tabs = ready ? mobileTabs(nav.ledger) : [];
+  const moreLinks = ready ? overflowLinks(nav.hasAnnuities) : [];
   const moreActive = moreLinks.some((link) => isActiveLink(pathname, link));
   const tabClass = "flex flex-1 items-center justify-center text-xs";
 
@@ -42,13 +45,12 @@ export function AppShellNavMobile({
     <>
       <nav
         aria-label={APP_SHELL_COPY.mobileNavLabel}
+        aria-busy={ready ? undefined : "true"}
         className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t bg-card md:hidden"
       >
-        {mobileTabs(ledgerTarget).map((tab) => {
+        {tabs.map((tab) => {
           const active = isActiveLink(pathname, tab);
-          return tab.pending ? (
-            <span key={tab.href} aria-hidden="true" className={tabClass} />
-          ) : (
+          return (
             <Link
               key={tab.href}
               href={tab.href}
@@ -62,19 +64,21 @@ export function AppShellNavMobile({
             </Link>
           );
         })}
-        <button
-          type="button"
-          aria-current={moreActive ? "page" : undefined}
-          onClick={() => {
-            onOverflowOpenChange(true);
-          }}
-          className={cn(
-            tabClass,
-            moreActive ? "font-semibold" : "text-muted-foreground",
-          )}
-        >
-          {APP_SHELL_COPY.moreLabel}
-        </button>
+        {ready && (
+          <button
+            type="button"
+            aria-current={moreActive ? "page" : undefined}
+            onClick={() => {
+              onOverflowOpenChange(true);
+            }}
+            className={cn(
+              tabClass,
+              moreActive ? "font-semibold" : "text-muted-foreground",
+            )}
+          >
+            {APP_SHELL_COPY.moreLabel}
+          </button>
+        )}
       </nav>
 
       <Dialog open={overflowOpen} onOpenChange={onOverflowOpenChange}>

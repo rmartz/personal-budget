@@ -9,12 +9,12 @@ import {
 } from "@/lib/goal-reopen-tests/fixtures";
 import type { StoredUserData } from "@/lib/user-data";
 
-/** Two deposits; a single-purchase goal ahead of a multi-purchase one. */
+/** Two deposits; the concert, bought in one purchase, ahead of the trip. */
 const NEVER_BOUGHT: StoredUserData = {
   budgetLedgerSavingsGoals: {
     fun: {
-      concert: makeOpenGoal("Concert", "single", 150, 1),
-      trip: makeOpenGoal("Trip", "multi", 900, 2),
+      concert: makeOpenGoal("Concert", 150, 1),
+      trip: makeOpenGoal("Trip", 900, 2),
     },
   },
   budgetLedgerTransactions: {

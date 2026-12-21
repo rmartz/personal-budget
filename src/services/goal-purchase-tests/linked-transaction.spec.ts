@@ -164,16 +164,16 @@ describe("updateTransactionAndGoalPurchase", () => {
     ).toBe("2026-03-20");
   });
 
-  it("keeps the closing day when another purchase that day may have closed the goal", async () => {
+  it("closes on the latest purchase when one of several moves", async () => {
     const updater = await editAirfare();
 
     expect(
       updater({
-        kind: "single",
         closedAt: "2026-03-09",
+        closedByPurchase: "hotel",
         purchases: { airfare, hotel: { ...hotel, date: "2026-03-09" } },
       })?.closedAt,
-    ).toBe("2026-03-09");
+    ).toBe("2026-04-01");
   });
 
   it("keeps a closed multi-purchase goal's closing day", async () => {

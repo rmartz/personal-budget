@@ -38,12 +38,17 @@ function overStoredGoal(
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
   delete base["arrivalTransferId"];
   delete base["closedAt"];
+  delete base["closedByPurchase"];
   delete base["closedPeriods"];
   delete base["deletedAt"];
   delete base["movedGoalId"];
   delete base["priorSettings"];
   // Funding is derived now; drop what older versions stored.
   delete base["fundedAmount"];
+  // Read into `closedByPurchase` (#768), which `written` now carries; kept,
+  // it would make a goal reopened and later closed by hand read as closed
+  // on its latest purchase.
+  delete base["kind"];
   delete base["purchases"];
   return {
     ...base,

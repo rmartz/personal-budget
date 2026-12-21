@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
-  purchaseCancelledOnReopen,
+  closingPurchaseOf,
   reopenGoalCancellingPurchase,
 } from "@/lib/goal-reopen";
 import type { StoredUserData } from "@/lib/user-data";
@@ -201,11 +201,11 @@ describe("reopenGoalCancellingPurchase — other goals", () => {
   });
 });
 
-describe("purchaseCancelledOnReopen", () => {
-  it("is the single-purchase goal's latest purchase", () => {
+describe("closingPurchaseOf", () => {
+  it("is the purchase the goal closed on", () => {
     expect(
-      purchaseCancelledOnReopen({
-        kind: "single",
+      closingPurchaseOf({
+        closedByPurchase: "b",
         purchases: [
           { id: "a", amount: 10, date: "2026-02-01" },
           { id: "b", amount: 20, date: "2026-02-03" },
@@ -215,10 +215,9 @@ describe("purchaseCancelledOnReopen", () => {
     ).toBe("b");
   });
 
-  it("is nothing for a multi-purchase goal", () => {
+  it("is nothing for a goal closed by hand", () => {
     expect(
-      purchaseCancelledOnReopen({
-        kind: "multi",
+      closingPurchaseOf({
         purchases: [{ id: "a", amount: 10, date: "2026-02-01" }],
       }),
     ).toBeUndefined();

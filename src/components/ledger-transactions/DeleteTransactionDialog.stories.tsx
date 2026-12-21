@@ -21,9 +21,9 @@ export const GoalPurchase: Story = {
 export const DeletedGoalPurchase: Story = { args: { isGoalDeleted: true } };
 
 export const CompletedSinglePurchaseGoal: Story = {
-  args: { goalName: "Concert tickets", closedGoalKind: "single" },
+  args: { goalName: "Concert tickets", closedGoalPurchase: "closing" },
 };
 
 export const CompletedMultiPurchaseGoal: Story = {
-  args: { goalName: "Vacation", closedGoalKind: "multi" },
+  args: { goalName: "Vacation", closedGoalPurchase: "other" },
 };

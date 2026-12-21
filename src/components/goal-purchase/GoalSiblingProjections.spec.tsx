@@ -18,7 +18,6 @@ function makeGoal(
     fundedAmount: 0,
     owedAmount: 0,
     priority: 1,
-    kind: "single",
     purchases: [],
     closedPeriods: [],
     ...overrides,
@@ -312,40 +311,5 @@ describe("GoalSiblingProjections — table", () => {
       );
       expect(screen.queryByText("Paid Off")).toBeNull();
     });
-  });
-});
-
-describe("GoalSiblingProjections — budgets still refilling", () => {
-  function newEtaWith(competingBudgets: { id: string; priority: number }[]) {
-    render(
-      <GoalSiblingProjections
-        competingBudgets={competingBudgets}
-        monthlyAllocation={500}
-        purchasedGoal={purchasedGoal}
-        referenceDate={referenceDate}
-        siblingGoals={[makeGoal({ id: "g2", name: "Vacation", priority: 2 })]}
-      />,
-    );
-    const eta = screen.getByText("Vacation").closest("tr")
-      ?.cells[2]?.textContent;
-    cleanup();
-    return eta;
-  }
-
-  it("count in the shares, so goals fund later", () => {
-    expect(newEtaWith([{ id: "fuel", priority: 1 }])).not.toBe(newEtaWith([]));
-  });
-
-  it("aren't listed with an ETA of their own", () => {
-    render(
-      <GoalSiblingProjections
-        competingBudgets={[{ id: "fuel", priority: 1 }]}
-        monthlyAllocation={500}
-        purchasedGoal={purchasedGoal}
-        referenceDate={referenceDate}
-        siblingGoals={[makeGoal({ id: "g2", name: "Vacation", priority: 2 })]}
-      />,
-    );
-    expect(screen.getAllByRole("row")).toHaveLength(2);
   });
 });

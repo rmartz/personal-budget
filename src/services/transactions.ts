@@ -14,15 +14,21 @@ import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
+  type EnteredDepositKind,
   firebaseToBudgetLedgerTransaction,
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  assertDepositKindAllowed,
+  assertDepositKindEdit,
+} from "@/lib/ledgers/deposit-kind";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
 import {
   assertCanSpendFromBudget,
   getStoredBudget,
 } from "@/services/budget-spending";
+import { assertCanEarmark, checkEarmarkEdit } from "@/services/earmarks";
 
 function db() {
   return getDatabase(getClientApp());
@@ -51,12 +57,13 @@ export async function getTransactions(
   );
 }
 
-/** Saves the transaction after the rest of its day. */
+/** Saves the transaction after the rest of its day (`assertDepositKindAllowed`). */
 export async function createTransaction(
   uid: string,
   ledgerId: string,
   data: NewBudgetLedgerTransaction,
 ): Promise<BudgetLedgerTransaction> {
+  assertDepositKindAllowed(data);
   const existing = await getTransactions(uid, ledgerId);
   const newRef = push(transactionsRef(uid, ledgerId));
   if (!newRef.key) {
@@ -72,7 +79,10 @@ export async function createTransaction(
 }
 
 /** An expense as the user enters it, perhaps spent from a budget. */
-export type NewExpense = Omit<NewBudgetLedgerTransaction, "goalId" | "type"> & {
+export type NewExpense = Omit<
+  NewBudgetLedgerTransaction,
+  "goalId" | "kind" | "type"
+> & {
   /** The budget it was spent from, if any. */
   budgetId?: string;
 };
@@ -98,6 +108,29 @@ export async function createExpense(
   });
 }
 
+/**
+ * Saves a deposit, perhaps earmarked for one goal in `goalId` (#981) or
+ * one-off (`kind: "oneOff"`, #849), never both. Refused when the goal can't
+ * take a new earmark on that date (`assertCanEarmark`).
+ */
+export async function createDeposit(
+  uid: string,
+  ledgerId: string,
+  data: Omit<NewBudgetLedgerTransaction, "type">,
+): Promise<BudgetLedgerTransaction> {
+  assertDepositKindAllowed({
+    ...data,
+    type: BudgetLedgerTransactionType.Deposit,
+  });
+  if (data.goalId !== undefined) {
+    await assertCanEarmark(uid, ledgerId, data.goalId, data.date);
+  }
+  return createTransaction(uid, ledgerId, {
+    ...data,
+    type: BudgetLedgerTransactionType.Deposit,
+  });
+}
+
 /** The fields an edit saves. */
 export type TransactionEdit = Pick<
   BudgetLedgerTransaction,
@@ -109,6 +142,18 @@ export type TransactionEdit = Pick<
    * is no goal's purchase and no transfer.
    */
   budgetId?: string | null;
+  /**
+   * The goal a deposit is earmarked for (#981): an id to earmark it, `null`
+   * for all goals, absent to leave it as it is. Only for a deposit that is
+   * no half of a goal transfer; never with `budgetId`.
+   */
+  earmarkGoalId?: string | null;
+  /**
+   * Whether a deposit is one-off (#849): `"oneOff"` to mark it, `null` to
+   * clear the mark, absent to leave it as it is. Only for a plain deposit,
+   * never earmarked for a goal.
+   */
+  kind?: EnteredDepositKind | null;
 };
 
 /**
@@ -130,7 +175,12 @@ export async function updateTransaction(
   if (!current) {
     throw new Error(`Transaction ${id} not found`);
   }
+  if (data.budgetId !== undefined && data.earmarkGoalId !== undefined) {
+    throw new Error("An edit can't name both a budget and an earmark");
+  }
+  assertDepositKindEdit(current, data);
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
+  await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
   await update(transactionRef(uid, ledgerId, id), {
     date,
     amount: data.amount,
@@ -143,6 +193,9 @@ export async function updateTransaction(
       ? { notes: data.notes.trim() === "" ? null : data.notes.trim() }
       : {}),
     ...(data.budgetId !== undefined ? { goalId: data.budgetId } : {}),
+    ...(data.earmarkGoalId !== undefined ? { goalId: data.earmarkGoalId } : {}),
+    // `null` removes the mark.
+    ...(data.kind !== undefined ? { kind: data.kind } : {}),
   });
 }
 

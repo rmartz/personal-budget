@@ -16,7 +16,6 @@ const GOAL: FundedSavingsGoal = {
   fundedAmount: 900,
   owedAmount: 0,
   priority: 1,
-  kind: "multi",
   closedPeriods: [],
   purchases: [
     { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },

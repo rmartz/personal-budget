@@ -24,23 +24,22 @@ export interface PurchaseFormData {
 }
 
 export interface GoalPurchaseFormProps {
-  /** Whether recording the purchase closes the goal: a single-purchase goal. */
-  closesGoal?: boolean;
   /**
    * What is left of the goal's target to spend: the pre-filled amount. The
    * field follows it until the user types an amount of their own.
    */
   defaultAmount: number;
-  /**
-   * A purchase to fill the form with, such as one cancelled by reopening its
-   * goal. Its amount counts as the user's own: it no longer follows
-   * `defaultAmount`.
-   */
-  initial?: PurchaseFormData;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
   ledgerName: string;
-  onSubmit: (data: PurchaseFormData) => Promise<void> | void;
+  /**
+   * Records the purchase. `closesGoal` is set by "Record and close goal",
+   * which closes the goal on it; "Record" leaves the goal open.
+   */
+  onSubmit: (
+    data: PurchaseFormData,
+    closesGoal: boolean,
+  ) => Promise<void> | void;
   /**
    * Leave the amount empty instead of pre-filling what is left. Used after a
    * purchase is recorded, so a second click cannot record it again.
@@ -49,9 +48,7 @@ export interface GoalPurchaseFormProps {
 }
 
 export function GoalPurchaseForm({
-  closesGoal = false,
   defaultAmount,
-  initial,
   ledgerCashBalance,
   ledgerName,
   onSubmit,
@@ -60,20 +57,12 @@ export function GoalPurchaseForm({
   // `undefined` until the user types: the field then follows `defaultAmount`,
   // which changes as the goal's target or purchases do. A blank start counts
   // as typed, so it stays blank.
-  const [typedAmount, setTypedAmount] = useState(
-    initial !== undefined
-      ? String(initial.amount)
-      : startBlank
-        ? ""
-        : undefined,
-  );
+  const [typedAmount, setTypedAmount] = useState(startBlank ? "" : undefined);
   const amountStr =
     typedAmount ?? (defaultAmount > 0 ? String(defaultAmount) : "");
-  const [dateStr, setDateStr] = useState(
-    () => initial?.date ?? todayCalendarDay(),
-  );
-  const [description, setDescription] = useState(initial?.description ?? "");
-  const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [dateStr, setDateStr] = useState(todayCalendarDay);
+  const [description, setDescription] = useState("");
+  const [notes, setNotes] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,7 +71,7 @@ export function GoalPurchaseForm({
   // An overspent ledger has no cash to spend, not a negative amount of it.
   const availableCash = Math.max(0, ledgerCashBalance);
 
-  async function handleSubmit() {
+  async function handleSubmit(closesGoal = false) {
     if (isSubmitting) return;
     setSubmitError(undefined);
     let valid = true;
@@ -106,12 +95,15 @@ export function GoalPurchaseForm({
 
     setIsSubmitting(true);
     try {
-      await onSubmit({
-        amount,
-        date: dateStr,
-        description,
-        notes,
-      });
+      await onSubmit(
+        {
+          amount,
+          date: dateStr,
+          description,
+          notes,
+        },
+        closesGoal,
+      );
     } catch {
       setSubmitError(GOAL_PURCHASE_FORM_COPY.submitError);
     } finally {
@@ -130,7 +122,7 @@ export function GoalPurchaseForm({
           className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
-            void handleSubmit();
+            void handleSubmit(false);
           }}
         >
           <PurchaseAmountField
@@ -156,12 +148,6 @@ export function GoalPurchaseForm({
             onNotesChange={setNotes}
           />
 
-          {closesGoal && (
-            <p className="text-xs text-muted-foreground">
-              {GOAL_PURCHASE_FORM_COPY.closesGoalHint}
-            </p>
-          )}
-
           <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
             <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
             <span className="font-mono font-medium text-foreground">
@@ -186,11 +172,23 @@ export function GoalPurchaseForm({
             >
               {GOAL_PURCHASE_FORM_COPY.cancelButton}
             </Link>
-            <Button type="submit" disabled={isSubmitting}>
-              {closesGoal
-                ? GOAL_PURCHASE_FORM_COPY.submitClosingButton
-                : GOAL_PURCHASE_FORM_COPY.submitButton}
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              {/* Like GitHub's "Close with comment": always offered, also
+                  for the last of several purchases. Enter records only. */}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => {
+                  void handleSubmit(true);
+                }}
+              >
+                {GOAL_PURCHASE_FORM_COPY.submitClosingButton}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {GOAL_PURCHASE_FORM_COPY.submitButton}
+              </Button>
+            </div>
           </div>
         </form>
       </CardContent>

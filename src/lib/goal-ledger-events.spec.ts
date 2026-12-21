@@ -63,6 +63,28 @@ describe("ledgerEventDays", () => {
     });
   });
 
+  it("keeps a one-off deposit in the day's net and counts it apart", () => {
+    const [day] = ledgerEventDays(
+      [trip],
+      [
+        makeDeposit("2026-01-05", 300),
+        makeDeposit("2026-01-05", 100, { kind: "oneOff" }),
+      ],
+    );
+    expect(day).toMatchObject({ netCents: 40_000, oneOffCents: 10_000 });
+  });
+
+  it("counts a negative one-off amount as ordinary spending", () => {
+    const [day] = ledgerEventDays(
+      [trip],
+      [
+        makeDeposit("2026-01-05", 200),
+        makeDeposit("2026-01-05", -150, { kind: "oneOff" }),
+      ],
+    );
+    expect(day).toMatchObject({ netCents: 5_000, oneOffCents: 0 });
+  });
+
   it("splits the day's net at a goal created during it", () => {
     const at = (time: string) => new Date(`2026-01-05T${time}:00.000Z`);
     const [day] = ledgerEventDays(

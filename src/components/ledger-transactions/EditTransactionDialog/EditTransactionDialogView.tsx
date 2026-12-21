@@ -30,10 +30,17 @@ export interface EditTransactionDialogViewProps {
   dateError: string | undefined;
   amountError: string | undefined;
   descriptionError: string | undefined;
+  /** The description's placeholder, when not the usual example. */
+  descriptionPlaceholder?: string;
   submitError: string | undefined;
   onSubmit: () => void;
-  /** The "From Budget" field, for an expense that can be spent from one. */
-  budgetField?: ReactNode;
+  /**
+   * The "From Budget" field, for an expense that can be spent from one, or
+   * the "For" field, for a deposit that can be for a goal.
+   */
+  linkField?: ReactNode;
+  /** The one-off checkbox (#849), for a deposit for all goals. */
+  oneOffField?: ReactNode;
 }
 
 export function EditTransactionDialogView({
@@ -51,9 +58,11 @@ export function EditTransactionDialogView({
   dateError,
   amountError,
   descriptionError,
+  descriptionPlaceholder = EDIT_TRANSACTION_DIALOG_COPY.descriptionPlaceholder,
   submitError,
   onSubmit,
-  budgetField,
+  linkField,
+  oneOffField,
 }: EditTransactionDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -147,9 +156,7 @@ export function EditTransactionDialogView({
                 onChange={(e) => {
                   onDescriptionChange(e.target.value);
                 }}
-                placeholder={
-                  EDIT_TRANSACTION_DIALOG_COPY.descriptionPlaceholder
-                }
+                placeholder={descriptionPlaceholder}
                 aria-invalid={descriptionError !== undefined}
                 aria-describedby={
                   descriptionError ? descriptionErrorId : undefined
@@ -179,7 +186,8 @@ export function EditTransactionDialogView({
                 placeholder={EDIT_TRANSACTION_DIALOG_COPY.notesPlaceholder}
               />
             </div>
-            {budgetField}
+            {linkField}
+            {oneOffField}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}

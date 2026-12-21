@@ -10,15 +10,15 @@ import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import { refillingBudgets } from "@/lib/budgets/budget-figures";
+import { goalDepositRate } from "@/lib/budgets/goal-deposit-rate";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
-import { computeMonthlyDepositRate } from "@/lib/goal-funding";
+import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import {
   editSavingsGoal,
   type EditSavingsGoalInput,
 } from "@/services/goal-edit";
-import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
+import { closeGoal, reopenGoal } from "@/services/goal-lifecycle";
 import { purchaseGoal, type PurchaseGoalInput } from "@/services/goal-purchase";
 
 interface GoalPurchasePageProps {
@@ -32,9 +32,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   const queryClient = useQueryClient();
   const {
     goal,
+    budgetInflows,
+    budgets,
     inflows,
     ledgerGoals,
-    ledgerBudgets,
     fundedLedgerId,
     transactions,
     isLedgerUnreadable,
@@ -105,26 +106,26 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     ledger: budgetLedger,
     transactions,
   });
-  const monthlyAllocation = computeMonthlyDepositRate(inflows, referenceDate);
+  const monthlyAllocation = goalDepositRate(
+    inflows,
+    budgetInflows,
+    budgets,
+    referenceDate,
+  );
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));
 
   // A purchase adds an expense, and moving a goal transfers its funding, so
   // both change ledger balances in the Ledgers list. The list refreshes even
   // after a failure: a purchase whose rollback failed keeps its expense.
-  const handlePurchase = async (data: PurchaseGoalInput): Promise<void> => {
+  const handlePurchase = async (
+    data: PurchaseGoalInput,
+    closesGoal: boolean,
+  ): Promise<void> => {
     try {
-      await purchaseGoal(uid, goal, data);
+      await purchaseGoal(uid, goal, { ...data, closesGoal });
     } finally {
       void invalidateLedgers(queryClient, uid);
     }
-  };
-  // Reopening a single-purchase goal removes its purchase expense.
-  const handleReopen = async () => {
-    const cancelled = await reopenGoal(uid, goal);
-    if (cancelled !== undefined) {
-      void invalidateLedgers(queryClient, uid);
-    }
-    return cancelled;
   };
   const handleEditGoal = async (data: EditSavingsGoalInput): Promise<void> => {
     await editSavingsGoal(uid, goal, data);
@@ -141,11 +142,15 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerCashBalance={ledgerCashBalance}
         ledgerCashCap={budgetLedger.cashCap}
         ledgerName={ledgerName}
-        ledgers={ledgers.map(({ id, name }) => ({ id, name }))}
+        ledgers={ledgers.map(({ cashCap, id, name }) => ({
+          cashCap,
+          id,
+          name,
+        }))}
         monthlyAllocation={monthlyAllocation}
         purchaseEntries={Object.fromEntries(
           transactions
-            .filter((tx) => tx.goalId === goal.id)
+            .filter((tx) => isPurchaseOf(tx, goal.id))
             .map((tx) => [
               tx.id,
               {
@@ -158,15 +163,13 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         )}
         referenceDate={referenceDate}
         siblingGoals={siblings}
-        competingBudgets={refillingBudgets(ledgerBudgets, transactions)}
         onClose={() => closeGoal(uid, goal)}
         onDeletePurchase={async (transactionId) => {
           await deleteTransaction({ transactionId });
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
-        onKindChange={(kind) => setGoalKind(uid, goal, kind)}
-        onReopen={handleReopen}
+        onReopen={() => reopenGoal(uid, goal)}
         onSubmit={handlePurchase}
       />
     </div>

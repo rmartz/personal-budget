@@ -16,7 +16,6 @@ function makeSavingsGoal(): FundedSavingsGoal {
     fundedAmount: 750,
     owedAmount: 0,
     priority: 2,
-    kind: "single",
     purchases: [],
     closedPeriods: [],
   };

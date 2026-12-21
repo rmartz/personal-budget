@@ -1,6 +1,6 @@
 export const LEDGER_TRANSACTION_LIST_COPY = {
-  addDepositButton: "Add Deposit",
-  addExpenseButton: "Add Expense",
+  addDepositButton: "Add deposit",
+  addExpenseButton: "Add expense",
   budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
   cashCapChanged: (cashCap: string) => `Cash cap changed to ${cashCap}`,
   cashCapChangeSeparator: "·",
@@ -14,9 +14,9 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   columnType: "Type",
   deleteButtonLabel: "Delete transaction",
   deleteCancelButton: "Cancel",
-  deleteClosedMultiGoalPurchaseDescription: (goalName: string) =>
-    `This expense is a purchase for the completed goal ${goalName}. Deleting it also removes the purchase from that goal. Keep the goal completed with its other purchases, or reopen it to save toward it again. This action cannot be undone.`,
-  deleteClosedSingleGoalPurchaseDescription: (goalName: string) =>
+  deleteClosedGoalPurchaseDescription: (goalName: string) =>
+    `This expense is a purchase for the completed goal ${goalName}. Deleting it also removes the purchase from that goal. Keep the goal completed, or reopen it to save toward it again. This action cannot be undone.`,
+  deleteClosingPurchaseDescription: (goalName: string) =>
     `This expense is the purchase that completed the goal ${goalName}. Reopen the goal to save toward it again, or delete the goal along with the expense. This action cannot be undone.`,
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
@@ -26,17 +26,23 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteDeletedGoalPurchaseDescription:
     "This expense was a purchase for a goal that has since been deleted. This action cannot be undone.",
   deletedGoalLabel: "Goal purchase · goal deleted",
+  deleteEarmarkDescription: (goalName: string) =>
+    `This deposit is for the goal ${goalName}. Deleting it takes this funding away from that goal. This action cannot be undone.`,
   deleteGoalButton: "Delete goal",
   deleteGoalPurchaseDescription: (goalName: string) =>
     `This expense is a purchase for the goal ${goalName}. Deleting it also removes the purchase from that goal. This action cannot be undone.`,
   deleteKeepGoalClosedButton: "Keep goal completed",
   deleteReopenGoalButton: "Reopen goal",
+  earmarkGoneLabel: "For a goal no longer in this ledger",
+  earmarkLabel: "For a goal",
+  earmarkLinkLabel: (goalName: string) => `For goal: ${goalName}`,
   editButtonLabel: "Edit transaction",
   emptyStateMessage:
     "No transactions yet. Record your first transaction to get started.",
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
   goalPurchaseLabel: "Goal purchase",
   goalTransferLabel: "Goal funding moved between ledgers",
+  oneOffLabel: "One-off: left out of projections",
   showEarlierMonthsButton: "Show earlier months",
   title: "Transaction History",
   typeDeposit: "Deposit",
