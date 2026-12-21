@@ -63,14 +63,14 @@ describe("ReconcileOutcomeView", () => {
 
   it("links to Ledgers when there are none", () => {
     renderView({ hasNoLedgers: true });
-    const link = screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.noLedgers);
+    const link = screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.ledgersUnused);
     expect(link.closest("a")?.getAttribute("href")).toBe("/ledgers");
   });
 
   it("omits the no-ledgers note by default", () => {
     renderView();
     expect(
-      screen.queryByText(RECONCILE_OUTCOME_VIEW_COPY.noLedgers),
+      screen.queryByText(RECONCILE_OUTCOME_VIEW_COPY.ledgersUnused),
     ).toBeNull();
   });
 

@@ -40,7 +40,8 @@ const TEST_ACCOUNTS = [
     key: "new",
     email: "new-user@staging.test",
     label: "New user",
-    description: "No data — the first-run empty state.",
+    description:
+      'No data until the app first reads its ledgers, which creates its empty "General" one.',
   },
   {
     key: "active",
