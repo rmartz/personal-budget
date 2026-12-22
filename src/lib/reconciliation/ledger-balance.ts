@@ -120,12 +120,16 @@ export function balanceCents(amount: number): number {
  * cash already held alone, since only deposits are split at the cap.
  *
  * The day's investment moves (#1137) shift money between cash and
- * investments, whatever the cap. A move back to cash (`movedOut`) settles
- * first, so the cash it raises pays the day's spending; a move into
- * investments (`movedIn`) settles last, so the day's deposits can fund it.
+ * investments, whatever the cap. Moves in (`movedIn`) and back (`movedOut`)
+ * on one day net against each other first. What moves back to cash altogether
+ * settles first, so the cash it raises pays the day's spending; what moves
+ * into investments altogether settles last, so the day's deposits can fund it.
  * A move back can take cash above the cap, where it stays, as a starting
  * balance's does. A move takes no more than its source holds then, so one
- * whose money was since deleted never leaves a balance below zero.
+ * whose money was since deleted never leaves a balance below zero. What a
+ * move back holds then includes the day's starting balance's invested part:
+ * that is money the ledger already had, so a move on a ledger's first day can
+ * draw on it.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -136,16 +140,35 @@ export function settleLedgerDay(
   movedIn = 0,
   movedOut = 0,
 ): LedgerBalanceResult {
-  const sold = Math.min(movedOut, Math.max(0, balance.investmentBalance));
+  // The day's moves net against each other: only what they move altogether
+  // settles, back to cash first or into investments last.
+  const netMoved = movedIn - movedOut;
+  const opening = Math.max(0, balance.investmentBalance);
+  const sold = Math.min(Math.max(0, -netMoved), opening + invested);
+  // What the day's starting balance brings in invested is sold before it
+  // lands, once what the ledger already held invested has run out.
+  const soldFromStarting = Math.max(0, sold - opening);
   const before =
     sold === 0
       ? balance
       : {
           cashBalance: balanceCents(balance.cashBalance + sold),
-          investmentBalance: balanceCents(balance.investmentBalance - sold),
+          investmentBalance: balanceCents(
+            balance.investmentBalance - (sold - soldFromStarting),
+          ),
         };
-  const settled = settleDayNet(before, net, cashCap, invested, retained);
-  const bought = Math.min(movedIn, Math.max(0, settled.cashBalance));
+  const settled = settleDayNet(
+    before,
+    net,
+    cashCap,
+    invested,
+    retained,
+    soldFromStarting,
+  );
+  const bought = Math.min(
+    Math.max(0, netMoved),
+    Math.max(0, settled.cashBalance),
+  );
   if (bought === 0) return settled;
   return {
     cashBalance: balanceCents(settled.cashBalance - bought),
@@ -153,16 +176,22 @@ export function settleLedgerDay(
   };
 }
 
-/** `settleLedgerDay` before the day's investment moves. */
+/**
+ * `settleLedgerDay` before the day's investment moves. `soldFromStarting` is
+ * the part of `invested` a move back to cash already took, so it never reaches
+ * investment.
+ */
 function settleDayNet(
   balance: LedgerBalanceResult,
   net: number,
   cashCap: number | undefined,
   invested: number,
   retained: number,
+  soldFromStarting: number,
 ): LedgerBalanceResult {
   if (net === 0 && invested === 0) return balance;
   const rest = net - invested - retained;
+  const investedLeft = invested - soldFromStarting;
   const held = { ...balance, cashBalance: balance.cashBalance + retained };
   const settled =
     rest >= 0
@@ -170,11 +199,11 @@ function settleDayNet(
       : applyExpenseDeduction({ ...held, expenseAmount: -rest });
   // The day's own cash repays overspending first; the invested part covers
   // only what is still overspent after it.
-  const repaid = Math.min(Math.max(0, -settled.cashBalance), invested);
+  const repaid = Math.min(Math.max(0, -settled.cashBalance), investedLeft);
   return {
     cashBalance: balanceCents(settled.cashBalance + repaid),
     investmentBalance: balanceCents(
-      settled.investmentBalance + invested - repaid,
+      settled.investmentBalance + investedLeft - repaid,
     ),
   };
 }

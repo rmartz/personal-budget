@@ -30,6 +30,50 @@ function makeTransaction(
 const ledger = { cashCap: 1000 };
 const paycheck = makeTransaction();
 
+// The owner's UAT case (#1137): a ledger started on the 22nd with $2,000
+// cash and $5,000 invested, then $2,000 of cash moved into investments that
+// day, leaves $7,000 invested to move back.
+const firstDay = makeTransaction({
+  amount: 7000,
+  date: "2026-12-22",
+  description: "Starting balance",
+  id: "start",
+  investedAmount: 5000,
+  kind: "startingBalance",
+  order: "M",
+});
+const movedIn = makeTransaction({
+  amount: 0,
+  date: "2026-12-22",
+  id: "in",
+  investedChange: 2000,
+  kind: "investmentMove",
+});
+
+describe("investmentMoveLimit on a ledger's first day", () => {
+  it("lets its starting balance's investments move back to cash", () => {
+    expect(
+      investmentMoveLimit(
+        { cashCap: 2000 },
+        [firstDay],
+        "2026-12-22",
+        "toCash",
+      ),
+    ).toBe(5000);
+  });
+
+  it("counts a move into investments made the same day", () => {
+    expect(
+      investmentMoveLimit(
+        { cashCap: 2000 },
+        [firstDay, movedIn],
+        "2026-12-22",
+        "toCash",
+      ),
+    ).toBe(7000);
+  });
+});
+
 describe("investmentMoveLimit", () => {
   it.each([
     ["toInvestments", 1000],

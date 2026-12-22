@@ -134,4 +134,17 @@ describe("an investment move", () => {
       }),
     ).toEqual({ cashChange: 300, investmentChange: -300 });
   });
+
+  it("moves a starting balance's investments back to cash on its own day", () => {
+    expect(balanceWith(makeMove(-500, "2026-12-01"))).toEqual({
+      cashBalance: 2500,
+      investmentBalance: 0,
+    });
+  });
+
+  it("nets a day's moves in and back against each other", () => {
+    expect(
+      balanceWith(makeMove(2000, "2026-12-01"), makeMove(-2500, "2026-12-01")),
+    ).toEqual({ cashBalance: 2500, investmentBalance: 0 });
+  });
 });

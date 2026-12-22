@@ -23,8 +23,9 @@ export interface NewInvestmentMove {
 
 /**
  * The most that can move `direction` on `date`: what the source holds when
- * the move settles (`settleLedgerDay`: a move back to cash before the day's
- * deposits and expenses, a move into investments after them), and no more
+ * the move settles (`settleLedgerDay`: the day's moves net against each other,
+ * then a move back to cash settles before the day's deposits and expenses, a
+ * move into investments after them), and no more
  * than leaves every later move the same way what it needs, future-dated ones
  * included. A move only lowers what its source holds later by at most its own
  * amount, so ordinary spending after it never limits it. Cash that is
@@ -48,9 +49,16 @@ export function investmentMoveLimit(
     if (limit === undefined && day.date > date) {
       keep(toCash ? balance.investmentBalance : balance.cashBalance);
     }
-    // Moves back to cash settle first, from the day's opening investments.
+    // Moves back to cash settle first, from the day's opening investments,
+    // what the day's starting balance brings in invested, and the day's moves
+    // in, which they net against.
     if (toCash && day.date >= date && (day.date === date || day.movedOut > 0)) {
-      keep(balance.investmentBalance - day.movedOut);
+      keep(
+        Math.max(0, balance.investmentBalance) +
+          day.invested +
+          day.movedIn -
+          day.movedOut,
+      );
     }
     balance = settleLedgerDay(
       balance,
