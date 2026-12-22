@@ -68,7 +68,6 @@ export const EDIT_ANNUITY_DIALOG_COPY = {
   monthlyAmountLabel: "Monthly amount",
   nameLabel: "Name",
   namePlaceholder: "e.g. Car loan",
-  nameRequiredError: "Name is required.",
   savingButton: "Saving…",
   submitButton: "Save changes",
   submitError: "Failed to save changes. Please try again.",

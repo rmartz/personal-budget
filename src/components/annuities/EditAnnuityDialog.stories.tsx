@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { EDIT_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
 import { EditAnnuityDialogView } from "@/components/annuities/EditAnnuityDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof EditAnnuityDialogView> = {
   component: EditAnnuityDialogView,
@@ -32,7 +33,9 @@ export const Default: Story = {};
 
 export const ValidationErrors: Story = {
   args: {
-    nameError: EDIT_ANNUITY_DIALOG_COPY.nameRequiredError,
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: EDIT_ANNUITY_DIALOG_COPY.nameLabel,
+    }),
     monthlyAmountError: EDIT_ANNUITY_DIALOG_COPY.monthlyAmountInvalidError,
   },
 };

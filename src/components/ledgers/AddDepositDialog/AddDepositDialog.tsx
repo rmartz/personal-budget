@@ -20,6 +20,7 @@ import {
 } from "@/lib/calendar-day";
 import { isEarmarkFrozenOn } from "@/lib/earmarks/earmark-lock";
 import type { NewBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
@@ -59,6 +60,7 @@ export function AddDepositDialog({
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [oneOff, setOneOff] = useState(false);
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
@@ -76,6 +78,7 @@ export function AddDepositDialog({
     setDescription("");
     setGoalId("");
     setOneOff(false);
+    setDateError(undefined);
     setAmountError(undefined);
     setSubmitError(undefined);
     onOpenChange(false);
@@ -87,9 +90,22 @@ export function AddDepositDialog({
 
     let valid = true;
 
+    if (date.trim().length === 0) {
+      setDateError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_DEPOSIT_DIALOG_COPY.dateLabel,
+        }),
+      );
+      valid = false;
+    }
+
     const parsedAmount = parseFloat(amount);
     if (amount.trim().length === 0) {
-      setAmountError(ADD_DEPOSIT_DIALOG_COPY.amountRequiredError);
+      setAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+        }),
+      );
       valid = false;
     } else if (isNaN(parsedAmount) || parsedAmount <= 0) {
       setAmountError(ADD_DEPOSIT_DIALOG_COPY.amountInvalidError);
@@ -130,7 +146,11 @@ export function AddDepositDialog({
       onClose={handleClose}
       isSubmitting={isSubmitting}
       date={date}
-      onDateChange={setDate}
+      onDateChange={(next) => {
+        setDate(next);
+        setDateError(undefined);
+      }}
+      dateError={dateError}
       amount={amount}
       onAmountChange={(value) => {
         setAmount(value);

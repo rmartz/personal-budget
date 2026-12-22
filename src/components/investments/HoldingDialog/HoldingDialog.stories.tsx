@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { HoldingDialogView } from "@/components/investments/HoldingDialog/HoldingDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof HoldingDialogView> = {
   component: HoldingDialogView,
@@ -55,7 +56,9 @@ export const Edit: Story = {};
 export const WithValidationErrors: Story = {
   args: {
     name: "",
-    nameError: HOLDING_DIALOG_COPY.nameRequiredError,
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: HOLDING_DIALOG_COPY.nameLabel,
+    }),
     targetPercent: "120",
     targetPercentError: HOLDING_DIALOG_COPY.targetPercentInvalidError,
   },

@@ -9,6 +9,7 @@ import {
   NewSavingsGoalDialogView,
 } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface NewSavingsGoalDialogProps {
   /**
@@ -74,14 +75,25 @@ export function NewSavingsGoalDialog({
     let valid = true;
 
     if (name.trim() === "") {
-      setNameError(NEW_SAVINGS_GOAL_DIALOG_COPY.nameError);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);
     }
 
     const parsed = parseFloat(targetAmount);
-    if (targetAmount.trim() === "" || isNaN(parsed) || parsed <= 0) {
+    if (targetAmount.trim() === "") {
+      setTargetAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel,
+        }),
+      );
+      valid = false;
+    } else if (isNaN(parsed) || parsed <= 0) {
       setTargetAmountError(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountError);
       valid = false;
     } else {

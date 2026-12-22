@@ -1,15 +1,12 @@
 export const EDIT_TRANSACTION_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
-  amountRequiredError: "Amount is required.",
   budgetLabel: "From budget",
   cancelButton: "Cancel",
   dateInvalidError: "Date is invalid.",
   dateLabel: "Date",
-  dateRequiredError: "Date is required.",
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
-  descriptionRequiredError: "Description is required.",
   earmarkDateFrozenError: (moveDay: string) =>
     `A deposit for one goal can't be re-dated to or from a day on or before ${moveDay}, when a goal moved out of this ledger.`,
   goalLabel: "For",

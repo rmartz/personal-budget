@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 import { SignInFormView } from "@/components/auth/SignInForm";
 import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -143,7 +144,11 @@ describe("SignInFormView", () => {
           .closest("form")!,
       );
       expect(
-        screen.getByText(SIGN_IN_FORM_COPY.errorEmailRequired),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: SIGN_IN_FORM_COPY.emailLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
@@ -162,7 +167,11 @@ describe("SignInFormView", () => {
       fireEvent.change(emailInput, { target: { value: "test@example.com" } });
       fireEvent.submit(emailInput.closest("form")!);
       expect(
-        screen.getByText(SIGN_IN_FORM_COPY.errorPasswordRequired),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: SIGN_IN_FORM_COPY.passwordLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 

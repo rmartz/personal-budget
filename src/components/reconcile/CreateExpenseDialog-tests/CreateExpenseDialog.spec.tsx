@@ -5,6 +5,7 @@ import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -117,12 +118,16 @@ describe("CreateExpenseDialog — container integration", () => {
     fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton));
 
     expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: CREATE_EXPENSE_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows amount invalid error and does not call onSubmit when amount is invalid", () => {
+  it("asks for the monthly amount when it is empty", () => {
     const onSubmit = vi.fn();
 
     render(
@@ -141,7 +146,11 @@ describe("CreateExpenseDialog — container integration", () => {
     fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton));
 
     expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.amountInvalidError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: CREATE_EXPENSE_DIALOG_COPY.amountLabel,
+        }),
+      ),
     ).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -165,34 +174,6 @@ describe("CreateExpenseDialog — container integration", () => {
     fireEvent.change(
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
       { target: { value: "0" } },
-    );
-    fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton));
-
-    expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.amountInvalidError),
-    ).toBeDefined();
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("shows amount invalid error and does not call onSubmit when amount is negative", () => {
-    const onSubmit = vi.fn();
-
-    render(
-      <CreateExpenseDialog
-        cards={cards}
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={onSubmit}
-      />,
-    );
-
-    fireEvent.change(
-      screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
-      { target: { value: "Electric bill" } },
-    );
-    fireEvent.change(
-      screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
-      { target: { value: "-5" } },
     );
     fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton));
 

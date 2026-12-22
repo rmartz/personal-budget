@@ -11,6 +11,7 @@ import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog";
 import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection";
 import { STARTING_BALANCE_FIELDS_COPY } from "@/components/ledgers/StartingBalanceFields";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
@@ -105,7 +106,11 @@ describe("CreateLedgerDialog", () => {
       fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
       await waitFor(() => {
         expect(
-          screen.getByText(CREATE_LEDGER_DIALOG_COPY.nameRequiredError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: CREATE_LEDGER_DIALOG_COPY.nameLabel,
+            }),
+          ),
         ).toBeDefined();
       });
     });
@@ -248,7 +253,11 @@ describe("CreateLedgerDialog", () => {
         screen.queryByText(CREATE_LEDGER_DIALOG_COPY.submitError),
       ).toBeNull();
       expect(
-        screen.getByText(CREATE_LEDGER_DIALOG_COPY.nameRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: CREATE_LEDGER_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 

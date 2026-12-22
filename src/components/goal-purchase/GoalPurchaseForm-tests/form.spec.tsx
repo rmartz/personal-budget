@@ -5,6 +5,7 @@ import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import { todayCalendarDay } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { currencyFormatter } from "@/lib/formatters";
 
 afterEach(cleanup);
@@ -196,7 +197,11 @@ describe("GoalPurchaseForm — actions", () => {
       );
       await vi.waitFor(() => {
         expect(
-          screen.getByText(GOAL_PURCHASE_FORM_COPY.amountError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: GOAL_PURCHASE_FORM_COPY.amountLabel,
+            }),
+          ),
         ).toBeDefined();
       });
     });

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import type { CreateLedgerInput } from "@/lib/types";
 
 export interface CreateLedgerDialogProps {
@@ -80,7 +81,9 @@ export function CreateLedgerDialog({
     const cashCap = parseCashCap(cashCapRaw);
     setNameError(
       trimmedName.length === 0
-        ? CREATE_LEDGER_DIALOG_COPY.nameRequiredError
+        ? FORM_ERRORS_COPY.requiredField({
+            field: CREATE_LEDGER_DIALOG_COPY.nameLabel,
+          })
         : undefined,
     );
     setCashCapError(cashCap.error);
