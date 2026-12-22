@@ -7,7 +7,6 @@ const meta: Meta<typeof AllocationDashboardView> = {
   component: AllocationDashboardView,
   title: "Investments/AllocationDashboardView",
   args: {
-    onAdd: () => undefined,
     onDelete: () => undefined,
     onEdit: () => undefined,
   },

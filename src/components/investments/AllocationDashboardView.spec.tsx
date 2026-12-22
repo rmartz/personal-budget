@@ -7,7 +7,7 @@ import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
-const handlers = { onAdd: vi.fn(), onDelete: vi.fn(), onEdit: vi.fn() };
+const handlers = { onDelete: vi.fn(), onEdit: vi.fn() };
 
 describe("AllocationDashboardView — empty state", () => {
   it("renders the card title", () => {
@@ -60,23 +60,6 @@ describe("AllocationDashboardView — accounts", () => {
 
 describe("AllocationDashboardView — actions", () => {
   const bonds = makeInvestmentAccount({ id: "bonds", name: "Bonds" });
-
-  it("offers to add the first holding", () => {
-    const onAdd = vi.fn();
-    render(
-      <AllocationDashboardView {...handlers} accounts={[]} onAdd={onAdd} />,
-    );
-    fireEvent.click(screen.getByText(TARGET_ALLOCATION_COPY.addButton));
-    expect(onAdd).toHaveBeenCalledOnce();
-  });
-
-  it("puts Add holding in the heading's row (#1079)", () => {
-    render(<AllocationDashboardView {...handlers} accounts={[]} />);
-    expect(
-      screen.getByText(TARGET_ALLOCATION_COPY.addButton).closest("div")
-        ?.parentElement,
-    ).toBe(screen.getByRole("heading").parentElement);
-  });
 
   it("edits the chosen holding", () => {
     const onEdit = vi.fn();

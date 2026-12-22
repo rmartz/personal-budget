@@ -15,7 +15,6 @@ function renderList(props: Partial<CreditCardListProps> = {}) {
   render(
     <CreditCardList
       cards={[rewards]}
-      onAddCard={vi.fn()}
       onDeleteCard={vi.fn()}
       onEditCard={vi.fn()}
       {...props}
@@ -42,13 +41,6 @@ describe("CreditCardList", () => {
   it("shows an error when the cards failed to load", () => {
     renderList({ cards: [], hasError: true });
     expect(screen.getByRole("alert").textContent).toBe(COPY.loadError);
-  });
-
-  it("calls onAddCard from the add button", () => {
-    const onAddCard = vi.fn();
-    renderList({ onAddCard });
-    fireEvent.click(screen.getByRole("button", { name: COPY.addButton }));
-    expect(onAddCard).toHaveBeenCalledOnce();
   });
 
   it("calls onEditCard with the row's card", () => {

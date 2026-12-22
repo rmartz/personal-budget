@@ -9,7 +9,6 @@ import {
   isGoalsStatus,
 } from "@/components/goals/goals-href";
 import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/components/ui/tabs";
@@ -86,59 +85,19 @@ export function GoalsListView({
   return (
     <div className="flex flex-col gap-6">
       <PageBreadcrumb current={GOALS_LIST_COPY.title} />
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {GOALS_LIST_COPY.title}
-          </h1>
-          {!isLoading && error === undefined && (
-            <p className="text-sm text-muted-foreground">
-              {GOALS_LIST_COPY.goalCount(openGoals.length)}
-              {" · "}
-              {GOALS_LIST_COPY.fullyFundedCount(fullyFunded)}
-              {" · "}
-              {GOALS_LIST_COPY.zipfProgress}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled
-            className="text-muted-foreground"
-          >
-            {GOALS_LIST_COPY.sortByPriority}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled
-            className="text-muted-foreground"
-          >
-            {GOALS_LIST_COPY.sortByLedger}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled
-            className="text-muted-foreground"
-          >
-            {GOALS_LIST_COPY.sortByEta}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled
-            className="font-medium text-primary"
-          >
-            {GOALS_LIST_COPY.addGoalButton}
-          </Button>
-        </div>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {GOALS_LIST_COPY.title}
+        </h1>
+        {!isLoading && error === undefined && (
+          <p className="text-sm text-muted-foreground">
+            {GOALS_LIST_COPY.goalCount(openGoals.length)}
+            {" · "}
+            {GOALS_LIST_COPY.fullyFundedCount(fullyFunded)}
+            {" · "}
+            {GOALS_LIST_COPY.zipfProgress}
+          </p>
+        )}
       </div>
 
       {ledgerFilter !== undefined && (

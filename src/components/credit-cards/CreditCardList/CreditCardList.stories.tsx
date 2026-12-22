@@ -7,7 +7,6 @@ const meta: Meta<typeof CreditCardList> = {
   component: CreditCardList,
   args: {
     cards: [],
-    onAddCard: () => undefined,
     onDeleteCard: () => undefined,
     onEditCard: () => undefined,
   },

@@ -2,8 +2,6 @@
 
 import { AllocationRow } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
-import { SectionHeader } from "@/components/section-header/SectionHeader";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -20,7 +18,6 @@ export interface AllocationDashboardViewProps {
   accounts: InvestmentAccount[];
   /** Each holding's current share; undefined until a month is saved. */
   allocation?: CurrentAllocation;
-  onAdd: () => void;
   onDelete: (account: InvestmentAccount) => void;
   onEdit: (account: InvestmentAccount) => void;
 }
@@ -28,7 +25,6 @@ export interface AllocationDashboardViewProps {
 export function AllocationDashboardView({
   accounts,
   allocation,
-  onAdd,
   onDelete,
   onEdit,
 }: AllocationDashboardViewProps) {
@@ -40,19 +36,11 @@ export function AllocationDashboardView({
   return (
     <Card>
       <CardHeader>
-        <SectionHeader
-          actions={
-            <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-              {TARGET_ALLOCATION_COPY.addButton}
-            </Button>
-          }
-        >
-          <CardTitle className="text-sm font-semibold">
-            {month === undefined
-              ? TARGET_ALLOCATION_COPY.title
-              : TARGET_ALLOCATION_COPY.titleWithCurrent}
-          </CardTitle>
-        </SectionHeader>
+        <CardTitle className="text-sm font-semibold">
+          {month === undefined
+            ? TARGET_ALLOCATION_COPY.title
+            : TARGET_ALLOCATION_COPY.titleWithCurrent}
+        </CardTitle>
         {month !== undefined && (
           <CardDescription>
             {allocation?.complete === false

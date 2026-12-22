@@ -9,6 +9,7 @@ import { AccountDetail } from "@/components/accounts/AccountsView/AccountDetail"
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -23,6 +24,8 @@ export interface AccountsViewProps {
   /** The accounts are still loading. */
   isLoading?: boolean;
   onAddAccount: () => void;
+  /** Opens Add credit card, whose button sits beside Add account (#1079). */
+  onAddCreditCard: () => void;
   onDeleteAccount: (account: ReconciliationAccount) => void;
   onEditAccount: (account: ReconciliationAccount) => void;
 }
@@ -34,6 +37,7 @@ export function AccountsView({
   hasError = false,
   isLoading = false,
   onAddAccount,
+  onAddCreditCard,
   onDeleteAccount,
   onEditAccount,
 }: AccountsViewProps) {
@@ -45,18 +49,26 @@ export function AccountsView({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
       <PageBreadcrumb current={ACCOUNTS_PAGE_COPY.title} />
-      <div className="flex items-center justify-between">
+      <SectionHeader
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={onAddCreditCard}>
+              {ACCOUNTS_PAGE_COPY.addCreditCardButton}
+            </Button>
+            <Button
+              variant={isEmpty ? "default" : "outline"}
+              size="sm"
+              onClick={onAddAccount}
+            >
+              {ACCOUNTS_PAGE_COPY.addAccountButton}
+            </Button>
+          </>
+        }
+      >
         <h1 className="text-2xl font-semibold tracking-tight">
           {ACCOUNTS_PAGE_COPY.title}
         </h1>
-        <Button
-          variant={isEmpty ? "default" : "outline"}
-          size="sm"
-          onClick={onAddAccount}
-        >
-          {ACCOUNTS_PAGE_COPY.addAccountButton}
-        </Button>
-      </div>
+      </SectionHeader>
 
       {hasError && (
         <p role="alert" className="text-sm text-destructive">
