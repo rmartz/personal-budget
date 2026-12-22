@@ -84,7 +84,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       renderTwoGoals();
       expect(
         screen.queryByRole("button", {
-          name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Second`,
+          name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Second" }),
         }),
       ).toBeNull();
     });
@@ -93,7 +93,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       renderTwoGoals();
       openMenu(1);
       const item = await screen.findByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Second`,
+        name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Second" }),
       });
       expect(item.getAttribute("aria-disabled")).toBeNull();
     });
@@ -102,7 +102,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       renderTwoGoals();
       openMenu(0);
       const item = await screen.findByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} First`,
+        name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "First" }),
       });
       expect(item.getAttribute("aria-disabled")).toBe("true");
     });
@@ -111,7 +111,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       renderTwoGoals();
       openMenu(0);
       const item = await screen.findByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} First`,
+        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "First" }),
       });
       expect(item.getAttribute("aria-disabled")).toBeNull();
     });
@@ -120,7 +120,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       renderTwoGoals();
       openMenu(1);
       const item = await screen.findByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} Second`,
+        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "Second" }),
       });
       expect(item.getAttribute("aria-disabled")).toBe("true");
     });
@@ -130,7 +130,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       openMenu(1);
       fireEvent.click(
         await screen.findByRole("menuitem", {
-          name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Second`,
+          name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Second" }),
         }),
       );
       await waitFor(() => {
@@ -143,7 +143,7 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       openMenu(0);
       fireEvent.click(
         await screen.findByRole("menuitem", {
-          name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} First`,
+          name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "First" }),
         }),
       );
       await waitFor(() => {
@@ -283,7 +283,7 @@ describe("SavingsGoalListView — limit", () => {
     fireEvent.click(lastTrigger);
     fireEvent.click(
       await screen.findByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} Third`,
+        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "Third" }),
       }),
     );
     await waitFor(() => {

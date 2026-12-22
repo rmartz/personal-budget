@@ -46,7 +46,7 @@ function renderList() {
 function openDelete(description: string) {
   fireEvent.click(
     screen.getByRole("button", {
-      name: `${COPY.deleteButtonLabel}: ${description}`,
+      name: COPY.deleteAriaLabel({ description: description }),
     }),
   );
 }

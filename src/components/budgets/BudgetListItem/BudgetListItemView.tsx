@@ -179,7 +179,7 @@ export function BudgetListItemView({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`${COPY.editButton} ${budget.name}`}
+            aria-label={COPY.editAriaLabel({ name: budget.name })}
             onClick={() => {
               onEditDialogOpenChange(true);
             }}

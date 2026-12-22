@@ -187,7 +187,9 @@ export function EditSavingsGoalDialog({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`${EDIT_SAVINGS_GOAL_DIALOG_COPY.editButton} ${goal.name}`}
+              aria-label={EDIT_SAVINGS_GOAL_DIALOG_COPY.editAriaLabel({
+                name: goal.name,
+              })}
             />
           )
         }
