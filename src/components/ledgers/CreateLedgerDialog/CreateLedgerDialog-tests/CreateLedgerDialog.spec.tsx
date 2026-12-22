@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog";
+import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection";
 import { STARTING_BALANCE_FIELDS_COPY } from "@/components/ledgers/StartingBalanceFields";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
@@ -45,7 +46,7 @@ describe("CreateLedgerDialog", () => {
       ).toBeDefined();
     });
 
-    it("asks for a name and the money it starts with", () => {
+    it("asks only for a name until Advanced is opened", () => {
       render(
         <CreateLedgerDialog
           open={true}
@@ -59,8 +60,6 @@ describe("CreateLedgerDialog", () => {
         .querySelectorAll("input, select, textarea");
       expect([...inputs]).toEqual([
         screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
-        screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel),
-        screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.investedLabel),
       ]);
     });
 
@@ -167,6 +166,11 @@ describe("CreateLedgerDialog", () => {
       fireEvent.change(
         screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
         { target: { value: "Travel" } },
+      );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: LEDGER_ADVANCED_SECTION_COPY.title,
+        }),
       );
       fireEvent.change(
         screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel),

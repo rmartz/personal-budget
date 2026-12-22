@@ -9,6 +9,7 @@ import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummar
 import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import type { LoadState } from "@/components/ledger-detail/load-state";
+import { StartingBalancePrompt } from "@/components/ledger-detail/StartingBalancePrompt";
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
@@ -211,6 +212,15 @@ export function LedgerDetailView({
           )}
         </div>
       </div>
+
+      {ledger !== undefined && onLoadStarting !== undefined && (
+        <StartingBalancePrompt
+          ledger={ledger}
+          isEmpty={transactionsState === "ready" && transactions.length === 0}
+          onLoadStarting={onLoadStarting}
+          onSaveLedger={onSaveLedger}
+        />
+      )}
 
       {ledgerState !== "error" && showTransactions && (
         <LedgerSummaryCards

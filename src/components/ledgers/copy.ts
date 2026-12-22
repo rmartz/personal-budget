@@ -18,8 +18,6 @@ export const CREATE_LEDGER_DIALOG_COPY = {
 
 export const EDIT_LEDGER_DIALOG_COPY = {
   cancelButton: "Cancel",
-  cashCapInvalid: "Cash cap must be a positive number.",
-  cashCapLabel: "Cash cap",
   dialogTitle: "Edit Ledger",
   editButton: "Edit",
   nameLabel: "Name",

@@ -3,14 +3,10 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
-import {
-  amountFromText,
-  CurrencyInput,
-  textFromAmount,
-} from "@/components/currency-input";
-import { FieldLabel } from "@/components/field-label/FieldLabel";
+import { CashCapField, parseCashCap } from "@/components/ledgers/CashCapField";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { useStartingFields } from "@/components/ledgers/EditLedgerDialog/use-starting-fields";
+import { LedgerAdvancedSection } from "@/components/ledgers/LedgerAdvancedSection";
 import { StartingBalanceFields } from "@/components/ledgers/StartingBalanceFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,7 +56,6 @@ export function EditLedgerDialog({
   const nameInputId = `edit-ledger-name-${ledgerId}`;
   const nameErrorId = `edit-ledger-name-error-${ledgerId}`;
   const cashCapInputId = `edit-ledger-cash-cap-${ledgerId}`;
-  const cashCapErrorId = `edit-ledger-cash-cap-error-${ledgerId}`;
 
   const resetForm = () => {
     setName(initialName);
@@ -99,19 +94,10 @@ export function EditLedgerDialog({
       setNameError(undefined);
     }
 
-    let cashCap: number | null = null;
-    if (cashCapRaw.trim() !== "") {
-      const parsed = Number(cashCapRaw);
-      if (isNaN(parsed) || parsed <= 0) {
-        setCashCapError(EDIT_LEDGER_DIALOG_COPY.cashCapInvalid);
-        valid = false;
-      } else {
-        setCashCapError(undefined);
-        cashCap = parsed;
-      }
-    } else {
-      setCashCapError(undefined);
-    }
+    const parsedCap = parseCashCap(cashCapRaw);
+    setCashCapError(parsedCap.error);
+    if (parsedCap.error !== undefined) valid = false;
+    const cashCap = parsedCap.cashCap ?? null;
 
     if (!valid) return;
 
@@ -187,43 +173,32 @@ export function EditLedgerDialog({
               </p>
             )}
           </div>
-          <div className="flex flex-col gap-1">
-            <FieldLabel htmlFor={cashCapInputId} optional>
-              {EDIT_LEDGER_DIALOG_COPY.cashCapLabel}
-            </FieldLabel>
-            <CurrencyInput
+          <LedgerAdvancedSection
+            hasContent={
+              cashCapRaw.trim() !== "" ||
+              cashCapError !== undefined ||
+              Boolean(starting.cash) ||
+              Boolean(starting.invested)
+            }
+          >
+            <CashCapField
               id={cashCapInputId}
-              nonNegative
-              amount={amountFromText(cashCapRaw)}
-              onAmountChange={(next) => {
-                setCashCapRaw(textFromAmount(next));
-              }}
-              aria-invalid={cashCapError !== undefined}
-              aria-describedby={
-                cashCapError !== undefined ? cashCapErrorId : undefined
-              }
+              raw={cashCapRaw}
+              error={cashCapError}
+              onRawChange={setCashCapRaw}
             />
-            {cashCapError !== undefined && (
-              <p
-                id={cashCapErrorId}
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {cashCapError}
-              </p>
+            {starting.shown && (
+              <StartingBalanceFields
+                idPrefix={`edit-ledger-${ledgerId}`}
+                hint={EDIT_LEDGER_DIALOG_COPY.startingHint}
+                cash={starting.cash}
+                invested={starting.invested}
+                disabled={isSubmitting}
+                onCashChange={starting.setCash}
+                onInvestedChange={starting.setInvested}
+              />
             )}
-          </div>
-          {starting.shown && (
-            <StartingBalanceFields
-              idPrefix={`edit-ledger-${ledgerId}`}
-              hint={EDIT_LEDGER_DIALOG_COPY.startingHint}
-              cash={starting.cash}
-              invested={starting.invested}
-              disabled={isSubmitting}
-              onCashChange={starting.setCash}
-              onInvestedChange={starting.setInvested}
-            />
-          )}
+          </LedgerAdvancedSection>
           {submitError !== undefined && (
             <p role="alert" className="text-sm text-destructive">
               {submitError}
