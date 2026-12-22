@@ -8,7 +8,6 @@ export const TIER_ORDER = [
   ReconciliationAccountTier.ShortTerm,
   ReconciliationAccountTier.Reserve,
   ReconciliationAccountTier.LongTerm,
-  ReconciliationAccountTier.Investment,
 ];
 
 /** How many accounts there are of each type that has any. */

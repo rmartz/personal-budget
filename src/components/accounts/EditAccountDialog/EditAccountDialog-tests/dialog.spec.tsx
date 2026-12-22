@@ -103,26 +103,6 @@ describe("EditAccountDialog — validation", () => {
   });
 });
 
-describe("EditAccountDialog — changing an Investment account to a cash type", () => {
-  it("saves it without a reserve", async () => {
-    const { onSave } = renderContainer({
-      account: makeAccount({
-        targetFloat: undefined,
-        tier: ReconciliationAccountTier.Investment,
-      }),
-    });
-    changeType(ReconciliationAccountTier.Reserve);
-    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
-    await waitFor(() => {
-      expect(onSave).toHaveBeenCalledWith("account-1", {
-        name: "Pursue Checking",
-        targetFloat: undefined,
-        tier: ReconciliationAccountTier.Reserve,
-      });
-    });
-  });
-});
-
 describe("EditAccountDialog — submit", () => {
   it("calls onSubmit with correct id and values on valid submit", async () => {
     const { onSave } = renderContainer({
@@ -164,23 +144,6 @@ describe("EditAccountDialog — submit", () => {
         name: "Pursue Checking",
         targetFloat: 1000,
         tier: ReconciliationAccountTier.Reserve,
-      });
-    });
-  });
-
-  it("submits an Investment account without a reserve", async () => {
-    const { onSave } = renderContainer({
-      account: makeAccount({
-        targetFloat: undefined,
-        tier: ReconciliationAccountTier.Investment,
-      }),
-    });
-    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
-    await waitFor(() => {
-      expect(onSave).toHaveBeenCalledWith("account-1", {
-        name: "Pursue Checking",
-        targetFloat: undefined,
-        tier: ReconciliationAccountTier.Investment,
       });
     });
   });

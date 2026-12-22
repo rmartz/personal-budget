@@ -22,7 +22,6 @@ const baseProps = {
   onTargetFloatChange: () => undefined,
   onTierChange: () => undefined,
   open: true,
-  savedTier: ReconciliationAccountTier.ShortTerm,
   submitError: undefined,
   targetFloat: "2000",
   targetFloatError: undefined,
@@ -39,7 +38,6 @@ export const LongTermAccount: Story = {
   args: {
     ...baseProps,
     name: "Money Market",
-    savedTier: ReconciliationAccountTier.LongTerm,
     targetFloat: "",
     tier: ReconciliationAccountTier.LongTerm,
   },
@@ -47,15 +45,6 @@ export const LongTermAccount: Story = {
 
 export const LongTermAccountWithFloat: Story = {
   args: { ...LongTermAccount.args, targetFloat: "750" },
-};
-
-export const InvestmentAccount: Story = {
-  args: {
-    ...baseProps,
-    savedTier: ReconciliationAccountTier.Investment,
-    tier: ReconciliationAccountTier.Investment,
-    targetFloat: "",
-  },
 };
 
 export const WithValidationErrors: Story = {

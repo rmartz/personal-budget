@@ -27,11 +27,6 @@ export const moneyMarket: ReconciliationAccount = {
   name: "Money market",
   tier: ReconciliationAccountTier.LongTerm,
 };
-export const legacyInvestment: ReconciliationAccount = {
-  id: "legacy",
-  name: "Old brokerage",
-  tier: ReconciliationAccountTier.Investment,
-};
 export const rent: ReconciliationExpense = {
   id: "rent",
   name: "Rent",

@@ -3,7 +3,6 @@ import {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import type {
   LedgerMonthFigures,
   MonthBounds,
@@ -103,7 +102,7 @@ export async function deriveLiveMonth(
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
-    hasCashAccounts: setup.accounts.some((a) => CASH_TIERS.has(a.tier)),
+    hasCashAccounts: setup.accounts.length > 0,
     holdings,
     inputs: stored,
     ledgerFigures,
