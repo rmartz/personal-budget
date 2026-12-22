@@ -163,15 +163,19 @@ describe("NewSavingsGoalDialogView", () => {
   });
 
   describe("Cash cap warning under the target", () => {
-    const warning = TARGET_CASH_CAP_WARNING_COPY.message("$1,000.00");
+    const ledger = { cashCap: 1000, name: "Car Maintenance" };
+    const warning = TARGET_CASH_CAP_WARNING_COPY.message({
+      cashCap: "$1,000.00",
+      ledgerName: "Car Maintenance",
+    });
 
     it("warns of a target above the ledger's cash cap", () => {
-      renderView({ cashCap: 1000, targetAmount: "1500" });
+      renderView({ ledger, targetAmount: "1500" });
       expect(screen.getByText(warning)).toBeDefined();
     });
 
     it("describes the target input with the warning", () => {
-      renderView({ cashCap: 1000, targetAmount: "1500" });
+      renderView({ ledger, targetAmount: "1500" });
       expect(
         screen
           .getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel)
@@ -182,7 +186,7 @@ describe("NewSavingsGoalDialogView", () => {
     });
 
     it("says nothing of a target at the cash cap", () => {
-      renderView({ cashCap: 1000, targetAmount: "1000" });
+      renderView({ ledger, targetAmount: "1000" });
       expect(screen.queryByText(warning)).toBeNull();
     });
 

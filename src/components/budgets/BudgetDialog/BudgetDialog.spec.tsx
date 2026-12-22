@@ -280,22 +280,26 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   });
 
   describe("cash-cap warning (#1062)", () => {
-    const warning = TARGET_CASH_CAP_WARNING_COPY.message("$250.00");
+    const ledger = { cashCap: 250, name: "Dining" };
+    const warning = TARGET_CASH_CAP_WARNING_COPY.message({
+      cashCap: "$250.00",
+      ledgerName: "Dining",
+    });
 
     it("warns when the cap typed is above the ledger's cash cap", () => {
-      renderDialog({ cashCap: 250 });
+      renderDialog({ ledger });
       fill(CAP_LABEL, "300");
       expect(screen.getByText(warning)).toBeDefined();
     });
 
     it("doesn't warn when the cap typed is within the cash cap", () => {
-      renderDialog({ cashCap: 250 });
+      renderDialog({ ledger });
       fill(CAP_LABEL, "200");
       expect(screen.queryByText(warning)).toBeNull();
     });
 
     it("ties the warning to the cap input", () => {
-      renderDialog({ cashCap: 250 });
+      renderDialog({ ledger });
       fill(CAP_LABEL, "300");
       const input = screen.getByLabelText(CAP_LABEL);
       const warningId = screen.getByText(warning).closest("p")?.id;
@@ -305,7 +309,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     });
 
     it("doesn't save over-cap budgets any differently", async () => {
-      const { onSubmit } = renderDialog({ cashCap: 250 });
+      const { onSubmit } = renderDialog({ ledger });
       fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
       fill(CAP_LABEL, "300");
       fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");

@@ -238,8 +238,8 @@ export const Overspent: Story = {
 
 export const TargetAboveCashCap: Story = {
   args: {
-    cashCap: 5000,
     goal,
+    ledger: { cashCap: 5000, name: "Travel" },
     deleteDialogOpen: false,
   },
 };

@@ -67,7 +67,7 @@ export const SeveralPurchases: Story = {
 /** A target above the ledger's cash cap shows the warning under it. */
 export const AboveCashCap: Story = {
   args: {
-    cashCap: 1000,
+    ledger: { cashCap: 1000, name: "Car Maintenance" },
     name: "New car",
     targetAmount: "1500",
   },
@@ -95,13 +95,13 @@ export const NoFreeMoney: Story = {
 
 /**
  * Opened from the Goals page (#1115): the goal's ledger is picked in the
- * dialog, and the cash cap and free money are the picked ledger's.
+ * dialog, and the ledger and free money are the picked ledger's.
  */
 export const WithLedgerPicker: Story = {
   args: {
     name: "New car",
     targetAmount: "1500",
-    cashCap: 1000,
+    ledger: { cashCap: 1000, name: "Car Maintenance" },
     freeMoney: 400,
     onAlreadySavedChange: () => undefined,
     ledgerPicker: {
@@ -123,7 +123,7 @@ export const SingleLedger: Story = {
   args: {
     name: "New car",
     targetAmount: "1500",
-    cashCap: 1000,
+    ledger: { cashCap: 1000, name: "Car Maintenance" },
     freeMoney: 400,
     onAlreadySavedChange: () => undefined,
   },

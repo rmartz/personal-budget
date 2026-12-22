@@ -10,6 +10,7 @@ import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,10 +35,10 @@ export interface BudgetDialogProps {
     Partial<Pick<BudgetInput, "monthlyAmount">>;
   onSubmit: (data: BudgetInput) => Promise<void>;
   /**
-   * The ledger's cash cap, so the form warns as a cap above it is typed, as
-   * the goal dialogs do (#1062). Leave it out for a ledger with none.
+   * The budget's ledger, so the form warns, naming it, as a cap above its
+   * cash cap is typed, as the goal dialogs do (#1062).
    */
-  cashCap?: number;
+  ledger?: CashCapLedger;
   /**
    * When creating: the ledger's free money a budget created now opens with
    * (`budgetOpeningFreeMoney`), so the form says what it will start with
@@ -53,7 +54,7 @@ export function BudgetDialog({
   onOpenChange,
   budget,
   onSubmit,
-  cashCap,
+  ledger,
   freeMoney,
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
@@ -196,7 +197,7 @@ export function BudgetDialog({
             error={
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }
-            cashCap={cashCap}
+            ledger={ledger}
             value={amount}
             onValueChange={(value) => {
               setAmount(value);

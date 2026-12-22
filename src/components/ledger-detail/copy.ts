@@ -17,6 +17,9 @@ export const LEDGER_DETAIL_COPY = {
   monthExpensesLabel: "Expenses",
   monthNetLabel: "Net",
   monthSectionTitle: "This month",
+  monthTransfersHint:
+    "Money moved between this ledger and another, such as a goal's funding when the goal moved. It isn't a deposit or an expense.",
+  monthTransfersLabel: "Transfers",
   nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
   nextStepsDescription:
