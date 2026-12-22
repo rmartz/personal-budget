@@ -21,6 +21,22 @@ describe("CashCapField", () => {
       CASH_CAP_FIELD_COPY.invalid,
     );
   });
+
+  it("describes the field with its help text", () => {
+    render(
+      <CashCapField
+        id="cap"
+        raw=""
+        error={undefined}
+        onRawChange={() => undefined}
+      />,
+    );
+    expect(
+      screen.getByRole("textbox", {
+        description: (text) => text.includes(CASH_CAP_FIELD_COPY.hint),
+      }),
+    ).toBeDefined();
+  });
 });
 
 describe("parseCashCap", () => {

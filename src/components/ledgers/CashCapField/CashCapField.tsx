@@ -26,6 +26,7 @@ export function CashCapField({
   onRawChange,
 }: CashCapFieldProps) {
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
   return (
     <div className="flex flex-col gap-1">
       <FieldLabel htmlFor={id} optional>
@@ -40,8 +41,11 @@ export function CashCapField({
           onRawChange(textFromAmount(next));
         }}
         aria-invalid={error !== undefined}
-        aria-describedby={error !== undefined ? errorId : undefined}
+        aria-describedby={error !== undefined ? `${hintId} ${errorId}` : hintId}
       />
+      <p id={hintId} className="text-xs text-muted-foreground">
+        {CASH_CAP_FIELD_COPY.hint}
+      </p>
       {error !== undefined && (
         <p id={errorId} role="alert" className="text-xs text-destructive">
           {error}

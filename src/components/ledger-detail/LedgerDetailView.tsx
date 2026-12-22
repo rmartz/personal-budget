@@ -131,16 +131,15 @@ export function LedgerDetailView({
     transactions.length === 0 &&
     openGoals.length === 0 &&
     openBudgets.length === 0;
-  // A ledger with a split keeps its usual layout even when it is empty.
+  // A cash cap or an investment split doesn't count as content: a ledger with
+  // nothing in it still gets the next steps.
   const showNextSteps =
     ledger !== undefined &&
     isEmpty &&
-    !showSplit &&
     states.every((state) => state === "ready");
   // The reads finish in any order. Until the last one does, a list that loaded
   // empty may still give way to the next steps, so don't call it empty yet.
-  const mayShowNextSteps =
-    isEmpty && !showSplit && !hasError && states.includes("loading");
+  const mayShowNextSteps = isEmpty && !hasError && states.includes("loading");
   // After a failed load an empty list may just be missing, so leave it out
   // rather than say there is nothing in it.
   const showTransactions =
