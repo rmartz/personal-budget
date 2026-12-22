@@ -5,8 +5,10 @@ import { useState } from "react";
 
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { CreditCardList } from "@/components/credit-cards/CreditCardList";
+import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
+import { UpdateBalanceDialog } from "@/components/month-balances/UpdateBalanceDialog";
 import {
   creditCardsQueryKey,
   useCreditCards,
@@ -15,8 +17,13 @@ import {
 } from "@/hooks/use-credit-cards";
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
+import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
+import { useUpdateMonthBalance } from "@/hooks/use-update-month-balance";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  currentReconciliationMonth,
+  formatReconciliationMonth,
+} from "@/lib/reconciliation/reconciliation-month";
 
 export interface CreditCardSectionProps {
   uid: string;
@@ -45,6 +52,13 @@ export function CreditCardSection({
   });
   const [editing, setEditing] = useState<CreditCard>();
   const [deleting, setDeleting] = useState<CreditCard>();
+  const [updatingBalances, setUpdatingBalances] = useState<CreditCard>();
+  const month = currentReconciliationMonth();
+  // This month's stored balances, kept current as Reconcile writes them.
+  const stored = useStoredReconciliation(uid, month);
+  const updateMonthBalance = useUpdateMonthBalance(uid);
+  const storedCard =
+    updatingBalances && stored.data?.cardBalances[updatingBalances.id];
 
   const expensesKnown =
     !expensesQuery.isLoading && expensesQuery.error === undefined;
@@ -62,7 +76,42 @@ export function CreditCardSection({
         isLoading={cardsQuery.isLoading}
         onDeleteCard={setDeleting}
         onEditCard={setEditing}
+        onUpdateBalances={setUpdatingBalances}
       />
+      {/* Opened once the month is read, so it starts from the stored values. */}
+      {updatingBalances !== undefined && !stored.isLoading && (
+        <UpdateBalanceDialog
+          fields={[
+            {
+              amount: storedCard?.statementBalance,
+              id: "statementBalance",
+              label: CREDIT_CARD_LIST_COPY.statementBalanceLabel,
+            },
+            {
+              amount: storedCard?.totalBalance,
+              id: "totalBalance",
+              label: CREDIT_CARD_LIST_COPY.totalBalanceLabel,
+            },
+          ]}
+          month={formatReconciliationMonth(month)}
+          name={updatingBalances.name}
+          onClose={() => {
+            setUpdatingBalances(undefined);
+          }}
+          onSubmit={(amounts) =>
+            updateMonthBalance(month, {
+              cardBalances: {
+                [updatingBalances.id]: Object.fromEntries(
+                  Object.entries(amounts).map(([id, amount]) => [
+                    id,
+                    amount ?? null,
+                  ]),
+                ),
+              },
+            })
+          }
+        />
+      )}
       <CreditCardDialog
         mustRetry={addCard.mustRetry}
         open={isAdding}

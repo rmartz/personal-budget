@@ -67,8 +67,34 @@ describe("UpdateBalanceDialog", () => {
     });
   });
 
+  it("saves nothing when no balance was changed", async () => {
+    const { onClose, onSubmit } = renderDialog();
+    save();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("saves only the balances changed", async () => {
+    const { onSubmit } = renderDialog({
+      fields: [
+        { amount: 820, id: "statement", label: "Statement" },
+        { id: "total", label: "Total" },
+      ],
+    });
+    fireEvent.change(screen.getByLabelText("Total"), {
+      target: { value: "900" },
+    });
+    save();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({ total: 900 });
+    });
+  });
+
   it("closes once saved", async () => {
     const { onClose } = renderDialog();
+    fireEvent.change(field(), { target: { value: "3100" } });
     save();
     await waitFor(() => {
       expect(onClose).toHaveBeenCalledOnce();
@@ -77,6 +103,7 @@ describe("UpdateBalanceDialog", () => {
 
   it("says when the balance couldn't be saved", async () => {
     renderDialog({ onSubmit: () => Promise.reject(new Error("offline")) });
+    fireEvent.change(field(), { target: { value: "3100" } });
     save();
     expect((await screen.findByRole("alert")).textContent).toBe(
       UPDATE_BALANCE_DIALOG_COPY.saveError,
@@ -87,6 +114,7 @@ describe("UpdateBalanceDialog", () => {
     renderDialog({
       onSubmit: () => Promise.reject(new MonthClosedError("2026-12")),
     });
+    fireEvent.change(field(), { target: { value: "3100" } });
     save();
     await screen.findByRole("alert");
     expect(

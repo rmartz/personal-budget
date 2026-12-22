@@ -3,18 +3,25 @@
 import { useState } from "react";
 
 import { AccountsView } from "@/components/accounts/AccountsView";
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { DeleteAccountDialog } from "@/components/accounts/DeleteAccountDialog";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import type { EditAccountInput } from "@/components/accounts/EditAccountDialog";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
+import { UpdateBalanceDialog } from "@/components/month-balances/UpdateBalanceDialog";
 import { useAccountBalances } from "@/hooks/use-account-balances";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateAccount } from "@/hooks/use-create-account";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
+import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
+import { useUpdateMonthBalance } from "@/hooks/use-update-month-balance";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  currentReconciliationMonth,
+  formatReconciliationMonth,
+} from "@/lib/reconciliation/reconciliation-month";
 import {
   deleteReconciliationAccount,
   updateReconciliationAccount,
@@ -36,6 +43,13 @@ export default function AccountsPage() {
   >(undefined);
   const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
   const [isDeleting, setIsDeleting] = useState(false);
+  const month = currentReconciliationMonth();
+  // This month's stored balances, kept current as Reconcile writes them.
+  const stored = useStoredReconciliation(uid, month);
+  const updateMonthBalance = useUpdateMonthBalance(uid);
+  const [updatingBalance, setUpdatingBalance] = useState<
+    ReconciliationAccount | undefined
+  >(undefined);
 
   if (authLoading || !user) {
     return null;
@@ -69,7 +83,7 @@ export default function AccountsPage() {
         balances={
           balances ?? (balancesError === undefined ? undefined : "unavailable")
         }
-        currentMonth={currentReconciliationMonth()}
+        currentMonth={month}
         hasError={accountsQuery.error !== undefined}
         isLoading={accountsQuery.isLoading}
         onAddAccount={() => {
@@ -80,6 +94,7 @@ export default function AccountsPage() {
         }}
         onDeleteAccount={setDeletingAccount}
         onEditAccount={setEditingAccount}
+        onUpdateBalance={setUpdatingBalance}
       />
       <CreditCardSection
         uid={uid}
@@ -95,6 +110,29 @@ export default function AccountsPage() {
         onSubmit={createAccount.create}
         mustRetry={createAccount.mustRetry}
       />
+
+      {/* Opened once the month is read, so it starts from the stored value. */}
+      {updatingBalance !== undefined && !stored.isLoading && (
+        <UpdateBalanceDialog
+          fields={[
+            {
+              amount: stored.data?.accountBalances[updatingBalance.id],
+              id: "balance",
+              label: ACCOUNTS_PAGE_COPY.balanceFieldLabel,
+            },
+          ]}
+          month={formatReconciliationMonth(month)}
+          name={updatingBalance.name}
+          onClose={() => {
+            setUpdatingBalance(undefined);
+          }}
+          onSubmit={({ balance }) =>
+            updateMonthBalance(month, {
+              accountBalances: { [updatingBalance.id]: balance ?? null },
+            })
+          }
+        />
+      )}
 
       <EditAccountDialog
         key={editingAccount?.id ?? "none"}

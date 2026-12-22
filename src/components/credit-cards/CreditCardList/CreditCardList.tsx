@@ -15,6 +15,8 @@ export interface CreditCardListProps {
   isLoading?: boolean;
   onDeleteCard: (card: CreditCard) => void;
   onEditCard: (card: CreditCard) => void;
+  /** Opens the dialog that enters this month's balances (#993). */
+  onUpdateBalances: (card: CreditCard) => void;
 }
 
 export function CreditCardList({
@@ -23,6 +25,7 @@ export function CreditCardList({
   isLoading = false,
   onDeleteCard,
   onEditCard,
+  onUpdateBalances,
 }: CreditCardListProps) {
   const headingId = useId();
   const isReady = !isLoading && !hasError;
@@ -65,6 +68,17 @@ export function CreditCardList({
                   {card.name}
                 </span>
                 <div className="flex shrink-0 gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={COPY.updateBalancesAriaLabel(card.name)}
+                    onClick={() => {
+                      onUpdateBalances(card);
+                    }}
+                  >
+                    {COPY.updateBalancesButton}
+                  </Button>
                   <Button
                     type="button"
                     variant="ghost"

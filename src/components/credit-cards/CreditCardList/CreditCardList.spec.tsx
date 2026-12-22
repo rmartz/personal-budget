@@ -17,6 +17,7 @@ function renderList(props: Partial<CreditCardListProps> = {}) {
       cards={[rewards]}
       onDeleteCard={vi.fn()}
       onEditCard={vi.fn()}
+      onUpdateBalances={vi.fn()}
       {...props}
     />,
   );
@@ -61,5 +62,18 @@ describe("CreditCardList", () => {
       }),
     );
     expect(onDeleteCard).toHaveBeenCalledExactlyOnceWith(rewards);
+  });
+});
+
+describe("CreditCardList — update balances", () => {
+  it("opens the chosen card's balances", () => {
+    const onUpdateBalances = vi.fn();
+    renderList({ onUpdateBalances });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.updateBalancesAriaLabel("Rewards Card"),
+      }),
+    );
+    expect(onUpdateBalances).toHaveBeenCalledWith(rewards);
   });
 });

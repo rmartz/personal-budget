@@ -14,6 +14,7 @@ const meta: Meta<typeof AccountsView> = {
     onAddCreditCard: () => undefined,
     onDeleteAccount: () => undefined,
     onEditAccount: () => undefined,
+    onUpdateBalance: () => undefined,
   },
 };
 

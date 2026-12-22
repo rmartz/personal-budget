@@ -17,12 +17,15 @@ import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountD
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
+import { UPDATE_BALANCE_DIALOG_COPY } from "@/components/month-balances/UpdateBalanceDialog/UpdateBalanceDialog.copy";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const mocks = vi.hoisted(() => ({
   balances: vi.fn(),
   create: vi.fn(),
+  patch: vi.fn(),
+  stored: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
 }));
@@ -52,6 +55,14 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use-stored-reconciliation", () => ({
+  useStoredReconciliation: mocks.stored,
+}));
+
+vi.mock("@/services/reconciliations", () => ({
+  patchReconciliation: mocks.patch,
+}));
+
 vi.mock("@/services/reconciliation-accounts", () => ({
   createReconciliationAccount: mocks.create,
   deleteReconciliationAccount: mocks.remove,
@@ -61,6 +72,10 @@ vi.mock("@/services/reconciliation-accounts", () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.balances.mockReturnValue({ balances: {}, error: undefined });
+  mocks.stored.mockReturnValue({
+    data: { accountBalances: { a1: 2450 } },
+    isLoading: false,
+  });
 });
 
 afterEach(cleanup);
@@ -286,5 +301,47 @@ describe("AccountsPage — balances", () => {
         exact: false,
       }),
     ).toHaveLength(0);
+  });
+});
+
+describe("AccountsPage — updating a balance", () => {
+  function openBalance(name: string) {
+    renderPage();
+    clickButton(ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel(name));
+  }
+
+  it("starts from this month's stored balance", () => {
+    openBalance("Checking");
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        ACCOUNTS_PAGE_COPY.balanceFieldLabel,
+      ).value,
+    ).toBe("2,450.00");
+  });
+
+  it("saves the balance as this month's, through Reconcile's update", async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22), toFake: ["Date"] });
+    mocks.patch.mockResolvedValue(new Date());
+    openBalance("Checking");
+    fill(ACCOUNTS_PAGE_COPY.balanceFieldLabel, "3100");
+    clickButton(UPDATE_BALANCE_DIALOG_COPY.saveButton);
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledWith("2026-12", {
+        accountBalances: { a1: 3100 },
+      });
+    });
+    vi.useRealTimers();
+  });
+
+  it("clears the balance when it is emptied", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    openBalance("Checking");
+    fill(ACCOUNTS_PAGE_COPY.balanceFieldLabel, "");
+    clickButton(UPDATE_BALANCE_DIALOG_COPY.saveButton);
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledWith(expect.any(String), {
+        accountBalances: { a1: null },
+      });
+    });
   });
 });

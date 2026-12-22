@@ -8,4 +8,8 @@ export const CREDIT_CARD_LIST_COPY = {
   heading: "CREDIT CARDS",
   loadError: "Couldn't load your credit cards. Refresh the page to try again.",
   loading: "Loading credit cards…",
+  statementBalanceLabel: "Statement balance",
+  totalBalanceLabel: "Total balance",
+  updateBalancesAriaLabel: (name: string) => `Update ${name} balances`,
+  updateBalancesButton: "Update balances",
 } as const;

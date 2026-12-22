@@ -29,6 +29,8 @@ export interface AccountsViewProps {
   onAddCreditCard: () => void;
   onDeleteAccount: (account: ReconciliationAccount) => void;
   onEditAccount: (account: ReconciliationAccount) => void;
+  /** Opens the dialog that enters this month's balance (#993). */
+  onUpdateBalance: (account: ReconciliationAccount) => void;
 }
 
 export function AccountsView({
@@ -41,6 +43,7 @@ export function AccountsView({
   onAddCreditCard,
   onDeleteAccount,
   onEditAccount,
+  onUpdateBalance,
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
@@ -130,6 +133,19 @@ export function AccountsView({
                       />
                     </div>
                     <div className="flex shrink-0 gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel(
+                          account.name,
+                        )}
+                        onClick={() => {
+                          onUpdateBalance(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.updateBalanceButton}
+                      </Button>
                       <Button
                         type="button"
                         variant="ghost"

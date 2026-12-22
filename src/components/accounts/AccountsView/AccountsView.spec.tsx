@@ -37,6 +37,7 @@ function renderView(props: Partial<AccountsViewProps> = {}) {
       onAddCreditCard={() => undefined}
       onDeleteAccount={() => undefined}
       onEditAccount={() => undefined}
+      onUpdateBalance={() => undefined}
       {...props}
     />,
   );
@@ -280,5 +281,19 @@ describe("AccountsView", () => {
       ACCOUNTS_PAGE_COPY.loadError,
     );
     expect(screen.queryByText(ACCOUNTS_PAGE_COPY.emptyStateHeading)).toBeNull();
+  });
+});
+
+describe("AccountsView — update balance", () => {
+  it("opens the chosen account's balance", () => {
+    const onUpdateBalance = vi.fn();
+    const account = makeAccount();
+    renderView({ accounts: [account], onUpdateBalance });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel(account.name),
+      }),
+    );
+    expect(onUpdateBalance).toHaveBeenCalledWith(account);
   });
 });

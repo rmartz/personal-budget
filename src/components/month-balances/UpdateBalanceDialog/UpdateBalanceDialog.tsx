@@ -22,8 +22,6 @@ export interface BalanceField {
   amount?: number;
   id: string;
   label: string;
-  /** The amount can't be below zero, as on Reconcile. */
-  nonNegative?: boolean;
 }
 
 export interface UpdateBalanceDialogProps {
@@ -33,7 +31,11 @@ export interface UpdateBalanceDialogProps {
   /** The account, card or holding whose balances these are. */
   name: string;
   onClose: () => void;
-  /** Saves each field's amount, undefined clearing it, as Reconcile would. */
+  /**
+   * Saves the fields changed here, each by id, undefined clearing one, as
+   * Reconcile would. Fields left as they were aren't saved, so a value
+   * stored meanwhile is never overwritten by what the dialog first showed.
+   */
   onSubmit: (amounts: Record<string, number | undefined>) => Promise<unknown>;
 }
 
@@ -51,16 +53,23 @@ export function UpdateBalanceDialog({
   const [amounts, setAmounts] = useState<Record<string, number | undefined>>(
     () => Object.fromEntries(fields.map((field) => [field.id, field.amount])),
   );
+  const [changed, setChanged] = useState<ReadonlySet<string>>(new Set());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMonthClosed, setIsMonthClosed] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
 
   async function handleSubmit() {
     if (isSubmitting || isMonthClosed) return;
+    if (changed.size === 0) {
+      onClose();
+      return;
+    }
     setIsSubmitting(true);
     setSubmitError(undefined);
     try {
-      await onSubmit(amounts);
+      await onSubmit(
+        Object.fromEntries([...changed].map((id) => [id, amounts[id]])),
+      );
       onClose();
     } catch (error) {
       const monthClosed = error instanceof MonthClosedError;
@@ -103,10 +112,10 @@ export function UpdateBalanceDialog({
                   <CurrencyInput
                     id={`balance-${field.id}`}
                     amount={amounts[field.id]}
-                    nonNegative={field.nonNegative ?? false}
                     disabled={isSubmitting || isMonthClosed}
                     onAmountChange={(amount) => {
                       setAmounts((prev) => ({ ...prev, [field.id]: amount }));
+                      setChanged((prev) => new Set(prev).add(field.id));
                     }}
                   />
                 </div>

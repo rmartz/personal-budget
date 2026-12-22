@@ -14,11 +14,14 @@ import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDia
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
+import { UPDATE_BALANCE_DIALOG_COPY } from "@/components/month-balances/UpdateBalanceDialog/UpdateBalanceDialog.copy";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   list: vi.fn(),
+  patch: vi.fn(),
+  stored: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
 }));
@@ -28,6 +31,14 @@ vi.mock("@/services/credit-cards", () => ({
   deleteCreditCard: mocks.remove,
   getCreditCards: mocks.list,
   updateCreditCard: mocks.update,
+}));
+
+vi.mock("@/hooks/use-stored-reconciliation", () => ({
+  useStoredReconciliation: mocks.stored,
+}));
+
+vi.mock("@/services/reconciliations", () => ({
+  patchReconciliation: mocks.patch,
 }));
 
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
@@ -53,6 +64,10 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.list.mockResolvedValue([{ id: "rewards", name: "Rewards Card" }]);
+  mocks.stored.mockReturnValue({
+    data: { cardBalances: { rewards: { statementBalance: 820 } } },
+    isLoading: false,
+  });
 });
 
 afterEach(cleanup);
@@ -198,6 +213,41 @@ describe("CreditCardSection", () => {
     );
     await waitFor(() => {
       expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("rewards");
+    });
+  });
+});
+
+describe("CreditCardSection — updating balances", () => {
+  const openBalances = () =>
+    renderAndClick(
+      CREDIT_CARD_LIST_COPY.updateBalancesAriaLabel("Rewards Card"),
+    );
+
+  it("starts from this month's stored statement balance", async () => {
+    await openBalances();
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        CREDIT_CARD_LIST_COPY.statementBalanceLabel,
+      ).value,
+    ).toBe("820.00");
+  });
+
+  it("saves the changed balance as this month's card balance", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    await openBalances();
+    fireEvent.change(
+      screen.getByLabelText(CREDIT_CARD_LIST_COPY.totalBalanceLabel),
+      { target: { value: "910" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: UPDATE_BALANCE_DIALOG_COPY.saveButton,
+      }),
+    );
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledWith(currentReconciliationMonth(), {
+        cardBalances: { rewards: { totalBalance: 910 } },
+      });
     });
   });
 });
