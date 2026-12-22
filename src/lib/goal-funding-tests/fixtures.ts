@@ -2,7 +2,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 export function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},
@@ -20,9 +20,7 @@ export function makeTransaction(
   };
 }
 
-export function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+export function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",

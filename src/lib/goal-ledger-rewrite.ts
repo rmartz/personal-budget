@@ -45,6 +45,8 @@ function overStoredGoal(
   // Cleared when "Already saved" is set to $0 (#849).
   delete base["openingAmount"];
   delete base["priorSettings"];
+  // Absent on a budget whose cap was removed (#1082).
+  delete base["targetAmount"];
   // Funding is derived now; drop what older versions stored.
   delete base["fundedAmount"];
   // Read into `closedByPurchase` (#768), which `written` now carries; kept,

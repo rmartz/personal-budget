@@ -37,6 +37,11 @@ export interface BudgetDialogProps {
   freeMoney?: number;
 }
 
+/** A budget's cap as the form shows it: blank for none (#1082). */
+function capText(budget: BudgetDialogProps["budget"]): string {
+  return budget?.targetAmount === undefined ? "" : String(budget.targetAmount);
+}
+
 /** Creates a budget, or edits one's name, monthly amount and cap (#759). */
 export function BudgetDialog({
   open,
@@ -47,9 +52,8 @@ export function BudgetDialog({
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
   const [name, setName] = useState(budget?.name ?? "");
-  const [amount, setAmount] = useState(
-    budget === undefined ? "" : String(budget.targetAmount),
-  );
+  // Blank for no cap (#1082).
+  const [amount, setAmount] = useState(capText(budget));
   const [monthly, setMonthly] = useState(
     budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
   );
@@ -64,7 +68,7 @@ export function BudgetDialog({
 
   const reset = () => {
     setName(budget?.name ?? "");
-    setAmount(budget === undefined ? "" : String(budget.targetAmount));
+    setAmount(capText(budget));
     setMonthly(
       budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
     );
@@ -88,11 +92,13 @@ export function BudgetDialog({
     onOpenChange(next);
   };
 
-  // What it will start with shows once both amounts are valid.
-  const enteredCap = parseFloat(amount);
+  // What it will start with shows once the amounts are valid; a blank cap
+  // is no cap (#1082).
+  const enteredCap = amount.trim() === "" ? undefined : parseFloat(amount);
   const enteredMonthly = parseFloat(monthly);
   // Shown as soon as both amounts are entered, so the form is right first time.
   const capTooLow =
+    enteredCap !== undefined &&
     enteredCap > 0 &&
     enteredMonthly > 0 &&
     capBelowMonthly({
@@ -103,17 +109,20 @@ export function BudgetDialog({
     !isEdit &&
     !capTooLow &&
     freeMoney !== undefined &&
-    enteredCap > 0 &&
+    (enteredCap === undefined || enteredCap > 0) &&
     enteredMonthly > 0
-      ? { monthlyAmount: enteredMonthly, targetAmount: enteredCap }
+      ? {
+          monthlyAmount: enteredMonthly,
+          ...(enteredCap !== undefined ? { targetAmount: enteredCap } : {}),
+        }
       : undefined;
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
     const trimmed = name.trim();
-    const parsed = parseFloat(amount);
     const nameMissing = trimmed === "";
-    const amountBad = isNaN(parsed) || parsed <= 0;
+    const amountBad =
+      enteredCap !== undefined && (isNaN(enteredCap) || enteredCap <= 0);
     const parsedMonthly = parseFloat(monthly);
     const monthlyBad = isNaN(parsedMonthly) || parsedMonthly <= 0;
     setNameError(nameMissing ? COPY.nameRequired : undefined);
@@ -126,7 +135,7 @@ export function BudgetDialog({
       await onSubmit({
         monthlyAmount: parsedMonthly,
         name: trimmed,
-        targetAmount: parsed,
+        ...(enteredCap !== undefined ? { targetAmount: enteredCap } : {}),
       });
       if (!isEdit) reset();
       onOpenChange(false);
@@ -179,6 +188,16 @@ export function BudgetDialog({
           <GoalFormField
             id={`${baseId}-amount`}
             label={COPY.amountLabel}
+            optional
+            aria-describedby={`${baseId}-amount-hint`}
+            note={
+              <p
+                id={`${baseId}-amount-hint`}
+                className="text-xs text-muted-foreground"
+              >
+                {COPY.capHint}
+              </p>
+            }
             error={
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }

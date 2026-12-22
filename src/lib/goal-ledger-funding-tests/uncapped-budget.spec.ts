@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import {
+  makeDeposit,
+  makeGoal,
+} from "@/lib/goal-ledger-funding-tests/fixtures";
+
+// $60 a month with no cap (#1082), ahead of the roof.
+const groceries = makeGoal({
+  id: "groceries",
+  priority: 2,
+  targetAmount: undefined,
+  monthlyAmount: 60,
+  refills: true,
+});
+const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 10_000 });
+
+const threeMonths = [
+  makeDeposit("2026-01-05", 100),
+  makeDeposit("2026-02-05", 100),
+  makeDeposit("2026-03-05", 100),
+];
+
+describe("computeLedgerGoalFunding — a budget with no cap (#1082)", () => {
+  it("collects its monthly amount every month, with no limit on what it holds", () => {
+    const { funded } = computeLedgerGoalFunding([groceries, roof], threeMonths);
+    expect(funded).toEqual({ groceries: 180, roof: 120 });
+  });
+
+  it("keeps collecting from the day its cap is removed", () => {
+    // Capped at $100 until March 1: $60, then $40, then $60 again.
+    const once = makeGoal({
+      ...groceries,
+      priorSettings: {
+        "2026-03-01": { monthlyAmount: 60, priority: 2, targetAmount: 100 },
+      },
+    });
+    const { funded } = computeLedgerGoalFunding([once, roof], threeMonths);
+    expect(funded["groceries"]).toBe(160);
+  });
+
+  it("gives what it holds past a cap added later to the goals", () => {
+    // $120 collected with no cap; capped at $100 from March 1.
+    const capped = makeGoal({
+      ...groceries,
+      targetAmount: 100,
+      priorSettings: { "2026-03-01": { monthlyAmount: 60, priority: 2 } },
+    });
+    const { funded } = computeLedgerGoalFunding([capped, roof], threeMonths);
+    expect(funded).toEqual({ groceries: 100, roof: 200 });
+  });
+});

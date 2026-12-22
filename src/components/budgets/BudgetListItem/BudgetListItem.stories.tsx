@@ -57,6 +57,11 @@ export const Full: Story = { args: { spentAmount: 200 } };
 
 export const SpentAhead: Story = { args: { spentAmount: 490 } };
 
+/** No cap (#1082): it collects its monthly amount every month, without limit. */
+export const NoCap: Story = {
+  args: { budget: { ...budget, fundedAmount: 1200, targetAmount: undefined } },
+};
+
 export const DeleteUsed: Story = { args: { deleteDialogOpen: true } };
 
 export const DeleteUnused: Story = {

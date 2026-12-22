@@ -26,7 +26,9 @@ export function budgetLedgerSavingsGoalToFirebase(
 ): FirebaseBudgetLedgerSavingsGoal {
   return {
     name: goal.name,
-    targetAmount: goal.targetAmount,
+    ...(goal.targetAmount !== undefined
+      ? { targetAmount: goal.targetAmount }
+      : {}),
     priority: goal.priority,
     ...(goal.closedByPurchase !== undefined
       ? { closedByPurchase: goal.closedByPurchase }
@@ -84,7 +86,9 @@ export function firebaseToBudgetLedgerSavingsGoal(
     id,
     ledgerId,
     name: parsed.name,
-    targetAmount: parsed.targetAmount,
+    ...(parsed.targetAmount !== undefined
+      ? { targetAmount: parsed.targetAmount }
+      : {}),
     priority: parsed.priority,
     ...(parsed.createdAt !== undefined ? { createdAt: parsed.createdAt } : {}),
     // Read into one form, so it compares as text with a transaction's

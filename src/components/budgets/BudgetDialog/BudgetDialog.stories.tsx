@@ -5,6 +5,7 @@ import {
   BUDGET_DIALOG_COPY,
   BudgetDialog,
 } from "@/components/budgets/BudgetDialog";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 
 const meta = {
   title: "Budgets/BudgetDialog",
@@ -27,6 +28,11 @@ export const Edit: Story = {
   },
 };
 
+/** A budget with no cap (#1082): its cap field is blank. */
+export const EditNoCap: Story = {
+  args: { budget: { monthlyAmount: 400, name: "Groceries" } },
+};
+
 // The dialog renders in a portal, so the play functions look in the body.
 async function enterAmounts(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body);
@@ -35,7 +41,7 @@ async function enterAmounts(canvasElement: HTMLElement) {
     "60",
   );
   await userEvent.type(
-    body.getByLabelText(BUDGET_DIALOG_COPY.amountLabel),
+    body.getByLabelText(optionalLabelText(BUDGET_DIALOG_COPY.amountLabel)),
     "300",
   );
   return body;

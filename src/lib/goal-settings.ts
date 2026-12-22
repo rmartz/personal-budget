@@ -19,11 +19,16 @@ export function goalSettingsOn(
   return settingsInForceOn(settingsOf(goal), goal.priorSettings, day);
 }
 
-/** A goal's current settings, leaving out a monthly amount it lacks. */
+/**
+ * A goal's current settings, leaving out a monthly amount it lacks, and a
+ * cap on a budget with none (#1082).
+ */
 function settingsOf(goal: GoalWithSettings): SavingsGoalSettings {
   return {
     priority: goal.priority,
-    targetAmount: goal.targetAmount,
+    ...(goal.targetAmount !== undefined
+      ? { targetAmount: goal.targetAmount }
+      : {}),
     ...(goal.monthlyAmount !== undefined
       ? { monthlyAmount: goal.monthlyAmount }
       : {}),

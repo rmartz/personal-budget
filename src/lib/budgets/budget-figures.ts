@@ -36,7 +36,8 @@ export interface BudgetFigures {
    * How much of next month's amount it has collected, as a whole percentage,
    * 0 to 100 (#1037 UAT): what it collected against its monthly amount, or,
    * with none, what it holds against its cap. 100 once it holds its cap,
-   * since it can't collect more then.
+   * since it can't collect more then. A budget with no cap (#1082) always
+   * measures against its monthly amount.
    */
   fundedPercent: number;
   /**
@@ -87,7 +88,12 @@ export function computeBudgetFigures(
   spentAmount: number,
   month: string,
 ): BudgetFigures {
-  const capCents = dollarsToWholeCents(budget.targetAmount);
+  // A budget with no cap (#1082) never fills: it measures against its
+  // monthly amount.
+  const capCents =
+    budget.targetAmount === undefined
+      ? Infinity
+      : dollarsToWholeCents(budget.targetAmount);
   const heldCents =
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
   // What it collected this month, or in a later one through a deposit dated

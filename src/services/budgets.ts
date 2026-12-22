@@ -8,8 +8,11 @@ import { createSavingsGoal } from "@/services/savings-goals";
 /** What the user enters for a budget (#759). */
 export interface BudgetInput {
   name: string;
-  /** Its cap: the most it holds, available and collected together. */
-  targetAmount: number;
+  /**
+   * Its cap: the most it holds, available and collected together. Absent
+   * for no cap (#1082): it then collects its monthly amount every month.
+   */
+  targetAmount?: number;
   /** What it collects from deposits each month, for spending the next. */
   monthlyAmount: number;
 }
@@ -34,7 +37,7 @@ export async function createBudget(
   }
   return createSavingsGoal(uid, ledgerId, {
     name,
-    targetAmount,
+    ...(targetAmount !== undefined ? { targetAmount } : {}),
     monthlyAmount,
     openingAmount: budgetOpeningAmount({ monthlyAmount, targetAmount }),
     purchases: [],

@@ -122,6 +122,19 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
+  it("says it has no cap when it has none (#1082)", () => {
+    renderRow(makeBudget({ targetAmount: undefined }), 0);
+    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.noCapLabel)).toBeDefined();
+  });
+
+  it("measures a budget with no cap against its monthly amount", () => {
+    // $1,000 held, far past any cap it might have had, $60 of it collected.
+    renderRow(makeBudget({ fundedAmount: 1000, targetAmount: undefined }), 0);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      BUDGET_LIST_ITEM_COPY.monthlyValueText(100, "$60.00"),
+    );
+  });
+
   it("shows the cash cap notice when its cap is above the cash cap", () => {
     renderRow(makeBudget({ targetAmount: 600 }), 0, 500);
     expect(

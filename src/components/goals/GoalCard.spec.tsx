@@ -7,13 +7,11 @@ import {
   GOALS_LIST_COPY,
 } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-abc",
     ledgerId: "ledger-1",

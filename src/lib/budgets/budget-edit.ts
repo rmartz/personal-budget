@@ -13,13 +13,30 @@ import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
 import type { StoredGoalsByLedger } from "@/lib/goal-move";
 import type { StoredUserData } from "@/lib/user-data";
 
-/** What editing a ledger's goal or budget may change. */
+/**
+ * What editing a ledger's goal or budget may change. A `targetAmount` of
+ * `null` removes a budget's cap (#1082); `undefined` leaves it as it is.
+ */
 export type LedgerRecordEdit = Partial<
-  Pick<
-    BudgetLedgerSavingsGoal,
-    "monthlyAmount" | "name" | "priority" | "targetAmount"
-  >
->;
+  Pick<BudgetLedgerSavingsGoal, "monthlyAmount" | "name" | "priority">
+> & { targetAmount?: number | null };
+
+/** `record` with `edit` applied: a `null` cap leaves it with none. */
+function withEdit(
+  record: BudgetLedgerSavingsGoal,
+  { targetAmount, ...rest }: LedgerRecordEdit,
+): BudgetLedgerSavingsGoal {
+  if (targetAmount === null) {
+    const uncapped = { ...record, ...rest };
+    delete uncapped.targetAmount;
+    return uncapped;
+  }
+  return {
+    ...record,
+    ...rest,
+    ...(targetAmount !== undefined ? { targetAmount } : {}),
+  };
+}
 
 /** The settings a budget still new takes as if it had been created with them. */
 interface LoweredSettings {
@@ -42,9 +59,10 @@ function settingsLowered(
 ): LoweredSettings {
   const { monthlyAmount, targetAmount } = edit;
   return {
-    ...(targetAmount !== undefined &&
+    // Setting a cap on a budget with none lowers it from no limit.
+    ...(typeof targetAmount === "number" &&
     targetAmount > 0 &&
-    targetAmount < budget.targetAmount
+    targetAmount < (budget.targetAmount ?? Infinity)
       ? { targetAmount }
       : {}),
     ...(monthlyAmount !== undefined &&
@@ -66,8 +84,14 @@ function withHistoryRewritten(
 ): BudgetLedgerSavingsGoal {
   const lower = <T extends LoweredSettings>(settings: T): T => ({
     ...settings,
-    ...(settings.targetAmount !== undefined
-      ? { targetAmount: lowered(settings.targetAmount, to.targetAmount) }
+    // An earlier setting with no cap had no limit (#1082).
+    ...(settings.targetAmount !== undefined || to.targetAmount !== undefined
+      ? {
+          targetAmount: lowered(
+            settings.targetAmount ?? Infinity,
+            to.targetAmount,
+          ),
+        }
       : {}),
     // An earlier setting with no monthly amount collected without limit.
     ...(settings.monthlyAmount !== undefined || to.monthlyAmount !== undefined
@@ -128,8 +152,14 @@ export function editLedgerRecordIn(
     firebaseToBudgetLedgerSavingsGoal(id, ledgerId, stored[id]),
   );
   if (record === undefined || isGoalDeleted(record)) return undefined;
-  // A budget's cap is never below its monthly amount.
-  if (isBudget(record) && capBelowMonthly({ ...record, ...edit })) {
+  const edited = withEdit(record, edit);
+  // Only a budget can go without a cap (#1082), and a budget's cap is never
+  // below its monthly amount.
+  if (
+    edited.targetAmount === undefined
+      ? !isBudget(record)
+      : isBudget(record) && capBelowMonthly(edited)
+  ) {
     return undefined;
   }
   const lower = settingsLowered(record, edit);
@@ -153,7 +183,7 @@ export function editLedgerRecordIn(
     ledgerId,
     (current) =>
       current.some((goal) => goal.id === id)
-        ? current.map((goal) => (goal.id === id ? { ...goal, ...edit } : goal))
+        ? current.map((goal) => (goal.id === id ? withEdit(goal, edit) : goal))
         : undefined,
     today,
   );
