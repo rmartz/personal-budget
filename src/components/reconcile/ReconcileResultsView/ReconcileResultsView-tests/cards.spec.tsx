@@ -126,14 +126,26 @@ describe("ReconcileResultsView — Investments card", () => {
     ]);
   });
 
-  it("adds a sale up from the cash shortfall it covers", () => {
-    renderResult(withTrade({ freeCash: -500 }));
+  it("holds a planned buy to the raw cash shortfall, named in the outcome's tooltip", () => {
+    renderResult(withTrade({ freeCash: -500, ledgerTarget: 600 }));
     openWorkedFigures();
     expect(tradeRows()).toEqual([
-      [ledgersLabel, "$0.00"],
-      [COPY.cashShortfallStep, "−$500.00"],
+      [ledgersLabel, "+$600.00"],
+      [COPY.plannedTrade, "+$600.00"],
       [COPY.posture, "Balanced"],
-      [COPY.toSell, "−$500.00"],
+      [
+        `${COPY.toSell} ${COPY.limitedByCashShortfall({ amount: "$500.00" })}`,
+        "−$500.00",
+      ],
+    ]);
+  });
+
+  it("holds a sale to the holdings' worth, named in the outcome's tooltip", () => {
+    renderResult(withTrade({ invested: 300, ledgerTarget: -800 }));
+    openWorkedFigures();
+    expect(tradeRows().at(-1)).toEqual([
+      `${COPY.toSell} ${COPY.limitedByHoldings({ amount: "$300.00" })}`,
+      "−$300.00",
     ]);
   });
 

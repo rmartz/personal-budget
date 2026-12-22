@@ -27,7 +27,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     `Your ledgers hold ${amount} more cash than your accounts have free after bills and reserves.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
-  cashShortfallStep: "Cash shortfall",
   current: "Current",
   deletedHolding: "Deleted holding",
   estimatedBills: (count: number) =>
@@ -37,7 +36,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   gapHint: ({ amount }: { amount: string }) =>
     `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
   heading: "Recommendation",
-  holdingsLimitStep: "Capped at the holdings' worth",
   investedInLedgers: "Invested in ledgers",
   investedInLedgersHint:
     "What the ledgers held invested at the start of the month, before this month's trades.",
@@ -48,12 +46,19 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   ledgerTradesHint:
     "Every ledger's trades this month added together: a positive amount invests, a negative one sells.",
   ledgerTradesStep: "Total ledger trades",
+  limitedByCashShortfall: ({ amount }: { amount: string }) =>
+    `Limited by the ${amount} cash shortfall: a trade never leaves cash short.`,
+  limitedByFreeCash: ({ amount }: { amount: string }) =>
+    `Limited by the ${amount} of free cash: a trade never leaves cash short.`,
+  limitedByHoldings: ({ amount }: { amount: string }) =>
+    `Limited by the holdings' ${amount} worth: no sale can raise more than they are worth.`,
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
   /** An amount taken away in the cash rows. */
   minusAmount: ({ amount }: { amount: string }) => `−${amount}`,
   noTrade: "No trade this month",
   /** An amount added in the cash rows. */
+  plannedTrade: "Planned trade",
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
   postureLabels: {

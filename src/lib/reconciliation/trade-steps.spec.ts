@@ -27,9 +27,8 @@ describe("tradeSteps", () => {
     expect(tradeSteps(tradeOf({ ledgerTarget: 500 }))).toEqual({
       alreadyInvested: 0,
       amount: 500,
-      cash: 0,
-      holdings: 0,
       ledgers: 500,
+      planned: 500,
       posture: 0,
       postureUsed: Balanced,
     });
@@ -57,31 +56,48 @@ describe("tradeSteps", () => {
     ).toMatchObject({ amount: 300, ledgers: 0, posture: 300 });
   });
 
-  it("shows buying less for a cash shortfall as the cash step", () => {
+  it("has no limit when the planned trade goes ahead", () => {
+    expect(tradeSteps(tradeOf({ ledgerTarget: 500 }))?.limit).toBeUndefined();
+  });
+
+  it("limits a buy to the free cash, which the plan doesn't change", () => {
     // Only $150 of cash is free for a $500 buy.
     expect(
       tradeSteps(tradeOf({ freeCash: 150, ledgerTarget: 500 })),
-    ).toMatchObject({ amount: 150, cash: -350, ledgers: 500 });
+    ).toMatchObject({
+      amount: 150,
+      limit: { amount: 150, by: "freeCash" },
+      planned: 500,
+    });
   });
 
-  it("shows a sale to cover a cash gap as the cash step", () => {
+  it("limits a trade to the raw cash shortfall, the planned buy absorbed", () => {
+    // $2,565 short before any trade, with a $600 buy planned.
     expect(
-      tradeSteps(tradeOf({ freeCash: -400, ledgerTarget: 0 })),
-    ).toMatchObject({ amount: -400, cash: -400, ledgers: 0 });
+      tradeSteps(tradeOf({ freeCash: -2565, ledgerTarget: 600 })),
+    ).toMatchObject({
+      amount: -2565,
+      limit: { amount: 2565, by: "cashShortfall" },
+      planned: 600,
+    });
   });
 
-  it("shows a sale cut back to the holdings' worth as its own step", () => {
+  it("limits a sale to the holdings' worth", () => {
     // The ledgers call for an $800 sale, but the holdings are worth $500.
     expect(
       tradeSteps(tradeOf({ invested: 500, ledgerTarget: -800 })),
-    ).toMatchObject({ amount: -500, cash: 0, holdings: 300, ledgers: -800 });
+    ).toMatchObject({
+      amount: -500,
+      limit: { amount: 500, by: "holdings" },
+      planned: -800,
+    });
   });
 
-  it("keeps the whole shortfall in the cash step when the holdings cap the sale", () => {
+  it("names the holdings' worth when it caps a sale covering a shortfall", () => {
     // $900 short, but the holdings are worth $500.
     expect(
-      tradeSteps(tradeOf({ freeCash: -900, invested: 500 })),
-    ).toMatchObject({ amount: -500, cash: -900, holdings: 400 });
+      tradeSteps(tradeOf({ freeCash: -900, invested: 500 }))?.limit,
+    ).toEqual({ amount: 500, by: "holdings" });
   });
 
   it("names the posture the trade was worked out under", () => {

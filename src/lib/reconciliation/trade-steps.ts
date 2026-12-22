@@ -7,24 +7,31 @@ import {
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
+ * What held a month's trade back from the planned one, measured before any
+ * trade, as a positive amount: the cash missing, the free cash a buy was cut
+ * to, or what the holdings were worth, the most a sale could raise.
+ */
+export type TradeLimit =
+  | { amount: number; by: "cashShortfall" }
+  | { amount: number; by: "freeCash" }
+  | { amount: number; by: "holdings" };
+
+/**
  * How a month's trade adds up, each step signed so a buy is positive and a
- * sale negative: `ledgers + alreadyInvested + posture + cash + holdings =
- * amount`.
+ * sale negative: `ledgers + alreadyInvested + posture = planned`. The trade is
+ * the planned one unless a limit held it back; no step depends on the trade.
  */
 export interface TradeSteps {
   /** What was already invested this month comes off a buy (zero or less). */
   alreadyInvested: number;
   /** The trade itself: still to buy (+) or to sell (−). */
   amount: number;
-  /** Buying less, or selling to cover, so cash isn't left short. */
-  cash: number;
-  /**
-   * A sale cut back to what the holdings are worth (zero or more): no sale
-   * can raise more than that.
-   */
-  holdings: number;
   /** What the ledgers call for: a buy (+) or a sale (−). */
   ledgers: number;
+  /** What held the trade back from the planned one, if anything. */
+  limit?: TradeLimit;
+  /** The trade the steps add up to, before any limit. */
+  planned: number;
   /** What the posture does with the margin left once the ledgers trade. */
   posture: number;
   /** The posture the trade was worked out under. */
@@ -70,18 +77,23 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const afterLedgers = dollarsToWholeCents(ledgerTrade);
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
-  // Where the cash rule left the trade: all the free cash when it was short,
-  // else the posture's trade. Only the holdings' worth can move it further.
-  const afterCash =
-    trade.rule === "cashShortfall"
-      ? dollarsToWholeCents(trade.freeCash)
-      : afterPosture;
+  const freeCash = dollarsToWholeCents(trade.freeCash);
+  // The holdings' worth binds last, so it names the limit when it applies;
+  // otherwise a cash shortfall rule means cash held the trade back.
+  const limit: TradeLimit | undefined =
+    amount !== (trade.rule === "cashShortfall" ? freeCash : afterPosture)
+      ? { amount: -amount / 100, by: "holdings" }
+      : trade.rule !== "cashShortfall"
+        ? undefined
+        : freeCash < 0
+          ? { amount: -freeCash / 100, by: "cashShortfall" }
+          : { amount: freeCash / 100, by: "freeCash" };
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,
     amount: amount / 100,
-    cash: (afterCash - afterPosture) / 100,
-    holdings: (amount - afterCash) / 100,
     ledgers: ledgers / 100,
+    ...(limit && { limit }),
+    planned: afterPosture / 100,
     posture: (afterPosture - afterLedgers) / 100,
     postureUsed: trade.posture,
   };

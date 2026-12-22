@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import type { Posture } from "@/lib/firebase/schema/investments";
-import { formatSignedCurrency } from "@/lib/formatters";
+import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import type { TradeSteps } from "@/lib/reconciliation/trade-steps";
 import { cn } from "@/lib/utils";
@@ -28,9 +28,10 @@ interface TradeRow {
 /**
  * The steps `recommendTrade` took to the month's trade, signed so a buy is
  * positive and a sale negative: the ledgers' trades, then what was already
- * invested, the posture, any cash shortfall and any cap at the holdings'
- * worth, each only when it changed something. Below a rule, the posture the
- * trade was worked out under and the trade they add up to. A month closed
+ * invested and the posture, each only when it changed something. When a limit
+ * held the trade back (the cash, or the holdings' worth), they add up to a
+ * planned trade instead, and the outcome's tooltip names the limit. Below a
+ * rule, the posture the trade was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
  */
 export function ReconcileTradeBreakdown({
@@ -68,33 +69,40 @@ export function ReconcileTradeBreakdown({
             }),
             value: steps.posture,
           },
-          { key: "cash", label: COPY.cashShortfallStep, value: steps.cash },
-          {
-            key: "holdings",
-            label: COPY.holdingsLimitStep,
-            value: steps.holdings,
-          },
         ]
           .filter((row) => row.key === "ledgers" || row.value !== 0)
           .map((row) => ({ ...row, value: formatSignedCurrency(row.value) }));
-  const outcome =
+  const limit = steps?.limit;
+  // What held the trade back, measured before any trade, so the outcome
+  // explains itself without a row that depends on it.
+  const limitHint =
+    limit === undefined
+      ? undefined
+      : {
+          cashShortfall: COPY.limitedByCashShortfall,
+          freeCash: COPY.limitedByFreeCash,
+          holdings: COPY.limitedByHoldings,
+        }[limit.by]({ amount: currencyFormatter.format(limit.amount) });
+  const outcomeLabel =
     steps === undefined
-      ? []
-      : [
-          {
-            className: "font-semibold [&>dt]:text-foreground",
-            key: "total",
-            label:
-              steps.amount > 0
-                ? COPY.toInvest
-                : steps.amount < 0
-                  ? COPY.toSell
-                  : COPY.noTrade,
-            value: formatSignedCurrency(steps.amount),
-          },
-        ];
+      ? undefined
+      : steps.amount > 0
+        ? COPY.toInvest
+        : steps.amount < 0
+          ? COPY.toSell
+          : COPY.noTrade;
   const rows: TradeRow[] = [
     ...stepRows,
+    ...(steps && limit
+      ? [
+          {
+            className: "border-t-2",
+            key: "planned",
+            label: COPY.plannedTrade,
+            value: formatSignedCurrency(steps.planned),
+          },
+        ]
+      : []),
     {
       // The rule between the raw figures and the decision; not a total.
       className: "border-t-2",
@@ -102,7 +110,21 @@ export function ReconcileTradeBreakdown({
       label: COPY.posture,
       value: COPY.postureLabels[steps?.postureUsed ?? posture],
     },
-    ...outcome,
+    ...(steps && outcomeLabel
+      ? [
+          {
+            className: "font-semibold [&>dt]:text-foreground",
+            key: "total",
+            label:
+              limitHint === undefined ? (
+                outcomeLabel
+              ) : (
+                <InfoTooltip label={limitHint}>{outcomeLabel}</InfoTooltip>
+              ),
+            value: formatSignedCurrency(steps.amount),
+          },
+        ]
+      : []),
   ];
 
   return (
