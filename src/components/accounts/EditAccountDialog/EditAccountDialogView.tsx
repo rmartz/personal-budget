@@ -1,10 +1,7 @@
 "use client";
 
 import { TIER_ORDER } from "@/components/accounts/account-type-counts";
-import {
-  ACCOUNTS_PAGE_COPY,
-  CREATE_ACCOUNT_DIALOG_COPY,
-} from "@/components/accounts/copy";
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { Button } from "@/components/ui/button";
@@ -19,10 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
-
-const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
-  CREATE_ACCOUNT_DIALOG_COPY.typeOptions;
 
 export interface EditAccountDialogViewProps {
   isSubmitting: boolean;
@@ -34,8 +27,6 @@ export interface EditAccountDialogViewProps {
   onTargetFloatChange: (value: string) => void;
   onTierChange: (value: ReconciliationAccountTier) => void;
   open: boolean;
-  /** The account's current type, always offered. */
-  savedTier: ReconciliationAccountTier;
   submitError: string | undefined;
   targetFloat: string;
   targetFloatError: string | undefined;
@@ -52,19 +43,11 @@ export function EditAccountDialogView({
   onTargetFloatChange,
   onTierChange,
   open,
-  savedTier,
   submitError,
   targetFloat,
   targetFloatError,
   tier,
 }: EditAccountDialogViewProps) {
-  // An Investment account has no reserve.
-  const showTargetFloat = CASH_TIERS.has(tier);
-  // Investment is being retired, so only an account that has it can keep it.
-  const tierOptions = TIER_ORDER.filter(
-    (option) => CASH_TIERS.has(option) || option === savedTier,
-  );
-
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
@@ -117,27 +100,24 @@ export function EditAccountDialogView({
                   id="edit-account-type"
                   value={tier}
                   onChange={(e) => {
-                    const selected = tierOptions[e.target.selectedIndex];
+                    const selected = TIER_ORDER[e.target.selectedIndex];
                     if (selected !== undefined) onTierChange(selected);
                   }}
                 >
-                  {tierOptions.map((option) => (
+                  {TIER_ORDER.map((option) => (
                     <option key={option} value={option}>
-                      {TYPE_LABELS[option] ??
-                        ACCOUNTS_PAGE_COPY.tierLabels[option]}
+                      {CREATE_ACCOUNT_DIALOG_COPY.typeOptions[option]}
                     </option>
                   ))}
                 </Select>
               </div>
 
-              {showTargetFloat && (
-                <TargetFloatField
-                  error={targetFloatError}
-                  id="edit-account-target-float"
-                  onChange={onTargetFloatChange}
-                  value={targetFloat}
-                />
-              )}
+              <TargetFloatField
+                error={targetFloatError}
+                id="edit-account-target-float"
+                onChange={onTargetFloatChange}
+                value={targetFloat}
+              />
             </div>
 
             {submitError !== undefined && (

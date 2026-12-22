@@ -19,7 +19,6 @@ const baseProps = {
   targetFloat: "2000",
   onTargetFloatChange: vi.fn(),
   onTierChange: vi.fn(),
-  savedTier: ReconciliationAccountTier.ShortTerm,
   nameError: undefined,
   targetFloatError: undefined,
   submitError: undefined,
@@ -48,18 +47,6 @@ describe("EditAccountDialogView — rendering", () => {
     expect(
       screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
     ).toBeDefined();
-  });
-
-  it("hides the reserve field for investment accounts", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        tier={ReconciliationAccountTier.Investment}
-      />,
-    );
-    expect(
-      screen.queryByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
-    ).toBeNull();
   });
 
   it("renders the submit button", () => {
@@ -109,36 +96,13 @@ function changeType(tier: ReconciliationAccountTier) {
 }
 
 describe("EditAccountDialogView — type field", () => {
-  it("offers only the cash types for a cash account, most liquid first", () => {
+  it("offers the account types, most liquid first", () => {
     render(<EditAccountDialogView {...baseProps} />);
     expect(Array.from(getTypeSelect().options, (o) => o.value)).toEqual([
       ReconciliationAccountTier.ShortTerm,
       ReconciliationAccountTier.Reserve,
       ReconciliationAccountTier.LongTerm,
     ]);
-  });
-
-  it("also offers Investment for an Investment account, even with another type chosen", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        savedTier={ReconciliationAccountTier.Investment}
-      />,
-    );
-    expect(Array.from(getTypeSelect().options, (o) => o.value)).toContain(
-      ReconciliationAccountTier.Investment,
-    );
-  });
-
-  it("shows an Investment account's type", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        savedTier={ReconciliationAccountTier.Investment}
-        tier={ReconciliationAccountTier.Investment}
-      />,
-    );
-    expect(getTypeSelect().value).toBe(ReconciliationAccountTier.Investment);
   });
 
   it("calls onTierChange with the chosen type", () => {

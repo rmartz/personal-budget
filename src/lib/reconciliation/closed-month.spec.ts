@@ -96,7 +96,7 @@ describe("buildClosedMonth", () => {
     expect(expenseRow("streaming")).toBeUndefined();
   });
 
-  it("keeps only the cash accounts", () => {
+  it("keeps each account's balance with its name", () => {
     const closed = buildClosedMonth(
       makeSource({
         accounts: [
@@ -104,11 +104,6 @@ describe("buildClosedMonth", () => {
             id: "a1",
             name: "Checking",
             tier: ReconciliationAccountTier.ShortTerm,
-          },
-          {
-            id: "a2",
-            name: "Brokerage",
-            tier: ReconciliationAccountTier.Investment,
           },
         ],
       }),

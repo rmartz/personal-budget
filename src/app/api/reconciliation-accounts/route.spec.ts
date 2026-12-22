@@ -110,10 +110,7 @@ describe("POST /api/reconciliation-accounts", () => {
     ["malformed JSON", "{"],
     ["a blank name", { ...account, name: " " }],
     ["a negative target float", { ...account, targetFloat: -1 }],
-    [
-      "an investment account",
-      { ...account, tier: ReconciliationAccountTier.Investment },
-    ],
+    ["the retired investment tier", { ...account, tier: "investment" }],
     [
       "a month that isn't YYYY-MM",
       { ...account, startingBalance: { amount: 5, month: "2026-13" } },

@@ -43,11 +43,6 @@ export const Populated: Story = {
         tier: ReconciliationAccountTier.LongTerm,
       },
       {
-        id: "4",
-        name: "Employer 401k",
-        tier: ReconciliationAccountTier.Investment,
-      },
-      {
         id: "5",
         name: "Holdout Credit Union",
         targetFloat: 500,

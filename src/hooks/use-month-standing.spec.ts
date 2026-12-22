@@ -2,7 +2,6 @@ import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useMonthStanding } from "@/hooks/use-month-standing";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import {
   makeClosedMonth,
@@ -138,13 +137,5 @@ describe("useMonthStanding", () => {
     mocks.status.mockReturnValue({ hasUnreadableHolding: true });
     const { result } = renderHook(() => useMonthStanding("uid-1"));
     expect(result.current.hasUnreadableHolding).toBe(true);
-  });
-
-  it("doesn't count an investment-tier account as cash", () => {
-    mocks.accounts.mockReturnValue([
-      { id: "a", name: "401k", tier: ReconciliationAccountTier.Investment },
-    ]);
-    const { result } = renderHook(() => useMonthStanding("uid-1"));
-    expect(result.current.hasCashAccounts).toBe(false);
   });
 });

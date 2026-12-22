@@ -212,14 +212,6 @@ describe("getInvestmentsSummary — recommendation", () => {
     expect(await recommendation()).toEqual({ missing: "cashAccounts" });
   });
 
-  it("asks for a cash account when the only account is an investment one", async () => {
-    storeEntries("2026-12", { accountBalances: { brokerage: 500 } });
-    stored["users/uid-1/reconciliationAccounts"] = {
-      brokerage: { name: "Brokerage", targetFloat: 0, tier: "investment" },
-    };
-    expect(await recommendation()).toEqual({ missing: "cashAccounts" });
-  });
-
   it("asks for a holding when the ledgers invest but there are none", async () => {
     storeEntries("2026-12");
     delete stored["users/uid-1/investmentAccounts"];

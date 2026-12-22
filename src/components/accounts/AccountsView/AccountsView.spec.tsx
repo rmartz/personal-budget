@@ -81,7 +81,7 @@ describe("AccountsView", () => {
   it("counts only the account types the user has, most liquid first", () => {
     renderView({
       accounts: [
-        makeAccount({ id: "1", tier: ReconciliationAccountTier.Investment }),
+        makeAccount({ id: "1", tier: ReconciliationAccountTier.LongTerm }),
         makeAccount({ id: "2", tier: ReconciliationAccountTier.Reserve }),
         makeAccount({ id: "3", tier: ReconciliationAccountTier.ShortTerm }),
         makeAccount({ id: "4", tier: ReconciliationAccountTier.ShortTerm }),
@@ -92,7 +92,7 @@ describe("AccountsView", () => {
         ACCOUNTS_PAGE_COPY.accountsSublabel([
           { count: 2, tier: ReconciliationAccountTier.ShortTerm },
           { count: 1, tier: ReconciliationAccountTier.Reserve },
-          { count: 1, tier: ReconciliationAccountTier.Investment },
+          { count: 1, tier: ReconciliationAccountTier.LongTerm },
         ]),
       ),
     ).toBeDefined();
@@ -110,17 +110,17 @@ describe("AccountsView", () => {
       accounts: [
         makeAccount({
           id: "1",
-          name: "Employer 401k",
-          tier: ReconciliationAccountTier.Investment,
+          name: "Rearguard Money Market",
+          tier: ReconciliationAccountTier.LongTerm,
         }),
       ],
     });
     const list = screen.getByRole("list", {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
-    expect(list.textContent).toContain("Employer 401k");
+    expect(list.textContent).toContain("Rearguard Money Market");
     expect(list.textContent).toContain(
-      ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.Investment],
+      ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.LongTerm],
     );
   });
 

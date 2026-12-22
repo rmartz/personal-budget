@@ -41,11 +41,6 @@ export const AccountsOnly: Story = {
         name: "Alley Savings",
         tier: ReconciliationAccountTier.Reserve,
       },
-      {
-        id: "3",
-        name: "Rearguard Brokerage",
-        tier: ReconciliationAccountTier.Investment,
-      },
     ],
     expenses: [],
   },
