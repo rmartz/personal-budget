@@ -10,7 +10,10 @@ import {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  FirebaseBudgetLedgerSavingsGoalSchema,
+  firebaseToBudgetLedgerSavingsGoal,
+} from "@/lib/firebase/schema/savings-goals";
 import { withGoalFunding } from "@/lib/funded-savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 
@@ -174,7 +177,10 @@ describe("seed-staging — data matches the Firebase schema", () => {
         profile.budgetLedgerSavingsGoals ?? {},
       )) {
         for (const goal of Object.values(byGoal)) {
-          expect(typeof goal.targetAmount).toBe("number");
+          // A goal's target, or a budget's optional cap (#1082).
+          expect(
+            FirebaseBudgetLedgerSavingsGoalSchema.safeParse(goal).success,
+          ).toBe(true);
           expect(goal).not.toHaveProperty("fundedAmount");
           expect(typeof goal.priority).toBe("number");
         }

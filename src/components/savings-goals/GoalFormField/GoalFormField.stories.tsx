@@ -26,6 +26,11 @@ export const Currency: Story = {
   args: { currency: true, label: "Target amount", value: "5000" },
 };
 
+/** An optional field: "(optional)" follows its label. */
+export const Optional: Story = {
+  args: { currency: true, label: "Cap", optional: true, value: "" },
+};
+
 export const WithError: Story = {
   args: { value: "", error: "Target amount must be a positive number." },
 };

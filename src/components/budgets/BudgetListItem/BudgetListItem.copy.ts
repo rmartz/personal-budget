@@ -21,4 +21,5 @@ export const BUDGET_LIST_ITEM_COPY = {
     `${collected} collected, less ${spentAhead} spent ahead this month`,
   spentAheadValueText: (base: string, amount: string) =>
     `${base}, less ${amount} spent ahead`,
+  uncappedLabel: "Uncapped",
 } as const;

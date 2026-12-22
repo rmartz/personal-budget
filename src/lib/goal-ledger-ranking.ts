@@ -30,11 +30,8 @@ function wasOpenBefore(goal: BudgetLedgerSavingsGoal, day: CalendarDay) {
 
 /** A goal's priority at the end of the day before `day`. */
 const priorityBefore = (goal: BudgetLedgerSavingsGoal, day: CalendarDay) =>
-  settingsInForceBefore(
-    { priority: goal.priority, targetAmount: goal.targetAmount },
-    goal.priorSettings,
-    day,
-  ).priority;
+  settingsInForceBefore({ priority: goal.priority }, goal.priorSettings, day)
+    .priority;
 
 /**
  * Where a closing or closed goal ranks: its priority, and whether another

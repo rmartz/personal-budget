@@ -9,7 +9,7 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 export interface BudgetOpeningNoteProps {
   /** The budget's monthly amount and cap, as entered. */
-  budget: { monthlyAmount: number; targetAmount: number };
+  budget: { monthlyAmount: number; targetAmount?: number };
   /** The ledger's free money the budget would open with now. */
   freeMoney: number;
 }

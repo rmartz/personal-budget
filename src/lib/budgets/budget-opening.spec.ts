@@ -20,6 +20,10 @@ describe("budgetOpeningAmount", () => {
     );
   });
 
+  it("asks for its monthly amount with no cap (#1082)", () => {
+    expect(budgetOpeningAmount({ monthlyAmount: 80 })).toBe(80);
+  });
+
   it("asks for no more than its cap", () => {
     expect(budgetOpeningAmount({ monthlyAmount: 80, targetAmount: 50 })).toBe(
       50,

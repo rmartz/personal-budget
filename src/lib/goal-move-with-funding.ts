@@ -11,7 +11,10 @@ import {
   parseCollection,
   readCollection,
 } from "@/lib/firebase/schema/parse-collection";
-import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  firebaseToBudgetLedgerSavingsGoal,
+  isGoalNotBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { goalEarmarkedOn } from "@/lib/goal-ledger-holders";
 import {
@@ -75,7 +78,8 @@ function fundingToMove(
     return undefined;
   }
   const goals = goalsRead.records;
-  const goal = goals.find((g) => g.id === move.goalId);
+  // Only a goal moves; a budget never does.
+  const goal = goals.filter(isGoalNotBudget).find((g) => g.id === move.goalId);
   if (goal === undefined) return 0;
   const transactions = transactionsRead.records.filter(
     (tx) => tx.date <= move.movedAt,
