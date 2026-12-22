@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import { calendarDayOf } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -270,10 +271,17 @@ export const MonthWithMovedGoal: Story = {
       }),
     ],
   },
-  play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector("[data-testid=cash-month-change]")
-        ?.textContent,
-    ).toContain("(-$300.00)");
+  play: async ({ canvas }) => {
+    const row = (label: string) =>
+      canvas.getByText(label).closest("div")?.textContent;
+    await expect(row(LEDGER_DETAIL_COPY.monthExpensesLabel)).toContain("$0.00");
+    await expect(row(LEDGER_DETAIL_COPY.monthTransfersLabel)).toContain(
+      "-$800.00",
+    );
+    // Net matches the cash change beside it.
+    await expect(row(LEDGER_DETAIL_COPY.monthNetLabel)).toContain("-$300.00");
+    await expect(canvas.getByTestId("cash-month-change").textContent).toContain(
+      "(-$300.00)",
+    );
   },
 };

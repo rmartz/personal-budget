@@ -14,7 +14,10 @@ import {
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import { monthActivity } from "@/lib/ledgers/month-activity";
-import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
+import {
+  balanceCents,
+  overspentAmount,
+} from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import type { Ledger } from "@/lib/types";
@@ -75,8 +78,10 @@ export function LedgerSummaryCards({
   // from other ledgers are neither deposits nor expenses, but Net counts them
   // so it still equals the cash change plus the invested change.
   const activity = monthActivity(transactions, thisMonth);
-  const monthlyNet =
-    activity.deposits - activity.spending + (activity.transfers ?? 0);
+  // In whole cents, so float dust never reads as -$0.00.
+  const monthlyNet = balanceCents(
+    activity.deposits - activity.spending + (activity.transfers ?? 0),
+  );
 
   // Until the ledger is known it may have a split, so one placeholder stands in
   // for the whole row instead of guessing the number of cards.
