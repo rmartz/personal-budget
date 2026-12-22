@@ -243,33 +243,48 @@ describe("ReconcileResultsView", () => {
     );
   });
 
-  it("shows a cash gap as a negative row under the tiers", () => {
-    render(
-      <ReconcileResultsView
-        holdings={holdings}
-        posture={Posture.Balanced}
-        result={makeResult({ cashGap: 5010 })}
-      />,
-    );
-    const row = screen.getByText(RECONCILE_RESULTS_VIEW_COPY.gap).closest("tr");
-    expect(row?.textContent).toBe(
-      `${RECONCILE_RESULTS_VIEW_COPY.gap}${currencyFormatter.format(-5010)}`,
-    );
+  describe("with a cash gap", () => {
+    // $4,000 of cash against $4,720 of targets: a $720 gap.
+    const gapResult = makeResult({
+      cashBalances: { longTerm: 0, reserve: 1000, shortTerm: 3000 },
+      cashGap: 720,
+      recommendedInvestment: 0,
+      tierTargets: { longTerm: 120, reserve: 2000, shortTerm: 2600 },
+      unallocatedCash: 0,
+    });
+    const C = RECONCILE_RESULTS_VIEW_COPY;
+    const format = (amount: number) => currencyFormatter.format(amount);
+
+    function renderGap() {
+      render(
+        <ReconcileResultsView
+          holdings={holdings}
+          posture={Posture.Balanced}
+          result={gapResult}
+        />,
+      );
+      return screen.getByRole("table");
+    }
+
+    it("lowers the tier targets by the gap, from Long-term first", () => {
+      // $120 from Long-term, then the other $600 from Savings.
+      const rows = Array.from(renderGap().querySelectorAll("tbody tr"));
+      expect(rows.map((row) => row.textContent)).toEqual([
+        `${C.shortTerm}${format(3000)}${format(2600)}`,
+        `${C.reserve}${format(1000)}${format(1400)}`,
+        `${C.longTerm}${format(0)}${format(0)}`,
+      ]);
+    });
+
+    it("says the targets are lowered by the gap", () => {
+      renderGap();
+      expect(
+        screen.getByText(C.gapHint({ amount: format(720) })),
+      ).toBeDefined();
+    });
   });
 
-  it("shows a cash gap without an alarm colour", () => {
-    render(
-      <ReconcileResultsView
-        holdings={holdings}
-        posture={Posture.Balanced}
-        result={makeResult({ cashGap: 5010 })}
-      />,
-    );
-    const row = screen.getByText(RECONCILE_RESULTS_VIEW_COPY.gap).closest("tr");
-    expect(row?.outerHTML).not.toMatch(/destructive|red-|amber-/);
-  });
-
-  it("shows no gap row when there is enough cash", () => {
+  it("says nothing about a gap when there is enough cash", () => {
     render(
       <ReconcileResultsView
         holdings={holdings}
@@ -277,7 +292,7 @@ describe("ReconcileResultsView", () => {
         result={makeResult({ cashGap: 0 })}
       />,
     );
-    expect(screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.gap)).toBeNull();
+    expect(screen.queryByText(/cash gap, from Long-term first/)).toBeNull();
   });
 
   it("lists the recommended transfers", () => {

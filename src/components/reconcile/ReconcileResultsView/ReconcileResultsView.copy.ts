@@ -9,7 +9,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
   billsAndReserves: "Bills and reserves",
   billsAndReservesHint:
-    "The Everyday and Savings targets (their accounts' reserves plus bills and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets.",
+    "The Everyday and Savings targets (their accounts' reserves plus bills and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
   buyHint: {
     afterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
@@ -30,8 +30,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   estimatedBills: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
   freeCash: "Free cash",
-  gap: "Gap",
-  gapHint: "The gap is how much more cash it would take to meet these targets.",
+  gapHint: ({ amount }: { amount: string }) =>
+    `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
   grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
   investmentMargin: "Investment margin",

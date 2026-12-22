@@ -9,6 +9,7 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
 import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";
+import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import {
@@ -60,21 +61,24 @@ export function ReconcileResultsView({
       value: formatSignedCurrency(margin),
     },
   ];
+  // The targets to plan around: lowered by any gap, so they add up to the cash
+  // there is. The cash rows above keep the full targets, so the gap shows there.
+  const planned = plannedTierTargets(result);
   const tiers = [
     {
       current: result.cashBalances.shortTerm,
       label: COPY.shortTerm,
-      target: result.tierTargets.shortTerm,
+      target: planned.shortTerm,
     },
     {
       current: result.cashBalances.reserve,
       label: COPY.reserve,
-      target: result.tierTargets.reserve,
+      target: planned.reserve,
     },
     {
       current: result.cashBalances.longTerm,
       label: COPY.longTerm,
-      target: result.tierTargets.longTerm,
+      target: planned.longTerm,
     },
   ];
 
@@ -159,15 +163,6 @@ export function ReconcileResultsView({
                 </td>
               </tr>
             ))}
-            {hasGap && (
-              <tr className="border-t font-medium">
-                <td className="py-1">{COPY.gap}</td>
-                <td />
-                <td className="py-1 text-right tabular-nums">
-                  {currencyFormatter.format(-result.cashGap)}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
         {(isBuy || isSell) && (
@@ -176,7 +171,9 @@ export function ReconcileResultsView({
           </p>
         )}
         {hasGap && (
-          <p className="mt-2 text-sm text-muted-foreground">{COPY.gapHint}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {COPY.gapHint({ amount: currencyFormatter.format(result.cashGap) })}
+          </p>
         )}
       </div>
 
