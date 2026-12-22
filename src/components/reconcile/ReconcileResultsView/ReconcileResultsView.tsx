@@ -26,6 +26,9 @@ export interface ReconcileResultsViewProps {
   result: ReconciliationResult;
 }
 
+// The note under the tiers table saying its targets are lowered by a gap.
+const GAP_NOTE_ID = "reconcile-gap-note";
+
 export function ReconcileResultsView({
   estimatedBillCount = 0,
   holdings,
@@ -143,7 +146,10 @@ export function ReconcileResultsView({
         <h3 className="mb-2 text-sm font-semibold">
           {COPY.tierTargetsHeading}
         </h3>
-        <table className="w-full text-sm">
+        <table
+          aria-describedby={hasGap ? GAP_NOTE_ID : undefined}
+          className="w-full text-sm"
+        >
           <thead className="text-left text-muted-foreground">
             <tr>
               <th className="py-1 font-normal">{COPY.tier}</th>
@@ -171,7 +177,7 @@ export function ReconcileResultsView({
           </p>
         )}
         {hasGap && (
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p id={GAP_NOTE_ID} className="mt-2 text-sm text-muted-foreground">
             {COPY.gapHint({ amount: currencyFormatter.format(result.cashGap) })}
           </p>
         )}

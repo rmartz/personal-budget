@@ -276,11 +276,11 @@ describe("ReconcileResultsView", () => {
       ]);
     });
 
-    it("says the targets are lowered by the gap", () => {
-      renderGap();
-      expect(
-        screen.getByText(C.gapHint({ amount: format(720) })),
-      ).toBeDefined();
+    it("describes the table with a note that its targets are lowered by the gap", () => {
+      const id = renderGap().getAttribute("aria-describedby") ?? "";
+      expect(document.getElementById(id)?.textContent).toBe(
+        C.gapHint({ amount: format(720) }),
+      );
     });
   });
 
@@ -292,7 +292,9 @@ describe("ReconcileResultsView", () => {
         result={makeResult({ cashGap: 0 })}
       />,
     );
-    expect(screen.queryByText(/cash gap, from Long-term first/)).toBeNull();
+    expect(screen.getByRole("table").getAttribute("aria-describedby")).toBe(
+      null,
+    );
   });
 
   it("lists the recommended transfers", () => {

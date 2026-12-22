@@ -98,9 +98,8 @@ export function ReconcileCashBreakdown({
         ) : (
           COPY.unallocatedCash
         ),
-      // A gap is negative, so it never reads as a positive amount shown
-      // with the wrong sign, and amber: a warning, not the red of a negative
-      // balance.
+      // A gap is negative, since it is cash the accounts are short, and
+      // amber: a warning, not the red of a negative balance.
       value:
         remainder.kind === "gap"
           ? formatCurrency(-remainder.amount)

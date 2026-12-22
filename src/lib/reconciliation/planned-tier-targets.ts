@@ -5,7 +5,8 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 /**
  * The tier targets to plan around, for display only: in a gap month, each
  * target lowered by the cash gap, taken from Long-term first, then Savings
- * (reserve), then Everyday (short-term), no tier below $0. They then add up to
+ * (reserve), then Everyday (short-term), each lowered no further than $0 (a
+ * stored target already below $0 is left as it is). They then add up to
  * the cash in the accounts after the trade, unless that cash is itself below
  * $0. With no gap they are the stored targets.
  *
