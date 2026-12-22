@@ -1,5 +1,6 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import { useId } from "react";
 
 import {
@@ -39,6 +40,9 @@ export interface InvestmentMoveDialogViewProps {
   available: string | undefined;
   dateError?: string | undefined;
   amountError: string | undefined;
+  /** Warns that the amount is more than is available; never blocks saving. */
+  amountWarning?: string | undefined;
+  onAmountBlur?: () => void;
   submitError: string | undefined;
   onSubmit: () => void;
 }
@@ -58,6 +62,8 @@ export function InvestmentMoveDialogView({
   available,
   dateError,
   amountError,
+  amountWarning,
+  onAmountBlur,
   submitError,
   onSubmit,
 }: InvestmentMoveDialogViewProps) {
@@ -142,6 +148,7 @@ export function InvestmentMoveDialogView({
                 onAmountChange={(next) => {
                   onAmountChange(textFromAmount(next));
                 }}
+                onBlur={onAmountBlur}
                 aria-invalid={amountError !== undefined}
                 aria-describedby={amountHelpId}
               />
@@ -152,6 +159,18 @@ export function InvestmentMoveDialogView({
                   className="text-xs text-destructive"
                 >
                   {amountError}
+                </p>
+              ) : amountWarning !== undefined ? (
+                <p
+                  id={amountHelpId}
+                  role="status"
+                  className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400"
+                >
+                  <TriangleAlert
+                    aria-hidden="true"
+                    className="mt-px size-3.5 shrink-0"
+                  />
+                  <span>{amountWarning}</span>
                 </p>
               ) : (
                 available !== undefined && (

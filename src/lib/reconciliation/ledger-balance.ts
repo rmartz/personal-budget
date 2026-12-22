@@ -125,11 +125,12 @@ export function balanceCents(amount: number): number {
  * settles first, so the cash it raises pays the day's spending; what moves
  * into investments altogether settles last, so the day's deposits can fund it.
  * A move back can take cash above the cap, where it stays, as a starting
- * balance's does. A move takes no more than its source holds then, so one
- * whose money was since deleted never leaves a balance below zero. What a
- * move back holds then includes the day's starting balance's invested part:
- * that is money the ledger already had, so a move on a ledger's first day can
- * draw on it.
+ * balance's does. A move always moves all of its amount, even more than its
+ * source holds then: the source then goes below zero, which the app shows as
+ * a negative balance, the one state it warns about. A move back draws first
+ * on what the ledger already held invested, then on the day's starting
+ * balance's invested part (money it already had, so a move on a ledger's
+ * first day can use it), and only past both takes investments below zero.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -144,10 +145,10 @@ export function settleLedgerDay(
   // settles, back to cash first or into investments last.
   const netMoved = movedIn - movedOut;
   const opening = Math.max(0, balance.investmentBalance);
-  const sold = Math.min(Math.max(0, -netMoved), opening + invested);
+  const sold = Math.max(0, -netMoved);
   // What the day's starting balance brings in invested is sold before it
   // lands, once what the ledger already held invested has run out.
-  const soldFromStarting = Math.max(0, sold - opening);
+  const soldFromStarting = Math.min(invested, Math.max(0, sold - opening));
   const before =
     sold === 0
       ? balance
@@ -165,10 +166,7 @@ export function settleLedgerDay(
     retained,
     soldFromStarting,
   );
-  const bought = Math.min(
-    Math.max(0, netMoved),
-    Math.max(0, settled.cashBalance),
-  );
+  const bought = Math.max(0, netMoved);
   if (bought === 0) return settled;
   return {
     cashBalance: balanceCents(settled.cashBalance - bought),
@@ -219,6 +217,15 @@ export function overspentAmount(cashBalance: number): number {
 /** Whether a ledger's cash is below zero, to the cent. */
 export function isOverspent(cashBalance: number): boolean {
   return overspentAmount(cashBalance) > 0;
+}
+
+/**
+ * Whether a ledger's invested balance is below zero, to the cent: a move back
+ * to cash (#1137) took more than it held. Shown as negative, like overspent
+ * cash.
+ */
+export function isInvestmentNegative(investmentBalance: number): boolean {
+  return balanceCents(investmentBalance) < 0;
 }
 
 /**

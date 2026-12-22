@@ -22,14 +22,15 @@ export interface NewInvestmentMove {
 }
 
 /**
- * The most that can move `direction` on `date`: what the source holds when
+ * What is available to move `direction` on `date`: what the source holds when
  * the move settles (`settleLedgerDay`: the day's moves net against each other,
  * then a move back to cash settles before the day's deposits and expenses, a
  * move into investments after them), and no more
  * than leaves every later move the same way what it needs, future-dated ones
  * included. A move only lowers what its source holds later by at most its own
  * amount, so ordinary spending after it never limits it. Cash that is
- * overspent has nothing to move.
+ * overspent has nothing to move. A move of more is allowed but warned about
+ * (`isMoreThanAvailable`): it takes its source, or a later move's, below zero.
  */
 export function investmentMoveLimit(
   ledger: LedgerCashCaps,
@@ -80,17 +81,17 @@ export function investmentMoveLimit(
   return Math.max(0, balanceCents(limit ?? 0));
 }
 
-/** Why a move can't be saved, or undefined when it can. */
-export type InvestmentMoveProblem = "notPositive" | "tooMuch";
+/** Whether a move's amount can be saved: a positive amount, to the cent. */
+export function isValidInvestmentMoveAmount(amount: number): boolean {
+  return toCents(amount) > 0;
+}
 
-export function investmentMoveProblem(
-  amount: number,
-  limit: number,
-): InvestmentMoveProblem | undefined {
-  const cents = toCents(amount);
-  if (!(cents > 0)) return "notPositive";
-  if (cents > limit) return "tooMuch";
-  return undefined;
+/**
+ * Whether a move is for more than is available (`investmentMoveLimit`). It can
+ * still be saved; the dialog warns that it takes a balance below zero.
+ */
+export function isMoreThanAvailable(amount: number, limit: number): boolean {
+  return toCents(amount) > limit;
 }
 
 /**

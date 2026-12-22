@@ -7,7 +7,8 @@ import {
 import {
   investedChangeFor,
   investmentMoveLimit,
-  investmentMoveProblem,
+  isMoreThanAvailable,
+  isValidInvestmentMoveAmount,
 } from "@/lib/ledgers/investment-move";
 
 function makeTransaction(
@@ -156,17 +157,23 @@ describe("investmentMoveLimit", () => {
   });
 });
 
-describe("investmentMoveProblem", () => {
-  it.each([
-    [0, "notPositive"],
-    [-5, "notPositive"],
-    [500.01, "tooMuch"],
-  ] as const)("refuses %d", (amount, problem) => {
-    expect(investmentMoveProblem(amount, 500)).toBe(problem);
+describe("isValidInvestmentMoveAmount", () => {
+  it.each([0, -5, 0.001])("refuses %d", (amount) => {
+    expect(isValidInvestmentMoveAmount(amount)).toBe(false);
   });
 
-  it("accepts everything the source holds", () => {
-    expect(investmentMoveProblem(500, 500)).toBeUndefined();
+  it("accepts a cent", () => {
+    expect(isValidInvestmentMoveAmount(0.01)).toBe(true);
+  });
+});
+
+describe("isMoreThanAvailable", () => {
+  it("is true a cent past what is available", () => {
+    expect(isMoreThanAvailable(500.01, 500)).toBe(true);
+  });
+
+  it("is false for everything that is available", () => {
+    expect(isMoreThanAvailable(500, 500)).toBe(false);
   });
 });
 

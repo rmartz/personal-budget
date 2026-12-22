@@ -12,7 +12,8 @@ import {
 import { formatCurrency } from "@/lib/formatters";
 import {
   type InvestmentMoveDirection,
-  investmentMoveProblem,
+  isMoreThanAvailable,
+  isValidInvestmentMoveAmount,
   type NewInvestmentMove,
 } from "@/lib/ledgers/investment-move";
 
@@ -33,8 +34,9 @@ export interface InvestmentMoveDialogProps {
 
 /**
  * Moves money between a ledger's cash and its investments (#1137): the split
- * changes, the total doesn't. The amount is checked against what the source
- * holds on the chosen date.
+ * changes, the total doesn't. Once the amount field has been left, an amount
+ * above what is available on the chosen date shows a warning, which doesn't
+ * stop it being saved: the balance it takes below zero shows as negative.
  */
 export function InvestmentMoveDialog({
   open,
@@ -50,9 +52,23 @@ export function InvestmentMoveDialog({
   const [description, setDescription] = useState("");
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
+  const [amountLeft, setAmountLeft] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const limit = isCalendarDay(date) ? limitFor(date, direction) : undefined;
+  const parsedAmount = parseFloat(amount);
+  const overAvailable =
+    amountLeft &&
+    limit !== undefined &&
+    isValidInvestmentMoveAmount(parsedAmount) &&
+    isMoreThanAvailable(parsedAmount, limit);
+  const amountWarning = !overAvailable
+    ? undefined
+    : (direction === "toCash"
+        ? COPY.amountOverAvailableToCash
+        : COPY.amountOverAvailableToInvestments)({
+        available: formatCurrency(limit),
+      });
 
   const handleClose = () => {
     setDirection("toInvestments");
@@ -61,6 +77,7 @@ export function InvestmentMoveDialog({
     setDescription("");
     setDateError(undefined);
     setAmountError(undefined);
+    setAmountLeft(false);
     setSubmitError(undefined);
     onOpenChange(false);
   };
@@ -76,17 +93,8 @@ export function InvestmentMoveDialog({
       setAmountError(COPY.amountRequiredError);
       return;
     }
-    const parsedAmount = parseFloat(amount);
-    const problem = investmentMoveProblem(
-      isNaN(parsedAmount) ? 0 : parsedAmount,
-      limit ?? Infinity,
-    );
-    if (problem !== undefined) {
-      setAmountError(
-        problem === "tooMuch"
-          ? COPY.amountTooMuchError(formatCurrency(limit ?? 0))
-          : COPY.amountInvalidError,
-      );
+    if (!isValidInvestmentMoveAmount(parsedAmount)) {
+      setAmountError(COPY.amountInvalidError);
       return;
     }
     try {
@@ -132,6 +140,10 @@ export function InvestmentMoveDialog({
       available={limit === undefined ? undefined : formatCurrency(limit)}
       dateError={dateError}
       amountError={amountError}
+      amountWarning={amountWarning}
+      onAmountBlur={() => {
+        setAmountLeft(true);
+      }}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
     />

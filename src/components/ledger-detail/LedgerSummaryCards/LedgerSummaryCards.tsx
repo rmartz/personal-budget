@@ -14,7 +14,10 @@ import {
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
-import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
+import {
+  isInvestmentNegative,
+  overspentAmount,
+} from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import type { Ledger } from "@/lib/types";
@@ -166,7 +169,12 @@ export function LedgerSummaryCards({
                 {LEDGER_DETAIL_COPY.splitCashLabel}
               </p>
               <p className="font-mono text-lg font-semibold">{cashPercent}%</p>
-              <p className="font-mono text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  "font-mono text-sm text-muted-foreground",
+                  overspent > 0 && "text-destructive",
+                )}
+              >
                 {currencyFormatter.format(cashBalance)}{" "}
                 <span data-testid="cash-month-change">
                   <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>
@@ -184,7 +192,12 @@ export function LedgerSummaryCards({
               <p className="font-mono text-lg font-semibold">
                 {investedPercent}%
               </p>
-              <p className="font-mono text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  "font-mono text-sm text-muted-foreground",
+                  isInvestmentNegative(investmentBalance) && "text-destructive",
+                )}
+              >
                 {currencyFormatter.format(investmentBalance)}{" "}
                 <span data-testid="invested-month-change">
                   <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>

@@ -120,7 +120,7 @@ export default function LedgerDetailPage() {
     : undefined;
 
   const { mutateAsync: createMove, isPending: isMovePending } =
-    useCreateInvestmentMove(uid, id, budgetLedger);
+    useCreateInvestmentMove(uid, id);
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);

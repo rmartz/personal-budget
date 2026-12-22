@@ -42,10 +42,12 @@ export const ToCash: Story = {
   args: { available: "$500.00", direction: "toCash" },
 };
 
-export const TooMuch: Story = {
+export const MoreThanAvailable: Story = {
   args: {
     amount: "600.00",
-    amountError: INVESTMENT_MOVE_DIALOG_COPY.amountTooMuchError("$500.00"),
+    amountWarning: INVESTMENT_MOVE_DIALOG_COPY.amountOverAvailableToCash({
+      available: "$500.00",
+    }),
     available: "$500.00",
     direction: "toCash",
   },

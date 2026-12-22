@@ -77,17 +77,34 @@ describe("InvestmentMoveDialog", () => {
     expect(screen.getByText(COPY.available("$1,000.00"))).toBeDefined();
   });
 
-  it("refuses more than the source holds", () => {
-    const onSubmit = renderDialog();
+  it("warns, once the amount is left, when it's more than is available", () => {
+    renderDialog();
     fireEvent.change(screen.getByLabelText(COPY.directionLabel), {
       target: { value: "toCash" },
     });
     enterAmount("600.00");
-    submit();
-    expect(screen.getByRole("alert").textContent).toBe(
-      COPY.amountTooMuchError("$500.00"),
+    fireEvent.blur(screen.getByLabelText(COPY.amountLabel));
+    expect(screen.getByRole("status").textContent).toBe(
+      COPY.amountOverAvailableToCash({ available: "$500.00" }),
     );
-    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("doesn't warn before the amount is left", () => {
+    renderDialog();
+    enterAmount("1200.00");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("still saves more than is available", async () => {
+    const onSubmit = renderDialog();
+    enterAmount("1200.00");
+    fireEvent.blur(screen.getByLabelText(COPY.amountLabel));
+    submit();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 1200, direction: "toInvestments" }),
+      );
+    });
   });
 
   it("asks for an amount", () => {

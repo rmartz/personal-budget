@@ -4,7 +4,10 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
+import {
+  calculateLedgerBalance,
+  isInvestmentNegative,
+} from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
@@ -71,10 +74,17 @@ describe("an investment move", () => {
     });
   });
 
-  it("moves no more than its source holds", () => {
+  it("takes investments below zero when it moves back more than they hold", () => {
     expect(balanceWith(makeMove(-900))).toEqual({
-      cashBalance: 2500,
-      investmentBalance: 0,
+      cashBalance: 2900,
+      investmentBalance: -400,
+    });
+  });
+
+  it("takes cash below zero when it moves in more than cash holds", () => {
+    expect(balanceWith(makeMove(2500))).toEqual({
+      cashBalance: -500,
+      investmentBalance: 3000,
     });
   });
 
@@ -146,5 +156,15 @@ describe("an investment move", () => {
     expect(
       balanceWith(makeMove(2000, "2026-12-01"), makeMove(-2500, "2026-12-01")),
     ).toEqual({ cashBalance: 2500, investmentBalance: 0 });
+  });
+});
+
+describe("isInvestmentNegative", () => {
+  it("is true a cent below zero", () => {
+    expect(isInvestmentNegative(-0.01)).toBe(true);
+  });
+
+  it("is false for float dust below zero", () => {
+    expect(isInvestmentNegative(-0.001)).toBe(false);
   });
 });

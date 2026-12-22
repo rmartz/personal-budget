@@ -1,9 +1,12 @@
 export const INVESTMENT_MOVE_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
+  /** Warns, without blocking, that a move is for more than is available. */
+  amountOverAvailableToCash: ({ available }: { available: string }) =>
+    `That's more than the ${available} available. You can still move it, but this ledger's investments will go below zero.`,
+  amountOverAvailableToInvestments: ({ available }: { available: string }) =>
+    `That's more than the ${available} available. You can still move it, but this ledger's cash will go below zero.`,
   amountRequiredError: "Amount is required.",
-  amountTooMuchError: (limit: string) =>
-    `That's more than there is to move. You can move up to ${limit}.`,
   available: (amount: string) => `${amount} available to move on this date.`,
   cancelButton: "Cancel",
   dateLabel: "Date",
