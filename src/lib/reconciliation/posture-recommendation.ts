@@ -4,8 +4,13 @@ import { toCents } from "@/lib/reconciliation/to-cents";
 export interface TradeRecommendationInput {
   /** Contributions already made to investment holdings this month. */
   alreadyInvestedThisMonth: number;
-  /** Cash missing before any trade: see `calculateCashGap`. */
-  cashGap: number;
+  /**
+   * Cash left over once reconciliation has everything it needs, before any
+   * trade: the unallocated cash, or minus the cash missing when short.
+   */
+  freeCash: number;
+  /** What the holdings are worth now, the most a sale can raise. */
+  invested: number;
   /**
    * What the ledgers call for this month: a buy (+) or a sale (−). Undefined
    * when there are no ledgers, or none has been used (`listLedgerMonthFigures`).
@@ -19,17 +24,27 @@ export interface TradeRecommendationInput {
   posture: Posture;
 }
 
-/** Which posture rule decided a trade; see `recommendTrade`. */
+/**
+ * Which rule decided a trade; see `recommendTrade`. `aggressiveBuy`,
+ * `aggressiveSale`, the `balanced` rules, `conservativeBuy` and
+ * `conservativeSale` are the rules before #709, kept so the closed months that
+ * recorded them still read.
+ */
 export const TRADE_RULES = [
   "aggressiveBuy",
+  "aggressiveCatchUp",
   "aggressiveSale",
   "balancedBuy",
   "balancedNone",
   "balancedSale",
+  "cashShortfall",
+  "conservativeAhead",
   "conservativeBuy",
   "conservativeSale",
+  "ledgersOnly",
   "noLedgers",
 ] as const;
+
 export type TradeRule = (typeof TRADE_RULES)[number];
 
 /** Only a trade with no ledgers, or none used, has no ledger target. */
@@ -46,15 +61,24 @@ export function ruleMatchesLedgers({
  */
 export interface TradeBreakdown {
   /**
-   * How far investments would be above the ledgers' month-end investment
-   * portions had nothing been invested yet this month; zero when not ahead.
+   * How far investments are ahead of the ledgers' invested balances once the
+   * ledgers' own trades are made, leaving out what was invested this month
+   * beyond them; zero when not ahead.
    */
   ahead: number;
   alreadyInvestedThisMonth: number;
   /** Still to buy (+) or to sell (−). */
   amount: number;
+  /**
+   * How far investments are behind the ledgers' invested balances once the
+   * ledgers' own trades are made; zero when not behind. Absent on months
+   * closed before #709.
+   */
+  behind?: number;
   /** Cash missing before any trade. */
   cashGap: number;
+  /** Cash left over before any trade (negative when short). Absent before #709. */
+  freeCash?: number;
   /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */
   ledgerTarget?: number;
   /**
@@ -63,89 +87,87 @@ export interface TradeBreakdown {
    */
   margin: number;
   posture: Posture;
-  /** The branch of the posture's rule that decided the trade. */
+  /** The rule that decided the trade. */
   rule: TradeRule;
 }
 
 /**
  * The month's recommended trade under a posture: still to buy (+) or to sell
- * (−), in whole cents, with the figures behind it.
+ * (−), in whole cents, with the figures behind it (#709).
  *
- * - Aggressive buys all the ledgers call for, even if that leaves cash short,
- *   and never sells in a month they call for a buy, even once it is made. In
- *   other months it sells only what cash needs and investments can spare: the
- *   smaller of the cash gap and the amount ahead.
- * - Balanced buys what the ledgers call for, but only up to their balances, so
- *   being ahead means a smaller buy. It sells only when the ledgers call for it,
- *   and less when behind.
- * - Conservative buys the same way. It sells everything ahead, and never less
- *   than the ledgers call for.
- *
- * Being behind never makes a buy larger than the ledgers call for.
- *
- * "Ahead" is how far investments would be above the ledgers' month-end
- * investment portions had nothing been invested yet this month. Money already
- * invested only reduces a buy, to zero at most: nobody is told to undo a
- * purchase they just made. A gain held back this way counts as ahead next month.
+ * - Every posture makes the trades the ledgers call for: a buy, less what was
+ *   already invested this month (nobody is told to undo a purchase they just
+ *   made), or a sale.
+ * - Postures differ only in the margin left once those trades are made.
+ *   Conservative sells what investments are ahead and never buys when they
+ *   are behind. Balanced holds either way. Aggressive holds when ahead and,
+ *   when behind, buys the shortfall, up to the cash left over after the
+ *   ledgers' own trades.
+ * - Whatever the posture, a trade never leaves cash short of what
+ *   reconciliation needs: when it would, it buys less or sells enough to cover
+ *   the shortfall, up to what the holdings are worth.
  *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */
 export function recommendTrade({
-  alreadyInvestedThisMonth,
-  cashGap,
+  alreadyInvestedThisMonth: exactInvested,
+  freeCash: exactFreeCash,
+  invested,
   ledgerTarget: exactLedgerTarget,
-  margin,
+  margin: exactMargin,
   posture,
 }: TradeRecommendationInput): TradeBreakdown {
+  const alreadyInvestedThisMonth = toCents(exactInvested);
+  const freeCash = toCents(exactFreeCash);
+  const margin = toCents(exactMargin);
   const figures = {
-    alreadyInvestedThisMonth: toCents(alreadyInvestedThisMonth),
-    cashGap: toCents(cashGap),
-    margin: toCents(margin),
+    alreadyInvestedThisMonth,
+    cashGap: Math.max(0, -freeCash),
+    freeCash,
+    margin,
     posture,
   };
   if (exactLedgerTarget === undefined) {
-    return { ...figures, ahead: 0, amount: 0, rule: "noLedgers" };
+    return { ...figures, ahead: 0, amount: 0, behind: 0, rule: "noLedgers" };
   }
-
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
-  // The margin is measured from the month's start, without contributions, so
-  // take off the trade the ledgers call for.
-  const ahead = Math.max(0, toCents(margin - ledgerTarget));
-  const buyOffset = posture === Posture.Aggressive ? 0 : Math.max(0, margin);
-  const buy = toCents(
-    Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),
+  const ledgerTrade =
+    ledgerTarget > 0
+      ? Math.max(0, toCents(ledgerTarget - alreadyInvestedThisMonth))
+      : ledgerTarget;
+  // Where investments stand against the ledgers once the ledgers' trades are
+  // made: the margin, plus whatever was invested this month beyond them.
+  const after = toCents(
+    margin + alreadyInvestedThisMonth + ledgerTrade - ledgerTarget,
   );
+  const ahead = Math.max(0, margin);
+  const behind = Math.max(0, -after);
+  const { amount: chosen, rule: chosenRule } = postureTrade();
+  // A trade never leaves cash short: buy less, or sell to cover, as far as the
+  // holdings allow.
+  const short = chosen > freeCash;
+  // No sale can raise more than the holdings are worth.
+  const floor = invested > 0 ? -toCents(invested) : 0;
+  const amount = Math.max(short ? freeCash : chosen, floor);
+  const rule: TradeRule = short ? "cashShortfall" : chosenRule;
+  return { ...figures, ahead, amount, behind, ledgerTarget, rule };
 
-  const { amount, rule } = decide();
-  return { ...figures, ahead, amount, ledgerTarget, rule };
-
-  // Each posture's rule, and the trade it leads to.
-  function decide(): { amount: number; rule: TradeRule } {
-    switch (posture) {
-      case Posture.Aggressive:
-        return ledgerTarget > 0
-          ? { amount: buy, rule: "aggressiveBuy" }
-          : {
-              amount: 0 - toCents(Math.min(cashGap, ahead)),
-              rule: "aggressiveSale",
-            };
-      case Posture.Conservative:
-        return {
-          amount: buy - Math.max(ahead, -ledgerTarget, 0),
-          rule: ledgerTarget > 0 ? "conservativeBuy" : "conservativeSale",
-        };
-      case Posture.Balanced:
-        return ledgerTarget > 0
-          ? { amount: buy, rule: "balancedBuy" }
-          : ledgerTarget < 0
-            ? {
-                amount: toCents(
-                  Math.min(0, ledgerTarget - Math.min(0, margin)),
-                ),
-                rule: "balancedSale",
-              }
-            : { amount: 0, rule: "balancedNone" };
+  // The ledgers' trades, and what the posture does with the margin left.
+  function postureTrade(): { amount: number; rule: TradeRule } {
+    if (posture === Posture.Conservative && ahead > 0) {
+      return {
+        amount: toCents(ledgerTrade - ahead),
+        rule: "conservativeAhead",
+      };
     }
+    const spare = Math.max(0, toCents(freeCash - ledgerTrade));
+    if (posture === Posture.Aggressive && behind > 0 && spare > 0) {
+      return {
+        amount: toCents(ledgerTrade + Math.min(behind, spare)),
+        rule: "aggressiveCatchUp",
+      };
+    }
+    return { amount: ledgerTrade, rule: "ledgersOnly" };
   }
 }

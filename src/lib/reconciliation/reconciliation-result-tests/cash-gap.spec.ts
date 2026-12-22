@@ -77,8 +77,8 @@ describe("calculateReconciliation — not enough cash", () => {
     });
   });
 
-  it("shows the gap a buy leaves", () => {
-    // $200 of spare cash and $300 to buy.
+  it("buys no more than the cash left over (#709)", () => {
+    // $200 of spare cash and $300 the ledgers ask to buy.
     expect(
       resultOf({
         ...withCash(2000, 4010, 200),
@@ -94,21 +94,37 @@ describe("calculateReconciliation — not enough cash", () => {
         ],
         posture: Posture.Aggressive,
       }),
-    ).toMatchObject({ cashGap: 100, recommendedInvestment: 300 });
+    ).toMatchObject({ cashGap: 0, recommendedInvestment: 200 });
   });
 
   it.each([
-    ["a buy", 600, 4610, [{ amount: 400, from: LongTerm, to: ShortTerm }]],
-    [
-      "a sale",
-      -600,
-      3410,
-      [
-        { amount: 1000, from: LongTerm, to: ShortTerm },
-        { amount: 600, from: LongTerm, to: Reserve },
-      ],
-    ],
-  ])("limits transfers to the cash %s leaves", (_name, trade, gap, moves) => {
+    ["a buy", 600],
+    ["a sale", -600],
+  ])(
+    "sells all it can to cover a gap, whatever the ledgers call for: %s",
+    (_name, trade) => {
+      // $4,010 short and $1,000 invested.
+      const result = resultOf({
+        ...withCash(1000, 0, 1000),
+        holdingBalances: { stocks: 1000 },
+        holdings: [{ id: "stocks", targetPercent: 100 }],
+        ledgers: [
+          {
+            cashBalance: 0,
+            investmentBalance: 1000 + trade,
+            ledgerId: "ledger",
+            monthlyInvestmentTarget: trade,
+          },
+        ],
+      });
+      expect(result).toMatchObject({
+        cashGap: 3010,
+        recommendedInvestment: -1000,
+      });
+    },
+  );
+
+  it("limits transfers to the cash a sale leaves", () => {
     const result = resultOf({
       ...withCash(1000, 0, 1000),
       holdingBalances: { stocks: 1000 },
@@ -116,17 +132,17 @@ describe("calculateReconciliation — not enough cash", () => {
       ledgers: [
         {
           cashBalance: 0,
-          investmentBalance: 1000 + trade,
+          investmentBalance: 1000,
           ledgerId: "ledger",
-          monthlyInvestmentTarget: trade,
+          monthlyInvestmentTarget: 0,
         },
       ],
     });
-    expect(result).toMatchObject({
-      cashGap: gap,
-      recommendedInvestment: trade,
-      tierTransfers: moves,
-    });
+    // Long-term's $1,000 and the $1,000 the sale raises, and no more.
+    expect(result.tierTransfers).toEqual([
+      { amount: 1000, from: LongTerm, to: ShortTerm },
+      { amount: 1000, from: LongTerm, to: Reserve },
+    ]);
   });
 
   it("has no gap when there is enough cash", () => {
