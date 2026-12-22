@@ -115,7 +115,7 @@ export function settleLedgerDay(
   invested = 0,
   retained = 0,
 ): LedgerBalanceResult {
-  if (net === 0 && invested === 0) return balance;
+  if (net === 0 && invested === 0 && retained === 0) return balance;
   const rest = net - invested - retained;
   const held = { ...balance, cashBalance: balance.cashBalance + retained };
   const settled =

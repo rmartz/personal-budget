@@ -108,6 +108,18 @@ describe("a negative starting cash balance", () => {
     ).toEqual({ cashBalance: -300, investmentBalance: 0 });
   });
 
+  it("splits a same-day deposit that cancels the deficit at the cap", () => {
+    expect(
+      calculateLedgerBalance({
+        ledger: { cashCap: 100 },
+        transactions: [
+          makeStart(-250),
+          makeTransaction({ amount: 250, date: "2026-12-01" }),
+        ],
+      }),
+    ).toEqual({ cashBalance: 0, investmentBalance: 0 });
+  });
+
   it("changes nothing this month", () => {
     const change = calculateLedgerPeriodChange({
       ledger: uncapped,

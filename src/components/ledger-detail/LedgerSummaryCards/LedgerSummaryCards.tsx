@@ -62,9 +62,13 @@ export function LedgerSummaryCards({
     freeOrOverallocated === undefined || freeOrOverallocated === 0
       ? undefined
       : freeOrOverallocated;
-  const cashPercent =
-    totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
-  const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
+  // Shares of what the ledger holds: cash below zero (a starting deficit or
+  // overspending, #1155) holds none, so the split never reads below 0% or
+  // above 100%.
+  const heldCash = Math.max(0, cashBalance);
+  const held = heldCash + Math.max(0, investmentBalance);
+  const cashPercent = held > 0 ? Math.round((heldCash / held) * 100) : 0;
+  const investedPercent = held > 0 ? 100 - cashPercent : 0;
 
   const thisMonth = calendarDayMonth(todayCalendarDay());
   const isThisMonth = (date: CalendarDay) =>

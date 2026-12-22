@@ -58,7 +58,7 @@ const updateLedgerTool = defineTool({
   name: "update_ledger",
   title: "Update ledger",
   description:
-    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change. startingCash and startingInvested, given together, set the ledger's starting balance (both 0 removes it); this works only during the month the ledger was created.",
+    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change. startingCash and startingInvested, given together, set the ledger's starting balance (both 0 removes it; startingCash may be negative, startingInvested may not); this works only during the month the ledger was created.",
   inputSchema: updateSchema,
   scopes: [LEDGERS_WRITE],
   handler: async (ctx, { id, ...updates }) => {

@@ -242,6 +242,36 @@ export const StartedThisMonth: Story = {
 };
 
 /**
+ * A ledger that started this month owing $250 in cash, with $400 invested
+ * (#1155): cash shows below zero at once, with no share of the split.
+ */
+export const StartedOwing: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: -250,
+      investmentBalance: 400,
+    },
+    transactions: [
+      makeTransaction({
+        amount: 150,
+        date: firstOfThisMonth,
+        description: "Starting balance",
+        investedAmount: 400,
+        kind: "startingBalance",
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector("[data-testid=overspent-notice]")
+        ?.textContent,
+    ).toBe(LEDGER_DETAIL_COPY.overspentNotice("$250.00"));
+  },
+};
+
+/**
  * A goal holding $800 moved to another ledger this month. Its funding is a
  * transfer, not an expense, and Net still matches the cash change (#1134).
  */

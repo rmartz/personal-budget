@@ -84,6 +84,6 @@ describe("StartingBalanceFields", () => {
       screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.investedLabel),
       { target: { value: "-250" } },
     );
-    expect(onInvestedChange).not.toHaveBeenCalledWith(-250);
+    expect(onInvestedChange).not.toHaveBeenCalled();
   });
 });
