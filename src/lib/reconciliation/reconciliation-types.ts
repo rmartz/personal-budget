@@ -6,6 +6,8 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type { AccountTarget } from "@/lib/reconciliation/account-targets";
+import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
@@ -48,6 +50,17 @@ export interface ReconciliationInputs {
 }
 
 export interface ReconciliationResult {
+  /**
+   * Each cash account's share of its tier's target. Absent from months closed
+   * before accounts had targets, which show tier totals only.
+   */
+  accountTargets?: AccountTarget[];
+  /**
+   * The transfers that bring each account to its target, every one to or from
+   * `primaryAccountId`. Absent from months closed before them, which show
+   * `tierTransfers` instead.
+   */
+  accountTransfers?: AccountTransfer[];
   /** Entered balances summed per cash tier. */
   cashBalances: TierCurrentBalances;
   /**
@@ -81,6 +94,13 @@ export interface ReconciliationResult {
    * #1180.
    */
   ledgerInvestedTotal?: number;
+  /** The account every account transfer goes to or from. */
+  primaryAccountId?: string;
+  /**
+   * The primary account was worked out (the highest target) rather than
+   * chosen by the user. Always true until there is a setting to choose it.
+   */
+  primaryInferred?: boolean;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
   recommendedInvestment: number;
   /** Each tier's full target, before any cash gap lowers it. */
@@ -95,6 +115,8 @@ export interface ReconciliationResult {
    * posture.
    */
   trade?: TradeBreakdown;
+  /** The cash account that settles the recommended trade. */
+  tradeAccountId?: string;
   /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
   unallocatedCash: number;
 }

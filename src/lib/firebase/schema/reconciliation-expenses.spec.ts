@@ -53,6 +53,22 @@ describe("an expense charged to a card", () => {
   });
 });
 
+describe("an expense's paying account", () => {
+  it("round-trips its paying account", () => {
+    const expense = {
+      name: "Rent",
+      payingAccountId: "checking",
+      typicalAmount: 1500,
+    };
+    expect(
+      firebaseToReconciliationExpense(
+        "rent",
+        reconciliationExpenseToFirebase(expense),
+      ),
+    ).toEqual({ id: "rent", ...expense });
+  });
+});
+
 describe("an expense's fixed setting", () => {
   it.each([true, false])("round-trips %s", (isFixed) => {
     const expense = {

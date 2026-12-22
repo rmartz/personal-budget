@@ -22,6 +22,10 @@ export function buildProfiles() {
   // second one on the same day sorts after it with "l".
   const now = new Date();
   const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  // A second Everyday account, added last month so the months closed before
+  // it don't list it and last month splits Everyday's target over two accounts.
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const lastMonth = `${String(lastMonthStart.getFullYear())}-${String(lastMonthStart.getMonth() + 1).padStart(2, "0")}`;
   return {
     new: {},
     active: {
@@ -263,9 +267,18 @@ export function buildProfiles() {
           tier: "reserve",
           targetFloat: 10000,
         },
+        "thrift-checking": {
+          createdMonth: lastMonth,
+          name: "Thrift Checking",
+          tier: "short-term",
+          targetFloat: 500,
+        },
       },
       creditCards: {
-        "pursue-rewards": { name: "Pursue Rewards Card" },
+        "pursue-rewards": {
+          name: "Pursue Rewards Card",
+          payingAccountId: "thrift-checking",
+        },
         "store-card": { name: "Store Card" },
       },
       reconciliationExpenses: {
