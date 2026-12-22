@@ -44,8 +44,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/investments/AllocationRow.tsx",
   "src/components/investments/DeleteHoldingDialog.tsx",
   "src/components/investments/DeleteHoldingDialogView.tsx",
-  "src/components/investments/HoldingDialog.tsx",
-  "src/components/investments/HoldingDialogView.tsx",
   "src/components/investments/HoldingSplitView.tsx",
   "src/components/investments/InvestmentsView.tsx",
   "src/components/investments/MissingInputsCard.tsx",

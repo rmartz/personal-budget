@@ -33,7 +33,7 @@ export default function InvestmentsPage() {
     refreshFailed,
     summary,
   } = useInvestmentsSummary(uid);
-  const { createOne } = useCreateInvestmentAccount(uid);
+  const newHolding = useCreateInvestmentAccount(uid);
   const { updateOne } = useUpdateInvestmentAccount(uid);
   const { deleteOne } = useDeleteInvestmentAccount(uid);
   const { isSubmitting: isSavingPosture, setPosture } =
@@ -87,9 +87,11 @@ export default function InvestmentsPage() {
       {isAdding && (
         <HoldingDialog
           onClose={() => {
+            newHolding.close();
             setIsAdding(false);
           }}
-          onSubmit={createOne}
+          onSubmit={newHolding.createOne}
+          valuePending={newHolding.valuePending}
         />
       )}
 
