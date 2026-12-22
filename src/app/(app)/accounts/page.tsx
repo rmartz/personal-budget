@@ -95,10 +95,18 @@ export default function AccountsPage() {
         onDeleteAccount={setDeletingAccount}
         onEditAccount={setEditingAccount}
         onUpdateBalance={setBalanceAccount}
+        recordedAccountIds={
+          new Set(
+            Object.keys(monthBalances.reconciliation?.accountBalances ?? {}),
+          )
+        }
       />
       <CreditCardSection
         canUpdateBalance={monthBalances.canUpdate}
         onUpdateBalance={setBalanceCard}
+        recordedCardIds={
+          new Set(Object.keys(monthBalances.reconciliation?.cardBalances ?? {}))
+        }
         uid={uid}
         isAdding={addingCreditCard}
         onAddingChange={setAddingCreditCard}
@@ -150,7 +158,13 @@ export default function AccountsPage() {
               ),
             })
           }
-          title={ACCOUNTS_PAGE_COPY.updateBalanceTitle(balanceAccount.name)}
+          title={ACCOUNTS_PAGE_COPY.balanceDialogTitle({
+            isRecorded:
+              monthBalances.reconciliation?.accountBalances[
+                balanceAccount.id
+              ] !== undefined,
+            name: balanceAccount.name,
+          })}
         />
       )}
 
@@ -183,7 +197,12 @@ export default function AccountsPage() {
               cardBalancesPatch(balanceCard.id, changes),
             )
           }
-          title={CREDIT_CARD_LIST_COPY.updateBalanceTitle(balanceCard.name)}
+          title={CREDIT_CARD_LIST_COPY.balanceDialogTitle({
+            isRecorded:
+              monthBalances.reconciliation?.cardBalances[balanceCard.id] !==
+              undefined,
+            name: balanceCard.name,
+          })}
         />
       )}
 

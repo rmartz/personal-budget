@@ -206,7 +206,10 @@ describe("CreditCardSection", () => {
 
   it("passes the chosen card to Update balance", async () => {
     await renderAndClick(
-      CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"),
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: false,
+        name: "Rewards Card",
+      }),
     );
     expect(mocks.updateBalance).toHaveBeenCalledExactlyOnceWith({
       id: "rewards",

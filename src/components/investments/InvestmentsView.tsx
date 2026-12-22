@@ -43,6 +43,8 @@ export interface InvestmentsViewProps {
   onEditHolding: (holding: InvestmentAccount) => void;
   /** Opens this month's value for a holding (#993). */
   onUpdateHoldingValue: (holding: InvestmentAccount) => void;
+  /** The holdings with a value recorded this month. */
+  recordedHoldingIds?: ReadonlySet<string>;
   onPostureChange: (posture: Posture) => void;
   posture: Posture;
   postureError?: string;
@@ -64,6 +66,7 @@ export function InvestmentsView({
   onEditHolding,
   onPostureChange,
   onUpdateHoldingValue,
+  recordedHoldingIds,
   posture,
   postureError,
   refreshFailed = false,
@@ -188,6 +191,7 @@ export function InvestmentsView({
             onDelete={onDeleteHolding}
             onEdit={onEditHolding}
             onUpdateValue={onUpdateHoldingValue}
+            recordedHoldingIds={recordedHoldingIds}
           />
           {hasLedgers && hasAccounts && !("missing" in recommendation) && (
             <HoldingSplitView

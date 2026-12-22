@@ -23,6 +23,8 @@ export interface CreditCardSectionProps {
   canUpdateBalance?: boolean;
   /** Opens this month's balances for a card; the page owns that dialog. */
   onUpdateBalance: (card: CreditCard) => void;
+  /** The cards with a balance recorded this month. */
+  recordedCardIds?: ReadonlySet<string>;
   uid: string;
   /** The add dialog is open; its button is in the page's heading (#1079). */
   isAdding: boolean;
@@ -33,6 +35,7 @@ export interface CreditCardSectionProps {
 export function CreditCardSection({
   canUpdateBalance = false,
   onUpdateBalance,
+  recordedCardIds,
   uid,
   isAdding,
   onAddingChange,
@@ -70,6 +73,7 @@ export function CreditCardSection({
         onDeleteCard={setDeleting}
         onEditCard={setEditing}
         onUpdateBalance={onUpdateBalance}
+        recordedCardIds={recordedCardIds}
       />
       <CreditCardDialog
         mustRetry={addCard.mustRetry}

@@ -23,6 +23,8 @@ export interface AllocationDashboardViewProps {
   onDelete: (account: InvestmentAccount) => void;
   onEdit: (account: InvestmentAccount) => void;
   onUpdateValue: (account: InvestmentAccount) => void;
+  /** The holdings with a value recorded this month. */
+  recordedHoldingIds?: ReadonlySet<string>;
 }
 
 export function AllocationDashboardView({
@@ -32,6 +34,7 @@ export function AllocationDashboardView({
   onDelete,
   onEdit,
   onUpdateValue,
+  recordedHoldingIds,
 }: AllocationDashboardViewProps) {
   const totalPercent =
     Math.round(accounts.reduce((sum, a) => sum + a.targetPercent, 0) * 100) /
@@ -65,6 +68,7 @@ export function AllocationDashboardView({
               key={account.id}
               account={account}
               canUpdateValue={canUpdateValue}
+              isValueRecorded={recordedHoldingIds?.has(account.id) ?? false}
               compareWithTarget={allocation?.complete ?? false}
               month={month}
               onDelete={onDelete}

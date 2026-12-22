@@ -243,7 +243,10 @@ describe("InvestmentsPage — updating a holding's value", () => {
     await renderPage({ accounts: [bonds] }, { accounts: [bonds] });
     fireEvent.click(
       screen.getByRole("button", {
-        name: TARGET_ALLOCATION_COPY.updateValueLabel("Bonds"),
+        name: TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: true,
+          name: "Bonds",
+        }),
       }),
     );
     const input = screen.getByLabelText<HTMLInputElement>(

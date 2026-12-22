@@ -89,6 +89,11 @@ export default function InvestmentsPage() {
         onEditHolding={setEditing}
         onPostureChange={(next) => void handlePostureChange(next)}
         onUpdateHoldingValue={setValueHolding}
+        recordedHoldingIds={
+          new Set(
+            Object.keys(monthBalances.reconciliation?.holdingBalances ?? {}),
+          )
+        }
         posture={posture}
         postureError={postureError}
         refreshFailed={refreshFailed}
@@ -145,7 +150,12 @@ export default function InvestmentsPage() {
               ),
             })
           }
-          title={TARGET_ALLOCATION_COPY.updateValueTitle(valueHolding.name)}
+          title={TARGET_ALLOCATION_COPY.valueDialogTitle({
+            isRecorded:
+              monthBalances.reconciliation?.holdingBalances[valueHolding.id] !==
+              undefined,
+            name: valueHolding.name,
+          })}
         />
       )}
 

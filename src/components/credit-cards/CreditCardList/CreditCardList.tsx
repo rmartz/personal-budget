@@ -22,7 +22,11 @@ export interface CreditCardListProps {
   onEditCard: (card: CreditCard) => void;
   /** Opens this month's balances for the card (#993). */
   onUpdateBalance: (card: CreditCard) => void;
+  /** The cards with a balance recorded this month, which Update it. */
+  recordedCardIds?: ReadonlySet<string>;
 }
+
+const NONE_RECORDED: ReadonlySet<string> = new Set();
 
 export function CreditCardList({
   canUpdateBalance = false,
@@ -32,6 +36,7 @@ export function CreditCardList({
   onDeleteCard,
   onEditCard,
   onUpdateBalance,
+  recordedCardIds = NONE_RECORDED,
 }: CreditCardListProps) {
   const headingId = useId();
   const isReady = !isLoading && !hasError;
@@ -79,12 +84,17 @@ export function CreditCardList({
                     variant="ghost"
                     size="sm"
                     disabled={!canUpdateBalance}
-                    aria-label={COPY.updateBalanceAriaLabel(card.name)}
+                    aria-label={COPY.balanceActionAriaLabel({
+                      isRecorded: recordedCardIds.has(card.id),
+                      name: card.name,
+                    })}
                     onClick={() => {
                       onUpdateBalance(card);
                     }}
                   >
-                    {COPY.updateBalanceButton}
+                    {COPY.balanceActionButton({
+                      isRecorded: recordedCardIds.has(card.id),
+                    })}
                   </Button>
                   <Button
                     type="button"

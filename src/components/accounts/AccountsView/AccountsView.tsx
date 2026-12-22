@@ -36,7 +36,11 @@ export interface AccountsViewProps {
   onEditAccount: (account: ReconciliationAccount) => void;
   /** Opens this month's balance for the account (#993). */
   onUpdateBalance: (account: ReconciliationAccount) => void;
+  /** The accounts with a balance recorded this month, which Update it. */
+  recordedAccountIds?: ReadonlySet<string>;
 }
+
+const NONE_RECORDED: ReadonlySet<string> = new Set();
 
 export function AccountsView({
   accounts,
@@ -50,6 +54,7 @@ export function AccountsView({
   onDeleteAccount,
   onEditAccount,
   onUpdateBalance,
+  recordedAccountIds = NONE_RECORDED,
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
@@ -144,14 +149,17 @@ export function AccountsView({
                         variant="ghost"
                         size="sm"
                         disabled={!canUpdateBalance}
-                        aria-label={ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel(
-                          account.name,
-                        )}
+                        aria-label={ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+                          isRecorded: recordedAccountIds.has(account.id),
+                          name: account.name,
+                        })}
                         onClick={() => {
                           onUpdateBalance(account);
                         }}
                       >
-                        {ACCOUNTS_PAGE_COPY.updateBalanceButton}
+                        {ACCOUNTS_PAGE_COPY.balanceActionButton({
+                          isRecorded: recordedAccountIds.has(account.id),
+                        })}
                       </Button>
                       <Button
                         type="button"

@@ -112,11 +112,28 @@ describe("AllocationRow — no balance that month", () => {
 });
 
 describe("AllocationRow — actions", () => {
+  it("offers to update a value already recorded this month", () => {
+    renderRow({ isValueRecorded: true });
+    expect(
+      screen.getByLabelText(
+        TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: true,
+          name: "Bonds",
+        }),
+      ).textContent,
+    ).toBe(TARGET_ALLOCATION_COPY.valueActionButton({ isRecorded: true }));
+  });
+
   it("opens the holding's value for this month", () => {
     const onUpdateValue = vi.fn();
     renderRow({ canUpdateValue: true, onUpdateValue });
     fireEvent.click(
-      screen.getByLabelText(TARGET_ALLOCATION_COPY.updateValueLabel("Bonds")),
+      screen.getByLabelText(
+        TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: false,
+          name: "Bonds",
+        }),
+      ),
     );
     expect(onUpdateValue).toHaveBeenCalledWith(bonds);
   });
@@ -125,7 +142,12 @@ describe("AllocationRow — actions", () => {
     renderRow();
     expect(
       screen
-        .getByLabelText(TARGET_ALLOCATION_COPY.updateValueLabel("Bonds"))
+        .getByLabelText(
+          TARGET_ALLOCATION_COPY.valueActionLabel({
+            isRecorded: false,
+            name: "Bonds",
+          }),
+        )
         .hasAttribute("disabled"),
     ).toBe(true);
   });

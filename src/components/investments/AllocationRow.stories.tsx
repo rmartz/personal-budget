@@ -34,6 +34,11 @@ export const ShareOnly: Story = {
   args: { month: "November 2026", share: { deviation: -7.5, percent: 32.5 } },
 };
 
+/** This month's value is recorded, so the row offers Update value. */
+export const ValueRecorded: Story = {
+  args: { isValueRecorded: true, month: undefined, share: undefined },
+};
+
 export const NoBalanceThatMonth: Story = {
   args: { month: "November 2026", share: undefined },
 };

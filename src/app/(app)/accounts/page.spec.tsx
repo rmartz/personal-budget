@@ -45,7 +45,10 @@ vi.mock("@/components/credit-cards/CreditCardSection", () => ({
         onUpdateBalance({ id: "c1", name: "Rewards Card" });
       }}
     >
-      {CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card")}
+      {CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Rewards Card",
+      })}
     </button>
   ),
 }));
@@ -323,7 +326,12 @@ describe("AccountsPage — balances", () => {
 
 describe("AccountsPage — updating a balance", () => {
   function updateCheckingTo(value: string) {
-    clickButton(ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel("Checking"));
+    clickButton(
+      ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Checking",
+      }),
+    );
     fill(ACCOUNTS_PAGE_COPY.balanceLabel, value);
     clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
   }
@@ -355,7 +363,10 @@ describe("AccountsPage — updating a balance", () => {
     expect(
       screen
         .getByRole("button", {
-          name: ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel("Checking"),
+          name: ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+            isRecorded: false,
+            name: "Checking",
+          }),
         })
         .hasAttribute("disabled"),
     ).toBe(true);
@@ -366,7 +377,12 @@ describe("AccountsPage — updating a card's balances", () => {
   it("sends only the card balance that changed", async () => {
     mocks.patch.mockResolvedValue(new Date());
     renderPage();
-    clickButton(CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"));
+    clickButton(
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Rewards Card",
+      }),
+    );
     fill(CREDIT_CARD_LIST_COPY.totalBalanceLabel, "755");
     clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
     await waitFor(() => {
@@ -379,7 +395,12 @@ describe("AccountsPage — updating a card's balances", () => {
   it("opens blank, and says so, when this month's balances can't load", () => {
     mocks.stored.mockReturnValue({ data: undefined, error: new Error("x") });
     renderPage();
-    clickButton(CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"));
+    clickButton(
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Rewards Card",
+      }),
+    );
     expect(
       screen.getByText(MONTH_BALANCE_DIALOG_COPY.loadFailedNote),
     ).toBeDefined();

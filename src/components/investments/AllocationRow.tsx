@@ -19,6 +19,8 @@ export interface AllocationRowProps {
    * shares cover only some holdings.
    */
   compareWithTarget?: boolean;
+  /** The holding has a value recorded this month, so Update it. */
+  isValueRecorded?: boolean;
   /**
    * The month the current shares come from, written out; undefined when there
    * are none, so the row shows its target only.
@@ -37,6 +39,7 @@ export function AllocationRow({
   account,
   canUpdateValue = false,
   compareWithTarget = false,
+  isValueRecorded = false,
   month,
   onDelete,
   onEdit,
@@ -60,12 +63,17 @@ export function AllocationRow({
             variant="ghost"
             size="sm"
             disabled={!canUpdateValue}
-            aria-label={TARGET_ALLOCATION_COPY.updateValueLabel(account.name)}
+            aria-label={TARGET_ALLOCATION_COPY.valueActionLabel({
+              isRecorded: isValueRecorded,
+              name: account.name,
+            })}
             onClick={() => {
               onUpdateValue(account);
             }}
           >
-            {TARGET_ALLOCATION_COPY.updateValueButton}
+            {TARGET_ALLOCATION_COPY.valueActionButton({
+              isRecorded: isValueRecorded,
+            })}
           </Button>
           <Button
             type="button"

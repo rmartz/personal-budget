@@ -58,7 +58,10 @@ describe("CreditCardList", () => {
     renderList({ canUpdateBalance: true, onUpdateBalance });
     fireEvent.click(
       screen.getByRole("button", {
-        name: COPY.updateBalanceAriaLabel("Rewards Card"),
+        name: COPY.balanceActionAriaLabel({
+          isRecorded: false,
+          name: "Rewards Card",
+        }),
       }),
     );
     expect(onUpdateBalance).toHaveBeenCalledExactlyOnceWith(rewards);
@@ -69,10 +72,25 @@ describe("CreditCardList", () => {
     expect(
       screen
         .getByRole("button", {
-          name: COPY.updateBalanceAriaLabel("Rewards Card"),
+          name: COPY.balanceActionAriaLabel({
+            isRecorded: false,
+            name: "Rewards Card",
+          }),
         })
         .hasAttribute("disabled"),
     ).toBe(true);
+  });
+
+  it("offers to update a card with a balance recorded this month", () => {
+    renderList({ recordedCardIds: new Set(["rewards"]) });
+    expect(
+      screen.getByRole("button", {
+        name: COPY.balanceActionAriaLabel({
+          isRecorded: true,
+          name: "Rewards Card",
+        }),
+      }).textContent,
+    ).toBe(COPY.balanceActionButton({ isRecorded: true }));
   });
 
   it("calls onDeleteCard with the row's card", () => {
