@@ -8,6 +8,11 @@ import { Card } from "@/components/ui/card";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
 export interface CreditCardListProps {
+  /**
+   * This month's stored balances are loaded, so Update balance can open with
+   * them filled in.
+   */
+  canUpdateBalance?: boolean;
   cards: CreditCard[];
   /** The cards failed to load. */
   hasError?: boolean;
@@ -15,14 +20,18 @@ export interface CreditCardListProps {
   isLoading?: boolean;
   onDeleteCard: (card: CreditCard) => void;
   onEditCard: (card: CreditCard) => void;
+  /** Opens this month's balances for the card (#993). */
+  onUpdateBalance: (card: CreditCard) => void;
 }
 
 export function CreditCardList({
+  canUpdateBalance = false,
   cards,
   hasError = false,
   isLoading = false,
   onDeleteCard,
   onEditCard,
+  onUpdateBalance,
 }: CreditCardListProps) {
   const headingId = useId();
   const isReady = !isLoading && !hasError;
@@ -64,7 +73,19 @@ export function CreditCardList({
                 <span className="min-w-0 font-medium break-words">
                   {card.name}
                 </span>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canUpdateBalance}
+                    aria-label={COPY.updateBalanceAriaLabel(card.name)}
+                    onClick={() => {
+                      onUpdateBalance(card);
+                    }}
+                  >
+                    {COPY.updateBalanceButton}
+                  </Button>
                   <Button
                     type="button"
                     variant="ghost"

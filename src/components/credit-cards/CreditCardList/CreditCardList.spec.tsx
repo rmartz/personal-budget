@@ -17,6 +17,7 @@ function renderList(props: Partial<CreditCardListProps> = {}) {
       cards={[rewards]}
       onDeleteCard={vi.fn()}
       onEditCard={vi.fn()}
+      onUpdateBalance={vi.fn()}
       {...props}
     />,
   );
@@ -50,6 +51,28 @@ describe("CreditCardList", () => {
       screen.getByRole("button", { name: COPY.editAriaLabel("Rewards Card") }),
     );
     expect(onEditCard).toHaveBeenCalledExactlyOnceWith(rewards);
+  });
+
+  it("calls onUpdateBalance with the row's card", () => {
+    const onUpdateBalance = vi.fn();
+    renderList({ canUpdateBalance: true, onUpdateBalance });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.updateBalanceAriaLabel("Rewards Card"),
+      }),
+    );
+    expect(onUpdateBalance).toHaveBeenCalledExactlyOnceWith(rewards);
+  });
+
+  it("disables Update balance until this month's balances are loaded", () => {
+    renderList();
+    expect(
+      screen
+        .getByRole("button", {
+          name: COPY.updateBalanceAriaLabel("Rewards Card"),
+        })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 
   it("calls onDeleteCard with the row's card", () => {

@@ -16,6 +16,11 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
+  /**
+   * This month's stored balances are loaded, so Update balance can open with
+   * them filled in.
+   */
+  canUpdateBalance?: boolean;
   /** Each account's latest balance; undefined while loading, "unavailable" on failure. */
   balances: AccountBalances;
   /** The user's current month, `YYYY-MM`. */
@@ -29,11 +34,14 @@ export interface AccountsViewProps {
   onAddCreditCard: () => void;
   onDeleteAccount: (account: ReconciliationAccount) => void;
   onEditAccount: (account: ReconciliationAccount) => void;
+  /** Opens this month's balance for the account (#993). */
+  onUpdateBalance: (account: ReconciliationAccount) => void;
 }
 
 export function AccountsView({
   accounts,
   balances,
+  canUpdateBalance = false,
   currentMonth,
   hasError = false,
   isLoading = false,
@@ -41,6 +49,7 @@ export function AccountsView({
   onAddCreditCard,
   onDeleteAccount,
   onEditAccount,
+  onUpdateBalance,
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
@@ -129,7 +138,21 @@ export function AccountsView({
                         tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
                       />
                     </div>
-                    <div className="flex shrink-0 gap-2">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={!canUpdateBalance}
+                        aria-label={ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel(
+                          account.name,
+                        )}
+                        onClick={() => {
+                          onUpdateBalance(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.updateBalanceButton}
+                      </Button>
                       <Button
                         type="button"
                         variant="ghost"

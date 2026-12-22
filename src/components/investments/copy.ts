@@ -138,6 +138,10 @@ export const TARGET_ALLOCATION_COPY = {
   titleWithCurrent: "Current vs target allocation",
   totalNotFull: (total: number) =>
     `Targets total ${String(total)}%. Adjust your holdings until they total 100%.`,
+  updateValueButton: "Update value",
+  updateValueLabel: (holdingName: string) => `Update value of ${holdingName}`,
+  updateValueTitle: (holdingName: string) => `${holdingName} value`,
+  valueLabel: "Current value",
 } as const;
 
 export const HOLDING_SPLIT_COPY = {

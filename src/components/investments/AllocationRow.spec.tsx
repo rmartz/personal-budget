@@ -23,6 +23,7 @@ function renderRow(overrides: Partial<AllocationRowProps> = {}) {
       month={undefined}
       onDelete={vi.fn()}
       onEdit={vi.fn()}
+      onUpdateValue={vi.fn()}
       share={undefined}
       {...overrides}
     />,
@@ -111,6 +112,24 @@ describe("AllocationRow — no balance that month", () => {
 });
 
 describe("AllocationRow — actions", () => {
+  it("opens the holding's value for this month", () => {
+    const onUpdateValue = vi.fn();
+    renderRow({ canUpdateValue: true, onUpdateValue });
+    fireEvent.click(
+      screen.getByLabelText(TARGET_ALLOCATION_COPY.updateValueLabel("Bonds")),
+    );
+    expect(onUpdateValue).toHaveBeenCalledWith(bonds);
+  });
+
+  it("disables Update value until this month's values are loaded", () => {
+    renderRow();
+    expect(
+      screen
+        .getByLabelText(TARGET_ALLOCATION_COPY.updateValueLabel("Bonds"))
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
   it("edits the holding", () => {
     const onEdit = vi.fn();
     renderRow({ onEdit });

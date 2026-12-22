@@ -17,11 +17,15 @@ import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountD
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
+import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
 const mocks = vi.hoisted(() => ({
   balances: vi.fn(),
+  patch: vi.fn(),
+  stored: vi.fn(),
   create: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
@@ -39,6 +43,14 @@ vi.mock("@/hooks/use-auth", () => ({
 vi.mock("@/hooks/use-account-balances", async (importOriginal) => ({
   ...(await importOriginal<typeof AccountBalancesHook>()),
   useAccountBalances: mocks.balances,
+}));
+
+vi.mock("@/hooks/use-stored-reconciliation", () => ({
+  useStoredReconciliation: mocks.stored,
+}));
+
+vi.mock("@/services/reconciliations", () => ({
+  patchReconciliation: mocks.patch,
 }));
 
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
@@ -61,6 +73,9 @@ vi.mock("@/services/reconciliation-accounts", () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.balances.mockReturnValue({ balances: {}, error: undefined });
+  mocks.stored.mockReturnValue({
+    data: makeReconciliation({ accountBalances: { a1: 1500 } }),
+  });
 });
 
 afterEach(cleanup);
@@ -286,5 +301,48 @@ describe("AccountsPage — balances", () => {
         exact: false,
       }),
     ).toHaveLength(0);
+  });
+});
+
+describe("AccountsPage — updating a balance", () => {
+  function updateCheckingTo(value: string) {
+    clickButton(ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel("Checking"));
+    fill(optionalLabelText(ACCOUNTS_PAGE_COPY.balanceLabel), value);
+    clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
+  }
+
+  it("replaces this month's balance through Reconcile's write", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    updateCheckingTo("1625.5");
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(/^\d{4}-\d{2}$/),
+        { accountBalances: { a1: 1625.5 } },
+      );
+    });
+  });
+
+  it("clears this month's balance when it is emptied", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    updateCheckingTo("");
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+        accountBalances: { a1: null },
+      });
+    });
+  });
+
+  it("waits for this month's balances before it opens", () => {
+    mocks.stored.mockReturnValue({ data: undefined });
+    renderPage();
+    expect(
+      screen
+        .getByRole("button", {
+          name: ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel("Checking"),
+        })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 });

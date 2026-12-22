@@ -10,6 +10,11 @@ import type { CurrentShare } from "@/lib/reconciliation/current-allocation";
 export interface AllocationRowProps {
   account: InvestmentAccount;
   /**
+   * This month's stored values are loaded, so Update value can open with
+   * them filled in.
+   */
+  canUpdateValue?: boolean;
+  /**
    * Whether to show how far the share is from the target: false when the
    * shares cover only some holdings.
    */
@@ -21,6 +26,8 @@ export interface AllocationRowProps {
   month: string | undefined;
   onDelete: (account: InvestmentAccount) => void;
   onEdit: (account: InvestmentAccount) => void;
+  /** Opens this month's value for the holding (#993). */
+  onUpdateValue: (account: InvestmentAccount) => void;
   /** Undefined when the holding had no balance saved for the month. */
   share: CurrentShare | undefined;
 }
@@ -28,10 +35,12 @@ export interface AllocationRowProps {
 /** A holding's target, and its current share when a month has been saved. */
 export function AllocationRow({
   account,
+  canUpdateValue = false,
   compareWithTarget = false,
   month,
   onDelete,
   onEdit,
+  onUpdateValue,
   share,
 }: AllocationRowProps) {
   const shareText = allocationShareText({ compareWithTarget, month, share });
@@ -40,12 +49,24 @@ export function AllocationRow({
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="min-w-0 font-medium break-words">{account.name}</span>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           <span className="font-mono text-xs text-muted-foreground">
             {month === undefined
               ? `${String(account.targetPercent)}%`
               : TARGET_ALLOCATION_COPY.targetLabel(account.targetPercent)}
           </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={!canUpdateValue}
+            aria-label={TARGET_ALLOCATION_COPY.updateValueLabel(account.name)}
+            onClick={() => {
+              onUpdateValue(account);
+            }}
+          >
+            {TARGET_ALLOCATION_COPY.updateValueButton}
+          </Button>
           <Button
             type="button"
             variant="ghost"

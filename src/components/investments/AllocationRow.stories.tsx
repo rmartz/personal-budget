@@ -8,8 +8,10 @@ const meta: Meta<typeof AllocationRow> = {
   title: "Investments/AllocationRow",
   args: {
     account: makeInvestmentAccount({ name: "Bonds", targetPercent: 40 }),
+    canUpdateValue: true,
     onDelete: () => undefined,
     onEdit: () => undefined,
+    onUpdateValue: () => undefined,
   },
 };
 

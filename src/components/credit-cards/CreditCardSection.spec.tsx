@@ -14,12 +14,15 @@ import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDia
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
+import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
+import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   list: vi.fn(),
   remove: vi.fn(),
+  saveBalances: vi.fn(),
   update: vi.fn(),
 }));
 
@@ -71,6 +74,14 @@ function SectionWithAddButton() {
         {ACCOUNTS_PAGE_COPY.addCreditCardButton}
       </button>
       <CreditCardSection
+        monthBalances={{
+          month: "2026-12",
+          reconciliation: makeReconciliation({
+            cardBalances: { rewards: { statementBalance: 480 } },
+            month: "2026-12",
+          }),
+          save: mocks.saveBalances,
+        }}
         uid="uid-1"
         isAdding={isAdding}
         onAddingChange={setIsAdding}
@@ -198,6 +209,41 @@ describe("CreditCardSection", () => {
     );
     await waitFor(() => {
       expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("rewards");
+    });
+  });
+
+  it("opens a card's balances with this month's stored ones", async () => {
+    await renderAndClick(
+      CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"),
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        CREDIT_CARD_LIST_COPY.statementBalanceLabel,
+        { exact: false },
+      ).value,
+    ).toBe("480.00");
+  });
+
+  it("saves only the card balance that changed", async () => {
+    mocks.saveBalances.mockResolvedValue(undefined);
+    await renderAndClick(
+      CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"),
+    );
+    fireEvent.change(
+      screen.getByLabelText(CREDIT_CARD_LIST_COPY.totalBalanceLabel, {
+        exact: false,
+      }),
+      { target: { value: "730" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: MONTH_BALANCE_DIALOG_COPY.saveButton,
+      }),
+    );
+    await waitFor(() => {
+      expect(mocks.saveBalances).toHaveBeenCalledExactlyOnceWith({
+        cardBalances: { rewards: { totalBalance: 730 } },
+      });
     });
   });
 });

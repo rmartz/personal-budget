@@ -6,9 +6,11 @@ const meta: Meta<typeof CreditCardList> = {
   title: "CreditCards/CreditCardList",
   component: CreditCardList,
   args: {
+    canUpdateBalance: true,
     cards: [],
     onDeleteCard: () => undefined,
     onEditCard: () => undefined,
+    onUpdateBalance: () => undefined,
   },
 };
 

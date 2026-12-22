@@ -21,6 +21,7 @@ export const ACCOUNTS_PAGE_COPY = {
       .join(" · "),
   addAccountButton: ADD_ACCOUNT,
   addCreditCardButton: "Add credit card",
+  balanceLabel: "Balance",
   balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,
@@ -47,6 +48,9 @@ export const ACCOUNTS_PAGE_COPY = {
     `Balance from ${month}, missing recent data`,
   tierLabels: TIER_LABELS,
   title: "Accounts",
+  updateBalanceAriaLabel: (name: string) => `Update balance of ${name}`,
+  updateBalanceButton: "Update balance",
+  updateBalanceTitle: (name: string) => `${name} balance`,
 } as const;
 
 export const CREATE_ACCOUNT_DIALOG_COPY = {

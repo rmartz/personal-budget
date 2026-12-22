@@ -9,11 +9,13 @@ const meta: Meta<typeof AccountsView> = {
   args: {
     accounts: [],
     balances: {},
+    canUpdateBalance: true,
     currentMonth: "2026-12",
     onAddAccount: () => undefined,
     onAddCreditCard: () => undefined,
     onDeleteAccount: () => undefined,
     onEditAccount: () => undefined,
+    onUpdateBalance: () => undefined,
   },
 };
 
