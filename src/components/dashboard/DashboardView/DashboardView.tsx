@@ -30,6 +30,8 @@ import {
   ReconcileCard,
   type ReconcileCardProps,
 } from "@/components/dashboard/DashboardView/ReconcileCard";
+import { useDashboardHold } from "@/components/dashboard/DashboardView/use-dashboard-hold";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /** Each area's figures, loading and failing on their own. */
 export interface DashboardViewProps {
@@ -42,7 +44,16 @@ export interface DashboardViewProps {
   reconcile: ReconcileCardProps;
 }
 
-/** Every area's main figures on one page, money first and setup last. */
+const SKELETON_CARDS = 6;
+
+/**
+ * Every area's main figures on one page, money first and setup last. While
+ * the areas load it holds them all behind one skeleton, then shows them
+ * together, as the nav does (#1047, #1102): no card appears after the rest
+ * or shows the wrong title meanwhile. A failure never holds the page (that
+ * card shows its error), and neither does a slow area past
+ * `useDashboardHold`'s wait.
+ */
 export function DashboardView({
   accounts,
   annuities,
@@ -52,22 +63,47 @@ export function DashboardView({
   ledgers,
   reconcile,
 }: DashboardViewProps) {
+  const isHeld = useDashboardHold(
+    [
+      accounts,
+      annuities,
+      expenses,
+      goals,
+      investments,
+      ledgers,
+      reconcile,
+    ].some((area) => area.status === "loading"),
+  );
+
   return (
     <PageContainer className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">
         {DASHBOARD_VIEW_COPY.title}
       </h1>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <LedgersCard {...ledgers} />
-        <GoalsCard {...goals} />
-        <ReconcileCard {...reconcile} />
-        <InvestmentsCard {...investments} />
-        <AccountsCard {...accounts} />
-        <ExpensesCard {...expenses} />
-        {(annuities.status !== "ready" || annuities.annuities.length > 0) && (
-          <AnnuitiesCard {...annuities} />
-        )}
-      </div>
+      {isHeld ? (
+        <div
+          role="status"
+          aria-label={DASHBOARD_VIEW_COPY.loading}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          <Skeleton className="h-40 rounded-xl sm:col-span-2 lg:col-span-3" />
+          {Array.from({ length: SKELETON_CARDS - 1 }, (_, i) => (
+            <Skeleton key={i} className="h-24 rounded-xl" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <LedgersCard {...ledgers} />
+          <GoalsCard {...goals} />
+          <ReconcileCard {...reconcile} />
+          <InvestmentsCard {...investments} />
+          <AccountsCard {...accounts} />
+          <ExpensesCard {...expenses} />
+          {(annuities.status !== "ready" || annuities.annuities.length > 0) && (
+            <AnnuitiesCard {...annuities} />
+          )}
+        </div>
+      )}
     </PageContainer>
   );
 }

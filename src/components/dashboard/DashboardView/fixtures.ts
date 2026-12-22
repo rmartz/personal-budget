@@ -1,4 +1,9 @@
 import type { DashboardViewProps } from "@/components/dashboard/DashboardView/DashboardView";
+import type { LedgersCardProps } from "@/components/dashboard/DashboardView/LedgersCard";
+import {
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -18,6 +23,55 @@ export function makeDashboardLedger(overrides: Partial<Ledger> = {}): Ledger {
     id: "ledger-1",
     investmentBalance: 300,
     name: "Everyday",
+    ...overrides,
+  };
+}
+
+export function makeDashboardTransaction(
+  overrides: Partial<BudgetLedgerTransaction> = {},
+): BudgetLedgerTransaction {
+  return {
+    amount: 1500,
+    createdAt: new Date("2026-12-01T12:00:00.000Z"),
+    date: "2026-12-01",
+    description: "Paycheck",
+    id: "tx-1",
+    ledgerId: "ledger-1",
+    order: "V",
+    type: BudgetLedgerTransactionType.Deposit,
+    ...overrides,
+  };
+}
+
+/** The ledgers card's props: the ledgers, the month and transactions. */
+export function makeLedgersCardProps(
+  overrides: Partial<LedgersCardProps> = {},
+): LedgersCardProps {
+  return {
+    ledgers: [
+      makeDashboardLedger(),
+      makeDashboardLedger({ cashBalance: 500, id: "ledger-2", name: "Car" }),
+    ],
+    month: "2026-12",
+    status: "ready",
+    transactions: [
+      makeDashboardTransaction(),
+      makeDashboardTransaction({
+        amount: 64.5,
+        date: "2026-12-04",
+        description: "Groceries",
+        id: "tx-2",
+        type: BudgetLedgerTransactionType.Expense,
+      }),
+      makeDashboardTransaction({
+        amount: 120,
+        date: "2026-12-06",
+        description: "Oil change",
+        id: "tx-3",
+        ledgerId: "ledger-2",
+        type: BudgetLedgerTransactionType.Expense,
+      }),
+    ],
     ...overrides,
   };
 }
@@ -109,13 +163,7 @@ export function makeDashboardProps(
       }),
       status: "ready",
     },
-    ledgers: {
-      ledgers: [
-        makeDashboardLedger(),
-        makeDashboardLedger({ cashBalance: 500, id: "ledger-2", name: "Car" }),
-      ],
-      status: "ready",
-    },
+    ledgers: makeLedgersCardProps(),
     reconcile: {
       hasCashAccounts: true,
       lastClosed: makeClosedMonth(),
@@ -138,7 +186,7 @@ export function makeEmptyDashboardProps(): DashboardViewProps {
       data: makeInvestmentsSummaryData({ accounts: [], ledgerFigures: [] }),
       status: "ready",
     },
-    ledgers: { ledgers: [], status: "ready" },
+    ledgers: makeLedgersCardProps({ ledgers: [], transactions: [] }),
     reconcile: {
       hasCashAccounts: false,
       lastMonth: "2026-10",

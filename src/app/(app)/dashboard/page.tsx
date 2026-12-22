@@ -3,6 +3,7 @@
 import type { DashboardCardStatus } from "@/components/dashboard/DashboardCard";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
+import { useAllTransactions } from "@/hooks/use-all-transactions";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
@@ -10,6 +11,7 @@ import { useLedgers } from "@/hooks/use-ledgers";
 import { useMonthStanding } from "@/hooks/use-month-standing";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
 
 function cardStatus(
   isLoading: boolean,
@@ -28,6 +30,7 @@ export default function DashboardPage() {
   const investments = useInvestmentsSummary(uid);
   const ledgers = useLedgers(uid);
   const month = useMonthStanding(uid);
+  const transactions = useAllTransactions(uid);
 
   if (authLoading || !user) return null;
 
@@ -58,10 +61,17 @@ export default function DashboardPage() {
         // A failed refetch keeps the last list, as on the Ledgers page.
         isOutOfDate: ledgers.error !== null,
         ledgers: ledgers.ledgers,
+        month: calendarDayMonth(todayCalendarDay()),
+        // Transactions that fail to load leave the ledgers' figures showing.
         status: cardStatus(
-          ledgers.isLoading,
+          ledgers.isLoading ||
+            (transactions.isLoading && transactions.error === undefined),
           ledgers.error !== null && ledgers.ledgers.length === 0,
         ),
+        transactions:
+          transactions.error === undefined
+            ? transactions.transactions
+            : undefined,
       }}
       reconcile={{
         hasCashAccounts: month.hasCashAccounts,

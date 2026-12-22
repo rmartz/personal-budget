@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   accounts: vi.fn(),
   annuities: vi.fn(),
   auth: vi.fn(),
+  transactions: vi.fn(),
   expenses: vi.fn(),
   goals: vi.fn(),
   investments: vi.fn(),
@@ -23,6 +24,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/hooks/use-auth", () => ({ useAuth: (): unknown => mocks.auth() }));
+vi.mock("@/hooks/use-all-transactions", () => ({
+  useAllTransactions: (): unknown => mocks.transactions(),
+}));
 vi.mock("@/hooks/use-ledgers", () => ({
   useLedgers: (): unknown => mocks.ledgers(),
 }));
@@ -76,6 +80,11 @@ beforeEach(() => {
   mocks.investments.mockReturnValue(investmentsLoaded);
   mocks.ledgers.mockReturnValue({ error: null, isLoading: false, ledgers: [] });
   mocks.month.mockReturnValue(monthLoaded);
+  mocks.transactions.mockReturnValue({
+    error: undefined,
+    isLoading: false,
+    transactions: [],
+  });
 });
 
 afterEach(() => {
@@ -194,5 +203,34 @@ describe("DashboardPage", () => {
     });
     const { container } = render(<DashboardPage />);
     expect(container.textContent).toBe("");
+  });
+
+  it("holds the dashboard while the transactions load", () => {
+    mocks.transactions.mockReturnValue({
+      error: undefined,
+      isLoading: true,
+      transactions: [],
+    });
+    render(<DashboardPage />);
+    expect(
+      screen.getByRole("status", { name: DASHBOARD_VIEW_COPY.loading }),
+    ).toBeDefined();
+  });
+
+  it("keeps the ledgers' figures when the transactions fail to load", () => {
+    mocks.ledgers.mockReturnValue({
+      error: null,
+      isLoading: false,
+      ledgers: [makeDashboardLedger()],
+    });
+    mocks.transactions.mockReturnValue({
+      error: new Error("offline"),
+      isLoading: false,
+      transactions: [],
+    });
+    render(<DashboardPage />);
+    expect(
+      screen.getByText(DASHBOARD_VIEW_COPY.transactionsUnavailable),
+    ).toBeDefined();
   });
 });

@@ -25,7 +25,8 @@ export type NavState =
 
 const LEDGERS_HREF = "/ledgers";
 
-function ledgerNavLink(target: LedgerNavTarget): NavLink {
+/** Where the ledgers item leads, and its label, for `target`. */
+export function ledgerNavLink(target: LedgerNavTarget): NavLink {
   return target.kind === "single"
     ? {
         href: `${LEDGERS_HREF}/${encodeURIComponent(target.ledgerId)}`,
@@ -33,6 +34,17 @@ function ledgerNavLink(target: LedgerNavTarget): NavLink {
         matchHref: LEDGERS_HREF,
       }
     : { href: LEDGERS_HREF, label: APP_SHELL_COPY.linkLedgers };
+}
+
+/**
+ * The rule every "ledgers or transactions" entry point follows (#1022,
+ * #1102): exactly one ledger is its Transactions, anything else the list.
+ */
+export function ledgerNavTargetOf(ledgers: { id: string }[]): LedgerNavTarget {
+  const [only] = ledgers;
+  return ledgers.length === 1 && only !== undefined
+    ? { kind: "single", ledgerId: only.id }
+    : { kind: "list" };
 }
 
 export interface NavStateInput {
@@ -69,12 +81,7 @@ export function toNavState({
   if (annuitiesLoading && !annuitiesWaitOver && !ledgersFailed) {
     return { kind: "loading" };
   }
-  const [only] = ledgers;
-  const ledger: LedgerNavTarget =
-    ledgers.length === 1 && only !== undefined
-      ? { kind: "single", ledgerId: only.id }
-      : { kind: "list" };
-  return { hasAnnuities, kind: "ready", ledger };
+  return { hasAnnuities, kind: "ready", ledger: ledgerNavTargetOf(ledgers) };
 }
 
 const ANNUITIES_HREF = "/annuities";

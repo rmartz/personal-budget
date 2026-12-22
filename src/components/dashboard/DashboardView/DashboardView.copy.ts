@@ -3,6 +3,8 @@ export const DASHBOARD_VIEW_COPY = {
   annuitiesMonthly: (total: string) => `${total} / month`,
   balancesToEnter: (count: number) =>
     `${String(count)} ${count === 1 ? "balance" : "balances"} to enter`,
+  cashAndInvested: (cash: string, invested: string) =>
+    `${cash} cash · ${invested} invested`,
   cashGap: (amount: string) => `${amount} cash gap`,
   closedWithoutResult: (month: string) => `${month} closed without a result`,
   expenseCount: (count: number) => `${String(count)} recurring`,
@@ -18,12 +20,18 @@ export const DASHBOARD_VIEW_COPY = {
   lastUnavailable: (month: string) => `${month} couldn't be shown`,
   ledgersActive: (count: number) => `${String(count)} active`,
   ledgersUnused: "No money in ledgers as of this month",
+  loading: "Loading your dashboard",
+  monthActivity: (deposits: string, spending: string) =>
+    `This month: ${deposits} in, ${spending} out`,
   noAccounts: "No accounts yet",
   noExpenses: "No recurring expenses yet",
   noLedgers: "No ledgers yet",
   noOpenGoals: "No open goals",
+  noTransactions: "No transactions yet",
+  recentTransactions: "Recent transactions",
   sharesFrom: (month: string) => `Holdings as of ${month}`,
   title: "Dashboard",
+  transactionsUnavailable: "Transactions couldn't be loaded",
   unallocatedCash: (amount: string) => `${amount} unallocated`,
   unreadableHolding: "Some investments couldn't be read",
 } as const;
