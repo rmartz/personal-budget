@@ -7,6 +7,8 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
+  alreadyInvestedHint:
+    "What you entered on this page as already invested this month.",
   alreadyInvestedStep: "Already invested this month",
   billsAndReserves: "Bills and reserves",
   billsAndReservesHint:
@@ -37,12 +39,16 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     `Your ledgers hold ${amount} more cash than your accounts have free after bills and reserves.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
+  cashInAccountsHint:
+    "The balances you entered on this page for your Everyday, Savings and Long-term accounts.",
   current: "Current",
   deletedHolding: "Deleted holding",
   estimatedBills: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
   freeCash: "Free cash",
+  freeCashHint: "Cash in accounts, after any trade, less bills and reserves.",
   fromInvestments: "From investments",
+  fromInvestmentsHint: "The month's sale, which adds to your cash.",
   gapHint: ({ amount }: { amount: string }) =>
     `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
   heading: "Recommendation",
@@ -50,9 +56,16 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investedInLedgersHint:
     "What the ledgers held invested at the start of the month, before this month's trades.",
   investmentMargin: "Investment margin",
+  investmentMarginHint:
+    "Investment value less what your ledgers held invested and what you invested this month: how far the market has moved your holdings.",
   investmentsHeading: "Investments",
+  investmentsOutcomeHint:
+    "The month's trade, worked out under Worked figures: the ledgers' trades, your posture and any limit.",
   investmentValue: "Investment value",
+  investmentValueHint: "The holdings' worth you entered on this page.",
   ledgerCash: "Ledger cash",
+  ledgerCashHint:
+    "The cash your ledgers hold now, as their pages show it. An overspent ledger counts as none.",
   ledgerTradesHint:
     "Every ledger's trades this month added together: a positive amount invests, a negative one sells.",
   ledgerTradesStep: "Total ledger trades",
@@ -66,14 +79,19 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   noTrade: "No trade this month",
   /** An amount added in the cash rows. */
   plannedTrade: "Planned trade",
+  plannedTradeHint: "The steps above added together, before any limit.",
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
+  postureHint:
+    "The posture this trade was worked out under, set on the Investments page.",
   postureLabels: {
     [Posture.Aggressive]: "Aggressive",
     [Posture.Balanced]: "Balanced",
     [Posture.Conservative]: "Conservative",
   },
   postureStep: ({ posture }: { posture: string }) => `${posture} posture`,
+  postureStepHint:
+    "What your posture does with the margin: Conservative sells a gain, and Aggressive buys back a loss with spare cash.",
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
   sellHint: {
     beforeTransfers: (amount: string) =>
@@ -91,9 +109,13 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",
+  toInvestmentsHint: "The month's buy, which comes out of your cash.",
   toSell: "To sell",
   tradeBreakdown: "How the trade adds up",
+  tradeOutcomeHint: "The planned trade, with nothing holding it back.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
+  unallocatedCashHint:
+    "Free cash beyond what your ledgers hold: cash no ledger has claimed.",
   workedFigures: "Worked figures",
 } as const;

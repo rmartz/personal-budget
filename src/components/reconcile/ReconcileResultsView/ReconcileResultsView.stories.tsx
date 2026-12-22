@@ -241,7 +241,12 @@ export const BillsAndReservesTooltip: Story = {
     const group = within(canvasElement).getByRole("group", {
       name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
     });
-    await userEvent.hover(within(group).getByRole("button"));
+    await userEvent.hover(
+      within(group).getByRole("button", {
+        name: (name) =>
+          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.billsAndReserves),
+      }),
+    );
     await waitFor(async () => {
       await expect(
         canvasElement.ownerDocument.querySelector(

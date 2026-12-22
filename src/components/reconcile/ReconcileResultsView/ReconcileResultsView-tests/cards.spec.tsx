@@ -4,6 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import {
+  termHint,
+  termText,
+  termValue,
+} from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   recommendTrade,
@@ -48,13 +53,22 @@ const card = (name: string) => screen.getByRole("region", { name });
 function outcome(name: string): [string, string] {
   const row = card(name).querySelector("dl > div");
   return [
-    row?.querySelector("dt")?.textContent ?? "",
+    termText(row?.querySelector("dt")),
     row?.querySelector("dd")?.textContent ?? "",
   ];
 }
 
-// The tooltip's text is read out as part of its label.
-const ledgersLabel = `${COPY.ledgerTradesStep} ${COPY.ledgerTradesHint}`;
+const ledgersLabel = COPY.ledgerTradesStep;
+
+// The tooltip on the trade's outcome, the last of its rows.
+const outcomeHint = () =>
+  termHint(
+    Array.from(
+      screen
+        .getByRole("group", { name: COPY.tradeBreakdown })
+        .querySelectorAll("dt"),
+    ).at(-1),
+  );
 
 const marginRows = () => groupRows(COPY.marginBreakdown);
 const tradeRows = () => groupRows(COPY.tradeBreakdown);
@@ -62,7 +76,7 @@ const tradeRows = () => groupRows(COPY.tradeBreakdown);
 function groupRows(name: string): [string, string][] {
   const group = screen.getByRole("group", { name });
   return Array.from(group.querySelectorAll("dl > div")).map((row) => [
-    row.querySelector("dt")?.textContent ?? "",
+    termText(row.querySelector("dt")),
     row.querySelector("dd")?.textContent ?? "",
   ]);
 }
@@ -133,20 +147,15 @@ describe("ReconcileResultsView — Investments card", () => {
       [ledgersLabel, "+$600.00"],
       [COPY.plannedTrade, "+$600.00"],
       [COPY.posture, "Balanced"],
-      [
-        `${COPY.toSell} ${COPY.setByCashShortfall({ amount: "$500.00" })}`,
-        "−$500.00",
-      ],
+      [COPY.toSell, "−$500.00"],
     ]);
+    expect(outcomeHint()).toBe(COPY.setByCashShortfall({ amount: "$500.00" }));
   });
 
   it("holds a sale to the holdings' worth, named in the outcome's tooltip", () => {
     renderResult(withTrade({ invested: 300, ledgerTarget: -800 }));
     openWorkedFigures();
-    expect(tradeRows().at(-1)).toEqual([
-      `${COPY.toSell} ${COPY.cappedByHoldings({ amount: "$300.00" })}`,
-      "−$300.00",
-    ]);
+    expect(outcomeHint()).toBe(COPY.cappedByHoldings({ amount: "$300.00" }));
   });
 
   it("names both the shortfall and the holdings' worth when both set a sale", () => {
@@ -154,24 +163,24 @@ describe("ReconcileResultsView — Investments card", () => {
       withTrade({ freeCash: -900, invested: 500, ledgerTarget: 600 }),
     );
     openWorkedFigures();
-    expect(tradeRows().at(-1)?.[0]).toBe(
-      `${COPY.toSell} ${COPY.cappedByHoldingsAfterShortfall({ amount: "$500.00", shortfall: "$900.00" })}`,
+    expect(outcomeHint()).toBe(
+      COPY.cappedByHoldingsAfterShortfall({
+        amount: "$500.00",
+        shortfall: "$900.00",
+      }),
     );
   });
 
   it("says there are no holdings to sell rather than a $0.00 worth", () => {
     renderResult(withTrade({ invested: 0, ledgerTarget: -800 }));
     openWorkedFigures();
-    expect(tradeRows().at(-1)).toEqual([
-      `${COPY.noTrade} ${COPY.noHoldingsToSell}`,
-      "$0.00",
-    ]);
+    expect(outcomeHint()).toBe(COPY.noHoldingsToSell);
   });
 
   it("says no cash is free rather than $0.00 of it", () => {
     renderResult(withTrade({ freeCash: 0, ledgerTarget: 600 }));
     openWorkedFigures();
-    expect(tradeRows().at(-1)?.[0]).toBe(`${COPY.noTrade} ${COPY.noFreeCash}`);
+    expect(outcomeHint()).toBe(COPY.noFreeCash);
   });
 
   it("shows the ledgers' trades and the posture for a month with no steps", () => {
@@ -190,7 +199,7 @@ describe("ReconcileResultsView — Investments card", () => {
     openWorkedFigures();
     expect(marginRows()).toEqual([
       [COPY.investmentValue, "$10,000.00"],
-      [`${COPY.investedInLedgers} ${COPY.investedInLedgersHint}`, "−$9,965.00"],
+      [COPY.investedInLedgers, "−$9,965.00"],
       [COPY.investmentMargin, "+$35.00"],
     ]);
   });
@@ -201,11 +210,7 @@ describe("ReconcileResultsView — Investments card", () => {
     expect(
       screen.queryByRole("group", { name: COPY.marginBreakdown }),
     ).toBeNull();
-    expect(
-      within(card(COPY.investmentsHeading))
-        .getByText(COPY.investmentMargin)
-        .parentElement?.querySelector("dd")?.textContent,
-    ).toBe("+$35.00");
+    expect(termValue(COPY.investmentMargin)).toBe("+$35.00");
   });
 });
 
@@ -260,5 +265,28 @@ describe("ReconcileResultsView — Cash card", () => {
     expect(
       screen.queryByRole("group", { name: COPY.cashBreakdown }),
     ).toBeNull();
+  });
+});
+
+describe("ReconcileResultsView — row labels", () => {
+  it.each([
+    [
+      "a buy month",
+      makeResult({ holdingsTotal: 10_000, ledgerInvestedTotal: 9965 }),
+    ],
+    [
+      "a capped sale",
+      withTrade({ freeCash: -900, invested: 500, ledgerTarget: 600 }),
+    ],
+  ])("explain where every figure comes from in %s", (_name, result) => {
+    renderResult(result);
+    openWorkedFigures();
+    const terms = [
+      ...card(COPY.investmentsHeading).querySelectorAll("dt"),
+      ...card(COPY.cashHeading).querySelectorAll("dt"),
+    ];
+    expect(terms.filter((term) => termHint(term) === "").map(termText)).toEqual(
+      [],
+    );
   });
 });

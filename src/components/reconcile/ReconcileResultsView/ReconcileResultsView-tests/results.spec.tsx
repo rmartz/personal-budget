@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import { termValue } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -38,8 +39,7 @@ const holdings = [
 // A figure in the list at the top. The cash rows below it repeat the trade's
 // label, so this takes the first.
 function figure(label: string): string {
-  const [term] = screen.getAllByText(label);
-  return term?.parentElement?.querySelector("dd")?.textContent ?? "";
+  return termValue(label);
 }
 
 describe("ReconcileResultsView", () => {

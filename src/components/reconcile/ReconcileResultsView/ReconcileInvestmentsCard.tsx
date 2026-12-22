@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { InfoTooltip } from "@/components/info-tooltip";
 import { ReconcileMarginBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileMarginBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileTradeBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileTradeBreakdown";
@@ -54,7 +55,11 @@ export function ReconcileInvestmentsCard({
       </h3>
       <dl>
         <div className="flex justify-between px-4 py-2 text-base">
-          <dt>{outcome}</dt>
+          <dt>
+            <InfoTooltip label={COPY.investmentsOutcomeHint}>
+              {outcome}
+            </InfoTooltip>
+          </dt>
           <dd className="font-semibold whitespace-nowrap tabular-nums">
             {trade !== 0 && currencyFormatter.format(Math.abs(trade))}
           </dd>

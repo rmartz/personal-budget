@@ -45,7 +45,11 @@ export function ReconcileCashBreakdown({
   const rows: CashRow[] = [
     {
       key: "accounts",
-      label: COPY.cashInAccounts,
+      label: (
+        <InfoTooltip label={COPY.cashInAccountsHint}>
+          {COPY.cashInAccounts}
+        </InfoTooltip>
+      ),
       value: currencyFormatter.format(breakdown.accountCash),
     },
     ...(trade === undefined
@@ -54,12 +58,20 @@ export function ReconcileCashBreakdown({
           trade.kind === "buy"
             ? {
                 key: "trade",
-                label: COPY.toInvestments,
+                label: (
+                  <InfoTooltip label={COPY.toInvestmentsHint}>
+                    {COPY.toInvestments}
+                  </InfoTooltip>
+                ),
                 value: minus(trade.amount),
               }
             : {
                 key: "trade",
-                label: COPY.fromInvestments,
+                label: (
+                  <InfoTooltip label={COPY.fromInvestmentsHint}>
+                    {COPY.fromInvestments}
+                  </InfoTooltip>
+                ),
                 value: COPY.plusAmount({
                   amount: currencyFormatter.format(trade.amount),
                 }),
@@ -77,14 +89,18 @@ export function ReconcileCashBreakdown({
     {
       className: TOTAL_ROW,
       key: "free",
-      label: COPY.freeCash,
+      label: (
+        <InfoTooltip label={COPY.freeCashHint}>{COPY.freeCash}</InfoTooltip>
+      ),
       // Below zero in a gap month, with a true minus sign.
       value: formatCurrency(breakdown.freeCash),
     },
     // Positive: it is the figure the free cash is compared with, not a debt.
     {
       key: "ledgers",
-      label: COPY.ledgerCash,
+      label: (
+        <InfoTooltip label={COPY.ledgerCashHint}>{COPY.ledgerCash}</InfoTooltip>
+      ),
       value: currencyFormatter.format(breakdown.ledgerCash),
     },
     {
@@ -100,7 +116,9 @@ export function ReconcileCashBreakdown({
             {COPY.cashGap}
           </InfoTooltip>
         ) : (
-          COPY.unallocatedCash
+          <InfoTooltip label={COPY.unallocatedCashHint}>
+            {COPY.unallocatedCash}
+          </InfoTooltip>
         ),
       // A gap is negative, since it is cash the accounts are short, and
       // amber: a warning, not the red of a negative balance.

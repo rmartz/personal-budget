@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import { getAllTerms } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
@@ -34,9 +35,9 @@ function renderMargin(investmentMargin: number): HTMLElement | null {
   );
   openWorkedFigures();
   return (
-    screen
-      .getByText(RECONCILE_RESULTS_VIEW_COPY.investmentMargin)
-      .parentElement?.querySelector("dd") ?? null
+    getAllTerms(
+      RECONCILE_RESULTS_VIEW_COPY.investmentMargin,
+    )[0]?.parentElement?.querySelector("dd") ?? null
   );
 }
 

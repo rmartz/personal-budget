@@ -80,16 +80,24 @@ export function ReconcileTradeBreakdown({
           { key: "ledgers", label: ledgersLabel, value: steps.ledgers },
           {
             key: "invested",
-            label: COPY.alreadyInvestedStep,
+            label: (
+              <InfoTooltip label={COPY.alreadyInvestedHint}>
+                {COPY.alreadyInvestedStep}
+              </InfoTooltip>
+            ),
             value: steps.alreadyInvested,
           },
           {
             key: "posture",
             // The posture the stored trade was worked out under, which the
             // live posture may since have left.
-            label: COPY.postureStep({
-              posture: COPY.postureLabels[steps.postureUsed],
-            }),
+            label: (
+              <InfoTooltip label={COPY.postureStepHint}>
+                {COPY.postureStep({
+                  posture: COPY.postureLabels[steps.postureUsed],
+                })}
+              </InfoTooltip>
+            ),
             value: steps.posture,
           },
         ]
@@ -113,7 +121,11 @@ export function ReconcileTradeBreakdown({
       ? [
           {
             key: "planned",
-            label: COPY.plannedTrade,
+            label: (
+              <InfoTooltip label={COPY.plannedTradeHint}>
+                {COPY.plannedTrade}
+              </InfoTooltip>
+            ),
             value: formatSignedCurrency(steps.planned),
           },
         ]
@@ -122,7 +134,7 @@ export function ReconcileTradeBreakdown({
       // The rule between the raw figures and the decision; not a total.
       className: "border-t-2",
       key: "posture-used",
-      label: COPY.posture,
+      label: <InfoTooltip label={COPY.postureHint}>{COPY.posture}</InfoTooltip>,
       value: COPY.postureLabels[steps?.postureUsed ?? posture],
     },
     ...(steps && outcomeLabel
@@ -130,12 +142,11 @@ export function ReconcileTradeBreakdown({
           {
             className: "font-semibold [&>dt]:text-foreground",
             key: "total",
-            label:
-              limitHint === undefined ? (
-                outcomeLabel
-              ) : (
-                <InfoTooltip label={limitHint}>{outcomeLabel}</InfoTooltip>
-              ),
+            label: (
+              <InfoTooltip label={limitHint ?? COPY.tradeOutcomeHint}>
+                {outcomeLabel}
+              </InfoTooltip>
+            ),
             value: formatSignedCurrency(steps.amount),
           },
         ]

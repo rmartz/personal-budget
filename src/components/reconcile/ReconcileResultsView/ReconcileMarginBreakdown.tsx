@@ -48,7 +48,11 @@ export function ReconcileMarginBreakdown({
     : [
         {
           key: "holdings",
-          label: COPY.investmentValue,
+          label: (
+            <InfoTooltip label={COPY.investmentValueHint}>
+              {COPY.investmentValue}
+            </InfoTooltip>
+          ),
           value: currencyFormatter.format(holdingsTotal),
         },
         {
@@ -64,7 +68,11 @@ export function ReconcileMarginBreakdown({
           ? [
               {
                 key: "invested",
-                label: COPY.alreadyInvestedStep,
+                label: (
+                  <InfoTooltip label={COPY.alreadyInvestedHint}>
+                    {COPY.alreadyInvestedStep}
+                  </InfoTooltip>
+                ),
                 value: minus(invested),
               },
             ]
@@ -92,7 +100,11 @@ export function ReconcileMarginBreakdown({
             hasParts && TOTAL_ROW,
           )}
         >
-          <dt className="text-muted-foreground">{COPY.investmentMargin}</dt>
+          <dt className="text-muted-foreground">
+            <InfoTooltip label={COPY.investmentMarginHint}>
+              {COPY.investmentMargin}
+            </InfoTooltip>
+          </dt>
           <dd className="font-medium whitespace-nowrap tabular-nums">
             {formatSignedCurrency(margin)}
           </dd>

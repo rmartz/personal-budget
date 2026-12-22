@@ -46,7 +46,9 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
                 {COPY.cashGap}
               </InfoTooltip>
             ) : (
-              COPY.unallocatedCash
+              <InfoTooltip label={COPY.unallocatedCashHint}>
+                {COPY.unallocatedCash}
+              </InfoTooltip>
             )}
           </dt>
           <dd

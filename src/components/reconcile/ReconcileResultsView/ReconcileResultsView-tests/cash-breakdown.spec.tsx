@@ -1,9 +1,13 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import {
+  termHint,
+  termText,
+} from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -35,7 +39,7 @@ function makeResult(
 const format = (amount: number) => currencyFormatter.format(amount);
 const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
 // The tooltip's text is read out as part of its label.
-const billsLabel = `${COPY.billsAndReserves} ${COPY.billsAndReservesHint}`;
+const billsLabel = COPY.billsAndReserves;
 
 function renderResult(result: ReconciliationResult) {
   render(
@@ -52,7 +56,7 @@ function renderResult(result: ReconciliationResult) {
 // Each cash row's label and amount, in order.
 function rows(group: HTMLElement): [string, string][] {
   return Array.from(group.querySelectorAll("dl > div")).map((row) => [
-    row.querySelector("dt")?.textContent ?? "",
+    termText(row.querySelector("dt")),
     row.querySelector("dd")?.textContent ?? "",
   ]);
 }
@@ -136,7 +140,7 @@ describe("ReconcileResultsView — cash rows", () => {
     it("shows the shortfall as a negative cash gap", () => {
       // The tooltip's text is read out as part of its label.
       expect(rows(renderResult(gapResult)).at(-1)).toEqual([
-        `${COPY.cashGap} ${COPY.cashGapHint({ amount: format(720) })}`,
+        COPY.cashGap,
         "\u2212$720.00",
       ]);
     });
@@ -169,8 +173,9 @@ describe("ReconcileResultsView — cash rows", () => {
 
   it("explains what bills and reserves are in a tooltip", () => {
     const group = renderResult(makeResult());
-    expect(within(group).getAllByRole("button")[0]?.textContent).toBe(
-      billsLabel,
+    const bills = Array.from(group.querySelectorAll("dt")).find(
+      (term) => termText(term) === COPY.billsAndReserves,
     );
+    expect(termHint(bills)).toBe(COPY.billsAndReservesHint);
   });
 });
