@@ -125,7 +125,7 @@ export default function LedgerDetailPage() {
       ? undefined
       : { cashCap: budgetLedger.cashCap, name: budgetLedger.name };
   // The balance counts posted transactions only; a scheduled one counts from
-  // its date, and until then shows in the scheduled total (#1157).
+  // its date, and until then shows in the scheduled change (#1157, #1177).
   const posted = postedTransactions(transactions, postedThrough);
   const ledger: Ledger | undefined = budgetLedger
     ? {
