@@ -30,7 +30,7 @@ describe("computeLedgerGoalFunding — deleted goals", () => {
   });
 
   it("leaves a deleted goal out of the goals it funds", () => {
-    const funded = withGoalFunding([deletedTrip, buffer], []);
+    const funded = withGoalFunding([deletedTrip, buffer], [], "2026-12-31");
     expect(funded.map((goal) => goal.id)).toEqual(["buffer"]);
   });
 });

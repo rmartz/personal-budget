@@ -70,6 +70,21 @@ export function earliestTodayCalendarDay(now: Date): CalendarDay {
   return utcCalendarDayOf(new Date(now.getTime() - 12 * HOUR_MS));
 }
 
+/**
+ * The last day whose transactions have posted at `now`: a transaction dated
+ * on or before it counts in live figures (balances, funding, this month's
+ * Reconcile), and one dated after it is scheduled (#1157). Server and client
+ * both use it, so their figures always agree.
+ *
+ * It is the earliest day it is anywhere (UTC−12), so it never counts a
+ * transaction early. The trade-off: it can count one up to about a day late
+ * for a user far east of UTC−12; in US time zones, a few hours after local
+ * midnight.
+ */
+export function postedThroughDay(now: Date = new Date()): CalendarDay {
+  return earliestTodayCalendarDay(now);
+}
+
 /** Today in the local timezone. */
 export function todayCalendarDay(): CalendarDay {
   return calendarDayOf(new Date());

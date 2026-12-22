@@ -71,6 +71,16 @@ export const Overallocated: Story = {
   args: { available: -300 },
 };
 
+/** A deposit dated in the future (#1157): the total after it posts shows beside today's. */
+export const WithScheduled: Story = {
+  args: { available: 1250, afterScheduledBalance: 7000 },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(LEDGER_DETAIL_COPY.afterScheduled("$7,000.00")),
+    ).toBeVisible();
+  },
+};
+
 export const Loading: Story = {
   args: { isLoading: true },
 };

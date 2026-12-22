@@ -49,6 +49,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   moveHint:
     "Moved between this ledger's cash and its investments: the split changed, the total didn't.",
   oneOffLabel: "One-off: left out of projections",
+  scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",
   startingBalanceParts: (cash: string, invested: string) =>
     `Cash ${cash} · Invested ${invested}`,

@@ -11,7 +11,12 @@ import { useLedgers } from "@/hooks/use-ledgers";
 import { useMonthStanding } from "@/hooks/use-month-standing";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
-import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
+import {
+  calendarDayMonth,
+  postedThroughDay,
+  todayCalendarDay,
+} from "@/lib/calendar-day";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 
 function cardStatus(
   isLoading: boolean,
@@ -68,9 +73,11 @@ export default function DashboardPage() {
             (transactions.isLoading && transactions.error === undefined),
           ledgers.error !== null && ledgers.ledgers.length === 0,
         ),
+        // Posted only, as the balances count them: a scheduled transaction
+        // shows from its date (#1157).
         transactions:
           transactions.error === undefined
-            ? transactions.transactions
+            ? postedTransactions(transactions.transactions, postedThroughDay())
             : undefined,
       }}
       reconcile={{

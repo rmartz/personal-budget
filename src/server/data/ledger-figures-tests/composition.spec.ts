@@ -83,6 +83,22 @@ describe("listLedgerMonthFigures", () => {
     expect(figures.map((f) => f.ledgerId)).toEqual(["a"]);
   });
 
+  it("counts the current month's transactions only up to today (#1157)", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([
+      { id: "a", name: "Primary", cashCap: undefined },
+    ]);
+    vi.mocked(listAllTransactions).mockResolvedValue([
+      makeDeposit("a", 50),
+      { ...makeDeposit("a", 30), id: "tx-later", date: "2026-12-30" },
+    ]);
+    const figures = await listLedgerMonthFigures(
+      "uid-1",
+      DECEMBER,
+      new Date("2026-12-22T18:00:00.000Z"),
+    );
+    expect(figures.map((f) => f.cashBalance)).toEqual([50]);
+  });
+
   it("gives each ledger figures from only its own transactions", async () => {
     vi.mocked(listLedgerRecords).mockResolvedValue([
       { id: "a", name: "Primary", cashCap: 100 },

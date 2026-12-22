@@ -24,8 +24,10 @@ import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actio
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
+import { isPosted } from "@/lib/ledgers/scheduled";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +47,12 @@ export interface LedgerTransactionListViewProps {
   /** The ledger's cash cap changes in day order, each shown as a row on its day. */
   cashCapChanges?: CashCapChange[];
   ledgerName: string;
+  /**
+   * The last day whose transactions have posted (`postedThroughDay`): a
+   * transaction dated after it is marked Scheduled (#1157). Leave it out to
+   * mark none.
+   */
+  postedThrough?: CalendarDay;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
   onAddExpense: () => void;
@@ -71,6 +79,7 @@ export function LedgerTransactionListView({
   closedGoals,
   cashCapChanges = [],
   ledgerName,
+  postedThrough,
   transactions,
   isLoading,
   onAddExpense,
@@ -195,6 +204,10 @@ export function LedgerTransactionListView({
                         <LedgerTransactionRow
                           key={row.transaction.id}
                           transaction={row.transaction}
+                          isScheduled={
+                            postedThrough !== undefined &&
+                            !isPosted(row.transaction, postedThrough)
+                          }
                           onDelete={handleDeleteClick}
                           onEdit={onEditTransaction}
                         />

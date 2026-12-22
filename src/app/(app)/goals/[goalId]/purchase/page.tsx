@@ -11,8 +11,10 @@ import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { goalDepositRate } from "@/lib/budgets/goal-deposit-rate";
+import { postedThroughDay } from "@/lib/dates";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import {
   editSavingsGoal,
@@ -103,9 +105,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   }
 
   const ledgerName = budgetLedger.name;
+  // Posted transactions only: a scheduled one counts from its date (#1157).
   const { cashBalance: ledgerCashBalance } = calculateLedgerBalance({
     ledger: budgetLedger,
-    transactions,
+    transactions: postedTransactions(transactions, postedThroughDay()),
   });
   const monthlyAllocation = goalDepositRate(
     inflows,

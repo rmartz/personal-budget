@@ -290,3 +290,32 @@ describe("calculateLedgerMonthFigures — a cash cap change applies going forwar
     expect(figures.cashCap).toBe(200);
   });
 });
+
+describe("calculateLedgerMonthFigures in the current month (#1157)", () => {
+  const scheduled = [
+    makeTransaction({ id: "tx-posted", date: "2026-12-05", amount: 100 }),
+    makeTransaction({ id: "tx-scheduled", date: "2026-12-30", amount: 40 }),
+    makeTransaction({ id: "tx-next-month", date: "2027-01-02", amount: 7 }),
+  ];
+
+  it("leaves a transaction dated after the posted day out", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ postedThrough: "2026-12-22", transactions: scheduled }),
+    );
+    expect(figures.cashBalance).toBe(100);
+  });
+
+  it("counts it once its date has posted", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ postedThrough: "2026-12-30", transactions: scheduled }),
+    );
+    expect(figures.cashBalance).toBe(140);
+  });
+
+  it("cuts a month that has ended at its end", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ postedThrough: "2027-01-15", transactions: scheduled }),
+    );
+    expect(figures.cashBalance).toBe(140);
+  });
+});

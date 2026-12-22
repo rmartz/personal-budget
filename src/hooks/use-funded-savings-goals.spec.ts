@@ -53,6 +53,32 @@ describe("useFundedSavingsGoals", () => {
     expect(result.current.savingsGoals[0]?.fundedAmount).toBe(250);
   });
 
+  describe("with a deposit dated after today (#1157)", () => {
+    const scheduled = { ...deposit, id: "tx-later", date: "2026-02-01" };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function fundedOn(now: string) {
+      vi.useFakeTimers({ now: new Date(now), toFake: ["Date"] });
+      reads.goals = { savingsGoals: [goal], ...ready };
+      reads.transactions = { transactions: [deposit, scheduled], ...ready };
+      const { result } = renderHook(() =>
+        useFundedSavingsGoals("uid-1", "ledger-1"),
+      );
+      return result.current.savingsGoals[0]?.fundedAmount;
+    }
+
+    it("leaves it out of the funding before its date", () => {
+      expect(fundedOn("2026-01-28T18:00:00.000Z")).toBe(250);
+    });
+
+    it("funds from it once its date has posted", () => {
+      expect(fundedOn("2026-02-01T18:00:00.000Z")).toBe(500);
+    });
+  });
+
   it("reports the money the ledger has free", () => {
     reads.goals = { savingsGoals: [{ ...goal, targetAmount: 100 }], ...ready };
     reads.transactions = { transactions: [deposit], ...ready };

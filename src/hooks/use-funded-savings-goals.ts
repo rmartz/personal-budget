@@ -4,11 +4,13 @@ import { useMemo } from "react";
 
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
+import { postedThroughDay } from "@/lib/dates";
 import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { isBudget, splitBudgets } from "@/lib/firebase/schema/savings-goals";
 import { shownWithFunding } from "@/lib/funded-savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { availableLedgerMoney } from "@/lib/ledgers/available-money";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
@@ -28,14 +30,24 @@ import { availableLedgerMoney } from "@/lib/ledgers/available-money";
  * record could offer money that isn't there. `records` are the goals and
  * budgets as stored, deleted ones included, for a replay of their own
  * (`budgetOpeningFreeMoney`).
+ *
+ * The funding counts only transactions posted by today (`postedThrough`,
+ * from `postedThroughDay`): a scheduled one funds nothing until its date
+ * (#1157). `posted` are those transactions, for a replay that must agree
+ * with it (`budgetOpeningFreeMoney`); `transactions` are all of them,
+ * scheduled ones too.
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);
   const transactions = useTransactions(uid, ledgerId);
+  const postedThrough = postedThroughDay();
+  const posted = useMemo(
+    () => postedTransactions(transactions.transactions, postedThrough),
+    [transactions.transactions, postedThrough],
+  );
   const funding = useMemo(
-    () =>
-      computeLedgerGoalFunding(goals.savingsGoals, transactions.transactions),
-    [goals.savingsGoals, transactions.transactions],
+    () => computeLedgerGoalFunding(goals.savingsGoals, posted),
+    [goals.savingsGoals, posted],
   );
   // Deleted budgets too: their spending still names them.
   const budgetIds = useMemo(
@@ -68,6 +80,8 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
         ? undefined
         : availableLedgerMoney(funding),
     transactions: transactions.transactions,
+    posted,
+    postedThrough,
     records: goals.savingsGoals,
     hasUnreadable,
     isLoading,

@@ -1,3 +1,4 @@
+import { postedThroughDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
@@ -54,18 +55,22 @@ export async function getSavingsGoal(
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
- * transactions (`withGoalFunding`), as the app shows them. Its budgets share
- * the replay but are left out (`splitBudgets`).
+ * transactions posted by `now` (`withGoalFunding`, `postedThroughDay`), as
+ * the app shows them. Its budgets share the replay but are left out
+ * (`splitBudgets`).
  */
 export async function listFundedSavingsGoals(
   uid: string,
   ledgerId: string,
+  now: Date = new Date(),
 ): Promise<FundedGoal[]> {
   const [goals, transactions] = await Promise.all([
     listSavingsGoals(uid, ledgerId),
     listTransactions(uid, ledgerId),
   ]);
-  return splitBudgets(withGoalFunding(goals, transactions)).goals;
+  return splitBudgets(
+    withGoalFunding(goals, transactions, postedThroughDay(now)),
+  ).goals;
 }
 
 /**

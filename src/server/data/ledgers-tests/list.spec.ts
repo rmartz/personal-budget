@@ -215,6 +215,36 @@ describe("listLedgers", () => {
     ]);
   });
 
+  it("leaves a deposit dated after today out of the balance (#1157)", async () => {
+    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: null } });
+    storeTransactions({
+      "ledger-a": {
+        "tx-a": deposit(500),
+        "tx-b": { ...deposit(200), date: "2027-01-01" },
+      },
+    });
+    const [ledger] = await listLedgers(
+      "uid-1",
+      new Date("2026-12-28T18:00:00.000Z"),
+    );
+    expect(balances(ledger)).toEqual([500, 0]);
+  });
+
+  it("counts a deposit from its date (#1157)", async () => {
+    storeLedgers({ "ledger-a": { name: "Groceries", cashCap: null } });
+    storeTransactions({
+      "ledger-a": {
+        "tx-a": deposit(500),
+        "tx-b": { ...deposit(200), date: "2027-01-01" },
+      },
+    });
+    const [ledger] = await listLedgers(
+      "uid-1",
+      new Date("2027-01-01T18:00:00.000Z"),
+    );
+    expect(balances(ledger)).toEqual([700, 0]);
+  });
+
   it("attaches each ledger's latest transaction as lastActivity", async () => {
     storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
     transactionsGet.mockResolvedValue({

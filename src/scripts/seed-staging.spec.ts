@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { postedThroughDay } from "@/lib/dates";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { firebaseToBudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import {
@@ -149,7 +150,7 @@ describe("seed-staging — profiles cover empty, rich, and edge-case accounts", 
       ),
     );
     expect(
-      withGoalFunding(goals, transactions).some(
+      withGoalFunding(goals, transactions, postedThroughDay()).some(
         (g) => g.fundedAmount === g.targetAmount,
       ),
     ).toBe(true);

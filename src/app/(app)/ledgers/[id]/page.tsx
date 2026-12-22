@@ -44,6 +44,7 @@ import type {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { investmentMoveLimit } from "@/lib/ledgers/investment-move";
+import { splitScheduled } from "@/lib/ledgers/scheduled";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
@@ -82,7 +83,9 @@ export default function LedgerDetailPage() {
     budgetIds,
     available,
     records: goalRecords,
-    transactions: replayedTransactions,
+    // Posted only, as the replay that funds a new budget or goal counts them.
+    posted: replayedTransactions,
+    postedThrough,
     earmarksFrozenThrough,
     isLoading: goalsLoading,
     error: goalsError,
@@ -114,15 +117,26 @@ export default function LedgerDetailPage() {
     budgetLedger === undefined
       ? undefined
       : { cashCap: budgetLedger.cashCap, name: budgetLedger.name };
+  // The balance counts posted transactions only; a scheduled one counts from
+  // its date, and until then shows in the total after scheduled (#1157).
+  const { posted, scheduled } = splitScheduled(transactions, postedThrough);
   const ledger: Ledger | undefined = budgetLedger
     ? {
         ...budgetLedger,
         ...calculateLedgerBalance({
           ledger: budgetLedger,
-          transactions,
+          transactions: posted,
         }),
       }
     : undefined;
+  const afterScheduled =
+    budgetLedger === undefined || scheduled.length === 0
+      ? undefined
+      : calculateLedgerBalance({ ledger: budgetLedger, transactions });
+  const afterScheduledBalance =
+    afterScheduled === undefined
+      ? undefined
+      : afterScheduled.cashBalance + afterScheduled.investmentBalance;
 
   const { mutateAsync: createMove, isPending: isMovePending } =
     useCreateInvestmentMove(uid, id);
@@ -212,6 +226,8 @@ export default function LedgerDetailPage() {
       <LedgerDetailView
         ledger={ledger}
         transactions={transactions}
+        postedThrough={postedThrough}
+        afterScheduledBalance={afterScheduledBalance}
         savingsGoals={savingsGoals}
         budgets={budgets}
         budgetIds={budgetIds}
