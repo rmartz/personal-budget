@@ -27,6 +27,16 @@ describe("calculateReconciliation — investment", () => {
     ).toBe(0);
   });
 
+  it("stores the totals the margin is worked out from", () => {
+    const result = resultOf({
+      alreadyInvestedThisMonth: 40,
+      holdingBalances: { ...balances, stocks: 350 },
+    });
+    expect(
+      (result.holdingsTotal ?? NaN) - (result.ledgerInvestedTotal ?? NaN) - 40,
+    ).toBe(result.investmentMargin);
+  });
+
   it("recommends the full target when there is no margin", () => {
     expect(resultOf().recommendedInvestment).toBe(200);
   });

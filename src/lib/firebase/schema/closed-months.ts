@@ -37,8 +37,10 @@ const resultSchema = z.object({
   holdingAllocations: listOf(
     z.object({ accountId: z.string(), allocatedAmount: z.number() }),
   ),
+  holdingsTotal: z.number().optional(),
   investmentMargin: z.number(),
   ledgerCash: z.number(),
+  ledgerInvestedTotal: z.number().optional(),
   recommendedInvestment: z.number(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(

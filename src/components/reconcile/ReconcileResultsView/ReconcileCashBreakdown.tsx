@@ -22,7 +22,7 @@ interface CashRow {
 
 // A total: a heavier rule above it and a label in full colour, so it reads as
 // what the rows above add up to.
-const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
+export const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 
 // The warning colour other amber warnings use, for a gap's amount only.
 export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
@@ -52,10 +52,14 @@ export function ReconcileCashBreakdown({
       ? []
       : [
           trade.kind === "buy"
-            ? { key: "trade", label: COPY.toInvest, value: minus(trade.amount) }
+            ? {
+                key: "trade",
+                label: COPY.toInvestments,
+                value: minus(trade.amount),
+              }
             : {
                 key: "trade",
-                label: COPY.toSell,
+                label: COPY.fromInvestments,
                 value: COPY.plusAmount({
                   amount: currencyFormatter.format(trade.amount),
                 }),

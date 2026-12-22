@@ -28,6 +28,22 @@ describe("closedMonthToFirebase", () => {
     ).toEqual(closed);
   });
 
+  it("reads back a month closed before the investment totals were stored", () => {
+    const older = {
+      ...makeReconciliationResult(),
+      holdingsTotal: undefined,
+      ledgerInvestedTotal: undefined,
+    };
+    const closed = makeClosedMonth();
+    const stored = throughRtdb(
+      closedMonthToFirebase({
+        ...closed,
+        outcome: { ...closed.outcome, result: older },
+      }),
+    );
+    expect(firebaseToClosedMonth(stored).outcome.result).toEqual(older);
+  });
+
   it("reads back a month that closed without a result", () => {
     const closed = makeClosedMonth({
       outcome: {

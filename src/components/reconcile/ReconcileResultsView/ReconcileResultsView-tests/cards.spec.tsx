@@ -53,8 +53,14 @@ function outcome(name: string): [string, string] {
   ];
 }
 
-function tradeRows(): [string, string][] {
-  const group = screen.getByRole("group", { name: COPY.tradeBreakdown });
+// The tooltip's text is read out as part of its label.
+const ledgersLabel = `${COPY.ledgerTradesStep} ${COPY.ledgerTradesHint}`;
+
+const marginRows = () => groupRows(COPY.marginBreakdown);
+const tradeRows = () => groupRows(COPY.tradeBreakdown);
+
+function groupRows(name: string): [string, string][] {
+  const group = screen.getByRole("group", { name });
   return Array.from(group.querySelectorAll("dl > div")).map((row) => [
     row.querySelector("dt")?.textContent ?? "",
     row.querySelector("dd")?.textContent ?? "",
@@ -112,9 +118,10 @@ describe("ReconcileResultsView — Investments card", () => {
     );
     openWorkedFigures();
     expect(tradeRows()).toEqual([
-      [COPY.ledgerTradesStep, "+$400.00"],
+      [ledgersLabel, "+$400.00"],
       [COPY.alreadyInvestedStep, "−$50.00"],
       [COPY.postureStep({ posture: "Conservative" }), "−$120.00"],
+      [COPY.posture, "Conservative"],
       [COPY.toInvest, "+$230.00"],
     ]);
   });
@@ -123,36 +130,38 @@ describe("ReconcileResultsView — Investments card", () => {
     renderResult(withTrade({ freeCash: -500 }));
     openWorkedFigures();
     expect(tradeRows()).toEqual([
-      [COPY.ledgerTradesStep, "$0.00"],
+      [ledgersLabel, "$0.00"],
       [COPY.cashShortfallStep, "−$500.00"],
+      [COPY.posture, "Balanced"],
       [COPY.toSell, "−$500.00"],
     ]);
   });
 
-  it("shows the ledgers' trades once, as the first step, when the steps show", () => {
-    renderResult(withTrade({ ledgerTarget: 400 }));
+  it("shows the ledgers' trades and the posture for a month with no steps", () => {
+    renderResult(makeResult(), Posture.Aggressive);
     openWorkedFigures();
-    expect(
-      within(card(COPY.investmentsHeading)).getAllByText(COPY.ledgerTradesStep),
-    ).toHaveLength(1);
+    expect(tradeRows()).toEqual([
+      [ledgersLabel, "+$210.00"],
+      [COPY.posture, "Aggressive"],
+    ]);
   });
 
-  it("shows the ledgers' trades among the figures for a month with no steps", () => {
-    renderResult(makeResult());
+  it("adds the margin up from the holdings and the ledgers' invested balances", () => {
+    renderResult(
+      makeResult({ holdingsTotal: 10_000, ledgerInvestedTotal: 9965 }),
+    );
     openWorkedFigures();
-    expect(
-      within(card(COPY.investmentsHeading))
-        .getByText(COPY.ledgerTradesStep)
-        .parentElement?.querySelector("dd")?.textContent,
-    ).toBe("+$210.00");
+    expect(marginRows()).toEqual([
+      [COPY.investmentValue, "$10,000.00"],
+      [COPY.investedInLedgers, "−$9,965.00"],
+      [COPY.investmentMargin, "+$35.00"],
+    ]);
   });
 
-  it("shows no trade steps for a month that stored none", () => {
+  it("shows the margin alone for a month closed without the totals", () => {
     renderResult(makeResult());
     openWorkedFigures();
-    expect(
-      screen.queryByRole("group", { name: COPY.tradeBreakdown }),
-    ).toBeNull();
+    expect(marginRows()).toEqual([[COPY.investmentMargin, "+$35.00"]]);
   });
 });
 

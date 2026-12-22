@@ -33,15 +33,21 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   estimatedBills: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
   freeCash: "Free cash",
+  fromInvestments: "From investments",
   gapHint: ({ amount }: { amount: string }) =>
     `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
   heading: "Recommendation",
   holdingsLimitStep: "Capped at the holdings' worth",
+  investedInLedgers: "Invested in ledgers",
   investmentMargin: "Investment margin",
   investmentsHeading: "Investments",
+  investmentValue: "Investment value",
   ledgerCash: "Ledger cash",
-  ledgerTradesStep: "Ledgers' trades",
+  ledgerTradesHint:
+    "Every ledger's trades this month added together: a positive amount invests, a negative one sells.",
+  ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
+  marginBreakdown: "How the margin adds up",
   /** An amount taken away in the cash rows. */
   minusAmount: ({ amount }: { amount: string }) => `−${amount}`,
   noTrade: "No trade this month",
@@ -66,10 +72,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tier: "Tier",
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
+  toInvestments: "To investments",
   toSell: "To sell",
   tradeBreakdown: "How the trade adds up",
-  tradeStepsHint:
-    "Amounts added to investments are positive; amounts taken out are negative.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
   workedFigures: "Worked figures",

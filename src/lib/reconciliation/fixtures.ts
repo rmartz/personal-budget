@@ -121,8 +121,12 @@ export function makeReconciliationResult(
     cashGap: 0,
     grossInvestmentTarget: 450,
     holdingAllocations: [{ accountId: "holding-a", allocatedAmount: 320 }],
+    // $6,215 of holdings less $6,000 in the ledgers and $130 already
+    // invested this month: the $85 margin.
+    holdingsTotal: 6215,
     investmentMargin: 85,
     ledgerCash: 2000,
+    ledgerInvestedTotal: 6000,
     recommendedInvestment: 320,
     tierTargets: { longTerm: 11180, reserve: 3200, shortTerm: 1800 },
     tierTransfers: [

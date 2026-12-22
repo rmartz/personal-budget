@@ -61,7 +61,7 @@ describe("ReconcileResultsView — cash rows", () => {
   it("takes a buy and what is spoken for from the cash, down to the unallocated cash", () => {
     expect(rows(renderResult(makeResult()))).toEqual([
       [COPY.cashInAccounts, format(9000)],
-      [COPY.toInvest, minus(175)],
+      [COPY.toInvestments, minus(175)],
       [billsLabel, minus(4600)],
       [COPY.freeCash, format(4225)],
       [COPY.ledgerCash, format(120)],
@@ -79,7 +79,7 @@ describe("ReconcileResultsView — cash rows", () => {
     );
     expect(rows(group)).toEqual([
       [COPY.cashInAccounts, format(9000)],
-      [COPY.toSell, COPY.plusAmount({ amount: format(80) })],
+      [COPY.fromInvestments, COPY.plusAmount({ amount: format(80) })],
       [billsLabel, minus(4600)],
       [COPY.freeCash, format(4480)],
       [COPY.ledgerCash, format(120)],
