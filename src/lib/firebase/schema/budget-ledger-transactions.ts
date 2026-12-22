@@ -15,8 +15,17 @@ export enum BudgetLedgerTransactionType {
  * starts with, reserved for #849's starting balance and also one-off. Either
  * funds goals as any deposit does, but stays out of the deposit rate that
  * projects goal ETAs (`isOneOffDeposit`).
+ *
+ * An `"investmentMove"` (#1137) is no deposit at all: it moves money between
+ * the ledger's cash and its investments (`investedChangeOf`). It is stored as
+ * a $0 deposit, so every total, and an older release that doesn't know the
+ * kind, counts it as nothing.
  */
-export const DEPOSIT_KINDS = ["oneOff", "startingBalance"] as const;
+export const DEPOSIT_KINDS = [
+  "investmentMove",
+  "oneOff",
+  "startingBalance",
+] as const;
 export type DepositKind = (typeof DEPOSIT_KINDS)[number];
 
 const FirebaseBudgetLedgerTransactionSchema = z.object({
@@ -31,6 +40,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   // A kind this release doesn't know reads as an ordinary deposit.
   kind: z.enum(DEPOSIT_KINDS).optional().catch(undefined),
   investedAmount: z.number().nonnegative().optional().catch(undefined),
+  investedChange: z.number().optional().catch(undefined),
   transferId: z.string().optional(),
 });
 
@@ -74,6 +84,13 @@ export interface BudgetLedgerTransaction {
    */
   investedAmount?: number;
   /**
+   * How far an investment move (#1137) changes the ledger's invested balance:
+   * positive moves cash into investments, negative sells investments back to
+   * cash. Cash changes by the opposite, so the total is unchanged. Only an
+   * investment move carries it (`investedChangeOf`).
+   */
+  investedChange?: number;
+  /**
    * Shared by the two halves of a transfer between ledgers, such as a moved
    * goal's funding (`isGoalTransfer`). Neither half is edited or deleted on
    * its own.
@@ -89,6 +106,25 @@ export function isOneOffDeposit(
   tx: Pick<BudgetLedgerTransaction, "kind">,
 ): boolean {
   return tx.kind === "oneOff" || tx.kind === "startingBalance";
+}
+
+/** Whether a transaction is an investment move (#1137), not a deposit. */
+export function isInvestmentMove(
+  tx: Pick<BudgetLedgerTransaction, "kind">,
+): boolean {
+  return tx.kind === "investmentMove";
+}
+
+/**
+ * How far an investment move (#1137) changes the ledger's invested balance,
+ * to the cent: positive into investments, negative back to cash. 0 for any
+ * other transaction.
+ */
+export function investedChangeOf(
+  tx: Pick<BudgetLedgerTransaction, "investedChange" | "kind">,
+): number {
+  if (!isInvestmentMove(tx)) return 0;
+  return toCents(tx.investedChange ?? 0) || 0;
 }
 
 /**
@@ -123,7 +159,13 @@ export type EnteredDepositKind = Extract<DepositKind, "oneOff">;
 /** A transaction as the user enters it, before it is saved. */
 export type NewBudgetLedgerTransaction = Omit<
   BudgetLedgerTransaction,
-  "id" | "ledgerId" | "createdAt" | "order" | "kind" | "investedAmount"
+  | "id"
+  | "ledgerId"
+  | "createdAt"
+  | "order"
+  | "kind"
+  | "investedAmount"
+  | "investedChange"
 > & { kind?: EnteredDepositKind };
 
 /**
@@ -149,6 +191,10 @@ export function budgetLedgerTransactionToFirebase(
     ...(transaction.investedAmount !== undefined &&
     transaction.kind === "startingBalance"
       ? { investedAmount: transaction.investedAmount }
+      : {}),
+    ...(transaction.investedChange !== undefined &&
+    transaction.kind === "investmentMove"
+      ? { investedChange: transaction.investedChange }
       : {}),
     ...(transaction.transferId !== undefined
       ? { transferId: transaction.transferId }
@@ -181,6 +227,11 @@ export function firebaseToBudgetLedgerTransaction(
     parsed.kind === "startingBalance" &&
     parsed.type === BudgetLedgerTransactionType.Deposit
       ? { investedAmount: parsed.investedAmount }
+      : {}),
+    ...(parsed.investedChange !== undefined &&
+    parsed.kind === "investmentMove" &&
+    parsed.type === BudgetLedgerTransactionType.Deposit
+      ? { investedChange: parsed.investedChange }
       : {}),
     ...(parsed.transferId !== undefined
       ? { transferId: parsed.transferId }

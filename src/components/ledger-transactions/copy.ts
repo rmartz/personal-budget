@@ -46,6 +46,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
   goalPurchaseLabel: "Goal purchase",
   goalTransferLabel: "Goal funding moved between ledgers",
+  moveHint:
+    "Moved between this ledger's cash and its investments: the split changed, the total didn't.",
   oneOffLabel: "One-off: left out of projections",
   showEarlierMonthsButton: "Show earlier months",
   startingBalanceParts: (cash: string, invested: string) =>
@@ -53,5 +55,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   title: "Transaction History",
   typeDeposit: "Deposit",
   typeExpense: "Expense",
+  typeMoveToCash: "To cash",
+  typeMoveToInvestments: "To investments",
   typeStartingBalance: "Start of history",
 } as const;

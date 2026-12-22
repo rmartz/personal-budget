@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
 import {
   BudgetLedgerTransactionType,
+  investedChangeOf,
+  isInvestmentMove,
   isOneOffDeposit,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -42,6 +44,10 @@ export interface LedgerTransactionRowProps {
  * month markers, labelled "Start of history" with a flag, with its cash and
  * invested parts. It is always read-only: it changes only through Edit
  * ledger, so it has no edit or delete actions.
+ *
+ * An investment move (#1137) shows which way it went and how much moved, in
+ * muted text: it changes the split, not the running balance. It can be
+ * deleted but not edited.
  */
 export function LedgerTransactionRow({
   transaction: tx,
@@ -49,6 +55,8 @@ export function LedgerTransactionRow({
   onEdit,
 }: LedgerTransactionRowProps) {
   const isStart = tx.kind === "startingBalance";
+  const isMove = isInvestmentMove(tx);
+  const moved = investedChangeOf(tx);
   const invested = startingInvestedOf(tx);
   return (
     <tr
@@ -72,6 +80,12 @@ export function LedgerTransactionRow({
             <Flag aria-hidden="true" className="size-3.5 shrink-0" />
             {LEDGER_TRANSACTION_LIST_COPY.typeStartingBalance}
           </span>
+        ) : isMove ? (
+          moved < 0 ? (
+            LEDGER_TRANSACTION_LIST_COPY.typeMoveToCash
+          ) : (
+            LEDGER_TRANSACTION_LIST_COPY.typeMoveToInvestments
+          )
         ) : tx.type === BudgetLedgerTransactionType.Deposit ? (
           LEDGER_TRANSACTION_LIST_COPY.typeDeposit
         ) : (
@@ -88,6 +102,11 @@ export function LedgerTransactionRow({
             )}
           </p>
         )}
+        {isMove && (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {LEDGER_TRANSACTION_LIST_COPY.moveHint}
+          </p>
+        )}
         {tx.notes !== undefined && (
           <p className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">
             {tx.notes}
@@ -99,11 +118,18 @@ export function LedgerTransactionRow({
           goalLink={tx.goalLink}
         />
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-sm">
+      <td
+        className={cn(
+          "whitespace-nowrap px-4 py-3 text-right font-mono text-sm",
+          isMove && "text-muted-foreground",
+        )}
+      >
         {formatCurrency(
-          tx.type === BudgetLedgerTransactionType.Expense
-            ? -tx.amount
-            : tx.amount,
+          isMove
+            ? Math.abs(moved)
+            : tx.type === BudgetLedgerTransactionType.Expense
+              ? -tx.amount
+              : tx.amount,
         )}
       </td>
       <td
@@ -132,7 +158,7 @@ export function LedgerTransactionRow({
             )}
             data-transaction-actions
           >
-            {onEdit !== undefined && (
+            {onEdit !== undefined && !isMove && (
               <Button
                 variant="ghost"
                 size="icon-sm"
