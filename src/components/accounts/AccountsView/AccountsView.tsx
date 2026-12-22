@@ -123,7 +123,7 @@ export function AccountsView({
                 {accounts.map((account) => (
                   <li
                     key={account.id}
-                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                    className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                   >
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="font-medium break-words">
@@ -138,7 +138,7 @@ export function AccountsView({
                         tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
                       />
                     </div>
-                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                    <div className="flex shrink-0 gap-2 sm:justify-end">
                       <Button
                         type="button"
                         variant="ghost"

@@ -20,7 +20,7 @@ export interface MonthBalanceFieldView {
   amount: number | undefined;
   key: string;
   label: string;
-  /** Refuse a negative amount, as Reconcile does for this figure. */
+  /** Refuse a negative amount, as Add holding's current value does. */
   nonNegative?: boolean;
 }
 
@@ -29,6 +29,8 @@ export interface MonthBalanceDialogViewProps {
   /** Nothing more can be saved; only closing is left. */
   isSaveBlocked?: boolean;
   isSubmitting?: boolean;
+  /** The stored amounts couldn't be loaded, so the fields start blank. */
+  loadFailed?: boolean;
   /** The month the balances are for, written out ("December 2026"). */
   monthLabel: string;
   onAmountChange: (key: string, amount: number | undefined) => void;
@@ -42,6 +44,7 @@ export function MonthBalanceDialogView({
   fields,
   isSaveBlocked = false,
   isSubmitting = false,
+  loadFailed = false,
   monthLabel,
   onAmountChange,
   onClose,
@@ -63,6 +66,11 @@ export function MonthBalanceDialogView({
         <DialogPopup>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{COPY.hint(monthLabel)}</DialogDescription>
+          {loadFailed && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {COPY.loadFailedNote}
+            </p>
+          )}
           <form
             noValidate
             onSubmit={(e) => {

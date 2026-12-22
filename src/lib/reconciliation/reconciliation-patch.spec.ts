@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  cardBalancesPatch,
   patchPaths,
   reconciliationPatchSchema,
 } from "@/lib/reconciliation/reconciliation-patch";
@@ -72,6 +73,20 @@ describe("patchPaths", () => {
   it("keeps a cleared amount already invested as null", () => {
     expect(patchPaths({ alreadyInvestedThisMonth: null })).toEqual({
       alreadyInvestedThisMonth: null,
+    });
+  });
+});
+
+describe("cardBalancesPatch", () => {
+  it("sends only the balances that changed", () => {
+    expect(cardBalancesPatch("c1", { totalBalance: 730 })).toEqual({
+      cardBalances: { c1: { totalBalance: 730 } },
+    });
+  });
+
+  it("sends a cleared balance as null", () => {
+    expect(cardBalancesPatch("c1", { statementBalance: undefined })).toEqual({
+      cardBalances: { c1: { statementBalance: null } },
     });
   });
 });

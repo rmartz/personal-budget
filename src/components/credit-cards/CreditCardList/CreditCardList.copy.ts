@@ -10,7 +10,7 @@ export const CREDIT_CARD_LIST_COPY = {
   loading: "Loading credit cards…",
   statementBalanceLabel: "Statement balance",
   totalBalanceLabel: "Total balance",
-  updateBalanceAriaLabel: (name: string) => `Update balances of ${name}`,
+  updateBalanceAriaLabel: (name: string) => `Update balance of ${name}`,
   updateBalanceButton: "Update balance",
   updateBalanceTitle: (name: string) => `${name} balances`,
 } as const;

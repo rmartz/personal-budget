@@ -76,7 +76,7 @@ export default function InvestmentsPage() {
     <PageContainer>
       <InvestmentsView
         accounts={accounts}
-        canUpdateValue={monthBalances.reconciliation !== undefined}
+        canUpdateValue={monthBalances.canUpdate}
         holdingSnapshot={holdingSnapshot}
         isLoading={isLoading}
         isSavingPosture={isSavingPosture}
@@ -130,12 +130,13 @@ export default function InvestmentsPage() {
               nonNegative: true,
             },
           ]}
+          loadFailed={monthBalances.loadFailed}
           month={monthBalances.month}
           onClose={() => {
             setValueHolding(undefined);
           }}
-          onSubmit={({ value }) =>
-            monthBalances.save({
+          onSubmit={({ value }, month) =>
+            monthBalances.save(month, {
               holdingBalances: { [valueHolding.id]: value ?? null },
             })
           }

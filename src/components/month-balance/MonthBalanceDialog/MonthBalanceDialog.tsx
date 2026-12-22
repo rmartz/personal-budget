@@ -14,44 +14,56 @@ import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-m
 export type MonthBalanceChanges = Record<string, number | undefined>;
 
 export interface MonthBalanceDialogProps {
-  /** The fields, each with the month's stored amount it starts from. */
+  /**
+   * The fields, each with the month's stored amount it starts from. Read
+   * once, when the dialog opens.
+   */
   fields: MonthBalanceFieldView[];
-  /** The month the balances are for, `YYYY-MM`. */
+  /**
+   * This month's stored amounts couldn't be loaded, so the fields start
+   * blank and say so.
+   */
+  loadFailed?: boolean;
+  /** The month the balances are for, `YYYY-MM`. Read once, when it opens. */
   month: string;
   onClose: () => void;
   /**
-   * Saves the changed amounts as the month's balances. Throws
-   * `MonthClosedError` if the month has closed.
+   * Saves the changed amounts as `month`'s balances: the month the dialog
+   * opened for, even if a new one has begun since. Throws `MonthClosedError`
+   * if that month has closed.
    */
-  onSubmit: (changes: MonthBalanceChanges) => Promise<unknown>;
+  onSubmit: (changes: MonthBalanceChanges, month: string) => Promise<unknown>;
   title: string;
 }
 
 /**
  * Enters or corrects a month's balances for one account, card or holding.
  * Mount it to open it, so each opening starts from the stored amounts. Only
- * the amounts changed here are saved, so a field left alone never overwrites
- * an edit made meanwhile on Reconcile.
+ * the amounts changed here are saved, compared with those it opened with, so
+ * a field left alone never overwrites an edit made meanwhile on Reconcile.
  */
 export function MonthBalanceDialog({
   fields,
+  loadFailed = false,
   month,
   onClose,
   onSubmit,
   title,
 }: MonthBalanceDialogProps) {
+  // The props follow the live record; the dialog keeps what it opened with.
+  const [opened] = useState(() => ({ fields, month }));
   const [amounts, setAmounts] = useState<MonthBalanceChanges>(() =>
     Object.fromEntries(fields.map((field) => [field.key, field.amount])),
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMonthClosed, setIsMonthClosed] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
-  const monthLabel = formatReconciliationMonth(month);
+  const monthLabel = formatReconciliationMonth(opened.month);
 
   async function handleSubmit() {
     if (isSubmitting || isMonthClosed) return;
     const changes = Object.fromEntries(
-      fields
+      opened.fields
         .filter((field) => amounts[field.key] !== field.amount)
         .map((field) => [field.key, amounts[field.key]]),
     );
@@ -62,7 +74,7 @@ export function MonthBalanceDialog({
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
-      await onSubmit(changes);
+      await onSubmit(changes, opened.month);
       onClose();
     } catch (error) {
       const monthClosed = error instanceof MonthClosedError;
@@ -77,11 +89,12 @@ export function MonthBalanceDialog({
 
   return (
     <MonthBalanceDialogView
-      fields={fields.map((field) => ({
+      fields={opened.fields.map((field) => ({
         ...field,
         amount: amounts[field.key],
       }))}
       isSaveBlocked={isMonthClosed}
+      loadFailed={loadFailed}
       isSubmitting={isSubmitting}
       monthLabel={monthLabel}
       onAmountChange={(key, amount) => {

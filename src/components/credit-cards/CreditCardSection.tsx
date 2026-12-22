@@ -5,10 +5,8 @@ import { useState } from "react";
 
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { CreditCardList } from "@/components/credit-cards/CreditCardList";
-import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
-import { MonthBalanceDialog } from "@/components/month-balance/MonthBalanceDialog";
 import {
   creditCardsQueryKey,
   useCreditCards,
@@ -16,14 +14,15 @@ import {
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
-import type { MonthBalances } from "@/hooks/use-month-balances";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 export interface CreditCardSectionProps {
-  /** This month's balances, shared with the page's accounts. */
-  monthBalances: MonthBalances;
+  /** This month's balances can be entered (see `CreditCardList`). */
+  canUpdateBalance?: boolean;
+  /** Opens this month's balances for a card; the page owns that dialog. */
+  onUpdateBalance: (card: CreditCard) => void;
   uid: string;
   /** The add dialog is open; its button is in the page's heading (#1079). */
   isAdding: boolean;
@@ -32,7 +31,8 @@ export interface CreditCardSectionProps {
 
 /** The user's credit cards with their add, edit and delete dialogs. */
 export function CreditCardSection({
-  monthBalances,
+  canUpdateBalance = false,
+  onUpdateBalance,
   uid,
   isAdding,
   onAddingChange,
@@ -51,7 +51,6 @@ export function CreditCardSection({
   });
   const [editing, setEditing] = useState<CreditCard>();
   const [deleting, setDeleting] = useState<CreditCard>();
-  const [balanceCard, setBalanceCard] = useState<CreditCard>();
 
   const expensesKnown =
     !expensesQuery.isLoading && expensesQuery.error === undefined;
@@ -64,13 +63,13 @@ export function CreditCardSection({
   return (
     <>
       <CreditCardList
-        canUpdateBalance={monthBalances.reconciliation !== undefined}
+        canUpdateBalance={canUpdateBalance}
         cards={cardsQuery.creditCards}
         hasError={cardsQuery.error !== undefined}
         isLoading={cardsQuery.isLoading}
         onDeleteCard={setDeleting}
         onEditCard={setEditing}
-        onUpdateBalance={setBalanceCard}
+        onUpdateBalance={onUpdateBalance}
       />
       <CreditCardDialog
         mustRetry={addCard.mustRetry}
@@ -99,45 +98,6 @@ export function CreditCardSection({
           }
         }}
       />
-      {balanceCard !== undefined && (
-        <MonthBalanceDialog
-          fields={[
-            {
-              amount:
-                monthBalances.reconciliation?.cardBalances[balanceCard.id]
-                  ?.statementBalance,
-              key: "statementBalance",
-              label: CREDIT_CARD_LIST_COPY.statementBalanceLabel,
-            },
-            {
-              amount:
-                monthBalances.reconciliation?.cardBalances[balanceCard.id]
-                  ?.totalBalance,
-              key: "totalBalance",
-              label: CREDIT_CARD_LIST_COPY.totalBalanceLabel,
-            },
-          ]}
-          month={monthBalances.month}
-          onClose={() => {
-            setBalanceCard(undefined);
-          }}
-          onSubmit={(changes) =>
-            monthBalances.save({
-              cardBalances: {
-                [balanceCard.id]: {
-                  ...("statementBalance" in changes
-                    ? { statementBalance: changes["statementBalance"] ?? null }
-                    : {}),
-                  ...("totalBalance" in changes
-                    ? { totalBalance: changes["totalBalance"] ?? null }
-                    : {}),
-                },
-              },
-            })
-          }
-          title={CREDIT_CARD_LIST_COPY.updateBalanceTitle(balanceCard.name)}
-        />
-      )}
       <DeleteCreditCardDialog
         cardName={deleting?.name ?? ""}
         chargedExpenseNames={chargedExpenseNames}

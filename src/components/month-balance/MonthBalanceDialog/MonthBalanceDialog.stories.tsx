@@ -69,3 +69,11 @@ export const MonthClosed: Story = {
     submitError: MONTH_BALANCE_DIALOG_COPY.monthClosedError("December 2026"),
   },
 };
+
+/** This month's figures couldn't be loaded: the fields start blank. */
+export const LoadFailed: Story = {
+  args: {
+    fields: [{ amount: undefined, key: "balance", label: "Balance" }],
+    loadFailed: true,
+  },
+};

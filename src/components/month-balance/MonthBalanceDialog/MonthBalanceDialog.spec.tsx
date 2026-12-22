@@ -67,9 +67,10 @@ describe("MonthBalanceDialog", () => {
     type(STATEMENT, "512.34");
     save();
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
-        statementBalance: 512.34,
-      });
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { statementBalance: 512.34 },
+        "2026-12",
+      );
     });
   });
 
@@ -78,9 +79,44 @@ describe("MonthBalanceDialog", () => {
     type(TOTAL, "");
     save();
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
-        totalBalance: undefined,
-      });
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { totalBalance: undefined },
+        "2026-12",
+      );
+    });
+  });
+
+  it("saves to the month it opened for, against the amounts it opened with", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const props: MonthBalanceDialogProps = {
+      fields: [
+        { amount: 480, key: "statementBalance", label: STATEMENT },
+        { amount: 730, key: "totalBalance", label: TOTAL },
+      ],
+      month: "2026-12",
+      onClose: vi.fn(),
+      onSubmit,
+      title: "Rewards Card balances",
+    };
+    const { rerender } = render(<MonthBalanceDialog {...props} />);
+    // A new month begins, and the record it shows changes, while it is open.
+    rerender(
+      <MonthBalanceDialog
+        {...props}
+        fields={[
+          { amount: 500, key: "statementBalance", label: STATEMENT },
+          { amount: undefined, key: "totalBalance", label: TOTAL },
+        ]}
+        month="2027-01"
+      />,
+    );
+    type(TOTAL, "755");
+    save();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { totalBalance: 755 },
+        "2026-12",
+      );
     });
   });
 

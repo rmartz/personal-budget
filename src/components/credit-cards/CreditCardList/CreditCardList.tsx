@@ -68,12 +68,12 @@ export function CreditCardList({
             {cards.map((card) => (
               <li
                 key={card.id}
-                className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <span className="min-w-0 font-medium break-words">
                   {card.name}
                 </span>
-                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                <div className="flex shrink-0 gap-2 sm:justify-end">
                   <Button
                     type="button"
                     variant="ghost"

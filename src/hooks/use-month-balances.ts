@@ -15,15 +15,19 @@ import { patchReconciliation } from "@/services/reconciliations";
  * refuses it (`MonthClosedError`), as it does on Reconcile.
  *
  * `reconciliation` is `null` when nothing is stored for the month yet, and
- * `undefined` while loading.
+ * `undefined` while loading or once `loadFailed`. `save` takes the month it
+ * writes, so a dialog opened late in one month never writes the next.
  */
 export function useMonthBalances(uid: string) {
   const queryClient = useQueryClient();
   const month = currentReconciliationMonth();
-  const { data: reconciliation } = useStoredReconciliation(uid, month);
+  const { data: reconciliation, error } = useStoredReconciliation(uid, month);
 
-  const save = async (patch: ReconciliationPatch): Promise<void> => {
-    await patchReconciliation(month, patch);
+  const save = async (
+    patchMonth: string,
+    patch: ReconciliationPatch,
+  ): Promise<void> => {
+    await patchReconciliation(patchMonth, patch);
     // The month's own record is live; these summaries are loaded on request.
     void queryClient.invalidateQueries({ queryKey: ["reconciliation", uid] });
     void queryClient.invalidateQueries({
@@ -34,8 +38,12 @@ export function useMonthBalances(uid: string) {
     });
   };
 
-  return { month, reconciliation, save };
+  return {
+    // A failed load still lets a balance be entered, starting blank.
+    canUpdate: reconciliation !== undefined || error !== undefined,
+    loadFailed: error !== undefined,
+    month,
+    reconciliation,
+    save,
+  };
 }
-
-/** What `useMonthBalances` returns, for a section that shares the page's. */
-export type MonthBalances = ReturnType<typeof useMonthBalances>;

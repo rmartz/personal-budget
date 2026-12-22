@@ -16,6 +16,8 @@ import {
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
+import type { CreditCardSectionProps } from "@/components/credit-cards/CreditCardSection";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
@@ -31,9 +33,21 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 
-// Has its own spec and loads its own data.
+// Has its own spec and loads its own data; this stands in for a card row's
+// Update balance, whose dialog the page owns.
 vi.mock("@/components/credit-cards/CreditCardSection", () => ({
-  CreditCardSection: () => null,
+  CreditCardSection: ({
+    onUpdateBalance,
+  }: Pick<CreditCardSectionProps, "onUpdateBalance">) => (
+    <button
+      type="button"
+      onClick={() => {
+        onUpdateBalance({ id: "c1", name: "Rewards Card" });
+      }}
+    >
+      {CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card")}
+    </button>
+  ),
 }));
 
 vi.mock("@/hooks/use-auth", () => ({
@@ -74,7 +88,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.balances.mockReturnValue({ balances: {}, error: undefined });
   mocks.stored.mockReturnValue({
-    data: makeReconciliation({ accountBalances: { a1: 1500 } }),
+    data: makeReconciliation({
+      accountBalances: { a1: 1500 },
+      cardBalances: { c1: { statementBalance: 480, totalBalance: 730 } },
+    }),
   });
 });
 
@@ -344,5 +361,29 @@ describe("AccountsPage — updating a balance", () => {
         })
         .hasAttribute("disabled"),
     ).toBe(true);
+  });
+});
+
+describe("AccountsPage — updating a card's balances", () => {
+  it("sends only the card balance that changed", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    clickButton(CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"));
+    fill(optionalLabelText(CREDIT_CARD_LIST_COPY.totalBalanceLabel), "755");
+    clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+        cardBalances: { c1: { totalBalance: 755 } },
+      });
+    });
+  });
+
+  it("opens blank, and says so, when this month's balances can't load", () => {
+    mocks.stored.mockReturnValue({ data: undefined, error: new Error("x") });
+    renderPage();
+    clickButton(CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"));
+    expect(
+      screen.getByText(MONTH_BALANCE_DIALOG_COPY.loadFailedNote),
+    ).toBeDefined();
   });
 });

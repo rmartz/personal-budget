@@ -72,3 +72,25 @@ export function patchPaths(
       : {}),
   };
 }
+
+/**
+ * The patch for a card's changed balances: only the balances named are sent,
+ * a cleared one as `null`, so one left alone keeps any edit made elsewhere.
+ */
+export function cardBalancesPatch(
+  cardId: string,
+  changes: Record<string, number | undefined>,
+): ReconciliationPatch {
+  return {
+    cardBalances: {
+      [cardId]: {
+        ...("statementBalance" in changes
+          ? { statementBalance: changes["statementBalance"] ?? null }
+          : {}),
+        ...("totalBalance" in changes
+          ? { totalBalance: changes["totalBalance"] ?? null }
+          : {}),
+      },
+    },
+  };
+}
