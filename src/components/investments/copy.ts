@@ -111,7 +111,7 @@ export const TRADE_EXPLANATION_COPY = {
     balancedSale: (outcome: string) =>
       `Balanced sells what your ledgers ask, less how far your investments were behind before this month's trades, so ${outcome}.`,
     cashShortfall: (outcome: string) =>
-      `Whatever your posture, a trade never leaves you short of cash: it buys no more than the cash left over, or sells enough to cover what's short, so ${outcome}.`,
+      `Whatever your posture, a trade never leaves you short of cash if it can help it: it buys no more than the cash left over, or sells to cover what's short, as far as your investments allow, so ${outcome}.`,
     conservativeAhead: (outcome: string) =>
       `Conservative makes the trades your ledgers ask, then sells what your investments are ahead, so ${outcome}.`,
     conservativeBuy: (outcome: string) =>

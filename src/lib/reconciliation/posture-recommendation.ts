@@ -25,8 +25,10 @@ export interface TradeRecommendationInput {
 }
 
 /**
- * Which rule decided a trade; see `recommendTrade`. The first five are the
- * rules before #709, kept so the closed months that recorded them still read.
+ * Which rule decided a trade; see `recommendTrade`. `aggressiveBuy`,
+ * `aggressiveSale`, the `balanced` rules, `conservativeBuy` and
+ * `conservativeSale` are the rules before #709, kept so the closed months that
+ * recorded them still read.
  */
 export const TRADE_RULES = [
   "aggressiveBuy",
@@ -145,11 +147,10 @@ export function recommendTrade({
   // A trade never leaves cash short: buy less, or sell to cover, as far as the
   // holdings allow.
   const short = chosen > freeCash;
-  const amount = short
-    ? toCents(Math.max(freeCash, -Math.max(0, invested)))
-    : chosen;
-  const rule: TradeRule =
-    short && amount !== chosen ? "cashShortfall" : chosenRule;
+  // No sale can raise more than the holdings are worth.
+  const floor = invested > 0 ? -toCents(invested) : 0;
+  const amount = Math.max(short ? freeCash : chosen, floor);
+  const rule: TradeRule = short ? "cashShortfall" : chosenRule;
   return { ...figures, ahead, amount, behind, ledgerTarget, rule };
 
   // The ledgers' trades, and what the posture does with the margin left.

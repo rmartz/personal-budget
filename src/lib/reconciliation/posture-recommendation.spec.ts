@@ -138,6 +138,25 @@ describe("recommendTrade — never leaves cash short", () => {
     expect(trade({ freeCash: 300, ledgerTarget: 500 })).toBe(300);
   });
 
+  it.each([Balanced, Conservative])(
+    "%s sells no more than the holdings are worth for the ledgers",
+    (posture) => {
+      expect(
+        trade({ invested: 100, ledgerTarget: -300, margin: -900, posture }),
+      ).toBe(-100);
+    },
+  );
+
+  it("names the shortfall even when the holdings cap the sale", () => {
+    expect(
+      breakdown({ freeCash: -250, invested: 100, ledgerTarget: -100 }).rule,
+    ).toBe("cashShortfall");
+  });
+
+  it("never sells a negative zero", () => {
+    expect(Object.is(trade({ freeCash: -250, invested: 0 }), 0)).toBe(true);
+  });
+
   it("names the rule that limited the trade", () => {
     expect(breakdown({ freeCash: -250 }).rule).toBe("cashShortfall");
   });

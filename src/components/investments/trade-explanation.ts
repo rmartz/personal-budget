@@ -59,10 +59,7 @@ function ruleSentences(trade: TradeBreakdown): string[] {
         COPY.rule.cashShortfall(result),
       ];
     case "conservativeAhead":
-      return [
-        COPY.aheadAfterLedgers(money(trade.ahead)),
-        COPY.rule.conservativeAhead(result),
-      ];
+      return [aheadSentence(trade), COPY.rule.conservativeAhead(result)];
     case "ledgersOnly":
       return [COPY.rule.ledgersOnly[trade.posture](result)];
     // Rules before #709, still explained for the months closed under them.
