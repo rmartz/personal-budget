@@ -11,12 +11,12 @@ export const HOLDING_DIALOG_COPY = {
     "The holding was added, but this month has closed, so its current value can't be entered for it.",
   nameLabel: "Name",
   namePlaceholder: "e.g. US Stocks",
-  nameRequiredError: "Name is required.",
   saveButton: "Save",
   savingButton: "Saving…",
   submitError: "Failed to save holding. Please try again.",
+  /** The target, as a required-field error names it. */
+  targetPercentField: "Target",
   targetPercentInvalidError: "Target must be between 0 and 100.",
   targetPercentLabel: "Target %",
   targetPercentPlaceholder: "e.g. 60",
-  targetPercentRequiredError: "Target is required.",
 } as const;

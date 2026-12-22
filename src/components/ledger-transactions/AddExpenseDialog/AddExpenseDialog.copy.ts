@@ -1,13 +1,11 @@
 export const ADD_EXPENSE_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
-  amountRequiredError: "Amount is required.",
   budgetLabel: "From budget",
   cancelButton: "Cancel",
   dateLabel: "Date",
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
-  descriptionRequiredError: "Description is required.",
   submitButton: "Add expense",
   submitError: "Failed to add expense. Please try again.",
   submittingButton: "Adding…",

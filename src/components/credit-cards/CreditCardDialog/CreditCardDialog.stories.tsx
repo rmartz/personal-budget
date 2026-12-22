@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof CreditCardDialogView> = {
   title: "CreditCards/CreditCardDialog",
@@ -26,7 +27,11 @@ export const Add: Story = {};
 export const Edit: Story = { args: { isEditing: true, name: "Rewards Card" } };
 
 export const NameRequired: Story = {
-  args: { nameError: CREDIT_CARD_DIALOG_COPY.nameRequiredError },
+  args: {
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: CREDIT_CARD_DIALOG_COPY.nameLabel,
+    }),
+  },
 };
 
 export const Submitting: Story = {

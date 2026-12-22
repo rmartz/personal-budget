@@ -1,4 +1,5 @@
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 /** Edit goal's fields as entered, for `editGoalErrors`. */
 export interface EditGoalEntry {
@@ -22,10 +23,19 @@ export function editGoalErrors({
   const parsed = Number(target);
   return {
     alreadySaved,
-    name: name === "" ? EDIT_SAVINGS_GOAL_DIALOG_COPY.nameRequired : undefined,
-    target:
-      target.trim() === "" || isNaN(parsed) || parsed <= 0
-        ? EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountInvalid
+    name:
+      name === ""
+        ? FORM_ERRORS_COPY.requiredField({
+            field: EDIT_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+          })
         : undefined,
+    target:
+      target.trim() === ""
+        ? FORM_ERRORS_COPY.requiredField({
+            field: EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel,
+          })
+        : isNaN(parsed) || parsed <= 0
+          ? EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountInvalid
+          : undefined,
   };
 }

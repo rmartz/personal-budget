@@ -6,6 +6,7 @@ import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDial
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -73,32 +74,54 @@ describe("CreateAccountDialogView", () => {
     });
 
     it("shows name error when nameError is provided", () => {
-      renderView({ nameError: CREATE_ACCOUNT_DIALOG_COPY.nameRequiredError });
+      renderView({
+        nameError: FORM_ERRORS_COPY.requiredField({
+          field: CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
+        }),
+      });
       expect(
-        screen.getByText(CREATE_ACCOUNT_DIALOG_COPY.nameRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
     it("shows type error when accountTypeError is provided", () => {
       renderView({
-        accountTypeError: CREATE_ACCOUNT_DIALOG_COPY.typeRequiredError,
+        accountTypeError: FORM_ERRORS_COPY.requiredField({
+          field: CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+        }),
       });
       expect(
-        screen.getByText(CREATE_ACCOUNT_DIALOG_COPY.typeRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
     it("does not show name error when nameError is undefined", () => {
       renderView({ nameError: undefined });
       expect(
-        screen.queryByText(CREATE_ACCOUNT_DIALOG_COPY.nameRequiredError),
+        screen.queryByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeNull();
     });
 
     it("does not show type error when accountTypeError is undefined", () => {
       renderView({ accountTypeError: undefined });
       expect(
-        screen.queryByText(CREATE_ACCOUNT_DIALOG_COPY.typeRequiredError),
+        screen.queryByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+          }),
+        ),
       ).toBeNull();
     });
   });

@@ -6,6 +6,7 @@ import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpense
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface CreateExpenseInput {
   cardId: string | undefined;
@@ -62,14 +63,28 @@ export function CreateExpenseDialog({
     let valid = true;
 
     if (name.trim() === "") {
-      setNameError(CREATE_EXPENSE_DIALOG_COPY.nameRequiredError);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: CREATE_EXPENSE_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);
     }
 
     const parsed = Number(typicalAmount);
-    if (isNaN(parsed) || parsed <= 0 || !isFinite(parsed)) {
+    if (typicalAmount.trim() === "") {
+      setTypicalAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          // The label the field shows.
+          field: isFixed
+            ? CREATE_EXPENSE_DIALOG_COPY.amountLabel
+            : CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries,
+        }),
+      );
+      valid = false;
+    } else if (isNaN(parsed) || parsed <= 0 || !isFinite(parsed)) {
       setTypicalAmountError(CREATE_EXPENSE_DIALOG_COPY.amountInvalidError);
       valid = false;
     } else {

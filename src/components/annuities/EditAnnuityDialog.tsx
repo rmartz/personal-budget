@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EDIT_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
 import { EditAnnuityDialogView } from "@/components/annuities/EditAnnuityDialogView";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface EditAnnuityInput {
   name: string;
@@ -53,14 +54,25 @@ export function EditAnnuityDialog({
     let valid = true;
 
     if (name.trim() === "") {
-      setNameError(EDIT_ANNUITY_DIALOG_COPY.nameRequiredError);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ANNUITY_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);
     }
 
     const parsed = parseFloat(monthlyAmount);
-    if (isNaN(parsed) || parsed <= 0) {
+    if (monthlyAmount.trim() === "") {
+      setMonthlyAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ANNUITY_DIALOG_COPY.monthlyAmountLabel,
+        }),
+      );
+      valid = false;
+    } else if (isNaN(parsed) || parsed <= 0) {
       setMonthlyAmountError(EDIT_ANNUITY_DIALOG_COPY.monthlyAmountInvalidError);
       valid = false;
     } else {

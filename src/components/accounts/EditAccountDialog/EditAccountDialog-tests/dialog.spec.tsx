@@ -14,6 +14,7 @@ import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -62,7 +63,11 @@ describe("EditAccountDialog — validation", () => {
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     expect(onSave).not.toHaveBeenCalled();
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ACCOUNT_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 
@@ -169,7 +174,11 @@ describe("EditAccountDialog — form reset on close", () => {
     );
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ACCOUNT_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.cancelButton));
     expect(onOpenChange).toHaveBeenCalledWith(false);

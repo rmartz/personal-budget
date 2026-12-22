@@ -12,6 +12,7 @@ import {
   type CreditCardDialogProps,
 } from "@/components/credit-cards/CreditCardDialog";
 import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
@@ -72,7 +73,9 @@ describe("CreditCardDialog", () => {
     renderDialog();
     enterName("   ");
     submit();
-    expect(screen.getByRole("alert").textContent).toBe(COPY.nameRequiredError);
+    expect(screen.getByRole("alert").textContent).toBe(
+      FORM_ERRORS_COPY.requiredField({ field: COPY.nameLabel }),
+    );
   });
 
   it("does not submit a blank name", () => {

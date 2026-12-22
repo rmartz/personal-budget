@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof CreateExpenseDialogView> = {
   component: CreateExpenseDialogView,
@@ -43,7 +44,9 @@ export const ChargedToCard: Story = {
 export const WithValidationErrors: Story = {
   args: {
     ...baseProps,
-    nameError: CREATE_EXPENSE_DIALOG_COPY.nameRequiredError,
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: CREATE_EXPENSE_DIALOG_COPY.nameLabel,
+    }),
     typicalAmountError: CREATE_EXPENSE_DIALOG_COPY.amountInvalidError,
   },
 };

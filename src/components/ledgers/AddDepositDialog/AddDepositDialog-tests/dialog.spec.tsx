@@ -14,6 +14,7 @@ import {
 } from "@/components/ledgers/AddDepositDialog";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { todayCalendarDay } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -33,6 +34,7 @@ function renderView(
     description: "",
     onDescriptionChange: vi.fn(),
     amountError: undefined,
+    dateError: undefined,
     submitError: undefined,
     onSubmit: vi.fn(),
     ...overrides,
@@ -93,16 +95,28 @@ describe("AddDepositDialogView", () => {
 
   describe("validation error display", () => {
     it("renders the amount error message when amountError is set", () => {
-      renderView({ amountError: ADD_DEPOSIT_DIALOG_COPY.amountRequiredError });
+      renderView({
+        amountError: FORM_ERRORS_COPY.requiredField({
+          field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+        }),
+      });
       expect(
-        screen.getByText(ADD_DEPOSIT_DIALOG_COPY.amountRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
     it("does not render amount error when amountError is undefined", () => {
       renderView({ amountError: undefined });
       expect(
-        screen.queryByText(ADD_DEPOSIT_DIALOG_COPY.amountRequiredError),
+        screen.queryByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+          }),
+        ),
       ).toBeNull();
     });
 
@@ -285,7 +299,11 @@ describe("AddDepositDialog", () => {
       fireEvent.submit(document.querySelector("form")!);
       await waitFor(() => {
         expect(
-          screen.getByText(ADD_DEPOSIT_DIALOG_COPY.amountRequiredError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+            }),
+          ),
         ).toBeDefined();
       });
     });

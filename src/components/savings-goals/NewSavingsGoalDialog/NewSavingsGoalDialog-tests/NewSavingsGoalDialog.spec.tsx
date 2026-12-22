@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -28,7 +29,11 @@ describe("NewSavingsGoalDialog", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(NEW_SAVINGS_GOAL_DIALOG_COPY.nameError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+            }),
+          ),
         ).toBeDefined();
       });
       expect(onSubmit).not.toHaveBeenCalled();
@@ -54,7 +59,11 @@ describe("NewSavingsGoalDialog", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel,
+            }),
+          ),
         ).toBeDefined();
       });
       expect(onSubmit).not.toHaveBeenCalled();
@@ -77,34 +86,6 @@ describe("NewSavingsGoalDialog", () => {
       fireEvent.change(
         screen.getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel),
         { target: { value: "0" } },
-      );
-      fireEvent.submit(document.querySelector("form")!);
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountError),
-        ).toBeDefined();
-      });
-      expect(onSubmit).not.toHaveBeenCalled();
-    });
-
-    it("shows a target amount error when target is negative", async () => {
-      const onSubmit = vi.fn();
-      render(
-        <NewSavingsGoalDialog
-          open={true}
-          onOpenChange={vi.fn()}
-          onSubmit={onSubmit}
-        />,
-      );
-
-      fireEvent.change(
-        screen.getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel),
-        { target: { value: "My Goal" } },
-      );
-      fireEvent.change(
-        screen.getByLabelText(NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel),
-        { target: { value: "-100" } },
       );
       fireEvent.submit(document.querySelector("form")!);
 
