@@ -50,11 +50,8 @@ describe("ReconcileResultsView investment margin", () => {
     expect(renderMargin(margin)?.textContent).toBe(expected);
   });
 
-  it("shows a margin ahead of target in green", () => {
-    expect(renderMargin(8850)?.classList.contains("text-green-600")).toBe(true);
-  });
-
   it.each([
+    ["ahead of target", 8850],
     ["short of target", -400],
     ["of zero", 0],
   ])("leaves a margin %s in the default colour", (_name, margin) => {

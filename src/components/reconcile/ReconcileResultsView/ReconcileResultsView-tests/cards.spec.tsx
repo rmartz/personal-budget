@@ -153,7 +153,7 @@ describe("ReconcileResultsView — Investments card", () => {
     openWorkedFigures();
     expect(marginRows()).toEqual([
       [COPY.investmentValue, "$10,000.00"],
-      [COPY.investedInLedgers, "−$9,965.00"],
+      [`${COPY.investedInLedgers} ${COPY.investedInLedgersHint}`, "−$9,965.00"],
       [COPY.investmentMargin, "+$35.00"],
     ]);
   });
@@ -161,7 +161,14 @@ describe("ReconcileResultsView — Investments card", () => {
   it("shows the margin alone for a month closed without the totals", () => {
     renderResult(makeResult());
     openWorkedFigures();
-    expect(marginRows()).toEqual([[COPY.investmentMargin, "+$35.00"]]);
+    expect(
+      screen.queryByRole("group", { name: COPY.marginBreakdown }),
+    ).toBeNull();
+    expect(
+      within(card(COPY.investmentsHeading))
+        .getByText(COPY.investmentMargin)
+        .parentElement?.querySelector("dd")?.textContent,
+    ).toBe("+$35.00");
   });
 });
 

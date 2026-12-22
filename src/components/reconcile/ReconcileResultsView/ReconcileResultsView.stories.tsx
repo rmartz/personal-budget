@@ -37,8 +37,12 @@ export const Buy: Story = {
         { accountId: "stocks", allocatedAmount: 0 },
         { accountId: "bonds", allocatedAmount: 230 },
       ],
+      // $5,000 of holdings, less $4,830 in the ledgers and $50 already
+      // invested: the $120 margin.
+      holdingsTotal: 5000,
       investmentMargin: 120,
       ledgerCash: 250,
+      ledgerInvestedTotal: 4830,
       recommendedInvestment: 230,
       tierTargets: { longTerm: 4170, reserve: 2000, shortTerm: 2600 },
       trade: recommendTrade({

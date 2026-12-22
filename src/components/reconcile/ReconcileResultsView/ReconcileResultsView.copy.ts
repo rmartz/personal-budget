@@ -39,6 +39,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   heading: "Recommendation",
   holdingsLimitStep: "Capped at the holdings' worth",
   investedInLedgers: "Invested in ledgers",
+  investedInLedgersHint:
+    "What the ledgers held invested at the start of the month, before this month's trades.",
   investmentMargin: "Investment margin",
   investmentsHeading: "Investments",
   investmentValue: "Investment value",
