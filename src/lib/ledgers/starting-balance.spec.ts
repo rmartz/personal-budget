@@ -67,6 +67,22 @@ describe("startingBalanceOf", () => {
       startingBalanceOf({ startedOn: "2026-12-21", startingCash: 0 }),
     ).toBeUndefined();
   });
+
+  it("makes a negative deposit for negative starting cash (#1155)", () => {
+    expect(
+      startingBalanceOf({ startedOn: "2026-12-21", startingCash: -250 }),
+    ).toMatchObject({ amount: -250, kind: "startingBalance" });
+  });
+
+  it("keeps both parts when they cancel out to $0", () => {
+    expect(
+      startingBalanceOf({
+        startedOn: "2026-12-21",
+        startingCash: -1000,
+        startingInvested: 1000,
+      }),
+    ).toMatchObject({ amount: 0, investedAmount: 1000 });
+  });
 });
 
 describe("isStartingBalanceOpen", () => {
@@ -149,8 +165,8 @@ describe("startingInvestedOf", () => {
     expect(startingInvestedOf(startingBalance)).toBe(1000);
   });
 
-  it("is at most the deposit's amount", () => {
-    expect(startingInvestedOf({ ...startingBalance, amount: 400 })).toBe(400);
+  it("may exceed the deposit's amount when the cash part is negative", () => {
+    expect(startingInvestedOf({ ...startingBalance, amount: 400 })).toBe(1000);
   });
 
   it("ignores an invested part on any other deposit", () => {

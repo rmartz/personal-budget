@@ -21,7 +21,10 @@ export const ledgerIdSchema = z
   .min(1)
   .regex(/^[^/]+$/, "id must be a single path segment");
 
-const startingAmount = z.number().nonnegative();
+// Starting cash may be negative: a ledger can start already owing money
+// (#1155). Starting investments can't be worth less than nothing.
+const startingCashAmount = z.number();
+const startingInvestedAmount = z.number().nonnegative();
 
 /**
  * A new ledger, with the money it starts with (#849): `startingCash` and
@@ -32,13 +35,13 @@ export const createLedgerSchema = z
   .object({
     name: ledgerName,
     cashCap: ledgerCashCap.optional(),
-    startingCash: startingAmount.optional(),
-    startingInvested: startingAmount.optional(),
+    startingCash: startingCashAmount.optional(),
+    startingInvested: startingInvestedAmount.optional(),
     startedOn: calendarDaySchema.optional(),
   })
   .refine(
     (data) =>
-      (data.startingCash ?? 0) + (data.startingInvested ?? 0) === 0 ||
+      ((data.startingCash ?? 0) === 0 && (data.startingInvested ?? 0) === 0) ||
       data.startedOn !== undefined,
     {
       error: "startedOn is required with a starting balance",
@@ -71,8 +74,8 @@ export const ledgerUpdateFields = {
   changedOn: calendarDaySchema.optional(),
   // The starting balance's new parts (#849), both together: both 0 removes
   // it. Refused once the month of the ledger's creation day has closed.
-  startingCash: startingAmount.optional(),
-  startingInvested: startingAmount.optional(),
+  startingCash: startingCashAmount.optional(),
+  startingInvested: startingInvestedAmount.optional(),
 };
 
 export const updateLedgerSchema = z
