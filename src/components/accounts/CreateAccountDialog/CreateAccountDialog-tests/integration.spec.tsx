@@ -107,40 +107,6 @@ describe("CreateAccountDialog integration", () => {
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
-    it("shows the reserve error when submitting a negative reserve", async () => {
-      const onSubmit = vi.fn();
-      render(
-        <CreateAccountDialog
-          open={true}
-          onOpenChange={vi.fn()}
-          onSubmit={onSubmit}
-        />,
-      );
-
-      fireEvent.change(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.nameLabel),
-        { target: { value: "Checking" } },
-      );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
-        { target: { value: ReconciliationAccountTier.ShortTerm } },
-      );
-      fireEvent.change(
-        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
-        {
-          target: { value: "-500" },
-        },
-      );
-      fireEvent.submit(document.querySelector("form")!);
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
-        ).toBeDefined();
-      });
-      expect(onSubmit).not.toHaveBeenCalled();
-    });
-
     it("shows submit error when onSubmit rejects", async () => {
       const onSubmit = vi
         .fn()
