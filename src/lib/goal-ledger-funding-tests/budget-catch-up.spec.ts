@@ -73,6 +73,27 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
     });
   });
 
+  it("fills every budget's short month before any next month", () => {
+    // $400 on January 1: groceries' January and gas's January ($100) come
+    // before groceries' February, which gets what is left, $0.
+    const gas = makeGoal({
+      createdAt: "2026-12-15",
+      id: "gas",
+      monthlyAmount: 100,
+      priority: 3,
+      refills: true,
+      targetAmount: 1000,
+    });
+    const { collected } = computeLedgerGoalFunding(
+      [groceries, gas, roof],
+      [makeDeposit("2027-01-01", 400)],
+    );
+    expect(collected).toEqual({
+      gas: [{ amount: 100, month: "2027-01" }],
+      groceries: [{ amount: 300, month: "2027-01" }],
+    });
+  });
+
   it("collects no more than its cap allows", () => {
     // A $450 cap leaves $150 for February after January's $300.
     const { collected } = computeLedgerGoalFunding(
@@ -115,6 +136,38 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
     expect(collected["groceries"]?.at(-1)).toEqual({
       amount: 300,
       month: "2027-03",
+    });
+  });
+
+  it("still shows money it spent ahead after a lowered cap", () => {
+    // $600 collected on January 1, $450 spent on the 20th, then the cap comes
+    // down from $1,000 to $100 on the 25th, taking $50 off February. What it
+    // collected stays above what it holds: $150 of February is spent ahead.
+    const { collected } = computeLedgerGoalFunding(
+      [
+        {
+          ...groceries,
+          targetAmount: 100,
+          priorSettings: {
+            "2027-01-25": {
+              monthlyAmount: 300,
+              priority: 2,
+              targetAmount: 1000,
+            },
+          },
+        },
+        roof,
+      ],
+      [
+        makeDeposit("2027-01-01", 1000),
+        makeGoalPurchase("groceries", "2027-01-20", 450),
+      ],
+    );
+    expect(collected).toEqual({
+      groceries: [
+        { amount: 300, month: "2027-01" },
+        { amount: 250, month: "2027-02" },
+      ],
     });
   });
 

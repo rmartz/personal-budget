@@ -13,7 +13,8 @@ export interface BudgetFigures {
   spentAmount: number;
   /**
    * What it can spend now: what carried into this month and what it
-   * collected for it, less this month's spending. Below zero once it has spent more than that.
+   * collected for it, less this month's spending. Below zero once it has
+   * spent more than that.
    */
   availableAmount: number;
   /**

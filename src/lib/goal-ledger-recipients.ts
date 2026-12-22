@@ -155,3 +155,21 @@ export function ledgerReflowRecipients(
     })),
   );
 }
+
+/**
+ * Funds one goal up to its room (`roomOf`), and returns what of `cents` it
+ * couldn't take. A goal not in `goals` takes none.
+ */
+export function fundUpTo(
+  funded: Map<string, number>,
+  goals: readonly BudgetLedgerSavingsGoal[],
+  goalId: string,
+  cents: number,
+  roomOf: (goal: BudgetLedgerSavingsGoal) => number,
+): number {
+  const goal = goals.find((g) => g.id === goalId);
+  if (goal === undefined) return cents;
+  const kept = Math.max(0, Math.min(cents, roomOf(goal)));
+  funded.set(goal.id, (funded.get(goal.id) ?? 0) + kept);
+  return cents - kept;
+}

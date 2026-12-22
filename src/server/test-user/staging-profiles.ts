@@ -168,14 +168,16 @@ export function buildProfiles() {
       // on, so the buffer has $900 and Vacation $450. This month's $200
       // earmarked deposit then goes to Vacation alone, for $650.
       budgetLedgerSavingsGoals: {
-        // A budget (#759): January's deposit collects its $60 for the month,
-        // and the $40 of gas leaves $20 until next month's deposits collect
-        // more, up to its $100 cap. Parking has no cap (#1082): it collects
-        // its $25 every month with no limit on what it holds.
+        // A budget (#759): January's deposit collects its $60 for January,
+        // and the $40 of gas leaves $20. Its $60 cap can't also hold
+        // February's $60, so its edit dialog hints at a $120 cap (#1156).
+        // Parking has no cap (#1082): the same deposit collects its $25 for
+        // January and $25 for February, with no limit on what it holds. That
+        // leaves the ledger $10 free after February's oil change.
         "car-maintenance": {
           fuel: {
             name: "Fuel",
-            targetAmount: 100,
+            targetAmount: 60,
             monthlyAmount: 60,
             priority: 1,
             refills: true,

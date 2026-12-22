@@ -128,10 +128,11 @@ function collectionRooms(
 
 /**
  * What each open budget collects of `cents` coming in on `date`, in cents by
- * budget id (#759). Budgets collect ahead of goals, in priority order, each
- * up to what its month is still short and next month's monthly amount
- * (`collectionRooms`), and to its room below its cap. A budget below zero
- * collects towards its cap too, so its collection repays what it overspent.
+ * budget id (#759). Budgets collect ahead of goals: first what each one's
+ * month is still short, in priority order, then what each hasn't collected
+ * for next month (`collectionRooms`), each up to its room below its cap. A
+ * budget below zero collects towards its cap too, so its collection repays
+ * what it overspent.
  * One saved without a monthly amount collects up to its cap.
  */
 export function budgetCollections(
@@ -158,17 +159,28 @@ export function budgetCollections(
     );
   const takes: Record<string, number> = {};
   let left = cents;
-  for (const { goal } of budgets) {
-    if (left <= 0) break;
-    const rooms = collectionRooms(collected, goal, date);
-    const monthLeft = rooms === undefined ? Infinity : rooms.now + rooms.ahead;
-    const take = Math.max(
-      0,
-      Math.min(left, monthLeft, goalRoomCents(goal, date, [], balances)),
-    );
-    if (take > 0) {
-      takes[goal.id] = take;
-      left -= take;
+  // Every budget's short month first, then next month's amounts, each pass
+  // in priority order (#1156): money to spend now comes before money ahead.
+  for (const pass of ["now", "ahead"] as const) {
+    for (const { goal } of budgets) {
+      if (left <= 0) break;
+      const rooms = collectionRooms(collected, goal, date);
+      // One with no monthly amount collects up to its cap, with next month.
+      const monthLeft =
+        rooms === undefined ? (pass === "now" ? 0 : Infinity) : rooms[pass];
+      const taken = takes[goal.id] ?? 0;
+      const take = Math.max(
+        0,
+        Math.min(
+          left,
+          monthLeft,
+          goalRoomCents(goal, date, [], balances) - taken,
+        ),
+      );
+      if (take > 0) {
+        takes[goal.id] = taken + take;
+        left -= take;
+      }
     }
   }
   return takes;
@@ -176,29 +188,33 @@ export function budgetCollections(
 
 /**
  * Takes `removedCents` that left a budget on `date` (a lowered cap, or its
- * closing) off what it collected for next month first, then for this one,
- * and keeps those collections within the `heldCents` the budget still
- * holds, next month's first.
+ * closing) off what it collected for next month first, then what it
+ * collected for this one, then what it carried into this one (its opening,
+ * if it was created this month). So a budget that gave money back is never
+ * counted as still holding it, and one that spent ahead still shows it: what
+ * it collected may stay above what it holds.
  */
 export function trimCollected(
   collected: CollectedCents,
   goalId: string,
   date: CalendarDay,
   removedCents: number,
-  heldCents: number,
 ) {
   const month = calendarDayMonth(date);
   let removing = removedCents;
-  let holding = heldCents;
   for (const forMonth of [shiftIsoMonth(month, 1), month]) {
     const cents = centsFor(collected.forMonth, goalId, forMonth);
     if (cents === 0) continue;
-    const kept = Math.max(0, Math.min(cents - removing, holding));
-    removing -= Math.min(cents, removing);
-    holding -= kept;
-    if (kept > 0) setCents(collected.forMonth, goalId, forMonth, kept);
+    const cut = Math.min(cents, removing);
+    removing -= cut;
+    if (cents > cut)
+      setCents(collected.forMonth, goalId, forMonth, cents - cut);
     else collected.forMonth.get(goalId)?.delete(forMonth);
   }
+  const carried =
+    collected.carried.get(goalId)?.get(month) ?? collected.opened.get(goalId);
+  if (carried !== undefined)
+    setCents(collected.carried, goalId, month, Math.max(0, carried - removing));
 }
 
 /**

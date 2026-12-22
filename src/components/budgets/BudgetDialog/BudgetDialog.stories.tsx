@@ -29,6 +29,16 @@ export const Edit: Story = {
   },
 };
 
+/**
+ * A cap below twice the monthly amount (#1156): a hint says the cap it needs
+ * to hold a month ahead.
+ */
+export const EditCapBelowTwoMonths: Story = {
+  args: {
+    budget: { monthlyAmount: 60, name: "Eating Out", targetAmount: 100 },
+  },
+};
+
 /** A budget with no cap (#1082): its cap field is blank. */
 export const EditUncapped: Story = {
   args: { budget: { monthlyAmount: 400, name: "Groceries" } },
