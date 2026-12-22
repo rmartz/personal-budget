@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   BudgetLedgerTransactionType,
+  investedChangeOf,
   startingCashOf,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -40,6 +41,12 @@ export interface LedgerDay {
    * cap (#1136), to the cent.
    */
   retained: number;
+  /**
+   * The day's investment moves (#1137): how far they change the invested
+   * balance, positive into investments, to the cent. They move money only
+   * between cash and investments, so they are no part of `net`.
+   */
+  moved: number;
   /** The day's transactions, in `compareLedgerTransactions` order. */
   transactions: BudgetLedgerTransaction[];
 }
@@ -58,16 +65,19 @@ export function groupLedgerDays(
       tx.type === BudgetLedgerTransactionType.Deposit ? tx.amount : -tx.amount;
     const invested = startingInvestedOf(tx);
     const retained = startingCashOf(tx);
+    const moved = investedChangeOf(tx);
     const day = days.at(-1);
     if (day?.date === tx.date) {
       day.net = toCents(day.net + signed);
       day.invested = toCents(day.invested + invested);
       day.retained = toCents(day.retained + retained);
+      day.moved = toCents(day.moved + moved);
       day.transactions.push(tx);
     } else {
       days.push({
         date: tx.date,
         invested: toCents(invested),
+        moved,
         net: toCents(signed),
         retained: toCents(retained),
         transactions: [tx],
@@ -102,6 +112,13 @@ export function balanceCents(amount: number): number {
  * at or above the cap and go to investment, and spending draws that cash
  * down; it is never rebuilt above the cap. A lowered cap likewise leaves the
  * cash already held alone, since only deposits are split at the cap.
+ *
+ * The day's investment moves (`moved`, #1137) settle last, on what the rest of
+ * the day left: cash goes down by what moved into investments and up by what
+ * moved back, whatever the cap. A move back can take cash above the cap, where
+ * it stays, as a starting balance's does. A move takes no more than its
+ * source holds then, so a deleted earlier move never leaves investments
+ * below zero.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -109,6 +126,29 @@ export function settleLedgerDay(
   cashCap: number | undefined,
   invested = 0,
   retained = 0,
+  moved = 0,
+): LedgerBalanceResult {
+  const settled = settleDayNet(balance, net, cashCap, invested, retained);
+  // A move never takes more than its source holds, even when a record it
+  // relied on has since been deleted.
+  const move = Math.min(
+    Math.max(moved, -Math.max(0, settled.investmentBalance)),
+    Math.max(0, settled.cashBalance),
+  );
+  if (move === 0) return settled;
+  return {
+    cashBalance: balanceCents(settled.cashBalance - move),
+    investmentBalance: balanceCents(settled.investmentBalance + move),
+  };
+}
+
+/** `settleLedgerDay` before the day's investment moves. */
+function settleDayNet(
+  balance: LedgerBalanceResult,
+  net: number,
+  cashCap: number | undefined,
+  invested: number,
+  retained: number,
 ): LedgerBalanceResult {
   if (net === 0 && invested === 0) return balance;
   const rest = net - invested - retained;
@@ -178,6 +218,7 @@ export function calculateLedgerBalance({
         cashCapOn(ledger, day.date),
         day.invested,
         day.retained,
+        day.moved,
       ),
     {
       cashBalance: startingCashBalance,

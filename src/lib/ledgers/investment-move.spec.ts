@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  investedChangeFor,
+  investmentMoveLimit,
+  investmentMoveProblem,
+} from "@/lib/ledgers/investment-move";
+
+function makeTransaction(
+  overrides: Partial<BudgetLedgerTransaction> = {},
+): BudgetLedgerTransaction {
+  return {
+    amount: 1500,
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    date: "2026-12-01",
+    description: "Paycheck",
+    id: "tx-1",
+    ledgerId: "ledger-1",
+    order: "V",
+    type: BudgetLedgerTransactionType.Deposit,
+    ...overrides,
+  };
+}
+
+// $1,500 in on the 1st with a $1,000 cap: $1,000 cash, $500 invested.
+const ledger = { cashCap: 1000 };
+const paycheck = makeTransaction();
+
+describe("investmentMoveLimit", () => {
+  it.each([
+    ["toInvestments", 1000],
+    ["toCash", 500],
+  ] as const)("lets %s move what the source holds", (direction, limit) => {
+    expect(
+      investmentMoveLimit(ledger, [paycheck], "2026-12-05", direction),
+    ).toBe(limit);
+  });
+
+  it("counts only the transactions on or before the date", () => {
+    const later = makeTransaction({ amount: 400, date: "2026-12-20", id: "b" });
+    expect(
+      investmentMoveLimit(ledger, [paycheck, later], "2026-12-05", "toCash"),
+    ).toBe(500);
+  });
+
+  it("has nothing to move from overspent cash", () => {
+    const rent = makeTransaction({
+      amount: 2000,
+      id: "rent",
+      type: BudgetLedgerTransactionType.Expense,
+    });
+    expect(
+      investmentMoveLimit(
+        ledger,
+        [paycheck, rent],
+        "2026-12-05",
+        "toInvestments",
+      ),
+    ).toBe(0);
+  });
+});
+
+describe("investmentMoveProblem", () => {
+  it.each([
+    [0, "notPositive"],
+    [-5, "notPositive"],
+    [500.01, "tooMuch"],
+  ] as const)("refuses %d", (amount, problem) => {
+    expect(investmentMoveProblem(amount, 500)).toBe(problem);
+  });
+
+  it("accepts everything the source holds", () => {
+    expect(investmentMoveProblem(500, 500)).toBeUndefined();
+  });
+});
+
+describe("investedChangeFor", () => {
+  it.each([
+    ["toInvestments", 250],
+    ["toCash", -250],
+  ] as const)("stores %s as %d", (direction, change) => {
+    expect(investedChangeFor({ amount: 250, direction })).toBe(change);
+  });
+});

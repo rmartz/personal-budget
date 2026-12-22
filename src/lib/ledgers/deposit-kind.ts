@@ -29,12 +29,15 @@ function assertKindOnPlainDeposit(tx: DepositKindFields): void {
 
 /**
  * Throws if a caller asks for a kind it can't give: only the app writes a
- * starting balance (#849). The types already rule it out; this also stops a
+ * starting balance (#849) or an investment move (#1137). The types already rule it out; this also stops a
  * caller that got past them.
  */
 function assertEnteredKind(kind: string | null | undefined): void {
   if (kind === "startingBalance") {
     throw new Error("A starting balance can't be entered as a deposit");
+  }
+  if (kind === "investmentMove") {
+    throw new Error("An investment move can't be entered as a deposit");
   }
 }
 

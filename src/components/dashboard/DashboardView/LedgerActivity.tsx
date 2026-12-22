@@ -5,6 +5,8 @@ import { formatCalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  investedChangeOf,
+  isInvestmentMove,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import {
@@ -76,13 +78,21 @@ export function LedgerActivity({
                     {ledgerName !== undefined && ` · ${ledgerName}`}
                   </span>
                 </span>
-                <span className="shrink-0 tabular-nums">
-                  {formatSignedCurrency(
-                    tx.type === BudgetLedgerTransactionType.Expense
-                      ? -tx.amount
-                      : tx.amount,
-                  )}
-                </span>
+                {/* A move between cash and investments (#1137) changes no
+                    total, so it shows unsigned and muted. */}
+                {isInvestmentMove(tx) ? (
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {formatCurrency(Math.abs(investedChangeOf(tx)))}
+                  </span>
+                ) : (
+                  <span className="shrink-0 tabular-nums">
+                    {formatSignedCurrency(
+                      tx.type === BudgetLedgerTransactionType.Expense
+                        ? -tx.amount
+                        : tx.amount,
+                    )}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
