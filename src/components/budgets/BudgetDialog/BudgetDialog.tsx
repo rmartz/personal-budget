@@ -210,6 +210,7 @@ export function BudgetDialog({
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }
             ledger={ledger}
+            monthlyAmount={enteredMonthly}
             value={amount}
             onValueChange={(value) => {
               setAmount(value);

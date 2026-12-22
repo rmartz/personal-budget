@@ -19,22 +19,23 @@ const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 10_000 });
 
 describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   it("collects its monthly amount ahead of the goals", () => {
-    // The budget ranks below the roof, yet takes its $60 first.
+    // The budget ranks below the roof, yet takes its $100 cap first: $60 for
+    // January, which it was short (#1156), and $40 towards February.
     const { funded } = computeLedgerGoalFunding(
       [movies, roof],
-      [makeDeposit("2026-01-05", 100)],
+      [makeDeposit("2026-01-05", 200)],
     );
-    expect(funded).toEqual({ movies: 60, roof: 40 });
+    expect(funded).toEqual({ movies: 100, roof: 100 });
   });
 
   it("records what it collected apart from what reached the goals", () => {
     const { budgetInflows, inflows } = computeLedgerGoalFunding(
       [movies, roof],
-      [makeDeposit("2026-01-05", 100)],
+      [makeDeposit("2026-01-05", 200)],
     );
     expect({ budgetInflows, inflows }).toEqual({
-      budgetInflows: [{ amount: 60, date: "2026-01-05" }],
-      inflows: [{ amount: 40, date: "2026-01-05" }],
+      budgetInflows: [{ amount: 100, date: "2026-01-05" }],
+      inflows: [{ amount: 100, date: "2026-01-05" }],
     });
   });
 
@@ -86,16 +87,19 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     expect(total).toBe(1150);
   });
 
-  it("collects nothing more once it has its monthly amount", () => {
+  it("collects nothing more once it has this month's and next month's amounts", () => {
+    // $60 for January and $40 for February on the 5th, then February's last
+    // $20 on the 20th.
     const { funded } = computeLedgerGoalFunding(
-      [movies, roof],
+      [{ ...movies, targetAmount: 1000 }, roof],
       [makeDeposit("2026-01-05", 100), makeDeposit("2026-01-20", 100)],
     );
-    expect(funded).toEqual({ movies: 60, roof: 140 });
+    expect(funded).toEqual({ movies: 120, roof: 80 });
   });
 
   it("collects again from the next month's deposits", () => {
-    // $60 in January, then the $40 left below its $100 cap in February.
+    // $60 for January and $40 for February from January's deposit, which
+    // fills its $100 cap, so February's collects nothing.
     const { collected, funded } = computeLedgerGoalFunding(
       [movies, roof],
       [makeDeposit("2026-01-05", 100), makeDeposit("2026-02-05", 100)],
@@ -112,7 +116,9 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   });
 
   it("repays an overspend through its collection", () => {
-    // $60 collected, $80 spent: February's $60 repays the $20 and leaves $40.
+    // $60 for January, $80 spent. February carries nothing in, so its deposit
+    // collects $60 for February and $60 for March, up to the $100 it can
+    // take: that repays the $20 and leaves $80.
     const { funded, owed } = computeLedgerGoalFunding(
       [movies, roof],
       [
@@ -122,7 +128,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       ],
     );
     expect({ funded, owed }).toEqual({
-      funded: { movies: 120, roof: 40 },
+      funded: { movies: 160, roof: 0 },
       owed: {},
     });
   });
@@ -161,9 +167,9 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   it("leaves what it collects out of the goals' deposit rate", () => {
     const { inflows } = computeLedgerGoalFunding(
       [movies, roof],
-      [makeDeposit("2026-01-05", 100)],
+      [makeDeposit("2026-01-05", 200)],
     );
-    expect(inflows).toEqual([{ amount: 40, date: "2026-01-05" }]);
+    expect(inflows).toEqual([{ amount: 100, date: "2026-01-05" }]);
   });
 
   it("collects nothing from what a closing goal gives back", () => {
@@ -193,7 +199,8 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   });
 
   it("takes money a lowered cap removes off the month's collection", () => {
-    // $60 collected on the 5th; the cap comes down to $50 on the 10th.
+    // $60 for January and $40 for February on the 5th; the cap comes down
+    // to $50 on the 10th, which takes February's first.
     const { collected } = computeLedgerGoalFunding(
       [
         {
@@ -211,7 +218,8 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   });
 
   it("collects up to the monthly amount in force that month", () => {
-    // $60 a month until March, when it went up to $100.
+    // $60 a month until March, when it went up to $100: February's deposit
+    // collects at February's rate, for February and for March.
     const { collected } = computeLedgerGoalFunding(
       [
         {
@@ -230,7 +238,12 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       ],
       [makeDeposit("2026-02-05", 200)],
     );
-    expect(collected).toEqual({ movies: [{ amount: 60, month: "2026-02" }] });
+    expect(collected).toEqual({
+      movies: [
+        { amount: 60, month: "2026-02" },
+        { amount: 60, month: "2026-03" },
+      ],
+    });
   });
 
   it("leaves the goals' hold alone when deleted while it owes", () => {

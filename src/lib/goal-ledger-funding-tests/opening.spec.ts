@@ -97,7 +97,7 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
       [makeBudget(60)],
       [savedEarlier(500), makeDeposit("2026-03-12", 100)],
     );
-    expect(collected).toEqual({ fuel: [{ amount: 60, month: "2026-03" }] });
+    expect(collected).toEqual({ fuel: [{ amount: 60, month: "2026-04" }] });
   });
 
   it("holds its opening and its collection together", () => {
@@ -135,8 +135,9 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
   });
 
   it("collects its next month from a deposit recorded after it that day", () => {
-    // $40 opening, then $60 collected for next month.
-    expect(between().funded).toEqual({ fuel: 100 });
+    // $40 opening, then the $20 its month is short (#1156) and $60 for next
+    // month.
+    expect(between().funded).toEqual({ fuel: 120 });
   });
 
   it("opens at the start of its day when it was saved with no time", () => {

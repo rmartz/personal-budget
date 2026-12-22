@@ -15,7 +15,8 @@ const budget: FundedBudget = {
   createdAt: "2026-01-01",
   closedPeriods: [],
   purchases: [],
-  collected: [{ amount: 40, month: "2026-03" }],
+  // $40 collected for April, shown in March.
+  collected: [{ amount: 40, month: "2026-04" }],
   fundedAmount: 500,
   owedAmount: 0,
 };

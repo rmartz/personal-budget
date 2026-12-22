@@ -4,6 +4,7 @@ import {
   budgetOpeningAmount,
   budgetOpeningFreeMoney,
   budgetStartingAmount,
+  capBelowTwoMonths,
 } from "@/lib/budgets/budget-opening";
 import {
   makeDeposit,
@@ -69,5 +70,23 @@ describe("budgetOpeningFreeMoney", () => {
         NOW,
       ),
     ).toBe(30);
+  });
+});
+
+describe("capBelowTwoMonths (#1156)", () => {
+  it("is true a cent below twice the monthly amount", () => {
+    expect(
+      capBelowTwoMonths({ monthlyAmount: 60.5, targetAmount: 120.99 }),
+    ).toBe(true);
+  });
+
+  it("is false at twice the monthly amount", () => {
+    expect(capBelowTwoMonths({ monthlyAmount: 60.5, targetAmount: 121 })).toBe(
+      false,
+    );
+  });
+
+  it("is false with no cap", () => {
+    expect(capBelowTwoMonths({ monthlyAmount: 60 })).toBe(false);
   });
 });

@@ -1,7 +1,8 @@
 import {
   budgetCollections,
-  type CollectedCents,
+  newCollectedCents,
   recordCollections,
+  startBudgetMonth,
   trimCollected,
 } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
@@ -61,8 +62,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    refills unassigned money that is below zero (an overspent ledger, or
  *    spending that ate into goal money). Then it is held as unassigned
  *    money until unassigned money matches what every goal has overspent
- *    (#759 UAT). Of the rest, the open budgets collect first, each up to
- *    what is left of its monthly amount and its cap (`budgetCollections`).
+ *    (#759 UAT). Of the rest, the open budgets collect first, each up to its
+ *    month's shortfall, next month's amount and its cap (`budgetCollections`).
  *    What is left flows to the goals open that day (`isGoalOpenOn`) or
  *    closing that day, each up to its cap, and to the closed goals still
  *    owed for their purchases (`closedSince`), through
@@ -123,8 +124,7 @@ export function computeLedgerGoalFunding(
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
-  // The goal-ETA deposit rate's inflows.
-  const rate = goalInflowTracker();
+  const rate = goalInflowTracker(); // The goal-ETA deposit rate's inflows.
   let unassigned = 0;
   // The part of unassigned money held back for goals' overspending (step
   // 3). It flows on as a deposit would once the overspending shrinks:
@@ -134,7 +134,7 @@ export function computeLedgerGoalFunding(
   // What was owed when money was last held: a zero release only runs once
   // that shrinks, so it never lets one more cent go on its own.
   let owedWhenHeld = 0;
-  const collected: CollectedCents = new Map();
+  const collected = newCollectedCents(fixed);
   // Budgets collect their allowance apart from the goals' split, and their
   // overspending is repaid by that collection, never held for.
   const goalsOnly = goals.filter(isGoalNotBudget);
@@ -237,7 +237,7 @@ export function computeLedgerGoalFunding(
     const { given, shares, takes } = outcome(low);
     for (const [id, share] of Object.entries({ ...shares, ...takes }))
       funded.set(id, (funded.get(id) ?? 0) + share);
-    recordCollections(collected, day.date, takes);
+    recordCollections(collected, goals, day.date, takes);
     unassigned = free + available - given;
     held = available - low;
     owedWhenHeld = totalOwed();
@@ -295,9 +295,9 @@ export function computeLedgerGoalFunding(
 
   for (const day of ledgerEventDays(goals, transactions)) {
     rate.startDay();
+    startBudgetMonth(collected, goals, day.date, balances);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
-
     for (const goal of goals) {
       const keep = capOn(goal, day.date);
       const excess = (funded.get(goal.id) ?? 0) - keep;

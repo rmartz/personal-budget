@@ -24,8 +24,10 @@ const threeMonths = [
 
 describe("computeLedgerGoalFunding — a budget with no cap (#1082)", () => {
   it("collects its monthly amount every month, with no limit on what it holds", () => {
+    // January's $100 is $60 for January and $40 for February (#1156); then
+    // $60 for the month after each later deposit.
     const { funded } = computeLedgerGoalFunding([groceries, roof], threeMonths);
-    expect(funded).toEqual({ groceries: 180, roof: 120 });
+    expect(funded).toEqual({ groceries: 220, roof: 80 });
   });
 
   it("keeps collecting from the day its cap is removed", () => {

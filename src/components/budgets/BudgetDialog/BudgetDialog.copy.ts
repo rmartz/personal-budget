@@ -3,6 +3,9 @@ export const BUDGET_DIALOG_COPY = {
   amountLabel: "Cap",
   cancelButton: "Cancel",
   capBelowMonthly: "The cap can't be less than the amount each month.",
+  /** A hint, never an error, that the cap can't hold a month ahead (#1156). */
+  capBelowTwoMonths: ({ twoMonths }: { twoMonths: string }) =>
+    `To keep next month's amount collected as well as this month's, the cap needs to be at least ${twoMonths}.`,
   capHint:
     "The most it holds at once. Leave it blank to keep it uncapped: it collects its amount every month.",
   createButton: "Create budget",
@@ -13,7 +16,7 @@ export const BUDGET_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Eating Out",
   newDescription:
-    "Each month a budget collects its amount from your deposits, ahead of your goals, for spending the next month. What it doesn't spend carries over, up to its cap if it has one.",
+    "Each month a budget collects its amount from your deposits, ahead of your goals, for spending the next month, after first making up anything this month is short. What it doesn't spend carries over, up to its cap if it has one.",
   newTitle: "New Budget",
   openingFunded: (amount: string) =>
     `It starts with ${amount} to spend this month, from the ledger's free cash.`,

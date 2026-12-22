@@ -23,6 +23,26 @@ export function capBelowMonthly({
 }
 
 /**
+ * Whether a budget's cap is too small to hold this month's amount and next
+ * month's together (#1156), so it can't keep a full month collected ahead.
+ * Only a hint: the budget still saves. False with no cap or no monthly
+ * amount.
+ */
+export function capBelowTwoMonths({
+  monthlyAmount,
+  targetAmount,
+}: {
+  monthlyAmount?: number;
+  targetAmount?: number;
+}): boolean {
+  return (
+    monthlyAmount !== undefined &&
+    targetAmount !== undefined &&
+    Math.round(targetAmount * 100) < 2 * Math.round(monthlyAmount * 100)
+  );
+}
+
+/**
  * What a new budget asks to start with (#1068): its first month's
  * allowance, at most its cap if it has one. The replay bounds it by the
  * ledger's free money when the budget is created (`ledgerOpenings`).
