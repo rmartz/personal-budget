@@ -23,6 +23,8 @@ function isExcludedPath(pathname: string): boolean {
   return (
     pathname.startsWith("/_next/") ||
     pathname === "/favicon.ico" ||
+    // Firebase's auth handler, proxied to *.firebaseapp.com (next.config.ts).
+    pathname.startsWith("/__/") ||
     pathname === "/api" ||
     pathname.startsWith("/api/")
   );
@@ -91,5 +93,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api(?:/|$)).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|__/|api(?:/|$)).*)"],
 };
