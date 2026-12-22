@@ -39,7 +39,7 @@ function withCash(
 // The rows' signed total, in whole cents: what the remainder row must show.
 function rowsTotal({
   accountCash,
-  billsAndFloats,
+  billsAndReserves,
   ledgerCash,
   trade,
 }: CashBreakdown): number {
@@ -52,7 +52,7 @@ function rowsTotal({
   return (
     dollarsToWholeCents(accountCash) +
     tradeCents -
-    dollarsToWholeCents(billsAndFloats) -
+    dollarsToWholeCents(billsAndReserves) -
     dollarsToWholeCents(ledgerCash)
   );
 }
@@ -63,6 +63,21 @@ function signedRemainder({ remainder }: CashBreakdown): number {
 }
 
 describe("cashBreakdown", () => {
+  it("leaves as free cash what the trade, bills and reserves don't take", () => {
+    const breakdown = cashBreakdown(resultOf());
+    expect(dollarsToWholeCents(breakdown.freeCash)).toBe(
+      rowsTotal(breakdown) + dollarsToWholeCents(breakdown.ledgerCash),
+    );
+  });
+
+  it("compares the free cash with the ledger cash", () => {
+    const breakdown = cashBreakdown(resultOf(withCash(500, 700)));
+    expect(
+      dollarsToWholeCents(breakdown.freeCash) -
+        dollarsToWholeCents(breakdown.ledgerCash),
+    ).toBe(signedRemainder(breakdown));
+  });
+
   it("subtracts a buy from the cash in the accounts", () => {
     // $9,000 of cash; the ledgers buy $200.
     const breakdown = cashBreakdown(resultOf());
@@ -126,8 +141,8 @@ describe("cashBreakdown", () => {
     expect(cashBreakdown(resultOf(withCash(500))).trade).toBeUndefined();
   });
 
-  it("counts the targets and the Long-term floats as bills and floats", () => {
-    expect(cashBreakdown(resultOf(withCash(1000, 700))).billsAndFloats).toBe(
+  it("counts the targets and the Long-term floats as bills and reserves", () => {
+    expect(cashBreakdown(resultOf(withCash(1000, 700))).billsAndReserves).toBe(
       2000 + 4010 + 700,
     );
   });
@@ -147,7 +162,7 @@ describe("cashBreakdown", () => {
       }),
     );
     expect(breakdown).toMatchObject({
-      billsAndFloats: 2000 + 4010 + 700,
+      billsAndReserves: 2000 + 4010 + 700,
       ledgerCash: 250,
     });
   });

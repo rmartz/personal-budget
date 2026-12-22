@@ -19,12 +19,17 @@ interface CashRow {
   value: string;
 }
 
+// A total: a heavier rule above it and a label in full colour, so it reads as
+// what the rows above add up to.
+const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
+
 const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
 
 /**
- * The cash in the accounts, less what is spoken for, down to the unallocated
- * cash or the cash gap. A gap is shown as a positive amount in no warning
+ * The cash in the accounts, less the trade, bills and reserves, down to the
+ * free cash, which is then compared with the ledger cash: what is left is the
+ * unallocated cash, or the cash gap when the ledgers hold more. A gap is shown as a positive amount in no warning
  * colour: only a negative ledger balance is a "bad" state.
  */
 export function ReconcileCashBreakdown({
@@ -53,21 +58,26 @@ export function ReconcileCashBreakdown({
     {
       key: "bills",
       label: (
-        <InfoTooltip label={COPY.billsAndFloatsHint}>
-          {COPY.billsAndFloats}
+        <InfoTooltip label={COPY.billsAndReservesHint}>
+          {COPY.billsAndReserves}
         </InfoTooltip>
       ),
-      value: minus(breakdown.billsAndFloats),
+      value: minus(breakdown.billsAndReserves),
     },
+    {
+      className: TOTAL_ROW,
+      key: "free",
+      label: COPY.freeCash,
+      value: currencyFormatter.format(breakdown.freeCash),
+    },
+    // Positive: it is the figure the free cash is compared with, not a debt.
     {
       key: "ledgers",
       label: COPY.ledgerCash,
-      value: minus(breakdown.ledgerCash),
+      value: currencyFormatter.format(breakdown.ledgerCash),
     },
     {
-      // The total: a heavier rule above it and a label in full colour, so it
-      // reads as what the rows above add up to.
-      className: "border-t-2 font-semibold [&>dt]:text-foreground",
+      className: TOTAL_ROW,
       key: "remainder",
       label: remainder.kind === "gap" ? COPY.cashGap : COPY.unallocatedCash,
       value: currencyFormatter.format(remainder.amount),

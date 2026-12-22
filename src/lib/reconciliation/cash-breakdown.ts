@@ -3,17 +3,20 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * How the cash in the accounts splits, as rows that add up:
- * `accountCash ∓ trade − billsAndFloats − ledgerCash = remainder`, where a buy
- * is subtracted and a sale added.
+ * `accountCash ∓ trade − billsAndReserves = freeCash`, where a buy is
+ * subtracted and a sale added, and then `freeCash − ledgerCash = remainder`:
+ * the free cash compared with what the ledgers hold.
  */
 export interface CashBreakdown {
   /** Every cash account's balance, before the trade. */
   accountCash: number;
   /**
-   * The short-term and reserve targets plus the long-term accounts' floats,
-   * as they stand after the trade.
+   * The short-term and reserve targets plus the long-term accounts' reserves
+   * (their floats), as they stand after the trade.
    */
-  billsAndFloats: number;
+  billsAndReserves: number;
+  /** What the accounts hold beyond the trade, bills and reserves; may be negative. */
+  freeCash: number;
   ledgerCash: number;
   /**
    * What is left: unallocated cash, or the cash gap as a positive amount when
@@ -47,15 +50,17 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     dollarsToWholeCents(tierTargets.longTerm) -
     dollarsToWholeCents(result.unallocatedCash) -
     ledgerCash;
-  const billsAndFloats =
+  const billsAndReserves =
     dollarsToWholeCents(tierTargets.shortTerm) +
     dollarsToWholeCents(tierTargets.reserve) +
     longTermFloats;
-  const remainder = accountCash - trade - billsAndFloats - ledgerCash;
+  const freeCash = accountCash - trade - billsAndReserves;
+  const remainder = freeCash - ledgerCash;
 
   return {
     accountCash: accountCash / 100,
-    billsAndFloats: billsAndFloats / 100,
+    billsAndReserves: billsAndReserves / 100,
+    freeCash: freeCash / 100,
     ledgerCash: ledgerCash / 100,
     remainder: {
       amount: Math.abs(remainder) / 100,

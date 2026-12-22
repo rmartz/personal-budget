@@ -34,7 +34,7 @@ function makeResult(
 const format = (amount: number) => currencyFormatter.format(amount);
 const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
 // The tooltip's text is read out as part of its label.
-const billsLabel = `${COPY.billsAndFloats} ${COPY.billsAndFloatsHint}`;
+const billsLabel = `${COPY.billsAndReserves} ${COPY.billsAndReservesHint}`;
 
 function renderResult(result: ReconciliationResult) {
   render(
@@ -61,7 +61,8 @@ describe("ReconcileResultsView — cash rows", () => {
       [COPY.cashInAccounts, format(9000)],
       [COPY.toInvest, minus(175)],
       [billsLabel, minus(4600)],
-      [COPY.ledgerCash, minus(120)],
+      [COPY.freeCash, format(4225)],
+      [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4105)],
     ]);
   });
@@ -78,7 +79,8 @@ describe("ReconcileResultsView — cash rows", () => {
       [COPY.cashInAccounts, format(9000)],
       [COPY.toSell, COPY.plusAmount({ amount: format(80) })],
       [billsLabel, minus(4600)],
-      [COPY.ledgerCash, minus(120)],
+      [COPY.freeCash, format(4480)],
+      [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4360)],
     ]);
   });
@@ -94,6 +96,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(group).map(([label]) => label)).toEqual([
       COPY.cashInAccounts,
       billsLabel,
+      COPY.freeCash,
       COPY.ledgerCash,
       COPY.unallocatedCash,
     ]);
@@ -136,7 +139,7 @@ describe("ReconcileResultsView — cash rows", () => {
     });
   });
 
-  it("explains what bills and floats are in a tooltip", () => {
+  it("explains what bills and reserves are in a tooltip", () => {
     const group = renderResult(makeResult());
     expect(within(group).getByRole("button").textContent).toBe(billsLabel);
   });

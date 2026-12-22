@@ -191,8 +191,8 @@ export const NothingUnallocated: Story = {
   },
 };
 
-/** Hovering Bills and floats says what it counts. */
-export const BillsAndFloatsTooltip: Story = {
+/** Hovering Bills and reserves says what it counts. */
+export const BillsAndReservesTooltip: Story = {
   args: Buy.args,
   play: async ({ canvasElement }) => {
     const group = within(canvasElement).getByRole("group", {
@@ -204,7 +204,7 @@ export const BillsAndFloatsTooltip: Story = {
         canvasElement.ownerDocument.querySelector(
           '[data-slot="tooltip-content"]',
         )?.textContent,
-      ).toBe(RECONCILE_RESULTS_VIEW_COPY.billsAndFloatsHint);
+      ).toBe(RECONCILE_RESULTS_VIEW_COPY.billsAndReservesHint);
     });
   },
 };
