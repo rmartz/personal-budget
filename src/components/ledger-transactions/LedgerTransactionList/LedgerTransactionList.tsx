@@ -26,6 +26,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
+import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +45,11 @@ export interface LedgerTransactionListViewProps {
   closedGoals?: Partial<Record<string, ClosedGoal>>;
   /** The ledger's cash cap changes in day order, each shown as a row on its day. */
   cashCapChanges?: CashCapChange[];
+  /**
+   * The cap the history opens with (`cashCapHistory`, #1161): shown on the
+   * starting balance of its day, else as the history's first row.
+   */
+  openingCashCap?: OpeningCashCap;
   ledgerName: string;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
@@ -70,6 +76,7 @@ export function LedgerTransactionListView({
   budgetIds,
   closedGoals,
   cashCapChanges = [],
+  openingCashCap,
   ledgerName,
   transactions,
   isLoading,
@@ -79,8 +86,15 @@ export function LedgerTransactionListView({
   onEditTransaction,
 }: LedgerTransactionListViewProps) {
   const rows = transactionRowsOf(transactions, goalNames, budgetIds);
+  const startId = rows.find(
+    (row) => row.kind === "startingBalance" && row.date === openingCashCap?.day,
+  )?.id;
   const months = groupByMonthNewestFirst(
-    withCashCapChanges(rows, cashCapChanges),
+    withCashCapChanges(
+      rows,
+      cashCapChanges,
+      startId === undefined ? openingCashCap : undefined,
+    ),
   );
   const [monthsShown, setMonthsShown] = useState(
     LEDGER_HISTORY_MONTHS_PER_PAGE,
@@ -191,10 +205,21 @@ export function LedgerTransactionListView({
                           change={row.change}
                           columnCount={COLUMN_COUNT}
                         />
+                      ) : row.kind === "openingCashCap" ? (
+                        <CashCapChangeRow
+                          key="cash-cap-opening"
+                          change={{ ...row.opening, kind: "opening" }}
+                          columnCount={COLUMN_COUNT}
+                        />
                       ) : (
                         <LedgerTransactionRow
                           key={row.transaction.id}
                           transaction={row.transaction}
+                          openingCashCap={
+                            row.transaction.id === startId
+                              ? openingCashCap?.cashCap
+                              : undefined
+                          }
                           onDelete={handleDeleteClick}
                           onEdit={onEditTransaction}
                         />

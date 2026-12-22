@@ -34,6 +34,8 @@ export interface LedgerTransactionRowData extends TransactionWithBalance {
 
 export interface LedgerTransactionRowProps {
   transaction: LedgerTransactionRowData;
+  /** On a starting balance: the cash cap the ledger starts with (#1161). */
+  openingCashCap?: number | undefined;
   onDelete: (transaction: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: LedgerTransactionRowData) => void) | undefined;
 }
@@ -42,7 +44,7 @@ export interface LedgerTransactionRowProps {
  * One transaction in a ledger's history. A starting balance (#849) is marked
  * as where the history begins: a muted band with a top border, like the
  * month markers, labelled "Start of history" with a flag, with its cash and
- * invested parts. It is always read-only: it changes only through Edit
+ * invested parts and the cash cap it starts with. It is always read-only: it changes only through Edit
  * ledger, so it has no edit or delete actions.
  *
  * An investment move (#1137) shows which way it went and how much moved, in
@@ -51,6 +53,7 @@ export interface LedgerTransactionRowProps {
  */
 export function LedgerTransactionRow({
   transaction: tx,
+  openingCashCap,
   onDelete,
   onEdit,
 }: LedgerTransactionRowProps) {
@@ -100,6 +103,13 @@ export function LedgerTransactionRow({
               formatCurrency(tx.amount - invested),
               formatCurrency(invested),
             )}
+          </p>
+        )}
+        {isStart && openingCashCap !== undefined && (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {LEDGER_TRANSACTION_LIST_COPY.startingBalanceCashCap({
+              cashCap: formatCurrency(openingCashCap),
+            })}
           </p>
         )}
         {isMove && (

@@ -4,19 +4,25 @@ import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/c
 import { formatCalendarDay } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
+import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
 
 export interface CashCapChangeRowProps {
-  change: CashCapChange;
+  /** A change, or the cap the history opens with (#1161). */
+  change: CashCapChange | ({ kind: "opening" } & OpeningCashCap);
   /** How many columns the transaction table has; the row spans them all. */
   columnCount: number;
 }
 
-function cashCapChangeLabel(change: CashCapChange) {
+function cashCapChangeLabel(change: CashCapChangeRowProps["change"]) {
   switch (change.kind) {
     case "changed":
       return LEDGER_TRANSACTION_LIST_COPY.cashCapChanged(
         formatCurrency(change.cashCap),
       );
+    case "opening":
+      return LEDGER_TRANSACTION_LIST_COPY.cashCapOpening({
+        cashCap: formatCurrency(change.cashCap),
+      });
     case "removed":
       return LEDGER_TRANSACTION_LIST_COPY.cashCapRemoved;
     case "set":
