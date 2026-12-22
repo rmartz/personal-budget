@@ -36,15 +36,6 @@ describe("rewrites", () => {
       source: "/__/auth/:path*",
     });
   });
-
-  it("proxies the handler's Firebase config to the configured auth domain", async () => {
-    vi.stubEnv("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN", "example.firebaseapp.com");
-    const rewrites = await configForPhase(PHASE_PRODUCTION_BUILD).rewrites?.();
-    expect(rewrites).toContainEqual({
-      destination: "https://example.firebaseapp.com/__/firebase/:path*",
-      source: "/__/firebase/:path*",
-    });
-  });
 });
 
 describe("browser source maps", () => {

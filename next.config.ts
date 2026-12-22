@@ -18,8 +18,7 @@ const nextConfig: NextConfig = {
   // firebase-admin/auth (#515).
   transpilePackages: ["firebase-admin"],
   // Serve Firebase's auth handler from the app's own host, so Google sign-in
-  // runs on the same site as the app (`authDomainForHost`, #1162). The handler
-  // also reads `/__/firebase/init.json` from the host it runs on.
+  // runs on the same site as the app (`authDomainForHost`, #1162).
   rewrites() {
     const firebaseAuthHost = process.env["NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"];
     return Promise.resolve(
@@ -29,10 +28,6 @@ const nextConfig: NextConfig = {
             {
               destination: `https://${firebaseAuthHost}/__/auth/:path*`,
               source: "/__/auth/:path*",
-            },
-            {
-              destination: `https://${firebaseAuthHost}/__/firebase/:path*`,
-              source: "/__/firebase/:path*",
             },
           ],
     );

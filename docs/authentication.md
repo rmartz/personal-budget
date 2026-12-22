@@ -29,7 +29,7 @@ Only the first report is restored. A later `null`, after a deliberate sign-out, 
 
 ## Same-site Google sign-in
 
-Google sign-in uses `signInWithPopup` through Firebase's auth handler. On a `*.firebaseapp.com` handler, iOS Safari partitions the handler's storage, and sign-in ends on Firebase's "missing initial state" page. So on the app's own hosts (`budget.reedmartz.com` and its subdomains), the client's `authDomain` is the page's own host (`authDomainForHost`, `src/lib/firebase/auth-domain.ts`). `next.config.ts` rewrites `/__/auth/*` and `/__/firebase/*` to the configured `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, and the middleware lets those paths through. Local hosts keep the configured `*.firebaseapp.com` domain.
+Google sign-in uses `signInWithPopup` through Firebase's auth handler. On a `*.firebaseapp.com` handler, iOS Safari partitions the handler's storage, and sign-in ends on Firebase's "missing initial state" page. So on the app's own hosts (`budget.reedmartz.com` and its subdomains), the client's `authDomain` is the page's own host (`authDomainForHost`, `src/lib/firebase/auth-domain.ts`). `next.config.ts` rewrites `/__/auth/*` to the configured `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, and the middleware lets those paths through. Local hosts keep the configured `*.firebaseapp.com` domain.
 
 ### Settings each host needs
 

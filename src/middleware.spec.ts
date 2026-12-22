@@ -168,8 +168,8 @@ describe("Firebase's proxied auth handler is excluded from the session check", (
     expect(matcher.test("/__/auth/handler")).toBe(false);
   });
 
-  it("allows a signed-out request to /__/firebase/init.json through", async () => {
-    const response = await middleware(makeRequest("/__/firebase/init.json"));
+  it("allows a signed-out request to /__/auth/iframe through", async () => {
+    const response = await middleware(makeRequest("/__/auth/iframe"));
     expect(response.headers.get("location")).toBeNull();
   });
 });
