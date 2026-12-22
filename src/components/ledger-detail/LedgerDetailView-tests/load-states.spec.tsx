@@ -16,6 +16,7 @@ import {
   noGoals,
   noTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-tests/fixtures";
+import { STARTING_BALANCE_PROMPT_COPY } from "@/components/ledger-detail/StartingBalancePrompt/StartingBalancePrompt.copy";
 
 afterEach(cleanup);
 
@@ -60,24 +61,28 @@ describe("LedgerDetailView — next steps and load states", () => {
       expect(nextSteps()).toBeNull();
     });
 
-    it("are not shown for an empty ledger with a cash cap", () => {
+    it("are shown for an empty ledger with a cash cap", () => {
       render(
         <LedgerDetailView
           {...baseProps}
           ledger={makeSimpleLedger({ cashCap: 500 })}
         />,
       );
-      expect(nextSteps()).toBeNull();
+      expect(nextSteps()).not.toBeNull();
     });
 
-    it("leave an empty ledger with a cash cap its usual empty list", () => {
+    it("show beside the starting balance prompt on a new capped ledger", async () => {
       render(
         <LedgerDetailView
           {...baseProps}
           ledger={makeSimpleLedger({ cashCap: 500 })}
+          onLoadStarting={() => Promise.resolve({ cash: 0, invested: 0 })}
         />,
       );
-      expect(noTransactions()).not.toBeNull();
+      expect(
+        await screen.findByText(STARTING_BALANCE_PROMPT_COPY.title),
+      ).toBeDefined();
+      expect(nextSteps()).not.toBeNull();
     });
 
     it.each(["ledgerState", "transactionsState", "goalsState"])(

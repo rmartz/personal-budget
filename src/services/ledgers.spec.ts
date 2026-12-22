@@ -80,6 +80,20 @@ describe("createLedger", () => {
     });
     expect([ledger.cashBalance, ledger.investmentBalance]).toEqual([0, 0]);
   });
+
+  it("counts starting cash past the cash cap as invested", async () => {
+    respondWithCreated({ id: "ledger-new", name: "Travel", cashCap: 1000 });
+    const ledger = await createLedger({
+      cashCap: 1000,
+      id: "ledger-new",
+      name: "Travel",
+      startingCash: 5000,
+      startingInvested: 200,
+    });
+    expect([ledger.cashBalance, ledger.investmentBalance]).toEqual([
+      1000, 4200,
+    ]);
+  });
 });
 
 describe("updateLedger", () => {
