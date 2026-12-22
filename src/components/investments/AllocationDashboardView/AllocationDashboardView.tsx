@@ -86,7 +86,7 @@ export function AllocationDashboardView({
             />
             <span>
               {totalPercent > 0
-                ? TARGET_ALLOCATION_COPY.totalNotFull(totalPercent)
+                ? TARGET_ALLOCATION_COPY.totalNotFull({ total: totalPercent })
                 : TARGET_ALLOCATION_COPY.totalZero}
             </span>
           </p>

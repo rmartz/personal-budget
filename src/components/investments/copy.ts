@@ -139,10 +139,9 @@ export const TARGET_ALLOCATION_COPY = {
   targetLabel: (percent: number) => `Target ${String(percent)}%`,
   title: "Target allocation",
   titleWithCurrent: "Current vs target allocation",
-  totalNotFull: (total: number) =>
-    `Your targets add up to ${String(total)}%, so they're applied in proportion, as if they totalled 100%.`,
-  totalZero:
-    "Your targets add up to 0%. Set a target on a holding to split your investments.",
+  totalNotFull: ({ total }: { total: number }) =>
+    `Your targets add up to ${String(total)}%, so investments are shared in proportion to them.`,
+  totalZero: "Set a target on a holding to allocate your investments.",
 } as const;
 
 export const HOLDING_SPLIT_COPY = {

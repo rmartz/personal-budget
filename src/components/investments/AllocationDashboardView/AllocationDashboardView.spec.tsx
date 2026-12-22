@@ -114,14 +114,14 @@ describe("AllocationDashboardView — target total", () => {
   ])("says the targets total $total%", ({ targets, total }) => {
     renderTargets(targets);
     expect(
-      screen.getByText(TARGET_ALLOCATION_COPY.totalNotFull(total)),
+      screen.getByText(TARGET_ALLOCATION_COPY.totalNotFull({ total })),
     ).toBeDefined();
   });
 
   it("says nothing when the targets total 100%", () => {
     renderTargets([60, 40]);
     expect(
-      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(100)),
+      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull({ total: 100 })),
     ).toBeNull();
   });
 
@@ -156,7 +156,7 @@ describe("AllocationDashboardView — target total", () => {
   it("says nothing without holdings", () => {
     renderTargets([]);
     expect(
-      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(0)),
+      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull({ total: 0 })),
     ).toBeNull();
   });
 });
