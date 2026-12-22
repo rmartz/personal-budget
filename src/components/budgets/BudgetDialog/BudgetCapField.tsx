@@ -2,15 +2,21 @@
 
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
-import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
+import {
+  type CashCapLedger,
+  TargetCashCapWarning,
+} from "@/components/savings-goals/TargetCashCapWarning";
 
 export interface BudgetCapFieldProps {
   id: string;
   /** The cap as typed: blank for no cap (#1082). */
   value: string;
   error: string | undefined;
-  /** The ledger's cash cap: a cap typed above it shows a warning (#1062). */
-  cashCap?: number;
+  /**
+   * The budget's ledger: a cap typed above its cash cap shows a warning that
+   * names it (#1062).
+   */
+  ledger?: CashCapLedger;
   onValueChange: (value: string) => void;
 }
 
@@ -19,7 +25,7 @@ export function BudgetCapField({
   id,
   value,
   error,
-  cashCap,
+  ledger,
   onValueChange,
 }: BudgetCapFieldProps) {
   const hintId = `${id}-hint`;
@@ -37,8 +43,8 @@ export function BudgetCapField({
             {COPY.capHint}
           </p>
           <TargetCashCapWarning
-            cashCap={cashCap}
             id={cashCapId}
+            ledger={ledger}
             targetAmount={value}
           />
         </>

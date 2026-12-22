@@ -8,6 +8,7 @@ import {
   type NewGoalLedgerPicker,
   NewSavingsGoalDialogView,
 } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 
 export interface NewSavingsGoalDialogProps {
   /**
@@ -15,8 +16,11 @@ export interface NewSavingsGoalDialogProps {
    * ledger the dialog was opened from.
    */
   ledgerPicker?: NewGoalLedgerPicker;
-  /** The ledger's cash cap: a target typed above it shows a warning. */
-  cashCap?: number;
+  /**
+   * The goal's ledger: a target typed above its cash cap shows a warning that
+   * names it.
+   */
+  ledger?: CashCapLedger;
   /**
    * The ledger's free money a goal created now would start from (#849);
    * leave out to offer no "Already saved".
@@ -33,7 +37,7 @@ export interface NewSavingsGoalDialogProps {
 
 export function NewSavingsGoalDialog({
   ledgerPicker,
-  cashCap,
+  ledger,
   freeMoney,
   open,
   onOpenChange,
@@ -122,7 +126,7 @@ export function NewSavingsGoalDialog({
       }
       alreadySaved={alreadySaved}
       alreadySavedError={savedError}
-      cashCap={cashCap}
+      ledger={ledger}
       freeMoney={freeMoney}
       onAlreadySavedChange={setAlreadySaved}
       open={open}

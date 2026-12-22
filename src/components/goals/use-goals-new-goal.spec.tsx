@@ -68,13 +68,16 @@ describe("useGoalsNewGoal", () => {
     expect(result.current.dialogProps.ledgerPicker?.ledgerId).toBe("cars");
   });
 
-  it("gives the picked ledger's cash cap", () => {
+  it("gives the picked ledger's name and cash cap", () => {
     const result = renderNewGoal();
     open(result);
     act(() => {
       result.current.dialogProps.ledgerPicker?.onLedgerChange("cars");
     });
-    expect(result.current.dialogProps.cashCap).toBe(1000);
+    expect(result.current.dialogProps.ledger).toEqual({
+      cashCap: 1000,
+      name: "cars",
+    });
   });
 
   it("reads the ledger it will start on before the dialog opens", () => {

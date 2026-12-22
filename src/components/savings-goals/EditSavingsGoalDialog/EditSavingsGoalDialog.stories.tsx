@@ -186,7 +186,10 @@ export const AboveCashCap: Story = {
   },
   play: async ({ canvasElement }) => {
     const page = await typeTarget(canvasElement, "6000");
-    const warning = TARGET_CASH_CAP_WARNING_COPY.message("$2,000.00");
+    const warning = TARGET_CASH_CAP_WARNING_COPY.message({
+      cashCap: "$2,000.00",
+      ledgerName: "Travel",
+    });
     await expect(page.queryByText(warning)).toBeNull();
     await userEvent.selectOptions(
       page.getByLabelText(GOAL_LEDGER_FIELD_COPY.label),
@@ -197,15 +200,23 @@ export const AboveCashCap: Story = {
 };
 
 /**
- * On a ledger's goal list the goal can't move: the dialog takes that ledger's
- * cash cap, and a target typed above it shows the warning.
+ * On a ledger's goal list the goal can't move: the dialog takes that ledger,
+ * and a target typed above its cash cap shows the warning naming it.
  */
 export const AboveCashCapOnLedgerPage: Story = {
-  args: { cashCap: 2000, showTriggerLabel: true },
+  args: {
+    ledger: { cashCap: 2000, name: "Travel" },
+    showTriggerLabel: true,
+  },
   play: async ({ canvasElement }) => {
     const page = await typeTarget(canvasElement, "6000");
     await expect(
-      page.queryByText(TARGET_CASH_CAP_WARNING_COPY.message("$2,000.00")),
+      page.queryByText(
+        TARGET_CASH_CAP_WARNING_COPY.message({
+          cashCap: "$2,000.00",
+          ledgerName: "Travel",
+        }),
+      ),
     ).not.toBeNull();
   },
 };

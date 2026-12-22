@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import { calendarDayOf } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -237,5 +238,50 @@ export const StartedThisMonth: Story = {
       canvasElement.querySelector("[data-testid=cash-month-change]")
         ?.textContent,
     ).toContain("($0.00)");
+  },
+};
+
+/**
+ * A goal holding $800 moved to another ledger this month. Its funding is a
+ * transfer, not an expense, and Net still matches the cash change (#1134).
+ */
+export const MonthWithMovedGoal: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 4700,
+      investmentBalance: 0,
+    },
+    transactions: [
+      makeTransaction(),
+      makeTransaction({
+        amount: 500,
+        date: firstOfThisMonth,
+        id: "tx-1",
+      }),
+      makeTransaction({
+        amount: 800,
+        date: firstOfThisMonth,
+        description: "Moved goal: New laptop",
+        goalId: "goal-1",
+        id: "tx-2",
+        transferId: "move-1",
+        type: BudgetLedgerTransactionType.Expense,
+      }),
+    ],
+  },
+  play: async ({ canvas }) => {
+    const row = (label: string) =>
+      canvas.getByText(label).closest("div")?.textContent;
+    await expect(row(LEDGER_DETAIL_COPY.monthExpensesLabel)).toContain("$0.00");
+    await expect(row(LEDGER_DETAIL_COPY.monthTransfersLabel)).toContain(
+      "-$800.00",
+    );
+    // Net matches the cash change beside it.
+    await expect(row(LEDGER_DETAIL_COPY.monthNetLabel)).toContain("-$300.00");
+    await expect(canvas.getByTestId("cash-month-change").textContent).toContain(
+      "(-$300.00)",
+    );
   },
 };

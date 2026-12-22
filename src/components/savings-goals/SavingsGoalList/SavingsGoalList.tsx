@@ -7,6 +7,7 @@ import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actio
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { Card } from "@/components/ui/card";
 import {
   type FundedBudget,
@@ -31,10 +32,10 @@ export interface SavingsGoalListBudgets {
 }
 
 export interface SavingsGoalListViewProps {
-  /** The ledger's cash cap: targets above it show a warning. */
-  cashCap?: number;
   /** Never a budget: those come in `budgets`. */
   goals: FundedGoal[];
+  /** The goals' ledger: targets above its cash cap show a warning. */
+  ledger?: CashCapLedger;
   /**
    * The ledger's budgets, if they are listed too. They share the goals'
    * priority order, so they are listed among them, and delete and move like
@@ -58,8 +59,8 @@ export interface SavingsGoalListViewProps {
 }
 
 export function SavingsGoalListView({
-  cashCap,
   goals,
+  ledger,
   budgets,
   limit,
   onDelete,
@@ -158,7 +159,7 @@ export function SavingsGoalListView({
                 <BudgetListItem
                   key={goal.id}
                   budget={goal}
-                  cashCap={cashCap}
+                  ledger={ledger}
                   spentAmount={budgets.spent[goal.id] ?? 0}
                   removedOutright={budgets.unused?.has(goal.id) ?? false}
                   prevId={prevGoal?.id}
@@ -172,8 +173,8 @@ export function SavingsGoalListView({
                 isGoalNotBudget(goal) && (
                   <SavingsGoalListItem
                     key={goal.id}
-                    cashCap={cashCap}
                     goal={goal}
+                    ledger={ledger}
                     onDelete={onDelete}
                     onEdit={onEdit}
                     onLoadAlreadySaved={onLoadAlreadySaved}
