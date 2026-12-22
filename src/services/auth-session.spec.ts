@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  noteSignedOut,
   renewServerSessionIfDue,
   restoreClientSession,
 } from "@/services/auth-session";
@@ -31,6 +32,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
   window.localStorage.clear();
+  vi.mocked(signInWithCustomToken).mockResolvedValue({
+    user: makeUser("restored-tok"),
+  } as never);
 });
 
 afterEach(() => {
@@ -79,6 +83,14 @@ describe("renewServerSessionIfDue", () => {
     expect(window.localStorage.getItem("sessionRenewedAt")).toBeNull();
   });
 
+  it("lets a restore follow the next sign-in after a sign-out", async () => {
+    noteSignedOut();
+    stubFetch(new Response(null, { status: 200 }));
+    await renewServerSessionIfDue(makeUser("tok-9"));
+    vi.mocked(fetch).mockResolvedValue(Response.json({ token: "custom-7" }));
+    expect(await restoreClientSession()).toBe(true);
+  });
+
   it("swallows a failed request", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
     await expect(
@@ -119,5 +131,24 @@ describe("restoreClientSession", () => {
       new Error("auth/invalid-custom-token"),
     );
     expect(await restoreClientSession()).toBe(false);
+  });
+
+  it("does not restore after a sign-out in this browser", async () => {
+    noteSignedOut();
+    stubFetch(Response.json({ token: "custom-7" }));
+    expect(await restoreClientSession()).toBe(false);
+  });
+
+  it("renews the session it restores", async () => {
+    stubFetch(Response.json({ token: "custom-7" }));
+    await restoreClientSession();
+    await vi.waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/auth/session",
+        expect.objectContaining({
+          body: JSON.stringify({ idToken: "restored-tok" }),
+        }),
+      );
+    });
   });
 });

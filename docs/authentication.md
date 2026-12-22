@@ -38,6 +38,10 @@ These are console settings that the repository owner manages:
 - **Google OAuth client** (Google Cloud console → APIs & Services → Credentials, the project's "Web client"), **Authorized redirect URIs**: `https://<host>/__/auth/handler` for each host. Google allows no wildcards, so each PR preview host needs its own entry.
   - Production (`personal-budget-7d028`): `https://budget.reedmartz.com/__/auth/handler`
   - Staging (`personal-budget-staging-a99af`): `https://staging.budget.reedmartz.com/__/auth/handler`, plus `https://pr-<N>.preview.budget.reedmartz.com/__/auth/handler` for each preview that should offer Google sign-in.
-- **Firebase Authentication → Settings → Authorized domains**: each of those hosts.
+- **Firebase Authentication → Settings → Authorized domains**: `budget.reedmartz.com` in each project. A listed domain also covers its subdomains.
 
 A host whose redirect URI is missing fails Google sign-in with `redirect_uri_mismatch`. Email and password sign-in is unaffected.
+
+## Signing out
+
+`signOut` (`src/services/auth.ts`) records the sign-out in `localStorage` (`signedOut`) before it signs the client out. While that is set, the session is never restored, so a sign-out whose cookie deletion failed is not undone on the next load. The next successful sign-in or renewal clears it.

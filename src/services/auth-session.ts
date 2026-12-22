@@ -9,21 +9,41 @@ import { fetchApi } from "@/services/api-fetch";
 const RENEWED_AT_KEY = "sessionRenewedAt";
 const RENEW_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-function readRenewedAt(): number | undefined {
+// Set by a deliberate sign-out, cleared by the next sign-in. While it is set
+// the session is never restored, so a sign-out whose cookie deletion failed
+// (offline, say) is not quietly undone on the next load.
+const SIGNED_OUT_KEY = "signedOut";
+
+function readStored(key: string): string | null {
   try {
-    const stored = window.localStorage.getItem(RENEWED_AT_KEY);
-    return stored === null ? undefined : Number(stored);
+    return window.localStorage.getItem(key);
   } catch {
-    return undefined;
+    return null;
   }
 }
 
-function noteSessionRenewed(): void {
+function writeStored(key: string, value: string | undefined): void {
   try {
-    window.localStorage.setItem(RENEWED_AT_KEY, String(Date.now()));
+    if (value === undefined) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
   } catch {
-    // Storage refused: the next load renews again, which is harmless.
+    // Storage refused: nothing more can be done here.
   }
+}
+
+/** Records a deliberate sign-out, so the session is not restored after it. */
+export function noteSignedOut(): void {
+  writeStored(SIGNED_OUT_KEY, "1");
+}
+
+function readRenewedAt(): number | undefined {
+  const stored = readStored(RENEWED_AT_KEY);
+  return stored === null ? undefined : Number(stored);
+}
+
+function noteSessionRenewed(): void {
+  writeStored(RENEWED_AT_KEY, String(Date.now()));
+  writeStored(SIGNED_OUT_KEY, undefined);
 }
 
 /**
@@ -65,14 +85,18 @@ interface RestoreResponseBody {
 /**
  * Signs the Firebase client back in from the server's session cookie, for when
  * the browser has lost its own stored sign-in (#1162). Resolves to whether it
- * signed in; `false` when there is no valid session or the request fails.
+ * signed in; `false` when there is no valid session, the request fails, or
+ * the user signed out here. Renews the session it restores, since a browser
+ * that keeps losing its sign-in would otherwise never renew it.
  */
 export async function restoreClientSession(): Promise<boolean> {
+  if (readStored(SIGNED_OUT_KEY) !== null) return false;
   try {
     const response = await fetchApi("/api/auth/restore", { method: "POST" });
     if (!response.ok) return false;
     const { token } = (await response.json()) as RestoreResponseBody;
-    await signInWithCustomToken(getClientAuth(), token);
+    const { user } = await signInWithCustomToken(getClientAuth(), token);
+    void renewServerSessionIfDue(user);
     return true;
   } catch {
     return false;

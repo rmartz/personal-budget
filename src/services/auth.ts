@@ -14,7 +14,10 @@ import {
 } from "firebase/auth";
 
 import { getClientAuth } from "@/lib/firebase/client";
-import { exchangeIdTokenForSession } from "@/services/auth-session";
+import {
+  exchangeIdTokenForSession,
+  noteSignedOut,
+} from "@/services/auth-session";
 
 // Exchange the freshly-signed-in user's ID token for the httpOnly session
 // cookie the middleware reads. Client Firebase auth alone leaves the server
@@ -74,6 +77,7 @@ export async function sendPasswordReset(email: string) {
 }
 
 export async function signOut() {
+  noteSignedOut();
   return firebaseSignOut(getClientAuth());
 }
 
