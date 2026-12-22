@@ -138,6 +138,17 @@ describe("ReconcileResultsView — Investments card", () => {
   });
 });
 
+// $8,825 of targets, after a $175 buy, from $8,000 of cash.
+function renderGap() {
+  renderResult(
+    makeResult({
+      cashBalances: { longTerm: 4000, reserve: 1000, shortTerm: 3000 },
+      cashGap: 1000,
+      unallocatedCash: 0,
+    }),
+  );
+}
+
 describe("ReconcileResultsView — Cash card", () => {
   it("leads with the unallocated cash in a surplus month", () => {
     renderResult(makeResult());
@@ -148,15 +159,29 @@ describe("ReconcileResultsView — Cash card", () => {
   });
 
   it("leads with a negative cash gap in a gap month", () => {
-    // $8,825 of targets, after a $175 buy, from $8,000 of cash.
-    renderResult(
-      makeResult({
-        cashBalances: { longTerm: 4000, reserve: 1000, shortTerm: 3000 },
-        cashGap: 1000,
-        unallocatedCash: 0,
-      }),
-    );
+    renderGap();
     expect(outcome(COPY.cashHeading)[1]).toBe("−$1,000.00");
+  });
+
+  it("labels a gap month's outcome Cash gap", () => {
+    renderGap();
+    expect(outcome(COPY.cashHeading)[0]).toContain(COPY.cashGap);
+  });
+
+  it("shows a gap's amount in the amber of a warning", () => {
+    renderGap();
+    expect(
+      card(COPY.cashHeading).querySelector("dl > div > dd")?.className,
+    ).toContain("text-amber-700");
+  });
+
+  it("names its worked figures for the card", () => {
+    renderResult(makeResult());
+    expect(
+      screen.getByRole("button", {
+        name: `${COPY.workedFigures} ${COPY.cashHeading}`,
+      }),
+    ).toBeDefined();
   });
 
   it("keeps the rows that add up to it collapsed until opened", () => {

@@ -4,8 +4,9 @@ import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/Reco
 
 /** Opens every card's collapsed worked figures. */
 export function openWorkedFigures() {
+  // Each is named for its card: "Worked figures Investments".
   for (const trigger of screen.getAllByRole("button", {
-    name: COPY.workedFigures,
+    name: (name) => name.startsWith(COPY.workedFigures),
   })) {
     fireEvent.click(trigger);
   }

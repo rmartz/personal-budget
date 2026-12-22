@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileTradeBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileTradeBreakdown";
 import { ReconcileWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures";
@@ -19,8 +21,6 @@ export interface ReconcileInvestmentsCardProps {
   result: ReconciliationResult;
 }
 
-const HEADING_ID = "reconcile-investments-heading";
-
 /**
  * The month's trade at a glance (to invest, to sell, or none) and how to buy
  * it by holding, with the figures behind it collapsed below: the posture, the
@@ -31,6 +31,7 @@ export function ReconcileInvestmentsCard({
   posture,
   result,
 }: ReconcileInvestmentsCardProps) {
+  const headingId = useId();
   // Older saved months can hold a fraction of a cent, which isn't a trade.
   const trade = toCents(result.recommendedInvestment);
   const outcome =
@@ -61,18 +62,16 @@ export function ReconcileInvestmentsCard({
     }));
 
   return (
-    <section aria-labelledby={HEADING_ID} className="rounded-lg border text-sm">
-      <h3 id={HEADING_ID} className="px-4 pt-3 font-semibold">
+    <section aria-labelledby={headingId} className="rounded-lg border text-sm">
+      <h3 id={headingId} className="px-4 pt-3 font-semibold">
         {COPY.investmentsHeading}
       </h3>
       <dl>
         <div className="flex justify-between px-4 py-2 text-base">
           <dt>{outcome}</dt>
-          {trade !== 0 && (
-            <dd className="font-semibold tabular-nums">
-              {currencyFormatter.format(Math.abs(trade))}
-            </dd>
-          )}
+          <dd className="font-semibold tabular-nums">
+            {trade !== 0 && currencyFormatter.format(Math.abs(trade))}
+          </dd>
         </div>
       </dl>
       {allocations.length > 0 && (
@@ -90,7 +89,7 @@ export function ReconcileInvestmentsCard({
           </ul>
         </div>
       )}
-      <ReconcileWorkedFigures>
+      <ReconcileWorkedFigures headingId={headingId}>
         <dl className="divide-y">
           {figures.map((figure) => (
             <div key={figure.label} className="flex justify-between px-4 py-2">
@@ -101,7 +100,7 @@ export function ReconcileInvestmentsCard({
             </div>
           ))}
         </dl>
-        {steps && <ReconcileTradeBreakdown posture={posture} steps={steps} />}
+        {steps && <ReconcileTradeBreakdown steps={steps} />}
       </ReconcileWorkedFigures>
     </section>
   );

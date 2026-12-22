@@ -110,7 +110,7 @@ export function makeInvestmentsSummaryData(
 }
 
 // Its figures agree with each other as `calculateReconciliation` works them
-// out, so the Recommendation card's cash rows add up: $16,500 of cash less the
+// out, so the Cash card's rows add up: $16,500 of cash less the
 // $320 buy, the $5,000 of Everyday and Savings targets and the $2,000 of
 // ledger cash leaves $9,180 unallocated.
 export function makeReconciliationResult(

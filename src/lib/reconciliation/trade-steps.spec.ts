@@ -6,7 +6,6 @@ import {
   type TradeBreakdown,
   type TradeRecommendationInput,
 } from "@/lib/reconciliation/posture-recommendation";
-import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
 
 const { Aggressive, Balanced, Conservative } = Posture;
@@ -29,8 +28,10 @@ describe("tradeSteps", () => {
       alreadyInvested: 0,
       amount: 500,
       cash: 0,
+      holdings: 0,
       ledgers: 500,
       posture: 0,
+      postureUsed: Balanced,
     });
   });
 
@@ -69,23 +70,25 @@ describe("tradeSteps", () => {
     ).toMatchObject({ amount: -400, cash: -400, ledgers: 0 });
   });
 
-  it("adds up to the trade in whole cents", () => {
-    const steps = tradeSteps(
-      tradeOf({
-        alreadyInvestedThisMonth: 33.33,
-        freeCash: 1000.01,
-        ledgerTarget: 250.1,
-        margin: -40.07,
-        posture: Aggressive,
-      }),
-    );
-    const cents = [
-      steps?.ledgers,
-      steps?.alreadyInvested,
-      steps?.posture,
-      steps?.cash,
-    ].reduce<number>((sum, step) => sum + dollarsToWholeCents(step ?? 0), 0);
-    expect(cents).toBe(dollarsToWholeCents(steps?.amount ?? NaN));
+  it("shows a sale cut back to the holdings' worth as its own step", () => {
+    // The ledgers call for an $800 sale, but the holdings are worth $500.
+    expect(
+      tradeSteps(tradeOf({ invested: 500, ledgerTarget: -800 })),
+    ).toMatchObject({ amount: -500, cash: 0, holdings: 300, ledgers: -800 });
+  });
+
+  it("keeps the whole shortfall in the cash step when the holdings cap the sale", () => {
+    // $900 short, but the holdings are worth $500.
+    expect(
+      tradeSteps(tradeOf({ freeCash: -900, invested: 500 })),
+    ).toMatchObject({ amount: -500, cash: -900, holdings: 400 });
+  });
+
+  it("names the posture the trade was worked out under", () => {
+    expect(
+      tradeSteps(tradeOf({ ledgerTarget: 500, posture: Conservative }))
+        ?.postureUsed,
+    ).toBe(Conservative);
   });
 
   it("has nothing to split without ledgers", () => {

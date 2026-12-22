@@ -1,13 +1,13 @@
 "use client";
 
+import { useId } from "react";
+
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
-import type { Posture } from "@/lib/firebase/schema/investments";
 import { formatSignedCurrency } from "@/lib/formatters";
 import type { TradeSteps } from "@/lib/reconciliation/trade-steps";
 import { cn } from "@/lib/utils";
 
 export interface ReconcileTradeBreakdownProps {
-  posture: Posture;
   steps: TradeSteps;
 }
 
@@ -15,18 +15,16 @@ export interface ReconcileTradeBreakdownProps {
 // rows.
 const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 
-const HINT_ID = "reconcile-trade-steps-hint";
-
 /**
  * The steps `recommendTrade` took to the month's trade, signed so a buy is
  * positive and a sale negative: the ledgers' trades, then what was already
- * invested, the posture and any cash shortfall, each only when it changed
- * something, adding up to the trade.
+ * invested, the posture, any cash shortfall and any cap at the holdings'
+ * worth, each only when it changed something, adding up to the trade.
  */
 export function ReconcileTradeBreakdown({
-  posture,
   steps,
 }: ReconcileTradeBreakdownProps) {
+  const hintId = useId();
   const rows = [
     { key: "ledgers", label: COPY.ledgerTradesStep, value: steps.ledgers },
     {
@@ -36,10 +34,15 @@ export function ReconcileTradeBreakdown({
     },
     {
       key: "posture",
-      label: COPY.postureStep({ posture: COPY.postureLabels[posture] }),
+      // The posture the stored trade was worked out under, which the live
+      // posture may since have left.
+      label: COPY.postureStep({
+        posture: COPY.postureLabels[steps.postureUsed],
+      }),
       value: steps.posture,
     },
     { key: "cash", label: COPY.cashShortfallStep, value: steps.cash },
+    { key: "holdings", label: COPY.holdingsLimitStep, value: steps.holdings },
   ].filter((row) => row.key === "ledgers" || row.value !== 0);
   const total =
     steps.amount > 0
@@ -52,9 +55,9 @@ export function ReconcileTradeBreakdown({
     <div
       role="group"
       aria-label={COPY.tradeBreakdown}
-      aria-describedby={HINT_ID}
+      aria-describedby={hintId}
     >
-      <p id={HINT_ID} className="px-4 pt-2 text-xs text-muted-foreground">
+      <p id={hintId} className="px-4 pt-2 text-xs text-muted-foreground">
         {COPY.tradeStepsHint}
       </p>
       <dl className="divide-y">

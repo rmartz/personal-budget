@@ -46,7 +46,8 @@ export function ReconcileResultsView({
         transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
       ];
   // The targets to plan around: lowered by any gap, so they add up to the cash
-  // there is. The cash rows above keep the full targets, so the gap shows there.
+  // there is. The Cash card's figures keep the full targets, so the gap shows
+  // there.
   const planned = plannedTierTargets(result);
   const tiers = [
     {

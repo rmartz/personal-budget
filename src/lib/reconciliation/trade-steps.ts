@@ -8,7 +8,8 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
- * sale negative: `ledgers + alreadyInvested + posture + cash = amount`.
+ * sale negative: `ledgers + alreadyInvested + posture + cash + holdings =
+ * amount`.
  */
 export interface TradeSteps {
   /** What was already invested this month comes off a buy (zero or less). */
@@ -17,15 +18,22 @@ export interface TradeSteps {
   amount: number;
   /** Buying less, or selling to cover, so cash isn't left short. */
   cash: number;
+  /**
+   * A sale cut back to what the holdings are worth (zero or more): no sale
+   * can raise more than that.
+   */
+  holdings: number;
   /** What the ledgers call for: a buy (+) or a sale (−). */
   ledgers: number;
   /** What the posture does with the margin left once the ledgers trade. */
   posture: number;
+  /** The posture the trade was worked out under. */
+  postureUsed: TradeBreakdown["posture"];
 }
 
 // The rules `recommendTrade` decides today (#709). Months closed under an
 // older rule stored too little to replay it.
-const STEP_RULES = new Set<TradeRule>([
+const STEP_RULES: ReadonlySet<TradeRule> = new Set([
   "aggressiveCatchUp",
   "cashShortfall",
   "conservativeAhead",
@@ -62,11 +70,19 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const afterLedgers = dollarsToWholeCents(ledgerTrade);
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
+  // Where the cash rule left the trade: all the free cash when it was short,
+  // else the posture's trade. Only the holdings' worth can move it further.
+  const afterCash =
+    trade.rule === "cashShortfall"
+      ? dollarsToWholeCents(trade.freeCash)
+      : afterPosture;
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,
     amount: amount / 100,
-    cash: (amount - afterPosture) / 100,
+    cash: (afterCash - afterPosture) / 100,
+    holdings: (amount - afterCash) / 100,
     ledgers: ledgers / 100,
     posture: (afterPosture - afterLedgers) / 100,
+    postureUsed: trade.posture,
   };
 }

@@ -230,7 +230,8 @@ export const BillsAndReservesTooltip: Story = {
     });
     await userEvent.click(
       within(cash).getByRole("button", {
-        name: RECONCILE_RESULTS_VIEW_COPY.workedFigures,
+        name: (name) =>
+          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
       }),
     );
     const group = within(canvasElement).getByRole("group", {
@@ -253,7 +254,8 @@ export const WorkedFiguresOpen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const trigger of canvas.getAllByRole("button", {
-      name: RECONCILE_RESULTS_VIEW_COPY.workedFigures,
+      name: (name) =>
+        name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
     })) {
       await userEvent.click(trigger);
     }

@@ -37,6 +37,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
   grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
+  holdingsLimitStep: "Capped at the holdings' worth",
   investmentMargin: "Investment margin",
   investmentsHeading: "Investments",
   ledgerCash: "Ledger cash",
