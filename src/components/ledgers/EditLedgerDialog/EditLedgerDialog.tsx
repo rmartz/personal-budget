@@ -129,7 +129,9 @@ export function EditLedgerDialog({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`${EDIT_LEDGER_DIALOG_COPY.editButton} ${initialName}`}
+            aria-label={EDIT_LEDGER_DIALOG_COPY.editAriaLabel({
+              name: initialName,
+            })}
           />
         }
       >

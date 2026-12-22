@@ -9,11 +9,13 @@ const meta: Meta<typeof AccountsView> = {
   args: {
     accounts: [],
     balances: {},
+    canUpdateBalance: true,
     currentMonth: "2026-12",
     onAddAccount: () => undefined,
     onAddCreditCard: () => undefined,
     onDeleteAccount: () => undefined,
     onEditAccount: () => undefined,
+    onUpdateBalance: () => undefined,
   },
 };
 
@@ -57,6 +59,9 @@ export const Populated: Story = {
       "2": { amount: 18250.5, month: "2026-11" },
       "5": { amount: 912.4, month: "2026-10" },
     },
+    // Only Pursue Checking has this month's balance: it offers Update, the
+    // rest offer Record.
+    recordedAccountIds: new Set(["1"]),
   },
 };
 

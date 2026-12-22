@@ -32,7 +32,7 @@ function renderDialog(
 
 function openDialog(ledgerName = "Everyday Spending") {
   const trigger = screen.getByRole("button", {
-    name: `${EDIT_LEDGER_DIALOG_COPY.editButton} ${ledgerName}`,
+    name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: ledgerName }),
   });
   fireEvent.click(trigger);
 }
@@ -49,7 +49,7 @@ describe("EditLedgerDialog", () => {
       renderDialog({ initialName: "My Ledger" });
       expect(
         screen.getByRole("button", {
-          name: `${EDIT_LEDGER_DIALOG_COPY.editButton} My Ledger`,
+          name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "My Ledger" }),
         }),
       ).toBeDefined();
     });
@@ -329,7 +329,7 @@ describe("EditLedgerDialog", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: `${EDIT_LEDGER_DIALOG_COPY.editButton} New Name`,
+          name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "New Name" }),
         }),
       );
       const nameInput = screen.getByLabelText(

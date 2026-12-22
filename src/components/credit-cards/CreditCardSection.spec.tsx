@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   remove: vi.fn(),
   update: vi.fn(),
+  updateBalance: vi.fn(),
 }));
 
 vi.mock("@/services/credit-cards", () => ({
@@ -71,6 +72,8 @@ function SectionWithAddButton() {
         {ACCOUNTS_PAGE_COPY.addCreditCardButton}
       </button>
       <CreditCardSection
+        canUpdateBalance
+        onUpdateBalance={mocks.updateBalance}
         uid="uid-1"
         isAdding={isAdding}
         onAddingChange={setIsAdding}
@@ -198,6 +201,19 @@ describe("CreditCardSection", () => {
     );
     await waitFor(() => {
       expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("rewards");
+    });
+  });
+
+  it("passes the chosen card to Update balance", async () => {
+    await renderAndClick(
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: false,
+        name: "Rewards Card",
+      }),
+    );
+    expect(mocks.updateBalance).toHaveBeenCalledExactlyOnceWith({
+      id: "rewards",
+      name: "Rewards Card",
     });
   });
 });

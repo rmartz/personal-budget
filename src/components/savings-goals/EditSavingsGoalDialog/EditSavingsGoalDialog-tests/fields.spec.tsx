@@ -44,7 +44,7 @@ function renderDialog(
 
 function openDialog(goalName = "Emergency Fund") {
   const trigger = screen.getByRole("button", {
-    name: `${EDIT_SAVINGS_GOAL_DIALOG_COPY.editButton} ${goalName}`,
+    name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editAriaLabel({ name: goalName }),
   });
   fireEvent.click(trigger);
 }
@@ -55,7 +55,9 @@ describe("EditSavingsGoalDialog", () => {
       renderDialog({ goal: makeGoal({ name: "Vacation Fund" }) });
       expect(
         screen.getByRole("button", {
-          name: `${EDIT_SAVINGS_GOAL_DIALOG_COPY.editButton} Vacation Fund`,
+          name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editAriaLabel({
+            name: "Vacation Fund",
+          }),
         }),
       ).toBeDefined();
     });

@@ -23,7 +23,9 @@ function renderRow(overrides: Partial<AllocationRowProps> = {}) {
       month={undefined}
       onDelete={vi.fn()}
       onEdit={vi.fn()}
+      onUpdateValue={vi.fn()}
       share={undefined}
+      targetShare={40}
       {...overrides}
     />,
   );
@@ -111,6 +113,46 @@ describe("AllocationRow — no balance that month", () => {
 });
 
 describe("AllocationRow — actions", () => {
+  it("offers to update a value already recorded this month", () => {
+    renderRow({ isValueRecorded: true });
+    expect(
+      screen.getByLabelText(
+        TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: true,
+          name: "Bonds",
+        }),
+      ).textContent,
+    ).toBe(TARGET_ALLOCATION_COPY.valueActionButton({ isRecorded: true }));
+  });
+
+  it("opens the holding's value for this month", () => {
+    const onUpdateValue = vi.fn();
+    renderRow({ canUpdateValue: true, onUpdateValue });
+    fireEvent.click(
+      screen.getByLabelText(
+        TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: false,
+          name: "Bonds",
+        }),
+      ),
+    );
+    expect(onUpdateValue).toHaveBeenCalledWith(bonds);
+  });
+
+  it("disables Update value until this month's values are loaded", () => {
+    renderRow();
+    expect(
+      screen
+        .getByLabelText(
+          TARGET_ALLOCATION_COPY.valueActionLabel({
+            isRecorded: false,
+            name: "Bonds",
+          }),
+        )
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
   it("edits the holding", () => {
     const onEdit = vi.fn();
     renderRow({ onEdit });
@@ -118,5 +160,28 @@ describe("AllocationRow — actions", () => {
       screen.getByLabelText(TARGET_ALLOCATION_COPY.editLabel("Bonds")),
     );
     expect(onEdit).toHaveBeenCalledWith(bonds);
+  });
+});
+
+describe("AllocationRow — scaled target", () => {
+  it("charts the target's share of all the targets", () => {
+    renderRow({ targetShare: 33.333 });
+    expect(
+      bar(TARGET_ALLOCATION_COPY.barLabel("Bonds")).getAttribute(
+        "aria-valuenow",
+      ),
+    ).toBe("33.333");
+  });
+
+  it("shows the share with the target set", () => {
+    renderRow({ month: "November 2026", targetShare: 33.333 });
+    expect(
+      screen.getByText(
+        TARGET_ALLOCATION_COPY.scaledTarget(
+          TARGET_ALLOCATION_COPY.targetLabel(33.3),
+          40,
+        ),
+      ),
+    ).toBeDefined();
   });
 });

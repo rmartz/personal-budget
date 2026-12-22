@@ -7,7 +7,11 @@ import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
-const handlers = { onDelete: vi.fn(), onEdit: vi.fn() };
+const handlers = {
+  onDelete: vi.fn(),
+  onEdit: vi.fn(),
+  onUpdateValue: vi.fn(),
+};
 
 describe("AllocationDashboardView — empty state", () => {
   it("renders the card title", () => {
@@ -38,7 +42,10 @@ describe("AllocationDashboardView — accounts", () => {
   });
 
   it("renders each account's target percent", () => {
-    const accounts = [makeInvestmentAccount({ targetPercent: 70 })];
+    const accounts = [
+      makeInvestmentAccount({ id: "a", targetPercent: 70 }),
+      makeInvestmentAccount({ id: "b", targetPercent: 30 }),
+    ];
     const { getByText } = render(
       <AllocationDashboardView {...handlers} accounts={accounts} />,
     );
@@ -111,21 +118,49 @@ describe("AllocationDashboardView — target total", () => {
   ])("says the targets total $total%", ({ targets, total }) => {
     renderTargets(targets);
     expect(
-      screen.getByText(TARGET_ALLOCATION_COPY.totalNotFull(total)),
+      screen.getByText(TARGET_ALLOCATION_COPY.totalNotFull({ total })),
     ).toBeDefined();
   });
 
   it("says nothing when the targets total 100%", () => {
     renderTargets([60, 40]);
     expect(
-      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(100)),
+      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull({ total: 100 })),
     ).toBeNull();
+  });
+
+  it("shows the mismatch as an amber warning with its icon", () => {
+    renderTargets([60, 60]);
+    const warning = screen.getByRole("status");
+    expect([
+      warning.classList.contains("text-amber-700"),
+      warning.querySelector("svg") !== null,
+    ]).toEqual([true, true]);
+  });
+
+  it("shows targets that total 100% exactly as set", () => {
+    renderTargets([12.25, 87.75]);
+    expect(screen.getByText("12.25%")).toBeDefined();
+  });
+
+  it("asks for a target when the targets total 0%", () => {
+    renderTargets([0, 0]);
+    expect(screen.getByText(TARGET_ALLOCATION_COPY.totalZero)).toBeDefined();
+  });
+
+  it("charts each target as its share of all the targets", () => {
+    renderTargets([60, 60]);
+    expect(
+      screen
+        .getAllByRole("progressbar")
+        .map((bar) => bar.getAttribute("aria-valuenow")),
+    ).toEqual(["50", "50"]);
   });
 
   it("says nothing without holdings", () => {
     renderTargets([]);
     expect(
-      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(0)),
+      screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull({ total: 0 })),
     ).toBeNull();
   });
 });

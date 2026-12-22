@@ -16,6 +16,11 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
+  /**
+   * This month's stored balances are loaded, so Update balance can open with
+   * them filled in.
+   */
+  canUpdateBalance?: boolean;
   /** Each account's latest balance; undefined while loading, "unavailable" on failure. */
   balances: AccountBalances;
   /** The user's current month, `YYYY-MM`. */
@@ -29,11 +34,18 @@ export interface AccountsViewProps {
   onAddCreditCard: () => void;
   onDeleteAccount: (account: ReconciliationAccount) => void;
   onEditAccount: (account: ReconciliationAccount) => void;
+  /** Opens this month's balance for the account (#993). */
+  onUpdateBalance: (account: ReconciliationAccount) => void;
+  /** The accounts with a balance recorded this month, which Update it. */
+  recordedAccountIds?: ReadonlySet<string>;
 }
+
+const NONE_RECORDED: ReadonlySet<string> = new Set();
 
 export function AccountsView({
   accounts,
   balances,
+  canUpdateBalance = false,
   currentMonth,
   hasError = false,
   isLoading = false,
@@ -41,6 +53,8 @@ export function AccountsView({
   onAddCreditCard,
   onDeleteAccount,
   onEditAccount,
+  onUpdateBalance,
+  recordedAccountIds = NONE_RECORDED,
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
@@ -114,7 +128,7 @@ export function AccountsView({
                 {accounts.map((account) => (
                   <li
                     key={account.id}
-                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                    className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                   >
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="font-medium break-words">
@@ -129,7 +143,24 @@ export function AccountsView({
                         tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
                       />
                     </div>
-                    <div className="flex shrink-0 gap-2">
+                    <div className="flex shrink-0 gap-2 sm:justify-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={!canUpdateBalance}
+                        aria-label={ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+                          isRecorded: recordedAccountIds.has(account.id),
+                          name: account.name,
+                        })}
+                        onClick={() => {
+                          onUpdateBalance(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.balanceActionButton({
+                          isRecorded: recordedAccountIds.has(account.id),
+                        })}
+                      </Button>
                       <Button
                         type="button"
                         variant="ghost"

@@ -68,7 +68,9 @@ export function SavingsGoalActionsMenu({
             finalFocus={(closeType) => closeType === "keyboard"}
           >
             <DropdownMenuItem
-              aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
+              aria-label={SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({
+                name: goal.name,
+              })}
               className="gap-2"
               disabled={swapUpWithId === undefined}
               onClick={() => {
@@ -81,7 +83,9 @@ export function SavingsGoalActionsMenu({
               {SAVINGS_GOAL_LIST_COPY.moveUpButton}
             </DropdownMenuItem>
             <DropdownMenuItem
-              aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
+              aria-label={SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({
+                name: goal.name,
+              })}
               className="gap-2"
               disabled={swapDownWithId === undefined}
               onClick={() => {

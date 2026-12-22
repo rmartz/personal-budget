@@ -136,7 +136,9 @@ export function LedgerTransactionRow({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: ${tx.description}`}
+                aria-label={LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
+                  description: tx.description,
+                })}
                 onClick={() => {
                   onEdit(tx);
                 }}
@@ -147,7 +149,9 @@ export function LedgerTransactionRow({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: ${tx.description}`}
+              aria-label={LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+                description: tx.description,
+              })}
               onClick={() => {
                 onDelete(tx);
               }}

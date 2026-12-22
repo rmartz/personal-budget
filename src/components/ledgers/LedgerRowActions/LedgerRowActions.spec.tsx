@@ -43,7 +43,7 @@ describe("LedgerRowActionsView", () => {
     renderActions();
     expect(
       screen.getByRole("button", {
-        name: `${EDIT_LEDGER_DIALOG_COPY.editButton} Groceries`,
+        name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "Groceries" }),
       }),
     ).toBeDefined();
   });

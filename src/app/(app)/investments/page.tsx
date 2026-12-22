@@ -8,11 +8,16 @@ import {
   HoldingDialog,
   InvestmentsView,
 } from "@/components/investments";
-import { POSTURE_CARD_COPY } from "@/components/investments/copy";
+import {
+  POSTURE_CARD_COPY,
+  TARGET_ALLOCATION_COPY,
+} from "@/components/investments/copy";
+import { MonthBalanceDialog } from "@/components/month-balance/MonthBalanceDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateInvestmentAccount } from "@/hooks/use-create-investment-account";
 import { useDeleteInvestmentAccount } from "@/hooks/use-delete-investment-account";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
+import { useMonthBalances } from "@/hooks/use-month-balances";
 import { useUpdateInvestmentAccount } from "@/hooks/use-update-investment-account";
 import { useUpdateReconciliationPosture } from "@/hooks/use-update-reconciliation-posture";
 import type {
@@ -36,6 +41,7 @@ export default function InvestmentsPage() {
   const newHolding = useCreateInvestmentAccount(uid);
   const { updateOne } = useUpdateInvestmentAccount(uid);
   const { deleteOne } = useDeleteInvestmentAccount(uid);
+  const monthBalances = useMonthBalances(uid);
   const { isSubmitting: isSavingPosture, setPosture } =
     useUpdateReconciliationPosture(uid);
 
@@ -43,6 +49,9 @@ export default function InvestmentsPage() {
   const [editing, setEditing] = useState<InvestmentAccount | undefined>(
     undefined,
   );
+  const [valueHolding, setValueHolding] = useState<
+    InvestmentAccount | undefined
+  >(undefined);
   const [deleting, setDeleting] = useState<InvestmentAccount | undefined>(
     undefined,
   );
@@ -67,6 +76,7 @@ export default function InvestmentsPage() {
     <PageContainer>
       <InvestmentsView
         accounts={accounts}
+        canUpdateValue={monthBalances.canUpdate}
         holdingSnapshot={holdingSnapshot}
         isLoading={isLoading}
         isSavingPosture={isSavingPosture}
@@ -78,6 +88,12 @@ export default function InvestmentsPage() {
         onDeleteHolding={setDeleting}
         onEditHolding={setEditing}
         onPostureChange={(next) => void handlePostureChange(next)}
+        onUpdateHoldingValue={setValueHolding}
+        recordedHoldingIds={
+          new Set(
+            Object.keys(monthBalances.reconciliation?.holdingBalances ?? {}),
+          )
+        }
         posture={posture}
         postureError={postureError}
         refreshFailed={refreshFailed}
@@ -105,6 +121,41 @@ export default function InvestmentsPage() {
           // restores it whole, where a partial write would leave a record the
           // schema can't parse.
           onSubmit={(data) => updateOne(editing.id, data)}
+        />
+      )}
+
+      {valueHolding !== undefined && (
+        <MonthBalanceDialog
+          fields={[
+            {
+              amount:
+                monthBalances.reconciliation?.holdingBalances[valueHolding.id],
+              key: "value",
+              label: TARGET_ALLOCATION_COPY.valueLabel,
+              nonNegative: true,
+            },
+          ]}
+          loadFailed={monthBalances.loadFailed}
+          month={monthBalances.month}
+          onClose={() => {
+            setValueHolding(undefined);
+          }}
+          onSubmit={(changes, month) =>
+            monthBalances.save(month, {
+              holdingBalances: Object.fromEntries(
+                Object.values(changes).map((amount) => [
+                  valueHolding.id,
+                  amount,
+                ]),
+              ),
+            })
+          }
+          title={TARGET_ALLOCATION_COPY.valueDialogTitle({
+            isRecorded:
+              monthBalances.reconciliation?.holdingBalances[valueHolding.id] !==
+              undefined,
+            name: valueHolding.name,
+          })}
         />
       )}
 

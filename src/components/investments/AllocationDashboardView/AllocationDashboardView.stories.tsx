@@ -7,8 +7,10 @@ const meta: Meta<typeof AllocationDashboardView> = {
   component: AllocationDashboardView,
   title: "Investments/AllocationDashboardView",
   args: {
+    canUpdateValue: true,
     onDelete: () => undefined,
     onEdit: () => undefined,
+    onUpdateValue: () => undefined,
   },
 };
 
@@ -29,6 +31,30 @@ export const TargetsNotFull: Story = {
         name: "Stocks",
         targetPercent: 60,
       }),
+    ],
+  },
+};
+
+/** Targets total 120%, so each counts as its share of that total. */
+export const TargetsOverFull: Story = {
+  args: {
+    accounts: [
+      makeInvestmentAccount({
+        id: "stocks",
+        name: "Stocks",
+        targetPercent: 60,
+      }),
+      makeInvestmentAccount({ id: "bonds", name: "Bonds", targetPercent: 60 }),
+    ],
+  },
+};
+
+/** Targets total 0%, which can't be scaled. */
+export const TargetsTotalZero: Story = {
+  args: {
+    accounts: [
+      makeInvestmentAccount({ id: "stocks", name: "Stocks", targetPercent: 0 }),
+      makeInvestmentAccount({ id: "bonds", name: "Bonds", targetPercent: 0 }),
     ],
   },
 };

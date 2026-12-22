@@ -38,6 +38,7 @@ function makeProps(
     onDeleteHolding: vi.fn(),
     onEditHolding: vi.fn(),
     onPostureChange: vi.fn(),
+    onUpdateHoldingValue: vi.fn(),
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary(),
     ...overrides,
@@ -212,8 +213,14 @@ describe("InvestmentsView — current allocation", () => {
     render(
       <InvestmentsView
         {...makeProps({
-          accounts: [makeInvestmentAccount({ id: "a", targetPercent: 60 })],
-          holdingSnapshot: { holdingBalances: { a: 500 }, month: "2026-09" },
+          accounts: [
+            makeInvestmentAccount({ id: "a", targetPercent: 60 }),
+            makeInvestmentAccount({ id: "b", targetPercent: 40 }),
+          ],
+          holdingSnapshot: {
+            holdingBalances: { a: 500, b: 0 },
+            month: "2026-09",
+          },
         })}
       />,
     );

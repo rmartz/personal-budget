@@ -286,7 +286,9 @@ describe("LedgerTransactionListView", () => {
 
       expect(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: Electric bill`,
+          name: LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+            description: "Electric bill",
+          }),
         }),
       ).toBeDefined();
     });
@@ -308,7 +310,9 @@ describe("LedgerTransactionListView", () => {
 
       fireEvent.click(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: Coffee`,
+          name: LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+            description: "Coffee",
+          }),
         }),
       );
 
@@ -335,7 +339,9 @@ describe("LedgerTransactionListView", () => {
 
       fireEvent.click(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: Coffee`,
+          name: LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+            description: "Coffee",
+          }),
         }),
       );
 
@@ -364,7 +370,9 @@ describe("LedgerTransactionListView", () => {
 
       fireEvent.click(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: Coffee`,
+          name: LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+            description: "Coffee",
+          }),
         }),
       );
 
@@ -392,7 +400,9 @@ describe("LedgerTransactionListView", () => {
 
       fireEvent.click(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: Coffee`,
+          name: LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+            description: "Coffee",
+          }),
         }),
       );
 
@@ -418,7 +428,9 @@ describe("LedgerTransactionListView", () => {
 
       expect(
         screen.queryByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: Coffee`,
+          name: LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
+            description: "Coffee",
+          }),
         }),
       ).toBeNull();
     });
@@ -439,7 +451,9 @@ describe("LedgerTransactionListView", () => {
 
       expect(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: Coffee`,
+          name: LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
+            description: "Coffee",
+          }),
         }),
       ).toBeDefined();
     });
@@ -464,7 +478,9 @@ describe("LedgerTransactionListView", () => {
 
       fireEvent.click(
         screen.getByRole("button", {
-          name: `${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: Electric bill`,
+          name: LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
+            description: "Electric bill",
+          }),
         }),
       );
 
