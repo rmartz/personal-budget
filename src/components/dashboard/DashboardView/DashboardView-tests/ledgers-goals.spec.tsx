@@ -9,6 +9,7 @@ import {
   makeDashboardGoal,
   makeDashboardLedger,
   makeDashboardProps,
+  makeLedgersCardProps,
 } from "@/components/dashboard/DashboardView/fixtures";
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
 import { OVERSPENT_LABEL_COPY } from "@/components/ledgers/copy";
@@ -27,7 +28,7 @@ describe("DashboardView ledgers", () => {
 
   it("lists an overspent ledger's balance in red", () => {
     renderView({
-      ledgers: {
+      ledgers: makeLedgersCardProps({
         ledgers: [
           makeDashboardLedger(),
           makeDashboardLedger({
@@ -37,8 +38,7 @@ describe("DashboardView ledgers", () => {
             name: "Car",
           }),
         ],
-        status: "ready",
-      },
+      }),
     });
     expect(screen.getByText("-$130.00").className).toContain(
       "text-destructive",
