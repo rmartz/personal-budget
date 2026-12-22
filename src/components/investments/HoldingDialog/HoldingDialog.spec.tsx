@@ -7,12 +7,14 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   HoldingDialog,
   type HoldingDialogProps,
-} from "@/components/investments/HoldingDialog";
-import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
+} from "@/components/investments/HoldingDialog/HoldingDialog";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
+import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 
 afterEach(cleanup);
 
@@ -144,7 +146,10 @@ describe("HoldingDialog — saving", () => {
     const { onSubmit } = renderDialog();
     fill(" Bonds ", entered);
     save();
-    expect(onSubmit).toHaveBeenCalledWith({ name: "Bonds", targetPercent });
+    expect(onSubmit).toHaveBeenCalledWith(
+      { name: "Bonds", targetPercent },
+      undefined,
+    );
   });
 
   it("closes once saved", async () => {
@@ -173,5 +178,43 @@ describe("HoldingDialog — saving", () => {
     expect(
       await screen.findByText(HOLDING_DIALOG_COPY.submitError),
     ).toBeDefined();
+  });
+});
+
+describe("HoldingDialog — current value", () => {
+  const valueLabel = optionalLabelText(HOLDING_DIALOG_COPY.currentValueLabel);
+
+  it("asks for it when adding a holding", () => {
+    renderDialog();
+    expect(screen.getByLabelText(valueLabel)).toBeDefined();
+  });
+
+  it("doesn't ask for it when editing a holding", () => {
+    renderDialog({ holding: makeInvestmentAccount() });
+    expect(screen.queryByLabelText(valueLabel)).toBeNull();
+  });
+
+  it("saves the entered value with the holding", () => {
+    const { onSubmit } = renderDialog();
+    fill("Bonds", "40");
+    fireEvent.change(screen.getByLabelText(valueLabel), {
+      target: { value: "6400" },
+    });
+    save();
+    expect(onSubmit).toHaveBeenCalledWith(
+      { name: "Bonds", targetPercent: 40 },
+      6400,
+    );
+  });
+
+  it("says the holding was added when only its value failed", async () => {
+    renderDialog({
+      onSubmit: () => Promise.reject(new HoldingValueSaveError("offline")),
+    });
+    fill("Bonds", "40");
+    save();
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      HOLDING_DIALOG_COPY.currentValueSaveError,
+    );
   });
 });

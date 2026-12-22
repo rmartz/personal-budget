@@ -15,7 +15,7 @@ import {
   TARGET_ALLOCATION_COPY,
 } from "@/components/investments/copy";
 import { DELETE_HOLDING_DIALOG_COPY } from "@/components/investments/DeleteHoldingDialog.copy";
-import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import {
   type InvestmentAccount,
   Posture,

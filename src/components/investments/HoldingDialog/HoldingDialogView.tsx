@@ -1,6 +1,8 @@
 "use client";
 
-import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
+import { CurrencyInput } from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -13,10 +15,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface HoldingDialogViewProps {
+  /**
+   * The holding's value now, offered only when adding one (#1132); leave
+   * `onCurrentValueChange` out to hide the field.
+   */
+  currentValue?: number;
   isSubmitting?: boolean;
   name: string;
   nameError?: string;
   onClose: () => void;
+  onCurrentValueChange?: (amount: number | undefined) => void;
   onNameChange: (value: string) => void;
   onSubmit: () => void;
   onTargetPercentChange: (value: string) => void;
@@ -27,10 +35,12 @@ export interface HoldingDialogViewProps {
 }
 
 export function HoldingDialogView({
+  currentValue,
   isSubmitting = false,
   name,
   nameError,
   onClose,
+  onCurrentValueChange,
   onNameChange,
   onSubmit,
   onTargetPercentChange,
@@ -116,6 +126,28 @@ export function HoldingDialogView({
                   </p>
                 )}
               </div>
+
+              {onCurrentValueChange !== undefined && (
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel htmlFor="holding-current-value" optional>
+                    {HOLDING_DIALOG_COPY.currentValueLabel}
+                  </FieldLabel>
+                  <CurrencyInput
+                    id="holding-current-value"
+                    amount={currentValue}
+                    nonNegative
+                    disabled={isSubmitting}
+                    aria-describedby="holding-current-value-hint"
+                    onAmountChange={onCurrentValueChange}
+                  />
+                  <p
+                    id="holding-current-value-hint"
+                    className="text-sm text-muted-foreground"
+                  >
+                    {HOLDING_DIALOG_COPY.currentValueHint}
+                  </p>
+                </div>
+              )}
             </div>
 
             {submitError !== undefined && (

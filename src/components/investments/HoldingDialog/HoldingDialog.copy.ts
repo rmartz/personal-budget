@@ -1,6 +1,11 @@
 export const HOLDING_DIALOG_COPY = {
   addTitle: "Add holding",
   cancelButton: "Cancel",
+  currentValueHint:
+    "Fills in this holding's balance for this month on Reconcile.",
+  currentValueLabel: "Current value",
+  currentValueSaveError:
+    "The holding was added, but its current value couldn't be saved. Try again, or enter it on Reconcile.",
   editTitle: "Edit holding",
   nameLabel: "Name",
   namePlaceholder: "e.g. US Stocks",
