@@ -30,6 +30,11 @@ export interface InvestmentMoveDialogProps {
     date: CalendarDay,
     direction: InvestmentMoveDirection,
   ) => number | undefined;
+  /**
+   * The saved move being edited (#1154), which fills the fields; undefined to
+   * add a new one. Its `limitFor` should leave this move out.
+   */
+  initialMove?: NewInvestmentMove | undefined;
 }
 
 /**
@@ -37,6 +42,7 @@ export interface InvestmentMoveDialogProps {
  * changes, the total doesn't. Once the amount field has been left, an amount
  * above what is available on the chosen date shows a warning, which doesn't
  * stop it being saved: the balance it takes below zero shows as negative.
+ * Given `initialMove`, it edits that move instead (#1154).
  */
 export function InvestmentMoveDialog({
   open,
@@ -44,12 +50,25 @@ export function InvestmentMoveDialog({
   onSubmit,
   isSubmitting,
   limitFor,
+  initialMove,
 }: InvestmentMoveDialogProps) {
-  const [direction, setDirection] =
-    useState<InvestmentMoveDirection>("toInvestments");
-  const [date, setDate] = useState(todayCalendarDay);
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
+  const isEditing = initialMove !== undefined;
+  // A move saved with its direction's default description starts blank, so
+  // the default follows the direction if that changes.
+  const initialDescription =
+    initialMove === undefined ||
+    initialMove.description === COPY.defaultDescriptionToCash ||
+    initialMove.description === COPY.defaultDescriptionToInvestments
+      ? ""
+      : initialMove.description;
+  const [direction, setDirection] = useState<InvestmentMoveDirection>(
+    initialMove?.direction ?? "toInvestments",
+  );
+  const [date, setDate] = useState(initialMove?.date ?? todayCalendarDay());
+  const [amount, setAmount] = useState(
+    initialMove === undefined ? "" : initialMove.amount.toFixed(2),
+  );
+  const [description, setDescription] = useState(initialDescription);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [amountLeft, setAmountLeft] = useState(false);
@@ -71,10 +90,10 @@ export function InvestmentMoveDialog({
       });
 
   const handleClose = () => {
-    setDirection("toInvestments");
-    setDate(todayCalendarDay());
-    setAmount("");
-    setDescription("");
+    setDirection(initialMove?.direction ?? "toInvestments");
+    setDate(initialMove?.date ?? todayCalendarDay());
+    setAmount(initialMove === undefined ? "" : initialMove.amount.toFixed(2));
+    setDescription(initialDescription);
     setDateError(undefined);
     setAmountError(undefined);
     setAmountLeft(false);
@@ -110,7 +129,7 @@ export function InvestmentMoveDialog({
       });
       handleClose();
     } catch {
-      setSubmitError(COPY.submitError);
+      setSubmitError(isEditing ? COPY.editSubmitError : COPY.submitError);
     }
   };
 
@@ -146,6 +165,7 @@ export function InvestmentMoveDialog({
       }}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
+      isEditing={isEditing}
     />
   );
 }

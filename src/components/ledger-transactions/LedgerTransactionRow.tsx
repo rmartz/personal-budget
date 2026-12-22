@@ -158,7 +158,7 @@ export function LedgerTransactionRow({
             )}
             data-transaction-actions
           >
-            {onEdit !== undefined && !isMove && (
+            {onEdit !== undefined && (
               <Button
                 variant="ghost"
                 size="icon-sm"
