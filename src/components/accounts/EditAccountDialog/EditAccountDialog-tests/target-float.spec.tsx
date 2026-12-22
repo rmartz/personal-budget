@@ -11,6 +11,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog/EditAccountDialog";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
@@ -32,7 +33,7 @@ function renderDialog(tier: ReconciliationAccountTier, targetFloat?: number) {
 
 function floatInput() {
   return screen.queryByLabelText<HTMLInputElement>(
-    TARGET_FLOAT_FIELD_COPY.label,
+    optionalLabelText(TARGET_FLOAT_FIELD_COPY.label),
   );
 }
 
@@ -54,7 +55,7 @@ describe("EditAccountDialog — reserve", () => {
 
   it("saves 0", async () => {
     const onSubmit = renderDialog(ShortTerm, 900);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "0");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "0");
     save();
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -66,9 +67,9 @@ describe("EditAccountDialog — reserve", () => {
 
   it("clears the error once an invalid value is corrected", () => {
     renderDialog(LongTerm, 750);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "-5");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "-5");
     save();
-    fill(TARGET_FLOAT_FIELD_COPY.label, "5");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "5");
     expect(screen.queryByText(TARGET_FLOAT_FIELD_COPY.invalidError)).toBeNull();
   });
 
@@ -79,7 +80,7 @@ describe("EditAccountDialog — reserve", () => {
 
   it("saves a cleared long-term reserve as none", async () => {
     const onSubmit = renderDialog(LongTerm, 750);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "");
     save();
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith("a1", {

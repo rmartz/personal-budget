@@ -2,6 +2,11 @@
 
 import { useId } from "react";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
@@ -120,21 +125,17 @@ export function CreateExpenseDialogView({
                   ? CREATE_EXPENSE_DIALOG_COPY.amountLabel
                   : CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries}
               </label>
-              <input
+              <CurrencyInput
                 id={amountInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={typicalAmount}
-                onChange={(e) => {
-                  onTypicalAmountChange(e.target.value);
+                nonNegative
+                amount={amountFromText(typicalAmount)}
+                onAmountChange={(next) => {
+                  onTypicalAmountChange(textFromAmount(next));
                 }}
-                placeholder={CREATE_EXPENSE_DIALOG_COPY.amountPlaceholder}
                 aria-invalid={typicalAmountError !== undefined}
                 aria-describedby={
                   typicalAmountError ? amountErrorId : undefined
                 }
-                className="flex h-8 w-full rounded-lg border border-input bg-background px-3 py-1 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
               {typicalAmountError !== undefined && (
                 <p

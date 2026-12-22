@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import { todayCalendarDay } from "@/lib/calendar-day";
@@ -211,7 +212,9 @@ describe("GoalPurchaseForm — actions", () => {
         />,
       );
       fireEvent.change(
-        screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.summaryLabel),
+        screen.getByLabelText(
+          optionalLabelText(GOAL_PURCHASE_FORM_COPY.summaryLabel),
+        ),
         { target: { value: "Monitor refurb" } },
       );
       fireEvent.click(

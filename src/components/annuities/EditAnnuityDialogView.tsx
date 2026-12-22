@@ -3,6 +3,11 @@
 import { useId } from "react";
 
 import { EDIT_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -102,21 +107,17 @@ export function EditAnnuityDialogView({
               >
                 {EDIT_ANNUITY_DIALOG_COPY.monthlyAmountLabel}
               </label>
-              <input
+              <CurrencyInput
                 id={monthlyAmountInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={monthlyAmount}
-                onChange={(e) => {
-                  onMonthlyAmountChange(e.target.value);
+                nonNegative
+                amount={amountFromText(monthlyAmount)}
+                onAmountChange={(next) => {
+                  onMonthlyAmountChange(textFromAmount(next));
                 }}
-                placeholder={EDIT_ANNUITY_DIALOG_COPY.monthlyAmountPlaceholder}
                 aria-invalid={monthlyAmountError !== undefined}
                 aria-describedby={
                   monthlyAmountError ? monthlyAmountErrorId : undefined
                 }
-                className="flex h-8 w-full rounded-lg border border-input bg-background px-3 py-1 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
               {monthlyAmountError !== undefined && (
                 <p

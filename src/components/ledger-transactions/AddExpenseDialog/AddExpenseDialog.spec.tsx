@@ -145,7 +145,7 @@ describe("AddExpenseDialog — Validation: amount must be a positive number; des
     });
   });
 
-  it("shows amount invalid error when submitting with negative amount", async () => {
+  it("shows amount invalid error when submitting a zero amount", async () => {
     render(
       <AddExpenseDialog
         open={true}
@@ -156,7 +156,7 @@ describe("AddExpenseDialog — Validation: amount must be a positive number; des
     );
     fireEvent.change(
       screen.getByLabelText(ADD_EXPENSE_DIALOG_COPY.amountLabel),
-      { target: { value: "-50" } },
+      { target: { value: "0" } },
     );
     fireEvent.change(
       screen.getByLabelText(ADD_EXPENSE_DIALOG_COPY.descriptionLabel),

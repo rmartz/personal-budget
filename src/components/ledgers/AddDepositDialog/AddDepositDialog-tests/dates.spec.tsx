@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { AddDepositDialog } from "@/components/ledgers/AddDepositDialog";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 
@@ -31,7 +32,9 @@ describe("AddDepositDialog — dates", () => {
       { target: { value: "150.00" } },
     );
     fireEvent.change(
-      screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+      screen.getByLabelText(
+        optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+      ),
       { target: { value: "Paycheck" } },
     );
     fireEvent.submit(document.querySelector("form")!);
@@ -94,7 +97,9 @@ describe("AddDepositDialog — dates", () => {
         { target: { value: "150.00" } },
       );
       fireEvent.change(
-        screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        screen.getByLabelText(
+          optionalLabelText(ADD_DEPOSIT_DIALOG_COPY.descriptionLabel),
+        ),
         { target: { value: "Paycheck" } },
       );
       fireEvent.submit(document.querySelector("form")!);

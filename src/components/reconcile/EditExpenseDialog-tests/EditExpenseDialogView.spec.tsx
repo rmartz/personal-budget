@@ -42,7 +42,7 @@ describe("EditExpenseDialogView — rendering", () => {
 
   it("renders the amount field with current value", () => {
     render(<EditExpenseDialogView {...baseProps} typicalAmount="120" />);
-    expect(screen.getByDisplayValue("120")).toBeDefined();
+    expect(screen.getByDisplayValue("120.00")).toBeDefined();
   });
 
   it("renders the submit button", () => {

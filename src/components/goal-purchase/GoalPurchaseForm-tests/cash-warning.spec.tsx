@@ -41,7 +41,8 @@ describe("GoalPurchaseForm — cash warning", () => {
   it("ties the warning to the amount input", () => {
     renderForm(1000);
     enterAmount("1200");
-    const warningId = amountInput().getAttribute("aria-describedby") ?? "";
+    const warningId =
+      amountInput().getAttribute("aria-describedby")?.split(" ").at(-1) ?? "";
     expect(document.getElementById(warningId)?.textContent).toBe(
       GOAL_PURCHASE_WARNING_COPY.message("$1,000.00"),
     );

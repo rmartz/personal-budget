@@ -33,6 +33,13 @@ export interface CurrencyInputProps extends Omit<
   amount: number | undefined;
   /** Refuse a minus sign, and stop the down arrow at zero. */
   nonNegative?: boolean;
+  /**
+   * An amount read as 0 when left empty: it shows a greyed-out 0.00 until one
+   * is typed, never a real 0 that typing would add digits to (#1106). An
+   * amount that must be entered, or whose blank means "none" (no cash cap),
+   * stays blank.
+   */
+  emptyIsZero?: boolean;
   /** Called with each new amount as it is typed, `undefined` when cleared. */
   onAmountChange: (amount: number | undefined) => void;
   /** An amount to show greyed out until one is typed, such as an estimate. */
@@ -88,6 +95,7 @@ export function CurrencyInput({
   amount,
   "aria-describedby": ariaDescribedBy,
   className,
+  emptyIsZero = false,
   nonNegative = false,
   onAmountChange,
   onBlur,
@@ -153,7 +161,10 @@ export function CurrencyInput({
             ? currencyId
             : `${currencyId} ${ariaDescribedBy}`
         }
-        placeholder={formatAmount(placeholderAmount) || undefined}
+        placeholder={
+          formatAmount(placeholderAmount ?? (emptyIsZero ? 0 : undefined)) ||
+          undefined
+        }
         value={draft ?? formatAmount(amount)}
         onFocus={(e) => {
           const input = e.currentTarget;

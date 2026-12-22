@@ -65,7 +65,7 @@ describe("GoalPurchaseHistory — editing a purchase", () => {
       screen.getByLabelText<HTMLInputElement>(
         EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
       ).value,
-    ).toBe("400");
+    ).toBe("400.00");
   });
 
   it("saves the edit to the purchase's expense", async () => {

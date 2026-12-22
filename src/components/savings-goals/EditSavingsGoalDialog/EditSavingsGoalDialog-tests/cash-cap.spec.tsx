@@ -103,7 +103,9 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
     expect(
       screen
         .getByLabelText(COPY.targetAmountLabel)
-        .getAttribute("aria-describedby"),
+        .getAttribute("aria-describedby")
+        ?.split(" ")
+        .at(-1),
     ).toBe(screen.getByText(WARNING_1000).closest("[role=status]")?.id);
   });
 

@@ -85,7 +85,7 @@ describe("EditSavingsGoalDialog", () => {
       const targetInput = screen.getByLabelText(
         EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel,
       );
-      expect((targetInput as HTMLInputElement).value).toBe("3500");
+      expect((targetInput as HTMLInputElement).value).toBe("3,500.00");
     });
   });
 
@@ -157,7 +157,7 @@ describe("EditSavingsGoalDialog", () => {
       openDialog();
       fireEvent.change(
         screen.getByLabelText(EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel),
-        { target: { value: "-100" } },
+        { target: { value: "0" } },
       );
       fireEvent.click(
         screen.getByRole("button", {

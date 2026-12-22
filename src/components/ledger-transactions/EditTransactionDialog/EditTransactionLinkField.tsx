@@ -9,7 +9,7 @@ import {
 import type { CalendarDay } from "@/lib/calendar-day";
 
 interface EditTransactionLinkFieldProps {
-  /** An expense's budgets; with any, "From Budget" shows. */
+  /** An expense's budgets; with any, "From budget" shows. */
   budgets: GoalPickerOption[];
   budgetId: string;
   onBudgetChange: (id: string) => void;

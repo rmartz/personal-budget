@@ -23,6 +23,40 @@ describe("GoalFormField", () => {
     expect(onValueChange).toHaveBeenCalledWith("Bike");
   });
 
+  it("shows a currency field's text as a formatted amount", () => {
+    render(
+      <GoalFormField
+        id="goal-target"
+        label="Target"
+        value="1500"
+        error={undefined}
+        onValueChange={vi.fn()}
+        currency
+      />,
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Target").value).toBe(
+      "1,500.00",
+    );
+  });
+
+  it("reports a currency field's typed amount as its text", () => {
+    const onValueChange = vi.fn();
+    render(
+      <GoalFormField
+        id="goal-target"
+        label="Target"
+        value=""
+        error={undefined}
+        onValueChange={onValueChange}
+        currency
+      />,
+    );
+    const input = screen.getByLabelText("Target");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "1,250.5" } });
+    expect(onValueChange).toHaveBeenCalledWith("1250.5");
+  });
+
   it("ties its error to the input", () => {
     render(
       <GoalFormField

@@ -1,8 +1,12 @@
 "use client";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseWarning } from "@/components/goal-purchase/GoalPurchaseWarning";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface PurchaseAmountFieldProps {
@@ -33,24 +37,16 @@ export function PurchaseAmountField({
       <Label htmlFor="purchase-amount">
         {GOAL_PURCHASE_FORM_COPY.amountLabel}
       </Label>
-      <div className="relative">
-        <span className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm text-muted-foreground">
-          {GOAL_PURCHASE_FORM_COPY.amountPrefix}
-        </span>
-        <Input
-          id="purchase-amount"
-          type="number"
-          min="0.01"
-          step={0.01}
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value);
-          }}
-          className="pl-6"
-          aria-invalid={error !== undefined}
-          aria-describedby={describedBy}
-        />
-      </div>
+      <CurrencyInput
+        id="purchase-amount"
+        nonNegative
+        amount={amountFromText(value)}
+        onAmountChange={(next) => {
+          onChange(textFromAmount(next));
+        }}
+        aria-invalid={error !== undefined}
+        aria-describedby={describedBy}
+      />
       {error !== undefined && (
         <p
           id="purchase-amount-error"

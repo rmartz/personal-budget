@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
 import { EDIT_TRANSACTION_DIALOG_COPY as COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 
@@ -22,7 +23,9 @@ function renderDialog(onSubmit = vi.fn().mockResolvedValue(undefined)) {
 }
 
 function notesField(): HTMLTextAreaElement {
-  return screen.getByLabelText<HTMLTextAreaElement>(COPY.notesLabel);
+  return screen.getByLabelText<HTMLTextAreaElement>(
+    optionalLabelText(COPY.notesLabel),
+  );
 }
 
 describe("EditTransactionDialog — notes", () => {

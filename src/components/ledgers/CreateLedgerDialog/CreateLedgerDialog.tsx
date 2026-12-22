@@ -2,8 +2,8 @@
 
 import { useId, useState } from "react";
 
-import { CurrencyInput } from "@/components/currency-input/CurrencyInput";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
+import { StartingBalanceFields } from "@/components/ledgers/StartingBalanceFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -50,9 +50,6 @@ export function CreateLedgerDialog({
   const baseId = useId();
   const nameInputId = `${baseId}-name`;
   const nameErrorId = `${baseId}-name-error`;
-  const cashInputId = `${baseId}-starting-cash`;
-  const investedInputId = `${baseId}-starting-invested`;
-  const startingHintId = `${baseId}-starting-hint`;
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -134,40 +131,15 @@ export function CreateLedgerDialog({
                 </p>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={cashInputId}>
-                  {CREATE_LEDGER_DIALOG_COPY.startingCashLabel}
-                </Label>
-                <CurrencyInput
-                  id={cashInputId}
-                  amount={startingCash}
-                  onAmountChange={setStartingCash}
-                  nonNegative
-                  disabled={isSubmitting || mustRetry}
-                  aria-describedby={startingHintId}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={investedInputId}>
-                  {CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel}
-                </Label>
-                <CurrencyInput
-                  id={investedInputId}
-                  amount={startingInvested}
-                  onAmountChange={setStartingInvested}
-                  nonNegative
-                  disabled={isSubmitting || mustRetry}
-                  aria-describedby={startingHintId}
-                />
-              </div>
-              <p
-                id={startingHintId}
-                className="col-span-2 text-xs text-muted-foreground"
-              >
-                {CREATE_LEDGER_DIALOG_COPY.startingHint}
-              </p>
-            </div>
+            <StartingBalanceFields
+              idPrefix={baseId}
+              cash={startingCash}
+              invested={startingInvested}
+              disabled={isSubmitting || mustRetry}
+              hint={CREATE_LEDGER_DIALOG_COPY.startingHint}
+              onCashChange={setStartingCash}
+              onInvestedChange={setStartingInvested}
+            />
             {shownError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {shownError}

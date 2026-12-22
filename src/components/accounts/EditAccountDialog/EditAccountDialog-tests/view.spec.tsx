@@ -5,6 +5,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
@@ -44,7 +45,9 @@ describe("EditAccountDialogView — rendering", () => {
         tier={ReconciliationAccountTier.ShortTerm}
       />,
     );
-    expect(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeDefined();
+    expect(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+    ).toBeDefined();
   });
 
   it("hides the reserve field for investment accounts", () => {
@@ -54,7 +57,9 @@ describe("EditAccountDialogView — rendering", () => {
         tier={ReconciliationAccountTier.Investment}
       />,
     );
-    expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
+    expect(
+      screen.queryByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+    ).toBeNull();
   });
 
   it("renders the submit button", () => {
@@ -157,9 +162,12 @@ describe("EditAccountDialogView — reserve field", () => {
         onTargetFloatChange={onTargetFloatChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
-      target: { value: "3000" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "3000" },
+      },
+    );
     expect(onTargetFloatChange).toHaveBeenCalledWith("3000");
   });
 
