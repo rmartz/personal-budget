@@ -6,6 +6,7 @@ import {
   EDIT_TRANSACTION_DIALOG_COPY as COPY,
   EditTransactionDialog,
 } from "@/components/ledger-transactions/EditTransactionDialog";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -63,6 +64,10 @@ describe("EditTransactionDialog — default description", () => {
   it("still requires a description with no default", () => {
     renderDialog();
     clearDescriptionAndSave(false);
-    expect(screen.getByText(COPY.descriptionRequiredError)).toBeDefined();
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({ field: COPY.descriptionLabel }),
+      ),
+    ).toBeDefined();
   });
 });

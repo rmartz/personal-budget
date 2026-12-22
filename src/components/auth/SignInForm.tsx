@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface SignInFormViewProps {
   isLoading: boolean;
@@ -39,7 +40,9 @@ export function SignInFormView({
     let valid = true;
 
     if (!email.trim()) {
-      setEmailError(SIGN_IN_FORM_COPY.errorEmailRequired);
+      setEmailError(
+        FORM_ERRORS_COPY.requiredField({ field: SIGN_IN_FORM_COPY.emailLabel }),
+      );
       valid = false;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setEmailError(SIGN_IN_FORM_COPY.errorEmailInvalid);
@@ -49,7 +52,11 @@ export function SignInFormView({
     }
 
     if (!password) {
-      setPasswordError(SIGN_IN_FORM_COPY.errorPasswordRequired);
+      setPasswordError(
+        FORM_ERRORS_COPY.requiredField({
+          field: SIGN_IN_FORM_COPY.passwordLabel,
+        }),
+      );
       valid = false;
     } else {
       setPasswordError(undefined);

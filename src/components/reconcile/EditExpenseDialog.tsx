@@ -7,6 +7,7 @@ import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogV
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface EditExpenseInput {
   /** Present even when undefined, which clears the expense's card. */
@@ -64,7 +65,11 @@ export function EditExpenseDialog({
     let validatedName = "";
 
     if (name.trim() === "") {
-      setNameError(EDIT_EXPENSE_DIALOG_COPY.nameRequiredError);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_EXPENSE_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);
@@ -72,7 +77,17 @@ export function EditExpenseDialog({
     }
 
     const parsed = parseFloat(typicalAmount);
-    if (isNaN(parsed) || parsed <= 0) {
+    if (typicalAmount.trim() === "") {
+      setTypicalAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          // The label the field shows.
+          field: isFixed
+            ? EDIT_EXPENSE_DIALOG_COPY.amountLabel
+            : EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries,
+        }),
+      );
+      valid = false;
+    } else if (isNaN(parsed) || parsed <= 0) {
       setTypicalAmountError(EDIT_EXPENSE_DIALOG_COPY.amountInvalidError);
       valid = false;
     } else {

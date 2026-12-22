@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -148,7 +149,11 @@ describe("EditSavingsGoalDialog", () => {
       );
       expect(onSave).not.toHaveBeenCalled();
       expect(
-        screen.getByText(EDIT_SAVINGS_GOAL_DIALOG_COPY.nameRequired),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: EDIT_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
@@ -184,7 +189,11 @@ describe("EditSavingsGoalDialog", () => {
       );
       expect(onSave).not.toHaveBeenCalled();
       expect(
-        screen.getByText(EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountInvalid),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 

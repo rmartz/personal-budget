@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InvestmentMoveDialog } from "@/components/ledgers/InvestmentMoveDialog";
 import { INVESTMENT_MOVE_DIALOG_COPY as COPY } from "@/components/ledgers/InvestmentMoveDialog/InvestmentMoveDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -111,7 +112,7 @@ describe("InvestmentMoveDialog", () => {
     const onSubmit = renderDialog();
     submit();
     expect(screen.getByRole("alert").textContent).toBe(
-      COPY.amountRequiredError,
+      FORM_ERRORS_COPY.requiredField({ field: COPY.amountLabel }),
     );
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -123,7 +124,9 @@ describe("InvestmentMoveDialog", () => {
     });
     enterAmount("250.00");
     submit();
-    expect(screen.getByRole("alert").textContent).toBe(COPY.dateRequiredError);
+    expect(screen.getByRole("alert").textContent).toBe(
+      FORM_ERRORS_COPY.requiredField({ field: COPY.dateLabel }),
+    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

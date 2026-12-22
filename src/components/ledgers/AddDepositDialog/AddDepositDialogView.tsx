@@ -26,6 +26,7 @@ export interface AddDepositDialogViewProps {
   isSubmitting: boolean;
   date: string;
   onDateChange: (value: string) => void;
+  dateError: string | undefined;
   amount: string;
   onAmountChange: (value: string) => void;
   description: string;
@@ -45,6 +46,7 @@ export function AddDepositDialogView({
   isSubmitting,
   date,
   onDateChange,
+  dateError,
   amount,
   onAmountChange,
   description,
@@ -57,6 +59,7 @@ export function AddDepositDialogView({
 }: AddDepositDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
+  const dateErrorId = `${baseId}-date-error`;
   const amountInputId = `${baseId}-amount`;
   const amountErrorId = `${baseId}-amount-error`;
   const descriptionInputId = `${baseId}-description`;
@@ -92,7 +95,18 @@ export function AddDepositDialogView({
                 onChange={(e) => {
                   onDateChange(e.target.value);
                 }}
+                aria-invalid={dateError !== undefined}
+                aria-describedby={dateError ? dateErrorId : undefined}
               />
+              {dateError !== undefined && (
+                <p
+                  id={dateErrorId}
+                  role="alert"
+                  className="text-xs text-destructive"
+                >
+                  {dateError}
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={amountInputId}>

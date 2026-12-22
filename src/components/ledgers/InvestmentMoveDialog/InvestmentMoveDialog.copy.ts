@@ -6,11 +6,9 @@ export const INVESTMENT_MOVE_DIALOG_COPY = {
     `That's more than the ${available} available. You can still move it, but this ledger's investments will go below zero.`,
   amountOverAvailableToInvestments: ({ available }: { available: string }) =>
     `That's more than the ${available} available. You can still move it, but this ledger's cash will go below zero.`,
-  amountRequiredError: "Amount is required.",
   available: (amount: string) => `${amount} available to move on this date.`,
   cancelButton: "Cancel",
   dateLabel: "Date",
-  dateRequiredError: "Date is required.",
   /** What a move saved with no description is called, by direction. */
   defaultDescriptionToCash: "Moved to cash",
   defaultDescriptionToInvestments: "Moved to investments",

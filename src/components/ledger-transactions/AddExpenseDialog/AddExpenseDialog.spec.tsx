@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddExpenseDialog } from "@/components/ledger-transactions/AddExpenseDialog";
 import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog/AddExpenseDialog.copy";
 import { todayCalendarDay } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -115,9 +116,39 @@ describe("AddExpenseDialog — Validation: amount must be a positive number; des
     fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(
-        screen.getByText(ADD_EXPENSE_DIALOG_COPY.amountRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_EXPENSE_DIALOG_COPY.amountLabel,
+          }),
+        ),
       ).toBeDefined();
     });
+  });
+
+  it("asks for the date when it is cleared, and saves nothing", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <AddExpenseDialog
+        open={true}
+        onSubmit={onSubmit}
+        onClose={vi.fn()}
+        isSubmitting={false}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(ADD_EXPENSE_DIALOG_COPY.dateLabel), {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_EXPENSE_DIALOG_COPY.dateLabel,
+          }),
+        ),
+      ).toBeDefined();
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("shows amount invalid error when submitting with zero amount", async () => {
@@ -186,7 +217,11 @@ describe("AddExpenseDialog — Validation: amount must be a positive number; des
     fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(
-        screen.getByText(ADD_EXPENSE_DIALOG_COPY.descriptionRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_EXPENSE_DIALOG_COPY.descriptionLabel,
+          }),
+        ),
       ).toBeDefined();
     });
   });
@@ -204,7 +239,11 @@ describe("AddExpenseDialog — Validation: amount must be a positive number; des
     fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(
-        screen.getByText(ADD_EXPENSE_DIALOG_COPY.amountRequiredError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_EXPENSE_DIALOG_COPY.amountLabel,
+          }),
+        ),
       ).toBeDefined();
     });
     expect(mockSubmit).not.toHaveBeenCalled();

@@ -7,6 +7,7 @@ import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/E
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -76,11 +77,17 @@ describe("EditAccountDialogView — name field", () => {
     render(
       <EditAccountDialogView
         {...baseProps}
-        nameError={EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError}
+        nameError={FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ACCOUNT_DIALOG_COPY.nameLabel,
+        })}
       />,
     );
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ACCOUNT_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 });

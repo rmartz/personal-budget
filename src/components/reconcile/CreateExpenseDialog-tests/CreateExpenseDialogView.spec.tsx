@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -64,11 +65,17 @@ describe("CreateExpenseDialogView — name field", () => {
     render(
       <CreateExpenseDialogView
         {...baseProps}
-        nameError={CREATE_EXPENSE_DIALOG_COPY.nameRequiredError}
+        nameError={FORM_ERRORS_COPY.requiredField({
+          field: CREATE_EXPENSE_DIALOG_COPY.nameLabel,
+        })}
       />,
     );
     expect(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: CREATE_EXPENSE_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 });

@@ -14,6 +14,7 @@ import {
   isCalendarDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { currencyFormatter } from "@/lib/formatters";
 
 export interface PurchaseFormData {
@@ -77,14 +78,28 @@ export function GoalPurchaseForm({
     let valid = true;
 
     const amount = parseFloat(amountStr);
-    if (isNaN(amount) || amount <= 0) {
+    if (amountStr.trim() === "") {
+      setAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: GOAL_PURCHASE_FORM_COPY.amountLabel,
+        }),
+      );
+      valid = false;
+    } else if (isNaN(amount) || amount <= 0) {
       setAmountError(GOAL_PURCHASE_FORM_COPY.amountError);
       valid = false;
     } else {
       setAmountError(undefined);
     }
 
-    if (!isCalendarDay(dateStr)) {
+    if (dateStr.trim() === "") {
+      setDateError(
+        FORM_ERRORS_COPY.requiredField({
+          field: GOAL_PURCHASE_FORM_COPY.dateLabel,
+        }),
+      );
+      valid = false;
+    } else if (!isCalendarDay(dateStr)) {
       setDateError(GOAL_PURCHASE_FORM_COPY.dateError);
       valid = false;
     } else {

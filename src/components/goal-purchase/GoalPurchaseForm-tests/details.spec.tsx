@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY as COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -57,6 +58,23 @@ describe("GoalPurchaseForm — summary and notes", () => {
         }),
         false,
       );
+    });
+  });
+});
+
+describe("GoalPurchaseForm — required date", () => {
+  it("asks for the date when it is empty", async () => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText(COPY.dateLabel), {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
+    await vi.waitFor(() => {
+      expect(
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({ field: COPY.dateLabel }),
+        ),
+      ).toBeDefined();
     });
   });
 });

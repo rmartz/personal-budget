@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface ForgotPasswordFormViewProps {
   isLoading: boolean;
@@ -34,7 +35,11 @@ export function ForgotPasswordFormView({
 
   function validate(): boolean {
     if (!email.trim()) {
-      setEmailError(FORGOT_PASSWORD_FORM_COPY.errorEmailRequired);
+      setEmailError(
+        FORM_ERRORS_COPY.requiredField({
+          field: FORGOT_PASSWORD_FORM_COPY.emailLabel,
+        }),
+      );
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {

@@ -74,7 +74,6 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
     "This month has already ended, so its balance can't be set. Check your device's date, or leave the starting balance blank.",
   nameLabel: "Name",
   namePlaceholder: "e.g. Pursue Checking",
-  nameRequiredError: "Name is required.",
   retryButton: "Try again",
   startingBalanceHint:
     "What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
@@ -82,14 +81,13 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",
-  typeLabel: "Account Type",
+  typeLabel: "Account type",
   typeOptions: {
     "long-term": `${TIER_LABELS[LongTerm]} (e.g. money market)`,
     reserve: `${TIER_LABELS[Reserve]} (e.g. a savings account)`,
     "short-term": `${TIER_LABELS[ShortTerm]} (e.g. checking)`,
   },
   typePlaceholder: "Select a type…",
-  typeRequiredError: "Account type is required.",
   unclearError:
     "We couldn't confirm the account was added. Try again to finish adding it, or cancel.",
 } as const;

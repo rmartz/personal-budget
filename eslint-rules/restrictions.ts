@@ -80,6 +80,23 @@ export const storedSchemaNoRestrictedSyntax = [
   },
 ];
 
+// Copy-file superset: an empty required field reads the same in every form
+// (#1147), so its message comes from one copy function, named by the field's
+// label, never written out again.
+const requiredFieldMessage =
+  'Name an empty required field with `FORM_ERRORS_COPY.requiredField({ field: <its label> })` from "@/lib/form-errors.copy", instead of writing "… is required." again.';
+export const copyFileNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "Literal[value=/\\bis required\\.?$/i]",
+    message: requiredFieldMessage,
+  },
+  {
+    selector: "TemplateElement[value.raw=/\\bis required\\.?$/i]",
+    message: requiredFieldMessage,
+  },
+];
+
 // Story-file superset: the general selectors plus "the only default export is
 // the required `export default meta`".
 export const storyNoRestrictedSyntax = [
