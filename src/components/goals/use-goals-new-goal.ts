@@ -26,10 +26,13 @@ export function useGoalsNewGoal(
   // free money stands for, as on the ledger page.
   const [openedAt, setOpenedAt] = useState<Date | undefined>(undefined);
   const [ledgerId, setLedgerId] = useState("");
-  // Read only while the dialog is open.
+  const defaultLedgerId =
+    ledgers.find((ledger) => ledger.id === ledgerFilter)?.id ?? ledgers[0]?.id;
+  // The ledger the dialog starts on is read before it opens, so "Already
+  // saved" is there from the first moment, as it is on the ledger page.
   const funded = useFundedSavingsGoals(
     uid,
-    openedAt === undefined ? "" : ledgerId,
+    openedAt === undefined ? (defaultLedgerId ?? "") : ledgerId,
   );
   const { available, records, transactions } = funded;
 
@@ -40,9 +43,6 @@ export function useGoalsNewGoal(
         : budgetOpeningFreeMoney(records, transactions, openedAt),
     [openedAt, available, records, transactions],
   );
-
-  const defaultLedgerId =
-    ledgers.find((ledger) => ledger.id === ledgerFilter)?.id ?? ledgers[0]?.id;
 
   const openDialog =
     defaultLedgerId === undefined

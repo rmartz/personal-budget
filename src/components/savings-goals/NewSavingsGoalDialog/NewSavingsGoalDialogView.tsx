@@ -100,6 +100,7 @@ export function NewSavingsGoalDialogView({
               {ledgerPicker !== undefined && (
                 <GoalLedgerField
                   ledgers={ledgerPicker.ledgers}
+                  // A new goal isn't moving out of a ledger, so no move warning.
                   currentLedgerId={ledgerPicker.ledgerId}
                   value={ledgerPicker.ledgerId}
                   onChange={ledgerPicker.onLedgerChange}

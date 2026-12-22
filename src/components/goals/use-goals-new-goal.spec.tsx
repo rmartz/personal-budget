@@ -77,9 +77,9 @@ describe("useGoalsNewGoal", () => {
     expect(result.current.dialogProps.cashCap).toBe(1000);
   });
 
-  it("reads no ledger while the dialog is closed", () => {
-    renderNewGoal();
-    expect(funded.ledgerIds.every((id) => id === "")).toBe(true);
+  it("reads the ledger it will start on before the dialog opens", () => {
+    renderNewGoal(LEDGERS, "cars");
+    expect(funded.ledgerIds.at(-1)).toBe("cars");
   });
 
   it("reads the picked ledger's free money once it is open", () => {

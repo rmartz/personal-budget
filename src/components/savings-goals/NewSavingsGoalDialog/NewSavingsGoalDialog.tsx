@@ -108,7 +108,18 @@ export function NewSavingsGoalDialog({
 
   return (
     <NewSavingsGoalDialogView
-      ledgerPicker={ledgerPicker}
+      ledgerPicker={
+        ledgerPicker && {
+          ...ledgerPicker,
+          // "Already saved" is checked against one ledger's free money, so
+          // an amount typed for another ledger is never carried over.
+          onLedgerChange: (nextLedgerId) => {
+            setAlreadySaved(undefined);
+            setSavedError(undefined);
+            ledgerPicker.onLedgerChange(nextLedgerId);
+          },
+        }
+      }
       alreadySaved={alreadySaved}
       alreadySavedError={savedError}
       cashCap={cashCap}

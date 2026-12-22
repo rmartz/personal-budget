@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
+import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField.copy";
 import { GOAL_LEDGER_FIELD_COPY } from "@/components/savings-goals/copy";
 import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
 import type { NewGoalLedgerPicker } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
@@ -61,5 +63,31 @@ describe("NewSavingsGoalDialog — ledger picker (#1115)", () => {
       onLedgerChange: vi.fn(),
     });
     expect(screen.queryByText(GOAL_LEDGER_FIELD_COPY.moveWarning)).toBeNull();
+  });
+});
+
+describe("NewSavingsGoalDialog — switching ledgers (#1115)", () => {
+  it("clears an Already saved amount typed for the previous ledger", () => {
+    render(
+      <NewSavingsGoalDialog
+        freeMoney={500}
+        ledgerPicker={{
+          ledgerId: "ledger-general",
+          ledgers: LEDGERS,
+          onLedgerChange: vi.fn(),
+        }}
+        open
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+    const saved = screen.getByLabelText<HTMLInputElement>(
+      optionalLabelText(ALREADY_SAVED_FIELD_COPY.label),
+    );
+    fireEvent.change(saved, { target: { value: "200" } });
+    fireEvent.change(screen.getByLabelText(GOAL_LEDGER_FIELD_COPY.label), {
+      target: { value: "ledger-cars" },
+    });
+    expect(saved.value).toBe("");
   });
 });
