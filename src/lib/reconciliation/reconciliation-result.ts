@@ -103,6 +103,14 @@ export function calculateReconciliation(
     (sum, l) => sum + l.monthlyInvestmentTarget,
     0,
   );
+  const holdingsTotal = inputs.holdings.reduce(
+    (sum, h) => sum + (holdingBalances[h.id] ?? 0),
+    0,
+  );
+  const ledgerInvestedTotal = inputs.ledgers.reduce(
+    (sum, l) => sum + l.investmentBalance - l.monthlyInvestmentTarget,
+    0,
+  );
   const { margin } = calculateInvestmentMargin({
     accountSnapshots: inputs.holdings.map((h) => ({
       accountId: h.id,
@@ -168,10 +176,7 @@ export function calculateReconciliation(
     // What is left once every target and the long-term minimum are met;
     // negative when cash falls short of them.
     freeCash: totalCash - before.shortTerm - before.reserve - longTermMinimum,
-    invested: inputs.holdings.reduce(
-      (sum, h) => sum + (holdingBalances[h.id] ?? 0),
-      0,
-    ),
+    invested: holdingsTotal,
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,
@@ -214,8 +219,10 @@ export function calculateReconciliation(
               recommendedInvestment,
             )
           : [],
+      holdingsTotal,
       investmentMargin,
       ledgerCash,
+      ledgerInvestedTotal,
       recommendedInvestment,
       tierTargets,
       tierTransfers: calculateTierTransfers({

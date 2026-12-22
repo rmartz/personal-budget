@@ -1,14 +1,14 @@
 "use client";
 
-import { ReconcileCashBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
+import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
+import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
-import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";
+import { currencyFormatter } from "@/lib/formatters";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
@@ -16,7 +16,6 @@ import {
   buyFunding,
   transfersNeedSale,
 } from "@/lib/reconciliation/trade-funding";
-import { cn } from "@/lib/utils";
 
 export interface ReconcileResultsViewProps {
   /** Bills counted at their expected amount because none was entered. */
@@ -46,26 +45,9 @@ export function ReconcileResultsView({
     : COPY.sellHint[
         transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
       ];
-  // Signed: ahead of the investment target, or short of it. Being short is
-  // normal, so it gets no warning colour.
-  const margin = toCents(result.investmentMargin);
-  const figures = [
-    {
-      label: isSell ? COPY.toSell : COPY.toInvest,
-      value: currencyFormatter.format(tradeAmount),
-    },
-    {
-      label: COPY.grossInvestmentTarget,
-      value: currencyFormatter.format(result.grossInvestmentTarget),
-    },
-    {
-      className: margin > 0 ? "text-green-600 dark:text-green-400" : undefined,
-      label: COPY.investmentMargin,
-      value: formatSignedCurrency(margin),
-    },
-  ];
   // The targets to plan around: lowered by any gap, so they add up to the cash
-  // there is. The cash rows above keep the full targets, so the gap shows there.
+  // there is. The Cash card's figures keep the full targets, so the gap shows
+  // there.
   const planned = plannedTierTargets(result);
   // Transfers fill Everyday and Savings; with none to make in a gap month,
   // one of them still short of its lowered target means there was nothing to
@@ -92,15 +74,6 @@ export function ReconcileResultsView({
     },
   ];
 
-  const allocations = result.holdingAllocations
-    .filter((a) => a.allocatedAmount > 0)
-    .map((a) => ({
-      amount: a.allocatedAmount,
-      id: a.accountId,
-      name:
-        holdings.find((h) => h.id === a.accountId)?.name ?? COPY.deletedHolding,
-    }));
-
   return (
     <section className="space-y-6">
       <h2 className="text-lg font-semibold">{COPY.heading}</h2>
@@ -110,44 +83,17 @@ export function ReconcileResultsView({
         </p>
       )}
 
-      <div className="divide-y rounded-lg border text-sm">
-        <dl className="divide-y">
-          <div className="flex justify-between px-4 py-2">
-            <dt className="text-muted-foreground">{COPY.posture}</dt>
-            <dd>{COPY.postureLabels[posture]}</dd>
-          </div>
-          {figures.map((figure) => (
-            <div key={figure.label} className="flex justify-between px-4 py-2">
-              <dt className="text-muted-foreground">{figure.label}</dt>
-              <dd className={cn("font-medium tabular-nums", figure.className)}>
-                {figure.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <ReconcileCashBreakdown breakdown={cashBreakdown(result)} />
-      </div>
-
-      {allocations.length > 0 && (
-        <div>
-          <h3 className="mb-2 text-sm font-semibold">
-            {COPY.allocationsHeading}
-          </h3>
-          <ul
-            aria-label={COPY.allocationsHeading}
-            className="space-y-1 text-sm"
-          >
-            {allocations.map((allocation) => (
-              <li key={allocation.id} className="flex justify-between">
-                <span>{allocation.name}</span>
-                <span className="tabular-nums">
-                  {currencyFormatter.format(allocation.amount)}
-                </span>
-              </li>
-            ))}
-          </ul>
+      {/* Side by side only where the column is wide enough for both. */}
+      <div className="@container">
+        <div className="grid gap-4 @3xl:grid-cols-2">
+          <ReconcileInvestmentsCard
+            holdings={holdings}
+            posture={posture}
+            result={result}
+          />
+          <ReconcileCashCard result={result} />
         </div>
-      )}
+      </div>
 
       <div>
         <h3 className="mb-2 text-sm font-semibold">

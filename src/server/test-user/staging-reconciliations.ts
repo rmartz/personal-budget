@@ -102,8 +102,10 @@ export function buildReconciliations(now: Date) {
             cashBalances: { longTerm: 0, reserve: 12700, shortTerm: 4800 },
             cashGap: 0,
             grossInvestmentTarget: 0,
+            holdingsTotal: 10900,
             investmentMargin: 8850,
             ledgerCash: 2020,
+            ledgerInvestedTotal: 2050,
             recommendedInvestment: 0,
             tierTargets: {
               longTerm: 2030,

@@ -73,6 +73,12 @@ export interface ReconciliationResult {
   /** How a recommended buy splits across holdings (empty for a sell). */
   holdingAllocations: AllocationResult[];
   /**
+   * What the holdings are worth, as entered. With `ledgerInvestedTotal` and
+   * this month's contributions it makes up `investmentMargin`. Absent on
+   * months closed before #1180.
+   */
+  holdingsTotal?: number;
+  /**
    * Holdings balance less this month's contributions, minus the ledgers'
    * month-start investment portions: the market movement.
    */
@@ -82,6 +88,12 @@ export interface ReconciliationResult {
    * overspent ledger counts as zero.
    */
   ledgerCash: number;
+  /**
+   * The ledgers' invested balances at the month's start: what the holdings
+   * are compared with for `investmentMargin`. Absent on months closed before
+   * #1180.
+   */
+  ledgerInvestedTotal?: number;
   /** The account every account transfer goes to or from. */
   primaryAccountId?: string;
   /**

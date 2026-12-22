@@ -1,8 +1,13 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import {
+  termHint,
+  termText,
+} from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -34,7 +39,7 @@ function makeResult(
 const format = (amount: number) => currencyFormatter.format(amount);
 const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
 // The tooltip's text is read out as part of its label.
-const billsLabel = `${COPY.billsAndReserves} ${COPY.billsAndReservesHint}`;
+const billsLabel = COPY.billsAndReserves;
 
 function renderResult(result: ReconciliationResult) {
   render(
@@ -44,13 +49,14 @@ function renderResult(result: ReconciliationResult) {
       result={result}
     />,
   );
+  openWorkedFigures();
   return screen.getByRole("group", { name: COPY.cashBreakdown });
 }
 
 // Each cash row's label and amount, in order.
 function rows(group: HTMLElement): [string, string][] {
   return Array.from(group.querySelectorAll("dl > div")).map((row) => [
-    row.querySelector("dt")?.textContent ?? "",
+    termText(row.querySelector("dt")),
     row.querySelector("dd")?.textContent ?? "",
   ]);
 }
@@ -59,7 +65,7 @@ describe("ReconcileResultsView — cash rows", () => {
   it("takes a buy and what is spoken for from the cash, down to the unallocated cash", () => {
     expect(rows(renderResult(makeResult()))).toEqual([
       [COPY.cashInAccounts, format(9000)],
-      [COPY.toInvest, minus(175)],
+      [COPY.toInvestments, minus(175)],
       [billsLabel, minus(4600)],
       [COPY.freeCash, format(4225)],
       [COPY.ledgerCash, format(120)],
@@ -77,7 +83,7 @@ describe("ReconcileResultsView — cash rows", () => {
     );
     expect(rows(group)).toEqual([
       [COPY.cashInAccounts, format(9000)],
-      [COPY.toSell, COPY.plusAmount({ amount: format(80) })],
+      [COPY.fromInvestments, COPY.plusAmount({ amount: format(80) })],
       [billsLabel, minus(4600)],
       [COPY.freeCash, format(4480)],
       [COPY.ledgerCash, format(120)],
@@ -134,7 +140,7 @@ describe("ReconcileResultsView — cash rows", () => {
     it("shows the shortfall as a negative cash gap", () => {
       // The tooltip's text is read out as part of its label.
       expect(rows(renderResult(gapResult)).at(-1)).toEqual([
-        `${COPY.cashGap} ${COPY.cashGapHint({ amount: format(720) })}`,
+        COPY.cashGap,
         "\u2212$720.00",
       ]);
     });
@@ -167,8 +173,9 @@ describe("ReconcileResultsView — cash rows", () => {
 
   it("explains what bills and reserves are in a tooltip", () => {
     const group = renderResult(makeResult());
-    expect(within(group).getAllByRole("button")[0]?.textContent).toBe(
-      billsLabel,
+    const bills = Array.from(group.querySelectorAll("dt")).find(
+      (term) => termText(term) === COPY.billsAndReserves,
     );
+    expect(termHint(bills)).toBe(COPY.billsAndReservesHint);
   });
 });
