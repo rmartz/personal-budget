@@ -15,6 +15,7 @@ afterEach(() => {
 function renderFocusedInput(
   props: React.ComponentPropsWithoutRef<"input"> = {},
 ) {
+  // eslint-disable-next-line no-restricted-syntax -- the guard under test acts on number inputs
   render(<input aria-label="Amount" type="number" {...props} />);
   const input = screen.getByLabelText<HTMLInputElement>("Amount");
   input.focus();

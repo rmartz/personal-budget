@@ -65,7 +65,7 @@ describe("EditExpenseDialog — validation", () => {
     const { onSave } = renderExpenseContainer();
     fireEvent.change(
       screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
-      { target: { value: "-10" } },
+      { target: { value: "0" } },
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     expect(onSave).not.toHaveBeenCalled();

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
@@ -111,7 +112,7 @@ describe("CreateAccountDialogView", () => {
     ])("shows the reserve field for type %s", (accountType) => {
       renderView({ accountType });
       expect(
-        screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label),
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
       ).toBeDefined();
     });
 
@@ -223,9 +224,12 @@ describe("CreateAccountDialogView", () => {
         accountType: ReconciliationAccountTier.Reserve,
         onTargetFloatChange,
       });
-      fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
-        target: { value: "5000" },
-      });
+      fireEvent.change(
+        screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+        {
+          target: { value: "5000" },
+        },
+      );
       expect(onTargetFloatChange).toHaveBeenCalledWith("5000");
     });
   });

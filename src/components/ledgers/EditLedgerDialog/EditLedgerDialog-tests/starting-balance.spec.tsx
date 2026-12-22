@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
+import { STARTING_BALANCE_FIELDS_COPY } from "@/components/ledgers/StartingBalanceFields";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 
 afterEach(cleanup);
@@ -47,9 +48,9 @@ function save() {
 describe("EditLedgerDialog — starting balance", () => {
   it("shows its loaded parts while it can change", async () => {
     renderOpen({ cash: 500, invested: 2000 });
-    const cash = await findField(EDIT_LEDGER_DIALOG_COPY.startingCashLabel);
+    const cash = await findField(STARTING_BALANCE_FIELDS_COPY.cashLabel);
     const invested = await findField(
-      EDIT_LEDGER_DIALOG_COPY.startingInvestedLabel,
+      STARTING_BALANCE_FIELDS_COPY.investedLabel,
     );
     expect([cash.value, invested.value]).toEqual(["500.00", "2,000.00"]);
   });
@@ -60,13 +61,13 @@ describe("EditLedgerDialog — starting balance", () => {
       expect(load).toHaveBeenCalled();
     });
     expect(
-      screen.queryByLabelText(EDIT_LEDGER_DIALOG_COPY.startingCashLabel),
+      screen.queryByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel),
     ).toBeNull();
   });
 
   it("saves changed parts", async () => {
     const { onSave } = renderOpen({ cash: 500, invested: 2000 });
-    const cash = await findField(EDIT_LEDGER_DIALOG_COPY.startingCashLabel);
+    const cash = await findField(STARTING_BALANCE_FIELDS_COPY.cashLabel);
     fireEvent.change(cash, { target: { value: "750" } });
     fireEvent.blur(cash);
     save();
@@ -82,7 +83,7 @@ describe("EditLedgerDialog — starting balance", () => {
 
   it("leaves it out of a save that didn't change it", async () => {
     const { onSave } = renderOpen({ cash: 500, invested: 2000 });
-    await findField(EDIT_LEDGER_DIALOG_COPY.startingCashLabel);
+    await findField(STARTING_BALANCE_FIELDS_COPY.cashLabel);
     save();
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("ledger-1", {

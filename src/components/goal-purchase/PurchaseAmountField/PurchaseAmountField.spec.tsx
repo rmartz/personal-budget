@@ -36,6 +36,6 @@ describe("PurchaseAmountField", () => {
       screen
         .getByLabelText(GOAL_PURCHASE_FORM_COPY.amountLabel)
         .getAttribute("aria-describedby"),
-    ).toBe("purchase-amount-error");
+    ).toContain("purchase-amount-error");
   });
 });

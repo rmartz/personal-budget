@@ -3,6 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 
 const meta: Meta<typeof TargetFloatField> = {
   component: TargetFloatField,
@@ -33,8 +34,8 @@ export const LabelFocusesInput: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText(TARGET_FLOAT_FIELD_COPY.label));
-    await expect(canvas.getByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBe(
-      document.activeElement,
-    );
+    await expect(
+      canvas.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+    ).toBe(document.activeElement);
   },
 };

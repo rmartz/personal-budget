@@ -66,7 +66,6 @@ export const EDIT_ANNUITY_DIALOG_COPY = {
   cancelButton: "Cancel",
   monthlyAmountInvalidError: "Monthly amount must be a positive number.",
   monthlyAmountLabel: "Monthly amount",
-  monthlyAmountPlaceholder: "e.g. 150.00",
   nameLabel: "Name",
   namePlaceholder: "e.g. Car loan",
   nameRequiredError: "Name is required.",

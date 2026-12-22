@@ -59,7 +59,6 @@ export const CLOSED_GOAL_NOTICE_COPY = {
 export const GOAL_PURCHASE_FORM_COPY = {
   amountError: "Please enter a valid amount greater than zero.",
   amountLabel: "Amount",
-  amountPrefix: "$",
   cancelButton: "Cancel",
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",

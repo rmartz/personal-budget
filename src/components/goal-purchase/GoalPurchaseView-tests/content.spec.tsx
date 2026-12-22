@@ -154,7 +154,7 @@ describe("GoalPurchaseView — a partly bought goal", () => {
       screen.getByLabelText<HTMLInputElement>(
         GOAL_PURCHASE_FORM_COPY.amountLabel,
       ).value,
-    ).toBe("500");
+    ).toBe("500.00");
   });
 
   it("shows what has been spent", () => {

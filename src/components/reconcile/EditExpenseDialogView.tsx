@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
@@ -106,16 +111,13 @@ export function EditExpenseDialogView({
                     ? EDIT_EXPENSE_DIALOG_COPY.amountLabel
                     : EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries}
                 </Label>
-                <Input
+                <CurrencyInput
                   id="edit-expense-amount"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={typicalAmount}
-                  onChange={(e) => {
-                    onTypicalAmountChange(e.target.value);
+                  nonNegative
+                  amount={amountFromText(typicalAmount)}
+                  onAmountChange={(next) => {
+                    onTypicalAmountChange(textFromAmount(next));
                   }}
-                  placeholder={EDIT_EXPENSE_DIALOG_COPY.amountPlaceholder}
                   aria-invalid={typicalAmountError !== undefined}
                   aria-describedby={
                     typicalAmountError !== undefined

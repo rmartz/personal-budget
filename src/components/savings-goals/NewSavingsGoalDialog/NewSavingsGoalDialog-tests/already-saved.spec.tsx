@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField";
 import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY as COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
@@ -34,9 +35,12 @@ function renderDialog(freeMoney: number | undefined) {
 }
 
 function enterAlreadySaved(value: string) {
-  fireEvent.change(screen.getByLabelText(ALREADY_SAVED_FIELD_COPY.label), {
-    target: { value },
-  });
+  fireEvent.change(
+    screen.getByLabelText(optionalLabelText(ALREADY_SAVED_FIELD_COPY.label)),
+    {
+      target: { value },
+    },
+  );
 }
 
 function submit() {
@@ -64,6 +68,10 @@ describe("NewSavingsGoalDialog — already saved", () => {
 
   it("isn't offered when the ledger's free money isn't known", () => {
     renderDialog(undefined);
-    expect(screen.queryByLabelText(ALREADY_SAVED_FIELD_COPY.label)).toBeNull();
+    expect(
+      screen.queryByLabelText(
+        optionalLabelText(ALREADY_SAVED_FIELD_COPY.label),
+      ),
+    ).toBeNull();
   });
 });

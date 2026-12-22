@@ -5,6 +5,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
@@ -13,8 +14,8 @@ afterEach(cleanup);
 const FIELD_LABELS = [
   CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
   CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
-  CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel,
-  TARGET_FLOAT_FIELD_COPY.label,
+  optionalLabelText(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel),
+  optionalLabelText(TARGET_FLOAT_FIELD_COPY.label),
 ];
 
 function renderAndSubmit(onSubmit: () => Promise<unknown>) {

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
@@ -16,7 +17,7 @@ afterEach(cleanup);
 
 function balanceInput() {
   return screen.getByLabelText<HTMLInputElement>(
-    CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel,
+    optionalLabelText(CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel),
   );
 }
 

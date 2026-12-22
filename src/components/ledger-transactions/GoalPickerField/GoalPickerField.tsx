@@ -2,8 +2,8 @@
 
 import { useId } from "react";
 
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { GOAL_PICKER_FIELD_COPY } from "@/components/ledger-transactions/GoalPickerField/GoalPickerField.copy";
-import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { canSpendFromBudgetOn } from "@/lib/budgets/budget-figures";
 import { type CalendarDay, formatCalendarDay } from "@/lib/calendar-day";
@@ -21,7 +21,7 @@ export interface GoalPickerOption {
 }
 
 export interface GoalPickerFieldProps {
-  /** The field's label, from the caller's copy ("From Budget", "For"). */
+  /** The field's label, from the caller's copy ("From budget", "For"). */
   label: string;
   /** The budgets and goals to pick from; only those of `kinds` are shown. */
   options: GoalPickerOption[];
@@ -96,7 +96,7 @@ export function offeredGoalChoice(
 }
 
 /**
- * Picks the budget or goal a transaction names, if any: "From Budget" on an
+ * Picks the budget or goal a transaction names, if any: "From budget" on an
  * expense (#759), and reusable for a deposit's earmark (#981).
  */
 export function GoalPickerField({
@@ -128,12 +128,16 @@ export function GoalPickerField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={selectId}>{label}</Label>
+      <FieldLabel htmlFor={selectId} optional>
+        {label}
+      </FieldLabel>
       <Select
         id={selectId}
         value={value}
         aria-invalid={tooEarly !== undefined}
         disabled={disabled}
+        // Unset, it shows its default as muted placeholder text (#1084).
+        className={value === "" ? "text-muted-foreground" : undefined}
         aria-describedby={
           [
             ...(hint !== undefined ? [hintId] : []),
@@ -144,9 +148,11 @@ export function GoalPickerField({
           onChange(e.target.value);
         }}
       >
-        <option value="">{noneLabel}</option>
+        <option value="" className="text-muted-foreground">
+          {noneLabel}
+        </option>
         {shown.map((option) => (
-          <option key={option.id} value={option.id}>
+          <option key={option.id} value={option.id} className="text-foreground">
             {option.name}
           </option>
         ))}

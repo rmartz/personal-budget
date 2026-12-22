@@ -239,6 +239,11 @@ When you add a rule or check:
 - Never use a bare `title` attribute for information (ESLint-blocked on DOM elements). It shows only after a delay, has no visual cue, and never appears on touch screens.
 - An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
 
+### Form Fields
+
+- Mark an optional field with `FieldLabel`'s `optional` prop (`src/components/field-label/`), which follows the label with a muted "(optional)". A group of optional fields gets one heading instead: a `fieldset` whose `FieldLegend` has `optional`, with the fields' own labels unmarked. A required field has no marker. A hand-written "(optional)" is ESLint-blocked. An unset optional select shows its default ("None") as muted placeholder text.
+- Enter every amount through `CurrencyInput` (`src/components/currency-input/`); a `type="number"` input is ESLint-blocked. Give it `emptyIsZero` only when a blank amount is read as $0: it then shows a greyed-out 0.00 placeholder. A required amount, or one whose blank means "none" (no cash cap), stays blank, so the user can see it still needs a value.
+
 ### Page Width
 
 - Wrap a full-width page in `PageContainer` (`src/components/app-shell/PageContainer/`), so every page's breadcrumb and heading start at the same left edge. Setting its width by hand (`max-w-5xl`) is ESLint-blocked. The rule can't see a page with no width at all, so check for one. Pages that are narrower on purpose (Goals, Accounts, Expenses, Profile) set their own width.

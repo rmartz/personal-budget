@@ -2,7 +2,7 @@
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CurrencyInput } from "@/components/currency-input";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 
 export interface StartingBalanceFieldProps {
   amount: number | undefined;
@@ -21,9 +21,9 @@ export function StartingBalanceField({
   const hintId = `${id}-hint`;
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>
+      <FieldLabel htmlFor={id} optional>
         {CREATE_ACCOUNT_DIALOG_COPY.startingBalanceLabel}
-      </Label>
+      </FieldLabel>
       <CurrencyInput
         id={id}
         amount={amount}

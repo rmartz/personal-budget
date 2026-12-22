@@ -7,6 +7,5 @@ export const NEW_SAVINGS_GOAL_DIALOG_COPY = {
   submitError: "Something went wrong. Please try again.",
   targetAmountError: "Target amount must be a positive number.",
   targetAmountLabel: "Target Amount",
-  targetAmountPlaceholder: "0.00",
   title: "New Goal",
 } as const;

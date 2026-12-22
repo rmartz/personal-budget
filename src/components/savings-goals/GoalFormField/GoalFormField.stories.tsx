@@ -22,6 +22,10 @@ type Story = StoryObj<typeof GoalFormField>;
 
 export const Default: Story = {};
 
+export const Currency: Story = {
+  args: { currency: true, label: "Target amount", value: "5000" },
+};
+
 export const WithError: Story = {
   args: { value: "", error: "Target amount must be a positive number." },
 };

@@ -2,6 +2,12 @@
 
 import { type ReactNode, useId } from "react";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,16 +98,13 @@ export function AddDepositDialogView({
               <Label htmlFor={amountInputId}>
                 {ADD_DEPOSIT_DIALOG_COPY.amountLabel}
               </Label>
-              <Input
+              <CurrencyInput
                 id={amountInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(e) => {
-                  onAmountChange(e.target.value);
+                nonNegative
+                amount={amountFromText(amount)}
+                onAmountChange={(next) => {
+                  onAmountChange(textFromAmount(next));
                 }}
-                placeholder={ADD_DEPOSIT_DIALOG_COPY.amountPlaceholder}
                 aria-invalid={amountError !== undefined}
                 aria-describedby={amountError ? amountErrorId : undefined}
               />
@@ -116,9 +119,9 @@ export function AddDepositDialogView({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={descriptionInputId}>
+              <FieldLabel htmlFor={descriptionInputId} optional>
                 {ADD_DEPOSIT_DIALOG_COPY.descriptionLabel}
-              </Label>
+              </FieldLabel>
               <Input
                 id={descriptionInputId}
                 type="text"

@@ -10,7 +10,6 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   submitError: "Failed to save. Please try again.",
   targetAmountInvalid: "Target amount must be a positive number.",
   targetAmountLabel: "Target Amount",
-  targetAmountPlaceholder: "e.g. 5000",
   targetOutcome: {
     "excess-funding":
       "That's less than the goal's funding. The excess funding will be redistributed to the ledger's other open goals.",

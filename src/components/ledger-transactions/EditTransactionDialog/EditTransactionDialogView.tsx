@@ -2,6 +2,12 @@
 
 import { type ReactNode, useId } from "react";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,10 +38,12 @@ export interface EditTransactionDialogViewProps {
   descriptionError: string | undefined;
   /** The description's placeholder, when not the usual example. */
   descriptionPlaceholder?: string;
+  /** A deposit's description may be left blank, for its default (#1015). */
+  descriptionOptional?: boolean;
   submitError: string | undefined;
   onSubmit: () => void;
   /**
-   * The "From Budget" field, for an expense that can be spent from one, or
+   * The "From budget" field, for an expense that can be spent from one, or
    * the "For" field, for a deposit that can be for a goal.
    */
   linkField?: ReactNode;
@@ -59,6 +67,7 @@ export function EditTransactionDialogView({
   amountError,
   descriptionError,
   descriptionPlaceholder = EDIT_TRANSACTION_DIALOG_COPY.descriptionPlaceholder,
+  descriptionOptional = false,
   submitError,
   onSubmit,
   linkField,
@@ -122,16 +131,13 @@ export function EditTransactionDialogView({
               <Label htmlFor={amountInputId}>
                 {EDIT_TRANSACTION_DIALOG_COPY.amountLabel}
               </Label>
-              <Input
+              <CurrencyInput
                 id={amountInputId}
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(e) => {
-                  onAmountChange(e.target.value);
+                nonNegative
+                amount={amountFromText(amount)}
+                onAmountChange={(next) => {
+                  onAmountChange(textFromAmount(next));
                 }}
-                placeholder={EDIT_TRANSACTION_DIALOG_COPY.amountPlaceholder}
                 aria-invalid={amountError !== undefined}
                 aria-describedby={amountError ? amountErrorId : undefined}
               />
@@ -146,9 +152,12 @@ export function EditTransactionDialogView({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={descriptionInputId}>
+              <FieldLabel
+                htmlFor={descriptionInputId}
+                optional={descriptionOptional}
+              >
                 {EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel}
-              </Label>
+              </FieldLabel>
               <Input
                 id={descriptionInputId}
                 type="text"
@@ -173,9 +182,9 @@ export function EditTransactionDialogView({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={notesInputId}>
+              <FieldLabel htmlFor={notesInputId} optional>
                 {EDIT_TRANSACTION_DIALOG_COPY.notesLabel}
-              </Label>
+              </FieldLabel>
               <Textarea
                 id={notesInputId}
                 rows={3}
