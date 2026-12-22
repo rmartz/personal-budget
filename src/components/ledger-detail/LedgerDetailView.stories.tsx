@@ -77,12 +77,12 @@ export const Loading: Story = {
 
 /**
  * A deposit dated after today (#1157): it is listed as Scheduled, left out of
- * the balance, and the total after it posts shows beside the total.
+ * the balance, and what it will add shows under the total.
  */
 export const WithScheduled: Story = {
   args: {
     postedThrough: "2026-05-20",
-    afterScheduledBalance: 7000,
+    scheduledChange: 2000,
     transactions: [
       ...mockTransactions,
       {

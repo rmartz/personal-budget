@@ -5,7 +5,7 @@ import { TriangleAlert } from "lucide-react";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { Card } from "@/components/ui/card";
-import { currencyFormatter } from "@/lib/formatters";
+import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 export interface LedgerTotalCardProps {
@@ -17,8 +17,8 @@ export interface LedgerTotalCardProps {
   investedShort: number;
   /** Free (positive) or overallocated (negative) money; undefined to show neither. */
   shownAvailable: number | undefined;
-  /** The total once every scheduled transaction has posted; undefined when none is scheduled. */
-  afterScheduledBalance: number | undefined;
+  /** What the scheduled transactions change the total by, signed; undefined when none is scheduled or they net to zero (#1177). */
+  scheduledChange: number | undefined;
   showSplit: boolean;
 }
 
@@ -29,7 +29,7 @@ export function LedgerTotalCard({
   overspent,
   investedShort,
   shownAvailable,
-  afterScheduledBalance,
+  scheduledChange,
   showSplit,
 }: LedgerTotalCardProps) {
   return (
@@ -102,14 +102,14 @@ export function LedgerTotalCard({
           )}
         </p>
       )}
-      {afterScheduledBalance !== undefined && (
+      {scheduledChange !== undefined && (
         <p
           className="mt-1 text-sm text-muted-foreground"
-          data-testid="after-scheduled"
+          data-testid="scheduled-change"
         >
-          <InfoTooltip label={LEDGER_DETAIL_COPY.scheduledTotalHint}>
-            {LEDGER_DETAIL_COPY.scheduledTotal({
-              amount: currencyFormatter.format(afterScheduledBalance),
+          <InfoTooltip label={LEDGER_DETAIL_COPY.scheduledChangeHint}>
+            {LEDGER_DETAIL_COPY.scheduledChange({
+              amount: formatSignedCurrency(scheduledChange),
             })}
           </InfoTooltip>
         </p>
