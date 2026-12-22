@@ -3,15 +3,16 @@ import type { TierTargets } from "@/lib/reconciliation/tier-transfers";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * The tier targets to plan around, for display only: in a gap month, each
+ * The tier targets to plan around: in a gap month, each
  * target lowered by the cash gap, taken from Long-term first, then Savings
  * (reserve), then Everyday (short-term), each lowered no further than $0 (a
  * stored target already below $0 is left as it is). They then add up to
  * the cash in the accounts after the trade, unless that cash is itself below
  * $0. With no gap they are the stored targets.
  *
- * The stored targets stay as they are: the cash rows and the trade use them,
- * and a closed month keeps them.
+ * The Cash tiers table shows these, and the tier transfers are planned on
+ * them. The stored `tierTargets` stay full: the cash rows and the trade use
+ * them, and a closed month keeps them.
  */
 export function plannedTierTargets({
   cashGap,
