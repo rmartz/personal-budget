@@ -1,14 +1,17 @@
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
-import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
+import type {
+  CashCapHistoryEntry,
+  OpeningCashCap,
+} from "@/lib/ledgers/cash-cap-history";
 
 /**
- * A row of a ledger's transaction history: a transaction, a cap change, or
- * the cap the history opens with when no starting balance opens it (#1161).
+ * A row of a ledger's transaction history: a transaction, or a cap row: a
+ * change, or the cap the history opens with when no starting balance opens
+ * it (#1161).
  */
 export type LedgerHistoryRow<T> =
-  | { kind: "cashCapChange"; change: CashCapChange }
-  | { kind: "openingCashCap"; opening: OpeningCashCap }
+  | { kind: "cashCapChange"; change: CashCapHistoryEntry }
   | { kind: "transaction"; transaction: T };
 
 /**
@@ -30,7 +33,9 @@ export function withCashCapChanges<T extends { date: CalendarDay }>(
     a.day < b.day ? -1 : a.day > b.day ? 1 : 0,
   );
   const rows: LedgerHistoryRow<T>[] =
-    opening === undefined ? [] : [{ kind: "openingCashCap", opening }];
+    opening === undefined
+      ? []
+      : [{ kind: "cashCapChange", change: { ...opening, kind: "opening" } }];
   let next = 0;
   for (const transaction of transactions) {
     let change = changes[next];
@@ -54,14 +59,7 @@ export interface LedgerHistoryMonth<T> {
 }
 
 function rowDay<T extends { date: CalendarDay }>(row: LedgerHistoryRow<T>) {
-  switch (row.kind) {
-    case "cashCapChange":
-      return row.change.day;
-    case "openingCashCap":
-      return row.opening.day;
-    case "transaction":
-      return row.transaction.date;
-  }
+  return row.kind === "cashCapChange" ? row.change.day : row.transaction.date;
 }
 
 /**

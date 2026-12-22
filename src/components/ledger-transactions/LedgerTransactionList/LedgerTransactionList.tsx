@@ -2,23 +2,19 @@
 
 import { useState } from "react";
 
-import { CashCapChangeRow } from "@/components/ledger-transactions/CashCapChangeRow";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
 import {
   groupByMonthNewestFirst,
   withCashCapChanges,
 } from "@/components/ledger-transactions/history-rows";
+import { LedgerHistoryMonthRows } from "@/components/ledger-transactions/LedgerTransactionList/LedgerHistoryMonthRows";
 import {
   type ClosedGoal,
   deleteDialogPropsOf,
   transactionRowsOf,
 } from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
-import {
-  LedgerTransactionRow,
-  type LedgerTransactionRowData,
-} from "@/components/ledger-transactions/LedgerTransactionRow";
-import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
+import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
@@ -193,40 +189,17 @@ export function LedgerTransactionListView({
                 </tr>
               </thead>
               {/* Newest first, each month its own row group (#870). */}
-              {months
-                .slice(0, monthsShown)
-                .map(({ month, rows: monthRows }) => (
-                  <tbody key={month}>
-                    <MonthHeaderRow columnCount={COLUMN_COUNT} month={month} />
-                    {monthRows.map((row) =>
-                      row.kind === "cashCapChange" ? (
-                        <CashCapChangeRow
-                          key={`cash-cap-${row.change.day}`}
-                          change={row.change}
-                          columnCount={COLUMN_COUNT}
-                        />
-                      ) : row.kind === "openingCashCap" ? (
-                        <CashCapChangeRow
-                          key="cash-cap-opening"
-                          change={{ ...row.opening, kind: "opening" }}
-                          columnCount={COLUMN_COUNT}
-                        />
-                      ) : (
-                        <LedgerTransactionRow
-                          key={row.transaction.id}
-                          transaction={row.transaction}
-                          openingCashCap={
-                            row.transaction.id === startId
-                              ? openingCashCap?.cashCap
-                              : undefined
-                          }
-                          onDelete={handleDeleteClick}
-                          onEdit={onEditTransaction}
-                        />
-                      ),
-                    )}
-                  </tbody>
-                ))}
+              {months.slice(0, monthsShown).map((history) => (
+                <LedgerHistoryMonthRows
+                  key={history.month}
+                  history={history}
+                  columnCount={COLUMN_COUNT}
+                  startId={startId}
+                  openingCashCap={openingCashCap?.cashCap}
+                  onDelete={handleDeleteClick}
+                  onEdit={onEditTransaction}
+                />
+              ))}
             </table>
           </div>
         </Card>

@@ -17,16 +17,11 @@ function labels(
   changes: CashCapChange[],
   opening?: OpeningCashCap,
 ) {
-  return withCashCapChanges(transactions, changes, opening).map((row) => {
-    switch (row.kind) {
-      case "cashCapChange":
-        return `cap ${row.change.day}`;
-      case "openingCashCap":
-        return `opening ${row.opening.day}`;
-      case "transaction":
-        return row.transaction.id;
-    }
-  });
+  return withCashCapChanges(transactions, changes, opening).map((row) =>
+    row.kind === "transaction"
+      ? row.transaction.id
+      : `${row.change.kind === "opening" ? "opening" : "cap"} ${row.change.day}`,
+  );
 }
 
 describe("withCashCapChanges", () => {

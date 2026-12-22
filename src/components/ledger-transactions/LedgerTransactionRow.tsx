@@ -44,8 +44,9 @@ export interface LedgerTransactionRowProps {
  * One transaction in a ledger's history. A starting balance (#849) is marked
  * as where the history begins: a muted band with a top border, like the
  * month markers, labelled "Start of history" with a flag, with its cash and
- * invested parts and the cash cap it starts with. It is always read-only: it changes only through Edit
- * ledger, so it has no edit or delete actions.
+ * invested parts and the cash cap it starts with (#1161). It is always
+ * read-only: it changes only through Edit ledger, so it has no edit or
+ * delete actions.
  *
  * An investment move (#1137) shows which way it went and how much moved, in
  * muted text: it changes the split, not the running balance. It can be

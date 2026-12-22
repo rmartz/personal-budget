@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/dates";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type CashCapChange,
   cashCapChanges,
@@ -12,6 +13,10 @@ export interface OpeningCashCap {
   cashCap: number;
 }
 
+/** A row of a ledger's cap history: a change, or the cap it opens with. */
+export type CashCapHistoryEntry =
+  CashCapChange | ({ kind: "opening" } & OpeningCashCap);
+
 /** A ledger's cash caps as its history shows them. */
 export interface CashCapHistory {
   /** The cap in force when the history starts, shown on its opening row. */
@@ -24,15 +29,16 @@ interface HistoryLedger extends LedgerCashCaps {
   createdOn?: CalendarDay | undefined;
 }
 
-interface HistoryTransaction {
-  date: CalendarDay;
-  kind?: string | undefined;
-}
+type HistoryTransaction = Pick<BudgetLedgerTransaction, "date" | "kind">;
 
 /**
  * The day a ledger's history starts: its starting balance's day, else the
  * day it was created. Undefined when a transaction comes before that day, or
- * on an older ledger with neither, whose history then keeps every change.
+ * on an older ledger with neither, whose history then keeps every change. A
+ * starting balance always opens the history, even with a transaction dated
+ * before it: it is what the ledger started with. Without one, a transaction
+ * backdated before the creation day opens it instead, so the history then
+ * shows every cap change as it was made.
  */
 function openingDayOf(
   ledger: HistoryLedger,
