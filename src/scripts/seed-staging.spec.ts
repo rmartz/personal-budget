@@ -9,6 +9,7 @@ import {
   firebaseToInvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   FirebaseBudgetLedgerSavingsGoalSchema,
   firebaseToBudgetLedgerSavingsGoal,
@@ -193,25 +194,21 @@ describe("seed-staging — data matches the Firebase schema", () => {
       )) {
         expect(["short-term", "reserve", "long-term"]).toContain(account.tier);
       }
-      for (const expense of Object.values(
+      for (const [id, expense] of Object.entries(
         profile.reconciliationExpenses ?? {},
       )) {
-        expect([
-          "statement-balance",
-          "running-balance",
-          "not-set-aside",
-        ]).toContain(expense.type);
+        expect(() =>
+          firebaseToReconciliationExpense(id, expense),
+        ).not.toThrow();
       }
     }
   });
 
-  it("seeds the active account with an expense of each type", () => {
-    const types = Object.values(
+  it("seeds the active account with an expense not charged to a card", () => {
+    const expenses = Object.values(
       dumpProfiles().active.reconciliationExpenses ?? {},
-    ).map((expense) => expense.type);
-    expect(new Set(types)).toEqual(
-      new Set(["not-set-aside", "running-balance", "statement-balance"]),
     );
+    expect(expenses.some((expense) => expense.cardId === undefined)).toBe(true);
   });
 
   it("charges a seeded expense to a seeded credit card", () => {

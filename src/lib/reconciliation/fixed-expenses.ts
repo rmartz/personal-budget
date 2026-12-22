@@ -1,19 +1,16 @@
 import {
+  countsTowardTarget,
   type ReconciliationExpense,
-  ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 
 type ExpenseAmounts = Record<string, number | undefined>;
 
 /**
  * Whether /reconcile takes the expense's amount from the expense instead of
- * asking for it. One that isn't set aside needs no amount at all.
+ * asking for it. One charged to a card needs no amount at all.
  */
 export function hasFixedAmount(expense: ReconciliationExpense): boolean {
-  return (
-    expense.isFixed === true &&
-    expense.type !== ReconciliationExpenseType.NotSetAside
-  );
+  return expense.isFixed === true && countsTowardTarget(expense);
 }
 
 /**

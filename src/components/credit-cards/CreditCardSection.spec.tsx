@@ -14,7 +14,6 @@ import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDia
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
@@ -40,13 +39,11 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
         cardId: "rewards",
         id: "e1",
         name: "Streaming",
-        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 15,
       },
       {
         id: "e2",
         name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 1500,
       },
     ],

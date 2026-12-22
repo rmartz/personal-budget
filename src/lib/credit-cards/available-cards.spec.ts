@@ -4,7 +4,6 @@ import {
   availableCardId,
   unlinkMissingCards,
 } from "@/lib/credit-cards/available-cards";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 const cards = [{ id: "rewards", name: "Rewards Card" }];
 
@@ -24,7 +23,6 @@ describe("unlinkMissingCards", () => {
     cardId: "gone",
     id: "e1",
     name: "Gym",
-    type: ReconciliationExpenseType.NotSetAside,
     typicalAmount: 40,
   };
 
@@ -33,17 +31,12 @@ describe("unlinkMissingCards", () => {
       {
         ...gym,
         cardId: undefined,
-        type: ReconciliationExpenseType.StatementBalance,
       },
     ]);
   });
 
-  it("keeps the type of an older expense with no card", () => {
-    const older = {
-      ...gym,
-      cardId: undefined,
-      type: ReconciliationExpenseType.RunningBalance,
-    };
-    expect(unlinkMissingCards([older], cards)).toEqual([older]);
+  it("leaves an expense with no card as it is", () => {
+    const noCard = { ...gym, cardId: undefined };
+    expect(unlinkMissingCards([noCard], cards)[0]).toBe(noCard);
   });
 });

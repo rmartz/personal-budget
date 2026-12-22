@@ -1,12 +1,22 @@
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import {
+  countsTowardTarget,
+  type ReconciliationExpense,
+} from "@/lib/firebase/schema/reconciliation-expenses";
+
+/**
+ * An expense the targets count: a stored one, or a card's balance
+ * (`cardExpenses`). Only a card's pending charges are kept in Reserve.
+ */
+export interface TierExpense extends ReconciliationExpense {
+  inReserve?: true;
+}
 
 export interface TierTargetInputs {
   accounts: ReconciliationAccount[];
   expenseAmounts: Record<string, number | undefined>;
-  expenses: ReconciliationExpense[];
+  expenses: TierExpense[];
   /** What long-term cash must hold: see `calculateLongTermMinimum`. */
   longTermMinimum: number;
   totalCash: number;
@@ -40,12 +50,12 @@ export function calculateLongTermMinimum(
 
 /**
  * Calculates the target balance for each cash account tier:
- *  - Short-term: sum of ShortTerm account targetFloats + StatementBalance expense amounts
- *  - Reserve: sum of Reserve account targetFloats + RunningBalance expense amounts
+ *  - Short-term: sum of ShortTerm account targetFloats + the counted expenses' amounts
+ *  - Reserve: sum of Reserve account targetFloats + cards' pending charges
  *  - Long-term: totalCash − shortTerm − reserve (the remainder), but never less
  *    than its minimum. `calculateCashGap` gives any shortfall.
  *
- * NotSetAside expenses are covered elsewhere and count toward no target.
+ * An expense charged to a card is covered by the card and counts toward no target.
  * For the others, uses the entered expenseAmount when available, falling back to typicalAmount.
  */
 export function calculateTierTargets({
@@ -62,12 +72,13 @@ export function calculateTierTargets({
 
   const reserveFloat = sumFloats(accounts, ReconciliationAccountTier.Reserve);
 
-  const statementBillsTotal = expenses
-    .filter((e) => e.type === ReconciliationExpenseType.StatementBalance)
+  const counted = expenses.filter(countsTowardTarget);
+  const statementBillsTotal = counted
+    .filter((e) => e.inReserve !== true)
     .reduce((sum, e) => sum + (expenseAmounts[e.id] ?? e.typicalAmount), 0);
 
-  const runningBillsTotal = expenses
-    .filter((e) => e.type === ReconciliationExpenseType.RunningBalance)
+  const runningBillsTotal = counted
+    .filter((e) => e.inReserve === true)
     .reduce((sum, e) => sum + (expenseAmounts[e.id] ?? e.typicalAmount), 0);
 
   const shortTerm = shortTermFloat + statementBillsTotal;

@@ -1,9 +1,6 @@
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type { TierExpense } from "@/lib/reconciliation/tier-targets";
 
 /** What a card adds to each tier target. */
 export interface CardSplit {
@@ -69,7 +66,7 @@ export function missingCardIds(
 export function cardExpenses(
   cards: CreditCard[],
   cardBalances: Record<string, CardBalances | undefined>,
-): ReconciliationExpense[] {
+): TierExpense[] {
   return cards.flatMap(({ id, name }) => {
     const { pending, statement } = splitCardBalances({
       statementBalance: cardBalances[id]?.statementBalance ?? 0,
@@ -80,13 +77,12 @@ export function cardExpenses(
       {
         id: `card:${id}:statement`,
         name,
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: statement,
       },
       {
         id: `card:${id}:pending`,
+        inReserve: true,
         name,
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: pending,
       },
     ];

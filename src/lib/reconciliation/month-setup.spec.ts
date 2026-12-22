@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   type MonthSetup,
   setupForMonth,
@@ -32,7 +31,6 @@ function makeSetup(createdMonth: string | undefined): MonthSetup {
       {
         id: "exp-1",
         name: "Electric Bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 80,
         ...created,
       },

@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   buildExpenseHistory,
   expenseHistoryStart,
@@ -17,7 +14,6 @@ import {
 const electric: ReconciliationExpense = {
   id: "electric",
   name: "Electric Bill",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 120,
 };
 

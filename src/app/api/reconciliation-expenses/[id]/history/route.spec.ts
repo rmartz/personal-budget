@@ -9,7 +9,6 @@ vi.mock("@/server/data/expense-history", () => ({
 }));
 
 import { GET } from "@/app/api/reconciliation-expenses/[id]/history/route";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import {
   type ExpenseHistoryRead,
@@ -21,7 +20,6 @@ const READ: ExpenseHistoryRead = {
   expense: {
     id: "electric",
     name: "Electric Bill",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 120,
   },
   months: [{ amount: 131, estimated: false, month: "2026-11" }],

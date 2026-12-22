@@ -267,27 +267,22 @@ export function buildProfiles() {
         "store-card": { name: "Store Card" },
       },
       reconciliationExpenses: {
-        // An older setting the app no longer offers, so its note can be seen.
         "car-insurance": {
           name: "Car Insurance",
-          type: "running-balance",
           typicalAmount: 650,
         },
         electric: {
           name: "Electric Bill",
-          type: "statement-balance",
           typicalAmount: 120,
         },
         gym: {
           cardId: "pursue-rewards",
           name: "Gym Membership",
-          type: "not-set-aside",
           typicalAmount: 40,
         },
         rent: {
           isFixed: true,
           name: "Rent",
-          type: "statement-balance",
           typicalAmount: 1800,
         },
       },

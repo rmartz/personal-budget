@@ -9,7 +9,6 @@ vi.mock("@/server/data/reconciliation-lists", () => ({
 }));
 
 import { GET } from "@/app/api/reconciliation-expenses/route";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { listReconciliationExpenses } from "@/server/data/reconciliation-lists";
 
@@ -17,7 +16,6 @@ const EXPENSES = [
   {
     id: "exp-a",
     name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 1800,
   },
 ];

@@ -9,7 +9,6 @@ vi.mock("@/server/data/read-month", () => ({
 }));
 
 import { Posture } from "@/lib/firebase/schema/investments";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   type ExpenseHistoryRead,
   readExpenseHistory,
@@ -112,7 +111,6 @@ describe("get_expense_history", () => {
     expense: {
       id: "electric",
       name: "Electric Bill",
-      type: ReconciliationExpenseType.StatementBalance,
       typicalAmount: 120,
     },
     months: [{ amount: 131, estimated: false, month: "2026-11" }],
