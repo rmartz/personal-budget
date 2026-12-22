@@ -12,6 +12,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   columnDate: "Date",
   columnDescription: "Description",
   columnType: "Type",
+  deleteAriaLabel: ({ description }: { description: string }) =>
+    `Delete transaction: ${description}`,
   deleteButtonLabel: "Delete transaction",
   deleteCancelButton: "Cancel",
   deleteClosedGoalPurchaseDescription: (goalName: string) =>
@@ -36,6 +38,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   earmarkGoneLabel: "For a goal no longer in this ledger",
   earmarkLabel: "For a goal",
   earmarkLinkLabel: (goalName: string) => `For goal: ${goalName}`,
+  editAriaLabel: ({ description }: { description: string }) =>
+    `Edit transaction: ${description}`,
   editButtonLabel: "Edit transaction",
   emptyStateMessage:
     "No transactions yet. Record your first transaction to get started.",

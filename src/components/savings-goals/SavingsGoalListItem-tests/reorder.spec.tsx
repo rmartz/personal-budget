@@ -56,7 +56,7 @@ async function renderItem(
   );
   fireEvent.click(
     await screen.findByRole("menuitem", {
-      name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`,
+      name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: goal.name }),
     }),
   );
 }

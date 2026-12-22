@@ -151,7 +151,7 @@ export function LedgerList({
                 </p>
               </div>
               <span className="rounded-full border px-3 py-1 text-sm text-muted-foreground">
-                {ledgers.length} {ledgers.length === 1 ? "ledger" : "ledgers"}
+                {LEDGERS_PAGE_COPY.ledgerCount({ count: ledgers.length })}
               </span>
             </div>
 

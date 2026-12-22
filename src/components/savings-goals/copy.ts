@@ -1,7 +1,7 @@
 export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   cancelButton: "Cancel",
   dialogTitle: "Edit Goal",
-  editButton: "Edit",
+  editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   editGoalButton: "Edit goal",
   nameLabel: "Name",
   namePlaceholder: "e.g. Emergency Fund",
@@ -47,7 +47,9 @@ export const SAVINGS_GOAL_LIST_COPY = {
   columnTargetWithBudgets: "Amount",
   emptyStateMessage:
     "No savings goals yet. Create your first goal to get started.",
+  moveDownAriaLabel: ({ name }: { name: string }) => `Move down ${name}`,
   moveDownButton: "Move down",
+  moveUpAriaLabel: ({ name }: { name: string }) => `Move up ${name}`,
   moveUpButton: "Move up",
 } as const;
 

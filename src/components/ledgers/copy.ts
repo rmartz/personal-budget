@@ -19,7 +19,7 @@ export const CREATE_LEDGER_DIALOG_COPY = {
 export const EDIT_LEDGER_DIALOG_COPY = {
   cancelButton: "Cancel",
   dialogTitle: "Edit Ledger",
-  editButton: "Edit",
+  editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   nameRequired: "Name is required.",
@@ -69,6 +69,8 @@ export const LEDGERS_PAGE_COPY = {
   headerSummary: (count: number, total: string) =>
     `${String(count)} active · ${total} total`,
   importButton: "Import",
+  ledgerCount: ({ count }: { count: number }) =>
+    count === 1 ? "1 ledger" : `${String(count)} ledgers`,
   loadError: "Couldn't load your ledgers. Refresh the page to try again.",
   loadingMessage: "Loading ledgers…",
   mobileTotalLabel: "Total",
