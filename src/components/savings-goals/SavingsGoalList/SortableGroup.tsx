@@ -141,7 +141,9 @@ export function SortableGroup<T extends SortableItem>({
         strategy={verticalListSortingStrategy}
         disabled={disabled}
       >
-        <tbody>
+        {/* Each group's last row drops its border, so the goals draw the
+            line between the two groups. */}
+        <tbody className="border-t first-of-type:border-t-0">
           {items.map((item) => (
             <SortableRow
               key={item.id}
