@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, screen } from "storybook/test";
 
+import { GOAL_LEDGER_FIELD_COPY } from "@/components/savings-goals/copy";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
 import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 
@@ -110,5 +112,24 @@ export const WithLedgerPicker: Story = {
       ],
       onLedgerChange: () => undefined,
     },
+  },
+};
+
+/**
+ * Opened from the Goals page by someone with one ledger: there is nothing to
+ * pick, so the dialog asks for no ledger and the goal goes in that one.
+ */
+export const SingleLedger: Story = {
+  args: {
+    name: "New car",
+    targetAmount: "1500",
+    cashCap: 1000,
+    freeMoney: 400,
+    onAlreadySavedChange: () => undefined,
+  },
+  play: async () => {
+    await expect(
+      screen.queryByLabelText(GOAL_LEDGER_FIELD_COPY.label),
+    ).toBeNull();
   },
 };

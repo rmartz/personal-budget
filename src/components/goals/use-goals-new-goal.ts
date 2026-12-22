@@ -10,7 +10,7 @@ import { createNewGoal } from "@/services/savings-goals";
 
 /**
  * New goal opened from the Goals page (#1115), where the user picks the
- * goal's ledger in the dialog. It starts on the ledger the page is filtered
+ * goal's ledger in the dialog; someone with one ledger isn't asked. It starts on the ledger the page is filtered
  * to, else the first ledger, and the cash-cap warning and "Already saved"
  * follow the ledger picked, as they do from that ledger's own page.
  *
@@ -55,11 +55,19 @@ export function useGoalsNewGoal(
   const dialogProps: NewSavingsGoalDialogProps = {
     cashCap: ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap,
     freeMoney,
-    ledgerPicker: {
-      ledgerId,
-      ledgers: ledgers.map(({ cashCap, id, name }) => ({ cashCap, id, name })),
-      onLedgerChange: setLedgerId,
-    },
+    // With one ledger there is nothing to pick: the goal goes in it.
+    ledgerPicker:
+      ledgers.length > 1
+        ? {
+            ledgerId,
+            ledgers: ledgers.map(({ cashCap, id, name }) => ({
+              cashCap,
+              id,
+              name,
+            })),
+            onLedgerChange: setLedgerId,
+          }
+        : undefined,
     open: openedAt !== undefined,
     onOpenChange: (open) => {
       if (!open) setOpenedAt(undefined);

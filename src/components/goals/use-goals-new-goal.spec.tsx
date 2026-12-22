@@ -112,4 +112,23 @@ describe("useGoalsNewGoal", () => {
       150,
     );
   });
+
+  it("asks for no ledger when there is only one", () => {
+    const result = renderNewGoal([makeLedger("solo")]);
+    open(result);
+    expect(result.current.dialogProps.ledgerPicker).toBeUndefined();
+  });
+
+  it("creates the goal in the only ledger", async () => {
+    const result = renderNewGoal([makeLedger("solo", 500)]);
+    open(result);
+    await result.current.dialogProps.onSubmit("Tyres", 600, 150);
+    expect(services.createNewGoal).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "solo",
+      "Tyres",
+      600,
+      150,
+    );
+  });
 });
