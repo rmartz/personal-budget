@@ -28,6 +28,7 @@ export const ACCOUNTS_PAGE_COPY = {
   /** Between the account's type and its figures, under its name. */
   detailSeparator: " · ",
   editAriaLabel: (name: string) => `Edit ${name}`,
+  balanceFieldLabel: "Balance",
   editButton: "Edit",
   emptyStateBody: `Organize your cash across three account types: ${TIER_LABELS[ShortTerm]} (checking), ${TIER_LABELS[Reserve]}, and ${TIER_LABELS[LongTerm]} (money market). Investment holdings live on the Investments page. Add your first one with “${ADD_ACCOUNT}” above.`,
   emptyStateHeading: "No accounts yet",
