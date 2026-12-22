@@ -218,6 +218,23 @@ describe("useCreateInvestmentAccount — current value", () => {
     });
   });
 
+  it("keeps the page's figures while they reload after the value", async () => {
+    mockCreateInvestmentAccount.mockResolvedValue(holding);
+    mockPatchReconciliation.mockResolvedValue(new Date());
+    const queryClient = new QueryClient();
+    const key = ["investments-summary", "uid-1", "2026-12"];
+    queryClient.setQueryData(key, makeInvestmentsSummaryData({ accounts: [] }));
+    const { result } = renderHook(() => useCreateInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(queryClient),
+    });
+    await act(async () => {
+      await result.current.createOne(input, 6400);
+    });
+    expect(
+      queryClient.getQueryData<InvestmentsSummaryData>(key)?.accounts,
+    ).toEqual([holding]);
+  });
+
   it("writes no balance when the value is left blank", async () => {
     const result = renderCreate();
     await act(async () => {
