@@ -27,5 +27,6 @@ export const CREDIT_CARD_LIST_COPY = {
   loadError: "Couldn't load your credit cards. Refresh the page to try again.",
   loading: "Loading credit cards…",
   statementBalanceLabel: "Statement balance",
+  totalBalanceHint: "A blank total counts as the statement balance.",
   totalBalanceLabel: "Total balance",
 } as const;

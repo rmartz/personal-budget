@@ -40,7 +40,13 @@ export const CreditCard: Story = {
         label: "Statement balance",
         optional: true,
       },
-      { amount: 730, key: "totalBalance", label: "Total balance" },
+      {
+        amount: 730,
+        fallbackKey: "statementBalance",
+        hint: "A blank total counts as the statement balance.",
+        key: "totalBalance",
+        label: "Total balance",
+      },
     ],
     title: "Rewards Card balances",
   },
@@ -98,7 +104,30 @@ export const CannotClear: Story = {
   },
 };
 
-/** A card with no total yet: the total is required, the statement isn't. */
+/** A statement entered, the total left blank: it counts as the statement. */
+export const CreditCardTotalFromStatement: Story = {
+  args: {
+    fields: [
+      {
+        amount: 480,
+        key: "statementBalance",
+        label: "Statement balance",
+        optional: true,
+      },
+      {
+        amount: undefined,
+        fallbackKey: "statementBalance",
+        hint: "A blank total counts as the statement balance.",
+        key: "totalBalance",
+        label: "Total balance",
+        placeholderAmount: 480,
+      },
+    ],
+    title: "Rewards Card balances",
+  },
+};
+
+/** Neither balance entered: the total is required. */
 export const CreditCardTotalBlank: Story = {
   args: {
     fields: [
@@ -111,6 +140,8 @@ export const CreditCardTotalBlank: Story = {
       {
         amount: undefined,
         error: FORM_ERRORS_COPY.requiredField({ field: "Total balance" }),
+        fallbackKey: "statementBalance",
+        hint: "A blank total counts as the statement balance.",
         key: "totalBalance",
         label: "Total balance",
       },

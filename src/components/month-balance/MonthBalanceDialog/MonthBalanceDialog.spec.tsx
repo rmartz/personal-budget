@@ -169,6 +169,68 @@ describe("MonthBalanceDialog", () => {
     });
   });
 
+  describe("with a total that falls back to the statement", () => {
+    const fallbackFields = (
+      statement: number | undefined,
+      total: number | undefined,
+    ): MonthBalanceDialogProps["fields"] => [
+      {
+        amount: statement,
+        key: "statementBalance",
+        label: STATEMENT,
+        optional: true,
+      },
+      {
+        amount: total,
+        fallbackKey: "statementBalance",
+        key: "totalBalance",
+        label: TOTAL,
+      },
+    ];
+
+    it("leaves the total blank when the statement is entered", async () => {
+      const { onSubmit } = renderDialog({
+        fields: fallbackFields(undefined, undefined),
+      });
+      type(STATEMENT, "480");
+      save();
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+          { statementBalance: 480 },
+          "2026-12",
+        );
+      });
+    });
+
+    it("shows the statement as the blank total's placeholder", () => {
+      renderDialog({ fields: fallbackFields(480, undefined) });
+      expect(input(TOTAL).placeholder).toBe("480.00");
+    });
+
+    it("requires the total when the statement is blank too", () => {
+      const { onSubmit } = renderDialog({
+        fields: fallbackFields(undefined, undefined),
+      });
+      save();
+      expect(screen.getByRole("alert").textContent).toBe(
+        FORM_ERRORS_COPY.requiredField({ field: TOTAL }),
+      );
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("clears a recorded total that is blanked beside a statement", async () => {
+      const { onSubmit } = renderDialog({ fields: fallbackFields(480, 730) });
+      type(TOTAL, "");
+      save();
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+          { totalBalance: null },
+          "2026-12",
+        );
+      });
+    });
+  });
+
   it("marks an optional field's label", () => {
     renderDialog();
     expect(screen.getByLabelText(optionalLabelText(STATEMENT))).toBeDefined();

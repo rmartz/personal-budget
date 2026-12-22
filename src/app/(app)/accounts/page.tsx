@@ -183,6 +183,8 @@ export default function AccountsPage() {
               amount:
                 monthBalances.reconciliation?.cardBalances[balanceCard.id]
                   ?.totalBalance,
+              fallbackKey: "statementBalance",
+              hint: CREDIT_CARD_LIST_COPY.totalBalanceHint,
               key: "totalBalance",
               label: CREDIT_CARD_LIST_COPY.totalBalanceLabel,
             },

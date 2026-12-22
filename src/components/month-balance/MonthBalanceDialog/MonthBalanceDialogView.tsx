@@ -20,12 +20,21 @@ export interface MonthBalanceFieldView {
   amount: number | undefined;
   /** Why the amount can't be saved as it is. */
   error?: string;
+  /**
+   * Another field's key whose amount stands in for this one when it is
+   * blank, so it may be blank while that field has an amount.
+   */
+  fallbackKey?: string;
+  /** A note under the field, such as what a blank amount means. */
+  hint?: string;
   key: string;
   label: string;
   /** Refuse a negative amount, as Add holding's current value does. */
   nonNegative?: boolean;
   /** May be left blank; blanking a recorded amount clears it. */
   optional?: boolean;
+  /** Shown greyed out while the field is blank: what it will count as. */
+  placeholderAmount?: number;
 }
 
 export interface MonthBalanceDialogViewProps {
@@ -95,17 +104,33 @@ export function MonthBalanceDialogView({
                     id={`${id}-${field.key}`}
                     aria-invalid={field.error !== undefined}
                     aria-describedby={
-                      field.error === undefined
-                        ? undefined
-                        : `${id}-${field.key}-error`
+                      [
+                        field.hint === undefined
+                          ? undefined
+                          : `${id}-${field.key}-hint`,
+                        field.error === undefined
+                          ? undefined
+                          : `${id}-${field.key}-error`,
+                      ]
+                        .filter((part) => part !== undefined)
+                        .join(" ") || undefined
                     }
                     amount={field.amount}
+                    placeholderAmount={field.placeholderAmount}
                     nonNegative={field.nonNegative}
                     disabled={isSubmitting || isSaveBlocked}
                     onAmountChange={(amount) => {
                       onAmountChange(field.key, amount);
                     }}
                   />
+                  {field.hint !== undefined && (
+                    <p
+                      id={`${id}-${field.key}-hint`}
+                      className="text-xs text-muted-foreground"
+                    >
+                      {field.hint}
+                    </p>
+                  )}
                   {field.error !== undefined && (
                     <p
                       id={`${id}-${field.key}-error`}

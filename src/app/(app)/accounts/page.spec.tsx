@@ -395,6 +395,24 @@ describe("AccountsPage — updating a card's balances", () => {
     });
   });
 
+  it("lets the total be blanked, to count as the statement balance", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    clickButton(
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Rewards Card",
+      }),
+    );
+    fill(CREDIT_CARD_LIST_COPY.totalBalanceLabel, "");
+    clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+        cardBalances: { c1: { totalBalance: null } },
+      });
+    });
+  });
+
   it("clears a statement balance that is blanked", async () => {
     mocks.patch.mockResolvedValue(new Date());
     renderPage();

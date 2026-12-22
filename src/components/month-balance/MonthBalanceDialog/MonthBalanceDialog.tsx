@@ -13,18 +13,33 @@ import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-m
 
 /**
  * The amounts changed in the dialog, by field key. `null` clears a recorded
- * amount, which only an optional field can do: a required one is never blank.
+ * amount, which only a field that may be blank can do.
  */
 export type MonthBalanceChanges = Record<string, number | null>;
+
+type Amounts = Record<string, number | undefined>;
+
+/**
+ * Whether a field may be left blank: it is optional, or its fallback field
+ * has an amount to stand in for it.
+ */
+function mayBeBlank(field: MonthBalanceFieldView, amounts: Amounts): boolean {
+  return (
+    field.optional === true ||
+    (field.fallbackKey !== undefined &&
+      amounts[field.fallbackKey] !== undefined)
+  );
+}
 
 /** The amount to save for a field, `undefined` when it hasn't changed. */
 function changedAmount(
   field: MonthBalanceFieldView,
-  amount: number | undefined,
+  amounts: Amounts,
 ): number | null | undefined {
+  const amount = amounts[field.key];
   if (amount === field.amount) return undefined;
   if (amount !== undefined) return amount;
-  return field.optional ? null : undefined;
+  return mayBeBlank(field, amounts) ? null : undefined;
 }
 
 export interface MonthBalanceDialogProps {
@@ -56,9 +71,10 @@ export interface MonthBalanceDialogProps {
  * the amounts changed here are saved, compared with those it opened with, so
  * a field left alone never overwrites an edit made meanwhile on Reconcile.
  *
- * A field needs a value unless it is `optional` (a card's statement balance):
- * an optional field may stay blank, and blanking one that has a value clears
- * it.
+ * A field needs a value unless it is `optional` (a card's statement balance)
+ * or names a `fallbackKey` whose field has one (a card's total, which then
+ * counts as the statement balance, as on Reconcile). Such a field may stay
+ * blank, and blanking one that has a value clears it.
  */
 export function MonthBalanceDialog({
   fields,
@@ -70,8 +86,8 @@ export function MonthBalanceDialog({
 }: MonthBalanceDialogProps) {
   // The props follow the live record; the dialog keeps what it opened with.
   const [opened] = useState(() => ({ fields, month }));
-  const [amounts, setAmounts] = useState<Record<string, number | undefined>>(
-    () => Object.fromEntries(fields.map((field) => [field.key, field.amount])),
+  const [amounts, setAmounts] = useState<Amounts>(() =>
+    Object.fromEntries(fields.map((field) => [field.key, field.amount])),
   );
   // Errors show once Save has been tried, then follow each edit.
   const [hasTriedSave, setHasTriedSave] = useState(false);
@@ -81,7 +97,10 @@ export function MonthBalanceDialog({
   const monthLabel = formatReconciliationMonth(opened.month);
   const fieldErrors: Record<string, string> = Object.fromEntries(
     opened.fields
-      .filter((field) => !field.optional && amounts[field.key] === undefined)
+      .filter(
+        (field) =>
+          amounts[field.key] === undefined && !mayBeBlank(field, amounts),
+      )
       .map((field) => [
         field.key,
         FORM_ERRORS_COPY.requiredField({ field: field.label }),
@@ -95,7 +114,7 @@ export function MonthBalanceDialog({
     if (!isValid) return;
     const changes: MonthBalanceChanges = {};
     for (const field of opened.fields) {
-      const amount = changedAmount(field, amounts[field.key]);
+      const amount = changedAmount(field, amounts);
       if (amount !== undefined) changes[field.key] = amount;
     }
     if (Object.keys(changes).length === 0) {
@@ -123,6 +142,10 @@ export function MonthBalanceDialog({
       fields={opened.fields.map((field) => ({
         ...field,
         amount: amounts[field.key],
+        placeholderAmount:
+          field.fallbackKey === undefined
+            ? undefined
+            : amounts[field.fallbackKey],
         error: hasTriedSave ? fieldErrors[field.key] : undefined,
       }))}
       isSaveBlocked={isMonthClosed}
