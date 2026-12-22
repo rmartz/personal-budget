@@ -91,6 +91,7 @@ export default function InvestmentsPage() {
             setIsAdding(false);
           }}
           onSubmit={newHolding.createOne}
+          valuePending={newHolding.valuePending}
         />
       )}
 

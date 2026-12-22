@@ -20,6 +20,10 @@ export interface HoldingDialogViewProps {
    * `onCurrentValueChange` out to hide the field.
    */
   currentValue?: number;
+  /** The holding is already added: its name and target can't change here. */
+  isHoldingSaved?: boolean;
+  /** Nothing more can be saved; only closing is left. */
+  isSaveBlocked?: boolean;
   isSubmitting?: boolean;
   name: string;
   nameError?: string;
@@ -36,6 +40,8 @@ export interface HoldingDialogViewProps {
 
 export function HoldingDialogView({
   currentValue,
+  isHoldingSaved = false,
+  isSaveBlocked = false,
   isSubmitting = false,
   name,
   nameError,
@@ -74,6 +80,7 @@ export function HoldingDialogView({
                 </Label>
                 <Input
                   id="holding-name"
+                  disabled={isSubmitting || isHoldingSaved}
                   type="text"
                   value={name}
                   onChange={(e) => {
@@ -102,6 +109,7 @@ export function HoldingDialogView({
                 </Label>
                 <Input
                   id="holding-target-percent"
+                  disabled={isSubmitting || isHoldingSaved}
                   type="text"
                   inputMode="decimal"
                   value={targetPercent}
@@ -136,7 +144,7 @@ export function HoldingDialogView({
                     id="holding-current-value"
                     amount={currentValue}
                     nonNegative
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isSaveBlocked}
                     aria-describedby="holding-current-value-hint"
                     onAmountChange={onCurrentValueChange}
                   />
@@ -165,7 +173,7 @@ export function HoldingDialogView({
               >
                 {HOLDING_DIALOG_COPY.cancelButton}
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || isSaveBlocked}>
                 {isSubmitting
                   ? HOLDING_DIALOG_COPY.savingButton
                   : HOLDING_DIALOG_COPY.saveButton}

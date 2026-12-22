@@ -209,12 +209,46 @@ describe("HoldingDialog — current value", () => {
 
   it("says the holding was added when only its value failed", async () => {
     renderDialog({
-      onSubmit: () => Promise.reject(new HoldingValueSaveError("offline")),
+      onSubmit: () =>
+        Promise.reject(new HoldingValueSaveError("offline", false)),
     });
     fill("Bonds", "40");
     save();
     expect((await screen.findByRole("alert")).textContent).toBe(
       HOLDING_DIALOG_COPY.currentValueSaveError,
     );
+  });
+
+  it("keeps the added holding's name while its value is pending", () => {
+    renderDialog({ valuePending: true });
+    expect(
+      screen.getByLabelText<HTMLInputElement>(HOLDING_DIALOG_COPY.nameLabel)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it("says the month closed and offers no retry", async () => {
+    renderDialog({
+      onSubmit: () => Promise.reject(new HoldingValueSaveError("closed", true)),
+    });
+    fill("Bonds", "40");
+    save();
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      HOLDING_DIALOG_COPY.monthClosedError,
+    );
+  });
+
+  it("can't save again once the month has closed", async () => {
+    renderDialog({
+      onSubmit: () => Promise.reject(new HoldingValueSaveError("closed", true)),
+    });
+    fill("Bonds", "40");
+    save();
+    await screen.findByRole("alert");
+    expect(
+      screen
+        .getByRole("button", { name: HOLDING_DIALOG_COPY.saveButton })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 });

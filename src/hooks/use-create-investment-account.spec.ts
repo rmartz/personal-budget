@@ -8,14 +8,22 @@ import {
   makeInvestmentAccount,
   makeInvestmentsSummaryData,
 } from "@/lib/reconciliation/fixtures";
+import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mockCreateInvestmentAccount = vi.fn();
+const mockPatchReconciliation = vi.fn();
 
 vi.mock("@/services/investment-accounts", () => ({
   createInvestmentAccount: (...args: unknown[]): Promise<unknown> =>
     mockCreateInvestmentAccount(...args) as Promise<unknown>,
+}));
+
+vi.mock("@/services/reconciliations", () => ({
+  patchReconciliation: (...args: unknown[]): Promise<unknown> =>
+    mockPatchReconciliation(...args) as Promise<unknown>,
 }));
 
 function makeWrapper(queryClient = new QueryClient()) {
@@ -177,5 +185,93 @@ describe("useCreateInvestmentAccount — investments summary", () => {
         "2026-03",
       ])?.accounts,
     ).toEqual([bonds]);
+  });
+});
+
+describe("useCreateInvestmentAccount — current value", () => {
+  const holding = makeInvestmentAccount({ createdMonth: "2026-12", id: "new" });
+  const input = { name: "Roth IRA", targetPercent: 25 };
+
+  function renderCreate() {
+    mockCreateInvestmentAccount.mockResolvedValue(holding);
+    mockPatchReconciliation.mockResolvedValue(new Date());
+    return renderHook(() => useCreateInvestmentAccount("uid-1"), {
+      wrapper: makeWrapper(),
+    }).result;
+  }
+
+  async function createIgnoringFailure(
+    result: ReturnType<typeof renderCreate>,
+  ) {
+    await act(async () => {
+      await result.current.createOne(input, 6400).catch(() => undefined);
+    });
+  }
+
+  it("enters the value as the holding's balance for its month", async () => {
+    const result = renderCreate();
+    await act(async () => {
+      await result.current.createOne(input, 6400);
+    });
+    expect(mockPatchReconciliation).toHaveBeenCalledExactlyOnceWith("2026-12", {
+      holdingBalances: { new: 6400 },
+    });
+  });
+
+  it("writes no balance when the value is left blank", async () => {
+    const result = renderCreate();
+    await act(async () => {
+      await result.current.createOne(input);
+    });
+    expect(mockPatchReconciliation).not.toHaveBeenCalled();
+  });
+
+  it("says the holding was added when only its value failed", async () => {
+    const result = renderCreate();
+    mockPatchReconciliation.mockRejectedValue(new Error("offline"));
+    await expect(
+      act(async () => {
+        await result.current.createOne(input, 6400);
+      }),
+    ).rejects.toBeInstanceOf(HoldingValueSaveError);
+  });
+
+  it("holds the added holding while its value is pending", async () => {
+    const result = renderCreate();
+    mockPatchReconciliation.mockRejectedValueOnce(new Error("offline"));
+    await createIgnoringFailure(result);
+    expect(result.current.valuePending).toBe(true);
+  });
+
+  it("doesn't add the holding again when its value is retried", async () => {
+    const result = renderCreate();
+    mockPatchReconciliation.mockRejectedValueOnce(new Error("offline"));
+    await createIgnoringFailure(result);
+    await act(async () => {
+      await result.current.createOne(input, 6400);
+    });
+    expect(mockCreateInvestmentAccount).toHaveBeenCalledOnce();
+  });
+
+  it("lets the holding go once its month has closed", async () => {
+    const result = renderCreate();
+    mockPatchReconciliation.mockRejectedValueOnce(
+      new MonthClosedError("2026-12"),
+    );
+    await createIgnoringFailure(result);
+    expect(result.current.valuePending).toBe(false);
+  });
+
+  it("adds a new holding after the dialog closes", async () => {
+    const result = renderCreate();
+    mockPatchReconciliation.mockRejectedValueOnce(new Error("offline"));
+    await createIgnoringFailure(result);
+    act(() => {
+      result.current.close();
+    });
+    await act(async () => {
+      await result.current.createOne(input);
+    });
+    expect(mockCreateInvestmentAccount).toHaveBeenCalledTimes(2);
   });
 });

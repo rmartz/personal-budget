@@ -18,6 +18,11 @@ export interface HoldingDialogProps {
    * this month's Reconcile balance, or undefined when left blank (#1132).
    */
   onSubmit: (data: HoldingInput, currentValue?: number) => Promise<unknown>;
+  /**
+   * The holding was added but its value is still to be saved: saving again
+   * saves only the value, so the name and target can't change meanwhile.
+   */
+  valuePending?: boolean;
 }
 
 function targetPercentErrorFor(value: string): string | undefined {
@@ -39,6 +44,7 @@ export function HoldingDialog({
   holding,
   onClose,
   onSubmit,
+  valuePending = false,
 }: HoldingDialogProps) {
   const isAdding = holding === undefined;
   const [name, setName] = useState(holding?.name ?? "");
@@ -54,9 +60,11 @@ export function HoldingDialog({
   >(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The holding was added, but its month closed before its value was saved.
+  const [isMonthClosed, setIsMonthClosed] = useState(false);
 
   async function handleSubmit() {
-    if (isSubmitting) return;
+    if (isSubmitting || isMonthClosed) return;
     const trimmedName = name.trim();
     const nextNameError =
       trimmedName === "" ? HOLDING_DIALOG_COPY.nameRequiredError : undefined;
@@ -76,10 +84,15 @@ export function HoldingDialog({
       );
       onClose();
     } catch (error) {
+      const valueError =
+        error instanceof HoldingValueSaveError ? error : undefined;
+      setIsMonthClosed(valueError?.monthClosed ?? false);
       setSubmitError(
-        error instanceof HoldingValueSaveError
-          ? HOLDING_DIALOG_COPY.currentValueSaveError
-          : HOLDING_DIALOG_COPY.submitError,
+        valueError === undefined
+          ? HOLDING_DIALOG_COPY.submitError
+          : valueError.monthClosed
+            ? HOLDING_DIALOG_COPY.monthClosedError
+            : HOLDING_DIALOG_COPY.currentValueSaveError,
       );
     } finally {
       setIsSubmitting(false);
@@ -89,6 +102,8 @@ export function HoldingDialog({
   return (
     <HoldingDialogView
       currentValue={currentValue}
+      isHoldingSaved={valuePending || isMonthClosed}
+      isSaveBlocked={isMonthClosed}
       isSubmitting={isSubmitting}
       name={name}
       nameError={nameError}

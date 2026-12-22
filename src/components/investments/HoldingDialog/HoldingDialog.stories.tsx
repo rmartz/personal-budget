@@ -43,6 +43,7 @@ export const AddWithCurrentValue: Story = {
 export const CurrentValueSaveFailed: Story = {
   args: {
     currentValue: 6400,
+    isHoldingSaved: true,
     onCurrentValueChange: () => undefined,
     submitError: HOLDING_DIALOG_COPY.currentValueSaveError,
     title: HOLDING_DIALOG_COPY.addTitle,
@@ -66,4 +67,16 @@ export const Saving: Story = {
 
 export const SaveFailed: Story = {
   args: { submitError: HOLDING_DIALOG_COPY.submitError },
+};
+
+/** The holding was added, but its month closed first: only closing is left. */
+export const MonthClosed: Story = {
+  args: {
+    currentValue: 6400,
+    isHoldingSaved: true,
+    isSaveBlocked: true,
+    onCurrentValueChange: () => undefined,
+    submitError: HOLDING_DIALOG_COPY.monthClosedError,
+    title: HOLDING_DIALOG_COPY.addTitle,
+  },
 };

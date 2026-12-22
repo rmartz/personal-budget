@@ -7,6 +7,8 @@ export const HOLDING_DIALOG_COPY = {
   currentValueSaveError:
     "The holding was added, but its current value couldn't be saved. Try again, or enter it on Reconcile.",
   editTitle: "Edit holding",
+  monthClosedError:
+    "The holding was added, but this month has closed, so its current value can't be entered for it.",
   nameLabel: "Name",
   namePlaceholder: "e.g. US Stocks",
   nameRequiredError: "Name is required.",
