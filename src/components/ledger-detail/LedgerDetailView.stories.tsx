@@ -4,7 +4,9 @@ import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   ledgerDetailStoryArgs,
   mockLedger,
+  mockTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 // The stories at phone, tablet and desktop widths are in LedgerDetailView.layout.stories.tsx.
 const meta: Meta<typeof LedgerDetailView> = {
@@ -70,5 +72,29 @@ export const Loading: Story = {
     ledgerState: "loading",
     transactionsState: "loading",
     goalsState: "loading",
+  },
+};
+
+/**
+ * A deposit dated after today (#1157): it is listed as Scheduled, left out of
+ * the balance, and the total after it posts shows beside the total.
+ */
+export const WithScheduled: Story = {
+  args: {
+    postedThrough: "2026-05-20",
+    afterScheduledBalance: 7000,
+    transactions: [
+      ...mockTransactions,
+      {
+        id: "tx-scheduled",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2026-06-01",
+        amount: 2000,
+        description: "June paycheck",
+        createdAt: new Date("2026-05-20T12:00:00.000Z"),
+        order: "V",
+      },
+    ],
   },
 };

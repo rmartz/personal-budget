@@ -28,6 +28,7 @@ function makeTransaction(
 function renderList(transactions: BudgetLedgerTransaction[]) {
   render(
     <LedgerTransactionListView
+      postedThrough="2099-12-31"
       ledgerName="Car"
       transactions={transactions}
       isLoading={false}

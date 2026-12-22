@@ -10,12 +10,14 @@ afterEach(() => {
 });
 
 describe("getLedgerMonthFigures", () => {
-  it("requests the month's figures", async () => {
+  it("requests the month's figures as of the browser's today", async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ month: "2026-12", ledgers: [] })),
     );
-    await getLedgerMonthFigures("2026-12");
-    expect(fetchMock).toHaveBeenCalledWith("/api/ledger-figures?month=2026-12");
+    await getLedgerMonthFigures("2026-12", "2026-12-22");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/ledger-figures?month=2026-12&postedThrough=2026-12-22",
+    );
   });
 
   it("returns the ledger figures", async () => {
@@ -23,11 +25,15 @@ describe("getLedgerMonthFigures", () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ month: "2026-12", ledgers })),
     );
-    expect(await getLedgerMonthFigures("2026-12")).toEqual(ledgers);
+    expect(await getLedgerMonthFigures("2026-12", "2026-12-22")).toEqual(
+      ledgers,
+    );
   });
 
   it("throws on a failed response", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 500 }));
-    await expect(getLedgerMonthFigures("2026-12")).rejects.toThrow("500");
+    await expect(
+      getLedgerMonthFigures("2026-12", "2026-12-22"),
+    ).rejects.toThrow("500");
   });
 });

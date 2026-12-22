@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveBackedQuery } from "@/hooks/use-live-backed-query";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   firebaseToReconciliation,
@@ -24,8 +25,12 @@ function parseStored(month: string, data: unknown): Reconciliation | null {
  * elsewhere: `null` if none have been entered, `undefined` while loading.
  */
 export function useStoredReconciliation(uid: string, month: string) {
+  // The read sends the browser's today, which the server's outcome counts
+  // transactions by (#1157). Only the stored inputs are kept, and they don't
+  // depend on the day, so it isn't part of the key.
+  const postedThrough = usePostedThroughDay();
   return useLiveBackedQuery({
-    load: () => getReconciliation(month),
+    load: () => getReconciliation(month, postedThrough),
     parse: (snapshot) => parseStored(month, snapshot.val()),
     path: uid ? `users/${uid}/reconciliations/${month}` : undefined,
     queryKey: ["reconciliation", uid, month],

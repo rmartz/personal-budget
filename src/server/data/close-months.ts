@@ -1,4 +1,7 @@
-import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
+import {
+  hasIsoMonthEndedEverywhere,
+  serverPostedThroughDay,
+} from "@/lib/dates";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MAX_NAMED_KEYS } from "@/lib/firebase/unreadable-records";
 import { buildClosedMonth } from "@/lib/reconciliation/closed-month";
@@ -53,7 +56,10 @@ async function closeMonth(
   if (!bounds) return;
   const { keys: unreadable, result: live } = await findUnreadableRecords(
     uid,
-    () => deriveLiveMonth(uid, stored.month, bounds),
+    // A month closes only once it has ended everywhere, so the server's
+    // day (UTC−12) is past its end and every transaction in it has posted.
+    () =>
+      deriveLiveMonth(uid, stored.month, bounds, serverPostedThroughDay(now)),
   );
   if (unreadable.size > 0) {
     throw new Error(

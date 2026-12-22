@@ -1,9 +1,8 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
-
 import { InfoTooltip } from "@/components/info-tooltip";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { LedgerTotalCard } from "@/components/ledger-detail/LedgerSummaryCards/LedgerTotalCard";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -26,6 +25,7 @@ import { cn } from "@/lib/utils";
 
 export interface LedgerSummaryCardsProps {
   ledger: Ledger | undefined;
+  /** The ledger's posted transactions (`splitScheduled`): this month's figures come from these. */
   transactions: BudgetLedgerTransaction[];
   /** The ledger or its transactions are still loading. */
   isLoading?: boolean;
@@ -38,6 +38,11 @@ export interface LedgerSummaryCardsProps {
    * known.
    */
   available?: number;
+  /**
+   * The total once every scheduled transaction has posted (#1157), shown
+   * beside the total; leave it undefined when none is scheduled.
+   */
+  afterScheduledBalance?: number;
 }
 
 export function LedgerSummaryCards({
@@ -46,10 +51,10 @@ export function LedgerSummaryCards({
   isLoading = false,
   showSplit = false,
   available,
+  afterScheduledBalance,
 }: LedgerSummaryCardsProps) {
   const cashBalance = ledger?.cashBalance ?? 0;
   const investmentBalance = ledger?.investmentBalance ?? 0;
-  const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
   // Investments below zero, after a move took more than they held (#1137).
   const investedShort = isInvestmentNegative(investmentBalance)
@@ -105,76 +110,15 @@ export function LedgerSummaryCards({
         showSplit && "lg:grid-cols-3",
       )}
     >
-      <Card className={cn("p-4", showSplit && "md:col-span-2 lg:col-span-1")}>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {LEDGER_DETAIL_COPY.totalSectionTitle}
-        </p>
-        <p
-          className={cn(
-            "mt-2 font-mono text-3xl font-semibold",
-            (overspent > 0 || investedShort > 0) && "text-destructive",
-          )}
-        >
-          {currencyFormatter.format(totalBalance)}
-        </p>
-        {overspent > 0 && (
-          <p
-            className="mt-2 flex items-start gap-1.5 text-sm text-destructive"
-            data-testid="overspent-notice"
-          >
-            <TriangleAlert
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0"
-            />
-            {LEDGER_DETAIL_COPY.overspentNotice(
-              currencyFormatter.format(overspent),
-            )}
-          </p>
-        )}
-        {investedShort > 0 && (
-          <p
-            className="mt-2 flex items-start gap-1.5 text-sm text-destructive"
-            data-testid="invested-below-zero-notice"
-          >
-            <TriangleAlert
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0"
-            />
-            {LEDGER_DETAIL_COPY.investedBelowZeroNotice(
-              currencyFormatter.format(investedShort),
-            )}
-          </p>
-        )}
-        {showSplit && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {LEDGER_DETAIL_COPY.totalSubLabel(
-              currencyFormatter.format(cashBalance),
-              currencyFormatter.format(investmentBalance),
-            )}
-          </p>
-        )}
-        {shownAvailable !== undefined && (
-          <p
-            className="mt-1 text-sm text-muted-foreground"
-            data-testid="available-money"
-          >
-            {/* Neutral, not red: only a negative balance is bad. */}
-            {shownAvailable > 0 ? (
-              <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
-                {LEDGER_DETAIL_COPY.available(
-                  currencyFormatter.format(shownAvailable),
-                )}
-              </InfoTooltip>
-            ) : (
-              <InfoTooltip label={LEDGER_DETAIL_COPY.overallocatedHint}>
-                {LEDGER_DETAIL_COPY.overallocated(
-                  currencyFormatter.format(-shownAvailable),
-                )}
-              </InfoTooltip>
-            )}
-          </p>
-        )}
-      </Card>
+      <LedgerTotalCard
+        cashBalance={cashBalance}
+        investmentBalance={investmentBalance}
+        overspent={overspent}
+        investedShort={investedShort}
+        shownAvailable={shownAvailable}
+        afterScheduledBalance={afterScheduledBalance}
+        showSplit={showSplit}
+      />
 
       {showSplit && (
         <Card className="p-4">

@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { hasIsoMonthEndedEverywhere, shiftIsoMonth } from "@/lib/dates";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { getReconciliationStatus } from "@/services/reconciliations";
@@ -40,9 +41,12 @@ export function useCloseEndedMonthsOnLoad(uid: string) {
       clearInterval(timer);
     };
   }, []);
+  // Only whether the month closed is used, not the figures worked out with
+  // this day, so it isn't part of the key.
+  const postedThrough = usePostedThroughDay();
   useQuery({
     enabled: uid.length > 0,
-    queryFn: () => getReconciliationStatus(endedMonth),
+    queryFn: () => getReconciliationStatus(endedMonth, postedThrough),
     queryKey: ["close-ended-months", uid, endedMonth],
     refetchInterval: (query) =>
       query.state.data?.hasEnded === false ? CLOCK_CHECK_MS : false,
@@ -61,10 +65,14 @@ export function useCloseEndedMonths(
   uid: string,
   pendingMonth: string | undefined,
 ) {
+  // As above, only the month's status is used, so the day isn't in the key.
+  const postedThrough = usePostedThroughDay();
   const query = useQuery({
     enabled: uid.length > 0 && pendingMonth !== undefined,
     queryFn: () =>
-      pendingMonth === undefined ? null : getReconciliationStatus(pendingMonth),
+      pendingMonth === undefined
+        ? null
+        : getReconciliationStatus(pendingMonth, postedThrough),
     queryKey: ["close-pending-month", uid, pendingMonth],
     staleTime: Infinity,
   });

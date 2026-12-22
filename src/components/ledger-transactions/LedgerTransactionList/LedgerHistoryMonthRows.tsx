@@ -7,7 +7,9 @@ import {
   type LedgerTransactionRowData,
 } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { isPosted } from "@/lib/ledgers/scheduled";
 
 export interface LedgerHistoryMonthRowsProps {
   history: LedgerHistoryMonth<LedgerTransactionRowData>;
@@ -16,6 +18,8 @@ export interface LedgerHistoryMonthRowsProps {
   /** The starting balance that shows the opening cash cap, if one does. */
   startId: string | undefined;
   openingCashCap: number | undefined;
+  /** The browser's today: a transaction dated after it is Scheduled (#1157). */
+  postedThrough: CalendarDay;
   onDelete: (row: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: BudgetLedgerTransaction) => void) | undefined;
 }
@@ -29,6 +33,7 @@ export function LedgerHistoryMonthRows({
   columnCount,
   startId,
   openingCashCap,
+  postedThrough,
   onDelete,
   onEdit,
 }: LedgerHistoryMonthRowsProps) {
@@ -46,6 +51,7 @@ export function LedgerHistoryMonthRows({
           <LedgerTransactionRow
             key={row.transaction.id}
             transaction={row.transaction}
+            isScheduled={!isPosted(row.transaction, postedThrough)}
             openingCashCap={
               row.transaction.id === startId ? openingCashCap : undefined
             }

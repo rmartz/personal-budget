@@ -1,4 +1,4 @@
-import { todayCalendarDay } from "@/lib/dates";
+import { type CalendarDay, todayCalendarDay } from "@/lib/dates";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
@@ -19,8 +19,17 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function getLedgers(): Promise<Ledger[]> {
-  return (await requestJson<{ ledgers: Ledger[] }>("/api/ledgers")).ledgers;
+/**
+ * The ledgers, their balances counting the transactions dated by
+ * `postedThrough`, the browser's today (`usePostedThroughDay`, #1157).
+ */
+export async function getLedgers(
+  postedThrough: CalendarDay,
+): Promise<Ledger[]> {
+  const query = new URLSearchParams({ postedThrough });
+  return (
+    await requestJson<{ ledgers: Ledger[] }>(`/api/ledgers?${query.toString()}`)
+  ).ledgers;
 }
 
 /** A ledger to add, with the key its dialog made for it (`useRecordKey`). */

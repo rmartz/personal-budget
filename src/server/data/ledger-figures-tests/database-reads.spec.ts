@@ -31,7 +31,7 @@ async function readTransactionsWithTwoLedgers(): Promise<string[]> {
   vi.mocked(getAdminDatabase).mockReturnValue({
     ref: (path: string) => makeRef(path),
   } as never);
-  await listLedgerMonthFigures("uid-1", monthBounds("2026-12")!);
+  await listLedgerMonthFigures("uid-1", monthBounds("2026-12")!, "2026-12-22");
   return paths;
 }
 

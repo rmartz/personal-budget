@@ -148,8 +148,9 @@ describe("seed-staging — profiles cover empty, rich, and edge-case accounts", 
         firebaseToBudgetLedgerTransaction(id, ledgerId, tx),
       ),
     );
+    // Every seeded transaction has posted by then.
     expect(
-      withGoalFunding(goals, transactions).some(
+      withGoalFunding(goals, transactions, "2099-12-31").some(
         (g) => g.fundedAmount === g.targetAmount,
       ),
     ).toBe(true);

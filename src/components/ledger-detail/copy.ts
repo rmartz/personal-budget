@@ -35,6 +35,9 @@ export const LEDGER_DETAIL_COPY = {
     "This ledger's budgets and goals hold, or have spent, more than it has. The next deposits cover the shortfall first, before any reaches a budget or goal, except a deposit made for one goal, which still goes to that goal.",
   overspentNotice: (amount: string) =>
     `Cash is ${amount} below zero: deposits pay it back first.`,
+  scheduledTotal: ({ amount }: { amount: string }) => `${amount} scheduled`,
+  scheduledTotalHint:
+    "The total once every scheduled transaction has reached its date. A transaction dated in the future counts in balances and funding only from its date.",
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",

@@ -25,30 +25,38 @@ function jsonResponse(body: unknown, status = 200): Response {
 describe("getReconciliation", () => {
   it("requests the month's reconciliation", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ reconciliation: null }));
-    await getReconciliation("2026-11");
-    expect(fetchMock).toHaveBeenCalledWith("/api/reconciliations/2026-11");
+    await getReconciliation("2026-11", "2026-12-22");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/reconciliations/2026-11?postedThrough=2026-12-22",
+    );
   });
 
   it("returns null when nothing has been entered", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ reconciliation: null }));
-    expect(await getReconciliation("2026-11")).toBeNull();
+    expect(await getReconciliation("2026-11", "2026-12-22")).toBeNull();
   });
 
   it("returns the inputs with their update time as a date", async () => {
     const reconciliation = makeReconciliation();
     fetchMock.mockResolvedValue(jsonResponse({ outcome: {}, reconciliation }));
-    expect(await getReconciliation("2026-11")).toEqual(reconciliation);
+    expect(await getReconciliation("2026-11", "2026-12-22")).toEqual(
+      reconciliation,
+    );
   });
 
   it("returns a closed month with its close time as a date", async () => {
     const reconciliation = makeReconciliation({ closed: makeClosedMonth() });
     fetchMock.mockResolvedValue(jsonResponse({ outcome: {}, reconciliation }));
-    expect(await getReconciliation("2026-11")).toEqual(reconciliation);
+    expect(await getReconciliation("2026-11", "2026-12-22")).toEqual(
+      reconciliation,
+    );
   });
 
   it("throws on a failed response", async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 500));
-    await expect(getReconciliation("2026-11")).rejects.toThrow("500");
+    await expect(getReconciliation("2026-11", "2026-12-22")).rejects.toThrow(
+      "500",
+    );
   });
 });
 
@@ -57,7 +65,9 @@ describe("getReconciliationStatus", () => {
     fetchMock.mockResolvedValue(
       jsonResponse({ hasEnded: true, reconciliation: null }),
     );
-    expect((await getReconciliationStatus("2026-11")).hasEnded).toBe(true);
+    expect(
+      (await getReconciliationStatus("2026-11", "2026-12-22")).hasEnded,
+    ).toBe(true);
   });
 
   it("returns the month's inputs with it", async () => {
@@ -65,9 +75,9 @@ describe("getReconciliationStatus", () => {
     fetchMock.mockResolvedValue(
       jsonResponse({ hasEnded: true, reconciliation }),
     );
-    expect((await getReconciliationStatus("2026-11")).reconciliation).toEqual(
-      reconciliation,
-    );
+    expect(
+      (await getReconciliationStatus("2026-11", "2026-12-22")).reconciliation,
+    ).toEqual(reconciliation);
   });
 });
 

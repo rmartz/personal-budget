@@ -21,7 +21,8 @@ vi.mock("@/hooks/use-funded-savings-goal", () => ({
     inflows: [],
     isLoading: found.isLoading,
     ledgerGoals: [],
-    transactions: [],
+    posted: [],
+    scheduled: [],
   }),
 }));
 vi.mock("@/hooks/use-ledgers", () => ({

@@ -39,6 +39,7 @@ function renderList(
 ) {
   render(
     <LedgerTransactionListView
+      postedThrough="2099-12-31"
       cashCapChanges={cashCapChanges}
       ledgerName="Car Maintenance"
       transactions={transactions}

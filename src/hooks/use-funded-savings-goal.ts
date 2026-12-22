@@ -19,7 +19,8 @@ interface FoundGoal {
   inflows: FundedLedger["inflows"];
   ledgerGoals: FundedLedger["savingsGoals"];
   ledgerId: string;
-  transactions: FundedLedger["transactions"];
+  posted: FundedLedger["posted"];
+  scheduled: FundedLedger["scheduled"];
 }
 
 /**
@@ -27,7 +28,9 @@ interface FoundGoal {
  * sibling goals, which it shares deposits with (`useFundedSavingsGoals`).
  * Also returns those siblings, funded, open and closed, the ledger's budgets,
  * the daily inflows to its goals and to its budgets, which project goal ETAs
- * together (`goalDepositRate`), the ledger's transactions, and
+ * together (`goalDepositRate`), the ledger's transactions, split into
+ * `posted`, dated by the browser's today, and `scheduled`, dated later
+ * (#1157), and
  * `fundedLedgerId`, the ledger all of these come from. A deleted goal
  * reads as not found. `isLedgerUnreadable` says a goal or transaction in the
  * goal's current ledger couldn't be read, so its funding can't be moved.
@@ -57,7 +60,8 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
           inflows: ledger.inflows,
           ledgerGoals: ledger.savingsGoals,
           ledgerId,
-          transactions: ledger.transactions,
+          posted: ledger.posted,
+          scheduled: ledger.scheduled,
         };
   const isLedgerReady = current !== undefined && !ledger.isLoading;
 
@@ -72,7 +76,8 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
       last.inflows !== current.inflows ||
       last.ledgerGoals !== current.ledgerGoals ||
       last.ledgerId !== current.ledgerId ||
-      last.transactions !== current.transactions)
+      last.posted !== current.posted ||
+      last.scheduled !== current.scheduled)
   ) {
     setLast(current);
   }
@@ -95,7 +100,8 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     inflows: shown?.inflows ?? ledger.inflows,
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,
-    transactions: shown?.transactions ?? ledger.transactions,
+    posted: shown?.posted ?? ledger.posted,
+    scheduled: shown?.scheduled ?? ledger.scheduled,
     isLedgerUnreadable: ledger.hasUnreadable,
     // Until the ledger's goals and transactions arrive, the goal has no
     // funding to show yet.

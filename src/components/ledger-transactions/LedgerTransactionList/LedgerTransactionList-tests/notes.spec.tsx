@@ -10,6 +10,7 @@ describe("LedgerTransactionListView — notes", () => {
   it("shows an expense's notes under its description", () => {
     render(
       <LedgerTransactionListView
+        postedThrough="2099-12-31"
         ledgerName="Travel"
         transactions={[
           {

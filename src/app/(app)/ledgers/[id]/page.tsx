@@ -45,11 +45,13 @@ import {
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
+import { totalAfterScheduled } from "@/lib/ledgers/after-scheduled";
 import {
   type InvestmentMoveDirection,
   investmentMoveLimit,
   investmentMoveOf,
 } from "@/lib/ledgers/investment-move";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
@@ -88,7 +90,9 @@ export default function LedgerDetailPage() {
     budgetIds,
     available,
     records: goalRecords,
-    transactions: replayedTransactions,
+    // Posted only, as the replay that funds a new budget or goal counts them.
+    posted: replayedTransactions,
+    postedThrough,
     earmarksFrozenThrough,
     isLoading: goalsLoading,
     error: goalsError,
@@ -120,15 +124,26 @@ export default function LedgerDetailPage() {
     budgetLedger === undefined
       ? undefined
       : { cashCap: budgetLedger.cashCap, name: budgetLedger.name };
+  // The balance counts posted transactions only; a scheduled one counts from
+  // its date, and until then shows in the scheduled total (#1157).
+  const posted = postedTransactions(transactions, postedThrough);
   const ledger: Ledger | undefined = budgetLedger
     ? {
         ...budgetLedger,
         ...calculateLedgerBalance({
           ledger: budgetLedger,
-          transactions,
+          transactions: posted,
         }),
       }
     : undefined;
+  const afterScheduledBalance =
+    budgetLedger === undefined
+      ? undefined
+      : totalAfterScheduled({
+          ledger: budgetLedger,
+          postedThrough,
+          transactions,
+        });
 
   const { mutateAsync: createMove, isPending: isMovePending } =
     useCreateInvestmentMove(uid, id);
@@ -233,6 +248,8 @@ export default function LedgerDetailPage() {
       <LedgerDetailView
         ledger={ledger}
         transactions={transactions}
+        postedThrough={postedThrough}
+        afterScheduledBalance={afterScheduledBalance}
         savingsGoals={savingsGoals}
         budgets={budgets}
         budgetIds={budgetIds}
