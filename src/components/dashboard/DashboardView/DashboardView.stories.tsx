@@ -122,15 +122,4 @@ export const SingleLedger: Story = {
   }),
 };
 
-/** A new ledger with no transactions, in its first month: the prompt shows. */
-export const SingleLedgerStartingBalance: Story = {
-  args: makeDashboardProps({
-    ledgers: makeLedgersCardProps({
-      ledgers: [makeDashboardLedger({ cashBalance: 0, investmentBalance: 0 })],
-      onLoadStarting: async () => Promise.resolve({ cash: 0, invested: 0 }),
-      transactions: [],
-    }),
-  }),
-};
-
 export const LoadFailed: Story = { args: withStatus("error") };

@@ -1,7 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-
 import type { DashboardCardStatus } from "@/components/dashboard/DashboardCard";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
@@ -9,14 +7,11 @@ import { useAllTransactions } from "@/hooks/use-all-transactions";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
-import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
+import { useLedgers } from "@/hooks/use-ledgers";
 import { useMonthStanding } from "@/hooks/use-month-standing";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
-import type { UpdateLedgerInput } from "@/lib/types";
-import { updateLedger } from "@/services/ledgers";
-import { loadEditableStartingParts } from "@/services/starting-balance";
 
 function cardStatus(
   isLoading: boolean,
@@ -36,12 +31,6 @@ export default function DashboardPage() {
   const ledgers = useLedgers(uid);
   const month = useMonthStanding(uid);
   const transactions = useAllTransactions(uid);
-  const queryClient = useQueryClient();
-
-  const saveLedger = async (ledgerId: string, data: UpdateLedgerInput) => {
-    await updateLedger(ledgerId, data);
-    void invalidateLedgers(queryClient, uid);
-  };
 
   if (authLoading || !user) return null;
 
@@ -73,8 +62,6 @@ export default function DashboardPage() {
         isOutOfDate: ledgers.error !== null,
         ledgers: ledgers.ledgers,
         month: calendarDayMonth(todayCalendarDay()),
-        onLoadStarting: (ledger) => loadEditableStartingParts(uid, ledger),
-        onSaveLedger: saveLedger,
         // Transactions that fail to load leave the ledgers' figures showing.
         status: cardStatus(
           ledgers.isLoading ||

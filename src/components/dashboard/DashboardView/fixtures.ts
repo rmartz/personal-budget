@@ -43,7 +43,7 @@ export function makeDashboardTransaction(
   };
 }
 
-/** The ledgers card's props: the month, transactions and prompt callbacks. */
+/** The ledgers card's props: the ledgers, the month and transactions. */
 export function makeLedgersCardProps(
   overrides: Partial<LedgersCardProps> = {},
 ): LedgersCardProps {
@@ -53,8 +53,6 @@ export function makeLedgersCardProps(
       makeDashboardLedger({ cashBalance: 500, id: "ledger-2", name: "Car" }),
     ],
     month: "2026-12",
-    onLoadStarting: async () => Promise.resolve(undefined),
-    onSaveLedger: async () => Promise.resolve(),
     status: "ready",
     transactions: [
       makeDashboardTransaction(),

@@ -13,9 +13,6 @@ import {
   makeLedgersCardProps,
 } from "@/components/dashboard/DashboardView/fixtures";
 import { DASHBOARD_WAIT_MS } from "@/components/dashboard/DashboardView/use-dashboard-hold";
-import { STARTING_BALANCE_PROMPT_COPY } from "@/components/ledger-detail/StartingBalancePrompt/StartingBalancePrompt.copy";
-
-const OPEN_PROMPT = { name: STARTING_BALANCE_PROMPT_COPY.openButton };
 
 afterEach(() => {
   cleanup();
@@ -70,40 +67,6 @@ describe("DashboardView ledgers card", () => {
   it("says when the transactions couldn't be loaded", () => {
     renderView({ ledgers: makeLedgersCardProps({ transactions: undefined }) });
     expect(screen.getByText(COPY.transactionsUnavailable)).toBeDefined();
-  });
-});
-
-describe("DashboardView starting balance", () => {
-  const setStarting = makeLedgersCardProps({
-    ledgers: [makeDashboardLedger({ id: "solo" })],
-    onLoadStarting: async () => Promise.resolve({ cash: 0, invested: 0 }),
-    transactions: [],
-  });
-
-  it("offers it on a new single ledger", async () => {
-    renderView({ ledgers: setStarting });
-    expect(await screen.findByRole("button", OPEN_PROMPT)).toBeDefined();
-  });
-
-  it("doesn't offer it with several ledgers", async () => {
-    renderView({
-      ledgers: makeLedgersCardProps({
-        onLoadStarting: setStarting.onLoadStarting,
-        transactions: [],
-      }),
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(screen.queryByRole("button", OPEN_PROMPT)).toBeNull();
-  });
-
-  it("doesn't offer it when the transactions couldn't load", async () => {
-    renderView({ ledgers: { ...setStarting, transactions: undefined } });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(screen.queryByRole("button", OPEN_PROMPT)).toBeNull();
   });
 });
 

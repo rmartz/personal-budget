@@ -23,7 +23,6 @@ const mocks = vi.hoisted(() => ({
   month: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: (): unknown => mocks.auth() }));
 vi.mock("@/hooks/use-all-transactions", () => ({
   useAllTransactions: (): unknown => mocks.transactions(),

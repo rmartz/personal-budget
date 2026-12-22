@@ -10,10 +10,6 @@ import {
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import { LedgerActivity } from "@/components/dashboard/DashboardView/LedgerActivity";
-import {
-  StartingBalancePrompt,
-  type StartingBalancePromptProps,
-} from "@/components/ledger-detail/StartingBalancePrompt";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter } from "@/lib/formatters";
@@ -26,8 +22,6 @@ export interface LedgersCardProps {
   ledgers: Ledger[];
   /** The month "this month" means, as `YYYY-MM`. */
   month: string;
-  onLoadStarting: StartingBalancePromptProps["onLoadStarting"];
-  onSaveLedger: StartingBalancePromptProps["onSaveLedger"];
   status: DashboardCardStatus;
   /** Every ledger's transactions; undefined if they couldn't load. */
   transactions: BudgetLedgerTransaction[] | undefined;
@@ -42,8 +36,6 @@ export function LedgersCard({
   isOutOfDate = false,
   ledgers,
   month,
-  onLoadStarting,
-  onSaveLedger,
   status,
   transactions,
 }: LedgersCardProps) {
@@ -99,17 +91,6 @@ export function LedgersCard({
             </li>
           ))}
         </ul>
-      )}
-      {single !== undefined && (
-        // Above the card's stretched link, so its buttons can be pressed.
-        <div className="relative z-10">
-          <StartingBalancePrompt
-            ledger={single}
-            isEmpty={transactions?.length === 0}
-            onLoadStarting={onLoadStarting}
-            onSaveLedger={onSaveLedger}
-          />
-        </div>
       )}
       {!isEmpty && (
         <LedgerActivity
