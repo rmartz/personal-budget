@@ -63,3 +63,11 @@ export const SubmitFailed: Story = {
     submitError: INVESTMENT_MOVE_DIALOG_COPY.submitError,
   },
 };
+
+export const Editing: Story = {
+  args: {
+    amount: "400.00",
+    description: "Rebalance",
+    isEditing: true,
+  },
+};
