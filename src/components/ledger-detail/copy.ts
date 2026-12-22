@@ -20,7 +20,7 @@ export const LEDGER_DETAIL_COPY = {
   nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
   nextStepsDescription:
-    "Add the money you have for it, record something you spent, or set a goal to save for.",
+    "Add the money you have for it, record something you spent, or plan with a budget or a goal.",
   nextStepsExpenseButton: "Add an expense",
   nextStepsGoalButton: "Add a goal",
   nextStepsTitle: "This ledger is empty",
