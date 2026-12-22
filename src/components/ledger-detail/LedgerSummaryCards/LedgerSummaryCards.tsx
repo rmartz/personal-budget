@@ -72,8 +72,14 @@ export function LedgerSummaryCards({
     inPeriod: isThisMonth,
     transactions,
   });
+  // A starting balance is money the ledger already had, not a deposit this
+  // month (#1131).
   const monthlyDeposits = thisMonthTx
-    .filter((tx) => tx.type === BudgetLedgerTransactionType.Deposit)
+    .filter(
+      (tx) =>
+        tx.type === BudgetLedgerTransactionType.Deposit &&
+        tx.kind !== "startingBalance",
+    )
     .reduce((sum, tx) => sum + tx.amount, 0);
   const monthlyExpenses = thisMonthTx
     .filter((tx) => tx.type === BudgetLedgerTransactionType.Expense)
