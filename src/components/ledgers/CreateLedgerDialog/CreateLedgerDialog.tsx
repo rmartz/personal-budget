@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 
+import { CashCapField, parseCashCap } from "@/components/ledgers/CashCapField";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
+import { LedgerAdvancedSection } from "@/components/ledgers/LedgerAdvancedSection";
 import { StartingBalanceFields } from "@/components/ledgers/StartingBalanceFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +39,8 @@ export function CreateLedgerDialog({
 }: CreateLedgerDialogProps) {
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
+  const [cashCapRaw, setCashCapRaw] = useState("");
+  const [cashCapError, setCashCapError] = useState<string | undefined>();
   const [startingCash, setStartingCash] = useState<number | undefined>();
   const [startingInvested, setStartingInvested] = useState<
     number | undefined
@@ -59,6 +63,8 @@ export function CreateLedgerDialog({
   const handleClose = () => {
     setName("");
     setNameError(undefined);
+    setCashCapRaw("");
+    setCashCapError(undefined);
     setStartingCash(undefined);
     setStartingInvested(undefined);
     setSubmitError(undefined);
@@ -71,14 +77,19 @@ export function CreateLedgerDialog({
     setSubmitError(undefined);
 
     const trimmedName = name.trim();
-    if (trimmedName.length === 0) {
-      setNameError(CREATE_LEDGER_DIALOG_COPY.nameRequiredError);
-      return;
-    }
+    const cashCap = parseCashCap(cashCapRaw);
+    setNameError(
+      trimmedName.length === 0
+        ? CREATE_LEDGER_DIALOG_COPY.nameRequiredError
+        : undefined,
+    );
+    setCashCapError(cashCap.error);
+    if (trimmedName.length === 0 || cashCap.error !== undefined) return;
 
     try {
       await onSubmit({
         name: trimmedName,
+        ...(cashCap.cashCap !== undefined ? { cashCap: cashCap.cashCap } : {}),
         ...(startingCash ? { startingCash } : {}),
         ...(startingInvested ? { startingInvested } : {}),
       });
@@ -131,15 +142,34 @@ export function CreateLedgerDialog({
                 </p>
               )}
             </div>
-            <StartingBalanceFields
-              idPrefix={baseId}
-              cash={startingCash}
-              invested={startingInvested}
-              disabled={isSubmitting || mustRetry}
-              hint={CREATE_LEDGER_DIALOG_COPY.startingHint}
-              onCashChange={setStartingCash}
-              onInvestedChange={setStartingInvested}
-            />
+            <LedgerAdvancedSection
+              hasValue={
+                cashCapRaw.trim() !== "" ||
+                Boolean(startingCash) ||
+                Boolean(startingInvested)
+              }
+              hasError={cashCapError !== undefined}
+            >
+              <CashCapField
+                id={`${baseId}-cash-cap`}
+                raw={cashCapRaw}
+                error={cashCapError}
+                disabled={isSubmitting || mustRetry}
+                onRawChange={(raw) => {
+                  setCashCapRaw(raw);
+                  setCashCapError(undefined);
+                }}
+              />
+              <StartingBalanceFields
+                idPrefix={baseId}
+                cash={startingCash}
+                invested={startingInvested}
+                disabled={isSubmitting || mustRetry}
+                hint={CREATE_LEDGER_DIALOG_COPY.startingHint}
+                onCashChange={setStartingCash}
+                onInvestedChange={setStartingInvested}
+              />
+            </LedgerAdvancedSection>
             {shownError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {shownError}

@@ -60,14 +60,14 @@ describe("LedgerDetailView — header actions", () => {
     expect(headerActions()).toEqual(bothActions);
   });
 
-  it("offer deposit and expense for an empty ledger with a cash cap", () => {
+  it("leave deposit and expense to the next steps for an empty ledger with a cash cap", () => {
     render(
       <LedgerDetailView
         {...baseProps}
         ledger={makeSimpleLedger({ cashCap: 500 })}
       />,
     );
-    expect(headerActions()).toEqual(bothActions);
+    expect(headerActions()).toEqual([]);
   });
 
   it.each(["loading", "error"] as const)(

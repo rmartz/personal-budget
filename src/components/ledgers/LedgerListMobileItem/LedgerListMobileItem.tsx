@@ -6,23 +6,35 @@ import {
   LEDGER_LIST_MOBILE_ITEM_COPY,
   LEDGERS_PAGE_COPY,
 } from "@/components/ledgers/copy";
+import { LedgerRowActions } from "@/components/ledgers/LedgerRowActions";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
+import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import { isOverspent } from "@/lib/reconciliation/ledger-balance";
-import type { Ledger } from "@/lib/types";
+import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export interface LedgerListMobileItemProps {
   ledger: Ledger;
   /** The last row in the list, which has no divider below it. */
   isLast?: boolean;
+  /** The user has no other ledger. */
+  isOnlyLedger?: boolean;
+  onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
+  /** Loads a ledger's starting balance parts for Edit ledger (#849). */
+  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
+  onDelete: (id: string) => void;
 }
 
 /** One ledger in the list's mobile layout. */
 export function LedgerListMobileItem({
   ledger,
   isLast = false,
+  isOnlyLedger = false,
+  onEdit,
+  onLoadStarting,
+  onDelete,
 }: LedgerListMobileItemProps) {
   const ledgerTotal = ledger.cashBalance + ledger.investmentBalance;
   const overspent = isOverspent(ledger.cashBalance);
@@ -36,15 +48,15 @@ export function LedgerListMobileItem({
   return (
     <li
       className={cn(
-        "relative flex items-center justify-between px-4 py-3 hover:bg-muted/50",
+        "relative flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/50",
         !isLast && "border-b",
       )}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/ledgers/${ledger.id}`}
-            className="font-medium after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+            className="font-medium wrap-anywhere after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
             {ledger.name}
           </Link>
@@ -67,7 +79,7 @@ export function LedgerListMobileItem({
           />
         )}
       </div>
-      <div className="flex flex-col items-end gap-1">
+      <div className="ml-auto flex flex-col items-end gap-1">
         <span
           className={cn(
             "font-mono text-sm font-medium",
@@ -81,6 +93,17 @@ export function LedgerListMobileItem({
             {LEDGER_LIST_MOBILE_ITEM_COPY.goals(ledger.goalsCount)}
           </span>
         )}
+      </div>
+      {/* Above the name link, which stretches over the whole item. Touch
+          screens have no hover, so the actions are always shown (#1090). */}
+      <div className="relative z-10 shrink-0">
+        <LedgerRowActions
+          isOnlyLedger={isOnlyLedger}
+          ledger={ledger}
+          onEdit={onEdit}
+          onLoadStarting={onLoadStarting}
+          onDelete={onDelete}
+        />
       </div>
     </li>
   );

@@ -9,6 +9,7 @@ import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummar
 import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import type { LoadState } from "@/components/ledger-detail/load-state";
+import { StartingBalancePrompt } from "@/components/ledger-detail/StartingBalancePrompt";
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
@@ -51,7 +52,9 @@ export interface LedgerDetailViewProps {
   goalsState: LoadState;
   onSaveLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
   /** Loads a ledger's starting balance parts for Edit ledger (#849). */
-  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
+  onLoadStarting?: (
+    ledger: Pick<Ledger, "createdOn" | "id">,
+  ) => Promise<StartingParts | undefined>;
   onAddExpense: () => void;
   onAddDeposit: () => void;
   onAddBudget: () => void;
@@ -128,16 +131,15 @@ export function LedgerDetailView({
     transactions.length === 0 &&
     openGoals.length === 0 &&
     openBudgets.length === 0;
-  // A ledger with a split keeps its usual layout even when it is empty.
+  // A cash cap or an investment split doesn't count as content: a ledger with
+  // nothing in it still gets the next steps.
   const showNextSteps =
     ledger !== undefined &&
     isEmpty &&
-    !showSplit &&
     states.every((state) => state === "ready");
   // The reads finish in any order. Until the last one does, a list that loaded
   // empty may still give way to the next steps, so don't call it empty yet.
-  const mayShowNextSteps =
-    isEmpty && !showSplit && !hasError && states.includes("loading");
+  const mayShowNextSteps = isEmpty && !hasError && states.includes("loading");
   // After a failed load an empty list may just be missing, so leave it out
   // rather than say there is nothing in it.
   const showTransactions =
@@ -211,6 +213,15 @@ export function LedgerDetailView({
           )}
         </div>
       </div>
+
+      {ledger !== undefined && onLoadStarting !== undefined && (
+        <StartingBalancePrompt
+          ledger={ledger}
+          isEmpty={transactionsState === "ready" && transactions.length === 0}
+          onLoadStarting={onLoadStarting}
+          onSaveLedger={onSaveLedger}
+        />
+      )}
 
       {ledgerState !== "error" && showTransactions && (
         <LedgerSummaryCards

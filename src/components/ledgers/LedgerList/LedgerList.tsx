@@ -163,6 +163,10 @@ export function LedgerList({
                     key={ledger.id}
                     ledger={ledger}
                     isLast={index === ledgers.length - 1}
+                    isOnlyLedger={ledgers.length === 1}
+                    onEdit={onEditLedger}
+                    onLoadStarting={onLoadStarting}
+                    onDelete={onDeleteLedger}
                   />
                 ))}
               </ul>
