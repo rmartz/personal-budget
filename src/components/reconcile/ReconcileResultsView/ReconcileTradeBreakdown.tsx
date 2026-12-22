@@ -7,7 +7,7 @@ import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/Reco
 import type { Posture } from "@/lib/firebase/schema/investments";
 import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
 import { toCents } from "@/lib/reconciliation/to-cents";
-import type { TradeSteps } from "@/lib/reconciliation/trade-steps";
+import type { TradeLimit, TradeSteps } from "@/lib/reconciliation/trade-steps";
 import { cn } from "@/lib/utils";
 
 export interface ReconcileTradeBreakdownProps {
@@ -34,6 +34,29 @@ interface TradeRow {
  * rule, the posture the trade was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
  */
+const money = (amount: number) => currencyFormatter.format(amount);
+
+/** What set the trade apart from the planned one, for the outcome's tooltip. */
+function limitHintOf(limit: TradeLimit): string {
+  switch (limit.by) {
+    case "cashShortfall":
+      return COPY.setByCashShortfall({ amount: money(limit.amount) });
+    case "freeCash":
+      return limit.amount === 0
+        ? COPY.noFreeCash
+        : COPY.setByFreeCash({ amount: money(limit.amount) });
+    case "holdings":
+      return limit.amount === 0
+        ? COPY.noHoldingsToSell
+        : limit.shortfall === undefined
+          ? COPY.cappedByHoldings({ amount: money(limit.amount) })
+          : COPY.cappedByHoldingsAfterShortfall({
+              amount: money(limit.amount),
+              shortfall: money(limit.shortfall),
+            });
+  }
+}
+
 export function ReconcileTradeBreakdown({
   ledgerTrades,
   posture,
@@ -75,14 +98,7 @@ export function ReconcileTradeBreakdown({
   const limit = steps?.limit;
   // What held the trade back, measured before any trade, so the outcome
   // explains itself without a row that depends on it.
-  const limitHint =
-    limit === undefined
-      ? undefined
-      : {
-          cashShortfall: COPY.limitedByCashShortfall,
-          freeCash: COPY.limitedByFreeCash,
-          holdings: COPY.limitedByHoldings,
-        }[limit.by]({ amount: currencyFormatter.format(limit.amount) });
+  const limitHint = limit && limitHintOf(limit);
   const outcomeLabel =
     steps === undefined
       ? undefined
@@ -96,7 +112,6 @@ export function ReconcileTradeBreakdown({
     ...(steps && limit
       ? [
           {
-            className: "border-t-2",
             key: "planned",
             label: COPY.plannedTrade,
             value: formatSignedCurrency(steps.planned),

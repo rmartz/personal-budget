@@ -93,11 +93,11 @@ describe("tradeSteps", () => {
     });
   });
 
-  it("names the holdings' worth when it caps a sale covering a shortfall", () => {
+  it("keeps the shortfall with the holdings' worth when it caps a sale covering one", () => {
     // $900 short, but the holdings are worth $500.
     expect(
       tradeSteps(tradeOf({ freeCash: -900, invested: 500 }))?.limit,
-    ).toEqual({ amount: 500, by: "holdings" });
+    ).toEqual({ amount: 500, by: "holdings", shortfall: 900 });
   });
 
   it("names the posture the trade was worked out under", () => {
@@ -123,5 +123,10 @@ describe("tradeSteps", () => {
       rule: "balancedBuy",
     };
     expect(tradeSteps(old)).toBeUndefined();
+  });
+
+  it("gives an empty holdings floor as zero, not −0", () => {
+    const steps = tradeSteps(tradeOf({ invested: 0, ledgerTarget: -800 }));
+    expect(Object.is(steps?.limit?.amount, 0)).toBe(true);
   });
 });

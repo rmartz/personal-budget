@@ -134,7 +134,7 @@ describe("ReconcileResultsView — Investments card", () => {
       [COPY.plannedTrade, "+$600.00"],
       [COPY.posture, "Balanced"],
       [
-        `${COPY.toSell} ${COPY.limitedByCashShortfall({ amount: "$500.00" })}`,
+        `${COPY.toSell} ${COPY.setByCashShortfall({ amount: "$500.00" })}`,
         "−$500.00",
       ],
     ]);
@@ -144,9 +144,34 @@ describe("ReconcileResultsView — Investments card", () => {
     renderResult(withTrade({ invested: 300, ledgerTarget: -800 }));
     openWorkedFigures();
     expect(tradeRows().at(-1)).toEqual([
-      `${COPY.toSell} ${COPY.limitedByHoldings({ amount: "$300.00" })}`,
+      `${COPY.toSell} ${COPY.cappedByHoldings({ amount: "$300.00" })}`,
       "−$300.00",
     ]);
+  });
+
+  it("names both the shortfall and the holdings' worth when both set a sale", () => {
+    renderResult(
+      withTrade({ freeCash: -900, invested: 500, ledgerTarget: 600 }),
+    );
+    openWorkedFigures();
+    expect(tradeRows().at(-1)?.[0]).toBe(
+      `${COPY.toSell} ${COPY.cappedByHoldingsAfterShortfall({ amount: "$500.00", shortfall: "$900.00" })}`,
+    );
+  });
+
+  it("says there are no holdings to sell rather than a $0.00 worth", () => {
+    renderResult(withTrade({ invested: 0, ledgerTarget: -800 }));
+    openWorkedFigures();
+    expect(tradeRows().at(-1)).toEqual([
+      `${COPY.noTrade} ${COPY.noHoldingsToSell}`,
+      "$0.00",
+    ]);
+  });
+
+  it("says no cash is free rather than $0.00 of it", () => {
+    renderResult(withTrade({ freeCash: 0, ledgerTarget: 600 }));
+    openWorkedFigures();
+    expect(tradeRows().at(-1)?.[0]).toBe(`${COPY.noTrade} ${COPY.noFreeCash}`);
   });
 
   it("shows the ledgers' trades and the posture for a month with no steps", () => {

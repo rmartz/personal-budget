@@ -7,14 +7,15 @@ import {
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What held a month's trade back from the planned one, measured before any
+ * What set a month's trade apart from the planned one, measured before any
  * trade, as a positive amount: the cash missing, the free cash a buy was cut
- * to, or what the holdings were worth, the most a sale could raise.
+ * to, or what the holdings were worth, the most a sale could raise. A sale
+ * capped at the holdings' worth carries the shortfall it was covering, if any.
  */
 export type TradeLimit =
   | { amount: number; by: "cashShortfall" }
   | { amount: number; by: "freeCash" }
-  | { amount: number; by: "holdings" };
+  | { amount: number; by: "holdings"; shortfall?: number };
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
@@ -78,19 +79,25 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);
-  // The holdings' worth binds last, so it names the limit when it applies;
-  // otherwise a cash shortfall rule means cash held the trade back.
+  const short = trade.rule === "cashShortfall";
+  // `+ 0` turns a −0 (an empty holdings floor) into 0, which formats unsigned.
+  const dollars = (cents: number) => cents / 100 + 0;
+  // The holdings' worth binds last; the shortfall it trimmed stays with it.
   const limit: TradeLimit | undefined =
-    amount !== (trade.rule === "cashShortfall" ? freeCash : afterPosture)
-      ? { amount: -amount / 100, by: "holdings" }
-      : trade.rule !== "cashShortfall"
+    amount !== (short ? freeCash : afterPosture)
+      ? {
+          amount: dollars(-amount),
+          by: "holdings",
+          ...(short && freeCash < 0 && { shortfall: dollars(-freeCash) }),
+        }
+      : !short
         ? undefined
         : freeCash < 0
-          ? { amount: -freeCash / 100, by: "cashShortfall" }
-          : { amount: freeCash / 100, by: "freeCash" };
+          ? { amount: dollars(-freeCash), by: "cashShortfall" }
+          : { amount: dollars(freeCash), by: "freeCash" };
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,
-    amount: amount / 100,
+    amount: dollars(amount),
     ledgers: ledgers / 100,
     ...(limit && { limit }),
     planned: afterPosture / 100,

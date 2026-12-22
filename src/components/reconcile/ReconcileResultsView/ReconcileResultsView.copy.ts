@@ -21,6 +21,16 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     shortAfterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it, even after the transfers below. The targets are for after you invest it.`,
   },
+  cappedByHoldings: ({ amount }: { amount: string }) =>
+    `Capped at the holdings' ${amount} worth: no sale can raise more than they are worth.`,
+  cappedByHoldingsAfterShortfall: ({
+    amount,
+    shortfall,
+  }: {
+    amount: string;
+    shortfall: string;
+  }) =>
+    `Set by the ${shortfall} cash shortfall, then capped at the holdings' ${amount} worth: no sale can raise more than they are worth.`,
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
@@ -46,16 +56,13 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   ledgerTradesHint:
     "Every ledger's trades this month added together: a positive amount invests, a negative one sells.",
   ledgerTradesStep: "Total ledger trades",
-  limitedByCashShortfall: ({ amount }: { amount: string }) =>
-    `Limited by the ${amount} cash shortfall: a trade never leaves cash short.`,
-  limitedByFreeCash: ({ amount }: { amount: string }) =>
-    `Limited by the ${amount} of free cash: a trade never leaves cash short.`,
-  limitedByHoldings: ({ amount }: { amount: string }) =>
-    `Limited by the holdings' ${amount} worth: no sale can raise more than they are worth.`,
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
   /** An amount taken away in the cash rows. */
   minusAmount: ({ amount }: { amount: string }) => `−${amount}`,
+  noFreeCash:
+    "No cash is free for a buy this month: a trade never leaves cash short.",
+  noHoldingsToSell: "There are no holdings to sell.",
   noTrade: "No trade this month",
   /** An amount added in the cash rows. */
   plannedTrade: "Planned trade",
@@ -74,6 +81,10 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     inAnyOrder: (amount: string) =>
       `The ${amount} you sell goes into Long-term cash. The targets are for after you sell it.`,
   },
+  setByCashShortfall: ({ amount }: { amount: string }) =>
+    `Set by the ${amount} cash shortfall: a trade never leaves cash short.`,
+  setByFreeCash: ({ amount }: { amount: string }) =>
+    `Set by the ${amount} of free cash: a trade never leaves cash short.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
   target: "Target",
   tier: "Tier",
