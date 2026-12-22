@@ -5,7 +5,7 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 
-/** A ledger's most recent transaction, as shown in the ledger list. */
+/** A ledger's most recent activity (`isActivity`), as shown in the ledger list. */
 export interface LedgerActivity {
   /** The transaction's calendar day, as `YYYY-MM-DD`. */
   date: CalendarDay;
