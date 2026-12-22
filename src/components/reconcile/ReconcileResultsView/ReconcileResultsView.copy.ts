@@ -7,6 +7,7 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
+  alreadyInvestedStep: "Already invested this month",
   billsAndReserves: "Bills and reserves",
   billsAndReservesHint:
     "The Everyday and Savings targets (their accounts' reserves plus bills and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
@@ -24,7 +25,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
     `Your ledgers hold ${amount} more cash than your accounts have free after bills and reserves.`,
+  cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
+  cashShortfallStep: "Cash shortfall",
   current: "Current",
   deletedHolding: "Deleted holding",
   estimatedBills: (count: number) =>
@@ -35,10 +38,13 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
   investmentMargin: "Investment margin",
+  investmentsHeading: "Investments",
   ledgerCash: "Ledger cash",
+  ledgerTradesStep: "Ledgers' trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   /** An amount taken away in the cash rows. */
   minusAmount: ({ amount }: { amount: string }) => `−${amount}`,
+  noTrade: "No trade this month",
   /** An amount added in the cash rows. */
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
@@ -47,6 +53,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     [Posture.Balanced]: "Balanced",
     [Posture.Conservative]: "Conservative",
   },
+  postureStep: ({ posture }: { posture: string }) => `${posture} posture`,
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
   sellHint: {
     beforeTransfers: (amount: string) =>
@@ -60,6 +67,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toSell: "To sell",
+  tradeBreakdown: "How the trade adds up",
+  tradeStepsHint: "A + buys and a − sells.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
+  workedFigures: "Worked figures",
 } as const;

@@ -25,7 +25,7 @@ interface CashRow {
 const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 
 // The warning colour other amber warnings use, for a gap's amount only.
-const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
+export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
 const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });

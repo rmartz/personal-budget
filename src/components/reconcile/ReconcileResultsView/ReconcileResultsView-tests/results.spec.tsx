@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -222,6 +223,7 @@ describe("ReconcileResultsView", () => {
         result={makeResult()}
       />,
     );
+    openWorkedFigures();
     expect(figure(RECONCILE_RESULTS_VIEW_COPY.posture)).toBe(
       RECONCILE_RESULTS_VIEW_COPY.postureLabels[Posture.Conservative],
     );

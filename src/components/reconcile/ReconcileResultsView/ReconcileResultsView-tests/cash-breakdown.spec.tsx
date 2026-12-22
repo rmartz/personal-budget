@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -44,6 +45,7 @@ function renderResult(result: ReconciliationResult) {
       result={result}
     />,
   );
+  openWorkedFigures();
   return screen.getByRole("group", { name: COPY.cashBreakdown });
 }
 

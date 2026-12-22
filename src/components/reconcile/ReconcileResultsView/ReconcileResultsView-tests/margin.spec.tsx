@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
 import { Posture } from "@/lib/firebase/schema/investments";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
@@ -31,6 +32,7 @@ function renderMargin(investmentMargin: number): HTMLElement | null {
       result={makeResult(investmentMargin)}
     />,
   );
+  openWorkedFigures();
   return (
     screen
       .getByText(RECONCILE_RESULTS_VIEW_COPY.investmentMargin)

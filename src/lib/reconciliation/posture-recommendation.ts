@@ -132,10 +132,7 @@ export function recommendTrade({
   }
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
-  const ledgerTrade =
-    ledgerTarget > 0
-      ? Math.max(0, toCents(ledgerTarget - alreadyInvestedThisMonth))
-      : ledgerTarget;
+  const ledgerTrade = ledgerTradeOf(ledgerTarget, alreadyInvestedThisMonth);
   // Where investments stand against the ledgers once the ledgers' trades are
   // made: the margin, plus whatever was invested this month beyond them.
   const after = toCents(
@@ -143,7 +140,13 @@ export function recommendTrade({
   );
   const ahead = Math.max(0, margin);
   const behind = Math.max(0, -after);
-  const { amount: chosen, rule: chosenRule } = postureTrade();
+  const { amount: chosen, rule: chosenRule } = postureTradeOf({
+    ahead,
+    behind,
+    freeCash,
+    ledgerTrade,
+    posture,
+  });
   // A trade never leaves cash short: buy less, or sell to cover, as far as the
   // holdings allow.
   const short = chosen > freeCash;
@@ -152,22 +155,53 @@ export function recommendTrade({
   const amount = Math.max(short ? freeCash : chosen, floor);
   const rule: TradeRule = short ? "cashShortfall" : chosenRule;
   return { ...figures, ahead, amount, behind, ledgerTarget, rule };
+}
 
-  // The ledgers' trades, and what the posture does with the margin left.
-  function postureTrade(): { amount: number; rule: TradeRule } {
-    if (posture === Posture.Conservative && ahead > 0) {
-      return {
-        amount: toCents(ledgerTrade - ahead),
-        rule: "conservativeAhead",
-      };
-    }
-    const spare = Math.max(0, toCents(freeCash - ledgerTrade));
-    if (posture === Posture.Aggressive && behind > 0 && spare > 0) {
-      return {
-        amount: toCents(ledgerTrade + Math.min(behind, spare)),
-        rule: "aggressiveCatchUp",
-      };
-    }
-    return { amount: ledgerTrade, rule: "ledgersOnly" };
+/**
+ * The trades the ledgers call for, less what was already invested this month
+ * when they call for a buy: nobody is told to undo a purchase they just made.
+ */
+export function ledgerTradeOf(
+  ledgerTarget: number,
+  alreadyInvestedThisMonth: number,
+): number {
+  return ledgerTarget > 0
+    ? Math.max(0, toCents(ledgerTarget - alreadyInvestedThisMonth))
+    : ledgerTarget;
+}
+
+export interface PostureTradeInput {
+  ahead: number;
+  behind: number;
+  freeCash: number;
+  /** The ledgers' trades: see `ledgerTradeOf`. */
+  ledgerTrade: number;
+  posture: Posture;
+}
+
+/**
+ * The ledgers' trades, and what the posture does with the margin left, before
+ * any cash shortfall changes it.
+ */
+export function postureTradeOf({
+  ahead,
+  behind,
+  freeCash,
+  ledgerTrade,
+  posture,
+}: PostureTradeInput): { amount: number; rule: TradeRule } {
+  if (posture === Posture.Conservative && ahead > 0) {
+    return {
+      amount: toCents(ledgerTrade - ahead),
+      rule: "conservativeAhead",
+    };
   }
+  const spare = Math.max(0, toCents(freeCash - ledgerTrade));
+  if (posture === Posture.Aggressive && behind > 0 && spare > 0) {
+    return {
+      amount: toCents(ledgerTrade + Math.min(behind, spare)),
+      rule: "aggressiveCatchUp",
+    };
+  }
+  return { amount: ledgerTrade, rule: "ledgersOnly" };
 }
