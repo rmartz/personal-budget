@@ -37,6 +37,15 @@ function withCash(
 }
 
 describe("calculateReconciliation — not enough cash", () => {
+  it("plans transfers around a gap that reaches past Long-term into Savings", () => {
+    // $5,000 in Savings against targets of $2,000 and $4,010: a $1,010 gap,
+    // which lowers Savings to $3,000, so Savings fills Everyday in full
+    // rather than giving only the $990 above its full target.
+    expect(resultOf(withCash(0, 5000, 0)).tierTransfers).toEqual([
+      { amount: 2000, from: Reserve, to: ShortTerm },
+    ]);
+  });
+
   it("shows the missing cash as a gap and moves nothing from empty tiers", () => {
     expect(resultOf(withCash(1000, 0, 0))).toMatchObject({
       cashGap: 5010,

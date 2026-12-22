@@ -12,6 +12,7 @@ import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
+import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
 import type {
   ReconciliationInputs,
@@ -203,10 +204,12 @@ export function calculateReconciliation(
       ledgerCash,
       recommendedInvestment,
       tierTargets,
+      // Planned around any gap, so they reach the targets the tiers table
+      // shows; the stored targets stay full.
       tierTransfers: calculateTierTransfers({
         currentBalances: cashBalances,
         recommendedInvestment,
-        targets: tierTargets,
+        targets: plannedTierTargets({ cashGap, tierTargets }),
       }),
       trade,
       unallocatedCash: tierTargets.longTerm - longTermMinimum,
