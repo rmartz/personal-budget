@@ -90,10 +90,16 @@ describe("accountRowFigures", () => {
     ).toBe("\u2212$45.67");
   });
 
-  it("shows a missing reserve as $0", () => {
+  it("leaves out a reserve that was never set", () => {
     expect(
       figures({ account: { ...ACCOUNT, targetFloat: undefined } }).reserve,
-    ).toBe(reserve(formatCurrency(0)));
+    ).toBeUndefined();
+  });
+
+  it("leaves out a $0 reserve", () => {
+    expect(
+      figures({ account: { ...ACCOUNT, targetFloat: 0 } }).reserve,
+    ).toBeUndefined();
   });
 
   it("shows nothing for an Investment account", () => {

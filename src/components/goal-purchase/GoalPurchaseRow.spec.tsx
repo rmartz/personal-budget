@@ -55,4 +55,9 @@ describe("GoalPurchaseRow", () => {
     renderRow(undefined);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
+
+  it("renders a standalone purchase outside a list", () => {
+    render(<GoalPurchaseRow purchase={PURCHASE} entry={ENTRY} standalone />);
+    expect(screen.queryByRole("listitem")).toBeNull();
+  });
 });

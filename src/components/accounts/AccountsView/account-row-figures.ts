@@ -66,9 +66,9 @@ function balanceNote(
 
 /**
  * A cash account row's figures: its latest balance, with a note when that is
- * from an earlier month, then its reserve. A cash account without a reserve
- * shows $0, which is how much it counts as. Investment accounts hold holdings,
- * so they get neither.
+ * from an earlier month, then its reserve. A cash account with no reserve, or a
+ * $0 one, leaves it out (#1074): the user never set one. Investment accounts
+ * hold holdings, so they get neither.
  */
 export function accountRowFigures({
   account,
@@ -76,9 +76,10 @@ export function accountRowFigures({
   currentMonth,
 }: AccountRowFiguresInput): AccountRowFigures {
   if (!CASH_TIERS.has(account.tier)) return {};
-  const reserve = ACCOUNTS_PAGE_COPY.reserve(
-    formatCurrency(account.targetFloat ?? 0),
-  );
+  const reserve =
+    (account.targetFloat ?? 0) > 0
+      ? ACCOUNTS_PAGE_COPY.reserve(formatCurrency(account.targetFloat ?? 0))
+      : undefined;
   if (balances === undefined) return { reserve };
   if (balances === "unavailable") {
     return { balance: ACCOUNTS_PAGE_COPY.balanceUnavailable, reserve };

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 /** What a purchase's ledger expense says about it. */
 export interface PurchaseEntry {
@@ -22,6 +23,8 @@ export interface GoalPurchaseRowProps {
   onEdit?: (purchase: SavingsGoalPurchase, entry: PurchaseEntry) => void;
   /** Deletes the purchase; offered only for a purchase with a ledger expense. */
   onDelete?: (purchase: SavingsGoalPurchase, entry: PurchaseEntry) => void;
+  /** A goal's only purchase, shown on its own rather than as a list row (#1087). */
+  standalone?: boolean;
 }
 
 /** One purchase made towards a goal, with its edit and delete actions. */
@@ -30,11 +33,18 @@ export function GoalPurchaseRow({
   entry,
   onEdit,
   onDelete,
+  standalone = false,
 }: GoalPurchaseRowProps) {
   const label = entry?.description ?? formatCalendarDay(purchase.date);
+  const Row = standalone ? "div" : "li";
 
   return (
-    <li className="flex items-start justify-between gap-4 border-t px-4 py-2 text-sm">
+    <Row
+      className={cn(
+        "flex items-start justify-between gap-4 px-4 py-2 text-sm",
+        !standalone && "border-t",
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-0.5">
         {entry !== undefined && (
           <span className="truncate font-medium">{entry.description}</span>
@@ -81,6 +91,6 @@ export function GoalPurchaseRow({
           </Button>
         )}
       </div>
-    </li>
+    </Row>
   );
 }

@@ -37,3 +37,15 @@ export const NotInLedger: Story = {
     entry: undefined,
   },
 };
+
+/** A goal's only purchase, on its own rather than in a list. */
+export const Standalone: Story = {
+  args: { standalone: true },
+  decorators: [
+    (Story) => (
+      <div className="max-w-md">
+        <Story />
+      </div>
+    ),
+  ],
+};
