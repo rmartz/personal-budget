@@ -25,6 +25,24 @@ function renderRow(change: CashCapChange) {
 afterEach(cleanup);
 
 describe("CashCapChangeRow", () => {
+  it("names the cap the history opens with (#1161)", () => {
+    render(
+      <table>
+        <tbody>
+          <CashCapChangeRow
+            change={{ cashCap: 1000, day: "2026-03-01", kind: "opening" }}
+            columnCount={6}
+          />
+        </tbody>
+      </table>,
+    );
+    expect(
+      screen.getByText(
+        LEDGER_TRANSACTION_LIST_COPY.cashCapOpening({ cashCap: "$1,000.00" }),
+      ),
+    ).toBeDefined();
+  });
+
   it("names the new cap when one cap replaces another", () => {
     renderRow(changed);
     expect(

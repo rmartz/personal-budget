@@ -27,7 +27,7 @@ import {
 import { currencyFormatter } from "@/lib/formatters";
 import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
-import { cashCapChanges } from "@/lib/ledgers/cash-cap";
+import { cashCapHistory } from "@/lib/ledgers/cash-cap-history";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
@@ -128,6 +128,8 @@ export function LedgerDetailView({
       : [],
   );
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
+  const capHistory =
+    ledger === undefined ? undefined : cashCapHistory(ledger, transactions);
   const states = [ledgerState, transactionsState, goalsState];
   const hasError = states.includes("error");
   const isEmpty =
@@ -319,9 +321,8 @@ export function LedgerDetailView({
                     },
                   ]),
               )}
-              cashCapChanges={
-                ledger === undefined ? undefined : cashCapChanges(ledger)
-              }
+              cashCapChanges={capHistory?.changes}
+              openingCashCap={capHistory?.opening}
               ledgerName={ledger?.name ?? ""}
               transactions={transactions}
               isLoading={transactionsState === "loading" || mayShowNextSteps}
