@@ -105,8 +105,9 @@ function assignedAccountId(
  * chosen for sits on the tier's anchor. Choices stay within a tier, so the
  * account targets of a tier add up to its target.
  *
- * The primary account is the one with the highest full target, ties broken by
- * name. A tier with a target but no accounts puts it on the primary account.
+ * The primary account is the Everyday account with the highest full target,
+ * ties broken by name; with no Everyday account, the account with the highest
+ * full target of any tier. A tier with a target but no accounts puts it on the primary account.
  * In a gap month each tier's shortfall is taken from its accounts one at a
  * time, highest full target first, each down to $0 before the next.
  *
@@ -178,7 +179,11 @@ export function calculateAccountTargets({
     slots.push(...tierSlots);
   }
 
-  const primary = slots.toSorted(
+  // Everyday holds the bills, so it is the hub when it has an account.
+  const everyday = slots.filter(
+    (s) => s.tier === ReconciliationAccountTier.ShortTerm,
+  );
+  const primary = (everyday.length > 0 ? everyday : slots).toSorted(
     (a, b) =>
       b.cents - a.cents ||
       byName(

@@ -77,16 +77,16 @@ describe("calculateReconciliation per account", () => {
       expenses: [{ ...rent, payingAccountId: checking.id }],
     });
     expect(result.tierTransfers).toEqual([]);
+    // Checking has Everyday's highest target, so it is the primary account.
     expect(result.accountTransfers).toEqual([
-      { amount: 1500, fromAccountId: "mm", toAccountId: "checking" },
-      { amount: 1500, fromAccountId: "second", toAccountId: "mm" },
+      { amount: 1500, fromAccountId: "second", toAccountId: "checking" },
     ]);
   });
 
   it("marks the primary account as worked out", () => {
     const result = resultOf();
     expect(result).toMatchObject({
-      primaryAccountId: moneyMarket.id,
+      primaryAccountId: checking.id,
       primaryInferred: true,
     });
   });

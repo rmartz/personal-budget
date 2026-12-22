@@ -152,9 +152,27 @@ describe("calculateAccountTargets", () => {
     expect(targetOf(result, "big")?.holds).toBe(4700);
   });
 
-  it("makes the account with the highest target the primary account", () => {
+  it("makes the Everyday account with the highest target the primary account", () => {
+    const result = targetsOf({
+      accounts: [
+        account("small", ShortTerm, 500),
+        account("large", ShortTerm, 1000),
+        account("mm", LongTerm),
+      ],
+    });
+    expect(result.primaryAccountId).toBe("large");
+  });
+
+  it("passes over a higher target outside Everyday for the primary account", () => {
     const result = targetsOf({
       accounts: [account("everyday", ShortTerm, 1500), account("mm", LongTerm)],
+    });
+    expect(result.primaryAccountId).toBe("everyday");
+  });
+
+  it("makes the highest target of any tier primary when Everyday has no account", () => {
+    const result = targetsOf({
+      accounts: [account("savings", Reserve, 2000), account("mm", LongTerm)],
     });
     expect(result.primaryAccountId).toBe("mm");
   });
@@ -171,12 +189,12 @@ describe("calculateAccountTargets", () => {
     const result = targetsOf({
       accounts: [account("everyday", ShortTerm, 1500), account("mm", LongTerm)],
     });
-    expect(targetOf(result, "mm")).toEqual({
-      accountId: "mm",
-      float: 0,
-      holds: 7000,
+    expect(targetOf(result, "everyday")).toEqual({
+      accountId: "everyday",
+      float: 1500,
+      holds: 2000,
       pays: 0,
-      target: 7000,
+      target: 3500,
     });
   });
 
