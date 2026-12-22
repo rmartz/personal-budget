@@ -57,6 +57,17 @@ describe("updateInvestmentMove", () => {
     vi.clearAllMocks();
   });
 
+  it("keeps the place of a move that stays on its day", async () => {
+    vi.mocked(getTransactions).mockResolvedValue([makeMove()]);
+    await updateInvestmentMove("uid", "ledger-1", "move-1", {
+      amount: 500,
+      date: "2026-12-10",
+      description: "Moved to investments",
+      direction: "toInvestments",
+    });
+    expect(updatedFields().order).toBeUndefined();
+  });
+
   it("saves a new amount and direction as the signed invested change", async () => {
     vi.mocked(getTransactions).mockResolvedValue([makeMove()]);
     await updateInvestmentMove("uid", "ledger-1", "move-1", {
@@ -73,14 +84,17 @@ describe("updateInvestmentMove", () => {
   });
 
   it("gives a move taken to another day a place at the end of that day", async () => {
-    vi.mocked(getTransactions).mockResolvedValue([makeMove()]);
+    vi.mocked(getTransactions).mockResolvedValue([
+      makeMove(),
+      makeMove({ date: "2026-12-12", id: "move-2", order: "k" }),
+    ]);
     await updateInvestmentMove("uid", "ledger-1", "move-1", {
       amount: 500,
       date: "2026-12-12",
       description: "Moved to investments",
       direction: "toInvestments",
     });
-    expect(updatedFields().order).toBeDefined();
+    expect(updatedFields().order! > "k").toBe(true);
   });
 
   it("accepts more than is available: it only warns", async () => {

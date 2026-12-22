@@ -71,7 +71,9 @@ export function InvestmentMoveDialog({
   const [description, setDescription] = useState(initialDescription);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
-  const [amountLeft, setAmountLeft] = useState(false);
+  // A saved move's amount counts as entered, so changing only its date or
+  // direction still warns when it's more than is available.
+  const [amountLeft, setAmountLeft] = useState(isEditing);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const limit = isCalendarDay(date) ? limitFor(date, direction) : undefined;
@@ -96,7 +98,7 @@ export function InvestmentMoveDialog({
     setDescription(initialDescription);
     setDateError(undefined);
     setAmountError(undefined);
-    setAmountLeft(false);
+    setAmountLeft(isEditing);
     setSubmitError(undefined);
     onOpenChange(false);
   };

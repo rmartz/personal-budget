@@ -9,7 +9,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InvestmentMoveDialog } from "@/components/ledgers/InvestmentMoveDialog";
 import { INVESTMENT_MOVE_DIALOG_COPY as COPY } from "@/components/ledgers/InvestmentMoveDialog/InvestmentMoveDialog.copy";
-import type { NewInvestmentMove } from "@/lib/ledgers/investment-move";
+import type {
+  InvestmentMoveDirection,
+  NewInvestmentMove,
+} from "@/lib/ledgers/investment-move";
 
 afterEach(cleanup);
 
@@ -21,7 +24,7 @@ const savedMove: NewInvestmentMove = {
 };
 
 // $700 of cash and $300 invested, with the saved move left out.
-const limitFor = (_date: string, direction: string) =>
+const limitFor = (_date: string, direction: InvestmentMoveDirection) =>
   direction === "toCash" ? 300 : 700;
 
 function renderDialog(
@@ -102,14 +105,31 @@ describe("InvestmentMoveDialog — editing a move (#1154)", () => {
     });
   });
 
-  it("warns, without blocking, when the edit asks for more than is available", async () => {
-    const onSubmit = renderDialog();
+  it("warns when only the direction changes to more than is available", () => {
+    renderDialog();
+    fireEvent.change(screen.getByLabelText(COPY.directionLabel), {
+      target: { value: "toCash" },
+    });
+    expect(screen.getByRole("status").textContent).toBe(
+      COPY.amountOverAvailableToCash({ available: "$300.00" }),
+    );
+  });
+
+  it("warns when the edit asks for more than is available", () => {
+    renderDialog();
     const amount = screen.getByLabelText(COPY.amountLabel);
     fireEvent.change(amount, { target: { value: "900.00" } });
     fireEvent.blur(amount);
     expect(screen.getByRole("status").textContent).toBe(
       COPY.amountOverAvailableToInvestments({ available: "$700.00" }),
     );
+  });
+
+  it("still saves an edit for more than is available", async () => {
+    const onSubmit = renderDialog();
+    const amount = screen.getByLabelText(COPY.amountLabel);
+    fireEvent.change(amount, { target: { value: "900.00" } });
+    fireEvent.blur(amount);
     submit();
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
