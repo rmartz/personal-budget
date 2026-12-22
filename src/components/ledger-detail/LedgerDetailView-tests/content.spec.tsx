@@ -111,12 +111,24 @@ describe("LedgerDetailView — content", () => {
 
   describe("goals section", () => {
     it("renders the goals section title", () => {
-      render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger()}
+          transactions={[makeTransaction()]}
+        />,
+      );
       expect(screen.getByText(LEDGER_GOALS_SUMMARY_COPY.title)).toBeDefined();
     });
 
     it("renders the Add goal button", () => {
-      render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger()}
+          transactions={[makeTransaction()]}
+        />,
+      );
       expect(
         screen.getByRole("button", {
           name: LEDGER_GOALS_SUMMARY_COPY.addGoalButton,
