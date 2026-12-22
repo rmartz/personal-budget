@@ -14,19 +14,19 @@ export const POSTURE_CARD_COPY = {
   done: "Done",
   postureAggressive: "Aggressive",
   postureAggressiveDescription:
-    "Keep as much invested as possible. Buy the full amount your ledgers call for, even if that leaves you short of cash. In a month they call for no buy, sell only as much as you need for cash, and never more than your investments are ahead of your ledgers by, counting this month's ledger activity.",
+    "Make the trades your ledgers call for. When your investments are ahead, keep the gain. When they're behind, buy to catch up, using only cash you have left over. Never leave yourself short of cash: if you would be, sell enough to cover it.",
   postureAggressiveSummary:
-    "Buys everything your ledgers ask; sells only when you're short of cash.",
+    "Trades what your ledgers ask, and buys to catch up with cash left over.",
   postureBalanced: "Balanced",
   postureBalancedDescription:
-    "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell only when your ledgers call for it, and less when your investments are behind.",
+    "Make the trades your ledgers call for, and leave any gain or loss where it is. Never leave yourself short of cash: if you would be, sell enough to cover it.",
   postureBalancedSummary:
-    "Trades what your ledgers ask, less when your investments are ahead or behind.",
+    "Trades only what your ledgers ask, whether investments are ahead or behind.",
   postureConservative: "Conservative",
   postureConservativeDescription:
-    "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell everything your investments are ahead by, counting this month's ledger activity, even if you don't need the cash, and never less than your ledgers call for.",
+    "Make the trades your ledgers call for. When your investments are ahead, sell the gain back to cash. When they're behind, don't buy to catch up. Never leave yourself short of cash: if you would be, sell enough to cover it.",
   postureConservativeSummary:
-    "Buys up to your ledger balances and sells any gains beyond them.",
+    "Trades what your ledgers ask, and sells any gain back to cash.",
   saveError: "Failed to save your posture. Please try again.",
   title: "Posture",
 } as const;
@@ -69,7 +69,11 @@ export const TRADE_EXPLANATION_COPY = {
     `Counting this month's ledger buys and sells, but not what you've already invested, your investments are ${amount} ahead.`,
   alreadyInvested: (amount: string) =>
     `You've already invested ${amount} this month.`,
+  behindAfterLedgers: (amount: string) =>
+    `Counting this month's ledger buys and sells, your investments are ${amount} behind.`,
   cashCovered: "You aren't short of cash.",
+  cashLeft: (amount: string) =>
+    `Once everything you need is set aside, you have ${amount} of cash left over.`,
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
   ledgersBuy: (amount: string) =>
     `Altogether, your ledgers ask to buy ${amount} this month.`,
@@ -96,6 +100,8 @@ export const TRADE_EXPLANATION_COPY = {
   rule: {
     aggressiveBuy: (outcome: string) =>
       `Aggressive buys everything your ledgers ask, less anything already invested this month, so ${outcome}.`,
+    aggressiveCatchUp: (outcome: string) =>
+      `Aggressive makes the trades your ledgers ask, then buys to catch up, up to the cash left over, so ${outcome}.`,
     aggressiveSale: (outcome: string) =>
       `Aggressive sells only to cover cash you're short, and no more than your investments are ahead, so ${outcome}.`,
     balancedBuy: (outcome: string) =>
@@ -104,10 +110,22 @@ export const TRADE_EXPLANATION_COPY = {
       `Balanced buys or sells only when your ledgers ask, so ${outcome}.`,
     balancedSale: (outcome: string) =>
       `Balanced sells what your ledgers ask, less how far your investments were behind before this month's trades, so ${outcome}.`,
+    cashShortfall: (outcome: string) =>
+      `Whatever your posture, a trade never leaves you short of cash: it buys no more than the cash left over, or sells enough to cover what's short, so ${outcome}.`,
+    conservativeAhead: (outcome: string) =>
+      `Conservative makes the trades your ledgers ask, then sells what your investments are ahead, so ${outcome}.`,
     conservativeBuy: (outcome: string) =>
       `Conservative buys what your ledgers ask, less how far your investments were ahead before this month's trades and anything already invested this month, then sells anything still ahead, so ${outcome}.`,
     conservativeSale: (outcome: string) =>
       `Conservative sells everything your investments are ahead, and never less than your ledgers ask, so ${outcome}.`,
+    ledgersOnly: {
+      aggressive: (outcome: string) =>
+        `Aggressive makes the trades your ledgers ask, and buys to catch up only when your investments are behind and cash is left over, so ${outcome}.`,
+      balanced: (outcome: string) =>
+        `Balanced makes only the trades your ledgers ask, whether your investments are ahead or behind, so ${outcome}.`,
+      conservative: (outcome: string) =>
+        `Conservative makes the trades your ledgers ask, sells only when your investments are ahead, and never buys to catch up, so ${outcome}.`,
+    },
   },
 } as const;
 

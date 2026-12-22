@@ -159,9 +159,16 @@ export function calculateReconciliation(
     });
   };
 
+  const before = targetsWith(totalCash);
   const trade = recommendTrade({
     alreadyInvestedThisMonth,
-    cashGap: gapWith(totalCash),
+    // What is left once every target and the long-term minimum are met;
+    // negative when cash falls short of them.
+    freeCash: totalCash - before.shortTerm - before.reserve - longTermMinimum,
+    invested: inputs.holdings.reduce(
+      (sum, h) => sum + (holdingBalances[h.id] ?? 0),
+      0,
+    ),
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,

@@ -45,8 +45,8 @@ describe("calculateReconciliation — credit cards", () => {
   });
 
   it("counts a card balance toward the cash gap", () => {
-    // Needs 3,100 short-term, 2,200 reserve and the ledgers' 100, with 4,800
-    // left after investing 200.
+    // Needs 3,100 short-term, 2,200 reserve and the ledgers' 100, with 5,000
+    // before any trade.
     const outcome = calculateReconciliation(
       makeInputs({
         accountBalances: { checking: 3000, mm: 1000, savings: 1000 },
@@ -54,7 +54,7 @@ describe("calculateReconciliation — credit cards", () => {
         cards,
       }),
     );
-    expect(outcome.result?.cashGap).toBe(600);
+    expect(outcome.result?.trade?.cashGap).toBe(400);
   });
 
   it("never counts a card balance as cash", () => {
