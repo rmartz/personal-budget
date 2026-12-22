@@ -55,7 +55,7 @@ function renderSummary(
       budgets={
         budgets === undefined
           ? undefined
-          : { items: budgets, spent: {}, onEdit: vi.fn() }
+          : { items: budgets, spent: {}, spentThisMonth: {}, onEdit: vi.fn() }
       }
       onAddBudget={onAddBudget}
       onAddGoal={vi.fn()}

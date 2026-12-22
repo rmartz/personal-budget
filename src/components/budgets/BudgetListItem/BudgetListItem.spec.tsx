@@ -22,8 +22,8 @@ function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
     createdAt: "2026-01-01",
     closedPeriods: [],
     purchases: [],
-    // $500 collected in all, $60 of it in March; the row shows March.
-    collected: [{ amount: 60, month: "2026-03" }],
+    // $500 collected in all, $60 of it for April; the row shows March.
+    collected: [{ amount: 60, month: "2026-04" }],
     fundedAmount: 500,
     owedAmount: 0,
     ...overrides,
@@ -34,6 +34,7 @@ function renderRow(
   budget: FundedBudget,
   spentAmount: number,
   cashCap?: number,
+  spentThisMonthAmount = 0,
 ) {
   render(
     <table>
@@ -44,6 +45,7 @@ function renderRow(
             cashCap === undefined ? undefined : { cashCap, name: "Dining" }
           }
           spentAmount={spentAmount}
+          spentThisMonthAmount={spentThisMonthAmount}
           month="2026-03"
           prevId={undefined}
           nextId={undefined}
@@ -64,6 +66,29 @@ describe("BudgetListItemView", () => {
   it("shows what it can spend now", () => {
     renderRow(makeBudget(), 320);
     expect(screen.getByText("$120.00")).toBeDefined();
+  });
+
+  it("shows how much of what it can spend it carried over (#1156)", () => {
+    // $100 for March and $60 for April, $320 spent, $70 of it this month:
+    // $30 of March's allowance is left beside $90 carried over.
+    const budget = makeBudget({
+      collected: [
+        { amount: 100, month: "2026-03" },
+        { amount: 60, month: "2026-04" },
+      ],
+    });
+    renderRow(budget, 320, undefined, 70);
+    expect(
+      screen.getByText(
+        BUDGET_LIST_ITEM_COPY.carriedOverLabel({ amount: "$90.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("shows nothing carried over when it carried nothing", () => {
+    // $440 spent of $500: only April's $60 is left, collecting.
+    renderRow(makeBudget(), 440);
+    expect(screen.queryByText(/carried over/)).toBeNull();
   });
 
   it("shows what it is collecting for next month", () => {
@@ -168,6 +193,7 @@ describe("BudgetListItemView — its delete dialog (#1068)", () => {
           <BudgetListItemView
             budget={makeBudget()}
             spentAmount={0}
+            spentThisMonthAmount={0}
             removedOutright={removedOutright}
             month="2026-03"
             prevId={undefined}

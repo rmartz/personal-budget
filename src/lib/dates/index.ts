@@ -9,6 +9,7 @@ export {
   calendarDayOf,
   calendarDaySchema,
   earliestTodayCalendarDay,
+  firstCalendarDayOfMonth,
   formatCalendarDay,
   isCalendarDay,
   isTodaySomewhere,

@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
@@ -25,9 +26,13 @@ export function withGoalFunding(
   const funding = { collected: {}, funded: {}, owed: {} };
   const posted = postedTransactions(transactions, postedThrough);
   for (const ledgerId of new Set(goals.map((goal) => goal.ledgerId))) {
+    // Through `postedThrough`'s month, so each budget's carry-over past its
+    // carryover cap goes to the goals on the 1st (#1156).
     const ledger = computeLedgerGoalFunding(
       goals.filter((goal) => goal.ledgerId === ledgerId),
       posted.filter((tx) => tx.ledgerId === ledgerId),
+      undefined,
+      calendarDayMonth(postedThrough),
     );
     Object.assign(funding.funded, ledger.funded);
     Object.assign(funding.owed, ledger.owed);

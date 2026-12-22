@@ -14,6 +14,8 @@ export interface BudgetListItemProps {
   budget: FundedBudget;
   ledger?: CashCapLedger;
   spentAmount: number;
+  /** What it has spent this month (#1156). */
+  spentThisMonthAmount: number;
   /** Deleting it removes it as if it never existed (#1068). */
   removedOutright?: boolean;
   prevId: string | undefined;
@@ -29,6 +31,7 @@ export function BudgetListItem({
   budget,
   ledger,
   spentAmount,
+  spentThisMonthAmount,
   removedOutright = false,
   prevId,
   nextId,
@@ -53,6 +56,7 @@ export function BudgetListItem({
       budget={budget}
       ledger={ledger}
       spentAmount={spentAmount}
+      spentThisMonthAmount={spentThisMonthAmount}
       removedOutright={removedOutright}
       month={calendarDayMonth(todayCalendarDay())}
       prevId={prevId}

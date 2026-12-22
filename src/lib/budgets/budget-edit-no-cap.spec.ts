@@ -96,8 +96,11 @@ describe("editLedgerRecordIn — a budget's cap removed or added (#1082)", () =>
     expect(read(stored).priorSettings?.[TODAY]?.targetAmount).toBe(300);
   });
 
-  it("refuses a cap added below the monthly amount", () => {
-    expect(storedAfter(uncapped, { targetAmount: 40 })).toBeUndefined();
+  it("adds a carryover cap below the monthly amount (#1156)", () => {
+    // It limits only what carries over, so it may be smaller.
+    expect(read(storedAfter(uncapped, { targetAmount: 40 })).targetAmount).toBe(
+      40,
+    );
   });
 
   it("refuses to leave a budget with neither a cap nor a monthly amount", () => {

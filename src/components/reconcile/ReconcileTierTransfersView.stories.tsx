@@ -16,7 +16,7 @@ export const EmptyState: Story = {
 };
 
 export const NothingToMove: Story = {
-  args: { hasGap: true, transfers: [] },
+  args: { belowTarget: true, transfers: [] },
 };
 
 export const EmptyStateAfterBuy: Story = {
@@ -24,7 +24,7 @@ export const EmptyStateAfterBuy: Story = {
 };
 
 export const NothingToMoveAfterBuy: Story = {
-  args: { hasGap: true, trade: "buy", transfers: [] },
+  args: { belowTarget: true, trade: "buy", transfers: [] },
 };
 
 export const EmptyStateAfterSale: Story = {
@@ -32,7 +32,7 @@ export const EmptyStateAfterSale: Story = {
 };
 
 export const NothingToMoveAfterSale: Story = {
-  args: { hasGap: true, trade: "sell", transfers: [] },
+  args: { belowTarget: true, trade: "sell", transfers: [] },
 };
 
 export const SingleTransfer: Story = {

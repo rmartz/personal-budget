@@ -286,6 +286,53 @@ describe("ReconcileResultsView", () => {
     });
   });
 
+  describe("with no transfers in a gap month", () => {
+    function transfersText(result: ReconciliationResult): string {
+      render(
+        <ReconcileResultsView
+          holdings={holdings}
+          posture={Posture.Balanced}
+          result={result}
+        />,
+      );
+      return (
+        screen.getByText(RECONCILE_RESULTS_VIEW_COPY.transfersHeading)
+          .nextElementSibling?.textContent ?? ""
+      );
+    }
+
+    it("says every tier is at its target once the gap has lowered them", () => {
+      // $1,000 of cash, all in Everyday: a $5,010 gap lowers Everyday to
+      // $1,000 and Savings to $0, which the tiers already hold.
+      expect(
+        transfersText(
+          makeResult({
+            cashBalances: { longTerm: 0, reserve: 0, shortTerm: 1000 },
+            cashGap: 5010,
+            recommendedInvestment: 0,
+            tierTargets: { longTerm: 0, reserve: 4010, shortTerm: 2000 },
+            unallocatedCash: 0,
+          }),
+        ),
+      ).toBe(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState.none);
+    });
+
+    it("says nothing can move while a tier is still below its target", () => {
+      // −$500 in Everyday: every target is $0, which Everyday is still below.
+      expect(
+        transfersText(
+          makeResult({
+            cashBalances: { longTerm: 0, reserve: 0, shortTerm: -500 },
+            cashGap: 6510,
+            recommendedInvestment: 0,
+            tierTargets: { longTerm: 0, reserve: 4010, shortTerm: 2000 },
+            unallocatedCash: 0,
+          }),
+        ),
+      ).toBe(RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove.none);
+    });
+  });
+
   it("says nothing about a gap when there is enough cash", () => {
     render(
       <ReconcileResultsView

@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
@@ -46,8 +47,8 @@ export interface LedgerDetailViewProps {
    * of this month's figures and budgets' spending (#1157).
    */
   postedThrough: CalendarDay;
-  /** The total once every scheduled transaction has posted; undefined when none is. */
-  afterScheduledBalance?: number;
+  /** What the scheduled transactions change the total by, signed; undefined when none is scheduled or they net to zero (#1177). */
+  scheduledChange?: number;
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
   savingsGoals: FundedGoal[];
   /** Every budget of the ledger: the open ones are listed, and all name their spending. */
@@ -92,7 +93,7 @@ export function LedgerDetailView({
   ledger,
   transactions,
   postedThrough,
-  afterScheduledBalance,
+  scheduledChange,
   savingsGoals,
   budgets,
   budgetIds,
@@ -252,7 +253,7 @@ export function LedgerDetailView({
           ledger={ledger}
           transactions={posted}
           available={available}
-          afterScheduledBalance={afterScheduledBalance}
+          scheduledChange={scheduledChange}
           isLoading={
             ledgerState === "loading" || transactionsState === "loading"
           }
@@ -301,6 +302,10 @@ export function LedgerDetailView({
             budgets={{
               items: openBudgets,
               spent: budgetSpentAmounts(posted),
+              spentThisMonth: budgetSpentAmounts(
+                posted,
+                calendarDayMonth(postedThrough),
+              ),
               unused: unusedBudgetIds,
               onEdit: onEditBudget,
             }}

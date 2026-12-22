@@ -1,5 +1,10 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import { formatIsoTimestamp } from "@/lib/dates";
+import {
+  calendarDayMonth,
+  firstCalendarDayOfMonth,
+  formatIsoTimestamp,
+  shiftIsoMonth,
+} from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -131,12 +136,19 @@ function timedCreationsByDay(
 
 /**
  * The days a ledger's goal funding can change, in order: days with
- * transactions, goal closings or deletions, or goal settings changes
- * (`computeLedgerGoalFunding` replays them).
+ * transactions, goal closings or deletions, goal settings changes, and,
+ * with a budget that has a monthly amount, the 1st of every month through
+ * `throughMonth` (`computeLedgerGoalFunding` replays them). On the 1st a
+ * budget's unspent allowance becomes carry-over, and what passes its
+ * carryover cap goes to the goals that day (#1156). The app passes the
+ * month of the day transactions have posted by (`withGoalFunding`); without
+ * one the month starts stop at the last event day, so a replay of fixed
+ * records never depends on the clock.
  */
 export function ledgerEventDays(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
+  throughMonth?: string,
 ): LedgerEventDay[] {
   const days = new Map<CalendarDay, LedgerEventDay>();
   const dayOf = (date: CalendarDay) => {
@@ -260,6 +272,8 @@ export function ledgerEventDays(
     if (goal.openingAmount !== undefined && goal.createdAt !== undefined)
       dayOf(goal.createdAt);
   }
+  if (goals.some((goal) => goal.refills && goal.monthlyAmount !== undefined))
+    addMonthStarts(days, dayOf, throughMonth);
   // A day with no transactions still knows its timed creations, for what
   // it hands out at its start.
   for (const [date, creations] of creationTimes) {
@@ -273,6 +287,31 @@ export function ledgerEventDays(
   return [...days.values()].sort((a, b) =>
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   );
+}
+
+/**
+ * Adds the 1st of every month after the first event day's, through
+ * `throughMonth` or the last event day's month, whichever is later.
+ */
+function addMonthStarts(
+  days: ReadonlyMap<CalendarDay, LedgerEventDay>,
+  dayOf: (date: CalendarDay) => LedgerEventDay,
+  throughMonth: string | undefined,
+): void {
+  const dates = [...days.keys()].sort();
+  const first = dates[0];
+  const last = dates.at(-1);
+  if (first === undefined || last === undefined) return;
+  const lastMonth =
+    throughMonth === undefined || calendarDayMonth(last) > throughMonth
+      ? calendarDayMonth(last)
+      : throughMonth;
+  for (
+    let month = shiftIsoMonth(calendarDayMonth(first), 1);
+    month <= lastMonth;
+    month = shiftIsoMonth(month, 1)
+  )
+    dayOf(firstCalendarDayOfMonth(month));
 }
 
 /** `of` less the goals among `notYetCreated`, created later that day. */

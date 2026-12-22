@@ -1,3 +1,4 @@
+import { capsCarryOverOnly } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -33,7 +34,11 @@ export function openingCents(
     0,
     Math.min(
       dollarsToWholeCents(goal.openingAmount),
-      goalRoomCents(goal, date, [], balances),
+      // A budget's opening is its first month's allowance, which its
+      // carryover cap doesn't limit (#1156).
+      capsCarryOverOnly(goal, date)
+        ? Infinity
+        : goalRoomCents(goal, date, [], balances),
       sourceCents,
     ),
   );

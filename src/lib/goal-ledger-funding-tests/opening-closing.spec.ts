@@ -12,6 +12,11 @@ import {
   savedEarlier,
 } from "@/lib/goal-ledger-funding-tests/opening-fixtures";
 
+// Saved without a monthly amount, so a lowered cap limits all it holds and
+// can cut its opening within its first month. A carryover cap never does:
+// the first month's opening is its allowance (#1156).
+const capsAllItHolds = { monthlyAmount: undefined };
+
 describe("computeLedgerGoalFunding — a budget closing after its opening (#1068)", () => {
   it("gives its unspent opening back to unassigned money when deleted", () => {
     const deleted = makeBudget(60, {
@@ -71,10 +76,11 @@ describe("computeLedgerGoalFunding — a budget closing after its opening (#1068
     // 03-12 gave $20 back. Reopened with its cap back at $60, it collects
     // $60 of the 03-14 deposit, which its second closing gives the roof.
     const budget = makeBudget(60, {
+      ...capsAllItHolds,
       targetAmount: 60,
       priorSettings: {
-        "2026-03-11": { priority: 2, targetAmount: 60, monthlyAmount: 60 },
-        "2026-03-13": { priority: 2, targetAmount: 20, monthlyAmount: 60 },
+        "2026-03-11": { priority: 2, targetAmount: 60 },
+        "2026-03-13": { priority: 2, targetAmount: 20 },
       },
       closedAt: "2026-03-15",
       closedPeriods: [{ closedAt: "2026-03-12", reopenedAt: "2026-03-13" }],
@@ -92,10 +98,11 @@ describe("computeLedgerGoalFunding — a budget closing after its opening (#1068
     // collects $60 of the 03-14 deposit, which its next closing gives the
     // roof.
     const budget = makeBudget(60, {
+      ...capsAllItHolds,
       targetAmount: 60,
       priorSettings: {
-        "2026-03-11": { priority: 2, targetAmount: 60, monthlyAmount: 60 },
-        "2026-03-13": { priority: 2, targetAmount: 20, monthlyAmount: 60 },
+        "2026-03-11": { priority: 2, targetAmount: 60 },
+        "2026-03-13": { priority: 2, targetAmount: 20 },
       },
       closedAt: "2026-03-15",
       closedPeriods: [{ closedAt: "2026-03-12", reopenedAt: "2026-03-13" }],
@@ -116,10 +123,11 @@ describe("computeLedgerGoalFunding — a budget closing after its opening (#1068
     // then back up to $60 on 03-12. It collects $40 of the 03-13 deposit
     // and closes on 03-14, holding $20 of its opening.
     const budget = makeBudget(60, {
+      ...capsAllItHolds,
       targetAmount: 60,
       priorSettings: {
-        "2026-03-11": { priority: 2, targetAmount: 60, monthlyAmount: 60 },
-        "2026-03-12": { priority: 2, targetAmount: 20, monthlyAmount: 60 },
+        "2026-03-11": { priority: 2, targetAmount: 60 },
+        "2026-03-12": { priority: 2, targetAmount: 20 },
       },
       closedAt: "2026-03-14",
     });

@@ -38,7 +38,7 @@ function renderView(postedThrough: string) {
       ledger={makeSimpleLedger({ cashBalance: 300 })}
       transactions={[posted, scheduled]}
       postedThrough={postedThrough}
-      afterScheduledBalance={350}
+      scheduledChange={50}
     />,
   );
 }
@@ -58,11 +58,11 @@ describe("LedgerDetailView — scheduled transactions (#1157)", () => {
     expect(depositsThisMonth()).toContain("$350.00");
   });
 
-  it("shows the scheduled total", () => {
+  it("shows what the scheduled deposit will add", () => {
     renderView("2026-12-22");
     expect(
       screen.getByText(
-        LEDGER_DETAIL_COPY.scheduledTotal({ amount: "$350.00" }),
+        LEDGER_DETAIL_COPY.scheduledChange({ amount: "+$50.00" }),
       ),
     ).toBeDefined();
   });

@@ -29,6 +29,16 @@ export const Edit: Story = {
   },
 };
 
+/**
+ * A carryover cap below the monthly amount (#1156): it limits only what
+ * carries over, so it saves.
+ */
+export const EditCarryoverCapBelowMonthly: Story = {
+  args: {
+    budget: { monthlyAmount: 300, name: "Groceries", targetAmount: 100 },
+  },
+};
+
 /** A budget with no cap (#1082): its cap field is blank. */
 export const EditUncapped: Story = {
   args: { budget: { monthlyAmount: 400, name: "Groceries" } },

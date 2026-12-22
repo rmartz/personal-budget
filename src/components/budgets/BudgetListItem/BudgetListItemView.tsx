@@ -38,6 +38,8 @@ export interface BudgetListItemViewProps {
   ledger?: CashCapLedger;
   /** Everything spent from it: the ledger expenses naming it. */
   spentAmount: number;
+  /** What it has spent in `month` (#1156). */
+  spentThisMonthAmount: number;
   /**
    * No transaction names it, so deleting it removes it as if it never
    * existed (#1068); the delete dialog says so.
@@ -60,14 +62,16 @@ export interface BudgetListItemViewProps {
 
 /**
  * A budget's row in a ledger's list of budgets and goals (#759): what it can
- * spend now, what it is collecting for next month, and its monthly amount
- * and cap, never a warning. It shares the goal rows' columns and ⋯ menu, since
+ * spend this month and how much of that it carried over, what it is
+ * collecting for next month, and its monthly amount and carryover cap,
+ * never a warning. It shares the goal rows' columns and ⋯ menu, since
  * the two share one priority order.
  */
 export function BudgetListItemView({
   budget,
   ledger,
   spentAmount,
+  spentThisMonthAmount,
   removedOutright = false,
   month,
   prevId,
@@ -82,8 +86,14 @@ export function BudgetListItemView({
   reorderDisabled = false,
 }: BudgetListItemViewProps) {
   const cashCap = ledger?.cashCap;
-  const figures = computeBudgetFigures(budget, spentAmount, month);
+  const figures = computeBudgetFigures(
+    budget,
+    spentAmount,
+    month,
+    spentThisMonthAmount,
+  );
   const available = currencyFormatter.format(figures.availableAmount);
+  const carriedOver = currencyFormatter.format(figures.carriedOverAmount);
   const collecting = currencyFormatter.format(figures.collectingAmount);
   // A budget with no cap (#1082) measures against its monthly amount.
   const cap =
@@ -120,7 +130,18 @@ export function BudgetListItemView({
           {budget.name}
         </span>
       </td>
-      <td className={`${CELL} text-right font-mono text-sm`}>{available}</td>
+      <td className={`${CELL} text-right font-mono text-sm`}>
+        <div className="flex flex-col items-end gap-1">
+          <span>{available}</span>
+          {/* The part it carried over, which its carryover cap limits
+              (#1156). */}
+          {figures.carriedOverAmount > 0 && (
+            <span className="whitespace-nowrap text-xs text-muted-foreground">
+              {COPY.carriedOverLabel({ amount: carriedOver })}
+            </span>
+          )}
+        </div>
+      </td>
       <td className={CELL}>
         <div className="flex flex-col items-start gap-1" data-budget-left>
           {/* Spending ahead is taken out of next month's collection, in the
