@@ -184,7 +184,8 @@ export async function updateTransaction(
   assertDepositKindEdit(current, data);
   assertNotStartingBalance(current);
   if (isInvestmentMove(current)) {
-    // Only its delete is offered: an edit would give it an amount (#1137).
+    // It is edited through `updateInvestmentMove` (#1154): an edit here would
+    // give it an amount (#1137).
     throw new Error("An investment move can't be edited");
   }
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);

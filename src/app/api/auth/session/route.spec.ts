@@ -45,6 +45,34 @@ describe("POST /api/auth/session", () => {
     );
   });
 
+  it("sends the cookie on navigations from other sites (lax)", async () => {
+    createSessionCookie.mockResolvedValue("session-cookie-value");
+    await POST(makeSessionRequest("valid-token"));
+    expect(setCookie).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      expect.objectContaining({ sameSite: "lax" }),
+    );
+  });
+
+  it("keeps the cookie for 14 days", async () => {
+    createSessionCookie.mockResolvedValue("session-cookie-value");
+    await POST(makeSessionRequest("valid-token"));
+    expect(setCookie).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      expect.objectContaining({ maxAge: 14 * 24 * 60 * 60 }),
+    );
+  });
+
+  it("asks Firebase for a 14-day session", async () => {
+    createSessionCookie.mockResolvedValue("session-cookie-value");
+    await POST(makeSessionRequest("valid-token"));
+    expect(createSessionCookie).toHaveBeenCalledWith("valid-token", {
+      expiresIn: 14 * 24 * 60 * 60 * 1000,
+    });
+  });
+
   it.each(["id-token-expired", "id-token-revoked", "invalid-id-token"])(
     "returns 401 when Firebase rejects the id token with %s",
     async (code) => {
