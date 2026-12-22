@@ -9,7 +9,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
   billsAndFloats: "Bills and floats",
   billsAndFloatsHint:
-    "The Everyday and Savings targets (their accounts' floats plus bills and card charges) and the Long-term accounts' floats. The Cash tiers table below breaks them down.",
+    "The Everyday and Savings targets (their accounts' floats plus bills and card charges) and the Long-term accounts' floats. The Cash tiers table below shows the Everyday and Savings targets.",
   buyHint: {
     afterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,

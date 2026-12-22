@@ -37,7 +37,12 @@ function onPushState(notify: () => void) {
   };
 }
 
-export const result = makeReconciliationResult({ recommendedInvestment: 410 });
+// Investing $90 more than the default leaves $90 less unallocated.
+export const result = makeReconciliationResult({
+  recommendedInvestment: 410,
+  tierTargets: { longTerm: 11090, reserve: 3200, shortTerm: 1800 },
+  unallocatedCash: 9090,
+});
 
 export function reconciliationState(complete: boolean) {
   return {

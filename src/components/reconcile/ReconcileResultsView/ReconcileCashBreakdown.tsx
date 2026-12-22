@@ -65,7 +65,9 @@ export function ReconcileCashBreakdown({
       value: minus(breakdown.ledgerCash),
     },
     {
-      className: "font-medium",
+      // The total: a heavier rule above it and a label in full colour, so it
+      // reads as what the rows above add up to.
+      className: "border-t-2 font-semibold [&>dt]:text-foreground",
       key: "remainder",
       label: remainder.kind === "gap" ? COPY.cashGap : COPY.unallocatedCash,
       value: currencyFormatter.format(remainder.amount),

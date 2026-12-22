@@ -186,16 +186,23 @@ describe("cashBreakdown", () => {
     );
   });
 
-  it("adds up to the cent when the figures carry float dust", () => {
-    const breakdown = cashBreakdown(
-      makeReconciliationResult({
-        cashBalances: { longTerm: 0.1 + 0.2, reserve: 100.07, shortTerm: 10.1 },
-        ledgerCash: 0.3,
-        recommendedInvestment: 0,
-        tierTargets: { longTerm: 0.3, reserve: 50.03, shortTerm: 20.02 },
-        unallocatedCash: 0,
-      }),
-    );
-    expect(rowsTotal(breakdown)).toBe(signedRemainder(breakdown));
+  it("matches the result's own figures when they carry float dust", () => {
+    // $110.47 in the accounts, $70.05 of targets and $0.30 of ledger cash:
+    // $40.12 unallocated, each figure carrying float error.
+    const accountCash = 0.1 + 0.2 + 100.07 + 10.1;
+    const unallocatedCash = accountCash - 20.02 - 50.03 - 0.3;
+    const result = makeReconciliationResult({
+      cashBalances: { longTerm: 0.1 + 0.2, reserve: 100.07, shortTerm: 10.1 },
+      cashGap: 0,
+      ledgerCash: 0.3,
+      recommendedInvestment: 0,
+      tierTargets: {
+        longTerm: unallocatedCash + 0.3,
+        reserve: 50.03,
+        shortTerm: 20.02,
+      },
+      unallocatedCash,
+    });
+    expect(signedRemainder(cashBreakdown(result))).toBe(4012);
   });
 });
