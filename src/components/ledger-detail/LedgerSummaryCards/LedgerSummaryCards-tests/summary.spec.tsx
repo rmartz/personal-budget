@@ -3,35 +3,15 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
-import { calendarDayOf, todayCalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  ledger,
+  makeTransaction,
+} from "@/components/ledger-detail/LedgerSummaryCards/LedgerSummaryCards-tests/fixtures";
+import { calendarDayOf } from "@/lib/calendar-day";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { Ledger } from "@/lib/types";
 
 afterEach(cleanup);
-
-const ledger: Ledger = {
-  id: "ledger-1",
-  name: "Test Ledger",
-  cashBalance: 300,
-  investmentBalance: 100,
-};
-
-function makeTransaction(
-  overrides: Partial<BudgetLedgerTransaction> = {},
-): BudgetLedgerTransaction {
-  return {
-    id: "tx-1",
-    ledgerId: "ledger-1",
-    date: todayCalendarDay(),
-    description: "Paycheck",
-    createdAt: new Date("2026-01-01T12:00:00.000Z"),
-    order: "V",
-    amount: 70,
-    type: BudgetLedgerTransactionType.Deposit,
-    ...overrides,
-  };
-}
 
 const rowText = (label: string) =>
   screen.getByText(label).parentElement?.textContent;

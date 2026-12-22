@@ -213,3 +213,29 @@ export const MonthWithoutMovement: Story = {
     ],
   },
 };
+
+/** A ledger set up this month: its starting balance is no deposit (#1131). */
+export const StartedThisMonth: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 2106.16,
+      investmentBalance: 0,
+    },
+    transactions: [
+      makeTransaction({
+        amount: 2106.16,
+        date: firstOfThisMonth,
+        description: "Starting balance",
+        kind: "startingBalance",
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector("[data-testid=cash-month-change]")
+        ?.textContent,
+    ).toContain("($0.00)");
+  },
+};

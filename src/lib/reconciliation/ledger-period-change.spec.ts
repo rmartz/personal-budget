@@ -230,4 +230,70 @@ describe("calculateLedgerPeriodChange — a cash cap change applies going forwar
       }),
     ).toEqual({ cashChange: 200, investmentChange: 300 });
   });
+
+  describe("from a starting balance (#1131)", () => {
+    const start = makeTransaction({
+      amount: 1000,
+      id: "start",
+      kind: "startingBalance",
+      order: "M",
+    });
+
+    it("changes nothing with only the starting balance", () => {
+      const change = calculateLedgerPeriodChange({
+        ledger: {},
+        inPeriod,
+        transactions: [start],
+      });
+      expect(change.cashChange).toBe(0);
+    });
+
+    it("leaves a starting balance past the cash cap out of the buy", () => {
+      const change = calculateLedgerPeriodChange({
+        ledger: { cashCap: 400 },
+        inPeriod,
+        transactions: [start],
+      });
+      expect(change.investmentChange).toBe(0);
+    });
+
+    it("leaves its invested part out of the invested change", () => {
+      const change = calculateLedgerPeriodChange({
+        ledger: {},
+        inPeriod,
+        transactions: [{ ...start, investedAmount: 600 }],
+      });
+      expect(change.investmentChange).toBe(0);
+    });
+
+    it("measures a later deposit from the starting balance", () => {
+      const change = calculateLedgerPeriodChange({
+        ledger: { cashCap: 1200 },
+        inPeriod,
+        transactions: [
+          start,
+          makeTransaction({ amount: 500, date: "2026-12-12" }),
+        ],
+      });
+      expect(change.cashChange).toBe(200);
+    });
+
+    it("measures a deposit the same day from the starting balance", () => {
+      const change = calculateLedgerPeriodChange({
+        ledger: {},
+        inPeriod,
+        transactions: [start, makeTransaction({ amount: 70, order: "W" })],
+      });
+      expect(change.cashChange).toBe(70);
+    });
+
+    it("leaves a starting balance from an earlier month out of this month", () => {
+      const change = calculateLedgerPeriodChange({
+        ledger: {},
+        inPeriod,
+        transactions: [{ ...start, date: "2026-11-02" }, makeTransaction()],
+      });
+      expect(change.cashChange).toBe(100);
+    });
+  });
 });
