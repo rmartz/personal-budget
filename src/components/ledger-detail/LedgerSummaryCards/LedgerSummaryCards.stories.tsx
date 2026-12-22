@@ -76,7 +76,9 @@ export const WithScheduled: Story = {
   args: { available: 1250, afterScheduledBalance: 7000 },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByText(LEDGER_DETAIL_COPY.afterScheduled("$7,000.00")),
+      canvas.getByText(
+        LEDGER_DETAIL_COPY.afterScheduled({ amount: "$7,000.00" }),
+      ),
     ).toBeVisible();
   },
 };

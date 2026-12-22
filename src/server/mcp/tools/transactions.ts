@@ -17,7 +17,7 @@ const GOAL_LINK_DESCRIPTION =
 const listTransactionsTool = defineTool({
   name: "list_transactions",
   title: "List transactions",
-  description: `List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered; order is a key that sorts transactions on the same day. scheduled is true for a transaction dated after the server's today (the day in UTC−12, the earliest it is anywhere): it doesn't count in balances or goal funding until its date. The app cuts at the user's own today, so for up to about a day after the user's midnight a transaction dated that day can show as posted in the app while it is still scheduled here. ${GOAL_LINK_DESCRIPTION}`,
+  description: `List all transactions for a budget ledger. Each date is the calendar day the user picked, as YYYY-MM-DD; createdAt is when it was entered; order is a key that sorts transactions on the same day. scheduled is true for a transaction dated after the server's today (the day in UTC−12, the earliest it is anywhere): it doesn't count in balances or goal funding until its date. The app cuts at the user's own today, so for up to 26 hours after the user's midnight a transaction dated that day can show as posted in the app while it is still scheduled here. ${GOAL_LINK_DESCRIPTION}`,
   inputSchema: listSchema,
   scopes: [TRANSACTIONS_READ],
   handler: async (ctx, { ledgerId }) => {
@@ -32,11 +32,18 @@ const listTransactionsTool = defineTool({
 const getTransactionTool = defineTool({
   name: "get_transaction",
   title: "Get transaction",
-  description: `Get a single transaction from a budget ledger by its id. ${GOAL_LINK_DESCRIPTION}`,
+  description: `Get a single transaction from a budget ledger by its id, with scheduled as list_transactions gives it. ${GOAL_LINK_DESCRIPTION}`,
   inputSchema: getSchema,
   scopes: [TRANSACTIONS_READ],
-  handler: (ctx, { ledgerId, id }) =>
-    transactions.getTransaction(ctx.uid, ledgerId, id),
+  handler: async (ctx, { ledgerId, id }) => {
+    const tx = await transactions.getTransaction(ctx.uid, ledgerId, id);
+    return tx === undefined
+      ? undefined
+      : {
+          ...tx,
+          scheduled: !isPosted(tx, serverPostedThroughDay(new Date())),
+        };
+  },
 });
 
 const transactionTools = [getTransactionTool, listTransactionsTool];

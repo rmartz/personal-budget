@@ -71,6 +71,22 @@ export function earliestTodayCalendarDay(now: Date): CalendarDay {
 }
 
 /**
+ * `day` moved into the days it is today somewhere at `now` (see
+ * `isTodaySomewhere`): a day before them becomes the earliest, one after
+ * them the latest. A server bounds a browser's today with it, so a clock
+ * that is wrong, or a tab that slept past midnight, still reads figures
+ * rather than failing.
+ */
+export function clampToTodaySomewhere(
+  day: CalendarDay,
+  now: Date,
+): CalendarDay {
+  const earliest = earliestTodayCalendarDay(now);
+  const latest = utcCalendarDayOf(new Date(now.getTime() + 14 * HOUR_MS));
+  return day < earliest ? earliest : day > latest ? latest : day;
+}
+
+/**
  * The last day whose transactions have posted at `now`, for a server figure
  * no browser asked for: the MCP tools and month closing (#1157). A
  * transaction dated on or before it counts in live figures, and one dated
@@ -78,7 +94,7 @@ export function earliestTodayCalendarDay(now: Date): CalendarDay {
  *
  * The server can't know the user's timezone, so it takes the earliest day it
  * is anywhere (UTC−12) and never counts a transaction early; it can count one
- * up to about a day late for a user far east of UTC−12. Everything the app
+ * up to 26 hours late for a user far east of UTC−12. Everything the app
  * shows is cut at the browser's own today instead (`usePostedThroughDay`),
  * which it sends with each read (`postedThrough`).
  */

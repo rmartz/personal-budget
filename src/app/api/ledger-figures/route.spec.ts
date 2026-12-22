@@ -68,19 +68,6 @@ describe("GET /api/ledger-figures", () => {
     ]);
   });
 
-  it("rejects a read without the browser's today (#1157)", async () => {
-    const response = await GET(makeRequest("?month=2026-12"), undefined);
-    expect(response.status).toBe(400);
-  });
-
-  it("rejects a day that isn't today anywhere (#1157)", async () => {
-    const response = await GET(
-      makeRequest("?month=2026-12&postedThrough=2026-12-25"),
-      undefined,
-    );
-    expect(response.status).toBe(400);
-  });
-
   it("returns the month and its ledger figures", async () => {
     const figures = [makeLedgerMonthFigures()];
     vi.mocked(listLedgerMonthFigures).mockResolvedValue(figures);

@@ -107,19 +107,6 @@ describe("GET /api/reconciliations/[month]", () => {
     );
   });
 
-  it("rejects a read without the browser's today (#1157)", async () => {
-    const response = await GET(getRequest("2026-11", ""), context("2026-11"));
-    expect(response.status).toBe(400);
-  });
-
-  it("rejects a day that isn't today anywhere (#1157)", async () => {
-    const response = await GET(
-      getRequest("2026-11", "?postedThrough=2026-11-25"),
-      context("2026-11"),
-    );
-    expect(response.status).toBe(400);
-  });
-
   it("returns null inputs for a month with nothing entered", async () => {
     const response = await GET(getRequest("2026-11"), context("2026-11"));
     const body = (await response.json()) as { reconciliation: unknown };

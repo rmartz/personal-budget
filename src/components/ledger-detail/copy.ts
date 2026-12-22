@@ -1,7 +1,8 @@
 export const LEDGER_DETAIL_COPY = {
   addDepositButton: "Add deposit",
   addExpenseButton: "Add expense",
-  afterScheduled: (amount: string) => `${amount} after scheduled`,
+  afterScheduled: ({ amount }: { amount: string }) =>
+    `${amount} after scheduled`,
   afterScheduledHint:
     "The total once every scheduled transaction has reached its date. A transaction dated in the future counts in balances and funding only from its date.",
   available: (amount: string) => `${amount} free`,

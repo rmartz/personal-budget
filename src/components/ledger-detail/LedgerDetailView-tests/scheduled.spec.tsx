@@ -61,7 +61,9 @@ describe("LedgerDetailView — scheduled transactions (#1157)", () => {
   it("shows the total after scheduled", () => {
     renderView("2026-12-22");
     expect(
-      screen.getByText(LEDGER_DETAIL_COPY.afterScheduled("$350.00")),
+      screen.getByText(
+        LEDGER_DETAIL_COPY.afterScheduled({ amount: "$350.00" }),
+      ),
     ).toBeDefined();
   });
 

@@ -17,7 +17,9 @@ describe("LedgerSummaryCards — scheduled transactions (#1157)", () => {
       />,
     );
     expect(
-      screen.getByText(LEDGER_DETAIL_COPY.afterScheduled("$650.00")),
+      screen.getByText(
+        LEDGER_DETAIL_COPY.afterScheduled({ amount: "$650.00" }),
+      ),
     ).toBeDefined();
   });
 

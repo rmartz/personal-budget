@@ -23,7 +23,7 @@ const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 // Funding counts only the transactions dated by the server's today (#1157):
 // MCP reads have no browser to say what day it is for the user.
 const SCHEDULED_DESCRIPTION =
-  " Funding counts only transactions dated on or before the server's today (the day in UTC−12, the earliest it is anywhere): a deposit dated later is scheduled and funds nothing until its date. The app cuts at the user's own today, so for up to about a day after the user's midnight a transaction dated that day can count in the app before it does here.";
+  " Funding counts only transactions dated on or before the server's today (the day in UTC−12, the earliest it is anywhere): a deposit dated later is scheduled and funds nothing until its date. The app cuts at the user's own today, so for up to 26 hours after the user's midnight a transaction dated that day can count in the app before it does here.";
 
 function withProgress(goal: FundedGoal) {
   return { ...goal, progress: computeGoalProgress(goal) };

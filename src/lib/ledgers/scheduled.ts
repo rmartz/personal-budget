@@ -1,19 +1,4 @@
-import {
-  type CalendarDay,
-  calendarDaySchema,
-  isTodaySomewhere,
-} from "@/lib/calendar-day";
-
-/**
- * The `postedThrough` a browser sends with a read: its local today, the day
- * its figures are cut at (#1157). The server can't know the user's timezone,
- * so, as for a cash cap's `changedOn`, it accepts only a day that is today
- * somewhere on Earth: a wrong day is off by about a day at most.
- */
-export const postedThroughSchema = calendarDaySchema.refine(
-  (day) => isTodaySomewhere(day, new Date()),
-  { error: "postedThrough must be today" },
-);
+import type { CalendarDay } from "@/lib/calendar-day";
 
 interface Dated {
   date: CalendarDay;

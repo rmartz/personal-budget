@@ -137,14 +137,14 @@ describe("GET /api/ledgers", () => {
     expect(listLedgers).toHaveBeenCalledExactlyOnceWith("uid-1", TODAY);
   });
 
-  it("rejects a read without the browser's today", async () => {
-    const response = await get("");
-    expect(response.status).toBe(400);
+  it("cuts a read without the browser's today at the server's", async () => {
+    await get("");
+    expect(listLedgers).toHaveBeenCalledExactlyOnceWith("uid-1", TODAY);
   });
 
-  it("rejects a day that isn't today anywhere", async () => {
-    const response = await get("?postedThrough=2026-12-25");
-    expect(response.status).toBe(400);
+  it("moves a day that isn't today anywhere to the nearest that is", async () => {
+    await get("?postedThrough=2026-12-25");
+    expect(listLedgers).toHaveBeenCalledExactlyOnceWith("uid-1", "2026-12-23");
   });
 
   it("rejects a malformed day", async () => {

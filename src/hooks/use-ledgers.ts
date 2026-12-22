@@ -2,6 +2,7 @@
 
 import { type QueryClient, useQuery } from "@tanstack/react-query";
 
+import { keepAcrossDays } from "@/hooks/keep-across-days";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import type { Ledger } from "@/lib/types";
 import { getLedgers } from "@/services/ledgers";
@@ -46,9 +47,11 @@ interface LedgersObserverOptions {
  */
 export function useLedgers(uid: string, options: LedgersObserverOptions = {}) {
   const postedThrough = usePostedThroughDay();
+  const queryKey = [...ledgersQueryKey(uid), postedThrough];
   const { data, isPending, error, failureCount } = useQuery({
     ...options,
-    queryKey: [...ledgersQueryKey(uid), postedThrough],
+    queryKey,
+    placeholderData: keepAcrossDays<Ledger[]>(queryKey),
     queryFn: () => getLedgers(postedThrough),
     enabled: uid.length > 0,
   });

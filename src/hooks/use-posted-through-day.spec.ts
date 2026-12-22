@@ -47,4 +47,27 @@ describe("usePostedThroughDay", () => {
     });
     expect(result.current).toBe("2027-01-02");
   });
+
+  it("moves on when the page is focused after sleeping past midnight", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    const { result } = renderHook(() => usePostedThroughDay());
+    // Asleep: the clock moves on, but no timer fires.
+    vi.setSystemTime(new Date(2027, 0, 1, 9, 0));
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(result.current).toBe("2027-01-01");
+  });
+
+  it("gives every caller the same day", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    const { result } = renderHook(() => [
+      usePostedThroughDay(),
+      usePostedThroughDay(),
+    ]);
+    act(() => {
+      vi.advanceTimersByTime(2 * 60 * 1000);
+    });
+    expect(result.current).toEqual(["2027-01-01", "2027-01-01"]);
+  });
 });
