@@ -5,8 +5,10 @@ import { componentFolder } from "./component-folder.ts";
 import { componentPropsInterface } from "./component-props-interface.ts";
 import { copyFileExports } from "./copy-file-exports.ts";
 import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
+import { noAssembledCopy } from "./no-assembled-copy.ts";
 import { noCapitalizedJsxHelper } from "./no-capitalized-jsx-helper.ts";
 import { noImmediateReturn } from "./no-immediate-return.ts";
+import { noInlineUiStrings } from "./no-inline-ui-strings.ts";
 import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
 import { noRelativeImports } from "./no-relative-imports.ts";
 import { noScreamingCaseJsx } from "./no-screaming-case-jsx.ts";
@@ -26,8 +28,10 @@ export const localPlugin = {
     "component-props-interface": componentPropsInterface,
     "copy-file-exports": copyFileExports,
     "no-ad-hoc-date-format": noAdHocDateFormat,
+    "no-assembled-copy": noAssembledCopy,
     "no-capitalized-jsx-helper": noCapitalizedJsxHelper,
     "no-immediate-return": noImmediateReturn,
+    "no-inline-ui-strings": noInlineUiStrings,
     "no-nullish-string-conversion": noNullishStringConversion,
     "no-relative-imports": noRelativeImports,
     "no-screaming-case-jsx": noScreamingCaseJsx,

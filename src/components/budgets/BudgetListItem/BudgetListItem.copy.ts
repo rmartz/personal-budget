@@ -10,7 +10,7 @@ export const BUDGET_LIST_ITEM_COPY = {
   deleteConfirmTitle: "Delete budget?",
   deleteUnusedDescription:
     "It's new and nothing has been spent from it, so it's removed as if it never existed. The money it started with stays free cash, and what it collected goes to this ledger's other budgets and goals.",
-  editButton: "Edit",
+  editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>
     `${percent.toString()}% of next month's ${monthly}`,

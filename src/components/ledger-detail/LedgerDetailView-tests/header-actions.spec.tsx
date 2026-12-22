@@ -44,7 +44,7 @@ describe("LedgerDetailView — header actions", () => {
     render(<LedgerDetailView {...baseProps} ledger={makeSimpleLedger()} />);
     expect(
       screen.getByRole("button", {
-        name: `${EDIT_LEDGER_DIALOG_COPY.editButton} Test Ledger`,
+        name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "Test Ledger" }),
       }),
     ).toBeDefined();
   });
