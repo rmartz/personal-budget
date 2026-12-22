@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
-import { TOTAL_ROW } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import type { Posture } from "@/lib/firebase/schema/investments";
 import { formatSignedCurrency } from "@/lib/formatters";
@@ -97,7 +96,8 @@ export function ReconcileTradeBreakdown({
   const rows: TradeRow[] = [
     ...stepRows,
     {
-      className: TOTAL_ROW,
+      // The rule between the raw figures and the decision; not a total.
+      className: "border-t-2",
       key: "posture-used",
       label: COPY.posture,
       value: COPY.postureLabels[steps?.postureUsed ?? posture],
