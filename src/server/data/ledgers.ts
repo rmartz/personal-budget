@@ -1,4 +1,4 @@
-import { earliestTodayCalendarDay } from "@/lib/dates";
+import { type CalendarDay, earliestTodayCalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -13,6 +13,7 @@ import {
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
 import { DEFAULT_LEDGER_NAME } from "@/lib/ledgers/default-ledger";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 import { startingBalanceOf } from "@/lib/ledgers/starting-balance";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
@@ -98,13 +99,19 @@ export interface LedgerSummary extends BudgetLedger {
 
 /**
  * The user's ledgers, for listing, each with fields derived from its
- * transactions. Reads the ledger records and the transactions subtree once.
+ * transactions posted by `postedThrough`: a scheduled transaction counts only
+ * from its date (#1157). Reads the ledger records and the transactions subtree
+ * once.
  */
-export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
-  const [ledgers, transactions] = await Promise.all([
+export async function listLedgers(
+  uid: string,
+  postedThrough: CalendarDay,
+): Promise<LedgerSummary[]> {
+  const [ledgers, stored] = await Promise.all([
     listLedgerRecords(uid),
     listAllTransactions(uid),
   ]);
+  const transactions = postedTransactions(stored, postedThrough);
   const activity = latestActivityByLedger(transactions);
   const transactionsByLedger = Map.groupBy(transactions, (tx) => tx.ledgerId);
   return ledgers.map((ledger) => {
@@ -142,9 +149,14 @@ export interface LedgerBalance {
   investmentBalance: number;
 }
 
+/**
+ * The ledger's balance from its transactions posted by `postedThrough`
+ * (#1157).
+ */
 export async function getLedgerBalance(
   uid: string,
   id: string,
+  postedThrough: CalendarDay,
 ): Promise<LedgerBalance | undefined> {
   const ledger = await getLedger(uid, id);
   if (!ledger) {
@@ -153,7 +165,7 @@ export async function getLedgerBalance(
   const transactions = await listTransactions(uid, id);
   const { cashBalance, investmentBalance } = calculateLedgerBalance({
     ledger,
-    transactions,
+    transactions: postedTransactions(transactions, postedThrough),
   });
   return {
     id: ledger.id,

@@ -8,6 +8,8 @@ const meta: Meta<typeof LedgerTransactionListView> = {
   component: LedgerTransactionListView,
   title: "Ledgers/LedgerTransactionList",
   args: {
+    // Every transaction here has posted.
+    postedThrough: "2099-12-31",
     ledgerName: "Everyday Spending",
     onAddExpense: () => undefined,
     onDeleteTransaction: () => undefined,

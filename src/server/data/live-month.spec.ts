@@ -35,7 +35,7 @@ const NOVEMBER = "2026-11";
 async function deriveNovember() {
   const bounds = monthBounds(NOVEMBER);
   if (!bounds) throw new Error("Not a month");
-  return deriveLiveMonth("uid-1", NOVEMBER, bounds);
+  return deriveLiveMonth("uid-1", NOVEMBER, bounds, "2026-12-22");
 }
 
 describe("deriveLiveMonth", () => {

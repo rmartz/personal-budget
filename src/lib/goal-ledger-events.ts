@@ -1,7 +1,6 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import {
   calendarDayMonth,
-  earliestTodayCalendarDay,
   firstCalendarDayOfMonth,
   formatIsoTimestamp,
   shiftIsoMonth,
@@ -141,9 +140,10 @@ function timedCreationsByDay(
  * with a budget that has a monthly amount, the 1st of every month through
  * `throughMonth` (`computeLedgerGoalFunding` replays them). On the 1st a
  * budget's unspent allowance becomes carry-over, and what passes its
- * carryover cap goes to the goals that day (#1156). The app passes
- * `currentReplayMonth()`; without one the month starts stop at the last
- * event day, so a replay of fixed records never depends on the clock.
+ * carryover cap goes to the goals that day (#1156). The app passes the
+ * month of the day transactions have posted by (`withGoalFunding`); without
+ * one the month starts stop at the last event day, so a replay of fixed
+ * records never depends on the clock.
  */
 export function ledgerEventDays(
   goals: BudgetLedgerSavingsGoal[],
@@ -287,15 +287,6 @@ export function ledgerEventDays(
   return [...days.values()].sort((a, b) =>
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   );
-}
-
-/**
- * The month the app's replays run through: the month it is everywhere on
- * Earth, so a budget's carry-over is never released before its month ends
- * for the user.
- */
-export function currentReplayMonth(now = new Date()): string {
-  return calendarDayMonth(earliestTodayCalendarDay(now));
 }
 
 /**

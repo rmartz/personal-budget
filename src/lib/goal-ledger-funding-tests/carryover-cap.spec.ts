@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { computeBudgetFigures } from "@/lib/budgets/budget-figures";
-import { currentReplayMonth, ledgerEventDays } from "@/lib/goal-ledger-events";
+import { withGoalFunding } from "@/lib/funded-savings-goals";
+import { ledgerEventDays } from "@/lib/goal-ledger-events";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
@@ -71,11 +72,32 @@ describe("ledgerEventDays — month starts (#1156)", () => {
   });
 });
 
-describe("currentReplayMonth", () => {
-  it("is the month it is everywhere on Earth", () => {
-    // 05:00 UTC on January 1 is still December 31 at UTC−12.
-    expect(currentReplayMonth(new Date("2027-01-01T05:00:00Z"))).toBe(
-      "2026-12",
+describe("withGoalFunding — a carryover cap and next month's paycheck entered early (#1156)", () => {
+  // February's paycheck, recorded in January and dated February 1.
+  const early = [...deposits, makeDeposit("2027-02-01", 1000)];
+  const fundedOf = (postedThrough: string) =>
+    withGoalFunding([groceries, roof], early, postedThrough).map(
+      (goal) => goal.fundedAmount,
     );
+
+  it("keeps this month's whole allowance until the paycheck's month comes", () => {
+    // Viewed on January 20: January's $300 and February's $300, none cut.
+    expect(fundedOf("2027-01-20")).toEqual([600, 400]);
+  });
+
+  it("carries over no more than the cap once the paycheck's month comes", () => {
+    // On February 1, $100 of January's carries over beside February's $300,
+    // the paycheck collects March's $300, and the rest goes to the roof.
+    expect(fundedOf("2027-02-01")).toEqual([700, 1300]);
+  });
+
+  it("gives the goals what passes the cap on the 1st, with no transaction that month", () => {
+    // Without the paycheck: viewed on February 3, $200 of January's went on.
+    const [budget, goal] = withGoalFunding(
+      [groceries, roof],
+      deposits,
+      "2027-02-03",
+    );
+    expect([budget?.fundedAmount, goal?.fundedAmount]).toEqual([400, 600]);
   });
 });

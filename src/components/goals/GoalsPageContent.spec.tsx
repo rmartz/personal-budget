@@ -55,7 +55,7 @@ vi.mock("@/hooks/use-funded-savings-goals", () => ({
   useFundedSavingsGoals: () => ({
     available: undefined,
     records: [],
-    transactions: [],
+    posted: [],
   }),
 }));
 

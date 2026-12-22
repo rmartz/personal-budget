@@ -25,6 +25,9 @@ import {
 const mockUseReconciliation = vi.fn();
 const mockUseStoredReconciliation = vi.fn();
 
+vi.mock("@/hooks/use-posted-through-day", () => ({
+  usePostedThroughDay: () => "2026-12-16",
+}));
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),
 }));
@@ -159,7 +162,10 @@ describe("ReconcilePage — an ended month not closed yet", () => {
   it("asks the server to close it", () => {
     storeNovember(openNovember);
     showNovember();
-    expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith("2026-11");
+    expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith(
+      "2026-11",
+      "2026-12-16",
+    );
   });
 
   it("stays open if the server hasn't ended it", async () => {

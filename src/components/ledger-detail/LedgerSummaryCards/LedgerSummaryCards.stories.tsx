@@ -71,6 +71,18 @@ export const Overallocated: Story = {
   args: { available: -300 },
 };
 
+/** A deposit dated in the future (#1157): the total after it posts shows beside today's. */
+export const WithScheduled: Story = {
+  args: { available: 1250, afterScheduledBalance: 7000 },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(
+        LEDGER_DETAIL_COPY.scheduledTotal({ amount: "$7,000.00" }),
+      ),
+    ).toBeVisible();
+  },
+};
+
 export const Loading: Story = {
   args: { isLoading: true },
 };
@@ -238,6 +250,36 @@ export const StartedThisMonth: Story = {
       canvasElement.querySelector("[data-testid=cash-month-change]")
         ?.textContent,
     ).toContain("($0.00)");
+  },
+};
+
+/**
+ * A ledger that started this month owing $250 in cash, with $400 invested
+ * (#1155): cash shows below zero at once, with no share of the split.
+ */
+export const StartedOwing: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: -250,
+      investmentBalance: 400,
+    },
+    transactions: [
+      makeTransaction({
+        amount: 150,
+        date: firstOfThisMonth,
+        description: "Starting balance",
+        investedAmount: 400,
+        kind: "startingBalance",
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector("[data-testid=overspent-notice]")
+        ?.textContent,
+    ).toBe(LEDGER_DETAIL_COPY.overspentNotice("$250.00"));
   },
 };
 

@@ -5,6 +5,7 @@ import {
   withCashCapChanges,
 } from "@/components/ledger-transactions/history-rows";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
+import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
 
 function makeChange(day: string): CashCapChange {
   return { day, kind: "changed", cashCap: 500, previousCashCap: 200 };
@@ -14,13 +15,25 @@ function makeChange(day: string): CashCapChange {
 function labels(
   transactions: { id: string; date: string }[],
   changes: CashCapChange[],
+  opening?: OpeningCashCap,
 ) {
-  return withCashCapChanges(transactions, changes).map((row) =>
-    row.kind === "transaction" ? row.transaction.id : `cap ${row.change.day}`,
+  return withCashCapChanges(transactions, changes, opening).map((row) =>
+    row.kind === "transaction"
+      ? row.transaction.id
+      : `${row.change.kind === "opening" ? "opening" : "cap"} ${row.change.day}`,
   );
 }
 
 describe("withCashCapChanges", () => {
+  it("starts with the opening cap when one is given (#1161)", () => {
+    expect(
+      labels([{ id: "a", date: "2026-03-02" }], [makeChange("2026-03-05")], {
+        cashCap: 1000,
+        day: "2026-03-01",
+      }),
+    ).toEqual(["opening 2026-03-01", "a", "cap 2026-03-05"]);
+  });
+
   it("puts a change ahead of the transactions on its day", () => {
     expect(
       labels(

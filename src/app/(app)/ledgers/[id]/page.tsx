@@ -33,17 +33,25 @@ import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useTransactions } from "@/hooks/use-transactions";
+import { useUpdateInvestmentMove } from "@/hooks/use-update-investment-move";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
 import { budgetOpeningFreeMoney } from "@/lib/budgets/budget-opening";
 import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
-import type {
-  BudgetLedgerTransaction,
-  NewBudgetLedgerTransaction,
+import {
+  type BudgetLedgerTransaction,
+  isInvestmentMove,
+  type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
-import { investmentMoveLimit } from "@/lib/ledgers/investment-move";
+import { totalAfterScheduled } from "@/lib/ledgers/after-scheduled";
+import {
+  type InvestmentMoveDirection,
+  investmentMoveLimit,
+  investmentMoveOf,
+} from "@/lib/ledgers/investment-move";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
@@ -82,7 +90,9 @@ export default function LedgerDetailPage() {
     budgetIds,
     available,
     records: goalRecords,
-    transactions: replayedTransactions,
+    // Posted only, as the replay that funds a new budget or goal counts them.
+    posted: replayedTransactions,
+    postedThrough,
     earmarksFrozenThrough,
     isLoading: goalsLoading,
     error: goalsError,
@@ -114,18 +124,44 @@ export default function LedgerDetailPage() {
     budgetLedger === undefined
       ? undefined
       : { cashCap: budgetLedger.cashCap, name: budgetLedger.name };
+  // The balance counts posted transactions only; a scheduled one counts from
+  // its date, and until then shows in the scheduled total (#1157).
+  const posted = postedTransactions(transactions, postedThrough);
   const ledger: Ledger | undefined = budgetLedger
     ? {
         ...budgetLedger,
         ...calculateLedgerBalance({
           ledger: budgetLedger,
-          transactions,
+          transactions: posted,
         }),
       }
     : undefined;
+  const afterScheduledBalance =
+    budgetLedger === undefined
+      ? undefined
+      : totalAfterScheduled({
+          ledger: budgetLedger,
+          postedThrough,
+          transactions,
+        });
 
   const { mutateAsync: createMove, isPending: isMovePending } =
     useCreateInvestmentMove(uid, id);
+  const { mutateAsync: updateMove, isPending: isMoveUpdatePending } =
+    useUpdateInvestmentMove(uid, id);
+  // What a move could take on `date`, leaving out the move being edited
+  // (#1154) so its own amount isn't counted against it.
+  const moveLimitFor =
+    (excludeId?: string) =>
+    (date: string, direction: InvestmentMoveDirection) =>
+      budgetLedger === undefined || txLoading || txError !== undefined
+        ? undefined
+        : investmentMoveLimit(
+            budgetLedger,
+            transactions.filter((tx) => tx.id !== excludeId),
+            date,
+            direction,
+          );
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);
@@ -212,6 +248,8 @@ export default function LedgerDetailPage() {
       <LedgerDetailView
         ledger={ledger}
         transactions={transactions}
+        postedThrough={postedThrough}
+        afterScheduledBalance={afterScheduledBalance}
         savingsGoals={savingsGoals}
         budgets={budgets}
         budgetIds={budgetIds}
@@ -268,11 +306,7 @@ export default function LedgerDetailPage() {
           await createMove(move);
         }}
         isSubmitting={isMovePending}
-        limitFor={(date, direction) =>
-          budgetLedger === undefined || txLoading || txError !== undefined
-            ? undefined
-            : investmentMoveLimit(budgetLedger, transactions, date, direction)
-        }
+        limitFor={moveLimitFor()}
       />
       <AddExpenseDialog
         open={expenseDialogOpen}
@@ -301,37 +335,53 @@ export default function LedgerDetailPage() {
         freeMoney={budgetFreeMoney}
         ledger={cashCapLedger}
       />
-      {editingTransaction !== undefined && (
-        <EditTransactionDialog
-          open={true}
-          onOpenChange={(open) => {
-            if (!open) setEditingTransaction(undefined);
-          }}
-          onSubmit={(data) =>
-            updateTransaction({ id: editingTransaction.id, data })
-          }
-          isSubmitting={isUpdatePending}
-          initialDate={editingTransaction.date}
-          initialAmount={editingTransaction.amount}
-          initialDescription={editingTransaction.description}
-          initialNotes={editingTransaction.notes}
-          // No picker until the goals are read, so the record a transaction
-          // names is never shown as gone while they load or after they fail.
-          {...budgetChoiceFor(
-            goalsRead ? budgetOptions : undefined,
-            editingTransaction,
-          )}
-          {...earmarkChoiceFor(
-            goalsRead ? depositGoalOptions : undefined,
-            editingTransaction,
-            [...savingsGoals, ...budgets],
-            EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
-          )}
-          earmarksFrozenThrough={earmarksFrozenThrough}
-          {...depositDefaultDescriptionFor(editingTransaction)}
-          {...oneOffChoiceFor(editingTransaction)}
-        />
-      )}
+      {editingTransaction !== undefined &&
+        isInvestmentMove(editingTransaction) && (
+          <InvestmentMoveDialog
+            open={true}
+            onOpenChange={(open) => {
+              if (!open) setEditingTransaction(undefined);
+            }}
+            onSubmit={async (move) => {
+              await updateMove({ id: editingTransaction.id, move });
+            }}
+            isSubmitting={isMoveUpdatePending}
+            limitFor={moveLimitFor(editingTransaction.id)}
+            initialMove={investmentMoveOf(editingTransaction)}
+          />
+        )}
+      {editingTransaction !== undefined &&
+        !isInvestmentMove(editingTransaction) && (
+          <EditTransactionDialog
+            open={true}
+            onOpenChange={(open) => {
+              if (!open) setEditingTransaction(undefined);
+            }}
+            onSubmit={(data) =>
+              updateTransaction({ id: editingTransaction.id, data })
+            }
+            isSubmitting={isUpdatePending}
+            initialDate={editingTransaction.date}
+            initialAmount={editingTransaction.amount}
+            initialDescription={editingTransaction.description}
+            initialNotes={editingTransaction.notes}
+            // No picker until the goals are read, so the record a transaction
+            // names is never shown as gone while they load or after they fail.
+            {...budgetChoiceFor(
+              goalsRead ? budgetOptions : undefined,
+              editingTransaction,
+            )}
+            {...earmarkChoiceFor(
+              goalsRead ? depositGoalOptions : undefined,
+              editingTransaction,
+              [...savingsGoals, ...budgets],
+              EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
+            )}
+            earmarksFrozenThrough={earmarksFrozenThrough}
+            {...depositDefaultDescriptionFor(editingTransaction)}
+            {...oneOffChoiceFor(editingTransaction)}
+          />
+        )}
     </>
   );
 }

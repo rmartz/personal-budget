@@ -6,10 +6,18 @@ import { createLedgerRequestSchema } from "@/lib/ledgers/schema";
 import { findExistingRecord } from "@/server/data/existing-record";
 import { createLedger, listLedgers } from "@/server/data/ledgers";
 import { existingRecordResponse } from "@/server/http/existing-record-response";
+import { postedThroughParam } from "@/server/http/posted-through";
 import { withIdentity } from "@/server/http/with-identity";
 
-export const GET = withIdentity(async (uid) => {
-  const ledgers = await listLedgers(uid);
+/**
+ * `GET /api/ledgers?postedThrough=YYYY-MM-DD` — the user's ledgers, their
+ * balances counting the transactions dated by `postedThrough`, the browser's
+ * today (#1157).
+ */
+export const GET = withIdentity(async (uid, request) => {
+  const param = postedThroughParam(request);
+  if (!param.ok) return param.response;
+  const ledgers = await listLedgers(uid, param.postedThrough);
   return NextResponse.json({ ledgers });
 });
 

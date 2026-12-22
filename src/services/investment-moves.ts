@@ -1,10 +1,11 @@
-import { push, set } from "firebase/database";
+import { child, push, set, update } from "firebase/database";
 
 import { isCalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
+  isInvestmentMove,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   investedChangeFor,
@@ -27,12 +28,7 @@ export async function createInvestmentMove(
   ledgerId: string,
   move: NewInvestmentMove,
 ): Promise<BudgetLedgerTransaction> {
-  if (!isValidInvestmentMoveAmount(move.amount)) {
-    throw new Error("Investment move refused: notPositive");
-  }
-  if (!isCalendarDay(move.date)) {
-    throw new Error("Investment move refused: noDate");
-  }
+  assertValidMove(move);
   const existing = await getTransactions(uid, ledgerId);
   const newRef = push(transactionsRef(uid, ledgerId));
   if (!newRef.key) {
@@ -50,4 +46,42 @@ export async function createInvestmentMove(
   };
   await set(newRef, budgetLedgerTransactionToFirebase(transaction));
   return { id: newRef.key, ledgerId, ...transaction };
+}
+
+/**
+ * Saves an edit to an investment move (#1154): its amount, direction, date
+ * and description. Refused, as a new move is, only when the amount isn't
+ * positive or the date isn't a day, and when the transaction is no move. A
+ * move that keeps its day keeps its place in it; one moved to another day
+ * settles after the rest of that day.
+ */
+export async function updateInvestmentMove(
+  uid: string,
+  ledgerId: string,
+  id: string,
+  move: NewInvestmentMove,
+): Promise<void> {
+  assertValidMove(move);
+  const existing = await getTransactions(uid, ledgerId);
+  const current = existing.find((tx) => tx.id === id);
+  if (current === undefined || !isInvestmentMove(current)) {
+    throw new Error(`Investment move ${id} not found`);
+  }
+  await update(child(transactionsRef(uid, ledgerId), id), {
+    date: move.date,
+    description: move.description,
+    investedChange: investedChangeFor(move),
+    ...(current.date === move.date
+      ? {}
+      : { order: orderKeyAtEndOfDay(existing, move.date, id) }),
+  });
+}
+
+function assertValidMove(move: NewInvestmentMove): void {
+  if (!isValidInvestmentMoveAmount(move.amount)) {
+    throw new Error("Investment move refused: notPositive");
+  }
+  if (!isCalendarDay(move.date)) {
+    throw new Error("Investment move refused: noDate");
+  }
 }

@@ -38,7 +38,8 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     inflows,
     ledgerGoals,
     fundedLedgerId,
-    transactions,
+    posted,
+    scheduled,
     isLedgerUnreadable,
     isLoading: goalLoading,
     error: goalError,
@@ -103,9 +104,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   }
 
   const ledgerName = budgetLedger.name;
+  // Posted transactions only: a scheduled one counts from its date (#1157).
   const { cashBalance: ledgerCashBalance } = calculateLedgerBalance({
     ledger: budgetLedger,
-    transactions,
+    transactions: posted,
   });
   const monthlyAllocation = goalDepositRate(
     inflows,
@@ -150,7 +152,8 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         }))}
         monthlyAllocation={monthlyAllocation}
         purchaseEntries={Object.fromEntries(
-          transactions
+          // Every purchase, scheduled ones too.
+          [...posted, ...scheduled]
             .filter((tx) => isPurchaseOf(tx, goal.id))
             .map((tx) => [
               tx.id,

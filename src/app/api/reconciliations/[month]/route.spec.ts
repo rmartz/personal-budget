@@ -46,6 +46,13 @@ function context(month: string) {
   return { params: Promise.resolve({ month }) };
 }
 
+// The browser's today, sent with every read (#1157).
+const TODAY = "2026-11-20";
+
+function getRequest(month: string, query = `?postedThrough=${TODAY}`) {
+  return new NextRequest(`${URL}/${month}${query}`);
+}
+
 function patchRequest(month: string, body: unknown): NextRequest {
   return new NextRequest(`${URL}/${month}`, {
     body: typeof body === "string" ? body : JSON.stringify(body),
@@ -81,46 +88,34 @@ afterEach(() => {
 describe("GET /api/reconciliations/[month]", () => {
   it("returns 401 without an identity", async () => {
     vi.mocked(resolveIdentity).mockResolvedValue(undefined);
-    const response = await GET(
-      new NextRequest(`${URL}/2026-11`),
-      context("2026-11"),
-    );
+    const response = await GET(getRequest("2026-11"), context("2026-11"));
     expect(response.status).toBe(401);
   });
 
   it("rejects a malformed month", async () => {
-    const response = await GET(
-      new NextRequest(`${URL}/2026-13`),
-      context("2026-13"),
-    );
+    const response = await GET(getRequest("2026-13"), context("2026-13"));
     expect(response.status).toBe(400);
   });
 
   it("derives the caller's month", async () => {
-    await GET(new NextRequest(`${URL}/2026-10`), context("2026-10"));
+    await GET(getRequest("2026-10"), context("2026-10"));
     expect(deriveMonth).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       "2026-10",
       monthBounds("2026-10"),
-      NOW,
+      { now: NOW, postedThrough: TODAY },
     );
   });
 
   it("returns null inputs for a month with nothing entered", async () => {
-    const response = await GET(
-      new NextRequest(`${URL}/2026-11`),
-      context("2026-11"),
-    );
+    const response = await GET(getRequest("2026-11"), context("2026-11"));
     const body = (await response.json()) as { reconciliation: unknown };
     expect(body.reconciliation).toBeNull();
   });
 
   it("returns the month's inputs", async () => {
     deriveWith(makeReconciliation({ month: "2026-10" }));
-    const response = await GET(
-      new NextRequest(`${URL}/2026-10`),
-      context("2026-10"),
-    );
+    const response = await GET(getRequest("2026-10"), context("2026-10"));
     const body = (await response.json()) as {
       reconciliation: { holdingBalances: unknown };
     };
@@ -128,10 +123,7 @@ describe("GET /api/reconciliations/[month]", () => {
   });
 
   it("returns the outcome derived from them", async () => {
-    const response = await GET(
-      new NextRequest(`${URL}/2026-11`),
-      context("2026-11"),
-    );
+    const response = await GET(getRequest("2026-11"), context("2026-11"));
     const body = (await response.json()) as {
       outcome: { result: { recommendedInvestment: number } };
     };
@@ -149,10 +141,7 @@ describe("GET /api/reconciliations/[month]", () => {
     "leaves out the outcome and posture of an ended month when %s",
     async (_name, inputs) => {
       deriveWith(inputs);
-      const response = await GET(
-        new NextRequest(`${URL}/2026-10`),
-        context("2026-10"),
-      );
+      const response = await GET(getRequest("2026-10"), context("2026-10"));
       const body = (await response.json()) as {
         outcome?: unknown;
         posture?: unknown;
@@ -166,10 +155,7 @@ describe("GET /api/reconciliations/[month]", () => {
       ...makeReconciliation({ month: "2026-10" }),
       closed: makeClosedMonth(),
     });
-    const response = await GET(
-      new NextRequest(`${URL}/2026-10`),
-      context("2026-10"),
-    );
+    const response = await GET(getRequest("2026-10"), context("2026-10"));
     const body = (await response.json()) as {
       outcome: { result: { recommendedInvestment: number } };
     };
@@ -185,28 +171,19 @@ describe("GET /api/reconciliations/[month]", () => {
       outcome,
       posture: Posture.Aggressive,
     });
-    const response = await GET(
-      new NextRequest(`${URL}/2026-11`),
-      context("2026-11"),
-    );
+    const response = await GET(getRequest("2026-11"), context("2026-11"));
     const body = (await response.json()) as { posture: string };
     expect(body.posture).toBe(Posture.Aggressive);
   });
 
   it("says a month that has ended everywhere has ended", async () => {
-    const response = await GET(
-      new NextRequest(`${URL}/2026-10`),
-      context("2026-10"),
-    );
+    const response = await GET(getRequest("2026-10"), context("2026-10"));
     const body = (await response.json()) as { hasEnded: boolean };
     expect(body.hasEnded).toBe(true);
   });
 
   it("says the current month hasn't ended", async () => {
-    const response = await GET(
-      new NextRequest(`${URL}/2026-11`),
-      context("2026-11"),
-    );
+    const response = await GET(getRequest("2026-11"), context("2026-11"));
     const body = (await response.json()) as { hasEnded: boolean };
     expect(body.hasEnded).toBe(false);
   });

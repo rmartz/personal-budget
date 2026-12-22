@@ -70,7 +70,9 @@ describe("getLedger", () => {
 describe("getLedgerBalance", () => {
   it("returns undefined when the ledger does not exist", async () => {
     get.mockResolvedValue({ exists: () => false });
-    expect(await getLedgerBalance("uid-1", "missing")).toBeUndefined();
+    expect(
+      await getLedgerBalance("uid-1", "missing", "2026-12-22"),
+    ).toBeUndefined();
   });
 
   it("splits deposits across cash and investment using the cash cap", async () => {
@@ -92,7 +94,7 @@ describe("getLedgerBalance", () => {
           },
         }),
       });
-    expect(await getLedgerBalance("uid-1", "ledger-a")).toEqual({
+    expect(await getLedgerBalance("uid-1", "ledger-a", "2026-12-22")).toEqual({
       id: "ledger-a",
       name: "Savings",
       cashCap: 300,

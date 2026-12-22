@@ -74,10 +74,15 @@ export const NoLedgers: Story = {
       holdingsNeeded: false,
       missingCardIds: [],
       missingHoldingIds: [],
+      // $6,800 in the accounts against $5,000 of bills and reserves and
+      // $2,000 of ledger cash: a $200 gap.
       result: makeReconciliationResult({
+        cashBalances: { longTerm: 1800, reserve: 2000, shortTerm: 3000 },
         cashGap: 200,
         holdingAllocations: [],
         recommendedInvestment: 0,
+        tierTargets: { longTerm: 2000, reserve: 2000, shortTerm: 3000 },
+        unallocatedCash: 0,
       }),
     },
   },

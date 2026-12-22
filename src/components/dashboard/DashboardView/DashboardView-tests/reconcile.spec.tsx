@@ -11,7 +11,7 @@ import {
   makeOutcome,
 } from "@/components/dashboard/DashboardView/fixtures";
 import { MISSING_INPUTS_CARD_COPY } from "@/components/investments/copy";
-import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import {
   makeClosedMonth,
   makeReconciliationResult,

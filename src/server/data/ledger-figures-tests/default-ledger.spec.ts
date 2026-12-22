@@ -55,6 +55,7 @@ describe("a month with only the unused default ledger", () => {
       "uid-1",
       "2026-12",
       monthBounds("2026-12")!,
+      "2026-12-22",
     );
     expect(tradeByPosture).toEqual({
       [Posture.Aggressive]: 0,

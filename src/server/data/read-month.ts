@@ -3,7 +3,7 @@ import type { Posture } from "@/lib/firebase/schema/investments";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import { deriveMonth } from "@/server/data/derive-month";
+import { deriveMonth, type MonthReadClock } from "@/server/data/derive-month";
 
 /** A month's reconciliation as the app reads it, for the UI and MCP alike. */
 export interface ReconciliationMonthRead {
@@ -31,14 +31,14 @@ export interface ReconciliationMonthRead {
 
 /**
  * Reads a `YYYY-MM` month through `deriveMonth`, which first closes every
- * month that has ended by `now`. Returns `undefined` for a malformed month.
+ * month that has ended by `clock.now`. Returns `undefined` for a malformed month.
  * `GET /api/reconciliations/YYYY-MM` and the `get_reconciliation` MCP tool
  * both answer with this, so the two can't drift apart.
  */
 export async function readReconciliationMonth(
   uid: string,
   month: string,
-  now: Date,
+  clock: MonthReadClock,
 ): Promise<ReconciliationMonthRead | undefined> {
   const bounds = monthBounds(month);
   if (!bounds) return undefined;
@@ -46,9 +46,9 @@ export async function readReconciliationMonth(
     uid,
     month,
     bounds,
-    now,
+    clock,
   );
-  const hasEnded = hasIsoMonthEndedEverywhere(month, now);
+  const hasEnded = hasIsoMonthEndedEverywhere(month, clock.now);
   return {
     hasEnded,
     // /reconcile shows no outcome for an ended month without a snapshot.

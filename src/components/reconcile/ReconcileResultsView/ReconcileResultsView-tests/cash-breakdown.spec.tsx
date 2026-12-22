@@ -1,0 +1,174 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { Posture } from "@/lib/firebase/schema/investments";
+import { currencyFormatter } from "@/lib/formatters";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+
+afterEach(cleanup);
+
+// $9,000 in the accounts, Everyday and Savings targets of $4,600 and $120 of
+// ledger cash, as `calculateReconciliation` works them out: the Long-term
+// target is what is left after the trade, and unallocated cash is that less
+// the ledger cash.
+function makeResult(
+  overrides: Partial<ReconciliationResult> = {},
+): ReconciliationResult {
+  return {
+    cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
+    cashGap: 0,
+    grossInvestmentTarget: 210,
+    holdingAllocations: [],
+    investmentMargin: 35,
+    ledgerCash: 120,
+    recommendedInvestment: 175,
+    tierTargets: { longTerm: 4225, reserve: 2000, shortTerm: 2600 },
+    tierTransfers: [],
+    unallocatedCash: 4105,
+    ...overrides,
+  };
+}
+
+const format = (amount: number) => currencyFormatter.format(amount);
+const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
+// The tooltip's text is read out as part of its label.
+const billsLabel = `${COPY.billsAndReserves} ${COPY.billsAndReservesHint}`;
+
+function renderResult(result: ReconciliationResult) {
+  render(
+    <ReconcileResultsView
+      holdings={[]}
+      posture={Posture.Balanced}
+      result={result}
+    />,
+  );
+  return screen.getByRole("group", { name: COPY.cashBreakdown });
+}
+
+// Each cash row's label and amount, in order.
+function rows(group: HTMLElement): [string, string][] {
+  return Array.from(group.querySelectorAll("dl > div")).map((row) => [
+    row.querySelector("dt")?.textContent ?? "",
+    row.querySelector("dd")?.textContent ?? "",
+  ]);
+}
+
+describe("ReconcileResultsView — cash rows", () => {
+  it("takes a buy and what is spoken for from the cash, down to the unallocated cash", () => {
+    expect(rows(renderResult(makeResult()))).toEqual([
+      [COPY.cashInAccounts, format(9000)],
+      [COPY.toInvest, minus(175)],
+      [billsLabel, minus(4600)],
+      [COPY.freeCash, format(4225)],
+      [COPY.ledgerCash, format(120)],
+      [COPY.unallocatedCash, format(4105)],
+    ]);
+  });
+
+  it("adds a sale to the cash", () => {
+    const group = renderResult(
+      makeResult({
+        recommendedInvestment: -80,
+        tierTargets: { longTerm: 4480, reserve: 2000, shortTerm: 2600 },
+        unallocatedCash: 4360,
+      }),
+    );
+    expect(rows(group)).toEqual([
+      [COPY.cashInAccounts, format(9000)],
+      [COPY.toSell, COPY.plusAmount({ amount: format(80) })],
+      [billsLabel, minus(4600)],
+      [COPY.freeCash, format(4480)],
+      [COPY.ledgerCash, format(120)],
+      [COPY.unallocatedCash, format(4360)],
+    ]);
+  });
+
+  it("leaves out the trade row when there is no trade", () => {
+    const group = renderResult(
+      makeResult({
+        recommendedInvestment: 0,
+        tierTargets: { longTerm: 4400, reserve: 2000, shortTerm: 2600 },
+        unallocatedCash: 4280,
+      }),
+    );
+    expect(rows(group).map(([label]) => label)).toEqual([
+      COPY.cashInAccounts,
+      billsLabel,
+      COPY.freeCash,
+      COPY.ledgerCash,
+      COPY.unallocatedCash,
+    ]);
+  });
+
+  it("shows nothing left over as unallocated cash of zero", () => {
+    // $4,720 covers the $4,600 of targets and the $120 of ledger cash exactly.
+    const group = renderResult(
+      makeResult({
+        cashBalances: { longTerm: 120, reserve: 2000, shortTerm: 2600 },
+        recommendedInvestment: 0,
+        tierTargets: { longTerm: 120, reserve: 2000, shortTerm: 2600 },
+        unallocatedCash: 0,
+      }),
+    );
+    expect(rows(group).at(-1)).toEqual([COPY.unallocatedCash, format(0)]);
+  });
+
+  it("shows unallocated cash in no warning colour", () => {
+    expect(renderResult(makeResult()).outerHTML).not.toMatch(
+      /destructive|red-|amber-/,
+    );
+  });
+
+  describe("with a cash gap", () => {
+    // $4,000 of cash against $4,720 needed.
+    const gapResult = makeResult({
+      cashBalances: { longTerm: 0, reserve: 1000, shortTerm: 3000 },
+      cashGap: 720,
+      recommendedInvestment: 0,
+      tierTargets: { longTerm: 120, reserve: 2000, shortTerm: 2600 },
+      unallocatedCash: 0,
+    });
+
+    it("shows the shortfall as a negative cash gap", () => {
+      // The tooltip's text is read out as part of its label.
+      expect(rows(renderResult(gapResult)).at(-1)).toEqual([
+        `${COPY.cashGap} ${COPY.cashGapHint({ amount: format(720) })}`,
+        "\u2212$720.00",
+      ]);
+    });
+
+    it("shows the free cash below zero with a true minus sign", () => {
+      // $4,000 of cash less $4,600 of bills and reserves.
+      expect(rows(renderResult(gapResult))).toContainEqual([
+        COPY.freeCash,
+        "\u2212$600.00",
+      ]);
+    });
+
+    it("shows its amount in the amber of a warning, not the red of a bad state", () => {
+      const html =
+        renderResult(gapResult).querySelector("dl > div:last-child > dd")
+          ?.outerHTML ?? "";
+      expect([html.includes("amber-"), /destructive|red-/.test(html)]).toEqual([
+        true,
+        false,
+      ]);
+    });
+
+    it("keeps its label in the normal colour", () => {
+      expect(
+        renderResult(gapResult).querySelector("dl > div:last-child > dt")
+          ?.outerHTML,
+      ).not.toMatch(/amber-|destructive|red-/);
+    });
+  });
+
+  it("explains what bills and reserves are in a tooltip", () => {
+    const group = renderResult(makeResult());
+    expect(within(group).getAllByRole("button")[0]?.textContent).toBe(
+      billsLabel,
+    );
+  });
+});

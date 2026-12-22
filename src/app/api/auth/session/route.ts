@@ -5,8 +5,10 @@ import { NextResponse } from "next/server";
 
 import { SESSION_COOKIE_NAME } from "@/lib/auth-constants";
 import { getAdminAuth } from "@/lib/firebase/admin";
-
-const SESSION_EXPIRY_MS = 60 * 60 * 24 * 5 * 1000; // 5 days
+import {
+  SESSION_EXPIRY_MS,
+  sessionCookieOptions,
+} from "@/server/auth/session-cookie";
 
 const TOKEN_REJECTION_CODES = new Set([
   "auth/id-token-expired",
@@ -46,25 +48,17 @@ export async function POST(request: NextRequest) {
   }
 
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, sessionCookie, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: SESSION_EXPIRY_MS / 1000,
-    path: "/",
-  });
+  cookieStore.set(
+    SESSION_COOKIE_NAME,
+    sessionCookie,
+    sessionCookieOptions(SESSION_EXPIRY_MS / 1000),
+  );
 
   return NextResponse.json({ status: "ok" });
 }
 
 export async function DELETE() {
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 0,
-    path: "/",
-  });
+  cookieStore.set(SESSION_COOKIE_NAME, "", sessionCookieOptions(0));
   return NextResponse.json({ status: "ok" });
 }

@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
-import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
+import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
@@ -28,16 +28,27 @@ import {
 import { currencyFormatter } from "@/lib/formatters";
 import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
-import { cashCapChanges } from "@/lib/ledgers/cash-cap";
+import { cashCapHistory } from "@/lib/ledgers/cash-cap-history";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface LedgerDetailViewProps {
+  /** The ledger, with its balance from its posted transactions only. */
   ledger: Ledger | undefined;
+  /** Every transaction of the ledger, scheduled ones too. */
   transactions: BudgetLedgerTransaction[];
+  /**
+   * The last day whose transactions have posted, the browser's today
+   * (`usePostedThroughDay`): later ones are listed as Scheduled and left out
+   * of this month's figures and budgets' spending (#1157).
+   */
+  postedThrough: CalendarDay;
+  /** The total once every scheduled transaction has posted; undefined when none is. */
+  afterScheduledBalance?: number;
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
   savingsGoals: FundedGoal[];
   /** Every budget of the ledger: the open ones are listed, and all name their spending. */
@@ -81,6 +92,8 @@ export interface LedgerDetailViewProps {
 export function LedgerDetailView({
   ledger,
   transactions,
+  postedThrough,
+  afterScheduledBalance,
   savingsGoals,
   budgets,
   budgetIds,
@@ -111,6 +124,7 @@ export function LedgerDetailView({
     headingRef.current?.focus({ preventScroll: true });
   };
 
+  const posted = postedTransactions(transactions, postedThrough);
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
   // Which budgets, and goals with money already saved (#849), deleting
@@ -129,6 +143,8 @@ export function LedgerDetailView({
       : [],
   );
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
+  const capHistory =
+    ledger === undefined ? undefined : cashCapHistory(ledger, transactions);
   const states = [ledgerState, transactionsState, goalsState];
   const hasError = states.includes("error");
   const isEmpty =
@@ -235,8 +251,9 @@ export function LedgerDetailView({
       {ledgerState !== "error" && showTransactions && (
         <LedgerSummaryCards
           ledger={ledger}
-          transactions={transactions}
+          transactions={posted}
           available={available}
+          afterScheduledBalance={afterScheduledBalance}
           isLoading={
             ledgerState === "loading" || transactionsState === "loading"
           }
@@ -284,10 +301,10 @@ export function LedgerDetailView({
             openGoals={openGoals}
             budgets={{
               items: openBudgets,
-              spent: budgetSpentAmounts(transactions),
+              spent: budgetSpentAmounts(posted),
               spentThisMonth: budgetSpentAmounts(
-                transactions,
-                calendarDayMonth(todayCalendarDay()),
+                posted,
+                calendarDayMonth(postedThrough),
               ),
               unused: unusedBudgetIds,
               onEdit: onEditBudget,
@@ -324,10 +341,10 @@ export function LedgerDetailView({
                     },
                   ]),
               )}
-              cashCapChanges={
-                ledger === undefined ? undefined : cashCapChanges(ledger)
-              }
+              cashCapChanges={capHistory?.changes}
+              openingCashCap={capHistory?.opening}
               ledgerName={ledger?.name ?? ""}
+              postedThrough={postedThrough}
               transactions={transactions}
               isLoading={transactionsState === "loading" || mayShowNextSteps}
               onAddExpense={onAddExpense}
