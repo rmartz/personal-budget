@@ -35,7 +35,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   freeCash: "Free cash",
   gapHint: ({ amount }: { amount: string }) =>
     `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
-  grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
   holdingsLimitStep: "Capped at the holdings' worth",
   investmentMargin: "Investment margin",
@@ -69,7 +68,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   toInvest: "To invest",
   toSell: "To sell",
   tradeBreakdown: "How the trade adds up",
-  tradeStepsHint: "A + buys and a − sells.",
+  tradeStepsHint:
+    "Amounts added to investments are positive; amounts taken out are negative.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
   workedFigures: "Worked figures",

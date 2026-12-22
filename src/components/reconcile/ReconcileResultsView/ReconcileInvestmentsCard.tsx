@@ -36,22 +36,28 @@ export function ReconcileInvestmentsCard({
   const trade = toCents(result.recommendedInvestment);
   const outcome =
     trade > 0 ? COPY.toInvest : trade < 0 ? COPY.toSell : COPY.noTrade;
-  // Signed: ahead of the investment target, or short of it. Being short is
-  // normal, so it gets no warning colour.
+  // Signed: ahead of the ledgers' invested balances, or short of them. Being
+  // short is normal, so it gets no warning colour.
   const margin = toCents(result.investmentMargin);
+  const steps = tradeSteps(result.trade);
   const figures = [
     { label: COPY.posture, value: COPY.postureLabels[posture] },
-    {
-      label: COPY.grossInvestmentTarget,
-      value: currencyFormatter.format(result.grossInvestmentTarget),
-    },
+    // What the ledgers call for this month, their net change in invested
+    // money. When the steps show, it is already their first row.
+    ...(steps
+      ? []
+      : [
+          {
+            label: COPY.ledgerTradesStep,
+            value: formatSignedCurrency(toCents(result.grossInvestmentTarget)),
+          },
+        ]),
     {
       className: margin > 0 ? "text-green-600 dark:text-green-400" : undefined,
       label: COPY.investmentMargin,
       value: formatSignedCurrency(margin),
     },
   ];
-  const steps = tradeSteps(result.trade);
   const allocations = result.holdingAllocations
     .filter((a) => a.allocatedAmount > 0)
     .map((a) => ({

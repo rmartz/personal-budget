@@ -129,6 +129,24 @@ describe("ReconcileResultsView — Investments card", () => {
     ]);
   });
 
+  it("shows the ledgers' trades once, as the first step, when the steps show", () => {
+    renderResult(withTrade({ ledgerTarget: 400 }));
+    openWorkedFigures();
+    expect(
+      within(card(COPY.investmentsHeading)).getAllByText(COPY.ledgerTradesStep),
+    ).toHaveLength(1);
+  });
+
+  it("shows the ledgers' trades among the figures for a month with no steps", () => {
+    renderResult(makeResult());
+    openWorkedFigures();
+    expect(
+      within(card(COPY.investmentsHeading))
+        .getByText(COPY.ledgerTradesStep)
+        .parentElement?.querySelector("dd")?.textContent,
+    ).toBe("+$210.00");
+  });
+
   it("shows no trade steps for a month that stored none", () => {
     renderResult(makeResult());
     openWorkedFigures();
