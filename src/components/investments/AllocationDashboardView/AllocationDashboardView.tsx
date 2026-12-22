@@ -1,5 +1,7 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
+
 import { AllocationRow } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import {
@@ -10,7 +12,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
-import { validateAllocationRatios } from "@/lib/reconciliation/allocation-validation";
+import {
+  normalizeTargets,
+  targetPercentTotal,
+  validateAllocationRatios,
+} from "@/lib/reconciliation/allocation-validation";
 import type { CurrentAllocation } from "@/lib/reconciliation/current-allocation";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
@@ -28,9 +34,9 @@ export function AllocationDashboardView({
   onDelete,
   onEdit,
 }: AllocationDashboardViewProps) {
-  const totalPercent =
-    Math.round(accounts.reduce((sum, a) => sum + a.targetPercent, 0) * 100) /
-    100;
+  const totalPercent = Math.round(targetPercentTotal(accounts) * 100) / 100;
+  // Targets that don't total 100% count as their shares of the total (#1138).
+  const shares = normalizeTargets(accounts);
   const month = allocation && formatReconciliationMonth(allocation.month);
 
   return (
@@ -55,7 +61,7 @@ export function AllocationDashboardView({
             {TARGET_ALLOCATION_COPY.noHoldings}
           </p>
         ) : (
-          accounts.map((account) => (
+          accounts.map((account, i) => (
             <AllocationRow
               key={account.id}
               account={account}
@@ -64,13 +70,25 @@ export function AllocationDashboardView({
               onDelete={onDelete}
               onEdit={onEdit}
               share={allocation?.shares[account.id]}
+              targetShare={shares[i]?.targetPercent ?? account.targetPercent}
             />
           ))
         )}
 
         {accounts.length > 0 && !validateAllocationRatios(accounts) && (
-          <p className="text-sm text-muted-foreground">
-            {TARGET_ALLOCATION_COPY.totalNotFull(totalPercent)}
+          <p
+            role="status"
+            className="flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-400"
+          >
+            <TriangleAlert
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span>
+              {totalPercent > 0
+                ? TARGET_ALLOCATION_COPY.totalNotFull({ total: totalPercent })
+                : TARGET_ALLOCATION_COPY.totalZero}
+            </span>
           </p>
         )}
       </CardContent>

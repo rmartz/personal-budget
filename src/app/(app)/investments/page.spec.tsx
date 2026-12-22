@@ -124,7 +124,9 @@ describe("InvestmentsPage — adding a holding", () => {
     await renderPage({}, { accounts: [bonds] });
     addBonds();
     expect(
-      await screen.findByText(TARGET_ALLOCATION_COPY.totalNotFull(40)),
+      await screen.findByText(
+        TARGET_ALLOCATION_COPY.totalNotFull({ total: 40 }),
+      ),
     ).toBeDefined();
   });
 

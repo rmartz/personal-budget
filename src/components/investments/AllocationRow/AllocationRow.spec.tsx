@@ -24,6 +24,7 @@ function renderRow(overrides: Partial<AllocationRowProps> = {}) {
       onDelete={vi.fn()}
       onEdit={vi.fn()}
       share={undefined}
+      targetShare={40}
       {...overrides}
     />,
   );
@@ -118,5 +119,28 @@ describe("AllocationRow — actions", () => {
       screen.getByLabelText(TARGET_ALLOCATION_COPY.editLabel("Bonds")),
     );
     expect(onEdit).toHaveBeenCalledWith(bonds);
+  });
+});
+
+describe("AllocationRow — scaled target", () => {
+  it("charts the target's share of all the targets", () => {
+    renderRow({ targetShare: 33.333 });
+    expect(
+      bar(TARGET_ALLOCATION_COPY.barLabel("Bonds")).getAttribute(
+        "aria-valuenow",
+      ),
+    ).toBe("33.333");
+  });
+
+  it("shows the share with the target set", () => {
+    renderRow({ month: "November 2026", targetShare: 33.333 });
+    expect(
+      screen.getByText(
+        TARGET_ALLOCATION_COPY.scaledTarget(
+          TARGET_ALLOCATION_COPY.targetLabel(33.3),
+          40,
+        ),
+      ),
+    ).toBeDefined();
   });
 });
