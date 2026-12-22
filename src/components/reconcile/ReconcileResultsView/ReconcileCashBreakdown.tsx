@@ -17,15 +17,15 @@ interface CashRow {
   key: string;
   label: ReactNode;
   value: string;
+  valueClassName?: string;
 }
 
 // A total: a heavier rule above it and a label in full colour, so it reads as
 // what the rows above add up to.
 const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 
-// The warning colour other amber warnings use, for the label and the amount.
-const GAP_ROW =
-  "text-amber-700 dark:text-amber-400 [&>dt]:text-amber-700 dark:[&>dt]:text-amber-400";
+// The warning colour other amber warnings use, for a gap's amount only.
+const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
 const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
@@ -33,9 +33,10 @@ const minus = (amount: number) =>
 /**
  * The cash in the accounts, less the trade, bills and reserves, down to the
  * free cash, which is then compared with the ledger cash: what is left is the
- * unallocated cash, or the cash gap when the ledgers hold more. A gap is shown
- * as a positive amount in amber, a warning, with a tooltip saying what it is.
- * Red stays for the "bad" state, a negative ledger balance.
+ * unallocated cash, or the cash gap when the ledgers hold more. A gap's amount
+ * is negative and amber, a warning; its label keeps the normal colour, with an
+ * info tooltip saying what it is. Red stays for the "bad" state, a negative
+ * ledger balance.
  */
 export function ReconcileCashBreakdown({
   breakdown,
@@ -83,9 +84,7 @@ export function ReconcileCashBreakdown({
       value: currencyFormatter.format(breakdown.ledgerCash),
     },
     {
-      // A gap is a warning, in amber, not the red of a negative balance:
-      // the ledgers hold cash the accounts don't have free.
-      className: cn(TOTAL_ROW, remainder.kind === "gap" && GAP_ROW),
+      className: TOTAL_ROW,
       key: "remainder",
       label:
         remainder.kind === "gap" ? (
@@ -93,14 +92,20 @@ export function ReconcileCashBreakdown({
             label={COPY.cashGapHint({
               amount: currencyFormatter.format(remainder.amount),
             })}
-            variant="warning"
           >
             {COPY.cashGap}
           </InfoTooltip>
         ) : (
           COPY.unallocatedCash
         ),
-      value: currencyFormatter.format(remainder.amount),
+      // A gap is negative, so it never reads as a positive amount shown
+      // with the wrong sign, and amber: a warning, not the red of a negative
+      // balance.
+      value:
+        remainder.kind === "gap"
+          ? formatCurrency(-remainder.amount)
+          : currencyFormatter.format(remainder.amount),
+      valueClassName: remainder.kind === "gap" ? GAP_AMOUNT : undefined,
     },
   ];
 
@@ -113,7 +118,9 @@ export function ReconcileCashBreakdown({
             className={cn("flex justify-between px-4 py-2", row.className)}
           >
             <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className="font-medium tabular-nums">{row.value}</dd>
+            <dd className={cn("font-medium tabular-nums", row.valueClassName)}>
+              {row.value}
+            </dd>
           </div>
         ))}
       </dl>

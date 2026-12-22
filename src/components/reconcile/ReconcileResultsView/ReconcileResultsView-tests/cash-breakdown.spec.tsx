@@ -131,11 +131,11 @@ describe("ReconcileResultsView — cash rows", () => {
       unallocatedCash: 0,
     });
 
-    it("shows the shortfall as a positive cash gap, the same as the tiers' gap", () => {
+    it("shows the shortfall as a negative cash gap", () => {
       // The tooltip's text is read out as part of its label.
       expect(rows(renderResult(gapResult)).at(-1)).toEqual([
         `${COPY.cashGap} ${COPY.cashGapHint({ amount: format(720) })}`,
-        format(gapResult.cashGap),
+        "\u2212$720.00",
       ]);
     });
 
@@ -147,14 +147,21 @@ describe("ReconcileResultsView — cash rows", () => {
       ]);
     });
 
-    it("shows it in the amber of a warning, not the red of a bad state", () => {
+    it("shows its amount in the amber of a warning, not the red of a bad state", () => {
       const html =
-        renderResult(gapResult).querySelector("dl > div:last-child")
+        renderResult(gapResult).querySelector("dl > div:last-child > dd")
           ?.outerHTML ?? "";
       expect([html.includes("amber-"), /destructive|red-/.test(html)]).toEqual([
         true,
         false,
       ]);
+    });
+
+    it("keeps its label in the normal colour", () => {
+      expect(
+        renderResult(gapResult).querySelector("dl > div:last-child > dt")
+          ?.outerHTML,
+      ).not.toMatch(/amber-|destructive|red-/);
     });
   });
 
