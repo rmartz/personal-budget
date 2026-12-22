@@ -91,6 +91,20 @@ describe("editLedgerRecordIn — a budget's cap removed or added (#1082)", () =>
     expect(read(stored).priorSettings).toBeUndefined();
   });
 
+  it("records the cap a new budget had when it is removed, from today", () => {
+    const stored = storedAfter(capped, { targetAmount: null });
+    expect(read(stored).priorSettings?.[TODAY]?.targetAmount).toBe(300);
+  });
+
+  it("refuses a cap added below the monthly amount", () => {
+    expect(storedAfter(uncapped, { targetAmount: 40 })).toBeUndefined();
+  });
+
+  it("refuses to leave a budget with neither a cap nor a monthly amount", () => {
+    const legacy = makeGoal({ ...capped, monthlyAmount: undefined });
+    expect(storedAfter(legacy, { targetAmount: null })).toBeUndefined();
+  });
+
   it("refuses to take a goal's target away", () => {
     const roof = makeGoal({ id: "roof", targetAmount: 1000 });
     expect(storedAfter(roof, { targetAmount: null })).toBeUndefined();

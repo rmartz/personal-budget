@@ -79,3 +79,18 @@ export const NewUnfunded: Story = {
     );
   },
 };
+
+/** A new budget left with no cap (#1082): it still says what it starts with. */
+export const NewNoCap: Story = {
+  args: { freeMoney: 500 },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.type(
+      body.getByLabelText(BUDGET_DIALOG_COPY.monthlyLabel),
+      "60",
+    );
+    await expect(body.getByRole("status").textContent).toBe(
+      BUDGET_DIALOG_COPY.openingFunded("$60.00"),
+    );
+  },
+};

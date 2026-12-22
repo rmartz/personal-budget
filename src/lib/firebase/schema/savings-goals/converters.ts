@@ -24,6 +24,13 @@ export function savingsGoalPurchaseToFirebase(
 export function budgetLedgerSavingsGoalToFirebase(
   goal: Omit<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
 ): FirebaseBudgetLedgerSavingsGoal {
+  // The read refuses such a record (#1082), so it is never written.
+  if (
+    goal.targetAmount === undefined &&
+    (goal.refills !== true || goal.monthlyAmount === undefined)
+  ) {
+    throw new Error("Only a budget with a monthly amount can have no cap");
+  }
   return {
     name: goal.name,
     ...(goal.targetAmount !== undefined

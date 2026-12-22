@@ -55,7 +55,30 @@ describe("a budget with no cap (#1082)", () => {
   });
 });
 
+describe("a budget saved before allowances", () => {
+  it("still reads with a cap and no monthly amount", () => {
+    const budget = firebaseToBudgetLedgerSavingsGoal("fuel", "ledger-1", {
+      name: "Fuel",
+      priority: 1,
+      refills: true,
+      targetAmount: 100,
+    });
+    expect(budget.targetAmount).toBe(100);
+  });
+});
+
 describe("a goal with no target", () => {
+  it("is never written", () => {
+    expect(() =>
+      budgetLedgerSavingsGoalToFirebase({
+        name: "Car",
+        priority: 1,
+        closedPeriods: [],
+        purchases: [],
+      }),
+    ).toThrow();
+  });
+
   it("is refused", () => {
     expect(() =>
       firebaseToBudgetLedgerSavingsGoal("car", "ledger-1", {

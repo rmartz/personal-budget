@@ -93,7 +93,9 @@ export function BudgetListItemView({
   const nextMonth = currencyFormatter.format(figures.nextMonthAmount);
   const barText =
     budget.monthlyAmount === undefined
-      ? COPY.capValueText(figures.fundedPercent, cap ?? COPY.noCapLabel)
+      ? // Only a budget saved before allowances lacks a monthly amount, and
+        // every such budget has a cap; the read refuses one with neither.
+        COPY.capValueText(figures.fundedPercent, cap ?? COPY.noCapLabel)
       : COPY.monthlyValueText(
           figures.fundedPercent,
           currencyFormatter.format(budget.monthlyAmount),

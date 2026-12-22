@@ -128,11 +128,26 @@ describe("BudgetListItemView", () => {
   });
 
   it("measures a budget with no cap against its monthly amount", () => {
-    // $1,000 held, far past any cap it might have had, $60 of it collected.
-    renderRow(makeBudget({ fundedAmount: 1000, targetAmount: undefined }), 0);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      BUDGET_LIST_ITEM_COPY.monthlyValueText(100, "$60.00"),
+    // $1,000 held, far past any cap it might have had; $60 of its $120 a
+    // month collected.
+    renderRow(
+      makeBudget({
+        fundedAmount: 1000,
+        monthlyAmount: 120,
+        targetAmount: undefined,
+      }),
+      0,
     );
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      BUDGET_LIST_ITEM_COPY.monthlyValueText(50, "$120.00"),
+    );
+  });
+
+  it("shows no cash cap notice for a budget with no cap", () => {
+    renderRow(makeBudget({ targetAmount: undefined }), 0, 500);
+    expect(
+      screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$500.00")),
+    ).toBeNull();
   });
 
   it("shows the cash cap notice when its cap is above the cash cap", () => {

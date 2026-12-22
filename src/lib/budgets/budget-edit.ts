@@ -153,11 +153,11 @@ export function editLedgerRecordIn(
   );
   if (record === undefined || isGoalDeleted(record)) return undefined;
   const edited = withEdit(record, edit);
-  // Only a budget can go without a cap (#1082), and a budget's cap is never
-  // below its monthly amount.
+  // Only a budget can go without a cap (#1082), and then only with a
+  // monthly amount to bound it; a budget's cap is never below that amount.
   if (
     edited.targetAmount === undefined
-      ? !isBudget(record)
+      ? !isBudget(record) || edited.monthlyAmount === undefined
       : isBudget(record) && capBelowMonthly(edited)
   ) {
     return undefined;

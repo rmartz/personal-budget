@@ -2,6 +2,11 @@
 
 import { useId, useState } from "react";
 
+import {
+  capFromText,
+  capText,
+} from "@/components/budgets/BudgetDialog/budget-cap-input";
+import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -35,11 +40,6 @@ export interface BudgetDialogProps {
    * being read, and when editing.
    */
   freeMoney?: number;
-}
-
-/** A budget's cap as the form shows it: blank for none (#1082). */
-function capText(budget: BudgetDialogProps["budget"]): string {
-  return budget?.targetAmount === undefined ? "" : String(budget.targetAmount);
 }
 
 /** Creates a budget, or edits one's name, monthly amount and cap (#759). */
@@ -94,7 +94,7 @@ export function BudgetDialog({
 
   // What it will start with shows once the amounts are valid; a blank cap
   // is no cap (#1082).
-  const enteredCap = amount.trim() === "" ? undefined : parseFloat(amount);
+  const enteredCap = capFromText(amount);
   const enteredMonthly = parseFloat(monthly);
   // Shown as soon as both amounts are entered, so the form is right first time.
   const capTooLow =
@@ -185,23 +185,11 @@ export function BudgetDialog({
               setMonthlyError(undefined);
             }}
           />
-          <GoalFormField
+          <BudgetCapField
             id={`${baseId}-amount`}
-            label={COPY.amountLabel}
-            optional
-            aria-describedby={`${baseId}-amount-hint`}
-            note={
-              <p
-                id={`${baseId}-amount-hint`}
-                className="text-xs text-muted-foreground"
-              >
-                {COPY.capHint}
-              </p>
-            }
             error={
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }
-            currency
             value={amount}
             onValueChange={(value) => {
               setAmount(value);
