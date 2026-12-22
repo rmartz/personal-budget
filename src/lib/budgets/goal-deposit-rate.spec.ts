@@ -22,6 +22,15 @@ describe("budgetsMonthlyDraw", () => {
     expect(budgetsMonthlyDraw([movies, games])).toBe(85);
   });
 
+  it("takes its monthly amount from an open budget with no cap (#1082)", () => {
+    const groceries = {
+      ...movies,
+      monthlyAmount: 400,
+      targetAmount: undefined,
+    };
+    expect(budgetsMonthlyDraw([groceries])).toBe(400);
+  });
+
   it("takes no more than an open budget's target", () => {
     const small = { ...movies, targetAmount: 40 };
     expect(budgetsMonthlyDraw([small])).toBe(40);

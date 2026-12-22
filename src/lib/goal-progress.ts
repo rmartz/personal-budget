@@ -1,4 +1,7 @@
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type {
+  FundedGoal,
+  FundedSavingsGoal,
+} from "@/lib/firebase/schema/savings-goals";
 
 /**
  * Where a goal stands against its target: still being funded, funded in full,
@@ -97,7 +100,7 @@ function roundCents(value: number): number {
  */
 export function computeGoalProgress(
   goal: Pick<
-    FundedSavingsGoal,
+    FundedGoal,
     "fundedAmount" | "owedAmount" | "purchases" | "targetAmount"
   >,
 ): GoalProgress {

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 
 afterEach(cleanup);
@@ -21,6 +22,21 @@ describe("GoalFormField", () => {
       target: { value: "Bike" },
     });
     expect(onValueChange).toHaveBeenCalledWith("Bike");
+  });
+
+  it("marks an optional field after its label", () => {
+    render(
+      <GoalFormField
+        id="budget-cap"
+        label="Cap"
+        optional
+        currency
+        value=""
+        error={undefined}
+        onValueChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText(optionalLabelText("Cap"))).toBeDefined();
   });
 
   it("shows a currency field's text as a formatted amount", () => {

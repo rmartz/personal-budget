@@ -150,7 +150,11 @@ export default function LedgerDetailPage() {
     budgetId: string,
     data: BudgetInput,
   ): Promise<void> => {
-    await updateLedgerRecord(uid, id, budgetId, data);
+    // A blank cap removes it (#1082).
+    await updateLedgerRecord(uid, id, budgetId, {
+      ...data,
+      targetAmount: data.targetAmount ?? null,
+    });
   };
 
   // The budgets an expense can be spent from: the open ones, by priority.

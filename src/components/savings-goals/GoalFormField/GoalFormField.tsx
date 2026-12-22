@@ -7,8 +7,8 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export interface GoalFormFieldProps extends Omit<
   ComponentPropsWithoutRef<typeof Input>,
@@ -16,6 +16,8 @@ export interface GoalFormFieldProps extends Omit<
 > {
   id: string;
   label: string;
+  /** Mark the field "(optional)" after its label (#1084). */
+  optional?: boolean;
   /**
    * An amount: shown in a `CurrencyInput`, with `value` as its number's text
    * ("" for none). The other input props apply only to a plain input, so a
@@ -33,6 +35,7 @@ export interface GoalFormFieldProps extends Omit<
 export function GoalFormField({
   id,
   label,
+  optional = false,
   currency = false,
   value,
   note,
@@ -52,7 +55,9 @@ export function GoalFormField({
 
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
+      <FieldLabel htmlFor={id} optional={optional}>
+        {label}
+      </FieldLabel>
       {currency ? (
         <CurrencyInput
           id={id}

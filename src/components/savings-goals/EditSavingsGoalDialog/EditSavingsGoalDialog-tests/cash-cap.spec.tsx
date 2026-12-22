@@ -8,11 +8,11 @@ import {
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import type { GoalLedgerOption } from "@/components/savings-goals/GoalLedgerField";
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-const GOAL: FundedSavingsGoal = {
+const GOAL: FundedGoal = {
   id: "goal-1",
   // In the ledger with the higher cash cap, so picking the other one warns.
   ledgerId: "ledger-2",

@@ -6,11 +6,11 @@ import {
   GoalPurchaseView,
   type GoalPurchaseViewProps,
 } from "@/components/goal-purchase/GoalPurchaseView";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-const CLOSED: FundedSavingsGoal = {
+const CLOSED: FundedGoal = {
   id: "concert",
   ledgerId: "fun",
   name: "Concert",

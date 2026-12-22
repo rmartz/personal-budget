@@ -5,6 +5,7 @@ import {
   BUDGET_DIALOG_COPY,
   BudgetDialog,
 } from "@/components/budgets/BudgetDialog";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 
 const meta = {
@@ -28,6 +29,11 @@ export const Edit: Story = {
   },
 };
 
+/** A budget with no cap (#1082): its cap field is blank. */
+export const EditUncapped: Story = {
+  args: { budget: { monthlyAmount: 400, name: "Groceries" } },
+};
+
 // The dialog renders in a portal, so the play functions look in the body.
 async function enterAmounts(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body);
@@ -36,7 +42,7 @@ async function enterAmounts(canvasElement: HTMLElement) {
     "60",
   );
   await userEvent.type(
-    body.getByLabelText(BUDGET_DIALOG_COPY.amountLabel),
+    body.getByLabelText(optionalLabelText(BUDGET_DIALOG_COPY.amountLabel)),
     "300",
   );
   return body;
@@ -80,6 +86,21 @@ export const NewUnfunded: Story = {
     await enterAmounts(canvasElement);
     await expect(openingNote(canvasElement)?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingUnfunded("$60.00"),
+    );
+  },
+};
+
+/** A new budget left with no cap (#1082): it still says what it starts with. */
+export const NewUncapped: Story = {
+  args: { freeMoney: 500 },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.type(
+      body.getByLabelText(BUDGET_DIALOG_COPY.monthlyLabel),
+      "60",
+    );
+    await expect(openingNote(canvasElement)?.textContent).toBe(
+      BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
   },
 };

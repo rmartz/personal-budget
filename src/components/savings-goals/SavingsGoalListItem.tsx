@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +54,7 @@ const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
 export interface SavingsGoalListItemViewProps {
   /** The ledger's cash cap: a target above it shows a warning. */
   cashCap?: number;
-  goal: FundedSavingsGoal;
+  goal: FundedGoal;
   deleteDialogOpen: boolean;
   dropdownOpen?: boolean;
   isFirst: boolean;
@@ -299,7 +299,7 @@ export function SavingsGoalListItemView({
 
 interface SavingsGoalListItemProps {
   cashCap?: number;
-  goal: FundedSavingsGoal;
+  goal: FundedGoal;
   isFirst: boolean;
   isLast: boolean;
   prevGoalId: string | undefined;
