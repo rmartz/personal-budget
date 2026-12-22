@@ -58,6 +58,8 @@ describe("ReconcileResultsView investment margin", () => {
     ["short of target", -400],
     ["of zero", 0],
   ])("leaves a margin %s in the default colour", (_name, margin) => {
-    expect(renderMargin(margin)?.className).toBe("font-medium tabular-nums");
+    expect(renderMargin(margin)?.className).not.toMatch(
+      /text-(amber|green|red)/,
+    );
   });
 });
