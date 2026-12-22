@@ -125,6 +125,20 @@ describe("AllocationDashboardView — target total", () => {
     ).toBeNull();
   });
 
+  it("shows the mismatch as an amber warning with its icon", () => {
+    renderTargets([60, 60]);
+    const warning = screen.getByRole("status");
+    expect([
+      warning.classList.contains("text-amber-700"),
+      warning.querySelector("svg") !== null,
+    ]).toEqual([true, true]);
+  });
+
+  it("shows targets that total 100% exactly as set", () => {
+    renderTargets([12.25, 87.75]);
+    expect(screen.getByText("12.25%")).toBeDefined();
+  });
+
   it("asks for a target when the targets total 0%", () => {
     renderTargets([0, 0]);
     expect(screen.getByText(TARGET_ALLOCATION_COPY.totalZero)).toBeDefined();

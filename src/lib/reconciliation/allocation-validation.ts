@@ -27,12 +27,13 @@ export function targetPercentTotal(ratios: AllocationRatio[]): number {
 /**
  * Each holding's target as its share of all the targets, so the shares add
  * up to 100% whatever the targets total (#1138): with targets totalling 120%,
- * a 60% target counts as 50%. Targets totalling 0% have no shares to take,
- * so they are left as they are.
+ * a 60% target counts as 50%. Targets that already total 100% (as
+ * `validateAllocationRatios` judges it) are left exactly as set, and so are
+ * targets totalling 0%, which have no shares to take.
  */
 export function normalizeTargets<T extends AllocationRatio>(ratios: T[]): T[] {
   const total = targetPercentTotal(ratios);
-  if (total <= 0) return ratios;
+  if (total <= 0 || validateAllocationRatios(ratios)) return ratios;
   return ratios.map((ratio) => ({
     ...ratio,
     targetPercent: (ratio.targetPercent / total) * 100,

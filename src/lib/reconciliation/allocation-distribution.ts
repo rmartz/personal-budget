@@ -67,6 +67,7 @@ export function distributeInvestmentAllocation(
     0,
   );
 
+  // Normalized targets total 100% (or nearly), unless they total 0%.
   if (totalTargetPercent <= 0) {
     return accounts.map((account) => ({
       accountId: account.accountId,

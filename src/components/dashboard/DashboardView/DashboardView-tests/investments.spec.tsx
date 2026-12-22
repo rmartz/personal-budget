@@ -54,6 +54,28 @@ describe("DashboardView investments", () => {
     ).toBeDefined();
   });
 
+  it("shows a scaled target with the target set", () => {
+    renderView({
+      investments: {
+        data: makeInvestmentsSummaryData({
+          accounts: [
+            makeInvestmentAccount({ id: "a", targetPercent: 60 }),
+            makeInvestmentAccount({ id: "b", targetPercent: 60 }),
+          ],
+        }),
+        status: "ready",
+      },
+    });
+    expect(
+      screen.getAllByText(
+        TARGET_ALLOCATION_COPY.scaledTarget(
+          TARGET_ALLOCATION_COPY.targetLabel(50),
+          60,
+        ),
+      ),
+    ).toHaveLength(2);
+  });
+
   it("shows only targets when a holding has no balance for the month", () => {
     const { data } = makeDashboardProps().investments;
     renderView({

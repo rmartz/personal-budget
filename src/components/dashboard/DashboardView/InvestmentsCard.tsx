@@ -29,6 +29,16 @@ export interface InvestmentsCardProps {
   status: DashboardCardStatus;
 }
 
+/** A holding's target, as its share of all targets when they're scaled. */
+function targetText(target: number, share = target) {
+  return share === target
+    ? TARGET_ALLOCATION_COPY.targetLabel(target)
+    : TARGET_ALLOCATION_COPY.scaledTarget(
+        TARGET_ALLOCATION_COPY.targetLabel(roundTenth(share)),
+        target,
+      );
+}
+
 /** The month's recommended trade, and each holding against its target. */
 export function InvestmentsCard({
   data: { accounts, holdingSnapshot, ledgerFigures, summary },
@@ -39,6 +49,8 @@ export function InvestmentsCard({
   // Without ledgers there is nothing to recommend, as on the page itself.
   const hasLedgers = ledgerFigures.length > 0;
   const allocation = computeCurrentAllocation(accounts, holdingSnapshot);
+  // Targets that don't total 100% count as their shares of the total (#1138).
+  const shares = normalizeTargets(accounts);
   // Shares that cover only some holdings can't be set against their targets,
   // so the card shows just the targets and leaves the rest to the page.
   const current = allocation?.complete === true ? allocation : undefined;
@@ -61,7 +73,7 @@ export function InvestmentsCard({
     >
       {accounts.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
-          {normalizeTargets(accounts).map((account) => (
+          {accounts.map((account, i) => (
             <li
               key={account.id}
               className="flex flex-wrap justify-between gap-x-2"
@@ -73,9 +85,7 @@ export function InvestmentsCard({
                   month,
                   share: current?.shares[account.id],
                 }) ??
-                  TARGET_ALLOCATION_COPY.targetLabel(
-                    roundTenth(account.targetPercent),
-                  )}
+                  targetText(account.targetPercent, shares[i]?.targetPercent)}
               </span>
             </li>
           ))}

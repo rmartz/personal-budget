@@ -44,7 +44,10 @@ export function AllocationRow({
   targetShare,
 }: AllocationRowProps) {
   const shareText = allocationShareText({ compareWithTarget, month, share });
-  const shownShare = roundTenth(targetShare);
+  // Targets are scaled only when they don't total 100%; then the share is
+  // rounded for display, with the target as set beside it.
+  const isScaled = targetShare !== account.targetPercent;
+  const shownShare = isScaled ? roundTenth(targetShare) : targetShare;
   const shownTarget =
     month === undefined
       ? `${String(shownShare)}%`
@@ -56,12 +59,12 @@ export function AllocationRow({
         <span className="min-w-0 font-medium break-words">{account.name}</span>
         <div className="flex shrink-0 items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground">
-            {shownShare === account.targetPercent
-              ? shownTarget
-              : TARGET_ALLOCATION_COPY.scaledTarget(
+            {isScaled
+              ? TARGET_ALLOCATION_COPY.scaledTarget(
                   shownTarget,
                   account.targetPercent,
-                )}
+                )
+              : shownTarget}
           </span>
           <Button
             type="button"

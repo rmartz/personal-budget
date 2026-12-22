@@ -96,6 +96,12 @@ describe("normalizeTargets", () => {
     ]);
   });
 
+  it("leaves decimal targets totalling 100% exactly as set", () => {
+    expect(
+      targets([{ targetPercent: 12.25 }, { targetPercent: 87.75 }]),
+    ).toEqual([12.25, 87.75]);
+  });
+
   it("leaves targets totalling 0% as they are", () => {
     expect(targets([{ targetPercent: 0 }, { targetPercent: 0 }])).toEqual([
       0, 0,
