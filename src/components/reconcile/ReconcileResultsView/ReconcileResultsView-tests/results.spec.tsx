@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
-import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -34,9 +34,11 @@ const holdings = [
   { id: "bonds", name: "Bonds", targetPercent: 40 },
 ];
 
+// A figure in the list at the top. The cash rows below it repeat the trade's
+// label, so this takes the first.
 function figure(label: string): string {
-  const term = screen.getByText(label);
-  return term.parentElement?.querySelector("dd")?.textContent ?? "";
+  const [term] = screen.getAllByText(label);
+  return term?.parentElement?.querySelector("dd")?.textContent ?? "";
 }
 
 describe("ReconcileResultsView", () => {
@@ -211,19 +213,6 @@ describe("ReconcileResultsView", () => {
       ).toBeDefined();
     },
   );
-
-  it("shows the unallocated cash", () => {
-    render(
-      <ReconcileResultsView
-        holdings={holdings}
-        posture={Posture.Balanced}
-        result={makeResult()}
-      />,
-    );
-    expect(figure(RECONCILE_RESULTS_VIEW_COPY.unallocatedCash)).toBe(
-      currencyFormatter.format(4105),
-    );
-  });
 
   it("shows the posture", () => {
     render(

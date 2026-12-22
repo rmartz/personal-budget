@@ -1,12 +1,14 @@
 "use client";
 
-import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { ReconcileCashBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
+import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import {
@@ -57,14 +59,6 @@ export function ReconcileResultsView({
       label: COPY.investmentMargin,
       value: formatSignedCurrency(margin),
     },
-    {
-      label: COPY.ledgerCash,
-      value: currencyFormatter.format(result.ledgerCash),
-    },
-    {
-      label: COPY.unallocatedCash,
-      value: currencyFormatter.format(result.unallocatedCash),
-    },
   ];
   const tiers = [
     {
@@ -102,20 +96,23 @@ export function ReconcileResultsView({
         </p>
       )}
 
-      <dl className="divide-y rounded-lg border text-sm">
-        <div className="flex justify-between px-4 py-2">
-          <dt className="text-muted-foreground">{COPY.posture}</dt>
-          <dd>{COPY.postureLabels[posture]}</dd>
-        </div>
-        {figures.map((figure) => (
-          <div key={figure.label} className="flex justify-between px-4 py-2">
-            <dt className="text-muted-foreground">{figure.label}</dt>
-            <dd className={cn("font-medium tabular-nums", figure.className)}>
-              {figure.value}
-            </dd>
+      <div className="divide-y rounded-lg border text-sm">
+        <dl className="divide-y">
+          <div className="flex justify-between px-4 py-2">
+            <dt className="text-muted-foreground">{COPY.posture}</dt>
+            <dd>{COPY.postureLabels[posture]}</dd>
           </div>
-        ))}
-      </dl>
+          {figures.map((figure) => (
+            <div key={figure.label} className="flex justify-between px-4 py-2">
+              <dt className="text-muted-foreground">{figure.label}</dt>
+              <dd className={cn("font-medium tabular-nums", figure.className)}>
+                {figure.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <ReconcileCashBreakdown breakdown={cashBreakdown(result)} />
+      </div>
 
       {allocations.length > 0 && (
         <div>

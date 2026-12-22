@@ -79,7 +79,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/reconcile/ReconcileMonthPickerView.tsx",
   "src/components/reconcile/ReconcileOutcomeView.tsx",
   "src/components/reconcile/ReconcilePastMonthHintView.tsx",
-  "src/components/reconcile/ReconcileResultsView.tsx",
   "src/components/reconcile/ReconcileSaveStatusView.tsx",
   "src/components/reconcile/ReconcileTierTransfersView.tsx",
   "src/components/reconcile/ReconcileView.tsx",
