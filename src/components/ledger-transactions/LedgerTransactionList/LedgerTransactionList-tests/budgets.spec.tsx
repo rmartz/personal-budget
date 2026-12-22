@@ -45,7 +45,9 @@ describe("LedgerTransactionListView — budget spending", () => {
   it("warns as for any expense when deleting it, naming no goal purchase", () => {
     renderList();
     fireEvent.click(
-      screen.getByRole("button", { name: `${COPY.deleteButtonLabel}: Gas` }),
+      screen.getByRole("button", {
+        name: COPY.deleteAriaLabel({ description: "Gas" }),
+      }),
     );
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });

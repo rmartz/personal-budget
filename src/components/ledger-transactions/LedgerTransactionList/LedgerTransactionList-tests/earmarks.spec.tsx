@@ -42,7 +42,9 @@ function renderList(
 
 function clickDelete() {
   fireEvent.click(
-    screen.getByRole("button", { name: `${COPY.deleteButtonLabel}: Bonus` }),
+    screen.getByRole("button", {
+      name: COPY.deleteAriaLabel({ description: "Bonus" }),
+    }),
   );
 }
 

@@ -46,7 +46,7 @@ describe("SavingsGoalActionsMenu", () => {
     const onReorder = renderMenu(undefined, "goal-3");
     fireEvent.click(
       screen.getByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} Vacation`,
+        name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Vacation" }),
       }),
     );
     expect(onReorder).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ describe("SavingsGoalActionsMenu", () => {
     const onReorder = renderMenu("goal-1", undefined);
     fireEvent.click(
       screen.getByRole("menuitem", {
-        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} Vacation`,
+        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "Vacation" }),
       }),
     );
     expect(onReorder).not.toHaveBeenCalled();

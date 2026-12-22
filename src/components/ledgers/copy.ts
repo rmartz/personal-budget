@@ -20,7 +20,6 @@ export const EDIT_LEDGER_DIALOG_COPY = {
   cancelButton: "Cancel",
   dialogTitle: "Edit Ledger",
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
-  editButton: "Edit",
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   nameRequired: "Name is required.",

@@ -3,7 +3,10 @@ import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import { createRule } from "./create-rule.ts";
 
-/** Props whose text a user reads or a screen reader speaks. */
+/**
+ * Props whose text a user reads or a screen reader speaks: the HTML and ARIA
+ * ones, and the names this codebase's components give their text props.
+ */
 const USER_FACING_PROPS = new Set([
   "alt",
   "aria-description",
@@ -11,15 +14,26 @@ const USER_FACING_PROPS = new Set([
   "aria-placeholder",
   "aria-roledescription",
   "aria-valuetext",
+  "caption",
+  "description",
+  "emptyMessage",
+  "heading",
+  "hint",
   "label",
+  "message",
   "placeholder",
+  "subtitle",
+  "text",
   "title",
 ]);
 
 /** Text with a letter in it; punctuation, digits and spaces alone are fine. */
 const hasWords = (text: string) => /\p{L}/u.test(text);
 
-/** The string literals an expression can render, through `?:` and `&&`. */
+/**
+ * The string literals an expression can render, through `?:`, `&&`, `??`,
+ * `+` and type assertions.
+ */
 function renderedStrings(
   node: TSESTree.Node,
 ): (TSESTree.Literal | TSESTree.TemplateLiteral)[] {
@@ -39,6 +53,13 @@ function renderedStrings(
       ];
     case AST_NODE_TYPES.LogicalExpression:
       return [...renderedStrings(node.left), ...renderedStrings(node.right)];
+    case AST_NODE_TYPES.BinaryExpression:
+      return node.operator === "+"
+        ? [...renderedStrings(node.left), ...renderedStrings(node.right)]
+        : [];
+    case AST_NODE_TYPES.TSAsExpression:
+    case AST_NODE_TYPES.TSSatisfiesExpression:
+      return renderedStrings(node.expression);
     default:
       return [];
   }

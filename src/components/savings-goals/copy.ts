@@ -2,7 +2,6 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   cancelButton: "Cancel",
   dialogTitle: "Edit Goal",
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
-  editButton: "Edit",
   editGoalButton: "Edit goal",
   nameLabel: "Name",
   namePlaceholder: "e.g. Emergency Fund",

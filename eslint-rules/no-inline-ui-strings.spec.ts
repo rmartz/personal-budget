@@ -16,6 +16,7 @@ ruleTester.run("no-inline-ui-strings", noInlineUiStrings, {
     { code: 'const a = <div className="flex gap-2" id="row" />;', filename },
     { code: 'const a = <input type="text" />;', filename },
     { code: "const a = <input aria-label={COPY.label} />;", filename },
+    { code: "const a = <p>{count + 1}</p>;", filename },
   ],
   invalid: [
     { code: "const a = <p>Save changes</p>;", filename, errors: inline },
@@ -40,6 +41,20 @@ ruleTester.run("no-inline-ui-strings", noInlineUiStrings, {
     },
     {
       code: 'const a = <input placeholder={"e.g. Rent"} />;',
+      filename,
+      errors: inline,
+    },
+    { code: 'const a = <p>{name ?? "Unnamed"}</p>;', filename, errors: inline },
+    { code: 'const a = <p>{"Hello " + name}</p>;', filename, errors: inline },
+    { code: 'const a = <p>{"Done" as string}</p>;', filename, errors: inline },
+    { code: 'const a = <span title="Overdue" />;', filename, errors: inline },
+    {
+      code: "const a = <svg><title>Chart</title></svg>;",
+      filename,
+      errors: inline,
+    },
+    {
+      code: 'const a = <Section description="Your money" />;',
       filename,
       errors: inline,
     },
