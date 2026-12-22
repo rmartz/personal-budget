@@ -29,6 +29,7 @@ function renderList(
 ) {
   render(
     <LedgerTransactionListView
+      postedThrough="2099-12-31"
       ledgerName="Travel"
       transactions={[bonus]}
       goalNames={goalNames}

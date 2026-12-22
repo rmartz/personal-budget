@@ -157,17 +157,26 @@ describe("listFundedSavingsGoals", () => {
   });
 
   it("derives each goal's funding from the ledger's transactions", async () => {
-    const goals = await listFundedSavingsGoals("uid-1", "ledger-a");
+    const goals = await listFundedSavingsGoals(
+      "uid-1",
+      "ledger-a",
+      "2026-12-22",
+    );
     expect(goals.map((goal) => goal.fundedAmount)).toEqual([200, 100]);
   });
 
   it("reads the ledger's transactions for the caller", async () => {
-    await listFundedSavingsGoals("uid-1", "ledger-a");
+    await listFundedSavingsGoals("uid-1", "ledger-a", "2026-12-22");
     expect(listTransactions).toHaveBeenCalledWith("uid-1", "ledger-a");
   });
 
   it("funds one goal alongside its siblings", async () => {
-    const goal = await getFundedSavingsGoal("uid-1", "ledger-a", "goal-b");
+    const goal = await getFundedSavingsGoal(
+      "uid-1",
+      "ledger-a",
+      "goal-b",
+      "2026-12-22",
+    );
     expect(goal?.fundedAmount).toBe(100);
   });
 });

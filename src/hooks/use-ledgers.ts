@@ -2,10 +2,16 @@
 
 import { type QueryClient, useQuery } from "@tanstack/react-query";
 
+import { keepAcrossDays } from "@/hooks/keep-across-days";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import type { Ledger } from "@/lib/types";
 import { getLedgers } from "@/services/ledgers";
 
-/** The cache key of a user's ledgers list, balances included. */
+/**
+ * The cache key prefix of a user's ledgers list, balances included. Each
+ * cached list also names the day its balances are cut at (`postedThrough`,
+ * #1157), so match this as a prefix.
+ */
 export function ledgersQueryKey(uid: string) {
   return ["ledgers", uid] as const;
 }
@@ -34,11 +40,19 @@ interface LedgersObserverOptions {
   staleTime?: number;
 }
 
+/**
+ * The user's ledgers, their balances counting the transactions dated by the
+ * browser's today (`usePostedThroughDay`): a scheduled one counts from its
+ * date (#1157).
+ */
 export function useLedgers(uid: string, options: LedgersObserverOptions = {}) {
+  const postedThrough = usePostedThroughDay();
+  const queryKey = [...ledgersQueryKey(uid), postedThrough];
   const { data, isPending, error, failureCount } = useQuery({
     ...options,
-    queryKey: ledgersQueryKey(uid),
-    queryFn: () => getLedgers(),
+    queryKey,
+    placeholderData: keepAcrossDays<Ledger[]>(queryKey),
+    queryFn: () => getLedgers(postedThrough),
     enabled: uid.length > 0,
   });
 

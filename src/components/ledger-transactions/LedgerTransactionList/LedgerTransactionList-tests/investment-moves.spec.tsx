@@ -44,6 +44,7 @@ function renderList(
 ) {
   render(
     <LedgerTransactionListView
+      postedThrough="2099-12-31"
       ledgerName="Travel"
       transactions={[paycheck, move]}
       isLoading={false}

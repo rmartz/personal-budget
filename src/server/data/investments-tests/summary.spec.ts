@@ -26,6 +26,10 @@ import {
 import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
 const DECEMBER = monthBounds("2026-12")!;
+const CLOCK = {
+  now: new Date("2026-12-15T18:00:00.000Z"),
+  postedThrough: "2026-12-15",
+};
 
 beforeEach(resetFakeDatabase);
 
@@ -66,9 +70,9 @@ describe("getReconciliationPosture", () => {
 
 describe("getInvestmentsSummary", () => {
   it("reads the month's ledger figures for the caller", async () => {
-    await getInvestmentsSummary("uid-1", "2026-12", DECEMBER);
+    await getInvestmentsSummary("uid-1", "2026-12", DECEMBER, CLOCK);
     expect(vi.mocked(listLedgerMonthFigures).mock.calls).toEqual([
-      ["uid-1", DECEMBER],
+      ["uid-1", DECEMBER, "2026-12-15"],
     ]);
   });
 
@@ -80,6 +84,7 @@ describe("getInvestmentsSummary", () => {
       "uid-1",
       "2026-12",
       DECEMBER,
+      CLOCK,
     );
     expect(summary.buysTotal).toBe(275);
   });
@@ -92,6 +97,7 @@ describe("getInvestmentsSummary", () => {
       "uid-1",
       "2026-12",
       DECEMBER,
+      CLOCK,
     );
     expect(accounts.map((a) => a.id)).toEqual(["bonds"]);
   });
@@ -102,6 +108,7 @@ describe("getInvestmentsSummary", () => {
       "uid-1",
       "2026-12",
       DECEMBER,
+      CLOCK,
     );
     expect(posture).toBe(Posture.Aggressive);
   });
@@ -123,6 +130,7 @@ describe("getInvestmentsSummary", () => {
       "uid-1",
       "2026-12",
       DECEMBER,
+      CLOCK,
     );
     expect(holdingSnapshot?.month).toBe("2026-10");
   });

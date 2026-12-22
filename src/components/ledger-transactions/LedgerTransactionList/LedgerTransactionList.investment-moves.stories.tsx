@@ -11,6 +11,8 @@ const meta: Meta<typeof LedgerTransactionListView> = {
   component: LedgerTransactionListView,
   title: "Ledgers/LedgerTransactionList/Investment Moves",
   args: {
+    // Every transaction here has posted.
+    postedThrough: "2099-12-31",
     isLoading: false,
     ledgerName: "Emergency Fund",
     onAddExpense: () => undefined,

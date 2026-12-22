@@ -30,6 +30,14 @@ export interface LedgerMonthFiguresLedger extends LedgerCashCaps {
 export interface LedgerMonthFiguresInput {
   bounds: MonthBounds;
   ledger: LedgerMonthFiguresLedger;
+  /**
+   * The last day whose transactions have posted: the browser's today, or the
+   * server's (`serverPostedThroughDay`) where no browser asked. In the
+   * current month the figures count only transactions dated by it, so a
+   * scheduled one counts from its date (#1157); a month that has ended is cut
+   * at its end.
+   */
+  postedThrough: CalendarDay;
   /** The ledger's transactions; any dated after the month are ignored. */
   transactions: BudgetLedgerTransaction[];
 }
@@ -56,11 +64,15 @@ export interface LedgerMonthFigures {
 export function calculateLedgerMonthFigures({
   bounds,
   ledger,
+  postedThrough,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
   const before = transactions.filter((tx) => tx.date < bounds.start);
   const during = transactions.filter(
-    (tx) => tx.date >= bounds.start && tx.date < bounds.end,
+    (tx) =>
+      tx.date >= bounds.start &&
+      tx.date < bounds.end &&
+      tx.date <= postedThrough,
   );
   const start = calculateLedgerBalance({
     ledger,

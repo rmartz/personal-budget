@@ -45,19 +45,36 @@ describe("useFundedSavingsGoal", () => {
     expect(result.current.goal?.fundedAmount).toBe(250);
   });
 
-  it("gives the ledger's transactions", () => {
-    const transactions = [{ id: "tx-1", amount: 250 }];
+  it("gives the ledger's posted transactions", () => {
+    const posted = [{ id: "tx-1", amount: 250 }];
     reads.found = { goal, ...ready };
     reads.ledger = {
       savingsGoals: [{ ...goal, fundedAmount: 250 }],
       inflows: [],
-      transactions,
+      posted,
+      scheduled: [],
       ...ready,
     };
     const { result } = renderHook(() =>
       useFundedSavingsGoal("uid-1", "goal-1"),
     );
-    expect(result.current.transactions).toBe(transactions);
+    expect(result.current.posted).toBe(posted);
+  });
+
+  it("gives the ledger's scheduled transactions (#1157)", () => {
+    const scheduled = [{ id: "tx-2", amount: 80 }];
+    reads.found = { goal, ...ready };
+    reads.ledger = {
+      savingsGoals: [{ ...goal, fundedAmount: 250 }],
+      inflows: [],
+      posted: [],
+      scheduled,
+      ...ready,
+    };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoal("uid-1", "goal-1"),
+    );
+    expect(result.current.scheduled).toBe(scheduled);
   });
 
   it("gives the ledger's budgets", () => {
@@ -95,7 +112,7 @@ describe("useFundedSavingsGoal", () => {
     reads.ledger = {
       savingsGoals: [{ ...goal, fundedAmount: 250 }],
       inflows: [],
-      transactions: [],
+      posted: [],
       ...ready,
     };
     const { result } = renderHook(() =>
@@ -134,7 +151,7 @@ describe("useFundedSavingsGoal", () => {
       reads.ledger = {
         savingsGoals: [{ ...goal, fundedAmount: 250 }],
         inflows: [],
-        transactions: oldTransactions,
+        posted: oldTransactions,
         ...ready,
       };
       const hook = renderHook(() => useFundedSavingsGoal("uid-1", "goal-1"));
@@ -209,9 +226,9 @@ describe("useFundedSavingsGoal", () => {
       expect(hook.result.current.goal?.fundedAmount).toBe(400);
     });
 
-    it("keeps giving the old ledger's transactions", () => {
+    it("keeps giving the old ledger's posted transactions", () => {
       const { result } = renderMoved();
-      expect(result.current.transactions).toBe(oldTransactions);
+      expect(result.current.posted).toBe(oldTransactions);
     });
 
     it("gives the old ledger as the one its figures come from", () => {
@@ -219,17 +236,17 @@ describe("useFundedSavingsGoal", () => {
       expect(result.current.fundedLedgerId).toBe("ledger-1");
     });
 
-    it("gives the new ledger's transactions once it arrives", () => {
+    it("gives the new ledger's posted transactions once it arrives", () => {
       const hook = renderMoved();
       const newTransactions = [{ id: "tx-2", amount: 400 }];
       reads.ledger = {
         savingsGoals: [{ ...moved, fundedAmount: 400 }],
         inflows: [],
-        transactions: newTransactions,
+        posted: newTransactions,
         ...ready,
       };
       hook.rerender();
-      expect(hook.result.current.transactions).toBe(newTransactions);
+      expect(hook.result.current.posted).toBe(newTransactions);
     });
 
     it("gives the new ledger as the one its figures come from once it arrives", () => {
@@ -237,7 +254,7 @@ describe("useFundedSavingsGoal", () => {
       reads.ledger = {
         savingsGoals: [{ ...moved, fundedAmount: 400 }],
         inflows: [],
-        transactions: [],
+        posted: [],
         ...ready,
       };
       hook.rerender();

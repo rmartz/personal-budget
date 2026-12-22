@@ -29,14 +29,25 @@ import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapHistory } from "@/lib/ledgers/cash-cap-history";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface LedgerDetailViewProps {
+  /** The ledger, with its balance from its posted transactions only. */
   ledger: Ledger | undefined;
+  /** Every transaction of the ledger, scheduled ones too. */
   transactions: BudgetLedgerTransaction[];
+  /**
+   * The last day whose transactions have posted, the browser's today
+   * (`usePostedThroughDay`): later ones are listed as Scheduled and left out
+   * of this month's figures and budgets' spending (#1157).
+   */
+  postedThrough: CalendarDay;
+  /** What the scheduled transactions change the total by, signed; undefined when none is scheduled or they net to zero (#1177). */
+  scheduledChange?: number;
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
   savingsGoals: FundedGoal[];
   /** Every budget of the ledger: the open ones are listed, and all name their spending. */
@@ -80,6 +91,8 @@ export interface LedgerDetailViewProps {
 export function LedgerDetailView({
   ledger,
   transactions,
+  postedThrough,
+  scheduledChange,
   savingsGoals,
   budgets,
   budgetIds,
@@ -110,6 +123,7 @@ export function LedgerDetailView({
     headingRef.current?.focus({ preventScroll: true });
   };
 
+  const posted = postedTransactions(transactions, postedThrough);
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
   // Which budgets, and goals with money already saved (#849), deleting
@@ -236,8 +250,9 @@ export function LedgerDetailView({
       {ledgerState !== "error" && showTransactions && (
         <LedgerSummaryCards
           ledger={ledger}
-          transactions={transactions}
+          transactions={posted}
           available={available}
+          scheduledChange={scheduledChange}
           isLoading={
             ledgerState === "loading" || transactionsState === "loading"
           }
@@ -285,7 +300,7 @@ export function LedgerDetailView({
             openGoals={openGoals}
             budgets={{
               items: openBudgets,
-              spent: budgetSpentAmounts(transactions),
+              spent: budgetSpentAmounts(posted),
               unused: unusedBudgetIds,
               onEdit: onEditBudget,
             }}
@@ -324,6 +339,7 @@ export function LedgerDetailView({
               cashCapChanges={capHistory?.changes}
               openingCashCap={capHistory?.opening}
               ledgerName={ledger?.name ?? ""}
+              postedThrough={postedThrough}
               transactions={transactions}
               isLoading={transactionsState === "loading" || mayShowNextSteps}
               onAddExpense={onAddExpense}

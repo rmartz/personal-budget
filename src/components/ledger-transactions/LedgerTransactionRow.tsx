@@ -34,6 +34,8 @@ export interface LedgerTransactionRowData extends TransactionWithBalance {
 
 export interface LedgerTransactionRowProps {
   transaction: LedgerTransactionRowData;
+  /** Dated after today: it counts only from its date (#1157). */
+  isScheduled?: boolean;
   /** On a starting balance: the cash cap the ledger starts with (#1161). */
   openingCashCap?: number | undefined;
   onDelete: (transaction: LedgerTransactionRowData) => void;
@@ -51,9 +53,12 @@ export interface LedgerTransactionRowProps {
  * An investment move (#1137) shows which way it went and how much moved, in
  * muted text: it changes the split, not the running balance. Its Edit opens
  * the Move money dialog (#1154).
+ *
+ * A scheduled transaction (#1157) is marked "Scheduled" beside its date.
  */
 export function LedgerTransactionRow({
   transaction: tx,
+  isScheduled = false,
   openingCashCap,
   onDelete,
   onEdit,
@@ -72,6 +77,14 @@ export function LedgerTransactionRow({
     >
       <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-foreground">
         {formatCalendarDay(tx.date)}
+        {isScheduled && (
+          <span
+            className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium"
+            data-testid="scheduled-badge"
+          >
+            {LEDGER_TRANSACTION_LIST_COPY.scheduledBadge}
+          </span>
+        )}
       </td>
       <td
         className={cn(

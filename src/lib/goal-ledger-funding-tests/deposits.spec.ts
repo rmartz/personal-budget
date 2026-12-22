@@ -125,7 +125,24 @@ describe("withGoalFunding", () => {
         makeDeposit("2026-01-05", 300),
         makeDeposit("2026-01-05", 70, { ledgerId: "ledger-2" }),
       ],
+      "2026-01-05",
     );
     expect(result.map((goal) => goal.fundedAmount)).toEqual([300, 70]);
+  });
+
+  // #1157: a Jan 1 deposit entered on Dec 28 funds nothing until Jan 1.
+  const scheduled = [
+    makeDeposit("2026-12-01", 300),
+    makeDeposit("2027-01-01", 200),
+  ];
+
+  it("leaves a deposit dated after the posted day out of the funding", () => {
+    const [goal] = withGoalFunding([first], scheduled, "2026-12-28");
+    expect(goal?.fundedAmount).toBe(300);
+  });
+
+  it("funds goals from a deposit once its date has posted", () => {
+    const [goal] = withGoalFunding([first], scheduled, "2027-01-01");
+    expect(goal?.fundedAmount).toBe(500);
   });
 });
