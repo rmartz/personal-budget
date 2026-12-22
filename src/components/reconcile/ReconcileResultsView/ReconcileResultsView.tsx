@@ -83,13 +83,16 @@ export function ReconcileResultsView({
         </p>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <ReconcileInvestmentsCard
-          holdings={holdings}
-          posture={posture}
-          result={result}
-        />
-        <ReconcileCashCard result={result} />
+      {/* Side by side only where the column is wide enough for both. */}
+      <div className="@container">
+        <div className="grid gap-4 @3xl:grid-cols-2">
+          <ReconcileInvestmentsCard
+            holdings={holdings}
+            posture={posture}
+            result={result}
+          />
+          <ReconcileCashCard result={result} />
+        </div>
       </div>
 
       <div>

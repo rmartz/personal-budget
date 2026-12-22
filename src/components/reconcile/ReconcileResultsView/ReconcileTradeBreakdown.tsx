@@ -71,7 +71,7 @@ export function ReconcileTradeBreakdown({
               )}
             >
               <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="font-medium tabular-nums">
+              <dd className="font-medium whitespace-nowrap tabular-nums">
                 {formatSignedCurrency(row.value)}
               </dd>
             </div>

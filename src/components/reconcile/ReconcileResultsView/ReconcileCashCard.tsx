@@ -49,7 +49,12 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
               COPY.unallocatedCash
             )}
           </dt>
-          <dd className={cn("font-semibold tabular-nums", isGap && GAP_AMOUNT)}>
+          <dd
+            className={cn(
+              "font-semibold whitespace-nowrap tabular-nums",
+              isGap && GAP_AMOUNT,
+            )}
+          >
             {isGap
               ? formatCurrency(-remainder.amount)
               : currencyFormatter.format(remainder.amount)}

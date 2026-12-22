@@ -117,7 +117,12 @@ export function ReconcileCashBreakdown({
             className={cn("flex justify-between px-4 py-2", row.className)}
           >
             <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className={cn("font-medium tabular-nums", row.valueClassName)}>
+            <dd
+              className={cn(
+                "font-medium whitespace-nowrap tabular-nums",
+                row.valueClassName,
+              )}
+            >
               {row.value}
             </dd>
           </div>

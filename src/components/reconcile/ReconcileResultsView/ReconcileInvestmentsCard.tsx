@@ -69,7 +69,7 @@ export function ReconcileInvestmentsCard({
       <dl>
         <div className="flex justify-between px-4 py-2 text-base">
           <dt>{outcome}</dt>
-          <dd className="font-semibold tabular-nums">
+          <dd className="font-semibold whitespace-nowrap tabular-nums">
             {trade !== 0 && currencyFormatter.format(Math.abs(trade))}
           </dd>
         </div>
@@ -94,7 +94,12 @@ export function ReconcileInvestmentsCard({
           {figures.map((figure) => (
             <div key={figure.label} className="flex justify-between px-4 py-2">
               <dt className="text-muted-foreground">{figure.label}</dt>
-              <dd className={cn("font-medium tabular-nums", figure.className)}>
+              <dd
+                className={cn(
+                  "font-medium whitespace-nowrap tabular-nums",
+                  figure.className,
+                )}
+              >
                 {figure.value}
               </dd>
             </div>
