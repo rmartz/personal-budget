@@ -4,6 +4,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof CreateAccountDialogView> = {
   component: CreateAccountDialogView,
@@ -67,8 +68,12 @@ export const LongTermForm: Story = {
 
 export const ValidationErrors: Story = {
   args: {
-    nameError: "Name is required.",
-    accountTypeError: "Account type is required.",
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
+    }),
+    accountTypeError: FORM_ERRORS_COPY.requiredField({
+      field: CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+    }),
   },
 };
 

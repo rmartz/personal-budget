@@ -81,7 +81,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",
-  typeLabel: "Account Type",
+  typeLabel: "Account type",
   typeOptions: {
     "long-term": `${TIER_LABELS[LongTerm]} (e.g. money market)`,
     reserve: `${TIER_LABELS[Reserve]} (e.g. a savings account)`,

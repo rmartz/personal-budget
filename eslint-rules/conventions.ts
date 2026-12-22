@@ -296,6 +296,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   },
   {
     // The one copy function that words an empty required field (#1147).
+    // Copy files only: server and hook code has developer errors that end in
+    // "is required" too.
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     ignores: ["src/lib/form-errors.copy.ts"],
     rules: {

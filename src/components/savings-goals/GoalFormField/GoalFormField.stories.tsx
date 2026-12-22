@@ -9,7 +9,7 @@ const meta: Meta<typeof GoalFormField> = {
   title: "Savings Goals/GoalFormField",
   args: {
     id: "goal-target",
-    label: "Target Amount",
+    label: "Target amount",
     type: "number",
     value: "3000",
     error: undefined,

@@ -125,6 +125,32 @@ describe("AddExpenseDialog — Validation: amount must be a positive number; des
     });
   });
 
+  it("asks for the date when it is cleared, and saves nothing", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <AddExpenseDialog
+        open={true}
+        onSubmit={onSubmit}
+        onClose={vi.fn()}
+        isSubmitting={false}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(ADD_EXPENSE_DIALOG_COPY.dateLabel), {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_EXPENSE_DIALOG_COPY.dateLabel,
+          }),
+        ),
+      ).toBeDefined();
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("shows amount invalid error when submitting with zero amount", async () => {
     render(
       <AddExpenseDialog

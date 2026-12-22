@@ -60,6 +60,7 @@ export function AddDepositDialog({
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [oneOff, setOneOff] = useState(false);
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
@@ -77,6 +78,7 @@ export function AddDepositDialog({
     setDescription("");
     setGoalId("");
     setOneOff(false);
+    setDateError(undefined);
     setAmountError(undefined);
     setSubmitError(undefined);
     onOpenChange(false);
@@ -87,6 +89,15 @@ export function AddDepositDialog({
     setSubmitError(undefined);
 
     let valid = true;
+
+    if (date.trim().length === 0) {
+      setDateError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_DEPOSIT_DIALOG_COPY.dateLabel,
+        }),
+      );
+      valid = false;
+    }
 
     const parsedAmount = parseFloat(amount);
     if (amount.trim().length === 0) {
@@ -135,7 +146,11 @@ export function AddDepositDialog({
       onClose={handleClose}
       isSubmitting={isSubmitting}
       date={date}
-      onDateChange={setDate}
+      onDateChange={(next) => {
+        setDate(next);
+        setDateError(undefined);
+      }}
+      dateError={dateError}
       amount={amount}
       onAmountChange={(value) => {
         setAmount(value);

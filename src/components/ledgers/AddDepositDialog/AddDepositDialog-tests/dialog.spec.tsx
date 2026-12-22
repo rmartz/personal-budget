@@ -34,6 +34,7 @@ function renderView(
     description: "",
     onDescriptionChange: vi.fn(),
     amountError: undefined,
+    dateError: undefined,
     submitError: undefined,
     onSubmit: vi.fn(),
     ...overrides,

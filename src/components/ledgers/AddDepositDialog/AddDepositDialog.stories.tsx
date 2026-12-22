@@ -31,6 +31,7 @@ const meta: Meta<typeof AddDepositDialogView> = {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDescriptionChange: () => {},
     amountError: undefined,
+    dateError: undefined,
     submitError: undefined,
   },
 };
