@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -163,5 +165,46 @@ export const CashGap: Story = {
       tierTransfers: [],
       unallocatedCash: 0,
     },
+  },
+};
+
+/**
+ * No trade, and the cash covers the targets, a $700 Long-term reserve and the
+ * ledger cash exactly: unallocated cash of $0.00.
+ */
+export const NothingUnallocated: Story = {
+  args: {
+    holdings: [],
+    posture: Posture.Balanced,
+    result: {
+      cashBalances: { longTerm: 820, reserve: 2000, shortTerm: 2600 },
+      cashGap: 0,
+      grossInvestmentTarget: 0,
+      holdingAllocations: [],
+      investmentMargin: 0,
+      ledgerCash: 120,
+      recommendedInvestment: 0,
+      tierTargets: { longTerm: 820, reserve: 2000, shortTerm: 2600 },
+      tierTransfers: [],
+      unallocatedCash: 0,
+    },
+  },
+};
+
+/** Hovering Bills and reserves says what it counts. */
+export const BillsAndReservesTooltip: Story = {
+  args: Buy.args,
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement).getByRole("group", {
+      name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
+    });
+    await userEvent.hover(within(group).getByRole("button"));
+    await waitFor(async () => {
+      await expect(
+        canvasElement.ownerDocument.querySelector(
+          '[data-slot="tooltip-content"]',
+        )?.textContent,
+      ).toBe(RECONCILE_RESULTS_VIEW_COPY.billsAndReservesHint);
+    });
   },
 };

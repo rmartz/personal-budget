@@ -7,6 +7,9 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
+  billsAndReserves: "Bills and reserves",
+  billsAndReservesHint:
+    "The Everyday and Savings targets (their accounts' reserves plus bills and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
   buyHint: {
     afterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
@@ -17,17 +20,27 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     shortAfterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it, even after the transfers below. The targets are for after you invest it.`,
   },
+  cashBreakdown: "How the cash adds up",
+  cashGap: "Cash gap",
+  cashGapHint: ({ amount }: { amount: string }) =>
+    `Your ledgers hold ${amount} more cash than your accounts have free after bills and reserves.`,
+  cashInAccounts: "Cash in accounts",
   current: "Current",
   deletedHolding: "Deleted holding",
   estimatedBills: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
-  gap: "Gap",
-  gapHint: "The gap is how much more cash it would take to meet these targets.",
+  freeCash: "Free cash",
+  gapHint: ({ amount }: { amount: string }) =>
+    `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
   grossInvestmentTarget: "Ledger investment target",
   heading: "Recommendation",
   investmentMargin: "Investment margin",
   ledgerCash: "Ledger cash",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
+  /** An amount taken away in the cash rows. */
+  minusAmount: ({ amount }: { amount: string }) => `−${amount}`,
+  /** An amount added in the cash rows. */
+  plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
   postureLabels: {
     [Posture.Aggressive]: "Aggressive",
