@@ -9,6 +9,7 @@ import {
   makeDashboardLedger,
   makeDashboardProps,
   makeEmptyDashboardProps,
+  makeLedgersCardProps,
   makeOutcome,
 } from "@/components/dashboard/DashboardView/fixtures";
 import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
@@ -49,7 +50,7 @@ export const NeedsAttention: Story = {
       ],
       status: "ready",
     },
-    ledgers: {
+    ledgers: makeLedgersCardProps({
       ledgers: [
         makeDashboardLedger(),
         makeDashboardLedger({
@@ -59,8 +60,7 @@ export const NeedsAttention: Story = {
           name: "Car Maintenance",
         }),
       ],
-      status: "ready",
-    },
+    }),
     reconcile: {
       ...makeDashboardProps().reconcile,
       outcome: makeOutcome({
@@ -100,6 +100,37 @@ export const UnreadableHolding: Story = {
 
 export const Empty: Story = { args: makeEmptyDashboardProps() };
 
+/** Every area loading: one skeleton holds the whole grid. */
 export const Loading: Story = { args: withStatus("loading") };
+
+/** One area still loading holds every card, so they appear together. */
+export const OneAreaLoading: Story = {
+  args: makeDashboardProps({
+    investments: { ...makeDashboardProps().investments, status: "loading" },
+  }),
+};
+
+/** One ledger: its Transactions, linking straight to it, as the nav does. */
+export const SingleLedger: Story = {
+  args: makeDashboardProps({
+    ledgers: makeLedgersCardProps({
+      ledgers: [makeDashboardLedger()],
+      transactions: makeLedgersCardProps().transactions?.filter(
+        (tx) => tx.ledgerId === "ledger-1",
+      ),
+    }),
+  }),
+};
+
+/** A new ledger with no transactions, in its first month: the prompt shows. */
+export const SingleLedgerStartingBalance: Story = {
+  args: makeDashboardProps({
+    ledgers: makeLedgersCardProps({
+      ledgers: [makeDashboardLedger({ cashBalance: 0, investmentBalance: 0 })],
+      onLoadStarting: async () => Promise.resolve({ cash: 0, invested: 0 }),
+      transactions: [],
+    }),
+  }),
+};
 
 export const LoadFailed: Story = { args: withStatus("error") };
