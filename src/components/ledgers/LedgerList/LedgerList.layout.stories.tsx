@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 
 import { PageContainer } from "@/components/app-shell/PageContainer";
+import { LEDGER_LIST_ITEM_COPY } from "@/components/ledgers/copy";
 import { LedgerList } from "@/components/ledgers/LedgerList";
 import { WithActivity } from "@/components/ledgers/LedgerList/LedgerList.stories";
 
 /**
- * The desktop Ledgers table at tablet and desktop widths, inside the same
+ * The Ledgers list at phone, tablet and desktop widths, inside the same
  * container as the Ledgers page (`src/app/(app)/ledgers/page.tsx`).
  */
 const meta: Meta<typeof LedgerList> = {
@@ -96,5 +97,56 @@ export const SmallDesktop: Story = {
     await expect(scroller.scrollWidth).toBeLessThanOrEqual(
       scroller.clientWidth,
     );
+  },
+};
+
+/**
+ * At phone width the list shows each ledger's Edit button and actions menu
+ * without hover, which touch screens don't have (#1090), and the page doesn't
+ * scroll sideways.
+ */
+export const Phone: Story = {
+  args: {
+    ledgers: [
+      ...(WithActivity.args?.ledgers ?? []),
+      {
+        id: "ledger-long-name",
+        name: "Extraordinarily-long-household-renovation-savings-ledger",
+        cashCap: undefined,
+        cashBalance: 12345.67,
+        investmentBalance: 0,
+        goalsCount: 3,
+      },
+    ],
+  },
+  globals: { viewport: { value: "phone375" } },
+  parameters: {
+    viewport: {
+      options: {
+        phone375: {
+          name: "Phone (375px)",
+          styles: { height: "812px", width: "375px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = canvasElement.ownerDocument.documentElement;
+    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+
+    const canvas = within(canvasElement);
+    const menus = canvas.getAllByRole("button", {
+      name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+    });
+    // Only the phone list is shown, one menu per ledger.
+    const visibleMenus = menus.filter((menu) => menu.checkVisibility());
+    await expect(visibleMenus.length).toBe(
+      (WithActivity.args?.ledgers?.length ?? 0) + 1,
+    );
+    for (const menu of visibleMenus) {
+      const { right } = menu.getBoundingClientRect();
+      await expect(right).toBeLessThanOrEqual(page.clientWidth);
+    }
   },
 };

@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
 export interface CreditCardListProps {
@@ -53,42 +54,44 @@ export function CreditCardList({
       )}
 
       {isReady && cards.length > 0 && (
-        <ul aria-labelledby={headingId} className="divide-y rounded-lg border">
-          {cards.map((card) => (
-            <li
-              key={card.id}
-              className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
-            >
-              <span className="min-w-0 font-medium break-words">
-                {card.name}
-              </span>
-              <div className="flex shrink-0 gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={COPY.editAriaLabel(card.name)}
-                  onClick={() => {
-                    onEditCard(card);
-                  }}
-                >
-                  {COPY.editButton}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={COPY.deleteAriaLabel(card.name)}
-                  onClick={() => {
-                    onDeleteCard(card);
-                  }}
-                >
-                  {COPY.deleteButton}
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Card className="overflow-hidden">
+          <ul aria-labelledby={headingId} className="divide-y">
+            {cards.map((card) => (
+              <li
+                key={card.id}
+                className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+              >
+                <span className="min-w-0 font-medium break-words">
+                  {card.name}
+                </span>
+                <div className="flex shrink-0 gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={COPY.editAriaLabel(card.name)}
+                    onClick={() => {
+                      onEditCard(card);
+                    }}
+                  >
+                    {COPY.editButton}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={COPY.deleteAriaLabel(card.name)}
+                    onClick={() => {
+                      onDeleteCard(card);
+                    }}
+                  >
+                    {COPY.deleteButton}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </section>
   );
