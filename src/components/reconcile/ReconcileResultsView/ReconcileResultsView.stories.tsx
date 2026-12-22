@@ -5,6 +5,7 @@ import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsVie
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
 
 const meta: Meta<typeof ReconcileResultsView> = {
   title: "Reconcile/ReconcileResultsView",
@@ -20,10 +21,14 @@ const holdings = [
   { id: "bonds", name: "Bonds", targetPercent: 40 },
 ];
 
+/**
+ * Conservative, $120 ahead: the ledgers' $400 buy, less $50 already invested
+ * and the $120 ahead, is $230 to invest.
+ */
 export const Buy: Story = {
   args: {
     holdings,
-    posture: Posture.Balanced,
+    posture: Posture.Conservative,
     result: {
       cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
       cashGap: 0,
@@ -32,10 +37,22 @@ export const Buy: Story = {
         { accountId: "stocks", allocatedAmount: 0 },
         { accountId: "bonds", allocatedAmount: 230 },
       ],
+      // $5,000 of holdings, less $4,830 in the ledgers and $50 already
+      // invested: the $120 margin.
+      holdingsTotal: 5000,
       investmentMargin: 120,
       ledgerCash: 250,
+      ledgerInvestedTotal: 4830,
       recommendedInvestment: 230,
       tierTargets: { longTerm: 4170, reserve: 2000, shortTerm: 2600 },
+      trade: recommendTrade({
+        alreadyInvestedThisMonth: 50,
+        freeCash: 4150,
+        invested: 5000,
+        ledgerTarget: 400,
+        margin: 120,
+        posture: Posture.Conservative,
+      }),
       tierTransfers: [
         {
           amount: 400,
@@ -118,6 +135,14 @@ export const Sell: Story = {
       ledgerCash: 0,
       recommendedInvestment: -300,
       tierTargets: { longTerm: 1300, reserve: 2000, shortTerm: 2600 },
+      trade: recommendTrade({
+        alreadyInvestedThisMonth: 0,
+        freeCash: 1000,
+        invested: 5000,
+        ledgerTarget: -300,
+        margin: -50,
+        posture: Posture.Conservative,
+      }),
       tierTransfers: [],
       unallocatedCash: 1300,
     },
@@ -137,6 +162,15 @@ export const SellBeforeTransfers: Story = {
       ledgerCash: 0,
       recommendedInvestment: -500,
       tierTargets: { longTerm: 0, reserve: 2000, shortTerm: 600 },
+      // $500 short before the trade, so the sale covers it.
+      trade: recommendTrade({
+        alreadyInvestedThisMonth: 0,
+        freeCash: -500,
+        invested: 5000,
+        ledgerTarget: 0,
+        margin: 900,
+        posture: Posture.Aggressive,
+      }),
       tierTransfers: [
         {
           amount: 600,
@@ -195,10 +229,24 @@ export const NothingUnallocated: Story = {
 export const BillsAndReservesTooltip: Story = {
   args: Buy.args,
   play: async ({ canvasElement }) => {
+    const cash = within(canvasElement).getByRole("region", {
+      name: RECONCILE_RESULTS_VIEW_COPY.cashHeading,
+    });
+    await userEvent.click(
+      within(cash).getByRole("button", {
+        name: (name) =>
+          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
+      }),
+    );
     const group = within(canvasElement).getByRole("group", {
       name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
     });
-    await userEvent.hover(within(group).getByRole("button"));
+    await userEvent.hover(
+      within(group).getByRole("button", {
+        name: (name) =>
+          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.billsAndReserves),
+      }),
+    );
     await waitFor(async () => {
       await expect(
         canvasElement.ownerDocument.querySelector(
@@ -206,5 +254,29 @@ export const BillsAndReservesTooltip: Story = {
         )?.textContent,
       ).toBe(RECONCILE_RESULTS_VIEW_COPY.billsAndReservesHint);
     });
+  },
+};
+
+/** Both cards' worked figures opened: the trade's steps add up to $230. */
+export const WorkedFiguresOpen: Story = {
+  args: Buy.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const trigger of canvas.getAllByRole("button", {
+      name: (name) =>
+        name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
+    })) {
+      await userEvent.click(trigger);
+    }
+    await expect(
+      canvas.getByRole("group", {
+        name: RECONCILE_RESULTS_VIEW_COPY.tradeBreakdown,
+      }).textContent,
+    ).toContain("+$230.00");
+    await expect(
+      canvas.getByRole("group", {
+        name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
+      }),
+    ).toBeDefined();
   },
 };

@@ -10,6 +10,7 @@ const FirebaseReconciliationExpenseSchema = z.object({
   createdMonth: createdMonthSchema,
   isFixed: z.boolean().optional(),
   name: z.string(),
+  payingAccountId: z.string().optional(),
   typicalAmount: z.number(),
 });
 
@@ -32,6 +33,12 @@ export interface ReconciliationExpense {
    */
   isFixed?: boolean;
   name: string;
+  /**
+   * The Everyday account that pays it. Unset, or naming an account that is
+   * gone or not in Everyday, the bill sits on Everyday's anchor account
+   * (`calculateAccountTargets`). Never set together with `cardId`.
+   */
+  payingAccountId?: string;
   typicalAmount: number;
 }
 
@@ -54,6 +61,9 @@ export function reconciliationExpenseToFirebase(
     ...createdMonthField(expense.createdMonth),
     ...(expense.isFixed !== undefined ? { isFixed: expense.isFixed } : {}),
     name: expense.name,
+    ...(expense.payingAccountId !== undefined
+      ? { payingAccountId: expense.payingAccountId }
+      : {}),
     typicalAmount: expense.typicalAmount,
   };
 }
@@ -69,6 +79,9 @@ export function firebaseToReconciliationExpense(
     id,
     ...(parsed.isFixed !== undefined ? { isFixed: parsed.isFixed } : {}),
     name: parsed.name,
+    ...(parsed.payingAccountId !== undefined
+      ? { payingAccountId: parsed.payingAccountId }
+      : {}),
     typicalAmount: parsed.typicalAmount,
   };
 }

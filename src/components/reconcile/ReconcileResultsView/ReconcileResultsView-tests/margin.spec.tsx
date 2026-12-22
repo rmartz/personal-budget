@@ -1,8 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import { getAllTerms } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
@@ -31,10 +33,11 @@ function renderMargin(investmentMargin: number): HTMLElement | null {
       result={makeResult(investmentMargin)}
     />,
   );
+  openWorkedFigures();
   return (
-    screen
-      .getByText(RECONCILE_RESULTS_VIEW_COPY.investmentMargin)
-      .parentElement?.querySelector("dd") ?? null
+    getAllTerms(
+      RECONCILE_RESULTS_VIEW_COPY.investmentMargin,
+    )[0]?.parentElement?.querySelector("dd") ?? null
   );
 }
 
@@ -48,14 +51,13 @@ describe("ReconcileResultsView investment margin", () => {
     expect(renderMargin(margin)?.textContent).toBe(expected);
   });
 
-  it("shows a margin ahead of target in green", () => {
-    expect(renderMargin(8850)?.classList.contains("text-green-600")).toBe(true);
-  });
-
   it.each([
+    ["ahead of target", 8850],
     ["short of target", -400],
     ["of zero", 0],
   ])("leaves a margin %s in the default colour", (_name, margin) => {
-    expect(renderMargin(margin)?.className).toBe("font-medium tabular-nums");
+    expect(renderMargin(margin)?.className).not.toMatch(
+      /text-(amber|green|red)/,
+    );
   });
 });

@@ -60,14 +60,14 @@ export function missingCardIds(
 
 /**
  * The cards' balances as virtual expenses, so they reach the tier targets the
- * same way any expense does: the statement in Short-term and pending charges in
- * Reserve.
+ * same way any expense does: the statement in Short-term, paid by the card's
+ * paying account, and pending charges in Reserve, held by its reserve account.
  */
 export function cardExpenses(
   cards: CreditCard[],
   cardBalances: Record<string, CardBalances | undefined>,
 ): TierExpense[] {
-  return cards.flatMap(({ id, name }) => {
+  return cards.flatMap(({ id, name, payingAccountId, reserveAccountId }) => {
     const { pending, statement } = splitCardBalances({
       statementBalance: cardBalances[id]?.statementBalance ?? 0,
       totalBalance: cardTotalBalance(cardBalances[id]) ?? 0,
@@ -77,12 +77,14 @@ export function cardExpenses(
       {
         id: `card:${id}:statement`,
         name,
+        ...(payingAccountId !== undefined ? { payingAccountId } : {}),
         typicalAmount: statement,
       },
       {
         id: `card:${id}:pending`,
         inReserve: true,
         name,
+        ...(reserveAccountId !== undefined ? { reserveAccountId } : {}),
         typicalAmount: pending,
       },
     ];

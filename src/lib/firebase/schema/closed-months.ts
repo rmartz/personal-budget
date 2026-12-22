@@ -31,14 +31,40 @@ const tierAmountsSchema = z.object({
 const tierSchema = z.enum(ReconciliationAccountTier);
 
 const resultSchema = z.object({
+  // Absent from months closed before per-account targets: see
+  // `ReconciliationResult`.
+  accountTargets: z
+    .array(
+      z.object({
+        accountId: z.string(),
+        float: z.number(),
+        holds: z.number(),
+        pays: z.number(),
+        target: z.number(),
+      }),
+    )
+    .optional(),
+  accountTransfers: z
+    .array(
+      z.object({
+        amount: z.number(),
+        fromAccountId: z.string(),
+        toAccountId: z.string(),
+      }),
+    )
+    .optional(),
   cashBalances: tierAmountsSchema,
   cashGap: z.number(),
   grossInvestmentTarget: z.number(),
   holdingAllocations: listOf(
     z.object({ accountId: z.string(), allocatedAmount: z.number() }),
   ),
+  holdingsTotal: z.number().optional(),
   investmentMargin: z.number(),
   ledgerCash: z.number(),
+  ledgerInvestedTotal: z.number().optional(),
+  primaryAccountId: z.string().optional(),
+  primaryInferred: z.boolean().optional(),
   recommendedInvestment: z.number(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(
@@ -58,6 +84,7 @@ const resultSchema = z.object({
       rule: z.enum(TRADE_RULES),
     })
     .optional(),
+  tradeAccountId: z.string().optional(),
   unallocatedCash: z.number(),
 });
 
@@ -136,6 +163,19 @@ export interface ClosedMonth {
   posture: Posture;
 }
 
+/**
+ * An empty list reads back absent, so a month closed with account targets but
+ * nothing to move gets its empty `accountTransfers` back. Without targets it
+ * closed before them, and keeps none.
+ */
+function withAccountTransfers(
+  result: z.output<typeof resultSchema>,
+): ReconciliationResult {
+  return result.accountTargets === undefined
+    ? result
+    : { ...result, accountTransfers: result.accountTransfers ?? [] };
+}
+
 export function firebaseToClosedMonth(data: unknown): ClosedMonth {
   const parsed = FirebaseClosedMonthSchema.parse(data);
   return {
@@ -148,7 +188,13 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
       estimated: estimated === true,
     })),
     holdings: parsed.holdings,
-    outcome: { ...parsed.outcome, result: parsed.outcome.result },
+    outcome: {
+      ...parsed.outcome,
+      result:
+        parsed.outcome.result === undefined
+          ? undefined
+          : withAccountTransfers(parsed.outcome.result),
+    },
     posture: parsed.posture,
   };
 }

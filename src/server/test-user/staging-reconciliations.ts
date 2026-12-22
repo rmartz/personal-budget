@@ -35,7 +35,11 @@ export function buildReconciliations(now: Date) {
       updatedAt: `${thisMonth}-01T12:00:00.000Z`,
     },
     [lastMonth]: {
-      accountBalances: { "alley-savings": 12000, "pursue-checking": 3000 },
+      accountBalances: {
+        "alley-savings": 12000,
+        "pursue-checking": 3000,
+        "thrift-checking": 200,
+      },
       cardBalances: {
         "pursue-rewards": { statementBalance: 400, totalBalance: 480 },
         "store-card": { statementBalance: 0, totalBalance: 0 },
@@ -98,8 +102,10 @@ export function buildReconciliations(now: Date) {
             cashBalances: { longTerm: 0, reserve: 12700, shortTerm: 4800 },
             cashGap: 0,
             grossInvestmentTarget: 0,
+            holdingsTotal: 10900,
             investmentMargin: 8850,
             ledgerCash: 2020,
+            ledgerInvestedTotal: 2050,
             recommendedInvestment: 0,
             tierTargets: {
               longTerm: 2030,

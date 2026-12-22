@@ -28,6 +28,22 @@ describe("closedMonthToFirebase", () => {
     ).toEqual(closed);
   });
 
+  it("reads back a month closed before the investment totals were stored", () => {
+    const older = {
+      ...makeReconciliationResult(),
+      holdingsTotal: undefined,
+      ledgerInvestedTotal: undefined,
+    };
+    const closed = makeClosedMonth();
+    const stored = throughRtdb(
+      closedMonthToFirebase({
+        ...closed,
+        outcome: { ...closed.outcome, result: older },
+      }),
+    );
+    expect(firebaseToClosedMonth(stored).outcome.result).toEqual(older);
+  });
+
   it("reads back a month that closed without a result", () => {
     const closed = makeClosedMonth({
       outcome: {
@@ -97,6 +113,39 @@ describe("firebaseToClosedMonth", () => {
       ),
     );
     expect(firebaseToClosedMonth(stored).cards).toEqual([]);
+  });
+
+  it("reads a month closed before account targets without them", () => {
+    const result = firebaseToClosedMonth(
+      throughRtdb(closedMonthToFirebase(makeClosedMonth())),
+    ).outcome.result;
+    expect(result?.accountTransfers).toBeUndefined();
+  });
+
+  it("reads back an empty list of account transfers", () => {
+    const closed = makeClosedMonth({
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({
+          accountTargets: [
+            {
+              accountId: "account-a",
+              float: 1000,
+              holds: 0,
+              pays: 800,
+              target: 1800,
+            },
+          ],
+          accountTransfers: [],
+          primaryAccountId: "account-a",
+          primaryInferred: true,
+          tradeAccountId: "account-a",
+        }),
+      },
+    });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))),
+    ).toEqual(closed);
   });
 
   it("refuses a snapshot without its outcome", () => {

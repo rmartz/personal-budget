@@ -110,7 +110,7 @@ export function makeInvestmentsSummaryData(
 }
 
 // Its figures agree with each other as `calculateReconciliation` works them
-// out, so the Recommendation card's cash rows add up: $16,500 of cash less the
+// out, so the Cash card's rows add up: $16,500 of cash less the
 // $320 buy, the $5,000 of Everyday and Savings targets and the $2,000 of
 // ledger cash leaves $9,180 unallocated.
 export function makeReconciliationResult(
@@ -121,8 +121,12 @@ export function makeReconciliationResult(
     cashGap: 0,
     grossInvestmentTarget: 450,
     holdingAllocations: [{ accountId: "holding-a", allocatedAmount: 320 }],
+    // $6,215 of holdings less $6,000 in the ledgers and $130 already
+    // invested this month: the $85 margin.
+    holdingsTotal: 6215,
     investmentMargin: 85,
     ledgerCash: 2000,
+    ledgerInvestedTotal: 6000,
     recommendedInvestment: 320,
     tierTargets: { longTerm: 11180, reserve: 3200, shortTerm: 1800 },
     tierTransfers: [

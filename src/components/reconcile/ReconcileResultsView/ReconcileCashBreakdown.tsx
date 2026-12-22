@@ -22,10 +22,10 @@ interface CashRow {
 
 // A total: a heavier rule above it and a label in full colour, so it reads as
 // what the rows above add up to.
-const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
+export const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 
 // The warning colour other amber warnings use, for a gap's amount only.
-const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
+export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
 const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
@@ -45,17 +45,33 @@ export function ReconcileCashBreakdown({
   const rows: CashRow[] = [
     {
       key: "accounts",
-      label: COPY.cashInAccounts,
+      label: (
+        <InfoTooltip label={COPY.cashInAccountsHint}>
+          {COPY.cashInAccounts}
+        </InfoTooltip>
+      ),
       value: currencyFormatter.format(breakdown.accountCash),
     },
     ...(trade === undefined
       ? []
       : [
           trade.kind === "buy"
-            ? { key: "trade", label: COPY.toInvest, value: minus(trade.amount) }
+            ? {
+                key: "trade",
+                label: (
+                  <InfoTooltip label={COPY.toInvestmentsHint}>
+                    {COPY.toInvestments}
+                  </InfoTooltip>
+                ),
+                value: minus(trade.amount),
+              }
             : {
                 key: "trade",
-                label: COPY.toSell,
+                label: (
+                  <InfoTooltip label={COPY.fromInvestmentsHint}>
+                    {COPY.fromInvestments}
+                  </InfoTooltip>
+                ),
                 value: COPY.plusAmount({
                   amount: currencyFormatter.format(trade.amount),
                 }),
@@ -73,14 +89,18 @@ export function ReconcileCashBreakdown({
     {
       className: TOTAL_ROW,
       key: "free",
-      label: COPY.freeCash,
+      label: (
+        <InfoTooltip label={COPY.freeCashHint}>{COPY.freeCash}</InfoTooltip>
+      ),
       // Below zero in a gap month, with a true minus sign.
       value: formatCurrency(breakdown.freeCash),
     },
     // Positive: it is the figure the free cash is compared with, not a debt.
     {
       key: "ledgers",
-      label: COPY.ledgerCash,
+      label: (
+        <InfoTooltip label={COPY.ledgerCashHint}>{COPY.ledgerCash}</InfoTooltip>
+      ),
       value: currencyFormatter.format(breakdown.ledgerCash),
     },
     {
@@ -96,7 +116,9 @@ export function ReconcileCashBreakdown({
             {COPY.cashGap}
           </InfoTooltip>
         ) : (
-          COPY.unallocatedCash
+          <InfoTooltip label={COPY.unallocatedCashHint}>
+            {COPY.unallocatedCash}
+          </InfoTooltip>
         ),
       // A gap is negative, since it is cash the accounts are short, and
       // amber: a warning, not the red of a negative balance.
@@ -117,7 +139,12 @@ export function ReconcileCashBreakdown({
             className={cn("flex justify-between px-4 py-2", row.className)}
           >
             <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className={cn("font-medium tabular-nums", row.valueClassName)}>
+            <dd
+              className={cn(
+                "font-medium whitespace-nowrap tabular-nums",
+                row.valueClassName,
+              )}
+            >
               {row.value}
             </dd>
           </div>
