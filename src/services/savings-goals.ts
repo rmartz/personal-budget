@@ -43,6 +43,27 @@ export async function getSavingsGoals(
 }
 
 /**
+ * Creates the goal New goal describes, in the ledger it was opened from or
+ * picked (#1115). "Already saved" (#849) is kept only when above 0.
+ */
+export async function createNewGoal(
+  uid: string,
+  ledgerId: string,
+  name: string,
+  targetAmount: number,
+  openingAmount?: number,
+): Promise<void> {
+  await createSavingsGoal(uid, ledgerId, {
+    name,
+    targetAmount,
+    purchases: [],
+    ...(openingAmount !== undefined && openingAmount > 0
+      ? { openingAmount }
+      : {}),
+  });
+}
+
+/**
  * Creates a goal that takes funding from today on (see `isGoalOpenOn`), last
  * among its ledger's open goals. Its priority is worked out from the goals
  * stored, in the same transaction that adds it, never from a copy that may

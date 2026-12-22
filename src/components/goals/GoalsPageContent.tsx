@@ -4,7 +4,9 @@ import { useSearchParams } from "next/navigation";
 
 import { GOALS_LEDGER_PARAM } from "@/components/goals/goals-href";
 import { GoalsListView } from "@/components/goals/GoalsListView";
+import { useGoalsNewGoal } from "@/components/goals/use-goals-new-goal";
 import { useGoalsStatus } from "@/components/goals/use-goals-status";
+import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useLedgers } from "@/hooks/use-ledgers";
@@ -28,6 +30,7 @@ export function GoalsPageContent() {
     error: goalsError,
   } = useAllFundedSavingsGoals(uid);
   const { ledgers } = useLedgers(uid);
+  const newGoal = useGoalsNewGoal(uid, ledgers, ledgerFilter);
 
   if (authLoading || !user) {
     return null;
@@ -53,7 +56,9 @@ export function GoalsPageContent() {
         ledgerFilter={ledgerFilter}
         status={status}
         onStatusChange={selectStatus}
+        onAddGoal={newGoal.openDialog}
       />
+      <NewSavingsGoalDialog {...newGoal.dialogProps} />
     </div>
   );
 }

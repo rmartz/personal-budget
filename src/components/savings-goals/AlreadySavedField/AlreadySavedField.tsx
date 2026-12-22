@@ -36,6 +36,7 @@ export function AlreadySavedField({
   const errorId = `${id}-error`;
   const warningId = `${id}-warning`;
   const free = currencyFormatter.format(Math.max(0, freeMoney));
+  const noneFree = freeMoney <= 0;
   const overFree = amount !== undefined && amount > Math.max(0, freeMoney);
   return (
     <div className="flex flex-col gap-1.5">
@@ -74,12 +75,18 @@ export function AlreadySavedField({
               aria-hidden="true"
               className="mt-px size-3.5 shrink-0"
             />
-            <span>{ALREADY_SAVED_FIELD_COPY.overFreeWarning(free)}</span>
+            <span>
+              {noneFree
+                ? ALREADY_SAVED_FIELD_COPY.overFreeWarningNone
+                : ALREADY_SAVED_FIELD_COPY.overFreeWarning(free)}
+            </span>
           </>
         )}
       </p>
       <p id={hintId} className="text-xs text-muted-foreground">
-        {ALREADY_SAVED_FIELD_COPY.freeHint(free)}
+        {noneFree
+          ? ALREADY_SAVED_FIELD_COPY.freeHintNone
+          : ALREADY_SAVED_FIELD_COPY.freeHint(free)}
       </p>
     </div>
   );
