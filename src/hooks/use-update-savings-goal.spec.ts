@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 
-const mockSwapSavingsGoalPriorities = vi.fn();
+const mockMoveSavingsGoal = vi.fn();
 const mockEditSavingsGoal = vi.fn();
 
 vi.mock("@/services/goal-edit", () => ({
@@ -12,8 +12,8 @@ vi.mock("@/services/goal-edit", () => ({
 }));
 
 vi.mock("@/services/savings-goals", () => ({
-  swapSavingsGoalPriorities: (...args: unknown[]): Promise<void> =>
-    mockSwapSavingsGoalPriorities(...args) as Promise<void>,
+  moveSavingsGoal: (...args: unknown[]): Promise<void> =>
+    mockMoveSavingsGoal(...args) as Promise<void>,
 }));
 
 afterEach(() => {
@@ -108,33 +108,33 @@ describe("useUpdateSavingsGoal", () => {
   });
 
   describe("reorderGoal", () => {
-    it("swaps the two goals' priorities in one write", async () => {
-      mockSwapSavingsGoalPriorities.mockResolvedValue(undefined);
+    it("moves the goal to its new place in one write", async () => {
+      mockMoveSavingsGoal.mockResolvedValue(undefined);
       const { result } = renderHook(() =>
         useUpdateSavingsGoal("uid-1", "ledger-1"),
       );
 
       await act(async () => {
-        await result.current.reorderGoal("goal-b", "goal-a");
+        await result.current.reorderGoal("goal-b", ["goal-b", "goal-a"]);
       });
 
-      expect(mockSwapSavingsGoalPriorities).toHaveBeenCalledExactlyOnceWith(
+      expect(mockMoveSavingsGoal).toHaveBeenCalledExactlyOnceWith(
         "uid-1",
         "ledger-1",
         "goal-b",
-        "goal-a",
+        ["goal-b", "goal-a"],
       );
     });
 
-    it("rejects when the swap is refused", async () => {
-      mockSwapSavingsGoalPriorities.mockRejectedValue(new Error("refused"));
+    it("rejects when the move is refused", async () => {
+      mockMoveSavingsGoal.mockRejectedValue(new Error("refused"));
       const { result } = renderHook(() =>
         useUpdateSavingsGoal("uid-1", "ledger-1"),
       );
 
       await expect(
         act(async () => {
-          await result.current.reorderGoal("goal-a", "goal-gone");
+          await result.current.reorderGoal("goal-a", ["goal-b", "goal-a"]);
         }),
       ).rejects.toThrow("refused");
     });
@@ -144,7 +144,7 @@ describe("useUpdateSavingsGoal", () => {
 
       await expect(
         act(async () => {
-          await result.current.reorderGoal("goal-a", "goal-b");
+          await result.current.reorderGoal("goal-a", ["goal-b", "goal-a"]);
         }),
       ).rejects.toThrow("Cannot reorder goal: missing uid or ledgerId");
 

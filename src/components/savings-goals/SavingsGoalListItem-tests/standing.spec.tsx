@@ -39,15 +39,11 @@ function renderRow(goal: FundedGoal, deleteDialogOpen = false) {
         <SavingsGoalListItemView
           goal={goal}
           deleteDialogOpen={deleteDialogOpen}
-          isFirst={true}
-          isLast={true}
-          prevGoalId={undefined}
-          nextGoalId={undefined}
+          rank={1}
           onDeleteDialogOpenChange={vi.fn()}
           onDeleteMenuClick={vi.fn()}
           onDeleteConfirm={vi.fn()}
           onEdit={vi.fn()}
-          onReorder={vi.fn()}
         />
       </tbody>
     </table>,

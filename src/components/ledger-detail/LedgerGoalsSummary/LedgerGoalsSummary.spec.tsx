@@ -70,7 +70,7 @@ function shownGoalNames() {
   return screen
     .getAllByRole("row")
     .slice(1)
-    .map((row) => row.querySelector("td:nth-child(2) a")?.textContent);
+    .map((row) => row.querySelector("td:nth-child(3) a")?.textContent);
 }
 
 describe("LedgerGoalsSummary", () => {

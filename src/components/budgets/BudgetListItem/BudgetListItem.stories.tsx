@@ -36,15 +36,13 @@ const meta = {
     budget,
     spentAmount: 318,
     month: "2026-03",
-    prevId: undefined,
-    nextId: "trip",
+    rank: 1,
     deleteDialogOpen: false,
     editDialogOpen: false,
     onDeleteDialogOpenChange: fn(),
     onEditDialogOpenChange: fn(),
     onDeleteConfirm: fn(),
     onEdit: fn(() => Promise.resolve()),
-    onReorder: fn(),
   },
 } satisfies Meta<typeof BudgetListItemView>;
 

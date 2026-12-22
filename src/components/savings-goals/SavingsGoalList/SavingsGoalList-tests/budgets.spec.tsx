@@ -55,16 +55,33 @@ function renderList() {
 }
 
 describe("SavingsGoalListView with budgets", () => {
-  it("lists budgets among the goals in one priority order", () => {
+  it("lists the budgets ahead of every goal (#1064)", () => {
     renderList();
     const names = screen
       .getAllByRole<HTMLTableRowElement>("row")
       .slice(1)
-      .map((row) => row.cells[1]?.textContent);
+      .map((row) => row.cells[2]?.textContent);
     expect(names).toEqual([
-      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Trip`,
       `${BUDGET_LIST_ITEM_COPY.screenReaderPrefix}Eating Out`,
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Trip`,
       `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Roof`,
+    ]);
+  });
+
+  it("numbers the budgets and the goals each from 1 (#1064)", () => {
+    renderList();
+    const ranks = screen
+      .getAllByRole<HTMLTableRowElement>("row")
+      .slice(1)
+      .map((row) => row.cells[1]?.textContent);
+    expect(ranks).toEqual(["1", "1", "2"]);
+  });
+
+  it("gives the budgets and the goals each their own group", () => {
+    renderList();
+    const groups = screen.getAllByRole("rowgroup").slice(1);
+    expect(groups.map((group) => group.querySelectorAll("tr").length)).toEqual([
+      1, 2,
     ]);
   });
 

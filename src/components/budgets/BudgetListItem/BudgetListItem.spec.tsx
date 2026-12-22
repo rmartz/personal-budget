@@ -45,15 +45,13 @@ function renderRow(
           }
           spentAmount={spentAmount}
           month="2026-03"
-          prevId={undefined}
-          nextId={undefined}
+          rank={1}
           deleteDialogOpen={false}
           editDialogOpen={false}
           onDeleteDialogOpenChange={vi.fn()}
           onEditDialogOpenChange={vi.fn()}
           onDeleteConfirm={vi.fn()}
           onEdit={vi.fn()}
-          onReorder={vi.fn()}
         />
       </tbody>
     </table>,
@@ -170,15 +168,13 @@ describe("BudgetListItemView — its delete dialog (#1068)", () => {
             spentAmount={0}
             removedOutright={removedOutright}
             month="2026-03"
-            prevId={undefined}
-            nextId={undefined}
+            rank={1}
             deleteDialogOpen
             editDialogOpen={false}
             onDeleteDialogOpenChange={vi.fn()}
             onEditDialogOpenChange={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={vi.fn()}
-            onReorder={vi.fn()}
           />
         </tbody>
       </table>,

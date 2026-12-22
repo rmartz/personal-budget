@@ -10,6 +10,10 @@ import {
   HOVER_ROW_ACTIONS_CELL,
   HOVER_ROW_ACTIONS_PANEL,
 } from "@/components/row-actions/hover-row-actions";
+import {
+  DRAGGING_ROW,
+  type RowDrag,
+} from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import {
@@ -45,24 +49,23 @@ export interface BudgetListItemViewProps {
   removedOutright?: boolean;
   /** The current month, as `YYYY-MM`: what it collects in it is for next. */
   month: string;
-  prevId: string | undefined;
-  nextId: string | undefined;
+  /** Its place among the ledger's budgets, 1 the first (#1064). */
+  rank: number;
+  /** Its drag handle and position, in a list it can be dragged in (#1171). */
+  drag?: RowDrag;
   deleteDialogOpen: boolean;
   editDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
   onEditDialogOpenChange: (open: boolean) => void;
   onDeleteConfirm: () => void;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
-  onReorder: (id: string, swapWithId: string) => void;
-  /** A swap is still saving: the move items are disabled (#864). */
-  reorderDisabled?: boolean;
 }
 
 /**
  * A budget's row in a ledger's list of budgets and goals (#759): what it can
  * spend now, what it is collecting for next month, and its monthly amount
- * and cap, never a warning. It shares the goal rows' columns and ⋯ menu, since
- * the two share one priority order.
+ * and cap, never a warning. It shares the goal rows' columns and ⋯ menu,
+ * and is listed ahead of them, reordered only among the budgets (#1064).
  */
 export function BudgetListItemView({
   budget,
@@ -70,16 +73,14 @@ export function BudgetListItemView({
   spentAmount,
   removedOutright = false,
   month,
-  prevId,
-  nextId,
+  rank,
+  drag,
   deleteDialogOpen,
   editDialogOpen,
   onDeleteDialogOpenChange,
   onEditDialogOpenChange,
   onDeleteConfirm,
   onEdit,
-  onReorder,
-  reorderDisabled = false,
 }: BudgetListItemViewProps) {
   const cashCap = ledger?.cashCap;
   const figures = computeBudgetFigures(budget, spentAmount, month);
@@ -104,11 +105,19 @@ export function BudgetListItemView({
         );
 
   return (
-    <tr className="group border-b last:border-b-0 hover:bg-muted/30">
+    <tr
+      ref={drag?.setRowRef}
+      style={drag?.rowStyle}
+      className={cn(
+        "group border-b last:border-b-0 hover:bg-muted/30",
+        drag?.isDragging === true && DRAGGING_ROW,
+      )}
+    >
+      <td className="w-0 p-0 pl-1">{drag?.handle}</td>
       <td
         className={`hidden ${CELL} text-center font-mono text-sm text-muted-foreground @xl:table-cell`}
       >
-        {budget.priority}
+        {rank}
       </td>
       <td className={`${CELL} font-medium`}>
         <span className="inline-flex items-center gap-2">
@@ -202,14 +211,9 @@ export function BudgetListItemView({
             ledger={ledger}
           />
           <SavingsGoalActionsMenu
-            goal={budget}
-            prevGoalId={prevId}
-            nextGoalId={nextId}
             onDeleteMenuClick={() => {
               onDeleteDialogOpenChange(true);
             }}
-            onReorder={onReorder}
-            reorderDisabled={reorderDisabled}
           />
           <AlertDialogRoot
             open={deleteDialogOpen}

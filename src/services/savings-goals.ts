@@ -9,6 +9,7 @@ import {
   budgetLedgerSavingsGoalToFirebase,
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
+  isBudget,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { withGoalDeleted } from "@/lib/goal-delete";
@@ -18,6 +19,7 @@ import {
   type StoredLedgerGoals,
 } from "@/lib/goal-ledger-rewrite";
 import { nextOpenPriority } from "@/lib/goal-move";
+import { reorderedPriorities } from "@/lib/goal-reorder";
 
 function db() {
   return getDatabase(getClientApp());
@@ -140,33 +142,35 @@ export async function updateSavingsGoal(
 }
 
 /**
- * Swaps two goals' priorities in one transaction, from today on (see
- * `changeLedgerGoals`), so a reorder never half-saves. Refused, writing
- * nothing, when either goal is missing, closed or deleted.
+ * Moves a goal or budget to where `order` puts it among its own kind, the
+ * ledger's open budgets or its open goals (#1064), in one transaction from
+ * today on (see `changeLedgerGoals`), so a reorder never half-saves.
+ * `order` is that group's ids as the user left them. Only the priorities in
+ * that group change (`reorderedPriorities`). Refused, writing nothing, when
+ * the goal is missing, closed or deleted, or when the group's stored order
+ * no longer matches `order` (another tab or device changed it, #915).
  */
-export async function swapSavingsGoalPriorities(
+export async function moveSavingsGoal(
   uid: string,
   ledgerId: string,
   goalId: string,
-  otherId: string,
+  order: readonly string[],
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, ledgerId, (goals) => {
+    const goal = goals.find((g) => g.id === goalId && isGoalOpen(g));
+    if (goal === undefined) return undefined;
     // A goal closed meanwhile no longer holds a priority among the open ones.
-    const open = goals.filter(isGoalOpen);
-    const goal = open.find((g) => g.id === goalId);
-    const other = open.find((g) => g.id === otherId);
-    if (goal === undefined || other === undefined) return undefined;
-    return goals.map((g) =>
-      g.id === goalId
-        ? { ...g, priority: other.priority }
-        : g.id === otherId
-          ? { ...g, priority: goal.priority }
-          : g,
+    const group = goals.filter(
+      (g) => isGoalOpen(g) && isBudget(g) === isBudget(goal),
     );
+    const priorities = reorderedPriorities(group, goalId, order);
+    if (priorities === undefined) return undefined;
+    return goals.map((g) => {
+      const priority = priorities.get(g.id);
+      return priority === undefined ? g : { ...g, priority };
+    });
   });
-  if (!saved) {
-    throw new Error(`Savings goals ${goalId} and ${otherId} can't be swapped`);
-  }
+  if (!saved) throw new Error(`Savings goal ${goalId} can't be moved`);
 }
 
 /**

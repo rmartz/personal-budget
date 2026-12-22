@@ -3,7 +3,6 @@
 import { Target } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import {
   GOAL_OVERSPENT_BAR_COPY,
@@ -20,6 +19,10 @@ import {
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
+import {
+  DRAGGING_ROW,
+  type RowDrag,
+} from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import {
@@ -56,12 +59,12 @@ export interface SavingsGoalListItemViewProps {
   goal: FundedGoal;
   /** The goal's ledger: a target above its cash cap shows a warning. */
   ledger?: CashCapLedger;
+  /** Its place among the ledger's goals, 1 the first (#1064). */
+  rank: number;
   deleteDialogOpen: boolean;
   dropdownOpen?: boolean;
-  isFirst: boolean;
-  isLast: boolean;
-  prevGoalId: string | undefined;
-  nextGoalId: string | undefined;
+  /** Its drag handle and position, in a list it can be dragged in (#1171). */
+  drag?: RowDrag;
   onDeleteDialogOpenChange: (open: boolean) => void;
   onDeleteMenuClick: () => void;
   onDeleteConfirm: () => void;
@@ -73,28 +76,21 @@ export interface SavingsGoalListItemViewProps {
   onLoadAlreadySaved?: LoadAlreadySaved;
   /** Deleting removes it as if it never existed (#849). */
   removedOutright?: boolean;
-  onReorder: (goalId: string, swapWithId: string) => void;
-  /** A swap is still saving: the move items are disabled (#864). */
-  reorderDisabled?: boolean;
 }
 
 export function SavingsGoalListItemView({
   goal,
   ledger,
+  rank,
   deleteDialogOpen,
   dropdownOpen,
-  isFirst,
-  isLast,
-  prevGoalId,
-  nextGoalId,
+  drag,
   onDeleteDialogOpenChange,
   onDeleteMenuClick,
   onDeleteConfirm,
   onEdit,
   onLoadAlreadySaved,
-  onReorder,
   removedOutright = false,
-  reorderDisabled = false,
 }: SavingsGoalListItemViewProps) {
   const cashCap = ledger?.cashCap;
   const progress = computeGoalProgress(goal);
@@ -118,7 +114,12 @@ export function SavingsGoalListItemView({
     // or comes through a portal (the menu and dialogs), which React bubbles
     // here although it sits outside the row.
     <tr
-      className="group cursor-pointer border-b last:border-b-0 hover:bg-muted/30"
+      ref={drag?.setRowRef}
+      style={drag?.rowStyle}
+      className={cn(
+        "group cursor-pointer border-b last:border-b-0 hover:bg-muted/30",
+        drag?.isDragging === true && DRAGGING_ROW,
+      )}
       onClick={(event) => {
         const target = event.target as Element;
         if (!event.currentTarget.contains(target)) return;
@@ -128,10 +129,11 @@ export function SavingsGoalListItemView({
         event.currentTarget.querySelector<HTMLAnchorElement>("a")?.click();
       }}
     >
+      <td className="w-0 p-0 pl-1">{drag?.handle}</td>
       {/* The # column shows only in a wide card: row order already shows
           priority, and the ledger page's goals column is narrow (#826). */}
       <td className="hidden px-3 py-3 @xl:px-4 text-center font-mono text-sm text-muted-foreground @xl:table-cell">
-        {goal.priority}
+        {rank}
       </td>
       <td className="px-3 py-3 @xl:px-4 font-medium">
         {/* Its own icon, beside the budget rows' wallet (#1037 UAT). */}
@@ -255,13 +257,8 @@ export function SavingsGoalListItemView({
             />
           </span>
           <SavingsGoalActionsMenu
-            goal={goal}
             open={dropdownOpen}
-            prevGoalId={isFirst ? undefined : prevGoalId}
-            nextGoalId={isLast ? undefined : nextGoalId}
             onDeleteMenuClick={onDeleteMenuClick}
-            onReorder={onReorder}
-            reorderDisabled={reorderDisabled}
           />
           <AlertDialogRoot
             open={deleteDialogOpen}
@@ -302,10 +299,8 @@ export function SavingsGoalListItemView({
 interface SavingsGoalListItemProps {
   goal: FundedGoal;
   ledger?: CashCapLedger;
-  isFirst: boolean;
-  isLast: boolean;
-  prevGoalId: string | undefined;
-  nextGoalId: string | undefined;
+  rank: number;
+  drag?: RowDrag;
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
@@ -315,23 +310,17 @@ interface SavingsGoalListItemProps {
   onLoadAlreadySaved?: LoadAlreadySaved;
   /** Deleting removes it as if it never existed (#849). */
   removedOutright?: boolean;
-  onReorder: (goalId: string, swapWithId: string) => Promise<void>;
-  reorderDisabled?: boolean;
 }
 
 export function SavingsGoalListItem({
   goal,
   ledger,
-  isFirst,
-  isLast,
-  prevGoalId,
-  nextGoalId,
+  rank,
+  drag,
   onDelete,
   onEdit,
   onLoadAlreadySaved,
-  onReorder,
   removedOutright = false,
-  reorderDisabled = false,
 }: SavingsGoalListItemProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -344,33 +333,19 @@ export function SavingsGoalListItem({
     onDelete(goal.id);
   }
 
-  async function handleReorder(goalId: string, swapWithId: string) {
-    try {
-      await onReorder(goalId, swapWithId);
-    } catch {
-      toast.error(SAVINGS_GOAL_LIST_ITEM_COPY.reorderFailedToast);
-    }
-  }
-
   return (
     <SavingsGoalListItemView
       goal={goal}
       ledger={ledger}
+      rank={rank}
+      drag={drag}
       deleteDialogOpen={deleteDialogOpen}
-      isFirst={isFirst}
-      isLast={isLast}
-      prevGoalId={prevGoalId}
-      nextGoalId={nextGoalId}
       onDeleteDialogOpenChange={setDeleteDialogOpen}
       onDeleteMenuClick={handleDeleteMenuClick}
       onDeleteConfirm={handleDeleteConfirm}
       onEdit={onEdit}
       onLoadAlreadySaved={onLoadAlreadySaved}
-      onReorder={(goalId, swapWithId) => {
-        void handleReorder(goalId, swapWithId);
-      }}
       removedOutright={removedOutright}
-      reorderDisabled={reorderDisabled}
     />
   );
 }

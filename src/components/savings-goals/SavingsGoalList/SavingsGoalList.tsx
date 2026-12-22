@@ -1,24 +1,25 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { BudgetListItem } from "@/components/budgets/BudgetListItem";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { SortableGroup } from "@/components/savings-goals/SavingsGoalList/SortableGroup";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { Card } from "@/components/ui/card";
-import {
-  type FundedBudget,
-  type FundedGoal,
-  isBudget,
-  isGoalNotBudget,
+import type {
+  FundedBudget,
+  FundedGoal,
 } from "@/lib/firebase/schema/savings-goals";
+import { groupRanks } from "@/lib/goal-reorder";
 import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
-/** A ledger's budgets, listed among its goals in one priority order (#759). */
+/** A ledger's budgets, listed ahead of its goals (#1064). */
 export interface SavingsGoalListBudgets {
   items: FundedBudget[];
   /** What each has spent, keyed by its id (`budgetSpentAmounts`). */
@@ -37,15 +38,15 @@ export interface SavingsGoalListViewProps {
   /** The goals' ledger: targets above its cash cap show a warning. */
   ledger?: CashCapLedger;
   /**
-   * The ledger's budgets, if they are listed too. They share the goals'
-   * priority order, so they are listed among them, and delete and move like
-   * them.
+   * The ledger's budgets, if they are listed too. They collect ahead of
+   * every goal, so they are listed first, and reorder only among
+   * themselves (#1064).
    */
   budgets?: SavingsGoalListBudgets;
   /**
    * Show only the first this many goals in priority order: a positive whole
-   * number. The last one shown can still move down, swapping with the first
-   * hidden goal.
+   * number. A goal dragged within them keeps its place ahead of the hidden
+   * ones.
    */
   limit?: number;
   onDelete: (id: string) => void;
@@ -55,7 +56,26 @@ export interface SavingsGoalListViewProps {
   ) => Promise<void>;
   /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
   onLoadAlreadySaved?: LoadAlreadySaved;
-  onReorder: (goalId: string, swapWithId: string) => Promise<void>;
+  /**
+   * Saves a goal or budget dropped in a new place: `order` is its group's
+   * ids, budgets or goals, in their new order (#1171).
+   */
+  onReorder: (goalId: string, order: readonly string[]) => Promise<void>;
+}
+
+function byPriority<T extends { priority: number }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.priority - b.priority);
+}
+
+/** `items` in `order` while a move saves, so a dropped row stays put. */
+function inPendingOrder<T extends { id: string }>(
+  items: T[],
+  order: readonly string[] | undefined,
+): T[] {
+  if (order === undefined || !items.every((item) => order.includes(item.id))) {
+    return items;
+  }
+  return [...items].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
 export function SavingsGoalListView({
@@ -68,31 +88,38 @@ export function SavingsGoalListView({
   onLoadAlreadySaved,
   onReorder,
 }: SavingsGoalListViewProps) {
-  const sorted = [...goals, ...(budgets?.items ?? [])].sort(
-    (a, b) => a.priority - b.priority,
-  );
-  // One swap at a time (#864). While a swap saves, the rows still show the
-  // old order, so a second move would undo it or swap with a stale
-  // neighbour. Every goal's move items are disabled until it settles. The
-  // ref turns away a second click even before the disabled state renders.
+  // One move at a time (#864): until it saves, the rows show the order the
+  // user left them in (`pendingOrder`) and none can be picked up. The ref
+  // turns away a second drop even before the disabled state renders.
   const reorderSavingRef = useRef(false);
-  const [reorderSaving, setReorderSaving] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<readonly string[]>();
+  const budgetItems = inPendingOrder(
+    byPriority(budgets?.items ?? []),
+    pendingOrder,
+  );
+  const goalItems = inPendingOrder(byPriority(goals), pendingOrder);
+  // The # column numbers each group from 1 (#1064).
+  const ranks = new Map([...groupRanks(budgetItems), ...groupRanks(goalItems)]);
+  const shownGoals =
+    limit === undefined ? goalItems : goalItems.slice(0, limit);
+  const listsBudgets = budgetItems.length > 0;
 
-  async function handleReorder(goalId: string, swapWithId: string) {
+  async function handleMove(goalId: string, order: string[]) {
     if (reorderSavingRef.current) return;
     reorderSavingRef.current = true;
-    setReorderSaving(true);
+    setPendingOrder(order);
     try {
-      await onReorder(goalId, swapWithId);
+      await onReorder(goalId, order);
+    } catch {
+      toast.error(SAVINGS_GOAL_LIST_COPY.reorderFailedToast);
     } finally {
       reorderSavingRef.current = false;
-      setReorderSaving(false);
+      setPendingOrder(undefined);
     }
   }
-  const shown = limit === undefined ? sorted : sorted.slice(0, limit);
-  const listsBudgets = (budgets?.items.length ?? 0) > 0;
+  const reorderSaving = pendingOrder !== undefined;
 
-  return sorted.length === 0 ? (
+  return budgetItems.length + goalItems.length === 0 ? (
     <p className="py-8 text-center text-muted-foreground">
       {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
     </p>
@@ -107,6 +134,12 @@ export function SavingsGoalListView({
         <table className="w-full">
           <thead>
             <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {/* The drag handles' column (#1171). */}
+              <th className="w-0 p-0 pl-1">
+                <span className="sr-only">
+                  {SAVINGS_GOAL_LIST_COPY.columnReorder}
+                </span>
+              </th>
               <th className="hidden px-3 py-3 @xl:px-4 text-center @xl:table-cell">
                 {SAVINGS_GOAL_LIST_COPY.columnPriority}
               </th>
@@ -147,49 +180,51 @@ export function SavingsGoalListView({
               </th>
             </tr>
           </thead>
-          <tbody>
-            {shown.map((goal, index) => {
-              const isFirst = index === 0;
-              const isLast = index === sorted.length - 1;
-              const prevGoal = isFirst ? undefined : sorted[index - 1];
-              const nextGoal = isLast ? undefined : sorted[index + 1];
-
-              // A budget is only listed when `budgets` is given.
-              return budgets !== undefined && isBudget(goal) ? (
+          {/* A budget is only listed when `budgets` is given. */}
+          {budgets !== undefined && listsBudgets && (
+            <SortableGroup
+              items={budgetItems}
+              groupIds={budgetItems.map((budget) => budget.id)}
+              disabled={reorderSaving}
+              onMove={(id, order) => {
+                void handleMove(id, order);
+              }}
+              renderRow={(budget, drag) => (
                 <BudgetListItem
-                  key={goal.id}
-                  budget={goal}
+                  budget={budget}
                   ledger={ledger}
-                  spentAmount={budgets.spent[goal.id] ?? 0}
-                  removedOutright={budgets.unused?.has(goal.id) ?? false}
-                  prevId={prevGoal?.id}
-                  nextId={nextGoal?.id}
+                  rank={ranks.get(budget.id) ?? 0}
+                  spentAmount={budgets.spent[budget.id] ?? 0}
+                  removedOutright={budgets.unused?.has(budget.id) ?? false}
                   onDelete={onDelete}
                   onEdit={budgets.onEdit}
-                  onReorder={handleReorder}
-                  reorderDisabled={reorderSaving}
+                  drag={drag}
                 />
-              ) : (
-                isGoalNotBudget(goal) && (
-                  <SavingsGoalListItem
-                    key={goal.id}
-                    goal={goal}
-                    ledger={ledger}
-                    onDelete={onDelete}
-                    onEdit={onEdit}
-                    onLoadAlreadySaved={onLoadAlreadySaved}
-                    removedOutright={budgets?.unused?.has(goal.id) ?? false}
-                    onReorder={handleReorder}
-                    reorderDisabled={reorderSaving}
-                    isFirst={isFirst}
-                    isLast={isLast}
-                    prevGoalId={prevGoal?.id}
-                    nextGoalId={nextGoal?.id}
-                  />
-                )
-              );
-            })}
-          </tbody>
+              )}
+            />
+          )}
+          {shownGoals.length > 0 && (
+            <SortableGroup
+              items={shownGoals}
+              groupIds={goalItems.map((goal) => goal.id)}
+              disabled={reorderSaving}
+              onMove={(id, order) => {
+                void handleMove(id, order);
+              }}
+              renderRow={(goal, drag) => (
+                <SavingsGoalListItem
+                  goal={goal}
+                  ledger={ledger}
+                  rank={ranks.get(goal.id) ?? 0}
+                  onDelete={onDelete}
+                  onEdit={onEdit}
+                  onLoadAlreadySaved={onLoadAlreadySaved}
+                  removedOutright={budgets?.unused?.has(goal.id) ?? false}
+                  drag={drag}
+                />
+              )}
+            />
+          )}
         </table>
       </div>
     </Card>
