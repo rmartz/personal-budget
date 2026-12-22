@@ -4,8 +4,26 @@ import {
   type FundedSavingsGoal,
   isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
+import { currentReplayMonth } from "@/lib/goal-ledger-events";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import type { LedgerGoalFunding } from "@/lib/goal-ledger-funding-result";
+
+/**
+ * A ledger's goal funding as of today (`computeLedgerGoalFunding` through
+ * `currentReplayMonth`): every budget's carry-over past its carryover cap
+ * has gone to the goals, even before the month's first transaction (#1156).
+ */
+export function computeLedgerGoalFundingToday(
+  goals: BudgetLedgerSavingsGoal[],
+  transactions: BudgetLedgerTransaction[],
+): LedgerGoalFunding {
+  return computeLedgerGoalFunding(
+    goals,
+    transactions,
+    undefined,
+    currentReplayMonth(),
+  );
+}
 
 /**
  * Gives each goal its funding, derived from its own ledger's transactions
@@ -18,7 +36,7 @@ export function withGoalFunding(
 ): FundedSavingsGoal[] {
   const funding = { collected: {}, funded: {}, owed: {} };
   for (const ledgerId of new Set(goals.map((goal) => goal.ledgerId))) {
-    const ledger = computeLedgerGoalFunding(
+    const ledger = computeLedgerGoalFundingToday(
       goals.filter((goal) => goal.ledgerId === ledgerId),
       transactions.filter((tx) => tx.ledgerId === ledgerId),
     );

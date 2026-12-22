@@ -31,9 +31,10 @@ describe("budgetsMonthlyDraw", () => {
     expect(budgetsMonthlyDraw([groceries])).toBe(400);
   });
 
-  it("takes no more than an open budget's target", () => {
+  it("takes an open budget's whole monthly amount past its carryover cap (#1156)", () => {
+    // Its $40 cap limits only what carries over: it collects all $60.
     const small = { ...movies, targetAmount: 40 };
-    expect(budgetsMonthlyDraw([small])).toBe(40);
+    expect(budgetsMonthlyDraw([small])).toBe(60);
   });
 
   it("takes the whole target of a budget with no monthly amount", () => {

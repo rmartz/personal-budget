@@ -6,13 +6,15 @@ import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
 import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { isBudget, splitBudgets } from "@/lib/firebase/schema/savings-goals";
-import { shownWithFunding } from "@/lib/funded-savings-goals";
-import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import {
+  computeLedgerGoalFundingToday,
+  shownWithFunding,
+} from "@/lib/funded-savings-goals";
 import { availableLedgerMoney } from "@/lib/ledgers/available-money";
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
- * transactions (`computeLedgerGoalFunding`), the replay's daily inflows to
+ * transactions (`computeLedgerGoalFundingToday`), the replay's daily inflows to
  * the goals and to the budgets, which project goal ETAs together
  * (`goalDepositRate`), the money the ledger has free
  * (`availableLedgerMoney`), and the transactions themselves. Both sources
@@ -34,7 +36,10 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const transactions = useTransactions(uid, ledgerId);
   const funding = useMemo(
     () =>
-      computeLedgerGoalFunding(goals.savingsGoals, transactions.transactions),
+      computeLedgerGoalFundingToday(
+        goals.savingsGoals,
+        transactions.transactions,
+      ),
     [goals.savingsGoals, transactions.transactions],
   );
   // Deleted budgets too: their spending still names them.

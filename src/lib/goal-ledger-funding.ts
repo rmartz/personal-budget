@@ -119,11 +119,13 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * @param goals - The ledger's goals, open and closed.
  * @param transactions - The ledger's transactions, all of them.
  * @param fixed - What each opening takes, in cents by id (`fixedOpenings`).
+ * @param throughMonth - The month to replay through (`ledgerEventDays`).
  */
 export function computeLedgerGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
   fixed = fixedOpenings(goals, transactions, computeLedgerGoalFunding),
+  throughMonth?: string,
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
@@ -285,7 +287,7 @@ export function computeLedgerGoalFunding(
     fundGoals(day, release - back, closingToday);
   };
 
-  for (const day of ledgerEventDays(goals, transactions)) {
+  for (const day of ledgerEventDays(goals, transactions, throughMonth)) {
     rate.startDay();
     startBudgetMonth(collected, goals, day.date, balances);
     // The goals created later than part `part` of the day take no share of it.
