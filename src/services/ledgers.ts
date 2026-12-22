@@ -41,18 +41,12 @@ export async function createLedger(data: NewLedger): Promise<Ledger> {
     },
   );
   // A just-created ledger holds only its starting balance, if any. Its cash
-  // fills up to the cash cap, and the rest counts as invested, as the
-  // server's balance does (#1104).
-  const startingCash = data.startingCash ?? 0;
-  const cashBalance =
-    data.cashCap === undefined
-      ? startingCash
-      : Math.min(startingCash, data.cashCap);
+  // stays cash even above the cash cap (#1136), as the server's balance
+  // does (#1104).
   return {
     ...ledger,
-    cashBalance,
-    investmentBalance:
-      (data.startingInvested ?? 0) + (startingCash - cashBalance),
+    cashBalance: data.startingCash ?? 0,
+    investmentBalance: data.startingInvested ?? 0,
   };
 }
 

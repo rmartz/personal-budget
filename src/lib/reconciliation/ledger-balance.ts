@@ -150,7 +150,8 @@ export function isOverspent(cashBalance: number): boolean {
  * A day that nets positive repays any negative cash, then fills the cash
  * portion up to the cash cap in force that day (`cashCapOn`); any amount above
  * the cap overflows into the investment portion, so changing the cap re-splits
- * only the days from the change on. A day that nets negative deducts from cash
+ * only the days from the change on. A starting balance's cash is cash the
+ * ledger already held, and stays cash even above the cap (#1136). A day that nets negative deducts from cash
  * first, then from investment; whatever is left makes the cash balance
  * negative. So a same-day deposit funds a same-day expense whatever order
  * they were entered in. The investment balance never goes below zero.

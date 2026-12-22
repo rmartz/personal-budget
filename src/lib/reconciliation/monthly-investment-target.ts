@@ -34,7 +34,8 @@ export interface MonthlyInvestmentTargetResult {
  * So the target counts only money that really moved in or out of the
  * investment portion. A starting balance's invested part (#849) came in
  * already invested, so it is no buy: it counts as invested before the period
- * starts, and the target leaves it out.
+ * starts, and the target leaves it out. Its cash part stays cash even above
+ * the cash cap (#1136), so it is no buy either.
  */
 export function calculateMonthlyInvestmentTarget({
   ledger,

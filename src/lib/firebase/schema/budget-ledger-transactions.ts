@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { type OrderKey, orderKeySchema } from "@/lib/ledgers/order-key";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export enum BudgetLedgerTransactionType {
   Deposit = "deposit",
@@ -99,7 +100,7 @@ export function startingCashOf(
   tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
 ): number {
   if (tx.kind !== "startingBalance") return 0;
-  return tx.amount - startingInvestedOf(tx);
+  return toCents(tx.amount - startingInvestedOf(tx));
 }
 
 /**
