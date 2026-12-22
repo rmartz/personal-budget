@@ -38,7 +38,10 @@ describe("AllocationDashboardView — accounts", () => {
   });
 
   it("renders each account's target percent", () => {
-    const accounts = [makeInvestmentAccount({ targetPercent: 70 })];
+    const accounts = [
+      makeInvestmentAccount({ id: "a", targetPercent: 70 }),
+      makeInvestmentAccount({ id: "b", targetPercent: 30 }),
+    ];
     const { getByText } = render(
       <AllocationDashboardView {...handlers} accounts={accounts} />,
     );
@@ -120,6 +123,20 @@ describe("AllocationDashboardView — target total", () => {
     expect(
       screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(100)),
     ).toBeNull();
+  });
+
+  it("asks for a target when the targets total 0%", () => {
+    renderTargets([0, 0]);
+    expect(screen.getByText(TARGET_ALLOCATION_COPY.totalZero)).toBeDefined();
+  });
+
+  it("charts each target as its share of all the targets", () => {
+    renderTargets([60, 60]);
+    expect(
+      screen
+        .getAllByRole("progressbar")
+        .map((bar) => bar.getAttribute("aria-valuenow")),
+    ).toEqual(["50", "50"]);
   });
 
   it("says nothing without holdings", () => {

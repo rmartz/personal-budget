@@ -11,7 +11,10 @@ import {
   RECOMMENDATION_CARD_COPY,
   TARGET_ALLOCATION_COPY,
 } from "@/components/investments/copy";
-import { makeInvestmentsSummaryData } from "@/lib/reconciliation/fixtures";
+import {
+  makeInvestmentAccount,
+  makeInvestmentsSummaryData,
+} from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
@@ -36,7 +39,15 @@ describe("DashboardView investments", () => {
 
   it("shows a holding's target until a month is saved", () => {
     renderView({
-      investments: { data: makeInvestmentsSummaryData(), status: "ready" },
+      investments: {
+        data: makeInvestmentsSummaryData({
+          accounts: [
+            makeInvestmentAccount({ id: "a", targetPercent: 60 }),
+            makeInvestmentAccount({ id: "b", targetPercent: 40 }),
+          ],
+        }),
+        status: "ready",
+      },
     });
     expect(
       screen.getByText(TARGET_ALLOCATION_COPY.targetLabel(60)),

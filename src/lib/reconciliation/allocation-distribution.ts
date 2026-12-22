@@ -1,3 +1,5 @@
+import { normalizeTargets } from "@/lib/reconciliation/allocation-validation";
+
 export interface AllocationAccount {
   accountId: string;
   currentBalance: number;
@@ -24,14 +26,18 @@ export interface AllocationResult {
  * Note: accounts with zero balances produce positive gaps equal to their
  * target fraction, so they naturally take the gap-weighted path.
  *
+ * Targets are taken as shares of all the targets (`normalizeTargets`), so
+ * targets that don't total 100% still split the whole amount.
+ *
  * Returns an empty array for an empty input. Accounts whose target percents
  * all sum to zero receive zero allocations regardless of totalAmount.
  */
 export function distributeInvestmentAllocation(
-  accounts: AllocationAccount[],
+  targetedAccounts: AllocationAccount[],
   totalAmount: number,
 ): AllocationResult[] {
-  if (accounts.length === 0) return [];
+  if (targetedAccounts.length === 0) return [];
+  const accounts = normalizeTargets(targetedAccounts);
 
   const totalBalance = accounts.reduce((sum, a) => sum + a.currentBalance, 0);
 

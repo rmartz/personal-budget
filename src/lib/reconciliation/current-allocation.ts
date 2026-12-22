@@ -1,4 +1,5 @@
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { normalizeTargets } from "@/lib/reconciliation/allocation-validation";
 
 /** The holding balances saved on Reconcile for a month. */
 export interface HoldingSnapshot {
@@ -32,7 +33,7 @@ export interface CurrentAllocation {
   shares: Record<string, CurrentShare>;
 }
 
-const roundTenth = (value: number) => Math.round(value * 10) / 10;
+export const roundTenth = (value: number) => Math.round(value * 10) / 10;
 
 const holds = (snapshot: HoldingSnapshot, account: InvestmentAccount) =>
   snapshot.holdingBalances[account.id] !== undefined;
@@ -71,14 +72,15 @@ export function pickHoldingSnapshot(
  * since is left out of the total, so today's holdings' shares add up to 100%.
  * A holding with no balance that month gets no share. Undefined when there is
  * no snapshot or today's holdings held nothing in it, since there are then no
- * shares to work out.
+ * shares to work out. Each deviation is from the holding's target as a share
+ * of all the targets (`normalizeTargets`).
  */
 export function computeCurrentAllocation(
   accounts: InvestmentAccount[],
   snapshot: HoldingSnapshot | undefined,
 ): CurrentAllocation | undefined {
   if (snapshot === undefined) return undefined;
-  const held = accounts.flatMap((account) => {
+  const held = normalizeTargets(accounts).flatMap((account) => {
     const balance = snapshot.holdingBalances[account.id];
     return balance === undefined ? [] : [{ account, balance }];
   });

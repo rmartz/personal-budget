@@ -36,6 +36,17 @@ describe("computeCurrentAllocation", () => {
     ).toBe(-10);
   });
 
+  it("takes the deviation from the target's share of all targets", () => {
+    const overTarget = makeInvestmentAccount({ id: "intl", targetPercent: 20 });
+    // Targets total 120%, so stocks' 60% counts as 50%.
+    expect(
+      computeCurrentAllocation([stocks, bonds, overTarget], {
+        holdingBalances: { bonds: 3000, intl: 2000, stocks: 5000 },
+        month: "2026-10",
+      })?.shares["stocks"]?.deviation,
+    ).toBe(0);
+  });
+
   it("says which month the balances were saved for", () => {
     expect(allocationOf({ stocks: 100 })?.month).toBe("2026-10");
   });

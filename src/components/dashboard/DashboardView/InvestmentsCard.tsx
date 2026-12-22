@@ -12,7 +12,11 @@ import {
   TARGET_ALLOCATION_COPY,
 } from "@/components/investments/copy";
 import { tradeHeadline } from "@/components/investments/trade-headline";
-import { computeCurrentAllocation } from "@/lib/reconciliation/current-allocation";
+import { normalizeTargets } from "@/lib/reconciliation/allocation-validation";
+import {
+  computeCurrentAllocation,
+  roundTenth,
+} from "@/lib/reconciliation/current-allocation";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
@@ -57,7 +61,7 @@ export function InvestmentsCard({
     >
       {accounts.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
-          {accounts.map((account) => (
+          {normalizeTargets(accounts).map((account) => (
             <li
               key={account.id}
               className="flex flex-wrap justify-between gap-x-2"
@@ -68,7 +72,10 @@ export function InvestmentsCard({
                   compareWithTarget: current !== undefined,
                   month,
                   share: current?.shares[account.id],
-                }) ?? TARGET_ALLOCATION_COPY.targetLabel(account.targetPercent)}
+                }) ??
+                  TARGET_ALLOCATION_COPY.targetLabel(
+                    roundTenth(account.targetPercent),
+                  )}
               </span>
             </li>
           ))}

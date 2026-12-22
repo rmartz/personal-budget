@@ -10,6 +10,7 @@ const meta: Meta<typeof AllocationRow> = {
     account: makeInvestmentAccount({ name: "Bonds", targetPercent: 40 }),
     onDelete: () => undefined,
     onEdit: () => undefined,
+    targetShare: 40,
   },
 };
 
@@ -34,4 +35,14 @@ export const ShareOnly: Story = {
 
 export const NoBalanceThatMonth: Story = {
   args: { month: "November 2026", share: undefined },
+};
+
+/** Targets total 120%, so this 40% target counts as a third. */
+export const ScaledTarget: Story = {
+  args: {
+    compareWithTarget: true,
+    month: "November 2026",
+    share: { deviation: -0.8, percent: 32.5 },
+    targetShare: 100 / 3,
+  },
 };
