@@ -21,7 +21,8 @@ export interface SavingsGoalClosedPeriod {
 /** The settings that steer a goal's funding. */
 export interface SavingsGoalSettings {
   priority: number;
-  targetAmount: number;
+  /** The target, or on a budget its cap; absent on a budget with no cap (#1082). */
+  targetAmount?: number;
   /** A budget's monthly amount; absent on goals and older budgets. */
   monthlyAmount?: number;
 }
@@ -34,7 +35,12 @@ export interface BudgetLedgerSavingsGoal {
   id: string;
   ledgerId: string;
   name: string;
-  targetAmount: number;
+  /**
+   * A goal's target; on a budget, its cap. Every goal has one. A budget may
+   * have none (#1082): it then collects its monthly amount every month with
+   * no limit on what it holds. `isGoalNotBudget` narrows it to a number.
+   */
+  targetAmount?: number;
   priority: number;
   /**
    * The calendar day the goal was created (or moved to this ledger). It takes
@@ -156,6 +162,8 @@ export type BudgetOnly<T extends Pick<BudgetLedgerSavingsGoal, "refills">> =
 /** A goal proper, never a budget (`isGoalNotBudget`). */
 export type GoalOnly<T extends Pick<BudgetLedgerSavingsGoal, "refills">> = T & {
   refills?: never;
+  /** Every goal has a target; only a budget can go without a cap (#1082). */
+  targetAmount: number;
 };
 
 /** A goal with its funding, never a budget: what goal lists show. */

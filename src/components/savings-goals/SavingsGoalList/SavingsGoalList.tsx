@@ -12,6 +12,7 @@ import {
   type FundedBudget,
   type FundedGoal,
   isBudget,
+  isGoalNotBudget,
 } from "@/lib/firebase/schema/savings-goals";
 import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
@@ -168,21 +169,23 @@ export function SavingsGoalListView({
                   reorderDisabled={reorderSaving}
                 />
               ) : (
-                <SavingsGoalListItem
-                  key={goal.id}
-                  cashCap={cashCap}
-                  goal={goal}
-                  onDelete={onDelete}
-                  onEdit={onEdit}
-                  onLoadAlreadySaved={onLoadAlreadySaved}
-                  removedOutright={budgets?.unused?.has(goal.id) ?? false}
-                  onReorder={handleReorder}
-                  reorderDisabled={reorderSaving}
-                  isFirst={isFirst}
-                  isLast={isLast}
-                  prevGoalId={prevGoal?.id}
-                  nextGoalId={nextGoal?.id}
-                />
+                isGoalNotBudget(goal) && (
+                  <SavingsGoalListItem
+                    key={goal.id}
+                    cashCap={cashCap}
+                    goal={goal}
+                    onDelete={onDelete}
+                    onEdit={onEdit}
+                    onLoadAlreadySaved={onLoadAlreadySaved}
+                    removedOutright={budgets?.unused?.has(goal.id) ?? false}
+                    onReorder={handleReorder}
+                    reorderDisabled={reorderSaving}
+                    isFirst={isFirst}
+                    isLast={isLast}
+                    prevGoalId={prevGoal?.id}
+                    nextGoalId={nextGoal?.id}
+                  />
+                )
               );
             })}
           </tbody>

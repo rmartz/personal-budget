@@ -6,7 +6,6 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   listReconciliationAccounts,
   listReconciliationExpenses,
@@ -72,7 +71,6 @@ describe("listReconciliationExpenses", () => {
       val: () => ({
         "exp-a": {
           name: "Rent",
-          type: "statement-balance",
           typicalAmount: 1800,
         },
       }),
@@ -81,7 +79,6 @@ describe("listReconciliationExpenses", () => {
       {
         id: "exp-a",
         name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 1800,
       },
     ]);

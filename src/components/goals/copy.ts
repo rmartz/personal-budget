@@ -1,8 +1,8 @@
 export const GOALS_LIST_COPY = {
+  addGoalButton: "Add goal",
   closedEmptyMessage: "No closed goals yet. A goal moves here once it closes.",
   closedTab: (count: number) => `Closed Goals (${String(count)})`,
-  emptyStateMessage:
-    "No savings goals yet. Add a goal inside any ledger to get started.",
+  emptyStateMessage: "No savings goals yet. Add one to get started.",
   errorMessage: "Failed to load goals. Please try again later.",
   etaFunded: "Funded",
   etaOverspent: "Overspent",

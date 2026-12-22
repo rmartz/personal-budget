@@ -9,12 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ExpensesPage from "@/app/(app)/expenses/page";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
@@ -60,7 +59,6 @@ beforeEach(() => {
       {
         id: "e1",
         name: "Credit card",
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
     ],
@@ -110,14 +108,13 @@ describe("ExpensesPage", () => {
           cardId: "gone",
           id: "gym",
           name: "Gym",
-          type: ReconciliationExpenseType.NotSetAside,
           typicalAmount: 40,
         },
       ],
     });
     render(<ExpensesPage />);
     expect(screen.getByRole("listitem").textContent).toContain(
-      EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+      EXPENSE_SUMMARY_COPY.notChargedToCard,
     );
   });
 
@@ -149,7 +146,6 @@ describe("ExpensesPage", () => {
         createdMonth: currentReconciliationMonth(),
         isFixed: true,
         name: "Internet",
-        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 70,
       });
     });
@@ -168,7 +164,6 @@ describe("ExpensesPage", () => {
         cardId: undefined,
         isFixed: false,
         name: "Credit card",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 900,
       });
     });

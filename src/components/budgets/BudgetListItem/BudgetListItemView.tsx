@@ -83,13 +83,19 @@ export function BudgetListItemView({
   const figures = computeBudgetFigures(budget, spentAmount, month);
   const available = currencyFormatter.format(figures.availableAmount);
   const collecting = currencyFormatter.format(figures.collectingAmount);
-  const cap = currencyFormatter.format(budget.targetAmount);
+  // A budget with no cap (#1082) measures against its monthly amount.
+  const cap =
+    budget.targetAmount === undefined
+      ? undefined
+      : currencyFormatter.format(budget.targetAmount);
   const spentAhead = figures.spentAheadAmount > 0;
   const spentAheadText = currencyFormatter.format(figures.spentAheadAmount);
   const nextMonth = currencyFormatter.format(figures.nextMonthAmount);
   const barText =
     budget.monthlyAmount === undefined
-      ? COPY.capValueText(figures.fundedPercent, cap)
+      ? // Only a budget saved before allowances lacks a monthly amount, and
+        // every such budget has a cap; the read refuses one with neither.
+        COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
       : COPY.monthlyValueText(
           figures.fundedPercent,
           currencyFormatter.format(budget.monthlyAmount),
@@ -153,10 +159,11 @@ export function BudgetListItemView({
             </span>
           )}
           <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
-            {isTargetAboveCashCap(budget.targetAmount, cashCap) && (
-              <GoalCashCapWarning cashCap={cashCap} />
-            )}
-            {COPY.capLabel(cap)}
+            {budget.targetAmount !== undefined &&
+              isTargetAboveCashCap(budget.targetAmount, cashCap) && (
+                <GoalCashCapWarning cashCap={cashCap} />
+              )}
+            {cap === undefined ? COPY.uncappedLabel : COPY.capLabel(cap)}
           </span>
         </div>
       </td>
@@ -185,7 +192,9 @@ export function BudgetListItemView({
             budget={{
               monthlyAmount: budget.monthlyAmount,
               name: budget.name,
-              targetAmount: budget.targetAmount,
+              ...(budget.targetAmount !== undefined
+                ? { targetAmount: budget.targetAmount }
+                : {}),
             }}
             onSubmit={(data) => onEdit(budget.id, data)}
             cashCap={cashCap}

@@ -5,7 +5,6 @@ import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -13,11 +12,11 @@ const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 describe("CreateExpenseDialog — container integration", () => {
   it.each([
-    ["", undefined, ReconciliationExpenseType.StatementBalance],
-    ["rewards", "rewards", ReconciliationExpenseType.NotSetAside],
+    ["", undefined],
+    ["rewards", "rewards"],
   ])(
     "submits the entered expense with the card choice %j",
-    async (choice, cardId, type) => {
+    async (choice, cardId) => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
 
       render(
@@ -49,7 +48,6 @@ describe("CreateExpenseDialog — container integration", () => {
           cardId,
           isFixed: true,
           name: "Electric bill",
-          type,
           typicalAmount: 120,
         });
       });

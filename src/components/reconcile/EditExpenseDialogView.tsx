@@ -19,13 +19,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface EditExpenseDialogViewProps {
   cardId: string | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  expense: ReconciliationExpense | undefined;
   isFixed: boolean;
   isSubmitting: boolean;
   name: string;
@@ -45,7 +43,6 @@ export interface EditExpenseDialogViewProps {
 export function EditExpenseDialogView({
   cardId,
   cards,
-  expense,
   isFixed,
   isSubmitting,
   name,
@@ -145,7 +142,6 @@ export function EditExpenseDialogView({
               <ExpenseCardField
                 cardId={cardId}
                 cards={cards}
-                expense={expense}
                 onCardIdChange={onCardIdChange}
               />
             </div>

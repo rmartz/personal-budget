@@ -4,13 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -34,7 +32,7 @@ const overspentGoal = makeGoal({
   ],
 });
 
-function renderRow(goal: FundedSavingsGoal, deleteDialogOpen = false) {
+function renderRow(goal: FundedGoal, deleteDialogOpen = false) {
   render(
     <table>
       <tbody>

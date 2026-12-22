@@ -5,8 +5,6 @@ import ExpenseDetailPage from "@/app/(app)/expenses/[id]/page";
 import { EXPENSE_DETAIL_VIEW_COPY } from "@/components/expenses/ExpenseDetailView/ExpenseDetailView.copy";
 import { EXPENSE_HISTORY_SECTION_COPY } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection.copy";
 import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 const mocks = vi.hoisted(() => ({
   useExpenseHistory: vi.fn(),
@@ -30,7 +28,6 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
 const rent = {
   id: "rent",
   name: "Rent",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 1800,
 };
 const electric = { ...rent, id: "electric", name: "Electric Bill" };
@@ -121,7 +118,6 @@ describe("ExpenseDetailPage", () => {
         {
           ...electric,
           cardId: "gone",
-          type: ReconciliationExpenseType.NotSetAside,
         },
       ],
     });
@@ -129,7 +125,7 @@ describe("ExpenseDetailPage", () => {
     expect(
       screen.getByText(
         EXPENSE_SUMMARY_COPY.detail(
-          EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+          EXPENSE_SUMMARY_COPY.notChargedToCard,
           "$1,800.00",
         ),
       ),

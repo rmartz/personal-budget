@@ -50,6 +50,15 @@ vi.mock("@/hooks/use-all-funded-savings-goals", () => ({
   useAllFundedSavingsGoals: () => ({ goals, isLoading: false }),
 }));
 
+// New goal reads the ledger it will start on (#1115).
+vi.mock("@/hooks/use-funded-savings-goals", () => ({
+  useFundedSavingsGoals: () => ({
+    available: undefined,
+    records: [],
+    transactions: [],
+  }),
+}));
+
 afterEach(cleanup);
 beforeEach(() => {
   navigation.search = "";

@@ -10,14 +10,14 @@ import {
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
 });
 
-const goal: FundedSavingsGoal = {
+const goal: FundedGoal = {
   id: "goal-2",
   ledgerId: "ledger-1",
   name: "Vacation",

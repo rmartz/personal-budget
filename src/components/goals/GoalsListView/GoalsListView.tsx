@@ -9,17 +9,19 @@ import {
   isGoalsStatus,
 } from "@/components/goals/goals-href";
 import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
+import { SectionHeader } from "@/components/section-header/SectionHeader";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/components/ui/tabs";
 import {
-  type FundedSavingsGoal,
+  type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsListViewProps {
-  goals: FundedSavingsGoal[];
+  goals: FundedGoal[];
   /** Each ledger's cash cap, by ledger id; a ledger without one is absent. */
   ledgerCashCaps?: Record<string, number>;
   ledgerNames: Record<string, string>;
@@ -31,11 +33,13 @@ export interface GoalsListViewProps {
   status?: GoalsStatus;
   /** Called with the status of the tab the user picks; the page puts it in the URL. */
   onStatusChange?: (status: GoalsStatus) => void;
+  /** Opens New goal; leave out for no Add goal button (#1115). */
+  onAddGoal?: () => void;
 }
 
 interface GoalGridProps {
   emptyMessage: string;
-  goals: FundedSavingsGoal[];
+  goals: FundedGoal[];
   ledgerCashCaps: Record<string, number>;
   ledgerNames: Record<string, string>;
 }
@@ -71,6 +75,7 @@ export function GoalsListView({
   ledgerFilter,
   status = DEFAULT_GOALS_STATUS,
   onStatusChange,
+  onAddGoal,
 }: GoalsListViewProps) {
   const shownGoals =
     ledgerFilter === undefined
@@ -85,20 +90,29 @@ export function GoalsListView({
   return (
     <div className="flex flex-col gap-6">
       <PageBreadcrumb current={GOALS_LIST_COPY.title} />
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {GOALS_LIST_COPY.title}
-        </h1>
-        {!isLoading && error === undefined && (
-          <p className="text-sm text-muted-foreground">
-            {GOALS_LIST_COPY.goalCount(openGoals.length)}
-            {" · "}
-            {GOALS_LIST_COPY.fullyFundedCount(fullyFunded)}
-            {" · "}
-            {GOALS_LIST_COPY.zipfProgress}
-          </p>
-        )}
-      </div>
+      <SectionHeader
+        className="items-start"
+        actions={
+          onAddGoal === undefined ? undefined : (
+            <Button onClick={onAddGoal}>{GOALS_LIST_COPY.addGoalButton}</Button>
+          )
+        }
+      >
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {GOALS_LIST_COPY.title}
+          </h1>
+          {!isLoading && error === undefined && (
+            <p className="text-sm text-muted-foreground">
+              {GOALS_LIST_COPY.goalCount(openGoals.length)}
+              {" · "}
+              {GOALS_LIST_COPY.fullyFundedCount(fullyFunded)}
+              {" · "}
+              {GOALS_LIST_COPY.zipfProgress}
+            </p>
+          )}
+        </div>
+      </SectionHeader>
 
       {ledgerFilter !== undefined && (
         <GoalsLedgerFilterNotice

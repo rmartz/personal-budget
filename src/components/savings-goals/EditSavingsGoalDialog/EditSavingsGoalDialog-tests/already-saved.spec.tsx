@@ -14,11 +14,11 @@ import {
   EditSavingsGoalDialog,
   type EditSavingsGoalDialogProps,
 } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-const GOAL: FundedSavingsGoal = {
+const GOAL: FundedGoal = {
   id: "trip",
   ledgerId: "ledger-1",
   name: "Trip",

@@ -9,7 +9,6 @@ import {
   makeExpense,
 } from "@/components/reconcile/ReconcileBalanceInputsView-tests/fixtures";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -110,7 +109,6 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
           {
             ...rent,
             cardId: "rewards",
-            type: ReconciliationExpenseType.NotSetAside,
           },
         ]}
       />,
@@ -119,18 +117,18 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
   });
 });
 
-describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => {
-  const notSetAside = makeExpense({
+describe("ReconcileBalanceInputsView — expenses charged to a card", () => {
+  const chargedToCard = makeExpense({
     id: "exp-9",
     name: "Streaming",
-    type: ReconciliationExpenseType.NotSetAside,
+    cardId: "rewards",
   });
 
-  it("asks only for the amounts of expenses that are set aside", () => {
+  it("asks only for the amounts of expenses not charged to a card", () => {
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
-        expenses={[makeExpense({ name: "Electric bill" }), notSetAside]}
+        expenses={[makeExpense({ name: "Electric bill" }), chargedToCard]}
       />,
     );
     expect(
@@ -142,12 +140,12 @@ describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => 
     ]);
   });
 
-  it("omits the expenses section when no expense is set aside", () => {
+  it("omits the expenses section when every expense is charged to a card", () => {
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
         accounts={[makeAccount()]}
-        expenses={[notSetAside]}
+        expenses={[chargedToCard]}
       />,
     );
     expect(
@@ -157,7 +155,7 @@ describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => 
 
   it("shows the empty state when there is nothing else to enter", () => {
     render(
-      <ReconcileBalanceInputsView {...baseProps} expenses={[notSetAside]} />,
+      <ReconcileBalanceInputsView {...baseProps} expenses={[chargedToCard]} />,
     );
     expect(
       screen.getByText(RECONCILE_BALANCE_INPUTS_COPY.emptyState),

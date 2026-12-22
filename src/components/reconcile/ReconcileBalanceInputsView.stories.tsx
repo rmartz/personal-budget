@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 const meta: Meta<typeof ReconcileBalanceInputsView> = {
   component: ReconcileBalanceInputsView,
@@ -42,11 +41,6 @@ export const AccountsOnly: Story = {
         name: "Alley Savings",
         tier: ReconciliationAccountTier.Reserve,
       },
-      {
-        id: "3",
-        name: "Rearguard Brokerage",
-        tier: ReconciliationAccountTier.Investment,
-      },
     ],
     expenses: [],
   },
@@ -60,13 +54,11 @@ export const ExpensesOnly: Story = {
       {
         id: "1",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
       {
         id: "2",
         name: "Credit card",
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
     ],
@@ -93,13 +85,11 @@ export const FullyPopulated: Story = {
       {
         id: "1",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
       {
         id: "2",
         name: "Credit card",
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
     ],
@@ -123,20 +113,18 @@ export const FixedAndVaryingExpenses: Story = {
         id: "rent",
         isFixed: true,
         name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 1900,
       },
       {
         id: "electric",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
     ],
   },
 };
 
-export const OnlyExpensesNotSetAside: Story = {
+export const OnlyExpensesChargedToCards: Story = {
   args: {
     ...baseProps,
     accounts: [],
@@ -144,7 +132,7 @@ export const OnlyExpensesNotSetAside: Story = {
       {
         id: "1",
         name: "Streaming",
-        type: ReconciliationExpenseType.NotSetAside,
+        cardId: "rewards",
         typicalAmount: 15,
       },
     ],

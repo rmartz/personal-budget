@@ -61,7 +61,6 @@ beforeEach(() => {
     reconciliationExpenses: {
       "expense-1": {
         name: "Rent",
-        type: "statement-balance",
         typicalAmount: 5,
       },
     },

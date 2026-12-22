@@ -40,7 +40,7 @@ export function moveOut(
   toLedgerId = "away",
 ): StoredUserData {
   const goal = data.budgetLedgerSavingsGoals?.[fromLedgerId]?.[goalId];
-  if (goal === undefined) throw new Error(`No ${goalId}`);
+  if (goal?.targetAmount === undefined) throw new Error(`No goal ${goalId}`);
   const result = moveGoalWithFunding(data, {
     goalId,
     movedAt,

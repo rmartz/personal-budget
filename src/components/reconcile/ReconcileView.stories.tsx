@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof ReconcileView> = {
@@ -45,7 +44,6 @@ const expenses = [
   {
     id: "rent",
     name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 1500,
   },
 ];

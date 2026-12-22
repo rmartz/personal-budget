@@ -4,11 +4,10 @@ import { isIsoMonth } from "@/lib/dates";
 import { recordKeySchema } from "@/lib/firebase/record-key";
 import { createdMonthSchema } from "@/lib/firebase/schema/created-month";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 /**
- * Input contract for `POST /api/reconciliation-accounts`. Only cash accounts
- * are created here: investment holdings are managed on /investments.
+ * Input contract for `POST /api/reconciliation-accounts`. Investment holdings
+ * are managed on /investments, not here.
  */
 export const createAccountSchema = z
   .object({
@@ -33,9 +32,7 @@ export const createAccountSchema = z
       .optional(),
     /** The reserve. Optional for every type: a missing one counts as 0. */
     targetFloat: z.number().nonnegative().optional(),
-    tier: z
-      .enum(ReconciliationAccountTier)
-      .refine((tier) => CASH_TIERS.has(tier), "tier must be a cash tier"),
+    tier: z.enum(ReconciliationAccountTier),
   })
   .strict();
 

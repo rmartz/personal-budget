@@ -23,14 +23,14 @@ import {
   type LoadAlreadySaved,
 } from "@/components/savings-goals";
 import {
-  type FundedSavingsGoal,
+  type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 
 export interface GoalPurchaseViewProps {
-  goal: FundedSavingsGoal;
+  goal: FundedGoal;
   /**
    * A record in the goal's ledger can't be read, so the goal can't move to
    * another ledger.
@@ -47,7 +47,7 @@ export interface GoalPurchaseViewProps {
   purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   referenceDate: Date;
   /** The ledger's other open goals. */
-  siblingGoals: FundedSavingsGoal[];
+  siblingGoals: FundedGoal[];
   onClose: () => Promise<void> | void;
   /** Deletes a purchase's ledger expense, and the purchase with it. */
   onDeletePurchase: (transactionId: string) => Promise<void>;

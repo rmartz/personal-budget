@@ -1,8 +1,5 @@
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import {
-  expenseTypeFor,
-  type ReconciliationExpense,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 /**
  * `cardId`, unless the cards have loaded and none has that id. `cards` is
@@ -29,6 +26,6 @@ export function unlinkMissingCards(
   return expenses.map((expense) =>
     availableCardId(expense.cardId, cards) === expense.cardId
       ? expense
-      : { ...expense, cardId: undefined, type: expenseTypeFor(undefined) },
+      : { ...expense, cardId: undefined },
   );
 }

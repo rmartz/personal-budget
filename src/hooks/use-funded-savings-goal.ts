@@ -4,7 +4,10 @@ import { useState } from "react";
 
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
 import { useSavingsGoal } from "@/hooks/use-savings-goal";
-import { isBudget, isGoalDeleted } from "@/lib/firebase/schema/savings-goals";
+import {
+  isGoalDeleted,
+  isGoalNotBudget,
+} from "@/lib/firebase/schema/savings-goals";
 
 type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 
@@ -77,7 +80,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
   const live =
     found.goal !== undefined &&
     !isGoalDeleted(found.goal) &&
-    !isBudget(found.goal)
+    isGoalNotBudget(found.goal)
       ? found.goal
       : undefined;
   const shown =

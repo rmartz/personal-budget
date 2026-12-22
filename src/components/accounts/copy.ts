@@ -3,7 +3,6 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 
 const TIER_LABELS = {
-  [ReconciliationAccountTier.Investment]: "Investment",
   [LongTerm]: "Long-term",
   [Reserve]: "Savings",
   [ShortTerm]: "Everyday",

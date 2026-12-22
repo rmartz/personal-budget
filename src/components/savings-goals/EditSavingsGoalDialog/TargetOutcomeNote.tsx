@@ -2,12 +2,12 @@
 
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
 
 export interface TargetOutcomeNoteProps {
-  goal: FundedSavingsGoal;
+  goal: FundedGoal;
   /** The target as typed. */
   targetAmountRaw: string;
 }

@@ -7,7 +7,7 @@ import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import { Card } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import {
-  type FundedSavingsGoal,
+  type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
@@ -24,7 +24,7 @@ const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
 };
 
 export interface GoalCardProps {
-  goal: FundedSavingsGoal;
+  goal: FundedGoal;
   /** The goal's ledger's cash cap, if it has one. */
   ledgerCashCap?: number;
   ledgerName: string;

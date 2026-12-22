@@ -28,16 +28,17 @@ export interface GoalBalances {
  * its funding is owed the difference. The stored target never changes, so
  * deleting a purchase brings the cap back down to it. A budget's cap is its
  * target plus what it has spent, so what it holds unspent never passes the
- * target however much was spent before.
+ * target however much was spent before. A budget with no cap that day
+ * (#1082) has no limit: its monthly amount bounds what it collects.
  */
 export function goalCapCents(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   spentCents: number,
 ): number {
-  const targetCents = dollarsToWholeCents(
-    goalSettingsOn(goal, date).targetAmount,
-  );
+  const { targetAmount } = goalSettingsOn(goal, date);
+  if (targetAmount === undefined) return Infinity;
+  const targetCents = dollarsToWholeCents(targetAmount);
   return isBudget(goal)
     ? targetCents + spentCents
     : Math.max(targetCents, spentCents);

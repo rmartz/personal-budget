@@ -170,13 +170,21 @@ export function buildProfiles() {
       budgetLedgerSavingsGoals: {
         // A budget (#759): January's deposit collects its $60 for the month,
         // and the $40 of gas leaves $20 until next month's deposits collect
-        // more, up to its $100 cap.
+        // more, up to its $100 cap. Parking has no cap (#1082): it collects
+        // its $25 every month with no limit on what it holds.
         "car-maintenance": {
           fuel: {
             name: "Fuel",
             targetAmount: 100,
             monthlyAmount: 60,
             priority: 1,
+            refills: true,
+            createdAt: "2026-01-05",
+          },
+          parking: {
+            name: "Parking",
+            monthlyAmount: 25,
+            priority: 2,
             refills: true,
             createdAt: "2026-01-05",
           },
@@ -259,27 +267,22 @@ export function buildProfiles() {
         "store-card": { name: "Store Card" },
       },
       reconciliationExpenses: {
-        // An older setting the app no longer offers, so its note can be seen.
         "car-insurance": {
           name: "Car Insurance",
-          type: "running-balance",
           typicalAmount: 650,
         },
         electric: {
           name: "Electric Bill",
-          type: "statement-balance",
           typicalAmount: 120,
         },
         gym: {
           cardId: "pursue-rewards",
           name: "Gym Membership",
-          type: "not-set-aside",
           typicalAmount: 40,
         },
         rent: {
           isFixed: true,
           name: "Rent",
-          type: "statement-balance",
           typicalAmount: 1800,
         },
       },

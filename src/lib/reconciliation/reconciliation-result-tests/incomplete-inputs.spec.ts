@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
-import {
-  checking,
-  legacyInvestment,
-  makeInputs,
-  moneyMarket,
-  savings,
-} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
+import { makeInputs } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — incomplete inputs", () => {
   it("returns no result when a cash balance is missing", () => {
@@ -77,15 +71,6 @@ describe("calculateReconciliation — incomplete inputs", () => {
             monthlyInvestmentTarget: 0,
           },
         ],
-      }),
-    );
-    expect(outcome.result).toBeDefined();
-  });
-
-  it("does not require a balance for an account outside the cash tiers", () => {
-    const outcome = calculateReconciliation(
-      makeInputs({
-        accounts: [checking, savings, moneyMarket, legacyInvestment],
       }),
     );
     expect(outcome.result).toBeDefined();

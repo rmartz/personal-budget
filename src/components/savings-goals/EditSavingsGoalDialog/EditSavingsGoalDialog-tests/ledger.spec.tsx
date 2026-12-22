@@ -6,7 +6,7 @@ import {
   GOAL_LEDGER_FIELD_COPY,
 } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 afterEach(cleanup);
@@ -16,9 +16,7 @@ const LEDGERS = [
   { cashCap: undefined, id: "ledger-2", name: "Travel" },
 ];
 
-function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -39,7 +37,7 @@ interface OpenDialogOptions {
 }
 
 function openDialog(
-  goal: FundedSavingsGoal,
+  goal: FundedGoal,
   { isLedgerUnreadable = false, withLedgers = true }: OpenDialogOptions = {},
 ) {
   const onSave = vi.fn().mockResolvedValue(undefined);
