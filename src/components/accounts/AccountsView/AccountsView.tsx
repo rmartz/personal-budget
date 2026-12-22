@@ -11,6 +11,7 @@ import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface AccountsViewProps {
@@ -94,70 +95,72 @@ export function AccountsView({
           />
 
           {accounts.length === 0 && (
-            <div className="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center">
+            <Card className="px-4 py-6 text-center">
               <p className="text-sm font-medium">
                 {ACCOUNTS_PAGE_COPY.emptyStateHeading}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {ACCOUNTS_PAGE_COPY.emptyStateBody}
               </p>
-            </div>
+            </Card>
           )}
 
           {accounts.length > 0 && (
-            <ul
-              aria-label={ACCOUNTS_PAGE_COPY.accountsLabel}
-              className="divide-y rounded-lg border"
-            >
-              {accounts.map((account) => (
-                <li
-                  key={account.id}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
-                >
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="font-medium break-words">
-                      {account.name}
-                    </span>
-                    <AccountDetail
-                      figures={accountRowFigures({
-                        account,
-                        balances,
-                        currentMonth,
-                      })}
-                      tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
-                    />
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label={ACCOUNTS_PAGE_COPY.editAriaLabel(
-                        account.name,
-                      )}
-                      onClick={() => {
-                        onEditAccount(account);
-                      }}
-                    >
-                      {ACCOUNTS_PAGE_COPY.editButton}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label={ACCOUNTS_PAGE_COPY.deleteAriaLabel(
-                        account.name,
-                      )}
-                      onClick={() => {
-                        onDeleteAccount(account);
-                      }}
-                    >
-                      {ACCOUNTS_PAGE_COPY.deleteButton}
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <Card className="overflow-hidden">
+              <ul
+                aria-label={ACCOUNTS_PAGE_COPY.accountsLabel}
+                className="divide-y"
+              >
+                {accounts.map((account) => (
+                  <li
+                    key={account.id}
+                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  >
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="font-medium break-words">
+                        {account.name}
+                      </span>
+                      <AccountDetail
+                        figures={accountRowFigures({
+                          account,
+                          balances,
+                          currentMonth,
+                        })}
+                        tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
+                      />
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ACCOUNTS_PAGE_COPY.editAriaLabel(
+                          account.name,
+                        )}
+                        onClick={() => {
+                          onEditAccount(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.editButton}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ACCOUNTS_PAGE_COPY.deleteAriaLabel(
+                          account.name,
+                        )}
+                        onClick={() => {
+                          onDeleteAccount(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.deleteButton}
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
         </section>
       )}
