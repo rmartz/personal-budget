@@ -12,6 +12,7 @@ import {
   type MonthBalanceDialogProps,
 } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog";
 import { MONTH_BALANCE_DIALOG_COPY as COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 afterEach(cleanup);
@@ -90,7 +91,9 @@ describe("MonthBalanceDialog", () => {
     type(TOTAL, "");
     save();
     expect(input(TOTAL).getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toBe(COPY.cannotClearError);
+    expect(screen.getByRole("alert").textContent).toBe(
+      FORM_ERRORS_COPY.requiredField({ field: TOTAL }),
+    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -99,7 +102,9 @@ describe("MonthBalanceDialog", () => {
       fields: [{ amount: undefined, key: "balance", label: STATEMENT }],
     });
     save();
-    expect(screen.getByRole("alert").textContent).toBe(COPY.requiredError);
+    expect(screen.getByRole("alert").textContent).toBe(
+      FORM_ERRORS_COPY.requiredField({ field: STATEMENT }),
+    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

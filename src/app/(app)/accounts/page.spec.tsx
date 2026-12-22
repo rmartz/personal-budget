@@ -22,6 +22,7 @@ import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
 const mocks = vi.hoisted(() => ({
@@ -352,7 +353,9 @@ describe("AccountsPage — updating a balance", () => {
     renderPage();
     updateCheckingTo("");
     expect(screen.getByRole("alert").textContent).toBe(
-      MONTH_BALANCE_DIALOG_COPY.cannotClearError,
+      FORM_ERRORS_COPY.requiredField({
+        field: ACCOUNTS_PAGE_COPY.balanceLabel,
+      }),
     );
     expect(mocks.patch).not.toHaveBeenCalled();
   });

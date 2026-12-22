@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import { MonthBalanceDialogView } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof MonthBalanceDialogView> = {
   component: MonthBalanceDialogView,
@@ -78,13 +79,13 @@ export const LoadFailed: Story = {
   },
 };
 
-/** A recorded balance was blanked: it can only be cleared on Reconcile. */
+/** A required balance left blank. */
 export const CannotClear: Story = {
   args: {
     fields: [
       {
         amount: undefined,
-        error: MONTH_BALANCE_DIALOG_COPY.cannotClearError,
+        error: FORM_ERRORS_COPY.requiredField({ field: "Balance" }),
         key: "balance",
         label: "Balance",
       },

@@ -7,6 +7,7 @@ import {
   MonthBalanceDialogView,
   type MonthBalanceFieldView,
 } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
@@ -26,8 +27,9 @@ function blankError(
   isOnlyField: boolean,
 ): string | undefined {
   if (amount !== undefined) return undefined;
-  if (field.amount !== undefined) return COPY.cannotClearError;
-  return isOnlyField ? COPY.requiredError : undefined;
+  return field.amount !== undefined || isOnlyField
+    ? FORM_ERRORS_COPY.requiredField({ field: field.label })
+    : undefined;
 }
 
 export interface MonthBalanceDialogProps {
