@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 
-import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
-import { HoldingDialogView } from "@/components/investments/HoldingDialogView";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
+import { HoldingDialogView } from "@/components/investments/HoldingDialog/HoldingDialogView";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 
 export type HoldingInput = Pick<InvestmentAccount, "name" | "targetPercent">;
 
@@ -12,7 +13,16 @@ export interface HoldingDialogProps {
   /** The holding to edit; omitted when adding one. */
   holding?: InvestmentAccount;
   onClose: () => void;
-  onSubmit: (data: HoldingInput) => Promise<unknown>;
+  /**
+   * Saves the holding. When adding, `currentValue` is the value entered for
+   * this month's Reconcile balance, or undefined when left blank (#1132).
+   */
+  onSubmit: (data: HoldingInput, currentValue?: number) => Promise<unknown>;
+  /**
+   * The holding was added but its value is still to be saved: saving again
+   * saves only the value, so the name and target can't change meanwhile.
+   */
+  valuePending?: boolean;
 }
 
 function targetPercentErrorFor(value: string): string | undefined {
@@ -34,8 +44,13 @@ export function HoldingDialog({
   holding,
   onClose,
   onSubmit,
+  valuePending = false,
 }: HoldingDialogProps) {
+  const isAdding = holding === undefined;
   const [name, setName] = useState(holding?.name ?? "");
+  const [currentValue, setCurrentValue] = useState<number | undefined>(
+    undefined,
+  );
   const [targetPercent, setTargetPercent] = useState(
     holding === undefined ? "" : String(holding.targetPercent),
   );
@@ -45,9 +60,11 @@ export function HoldingDialog({
   >(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The holding was added, but its month closed before its value was saved.
+  const [isMonthClosed, setIsMonthClosed] = useState(false);
 
   async function handleSubmit() {
-    if (isSubmitting) return;
+    if (isSubmitting || isMonthClosed) return;
     const trimmedName = name.trim();
     const nextNameError =
       trimmedName === "" ? HOLDING_DIALOG_COPY.nameRequiredError : undefined;
@@ -61,13 +78,22 @@ export function HoldingDialog({
 
     setIsSubmitting(true);
     try {
-      await onSubmit({
-        name: trimmedName,
-        targetPercent: Number(targetPercent),
-      });
+      await onSubmit(
+        { name: trimmedName, targetPercent: Number(targetPercent) },
+        currentValue,
+      );
       onClose();
-    } catch {
-      setSubmitError(HOLDING_DIALOG_COPY.submitError);
+    } catch (error) {
+      const valueError =
+        error instanceof HoldingValueSaveError ? error : undefined;
+      setIsMonthClosed(valueError?.monthClosed ?? false);
+      setSubmitError(
+        valueError === undefined
+          ? HOLDING_DIALOG_COPY.submitError
+          : valueError.monthClosed
+            ? HOLDING_DIALOG_COPY.monthClosedError
+            : HOLDING_DIALOG_COPY.currentValueSaveError,
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -75,12 +101,16 @@ export function HoldingDialog({
 
   return (
     <HoldingDialogView
+      currentValue={currentValue}
+      isHoldingSaved={valuePending || isMonthClosed}
+      isSaveBlocked={isMonthClosed}
       isSubmitting={isSubmitting}
       name={name}
       nameError={nameError}
       onClose={() => {
         if (!isSubmitting) onClose();
       }}
+      onCurrentValueChange={isAdding ? setCurrentValue : undefined}
       onNameChange={setName}
       onSubmit={() => void handleSubmit()}
       onTargetPercentChange={setTargetPercent}
@@ -88,9 +118,7 @@ export function HoldingDialog({
       targetPercent={targetPercent}
       targetPercentError={targetPercentError}
       title={
-        holding === undefined
-          ? HOLDING_DIALOG_COPY.addTitle
-          : HOLDING_DIALOG_COPY.editTitle
+        isAdding ? HOLDING_DIALOG_COPY.addTitle : HOLDING_DIALOG_COPY.editTitle
       }
     />
   );

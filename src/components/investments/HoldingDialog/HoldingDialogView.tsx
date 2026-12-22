@@ -1,6 +1,8 @@
 "use client";
 
-import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
+import { CurrencyInput } from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -13,10 +15,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface HoldingDialogViewProps {
+  /**
+   * The holding's value now, offered only when adding one (#1132); leave
+   * `onCurrentValueChange` out to hide the field.
+   */
+  currentValue?: number;
+  /** The holding is already added: its name and target can't change here. */
+  isHoldingSaved?: boolean;
+  /** Nothing more can be saved; only closing is left. */
+  isSaveBlocked?: boolean;
   isSubmitting?: boolean;
   name: string;
   nameError?: string;
   onClose: () => void;
+  onCurrentValueChange?: (amount: number | undefined) => void;
   onNameChange: (value: string) => void;
   onSubmit: () => void;
   onTargetPercentChange: (value: string) => void;
@@ -27,10 +39,14 @@ export interface HoldingDialogViewProps {
 }
 
 export function HoldingDialogView({
+  currentValue,
+  isHoldingSaved = false,
+  isSaveBlocked = false,
   isSubmitting = false,
   name,
   nameError,
   onClose,
+  onCurrentValueChange,
   onNameChange,
   onSubmit,
   onTargetPercentChange,
@@ -64,6 +80,7 @@ export function HoldingDialogView({
                 </Label>
                 <Input
                   id="holding-name"
+                  disabled={isSubmitting || isHoldingSaved}
                   type="text"
                   value={name}
                   onChange={(e) => {
@@ -92,6 +109,7 @@ export function HoldingDialogView({
                 </Label>
                 <Input
                   id="holding-target-percent"
+                  disabled={isSubmitting || isHoldingSaved}
                   type="text"
                   inputMode="decimal"
                   value={targetPercent}
@@ -116,6 +134,28 @@ export function HoldingDialogView({
                   </p>
                 )}
               </div>
+
+              {onCurrentValueChange !== undefined && (
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel htmlFor="holding-current-value" optional>
+                    {HOLDING_DIALOG_COPY.currentValueLabel}
+                  </FieldLabel>
+                  <CurrencyInput
+                    id="holding-current-value"
+                    amount={currentValue}
+                    nonNegative
+                    disabled={isSubmitting || isSaveBlocked}
+                    aria-describedby="holding-current-value-hint"
+                    onAmountChange={onCurrentValueChange}
+                  />
+                  <p
+                    id="holding-current-value-hint"
+                    className="text-sm text-muted-foreground"
+                  >
+                    {HOLDING_DIALOG_COPY.currentValueHint}
+                  </p>
+                </div>
+              )}
             </div>
 
             {submitError !== undefined && (
@@ -133,7 +173,7 @@ export function HoldingDialogView({
               >
                 {HOLDING_DIALOG_COPY.cancelButton}
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || isSaveBlocked}>
                 {isSubmitting
                   ? HOLDING_DIALOG_COPY.savingButton
                   : HOLDING_DIALOG_COPY.saveButton}
