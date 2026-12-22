@@ -10,8 +10,8 @@ import {
 } from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
-import { StartingBalanceFields } from "@/components/ledgers/EditLedgerDialog/StartingBalanceFields";
 import { useStartingFields } from "@/components/ledgers/EditLedgerDialog/use-starting-fields";
+import { StartingBalanceFields } from "@/components/ledgers/StartingBalanceFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -215,7 +215,8 @@ export function EditLedgerDialog({
           </div>
           {starting.shown && (
             <StartingBalanceFields
-              ledgerId={ledgerId}
+              idPrefix={`edit-ledger-${ledgerId}`}
+              hint={EDIT_LEDGER_DIALOG_COPY.startingHint}
               cash={starting.cash}
               invested={starting.invested}
               disabled={isSubmitting}

@@ -7,10 +7,8 @@ export const CREATE_LEDGER_DIALOG_COPY = {
   namePlaceholder: "e.g. Everyday Spending",
   nameRequiredError: "Name is required.",
   retryButton: "Try again",
-  startingCashLabel: "Starting cash",
   startingHint:
     "Money already set aside for this ledger, as cash and already invested. It counts as a one-off, so it doesn't speed up goal projections.",
-  startingInvestedLabel: "Starting invested",
   submitButton: "Create ledger",
   submitError: "Failed to create ledger. Please try again.",
   title: "New Ledger",
@@ -28,10 +26,8 @@ export const EDIT_LEDGER_DIALOG_COPY = {
   namePlaceholder: "e.g. Everyday Spending",
   nameRequired: "Name is required.",
   saveButton: "Save",
-  startingCashLabel: "Starting cash",
   startingHint:
     "What the ledger started with. You can change it until the month it was created in ends.",
-  startingInvestedLabel: "Starting invested",
   submitError: "Failed to save. Please try again.",
 } as const;
 

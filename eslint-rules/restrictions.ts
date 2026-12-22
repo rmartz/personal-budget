@@ -54,12 +54,12 @@ export const noRestrictedSyntax = [
       'No `type="number"` input. Use `CurrencyInput` (src/components/currency-input/) for an amount, or a text input with `inputMode="decimal"` for another number.',
   },
   {
-    // An optional field's "(optional)" marker is written once, in FieldLabel
+    // An optional field's "(optional)" marker is written in FieldLabel and FieldLegend
     // (#1084), so every optional field reads the same.
     selector:
       ":matches(Literal[value=/\\(optional\\)/i], TemplateElement[value.raw=/\\(optional\\)/i], JSXText[value=/\\(optional\\)/i])",
     message:
-      "No hand-written optional marker in parentheses. Use `FieldLabel`'s `optional` prop (src/components/field-label/).",
+      "No hand-written optional marker in parentheses. Use the `optional` prop of `FieldLabel`, or of `FieldLegend` for a group of fields (src/components/field-label/).",
   },
   {
     // "Use async/await, not `.then()` chains."

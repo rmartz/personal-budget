@@ -9,7 +9,7 @@ export interface FieldLabelProps extends LabelProps {
 /**
  * A form field's label. An optional field's label keeps its full strength and
  * is followed by "(optional)" in muted text; a required field has no marker.
- * This is the one place that marker is written.
+ * `FieldLegend` writes the same marker for a group of fields.
  */
 export function FieldLabel({
   children,
