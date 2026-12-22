@@ -109,6 +109,10 @@ export function makeInvestmentsSummaryData(
   };
 }
 
+// Its figures agree with each other as `calculateReconciliation` works them
+// out, so the Recommendation card's cash rows add up: $16,500 of cash less the
+// $320 buy, the $5,000 of Everyday and Savings targets and the $2,000 of
+// ledger cash leaves $9,180 unallocated.
 export function makeReconciliationResult(
   overrides: Partial<ReconciliationResult> = {},
 ): ReconciliationResult {
@@ -120,7 +124,7 @@ export function makeReconciliationResult(
     investmentMargin: 85,
     ledgerCash: 2000,
     recommendedInvestment: 320,
-    tierTargets: { longTerm: 11500, reserve: 3200, shortTerm: 1800 },
+    tierTargets: { longTerm: 11180, reserve: 3200, shortTerm: 1800 },
     tierTransfers: [
       {
         amount: 300,
@@ -128,7 +132,7 @@ export function makeReconciliationResult(
         to: ReconciliationAccountTier.ShortTerm,
       },
     ],
-    unallocatedCash: 9500,
+    unallocatedCash: 9180,
     ...overrides,
   };
 }

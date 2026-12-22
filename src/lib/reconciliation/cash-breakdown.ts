@@ -1,0 +1,80 @@
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+
+/**
+ * How the cash in the accounts splits, as rows that add up:
+ * `accountCash ∓ trade − billsAndReserves = freeCash`, where a buy is
+ * subtracted and a sale added, and then `freeCash − ledgerCash = remainder`:
+ * the free cash compared with what the ledgers hold.
+ */
+export interface CashBreakdown {
+  /** Every cash account's balance, before the trade. */
+  accountCash: number;
+  /**
+   * The short-term and reserve targets plus the long-term accounts' reserves
+   * (their floats), as they stand after the trade.
+   */
+  billsAndReserves: number;
+  /**
+   * What the accounts hold beyond the trade, bills and reserves; negative in
+   * a gap month. Not the `freeCash` that `recommendTrade` takes and a closed
+   * month stores, which is before the trade and after ledger cash.
+   */
+  freeCash: number;
+  ledgerCash: number;
+  /**
+   * What is left: unallocated cash, or the cash gap as a positive amount when
+   * the rows above need more than there is. Zero is unallocated.
+   */
+  remainder: { amount: number; kind: "gap" | "unallocated" };
+  /** Absent when there is no trade. */
+  trade?: { amount: number; kind: "buy" | "sell" };
+}
+
+/**
+ * Splits a reconciliation's cash into rows that add up to the cent. Every
+ * figure comes from what a saved month already stores, so older months need no
+ * new field.
+ *
+ * The long-term target is never below its minimum (floats plus ledger cash),
+ * and unallocated cash is what it holds beyond that minimum, so the floats are
+ * `tierTargets.longTerm − unallocatedCash − ledgerCash`. The remainder is then
+ * `unallocatedCash` when there is no gap and `cashGap` when there is one.
+ */
+export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
+  const { cashBalances, tierTargets } = result;
+  // Whole cents, so the rows add up exactly.
+  const accountCash =
+    dollarsToWholeCents(cashBalances.shortTerm) +
+    dollarsToWholeCents(cashBalances.reserve) +
+    dollarsToWholeCents(cashBalances.longTerm);
+  const trade = dollarsToWholeCents(result.recommendedInvestment);
+  const ledgerCash = dollarsToWholeCents(result.ledgerCash);
+  const longTermFloats =
+    dollarsToWholeCents(tierTargets.longTerm) -
+    dollarsToWholeCents(result.unallocatedCash) -
+    ledgerCash;
+  const billsAndReserves =
+    dollarsToWholeCents(tierTargets.shortTerm) +
+    dollarsToWholeCents(tierTargets.reserve) +
+    longTermFloats;
+  const freeCash = accountCash - trade - billsAndReserves;
+  const remainder = freeCash - ledgerCash;
+
+  return {
+    accountCash: accountCash / 100,
+    billsAndReserves: billsAndReserves / 100,
+    freeCash: freeCash / 100,
+    ledgerCash: ledgerCash / 100,
+    remainder: {
+      amount: Math.abs(remainder) / 100,
+      kind: remainder < 0 ? "gap" : "unallocated",
+    },
+    ...(trade !== 0 && {
+      trade: {
+        amount: Math.abs(trade) / 100,
+        kind: trade > 0 ? "buy" : "sell",
+      },
+    }),
+  };
+}

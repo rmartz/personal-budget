@@ -7,7 +7,7 @@ import {
   type ReconcileOutcomeViewProps,
 } from "@/components/reconcile/ReconcileOutcomeView";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
-import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";

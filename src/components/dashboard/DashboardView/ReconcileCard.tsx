@@ -7,7 +7,7 @@ import {
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import { MISSING_INPUTS_CARD_COPY } from "@/components/investments/copy";
-import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import { currencyFormatter } from "@/lib/formatters";
 import { findMissingInput } from "@/lib/reconciliation/investments-summary";
