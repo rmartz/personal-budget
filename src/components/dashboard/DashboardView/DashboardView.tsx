@@ -30,6 +30,7 @@ import {
   ReconcileCard,
   type ReconcileCardProps,
 } from "@/components/dashboard/DashboardView/ReconcileCard";
+import { useDashboardHold } from "@/components/dashboard/DashboardView/use-dashboard-hold";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Each area's figures, loading and failing on their own. */
@@ -46,11 +47,12 @@ export interface DashboardViewProps {
 const SKELETON_CARDS = 6;
 
 /**
- * Every area's main figures on one page, money first and setup last. Until
- * every area has loaded or failed, it holds them all behind one skeleton and
- * then shows them together, as the nav does (#1047, #1102): no card appears
- * after the rest or shows the wrong title meanwhile. A failure never holds
- * the page; that card shows its error.
+ * Every area's main figures on one page, money first and setup last. While
+ * the areas load it holds them all behind one skeleton, then shows them
+ * together, as the nav does (#1047, #1102): no card appears after the rest
+ * or shows the wrong title meanwhile. A failure never holds the page (that
+ * card shows its error), and neither does a slow area past
+ * `useDashboardHold`'s wait.
  */
 export function DashboardView({
   accounts,
@@ -61,22 +63,24 @@ export function DashboardView({
   ledgers,
   reconcile,
 }: DashboardViewProps) {
-  const isLoading = [
-    accounts,
-    annuities,
-    expenses,
-    goals,
-    investments,
-    ledgers,
-    reconcile,
-  ].some((area) => area.status === "loading");
+  const isHeld = useDashboardHold(
+    [
+      accounts,
+      annuities,
+      expenses,
+      goals,
+      investments,
+      ledgers,
+      reconcile,
+    ].some((area) => area.status === "loading"),
+  );
 
   return (
     <PageContainer className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">
         {DASHBOARD_VIEW_COPY.title}
       </h1>
-      {isLoading ? (
+      {isHeld ? (
         <div
           role="status"
           aria-label={DASHBOARD_VIEW_COPY.loading}

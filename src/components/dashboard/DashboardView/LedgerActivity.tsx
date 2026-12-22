@@ -29,8 +29,11 @@ export function LedgerActivity({
   month,
   transactions,
 }: LedgerActivityProps) {
+  // With no transactions at all, "No transactions yet" says it all.
   const activity =
-    transactions === undefined ? undefined : monthActivity(transactions, month);
+    transactions === undefined || transactions.length === 0
+      ? undefined
+      : monthActivity(transactions, month);
   const recent =
     transactions === undefined
       ? []
@@ -41,9 +44,10 @@ export function LedgerActivity({
 
   return (
     <div className="mt-1 flex flex-col gap-2 text-sm">
-      {activity === undefined ? (
+      {transactions === undefined && (
         <p className="text-muted-foreground">{COPY.transactionsUnavailable}</p>
-      ) : (
+      )}
+      {activity !== undefined && (
         <p>
           {COPY.monthActivity(
             formatCurrency(activity.deposits),

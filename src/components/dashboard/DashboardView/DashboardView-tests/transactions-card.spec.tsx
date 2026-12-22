@@ -1,5 +1,5 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 import {
@@ -12,8 +12,15 @@ import {
   makeDashboardProps,
   makeLedgersCardProps,
 } from "@/components/dashboard/DashboardView/fixtures";
+import { DASHBOARD_WAIT_MS } from "@/components/dashboard/DashboardView/use-dashboard-hold";
+import { STARTING_BALANCE_PROMPT_COPY } from "@/components/ledger-detail/StartingBalancePrompt/StartingBalancePrompt.copy";
 
-afterEach(cleanup);
+const OPEN_PROMPT = { name: STARTING_BALANCE_PROMPT_COPY.openButton };
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function renderView(overrides: Partial<DashboardViewProps> = {}) {
   render(<DashboardView {...makeDashboardProps(overrides)} />);
@@ -66,6 +73,40 @@ describe("DashboardView ledgers card", () => {
   });
 });
 
+describe("DashboardView starting balance", () => {
+  const setStarting = makeLedgersCardProps({
+    ledgers: [makeDashboardLedger({ id: "solo" })],
+    onLoadStarting: async () => Promise.resolve({ cash: 0, invested: 0 }),
+    transactions: [],
+  });
+
+  it("offers it on a new single ledger", async () => {
+    renderView({ ledgers: setStarting });
+    expect(await screen.findByRole("button", OPEN_PROMPT)).toBeDefined();
+  });
+
+  it("doesn't offer it with several ledgers", async () => {
+    renderView({
+      ledgers: makeLedgersCardProps({
+        onLoadStarting: setStarting.onLoadStarting,
+        transactions: [],
+      }),
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("button", OPEN_PROMPT)).toBeNull();
+  });
+
+  it("doesn't offer it when the transactions couldn't load", async () => {
+    renderView({ ledgers: { ...setStarting, transactions: undefined } });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("button", OPEN_PROMPT)).toBeNull();
+  });
+});
+
 describe("DashboardView loading", () => {
   it("holds every card while one area is still loading", () => {
     renderView({
@@ -83,6 +124,29 @@ describe("DashboardView loading", () => {
 
   it("doesn't hold the page for an area that failed", () => {
     renderView({ goals: { goals: [], status: "error" } });
+    expect(screen.queryByRole("status", { name: COPY.loading })).toBeNull();
+  });
+
+  it("stops holding the rest for a slow area after the wait", () => {
+    vi.useFakeTimers();
+    renderView({
+      goals: { ...makeDashboardProps().goals, status: "loading" },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(screen.queryByRole("status", { name: COPY.loading })).toBeNull();
+  });
+
+  it("never holds the cards again once they have shown", () => {
+    const { rerender } = render(<DashboardView {...makeDashboardProps()} />);
+    rerender(
+      <DashboardView
+        {...makeDashboardProps({
+          reconcile: { ...makeDashboardProps().reconcile, status: "loading" },
+        })}
+      />,
+    );
     expect(screen.queryByRole("status", { name: COPY.loading })).toBeNull();
   });
 });
