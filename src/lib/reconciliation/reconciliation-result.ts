@@ -2,6 +2,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { calculateAccountPlan } from "@/lib/reconciliation/account-plan";
 import { distributeInvestmentAllocation } from "@/lib/reconciliation/allocation-distribution";
 import {
   cardExpenses,
@@ -139,14 +140,15 @@ export function calculateReconciliation(
     0,
   );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);
+  const expenses = [
+    ...inputs.expenses,
+    ...cardExpenses(inputs.cards, inputs.cardBalances),
+  ];
   const targetsWith = (cash: number) =>
     calculateTierTargets({
       accounts,
       expenseAmounts,
-      expenses: [
-        ...inputs.expenses,
-        ...cardExpenses(inputs.cards, inputs.cardBalances),
-      ],
+      expenses,
       longTermMinimum,
       totalCash: cash,
     });
@@ -178,6 +180,9 @@ export function calculateReconciliation(
   const availableCash = totalCash - recommendedInvestment;
   const tierTargets = targetsWith(availableCash);
   const cashGap = gapWith(availableCash);
+  // The targets to plan around: lowered by any gap, so they add up to the cash
+  // there is. The stored targets stay full.
+  const plannedTargets = plannedTierTargets({ cashGap, tierTargets });
 
   return {
     completeness,
@@ -186,6 +191,15 @@ export function calculateReconciliation(
     missingCardIds: missingCards,
     missingHoldingIds,
     result: {
+      ...calculateAccountPlan({
+        accountBalances,
+        accounts,
+        expenseAmounts,
+        expenses,
+        plannedTargets,
+        recommendedInvestment,
+        tierTargets,
+      }),
       cashBalances,
       cashGap,
       grossInvestmentTarget,
@@ -204,12 +218,10 @@ export function calculateReconciliation(
       ledgerCash,
       recommendedInvestment,
       tierTargets,
-      // Planned around any gap, so they reach the targets the tiers table
-      // shows; the stored targets stay full.
       tierTransfers: calculateTierTransfers({
         currentBalances: cashBalances,
         recommendedInvestment,
-        targets: plannedTierTargets({ cashGap, tierTargets }),
+        targets: plannedTargets,
       }),
       trade,
       unallocatedCash: tierTargets.longTerm - longTermMinimum,

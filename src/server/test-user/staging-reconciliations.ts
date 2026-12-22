@@ -35,7 +35,11 @@ export function buildReconciliations(now: Date) {
       updatedAt: `${thisMonth}-01T12:00:00.000Z`,
     },
     [lastMonth]: {
-      accountBalances: { "alley-savings": 12000, "pursue-checking": 3000 },
+      accountBalances: {
+        "alley-savings": 12000,
+        "pursue-checking": 3000,
+        "thrift-checking": 200,
+      },
       cardBalances: {
         "pursue-rewards": { statementBalance: 400, totalBalance: 480 },
         "store-card": { statementBalance: 0, totalBalance: 0 },

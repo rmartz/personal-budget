@@ -19,6 +19,18 @@ describe("credit card schema", () => {
     });
   });
 
+  it("round-trips its paying and reserve accounts", () => {
+    const card = {
+      name: "Rewards Card",
+      payingAccountId: "checking",
+      reserveAccountId: "savings",
+    };
+    expect(firebaseToCreditCard("card-7", creditCardToFirebase(card))).toEqual({
+      id: "card-7",
+      ...card,
+    });
+  });
+
   it.each([
     ["a missing name", {}],
     ["a name that isn't text", { name: 5 }],
