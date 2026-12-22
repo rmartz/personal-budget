@@ -43,7 +43,26 @@ function aheadSentence({ ahead, alreadyInvestedThisMonth }: TradeBreakdown) {
  */
 function ruleSentences(trade: TradeBreakdown): string[] {
   const result = outcome(trade.amount);
+  const freeCash = trade.freeCash ?? -trade.cashGap;
   switch (trade.rule) {
+    case "aggressiveCatchUp":
+      return [
+        COPY.behindAfterLedgers(money(trade.behind ?? 0)),
+        COPY.cashLeft(money(freeCash)),
+        COPY.rule.aggressiveCatchUp(result),
+      ];
+    case "cashShortfall":
+      return [
+        freeCash < 0
+          ? COPY.cashShort(money(freeCash))
+          : COPY.cashLeft(money(freeCash)),
+        COPY.rule.cashShortfall(result),
+      ];
+    case "conservativeAhead":
+      return [aheadSentence(trade), COPY.rule.conservativeAhead(result)];
+    case "ledgersOnly":
+      return [COPY.rule.ledgersOnly[trade.posture](result)];
+    // Rules before #709, still explained for the months closed under them.
     case "aggressiveBuy":
       return [COPY.rule.aggressiveBuy(result)];
     case "aggressiveSale":

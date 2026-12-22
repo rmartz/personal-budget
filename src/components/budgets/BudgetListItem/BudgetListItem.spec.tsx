@@ -40,7 +40,9 @@ function renderRow(
       <tbody>
         <BudgetListItemView
           budget={budget}
-          cashCap={cashCap}
+          ledger={
+            cashCap === undefined ? undefined : { cashCap, name: "Dining" }
+          }
           spentAmount={spentAmount}
           month="2026-03"
           prevId={undefined}

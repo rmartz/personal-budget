@@ -249,7 +249,9 @@ describe("useReconciliation", () => {
 
   it("computes the recommendation from the month's ledger figures", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue([
+      // No ledger cash, so checking covers it and nothing is sold for cash.
       makeLedgerMonthFigures({
+        cashBalance: 0,
         investmentBalance: 550,
         monthlyInvestmentTarget: 250,
       }),

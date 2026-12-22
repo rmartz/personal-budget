@@ -205,8 +205,8 @@ describe("SavingsGoalListView — pinned actions column", () => {
   function renderGoalAboveCashCap() {
     render(
       <SavingsGoalListView
-        cashCap={1000}
         goals={[makeSavingsGoal({ targetAmount: 5000 })]}
+        ledger={{ cashCap: 1000, name: "Vacation" }}
         onDelete={vi.fn()}
         onEdit={vi.fn().mockResolvedValue(undefined)}
         onReorder={vi.fn().mockResolvedValue(undefined)}

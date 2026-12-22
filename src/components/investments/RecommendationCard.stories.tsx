@@ -194,3 +194,74 @@ export const ConservativeHold: Story = {
 export const NoBreakdown: Story = {
   args: { buysTotal: 450, recommendedAmount: 330, sellsTotal: 120 },
 };
+
+/** The rules since #709. Balanced makes only the ledgers' trade. */
+export const BalancedLedgersOnly: Story = {
+  args: {
+    buysTotal: 450,
+    recommendedAmount: 450,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      ahead: 120,
+      amount: 450,
+      behind: 0,
+      freeCash: 2000,
+      rule: "ledgersOnly",
+    }),
+  },
+};
+
+/** Aggressive buys the shortfall with the cash left over. */
+export const AggressiveCatchUp: Story = {
+  args: {
+    buysTotal: 5976.9,
+    recommendedAmount: 5976.9,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      amount: 5976.9,
+      behind: 7007.23,
+      freeCash: 5976.9,
+      ledgerTarget: 0,
+      margin: -7007.23,
+      posture: Posture.Aggressive,
+      rule: "aggressiveCatchUp",
+    }),
+  },
+};
+
+/** Conservative sells the gain after the ledgers' buy. */
+export const ConservativeAhead: Story = {
+  args: {
+    buysTotal: 150,
+    recommendedAmount: -250,
+    sellsTotal: 400,
+    trade: makeTradeBreakdown({
+      ahead: 400,
+      amount: -250,
+      behind: 0,
+      freeCash: 2000,
+      ledgerTarget: 150,
+      margin: 400,
+      posture: Posture.Conservative,
+      rule: "conservativeAhead",
+    }),
+  },
+};
+
+/** Any posture sells to cover cash that is short. */
+export const CashShortfall: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: -200,
+    sellsTotal: 200,
+    trade: makeTradeBreakdown({
+      amount: -200,
+      behind: 0,
+      cashGap: 200,
+      freeCash: -200,
+      ledgerTarget: 0,
+      margin: 0,
+      rule: "cashShortfall",
+    }),
+  },
+};

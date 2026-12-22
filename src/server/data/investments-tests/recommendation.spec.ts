@@ -32,7 +32,8 @@ afterEach(() => {
 
 // Checking is entered at $1,500 and the fund at $1,080. The ledger's $1,200
 // invested includes this month's $200 target, so the fund started $80 ahead
-// of its $1,000, and Balanced buys $200 less that $80.
+// of its $1,000. Balanced makes the ledgers' $200 buy and holds the $80
+// (#709); $500 of checking is left over.
 describe("getInvestmentsSummary — recommendation", () => {
   interface StoredEntries {
     accountBalances?: Record<string, number>;
@@ -88,21 +89,23 @@ describe("getInvestmentsSummary — recommendation", () => {
   it("works out the trade from the month's entries", async () => {
     storeEntries("2026-12");
     expect(await recommendation()).toEqual({
-      holdingSplit: [{ accountId: "fund", accountName: "Fund", amount: 120 }],
-      recommendedAmount: 120,
+      holdingSplit: [{ accountId: "fund", accountName: "Fund", amount: 200 }],
+      recommendedAmount: 200,
       trade: {
-        ahead: 0,
+        ahead: 80,
         alreadyInvestedThisMonth: 0,
-        amount: 120,
+        amount: 200,
+        behind: 0,
         cashGap: 0,
+        freeCash: 500,
         ledgerTarget: 200,
         margin: 80,
         posture: Posture.Balanced,
-        rule: "balancedBuy",
+        rule: "ledgersOnly",
       },
       tradeByPosture: {
         [Posture.Aggressive]: 200,
-        [Posture.Balanced]: 120,
+        [Posture.Balanced]: 200,
         [Posture.Conservative]: 120,
       },
     });
@@ -114,7 +117,7 @@ describe("getInvestmentsSummary — recommendation", () => {
     expect(await recommendation()).toMatchObject({
       tradeByPosture: {
         [Posture.Aggressive]: 200,
-        [Posture.Balanced]: 0,
+        [Posture.Balanced]: 200,
         [Posture.Conservative]: -300,
       },
     });
@@ -133,7 +136,7 @@ describe("getInvestmentsSummary — recommendation", () => {
     storeEntries("2026-12", {
       result: makeReconciliationResult({ recommendedInvestment: 999 }),
     });
-    expect(await recommendation()).toMatchObject({ recommendedAmount: 120 });
+    expect(await recommendation()).toMatchObject({ recommendedAmount: 200 });
   });
 
   it("follows today's posture", async () => {
@@ -151,7 +154,7 @@ describe("getInvestmentsSummary — recommendation", () => {
         monthlyInvestmentTarget: 500,
       }),
     ]);
-    expect(await recommendation()).toMatchObject({ recommendedAmount: 420 });
+    expect(await recommendation()).toMatchObject({ recommendedAmount: 500 });
   });
 
   it("splits the buy across today's holdings", async () => {
@@ -161,7 +164,7 @@ describe("getInvestmentsSummary — recommendation", () => {
     };
     storeEntries("2026-12", { holdingBalances: { bonds: 0, fund: 1080 } });
     expect(await recommendation()).toMatchObject({
-      holdingSplit: [{ accountId: "bonds", accountName: "Bonds", amount: 120 }],
+      holdingSplit: [{ accountId: "bonds", accountName: "Bonds", amount: 200 }],
     });
   });
 

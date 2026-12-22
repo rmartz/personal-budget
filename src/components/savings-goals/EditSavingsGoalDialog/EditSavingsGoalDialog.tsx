@@ -20,7 +20,10 @@ import {
   type GoalLedgerLock,
   type GoalLedgerOption,
 } from "@/components/savings-goals/GoalLedgerField";
-import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
+import {
+  type CashCapLedger,
+  TargetCashCapWarning,
+} from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,18 +46,18 @@ export interface EditSavingsGoalData {
 }
 
 export interface EditSavingsGoalDialogProps {
-  /**
-   * The cash cap of the goal's ledger, when `ledgers` is left out: a target
-   * typed above it shows a warning. With `ledgers`, each ledger's own cap is
-   * used instead, so the warning follows the ledger picked.
-   */
-  cashCap?: number;
   goal: FundedGoal;
   /**
    * A record in the goal's ledger can't be read, so its funding can't be
    * worked out and the goal can't move.
    */
   isLedgerUnreadable?: boolean;
+  /**
+   * The goal's ledger, when `ledgers` is left out: a target typed above its
+   * cash cap shows a warning that names it. With `ledgers`, the ledger picked
+   * is used instead, so the warning follows the pick.
+   */
+  ledger?: CashCapLedger;
   /** Ledgers the goal can move to; leave out to keep the goal where it is. */
   ledgers?: GoalLedgerOption[];
   /**
@@ -78,9 +81,9 @@ function ledgerLock(
 }
 
 export function EditSavingsGoalDialog({
-  cashCap,
   goal,
   isLedgerUnreadable = false,
+  ledger,
   ledgers,
   loadAlreadySaved,
   showTriggerLabel = false,
@@ -104,10 +107,10 @@ export function EditSavingsGoalDialog({
   const nameInputId = `edit-goal-name-${goal.id}`;
   const targetAmountInputId = `edit-goal-target-${goal.id}`;
 
-  const selectedCashCap =
+  const selectedLedger =
     ledgers === undefined
-      ? cashCap
-      : ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap;
+      ? ledger
+      : ledgers.find((option) => option.id === ledgerId);
 
   const resetForm = () => {
     setName(goal.name);
@@ -223,8 +226,8 @@ export function EditSavingsGoalDialog({
             aria-describedby={`${targetAmountInputId}-cash-cap`}
             note={
               <TargetCashCapWarning
-                cashCap={selectedCashCap}
                 id={`${targetAmountInputId}-cash-cap`}
+                ledger={selectedLedger}
                 targetAmount={targetAmountRaw}
               />
             }

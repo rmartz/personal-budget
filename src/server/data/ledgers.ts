@@ -92,7 +92,7 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
 export interface LedgerSummary extends BudgetLedger {
   cashBalance: number;
   investmentBalance: number;
-  /** The ledger's most recent transaction; absent when it has none. */
+  /** The ledger's most recent activity (`isActivity`); absent when it has none. */
   lastActivity?: LedgerActivity;
 }
 

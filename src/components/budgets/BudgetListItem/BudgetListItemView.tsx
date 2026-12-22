@@ -11,6 +11,7 @@ import {
   HOVER_ROW_ACTIONS_PANEL,
 } from "@/components/row-actions/hover-row-actions";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -33,8 +34,8 @@ const CELL = "px-3 py-3 @xl:px-4";
 
 export interface BudgetListItemViewProps {
   budget: FundedBudget;
-  /** The ledger's cash cap: an amount above it shows the goals' notice. */
-  cashCap?: number;
+  /** The budget's ledger: an amount above its cash cap shows the goals' notice. */
+  ledger?: CashCapLedger;
   /** Everything spent from it: the ledger expenses naming it. */
   spentAmount: number;
   /**
@@ -65,7 +66,7 @@ export interface BudgetListItemViewProps {
  */
 export function BudgetListItemView({
   budget,
-  cashCap,
+  ledger,
   spentAmount,
   removedOutright = false,
   month,
@@ -80,6 +81,7 @@ export function BudgetListItemView({
   onReorder,
   reorderDisabled = false,
 }: BudgetListItemViewProps) {
+  const cashCap = ledger?.cashCap;
   const figures = computeBudgetFigures(budget, spentAmount, month);
   const available = currencyFormatter.format(figures.availableAmount);
   const collecting = currencyFormatter.format(figures.collectingAmount);
@@ -197,7 +199,7 @@ export function BudgetListItemView({
                 : {}),
             }}
             onSubmit={(data) => onEdit(budget.id, data)}
-            cashCap={cashCap}
+            ledger={ledger}
           />
           <SavingsGoalActionsMenu
             goal={budget}

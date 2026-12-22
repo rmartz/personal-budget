@@ -11,7 +11,10 @@ import {
   type GoalLedgerOption,
 } from "@/components/savings-goals/GoalLedgerField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
-import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
+import {
+  type CashCapLedger,
+  TargetCashCapWarning,
+} from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -28,7 +31,7 @@ const CASH_CAP_WARNING_ID = "new-savings-goal-target-amount-cash-cap";
 
 /**
  * The ledger a new goal goes in, picked in the dialog when it is opened away
- * from a ledger, as on the Goals page (#1115). The cash cap and free money the
+ * from a ledger, as on the Goals page (#1115). The ledger and free money the
  * dialog is given are then the picked ledger's.
  */
 export interface NewGoalLedgerPicker {
@@ -49,8 +52,11 @@ export interface NewSavingsGoalDialogViewProps {
    */
   freeMoney?: number;
   onAlreadySavedChange?: (amount: number | undefined) => void;
-  /** The ledger's cash cap: a target typed above it shows a warning. */
-  cashCap?: number;
+  /**
+   * The goal's ledger: a target typed above its cash cap shows a warning that
+   * names it.
+   */
+  ledger?: CashCapLedger;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
@@ -70,7 +76,7 @@ export function NewSavingsGoalDialogView({
   alreadySavedError,
   freeMoney,
   onAlreadySavedChange,
-  cashCap,
+  ledger,
   open,
   onOpenChange,
   name,
@@ -163,9 +169,9 @@ export function NewSavingsGoalDialogView({
                   </p>
                 )}
                 <TargetCashCapWarning
-                  cashCap={cashCap}
                   className="text-sm empty:-mt-1.5"
                   id={CASH_CAP_WARNING_ID}
+                  ledger={ledger}
                   targetAmount={targetAmount}
                 />
               </div>

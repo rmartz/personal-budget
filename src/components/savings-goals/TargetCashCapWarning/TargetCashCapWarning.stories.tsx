@@ -5,7 +5,11 @@ import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWa
 const meta: Meta<typeof TargetCashCapWarning> = {
   component: TargetCashCapWarning,
   title: "Savings Goals/TargetCashCapWarning",
-  args: { cashCap: 1000, id: "target-warning", targetAmount: "1500" },
+  args: {
+    id: "target-warning",
+    ledger: { cashCap: 1000, name: "Vacation" },
+    targetAmount: "1500",
+  },
 };
 
 export default meta;
