@@ -17,6 +17,7 @@ export const LEDGER_DETAIL_COPY = {
   monthExpensesLabel: "Expenses",
   monthNetLabel: "Net",
   monthSectionTitle: "This month",
+  nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
   nextStepsDescription:
     "Add the money you have for it, record something you spent, or set a goal to save for.",
