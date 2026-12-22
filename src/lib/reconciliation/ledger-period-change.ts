@@ -1,6 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
+  startingCashOf,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
@@ -59,6 +60,7 @@ export function calculateLedgerPeriodChange({
       day.net,
       cashCapOn(ledger, day.date),
       day.invested,
+      day.retained,
     );
     if (inPeriod(day.date)) {
       const start = startingStep(balance, day, cashCapOn(ledger, day.date));
@@ -91,5 +93,6 @@ function startingStep(
         starting.amount,
         cashCap,
         startingInvestedOf(starting),
+        startingCashOf(starting),
       );
 }

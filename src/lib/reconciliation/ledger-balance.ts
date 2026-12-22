@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   BudgetLedgerTransactionType,
+  startingCashOf,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
@@ -33,6 +34,12 @@ export interface LedgerDay {
    * invested part (`startingInvestedOf`, #849), to the cent.
    */
   invested: number;
+  /**
+   * The part of `net` that is cash the ledger already held: a starting
+   * balance's cash part (`startingCashOf`). It stays cash even above the cash
+   * cap (#1136), to the cent.
+   */
+  retained: number;
   /** The day's transactions, in `compareLedgerTransactions` order. */
   transactions: BudgetLedgerTransaction[];
 }
@@ -50,16 +57,19 @@ export function groupLedgerDays(
     const signed =
       tx.type === BudgetLedgerTransactionType.Deposit ? tx.amount : -tx.amount;
     const invested = startingInvestedOf(tx);
+    const retained = startingCashOf(tx);
     const day = days.at(-1);
     if (day?.date === tx.date) {
       day.net = toCents(day.net + signed);
       day.invested = toCents(day.invested + invested);
+      day.retained = toCents(day.retained + retained);
       day.transactions.push(tx);
     } else {
       days.push({
         date: tx.date,
         invested: toCents(invested),
         net: toCents(signed),
+        retained: toCents(retained),
         transactions: [tx],
       });
     }
@@ -85,19 +95,28 @@ export function balanceCents(amount: number): number {
  * starting balance's, #849) goes straight to investment, past the cap,
  * except what cash is still overspent once the rest of the day has settled:
  * that much repays it, as any deposit repays overspent cash first.
+ *
+ * The part of it that is cash the ledger already held (`retained`, a
+ * starting balance's cash part) is added to cash as it is, before the rest of
+ * the day, even past the cap (#1136): it is no buy. Later deposits find cash
+ * at or above the cap and go to investment, and spending draws that cash
+ * down; it is never rebuilt above the cap. A lowered cap likewise leaves the
+ * cash already held alone, since only deposits are split at the cap.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
   net: number,
   cashCap: number | undefined,
   invested = 0,
+  retained = 0,
 ): LedgerBalanceResult {
   if (net === 0 && invested === 0) return balance;
-  const rest = net - invested;
+  const rest = net - invested - retained;
+  const held = { ...balance, cashBalance: balance.cashBalance + retained };
   const settled =
     rest >= 0
-      ? applyDepositSplit({ ...balance, cashCap, depositAmount: rest })
-      : applyExpenseDeduction({ ...balance, expenseAmount: -rest });
+      ? applyDepositSplit({ ...held, cashCap, depositAmount: rest })
+      : applyExpenseDeduction({ ...held, expenseAmount: -rest });
   // The day's own cash repays overspending first; the invested part covers
   // only what is still overspent after it.
   const repaid = Math.min(Math.max(0, -settled.cashBalance), invested);
@@ -157,6 +176,7 @@ export function calculateLedgerBalance({
         day.net,
         cashCapOn(ledger, day.date),
         day.invested,
+        day.retained,
       ),
     {
       cashBalance: startingCashBalance,

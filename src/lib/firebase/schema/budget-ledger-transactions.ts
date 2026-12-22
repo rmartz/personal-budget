@@ -91,6 +91,18 @@ export function isOneOffDeposit(
 }
 
 /**
+ * A starting balance's cash part (#849): the cash the ledger already held,
+ * which stays cash even above the cash cap (#1136). 0 for any other
+ * transaction.
+ */
+export function startingCashOf(
+  tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
+): number {
+  if (tx.kind !== "startingBalance") return 0;
+  return tx.amount - startingInvestedOf(tx);
+}
+
+/**
  * The already-invested part of a deposit (#849): a starting balance's
  * `investedAmount`, at most its amount, or 0 for any other transaction.
  */
