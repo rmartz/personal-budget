@@ -15,7 +15,7 @@ import type {
   FundedBudget,
   FundedGoal,
 } from "@/lib/firebase/schema/savings-goals";
-import { groupRanks } from "@/lib/goal-reorder";
+import { groupRanks, reorderedPriorities } from "@/lib/goal-reorder";
 import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -67,15 +67,30 @@ function byPriority<T extends { priority: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => a.priority - b.priority);
 }
 
-/** `items` in `order` while a move saves, so a dropped row stays put. */
-function inPendingOrder<T extends { id: string }>(
+/** A move still saving: the dropped id and its group's order (#864). */
+interface PendingMove {
+  movedId: string;
+  order: readonly string[];
+}
+
+/**
+ * `items` with the priorities `pending` will save, when it moves one of
+ * them, so the rows and their numbers show the result before it lands.
+ */
+function withPendingMove<T extends { id: string; priority: number }>(
   items: T[],
-  order: readonly string[] | undefined,
+  pending: PendingMove | undefined,
 ): T[] {
-  if (order === undefined || !items.every((item) => order.includes(item.id))) {
-    return items;
-  }
-  return [...items].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const priorities =
+    pending === undefined
+      ? undefined
+      : reorderedPriorities(items, pending.movedId, pending.order);
+  return priorities === undefined
+    ? items
+    : items.map((item) => ({
+        ...item,
+        priority: priorities.get(item.id) ?? item.priority,
+      }));
 }
 
 export function SavingsGoalListView({
@@ -88,16 +103,15 @@ export function SavingsGoalListView({
   onLoadAlreadySaved,
   onReorder,
 }: SavingsGoalListViewProps) {
-  // One move at a time (#864): until it saves, the rows show the order the
-  // user left them in (`pendingOrder`) and none can be picked up. The ref
-  // turns away a second drop even before the disabled state renders.
+  // One move at a time (#864): until it saves, the rows show the order it
+  // will save (`pendingMove`) and none can be picked up. The ref turns away
+  // a second drop even before the disabled state renders.
   const reorderSavingRef = useRef(false);
-  const [pendingOrder, setPendingOrder] = useState<readonly string[]>();
-  const budgetItems = inPendingOrder(
-    byPriority(budgets?.items ?? []),
-    pendingOrder,
+  const [pendingMove, setPendingMove] = useState<PendingMove>();
+  const budgetItems = byPriority(
+    withPendingMove(budgets?.items ?? [], pendingMove),
   );
-  const goalItems = inPendingOrder(byPriority(goals), pendingOrder);
+  const goalItems = byPriority(withPendingMove(goals, pendingMove));
   // The # column numbers each group from 1 (#1064).
   const ranks = new Map([...groupRanks(budgetItems), ...groupRanks(goalItems)]);
   const shownGoals =
@@ -107,17 +121,17 @@ export function SavingsGoalListView({
   async function handleMove(goalId: string, order: string[]) {
     if (reorderSavingRef.current) return;
     reorderSavingRef.current = true;
-    setPendingOrder(order);
+    setPendingMove({ movedId: goalId, order });
     try {
       await onReorder(goalId, order);
     } catch {
       toast.error(SAVINGS_GOAL_LIST_COPY.reorderFailedToast);
     } finally {
       reorderSavingRef.current = false;
-      setPendingOrder(undefined);
+      setPendingMove(undefined);
     }
   }
-  const reorderSaving = pendingOrder !== undefined;
+  const reorderSaving = pendingMove !== undefined;
 
   return budgetItems.length + goalItems.length === 0 ? (
     <p className="py-8 text-center text-muted-foreground">

@@ -85,8 +85,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/reconcile/SaveDotRing.tsx",
   "src/components/savings-goals/GoalFieldWarning.tsx",
   "src/components/savings-goals/GoalLedgerField.tsx",
-  "src/components/savings-goals/SavingsGoalActionsMenu.tsx",
-  "src/components/savings-goals/SavingsGoalListItem.tsx",
   "src/components/test-user/TestUserSignIn.tsx",
   "src/components/test-user/TestUserSignInView.tsx",
   "src/components/test-user/TestUserUnavailable.tsx",

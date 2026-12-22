@@ -13,9 +13,10 @@ export interface Ranked {
  * that shared a priority still share one, so their funding split stays as it
  * was (#1019). It goes just after the rank of the item shown above it, or
  * first, so dropped inside a tie it lands after that tie. The new
- * priorities reuse the group's own priority numbers, lowest first; a moved
- * item that shared a priority needs one more rank, numbered one past the
- * largest. So only the items between its old and new place change.
+ * priorities reuse the group's own priority numbers, lowest first, so
+ * usually only the items between its old and new place change. A moved item
+ * that shared a priority needs one more rank, numbered one past the
+ * largest, so the ranks below its new place each shift down a number too.
  *
  * @returns Each item's new priority by id, or `undefined` when `order` no
  *   longer matches `group`: a different set of ids, or the others in an

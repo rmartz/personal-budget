@@ -18,7 +18,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import { SAVINGS_GOAL_LIST_COPY as COPY } from "@/components/savings-goals/copy";
 import type { RowDrag } from "@/components/savings-goals/row-drag";
@@ -70,6 +70,8 @@ export function SortableGroup<T extends SortableItem>({
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
+  const contextId = useId();
+  const refocusIdRef = useRef<string>(undefined);
   const ids = items.map((item) => item.id);
   const nameOf = (id: UniqueIdentifier) =>
     items.find((item) => item.id === id)?.name ?? "";
@@ -109,21 +111,33 @@ export function SortableGroup<T extends SortableItem>({
     const to = groupIds.indexOf(String(over.id));
     if (from === -1 || to === -1) return;
     const movedId = String(active.id);
+    refocusIdRef.current = movedId;
     onMove(movedId, arrayMove(groupIds, from, to));
-    // Moving the focused row in the page blurs its handle, so hand focus
-    // back once it has moved (#857).
-    requestAnimationFrame(() => {
-      if (document.activeElement !== document.body) return;
+  }
+
+  // Moving the focused row in the page blurs its handle, as does moving it
+  // back when the save is refused, so hand focus back to it each time the
+  // rows move, until the save settles (#857). Focus the user put elsewhere
+  // stays there.
+  const orderKey = ids.join(" ");
+  useEffect(() => {
+    const movedId = refocusIdRef.current;
+    if (movedId === undefined) return;
+    const focused = document.activeElement;
+    if (focused === null || focused === document.body) {
       document
         .querySelector<HTMLElement>(
           `[data-reorder-handle="${CSS.escape(movedId)}"]`,
         )
         ?.focus();
-    });
-  }
+    }
+    if (!disabled) refocusIdRef.current = undefined;
+  }, [orderKey, disabled]);
 
   return (
     <DndContext
+      // A stable id for its aria-describedby, the same on server and client.
+      id={contextId}
       sensors={sensors}
       collisionDetection={closestCenter}
       modifiers={[vertical]}

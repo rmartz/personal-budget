@@ -12,7 +12,10 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { toast } from "sonner";
 
-import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import {
+  SAVINGS_GOAL_LIST_COPY,
+  SAVINGS_GOAL_LIST_ITEM_COPY,
+} from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type {
   FundedBudget,
@@ -142,6 +145,9 @@ function makePendingSave() {
   );
   return {
     onReorder,
+    resolve: () => {
+      settle.resolve();
+    },
     reject: (error: Error) => {
       settle.reject(error);
     },
@@ -244,5 +250,53 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
         "Car",
       ]);
     });
+  });
+  // A browser blurs a focused element whose row moves in the page; the
+  // test DOM doesn't, so each test blurs the handle itself.
+  it.each([
+    [
+      "saves",
+      (save: ReturnType<typeof makePendingSave>) => {
+        save.resolve();
+      },
+    ],
+    [
+      "is refused",
+      (save: ReturnType<typeof makePendingSave>) => {
+        save.reject(new Error("refused"));
+      },
+    ],
+  ])(
+    "hands focus back to the moved row's handle when a keyboard move %s (#857)",
+    async (_outcome, settleSave) => {
+      const save = makePendingSave();
+      renderList(save.onReorder);
+      await dragWithKeys("Trip", 1);
+      handle("Trip").blur();
+      await act(async () => {
+        settleSave(save);
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        expect(document.activeElement).toBe(handle("Trip"));
+      });
+    },
+  );
+
+  it("numbers the rows in their new order while the move saves", async () => {
+    const save = makePendingSave();
+    renderList(save.onReorder);
+    await dragWithKeys("Trip", 2);
+    const goalRows = screen.getAllByRole("rowgroup")[2]?.querySelectorAll("tr");
+    expect(
+      [...(goalRows ?? [])].map(
+        (row) =>
+          `${row.cells[2]?.textContent ?? ""} ${row.cells[1]?.textContent ?? ""}`,
+      ),
+    ).toEqual([
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Roof 1`,
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Car 2`,
+      `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Trip 3`,
+    ]);
   });
 });

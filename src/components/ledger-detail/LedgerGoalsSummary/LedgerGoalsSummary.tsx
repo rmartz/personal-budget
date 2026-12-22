@@ -26,7 +26,7 @@ export interface LedgerGoalsSummaryProps {
   ledger?: CashCapLedger;
   /** The ledger's open goals; the top ones by priority are shown. */
   openGoals: FundedGoal[];
-  /** The ledger's open budgets, listed among the goals in priority order. */
+  /** The ledger's open budgets, listed ahead of the goals (#1064). */
   budgets?: SavingsGoalListBudgets;
   /** Leave the list out, as after a failed load with nothing to show. */
   hideList?: boolean;
@@ -43,7 +43,7 @@ export interface LedgerGoalsSummaryProps {
 }
 
 /**
- * The ledger page's budgets and goals, in their one priority order (#759):
+ * The ledger page's budgets and goals, the budgets first (#1064):
  * its top open goals, with their row actions, and a link to the rest on the
  * Goals page (#869). A ledger with budgets lists everything: the Goals page
  * doesn't list budgets yet, so a budget past the limit would be out of
