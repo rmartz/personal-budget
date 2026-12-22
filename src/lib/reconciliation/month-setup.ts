@@ -2,7 +2,6 @@ import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /** The accounts, cards, expenses and holdings a month is worked out with. */
@@ -57,9 +56,7 @@ export function setupForMonth(
     countsInMonth(month, record, entered);
   const monthAccounts = accounts.filter(counts(entries.accountBalances));
   return {
-    accounts: monthAccounts.some((a) => CASH_TIERS.has(a.tier))
-      ? monthAccounts
-      : accounts,
+    accounts: monthAccounts.length > 0 ? monthAccounts : accounts,
     cards: cards.filter(counts(entries.cardBalances)),
     expenses: expenses.filter(counts(entries.expenseAmounts)),
     holdings: holdings.filter(counts(entries.holdingBalances)),

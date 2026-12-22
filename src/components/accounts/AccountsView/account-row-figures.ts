@@ -3,7 +3,6 @@ import type { LatestBalance } from "@/lib/accounts/latest-balances";
 import { formatIsoMonthLong, shiftIsoMonth } from "@/lib/dates";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 export type AccountBalances =
   Record<string, LatestBalance> | "unavailable" | undefined;
@@ -45,7 +44,7 @@ export interface AccountRowFigures {
   balance?: string;
   /** Set when the balance is from an earlier month than the current one. */
   balanceNote?: BalanceNote;
-  /** The reserve, in brackets; absent for an Investment account. */
+  /** The reserve, in brackets; absent when none is set. */
   reserve?: string;
 }
 
@@ -67,15 +66,13 @@ function balanceNote(
 /**
  * A cash account row's figures: its latest balance, with a note when that is
  * from an earlier month, then its reserve. A cash account with no reserve, or a
- * $0 one, leaves it out (#1074): the user never set one. Investment accounts
- * hold holdings, so they get neither.
+ * $0 one, leaves it out (#1074): the user never set one.
  */
 export function accountRowFigures({
   account,
   balances,
   currentMonth,
 }: AccountRowFiguresInput): AccountRowFigures {
-  if (!CASH_TIERS.has(account.tier)) return {};
   const reserve =
     (account.targetFloat ?? 0) > 0
       ? ACCOUNTS_PAGE_COPY.reserve(formatCurrency(account.targetFloat ?? 0))

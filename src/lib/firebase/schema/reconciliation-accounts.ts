@@ -6,7 +6,6 @@ import {
 } from "@/lib/firebase/schema/created-month";
 
 export enum ReconciliationAccountTier {
-  Investment = "investment",
   LongTerm = "long-term",
   Reserve = "reserve",
   ShortTerm = "short-term",

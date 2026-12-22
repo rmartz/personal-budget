@@ -8,7 +8,6 @@ import {
   missingCardIds,
 } from "@/lib/reconciliation/card-expenses";
 import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
@@ -55,8 +54,12 @@ function sumTier(
 export function calculateReconciliation(
   inputs: ReconciliationInputs,
 ): ReconciliationOutcome {
-  const accounts = inputs.accounts.filter((a) => CASH_TIERS.has(a.tier));
-  const { accountBalances, alreadyInvestedThisMonth, holdingBalances } = inputs;
+  const {
+    accountBalances,
+    accounts,
+    alreadyInvestedThisMonth,
+    holdingBalances,
+  } = inputs;
   const expenseAmounts = withFixedAmounts(
     inputs.expenseAmounts,
     inputs.expenses,

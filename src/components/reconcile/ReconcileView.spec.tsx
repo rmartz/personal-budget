@@ -250,46 +250,6 @@ describe("ReconcileView", () => {
     expect(screen.queryByText(RECONCILE_VIEW_COPY.actionAddExpense)).toBeNull();
   });
 
-  it("notes that Investment-tier accounts aren't counted", () => {
-    renderView({
-      accounts: [
-        {
-          id: "brokerage",
-          name: "Brokerage",
-          tier: ReconciliationAccountTier.Investment,
-        },
-      ],
-    });
-    expect(
-      screen.getByText(RECONCILE_VIEW_COPY.investmentTierNote),
-    ).toBeDefined();
-  });
-
-  it("shows no Investment-tier note when every account is a cash account", () => {
-    renderView();
-    expect(
-      screen.queryByText(RECONCILE_VIEW_COPY.investmentTierNote),
-    ).toBeNull();
-  });
-
-  it("offers balance inputs only for cash-tier accounts", () => {
-    renderView({
-      accounts: [
-        {
-          id: "a1",
-          name: "Checking",
-          tier: ReconciliationAccountTier.ShortTerm,
-        },
-        {
-          id: "legacy",
-          name: "Old brokerage",
-          tier: ReconciliationAccountTier.Investment,
-        },
-      ],
-    });
-    expect(screen.queryByText("Old brokerage")).toBeNull();
-  });
-
   describe("a month that is over", () => {
     it("shows the month as it closed", () => {
       renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });

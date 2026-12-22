@@ -47,7 +47,7 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
     isLoading: false,
     reconciliationAccounts: [
       { id: "a1", name: "Checking", targetFloat: 2000, tier: "short-term" },
-      { id: "a2", name: "Old 401k", tier: "investment" },
+      { id: "a2", name: "Rearguard Money Market", tier: "long-term" },
     ],
   }),
 }));
@@ -219,9 +219,9 @@ describe("AccountsPage", () => {
     });
   });
 
-  it("deletes an Investment account once confirmed", async () => {
+  it("deletes an account once confirmed", async () => {
     renderPage();
-    clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Old 401k"));
+    clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Rearguard Money Market"));
     clickButton(DELETE_ACCOUNT_DIALOG_COPY.confirmButton);
     await waitFor(() => {
       expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("uid-1", "a2");

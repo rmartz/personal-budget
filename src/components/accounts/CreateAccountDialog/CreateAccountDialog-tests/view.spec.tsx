@@ -125,18 +125,6 @@ describe("CreateAccountDialogView", () => {
   });
 
   describe("Account type options", () => {
-    it("does not offer the investment tier", () => {
-      renderView();
-      const options = Array.from(
-        screen
-          .getByLabelText<HTMLSelectElement>(
-            CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
-          )
-          .querySelectorAll("option"),
-      ).map((o) => o.value);
-      expect(options).not.toContain(ReconciliationAccountTier.Investment);
-    });
-
     it("lists the types from most to least liquid", () => {
       renderView();
       const options = Array.from(

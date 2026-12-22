@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import {
   currentReconciliationMonth,
   shiftReconciliationMonth,
@@ -37,7 +36,7 @@ export function useMonthStanding(uid: string) {
 
   return {
     error: error ?? stored.error,
-    hasCashAccounts: accounts.some((a) => CASH_TIERS.has(a.tier)),
+    hasCashAccounts: accounts.length > 0,
     hasUnreadableHolding,
     isLastUnavailable:
       last.error !== undefined || last.data?.closedUnreadable === true,

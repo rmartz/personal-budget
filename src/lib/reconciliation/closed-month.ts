@@ -6,7 +6,6 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import { countedExpenses } from "@/lib/reconciliation/counted-expenses";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
@@ -40,13 +39,11 @@ export function buildClosedMonth(
   closedAt: Date,
 ): ClosedMonth {
   return {
-    accounts: accounts
-      .filter((a) => CASH_TIERS.has(a.tier))
-      .map(({ id, name }) => ({
-        balance: entries.accountBalances[id],
-        id,
-        name,
-      })),
+    accounts: accounts.map(({ id, name }) => ({
+      balance: entries.accountBalances[id],
+      id,
+      name,
+    })),
     alreadyInvested: entries.alreadyInvestedThisMonth,
     cards: cards.map(({ id, name }) => ({
       ...entries.cardBalances[id],

@@ -9,7 +9,6 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 export interface EditAccountInput {
   name: string;
@@ -35,8 +34,9 @@ export function EditAccountDialog({
   const [targetFloat, setTargetFloat] = useState(
     account?.targetFloat !== undefined ? String(account.targetFloat) : "",
   );
-  const savedTier = account?.tier ?? ReconciliationAccountTier.ShortTerm;
-  const [tier, setTier] = useState(savedTier);
+  const [tier, setTier] = useState(
+    account?.tier ?? ReconciliationAccountTier.ShortTerm,
+  );
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [targetFloatError, setTargetFloatError] = useState<string | undefined>(
     undefined,
@@ -78,9 +78,7 @@ export function EditAccountDialog({
       validatedName = name.trim();
     }
 
-    // An Investment account has no reserve, so saving one removes it.
-    const hasReserve = CASH_TIERS.has(tier);
-    const parsedTargetFloat = hasReserve ? parseTargetFloat(targetFloat) : {};
+    const parsedTargetFloat = parseTargetFloat(targetFloat);
     setTargetFloatError(parsedTargetFloat.error);
     if (parsedTargetFloat.error !== undefined) valid = false;
 
@@ -111,7 +109,6 @@ export function EditAccountDialog({
       onTargetFloatChange={handleTargetFloatChange}
       tier={tier}
       onTierChange={handleTierChange}
-      savedTier={savedTier}
       nameError={nameError}
       targetFloatError={targetFloatError}
       submitError={submitError}
