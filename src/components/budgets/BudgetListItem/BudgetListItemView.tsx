@@ -95,7 +95,7 @@ export function BudgetListItemView({
     budget.monthlyAmount === undefined
       ? // Only a budget saved before allowances lacks a monthly amount, and
         // every such budget has a cap; the read refuses one with neither.
-        COPY.capValueText(figures.fundedPercent, cap ?? COPY.noCapLabel)
+        COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
       : COPY.monthlyValueText(
           figures.fundedPercent,
           currencyFormatter.format(budget.monthlyAmount),
@@ -163,7 +163,7 @@ export function BudgetListItemView({
               isTargetAboveCashCap(budget.targetAmount, cashCap) && (
                 <GoalCashCapWarning cashCap={cashCap} />
               )}
-            {cap === undefined ? COPY.noCapLabel : COPY.capLabel(cap)}
+            {cap === undefined ? COPY.uncappedLabel : COPY.capLabel(cap)}
           </span>
         </div>
       </td>

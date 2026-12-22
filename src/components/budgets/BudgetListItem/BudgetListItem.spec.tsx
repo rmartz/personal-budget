@@ -122,9 +122,9 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
-  it("says it has no cap when it has none (#1082)", () => {
+  it("says it is uncapped when it has no cap (#1082)", () => {
     renderRow(makeBudget({ targetAmount: undefined }), 0);
-    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.noCapLabel)).toBeDefined();
+    expect(screen.getByText(BUDGET_LIST_ITEM_COPY.uncappedLabel)).toBeDefined();
   });
 
   it("measures a budget with no cap against its monthly amount", () => {

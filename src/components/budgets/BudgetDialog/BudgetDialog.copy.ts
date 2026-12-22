@@ -4,7 +4,7 @@ export const BUDGET_DIALOG_COPY = {
   cancelButton: "Cancel",
   capBelowMonthly: "The cap can't be less than the amount each month.",
   capHint:
-    "The most it holds at once. Leave it blank for no cap: it keeps collecting its amount every month.",
+    "The most it holds at once. Leave it blank to keep it uncapped: it collects its amount every month.",
   createButton: "Create budget",
   editTitle: "Edit Budget",
   monthlyLabel: "Each month",

@@ -29,7 +29,7 @@ export const Edit: Story = {
 };
 
 /** A budget with no cap (#1082): its cap field is blank. */
-export const EditNoCap: Story = {
+export const EditUncapped: Story = {
   args: { budget: { monthlyAmount: 400, name: "Groceries" } },
 };
 
@@ -81,7 +81,7 @@ export const NewUnfunded: Story = {
 };
 
 /** A new budget left with no cap (#1082): it still says what it starts with. */
-export const NewNoCap: Story = {
+export const NewUncapped: Story = {
   args: { freeMoney: 500 },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
