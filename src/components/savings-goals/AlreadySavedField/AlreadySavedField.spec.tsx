@@ -30,6 +30,27 @@ describe("AlreadySavedField", () => {
     ).toBeDefined();
   });
 
+  it("says none is free when the free money is $0", () => {
+    renderField(0);
+    expect(
+      screen.getByText(ALREADY_SAVED_FIELD_COPY.freeHintNone),
+    ).toBeDefined();
+  });
+
+  it("says none is free when the free money is below $0", () => {
+    renderField(-40);
+    expect(
+      screen.getByText(ALREADY_SAVED_FIELD_COPY.freeHintNone),
+    ).toBeDefined();
+  });
+
+  it("warns without a $0 figure when none is free", () => {
+    renderField(0, 300);
+    expect(screen.getByRole("status").textContent).toBe(
+      ALREADY_SAVED_FIELD_COPY.overFreeWarningNone,
+    );
+  });
+
   it("stays open when nothing is free", () => {
     expect(renderField(0).disabled).toBe(false);
   });

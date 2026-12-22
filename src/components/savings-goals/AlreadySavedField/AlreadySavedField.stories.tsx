@@ -22,4 +22,7 @@ export const Entered: Story = { args: { amount: 500 } };
 
 export const OverFreeMoney: Story = { args: { amount: 1500 } };
 
+/** Nothing free: the hint says so in words, not as "Up to $0.00". */
+export const NothingFree: Story = { args: { freeMoney: 0 } };
+
 export const NoFreeMoney: Story = { args: { amount: 300, freeMoney: 0 } };
