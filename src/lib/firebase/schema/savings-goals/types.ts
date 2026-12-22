@@ -121,11 +121,11 @@ export interface BudgetLedgerSavingsGoal {
   arrivalTransferId?: string;
 }
 
-/** What a budget collected in one calendar month (#759). */
+/** What a budget collected for one calendar month (#759, #1156). */
 export interface BudgetCollection {
-  /** The month, as `YYYY-MM`. */
+  /** The month the money is for, as `YYYY-MM`: spendable from its 1st. */
   month: string;
-  /** What it collected that month. */
+  /** What it collected for that month. */
   amount: number;
 }
 
@@ -149,8 +149,8 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    */
   owedAmount: number;
   /**
-   * On a budget: what it collected in each month it collected anything,
-   * oldest first. Collected in one month, it is spendable from the next.
+   * On a budget: what it collected for each month it collected anything
+   * for, oldest first, spendable from that month's 1st (#1156).
    */
   collected?: BudgetCollection[];
 }

@@ -71,6 +71,7 @@ export const WithBudgets: Story = {
         },
       ],
       spent: { food: 320 },
+      spentThisMonth: { food: 20 },
       onEdit: () => Promise.resolve(),
     },
   },

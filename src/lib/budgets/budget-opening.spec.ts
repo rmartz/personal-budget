@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  budgetOpeningAmount,
   budgetOpeningFreeMoney,
   budgetStartingAmount,
 } from "@/lib/budgets/budget-opening";
@@ -13,26 +12,8 @@ import {
 
 const NOW = new Date(2026, 2, 10, 12, 0);
 
-describe("budgetOpeningAmount", () => {
-  it("asks for its monthly amount", () => {
-    expect(budgetOpeningAmount({ monthlyAmount: 60, targetAmount: 300 })).toBe(
-      60,
-    );
-  });
-
-  it("asks for its monthly amount with no cap (#1082)", () => {
-    expect(budgetOpeningAmount({ monthlyAmount: 80 })).toBe(80);
-  });
-
-  it("asks for no more than its cap", () => {
-    expect(budgetOpeningAmount({ monthlyAmount: 80, targetAmount: 50 })).toBe(
-      50,
-    );
-  });
-});
-
 describe("budgetStartingAmount", () => {
-  const budget = { monthlyAmount: 60, targetAmount: 300 };
+  const budget = { monthlyAmount: 60 };
 
   it("starts with its monthly amount when free money covers it", () => {
     expect(budgetStartingAmount(budget, 500)).toBe(60);

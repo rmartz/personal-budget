@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
+import { calendarDayMonth } from "@/lib/dates";
 import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { isBudget, splitBudgets } from "@/lib/firebase/schema/savings-goals";
 import { shownWithFunding } from "@/lib/funded-savings-goals";
@@ -14,7 +15,8 @@ import { splitScheduled } from "@/lib/ledgers/scheduled";
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
- * transactions (`computeLedgerGoalFunding`), the replay's daily inflows to
+ * transactions (`computeLedgerGoalFunding`, through the month of the day
+ * transactions have posted by), the replay's daily inflows to
  * the goals and to the budgets, which project goal ETAs together
  * (`goalDepositRate`), the money the ledger has free
  * (`availableLedgerMoney`), and the transactions themselves, split into
@@ -47,8 +49,14 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     [transactions.transactions, postedThrough],
   );
   const funding = useMemo(
-    () => computeLedgerGoalFunding(goals.savingsGoals, posted),
-    [goals.savingsGoals, posted],
+    () =>
+      computeLedgerGoalFunding(
+        goals.savingsGoals,
+        posted,
+        undefined,
+        calendarDayMonth(postedThrough),
+      ),
+    [goals.savingsGoals, posted, postedThrough],
   );
   // Deleted budgets too: their spending still names them.
   const budgetIds = useMemo(

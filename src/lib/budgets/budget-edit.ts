@@ -1,4 +1,3 @@
-import { capBelowMonthly } from "@/lib/budgets/budget-opening";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -107,10 +106,8 @@ function withHistoryRewritten(
     ...lower(budget),
     ...(budget.openingAmount !== undefined
       ? {
-          openingAmount: lowered(
-            lowered(budget.openingAmount, to.targetAmount),
-            to.monthlyAmount,
-          ),
+          // Its first month's allowance: its carryover cap never limits it.
+          openingAmount: lowered(budget.openingAmount, to.monthlyAmount),
         }
       : {}),
     ...(budget.priorSettings !== undefined
@@ -135,7 +132,7 @@ function withHistoryRewritten(
  * opening it no longer takes stays free, and what it no longer collected in
  * earlier months goes where those deposits would have gone, the goals
  * first. `undefined` when the record is gone, or when the edit would leave a
- * budget's cap below its monthly amount.
+ * record with neither a cap nor a monthly amount.
  */
 export function editLedgerRecordIn(
   data: StoredUserData,
@@ -154,11 +151,11 @@ export function editLedgerRecordIn(
   if (record === undefined || isGoalDeleted(record)) return undefined;
   const edited = withEdit(record, edit);
   // Only a budget can go without a cap (#1082), and then only with a
-  // monthly amount to bound it; a budget's cap is never below that amount.
+  // monthly amount to bound it. A budget's carryover cap may be below its
+  // monthly amount: it limits only what carries over (#1156).
   if (
-    edited.targetAmount === undefined
-      ? !isBudget(record) || edited.monthlyAmount === undefined
-      : isBudget(record) && capBelowMonthly(edited)
+    edited.targetAmount === undefined &&
+    (!isBudget(record) || edited.monthlyAmount === undefined)
   ) {
     return undefined;
   }
