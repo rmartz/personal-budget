@@ -45,6 +45,8 @@ export interface InvestmentMoveDialogViewProps {
   onAmountBlur?: () => void;
   submitError: string | undefined;
   onSubmit: () => void;
+  /** Editing a saved move (#1154) rather than adding one. */
+  isEditing?: boolean;
 }
 
 export function InvestmentMoveDialogView({
@@ -60,6 +62,7 @@ export function InvestmentMoveDialogView({
   description,
   onDescriptionChange,
   available,
+  isEditing = false,
   dateError,
   amountError,
   amountWarning,
@@ -89,7 +92,7 @@ export function InvestmentMoveDialogView({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{COPY.title}</DialogTitle>
+          <DialogTitle>{isEditing ? COPY.editTitle : COPY.title}</DialogTitle>
           <DialogDescription>{COPY.hint}</DialogDescription>
         </DialogHeader>
         <form
@@ -213,7 +216,13 @@ export function InvestmentMoveDialogView({
               {COPY.cancelButton}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? COPY.submittingButton : COPY.submitButton}
+              {isSubmitting
+                ? isEditing
+                  ? COPY.editSubmittingButton
+                  : COPY.submittingButton
+                : isEditing
+                  ? COPY.editSubmitButton
+                  : COPY.submitButton}
             </Button>
           </DialogFooter>
         </form>
