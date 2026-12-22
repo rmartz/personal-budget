@@ -50,7 +50,7 @@ export function AllocationRow({
       <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <span className="min-w-0 font-medium break-words">{account.name}</span>
         <div className="flex shrink-0 items-center gap-2 sm:justify-end">
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
             {month === undefined
               ? `${String(account.targetPercent)}%`
               : TARGET_ALLOCATION_COPY.targetLabel(account.targetPercent)}
