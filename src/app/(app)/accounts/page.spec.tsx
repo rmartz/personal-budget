@@ -324,7 +324,7 @@ describe("AccountsPage — balances", () => {
 describe("AccountsPage — updating a balance", () => {
   function updateCheckingTo(value: string) {
     clickButton(ACCOUNTS_PAGE_COPY.updateBalanceAriaLabel("Checking"));
-    fill(optionalLabelText(ACCOUNTS_PAGE_COPY.balanceLabel), value);
+    fill(ACCOUNTS_PAGE_COPY.balanceLabel, value);
     clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
   }
 
@@ -340,15 +340,13 @@ describe("AccountsPage — updating a balance", () => {
     });
   });
 
-  it("clears this month's balance when it is emptied", async () => {
-    mocks.patch.mockResolvedValue(new Date());
+  it("never sends a blank balance", () => {
     renderPage();
     updateCheckingTo("");
-    await waitFor(() => {
-      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
-        accountBalances: { a1: null },
-      });
-    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      MONTH_BALANCE_DIALOG_COPY.cannotClearError,
+    );
+    expect(mocks.patch).not.toHaveBeenCalled();
   });
 
   it("waits for this month's balances before it opens", () => {
@@ -369,7 +367,7 @@ describe("AccountsPage — updating a card's balances", () => {
     mocks.patch.mockResolvedValue(new Date());
     renderPage();
     clickButton(CREDIT_CARD_LIST_COPY.updateBalanceAriaLabel("Rewards Card"));
-    fill(optionalLabelText(CREDIT_CARD_LIST_COPY.totalBalanceLabel), "755");
+    fill(CREDIT_CARD_LIST_COPY.totalBalanceLabel, "755");
     clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
     await waitFor(() => {
       expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {

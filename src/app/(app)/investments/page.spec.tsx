@@ -9,7 +9,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import InvestmentsPage from "@/app/(app)/investments/page";
-import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   INVESTMENTS_VIEW_COPY,
   POSTURE_CARD_COPY,
@@ -248,7 +247,7 @@ describe("InvestmentsPage — updating a holding's value", () => {
       }),
     );
     const input = screen.getByLabelText<HTMLInputElement>(
-      optionalLabelText(TARGET_ALLOCATION_COPY.valueLabel),
+      TARGET_ALLOCATION_COPY.valueLabel,
     );
     expect(input.value).toBe("4,000.00");
     fireEvent.change(input, { target: { value: "4100" } });

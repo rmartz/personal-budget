@@ -140,9 +140,14 @@ export default function AccountsPage() {
           onClose={() => {
             setBalanceAccount(undefined);
           }}
-          onSubmit={({ balance }, month) =>
+          onSubmit={(changes, month) =>
             monthBalances.save(month, {
-              accountBalances: { [balanceAccount.id]: balance ?? null },
+              accountBalances: Object.fromEntries(
+                Object.values(changes).map((amount) => [
+                  balanceAccount.id,
+                  amount,
+                ]),
+              ),
             })
           }
           title={ACCOUNTS_PAGE_COPY.updateBalanceTitle(balanceAccount.name)}

@@ -3,7 +3,6 @@
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
-import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { MONTH_BALANCE_DIALOG_COPY as COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,10 +13,13 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 /** One amount the dialog edits, such as a card's statement balance. */
 export interface MonthBalanceFieldView {
   amount: number | undefined;
+  /** Why the amount can't be saved as it is. */
+  error?: string;
   key: string;
   label: string;
   /** Refuse a negative amount, as Add holding's current value does. */
@@ -81,11 +83,15 @@ export function MonthBalanceDialogView({
             <div className="mt-4 flex flex-col gap-4">
               {fields.map((field) => (
                 <div key={field.key} className="flex flex-col gap-1.5">
-                  <FieldLabel htmlFor={`${id}-${field.key}`} optional>
-                    {field.label}
-                  </FieldLabel>
+                  <Label htmlFor={`${id}-${field.key}`}>{field.label}</Label>
                   <CurrencyInput
                     id={`${id}-${field.key}`}
+                    aria-invalid={field.error !== undefined}
+                    aria-describedby={
+                      field.error === undefined
+                        ? undefined
+                        : `${id}-${field.key}-error`
+                    }
                     amount={field.amount}
                     nonNegative={field.nonNegative}
                     disabled={isSubmitting || isSaveBlocked}
@@ -93,6 +99,15 @@ export function MonthBalanceDialogView({
                       onAmountChange(field.key, amount);
                     }}
                   />
+                  {field.error !== undefined && (
+                    <p
+                      id={`${id}-${field.key}-error`}
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {field.error}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

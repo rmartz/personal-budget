@@ -77,3 +77,33 @@ export const LoadFailed: Story = {
     loadFailed: true,
   },
 };
+
+/** A recorded balance was blanked: it can only be cleared on Reconcile. */
+export const CannotClear: Story = {
+  args: {
+    fields: [
+      {
+        amount: undefined,
+        error: MONTH_BALANCE_DIALOG_COPY.cannotClearError,
+        key: "balance",
+        label: "Balance",
+      },
+    ],
+  },
+};
+
+/** A card with neither balance entered: one of them is needed. */
+export const CreditCardBothBlank: Story = {
+  args: {
+    fields: [
+      {
+        amount: undefined,
+        key: "statementBalance",
+        label: "Statement balance",
+      },
+      { amount: undefined, key: "totalBalance", label: "Total balance" },
+    ],
+    submitError: MONTH_BALANCE_DIALOG_COPY.requiredOneError,
+    title: "Rewards Card balances",
+  },
+};

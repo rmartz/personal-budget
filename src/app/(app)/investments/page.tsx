@@ -135,9 +135,14 @@ export default function InvestmentsPage() {
           onClose={() => {
             setValueHolding(undefined);
           }}
-          onSubmit={({ value }, month) =>
+          onSubmit={(changes, month) =>
             monthBalances.save(month, {
-              holdingBalances: { [valueHolding.id]: value ?? null },
+              holdingBalances: Object.fromEntries(
+                Object.values(changes).map((amount) => [
+                  valueHolding.id,
+                  amount,
+                ]),
+              ),
             })
           }
           title={TARGET_ALLOCATION_COPY.updateValueTitle(valueHolding.name)}

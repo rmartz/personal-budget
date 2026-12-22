@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   MonthBalanceDialog,
   type MonthBalanceDialogProps,
@@ -40,7 +39,7 @@ function renderDialog(overrides: Partial<MonthBalanceDialogProps> = {}) {
 }
 
 function input(label: string): HTMLInputElement {
-  return screen.getByLabelText<HTMLInputElement>(optionalLabelText(label));
+  return screen.getByLabelText<HTMLInputElement>(label);
 }
 
 function type(label: string, value: string) {
@@ -74,16 +73,63 @@ describe("MonthBalanceDialog", () => {
     });
   });
 
-  it("saves a cleared amount as undefined, to clear it", async () => {
+  it("saves an amount of 0", async () => {
     const { onSubmit } = renderDialog();
-    type(TOTAL, "");
+    type(TOTAL, "0");
     save();
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
-        { totalBalance: undefined },
+        { totalBalance: 0 },
         "2026-12",
       );
     });
+  });
+
+  it("refuses to blank a recorded amount", () => {
+    const { onSubmit } = renderDialog();
+    type(TOTAL, "");
+    save();
+    expect(input(TOTAL).getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toBe(COPY.cannotClearError);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("requires the amount when it is the only field", () => {
+    const { onSubmit } = renderDialog({
+      fields: [{ amount: undefined, key: "balance", label: STATEMENT }],
+    });
+    save();
+    expect(screen.getByRole("alert").textContent).toBe(COPY.requiredError);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("lets a field still blank stay blank beside a filled one", async () => {
+    const { onSubmit } = renderDialog({
+      fields: [
+        { amount: undefined, key: "statementBalance", label: STATEMENT },
+        { amount: undefined, key: "totalBalance", label: TOTAL },
+      ],
+    });
+    type(TOTAL, "90");
+    save();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { totalBalance: 90 },
+        "2026-12",
+      );
+    });
+  });
+
+  it("requires at least one of several blank fields", () => {
+    const { onSubmit } = renderDialog({
+      fields: [
+        { amount: undefined, key: "statementBalance", label: STATEMENT },
+        { amount: undefined, key: "totalBalance", label: TOTAL },
+      ],
+    });
+    save();
+    expect(screen.getByRole("alert").textContent).toBe(COPY.requiredOneError);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("saves to the month it opened for, against the amounts it opened with", async () => {

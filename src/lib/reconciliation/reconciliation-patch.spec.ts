@@ -84,9 +84,11 @@ describe("cardBalancesPatch", () => {
     });
   });
 
-  it("sends a cleared balance as null", () => {
-    expect(cardBalancesPatch("c1", { statementBalance: undefined })).toEqual({
-      cardBalances: { c1: { statementBalance: null } },
+  it("sends both balances when both changed", () => {
+    expect(
+      cardBalancesPatch("c1", { statementBalance: 0, totalBalance: 90 }),
+    ).toEqual({
+      cardBalances: { c1: { statementBalance: 0, totalBalance: 90 } },
     });
   });
 });
