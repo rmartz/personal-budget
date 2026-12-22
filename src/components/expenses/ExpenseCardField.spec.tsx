@@ -6,7 +6,6 @@ import {
   type ExpenseCardFieldProps,
 } from "@/components/expenses/ExpenseCardField";
 import { EXPENSE_CARD_FIELD_COPY as COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -19,10 +18,6 @@ function renderField(props: Partial<ExpenseCardFieldProps> = {}) {
       {...props}
     />,
   );
-}
-
-function makeExpense(type: ReconciliationExpenseType, cardId?: string) {
-  return { cardId, id: "e1", name: "Gym", type, typicalAmount: 40 };
 }
 
 describe("ExpenseCardField", () => {
@@ -43,33 +38,5 @@ describe("ExpenseCardField", () => {
   it("says so when the cards haven't loaded", () => {
     renderField({ cards: undefined });
     expect(screen.getByRole("status").textContent).toBe(COPY.cardsNotLoaded);
-  });
-
-  it("explains how to charge an older expense to a card not added yet", () => {
-    renderField({
-      cards: [],
-      expense: makeExpense(ReconciliationExpenseType.NotSetAside),
-    });
-    expect(screen.getByText(COPY.addCardFirst)).toBeDefined();
-  });
-
-  it.each([
-    ReconciliationExpenseType.NotSetAside,
-    ReconciliationExpenseType.RunningBalance,
-  ] as const)("warns that saving changes a %s expense", (type) => {
-    renderField({ expense: makeExpense(type) });
-    expect(screen.getByText(COPY.replacedTypeNotes[type])).toBeDefined();
-  });
-
-  it("does not warn about an expense already charged to a card", () => {
-    renderField({
-      cardId: "rewards",
-      expense: makeExpense(ReconciliationExpenseType.NotSetAside, "rewards"),
-    });
-    expect(
-      screen.queryByText(
-        COPY.replacedTypeNotes[ReconciliationExpenseType.NotSetAside],
-      ),
-    ).toBeNull();
   });
 });

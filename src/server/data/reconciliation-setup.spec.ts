@@ -55,7 +55,6 @@ describe("getReconciliationSetup", () => {
       rent: {
         cardId: "rewards",
         name: "Rent",
-        type: "statement-balance",
         typicalAmount: 1500,
       },
     };
@@ -70,7 +69,6 @@ describe("getReconciliationSetup", () => {
       rent: {
         cardId: "gone",
         name: "Rent",
-        type: "statement-balance",
         typicalAmount: 1500,
       },
     };

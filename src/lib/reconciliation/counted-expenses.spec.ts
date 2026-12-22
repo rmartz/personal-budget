@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   countedExpenses,
   monthExpenses,
@@ -45,11 +42,9 @@ describe("countedExpenses", () => {
     ]);
   });
 
-  it("leaves out a bill that isn't set aside", () => {
+  it("leaves out a bill charged to a card", () => {
     expect(
-      countedExpenses({ electric: 118 }, [
-        makeExpense({ type: ReconciliationExpenseType.NotSetAside }),
-      ]),
+      countedExpenses({ electric: 118 }, [makeExpense({ cardId: "rewards" })]),
     ).toEqual([]);
   });
 });

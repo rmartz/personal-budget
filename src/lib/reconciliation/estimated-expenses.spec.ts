@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
 
 function makeExpense(
@@ -49,11 +46,9 @@ describe("findEstimatedExpenseIds", () => {
     ).toEqual([]);
   });
 
-  it("leaves out an expense that isn't set aside", () => {
+  it("leaves out an expense charged to a card", () => {
     expect(
-      findEstimatedExpenseIds({}, [
-        makeExpense("gym", { type: ReconciliationExpenseType.NotSetAside }),
-      ]),
+      findEstimatedExpenseIds({}, [makeExpense("gym", { cardId: "rewards" })]),
     ).toEqual([]);
   });
 
@@ -62,7 +57,7 @@ describe("findEstimatedExpenseIds", () => {
       findEstimatedExpenseIds({ water: 30 }, [
         makeExpense("power"),
         makeExpense("water"),
-        makeExpense("gas", { type: ReconciliationExpenseType.RunningBalance }),
+        makeExpense("gas"),
       ]),
     ).toEqual(["power", "gas"]);
   });

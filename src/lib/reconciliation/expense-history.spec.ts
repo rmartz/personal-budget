@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
-import {
-  type ReconciliationExpense,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   buildExpenseHistory,
   expenseHistoryStart,

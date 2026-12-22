@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 const meta: Meta<typeof ReconcileBalanceInputsView> = {
   component: ReconcileBalanceInputsView,
@@ -65,7 +64,6 @@ export const ExpensesOnly: Story = {
       {
         id: "2",
         name: "Credit card",
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
     ],
@@ -97,7 +95,6 @@ export const FullyPopulated: Story = {
       {
         id: "2",
         name: "Credit card",
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
     ],
@@ -132,7 +129,7 @@ export const FixedAndVaryingExpenses: Story = {
   },
 };
 
-export const OnlyExpensesNotSetAside: Story = {
+export const OnlyExpensesChargedToCards: Story = {
   args: {
     ...baseProps,
     accounts: [],
@@ -140,7 +137,7 @@ export const OnlyExpensesNotSetAside: Story = {
       {
         id: "1",
         name: "Streaming",
-        type: ReconciliationExpenseType.NotSetAside,
+        cardId: "rewards",
         typicalAmount: 15,
       },
     ],

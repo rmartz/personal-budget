@@ -105,7 +105,6 @@ export function EditExpenseDialog({
       onNameChange={setName}
       cardId={cardId}
       cards={cards}
-      expense={expense}
       onCardIdChange={setChosenCardId}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}

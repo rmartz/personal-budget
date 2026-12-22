@@ -71,7 +71,6 @@ describe("listReconciliationExpenses", () => {
       val: () => ({
         "exp-a": {
           name: "Rent",
-          type: "statement-balance",
           typicalAmount: 1800,
         },
       }),

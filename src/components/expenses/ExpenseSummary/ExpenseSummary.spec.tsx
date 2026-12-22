@@ -3,29 +3,21 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ExpenseSummary } from "@/components/expenses/ExpenseSummary";
 import { EXPENSE_SUMMARY_COPY as COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
 const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 describe("ExpenseSummary", () => {
-  it.each([
-    ReconciliationExpenseType.NotSetAside,
-    ReconciliationExpenseType.RunningBalance,
-    ReconciliationExpenseType.StatementBalance,
-  ])("shows the type and typical amount of a %s expense", (type) => {
+  it("shows the Everyday tier and typical amount of an expense with no card", () => {
     render(
       <ExpenseSummary
         cards={cards}
-        expense={{ id: "e1", name: "Electric", type, typicalAmount: 1234.5 }}
+        expense={{ id: "e1", name: "Electric", typicalAmount: 1234.5 }}
       />,
     );
     expect(
-      screen.getByText(
-        COPY.detail(EXPENSE_TYPE_COPY.labels[type], "$1,234.50"),
-      ),
+      screen.getByText(COPY.detail(COPY.notChargedToCard, "$1,234.50")),
     ).toBeDefined();
   });
 

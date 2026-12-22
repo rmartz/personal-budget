@@ -15,9 +15,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
 const checking: ReconciliationAccount = {

@@ -102,15 +102,14 @@ describe("updateCreditCard", () => {
 describe("deleteCreditCard", () => {
   it("removes the card and moves only its expenses to Short-term", async () => {
     stored({
-      gym: { cardId: "store", type: "not-set-aside" },
-      rent: { type: "statement-balance" },
-      streaming: { cardId: "rewards", type: "not-set-aside" },
+      gym: { cardId: "store" },
+      rent: {},
+      streaming: { cardId: "rewards" },
     });
     await deleteCreditCard("uid-1", "rewards");
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "creditCards/rewards": null,
       "reconciliationExpenses/streaming/cardId": null,
-      "reconciliationExpenses/streaming/type": "statement-balance",
     });
   });
 

@@ -9,7 +9,6 @@ import {
   makeExpense,
 } from "@/components/reconcile/ReconcileBalanceInputsView-tests/fixtures";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -118,11 +117,11 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
   });
 });
 
-describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => {
+describe("ReconcileBalanceInputsView — expenses charged to a card", () => {
   const notSetAside = makeExpense({
     id: "exp-9",
     name: "Streaming",
-    type: ReconciliationExpenseType.NotSetAside,
+    cardId: "rewards",
   });
 
   it("asks only for the amounts of expenses that are set aside", () => {

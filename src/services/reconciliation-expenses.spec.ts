@@ -15,7 +15,6 @@ vi.mock("@/lib/firebase/client", () => ({
 
 import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   createReconciliationExpense,
   deleteReconciliationExpense,
@@ -79,7 +78,6 @@ describe("createReconciliationExpense", () => {
     const result = await createReconciliationExpense("uid-1", {
       createdMonth: "2026-12",
       name: "Internet",
-      type: ReconciliationExpenseType.RunningBalance,
       typicalAmount: 80,
     });
 
@@ -94,7 +92,6 @@ describe("createReconciliationExpense", () => {
       createReconciliationExpense("uid-1", {
         createdMonth: "2026-12",
         name: "Internet",
-        type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 80,
       }),
     ).rejects.toThrow("Failed to generate reconciliation expense key");

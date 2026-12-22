@@ -102,9 +102,9 @@ describe("EditExpenseDialog — submit", () => {
   });
 
   it.each([
-    ["charges it to a card", undefined, "rewards", "rewards", "not-set-aside"],
-    ["takes it off its card", "rewards", "", undefined, "statement-balance"],
-  ])("%s", async (_name, savedCardId, choice, cardId, type) => {
+    ["charges it to a card", undefined, "rewards", "rewards"],
+    ["takes it off its card", "rewards", "", undefined],
+  ])("%s", async (_name, savedCardId, choice, cardId) => {
     const { onSave } = renderExpenseContainer({
       expense: makeExpense({
         cardId: savedCardId,
@@ -119,7 +119,6 @@ describe("EditExpenseDialog — submit", () => {
         cardId,
         isFixed: false,
         name: "Electric bill",
-        type,
         typicalAmount: 120,
       });
     });

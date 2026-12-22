@@ -6,10 +6,7 @@ import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/Expen
 import type { ExpensesViewProps } from "@/components/expenses/ExpensesView";
 import { ExpensesView } from "@/components/expenses/ExpensesView";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -19,7 +16,6 @@ function makeExpense(
   return {
     id: "e1",
     name: "Credit card",
-    type: ReconciliationExpenseType.RunningBalance,
     typicalAmount: 850,
     ...overrides,
   };
@@ -80,23 +76,6 @@ describe("ExpensesView — list", () => {
       screen.getByRole("link", { name: "Electric" }).getAttribute("href"),
     ).toBe("/expenses/e2");
   });
-});
-
-describe("ExpensesView — older settings", () => {
-  it.each([
-    ["shows", ReconciliationExpenseType.RunningBalance, undefined, 1],
-    ["shows", ReconciliationExpenseType.NotSetAside, undefined, 1],
-    ["hides", ReconciliationExpenseType.NotSetAside, "rewards", 0],
-    ["hides", ReconciliationExpenseType.StatementBalance, undefined, 0],
-  ])(
-    "%s the older-setting note for a %s expense with card %s",
-    (_name, type, cardId, count) => {
-      renderView({ expenses: [makeExpense({ cardId, type })] });
-      expect(
-        screen.queryAllByText(EXPENSES_VIEW_COPY.replacedTypeNote),
-      ).toHaveLength(count);
-    },
-  );
 });
 
 describe("ExpensesView — states", () => {
