@@ -58,16 +58,19 @@ export function owedCents(goalId: string, balances: GoalBalances): number {
  * deleted, or on the day it is deleted while it owes, since unassigned money
  * settles that. A goal not created yet has its whole cap, unless it had
  * already closed by then, as a goal that moved here closed can have: only a
- * deposit earmarked for it reaches it that early.
+ * deposit earmarked for it reaches it that early. `headroomCents` is what a
+ * budget may hold beyond its cap (`budgetHeadroomCents`, #1156).
  */
 export function goalRoomCents(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   closingToday: readonly string[],
   balances: GoalBalances,
+  headroomCents = 0,
 ): number {
   const owed = owedCents(goal.id, balances);
-  const cap = goalCapCents(goal, date, balances.spent.get(goal.id) ?? 0);
+  const cap =
+    goalCapCents(goal, date, balances.spent.get(goal.id) ?? 0) + headroomCents;
   const upToCap = Math.max(0, cap - (balances.funded.get(goal.id) ?? 0));
   if (isGoalOpenOn(goal, date)) return upToCap;
   if (closingToday.includes(goal.id))

@@ -30,12 +30,12 @@ export const Edit: Story = {
 };
 
 /**
- * A cap below twice the monthly amount (#1156): a hint says the cap it needs
- * to hold a month ahead.
+ * A carryover cap below the monthly amount (#1156): it limits only what
+ * carries over, so it saves.
  */
-export const EditCapBelowTwoMonths: Story = {
+export const EditCarryoverCapBelowMonthly: Story = {
   args: {
-    budget: { monthlyAmount: 60, name: "Eating Out", targetAmount: 100 },
+    budget: { monthlyAmount: 300, name: "Groceries", targetAmount: 100 },
   },
 };
 

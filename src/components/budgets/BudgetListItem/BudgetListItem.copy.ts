@@ -1,7 +1,9 @@
 export const BUDGET_LIST_ITEM_COPY = {
-  capLabel: (cap: string) => `Cap ${cap}`,
+  capLabel: (cap: string) => `Carryover cap ${cap}`,
   capValueText: (percent: number, cap: string) =>
-    `${percent.toString()}% of its ${cap} cap`,
+    `${percent.toString()}% of its ${cap} carryover cap`,
+  carriedOverLabel: ({ amount }: { amount: string }) =>
+    `${amount} carried over`,
   collectingLabel: (amount: string) => `${amount} for next month`,
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
@@ -21,5 +23,5 @@ export const BUDGET_LIST_ITEM_COPY = {
     `${collected} collected, less ${spentAhead} spent ahead this month`,
   spentAheadValueText: (base: string, amount: string) =>
     `${base}, less ${amount} spent ahead`,
-  uncappedLabel: "Uncapped",
+  uncappedLabel: "No carryover cap",
 } as const;

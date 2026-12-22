@@ -1,22 +1,28 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What a budget shows (#759): what it can spend now, and what it is
- * collecting for next month.
+ * What a budget shows (#759): what it can spend this month, how much of that
+ * it carried over (#1156), and what it is collecting for next month.
  */
 export interface BudgetFigures {
   /** Everything spent from the budget so far. */
   spentAmount: number;
   /**
-   * What it can spend now: what carried into this month and what it
-   * collected for it, less this month's spending. Below zero once it has
-   * spent more than that.
+   * What it can spend this month: what is left of this month's allowance,
+   * and what it carried over. Below zero once it has spent more than that.
    */
   availableAmount: number;
+  /**
+   * The part of what it can spend that it carried over from earlier months,
+   * never above its carryover cap (#1156): spending takes this month's
+   * allowance first. 0 when it has spent all it can.
+   */
+  carriedOverAmount: number;
   /**
    * What it has collected for next month, or a later one a deposit was dated
    * ahead into: spendable from that month's 1st. What it collected for this
@@ -57,17 +63,20 @@ function wholePercent(cents: number, ofCents: number): number {
 
 /**
  * What each budget has spent, keyed by its id: the ledger expenses that name
- * it. A budget's spending is never copied into its record's `purchases`, so
- * the expenses are the only record of it.
+ * it, only those dated in `month` (`YYYY-MM`) if given. A budget's spending
+ * is never copied into its record's `purchases`, so the expenses are the
+ * only record of it.
  */
 export function budgetSpentAmounts(
   transactions: readonly Pick<
     BudgetLedgerTransaction,
-    "amount" | "goalId" | "transferId" | "type"
+    "amount" | "date" | "goalId" | "transferId" | "type"
   >[],
+  month?: string,
 ): Record<string, number> {
   const cents: Record<string, number> = {};
   for (const tx of transactions) {
+    if (month !== undefined && calendarDayMonth(tx.date) !== month) continue;
     const link = goalLinkOf(tx);
     if (link?.kind !== "purchase") continue;
     cents[link.goalId] =
@@ -80,7 +89,7 @@ export function budgetSpentAmounts(
 
 /**
  * A budget's figures in `month` (`YYYY-MM`, the current month), from its
- * replayed funding and what it has spent.
+ * replayed funding, everything it has spent, and what it spent in `month`.
  */
 export function computeBudgetFigures(
   budget: Pick<
@@ -89,6 +98,7 @@ export function computeBudgetFigures(
   >,
   spentAmount: number,
   month: string,
+  spentThisMonth: number,
 ): BudgetFigures {
   // A budget with no cap (#1082) never fills: it measures against its
   // monthly amount.
@@ -108,8 +118,22 @@ export function computeBudgetFigures(
     );
   const availableCents = heldCents - collectingCents;
   const spentAheadCents = Math.max(0, -availableCents);
-  const againstCap =
-    budget.monthlyAmount === undefined || heldCents >= capCents;
+  // This month's allowance, less this month's spending, is spent first; the
+  // rest of what it can spend is carried over.
+  const allowanceCents = (budget.collected ?? [])
+    .filter((collection) => collection.month === month)
+    .reduce(
+      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
+      0,
+    );
+  const allowanceLeftCents = Math.min(
+    Math.max(0, availableCents),
+    Math.max(0, allowanceCents - dollarsToWholeCents(spentThisMonth)),
+  );
+  const carriedOverCents = Math.max(0, availableCents - allowanceLeftCents);
+  // Its carryover cap doesn't bound what it collects for a month: a budget
+  // with a monthly amount measures against that.
+  const againstCap = budget.monthlyAmount === undefined;
   const monthlyCents = dollarsToWholeCents(budget.monthlyAmount ?? 0);
   const fundedPercent = againstCap
     ? wholePercent(heldCents, capCents)
@@ -117,6 +141,7 @@ export function computeBudgetFigures(
   return {
     spentAmount,
     availableAmount: availableCents / 100,
+    carriedOverAmount: carriedOverCents / 100,
     collectingAmount: collectingCents / 100,
     spentAheadAmount: spentAheadCents / 100,
     nextMonthAmount: (collectingCents - spentAheadCents) / 100,

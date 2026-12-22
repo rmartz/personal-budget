@@ -83,21 +83,28 @@ describe("computeLedgerGoalFunding — a record's opening amount (#1068)", () =>
     expect(funded["fuel"]).toBe(150);
   });
 
-  it("never fills it past its cap", () => {
+  it("opens in full below a smaller carryover cap", () => {
+    // Its opening is its first month's allowance, which a carryover cap
+    // doesn't limit (#1156).
     const { funded } = computeLedgerGoalFunding(
-      [makeBudget(100, { targetAmount: 60 })],
+      [makeBudget(60, { targetAmount: 30 })],
       [savedEarlier(500)],
     );
     expect(funded).toEqual({ fuel: 60 });
   });
 
-  it("doesn't count towards the month's collection", () => {
-    // It still collects its $60 for April from a later March deposit.
+  it("counts as its first month's allowance", () => {
+    // So a later March deposit collects only April's $60 (#1156).
     const { collected } = computeLedgerGoalFunding(
       [makeBudget(60)],
       [savedEarlier(500), makeDeposit("2026-03-12", 100)],
     );
-    expect(collected).toEqual({ fuel: [{ amount: 60, month: "2026-04" }] });
+    expect(collected).toEqual({
+      fuel: [
+        { amount: 60, month: "2026-03" },
+        { amount: 60, month: "2026-04" },
+      ],
+    });
   });
 
   it("holds its opening and its collection together", () => {

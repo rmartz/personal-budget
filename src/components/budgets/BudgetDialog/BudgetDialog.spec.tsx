@@ -72,38 +72,8 @@ describe("BudgetDialog", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("says as soon as the cap is below the monthly amount", () => {
-    renderDialog();
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
-    fill(CAP_LABEL, "40");
-    expect(screen.getByRole("alert").textContent).toBe(
-      BUDGET_DIALOG_COPY.capBelowMonthly,
-    );
-  });
-
-  it("hints that a cap below two months can't hold one ahead (#1156)", () => {
-    renderDialog();
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
-    fill(CAP_LABEL, "100");
-    expect(
-      screen.getByText(
-        BUDGET_DIALOG_COPY.capBelowTwoMonths({ twoMonths: "$120.00" }),
-      ),
-    ).toBeDefined();
-  });
-
-  it("gives no two-month hint for a cap that holds two months", () => {
-    renderDialog();
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
-    fill(CAP_LABEL, "120");
-    expect(
-      screen.queryByText(
-        BUDGET_DIALOG_COPY.capBelowTwoMonths({ twoMonths: "$120.00" }),
-      ),
-    ).toBeNull();
-  });
-
-  it("won't save a cap below the monthly amount", () => {
+  it("saves a carryover cap below the monthly amount (#1156)", () => {
+    // It limits only what carries over, so it may be smaller.
     const { onSubmit } = renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
     fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
@@ -111,7 +81,11 @@ describe("BudgetDialog", () => {
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledWith({
+      monthlyAmount: 60,
+      name: "Eating Out",
+      targetAmount: 40,
+    });
   });
 
   it("asks for an amount above zero", () => {

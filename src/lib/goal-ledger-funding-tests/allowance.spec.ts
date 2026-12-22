@@ -19,13 +19,14 @@ const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 10_000 });
 
 describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   it("collects its monthly amount ahead of the goals", () => {
-    // The budget ranks below the roof, yet takes its $100 cap first: $60 for
-    // January, which it was short (#1156), and $40 towards February.
+    // The budget ranks below the roof, yet collects first: $60 for January,
+    // which it was short (#1156), and $60 for February. Neither counts
+    // towards its $100 carryover cap.
     const { funded } = computeLedgerGoalFunding(
       [movies, roof],
       [makeDeposit("2026-01-05", 200)],
     );
-    expect(funded).toEqual({ movies: 100, roof: 100 });
+    expect(funded).toEqual({ movies: 120, roof: 80 });
   });
 
   it("records what it collected apart from what reached the goals", () => {
@@ -34,8 +35,8 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       [makeDeposit("2026-01-05", 200)],
     );
     expect({ budgetInflows, inflows }).toEqual({
-      budgetInflows: [{ amount: 100, date: "2026-01-05" }],
-      inflows: [{ amount: 100, date: "2026-01-05" }],
+      budgetInflows: [{ amount: 120, date: "2026-01-05" }],
+      inflows: [{ amount: 80, date: "2026-01-05" }],
     });
   });
 
@@ -98,8 +99,9 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
   });
 
   it("collects again from the next month's deposits", () => {
-    // $60 for January and $40 for February from January's deposit, which
-    // fills its $100 cap, so February's collects nothing.
+    // $60 for January and $40 for February from January's deposit. January's
+    // unspent $60 carries over, within its $100 carryover cap, so February's
+    // deposit makes up February's other $20 and collects March's $60.
     const { collected, funded } = computeLedgerGoalFunding(
       [movies, roof],
       [makeDeposit("2026-01-05", 100), makeDeposit("2026-02-05", 100)],
@@ -108,10 +110,11 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       collected: {
         movies: [
           { amount: 60, month: "2026-01" },
-          { amount: 40, month: "2026-02" },
+          { amount: 60, month: "2026-02" },
+          { amount: 60, month: "2026-03" },
         ],
       },
-      funded: { movies: 100, roof: 100 },
+      funded: { movies: 180, roof: 20 },
     });
   });
 
@@ -169,7 +172,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       [movies, roof],
       [makeDeposit("2026-01-05", 200)],
     );
-    expect(inflows).toEqual([{ amount: 100, date: "2026-01-05" }]);
+    expect(inflows).toEqual([{ amount: 80, date: "2026-01-05" }]);
   });
 
   it("collects nothing from what a closing goal gives back", () => {
@@ -198,9 +201,9 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     });
   });
 
-  it("takes money a lowered cap removes off the month's collection", () => {
+  it("keeps its collections when a lowered cap finds nothing carried over", () => {
     // $60 for January and $40 for February on the 5th; the cap comes down
-    // to $50 on the 10th, which takes February's first.
+    // to $50 on the 10th, but it limits only what carries over (#1156).
     const { collected } = computeLedgerGoalFunding(
       [
         {
@@ -214,7 +217,12 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
       ],
       [makeDeposit("2026-01-05", 100)],
     );
-    expect(collected).toEqual({ movies: [{ amount: 50, month: "2026-01" }] });
+    expect(collected).toEqual({
+      movies: [
+        { amount: 60, month: "2026-01" },
+        { amount: 40, month: "2026-02" },
+      ],
+    });
   });
 
   it("collects up to the monthly amount in force that month", () => {

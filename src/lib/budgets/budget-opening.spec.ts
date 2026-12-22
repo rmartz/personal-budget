@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  budgetOpeningAmount,
   budgetOpeningFreeMoney,
   budgetStartingAmount,
-  capBelowTwoMonths,
 } from "@/lib/budgets/budget-opening";
 import {
   makeDeposit,
@@ -14,26 +12,8 @@ import {
 
 const NOW = new Date(2026, 2, 10, 12, 0);
 
-describe("budgetOpeningAmount", () => {
-  it("asks for its monthly amount", () => {
-    expect(budgetOpeningAmount({ monthlyAmount: 60, targetAmount: 300 })).toBe(
-      60,
-    );
-  });
-
-  it("asks for its monthly amount with no cap (#1082)", () => {
-    expect(budgetOpeningAmount({ monthlyAmount: 80 })).toBe(80);
-  });
-
-  it("asks for no more than its cap", () => {
-    expect(budgetOpeningAmount({ monthlyAmount: 80, targetAmount: 50 })).toBe(
-      50,
-    );
-  });
-});
-
 describe("budgetStartingAmount", () => {
-  const budget = { monthlyAmount: 60, targetAmount: 300 };
+  const budget = { monthlyAmount: 60 };
 
   it("starts with its monthly amount when free money covers it", () => {
     expect(budgetStartingAmount(budget, 500)).toBe(60);
@@ -70,23 +50,5 @@ describe("budgetOpeningFreeMoney", () => {
         NOW,
       ),
     ).toBe(30);
-  });
-});
-
-describe("capBelowTwoMonths (#1156)", () => {
-  it("is true a cent below twice the monthly amount", () => {
-    expect(
-      capBelowTwoMonths({ monthlyAmount: 60.5, targetAmount: 120.99 }),
-    ).toBe(true);
-  });
-
-  it("is false at twice the monthly amount", () => {
-    expect(capBelowTwoMonths({ monthlyAmount: 60.5, targetAmount: 121 })).toBe(
-      false,
-    );
-  });
-
-  it("is false with no cap", () => {
-    expect(capBelowTwoMonths({ monthlyAmount: 60 })).toBe(false);
   });
 });

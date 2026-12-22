@@ -51,9 +51,11 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
       },
       0,
       "2027-01",
+      0,
     );
     expect(figures).toMatchObject({
       availableAmount: 300,
+      carriedOverAmount: 0,
       collectingAmount: 300,
     });
   });
@@ -94,18 +96,30 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
     });
   });
 
-  it("collects no more than its cap allows", () => {
-    // A $450 cap leaves $150 for February after January's $300.
+  it("collects both months whatever its carryover cap", () => {
+    // A $100 carryover cap limits only what carries over, never this
+    // month's allowance or next month's.
     const { collected } = computeLedgerGoalFunding(
-      [{ ...groceries, targetAmount: 450 }, roof],
+      [{ ...groceries, targetAmount: 100 }, roof],
       [makeDeposit("2027-01-01", 1000)],
     );
     expect(collected).toEqual({
       groceries: [
         { amount: 300, month: "2027-01" },
-        { amount: 150, month: "2027-02" },
+        { amount: 300, month: "2027-02" },
       ],
     });
+  });
+
+  it("carries over no more than its carryover cap", () => {
+    // January's $300 goes unspent. On February 1 it carries over $100 of it,
+    // beside February's $300, and the other $200 goes to the roof before
+    // March's $300 is collected: $700 in all.
+    const { funded } = computeLedgerGoalFunding(
+      [{ ...groceries, targetAmount: 100 }, roof],
+      [makeDeposit("2027-01-01", 1000), makeDeposit("2027-02-01", 1000)],
+    );
+    expect(funded["groceries"]).toBe(700);
   });
 
   it("never funds a past month", () => {
@@ -141,8 +155,9 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
 
   it("still shows money it spent ahead after a lowered cap", () => {
     // $600 collected on January 1, $450 spent on the 20th, then the cap comes
-    // down from $1,000 to $100 on the 25th, taking $50 off February. What it
-    // collected stays above what it holds: $150 of February is spent ahead.
+    // down from $1,000 to $100 on the 25th. It carries nothing over, so
+    // nothing leaves, and its collections stay above what it holds: $150 of
+    // February is spent ahead.
     const { collected } = computeLedgerGoalFunding(
       [
         {
@@ -166,14 +181,15 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
     expect(collected).toEqual({
       groceries: [
         { amount: 300, month: "2027-01" },
-        { amount: 250, month: "2027-02" },
+        { amount: 300, month: "2027-02" },
       ],
     });
   });
 
-  it("counts what is left of its opening towards its month", () => {
+  it("counts its opening as its first month's allowance", () => {
     // It opened with $300 of the ledger's free money on December 15 and spent
-    // none, so January isn't short: January 1 collects only for February.
+    // none: that is December's allowance, which carries over. January's
+    // allowance is apart from it, so January 1 collects January and February.
     const { collected } = computeLedgerGoalFunding(
       [
         { ...groceries, openingAmount: 300 },
@@ -182,7 +198,11 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
       [makeDeposit("2026-12-01", 300), makeDeposit("2027-01-01", 1000)],
     );
     expect(collected).toEqual({
-      groceries: [{ amount: 300, month: "2027-02" }],
+      groceries: [
+        { amount: 300, month: "2026-12" },
+        { amount: 300, month: "2027-01" },
+        { amount: 300, month: "2027-02" },
+      ],
     });
   });
 });

@@ -28,13 +28,17 @@ describe("createBudget", () => {
     });
   });
 
-  it("refuses a cap below its monthly amount", async () => {
-    await expect(
-      createBudget("uid", "ledger", {
-        monthlyAmount: 80,
-        name: "Fuel",
-        targetAmount: 50,
-      }),
-    ).rejects.toThrow();
+  it("opens with its whole monthly amount below a smaller carryover cap", async () => {
+    // The cap limits only what carries over (#1156).
+    await createBudget("uid", "ledger", {
+      monthlyAmount: 80,
+      name: "Fuel",
+      targetAmount: 50,
+    });
+    expect(createSavingsGoal).toHaveBeenCalledWith(
+      "uid",
+      "ledger",
+      expect.objectContaining({ openingAmount: 80, targetAmount: 50 }),
+    );
   });
 });

@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
@@ -284,6 +285,10 @@ export function LedgerDetailView({
             budgets={{
               items: openBudgets,
               spent: budgetSpentAmounts(transactions),
+              spentThisMonth: budgetSpentAmounts(
+                transactions,
+                calendarDayMonth(todayCalendarDay()),
+              ),
               unused: unusedBudgetIds,
               onEdit: onEditBudget,
             }}

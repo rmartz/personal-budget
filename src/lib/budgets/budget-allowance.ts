@@ -9,37 +9,46 @@ import { goalSettingsOn } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What each budget has collected, and what it carried into each month (#759,
- * #1156), as the replay builds it up.
+ * What each budget has been given for each month, and what it had spent when
+ * the month began (#759, #1156), as the replay builds it up.
  */
 export interface CollectedCents {
   /**
-   * In cents by budget id, then by the month (`YYYY-MM`) the money is for:
-   * a deposit collects first for its own month, spendable at once, then for
-   * the next. The app shows what is for a later month apart from what it
-   * can spend now.
+   * In cents by budget id, then by the month (`YYYY-MM`) the money is for,
+   * its allowance: a deposit collects first for its own month, spendable at
+   * once, then for the next. A budget's opening is its first month's. The
+   * app shows what is for a later month apart from what it can spend now.
    */
   forMonth: Map<string, Map<string, number>>;
-  /**
-   * In cents by budget id, then by month: what it held at the start of the
-   * month beyond what was already collected for that month or a later one
-   * (`startBudgetMonth`), never below zero.
-   */
-  carried: Map<string, Map<string, number>>;
-  /**
-   * What each budget opened with, in cents (`fixedOpenings`): all a budget
-   * created during a month carries into it.
-   */
-  opened: ReadonlyMap<string, number>;
+  /** In cents by budget id: what it had spent when this month began. */
+  spentAtMonthStart: Map<string, number>;
   /** The month the replay last reached. */
   month?: string;
 }
 
-/** Collections that start empty, for a ledger's replay. */
+/**
+ * Collections for a ledger's replay, holding only each budget's opening
+ * (`fixedOpenings`), as the allowance of the month it was created in.
+ */
 export function newCollectedCents(
+  goals: readonly BudgetLedgerSavingsGoal[],
   opened: ReadonlyMap<string, number>,
 ): CollectedCents {
-  return { carried: new Map(), forMonth: new Map(), opened };
+  const collected: CollectedCents = {
+    forMonth: new Map(),
+    spentAtMonthStart: new Map(),
+  };
+  for (const goal of goals) {
+    const cents = opened.get(goal.id) ?? 0;
+    if (isBudget(goal) && goal.createdAt !== undefined && cents > 0)
+      setCents(
+        collected.forMonth,
+        goal.id,
+        calendarDayMonth(goal.createdAt),
+        cents,
+      );
+  }
+  return collected;
 }
 
 function centsFor(
@@ -62,11 +71,8 @@ function setCents(
 }
 
 /**
- * Notes, when the replay reaches a new month on `date`, what each budget
- * created before that month carries into it: what it holds beyond what was
- * already collected for this month or a later one. Spending a budget did
- * ahead, from money collected for this month, leaves it carrying nothing,
- * not less than nothing, so a catch-up never refills it.
+ * Notes, when the replay reaches a new month on `date`, what each budget had
+ * spent by then, so its spending this month can be told apart.
  */
 export function startBudgetMonth(
   collected: CollectedCents,
@@ -77,28 +83,57 @@ export function startBudgetMonth(
   const month = calendarDayMonth(date);
   if (collected.month === month) return;
   collected.month = month;
-  for (const goal of goals) {
-    if (!isBudget(goal)) continue;
-    if (
-      goal.createdAt !== undefined &&
-      calendarDayMonth(goal.createdAt) >= month
-    )
-      continue;
-    const held =
-      (balances.funded.get(goal.id) ?? 0) - (balances.spent.get(goal.id) ?? 0);
-    let ahead = 0;
-    for (const [forMonth, cents] of collected.forMonth.get(goal.id) ?? [])
-      if (forMonth >= month) ahead += cents;
-    setCents(collected.carried, goal.id, month, Math.max(0, held - ahead));
-  }
+  for (const goal of goals)
+    if (isBudget(goal))
+      collected.spentAtMonthStart.set(
+        goal.id,
+        balances.spent.get(goal.id) ?? 0,
+      );
+}
+
+/**
+ * Whether a budget's cap on `date` limits only what it carries over from
+ * earlier months, its carryover cap (#1156): any budget with a monthly
+ * amount. One saved without a monthly amount caps all it holds.
+ */
+export function capsCarryOverOnly(
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+): boolean {
+  return (
+    isBudget(goal) && goalSettingsOn(goal, date).monthlyAmount !== undefined
+  );
+}
+
+/**
+ * What a budget may hold on `date` beyond its carryover cap, in cents
+ * (#1156): what is left of this month's allowance after this month's
+ * spending, and what it has collected for next month. Neither counts towards
+ * the cap. 0 for a record whose cap limits all it holds
+ * (`capsCarryOverOnly`). `spentCents` is everything it has spent.
+ */
+export function budgetHeadroomCents(
+  collected: CollectedCents,
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+  spentCents: number,
+): number {
+  if (!capsCarryOverOnly(goal, date)) return 0;
+  const month = calendarDayMonth(date);
+  const spentThisMonth =
+    spentCents - (collected.spentAtMonthStart.get(goal.id) ?? 0);
+  return (
+    centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1)) +
+    Math.max(0, centsFor(collected.forMonth, goal.id, month) - spentThisMonth)
+  );
 }
 
 /**
  * How much more a budget may collect on `date`, in cents (#1156): what its
- * month is still short of its monthly amount (`now`, spendable at once),
- * and what it hasn't collected for the next (`ahead`). Only the current
- * month and the next are ever funded. Undefined for one saved without a
- * monthly amount, which collects up to its cap.
+ * month's allowance is still short of its monthly amount (`now`, spendable
+ * at once), and what it hasn't collected for the next (`ahead`). Only the
+ * current month and the next are ever funded. Undefined for one saved
+ * without a monthly amount, which collects up to its cap.
  */
 function collectionRooms(
   collected: CollectedCents,
@@ -109,20 +144,12 @@ function collectionRooms(
   if (monthlyAmount === undefined) return undefined;
   const monthly = dollarsToWholeCents(monthlyAmount);
   const month = calendarDayMonth(date);
-  const carried =
-    collected.carried.get(goal.id)?.get(month) ??
-    // Created this month: it carries in only what it opened with.
-    collected.opened.get(goal.id) ??
-    0;
   return {
     ahead: Math.max(
       0,
       monthly - centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1)),
     ),
-    now: Math.max(
-      0,
-      monthly - carried - centsFor(collected.forMonth, goal.id, month),
-    ),
+    now: Math.max(0, monthly - centsFor(collected.forMonth, goal.id, month)),
   };
 }
 
@@ -130,10 +157,11 @@ function collectionRooms(
  * What each open budget collects of `cents` coming in on `date`, in cents by
  * budget id (#759). Budgets collect ahead of goals: first what each one's
  * month is still short, in priority order, then what each hasn't collected
- * for next month (`collectionRooms`), each up to its room below its cap. A
- * budget below zero collects towards its cap too, so its collection repays
- * what it overspent.
- * One saved without a monthly amount collects up to its cap.
+ * for next month (`collectionRooms`). Neither counts towards its carryover
+ * cap, so only those amounts bound it; a budget below zero collects them
+ * too, so its collection repays what it overspent. One saved without a
+ * monthly amount collects up to its cap, and a closed one still owed only
+ * what it owes.
  */
 export function budgetCollections(
   goals: readonly BudgetLedgerSavingsGoal[],
@@ -169,14 +197,11 @@ export function budgetCollections(
       const monthLeft =
         rooms === undefined ? (pass === "now" ? 0 : Infinity) : rooms[pass];
       const taken = takes[goal.id] ?? 0;
-      const take = Math.max(
-        0,
-        Math.min(
-          left,
-          monthLeft,
-          goalRoomCents(goal, date, [], balances) - taken,
-        ),
-      );
+      const room =
+        rooms !== undefined && isGoalOpenOn(goal, date)
+          ? Infinity
+          : goalRoomCents(goal, date, [], balances) - taken;
+      const take = Math.max(0, Math.min(left, monthLeft, room));
       if (take > 0) {
         takes[goal.id] = taken + take;
         left -= take;
@@ -187,12 +212,11 @@ export function budgetCollections(
 }
 
 /**
- * Takes `removedCents` that left a budget on `date` (a lowered cap, or its
- * closing) off what it collected for next month first, then what it
- * collected for this one, then what it carried into this one (its opening,
- * if it was created this month). So a budget that gave money back is never
- * counted as still holding it, and one that spent ahead still shows it: what
- * it collected may stay above what it holds.
+ * Takes `removedCents` that left a budget on `date` (its closing, or a
+ * lowered cap on one that caps all it holds) off what it collected for next
+ * month first, then this month's allowance. So a budget that gave money back
+ * is never counted as still holding it, and one that spent ahead still shows
+ * it: what it collected may stay above what it holds.
  */
 export function trimCollected(
   collected: CollectedCents,
@@ -211,10 +235,6 @@ export function trimCollected(
       setCents(collected.forMonth, goalId, forMonth, cents - cut);
     else collected.forMonth.get(goalId)?.delete(forMonth);
   }
-  const carried =
-    collected.carried.get(goalId)?.get(month) ?? collected.opened.get(goalId);
-  if (carried !== undefined)
-    setCents(collected.carried, goalId, month, Math.max(0, carried - removing));
 }
 
 /**

@@ -168,16 +168,16 @@ export function buildProfiles() {
       // on, so the buffer has $900 and Vacation $450. This month's $200
       // earmarked deposit then goes to Vacation alone, for $650.
       budgetLedgerSavingsGoals: {
-        // A budget (#759): January's deposit collects its $60 for January,
-        // and the $40 of gas leaves $20. Its $60 cap can't also hold
-        // February's $60, so its edit dialog hints at a $120 cap (#1156).
-        // Parking has no cap (#1082): the same deposit collects its $25 for
-        // January and $25 for February, with no limit on what it holds. That
-        // leaves the ledger $10 free after February's oil change.
+        // A budget (#759): January's deposit collects its $60 for January
+        // and $60 for February (#1156). What it leaves unspent carries over,
+        // up to its $40 carryover cap, which is below its monthly amount:
+        // the cap limits only what carries over. Parking has no carryover
+        // cap (#1082): the same deposit collects its $25 for January and $25
+        // for February, and it carries over all it doesn't spend.
         "car-maintenance": {
           fuel: {
             name: "Fuel",
-            targetAmount: 60,
+            targetAmount: 40,
             monthlyAmount: 60,
             priority: 1,
             refills: true,

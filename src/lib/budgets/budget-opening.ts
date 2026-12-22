@@ -3,60 +3,6 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 
-/**
- * Whether a budget's cap is below its monthly amount, which it never may be.
- * A budget with no cap (#1082) never is.
- */
-export function capBelowMonthly({
-  monthlyAmount,
-  targetAmount,
-}: {
-  monthlyAmount?: number;
-  targetAmount?: number;
-}): boolean {
-  // In whole cents, as the replay counts them.
-  return (
-    monthlyAmount !== undefined &&
-    targetAmount !== undefined &&
-    Math.round(targetAmount * 100) < Math.round(monthlyAmount * 100)
-  );
-}
-
-/**
- * Whether a budget's cap is too small to hold this month's amount and next
- * month's together (#1156), so it can't keep a full month collected ahead.
- * Only a hint: the budget still saves. False with no cap or no monthly
- * amount.
- */
-export function capBelowTwoMonths({
-  monthlyAmount,
-  targetAmount,
-}: {
-  monthlyAmount?: number;
-  targetAmount?: number;
-}): boolean {
-  return (
-    monthlyAmount !== undefined &&
-    targetAmount !== undefined &&
-    Math.round(targetAmount * 100) < 2 * Math.round(monthlyAmount * 100)
-  );
-}
-
-/**
- * What a new budget asks to start with (#1068): its first month's
- * allowance, at most its cap if it has one. The replay bounds it by the
- * ledger's free money when the budget is created (`ledgerOpenings`).
- */
-export function budgetOpeningAmount({
-  monthlyAmount,
-  targetAmount,
-}: {
-  monthlyAmount: number;
-  targetAmount?: number;
-}): number {
-  return Math.min(monthlyAmount, targetAmount ?? Infinity);
-}
-
 // Far more than any ledger holds, so the probe takes all the free money.
 const PROBE_AMOUNT = 1_000_000_000;
 const PROBE_ID = "budget-opening-probe";
@@ -97,12 +43,13 @@ export function budgetOpeningFreeMoney(
 }
 
 /**
- * What a new budget will start with (#1068): what it asks for
- * (`budgetOpeningAmount`), at most the ledger's free money, never below zero.
+ * What a new budget will start with (#1068): its first month's allowance,
+ * which its carryover cap doesn't limit (#1156), at most the ledger's free
+ * money, never below zero.
  */
 export function budgetStartingAmount(
-  budget: { monthlyAmount: number; targetAmount?: number },
+  budget: { monthlyAmount: number },
   freeMoney: number,
 ): number {
-  return Math.max(0, Math.min(budgetOpeningAmount(budget), freeMoney));
+  return Math.max(0, Math.min(budget.monthlyAmount, freeMoney));
 }

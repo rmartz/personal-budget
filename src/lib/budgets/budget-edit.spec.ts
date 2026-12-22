@@ -151,7 +151,7 @@ describe("editLedgerRecordIn (#1068)", () => {
     expect(unassigned).toBe(60);
   });
 
-  it("refuses a cap below the monthly amount", () => {
+  it("accepts a carryover cap below the monthly amount (#1156)", () => {
     const data = editLedgerRecordIn(
       {
         budgetLedgerSavingsGoals: {
@@ -164,7 +164,9 @@ describe("editLedgerRecordIn (#1068)", () => {
       TODAY,
       NOW,
     );
-    expect(data).toBeUndefined();
+    expect(
+      data?.budgetLedgerSavingsGoals?.["ledger"]?.["fuel"]?.targetAmount,
+    ).toBe(40);
   });
 
   it("limits an earlier setting that had no monthly amount", () => {

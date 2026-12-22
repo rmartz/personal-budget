@@ -20,7 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { capBelowMonthly } from "@/lib/budgets/budget-opening";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -104,25 +103,12 @@ export function BudgetDialog({
   // is no cap (#1082).
   const enteredCap = capFromText(amount);
   const enteredMonthly = parseFloat(monthly);
-  // Shown as soon as both amounts are entered, so the form is right first time.
-  const capTooLow =
-    enteredCap !== undefined &&
-    enteredCap > 0 &&
-    enteredMonthly > 0 &&
-    capBelowMonthly({
-      monthlyAmount: enteredMonthly,
-      targetAmount: enteredCap,
-    });
   const startingBudget =
     !isEdit &&
-    !capTooLow &&
     freeMoney !== undefined &&
     (enteredCap === undefined || enteredCap > 0) &&
     enteredMonthly > 0
-      ? {
-          monthlyAmount: enteredMonthly,
-          ...(enteredCap !== undefined ? { targetAmount: enteredCap } : {}),
-        }
+      ? { monthlyAmount: enteredMonthly }
       : undefined;
 
   const handleSubmit = async () => {
@@ -147,7 +133,7 @@ export function BudgetDialog({
           ? COPY.amountInvalid
           : undefined,
     );
-    if (nameMissing || amountBad || monthlyBad || capTooLow) return;
+    if (nameMissing || amountBad || monthlyBad) return;
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
@@ -206,11 +192,8 @@ export function BudgetDialog({
           />
           <BudgetCapField
             id={`${baseId}-amount`}
-            error={
-              amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
-            }
+            error={amountError}
             ledger={ledger}
-            monthlyAmount={enteredMonthly}
             value={amount}
             onValueChange={(value) => {
               setAmount(value);

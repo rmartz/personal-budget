@@ -1,15 +1,12 @@
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
-import {
-  budgetOpeningAmount,
-  budgetStartingAmount,
-} from "@/lib/budgets/budget-opening";
+import { budgetStartingAmount } from "@/lib/budgets/budget-opening";
 import { formatCurrency } from "@/lib/formatters";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 export interface BudgetOpeningNoteProps {
-  /** The budget's monthly amount and cap, as entered. */
-  budget: { monthlyAmount: number; targetAmount?: number };
+  /** The budget's monthly amount, as entered. */
+  budget: { monthlyAmount: number };
   /** The ledger's free money the budget would open with now. */
   freeMoney: number;
 }
@@ -23,7 +20,8 @@ export function BudgetOpeningNote({
   budget,
   freeMoney,
 }: BudgetOpeningNoteProps) {
-  const asked = budgetOpeningAmount(budget);
+  // Its first month's allowance, which its carryover cap doesn't limit.
+  const asked = budget.monthlyAmount;
   const starting = budgetStartingAmount(budget, freeMoney);
   // In whole cents, as the replay counts: an amount entered past the cent
   // never reads as short of free money that covers it.

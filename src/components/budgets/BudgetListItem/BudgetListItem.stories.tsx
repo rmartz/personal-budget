@@ -15,8 +15,12 @@ const budget: FundedBudget = {
   createdAt: "2026-01-01",
   closedPeriods: [],
   purchases: [],
-  // $40 collected for April, shown in March.
-  collected: [{ amount: 40, month: "2026-04" }],
+  // $60 for March and $40 collected for April, shown in March; the rest of
+  // what it holds carried over from earlier months.
+  collected: [
+    { amount: 60, month: "2026-03" },
+    { amount: 40, month: "2026-04" },
+  ],
   fundedAmount: 500,
   owedAmount: 0,
 };
@@ -36,6 +40,7 @@ const meta = {
   args: {
     budget,
     spentAmount: 318,
+    spentThisMonthAmount: 18,
     month: "2026-03",
     prevId: undefined,
     nextId: "trip",
@@ -54,9 +59,13 @@ type Story = StoryObj<typeof meta>;
 
 export const PartlySpent: Story = {};
 
-export const Full: Story = { args: { spentAmount: 200 } };
+export const Full: Story = {
+  args: { spentAmount: 200, spentThisMonthAmount: 0 },
+};
 
-export const SpentAhead: Story = { args: { spentAmount: 490 } };
+export const SpentAhead: Story = {
+  args: { spentAmount: 490, spentThisMonthAmount: 190 },
+};
 
 /** Uncapped (#1082): it collects its monthly amount every month, without limit. */
 export const Uncapped: Story = {
