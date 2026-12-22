@@ -8,23 +8,38 @@ import { ledger } from "@/components/ledger-detail/LedgerSummaryCards/LedgerSumm
 afterEach(cleanup);
 
 describe("LedgerSummaryCards — scheduled transactions (#1157)", () => {
-  it("shows the scheduled total beside the total", () => {
+  it("shows a scheduled rise with a plus sign", () => {
     render(
       <LedgerSummaryCards
         ledger={ledger}
         transactions={[]}
-        afterScheduledBalance={650}
+        scheduledChange={500}
       />,
     );
     expect(
       screen.getByText(
-        LEDGER_DETAIL_COPY.scheduledTotal({ amount: "$650.00" }),
+        LEDGER_DETAIL_COPY.scheduledChange({ amount: "+$500.00" }),
       ),
     ).toBeDefined();
   });
 
-  it("shows no scheduled total when nothing is scheduled", () => {
+  it("shows a scheduled fall with a true minus sign", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={ledger}
+        transactions={[]}
+        scheduledChange={-120}
+      />,
+    );
+    expect(
+      screen.getByText(
+        LEDGER_DETAIL_COPY.scheduledChange({ amount: "−$120.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("shows no scheduled line when nothing is scheduled", () => {
     render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
-    expect(screen.queryByTestId("after-scheduled")).toBeNull();
+    expect(screen.queryByTestId("scheduled-change")).toBeNull();
   });
 });

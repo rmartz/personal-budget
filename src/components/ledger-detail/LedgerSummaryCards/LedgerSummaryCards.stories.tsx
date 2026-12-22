@@ -71,13 +71,25 @@ export const Overallocated: Story = {
   args: { available: -300 },
 };
 
-/** A deposit dated in the future (#1157): the total after it posts shows beside today's. */
+/** A deposit dated in the future (#1157): what it will add shows under the total. */
 export const WithScheduled: Story = {
-  args: { available: 1250, afterScheduledBalance: 7000 },
+  args: { available: 1250, scheduledChange: 500 },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(
-        LEDGER_DETAIL_COPY.scheduledTotal({ amount: "$7,000.00" }),
+        LEDGER_DETAIL_COPY.scheduledChange({ amount: "+$500.00" }),
+      ),
+    ).toBeVisible();
+  },
+};
+
+/** Scheduled transactions that take more than they add (#1177). */
+export const WithScheduledFall: Story = {
+  args: { available: 1250, scheduledChange: -120 },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(
+        LEDGER_DETAIL_COPY.scheduledChange({ amount: "−$120.00" }),
       ),
     ).toBeVisible();
   },

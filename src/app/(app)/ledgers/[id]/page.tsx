@@ -45,13 +45,13 @@ import {
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
-import { totalAfterScheduled } from "@/lib/ledgers/after-scheduled";
 import {
   type InvestmentMoveDirection,
   investmentMoveLimit,
   investmentMoveOf,
 } from "@/lib/ledgers/investment-move";
 import { postedTransactions } from "@/lib/ledgers/scheduled";
+import { scheduledChange } from "@/lib/ledgers/scheduled-change";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
@@ -136,10 +136,10 @@ export default function LedgerDetailPage() {
         }),
       }
     : undefined;
-  const afterScheduledBalance =
+  const upcomingChange =
     budgetLedger === undefined
       ? undefined
-      : totalAfterScheduled({
+      : scheduledChange({
           ledger: budgetLedger,
           postedThrough,
           transactions,
@@ -249,7 +249,7 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         postedThrough={postedThrough}
-        afterScheduledBalance={afterScheduledBalance}
+        scheduledChange={upcomingChange}
         savingsGoals={savingsGoals}
         budgets={budgets}
         budgetIds={budgetIds}
