@@ -77,6 +77,14 @@ export const PartlySpent: Story = {
   },
 };
 
+/** A goal's single purchase shows on its own, not as a one-row list. */
+export const OnePurchase: Story = {
+  args: {
+    ...PartlySpent.args,
+    purchases: PartlySpent.args?.purchases?.slice(0, 1),
+  },
+};
+
 export const SpentBeyondFunding: Story = {
   args: {
     ledgerCashBalance: 10000,

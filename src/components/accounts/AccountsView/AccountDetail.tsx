@@ -19,7 +19,8 @@ export function AccountDetail({ figures, tierLabel }: AccountDetailProps) {
   return (
     <span className="text-xs text-muted-foreground">
       {tierLabel}
-      {reserve !== undefined && ACCOUNTS_PAGE_COPY.detailSeparator}
+      {(balance !== undefined || reserve !== undefined) &&
+        ACCOUNTS_PAGE_COPY.detailSeparator}
       {balanceNote === undefined ? (
         balance
       ) : (

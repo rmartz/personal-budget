@@ -16,6 +16,7 @@ import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
+import { toCents } from "@/lib/reconciliation/to-cents";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +29,9 @@ export interface LedgerSummaryCardsProps {
   showSplit?: boolean;
   /**
    * The money the ledger has free (`availableLedgerMoney`): unassigned money
-   * less what overspent goals owe. Shown when above zero; leave it undefined
-   * when it can't be known.
+   * less what overspent goals owe. Shown as "$X free" above zero and as
+   * "$X overallocated" below it (#1107); leave it undefined when it can't be
+   * known.
    */
   available?: number;
 }
@@ -45,8 +47,18 @@ export function LedgerSummaryCards({
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
+  // In whole cents, so float dust never shows as free or overallocated. Free
+  // money below zero by the overspend is that overspend, which the notice
+  // above already says: only what budgets and goals hold beyond it is
+  // overallocation.
+  const freeOrOverallocated =
+    available === undefined
+      ? undefined
+      : toCents(available < 0 ? Math.min(0, available + overspent) : available);
   const shownAvailable =
-    available !== undefined && available > 0 ? available : undefined;
+    freeOrOverallocated === undefined || freeOrOverallocated === 0
+      ? undefined
+      : freeOrOverallocated;
   const cashPercent =
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
@@ -119,11 +131,20 @@ export function LedgerSummaryCards({
             className="mt-1 text-sm text-muted-foreground"
             data-testid="available-money"
           >
-            <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
-              {LEDGER_DETAIL_COPY.available(
-                currencyFormatter.format(shownAvailable),
-              )}
-            </InfoTooltip>
+            {/* Neutral, not red: only a negative balance is bad. */}
+            {shownAvailable > 0 ? (
+              <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
+                {LEDGER_DETAIL_COPY.available(
+                  currencyFormatter.format(shownAvailable),
+                )}
+              </InfoTooltip>
+            ) : (
+              <InfoTooltip label={LEDGER_DETAIL_COPY.overallocatedHint}>
+                {LEDGER_DETAIL_COPY.overallocated(
+                  currencyFormatter.format(-shownAvailable),
+                )}
+              </InfoTooltip>
+            )}
           </p>
         )}
       </Card>

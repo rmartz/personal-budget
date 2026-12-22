@@ -66,6 +66,10 @@ export const WithAvailableMoney: Story = {
   args: { available: 1250 },
 };
 
+export const Overallocated: Story = {
+  args: { available: -300 },
+};
+
 export const Loading: Story = {
   args: { isLoading: true },
 };
