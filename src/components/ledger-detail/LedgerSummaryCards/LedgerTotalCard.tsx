@@ -107,8 +107,8 @@ export function LedgerTotalCard({
           className="mt-1 text-sm text-muted-foreground"
           data-testid="after-scheduled"
         >
-          <InfoTooltip label={LEDGER_DETAIL_COPY.afterScheduledHint}>
-            {LEDGER_DETAIL_COPY.afterScheduled({
+          <InfoTooltip label={LEDGER_DETAIL_COPY.scheduledTotalHint}>
+            {LEDGER_DETAIL_COPY.scheduledTotal({
               amount: currencyFormatter.format(afterScheduledBalance),
             })}
           </InfoTooltip>

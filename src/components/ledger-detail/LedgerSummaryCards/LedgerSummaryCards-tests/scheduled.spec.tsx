@@ -8,7 +8,7 @@ import { ledger } from "@/components/ledger-detail/LedgerSummaryCards/LedgerSumm
 afterEach(cleanup);
 
 describe("LedgerSummaryCards — scheduled transactions (#1157)", () => {
-  it("shows the total after scheduled beside the total", () => {
+  it("shows the scheduled total beside the total", () => {
     render(
       <LedgerSummaryCards
         ledger={ledger}
@@ -18,12 +18,12 @@ describe("LedgerSummaryCards — scheduled transactions (#1157)", () => {
     );
     expect(
       screen.getByText(
-        LEDGER_DETAIL_COPY.afterScheduled({ amount: "$650.00" }),
+        LEDGER_DETAIL_COPY.scheduledTotal({ amount: "$650.00" }),
       ),
     ).toBeDefined();
   });
 
-  it("shows no total after scheduled when nothing is scheduled", () => {
+  it("shows no scheduled total when nothing is scheduled", () => {
     render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
     expect(screen.queryByTestId("after-scheduled")).toBeNull();
   });

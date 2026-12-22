@@ -58,11 +58,11 @@ describe("LedgerDetailView — scheduled transactions (#1157)", () => {
     expect(depositsThisMonth()).toContain("$350.00");
   });
 
-  it("shows the total after scheduled", () => {
+  it("shows the scheduled total", () => {
     renderView("2026-12-22");
     expect(
       screen.getByText(
-        LEDGER_DETAIL_COPY.afterScheduled({ amount: "$350.00" }),
+        LEDGER_DETAIL_COPY.scheduledTotal({ amount: "$350.00" }),
       ),
     ).toBeDefined();
   });
