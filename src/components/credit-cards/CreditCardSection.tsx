@@ -20,16 +20,22 @@ import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-
 
 export interface CreditCardSectionProps {
   uid: string;
+  /** The add dialog is open; its button is in the page's heading (#1079). */
+  isAdding: boolean;
+  onAddingChange: (open: boolean) => void;
 }
 
 /** The user's credit cards with their add, edit and delete dialogs. */
-export function CreditCardSection({ uid }: CreditCardSectionProps) {
+export function CreditCardSection({
+  uid,
+  isAdding,
+  onAddingChange,
+}: CreditCardSectionProps) {
   const cardsQuery = useCreditCards(uid);
   const expensesQuery = useReconciliationExpenses(uid);
   const queryClient = useQueryClient();
   const saveCard = useSaveCreditCard(uid);
   const deleteCard = useDeleteCreditCard(uid);
-  const [isAdding, setIsAdding] = useState(false);
   const addCard = useIdempotentCreate({
     refresh: () =>
       void queryClient.invalidateQueries({
@@ -54,9 +60,6 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         cards={cardsQuery.creditCards}
         hasError={cardsQuery.error !== undefined}
         isLoading={cardsQuery.isLoading}
-        onAddCard={() => {
-          setIsAdding(true);
-        }}
         onDeleteCard={setDeleting}
         onEditCard={setEditing}
       />
@@ -64,7 +67,7 @@ export function CreditCardSection({ uid }: CreditCardSectionProps) {
         mustRetry={addCard.mustRetry}
         open={isAdding}
         onOpenChange={(open) => {
-          setIsAdding(open);
+          onAddingChange(open);
           if (!open) addCard.close();
         }}
         onSubmit={(input) =>

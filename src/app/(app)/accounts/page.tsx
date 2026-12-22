@@ -26,6 +26,7 @@ export default function AccountsPage() {
   const accountsQuery = useReconciliationAccounts(uid);
   const { balances, error: balancesError } = useAccountBalances(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [addingCreditCard, setAddingCreditCard] = useState(false);
   const createAccount = useCreateAccount(uid);
   const [editingAccount, setEditingAccount] = useState<
     ReconciliationAccount | undefined
@@ -74,10 +75,17 @@ export default function AccountsPage() {
         onAddAccount={() => {
           setAccountDialogOpen(true);
         }}
+        onAddCreditCard={() => {
+          setAddingCreditCard(true);
+        }}
         onDeleteAccount={setDeletingAccount}
         onEditAccount={setEditingAccount}
       />
-      <CreditCardSection uid={uid} />
+      <CreditCardSection
+        uid={uid}
+        isAdding={addingCreditCard}
+        onAddingChange={setAddingCreditCard}
+      />
       <CreateAccountDialog
         open={accountDialogOpen}
         onOpenChange={(open) => {

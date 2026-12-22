@@ -10,6 +10,7 @@ import {
   SavingsGoalListView,
 } from "@/components/savings-goals";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
@@ -69,19 +70,24 @@ export function LedgerGoalsSummary({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <SectionHeader
+        actions={
+          // The same size as the page header's Add expense and Add deposit
+          // (#1072).
+          <>
+            <Button variant="outline" onClick={onAddBudget}>
+              {LEDGER_GOALS_SUMMARY_COPY.addBudgetButton}
+            </Button>
+            <Button onClick={onAddGoal}>
+              {LEDGER_GOALS_SUMMARY_COPY.addGoalButton}
+            </Button>
+          </>
+        }
+      >
         <h2 id={headingId} className="text-xl font-semibold tracking-tight">
           {LEDGER_GOALS_SUMMARY_COPY.title}
         </h2>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={onAddBudget}>
-            {LEDGER_GOALS_SUMMARY_COPY.addBudgetButton}
-          </Button>
-          <Button variant="outline" size="sm" onClick={onAddGoal}>
-            {LEDGER_GOALS_SUMMARY_COPY.addGoalButton}
-          </Button>
-        </div>
-      </div>
+      </SectionHeader>
       {isLoading ? (
         <Skeleton className="h-24 w-full" />
       ) : (

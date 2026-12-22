@@ -4,12 +4,17 @@ import Link from "next/link";
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
-import { INVESTMENTS_VIEW_COPY } from "@/components/investments/copy";
+import {
+  INVESTMENTS_VIEW_COPY,
+  TARGET_ALLOCATION_COPY,
+} from "@/components/investments/copy";
 import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
 import { MissingInputsCard } from "@/components/investments/MissingInputsCard";
 import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
 import { PostureCard } from "@/components/investments/PostureCard";
 import { RecommendationCard } from "@/components/investments/RecommendationCard";
+import { SectionHeader } from "@/components/section-header/SectionHeader";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type {
   InvestmentAccount,
@@ -80,19 +85,36 @@ export function InvestmentsView({
   return (
     <div className="flex flex-col gap-6">
       <PageBreadcrumb current={INVESTMENTS_VIEW_COPY.title} />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {INVESTMENTS_VIEW_COPY.title}
-        </h1>
-        {!loadFailed && hasLedgers && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {INVESTMENTS_VIEW_COPY.titleSummary(
-              currencyFormatter.format(summary.totalInvested),
-              ledgerFigures.length,
-            )}
-          </p>
-        )}
-      </div>
+      <SectionHeader
+        actions={
+          !loadFailed && (
+            // The page's one create button sits beside its title (#1079),
+            // filled while there are no holdings, as it is the next step.
+            <Button
+              type="button"
+              variant={hasAccounts ? "outline" : "default"}
+              size="sm"
+              onClick={onAddHolding}
+            >
+              {TARGET_ALLOCATION_COPY.addButton}
+            </Button>
+          )
+        }
+      >
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {INVESTMENTS_VIEW_COPY.title}
+          </h1>
+          {!loadFailed && hasLedgers && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {INVESTMENTS_VIEW_COPY.titleSummary(
+                currencyFormatter.format(summary.totalInvested),
+                ledgerFigures.length,
+              )}
+            </p>
+          )}
+        </div>
+      </SectionHeader>
 
       {loadFailed && (
         <Card>
@@ -156,7 +178,6 @@ export function InvestmentsView({
           <AllocationDashboardView
             accounts={accounts}
             allocation={allocation}
-            onAdd={onAddHolding}
             onDelete={onDeleteHolding}
             onEdit={onEditHolding}
           />

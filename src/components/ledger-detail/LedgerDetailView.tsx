@@ -232,6 +232,10 @@ export function LedgerDetailView({
 
       {showNextSteps ? (
         <LedgerNextSteps
+          onAddBudget={() => {
+            focusHeading();
+            onAddBudget();
+          }}
           onAddDeposit={() => {
             focusHeading();
             onAddDeposit();

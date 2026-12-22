@@ -6,8 +6,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
@@ -58,6 +60,28 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+/** The section with its add button, which the Accounts page heading holds. */
+function SectionWithAddButton() {
+  const [isAdding, setIsAdding] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setIsAdding(true);
+        }}
+      >
+        {ACCOUNTS_PAGE_COPY.addCreditCardButton}
+      </button>
+      <CreditCardSection
+        uid="uid-1"
+        isAdding={isAdding}
+        onAddingChange={setIsAdding}
+      />
+    </>
+  );
+}
+
 async function renderAndClick(name: string) {
   render(
     <QueryClientProvider
@@ -65,7 +89,7 @@ async function renderAndClick(name: string) {
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <CreditCardSection uid="uid-1" />
+      <SectionWithAddButton />
     </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole("button", { name }));
@@ -87,7 +111,7 @@ function sentKeys(): unknown[] {
 
 describe("CreditCardSection", () => {
   it("adds a card", async () => {
-    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    await renderAndClick(ACCOUNTS_PAGE_COPY.addCreditCardButton);
     enterNameAndSave("Store card");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith(
@@ -99,7 +123,7 @@ describe("CreditCardSection", () => {
 
   it("sends a retry of a failed add with the same key", async () => {
     mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    await renderAndClick(ACCOUNTS_PAGE_COPY.addCreditCardButton);
     enterNameAndSave("Store card");
     await screen.findByText(CREDIT_CARD_DIALOG_COPY.unclearAddError);
     fireEvent.click(
@@ -114,7 +138,7 @@ describe("CreditCardSection", () => {
 
   it("reloads the cards when an add that may have been saved is cancelled", async () => {
     mocks.create.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    await renderAndClick(ACCOUNTS_PAGE_COPY.addCreditCardButton);
     enterNameAndSave("Store card");
     await screen.findByText(CREDIT_CARD_DIALOG_COPY.unclearAddError);
     // Let the refetch after the failed add finish first.
@@ -132,13 +156,15 @@ describe("CreditCardSection", () => {
   });
 
   it("gives the next card a new key", async () => {
-    await renderAndClick(CREDIT_CARD_LIST_COPY.addButton);
+    await renderAndClick(ACCOUNTS_PAGE_COPY.addCreditCardButton);
     enterNameAndSave("Store card");
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledTimes(1);
     });
     fireEvent.click(
-      screen.getByRole("button", { name: CREDIT_CARD_LIST_COPY.addButton }),
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.addCreditCardButton,
+      }),
     );
     enterNameAndSave("Fuel card");
     await waitFor(() => {

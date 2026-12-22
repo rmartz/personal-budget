@@ -1,5 +1,4 @@
 export const GOALS_LIST_COPY = {
-  addGoalButton: "Add goal",
   closedEmptyMessage: "No closed goals yet. A goal moves here once it closes.",
   closedTab: (count: number) => `Closed Goals (${String(count)})`,
   emptyStateMessage:
@@ -17,9 +16,6 @@ export const GOALS_LIST_COPY = {
   goalCount: (count: number) =>
     count === 1 ? "1 goal" : `${String(count)} goals`,
   openTab: (count: number) => `Open Goals (${String(count)})`,
-  sortByEta: "By ETA",
-  sortByLedger: "By ledger",
-  sortByPriority: "By priority",
   title: "Goals",
   zipfProgress: "—% weighted progress",
 } as const;

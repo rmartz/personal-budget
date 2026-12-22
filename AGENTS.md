@@ -239,6 +239,11 @@ When you add a rule or check:
 - Never use a bare `title` attribute for information (ESLint-blocked on DOM elements). It shows only after a delay, has no visual cue, and never appears on touch screens.
 - An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
 
+### Create Buttons
+
+- A create button sits in line with the heading of the section that manages what it creates, right-aligned beside it, never at the section's foot. For a section heading, put the buttons in `SectionHeader`'s `actions` (`src/components/section-header/`). A page's own create buttons sit right-aligned beside its `h1`, in `SectionHeader` or its own flex row. Labels name the action in words, in sentence case ("Add holding"). No lint rule can tell which section manages what, so this is a judgment call.
+- Add buttons that sit together on one page share a size.
+
 ### Form Fields
 
 - Mark an optional field with `FieldLabel`'s `optional` prop (`src/components/field-label/`), which follows the label with a muted "(optional)". A group of optional fields gets one heading instead: a `fieldset` whose `FieldLegend` has `optional`, with the fields' own labels unmarked. A required field has no marker. A hand-written "(optional)" is ESLint-blocked. An unset optional select shows its default ("None") as muted placeholder text.

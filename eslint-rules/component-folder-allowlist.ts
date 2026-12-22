@@ -54,7 +54,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/investments/PostureCard.tsx",
   "src/components/investments/RecommendationCard.tsx",
   "src/components/ledger-detail/LedgerDetailView.tsx",
-  "src/components/ledger-detail/LedgerNextSteps.tsx",
   "src/components/ledger-detail/LedgerNotFound.tsx",
   "src/components/ledger-transactions/CashCapChangeRow.tsx",
   "src/components/ledger-transactions/DeleteTransactionDialog.tsx",

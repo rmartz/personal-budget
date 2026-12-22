@@ -2,12 +2,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
-import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
+import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps/LedgerNextSteps";
 
 afterEach(cleanup);
 
 function renderNextSteps() {
   const props = {
+    onAddBudget: vi.fn(),
     onAddDeposit: vi.fn(),
     onAddExpense: vi.fn(),
     onAddGoal: vi.fn(),
@@ -35,6 +36,16 @@ describe("LedgerNextSteps", () => {
       }),
     );
     expect(onAddExpense).toHaveBeenCalledOnce();
+  });
+
+  it("calls onAddBudget from the budget button", () => {
+    const { onAddBudget } = renderNextSteps();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_DETAIL_COPY.nextStepsBudgetButton,
+      }),
+    );
+    expect(onAddBudget).toHaveBeenCalledOnce();
   });
 
   it("calls onAddGoal from the goal button", () => {
