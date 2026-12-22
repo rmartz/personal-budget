@@ -41,7 +41,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint:
     "The balances you entered on this page for your Everyday, Savings and Long-term accounts.",
-  current: "Current",
   deletedHolding: "Deleted holding",
   estimatedBills: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
@@ -104,8 +103,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash: a trade never leaves cash short.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
-  target: "Target",
-  tier: "Tier",
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",

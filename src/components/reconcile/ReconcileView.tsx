@@ -238,6 +238,7 @@ export function ReconcileView({
           </section>
 
           <ReconcileOutcomeView
+            accountBalances={accountBalances}
             accounts={accounts}
             cards={cards}
             hasNoLedgers={hasNoLedgers}

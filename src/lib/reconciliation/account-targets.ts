@@ -27,6 +27,11 @@ export interface AccountTarget {
    * less its share of any cash gap.
    */
   target: number;
+  /**
+   * The account's tier, so a closed month can list it under its tier. Absent
+   * on months closed before it was stored.
+   */
+  tier?: ReconciliationAccountTier;
 }
 
 export interface AccountTargetsResult {
@@ -210,12 +215,13 @@ export function calculateAccountTargets({
   }
 
   const planned = takeGap(slots, plannedTargets);
-  const accountTargets = accounts.map(({ id }) => {
+  const accountTargets = accounts.map(({ id, tier }) => {
     const own = slots.filter((s) => s.accountId === id);
     const sum = (pick: (s: Slot) => number) =>
       own.reduce((total, s) => total + pick(s), 0) / 100;
     return {
       accountId: id,
+      tier,
       float: sum((s) => s.float),
       holds: sum((s) => s.holds),
       pays: sum((s) => s.pays),

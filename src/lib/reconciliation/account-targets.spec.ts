@@ -75,6 +75,7 @@ describe("calculateAccountTargets", () => {
       holds: 0,
       pays: 1000,
       target: 1250,
+      tier: ShortTerm,
     });
   });
 
@@ -195,6 +196,7 @@ describe("calculateAccountTargets", () => {
       holds: 2000,
       pays: 0,
       target: 3500,
+      tier: ShortTerm,
     });
   });
 
