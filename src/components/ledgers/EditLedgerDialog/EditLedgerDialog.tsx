@@ -174,18 +174,22 @@ export function EditLedgerDialog({
             )}
           </div>
           <LedgerAdvancedSection
-            hasContent={
+            hasValue={
               cashCapRaw.trim() !== "" ||
-              cashCapError !== undefined ||
               Boolean(starting.cash) ||
               Boolean(starting.invested)
             }
+            hasError={cashCapError !== undefined}
           >
             <CashCapField
               id={cashCapInputId}
               raw={cashCapRaw}
               error={cashCapError}
-              onRawChange={setCashCapRaw}
+              disabled={isSubmitting}
+              onRawChange={(raw) => {
+                setCashCapRaw(raw);
+                setCashCapError(undefined);
+              }}
             />
             {starting.shown && (
               <StartingBalanceFields

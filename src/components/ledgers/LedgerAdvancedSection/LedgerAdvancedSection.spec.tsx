@@ -6,12 +6,15 @@ import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvance
 
 afterEach(cleanup);
 
-function renderSection(hasContent: boolean) {
-  render(
-    <LedgerAdvancedSection hasContent={hasContent}>
+function section(hasValue: boolean, hasError = false) {
+  return (
+    <LedgerAdvancedSection hasValue={hasValue} hasError={hasError}>
       <p>Inside</p>
-    </LedgerAdvancedSection>,
+    </LedgerAdvancedSection>
   );
+}
+
+function trigger() {
   return screen.getByRole("button", {
     name: LEDGER_ADVANCED_SECTION_COPY.title,
   });
@@ -19,17 +22,37 @@ function renderSection(hasContent: boolean) {
 
 describe("LedgerAdvancedSection", () => {
   it("starts collapsed", () => {
-    expect(renderSection(false).getAttribute("aria-expanded")).toBe("false");
+    render(section(false));
+    expect(trigger().getAttribute("aria-expanded")).toBe("false");
   });
 
   it("opens when clicked", () => {
-    const trigger = renderSection(false);
-    fireEvent.click(trigger);
+    render(section(false));
+    fireEvent.click(trigger());
     expect(screen.getByText("Inside")).toBeDefined();
   });
 
-  it("is open when a field inside has something in it", () => {
-    renderSection(true);
+  it("starts open when a field inside has a value", () => {
+    render(section(true));
+    expect(screen.getByText("Inside")).toBeDefined();
+  });
+
+  it("stays open when the value is cleared", () => {
+    const { rerender } = render(section(true));
+    rerender(section(false));
+    expect(screen.getByText("Inside")).toBeDefined();
+  });
+
+  it("can be closed by hand with a value inside", () => {
+    render(section(true));
+    fireEvent.click(trigger());
+    expect(trigger().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens and stays open on an error", () => {
+    const { rerender } = render(section(false));
+    rerender(section(false, true));
+    fireEvent.click(trigger());
     expect(screen.getByText("Inside")).toBeDefined();
   });
 });

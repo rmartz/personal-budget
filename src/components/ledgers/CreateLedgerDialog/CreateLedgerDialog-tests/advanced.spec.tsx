@@ -47,12 +47,10 @@ describe("CreateLedgerDialog — Advanced (#1104)", () => {
     });
   });
 
-  it("keeps a section with a value open", () => {
+  it("stays open when the cash cap is cleared", () => {
     renderDialog();
     fireEvent.change(cashCapInput(), { target: { value: "5000" } });
-    fireEvent.click(
-      screen.getByRole("button", { name: LEDGER_ADVANCED_SECTION_COPY.title }),
-    );
+    fireEvent.change(cashCapInput(), { target: { value: "" } });
     expect(cashCapInput()).toBeDefined();
   });
 });

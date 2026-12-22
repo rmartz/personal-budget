@@ -52,7 +52,9 @@ export interface LedgerDetailViewProps {
   goalsState: LoadState;
   onSaveLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
   /** Loads a ledger's starting balance parts for Edit ledger (#849). */
-  onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
+  onLoadStarting?: (
+    ledger: Pick<Ledger, "createdOn" | "id">,
+  ) => Promise<StartingParts | undefined>;
   onAddExpense: () => void;
   onAddDeposit: () => void;
   onAddBudget: () => void;

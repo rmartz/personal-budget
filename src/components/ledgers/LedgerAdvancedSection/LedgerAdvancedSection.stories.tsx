@@ -6,7 +6,8 @@ const meta: Meta<typeof LedgerAdvancedSection> = {
   component: LedgerAdvancedSection,
   title: "Ledgers/LedgerAdvancedSection",
   args: {
-    hasContent: false,
+    hasValue: false,
+    hasError: false,
     children: <p className="text-sm">Cash cap and starting balances</p>,
   },
 };
@@ -16,4 +17,6 @@ type Story = StoryObj<typeof LedgerAdvancedSection>;
 
 export const Collapsed: Story = {};
 
-export const OpenWithContent: Story = { args: { hasContent: true } };
+export const OpenWithContent: Story = { args: { hasValue: true } };
+
+export const OpenWithError: Story = { args: { hasError: true } };

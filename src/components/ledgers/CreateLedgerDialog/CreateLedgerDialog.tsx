@@ -143,12 +143,12 @@ export function CreateLedgerDialog({
               )}
             </div>
             <LedgerAdvancedSection
-              hasContent={
+              hasValue={
                 cashCapRaw.trim() !== "" ||
-                cashCapError !== undefined ||
                 Boolean(startingCash) ||
                 Boolean(startingInvested)
               }
+              hasError={cashCapError !== undefined}
             >
               <CashCapField
                 id={`${baseId}-cash-cap`}

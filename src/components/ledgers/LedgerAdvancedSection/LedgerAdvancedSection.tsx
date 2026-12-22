@@ -11,25 +11,33 @@ import {
 } from "@/components/ui/collapsible";
 
 export interface LedgerAdvancedSectionProps {
-  /**
-   * A field inside has a value or an error: the section is open, so nothing
-   * in it is ever hidden.
-   */
-  hasContent: boolean;
+  /** A field inside has a value: the section opens, and stays open. */
+  hasValue: boolean;
+  /** A field inside has an error: the section can't close, so it's seen. */
+  hasError: boolean;
   children: ReactNode;
 }
 
 /**
  * A ledger form's "Advanced" settings (#1104), the cash cap and starting
- * balances, collapsed unless one of them has something in it. New ledger
- * and Edit ledger share it, so the two lay out alike (#1101).
+ * balances, collapsed unless one of them has something in it. A value
+ * opens it, and clearing the value leaves it open; it can still be closed
+ * by hand, unless a field in it has an error. New ledger and Edit ledger
+ * share it, so the two lay out alike (#1101).
  */
 export function LedgerAdvancedSection({
-  hasContent,
+  hasValue,
+  hasError,
   children,
 }: LedgerAdvancedSectionProps) {
-  const [expanded, setExpanded] = useState(false);
-  const open = hasContent || expanded;
+  const [expanded, setExpanded] = useState(hasValue);
+  // Opens as a value arrives, such as a cap loaded or typed.
+  const [hadValue, setHadValue] = useState(hasValue);
+  if (hasValue !== hadValue) {
+    setHadValue(hasValue);
+    if (hasValue) setExpanded(true);
+  }
+  const open = hasError || expanded;
   return (
     <Collapsible
       open={open}

@@ -17,7 +17,9 @@ export interface StartingBalancePromptProps {
    * Edit ledger's loader (#849): parts while the starting balance can still
    * change, so while the ledger's creation month is open; undefined after.
    */
-  onLoadStarting: (ledger: Ledger) => Promise<StartingParts | undefined>;
+  onLoadStarting: (
+    ledger: Pick<Ledger, "createdOn" | "id">,
+  ) => Promise<StartingParts | undefined>;
   onSaveLedger: (id: string, data: UpdateLedgerInput) => Promise<void>;
 }
 
@@ -35,19 +37,22 @@ export function StartingBalancePrompt({
   onSaveLedger,
 }: StartingBalancePromptProps) {
   const [canSet, setCanSet] = useState(false);
-  // The loader may be a new function on every render: only the ledger and
-  // whether it is empty decide when to ask again.
+  // The loader and the ledger may be new objects on every render: only the
+  // ledger's id and creation day, all the loader reads, and whether it is
+  // empty decide when to ask again.
   const load = useRef(onLoadStarting);
   useEffect(() => {
     load.current = onLoadStarting;
   });
 
+  const { createdOn, id } = ledger;
   useEffect(() => {
     if (!isEmpty) return;
     let current = true;
     const check = async () => {
+      setCanSet(false);
       try {
-        const parts = await load.current(ledger);
+        const parts = await load.current({ createdOn, id });
         if (current) setCanSet(parts !== undefined);
       } catch {
         // Hidden: Edit ledger still offers it if the month is open.
@@ -57,7 +62,7 @@ export function StartingBalancePrompt({
     return () => {
       current = false;
     };
-  }, [isEmpty, ledger]);
+  }, [isEmpty, createdOn, id]);
 
   return isEmpty && canSet ? (
     <StartingBalancePromptView

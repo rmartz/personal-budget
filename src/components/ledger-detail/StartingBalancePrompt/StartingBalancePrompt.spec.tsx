@@ -83,4 +83,49 @@ describe("StartingBalancePrompt", () => {
       });
     });
   });
+
+  it("goes once a transaction is saved", async () => {
+    const props = {
+      ledger,
+      onLoadStarting: () => Promise.resolve(OPEN),
+      onSaveLedger: () => Promise.resolve(),
+    };
+    const { rerender } = render(
+      <StartingBalancePrompt {...props} isEmpty={true} />,
+    );
+    await screen.findByText(STARTING_BALANCE_PROMPT_COPY.title);
+    rerender(<StartingBalancePrompt {...props} isEmpty={false} />);
+    expect(screen.queryByText(STARTING_BALANCE_PROMPT_COPY.title)).toBeNull();
+  });
+
+  it("stays hidden when the check fails", async () => {
+    const onLoadStarting = vi.fn(() => Promise.reject(new Error("offline")));
+    render(
+      <StartingBalancePrompt
+        ledger={ledger}
+        isEmpty={true}
+        onLoadStarting={onLoadStarting}
+        onSaveLedger={() => Promise.resolve()}
+      />,
+    );
+    await waitFor(() => {
+      expect(onLoadStarting).toHaveBeenCalled();
+    });
+    expect(screen.queryByText(STARTING_BALANCE_PROMPT_COPY.title)).toBeNull();
+  });
+
+  it("asks again only when the ledger itself changes", async () => {
+    const onLoadStarting = vi.fn(() => Promise.resolve(OPEN));
+    const props = {
+      isEmpty: true,
+      onLoadStarting,
+      onSaveLedger: () => Promise.resolve(),
+    };
+    const { rerender } = render(
+      <StartingBalancePrompt {...props} ledger={ledger} />,
+    );
+    await screen.findByText(STARTING_BALANCE_PROMPT_COPY.title);
+    rerender(<StartingBalancePrompt {...props} ledger={{ ...ledger }} />);
+    expect(onLoadStarting).toHaveBeenCalledTimes(1);
+  });
 });
