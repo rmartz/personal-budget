@@ -6,6 +6,7 @@ import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ExpenseSummary } from "@/components/expenses/ExpenseSummary";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
   hasReplacedType,
@@ -71,58 +72,59 @@ export function ExpensesView({
       )}
 
       {isReady && expenses.some(hasReplacedType) && (
-        <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-          {EXPENSES_VIEW_COPY.replacedTypeNote}
-        </p>
+        <Card className="px-4 py-3 text-sm">
+          <p>{EXPENSES_VIEW_COPY.replacedTypeNote}</p>
+        </Card>
       )}
 
       {isReady && expenses.length > 0 && (
-        <ul
-          aria-label={EXPENSES_VIEW_COPY.title}
-          className="divide-y rounded-lg border"
-        >
-          {expenses.map((expense) => (
-            <li
-              key={expense.id}
-              className="relative flex items-center justify-between gap-4 px-4 py-3 text-sm hover:bg-muted/50"
-            >
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <Link
-                  href={`/expenses/${expense.id}`}
-                  className="font-medium wrap-anywhere after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-                >
-                  {expense.name}
-                </Link>
-                <ExpenseSummary cards={cards} expense={expense} />
-              </div>
-              {/* Above the name link, which stretches over the whole row. */}
-              <div className="relative z-10 flex shrink-0 gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={EXPENSES_VIEW_COPY.editAriaLabel(expense.name)}
-                  onClick={() => {
-                    onEditExpense(expense);
-                  }}
-                >
-                  {EXPENSES_VIEW_COPY.editButton}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={EXPENSES_VIEW_COPY.deleteAriaLabel(expense.name)}
-                  onClick={() => {
-                    onDeleteExpense(expense);
-                  }}
-                >
-                  {EXPENSES_VIEW_COPY.deleteButton}
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Card className="overflow-hidden">
+          <ul aria-label={EXPENSES_VIEW_COPY.title} className="divide-y">
+            {expenses.map((expense) => (
+              <li
+                key={expense.id}
+                className="relative flex items-center justify-between gap-4 px-4 py-3 text-sm hover:bg-muted/50"
+              >
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <Link
+                    href={`/expenses/${expense.id}`}
+                    className="font-medium wrap-anywhere after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                  >
+                    {expense.name}
+                  </Link>
+                  <ExpenseSummary cards={cards} expense={expense} />
+                </div>
+                {/* Above the name link, which stretches over the whole row. */}
+                <div className="relative z-10 flex shrink-0 gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={EXPENSES_VIEW_COPY.editAriaLabel(expense.name)}
+                    onClick={() => {
+                      onEditExpense(expense);
+                    }}
+                  >
+                    {EXPENSES_VIEW_COPY.editButton}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={EXPENSES_VIEW_COPY.deleteAriaLabel(
+                      expense.name,
+                    )}
+                    onClick={() => {
+                      onDeleteExpense(expense);
+                    }}
+                  >
+                    {EXPENSES_VIEW_COPY.deleteButton}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </div>
   );

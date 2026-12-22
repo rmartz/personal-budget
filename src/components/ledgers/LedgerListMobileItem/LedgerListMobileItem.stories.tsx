@@ -14,6 +14,9 @@ const meta: Meta<typeof LedgerListMobileItem> = {
   ],
   args: {
     isLast: true,
+    onEdit: () => Promise.resolve(),
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onDelete: () => {},
     ledger: {
       id: "ledger-1",
       name: "Dining Out",

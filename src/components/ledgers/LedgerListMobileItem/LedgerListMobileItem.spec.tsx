@@ -1,7 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  EDIT_LEDGER_DIALOG_COPY,
+  LEDGER_LIST_ITEM_COPY,
   LEDGER_LIST_MOBILE_ITEM_COPY,
   OVERSPENT_LABEL_COPY,
 } from "@/components/ledgers/copy";
@@ -25,7 +27,11 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
 function renderItem(ledger: Ledger) {
   render(
     <ul>
-      <LedgerListMobileItem ledger={ledger} />
+      <LedgerListMobileItem
+        ledger={ledger}
+        onEdit={vi.fn().mockResolvedValue(undefined)}
+        onDelete={vi.fn()}
+      />
     </ul>,
   );
 }
@@ -58,5 +64,23 @@ describe("LedgerListMobileItem", () => {
   it("does not label a ledger that is not overspent", () => {
     renderItem(makeLedger());
     expect(screen.queryByText(OVERSPENT_LABEL_COPY.label)).toBeNull();
+  });
+
+  it("shows the ledger's Edit button without hover, for touch screens", () => {
+    renderItem(makeLedger({ name: "Groceries" }));
+    expect(
+      screen.getByRole("button", {
+        name: `${EDIT_LEDGER_DIALOG_COPY.editButton} Groceries`,
+      }),
+    ).toBeDefined();
+  });
+
+  it("shows the ledger's actions menu, which holds Delete", () => {
+    renderItem(makeLedger());
+    expect(
+      screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      }),
+    ).toBeDefined();
   });
 });

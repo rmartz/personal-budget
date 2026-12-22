@@ -1,6 +1,5 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -8,22 +7,13 @@ import {
   LEDGER_LIST_ITEM_COPY,
   LEDGERS_PAGE_COPY,
 } from "@/components/ledgers/copy";
-import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
-import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
 import {
   openLedgerFromRow,
   openLedgerFromRowInNewTab,
 } from "@/components/ledgers/ledger-row-click";
+import { LedgerRowActionsView } from "@/components/ledgers/LedgerRowActions";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { Bar } from "@/components/ui/bar";
-import {
-  DropdownMenuItem,
-  DropdownMenuPopup,
-  DropdownMenuPortal,
-  DropdownMenuPositioner,
-  DropdownMenuRoot,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
@@ -155,41 +145,16 @@ export function LedgerListItemView({
         )}
       </td>
       <td className="cursor-default px-4 py-3" data-row-actions>
-        <div className="flex items-center justify-end gap-2">
-          <EditLedgerDialog
-            ledgerId={ledger.id}
-            initialName={ledger.name}
-            initialCashCap={ledger.cashCap}
-            loadStarting={onLoadStarting && (() => onLoadStarting(ledger))}
-            onSave={onEdit}
-          />
-          <DropdownMenuRoot>
-            <DropdownMenuTrigger
-              aria-label={LEDGER_LIST_ITEM_COPY.overflowMenuLabel}
-              className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
-            >
-              <MoreHorizontal className="size-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuPositioner align="end">
-                <DropdownMenuPopup>
-                  <DropdownMenuItem
-                    className="text-destructive hover:bg-destructive/10 data-[highlighted]:bg-destructive/10"
-                    onClick={onDeleteMenuClick}
-                  >
-                    {LEDGER_LIST_ITEM_COPY.deleteMenuLabel}
-                  </DropdownMenuItem>
-                </DropdownMenuPopup>
-              </DropdownMenuPositioner>
-            </DropdownMenuPortal>
-          </DropdownMenuRoot>
-          <DeleteLedgerDialog
-            isOnlyLedger={isOnlyLedger}
-            open={deleteDialogOpen}
-            onOpenChange={onDeleteDialogOpenChange}
-            onConfirm={onDeleteConfirm}
-          />
-        </div>
+        <LedgerRowActionsView
+          isOnlyLedger={isOnlyLedger}
+          ledger={ledger}
+          onEdit={onEdit}
+          onLoadStarting={onLoadStarting}
+          deleteDialogOpen={deleteDialogOpen}
+          onDeleteDialogOpenChange={onDeleteDialogOpenChange}
+          onDeleteMenuClick={onDeleteMenuClick}
+          onDeleteConfirm={onDeleteConfirm}
+        />
       </td>
     </tr>
   );
