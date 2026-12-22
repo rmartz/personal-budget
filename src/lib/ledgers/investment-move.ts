@@ -95,6 +95,22 @@ export function isMoreThanAvailable(amount: number, limit: number): boolean {
 }
 
 /**
+ * A saved move (#1154) as the dialog edits it: how much it moved and which
+ * way, from its signed `investedChange`.
+ */
+export function investmentMoveOf(
+  tx: Pick<BudgetLedgerTransaction, "date" | "description" | "investedChange">,
+): NewInvestmentMove {
+  const change = tx.investedChange ?? 0;
+  return {
+    amount: Math.abs(change),
+    date: tx.date,
+    description: tx.description,
+    direction: change < 0 ? "toCash" : "toInvestments",
+  };
+}
+
+/**
  * The signed change a move makes to the invested balance, as it is stored
  * (`investedChange`): positive into investments, negative back to cash.
  */

@@ -49,8 +49,8 @@ export interface LedgerTransactionRowProps {
  * delete actions.
  *
  * An investment move (#1137) shows which way it went and how much moved, in
- * muted text: it changes the split, not the running balance. It can be
- * deleted but not edited.
+ * muted text: it changes the split, not the running balance. Its Edit opens
+ * the Move money dialog (#1154).
  */
 export function LedgerTransactionRow({
   transaction: tx,
@@ -169,7 +169,7 @@ export function LedgerTransactionRow({
             )}
             data-transaction-actions
           >
-            {onEdit !== undefined && !isMove && (
+            {onEdit !== undefined && (
               <Button
                 variant="ghost"
                 size="icon-sm"

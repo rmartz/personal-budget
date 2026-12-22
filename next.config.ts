@@ -17,6 +17,21 @@ const nextConfig: NextConfig = {
   // in the Vercel function runtime and 500s every route that touches
   // firebase-admin/auth (#515).
   transpilePackages: ["firebase-admin"],
+  // Serve Firebase's auth handler from the app's own host, so Google sign-in
+  // runs on the same site as the app (`authDomainForHost`, #1162).
+  rewrites() {
+    const firebaseAuthHost = process.env["NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"];
+    return Promise.resolve(
+      firebaseAuthHost === undefined
+        ? []
+        : [
+            {
+              destination: `https://${firebaseAuthHost}/__/auth/:path*`,
+              source: "/__/auth/:path*",
+            },
+          ],
+    );
+  },
 };
 
 // Files named `page.dev.tsx` or `route.dev.ts` are routes only under `next dev`.

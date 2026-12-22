@@ -157,6 +157,23 @@ describe("all /api routes are excluded from the session redirect", () => {
   });
 });
 
+describe("Firebase's proxied auth handler is excluded from the session check", () => {
+  it("allows a signed-out request to /__/auth/handler through", async () => {
+    const response = await middleware(makeRequest("/__/auth/handler"));
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("leaves /__/ paths out of the middleware matcher", () => {
+    const matcher = new RegExp(`^${config.matcher[0] ?? ""}$`);
+    expect(matcher.test("/__/auth/handler")).toBe(false);
+  });
+
+  it("allows a signed-out request to /__/auth/iframe through", async () => {
+    const response = await middleware(makeRequest("/__/auth/iframe"));
+    expect(response.headers.get("location")).toBeNull();
+  });
+});
+
 describe("test user hosts", () => {
   const TEST_HOST = "walk-1.localhost:3000";
 
