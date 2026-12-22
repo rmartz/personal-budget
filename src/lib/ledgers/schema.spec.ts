@@ -79,11 +79,29 @@ describe("createLedgerSchema starting balance", () => {
     expect(result.success).toBe(false);
   });
 
-  it("refuses negative starting money", () => {
+  it("accepts negative starting cash (#1155)", () => {
     const result = createLedgerSchema.safeParse({
       name: "Travel",
       startedOn: "2026-03-05",
-      startingCash: -1,
+      startingCash: -250,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("refuses a negative starting invested part", () => {
+    const result = createLedgerSchema.safeParse({
+      name: "Travel",
+      startedOn: "2026-03-05",
+      startingInvested: -1,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("requires a day when the parts cancel out to $0", () => {
+    const result = createLedgerSchema.safeParse({
+      name: "Travel",
+      startingCash: -1000,
+      startingInvested: 1000,
     });
     expect(result.success).toBe(false);
   });

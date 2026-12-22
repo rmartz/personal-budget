@@ -105,13 +105,15 @@ export function startingCashOf(
 
 /**
  * The already-invested part of a deposit (#849): a starting balance's
- * `investedAmount`, at most its amount, or 0 for any other transaction.
+ * `investedAmount`, or 0 for any other transaction. It can exceed the
+ * deposit's amount, whose cash part is negative when the ledger starts owing
+ * money (#1155).
  */
 export function startingInvestedOf(
   tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
 ): number {
   if (tx.kind !== "startingBalance") return 0;
-  return Math.min(tx.amount, Math.max(0, tx.investedAmount ?? 0));
+  return Math.max(0, tx.investedAmount ?? 0);
 }
 
 /**

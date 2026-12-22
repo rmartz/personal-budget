@@ -56,4 +56,34 @@ describe("StartingBalanceFields", () => {
     );
     expect(onCashChange).toHaveBeenLastCalledWith(250);
   });
+
+  it("reports a negative cash amount (#1155)", () => {
+    const onCashChange = vi.fn();
+    renderFields(onCashChange);
+    fireEvent.change(
+      screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel),
+      { target: { value: "-250" } },
+    );
+    expect(onCashChange).toHaveBeenLastCalledWith(-250);
+  });
+
+  it("refuses a negative invested amount", () => {
+    const onInvestedChange = vi.fn();
+    render(
+      <StartingBalanceFields
+        idPrefix="ledger"
+        cash={undefined}
+        invested={undefined}
+        disabled={false}
+        hint="Starting hint"
+        onCashChange={vi.fn()}
+        onInvestedChange={onInvestedChange}
+      />,
+    );
+    fireEvent.change(
+      screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.investedLabel),
+      { target: { value: "-250" } },
+    );
+    expect(onInvestedChange).not.toHaveBeenCalledWith(-250);
+  });
 });

@@ -48,7 +48,7 @@ const createLedgerTool = defineTool({
   name: "create_ledger",
   title: "Create ledger",
   description:
-    "Create a new budget ledger with a name and optional cash cap. startingCash and startingInvested, optional, are the money it starts with in cash and already invested; together they are saved as its starting balance, a one-off deposit left out of goal projections, with the invested part going straight to investments. Either needs startedOn, the user's today as a YYYY-MM-DD calendar day.",
+    "Create a new budget ledger with a name and optional cash cap. startingCash and startingInvested, optional, are the money it starts with in cash and already invested (startingCash may be negative for a ledger that starts owing money; startingInvested may not); together they are saved as its starting balance, a one-off deposit left out of goal projections, with the invested part going straight to investments. Either needs startedOn, the user's today as a YYYY-MM-DD calendar day.",
   inputSchema: createLedgerSchema,
   scopes: [LEDGERS_WRITE],
   handler: (ctx, input) => ledgers.createLedger(ctx.uid, input),

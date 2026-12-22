@@ -48,7 +48,6 @@ export function StartingBalanceFields({
           id={cashId}
           amount={cash}
           onAmountChange={onCashChange}
-          nonNegative
           disabled={disabled}
           aria-describedby={hintId}
         />

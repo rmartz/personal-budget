@@ -15,7 +15,7 @@ export const STARTING_BALANCE_DESCRIPTION = "Starting balance";
 
 /** The money a ledger starts with (#849), in dollars, and its day. */
 export interface StartingMoney {
-  /** Cash the ledger starts with. */
+  /** Cash the ledger starts with; negative when it starts owing (#1155). */
   startingCash?: number;
   /** Money it starts with already invested, earmarked for it. */
   startingInvested?: number;
@@ -27,8 +27,9 @@ export interface StartingMoney {
  * The starting-balance deposit for a ledger's starting money (#849): one
  * deposit of the cash and invested money together, `kind: "startingBalance"`,
  * with the invested part as `investedAmount`, so the ledger's balance puts it
- * straight into investments past the cash cap. Undefined when there is no
- * money or no day. It sorts before `firstOrderOnDay`, the first order key
+ * straight into investments past the cash cap. Undefined when both parts are
+ * $0 or there is no day. Starting cash may be negative (#1155), so the
+ * deposit's amount may be $0 or below. It sorts before `firstOrderOnDay`, the first order key
  * already on its day, so it stays the oldest entry when added later.
  */
 export function startingBalanceOf(
@@ -36,7 +37,9 @@ export function startingBalanceOf(
   firstOrderOnDay?: OrderKey,
 ): Omit<BudgetLedgerTransaction, "id" | "ledgerId"> | undefined {
   const amount = toCents(startingCash + startingInvested);
-  if (amount <= 0 || startedOn === undefined) return undefined;
+  const isEmpty =
+    toCents(startingCash) === 0 && toCents(startingInvested) === 0;
+  if (isEmpty || startedOn === undefined) return undefined;
   return {
     type: BudgetLedgerTransactionType.Deposit,
     date: startedOn,

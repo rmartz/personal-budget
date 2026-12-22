@@ -102,6 +102,11 @@ export function balanceCents(amount: number): number {
  * at or above the cap and go to investment, and spending draws that cash
  * down; it is never rebuilt above the cap. A lowered cap likewise leaves the
  * cash already held alone, since only deposits are split at the cap.
+ *
+ * `retained` is negative for a ledger that starts owing money (#1155): its
+ * cash starts below zero, and later deposits repay it before any reaches
+ * investment. The starting invested part never covers that deficit, since
+ * the user said the ledger starts with both.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -119,7 +124,11 @@ export function settleLedgerDay(
       : applyExpenseDeduction({ ...held, expenseAmount: -rest });
   // The day's own cash repays overspending first; the invested part covers
   // only what is still overspent after it.
-  const repaid = Math.min(Math.max(0, -settled.cashBalance), invested);
+  const startingDeficit = Math.max(0, -retained);
+  const repaid = Math.min(
+    Math.max(0, -settled.cashBalance - startingDeficit),
+    invested,
+  );
   return {
     cashBalance: balanceCents(settled.cashBalance + repaid),
     investmentBalance: balanceCents(
