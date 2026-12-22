@@ -1,8 +1,12 @@
 "use client";
 
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
-import { Input } from "@/components/ui/input";
 
 export interface TargetFloatFieldProps {
   disabled?: boolean;
@@ -30,17 +34,16 @@ export function TargetFloatField({
       <FieldLabel htmlFor={id} optional>
         {TARGET_FLOAT_FIELD_COPY.label}
       </FieldLabel>
-      {/* Text, because a number input reports a typo as blank. */}
-      <Input
+      {/* A blank reserve counts as $0, so it shows a greyed-out 0.00. */}
+      <CurrencyInput
         id={id}
-        type="text"
-        inputMode="decimal"
-        value={value}
+        nonNegative
+        emptyIsZero
+        amount={amountFromText(value)}
         disabled={disabled}
-        onChange={(e) => {
-          onChange(e.target.value);
+        onAmountChange={(next) => {
+          onChange(textFromAmount(next));
         }}
-        placeholder={TARGET_FLOAT_FIELD_COPY.placeholder}
         aria-invalid={error !== undefined}
         aria-describedby={describedBy}
       />

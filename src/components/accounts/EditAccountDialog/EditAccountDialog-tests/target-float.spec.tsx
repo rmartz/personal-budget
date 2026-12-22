@@ -50,7 +50,7 @@ function save() {
 describe("EditAccountDialog — reserve", () => {
   it.each([ShortTerm, LongTerm])("shows a stored 0 on a %s account", (tier) => {
     renderDialog(tier, 0);
-    expect(floatInput()?.value).toBe("0");
+    expect(floatInput()?.value).toBe("0.00");
   });
 
   it("saves 0", async () => {
@@ -94,7 +94,7 @@ describe("EditAccountDialog — reserve", () => {
   it("keeps the value in view when the type changes to long-term", () => {
     renderDialog(Reserve, 900);
     fill(CREATE_ACCOUNT_DIALOG_COPY.typeLabel, LongTerm);
-    expect(floatInput()?.value).toBe("900");
+    expect(floatInput()?.value).toBe("900.00");
   });
 
   it("shows the empty field when the type changes to Savings", () => {

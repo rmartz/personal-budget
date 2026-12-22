@@ -275,6 +275,7 @@ export default function LedgerDetailPage() {
           if (!open) setBudgetDialogOpenedAt(undefined);
         }}
         onSubmit={handleAddBudget}
+        cashCap={budgetLedger?.cashCap}
         freeMoney={budgetFreeMoney}
       />
       {editingTransaction !== undefined && (

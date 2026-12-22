@@ -20,10 +20,10 @@ export const GoalPurchase: Story = {
 
 export const DeletedGoalPurchase: Story = { args: { isGoalDeleted: true } };
 
-export const CompletedSinglePurchaseGoal: Story = {
+export const ClosedGoalClosingPurchase: Story = {
   args: { goalName: "Concert tickets", closedGoalPurchase: "closing" },
 };
 
-export const CompletedMultiPurchaseGoal: Story = {
+export const ClosedGoalOtherPurchase: Story = {
   args: { goalName: "Vacation", closedGoalPurchase: "other" },
 };

@@ -66,21 +66,16 @@ describe("EditAccountDialog — validation", () => {
     ).toBeDefined();
   });
 
-  it("shows the reserve error and does not call onSubmit when it is invalid", () => {
-    const { onSave } = renderContainer({
+  it("refuses a minus sign in the reserve, so it can't be negative", () => {
+    renderContainer({
       account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
     });
-    fireEvent.change(
-      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
-      {
-        target: { value: "-5" },
-      },
+    const input = screen.getByLabelText<HTMLInputElement>(
+      optionalLabelText(TARGET_FLOAT_FIELD_COPY.label),
     );
-    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
-    expect(onSave).not.toHaveBeenCalled();
-    expect(
-      screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
-    ).toBeDefined();
+    const before = input.value;
+    fireEvent.change(input, { target: { value: "-5" } });
+    expect(input.value).toBe(before);
   });
 
   it("saves a cleared reserve as none", async () => {
