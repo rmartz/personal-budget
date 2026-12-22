@@ -158,17 +158,25 @@ describe("AccountsView", () => {
     ).toBe(screen.getByRole("heading", { level: 1 }).parentElement);
   });
 
-  // With no accounts, the header button stands in for the empty state's own
-  // button, so it takes the primary style.
+  // Add account is the page's main action, so it is primary whether or not
+  // there are accounts yet.
   it.each([
-    ["primary with no accounts", [], true],
-    ["outlined with accounts", [makeAccount()], false],
-  ])("styles the add account button %s", (_, accounts, isPrimary) => {
+    ["no accounts", []],
+    ["accounts", [makeAccount()]],
+  ])("styles Add account as primary with %s", (_, accounts) => {
     renderView({ accounts });
     const button = screen.getByRole("button", {
       name: ACCOUNTS_PAGE_COPY.addAccountButton,
     });
-    expect(button.className.includes("bg-primary")).toBe(isPrimary);
+    expect(button.className.includes("bg-primary")).toBe(true);
+  });
+
+  it("styles Add credit card as outline", () => {
+    renderView({ accounts: [makeAccount()] });
+    const button = screen.getByRole("button", {
+      name: ACCOUNTS_PAGE_COPY.addCreditCardButton,
+    });
+    expect(button.className.includes("bg-primary")).toBe(false);
   });
 
   it.each([
