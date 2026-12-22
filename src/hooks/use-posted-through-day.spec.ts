@@ -59,15 +59,27 @@ describe("usePostedThroughDay", () => {
     expect(result.current).toBe("2027-01-01");
   });
 
-  it("gives every caller the same day", () => {
+  it("moves every caller on together", () => {
     vi.useFakeTimers({ now: LATE_EVENING });
-    const { result } = renderHook(() => [
-      usePostedThroughDay(),
-      usePostedThroughDay(),
-    ]);
+    const first = renderHook(() => usePostedThroughDay());
+    const second = renderHook(() => usePostedThroughDay());
     act(() => {
       vi.advanceTimersByTime(2 * 60 * 1000);
     });
-    expect(result.current).toEqual(["2027-01-01", "2027-01-01"]);
+    expect([first.result.current, second.result.current]).toEqual([
+      "2027-01-01",
+      "2027-01-01",
+    ]);
+  });
+
+  it("keeps watching after one of its callers unmounts", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    const first = renderHook(() => usePostedThroughDay());
+    const second = renderHook(() => usePostedThroughDay());
+    first.unmount();
+    act(() => {
+      vi.advanceTimersByTime(2 * 60 * 1000);
+    });
+    expect(second.result.current).toBe("2027-01-01");
   });
 });

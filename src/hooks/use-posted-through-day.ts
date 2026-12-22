@@ -14,22 +14,33 @@ function msUntilNextLocalDay(now: Date): number {
 // computer that slept, or a tab the browser froze, delays a timer by as long.
 const WAKE_EVENTS = ["focus", "pageshow"] as const;
 
+// Every caller's re-render, fanned out from one timer and one set of
+// listeners, so they all move on to the new day in the same task and React
+// commits them together.
+const subscribers = new Set<() => void>();
+let stopWatching: (() => void) | undefined;
+
+function notifyAll() {
+  for (const onChange of subscribers) {
+    onChange();
+  }
+}
+
 /**
- * Calls `onChange` whenever the local day may have moved on: at each local
- * midnight, and when the page is shown or focused again. One subscription
- * serves every caller, so they all move on together.
+ * Starts watching for the local day to move on: at each local midnight, and
+ * when the page is shown or focused again.
  */
-function subscribe(onChange: () => void): () => void {
+function watchDay(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const arm = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      onChange();
+      notifyAll();
       arm();
     }, msUntilNextLocalDay(new Date()));
   };
   const wake = () => {
-    onChange();
+    notifyAll();
     arm();
   };
   arm();
@@ -42,6 +53,22 @@ function subscribe(onChange: () => void): () => void {
     document.removeEventListener("visibilitychange", wake);
     for (const event of WAKE_EVENTS) {
       window.removeEventListener(event, wake);
+    }
+  };
+}
+
+/**
+ * Adds a caller to the one watch shared by every caller, starting it for the
+ * first and stopping it after the last.
+ */
+function subscribe(onChange: () => void): () => void {
+  subscribers.add(onChange);
+  stopWatching ??= watchDay();
+  return () => {
+    subscribers.delete(onChange);
+    if (subscribers.size === 0) {
+      stopWatching?.();
+      stopWatching = undefined;
     }
   };
 }

@@ -75,7 +75,8 @@ export function earliestTodayCalendarDay(now: Date): CalendarDay {
  * `isTodaySomewhere`): a day before them becomes the earliest, one after
  * them the latest. A server bounds a browser's today with it, so a clock
  * that is wrong, or a tab that slept past midnight, still reads figures
- * rather than failing.
+ * rather than failing. Only the server's figures are bounded: what the
+ * browser cuts itself follows its own clock.
  */
 export function clampToTodaySomewhere(
   day: CalendarDay,

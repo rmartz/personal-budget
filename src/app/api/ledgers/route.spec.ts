@@ -138,8 +138,10 @@ describe("GET /api/ledgers", () => {
   });
 
   it("cuts a read without the browser's today at the server's", async () => {
+    // 05:00 UTC: still 2026-12-21 in UTC−12, though 2026-12-22 in UTC.
+    vi.setSystemTime(new Date("2026-12-22T05:00:00.000Z"));
     await get("");
-    expect(listLedgers).toHaveBeenCalledExactlyOnceWith("uid-1", TODAY);
+    expect(listLedgers).toHaveBeenCalledExactlyOnceWith("uid-1", "2026-12-21");
   });
 
   it("moves a day that isn't today anywhere to the nearest that is", async () => {
