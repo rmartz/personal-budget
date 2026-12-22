@@ -24,6 +24,8 @@ export interface SavingsGoalListBudgets {
   items: FundedBudget[];
   /** What each has spent, keyed by its id (`budgetSpentAmounts`). */
   spent: Record<string, number>;
+  /** What each has spent this month, keyed by its id (#1156). */
+  spentThisMonth: Record<string, number>;
   /**
    * The budgets, and goals with money already saved (#849), that deleting
    * removes as if they never existed (#1068): still new, nothing names them.
@@ -209,6 +211,7 @@ export function SavingsGoalListView({
                   ledger={ledger}
                   rank={ranks.get(budget.id) ?? 0}
                   spentAmount={budgets.spent[budget.id] ?? 0}
+                  spentThisMonthAmount={budgets.spentThisMonth[budget.id] ?? 0}
                   removedOutright={budgets.unused?.has(budget.id) ?? false}
                   onDelete={onDelete}
                   onEdit={budgets.onEdit}

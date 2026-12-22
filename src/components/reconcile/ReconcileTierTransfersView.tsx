@@ -5,21 +5,25 @@ import { currencyFormatter } from "@/lib/formatters";
 import type { TierTransfer } from "@/lib/reconciliation/tier-transfers";
 
 export interface ReconcileTierTransfersViewProps {
-  /** There isn't enough cash to reach every target. */
-  hasGap?: boolean;
+  /**
+   * Everyday or Savings is still below its target and no tier has cash to
+   * give it, so an empty list means nothing can move rather than nothing
+   * needs to.
+   */
+  belowTarget?: boolean;
   /** The recommended trade, which Long-term cash settles. */
   trade?: "buy" | "none" | "sell";
   transfers: TierTransfer[];
 }
 
 export function ReconcileTierTransfersView({
-  hasGap = false,
+  belowTarget = false,
   trade = "none",
   transfers,
 }: ReconcileTierTransfersViewProps) {
   return transfers.length === 0 ? (
     <p className="text-sm text-muted-foreground">
-      {hasGap
+      {belowTarget
         ? RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove[trade]
         : RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState[trade]}
     </p>

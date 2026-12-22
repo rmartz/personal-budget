@@ -46,7 +46,12 @@ function renderList() {
   render(
     <SavingsGoalListView
       goals={[roof, trip]}
-      budgets={{ items: [food], spent: { food: 120 }, onEdit: vi.fn() }}
+      budgets={{
+        items: [food],
+        spent: { food: 120 },
+        spentThisMonth: { food: 20 },
+        onEdit: vi.fn(),
+      }}
       onDelete={vi.fn()}
       onEdit={vi.fn()}
       onReorder={vi.fn()}

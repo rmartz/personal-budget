@@ -64,6 +64,8 @@ const mockGoals: FundedGoal[] = [
 export const ledgerDetailStoryArgs: LedgerDetailViewProps = {
   ledger: mockLedger,
   transactions: mockTransactions,
+  // Every transaction here has posted.
+  postedThrough: "2099-12-31",
   savingsGoals: mockGoals,
   budgets: [],
   ledgerState: "ready",

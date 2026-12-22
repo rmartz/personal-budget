@@ -1,6 +1,18 @@
+import type { CalendarDay } from "@/lib/dates";
 import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { type DerivedMonth, deriveLiveMonth } from "@/server/data/live-month";
+
+/**
+ * When a read of a month happens: `now` closes the months that have ended by
+ * it, and the month's ledger figures count the transactions dated by
+ * `postedThrough` (#1157): the browser's today for a read it sent, the
+ * server's (`serverPostedThroughDay`) for an MCP read.
+ */
+export interface MonthReadClock {
+  now: Date;
+  postedThrough: CalendarDay;
+}
 
 /**
  * A month (a validated `YYYY-MM` and its bounds) as the app shows it. It
@@ -16,10 +28,10 @@ export async function deriveMonth(
   uid: string,
   month: string,
   bounds: MonthBounds,
-  now: Date,
+  { now, postedThrough }: MonthReadClock,
 ): Promise<DerivedMonth> {
   await closeEndedMonths(uid, now);
-  const live = await deriveLiveMonth(uid, month, bounds);
+  const live = await deriveLiveMonth(uid, month, bounds, postedThrough);
   const { hasCashAccounts, holdings, inputs, ledgerFigures } = live;
   const closed = inputs?.closed;
   const isLive = closed === undefined && inputs?.closedUnreadable !== true;

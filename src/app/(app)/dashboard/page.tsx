@@ -9,9 +9,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 import { useLedgers } from "@/hooks/use-ledgers";
 import { useMonthStanding } from "@/hooks/use-month-standing";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
+import { postedTransactions } from "@/lib/ledgers/scheduled";
 
 function cardStatus(
   isLoading: boolean,
@@ -31,6 +33,7 @@ export default function DashboardPage() {
   const ledgers = useLedgers(uid);
   const month = useMonthStanding(uid);
   const transactions = useAllTransactions(uid);
+  const postedThrough = usePostedThroughDay();
 
   if (authLoading || !user) return null;
 
@@ -68,9 +71,11 @@ export default function DashboardPage() {
             (transactions.isLoading && transactions.error === undefined),
           ledgers.error !== null && ledgers.ledgers.length === 0,
         ),
+        // Posted only, as the balances count them: a scheduled transaction
+        // shows from its date (#1157).
         transactions:
           transactions.error === undefined
-            ? transactions.transactions
+            ? postedTransactions(transactions.transactions, postedThrough)
             : undefined,
       }}
       reconcile={{

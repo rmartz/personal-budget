@@ -15,6 +15,8 @@ export interface BudgetListItemProps {
   /** Its place among the ledger's budgets, 1 the first (#1064). */
   rank: number;
   spentAmount: number;
+  /** What it has spent this month (#1156). */
+  spentThisMonthAmount: number;
   /** Deleting it removes it as if it never existed (#1068). */
   removedOutright?: boolean;
   drag?: RowDrag;
@@ -28,6 +30,7 @@ export function BudgetListItem({
   ledger,
   rank,
   spentAmount,
+  spentThisMonthAmount,
   removedOutright = false,
   drag,
   onDelete,
@@ -41,6 +44,7 @@ export function BudgetListItem({
       budget={budget}
       ledger={ledger}
       spentAmount={spentAmount}
+      spentThisMonthAmount={spentThisMonthAmount}
       removedOutright={removedOutright}
       month={calendarDayMonth(todayCalendarDay())}
       rank={rank}

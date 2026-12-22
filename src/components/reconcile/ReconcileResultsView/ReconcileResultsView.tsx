@@ -1,12 +1,15 @@
 "use client";
 
-import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { ReconcileCashBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
+import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";
+import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import {
@@ -22,6 +25,9 @@ export interface ReconcileResultsViewProps {
   posture: Posture;
   result: ReconciliationResult;
 }
+
+// The note under the tiers table saying its targets are lowered by a gap.
+const GAP_NOTE_ID = "reconcile-gap-note";
 
 export function ReconcileResultsView({
   estimatedBillCount = 0,
@@ -57,30 +63,32 @@ export function ReconcileResultsView({
       label: COPY.investmentMargin,
       value: formatSignedCurrency(margin),
     },
-    {
-      label: COPY.ledgerCash,
-      value: currencyFormatter.format(result.ledgerCash),
-    },
-    {
-      label: COPY.unallocatedCash,
-      value: currencyFormatter.format(result.unallocatedCash),
-    },
   ];
+  // The targets to plan around: lowered by any gap, so they add up to the cash
+  // there is. The cash rows above keep the full targets, so the gap shows there.
+  const planned = plannedTierTargets(result);
+  // Transfers fill Everyday and Savings; with none to make in a gap month,
+  // one of them still short of its lowered target means there was nothing to
+  // move to it. Without a gap the transfers always reach the targets.
+  const belowTarget =
+    hasGap &&
+    (toCents(result.cashBalances.shortTerm) < toCents(planned.shortTerm) ||
+      toCents(result.cashBalances.reserve) < toCents(planned.reserve));
   const tiers = [
     {
       current: result.cashBalances.shortTerm,
       label: COPY.shortTerm,
-      target: result.tierTargets.shortTerm,
+      target: planned.shortTerm,
     },
     {
       current: result.cashBalances.reserve,
       label: COPY.reserve,
-      target: result.tierTargets.reserve,
+      target: planned.reserve,
     },
     {
       current: result.cashBalances.longTerm,
       label: COPY.longTerm,
-      target: result.tierTargets.longTerm,
+      target: planned.longTerm,
     },
   ];
 
@@ -102,20 +110,23 @@ export function ReconcileResultsView({
         </p>
       )}
 
-      <dl className="divide-y rounded-lg border text-sm">
-        <div className="flex justify-between px-4 py-2">
-          <dt className="text-muted-foreground">{COPY.posture}</dt>
-          <dd>{COPY.postureLabels[posture]}</dd>
-        </div>
-        {figures.map((figure) => (
-          <div key={figure.label} className="flex justify-between px-4 py-2">
-            <dt className="text-muted-foreground">{figure.label}</dt>
-            <dd className={cn("font-medium tabular-nums", figure.className)}>
-              {figure.value}
-            </dd>
+      <div className="divide-y rounded-lg border text-sm">
+        <dl className="divide-y">
+          <div className="flex justify-between px-4 py-2">
+            <dt className="text-muted-foreground">{COPY.posture}</dt>
+            <dd>{COPY.postureLabels[posture]}</dd>
           </div>
-        ))}
-      </dl>
+          {figures.map((figure) => (
+            <div key={figure.label} className="flex justify-between px-4 py-2">
+              <dt className="text-muted-foreground">{figure.label}</dt>
+              <dd className={cn("font-medium tabular-nums", figure.className)}>
+                {figure.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <ReconcileCashBreakdown breakdown={cashBreakdown(result)} />
+      </div>
 
       {allocations.length > 0 && (
         <div>
@@ -142,7 +153,10 @@ export function ReconcileResultsView({
         <h3 className="mb-2 text-sm font-semibold">
           {COPY.tierTargetsHeading}
         </h3>
-        <table className="w-full text-sm">
+        <table
+          aria-describedby={hasGap ? GAP_NOTE_ID : undefined}
+          className="w-full text-sm"
+        >
           <thead className="text-left text-muted-foreground">
             <tr>
               <th className="py-1 font-normal">{COPY.tier}</th>
@@ -162,15 +176,6 @@ export function ReconcileResultsView({
                 </td>
               </tr>
             ))}
-            {hasGap && (
-              <tr className="border-t font-medium">
-                <td className="py-1">{COPY.gap}</td>
-                <td />
-                <td className="py-1 text-right tabular-nums">
-                  {currencyFormatter.format(-result.cashGap)}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
         {(isBuy || isSell) && (
@@ -179,14 +184,16 @@ export function ReconcileResultsView({
           </p>
         )}
         {hasGap && (
-          <p className="mt-2 text-sm text-muted-foreground">{COPY.gapHint}</p>
+          <p id={GAP_NOTE_ID} className="mt-2 text-sm text-muted-foreground">
+            {COPY.gapHint({ amount: currencyFormatter.format(result.cashGap) })}
+          </p>
         )}
       </div>
 
       <div>
         <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
         <ReconcileTierTransfersView
-          hasGap={hasGap}
+          belowTarget={belowTarget}
           trade={isBuy ? "buy" : isSell ? "sell" : "none"}
           transfers={result.tierTransfers}
         />

@@ -88,7 +88,7 @@ function renderList(
       goals={goals}
       budgets={
         limit === undefined
-          ? { items: budgets, spent: {}, onEdit: vi.fn() }
+          ? { items: budgets, spent: {}, spentThisMonth: {}, onEdit: vi.fn() }
           : undefined
       }
       limit={limit}

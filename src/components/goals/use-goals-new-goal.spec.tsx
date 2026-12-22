@@ -12,7 +12,7 @@ const funded = vi.hoisted(() => ({
 vi.mock("@/hooks/use-funded-savings-goals", () => ({
   useFundedSavingsGoals: (_uid: string, ledgerId: string) => {
     funded.ledgerIds.push(ledgerId);
-    return { available: funded.available, records: [], transactions: [] };
+    return { available: funded.available, records: [], posted: [] };
   },
 }));
 

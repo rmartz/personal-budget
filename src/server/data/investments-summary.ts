@@ -4,7 +4,7 @@ import {
   type InvestmentsSummaryData,
 } from "@/lib/reconciliation/investments-summary";
 import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { deriveMonth } from "@/server/data/derive-month";
+import { deriveMonth, type MonthReadClock } from "@/server/data/derive-month";
 import { listHoldingSnapshots } from "@/server/data/reconciliations";
 
 /**
@@ -18,9 +18,10 @@ export async function getInvestmentsSummary(
   uid: string,
   month: string,
   bounds: MonthBounds,
+  clock: MonthReadClock,
 ): Promise<InvestmentsSummaryData> {
   const [derived, holdingSnapshots] = await Promise.all([
-    deriveMonth(uid, month, bounds, new Date()),
+    deriveMonth(uid, month, bounds, clock),
     listHoldingSnapshots(uid, month),
   ]);
   const {

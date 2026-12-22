@@ -1,4 +1,4 @@
-import { parseIsoTimestamp } from "@/lib/dates";
+import { type CalendarDay, parseIsoTimestamp } from "@/lib/dates";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
@@ -48,8 +48,9 @@ function fromJson({
  */
 export async function getReconciliation(
   month: string,
+  postedThrough: CalendarDay,
 ): Promise<Reconciliation | null> {
-  return (await getReconciliationStatus(month)).reconciliation;
+  return (await getReconciliationStatus(month, postedThrough)).reconciliation;
 }
 
 /** A month's stored inputs, and whether it has ended by the server's clock. */
@@ -60,12 +61,19 @@ export interface ReconciliationStatus {
 
 /**
  * Reads the month through the server, which closes every month that has
- * ended first, and says whether the month itself has ended by its clock.
+ * ended first, and says whether the month itself has ended by its clock. The
+ * server works out the month's outcome with the transactions dated by
+ * `postedThrough`, the browser's today (#1157), though only the inputs are
+ * kept.
  */
 export async function getReconciliationStatus(
   month: string,
+  postedThrough: CalendarDay,
 ): Promise<ReconciliationStatus> {
-  const response = await fetchApi(reconciliationUrl(month));
+  const query = new URLSearchParams({ postedThrough });
+  const response = await fetchApi(
+    `${reconciliationUrl(month)}?${query.toString()}`,
+  );
   if (!response.ok) {
     throw new Error(
       `Reconciliation request failed: ${String(response.status)}`,

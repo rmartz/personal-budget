@@ -27,23 +27,27 @@ const DATA = {
 };
 
 describe("getInvestmentsSummary", () => {
-  it("requests the month's figures", async () => {
+  it("requests the month's figures as of the browser's today", async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ month: "2026-12", ...DATA })),
     );
-    await getInvestmentsSummary("2026-12");
-    expect(fetchMock).toHaveBeenCalledWith("/api/investments?month=2026-12");
+    await getInvestmentsSummary("2026-12", "2026-12-22");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/investments?month=2026-12&postedThrough=2026-12-22",
+    );
   });
 
   it("returns the figures without the month echo", async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ month: "2026-12", ...DATA })),
     );
-    expect(await getInvestmentsSummary("2026-12")).toEqual(DATA);
+    expect(await getInvestmentsSummary("2026-12", "2026-12-22")).toEqual(DATA);
   });
 
   it("throws on a failed response", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 500 }));
-    await expect(getInvestmentsSummary("2026-12")).rejects.toThrow("500");
+    await expect(
+      getInvestmentsSummary("2026-12", "2026-12-22"),
+    ).rejects.toThrow("500");
   });
 });

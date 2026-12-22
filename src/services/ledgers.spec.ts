@@ -26,6 +26,14 @@ afterEach(() => {
 });
 
 describe("getLedgers", () => {
+  it("asks for the balances as of the browser's today (#1157)", async () => {
+    respondWith([]);
+    await getLedgers("2026-12-22");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "/api/ledgers?postedThrough=2026-12-22",
+    );
+  });
+
   it("passes lastActivity's calendar day through", async () => {
     respondWith([
       {
@@ -34,7 +42,7 @@ describe("getLedgers", () => {
         lastActivity: { date: "2026-12-03", amount: -42 },
       },
     ]);
-    const [ledger] = await getLedgers();
+    const [ledger] = await getLedgers("2026-12-22");
     expect(ledger?.lastActivity).toEqual({
       date: "2026-12-03",
       amount: -42,
@@ -50,7 +58,7 @@ describe("getLedgers", () => {
         investmentBalance: 200,
       },
     ]);
-    const [ledger] = await getLedgers();
+    const [ledger] = await getLedgers("2026-12-22");
     expect([ledger?.cashBalance, ledger?.investmentBalance]).toEqual([
       300, 200,
     ]);
@@ -65,7 +73,7 @@ describe("getLedgers", () => {
         investmentBalance: 0,
       },
     ]);
-    const [ledger] = await getLedgers();
+    const [ledger] = await getLedgers("2026-12-22");
     expect(ledger?.lastActivity).toBeUndefined();
   });
 });

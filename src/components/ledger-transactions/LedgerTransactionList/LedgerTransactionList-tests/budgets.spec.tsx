@@ -25,6 +25,7 @@ const gas: BudgetLedgerTransaction = {
 function renderList() {
   render(
     <LedgerTransactionListView
+      postedThrough="2099-12-31"
       ledgerName="Car"
       transactions={[gas]}
       goalNames={{ fuel: "Fuel" }}

@@ -23,6 +23,10 @@ import {
 import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
 const DECEMBER = monthBounds("2026-12")!;
+const CLOCK = {
+  now: new Date("2026-12-15T18:00:00.000Z"),
+  postedThrough: "2026-12-15",
+};
 
 beforeEach(resetFakeDatabase);
 
@@ -66,6 +70,7 @@ describe("getInvestmentsSummary — recommendation", () => {
       "uid-1",
       "2026-12",
       DECEMBER,
+      CLOCK,
     );
     return summary.recommendation;
   }

@@ -7,6 +7,10 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/hooks/use-posted-through-day", () => ({
+  usePostedThroughDay: () => "2026-12-22",
+}));
+
 import { useLedgers } from "@/hooks/use-ledgers";
 import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
@@ -44,11 +48,11 @@ describe("useLedgers", () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
-    it("fetches when uid is non-empty", async () => {
+    it("fetches as of the browser's today when uid is non-empty", async () => {
       const spy = vi.spyOn(ledgersService, "getLedgers").mockResolvedValue([]);
       renderHook(() => useLedgers("uid-123"), { wrapper: makeWrapper() });
       await waitFor(() => {
-        expect(spy).toHaveBeenCalledWith();
+        expect(spy).toHaveBeenCalledWith("2026-12-22");
       });
     });
   });

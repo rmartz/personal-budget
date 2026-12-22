@@ -1,7 +1,10 @@
 import {
   budgetCollections,
-  type CollectedCents,
+  budgetHeadroomCents,
+  capsCarryOverOnly,
+  newCollectedCents,
   recordCollections,
+  startBudgetMonth,
   trimCollected,
 } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
@@ -23,6 +26,7 @@ import {
 import { goalInflowTracker } from "@/lib/goal-ledger-inflows";
 import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import {
+  fundUpTo,
   goalCapCents,
   goalRoomCents,
   ledgerReflowRecipients,
@@ -61,8 +65,8 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    refills unassigned money that is below zero (an overspent ledger, or
  *    spending that ate into goal money). Then it is held as unassigned
  *    money until unassigned money matches what every goal has overspent
- *    (#759 UAT). Of the rest, the open budgets collect first, each up to
- *    what is left of its monthly amount and its cap (`budgetCollections`).
+ *    (#759 UAT). Of the rest, the open budgets collect first, each up to its
+ *    month's shortfall, next month's amount and its cap (`budgetCollections`).
  *    What is left flows to the goals open that day (`isGoalOpenOn`) or
  *    closing that day, each up to its cap, and to the closed goals still
  *    owed for their purchases (`closedSince`), through
@@ -115,11 +119,13 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * @param goals - The ledger's goals, open and closed.
  * @param transactions - The ledger's transactions, all of them.
  * @param fixed - What each opening takes, in cents by id (`fixedOpenings`).
+ * @param throughMonth - The month to replay through (`ledgerEventDays`).
  */
 export function computeLedgerGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
   fixed = fixedOpenings(goals, transactions, computeLedgerGoalFunding),
+  throughMonth?: string,
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
@@ -134,19 +140,20 @@ export function computeLedgerGoalFunding(
   // What was owed when money was last held: a zero release only runs once
   // that shrinks, so it never lets one more cent go on its own.
   let owedWhenHeld = 0;
-  const collected: CollectedCents = new Map();
+  const collected = newCollectedCents(goals, fixed);
   // Budgets collect their allowance apart from the goals' split, and their
   // overspending is repaid by that collection, never held for.
   const goalsOnly = goals.filter(isGoalNotBudget);
 
   const balances = { funded, spent };
   const openings = ledgerOpenings(goals, balances, fixed);
-  const spentOf = (goalId: string) => spent.get(goalId) ?? 0;
   const owed = (goalId: string) => owedCents(goalId, balances);
   const totalOwed = () =>
     goalsOnly.reduce((sum, goal) => sum + owed(goal.id), 0);
+  // A budget's cap limits only what it carries over (#1156).
   const capOn = (goal: BudgetLedgerSavingsGoal, date: CalendarDay) =>
-    goalCapCents(goal, date, spent.get(goal.id) ?? 0);
+    goalCapCents(goal, date, spent.get(goal.id) ?? 0) +
+    budgetHeadroomCents(collected, goal, date, spent.get(goal.id) ?? 0);
   // Unassigned money can fall below what is held: the held part shrinks too.
   const clampHeld = () => {
     held = Math.min(held, Math.max(0, unassigned));
@@ -237,7 +244,7 @@ export function computeLedgerGoalFunding(
     const { given, shares, takes } = outcome(low);
     for (const [id, share] of Object.entries({ ...shares, ...takes }))
       funded.set(id, (funded.get(id) ?? 0) + share);
-    recordCollections(collected, day.date, takes);
+    recordCollections(collected, goals, day.date, takes);
     unassigned = free + available - given;
     held = available - low;
     owedWhenHeld = totalOwed();
@@ -252,19 +259,6 @@ export function computeLedgerGoalFunding(
       held,
     });
     return Math.max(0, fromCents - taken);
-  };
-
-  // Funds one goal up to its room, and returns what it couldn't take.
-  const fundUpTo = (
-    goalId: string,
-    cents: number,
-    roomOf: (goal: BudgetLedgerSavingsGoal) => number,
-  ) => {
-    const goal = goals.find((g) => g.id === goalId);
-    if (goal === undefined) return cents;
-    const kept = Math.max(0, Math.min(cents, roomOf(goal)));
-    funded.set(goal.id, (funded.get(goal.id) ?? 0) + kept);
-    return cents - kept;
   };
 
   const spend = (date: CalendarDay, goalId: string, cents: number) => {
@@ -288,13 +282,14 @@ export function computeLedgerGoalFunding(
     const back = openings.giveBack(goalId, Math.max(0, release));
     if (release <= 0) return;
     funded.set(goalId, spent.get(goalId) ?? 0);
-    trimCollected(collected, goalId, day.date, release, 0);
+    trimCollected(collected, goalId, day.date, release);
     unassigned += back;
     fundGoals(day, release - back, closingToday);
   };
 
-  for (const day of ledgerEventDays(goals, transactions)) {
+  for (const day of ledgerEventDays(goals, transactions, throughMonth)) {
     rate.startDay();
+    startBudgetMonth(collected, goals, day.date, balances);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
 
@@ -303,13 +298,9 @@ export function computeLedgerGoalFunding(
       const excess = (funded.get(goal.id) ?? 0) - keep;
       if (excess > 0) {
         funded.set(goal.id, openings.cut(goal.id, keep));
-        trimCollected(
-          collected,
-          goal.id,
-          day.date,
-          excess,
-          keep - spentOf(goal.id),
-        );
+        // Past a carryover cap, only carried-over money leaves (#1156).
+        if (!capsCarryOverOnly(goal, day.date))
+          trimCollected(collected, goal.id, day.date, excess);
         // A lowered target applies from the start of the day: its change
         // has no time, so goals created later that day take none of it.
         fundGoals(day, excess, day.leavingGoalIds, notYetCreated(0));
@@ -317,7 +308,7 @@ export function computeLedgerGoalFunding(
     }
 
     for (const { goalId, cents, part } of day.transfersIn) {
-      const rest = fundUpTo(goalId, cents, (goal) =>
+      const rest = fundUpTo(funded, goals, goalId, cents, (goal) =>
         Math.max(0, capOn(goal, day.date) - (funded.get(goalId) ?? 0)),
       );
       if (rest > 0)
@@ -334,11 +325,19 @@ export function computeLedgerGoalFunding(
     for (const { goalId, cents, part } of day.earmarks) {
       earmarkedRest[part] =
         (earmarkedRest[part] ?? 0) +
-        fundUpTo(goalId, cents, (goal) =>
-          goalRoomCents(goal, day.date, day.closingGoalIds, {
-            funded,
-            spent: spentToday,
-          }),
+        fundUpTo(funded, goals, goalId, cents, (goal) =>
+          goalRoomCents(
+            goal,
+            day.date,
+            day.closingGoalIds,
+            { funded, spent: spentToday },
+            budgetHeadroomCents(
+              collected,
+              goal,
+              day.date,
+              spentToday.get(goal.id) ?? 0,
+            ),
+          ),
         );
     }
 

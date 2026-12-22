@@ -12,7 +12,8 @@ type DrawingBudget = Pick<
 /**
  * What the budgets will take each month of the deposits the goals would
  * otherwise share (#759). An open budget takes its monthly amount: even a
- * full one collects it again once it is spent, and an ETA spans months. A
+ * full one collects it again once it is spent, and an ETA spans months, and
+ * its carryover cap never limits it (#1156). A
  * closed budget still owed keeps collecting until it is repaid, so it takes
  * its monthly amount, at most what it owes. A budget with no monthly amount
  * takes its whole target, or all it owes: only one saved before allowances
@@ -20,8 +21,15 @@ type DrawingBudget = Pick<
  */
 export function budgetsMonthlyDraw(budgets: readonly DrawingBudget[]): number {
   const cents = budgets.reduce((sum, budget) => {
-    // An open budget with no cap (#1082) has no limit but its monthly amount.
-    const limit = isGoalOpen(budget) ? budget.targetAmount : budget.owedAmount;
+    // An open budget with a monthly amount collects all of it, whatever its
+    // carryover cap (#1156); one with neither has its whole cap.
+    const open = isGoalOpen(budget);
+    const limit =
+      open && budget.monthlyAmount !== undefined
+        ? undefined
+        : open
+          ? budget.targetAmount
+          : budget.owedAmount;
     const limitCents =
       limit === undefined ? Infinity : dollarsToWholeCents(limit);
     const monthlyCents =

@@ -20,6 +20,7 @@ import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actio
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
@@ -47,6 +48,12 @@ export interface LedgerTransactionListViewProps {
    */
   openingCashCap?: OpeningCashCap;
   ledgerName: string;
+  /**
+   * The last day whose transactions have posted, the browser's today
+   * (`usePostedThroughDay`): a transaction dated after it is marked Scheduled
+   * (#1157).
+   */
+  postedThrough: CalendarDay;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
   onAddExpense: () => void;
@@ -74,6 +81,7 @@ export function LedgerTransactionListView({
   cashCapChanges = [],
   openingCashCap,
   ledgerName,
+  postedThrough,
   transactions,
   isLoading,
   onAddExpense,
@@ -196,6 +204,7 @@ export function LedgerTransactionListView({
                   columnCount={COLUMN_COUNT}
                   startId={startId}
                   openingCashCap={openingCashCap?.cashCap}
+                  postedThrough={postedThrough}
                   onDelete={handleDeleteClick}
                   onEdit={onEditTransaction}
                 />

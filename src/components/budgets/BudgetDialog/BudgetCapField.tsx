@@ -20,7 +20,10 @@ export interface BudgetCapFieldProps {
   onValueChange: (value: string) => void;
 }
 
-/** The budget dialog's optional Cap, with help text saying blank means none. */
+/**
+ * The budget dialog's optional carryover cap (#1156), with help text saying
+ * what it limits and that blank means none.
+ */
 export function BudgetCapField({
   id,
   value,

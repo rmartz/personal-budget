@@ -13,9 +13,10 @@ const groceries = makeGoal({
   priority: 1,
   targetAmount: 300,
   refills: true,
-  // Above its cap, so these specs see the cap alone; allowance.spec.ts
-  // covers the monthly amount.
-  monthlyAmount: 1000,
+  // Saved without a monthly amount, so its cap limits all it holds and these
+  // specs see the cap alone. allowance.spec.ts covers the monthly amount,
+  // and budget-catch-up.spec.ts a carryover cap (#1156).
+  monthlyAmount: undefined,
 });
 const roof = makeGoal({ id: "roof", priority: 2, targetAmount: 10_000 });
 

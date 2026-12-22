@@ -17,12 +17,20 @@ function makeRequest(query: string): NextRequest {
   return new NextRequest(`http://localhost/api/ledger-figures${query}`);
 }
 
+// The browser's today, sent with every read (#1157).
+const TODAY = "2026-12-22";
+
 beforeEach(() => {
+  vi.useFakeTimers({
+    now: new Date("2026-12-22T18:00:00.000Z"),
+    toFake: ["Date"],
+  });
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
   vi.mocked(listLedgerMonthFigures).mockResolvedValue([]);
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -39,12 +47,15 @@ describe("GET /api/ledger-figures", () => {
 
   it("returns 401 without an identity", async () => {
     vi.mocked(resolveIdentity).mockResolvedValue(undefined);
-    const response = await GET(makeRequest("?month=2026-12"), undefined);
+    const response = await GET(
+      makeRequest(`?month=2026-12&postedThrough=${TODAY}`),
+      undefined,
+    );
     expect(response.status).toBe(401);
   });
 
   it("queries the caller's figures for the month's first days", async () => {
-    await GET(makeRequest("?month=2026-12"), undefined);
+    await GET(makeRequest(`?month=2026-12&postedThrough=${TODAY}`), undefined);
     expect(vi.mocked(listLedgerMonthFigures).mock.calls).toEqual([
       [
         "uid-1",
@@ -52,6 +63,7 @@ describe("GET /api/ledger-figures", () => {
           start: "2026-12-01",
           end: "2027-01-01",
         },
+        TODAY,
       ],
     ]);
   });
@@ -59,7 +71,10 @@ describe("GET /api/ledger-figures", () => {
   it("returns the month and its ledger figures", async () => {
     const figures = [makeLedgerMonthFigures()];
     vi.mocked(listLedgerMonthFigures).mockResolvedValue(figures);
-    const response = await GET(makeRequest("?month=2026-12"), undefined);
+    const response = await GET(
+      makeRequest(`?month=2026-12&postedThrough=${TODAY}`),
+      undefined,
+    );
     expect(await response.json()).toEqual({
       month: "2026-12",
       ledgers: figures,

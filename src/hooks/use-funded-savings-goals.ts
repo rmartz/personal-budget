@@ -2,20 +2,25 @@
 
 import { useMemo } from "react";
 
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
+import { calendarDayMonth } from "@/lib/dates";
 import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { isBudget, splitBudgets } from "@/lib/firebase/schema/savings-goals";
 import { shownWithFunding } from "@/lib/funded-savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { availableLedgerMoney } from "@/lib/ledgers/available-money";
+import { splitScheduled } from "@/lib/ledgers/scheduled";
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
- * transactions (`computeLedgerGoalFunding`), the replay's daily inflows to
+ * transactions (`computeLedgerGoalFunding`, through the month of the day
+ * transactions have posted by), the replay's daily inflows to
  * the goals and to the budgets, which project goal ETAs together
  * (`goalDepositRate`), the money the ledger has free
- * (`availableLedgerMoney`), and the transactions themselves. Both sources
+ * (`availableLedgerMoney`), and the transactions themselves, split into
+ * `posted` and `scheduled`. Both sources
  * are kept live, so any deposit, expense or goal change re-derives every
  * goal's funding. Deleted goals take part in the replay but are left out of
  * `savingsGoals` and `budgets`. Budgets share the replay and the priority
@@ -28,14 +33,30 @@ import { availableLedgerMoney } from "@/lib/ledgers/available-money";
  * record could offer money that isn't there. `records` are the goals and
  * budgets as stored, deleted ones included, for a replay of their own
  * (`budgetOpeningFreeMoney`).
+ *
+ * The funding counts only the transactions dated by the browser's today
+ * (`postedThrough`, from `usePostedThroughDay`): a scheduled one funds
+ * nothing until its date (#1157). `posted` are those transactions, for a
+ * replay that must agree with it (`budgetOpeningFreeMoney`); `scheduled` are
+ * the ones dated later. A list of every transaction takes both.
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);
   const transactions = useTransactions(uid, ledgerId);
+  const postedThrough = usePostedThroughDay();
+  const { posted, scheduled } = useMemo(
+    () => splitScheduled(transactions.transactions, postedThrough),
+    [transactions.transactions, postedThrough],
+  );
   const funding = useMemo(
     () =>
-      computeLedgerGoalFunding(goals.savingsGoals, transactions.transactions),
-    [goals.savingsGoals, transactions.transactions],
+      computeLedgerGoalFunding(
+        goals.savingsGoals,
+        posted,
+        undefined,
+        calendarDayMonth(postedThrough),
+      ),
+    [goals.savingsGoals, posted, postedThrough],
   );
   // Deleted budgets too: their spending still names them.
   const budgetIds = useMemo(
@@ -67,7 +88,9 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
       isLoading || error !== undefined || hasUnreadable
         ? undefined
         : availableLedgerMoney(funding),
-    transactions: transactions.transactions,
+    posted,
+    scheduled,
+    postedThrough,
     records: goals.savingsGoals,
     hasUnreadable,
     isLoading,

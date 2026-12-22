@@ -34,7 +34,8 @@ export function useGoalsNewGoal(
     uid,
     openedAt === undefined ? (defaultLedgerId ?? "") : ledgerId,
   );
-  const { available, records, transactions } = funded;
+  // The posted transactions, as the replay that funds the goal counts them.
+  const { available, records, posted: transactions } = funded;
 
   const freeMoney = useMemo(
     () =>

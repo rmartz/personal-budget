@@ -29,6 +29,7 @@ describe("LedgerTransactionListView", () => {
     it("renders the empty state message when there are no transactions", () => {
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={[]}
           isLoading={false}
@@ -46,6 +47,7 @@ describe("LedgerTransactionListView", () => {
     it("does not render the empty state message while loading", () => {
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={[]}
           isLoading={true}
@@ -63,6 +65,7 @@ describe("LedgerTransactionListView", () => {
     it("renders the ledger name in the header", () => {
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="My Savings"
           transactions={[]}
           isLoading={false}
@@ -102,6 +105,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -138,6 +142,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -175,6 +180,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -196,6 +202,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -214,6 +221,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -234,6 +242,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -257,6 +266,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -276,6 +286,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -300,6 +311,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -329,6 +341,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -360,6 +373,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -390,6 +404,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -418,6 +433,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -440,6 +456,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={transactions}
           isLoading={false}
@@ -467,6 +484,7 @@ describe("LedgerTransactionListView", () => {
 
       render(
         <LedgerTransactionListView
+          postedThrough="2099-12-31"
           ledgerName="Test Ledger"
           transactions={[transaction]}
           isLoading={false}

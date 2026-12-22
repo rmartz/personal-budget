@@ -10,6 +10,7 @@ import { listLedgerRecords } from "@/server/data/ledgers";
 import { listAllTransactions } from "@/server/data/transactions";
 
 const DECEMBER = monthBounds("2026-12")!;
+const TODAY = "2026-12-22";
 
 function makeDeposit(ledgerId: string, amount: number) {
   return {
@@ -32,21 +33,21 @@ describe("listLedgerMonthFigures", () => {
   it("reads the caller's ledger records once", async () => {
     vi.mocked(listLedgerRecords).mockResolvedValue([]);
     vi.mocked(listAllTransactions).mockResolvedValue([]);
-    await listLedgerMonthFigures("uid-1", DECEMBER);
+    await listLedgerMonthFigures("uid-1", DECEMBER, TODAY);
     expect(vi.mocked(listLedgerRecords).mock.calls).toEqual([["uid-1"]]);
   });
 
   it("reads all the caller's transactions in one call", async () => {
     vi.mocked(listLedgerRecords).mockResolvedValue([]);
     vi.mocked(listAllTransactions).mockResolvedValue([]);
-    await listLedgerMonthFigures("uid-1", DECEMBER);
+    await listLedgerMonthFigures("uid-1", DECEMBER, TODAY);
     expect(vi.mocked(listAllTransactions).mock.calls).toEqual([["uid-1"]]);
   });
 
   it("returns an empty list when no ledger can be read", async () => {
     vi.mocked(listLedgerRecords).mockResolvedValue([]);
     vi.mocked(listAllTransactions).mockResolvedValue([makeDeposit("a", 50)]);
-    expect(await listLedgerMonthFigures("uid-1", DECEMBER)).toEqual([]);
+    expect(await listLedgerMonthFigures("uid-1", DECEMBER, TODAY)).toEqual([]);
   });
 
   it("returns an empty list while no ledger has been used", async () => {
@@ -54,7 +55,7 @@ describe("listLedgerMonthFigures", () => {
       { id: "a", name: "Primary", cashCap: undefined },
     ]);
     vi.mocked(listAllTransactions).mockResolvedValue([]);
-    expect(await listLedgerMonthFigures("uid-1", DECEMBER)).toEqual([]);
+    expect(await listLedgerMonthFigures("uid-1", DECEMBER, TODAY)).toEqual([]);
   });
 
   it("returns an empty list for a month before the ledgers were used", async () => {
@@ -63,7 +64,7 @@ describe("listLedgerMonthFigures", () => {
     ]);
     vi.mocked(listAllTransactions).mockResolvedValue([makeDeposit("a", 50)]);
     expect(
-      await listLedgerMonthFigures("uid-1", monthBounds("2026-11")!),
+      await listLedgerMonthFigures("uid-1", monthBounds("2026-11")!, TODAY),
     ).toEqual([]);
   });
 
@@ -79,8 +80,20 @@ describe("listLedgerMonthFigures", () => {
         type: BudgetLedgerTransactionType.Expense,
       },
     ]);
-    const figures = await listLedgerMonthFigures("uid-1", DECEMBER);
+    const figures = await listLedgerMonthFigures("uid-1", DECEMBER, TODAY);
     expect(figures.map((f) => f.ledgerId)).toEqual(["a"]);
+  });
+
+  it("counts the current month's transactions only up to the day given (#1157)", async () => {
+    vi.mocked(listLedgerRecords).mockResolvedValue([
+      { id: "a", name: "Primary", cashCap: undefined },
+    ]);
+    vi.mocked(listAllTransactions).mockResolvedValue([
+      makeDeposit("a", 50),
+      { ...makeDeposit("a", 30), id: "tx-later", date: "2026-12-30" },
+    ]);
+    const figures = await listLedgerMonthFigures("uid-1", DECEMBER, TODAY);
+    expect(figures.map((f) => f.cashBalance)).toEqual([50]);
   });
 
   it("gives each ledger figures from only its own transactions", async () => {
@@ -92,7 +105,7 @@ describe("listLedgerMonthFigures", () => {
       makeDeposit("a", 150),
       makeDeposit("b", 400),
     ]);
-    const figures = await listLedgerMonthFigures("uid-1", DECEMBER);
+    const figures = await listLedgerMonthFigures("uid-1", DECEMBER, TODAY);
     expect(figures.map((f) => [f.ledgerId, f.monthlyInvestmentTarget])).toEqual(
       [
         ["a", 50],

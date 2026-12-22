@@ -67,6 +67,8 @@ describe("closeEndedMonths", () => {
       "uid-1",
       "2026-11",
       monthBounds("2026-11"),
+      // The server's day, UTC−12's, when no browser asked (#1157).
+      "2026-12-01",
     );
   });
 
