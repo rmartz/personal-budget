@@ -106,6 +106,19 @@ export const SmallDesktop: Story = {
  * scroll sideways.
  */
 export const Phone: Story = {
+  args: {
+    ledgers: [
+      ...(WithActivity.args?.ledgers ?? []),
+      {
+        id: "ledger-long-name",
+        name: "Extraordinarily-long-household-renovation-savings-ledger",
+        cashCap: undefined,
+        cashBalance: 12345.67,
+        investmentBalance: 0,
+        goalsCount: 3,
+      },
+    ],
+  },
   globals: { viewport: { value: "phone375" } },
   parameters: {
     viewport: {
@@ -128,7 +141,9 @@ export const Phone: Story = {
     });
     // Only the phone list is shown, one menu per ledger.
     const visibleMenus = menus.filter((menu) => menu.checkVisibility());
-    await expect(visibleMenus.length).toBe(WithActivity.args?.ledgers?.length);
+    await expect(visibleMenus.length).toBe(
+      (WithActivity.args?.ledgers?.length ?? 0) + 1,
+    );
     for (const menu of visibleMenus) {
       const { right } = menu.getBoundingClientRect();
       await expect(right).toBeLessThanOrEqual(page.clientWidth);
