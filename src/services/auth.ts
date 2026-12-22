@@ -14,7 +14,10 @@ import {
 } from "firebase/auth";
 
 import { getClientAuth } from "@/lib/firebase/client";
-import { fetchApi } from "@/services/api-fetch";
+import {
+  exchangeIdTokenForSession,
+  noteSignedOut,
+} from "@/services/auth-session";
 
 // Exchange the freshly-signed-in user's ID token for the httpOnly session
 // cookie the middleware reads. Client Firebase auth alone leaves the server
@@ -23,13 +26,7 @@ import { fetchApi } from "@/services/api-fetch";
 // so the browser is never left signed in to Firebase without a server session.
 export async function establishServerSession(user: User): Promise<void> {
   try {
-    const idToken = await user.getIdToken();
-    const response = await fetchApi("/api/auth/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken }),
-    });
-    if (!response.ok) {
+    if (!(await exchangeIdTokenForSession(user))) {
       throw new Error("Failed to establish session");
     }
   } catch (err) {
@@ -80,6 +77,7 @@ export async function sendPasswordReset(email: string) {
 }
 
 export async function signOut() {
+  noteSignedOut();
   return firebaseSignOut(getClientAuth());
 }
 

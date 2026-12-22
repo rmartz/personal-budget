@@ -15,6 +15,7 @@ This is a `type` convention, not a closed set — add a new value when none fits
 
 # Reference
 
+- [Authentication and Sessions](authentication.md) - How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, and the same-site Google sign-in handler with the OAuth settings it needs.
 - [Dependabot grouping audit](dependabot-audit.md) - How `scripts/dependabot-audit.mjs` classifies every Dependabot PR's outcome and reports per-group intervention rates, keeping the `dependabot.yml` grouping evidence-based.
 - [Storybook CI (shared rmartz/storybook-ci)](storybook-ci.md) - How the Storybook story suite, build (with its canary render check), and screenshot gallery delegate to the shared rmartz/storybook-ci reusable workflows, and the `STORYBOOK_SCREENSHOT_PAT` setup.
 - [Open Knowledge Format (OKF)](open-knowledge-format.md) - How this repo structures `docs/` as OKF (frontmatter, the `type` vocabulary, reserved files, index reachability), with Google's spec as the authoritative reference.
