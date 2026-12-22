@@ -1,7 +1,10 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
-/** Target cash balance for each tier, as produced by calculateTierTargets. */
+/**
+ * Target cash balance for each tier: from `calculateTierTargets`, or lowered by
+ * a cash gap with `plannedTierTargets`.
+ */
 export interface TierTargets {
   longTerm: number;
   reserve: number;
@@ -37,7 +40,9 @@ function spareCash(balance: number, target: number): number {
 
 /**
  * Recommends cash transfers that bring the tiers toward their targets without
- * taking any tier below zero, so when cash is short they may cover only part.
+ * taking any tier below zero. Given targets lowered by a cash gap, they meet
+ * them in full unless the cash after the trade is below zero; given full
+ * targets that need more cash than there is, they may cover only part.
  *
  * Short-term is funded first, then reserve. Each takes the other's surplus
  * before drawing on long-term, which gives all it holds after the recommended

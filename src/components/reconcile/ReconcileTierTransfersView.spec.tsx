@@ -16,7 +16,7 @@ describe("ReconcileTierTransfersView — empty state", () => {
   });
 
   it("says there is nothing to move when cash is short", () => {
-    render(<ReconcileTierTransfersView hasGap transfers={[]} />);
+    render(<ReconcileTierTransfersView belowTarget transfers={[]} />);
     expect(
       screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove.none),
     ).toBeDefined();
@@ -36,7 +36,7 @@ describe("ReconcileTierTransfersView — empty state", () => {
     "says no tier has cash to spare after a %s",
     (trade) => {
       render(
-        <ReconcileTierTransfersView hasGap trade={trade} transfers={[]} />,
+        <ReconcileTierTransfersView belowTarget trade={trade} transfers={[]} />,
       );
       expect(
         screen.getByText(

@@ -67,6 +67,13 @@ export function ReconcileResultsView({
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The cash rows above keep the full targets, so the gap shows there.
   const planned = plannedTierTargets(result);
+  // Transfers fill Everyday and Savings; with none to make in a gap month,
+  // one of them still short of its lowered target means there was nothing to
+  // move to it. Without a gap the transfers always reach the targets.
+  const belowTarget =
+    hasGap &&
+    (toCents(result.cashBalances.shortTerm) < toCents(planned.shortTerm) ||
+      toCents(result.cashBalances.reserve) < toCents(planned.reserve));
   const tiers = [
     {
       current: result.cashBalances.shortTerm,
@@ -186,7 +193,7 @@ export function ReconcileResultsView({
       <div>
         <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
         <ReconcileTierTransfersView
-          hasGap={hasGap}
+          belowTarget={belowTarget}
           trade={isBuy ? "buy" : isSell ? "sell" : "none"}
           transfers={result.tierTransfers}
         />

@@ -71,7 +71,12 @@ export interface ReconciliationResult {
   ledgerCash: number;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
   recommendedInvestment: number;
+  /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
+  /**
+   * Planned on the targets lowered by any cash gap (`plannedTierTargets`), the
+   * ones the Cash tiers table shows, not on `tierTargets`.
+   */
   tierTransfers: TierTransfer[];
   /**
    * The figures `recommendedInvestment` was worked out from, under the current

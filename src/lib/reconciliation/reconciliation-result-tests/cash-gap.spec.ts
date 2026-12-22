@@ -46,7 +46,7 @@ describe("calculateReconciliation — not enough cash", () => {
     ]);
   });
 
-  it("shows the missing cash as a gap and moves nothing from empty tiers", () => {
+  it("shows the missing cash as a gap and moves nothing once Everyday holds its lowered target", () => {
     expect(resultOf(withCash(1000, 0, 0))).toMatchObject({
       cashGap: 5010,
       tierTargets: { longTerm: 0, reserve: 4010, shortTerm: 2000 },
