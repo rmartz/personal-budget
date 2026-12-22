@@ -127,6 +127,23 @@ describe("distributeInvestmentAllocation — fallback to target percent", () => 
   });
 });
 
+describe("distributeInvestmentAllocation — targets not totalling 100%", () => {
+  it("weighs gaps against each target's share of all targets", () => {
+    // Targets total 120%, so each counts as 50%: stocks, at 60% of the
+    // balance, is above its share and gets nothing.
+    const result = distributeInvestmentAllocation(
+      [
+        { accountId: "stocks", currentBalance: 6000, targetPercent: 60 },
+        { accountId: "bonds", currentBalance: 4000, targetPercent: 60 },
+      ],
+      1000,
+    );
+    expect(result.find((r) => r.accountId === "stocks")?.allocatedAmount).toBe(
+      0,
+    );
+  });
+});
+
 describe("distributeInvestmentAllocation — degenerate inputs", () => {
   it("allocates zero to all accounts when all target percents are zero", () => {
     // No gaps are positive (all gaps = 0/100 - currentShare ≤ 0), totalTargetPercent = 0

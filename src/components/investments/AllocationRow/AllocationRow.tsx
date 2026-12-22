@@ -5,7 +5,10 @@ import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
-import type { CurrentShare } from "@/lib/reconciliation/current-allocation";
+import {
+  type CurrentShare,
+  roundTenth,
+} from "@/lib/reconciliation/current-allocation";
 
 export interface AllocationRowProps {
   account: InvestmentAccount;
@@ -32,6 +35,11 @@ export interface AllocationRowProps {
   onUpdateValue: (account: InvestmentAccount) => void;
   /** Undefined when the holding had no balance saved for the month. */
   share: CurrentShare | undefined;
+  /**
+   * The holding's target as its share of all the targets, which differs from
+   * the target set when the targets don't total 100% (#1138).
+   */
+  targetShare: number;
 }
 
 /** A holding's target, and its current share when a month has been saved. */
@@ -45,8 +53,17 @@ export function AllocationRow({
   onEdit,
   onUpdateValue,
   share,
+  targetShare,
 }: AllocationRowProps) {
   const shareText = allocationShareText({ compareWithTarget, month, share });
+  // Targets are scaled only when they don't total 100%; then the share is
+  // rounded for display, with the target as set beside it.
+  const isScaled = targetShare !== account.targetPercent;
+  const shownShare = isScaled ? roundTenth(targetShare) : targetShare;
+  const shownTarget =
+    month === undefined
+      ? `${String(shownShare)}%`
+      : TARGET_ALLOCATION_COPY.targetLabel(shownShare);
 
   return (
     <div className="flex flex-col gap-1">
@@ -54,9 +71,12 @@ export function AllocationRow({
         <span className="min-w-0 font-medium break-words">{account.name}</span>
         <div className="flex shrink-0 items-center gap-2 sm:justify-end">
           <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
-            {month === undefined
-              ? `${String(account.targetPercent)}%`
-              : TARGET_ALLOCATION_COPY.targetLabel(account.targetPercent)}
+            {isScaled
+              ? TARGET_ALLOCATION_COPY.scaledTarget(
+                  shownTarget,
+                  account.targetPercent,
+                )
+              : shownTarget}
           </span>
           <Button
             type="button"
@@ -101,13 +121,13 @@ export function AllocationRow({
       </div>
       {month === undefined ? (
         <Bar
-          value={account.targetPercent}
+          value={targetShare}
           aria-label={TARGET_ALLOCATION_COPY.barLabel(account.name)}
         />
       ) : (
         <Bar
           value={share?.percent ?? 0}
-          marker={account.targetPercent}
+          marker={targetShare}
           aria-label={TARGET_ALLOCATION_COPY.currentBarLabel(account.name)}
         />
       )}

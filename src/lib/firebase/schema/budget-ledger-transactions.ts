@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { type OrderKey, orderKeySchema } from "@/lib/ledgers/order-key";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export enum BudgetLedgerTransactionType {
   Deposit = "deposit",
@@ -88,6 +89,18 @@ export function isOneOffDeposit(
   tx: Pick<BudgetLedgerTransaction, "kind">,
 ): boolean {
   return tx.kind === "oneOff" || tx.kind === "startingBalance";
+}
+
+/**
+ * A starting balance's cash part (#849): the cash the ledger already held,
+ * which stays cash even above the cash cap (#1136). 0 for any other
+ * transaction.
+ */
+export function startingCashOf(
+  tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
+): number {
+  if (tx.kind !== "startingBalance") return 0;
+  return toCents(tx.amount - startingInvestedOf(tx));
 }
 
 /**

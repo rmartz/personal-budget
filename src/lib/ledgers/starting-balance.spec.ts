@@ -190,13 +190,13 @@ describe("a starting balance in the ledger's balance", () => {
     ).toEqual({ cashBalance: 500, investmentBalance: 1000 });
   });
 
-  it("still fills cash only to the cap", () => {
+  it("keeps its cash as cash past the cap (#1136)", () => {
     expect(
       calculateLedgerBalance({
         ledger: { cashCap: 200 },
         transactions: [startingBalance],
       }),
-    ).toEqual({ cashBalance: 200, investmentBalance: 1300 });
+    ).toEqual({ cashBalance: 500, investmentBalance: 1000 });
   });
 
   it("is spent from its cash before its investments on the same day", () => {
@@ -258,7 +258,7 @@ describe("a starting balance in the ledger's balance", () => {
     ).toEqual({ netInvestmentTarget: 0 });
   });
 
-  it("still counts its cash past the cap as a buy", () => {
+  it("counts its cash past the cap as no buy (#1136)", () => {
     expect(
       calculateMonthlyInvestmentTarget({
         ledger: { cashCap: 200 },
@@ -266,6 +266,6 @@ describe("a starting balance in the ledger's balance", () => {
         startingInvestmentBalance: 0,
         transactions: [startingBalance],
       }),
-    ).toEqual({ netInvestmentTarget: 300 });
+    ).toEqual({ netInvestmentTarget: 0 });
   });
 });

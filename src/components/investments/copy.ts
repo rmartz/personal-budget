@@ -133,11 +133,15 @@ export const TARGET_ALLOCATION_COPY = {
   noBalance: (month: string) => `No balance saved for ${month}`,
   noHoldings:
     "No holdings yet. A holding is something your invested money is in, such as a fund or a brokerage balance. Add your first one to set how your investments should be split.",
+  /** A target that counts as a different share once all targets are scaled. */
+  scaledTarget: (shown: string, entered: number) =>
+    `${shown} · set as ${String(entered)}%`,
   targetLabel: (percent: number) => `Target ${String(percent)}%`,
   title: "Target allocation",
   titleWithCurrent: "Current vs target allocation",
-  totalNotFull: (total: number) =>
-    `Targets total ${String(total)}%. Adjust your holdings until they total 100%.`,
+  totalNotFull: ({ total }: { total: number }) =>
+    `Your targets add up to ${String(total)}%, so investments are shared in proportion to them.`,
+  totalZero: "Set a target on a holding to allocate your investments.",
   /** Record before this month has a value, Update once it has one. */
   valueActionButton: ({ isRecorded }: { isRecorded: boolean }) =>
     isRecorded ? "Update value" : "Record value",

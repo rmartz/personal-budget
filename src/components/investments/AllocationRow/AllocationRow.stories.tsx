@@ -12,6 +12,7 @@ const meta: Meta<typeof AllocationRow> = {
     onDelete: () => undefined,
     onEdit: () => undefined,
     onUpdateValue: () => undefined,
+    targetShare: 40,
   },
 };
 
@@ -41,4 +42,14 @@ export const ValueRecorded: Story = {
 
 export const NoBalanceThatMonth: Story = {
   args: { month: "November 2026", share: undefined },
+};
+
+/** Targets total 120%, so this 40% target counts as a third. */
+export const ScaledTarget: Story = {
+  args: {
+    compareWithTarget: true,
+    month: "November 2026",
+    share: { deviation: -0.8, percent: 32.5 },
+    targetShare: 100 / 3,
+  },
 };
