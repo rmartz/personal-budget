@@ -6,6 +6,7 @@ import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconcili
 import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
 import { countedExpenses } from "@/lib/reconciliation/counted-expenses";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { deriveLiveMonth } from "@/server/data/live-month";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
 
@@ -67,6 +68,31 @@ function asAtClose(
   };
 }
 
+/**
+ * The outcome as a month closed before per-account targets stored it. The
+ * seed's closed months are kept that way, so the Reconcile page's fallback to
+ * tier totals has a month to show.
+ */
+const ACCOUNT_FIGURES = new Set([
+  "accountTargets",
+  "accountTransfers",
+  "primaryAccountId",
+  "primaryInferred",
+  "tradeAccountId",
+]);
+
+function withoutAccountFigures(outcome: ReconciliationOutcome) {
+  if (outcome.result === undefined) return outcome;
+  return {
+    ...outcome,
+    result: Object.fromEntries(
+      Object.entries(outcome.result).filter(
+        ([key]) => !ACCOUNT_FIGURES.has(key),
+      ),
+    ),
+  };
+}
+
 describe("the active profile's closed months", () => {
   const { reconciliationExpenses, reconciliations } = buildProfiles().active;
   const closedMonths = Object.entries(reconciliations).flatMap(
@@ -113,7 +139,7 @@ describe("the active profile's closed months", () => {
           bounds,
           bounds.end,
         );
-        return { month, outcome };
+        return { month, outcome: withoutAccountFigures(outcome) };
       }),
     );
 

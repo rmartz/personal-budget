@@ -7,10 +7,12 @@ import {
 
 /**
  * An expense the targets count: a stored one, or a card's balance
- * (`cardExpenses`). Only a card's pending charges are kept in Reserve.
+ * (`cardExpenses`). Only a card's pending charges are kept in Reserve, in the
+ * card's `reserveAccountId`.
  */
 export interface TierExpense extends ReconciliationExpense {
   inReserve?: true;
+  reserveAccountId?: string;
 }
 
 export interface TierTargetInputs {
