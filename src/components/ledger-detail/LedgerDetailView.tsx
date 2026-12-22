@@ -265,8 +265,12 @@ export function LedgerDetailView({
         // history (#869). Both take the full width.
         <div className="flex flex-col gap-8">
           <LedgerGoalsSummary
-            cashCap={ledger?.cashCap}
             hideList={!showGoals}
+            ledger={
+              ledger === undefined
+                ? undefined
+                : { cashCap: ledger.cashCap, name: ledger.name }
+            }
             isLoading={goalsState === "loading" || mayShowNextSteps}
             openGoals={openGoals}
             budgets={{

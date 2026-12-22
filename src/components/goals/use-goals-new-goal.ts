@@ -52,9 +52,13 @@ export function useGoalsNewGoal(
           setOpenedAt(new Date());
         };
 
+  const selectedLedger = ledgers.find((ledger) => ledger.id === ledgerId);
   const dialogProps: NewSavingsGoalDialogProps = {
-    cashCap: ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap,
     freeMoney,
+    ledger:
+      selectedLedger === undefined
+        ? undefined
+        : { cashCap: selectedLedger.cashCap, name: selectedLedger.name },
     // With one ledger there is nothing to pick: the goal goes in it.
     ledgerPicker:
       ledgers.length > 1

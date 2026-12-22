@@ -10,6 +10,7 @@ import {
   SavingsGoalListView,
 } from "@/components/savings-goals";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,9 +20,10 @@ import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 export const LEDGER_PAGE_GOAL_LIMIT = 3;
 
 export interface LedgerGoalsSummaryProps {
-  cashCap?: number;
   /** Show a placeholder while the goals load. */
   isLoading?: boolean;
+  /** The page's ledger: targets above its cash cap show a warning. */
+  ledger?: CashCapLedger;
   /** The ledger's open goals; the top ones by priority are shown. */
   openGoals: FundedGoal[];
   /** The ledger's open budgets, listed among the goals in priority order. */
@@ -48,8 +50,8 @@ export interface LedgerGoalsSummaryProps {
  * reach.
  */
 export function LedgerGoalsSummary({
-  cashCap,
   isLoading = false,
+  ledger,
   openGoals,
   budgets,
   hideList = false,
@@ -94,8 +96,8 @@ export function LedgerGoalsSummary({
         !hideList && (
           <>
             <SavingsGoalListView
-              cashCap={cashCap}
               goals={openGoals}
+              ledger={ledger}
               budgets={budgets}
               limit={hasBudgets ? undefined : LEDGER_PAGE_GOAL_LIMIT}
               onDelete={onDeleteGoal}

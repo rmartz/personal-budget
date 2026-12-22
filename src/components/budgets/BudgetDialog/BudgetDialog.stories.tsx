@@ -109,12 +109,17 @@ export const NewUncapped: Story = {
 export const EditAboveCashCap: Story = {
   args: {
     budget: { monthlyAmount: 60, name: "Eating Out", targetAmount: 300 },
-    cashCap: 250,
+    ledger: { cashCap: 250, name: "Dining" },
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      await body.findByText(TARGET_CASH_CAP_WARNING_COPY.message("$250.00")),
+      await body.findByText(
+        TARGET_CASH_CAP_WARNING_COPY.message({
+          cashCap: "$250.00",
+          ledgerName: "Dining",
+        }),
+      ),
     ).toBeVisible();
   },
 };

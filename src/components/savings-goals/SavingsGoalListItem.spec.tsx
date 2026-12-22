@@ -425,8 +425,8 @@ describe("A target above the ledger's cash cap shows a warning", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
-            {...(cashCap !== undefined ? { cashCap } : {})}
             goal={makeSavingsGoal({ targetAmount: 5000 })}
+            ledger={{ cashCap, name: "Vacation" }}
             deleteDialogOpen={false}
             isFirst={true}
             isLast={true}

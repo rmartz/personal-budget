@@ -21,6 +21,7 @@ import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -52,9 +53,9 @@ const PROGRESS_LABEL = "whitespace-nowrap font-mono text-xs";
 const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
 
 export interface SavingsGoalListItemViewProps {
-  /** The ledger's cash cap: a target above it shows a warning. */
-  cashCap?: number;
   goal: FundedGoal;
+  /** The goal's ledger: a target above its cash cap shows a warning. */
+  ledger?: CashCapLedger;
   deleteDialogOpen: boolean;
   dropdownOpen?: boolean;
   isFirst: boolean;
@@ -78,8 +79,8 @@ export interface SavingsGoalListItemViewProps {
 }
 
 export function SavingsGoalListItemView({
-  cashCap,
   goal,
+  ledger,
   deleteDialogOpen,
   dropdownOpen,
   isFirst,
@@ -95,6 +96,7 @@ export function SavingsGoalListItemView({
   removedOutright = false,
   reorderDisabled = false,
 }: SavingsGoalListItemViewProps) {
+  const cashCap = ledger?.cashCap;
   const progress = computeGoalProgress(goal);
   const { coveredAmount, fundedPercent, standing } = progress;
   const isOverspent = standing === "overspent";
@@ -242,8 +244,8 @@ export function SavingsGoalListItemView({
         >
           <span className="hidden [@media(hover:hover)]:contents">
             <EditSavingsGoalDialog
-              cashCap={cashCap}
               goal={goal}
+              ledger={ledger}
               loadAlreadySaved={
                 onLoadAlreadySaved === undefined
                   ? undefined
@@ -298,8 +300,8 @@ export function SavingsGoalListItemView({
 }
 
 interface SavingsGoalListItemProps {
-  cashCap?: number;
   goal: FundedGoal;
+  ledger?: CashCapLedger;
   isFirst: boolean;
   isLast: boolean;
   prevGoalId: string | undefined;
@@ -318,8 +320,8 @@ interface SavingsGoalListItemProps {
 }
 
 export function SavingsGoalListItem({
-  cashCap,
   goal,
+  ledger,
   isFirst,
   isLast,
   prevGoalId,
@@ -352,8 +354,8 @@ export function SavingsGoalListItem({
 
   return (
     <SavingsGoalListItemView
-      cashCap={cashCap}
       goal={goal}
+      ledger={ledger}
       deleteDialogOpen={deleteDialogOpen}
       isFirst={isFirst}
       isLast={isLast}

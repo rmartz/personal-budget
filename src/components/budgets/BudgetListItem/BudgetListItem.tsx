@@ -5,13 +5,14 @@ import { toast } from "sonner";
 
 import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import { BudgetListItemView } from "@/components/budgets/BudgetListItem/BudgetListItemView";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface BudgetListItemProps {
   budget: FundedBudget;
-  cashCap?: number;
+  ledger?: CashCapLedger;
   spentAmount: number;
   /** Deleting it removes it as if it never existed (#1068). */
   removedOutright?: boolean;
@@ -26,7 +27,7 @@ export interface BudgetListItemProps {
 /** A budget's row, holding its dialogs' open state (`BudgetListItemView`). */
 export function BudgetListItem({
   budget,
-  cashCap,
+  ledger,
   spentAmount,
   removedOutright = false,
   prevId,
@@ -50,7 +51,7 @@ export function BudgetListItem({
   return (
     <BudgetListItemView
       budget={budget}
-      cashCap={cashCap}
+      ledger={ledger}
       spentAmount={spentAmount}
       removedOutright={removedOutright}
       month={calendarDayMonth(todayCalendarDay())}

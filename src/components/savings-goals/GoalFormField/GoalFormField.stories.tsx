@@ -41,8 +41,8 @@ export const WithNote: Story = {
     "aria-describedby": "goal-target-cash-cap",
     note: (
       <TargetCashCapWarning
-        cashCap={1000}
         id="goal-target-cash-cap"
+        ledger={{ cashCap: 1000, name: "Vacation" }}
         targetAmount="3000"
       />
     ),

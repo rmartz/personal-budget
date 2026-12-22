@@ -7,6 +7,7 @@ import {
 } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import type { GoalLedgerOption } from "@/components/savings-goals/GoalLedgerField";
+import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -30,19 +31,24 @@ const LEDGERS: GoalLedgerOption[] = [
   { cashCap: 5000, id: "ledger-2", name: "Travel" },
 ];
 
-const WARNING_1000 = TARGET_CASH_CAP_WARNING_COPY.message("$1,000.00");
+const EMERGENCY_FUND: CashCapLedger = { cashCap: 1000, name: "Emergency Fund" };
+
+const WARNING_1000 = TARGET_CASH_CAP_WARNING_COPY.message({
+  cashCap: "$1,000.00",
+  ledgerName: "Emergency Fund",
+});
 
 interface OpenDialogOptions {
-  cashCap?: number;
+  ledger?: CashCapLedger;
   ledgers?: GoalLedgerOption[];
 }
 
-function openDialog({ cashCap, ledgers }: OpenDialogOptions) {
+function openDialog({ ledger, ledgers }: OpenDialogOptions) {
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(
     <EditSavingsGoalDialog
-      cashCap={cashCap}
       goal={GOAL}
+      ledger={ledger}
       ledgers={ledgers}
       showTriggerLabel
       onSave={onSave}
@@ -66,13 +72,13 @@ function pickLedger(ledgerId: string) {
 
 describe("EditSavingsGoalDialog — cash cap warning", () => {
   it("warns while a target above the ledger's cash cap is typed", () => {
-    openDialog({ cashCap: 1000 });
+    openDialog({ ledger: EMERGENCY_FUND });
     typeTarget("1500");
     expect(screen.getByText(WARNING_1000)).toBeDefined();
   });
 
   it("shows the warning under the target input", () => {
-    openDialog({ cashCap: 1000 });
+    openDialog({ ledger: EMERGENCY_FUND });
     typeTarget("1500");
     expect(
       screen
@@ -82,7 +88,7 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
   });
 
   it("still saves a target above the cash cap", () => {
-    const onSave = openDialog({ cashCap: 1000 });
+    const onSave = openDialog({ ledger: EMERGENCY_FUND });
     typeTarget("1500");
     fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
     expect(onSave).toHaveBeenCalledWith(
@@ -92,13 +98,13 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
   });
 
   it("says nothing of a target at or below the cash cap", () => {
-    openDialog({ cashCap: 1000 });
+    openDialog({ ledger: EMERGENCY_FUND });
     typeTarget("1000");
     expect(screen.queryByText(WARNING_1000)).toBeNull();
   });
 
   it("describes the target input with the warning", () => {
-    openDialog({ cashCap: 1000 });
+    openDialog({ ledger: EMERGENCY_FUND });
     typeTarget("1500");
     expect(
       screen
@@ -110,7 +116,7 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
   });
 
   it("says nothing when the ledger has no cash cap", () => {
-    openDialog({});
+    openDialog({ ledger: { cashCap: undefined, name: "Travel" } });
     typeTarget("1500");
     expect(
       document.getElementById(`edit-goal-target-${GOAL.id}-cash-cap`)
@@ -132,5 +138,20 @@ describe("EditSavingsGoalDialog — cash cap warning", () => {
     expect(screen.getByText(WARNING_1000)).toBeDefined();
     pickLedger("ledger-2");
     expect(screen.queryByText(WARNING_1000)).toBeNull();
+  });
+
+  it("names the ledger picked once the Ledger field changes", () => {
+    openDialog({ ledgers: LEDGERS });
+    typeTarget("6000");
+    expect(
+      screen.getByText(
+        TARGET_CASH_CAP_WARNING_COPY.message({
+          cashCap: "$5,000.00",
+          ledgerName: "Travel",
+        }),
+      ),
+    ).toBeDefined();
+    pickLedger("ledger-1");
+    expect(screen.getByText(WARNING_1000)).toBeDefined();
   });
 });

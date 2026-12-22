@@ -105,6 +105,11 @@ export default function LedgerDetailPage() {
   >(undefined);
 
   const budgetLedger = ledgers.find((l) => l.id === id);
+  // What the goal and budget dialogs' cash-cap warning names and checks.
+  const cashCapLedger =
+    budgetLedger === undefined
+      ? undefined
+      : { cashCap: budgetLedger.cashCap, name: budgetLedger.name };
   const ledger: Ledger | undefined = budgetLedger
     ? {
         ...budgetLedger,
@@ -256,8 +261,8 @@ export default function LedgerDetailPage() {
         budgets={budgetOptions}
       />
       <NewSavingsGoalDialog
-        cashCap={budgetLedger?.cashCap}
         freeMoney={goalFreeMoney}
+        ledger={cashCapLedger}
         open={goalDialogOpenedAt !== undefined}
         onOpenChange={(open) => {
           if (!open) setGoalDialogOpenedAt(undefined);
@@ -270,8 +275,8 @@ export default function LedgerDetailPage() {
           if (!open) setBudgetDialogOpenedAt(undefined);
         }}
         onSubmit={handleAddBudget}
-        cashCap={budgetLedger?.cashCap}
         freeMoney={budgetFreeMoney}
+        ledger={cashCapLedger}
       />
       {editingTransaction !== undefined && (
         <EditTransactionDialog
