@@ -38,8 +38,8 @@ export interface LedgerPeriodChange {
  * (`groupLedgerDays` / `settleLedgerDay`), and adds up the change each of
  * the period's days made to each balance. The figures therefore reconcile
  * with the ledger's balances: the cash and invested changes add up to the
- * period's deposits minus expenses, and each is the period's step in that
- * balance's settlement.
+ * period's deposits minus expenses (less a starting balance, below), and each
+ * is the period's step in that balance's settlement.
  *
  * A starting balance (#849) is money the ledger already had, not a change:
  * in its period the change is measured from it, so a ledger with nothing but

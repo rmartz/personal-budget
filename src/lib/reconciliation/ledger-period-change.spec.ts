@@ -275,7 +275,7 @@ describe("calculateLedgerPeriodChange — a cash cap change applies going forwar
           makeTransaction({ amount: 500, date: "2026-12-12" }),
         ],
       });
-      expect(change.investmentChange).toBe(300);
+      expect(change.cashChange).toBe(200);
     });
 
     it("measures a deposit the same day from the starting balance", () => {
@@ -287,7 +287,7 @@ describe("calculateLedgerPeriodChange — a cash cap change applies going forwar
       expect(change.cashChange).toBe(70);
     });
 
-    it("counts in full a starting balance from an earlier month", () => {
+    it("leaves a starting balance from an earlier month out of this month", () => {
       const change = calculateLedgerPeriodChange({
         ledger: {},
         inPeriod,
