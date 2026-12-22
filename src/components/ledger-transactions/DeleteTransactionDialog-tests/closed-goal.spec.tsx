@@ -24,8 +24,8 @@ function click(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
-describe("DeleteTransactionDialog — the purchase that completed its goal", () => {
-  it("says the expense completed the goal", () => {
+describe("DeleteTransactionDialog — the purchase that closed its goal", () => {
+  it("says the expense closed the goal", () => {
     renderFor("closing");
     expect(
       screen.getByText(COPY.deleteClosingPurchaseDescription("Concert")),
@@ -52,7 +52,7 @@ describe("DeleteTransactionDialog — the purchase that completed its goal", () 
   });
 });
 
-describe("DeleteTransactionDialog — another purchase of a completed goal", () => {
+describe("DeleteTransactionDialog — another purchase of a closed goal", () => {
   it("says the expense is one of the goal's purchases", () => {
     renderFor("other");
     expect(
@@ -60,7 +60,7 @@ describe("DeleteTransactionDialog — another purchase of a completed goal", () 
     ).toBeDefined();
   });
 
-  it("keeps the goal completed", () => {
+  it("keeps the goal closed", () => {
     const onConfirm = renderFor("other");
     click(COPY.deleteKeepGoalClosedButton);
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith("keep-closed");

@@ -6,6 +6,7 @@ import {
   BudgetDialog,
 } from "@/components/budgets/BudgetDialog";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
+import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 
 const meta = {
   title: "Budgets/BudgetDialog",
@@ -47,12 +48,21 @@ async function enterAmounts(canvasElement: HTMLElement) {
   return body;
 }
 
+/** The opening note: the cash-cap warning is a live region too, so skip it. */
+function openingNote(canvasElement: HTMLElement): HTMLElement | undefined {
+  return Array.from(
+    canvasElement.ownerDocument.body.querySelectorAll<HTMLElement>(
+      '[role="status"]',
+    ),
+  ).find((region) => !region.id.endsWith("-cash-cap"));
+}
+
 /** Free cash covers its first month. */
 export const NewFunded: Story = {
   args: { freeMoney: 500 },
   play: async ({ canvasElement }) => {
-    const body = await enterAmounts(canvasElement);
-    await expect(body.getByRole("status").textContent).toBe(
+    await enterAmounts(canvasElement);
+    await expect(openingNote(canvasElement)?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
   },
@@ -62,8 +72,8 @@ export const NewFunded: Story = {
 export const NewPartlyFunded: Story = {
   args: { freeMoney: 40 },
   play: async ({ canvasElement }) => {
-    const body = await enterAmounts(canvasElement);
-    await expect(body.getByRole("status").textContent).toBe(
+    await enterAmounts(canvasElement);
+    await expect(openingNote(canvasElement)?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingPartlyFunded("$40.00", "$60.00"),
     );
   },
@@ -73,8 +83,8 @@ export const NewPartlyFunded: Story = {
 export const NewUnfunded: Story = {
   args: { freeMoney: 0 },
   play: async ({ canvasElement }) => {
-    const body = await enterAmounts(canvasElement);
-    await expect(body.getByRole("status").textContent).toBe(
+    await enterAmounts(canvasElement);
+    await expect(openingNote(canvasElement)?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingUnfunded("$60.00"),
     );
   },
@@ -89,8 +99,22 @@ export const NewUncapped: Story = {
       body.getByLabelText(BUDGET_DIALOG_COPY.monthlyLabel),
       "60",
     );
-    await expect(body.getByRole("status").textContent).toBe(
+    await expect(openingNote(canvasElement)?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
+  },
+};
+
+/** Editing a budget whose cap is above the ledger's cash cap (#1062). */
+export const EditAboveCashCap: Story = {
+  args: {
+    budget: { monthlyAmount: 60, name: "Eating Out", targetAmount: 300 },
+    cashCap: 250,
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByText(TARGET_CASH_CAP_WARNING_COPY.message("$250.00")),
+    ).toBeVisible();
   },
 };

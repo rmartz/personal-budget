@@ -75,13 +75,12 @@ describe("CreateAccountDialog — reserve", () => {
     });
   });
 
-  it("refuses an invalid value", () => {
-    const onSubmit = renderDialog(ShortTerm);
-    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "abc");
-    clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
-    expect(
-      screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
-    ).toBeDefined();
-    expect(onSubmit).not.toHaveBeenCalled();
+  it("refuses letters as they are typed", () => {
+    renderDialog(ShortTerm);
+    const input = screen.getByLabelText<HTMLInputElement>(
+      optionalLabelText(TARGET_FLOAT_FIELD_COPY.label),
+    );
+    fireEvent.change(input, { target: { value: "abc" } });
+    expect(input.value).toBe("");
   });
 });

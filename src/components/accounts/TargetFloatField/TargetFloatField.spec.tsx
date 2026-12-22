@@ -8,7 +8,7 @@ import { optionalLabelText } from "@/components/field-label/FieldLabel";
 afterEach(cleanup);
 
 describe("TargetFloatField", () => {
-  it("passes on what is typed", () => {
+  it("passes on the typed amount", () => {
     const onChange = vi.fn();
     render(
       <TargetFloatField
@@ -21,10 +21,42 @@ describe("TargetFloatField", () => {
     fireEvent.change(
       screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
       {
-        target: { value: "12x" },
+        target: { value: "2500.5" },
       },
     );
-    expect(onChange).toHaveBeenCalledExactlyOnceWith("12x");
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("2500.5");
+  });
+
+  it("shows a stored reserve formatted as currency", () => {
+    render(
+      <TargetFloatField
+        error={undefined}
+        id="float"
+        onChange={() => undefined}
+        value="2500"
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        optionalLabelText(TARGET_FLOAT_FIELD_COPY.label),
+      ).value,
+    ).toBe("2,500.00");
+  });
+
+  it("shows a blank reserve as a greyed-out 0.00", () => {
+    render(
+      <TargetFloatField
+        error={undefined}
+        id="float"
+        onChange={() => undefined}
+        value=""
+      />,
+    );
+    expect(
+      screen
+        .getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))
+        .getAttribute("placeholder"),
+    ).toBe("0.00");
   });
 
   it("describes the input with its hint and error", () => {
@@ -36,11 +68,13 @@ describe("TargetFloatField", () => {
         value="-5"
       />,
     );
-    expect(
-      screen
-        .getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))
-        .getAttribute("aria-describedby"),
-    ).toBe("float-hint float-error");
+    const describedBy = screen
+      .getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))
+      .getAttribute("aria-describedby")
+      ?.split(" ");
+    expect(describedBy).toEqual(
+      expect.arrayContaining(["float-hint", "float-error"]),
+    );
   });
 
   it("shows the hint below the field", () => {

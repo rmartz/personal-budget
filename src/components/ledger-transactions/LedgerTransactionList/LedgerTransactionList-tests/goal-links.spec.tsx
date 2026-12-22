@@ -157,8 +157,8 @@ describe("LedgerTransactionListView — a moved goal's funding transfer", () => 
   });
 });
 
-describe("LedgerTransactionListView — a completed goal's purchase", () => {
-  function renderCompleted(onDeleteTransaction = vi.fn()) {
+describe("LedgerTransactionListView — a closed goal's purchase", () => {
+  function renderClosed(onDeleteTransaction = vi.fn()) {
     render(
       <LedgerTransactionListView
         ledgerName="Travel"
@@ -174,7 +174,7 @@ describe("LedgerTransactionListView — a completed goal's purchase", () => {
   }
 
   it("asks what becomes of the goal", () => {
-    renderCompleted();
+    renderClosed();
     openDelete("Airfare");
     expect(
       screen.getByText(COPY.deleteClosedGoalPurchaseDescription("Vacation")),
@@ -182,7 +182,7 @@ describe("LedgerTransactionListView — a completed goal's purchase", () => {
   });
 
   it("deletes the expense with the choice made", () => {
-    const onDeleteTransaction = renderCompleted();
+    const onDeleteTransaction = renderClosed();
     openDelete("Airfare");
     fireEvent.click(
       screen.getByRole("button", { name: COPY.deleteReopenGoalButton }),

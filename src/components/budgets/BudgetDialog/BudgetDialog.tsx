@@ -34,6 +34,11 @@ export interface BudgetDialogProps {
     Partial<Pick<BudgetInput, "monthlyAmount">>;
   onSubmit: (data: BudgetInput) => Promise<void>;
   /**
+   * The ledger's cash cap, so the form warns as a cap above it is typed, as
+   * the goal dialogs do (#1062). Leave it out for a ledger with none.
+   */
+  cashCap?: number;
+  /**
    * When creating: the ledger's free money a budget created now opens with
    * (`budgetOpeningFreeMoney`), so the form says what it will start with
    * before it is saved (#1068). Leave it out while the ledger is still
@@ -48,6 +53,7 @@ export function BudgetDialog({
   onOpenChange,
   budget,
   onSubmit,
+  cashCap,
   freeMoney,
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
@@ -190,6 +196,7 @@ export function BudgetDialog({
             error={
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }
+            cashCap={cashCap}
             value={amount}
             onValueChange={(value) => {
               setAmount(value);

@@ -6,6 +6,7 @@ import {
   BudgetDialog,
 } from "@/components/budgets/BudgetDialog";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
+import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
 
 afterEach(cleanup);
 
@@ -23,6 +24,16 @@ function renderDialog(props: Partial<Parameters<typeof BudgetDialog>[0]> = {}) {
     />,
   );
   return { onSubmit, onOpenChange };
+}
+
+/**
+ * The note on what a new budget starts with. The cash-cap warning is a live
+ * region too, always in the page, so it is left out.
+ */
+function openingNote() {
+  return screen
+    .queryAllByRole("status")
+    .find((region) => !region.id.endsWith("-cash-cap"));
 }
 
 function fill(label: string, value: string) {
@@ -219,7 +230,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   it("says it starts with its monthly amount when free cash covers it", () => {
     renderDialog({ freeMoney: 500 });
     enter("60", "300");
-    expect(screen.getByRole("status").textContent).toBe(
+    expect(openingNote()?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
   });
@@ -227,7 +238,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   it("warns when free cash covers only part of its first month", () => {
     renderDialog({ freeMoney: 40 });
     enter("60", "300");
-    expect(screen.getByRole("status").textContent).toBe(
+    expect(openingNote()?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingPartlyFunded("$40.00", "$60.00"),
     );
   });
@@ -235,7 +246,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   it("warns when the ledger has no free cash", () => {
     renderDialog({ freeMoney: -25 });
     enter("60", "300");
-    expect(screen.getByRole("status").textContent).toBe(
+    expect(openingNote()?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingUnfunded("$60.00"),
     );
   });
@@ -243,13 +254,13 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   it("says nothing until the monthly amount is entered", () => {
     renderDialog({ freeMoney: 500 });
     fill(CAP_LABEL, "300");
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(openingNote()).toBeUndefined();
   });
 
   it("says what a budget with no cap starts with", () => {
     renderDialog({ freeMoney: 500 });
     fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
-    expect(screen.getByRole("status").textContent).toBe(
+    expect(openingNote()?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
   });
@@ -257,7 +268,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   it("says nothing while the ledger's free cash is unknown", () => {
     renderDialog();
     enter("60", "300");
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(openingNote()).toBeUndefined();
   });
 
   it("says nothing when editing a budget", () => {
@@ -265,6 +276,49 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
       budget: { monthlyAmount: 60, name: "Clothes", targetAmount: 300 },
       freeMoney: 0,
     });
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(openingNote()).toBeUndefined();
+  });
+
+  describe("cash-cap warning (#1062)", () => {
+    const warning = TARGET_CASH_CAP_WARNING_COPY.message("$250.00");
+
+    it("warns when the cap typed is above the ledger's cash cap", () => {
+      renderDialog({ cashCap: 250 });
+      fill(CAP_LABEL, "300");
+      expect(screen.getByText(warning)).toBeDefined();
+    });
+
+    it("doesn't warn when the cap typed is within the cash cap", () => {
+      renderDialog({ cashCap: 250 });
+      fill(CAP_LABEL, "200");
+      expect(screen.queryByText(warning)).toBeNull();
+    });
+
+    it("ties the warning to the cap input", () => {
+      renderDialog({ cashCap: 250 });
+      fill(CAP_LABEL, "300");
+      const input = screen.getByLabelText(CAP_LABEL);
+      const warningId = screen.getByText(warning).closest("p")?.id;
+      expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(
+        warningId,
+      );
+    });
+
+    it("doesn't save over-cap budgets any differently", async () => {
+      const { onSubmit } = renderDialog({ cashCap: 250 });
+      fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
+      fill(CAP_LABEL, "300");
+      fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+      fireEvent.click(
+        screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
+      );
+      await vi.waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+          monthlyAmount: 60,
+          name: "Eating Out",
+          targetAmount: 300,
+        });
+      });
+    });
   });
 });
