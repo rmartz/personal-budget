@@ -13,7 +13,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/annuities/DeleteAnnuityDialog.tsx",
   "src/components/annuities/EditAnnuityDialog.tsx",
   "src/components/annuities/EditAnnuityDialogView.tsx",
-  "src/components/app-shell/NumberInputScrollGuard.tsx",
   "src/components/auth/AuthProvider.tsx",
   "src/components/auth/ForgotPasswordForm.tsx",
   "src/components/auth/GoogleSignIn.tsx",

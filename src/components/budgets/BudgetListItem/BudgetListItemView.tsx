@@ -188,6 +188,7 @@ export function BudgetListItemView({
               targetAmount: budget.targetAmount,
             }}
             onSubmit={(data) => onEdit(budget.id, data)}
+            cashCap={cashCap}
           />
           <SavingsGoalActionsMenu
             goal={budget}
