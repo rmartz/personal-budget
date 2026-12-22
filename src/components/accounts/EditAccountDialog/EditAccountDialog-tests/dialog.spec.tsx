@@ -68,14 +68,16 @@ describe("EditAccountDialog — validation", () => {
 
   it("refuses a minus sign in the reserve, so it can't be negative", () => {
     renderContainer({
-      account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
+      account: makeAccount({
+        targetFloat: 900,
+        tier: ReconciliationAccountTier.ShortTerm,
+      }),
     });
     const input = screen.getByLabelText<HTMLInputElement>(
       optionalLabelText(TARGET_FLOAT_FIELD_COPY.label),
     );
-    const before = input.value;
     fireEvent.change(input, { target: { value: "-5" } });
-    expect(input.value).toBe(before);
+    expect(input.value).toBe("900.00");
   });
 
   it("saves a cleared reserve as none", async () => {

@@ -257,7 +257,11 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
         screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
       );
       await vi.waitFor(() => {
-        expect(onSubmit).toHaveBeenCalledOnce();
+        expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+          monthlyAmount: 60,
+          name: "Eating Out",
+          targetAmount: 300,
+        });
       });
     });
   });
