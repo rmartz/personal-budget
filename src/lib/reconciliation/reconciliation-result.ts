@@ -47,8 +47,8 @@ function sumTier(
  * month's contributions, with the ledgers' investment portions at the month's
  * start (month-end portion minus the month's target), so it reflects market
  * movement rather than this month's activity. The cash gap before any trade is
- * worked out next, because `recommendTrade` sells by it under some postures. A
- * recommended buy leaves cash (a sell adds to it) before the remaining cash is
+ * worked out next, because `recommendTrade` never lets a trade leave cash short
+ * of it, under any posture. A recommended buy leaves cash (a sell adds to it) before the remaining cash is
  * split into tier targets, and any gap left after the trade is in the result.
  */
 export function calculateReconciliation(
@@ -159,9 +159,16 @@ export function calculateReconciliation(
     });
   };
 
+  const before = targetsWith(totalCash);
   const trade = recommendTrade({
     alreadyInvestedThisMonth,
-    cashGap: gapWith(totalCash),
+    // What is left once every target and the long-term minimum are met;
+    // negative when cash falls short of them.
+    freeCash: totalCash - before.shortTerm - before.reserve - longTermMinimum,
+    invested: inputs.holdings.reduce(
+      (sum, h) => sum + (holdingBalances[h.id] ?? 0),
+      0,
+    ),
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,

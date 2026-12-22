@@ -16,6 +16,8 @@ import {
 } from "@/components/investments/copy";
 import { DELETE_HOLDING_DIALOG_COPY } from "@/components/investments/DeleteHoldingDialog.copy";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
+import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
+import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import {
   type InvestmentAccount,
   Posture,
@@ -23,10 +25,12 @@ import {
 import {
   makeInvestmentAccount,
   makeInvestmentsSummaryData,
+  makeReconciliation,
 } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import * as accountsService from "@/services/investment-accounts";
 import * as summaryService from "@/services/investments-summary";
+import { patchReconciliation } from "@/services/reconciliations";
 import * as settingsService from "@/services/user-settings";
 
 vi.mock("@/hooks/use-auth", () => ({
@@ -35,10 +39,17 @@ vi.mock("@/hooks/use-auth", () => ({
 vi.mock("@/services/investment-accounts");
 vi.mock("@/services/investments-summary");
 vi.mock("@/services/user-settings");
+vi.mock("@/hooks/use-stored-reconciliation");
+vi.mock("@/services/reconciliations");
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(accountsService.createInvestmentAccount).mockResolvedValue(bonds);
+  vi.mocked(useStoredReconciliation).mockReturnValue({
+    data: makeReconciliation({ holdingBalances: { bonds: 4000 } }),
+    error: undefined,
+    isLoading: false,
+  });
 });
 
 afterEach(cleanup);
@@ -225,5 +236,32 @@ describe("InvestmentsPage — posture", () => {
     await renderPage({}, {});
     fireEvent.click(screen.getByText(POSTURE_CARD_COPY.postureConservative));
     expect(await screen.findByText(POSTURE_CARD_COPY.saveError)).toBeDefined();
+  });
+});
+
+describe("InvestmentsPage — updating a holding's value", () => {
+  it("replaces this month's value through Reconcile's write", async () => {
+    vi.mocked(patchReconciliation).mockResolvedValue(new Date());
+    await renderPage({ accounts: [bonds] }, { accounts: [bonds] });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: true,
+          name: "Bonds",
+        }),
+      }),
+    );
+    const input = screen.getByLabelText<HTMLInputElement>(
+      TARGET_ALLOCATION_COPY.valueLabel,
+    );
+    expect(input.value).toBe("4,000.00");
+    fireEvent.change(input, { target: { value: "4100" } });
+    fireEvent.click(screen.getByText(MONTH_BALANCE_DIALOG_COPY.saveButton));
+    await waitFor(() => {
+      expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
+        currentReconciliationMonth(),
+        { holdingBalances: { bonds: 4100 } },
+      );
+    });
   });
 });

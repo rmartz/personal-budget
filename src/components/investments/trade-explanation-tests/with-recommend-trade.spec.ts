@@ -16,7 +16,8 @@ describe("explainTrade — with recommendTrade's own figures", () => {
     explainTrade(
       recommendTrade({
         alreadyInvestedThisMonth: 0,
-        cashGap: 0,
+        freeCash: 10_000,
+        invested: 20_000,
         ledgerTarget: 0,
         margin: 0,
         posture: Balanced,
@@ -26,21 +27,12 @@ describe("explainTrade — with recommendTrade's own figures", () => {
 
   it.each([
     [
-      "a Balanced buy covered by a gain",
+      "a Balanced buy the ledgers ask for, whatever the gain",
       { ledgerTarget: 600, margin: 750 },
       [
         COPY.ledgersBuy("$600.00"),
         COPY.marginAhead("$750.00"),
-        rule.balancedBuy(outcome.hold),
-      ],
-    ],
-    [
-      "a Balanced sale, less what is behind",
-      { ledgerTarget: -300, margin: -100 },
-      [
-        COPY.ledgersSell("$300.00"),
-        COPY.marginBehind("$100.00"),
-        rule.balancedSale(outcome.sell("$200.00")),
+        rule.ledgersOnly.balanced(outcome.buy("$600.00")),
       ],
     ],
     [
@@ -50,18 +42,18 @@ describe("explainTrade — with recommendTrade's own figures", () => {
         COPY.ledgersBuy("$500.00"),
         COPY.marginEven,
         COPY.alreadyInvested("$200.00"),
-        rule.aggressiveBuy(outcome.buy("$300.00")),
+        rule.ledgersOnly.aggressive(outcome.buy("$300.00")),
       ],
     ],
     [
-      "an Aggressive sale for cash",
-      { cashGap: 200, margin: 400, posture: Aggressive },
+      "an Aggressive buy to catch up",
+      { freeCash: 5976.9, margin: -7007.23, posture: Aggressive },
       [
         COPY.ledgersNone,
-        COPY.marginAhead("$400.00"),
-        COPY.cashShort("$200.00"),
-        COPY.aheadAfterLedgers("$400.00"),
-        rule.aggressiveSale(outcome.sell("$200.00")),
+        COPY.marginBehind("$7,007.23"),
+        COPY.behindAfterLedgers("$7,007.23"),
+        COPY.cashLeft("$5,976.90"),
+        rule.aggressiveCatchUp(outcome.buy("$5,976.90")),
       ],
     ],
     [
@@ -70,40 +62,37 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       [
         COPY.ledgersBuy("$150.00"),
         COPY.marginAhead("$400.00"),
-        COPY.aheadAfterLedgers("$250.00"),
-        rule.conservativeBuy(outcome.sell("$250.00")),
-      ],
-    ],
-    [
-      "no Aggressive sale the ledgers ask for when cash is covered",
-      { ledgerTarget: -300, margin: 100, posture: Aggressive },
-      [
-        COPY.ledgersSell("$300.00"),
-        COPY.marginAhead("$100.00"),
-        COPY.cashCovered,
         COPY.aheadAfterLedgers("$400.00"),
-        rule.aggressiveSale(outcome.hold),
+        rule.conservativeAhead(outcome.sell("$250.00")),
       ],
     ],
     [
-      "the ledgers' full Conservative sale when behind",
-      { ledgerTarget: -300, margin: -100, posture: Conservative },
-      [
-        COPY.ledgersSell("$300.00"),
-        COPY.marginBehind("$100.00"),
-        COPY.aheadAfterLedgers("$200.00"),
-        rule.conservativeSale(outcome.sell("$300.00")),
-      ],
-    ],
-    [
-      "no Conservative sale of money just invested",
-      { alreadyInvestedThisMonth: 300, posture: Conservative },
+      "no Conservative buy when behind",
+      { margin: -100, posture: Conservative },
       [
         COPY.ledgersNone,
+        COPY.marginBehind("$100.00"),
+        rule.ledgersOnly.conservative(outcome.hold),
+      ],
+    ],
+    [
+      "a sale to cover cash that is short",
+      { freeCash: -200, margin: 400 },
+      [
+        COPY.ledgersNone,
+        COPY.marginAhead("$400.00"),
+        COPY.cashShort("$200.00"),
+        rule.cashShortfall(outcome.sell("$200.00")),
+      ],
+    ],
+    [
+      "a buy cut to the cash left over",
+      { freeCash: 300, ledgerTarget: 500, posture: Aggressive },
+      [
+        COPY.ledgersBuy("$500.00"),
         COPY.marginEven,
-        COPY.alreadyInvested("$300.00"),
-        COPY.notAheadBeforeInvesting,
-        rule.conservativeSale(outcome.hold),
+        COPY.cashLeft("$300.00"),
+        rule.cashShortfall(outcome.buy("$300.00")),
       ],
     ],
   ])("explains %s", (_label, input, expected) => {

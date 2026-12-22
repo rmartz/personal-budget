@@ -37,6 +37,7 @@ function renderView(props: Partial<AccountsViewProps> = {}) {
       onAddCreditCard={() => undefined}
       onDeleteAccount={() => undefined}
       onEditAccount={() => undefined}
+      onUpdateBalance={() => undefined}
       {...props}
     />,
   );
@@ -254,6 +255,66 @@ describe("AccountsView", () => {
       }),
     );
     expect(onEditAccount).toHaveBeenCalledExactlyOnceWith(savings);
+  });
+
+  it("calls onUpdateBalance with the account of the clicked row", () => {
+    const onUpdateBalance = vi.fn();
+    const savings = makeAccount({ id: "2", name: "Alley Savings" });
+    renderView({
+      accounts: [makeAccount(), savings],
+      canUpdateBalance: true,
+      onUpdateBalance,
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+          isRecorded: false,
+          name: "Alley Savings",
+        }),
+      }),
+    );
+    expect(onUpdateBalance).toHaveBeenCalledExactlyOnceWith(savings);
+  });
+
+  it("offers to update a balance already recorded this month", () => {
+    renderView({
+      accounts: [makeAccount()],
+      recordedAccountIds: new Set(["account-1"]),
+    });
+    expect(
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+          isRecorded: true,
+          name: "Pursue Checking",
+        }),
+      }).textContent,
+    ).toBe(ACCOUNTS_PAGE_COPY.balanceActionButton({ isRecorded: true }));
+  });
+
+  it("offers to record a balance not yet recorded this month", () => {
+    renderView({ accounts: [makeAccount()] });
+    expect(
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+          isRecorded: false,
+          name: "Pursue Checking",
+        }),
+      }).textContent,
+    ).toBe(ACCOUNTS_PAGE_COPY.balanceActionButton({ isRecorded: false }));
+  });
+
+  it("disables Update balance until this month's balances are loaded", () => {
+    renderView({ accounts: [makeAccount()] });
+    expect(
+      screen
+        .getByRole("button", {
+          name: ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
+            isRecorded: false,
+            name: "Pursue Checking",
+          }),
+        })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 
   it("calls onDeleteAccount with the account of the clicked row", () => {

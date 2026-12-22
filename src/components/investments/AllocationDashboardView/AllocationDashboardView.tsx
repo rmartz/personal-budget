@@ -24,15 +24,23 @@ export interface AllocationDashboardViewProps {
   accounts: InvestmentAccount[];
   /** Each holding's current share; undefined until a month is saved. */
   allocation?: CurrentAllocation;
+  /** This month's stored values are loaded, for Update value. */
+  canUpdateValue?: boolean;
   onDelete: (account: InvestmentAccount) => void;
   onEdit: (account: InvestmentAccount) => void;
+  onUpdateValue: (account: InvestmentAccount) => void;
+  /** The holdings with a value recorded this month. */
+  recordedHoldingIds?: ReadonlySet<string>;
 }
 
 export function AllocationDashboardView({
   accounts,
   allocation,
+  canUpdateValue = false,
   onDelete,
   onEdit,
+  onUpdateValue,
+  recordedHoldingIds,
 }: AllocationDashboardViewProps) {
   const totalPercent = Math.round(targetPercentTotal(accounts) * 100) / 100;
   // Targets that don't total 100% count as their shares of the total (#1138).
@@ -65,10 +73,13 @@ export function AllocationDashboardView({
             <AllocationRow
               key={account.id}
               account={account}
+              canUpdateValue={canUpdateValue}
+              isValueRecorded={recordedHoldingIds?.has(account.id) ?? false}
               compareWithTarget={allocation?.complete ?? false}
               month={month}
               onDelete={onDelete}
               onEdit={onEdit}
+              onUpdateValue={onUpdateValue}
               share={allocation?.shares[account.id]}
               targetShare={shares[i]?.targetPercent ?? account.targetPercent}
             />
