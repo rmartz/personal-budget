@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof EditAccountDialogView> = {
   component: EditAccountDialogView,
@@ -51,7 +53,9 @@ export const WithValidationErrors: Story = {
   args: {
     ...baseProps,
     tier: ReconciliationAccountTier.ShortTerm,
-    nameError: "Name is required.",
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: EDIT_ACCOUNT_DIALOG_COPY.nameLabel,
+    }),
     targetFloatError: TARGET_FLOAT_FIELD_COPY.invalidError,
   },
 };

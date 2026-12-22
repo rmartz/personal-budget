@@ -6,6 +6,7 @@ import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
   componentTestNoRestrictedSyntax,
+  copyFileNoRestrictedSyntax,
   noRestrictedSyntax,
   restrictedImportPaths,
   storedSchemaNoRestrictedSyntax,
@@ -291,6 +292,16 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     plugins: { local: localPlugin },
     rules: {
       "local/copy-file-exports": "error",
+    },
+  },
+  {
+    // The one copy function that words an empty required field (#1147).
+    // Copy files only: server and hook code has developer errors that end in
+    // "is required" too.
+    files: ["src/**/copy.ts", "src/**/*.copy.ts"],
+    ignores: ["src/lib/form-errors.copy.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...copyFileNoRestrictedSyntax],
     },
   },
   // Label actions in words, never "+ Deposit", "+" or "New goal": every string

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
 import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -71,9 +72,17 @@ describe("NewSavingsGoalDialogView", () => {
 
   describe("Validation: name must be non-empty; target must be a positive number", () => {
     it("renders the name error message when nameError is provided", () => {
-      renderView({ nameError: NEW_SAVINGS_GOAL_DIALOG_COPY.nameError });
+      renderView({
+        nameError: FORM_ERRORS_COPY.requiredField({
+          field: NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+        }),
+      });
       expect(
-        screen.getByText(NEW_SAVINGS_GOAL_DIALOG_COPY.nameError),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
@@ -96,7 +105,11 @@ describe("NewSavingsGoalDialogView", () => {
     it("does not render name error when nameError is undefined", () => {
       renderView({ nameError: undefined });
       expect(
-        screen.queryByText(NEW_SAVINGS_GOAL_DIALOG_COPY.nameError),
+        screen.queryByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeNull();
     });
 

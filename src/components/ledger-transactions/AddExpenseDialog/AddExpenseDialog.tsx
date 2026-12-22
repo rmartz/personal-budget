@@ -26,6 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface AddExpenseInput {
   /** The budget it was spent from, if any. */
@@ -55,6 +56,7 @@ export function AddExpenseDialog({
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [budgetId, setBudgetId] = useState("");
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [descriptionError, setDescriptionError] = useState<string | undefined>(
     undefined,
@@ -63,6 +65,7 @@ export function AddExpenseDialog({
 
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
+  const dateErrorId = `${baseId}-date-error`;
   const amountInputId = `${baseId}-amount`;
   const amountErrorId = `${baseId}-amount-error`;
   const descriptionInputId = `${baseId}-description`;
@@ -73,6 +76,7 @@ export function AddExpenseDialog({
     setAmount("");
     setDescription("");
     setBudgetId("");
+    setDateError(undefined);
     setAmountError(undefined);
     setDescriptionError(undefined);
     setSubmitError(undefined);
@@ -86,8 +90,21 @@ export function AddExpenseDialog({
 
     let valid = true;
 
+    if (date.trim().length === 0) {
+      setDateError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_EXPENSE_DIALOG_COPY.dateLabel,
+        }),
+      );
+      valid = false;
+    }
+
     if (amount.trim().length === 0) {
-      setAmountError(ADD_EXPENSE_DIALOG_COPY.amountRequiredError);
+      setAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_EXPENSE_DIALOG_COPY.amountLabel,
+        }),
+      );
       valid = false;
     } else {
       const parsed = parseFloat(amount);
@@ -98,7 +115,11 @@ export function AddExpenseDialog({
     }
 
     if (description.trim().length === 0) {
-      setDescriptionError(ADD_EXPENSE_DIALOG_COPY.descriptionRequiredError);
+      setDescriptionError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_EXPENSE_DIALOG_COPY.descriptionLabel,
+        }),
+      );
       valid = false;
     }
 
@@ -162,8 +183,20 @@ export function AddExpenseDialog({
                 value={date}
                 onChange={(e) => {
                   setDate(e.target.value);
+                  setDateError(undefined);
                 }}
+                aria-invalid={dateError !== undefined}
+                aria-describedby={dateError ? dateErrorId : undefined}
               />
+              {dateError !== undefined && (
+                <p
+                  id={dateErrorId}
+                  role="alert"
+                  className="text-xs text-destructive"
+                >
+                  {dateError}
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={amountInputId}>

@@ -9,6 +9,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface EditAccountInput {
   name: string;
@@ -71,7 +72,11 @@ export function EditAccountDialog({
     let validatedName = "";
 
     if (name.trim() === "") {
-      setNameError(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ACCOUNT_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);

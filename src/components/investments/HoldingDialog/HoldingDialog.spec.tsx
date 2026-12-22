@@ -13,6 +13,7 @@ import {
   type HoldingDialogProps,
 } from "@/components/investments/HoldingDialog/HoldingDialog";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 
@@ -107,7 +108,11 @@ describe("HoldingDialog — validation", () => {
     fill("  ", "40");
     save();
     expect(
-      screen.getByText(HOLDING_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: HOLDING_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 
@@ -116,7 +121,11 @@ describe("HoldingDialog — validation", () => {
     fill("Bonds", "");
     save();
     expect(
-      screen.getByText(HOLDING_DIALOG_COPY.targetPercentRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: HOLDING_DIALOG_COPY.targetPercentField,
+        }),
+      ),
     ).toBeDefined();
   });
 

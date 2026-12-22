@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -182,11 +183,17 @@ describe("EditTransactionDialog — Saving persists changes via the service laye
     render(
       <EditTransactionDialogView
         {...defaultProps}
-        amountError={EDIT_TRANSACTION_DIALOG_COPY.amountRequiredError}
+        amountError={FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+        })}
       />,
     );
     expect(
-      screen.getByText(EDIT_TRANSACTION_DIALOG_COPY.amountRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 
@@ -194,11 +201,17 @@ describe("EditTransactionDialog — Saving persists changes via the service laye
     render(
       <EditTransactionDialogView
         {...defaultProps}
-        descriptionError={EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError}
+        descriptionError={FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel,
+        })}
       />,
     );
     expect(
-      screen.getByText(EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 
@@ -273,7 +286,11 @@ describe("EditTransactionDialog container — validation", () => {
       }),
     );
     expect(
-      screen.getByText(EDIT_TRANSACTION_DIALOG_COPY.amountRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+        }),
+      ),
     ).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -317,7 +334,11 @@ describe("EditTransactionDialog container — validation", () => {
       }),
     );
     expect(
-      screen.getByText(EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel,
+        }),
+      ),
     ).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -409,7 +430,11 @@ describe("EditTransactionDialog container — validation", () => {
       }),
     );
     expect(
-      screen.getByText(EDIT_TRANSACTION_DIALOG_COPY.dateRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.dateLabel,
+        }),
+      ),
     ).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
   });

@@ -1,5 +1,6 @@
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { isCalendarDay } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 interface EditFieldsInput {
   date: string;
@@ -28,19 +29,25 @@ export function editFieldErrors({
   const parsedAmount = parseFloat(amount);
   const dateError =
     date.trim().length === 0
-      ? EDIT_TRANSACTION_DIALOG_COPY.dateRequiredError
+      ? FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.dateLabel,
+        })
       : !isCalendarDay(date)
         ? EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError
         : lockDateError;
   const amountError =
     amount.trim().length === 0
-      ? EDIT_TRANSACTION_DIALOG_COPY.amountRequiredError
+      ? FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+        })
       : isNaN(parsedAmount) || parsedAmount <= 0
         ? EDIT_TRANSACTION_DIALOG_COPY.amountInvalidError
         : undefined;
   const descriptionError =
     description.trim().length === 0 && defaultDescription === undefined
-      ? EDIT_TRANSACTION_DIALOG_COPY.descriptionRequiredError
+      ? FORM_ERRORS_COPY.requiredField({
+          field: EDIT_TRANSACTION_DIALOG_COPY.descriptionLabel,
+        })
       : undefined;
   return {
     ...(dateError !== undefined ? { dateError } : {}),

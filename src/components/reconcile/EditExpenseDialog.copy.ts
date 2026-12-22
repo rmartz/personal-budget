@@ -5,7 +5,6 @@ export const EDIT_EXPENSE_DIALOG_COPY = {
   cancelButton: "Cancel",
   nameLabel: "Name",
   namePlaceholder: "e.g. Rent",
-  nameRequiredError: "Name is required.",
   savingButton: "Saving…",
   submitButton: "Save",
   submitError: "Failed to save expense. Please try again.",

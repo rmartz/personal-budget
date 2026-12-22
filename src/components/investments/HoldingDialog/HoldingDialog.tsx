@@ -5,6 +5,7 @@ import { useState } from "react";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { HoldingDialogView } from "@/components/investments/HoldingDialog/HoldingDialogView";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 
 export type HoldingInput = Pick<InvestmentAccount, "name" | "targetPercent">;
@@ -27,7 +28,9 @@ export interface HoldingDialogProps {
 
 function targetPercentErrorFor(value: string): string | undefined {
   if (value.trim() === "") {
-    return HOLDING_DIALOG_COPY.targetPercentRequiredError;
+    return FORM_ERRORS_COPY.requiredField({
+      field: HOLDING_DIALOG_COPY.targetPercentField,
+    });
   }
   const parsed = Number(value);
   return parsed >= 0 && parsed <= 100
@@ -67,7 +70,11 @@ export function HoldingDialog({
     if (isSubmitting || isMonthClosed) return;
     const trimmedName = name.trim();
     const nextNameError =
-      trimmedName === "" ? HOLDING_DIALOG_COPY.nameRequiredError : undefined;
+      trimmedName === ""
+        ? FORM_ERRORS_COPY.requiredField({
+            field: HOLDING_DIALOG_COPY.nameLabel,
+          })
+        : undefined;
     const nextTargetPercentError = targetPercentErrorFor(targetPercent);
     setNameError(nextNameError);
     setTargetPercentError(nextTargetPercentError);

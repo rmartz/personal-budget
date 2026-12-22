@@ -7,6 +7,7 @@ import {
 } from "@/components/budgets/BudgetDialog";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -66,7 +67,7 @@ describe("BudgetDialog", () => {
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
     expect(screen.getByRole("alert").textContent).toBe(
-      BUDGET_DIALOG_COPY.nameRequired,
+      FORM_ERRORS_COPY.requiredField({ field: BUDGET_DIALOG_COPY.nameLabel }),
     );
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -131,7 +132,9 @@ describe("BudgetDialog", () => {
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.saveButton }),
     );
     expect(screen.getByRole("alert").textContent).toBe(
-      BUDGET_DIALOG_COPY.amountInvalid,
+      FORM_ERRORS_COPY.requiredField({
+        field: BUDGET_DIALOG_COPY.monthlyField,
+      }),
     );
     expect(onSubmit).not.toHaveBeenCalled();
   });

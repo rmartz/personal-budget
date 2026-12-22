@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ForgotPasswordFormView } from "@/components/auth/ForgotPasswordForm";
 import { FORGOT_PASSWORD_FORM_COPY } from "@/components/auth/ForgotPasswordForm.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -142,7 +143,11 @@ describe("ForgotPasswordFormView", () => {
           .closest("form")!,
       );
       expect(
-        screen.getByText(FORGOT_PASSWORD_FORM_COPY.errorEmailRequired),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: FORGOT_PASSWORD_FORM_COPY.emailLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 

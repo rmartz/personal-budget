@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { UpdateLedgerInput } from "@/lib/types";
 
@@ -88,7 +89,11 @@ export function EditLedgerDialog({
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setNameError(EDIT_LEDGER_DIALOG_COPY.nameRequired);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_LEDGER_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);

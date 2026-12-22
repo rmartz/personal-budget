@@ -12,6 +12,7 @@ import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
@@ -77,7 +78,11 @@ describe("CreateAccountDialog integration", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(CREATE_ACCOUNT_DIALOG_COPY.nameRequiredError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
+            }),
+          ),
         ).toBeDefined();
       });
       expect(onSubmit).not.toHaveBeenCalled();
@@ -101,7 +106,11 @@ describe("CreateAccountDialog integration", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(CREATE_ACCOUNT_DIALOG_COPY.typeRequiredError),
+          screen.getByText(
+            FORM_ERRORS_COPY.requiredField({
+              field: CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+            }),
+          ),
         ).toBeDefined();
       });
       expect(onSubmit).not.toHaveBeenCalled();

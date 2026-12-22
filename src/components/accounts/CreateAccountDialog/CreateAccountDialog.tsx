@@ -6,6 +6,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialog/CreateAccountDialogView";
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 export interface CreateAccountInput {
@@ -80,7 +81,11 @@ export function CreateAccountDialog({
     let validatedType: ReconciliationAccountTier | undefined;
 
     if (name.trim() === "") {
-      setNameError(CREATE_ACCOUNT_DIALOG_COPY.nameRequiredError);
+      setNameError(
+        FORM_ERRORS_COPY.requiredField({
+          field: CREATE_ACCOUNT_DIALOG_COPY.nameLabel,
+        }),
+      );
       valid = false;
     } else {
       setNameError(undefined);
@@ -88,7 +93,11 @@ export function CreateAccountDialog({
     }
 
     if (accountType === undefined) {
-      setAccountTypeError(CREATE_ACCOUNT_DIALOG_COPY.typeRequiredError);
+      setAccountTypeError(
+        FORM_ERRORS_COPY.requiredField({
+          field: CREATE_ACCOUNT_DIALOG_COPY.typeLabel,
+        }),
+      );
       valid = false;
     } else {
       setAccountTypeError(undefined);

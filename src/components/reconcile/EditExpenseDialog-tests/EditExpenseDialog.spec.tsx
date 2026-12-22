@@ -12,6 +12,7 @@ import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedFiel
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -55,7 +56,11 @@ describe("EditExpenseDialog — validation", () => {
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     expect(onSave).not.toHaveBeenCalled();
     expect(
-      screen.getByText(EDIT_EXPENSE_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_EXPENSE_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 
@@ -69,6 +74,22 @@ describe("EditExpenseDialog — validation", () => {
     expect(onSave).not.toHaveBeenCalled();
     expect(
       screen.getByText(EDIT_EXPENSE_DIALOG_COPY.amountInvalidError),
+    ).toBeDefined();
+  });
+
+  it("asks for the amount, by its shown label, when it is empty", () => {
+    renderExpenseContainer();
+    fireEvent.change(
+      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
+      { target: { value: "" } },
+    );
+    fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries,
+        }),
+      ),
     ).toBeDefined();
   });
 });
@@ -192,7 +213,11 @@ describe("EditExpenseDialog — form reset on close", () => {
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     expect(
-      screen.getByText(EDIT_EXPENSE_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_EXPENSE_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.cancelButton));
     expect(onOpenChange).toHaveBeenCalledWith(false);

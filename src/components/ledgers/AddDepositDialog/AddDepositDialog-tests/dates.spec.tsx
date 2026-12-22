@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { AddDepositDialog } from "@/components/ledgers/AddDepositDialog";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -114,5 +115,38 @@ describe("AddDepositDialog — dates", () => {
       if (originalTZ === undefined) delete process.env["TZ"];
       else process.env["TZ"] = originalTZ;
     }
+  });
+});
+
+describe("AddDepositDialog — required date", () => {
+  it("asks for the date when it is cleared, and saves nothing", async () => {
+    const mockSubmit = vi.fn();
+    render(
+      <AddDepositDialog
+        open={true}
+        onSubmit={mockSubmit}
+        onOpenChange={vi.fn()}
+        isSubmitting={false}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.dateLabel), {
+      target: { value: "" },
+    });
+    fireEvent.change(
+      screen.getByLabelText(ADD_DEPOSIT_DIALOG_COPY.amountLabel),
+      { target: { value: "150.00" } },
+    );
+    fireEvent.submit(document.querySelector("form")!);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: ADD_DEPOSIT_DIALOG_COPY.dateLabel,
+          }),
+        ),
+      ).toBeDefined();
+    });
+    expect(mockSubmit).not.toHaveBeenCalled();
   });
 });

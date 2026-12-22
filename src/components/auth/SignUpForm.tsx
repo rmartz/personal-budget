@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface SignUpFormViewProps {
   isLoading: boolean;
@@ -43,7 +44,9 @@ export function SignUpFormView({
     let valid = true;
 
     if (!email.trim()) {
-      setEmailError(SIGN_UP_FORM_COPY.errorEmailRequired);
+      setEmailError(
+        FORM_ERRORS_COPY.requiredField({ field: SIGN_UP_FORM_COPY.emailLabel }),
+      );
       valid = false;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setEmailError(SIGN_UP_FORM_COPY.errorEmailInvalid);
@@ -53,7 +56,11 @@ export function SignUpFormView({
     }
 
     if (!password) {
-      setPasswordError(SIGN_UP_FORM_COPY.errorPasswordRequired);
+      setPasswordError(
+        FORM_ERRORS_COPY.requiredField({
+          field: SIGN_UP_FORM_COPY.passwordLabel,
+        }),
+      );
       valid = false;
     } else if (password.length < 8) {
       setPasswordError(SIGN_UP_FORM_COPY.errorPasswordTooShort);
@@ -63,7 +70,11 @@ export function SignUpFormView({
     }
 
     if (!confirmPassword) {
-      setConfirmPasswordError(SIGN_UP_FORM_COPY.errorConfirmPasswordRequired);
+      setConfirmPasswordError(
+        FORM_ERRORS_COPY.requiredField({
+          field: SIGN_UP_FORM_COPY.confirmPasswordLabel,
+        }),
+      );
       valid = false;
     } else if (confirmPassword !== password) {
       setConfirmPasswordError(SIGN_UP_FORM_COPY.errorPasswordMismatch);
