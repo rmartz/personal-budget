@@ -10,7 +10,6 @@ export const FORGOT_PASSWORD_FORM_COPY = {
   emailPlaceholder: "you@example.com",
   errorDefault: "An unexpected error occurred. Please try again.",
   errorEmailInvalid: "Please enter a valid email address.",
-  errorEmailRequired: "Email is required.",
   errorInvalidEmail: "The email address is not valid.",
   loadingButton: "Sending…",
   submitButton: "Send reset email",

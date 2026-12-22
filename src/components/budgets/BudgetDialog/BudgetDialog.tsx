@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { capBelowMonthly } from "@/lib/budgets/budget-opening";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface BudgetDialogProps {
@@ -130,10 +131,21 @@ export function BudgetDialog({
     const amountBad =
       enteredCap !== undefined && (isNaN(enteredCap) || enteredCap <= 0);
     const parsedMonthly = parseFloat(monthly);
+    const monthlyMissing = monthly.trim() === "";
     const monthlyBad = isNaN(parsedMonthly) || parsedMonthly <= 0;
-    setNameError(nameMissing ? COPY.nameRequired : undefined);
+    setNameError(
+      nameMissing
+        ? FORM_ERRORS_COPY.requiredField({ field: COPY.nameLabel })
+        : undefined,
+    );
     setAmountError(amountBad ? COPY.amountInvalid : undefined);
-    setMonthlyError(monthlyBad ? COPY.amountInvalid : undefined);
+    setMonthlyError(
+      monthlyMissing
+        ? FORM_ERRORS_COPY.requiredField({ field: COPY.monthlyField })
+        : monthlyBad
+          ? COPY.amountInvalid
+          : undefined,
+    );
     if (nameMissing || amountBad || monthlyBad || capTooLow) return;
     setSubmitError(undefined);
     setIsSubmitting(true);

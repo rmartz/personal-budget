@@ -5,7 +5,6 @@ export const CREATE_LEDGER_DIALOG_COPY = {
   createButton: "Creating…",
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
-  nameRequiredError: "Name is required.",
   retryButton: "Try again",
   startingHint:
     "Money already set aside for this ledger, as cash and already invested. It counts as a one-off, so it doesn't speed up goal projections.",
@@ -22,7 +21,6 @@ export const EDIT_LEDGER_DIALOG_COPY = {
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
-  nameRequired: "Name is required.",
   saveButton: "Save",
   startingHint:
     "What the ledger started with. You can change it until the month it was created in ends.",

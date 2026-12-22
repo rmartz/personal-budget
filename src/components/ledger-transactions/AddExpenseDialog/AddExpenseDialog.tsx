@@ -26,6 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface AddExpenseInput {
   /** The budget it was spent from, if any. */
@@ -87,7 +88,11 @@ export function AddExpenseDialog({
     let valid = true;
 
     if (amount.trim().length === 0) {
-      setAmountError(ADD_EXPENSE_DIALOG_COPY.amountRequiredError);
+      setAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_EXPENSE_DIALOG_COPY.amountLabel,
+        }),
+      );
       valid = false;
     } else {
       const parsed = parseFloat(amount);
@@ -98,7 +103,11 @@ export function AddExpenseDialog({
     }
 
     if (description.trim().length === 0) {
-      setDescriptionError(ADD_EXPENSE_DIALOG_COPY.descriptionRequiredError);
+      setDescriptionError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_EXPENSE_DIALOG_COPY.descriptionLabel,
+        }),
+      );
       valid = false;
     }
 

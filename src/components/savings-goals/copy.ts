@@ -5,7 +5,6 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   editGoalButton: "Edit goal",
   nameLabel: "Name",
   namePlaceholder: "e.g. Emergency Fund",
-  nameRequired: "Name is required.",
   saveButton: "Save",
   submitError: "Failed to save. Please try again.",
   targetAmountInvalid: "Target amount must be a positive number.",

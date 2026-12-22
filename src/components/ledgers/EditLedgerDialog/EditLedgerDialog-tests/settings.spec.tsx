@@ -12,6 +12,7 @@ import { CASH_CAP_FIELD_COPY } from "@/components/ledgers/CashCapField";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
 import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -155,7 +156,11 @@ describe("EditLedgerDialog", () => {
       );
       expect(onSave).not.toHaveBeenCalled();
       expect(
-        screen.getByText(EDIT_LEDGER_DIALOG_COPY.nameRequired),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: EDIT_LEDGER_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeDefined();
     });
 
@@ -219,7 +224,11 @@ describe("EditLedgerDialog", () => {
         screen.queryByText(EDIT_LEDGER_DIALOG_COPY.submitError),
       ).toBeNull();
       expect(
-        screen.getByText(EDIT_LEDGER_DIALOG_COPY.nameRequired),
+        screen.getByText(
+          FORM_ERRORS_COPY.requiredField({
+            field: EDIT_LEDGER_DIALOG_COPY.nameLabel,
+          }),
+        ),
       ).toBeDefined();
     });
   });

@@ -1,7 +1,6 @@
 export const ADD_DEPOSIT_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
-  amountRequiredError: "Amount is required.",
   cancelButton: "Cancel",
   dateLabel: "Date",
   /** What a deposit saved with no description is called (#1015). */

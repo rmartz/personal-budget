@@ -7,10 +7,11 @@ export const BUDGET_DIALOG_COPY = {
     "The most it holds at once. Leave it blank to keep it uncapped: it collects its amount every month.",
   createButton: "Create budget",
   editTitle: "Edit Budget",
+  /** The monthly amount, as a required-field error names it. */
+  monthlyField: "Monthly amount",
   monthlyLabel: "Each month",
   nameLabel: "Name",
   namePlaceholder: "e.g. Eating Out",
-  nameRequired: "Enter a name.",
   newDescription:
     "Each month a budget collects its amount from your deposits, ahead of your goals, for spending the next month. What it doesn't spend carries over, up to its cap if it has one.",
   newTitle: "New Budget",

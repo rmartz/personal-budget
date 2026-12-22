@@ -7,6 +7,7 @@ import {
   type DepositGoalOption,
 } from "@/components/ledgers/AddDepositDialog";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog/AddDepositDialog.copy";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -49,7 +50,9 @@ export const Submitting: Story = {
 
 export const WithValidationErrors: Story = {
   args: {
-    amountError: ADD_DEPOSIT_DIALOG_COPY.amountRequiredError,
+    amountError: FORM_ERRORS_COPY.requiredField({
+      field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+    }),
   },
 };
 

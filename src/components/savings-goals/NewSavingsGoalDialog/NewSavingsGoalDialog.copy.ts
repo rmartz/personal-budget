@@ -1,6 +1,5 @@
 export const NEW_SAVINGS_GOAL_DIALOG_COPY = {
   cancelButton: "Cancel",
-  nameError: "Name is required.",
   nameLabel: "Name",
   namePlaceholder: "e.g. Emergency Fund",
   submitButton: "Create goal",

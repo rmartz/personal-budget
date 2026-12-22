@@ -6,10 +6,8 @@ export const SIGN_IN_FORM_COPY = {
     "This account has been disabled. Please contact support.",
   errorDefault: "An unexpected error occurred. Please try again.",
   errorEmailInvalid: "Please enter a valid email address.",
-  errorEmailRequired: "Email is required.",
   errorInvalidCredential:
     "The email address or password is incorrect. Please try again.",
-  errorPasswordRequired: "Password is required.",
   errorTooManyRequests: "Too many failed attempts. Please try again later.",
   forgotPasswordLink: "Forgot password?",
   loadingButton: "Signing in…",

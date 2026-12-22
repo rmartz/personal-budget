@@ -6,6 +6,7 @@ import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/Credi
 import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface CreditCardDialogProps {
   /** The card to edit; absent to add one. Key the dialog by it. */
@@ -46,7 +47,11 @@ export function CreditCardDialog({
     if (isSubmitting) return;
     setSubmitError(undefined);
     const trimmed = name.trim();
-    setNameError(trimmed === "" ? COPY.nameRequiredError : undefined);
+    setNameError(
+      trimmed === ""
+        ? FORM_ERRORS_COPY.requiredField({ field: COPY.nameLabel })
+        : undefined,
+    );
     if (trimmed === "") return;
 
     setIsSubmitting(true);

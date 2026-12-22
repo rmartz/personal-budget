@@ -6,6 +6,7 @@ import { EditAnnuityDialog } from "@/components/annuities/EditAnnuityDialog";
 import { EditAnnuityDialogView } from "@/components/annuities/EditAnnuityDialogView";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
@@ -57,11 +58,17 @@ describe("EditAnnuityDialogView — name field pre-populated", () => {
     render(
       <EditAnnuityDialogView
         {...baseProps}
-        nameError={EDIT_ANNUITY_DIALOG_COPY.nameRequiredError}
+        nameError={FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ANNUITY_DIALOG_COPY.nameLabel,
+        })}
       />,
     );
     expect(
-      screen.getByText(EDIT_ANNUITY_DIALOG_COPY.nameRequiredError),
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ANNUITY_DIALOG_COPY.nameLabel,
+        }),
+      ),
     ).toBeDefined();
   });
 });
@@ -163,5 +170,31 @@ describe("EditAnnuityDialog integration — saves with updated name and monthly 
         monthlyAmount: 350,
       });
     });
+  });
+});
+
+describe("EditAnnuityDialog integration — required fields", () => {
+  it("asks for the monthly amount when it is empty", () => {
+    const onSave = vi.fn();
+    render(
+      <EditAnnuityDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        annuity={makeAnnuity({ monthlyAmount: 100 })}
+        onSave={onSave}
+      />,
+    );
+    fireEvent.change(
+      screen.getByLabelText(EDIT_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
+      { target: { value: "" } },
+    );
+    fireEvent.click(screen.getByText(EDIT_ANNUITY_DIALOG_COPY.submitButton));
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: EDIT_ANNUITY_DIALOG_COPY.monthlyAmountLabel,
+        }),
+      ),
+    ).toBeDefined();
   });
 });

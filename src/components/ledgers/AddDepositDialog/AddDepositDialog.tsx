@@ -20,6 +20,7 @@ import {
 } from "@/lib/calendar-day";
 import { isEarmarkFrozenOn } from "@/lib/earmarks/earmark-lock";
 import type { NewBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
@@ -89,7 +90,11 @@ export function AddDepositDialog({
 
     const parsedAmount = parseFloat(amount);
     if (amount.trim().length === 0) {
-      setAmountError(ADD_DEPOSIT_DIALOG_COPY.amountRequiredError);
+      setAmountError(
+        FORM_ERRORS_COPY.requiredField({
+          field: ADD_DEPOSIT_DIALOG_COPY.amountLabel,
+        }),
+      );
       valid = false;
     } else if (isNaN(parsedAmount) || parsedAmount <= 0) {
       setAmountError(ADD_DEPOSIT_DIALOG_COPY.amountInvalidError);

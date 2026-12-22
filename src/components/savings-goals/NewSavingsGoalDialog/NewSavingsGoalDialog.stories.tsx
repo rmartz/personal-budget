@@ -4,6 +4,7 @@ import { expect, screen } from "storybook/test";
 import { GOAL_LEDGER_FIELD_COPY } from "@/components/savings-goals/copy";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
 import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof NewSavingsGoalDialogView> = {
   component: NewSavingsGoalDialogView,
@@ -35,7 +36,9 @@ export const EmptyForm: Story = {};
 
 export const ValidationErrors: Story = {
   args: {
-    nameError: NEW_SAVINGS_GOAL_DIALOG_COPY.nameError,
+    nameError: FORM_ERRORS_COPY.requiredField({
+      field: NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel,
+    }),
     targetAmountError: NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountError,
     targetAmount: "-100",
   },
