@@ -61,7 +61,8 @@ export function calculateLedgerPeriodChange({
       cashCapOn(ledger, day.date),
       day.invested,
       day.retained,
-      day.moved,
+      day.movedIn,
+      day.movedOut,
     );
     if (inPeriod(day.date)) {
       const start = startingStep(balance, day, cashCapOn(ledger, day.date));

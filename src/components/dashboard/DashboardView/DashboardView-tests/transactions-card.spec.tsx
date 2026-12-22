@@ -10,6 +10,7 @@ import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardVie
 import {
   makeDashboardLedger,
   makeDashboardProps,
+  makeDashboardTransaction,
   makeLedgersCardProps,
 } from "@/components/dashboard/DashboardView/fixtures";
 import { DASHBOARD_WAIT_MS } from "@/components/dashboard/DashboardView/use-dashboard-hold";
@@ -62,6 +63,22 @@ describe("DashboardView ledgers card", () => {
       name: COPY.recentTransactions,
     });
     expect(within(recent).getByText(/· Car$/)).toBeDefined();
+  });
+
+  it("shows which way a move between cash and investments went", () => {
+    renderView({
+      ledgers: makeLedgersCardProps({
+        transactions: [
+          makeDashboardTransaction({
+            amount: 0,
+            description: "Rebalanced",
+            investedChange: -250,
+            kind: "investmentMove",
+          }),
+        ],
+      }),
+    });
+    expect(screen.getByText(COPY.moveToCash("$250.00"))).toBeDefined();
   });
 
   it("says when the transactions couldn't be loaded", () => {

@@ -7,6 +7,7 @@ export const INVESTMENT_MOVE_DIALOG_COPY = {
   available: (amount: string) => `${amount} available to move on this date.`,
   cancelButton: "Cancel",
   dateLabel: "Date",
+  dateRequiredError: "Date is required.",
   /** What a move saved with no description is called, by direction. */
   defaultDescriptionToCash: "Moved to cash",
   defaultDescriptionToInvestments: "Moved to investments",

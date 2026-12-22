@@ -48,6 +48,7 @@ export function InvestmentMoveDialog({
   const [date, setDate] = useState(todayCalendarDay);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
@@ -58,14 +59,19 @@ export function InvestmentMoveDialog({
     setDate(todayCalendarDay());
     setAmount("");
     setDescription("");
+    setDateError(undefined);
     setAmountError(undefined);
     setSubmitError(undefined);
     onOpenChange(false);
   };
 
   const handleSubmit = async () => {
-    if (isSubmitting || !isCalendarDay(date)) return;
+    if (isSubmitting) return;
     setSubmitError(undefined);
+    if (!isCalendarDay(date)) {
+      setDateError(COPY.dateRequiredError);
+      return;
+    }
     if (amount.trim().length === 0) {
       setAmountError(COPY.amountRequiredError);
       return;
@@ -113,6 +119,7 @@ export function InvestmentMoveDialog({
       date={date}
       onDateChange={(value) => {
         setDate(value);
+        setDateError(undefined);
         setAmountError(undefined);
       }}
       amount={amount}
@@ -123,6 +130,7 @@ export function InvestmentMoveDialog({
       description={description}
       onDescriptionChange={setDescription}
       available={limit === undefined ? undefined : formatCurrency(limit)}
+      dateError={dateError}
       amountError={amountError}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}

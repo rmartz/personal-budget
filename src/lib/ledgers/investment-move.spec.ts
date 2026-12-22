@@ -47,6 +47,54 @@ describe("investmentMoveLimit", () => {
     ).toBe(500);
   });
 
+  it("leaves a later move the same way what it needs", () => {
+    const laterMove = makeTransaction({
+      amount: 0,
+      date: "2026-12-20",
+      id: "later",
+      investedChange: -400,
+      kind: "investmentMove",
+    });
+    expect(
+      investmentMoveLimit(
+        ledger,
+        [paycheck, laterMove],
+        "2026-12-05",
+        "toCash",
+      ),
+    ).toBe(100);
+  });
+
+  it("isn't limited by spending after it", () => {
+    const rent = makeTransaction({
+      amount: 900,
+      date: "2026-12-20",
+      id: "rent",
+      type: BudgetLedgerTransactionType.Expense,
+    });
+    expect(
+      investmentMoveLimit(
+        ledger,
+        [paycheck, rent],
+        "2026-12-05",
+        "toInvestments",
+      ),
+    ).toBe(1000);
+  });
+
+  it("moves back to cash from the day's opening investments", () => {
+    // The day's own $2,000 expense would otherwise draw the investments down.
+    const rent = makeTransaction({
+      amount: 2000,
+      date: "2026-12-05",
+      id: "rent",
+      type: BudgetLedgerTransactionType.Expense,
+    });
+    expect(
+      investmentMoveLimit(ledger, [paycheck, rent], "2026-12-05", "toCash"),
+    ).toBe(500);
+  });
+
   it("has nothing to move from overspent cash", () => {
     const rent = makeTransaction({
       amount: 2000,

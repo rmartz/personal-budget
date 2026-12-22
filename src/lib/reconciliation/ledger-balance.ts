@@ -42,11 +42,13 @@ export interface LedgerDay {
    */
   retained: number;
   /**
-   * The day's investment moves (#1137): how far they change the invested
-   * balance, positive into investments, to the cent. They move money only
-   * between cash and investments, so they are no part of `net`.
+   * What the day's investment moves (#1137) put into investments, to the
+   * cent. Moves shift money only between cash and investments, so they are no
+   * part of `net`.
    */
-  moved: number;
+  movedIn: number;
+  /** What the day's investment moves took back out to cash, to the cent. */
+  movedOut: number;
   /** The day's transactions, in `compareLedgerTransactions` order. */
   transactions: BudgetLedgerTransaction[];
 }
@@ -66,18 +68,22 @@ export function groupLedgerDays(
     const invested = startingInvestedOf(tx);
     const retained = startingCashOf(tx);
     const moved = investedChangeOf(tx);
+    const movedIn = Math.max(0, moved);
+    const movedOut = Math.max(0, -moved);
     const day = days.at(-1);
     if (day?.date === tx.date) {
       day.net = toCents(day.net + signed);
       day.invested = toCents(day.invested + invested);
       day.retained = toCents(day.retained + retained);
-      day.moved = toCents(day.moved + moved);
+      day.movedIn = toCents(day.movedIn + movedIn);
+      day.movedOut = toCents(day.movedOut + movedOut);
       day.transactions.push(tx);
     } else {
       days.push({
         date: tx.date,
         invested: toCents(invested),
-        moved,
+        movedIn,
+        movedOut,
         net: toCents(signed),
         retained: toCents(retained),
         transactions: [tx],
@@ -113,12 +119,13 @@ export function balanceCents(amount: number): number {
  * down; it is never rebuilt above the cap. A lowered cap likewise leaves the
  * cash already held alone, since only deposits are split at the cap.
  *
- * The day's investment moves (`moved`, #1137) settle last, on what the rest of
- * the day left: cash goes down by what moved into investments and up by what
- * moved back, whatever the cap. A move back can take cash above the cap, where
- * it stays, as a starting balance's does. A move takes no more than its
- * source holds then, so a deleted earlier move never leaves investments
- * below zero.
+ * The day's investment moves (#1137) shift money between cash and
+ * investments, whatever the cap. A move back to cash (`movedOut`) settles
+ * first, so the cash it raises pays the day's spending; a move into
+ * investments (`movedIn`) settles last, so the day's deposits can fund it.
+ * A move back can take cash above the cap, where it stays, as a starting
+ * balance's does. A move takes no more than its source holds then, so one
+ * whose money was since deleted never leaves a balance below zero.
  */
 export function settleLedgerDay(
   balance: LedgerBalanceResult,
@@ -126,19 +133,23 @@ export function settleLedgerDay(
   cashCap: number | undefined,
   invested = 0,
   retained = 0,
-  moved = 0,
+  movedIn = 0,
+  movedOut = 0,
 ): LedgerBalanceResult {
-  const settled = settleDayNet(balance, net, cashCap, invested, retained);
-  // A move never takes more than its source holds, even when a record it
-  // relied on has since been deleted.
-  const move = Math.min(
-    Math.max(moved, -Math.max(0, settled.investmentBalance)),
-    Math.max(0, settled.cashBalance),
-  );
-  if (move === 0) return settled;
+  const sold = Math.min(movedOut, Math.max(0, balance.investmentBalance));
+  const before =
+    sold === 0
+      ? balance
+      : {
+          cashBalance: balanceCents(balance.cashBalance + sold),
+          investmentBalance: balanceCents(balance.investmentBalance - sold),
+        };
+  const settled = settleDayNet(before, net, cashCap, invested, retained);
+  const bought = Math.min(movedIn, Math.max(0, settled.cashBalance));
+  if (bought === 0) return settled;
   return {
-    cashBalance: balanceCents(settled.cashBalance - move),
-    investmentBalance: balanceCents(settled.investmentBalance + move),
+    cashBalance: balanceCents(settled.cashBalance - bought),
+    investmentBalance: balanceCents(settled.investmentBalance + bought),
   };
 }
 
@@ -218,7 +229,8 @@ export function calculateLedgerBalance({
         cashCapOn(ledger, day.date),
         day.invested,
         day.retained,
-        day.moved,
+        day.movedIn,
+        day.movedOut,
       ),
     {
       cashBalance: startingCashBalance,

@@ -37,6 +37,7 @@ export interface InvestmentMoveDialogViewProps {
   onDescriptionChange: (value: string) => void;
   /** What there is to move on the date, formatted; undefined while unknown. */
   available: string | undefined;
+  dateError?: string | undefined;
   amountError: string | undefined;
   submitError: string | undefined;
   onSubmit: () => void;
@@ -55,6 +56,7 @@ export function InvestmentMoveDialogView({
   description,
   onDescriptionChange,
   available,
+  dateError,
   amountError,
   submitError,
   onSubmit,
@@ -62,6 +64,7 @@ export function InvestmentMoveDialogView({
   const baseId = useId();
   const directionId = `${baseId}-direction`;
   const dateInputId = `${baseId}-date`;
+  const dateErrorId = `${baseId}-date-error`;
   const amountInputId = `${baseId}-amount`;
   const amountHelpId = `${baseId}-amount-help`;
   const descriptionInputId = `${baseId}-description`;
@@ -114,10 +117,21 @@ export function InvestmentMoveDialogView({
                 id={dateInputId}
                 type="date"
                 value={date}
+                aria-invalid={dateError !== undefined}
+                aria-describedby={dateError ? dateErrorId : undefined}
                 onChange={(e) => {
                   onDateChange(e.target.value);
                 }}
               />
+              {dateError !== undefined && (
+                <p
+                  id={dateErrorId}
+                  role="alert"
+                  className="text-xs text-destructive"
+                >
+                  {dateError}
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={amountInputId}>{COPY.amountLabel}</Label>

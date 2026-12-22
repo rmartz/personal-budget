@@ -90,6 +90,22 @@ describe("an investment move", () => {
     ).toEqual({ cashBalance: 0, investmentBalance: 2900 });
   });
 
+  it("raises cash for the day's spending before it settles", () => {
+    // Sold to pay a bill: the sale covers the bill, and nothing more is sold.
+    const bill = makeTransaction({
+      amount: 2400,
+      date: "2026-12-15",
+      id: "bill",
+      type: BudgetLedgerTransactionType.Expense,
+    });
+    expect(
+      calculateLedgerBalance({
+        ledger: capped,
+        transactions: [start, makeMove(-400), bill],
+      }),
+    ).toEqual({ cashBalance: 0, investmentBalance: 100 });
+  });
+
   it("leaves later deposits to fill cash to the cap", () => {
     const deposit = makeTransaction({ amount: 400, date: "2026-12-20" });
     expect(balanceWith(makeMove(1700), deposit)).toEqual({

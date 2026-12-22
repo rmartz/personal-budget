@@ -99,6 +99,17 @@ describe("InvestmentMoveDialog", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("asks for a date", () => {
+    const onSubmit = renderDialog();
+    fireEvent.change(screen.getByLabelText(COPY.dateLabel), {
+      target: { value: "" },
+    });
+    enterAmount("250.00");
+    submit();
+    expect(screen.getByRole("alert").textContent).toBe(COPY.dateRequiredError);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("says when the move couldn't be saved", async () => {
     renderDialog(vi.fn().mockRejectedValue(new Error("offline")));
     enterAmount("250.00");

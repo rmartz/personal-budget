@@ -1,9 +1,11 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { LedgerCashCaps } from "@/lib/ledgers/cash-cap";
+import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import {
   balanceCents,
-  calculateLedgerBalance,
+  groupLedgerDays,
+  type LedgerBalanceResult,
+  settleLedgerDay,
 } from "@/lib/reconciliation/ledger-balance";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -20,9 +22,13 @@ export interface NewInvestmentMove {
 }
 
 /**
- * The most that can move `direction` on `date`: what the source holds once
- * every transaction dated on or before it has settled. Cash that is overspent
- * has nothing to move.
+ * The most that can move `direction` on `date`: what the source holds when
+ * the move settles (`settleLedgerDay`: a move back to cash before the day's
+ * deposits and expenses, a move into investments after them), and no more
+ * than leaves every later move the same way what it needs, future-dated ones
+ * included. A move only lowers what its source holds later by at most its own
+ * amount, so ordinary spending after it never limits it. Cash that is
+ * overspent has nothing to move.
  */
 export function investmentMoveLimit(
   ledger: LedgerCashCaps,
@@ -30,14 +36,40 @@ export function investmentMoveLimit(
   date: CalendarDay,
   direction: InvestmentMoveDirection,
 ): number {
-  const { cashBalance, investmentBalance } = calculateLedgerBalance({
-    ledger,
-    transactions: transactions.filter((tx) => tx.date <= date),
-  });
-  return Math.max(
-    0,
-    balanceCents(direction === "toCash" ? investmentBalance : cashBalance),
-  );
+  const toCash = direction === "toCash";
+  let balance: LedgerBalanceResult = { cashBalance: 0, investmentBalance: 0 };
+  let limit: number | undefined;
+  const keep = (amount: number) => {
+    limit = limit === undefined ? amount : Math.min(limit, amount);
+  };
+  for (const day of groupLedgerDays(transactions)) {
+    // A day with nothing on the move's own date: it settles on what the
+    // ledger held at the end of the day before.
+    if (limit === undefined && day.date > date) {
+      keep(toCash ? balance.investmentBalance : balance.cashBalance);
+    }
+    // Moves back to cash settle first, from the day's opening investments.
+    if (toCash && day.date >= date && (day.date === date || day.movedOut > 0)) {
+      keep(balance.investmentBalance - day.movedOut);
+    }
+    balance = settleLedgerDay(
+      balance,
+      day.net,
+      cashCapOn(ledger, day.date),
+      day.invested,
+      day.retained,
+      day.movedIn,
+      day.movedOut,
+    );
+    // Moves into investments settle last, from the cash the day left.
+    if (!toCash && day.date >= date && (day.date === date || day.movedIn > 0)) {
+      keep(balance.cashBalance);
+    }
+  }
+  if (limit === undefined) {
+    keep(toCash ? balance.investmentBalance : balance.cashBalance);
+  }
+  return Math.max(0, balanceCents(limit ?? 0));
 }
 
 /** Why a move can't be saved, or undefined when it can. */

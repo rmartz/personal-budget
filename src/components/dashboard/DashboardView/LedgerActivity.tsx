@@ -79,10 +79,14 @@ export function LedgerActivity({
                   </span>
                 </span>
                 {/* A move between cash and investments (#1137) changes no
-                    total, so it shows unsigned and muted. */}
+                    total, so it shows which way it went, muted. */}
                 {isInvestmentMove(tx) ? (
                   <span className="shrink-0 tabular-nums text-muted-foreground">
-                    {formatCurrency(Math.abs(investedChangeOf(tx)))}
+                    {investedChangeOf(tx) < 0
+                      ? COPY.moveToCash(formatCurrency(-investedChangeOf(tx)))
+                      : COPY.moveToInvestments(
+                          formatCurrency(investedChangeOf(tx)),
+                        )}
                   </span>
                 ) : (
                   <span className="shrink-0 tabular-nums">
