@@ -16,6 +16,7 @@ import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import { monthActivity } from "@/lib/ledgers/month-activity";
 import {
   balanceCents,
+  isInvestmentNegative,
   overspentAmount,
 } from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
@@ -50,6 +51,10 @@ export function LedgerSummaryCards({
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
+  // Investments below zero, after a move took more than they held (#1137).
+  const investedShort = isInvestmentNegative(investmentBalance)
+    ? toCents(-investmentBalance)
+    : 0;
   // In whole cents, so float dust never shows as free or overallocated. Free
   // money below zero by the overspend is that overspend, which the notice
   // above already says: only what budgets and goals hold beyond it is
@@ -107,7 +112,7 @@ export function LedgerSummaryCards({
         <p
           className={cn(
             "mt-2 font-mono text-3xl font-semibold",
-            overspent > 0 && "text-destructive",
+            (overspent > 0 || investedShort > 0) && "text-destructive",
           )}
         >
           {currencyFormatter.format(totalBalance)}
@@ -123,6 +128,20 @@ export function LedgerSummaryCards({
             />
             {LEDGER_DETAIL_COPY.overspentNotice(
               currencyFormatter.format(overspent),
+            )}
+          </p>
+        )}
+        {investedShort > 0 && (
+          <p
+            className="mt-2 flex items-start gap-1.5 text-sm text-destructive"
+            data-testid="invested-below-zero-notice"
+          >
+            <TriangleAlert
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            {LEDGER_DETAIL_COPY.investedBelowZeroNotice(
+              currencyFormatter.format(investedShort),
             )}
           </p>
         )}
@@ -168,7 +187,12 @@ export function LedgerSummaryCards({
                 {LEDGER_DETAIL_COPY.splitCashLabel}
               </p>
               <p className="font-mono text-lg font-semibold">{cashPercent}%</p>
-              <p className="font-mono text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  "font-mono text-sm text-muted-foreground",
+                  overspent > 0 && "text-destructive",
+                )}
+              >
                 {currencyFormatter.format(cashBalance)}{" "}
                 <span data-testid="cash-month-change">
                   <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>
@@ -186,7 +210,12 @@ export function LedgerSummaryCards({
               <p className="font-mono text-lg font-semibold">
                 {investedPercent}%
               </p>
-              <p className="font-mono text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  "font-mono text-sm text-muted-foreground",
+                  isInvestmentNegative(investmentBalance) && "text-destructive",
+                )}
+              >
                 {currencyFormatter.format(investmentBalance)}{" "}
                 <span data-testid="invested-month-change">
                   <InfoTooltip label={LEDGER_DETAIL_COPY.monthChangeHint}>

@@ -11,7 +11,10 @@ import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
-import { isOverspent } from "@/lib/reconciliation/ledger-balance";
+import {
+  isInvestmentNegative,
+  isOverspent,
+} from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -66,10 +69,19 @@ export function LedgerListMobileItem({
           {LEDGER_LIST_MOBILE_ITEM_COPY.cash(
             currencyFormatter.format(ledger.cashBalance),
           )}
-          {ledger.investmentBalance > 0 &&
-            LEDGER_LIST_MOBILE_ITEM_COPY.invested(
-              currencyFormatter.format(ledger.investmentBalance),
-            )}
+          {/* A negative invested balance (#1137) shows too, in red. */}
+          {ledger.investmentBalance !== 0 && (
+            <span
+              className={cn(
+                isInvestmentNegative(ledger.investmentBalance) &&
+                  "text-destructive",
+              )}
+            >
+              {LEDGER_LIST_MOBILE_ITEM_COPY.invested(
+                currencyFormatter.format(ledger.investmentBalance),
+              )}
+            </span>
+          )}
         </span>
         {ledger.cashCap != null && (
           <Bar

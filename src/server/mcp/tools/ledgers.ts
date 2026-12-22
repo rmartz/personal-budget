@@ -19,7 +19,7 @@ const updateSchema = z.object({ id: ledgerIdSchema, ...ledgerUpdateFields });
 const listLedgersTool = defineTool({
   name: "list_ledgers",
   title: "List ledgers",
-  description: `List all budget ledgers for the authenticated user, each with its computed cashBalance and investmentBalance (as get_ledger_balance returns them). Each ledger with activity includes lastActivity: its most recent transaction's date (a YYYY-MM-DD calendar day) and signed amount (positive for a deposit, negative for an expense). A starting balance isn't activity, so it's skipped, and a ledger whose only transaction is its starting balance has no lastActivity. A user with no ledgers is first given one empty ledger named ${DEFAULT_LEDGER_NAME}.`,
+  description: `List all budget ledgers for the authenticated user, each with its computed cashBalance and investmentBalance (as get_ledger_balance returns them). Each ledger with activity includes lastActivity: its most recent transaction's date (a YYYY-MM-DD calendar day) and signed amount (positive for a deposit, negative for an expense). A starting balance or a move between the ledger's cash and its investments (kind investmentMove) isn't activity, so it's skipped, and a ledger with nothing else has no lastActivity. A user with no ledgers is first given one empty ledger named ${DEFAULT_LEDGER_NAME}.`,
   inputSchema: z.object({}),
   scopes: [LEDGERS_READ],
   handler: (ctx) => ledgers.listLedgers(ctx.uid),

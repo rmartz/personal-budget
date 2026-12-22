@@ -17,6 +17,7 @@ import {
   BudgetLedgerTransactionType,
   type EnteredDepositKind,
   firebaseToBudgetLedgerTransaction,
+  isInvestmentMove,
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
@@ -36,7 +37,7 @@ function db() {
   return getDatabase(getClientApp());
 }
 
-function transactionsRef(uid: string, ledgerId: string) {
+export function transactionsRef(uid: string, ledgerId: string) {
   return ref(db(), `users/${uid}/budgetLedgerTransactions/${ledgerId}`);
 }
 
@@ -182,6 +183,10 @@ export async function updateTransaction(
   }
   assertDepositKindEdit(current, data);
   assertNotStartingBalance(current);
+  if (isInvestmentMove(current)) {
+    // Only its delete is offered: an edit would give it an amount (#1137).
+    throw new Error("An investment move can't be edited");
+  }
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
   await update(transactionRef(uid, ledgerId, id), {

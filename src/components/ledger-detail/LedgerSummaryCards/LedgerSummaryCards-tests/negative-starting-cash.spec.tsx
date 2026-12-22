@@ -52,6 +52,29 @@ describe("LedgerSummaryCards — negative starting cash (#1155)", () => {
     expect(percentOf(LEDGER_DETAIL_COPY.splitInvestmentLabel)).toBe("100%");
   });
 
+  it("gives investments below zero no share of the split", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={{ ...owing, cashBalance: 500, investmentBalance: -100 }}
+        transactions={[]}
+        showSplit={true}
+      />,
+    );
+    expect(percentOf(LEDGER_DETAIL_COPY.splitCashLabel)).toBe("100%");
+  });
+
+  it("says how far investments are below zero", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={{ ...owing, cashBalance: 500, investmentBalance: -100 }}
+        transactions={[]}
+      />,
+    );
+    expect(screen.getByTestId("invested-below-zero-notice").textContent).toBe(
+      LEDGER_DETAIL_COPY.investedBelowZeroNotice("$100.00"),
+    );
+  });
+
   it("says how far cash is below zero", () => {
     render(
       <LedgerSummaryCards ledger={owing} transactions={[startingBalance]} />,

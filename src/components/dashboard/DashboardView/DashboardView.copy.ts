@@ -23,6 +23,8 @@ export const DASHBOARD_VIEW_COPY = {
   loading: "Loading your dashboard",
   monthActivity: (deposits: string, spending: string) =>
     `This month: ${deposits} in, ${spending} out`,
+  moveToCash: (amount: string) => `${amount} to cash`,
+  moveToInvestments: (amount: string) => `${amount} to investments`,
   noAccounts: "No accounts yet",
   noExpenses: "No recurring expenses yet",
   noLedgers: "No ledgers yet",

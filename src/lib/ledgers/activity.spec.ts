@@ -104,6 +104,20 @@ describe("latestActivityByLedger", () => {
     expect(result).toEqual({});
   });
 
+  it("shows the latest real transaction, not a later move", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({ id: "-Na", date: "2026-11-01", amount: 40 }),
+      makeTransaction({
+        id: "-Nb",
+        date: "2026-11-02",
+        amount: 0,
+        investedChange: -200,
+        kind: "investmentMove",
+      }),
+    ]);
+    expect(result["ledger-1"]).toEqual({ date: "2026-11-01", amount: 40 });
+  });
+
   it("shows the latest real transaction, not a later starting balance", () => {
     const result = latestActivityByLedger([
       makeTransaction({ id: "-Na", date: "2026-11-01", amount: 40 }),
@@ -127,6 +141,18 @@ describe("isActivity", () => {
     expect(isActivity(makeTransaction({ transferId: "transfer-1" }))).toBe(
       true,
     );
+  });
+
+  it("doesn't count a move between cash and investments", () => {
+    expect(
+      isActivity(
+        makeTransaction({
+          amount: 0,
+          investedChange: 500,
+          kind: "investmentMove",
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("doesn't count a starting balance", () => {

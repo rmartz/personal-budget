@@ -8,6 +8,7 @@ import {
   OVERSPENT_LABEL_COPY,
 } from "@/components/ledgers/copy";
 import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
+import { currencyFormatter } from "@/lib/formatters";
 import type { Ledger } from "@/lib/types";
 
 afterEach(cleanup);
@@ -37,6 +38,16 @@ function renderItem(ledger: Ledger) {
 }
 
 describe("LedgerListMobileItem", () => {
+  it("shows a negative invested balance in red", () => {
+    renderItem(makeLedger({ investmentBalance: -400 }));
+    const invested = screen.getByText(
+      LEDGER_LIST_MOBILE_ITEM_COPY.invested(
+        currencyFormatter.format(-400),
+      ).trim(),
+    );
+    expect(invested.className).toContain("text-destructive");
+  });
+
   it("links to the ledger's page with one link for the whole item", () => {
     renderItem(makeLedger({ id: "ledger-7" }));
     expect(
