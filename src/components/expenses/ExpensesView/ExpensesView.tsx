@@ -72,9 +72,9 @@ export function ExpensesView({
       )}
 
       {isReady && expenses.some(hasReplacedType) && (
-        <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-          {EXPENSES_VIEW_COPY.replacedTypeNote}
-        </p>
+        <Card className="px-4 py-3 text-sm">
+          <p>{EXPENSES_VIEW_COPY.replacedTypeNote}</p>
+        </Card>
       )}
 
       {isReady && expenses.length > 0 && (
