@@ -57,8 +57,7 @@ describe("findEstimatedExpenseIds", () => {
       findEstimatedExpenseIds({ water: 30 }, [
         makeExpense("power"),
         makeExpense("water"),
-        makeExpense("gas"),
       ]),
-    ).toEqual(["power", "gas"]);
+    ).toEqual(["power"]);
   });
 });

@@ -9,6 +9,7 @@ import {
   firebaseToInvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { withGoalFunding } from "@/lib/funded-savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
@@ -187,10 +188,12 @@ describe("seed-staging — data matches the Firebase schema", () => {
       )) {
         expect(["short-term", "reserve", "long-term"]).toContain(account.tier);
       }
-      for (const expense of Object.values(
+      for (const [id, expense] of Object.entries(
         profile.reconciliationExpenses ?? {},
       )) {
-        expect(typeof expense.typicalAmount).toBe("number");
+        expect(() =>
+          firebaseToReconciliationExpense(id, expense),
+        ).not.toThrow();
       }
     }
   });
