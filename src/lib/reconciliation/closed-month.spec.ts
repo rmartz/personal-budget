@@ -4,7 +4,6 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   type ReconciliationExpense,
-  ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   buildClosedMonth,
@@ -17,13 +16,11 @@ const rent: ReconciliationExpense = {
   id: "rent",
   isFixed: true,
   name: "Rent",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 1900,
 };
 const electric: ReconciliationExpense = {
   id: "electric",
   name: "Electric",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 95,
 };
 const water: ReconciliationExpense = {
@@ -35,7 +32,6 @@ const streaming: ReconciliationExpense = {
   cardId: "card-a",
   id: "streaming",
   name: "Streaming",
-  type: ReconciliationExpenseType.NotSetAside,
   typicalAmount: 15,
 };
 

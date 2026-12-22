@@ -5,22 +5,11 @@ import {
   createdMonthSchema,
 } from "@/lib/firebase/schema/created-month";
 
-/** Where the money for an expense is kept until it is paid. */
-export enum ReconciliationExpenseType {
-  /** Covered elsewhere, so it counts toward no tier target. */
-  NotSetAside = "not-set-aside",
-  /** Kept in reserve. */
-  RunningBalance = "running-balance",
-  /** Kept in short-term cash. */
-  StatementBalance = "statement-balance",
-}
-
 const FirebaseReconciliationExpenseSchema = z.object({
   cardId: z.string().optional(),
   createdMonth: createdMonthSchema,
   isFixed: z.boolean().optional(),
   name: z.string(),
-  type: z.enum(ReconciliationExpenseType),
   typicalAmount: z.number(),
 });
 
@@ -31,7 +20,7 @@ export type FirebaseReconciliationExpense = z.infer<
 export interface ReconciliationExpense {
   /**
    * The credit card the expense is charged to. The card's own balances cover
-   * it, so its type is `NotSetAside`.
+   * it, so it counts toward no tier target (`countsTowardTarget`).
    */
   cardId?: string;
   /** The user's local month when it was added (`createdMonthSchema`). */
@@ -43,29 +32,18 @@ export interface ReconciliationExpense {
    */
   isFixed?: boolean;
   name: string;
-  type: ReconciliationExpenseType;
   typicalAmount: number;
 }
 
 /**
- * How an expense counts: one charged to a card is covered by the card's
- * balances, and every other one is paid from short-term cash. `RunningBalance`,
- * and `NotSetAside` without a card, remain only on expenses saved before cards
- * existed.
+ * Whether the expense counts toward a tier target. One charged to a card is
+ * covered by the card's balances; every other one is paid from short-term
+ * cash (`calculateTierTargets`).
  */
-export function expenseTypeFor(
-  cardId: string | undefined,
-): ReconciliationExpenseType {
-  return cardId === undefined
-    ? ReconciliationExpenseType.StatementBalance
-    : ReconciliationExpenseType.NotSetAside;
-}
-
-/** Whether the expense still has a type that can no longer be chosen. */
-export function hasReplacedType(
-  expense: Pick<ReconciliationExpense, "cardId" | "type">,
-): boolean {
-  return expense.type !== expenseTypeFor(expense.cardId);
+export function countsTowardTarget({
+  cardId,
+}: Pick<ReconciliationExpense, "cardId">): boolean {
+  return cardId === undefined;
 }
 
 export function reconciliationExpenseToFirebase(
@@ -76,7 +54,6 @@ export function reconciliationExpenseToFirebase(
     ...createdMonthField(expense.createdMonth),
     ...(expense.isFixed !== undefined ? { isFixed: expense.isFixed } : {}),
     name: expense.name,
-    type: expense.type,
     typicalAmount: expense.typicalAmount,
   };
 }
@@ -92,11 +69,6 @@ export function firebaseToReconciliationExpense(
     id,
     ...(parsed.isFixed !== undefined ? { isFixed: parsed.isFixed } : {}),
     name: parsed.name,
-    // A tab from before cards existed can change the type and leave the card.
-    type:
-      parsed.cardId !== undefined
-        ? ReconciliationExpenseType.NotSetAside
-        : parsed.type,
     typicalAmount: parsed.typicalAmount,
   };
 }

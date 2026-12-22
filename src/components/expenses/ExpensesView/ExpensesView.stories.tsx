@@ -30,14 +30,12 @@ export const Populated: Story = {
       {
         id: "1",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
       {
         cardId: "rewards",
         id: "2",
         name: "Streaming",
-        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 15,
       },
     ],

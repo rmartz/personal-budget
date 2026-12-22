@@ -10,7 +10,6 @@ import {
   parseCollection,
   storedCollection,
 } from "@/lib/firebase/schema/parse-collection";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 /**
  * Server-side credit card data access over the Firebase Admin SDK, shared by
@@ -79,8 +78,6 @@ export async function deleteCreditCard(uid: string, id: string): Promise<void> {
   for (const [expenseId, expense] of Object.entries(expenses)) {
     if (ChargedToCardSchema.safeParse(expense).data?.cardId === id) {
       updates[`reconciliationExpenses/${expenseId}/cardId`] = null;
-      updates[`reconciliationExpenses/${expenseId}/type`] =
-        ReconciliationExpenseType.StatementBalance;
     }
   }
   await userRef(uid).update(updates);

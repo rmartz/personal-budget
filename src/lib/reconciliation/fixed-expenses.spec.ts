@@ -16,7 +16,6 @@ function makeExpense(
     id: "rent",
     isFixed: true,
     name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 1800,
     ...overrides,
   };

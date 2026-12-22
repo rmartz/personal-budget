@@ -24,7 +24,6 @@ describe("unlinkMissingCards", () => {
     cardId: "gone",
     id: "e1",
     name: "Gym",
-    type: ReconciliationExpenseType.NotSetAside,
     typicalAmount: 40,
   };
 
@@ -33,7 +32,6 @@ describe("unlinkMissingCards", () => {
       {
         ...gym,
         cardId: undefined,
-        type: ReconciliationExpenseType.StatementBalance,
       },
     ]);
   });

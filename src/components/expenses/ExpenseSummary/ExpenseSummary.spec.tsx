@@ -40,7 +40,6 @@ describe("ExpenseSummary", () => {
           cardId,
           id: "e1",
           name: "Streaming",
-          type: ReconciliationExpenseType.NotSetAside,
           typicalAmount: 15,
         }}
       />,

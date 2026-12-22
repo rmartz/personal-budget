@@ -145,7 +145,6 @@ export function EditExpenseDialogView({
               <ExpenseCardField
                 cardId={cardId}
                 cards={cards}
-                expense={expense}
                 onCardIdChange={onCardIdChange}
               />
             </div>

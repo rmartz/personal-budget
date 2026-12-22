@@ -51,7 +51,6 @@ describe("getReconciliationExpenses", () => {
       {
         id: "expense-1",
         name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 1800,
       },
     ];

@@ -17,7 +17,6 @@ import {
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   type ReconciliationExpense,
-  ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
@@ -158,7 +157,6 @@ describe("useReconciliation", () => {
         createdMonth: "2026-06",
         id: "gym",
         name: "Gym",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 40,
       },
     ]);
@@ -303,7 +301,6 @@ describe("useReconciliation", () => {
         cardId: "gone",
         id: "gym",
         name: "Gym",
-        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 40,
       },
     ]);
@@ -321,7 +318,6 @@ describe("useReconciliation", () => {
         cardId: "rewards",
         id: "gym",
         name: "Gym",
-        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 40,
       },
     ];

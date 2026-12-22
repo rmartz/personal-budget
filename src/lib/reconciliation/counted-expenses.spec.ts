@@ -19,7 +19,6 @@ function makeExpense(
   return {
     id: "electric",
     name: "Electric",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 95,
     ...overrides,
   };

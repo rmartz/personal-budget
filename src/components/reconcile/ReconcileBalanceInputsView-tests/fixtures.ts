@@ -6,7 +6,6 @@ import {
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   type ReconciliationExpense,
-  ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export function makeAccount(
@@ -26,7 +25,6 @@ export function makeExpense(
   return {
     id: "expense-1",
     name: "Electric bill",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 120,
     ...overrides,
   };

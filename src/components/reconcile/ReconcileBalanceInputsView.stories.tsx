@@ -60,7 +60,6 @@ export const ExpensesOnly: Story = {
       {
         id: "1",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
       {
@@ -93,7 +92,6 @@ export const FullyPopulated: Story = {
       {
         id: "1",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
       {
@@ -123,13 +121,11 @@ export const FixedAndVaryingExpenses: Story = {
         id: "rent",
         isFixed: true,
         name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 1900,
       },
       {
         id: "electric",
         name: "Electric bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
     ],

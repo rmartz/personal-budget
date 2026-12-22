@@ -110,7 +110,6 @@ describe("ExpensesPage", () => {
           cardId: "gone",
           id: "gym",
           name: "Gym",
-          type: ReconciliationExpenseType.NotSetAside,
           typicalAmount: 40,
         },
       ],
@@ -149,7 +148,6 @@ describe("ExpensesPage", () => {
         createdMonth: currentReconciliationMonth(),
         isFixed: true,
         name: "Internet",
-        type: ReconciliationExpenseType.NotSetAside,
         typicalAmount: 70,
       });
     });
@@ -168,7 +166,6 @@ describe("ExpensesPage", () => {
         cardId: undefined,
         isFixed: false,
         name: "Credit card",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 900,
       });
     });

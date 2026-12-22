@@ -1,5 +1,4 @@
 import { EXPENSE_SUMMARY_COPY as COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
@@ -10,7 +9,7 @@ function countsAs(
   cards: CreditCard[] | undefined,
 ): string {
   if (expense.cardId === undefined) {
-    return EXPENSE_TYPE_COPY.labels[expense.type];
+    return COPY.notChargedToCard;
   }
   const card = cards?.find(({ id }) => id === expense.cardId);
   return card === undefined

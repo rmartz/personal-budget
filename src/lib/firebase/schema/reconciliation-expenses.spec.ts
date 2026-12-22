@@ -12,7 +12,6 @@ describe("reconciliationExpenseToFirebase", () => {
   it("serializes all fields", () => {
     const result = reconciliationExpenseToFirebase({
       name: "Electric Bill",
-      type: ReconciliationExpenseType.StatementBalance,
       typicalAmount: 120,
     });
     expect(result).toEqual({
@@ -73,7 +72,6 @@ describe("an expense charged to a card", () => {
     const expense = {
       cardId: "rewards",
       name: "Streaming",
-      type: ReconciliationExpenseType.NotSetAside,
       typicalAmount: 15,
     };
     expect(
@@ -90,7 +88,6 @@ describe("an expense's fixed setting", () => {
     const expense = {
       isFixed,
       name: "Rent",
-      type: ReconciliationExpenseType.StatementBalance,
       typicalAmount: 1800,
     };
     expect(
@@ -106,7 +103,6 @@ describe("firebaseToReconciliationExpense", () => {
   it("sets id from parameter", () => {
     const result = firebaseToReconciliationExpense("exp-1", {
       name: "Water Bill",
-      type: ReconciliationExpenseType.StatementBalance,
       typicalAmount: 45,
     });
     expect(result.id).toBe("exp-1");
@@ -137,7 +133,6 @@ describe("firebaseToReconciliationExpense", () => {
   it("round-trips through serialization", () => {
     const original = {
       name: "Phone",
-      type: ReconciliationExpenseType.StatementBalance,
       typicalAmount: 90,
     };
     const firebase = reconciliationExpenseToFirebase(original);

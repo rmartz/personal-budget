@@ -30,7 +30,6 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
 const rent = {
   id: "rent",
   name: "Rent",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 1800,
 };
 const electric = { ...rent, id: "electric", name: "Electric Bill" };
@@ -121,7 +120,6 @@ describe("ExpenseDetailPage", () => {
         {
           ...electric,
           cardId: "gone",
-          type: ReconciliationExpenseType.NotSetAside,
         },
       ],
     });

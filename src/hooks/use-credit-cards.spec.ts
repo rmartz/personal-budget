@@ -13,7 +13,6 @@ import {
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { getCreditCards, updateCreditCard } from "@/services/credit-cards";
 
 vi.mock("@/services/credit-cards", () => ({
@@ -29,7 +28,6 @@ const gymOnAmex: ReconciliationExpense = {
   cardId: "travel",
   id: "gym",
   name: "Gym",
-  type: ReconciliationExpenseType.NotSetAside,
   typicalAmount: 40,
 };
 

@@ -12,7 +12,6 @@ import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedFiel
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -24,7 +23,6 @@ function makeExpense(
   return {
     id: "expense-1",
     name: "Electric bill",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 120,
     ...overrides,
   };
@@ -98,7 +96,6 @@ describe("EditExpenseDialog — submit", () => {
         cardId: undefined,
         isFixed: false,
         name: "Updated Gas",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 95,
       });
     });
@@ -111,7 +108,6 @@ describe("EditExpenseDialog — submit", () => {
     const { onSave } = renderExpenseContainer({
       expense: makeExpense({
         cardId: savedCardId,
-        type: ReconciliationExpenseType.NotSetAside,
       }),
     });
     fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
@@ -137,7 +133,6 @@ describe("EditExpenseDialog — submit", () => {
       cards: loadedCards,
       expense: makeExpense({
         cardId: "rewards",
-        type: ReconciliationExpenseType.NotSetAside,
       }),
     });
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));

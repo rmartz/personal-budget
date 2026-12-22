@@ -1,7 +1,7 @@
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
 import {
+  countsTowardTarget,
   type ReconciliationExpense,
-  ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
@@ -19,7 +19,7 @@ export function countedExpenses(
   const counted = withFixedAmounts(expenseAmounts, expenses);
   const estimated = new Set(findEstimatedExpenseIds(expenseAmounts, expenses));
   return expenses
-    .filter((e) => e.type !== ReconciliationExpenseType.NotSetAside)
+    .filter(countsTowardTarget)
     .map(({ id, name, typicalAmount }) => ({
       amount: counted[id] ?? typicalAmount,
       estimated: estimated.has(id),

@@ -13,7 +13,6 @@ function makeExpense(
   return {
     id,
     name: `Expense ${id}`,
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 100,
     ...overrides,
   };
