@@ -9,6 +9,7 @@ import {
   isCalendarDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { formatCurrency } from "@/lib/formatters";
 import {
   type InvestmentMoveDirection,
@@ -86,11 +87,13 @@ export function InvestmentMoveDialog({
     if (isSubmitting) return;
     setSubmitError(undefined);
     if (!isCalendarDay(date)) {
-      setDateError(COPY.dateRequiredError);
+      setDateError(FORM_ERRORS_COPY.requiredField({ field: COPY.dateLabel }));
       return;
     }
     if (amount.trim().length === 0) {
-      setAmountError(COPY.amountRequiredError);
+      setAmountError(
+        FORM_ERRORS_COPY.requiredField({ field: COPY.amountLabel }),
+      );
       return;
     }
     if (!isValidInvestmentMoveAmount(parsedAmount)) {
