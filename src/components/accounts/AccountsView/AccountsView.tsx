@@ -43,8 +43,6 @@ export function AccountsView({
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const isReady = !isLoading && !hasError;
-  // With no accounts yet, adding one is the page's only next step.
-  const isEmpty = isReady && accounts.length === 0;
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
@@ -55,11 +53,8 @@ export function AccountsView({
             <Button variant="outline" size="sm" onClick={onAddCreditCard}>
               {ACCOUNTS_PAGE_COPY.addCreditCardButton}
             </Button>
-            <Button
-              variant={isEmpty ? "default" : "outline"}
-              size="sm"
-              onClick={onAddAccount}
-            >
+            {/* The page's main action, so it stays primary (#1112 UAT). */}
+            <Button size="sm" onClick={onAddAccount}>
               {ACCOUNTS_PAGE_COPY.addAccountButton}
             </Button>
           </>
