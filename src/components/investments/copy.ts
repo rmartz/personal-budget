@@ -142,6 +142,24 @@ export const TARGET_ALLOCATION_COPY = {
   totalNotFull: ({ total }: { total: number }) =>
     `Your targets add up to ${String(total)}%, so investments are shared in proportion to them.`,
   totalZero: "Set a target on a holding to allocate your investments.",
+  /** Record before this month has a value, Update once it has one. */
+  valueActionButton: ({ isRecorded }: { isRecorded: boolean }) =>
+    isRecorded ? "Update value" : "Record value",
+  valueActionLabel: ({
+    isRecorded,
+    name,
+  }: {
+    isRecorded: boolean;
+    name: string;
+  }) => (isRecorded ? `Update value of ${name}` : `Record value of ${name}`),
+  valueDialogTitle: ({
+    isRecorded,
+    name,
+  }: {
+    isRecorded: boolean;
+    name: string;
+  }) => (isRecorded ? `Update ${name} value` : `Record ${name} value`),
+  valueLabel: "Current value",
 } as const;
 
 export const HOLDING_SPLIT_COPY = {

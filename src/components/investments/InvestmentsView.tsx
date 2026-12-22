@@ -30,6 +30,8 @@ import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figur
 
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];
+  /** This month's stored values are loaded, for each holding's Update value. */
+  canUpdateValue?: boolean;
   /** The latest stored holding balances; undefined until a month has any. */
   holdingSnapshot?: HoldingSnapshot;
   isLoading: boolean;
@@ -39,6 +41,10 @@ export interface InvestmentsViewProps {
   onAddHolding: () => void;
   onDeleteHolding: (holding: InvestmentAccount) => void;
   onEditHolding: (holding: InvestmentAccount) => void;
+  /** Opens this month's value for a holding (#993). */
+  onUpdateHoldingValue: (holding: InvestmentAccount) => void;
+  /** The holdings with a value recorded this month. */
+  recordedHoldingIds?: ReadonlySet<string>;
   onPostureChange: (posture: Posture) => void;
   posture: Posture;
   postureError?: string;
@@ -49,6 +55,7 @@ export interface InvestmentsViewProps {
 
 export function InvestmentsView({
   accounts,
+  canUpdateValue = false,
   holdingSnapshot,
   isLoading,
   isSavingPosture = false,
@@ -58,6 +65,8 @@ export function InvestmentsView({
   onDeleteHolding,
   onEditHolding,
   onPostureChange,
+  onUpdateHoldingValue,
+  recordedHoldingIds,
   posture,
   postureError,
   refreshFailed = false,
@@ -178,8 +187,11 @@ export function InvestmentsView({
           <AllocationDashboardView
             accounts={accounts}
             allocation={allocation}
+            canUpdateValue={canUpdateValue}
             onDelete={onDeleteHolding}
             onEdit={onEditHolding}
+            onUpdateValue={onUpdateHoldingValue}
+            recordedHoldingIds={recordedHoldingIds}
           />
           {hasLedgers && hasAccounts && !("missing" in recommendation) && (
             <HoldingSplitView

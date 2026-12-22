@@ -71,12 +71,14 @@ const completeSummary = makeInvestmentsSummary({
 
 const base = {
   accounts,
+  canUpdateValue: true,
   isLoading: false,
   ledgerFigures,
   onAddHolding: () => undefined,
   onDeleteHolding: () => undefined,
   onEditHolding: () => undefined,
   onPostureChange: () => undefined,
+  onUpdateHoldingValue: () => undefined,
   posture: Posture.Balanced,
   summary,
 };
