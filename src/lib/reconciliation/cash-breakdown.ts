@@ -15,7 +15,11 @@ export interface CashBreakdown {
    * (their floats), as they stand after the trade.
    */
   billsAndReserves: number;
-  /** What the accounts hold beyond the trade, bills and reserves; may be negative. */
+  /**
+   * What the accounts hold beyond the trade, bills and reserves; negative in
+   * a gap month. Not the `freeCash` that `recommendTrade` takes and a closed
+   * month stores, which is before the trade and after ledger cash.
+   */
   freeCash: number;
   ledgerCash: number;
   /**

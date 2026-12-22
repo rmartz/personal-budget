@@ -169,7 +169,7 @@ export const CashGap: Story = {
 };
 
 /**
- * No trade, and the cash covers the targets, a $700 Long-term float and the
+ * No trade, and the cash covers the targets, a $700 Long-term reserve and the
  * ledger cash exactly: unallocated cash of $0.00.
  */
 export const NothingUnallocated: Story = {

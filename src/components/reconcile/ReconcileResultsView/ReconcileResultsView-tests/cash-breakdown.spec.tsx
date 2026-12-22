@@ -115,6 +115,12 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(group).at(-1)).toEqual([COPY.unallocatedCash, format(0)]);
   });
 
+  it("shows unallocated cash in no warning colour", () => {
+    expect(renderResult(makeResult()).outerHTML).not.toMatch(
+      /destructive|red-|amber-/,
+    );
+  });
+
   describe("with a cash gap", () => {
     // $4,000 of cash against $4,720 needed.
     const gapResult = makeResult({
@@ -126,21 +132,36 @@ describe("ReconcileResultsView — cash rows", () => {
     });
 
     it("shows the shortfall as a positive cash gap, the same as the tiers' gap", () => {
+      // The tooltip's text is read out as part of its label.
       expect(rows(renderResult(gapResult)).at(-1)).toEqual([
-        COPY.cashGap,
+        `${COPY.cashGap} ${COPY.cashGapHint({ amount: format(720) })}`,
         format(gapResult.cashGap),
       ]);
     });
 
-    it("shows it without a warning colour", () => {
-      expect(renderResult(gapResult).outerHTML).not.toMatch(
-        /destructive|red-|amber-/,
-      );
+    it("shows the free cash below zero with a true minus sign", () => {
+      // $4,000 of cash less $4,600 of bills and reserves.
+      expect(rows(renderResult(gapResult))).toContainEqual([
+        COPY.freeCash,
+        "\u2212$600.00",
+      ]);
+    });
+
+    it("shows it in the amber of a warning, not the red of a bad state", () => {
+      const html =
+        renderResult(gapResult).querySelector("dl > div:last-child")
+          ?.outerHTML ?? "";
+      expect([html.includes("amber-"), /destructive|red-/.test(html)]).toEqual([
+        true,
+        false,
+      ]);
     });
   });
 
   it("explains what bills and reserves are in a tooltip", () => {
     const group = renderResult(makeResult());
-    expect(within(group).getByRole("button").textContent).toBe(billsLabel);
+    expect(within(group).getAllByRole("button")[0]?.textContent).toBe(
+      billsLabel,
+    );
   });
 });

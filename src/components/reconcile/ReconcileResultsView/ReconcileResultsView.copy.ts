@@ -22,6 +22,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   },
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
+  cashGapHint: ({ amount }: { amount: string }) =>
+    `Your ledgers hold ${amount} more cash than your accounts have free after bills and reserves.`,
   cashInAccounts: "Cash in accounts",
   current: "Current",
   deletedHolding: "Deleted holding",

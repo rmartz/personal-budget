@@ -70,6 +70,11 @@ describe("cashBreakdown", () => {
     );
   });
 
+  it("leaves free cash below zero when the bills and reserves need more", () => {
+    // $6,510 of cash against $6,710 of reserves.
+    expect(cashBreakdown(resultOf(withCash(500, 700))).freeCash).toBe(-200);
+  });
+
   it("compares the free cash with the ledger cash", () => {
     const breakdown = cashBreakdown(resultOf(withCash(500, 700)));
     expect(

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { currencyFormatter, formatCurrency } from "@/lib/formatters";
 import type { CashBreakdown } from "@/lib/reconciliation/cash-breakdown";
 import { cn } from "@/lib/utils";
 
@@ -23,14 +23,19 @@ interface CashRow {
 // what the rows above add up to.
 const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 
+// The warning colour other amber warnings use, for the label and the amount.
+const GAP_ROW =
+  "text-amber-700 dark:text-amber-400 [&>dt]:text-amber-700 dark:[&>dt]:text-amber-400";
+
 const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
 
 /**
  * The cash in the accounts, less the trade, bills and reserves, down to the
  * free cash, which is then compared with the ledger cash: what is left is the
- * unallocated cash, or the cash gap when the ledgers hold more. A gap is shown as a positive amount in no warning
- * colour: only a negative ledger balance is a "bad" state.
+ * unallocated cash, or the cash gap when the ledgers hold more. A gap is shown
+ * as a positive amount in amber, a warning, with a tooltip saying what it is.
+ * Red stays for the "bad" state, a negative ledger balance.
  */
 export function ReconcileCashBreakdown({
   breakdown,
@@ -68,7 +73,8 @@ export function ReconcileCashBreakdown({
       className: TOTAL_ROW,
       key: "free",
       label: COPY.freeCash,
-      value: currencyFormatter.format(breakdown.freeCash),
+      // Below zero in a gap month, with a true minus sign.
+      value: formatCurrency(breakdown.freeCash),
     },
     // Positive: it is the figure the free cash is compared with, not a debt.
     {
@@ -77,9 +83,23 @@ export function ReconcileCashBreakdown({
       value: currencyFormatter.format(breakdown.ledgerCash),
     },
     {
-      className: TOTAL_ROW,
+      // A gap is a warning, in amber, not the red of a negative balance:
+      // the ledgers hold cash the accounts don't have free.
+      className: cn(TOTAL_ROW, remainder.kind === "gap" && GAP_ROW),
       key: "remainder",
-      label: remainder.kind === "gap" ? COPY.cashGap : COPY.unallocatedCash,
+      label:
+        remainder.kind === "gap" ? (
+          <InfoTooltip
+            label={COPY.cashGapHint({
+              amount: currencyFormatter.format(remainder.amount),
+            })}
+            variant="warning"
+          >
+            {COPY.cashGap}
+          </InfoTooltip>
+        ) : (
+          COPY.unallocatedCash
+        ),
       value: currencyFormatter.format(remainder.amount),
     },
   ];
