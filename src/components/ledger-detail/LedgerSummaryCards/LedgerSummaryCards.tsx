@@ -12,8 +12,8 @@ import {
   todayCalendarDay,
 } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
+import { monthActivity } from "@/lib/ledgers/month-activity";
 import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 import { toCents } from "@/lib/reconciliation/to-cents";
@@ -66,24 +66,17 @@ export function LedgerSummaryCards({
   const thisMonth = calendarDayMonth(todayCalendarDay());
   const isThisMonth = (date: CalendarDay) =>
     calendarDayMonth(date) === thisMonth;
-  const thisMonthTx = transactions.filter((tx) => isThisMonth(tx.date));
   const { cashChange, investmentChange } = calculateLedgerPeriodChange({
     ledger: ledger ?? {},
     inPeriod: isThisMonth,
     transactions,
   });
-  // A starting balance is money the ledger already had, not a deposit this
-  // month (#1131).
-  const monthlyDeposits = thisMonthTx
-    .filter(
-      (tx) =>
-        tx.type === BudgetLedgerTransactionType.Deposit &&
-        tx.kind !== "startingBalance",
-    )
-    .reduce((sum, tx) => sum + tx.amount, 0);
-  const monthlyExpenses = thisMonthTx
-    .filter((tx) => tx.type === BudgetLedgerTransactionType.Expense)
-    .reduce((sum, tx) => sum + tx.amount, 0);
+  // The same figures as the dashboard's This month (#1134). Transfers to and
+  // from other ledgers are neither deposits nor expenses, but Net counts them
+  // so it still equals the cash change plus the invested change.
+  const activity = monthActivity(transactions, thisMonth);
+  const monthlyNet =
+    activity.deposits - activity.spending + (activity.transfers ?? 0);
 
   // Until the ledger is known it may have a split, so one placeholder stands in
   // for the whole row instead of guessing the number of cards.
@@ -207,19 +200,29 @@ export function LedgerSummaryCards({
           <div className="flex justify-between text-sm">
             <span>{LEDGER_DETAIL_COPY.monthDepositsLabel}</span>
             <span className="font-mono">
-              {currencyFormatter.format(monthlyDeposits)}
+              {currencyFormatter.format(activity.deposits)}
             </span>
           </div>
           <div className="flex justify-between text-sm">
             <span>{LEDGER_DETAIL_COPY.monthExpensesLabel}</span>
             <span className="font-mono">
-              {currencyFormatter.format(monthlyExpenses)}
+              {currencyFormatter.format(activity.spending)}
             </span>
           </div>
+          {activity.transfers !== undefined && (
+            <div className="flex justify-between text-sm">
+              <InfoTooltip label={LEDGER_DETAIL_COPY.monthTransfersHint}>
+                {LEDGER_DETAIL_COPY.monthTransfersLabel}
+              </InfoTooltip>
+              <span className="font-mono">
+                {signedCurrencyFormatter.format(activity.transfers)}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between border-t pt-2 text-sm font-medium">
             <span>{LEDGER_DETAIL_COPY.monthNetLabel}</span>
             <span className="font-mono">
-              {currencyFormatter.format(monthlyDeposits - monthlyExpenses)}
+              {currencyFormatter.format(monthlyNet)}
             </span>
           </div>
         </div>

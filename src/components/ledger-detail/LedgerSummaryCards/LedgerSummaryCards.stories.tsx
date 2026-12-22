@@ -239,3 +239,41 @@ export const StartedThisMonth: Story = {
     ).toContain("($0.00)");
   },
 };
+
+/**
+ * A goal holding $800 moved to another ledger this month. Its funding is a
+ * transfer, not an expense, and Net still matches the cash change (#1134).
+ */
+export const MonthWithMovedGoal: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 4700,
+      investmentBalance: 0,
+    },
+    transactions: [
+      makeTransaction(),
+      makeTransaction({
+        amount: 500,
+        date: firstOfThisMonth,
+        id: "tx-1",
+      }),
+      makeTransaction({
+        amount: 800,
+        date: firstOfThisMonth,
+        description: "Moved goal: New laptop",
+        goalId: "goal-1",
+        id: "tx-2",
+        transferId: "move-1",
+        type: BudgetLedgerTransactionType.Expense,
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector("[data-testid=cash-month-change]")
+        ?.textContent,
+    ).toContain("(-$300.00)");
+  },
+};

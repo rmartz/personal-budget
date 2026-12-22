@@ -27,6 +27,20 @@ function makeActivityTransaction(
 
 const EXPENSE = BudgetLedgerTransactionType.Expense;
 
+const goalTransferOut = makeActivityTransaction({
+  amount: 70,
+  goalId: "goal-1",
+  id: "tx-out",
+  transferId: "move-1",
+  type: EXPENSE,
+});
+const goalTransferIn = makeActivityTransaction({
+  amount: 70,
+  goalId: "goal-2",
+  id: "tx-in",
+  transferId: "move-2",
+});
+
 describe("monthActivity", () => {
   it("sums the month's deposits and spending", () => {
     const activity = monthActivity(
@@ -56,19 +70,35 @@ describe("monthActivity", () => {
     expect(activity.deposits).toBe(0);
   });
 
-  it("leaves out a moved goal's transfer", () => {
+  it("leaves a moved goal's transfer out of spending", () => {
+    const activity = monthActivity([goalTransferOut], "2026-12");
+    expect(activity.spending).toBe(0);
+  });
+
+  it("leaves a moved goal's transfer out of deposits", () => {
+    const activity = monthActivity([goalTransferIn], "2026-12");
+    expect(activity.deposits).toBe(0);
+  });
+
+  it("counts a transfer out as negative transfers", () => {
+    const activity = monthActivity([goalTransferOut], "2026-12");
+    expect(activity.transfers).toBe(-70);
+  });
+
+  it("nets transfers in and out", () => {
     const activity = monthActivity(
-      [
-        makeActivityTransaction({
-          amount: 70,
-          goalId: "goal-1",
-          transferId: "move-1",
-          type: EXPENSE,
-        }),
-      ],
+      [goalTransferOut, { ...goalTransferIn, amount: 25, id: "tx-in-2" }],
       "2026-12",
     );
-    expect(activity.spending).toBe(0);
+    expect(activity.transfers).toBe(-45);
+  });
+
+  it("has no transfers in a month without one", () => {
+    const activity = monthActivity(
+      [makeActivityTransaction(), { ...goalTransferOut, date: "2026-11-30" }],
+      "2026-12",
+    );
+    expect(activity.transfers).toBeUndefined();
   });
 });
 
