@@ -22,9 +22,11 @@ import {
   depositDefaultDescriptionFor,
   depositGoalOptionsOf,
 } from "@/components/ledgers";
+import { InvestmentMoveDialog } from "@/components/ledgers/InvestmentMoveDialog";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateDeposit } from "@/hooks/use-create-deposit";
+import { useCreateInvestmentMove } from "@/hooks/use-create-investment-move";
 import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
@@ -41,6 +43,7 @@ import type {
   NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
+import { investmentMoveLimit } from "@/lib/ledgers/investment-move";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
@@ -91,6 +94,7 @@ export default function LedgerDetailPage() {
 
   const [depositDialogOpen, setDepositDialogOpen] = useState(false);
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+  const [moveDialogOpen, setMoveDialogOpen] = useState(false);
   // When the New Goal dialog opened, while it is open.
   const [goalDialogOpenedAt, setGoalDialogOpenedAt] = useState<
     Date | undefined
@@ -119,6 +123,9 @@ export default function LedgerDetailPage() {
         }),
       }
     : undefined;
+
+  const { mutateAsync: createMove, isPending: isMovePending } =
+    useCreateInvestmentMove(uid, id);
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);
@@ -225,6 +232,9 @@ export default function LedgerDetailPage() {
         onAddDeposit={() => {
           setDepositDialogOpen(true);
         }}
+        onMoveMoney={() => {
+          setMoveDialogOpen(true);
+        }}
         onAddBudget={() => {
           setBudgetDialogOpenedAt(new Date());
         }}
@@ -250,6 +260,19 @@ export default function LedgerDetailPage() {
         isSubmitting={isDepositPending}
         goals={depositGoalOptions}
         earmarksFrozenThrough={earmarksFrozenThrough}
+      />
+      <InvestmentMoveDialog
+        open={moveDialogOpen}
+        onOpenChange={setMoveDialogOpen}
+        onSubmit={async (move) => {
+          await createMove(move);
+        }}
+        isSubmitting={isMovePending}
+        limitFor={(date, direction) =>
+          budgetLedger === undefined || txLoading || txError !== undefined
+            ? undefined
+            : investmentMoveLimit(budgetLedger, transactions, date, direction)
+        }
       />
       <AddExpenseDialog
         open={expenseDialogOpen}

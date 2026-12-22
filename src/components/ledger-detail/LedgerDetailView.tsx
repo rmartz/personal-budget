@@ -57,6 +57,8 @@ export interface LedgerDetailViewProps {
   ) => Promise<StartingParts | undefined>;
   onAddExpense: () => void;
   onAddDeposit: () => void;
+  /** Opens the move between cash and investments (#1137); without it, no button. */
+  onMoveMoney?: () => void;
   onAddBudget: () => void;
   onAddGoal: () => void;
   onDeleteTransaction: (
@@ -90,6 +92,7 @@ export function LedgerDetailView({
   onLoadStarting,
   onAddExpense,
   onAddDeposit,
+  onMoveMoney,
   onAddBudget,
   onAddGoal,
   onDeleteTransaction,
@@ -203,6 +206,11 @@ export function LedgerDetailView({
           {/* The next steps offer these same actions. */}
           {!showNextSteps && (
             <>
+              {onMoveMoney !== undefined && (
+                <Button variant="outline" onClick={onMoveMoney}>
+                  {LEDGER_DETAIL_COPY.moveMoneyButton}
+                </Button>
+              )}
               <Button variant="outline" onClick={onAddExpense}>
                 {LEDGER_DETAIL_COPY.addExpenseButton}
               </Button>

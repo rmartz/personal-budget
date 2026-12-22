@@ -83,4 +83,18 @@ describe("LedgerDetailView — header actions", () => {
       expect(headerActions()).toEqual(bothActions);
     },
   );
+
+  it("offer the move between cash and investments when given one", () => {
+    render(
+      <LedgerDetailView
+        {...baseProps}
+        ledger={makeSimpleLedger()}
+        transactions={[makeTransaction()]}
+        onMoveMoney={() => undefined}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: LEDGER_DETAIL_COPY.moveMoneyButton }),
+    ).toBeDefined();
+  });
 });

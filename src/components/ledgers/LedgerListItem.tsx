@@ -17,7 +17,10 @@ import { Bar } from "@/components/ui/bar";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
-import { isOverspent } from "@/lib/reconciliation/ledger-balance";
+import {
+  isInvestmentNegative,
+  isOverspent,
+} from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -87,7 +90,13 @@ export function LedgerListItemView({
       </td>
       {showSplit && (
         <>
-          <td className="px-4 py-3 text-right font-mono text-sm">
+          <td
+            className={cn(
+              "px-4 py-3 text-right font-mono text-sm",
+              isInvestmentNegative(ledger.investmentBalance) &&
+                "text-destructive",
+            )}
+          >
             {currencyFormatter.format(ledger.investmentBalance)}
           </td>
           <td className="w-[25%] px-4 py-3">
