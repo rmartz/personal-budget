@@ -3,10 +3,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
@@ -27,15 +24,9 @@ export const moneyMarket: ReconciliationAccount = {
   name: "Money market",
   tier: ReconciliationAccountTier.LongTerm,
 };
-export const legacyInvestment: ReconciliationAccount = {
-  id: "legacy",
-  name: "Old brokerage",
-  tier: ReconciliationAccountTier.Investment,
-};
 export const rent: ReconciliationExpense = {
   id: "rent",
   name: "Rent",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 1500,
 };
 

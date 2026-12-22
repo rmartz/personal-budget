@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   hasFixedAmount,
   withFixedAmounts,
@@ -16,7 +13,6 @@ function makeExpense(
     id: "rent",
     isFixed: true,
     name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
     typicalAmount: 1800,
     ...overrides,
   };
@@ -31,18 +27,9 @@ const electric = makeExpense({
 describe("hasFixedAmount", () => {
   it.each([
     ["a fixed expense", {}, true],
-    [
-      "a fixed expense counted in Reserve",
-      { type: ReconciliationExpenseType.RunningBalance },
-      true,
-    ],
     ["a varying expense", { isFixed: false }, false],
     ["an expense saved before the setting", { isFixed: undefined }, false],
-    [
-      "an expense charged to a card",
-      { type: ReconciliationExpenseType.NotSetAside },
-      false,
-    ],
+    ["an expense charged to a card", { cardId: "rewards" }, false],
   ])("for %s", (_name, overrides, expected) => {
     expect(hasFixedAmount(makeExpense(overrides))).toBe(expected);
   });

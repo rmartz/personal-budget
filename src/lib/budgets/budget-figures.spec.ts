@@ -57,6 +57,15 @@ describe("computeBudgetFigures", () => {
     );
   });
 
+  it("measures a budget with no cap against its monthly amount (#1082)", () => {
+    // It holds $90, past the $60 a capped budget fills at; March's $60 of
+    // its $80 a month is collected.
+    const groceries = { ...budget, monthlyAmount: 80, targetAmount: undefined };
+    expect(computeBudgetFigures(groceries, 70, "2026-03").fundedPercent).toBe(
+      75,
+    );
+  });
+
   it("shows this month's collection as collecting for next month", () => {
     expect(computeBudgetFigures(budget, 70, "2026-03").collectingAmount).toBe(
       60,

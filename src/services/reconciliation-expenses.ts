@@ -69,9 +69,6 @@ export async function updateReconciliationExpense(
   if (data.name !== undefined) {
     updates.name = data.name;
   }
-  if (data.type !== undefined) {
-    updates.type = data.type;
-  }
   if (data.typicalAmount !== undefined) {
     updates.typicalAmount = data.typicalAmount;
   }

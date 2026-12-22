@@ -30,7 +30,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 export interface EditSavingsGoalData {
@@ -49,7 +49,7 @@ export interface EditSavingsGoalDialogProps {
    * used instead, so the warning follows the ledger picked.
    */
   cashCap?: number;
-  goal: FundedSavingsGoal;
+  goal: FundedGoal;
   /**
    * A record in the goal's ledger can't be read, so its funding can't be
    * worked out and the goal can't move.
@@ -70,7 +70,7 @@ export interface EditSavingsGoalDialogProps {
 
 /** Why the goal can't move to another ledger, if it can't. */
 function ledgerLock(
-  goal: FundedSavingsGoal,
+  goal: FundedGoal,
   isLedgerUnreadable: boolean,
 ): GoalLedgerLock | undefined {
   if (goal.purchases.length > 0) return "purchases";

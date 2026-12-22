@@ -8,10 +8,7 @@ import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesV
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import {
-  hasReplacedType,
-  type ReconciliationExpense,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface ExpensesViewProps {
   /** Undefined until the cards load. */
@@ -69,12 +66,6 @@ export function ExpensesView({
         <p className="text-sm text-muted-foreground">
           {EXPENSES_VIEW_COPY.emptyState}
         </p>
-      )}
-
-      {isReady && expenses.some(hasReplacedType) && (
-        <Card className="px-4 py-3 text-sm">
-          <p>{EXPENSES_VIEW_COPY.replacedTypeNote}</p>
-        </Card>
       )}
 
       {isReady && expenses.length > 0 && (

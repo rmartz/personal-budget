@@ -4,7 +4,6 @@ import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { getReconciliationExpenses } from "@/services/reconciliation-expenses";
 
 const mockUnsubscribe = vi.fn();
@@ -67,7 +66,6 @@ describe("useReconciliationExpenses", () => {
         {
           id: "expense-1",
           name: "Electric Bill",
-          type: ReconciliationExpenseType.StatementBalance,
           typicalAmount: 120,
         },
       ];
@@ -112,7 +110,6 @@ describe("useReconciliationExpenses", () => {
             val: () => ({
               "expense-1": {
                 name: "Electric Bill",
-                type: ReconciliationExpenseType.StatementBalance,
                 typicalAmount: 120,
               },
             }),
@@ -132,7 +129,6 @@ describe("useReconciliationExpenses", () => {
       expect(result.current.reconciliationExpenses[0]).toMatchObject({
         id: "expense-1",
         name: "Electric Bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       });
     });

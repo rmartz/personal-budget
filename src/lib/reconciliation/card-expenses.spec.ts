@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   cardExpenses,
   cardTotalBalance,
@@ -67,10 +66,13 @@ describe("cardExpenses", () => {
       rewards: { statementBalance: 500 },
     });
     expect(
-      expenses.map(({ type, typicalAmount }) => [type, typicalAmount]),
+      expenses.map(({ inReserve, typicalAmount }) => [
+        inReserve,
+        typicalAmount,
+      ]),
     ).toEqual([
-      [ReconciliationExpenseType.StatementBalance, 500],
-      [ReconciliationExpenseType.RunningBalance, 0],
+      [undefined, 500],
+      [true, 0],
     ]);
   });
 
@@ -79,10 +81,13 @@ describe("cardExpenses", () => {
       rewards: { statementBalance: 500, totalBalance: 700 },
     });
     expect(
-      expenses.map(({ type, typicalAmount }) => [type, typicalAmount]),
+      expenses.map(({ inReserve, typicalAmount }) => [
+        inReserve,
+        typicalAmount,
+      ]),
     ).toEqual([
-      [ReconciliationExpenseType.StatementBalance, 500],
-      [ReconciliationExpenseType.RunningBalance, 200],
+      [undefined, 500],
+      [true, 200],
     ]);
   });
 });

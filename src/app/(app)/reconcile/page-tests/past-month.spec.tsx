@@ -10,7 +10,6 @@ import {
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import {
   currentReconciliationMonth,
@@ -56,7 +55,6 @@ beforeEach(() => {
       {
         id: "electric",
         name: "Electric Bill",
-        type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 120,
       },
     ],

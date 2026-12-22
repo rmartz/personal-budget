@@ -15,13 +15,13 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/components/ui/tabs";
 import {
-  type FundedSavingsGoal,
+  type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsListViewProps {
-  goals: FundedSavingsGoal[];
+  goals: FundedGoal[];
   /** Each ledger's cash cap, by ledger id; a ledger without one is absent. */
   ledgerCashCaps?: Record<string, number>;
   ledgerNames: Record<string, string>;
@@ -39,7 +39,7 @@ export interface GoalsListViewProps {
 
 interface GoalGridProps {
   emptyMessage: string;
-  goals: FundedSavingsGoal[];
+  goals: FundedGoal[];
   ledgerCashCaps: Record<string, number>;
   ledgerNames: Record<string, string>;
 }

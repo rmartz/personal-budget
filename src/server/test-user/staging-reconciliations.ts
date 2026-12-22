@@ -103,12 +103,12 @@ export function buildReconciliations(now: Date) {
             recommendedInvestment: 0,
             tierTargets: {
               longTerm: 2030,
-              reserve: 10730,
-              shortTerm: 4740,
+              reserve: 10080,
+              shortTerm: 5390,
             },
             tierTransfers: [
-              { amount: 60, from: "short-term", to: "long-term" },
-              { amount: 1970, from: "reserve", to: "long-term" },
+              { amount: 590, from: "reserve", to: "short-term" },
+              { amount: 2030, from: "reserve", to: "long-term" },
             ],
             trade: {
               ahead: 8850,

@@ -25,7 +25,6 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
@@ -130,9 +129,6 @@ export function ReconcileView({
   saveStatus,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
-  const cashAccounts = accounts.filter((a) => CASH_TIERS.has(a.tier));
-  // Investment-tier accounts are retired in favour of holdings (#663).
-  const hasInvestmentTierAccounts = cashAccounts.length < accounts.length;
 
   return (
     <PageContainer className="space-y-8">
@@ -201,11 +197,6 @@ export function ReconcileView({
               </h2>
               <ReconcileSaveStatusView {...saveStatus} />
             </div>
-            {hasInvestmentTierAccounts && (
-              <p className="text-sm text-muted-foreground">
-                {RECONCILE_VIEW_COPY.investmentTierNote}
-              </p>
-            )}
             <fieldset
               aria-labelledby={inputsHeadingId}
               className="min-w-0 space-y-6"
@@ -213,7 +204,7 @@ export function ReconcileView({
             >
               <ReconcileBalanceInputsView
                 accountBalances={accountBalances}
-                accounts={cashAccounts}
+                accounts={accounts}
                 expenseAmounts={expenseAmounts}
                 expenses={expenses}
                 fieldSaves={fieldSaves}
@@ -247,7 +238,7 @@ export function ReconcileView({
           </section>
 
           <ReconcileOutcomeView
-            accounts={cashAccounts}
+            accounts={accounts}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}

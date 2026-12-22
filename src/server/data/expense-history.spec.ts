@@ -8,7 +8,6 @@ vi.mock("@/server/data/reconciliations", () => ({
   listReconciliations: vi.fn(),
 }));
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { readExpenseHistory } from "@/server/data/expense-history";
@@ -20,7 +19,6 @@ const NOW = new Date("2026-12-16T09:00:00.000Z");
 const electric = {
   id: "electric",
   name: "Electric",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 95,
 };
 

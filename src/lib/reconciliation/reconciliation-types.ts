@@ -31,7 +31,6 @@ export type ReconciliationHolding = Pick<
 export interface ReconciliationInputs {
   /** Entered balances of the cash accounts, keyed by account id. */
   accountBalances: Record<string, number | undefined>;
-  /** Accounts outside the cash tiers are ignored. */
   accounts: ReconciliationAccount[];
   /** Contributions already made to investment holdings this month. */
   alreadyInvestedThisMonth: number;

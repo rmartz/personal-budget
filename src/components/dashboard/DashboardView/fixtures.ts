@@ -1,6 +1,6 @@
 import type { DashboardViewProps } from "@/components/dashboard/DashboardView/DashboardView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   makeClosedMonth,
   makeInvestmentAccount,
@@ -23,8 +23,8 @@ export function makeDashboardLedger(overrides: Partial<Ledger> = {}): Ledger {
 }
 
 export function makeDashboardGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+  overrides: Partial<FundedGoal> = {},
+): FundedGoal {
   return {
     closedPeriods: [],
     fundedAmount: 400,

@@ -7,7 +7,6 @@ import type { ExpenseDetailViewProps } from "@/components/expenses/ExpenseDetail
 import { EXPENSE_DETAIL_VIEW_COPY as COPY } from "@/components/expenses/ExpenseDetailView/ExpenseDetailView.copy";
 import { EXPENSE_HISTORY_SECTION_COPY } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection.copy";
 import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 
@@ -15,7 +14,6 @@ const gym = {
   cardId: "rewards",
   id: "gym",
   name: "Gym",
-  type: ReconciliationExpenseType.NotSetAside,
   typicalAmount: 40,
 };
 

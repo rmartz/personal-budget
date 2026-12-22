@@ -6,16 +6,11 @@ import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpense
 import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import {
-  expenseTypeFor,
-  type ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface CreateExpenseInput {
   cardId: string | undefined;
   isFixed: boolean;
   name: string;
-  type: ReconciliationExpenseType;
   typicalAmount: number;
 }
 
@@ -89,7 +84,6 @@ export function CreateExpenseDialog({
         cardId,
         isFixed,
         name: name.trim(),
-        type: expenseTypeFor(cardId),
         typicalAmount: parsed,
       });
       handleOpenChange(false);

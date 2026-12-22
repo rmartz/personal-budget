@@ -2,16 +2,16 @@
 
 import { GOAL_SIBLING_PROJECTIONS_COPY } from "@/components/goal-purchase/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { monthYearFormatter } from "@/lib/formatters";
 import { computeGoalEtaFromShare, computeZipfShares } from "@/lib/goal-funding";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalSiblingProjectionsProps {
   monthlyAllocation: number;
-  purchasedGoal: FundedSavingsGoal;
+  purchasedGoal: FundedGoal;
   referenceDate: Date;
-  siblingGoals: FundedSavingsGoal[];
+  siblingGoals: FundedGoal[];
 }
 
 export function GoalSiblingProjections({

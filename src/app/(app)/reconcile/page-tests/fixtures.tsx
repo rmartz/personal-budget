@@ -9,10 +9,7 @@ import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileB
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import {
   makeReconciliation,
@@ -119,7 +116,6 @@ export const rent: ReconciliationExpense = {
   id: "rent",
   isFixed: true,
   name: "Rent",
-  type: ReconciliationExpenseType.StatementBalance,
   typicalAmount: 1900,
 };
 

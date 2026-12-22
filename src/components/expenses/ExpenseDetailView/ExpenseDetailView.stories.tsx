@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ExpenseDetailView } from "@/components/expenses/ExpenseDetailView";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 const meta: Meta<typeof ExpenseDetailView> = {
   component: ExpenseDetailView,
@@ -11,7 +10,6 @@ const meta: Meta<typeof ExpenseDetailView> = {
     expense: {
       id: "electric",
       name: "Electric Bill",
-      type: ReconciliationExpenseType.StatementBalance,
       typicalAmount: 120,
     },
     history: {
@@ -47,7 +45,6 @@ export const ChargedToACard: Story = {
       cardId: "rewards",
       id: "gym",
       name: "Gym Membership",
-      type: ReconciliationExpenseType.NotSetAside,
       typicalAmount: 40,
     },
     history: { months: [{ estimated: false, month: "2026-11" }] },

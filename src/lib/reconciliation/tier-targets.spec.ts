@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   calculateLongTermMinimum,
   calculateTierTargets,
+  type TierExpense,
 } from "@/lib/reconciliation/tier-targets";
 
 function makeAccount(
@@ -17,10 +17,10 @@ function makeAccount(
 
 function makeExpense(
   id: string,
-  type: ReconciliationExpenseType,
   typicalAmount: number,
-) {
-  return { id, name: `Expense ${id}`, type, typicalAmount };
+  overrides: Partial<TierExpense> = {},
+): TierExpense {
+  return { id, name: `Expense ${id}`, typicalAmount, ...overrides };
 }
 
 describe("calculateTierTargets — short-term target", () => {
@@ -38,40 +38,33 @@ describe("calculateTierTargets — short-term target", () => {
     expect(result.shortTerm).toBe(1500);
   });
 
-  it("adds StatementBalance expense amounts to the short-term target", () => {
+  it("adds everyday expense amounts to the short-term target", () => {
     const result = calculateTierTargets({
       accounts: [makeAccount("a1", ReconciliationAccountTier.ShortTerm, 0)],
       expenseAmounts: { e1: 120, e2: 80 },
-      expenses: [
-        makeExpense("e1", ReconciliationExpenseType.StatementBalance, 100),
-        makeExpense("e2", ReconciliationExpenseType.StatementBalance, 90),
-      ],
+      expenses: [makeExpense("e1", 100), makeExpense("e2", 90)],
       longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(200);
   });
 
-  it("falls back to typicalAmount when expenseAmount is undefined for StatementBalance", () => {
+  it("falls back to typicalAmount when expenseAmount is undefined for an everyday expense", () => {
     const result = calculateTierTargets({
       accounts: [],
       expenseAmounts: {},
-      expenses: [
-        makeExpense("e1", ReconciliationExpenseType.StatementBalance, 150),
-      ],
+      expenses: [makeExpense("e1", 150)],
       longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(150);
   });
 
-  it("does not include RunningBalance expenses in the short-term target", () => {
+  it("does not include pending card charges in the short-term target", () => {
     const result = calculateTierTargets({
       accounts: [],
       expenseAmounts: { e1: 500 },
-      expenses: [
-        makeExpense("e1", ReconciliationExpenseType.RunningBalance, 500),
-      ],
+      expenses: [makeExpense("e1", 500, { inReserve: true })],
       longTermMinimum: 0,
       totalCash: 10000,
     });
@@ -105,13 +98,13 @@ describe("calculateTierTargets — reserve target", () => {
     expect(result.reserve).toBe(5000);
   });
 
-  it("adds RunningBalance expense amounts to the reserve target", () => {
+  it("adds pending card charges to the reserve target", () => {
     const result = calculateTierTargets({
       accounts: [makeAccount("a1", ReconciliationAccountTier.Reserve, 0)],
       expenseAmounts: { e1: 800, e2: 400 },
       expenses: [
-        makeExpense("e1", ReconciliationExpenseType.RunningBalance, 850),
-        makeExpense("e2", ReconciliationExpenseType.RunningBalance, 420),
+        makeExpense("e1", 850, { inReserve: true }),
+        makeExpense("e2", 420, { inReserve: true }),
       ],
       longTermMinimum: 0,
       totalCash: 10000,
@@ -119,26 +112,22 @@ describe("calculateTierTargets — reserve target", () => {
     expect(result.reserve).toBe(1200);
   });
 
-  it("falls back to typicalAmount when expenseAmount is undefined for RunningBalance", () => {
+  it("falls back to typicalAmount when expenseAmount is undefined for a pending card charge", () => {
     const result = calculateTierTargets({
       accounts: [],
       expenseAmounts: {},
-      expenses: [
-        makeExpense("e1", ReconciliationExpenseType.RunningBalance, 600),
-      ],
+      expenses: [makeExpense("e1", 600, { inReserve: true })],
       longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(600);
   });
 
-  it("does not include StatementBalance expenses in the reserve target", () => {
+  it("does not include everyday expenses in the reserve target", () => {
     const result = calculateTierTargets({
       accounts: [],
       expenseAmounts: { e1: 120 },
-      expenses: [
-        makeExpense("e1", ReconciliationExpenseType.StatementBalance, 120),
-      ],
+      expenses: [makeExpense("e1", 120)],
       longTermMinimum: 0,
       totalCash: 10000,
     });
@@ -189,7 +178,7 @@ describe("calculateTierTargets — not enough cash", () => {
   });
 });
 
-describe("calculateTierTargets — expenses that aren't set aside", () => {
+describe("calculateTierTargets — expenses charged to a card", () => {
   it("adds nothing to any target, even when an amount is entered", () => {
     const result = calculateTierTargets({
       accounts: [
@@ -198,8 +187,8 @@ describe("calculateTierTargets — expenses that aren't set aside", () => {
       ],
       expenseAmounts: { e1: 300 },
       expenses: [
-        makeExpense("e1", ReconciliationExpenseType.NotSetAside, 250),
-        makeExpense("e2", ReconciliationExpenseType.NotSetAside, 75),
+        makeExpense("e1", 250, { cardId: "rewards" }),
+        makeExpense("e2", 75, { cardId: "rewards" }),
       ],
       longTermMinimum: 0,
       totalCash: 10000,

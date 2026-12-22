@@ -9,7 +9,11 @@ import {
   firebaseToInvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import {
+  FirebaseBudgetLedgerSavingsGoalSchema,
+  firebaseToBudgetLedgerSavingsGoal,
+} from "@/lib/firebase/schema/savings-goals";
 import { withGoalFunding } from "@/lib/funded-savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 
@@ -173,7 +177,10 @@ describe("seed-staging — data matches the Firebase schema", () => {
         profile.budgetLedgerSavingsGoals ?? {},
       )) {
         for (const goal of Object.values(byGoal)) {
-          expect(typeof goal.targetAmount).toBe("number");
+          // A goal's target, or a budget's optional cap (#1082).
+          expect(
+            FirebaseBudgetLedgerSavingsGoalSchema.safeParse(goal).success,
+          ).toBe(true);
           expect(goal).not.toHaveProperty("fundedAmount");
           expect(typeof goal.priority).toBe("number");
         }
@@ -187,25 +194,21 @@ describe("seed-staging — data matches the Firebase schema", () => {
       )) {
         expect(["short-term", "reserve", "long-term"]).toContain(account.tier);
       }
-      for (const expense of Object.values(
+      for (const [id, expense] of Object.entries(
         profile.reconciliationExpenses ?? {},
       )) {
-        expect([
-          "statement-balance",
-          "running-balance",
-          "not-set-aside",
-        ]).toContain(expense.type);
+        expect(() =>
+          firebaseToReconciliationExpense(id, expense),
+        ).not.toThrow();
       }
     }
   });
 
-  it("seeds the active account with an expense of each type", () => {
-    const types = Object.values(
+  it("seeds the active account with an expense not charged to a card", () => {
+    const expenses = Object.values(
       dumpProfiles().active.reconciliationExpenses ?? {},
-    ).map((expense) => expense.type);
-    expect(new Set(types)).toEqual(
-      new Set(["not-set-aside", "running-balance", "statement-balance"]),
     );
+    expect(expenses.some((expense) => expense.cardId === undefined)).toBe(true);
   });
 
   it("charges a seeded expense to a seeded credit card", () => {

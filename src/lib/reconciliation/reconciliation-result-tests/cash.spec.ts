@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   rent,
   resultOf,
@@ -39,12 +36,12 @@ describe("calculateReconciliation — cash", () => {
     ]);
   });
 
-  it("ignores an amount entered before an expense became NotSetAside", () => {
-    const noLongerSetAside: ReconciliationExpense = {
+  it("ignores an amount entered before an expense was charged to a card", () => {
+    const chargedToCard: ReconciliationExpense = {
       ...rent,
-      type: ReconciliationExpenseType.NotSetAside,
+      cardId: "rewards",
     };
-    expect(resultOf({ expenses: [noLongerSetAside] })).toEqual(
+    expect(resultOf({ expenses: [chargedToCard] })).toEqual(
       resultOf({ expenseAmounts: {}, expenses: [] }),
     );
   });

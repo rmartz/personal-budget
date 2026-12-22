@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { ledgerIdSchema } from "@/lib/ledgers/schema";
 import * as savingsGoals from "@/server/data/savings-goals";
@@ -18,7 +18,7 @@ const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 // far it is over target, what it owes for purchases beyond its funding, its
 // funded percentage, whether it is fully spent, and its standing (funding,
 // funded, owed or overspent).
-function withProgress(goal: FundedSavingsGoal) {
+function withProgress(goal: FundedGoal) {
   return { ...goal, progress: computeGoalProgress(goal) };
 }
 

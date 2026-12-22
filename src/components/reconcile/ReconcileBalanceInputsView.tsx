@@ -10,8 +10,10 @@ import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixed
 import { ReconcilePastMonthHintView } from "@/components/reconcile/ReconcilePastMonthHintView";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import {
+  countsTowardTarget,
+  type ReconciliationExpense,
+} from "@/lib/firebase/schema/reconciliation-expenses";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
@@ -54,10 +56,8 @@ export function ReconcileBalanceInputsView({
   pastExpenseAmounts = {},
 }: ReconcileBalanceInputsViewProps) {
   const instanceId = useId();
-  // Expenses that aren't set aside don't affect the targets, so need no amount.
-  const expensesToShow = expenses.filter(
-    (e) => e.type !== ReconciliationExpenseType.NotSetAside,
-  );
+  // Expenses charged to a card don't affect the targets, so need no amount.
+  const expensesToShow = expenses.filter(countsTowardTarget);
   const isEmpty = accounts.length === 0 && expensesToShow.length === 0;
 
   return isEmpty ? (

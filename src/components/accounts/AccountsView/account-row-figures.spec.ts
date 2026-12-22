@@ -101,14 +101,6 @@ describe("accountRowFigures", () => {
       figures({ account: { ...ACCOUNT, targetFloat: 0 } }).reserve,
     ).toBeUndefined();
   });
-
-  it("shows nothing for an Investment account", () => {
-    expect(
-      figures({
-        account: { ...ACCOUNT, tier: ReconciliationAccountTier.Investment },
-      }),
-    ).toEqual({});
-  });
 });
 
 describe("balanceFreshness", () => {

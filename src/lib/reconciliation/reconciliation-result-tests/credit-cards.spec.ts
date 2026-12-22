@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import {
   makeInputs,
@@ -37,7 +36,6 @@ describe("calculateReconciliation — credit cards", () => {
             cardId: "rewards",
             id: "gym",
             name: "Gym",
-            type: ReconciliationExpenseType.NotSetAside,
             typicalAmount: 40,
           },
         ],
