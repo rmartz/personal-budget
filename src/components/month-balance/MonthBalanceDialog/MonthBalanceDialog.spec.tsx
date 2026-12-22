@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   MonthBalanceDialog,
   type MonthBalanceDialogProps,
@@ -26,7 +27,12 @@ function renderDialog(overrides: Partial<MonthBalanceDialogProps> = {}) {
   render(
     <MonthBalanceDialog
       fields={[
-        { amount: 480, key: "statementBalance", label: STATEMENT },
+        {
+          amount: 480,
+          key: "statementBalance",
+          label: STATEMENT,
+          optional: true,
+        },
         { amount: 730, key: "totalBalance", label: TOTAL },
       ]}
       month="2026-12"
@@ -40,7 +46,8 @@ function renderDialog(overrides: Partial<MonthBalanceDialogProps> = {}) {
 }
 
 function input(label: string): HTMLInputElement {
-  return screen.getByLabelText<HTMLInputElement>(label);
+  // An optional field's label ends in "(optional)".
+  return screen.getByLabelText<HTMLInputElement>(label, { exact: false });
 }
 
 function type(label: string, value: string) {
@@ -108,10 +115,35 @@ describe("MonthBalanceDialog", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("lets a field still blank stay blank beside a filled one", async () => {
+  it("requires a required field even when it was blank", () => {
     const { onSubmit } = renderDialog({
       fields: [
-        { amount: undefined, key: "statementBalance", label: STATEMENT },
+        {
+          amount: undefined,
+          key: "statementBalance",
+          label: STATEMENT,
+          optional: true,
+        },
+        { amount: undefined, key: "totalBalance", label: TOTAL },
+      ],
+    });
+    type(STATEMENT, "90");
+    save();
+    expect(screen.getByRole("alert").textContent).toBe(
+      FORM_ERRORS_COPY.requiredField({ field: TOTAL }),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("lets an optional field stay blank", async () => {
+    const { onSubmit } = renderDialog({
+      fields: [
+        {
+          amount: undefined,
+          key: "statementBalance",
+          label: STATEMENT,
+          optional: true,
+        },
         { amount: undefined, key: "totalBalance", label: TOTAL },
       ],
     });
@@ -125,23 +157,33 @@ describe("MonthBalanceDialog", () => {
     });
   });
 
-  it("requires at least one of several blank fields", () => {
-    const { onSubmit } = renderDialog({
-      fields: [
-        { amount: undefined, key: "statementBalance", label: STATEMENT },
-        { amount: undefined, key: "totalBalance", label: TOTAL },
-      ],
-    });
+  it("clears an optional amount that is blanked", async () => {
+    const { onSubmit } = renderDialog();
+    type(STATEMENT, "");
     save();
-    expect(screen.getByRole("alert").textContent).toBe(COPY.requiredOneError);
-    expect(onSubmit).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { statementBalance: null },
+        "2026-12",
+      );
+    });
+  });
+
+  it("marks an optional field's label", () => {
+    renderDialog();
+    expect(screen.getByLabelText(optionalLabelText(STATEMENT))).toBeDefined();
   });
 
   it("saves to the month it opened for, against the amounts it opened with", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const props: MonthBalanceDialogProps = {
       fields: [
-        { amount: 480, key: "statementBalance", label: STATEMENT },
+        {
+          amount: 480,
+          key: "statementBalance",
+          label: STATEMENT,
+          optional: true,
+        },
         { amount: 730, key: "totalBalance", label: TOTAL },
       ],
       month: "2026-12",
@@ -155,7 +197,12 @@ describe("MonthBalanceDialog", () => {
       <MonthBalanceDialog
         {...props}
         fields={[
-          { amount: 500, key: "statementBalance", label: STATEMENT },
+          {
+            amount: 500,
+            key: "statementBalance",
+            label: STATEMENT,
+            optional: true,
+          },
           { amount: undefined, key: "totalBalance", label: TOTAL },
         ]}
         month="2027-01"

@@ -6,7 +6,6 @@ export const MONTH_BALANCE_DIALOG_COPY = {
     "This month's figures couldn't be loaded, so the fields start blank. Only what you enter is saved.",
   monthClosedError: (month: string) =>
     `${month} has closed, so its balances can't change.`,
-  requiredOneError: "Enter at least one balance.",
   saveButton: "Save",
   saveError: "The balance couldn't be saved. Please try again.",
   savingButton: "Saving…",

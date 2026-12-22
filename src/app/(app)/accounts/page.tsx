@@ -177,6 +177,7 @@ export default function AccountsPage() {
                   ?.statementBalance,
               key: "statementBalance",
               label: CREDIT_CARD_LIST_COPY.statementBalanceLabel,
+              optional: true,
             },
             {
               amount:

@@ -12,24 +12,19 @@ import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 /**
- * The amounts changed in the dialog, by field key. Never a blank: clearing a
- * recorded balance is left to Reconcile.
+ * The amounts changed in the dialog, by field key. `null` clears a recorded
+ * amount, which only an optional field can do: a required one is never blank.
  */
-export type MonthBalanceChanges = Record<string, number>;
+export type MonthBalanceChanges = Record<string, number | null>;
 
-/**
- * Why a field's amount can't be saved: a recorded balance blanked, or the
- * dialog's only field left blank. A blank beside other fields is allowed.
- */
-function blankError(
+/** The amount to save for a field, `undefined` when it hasn't changed. */
+function changedAmount(
   field: MonthBalanceFieldView,
   amount: number | undefined,
-  isOnlyField: boolean,
-): string | undefined {
-  if (amount !== undefined) return undefined;
-  return field.amount !== undefined || isOnlyField
-    ? FORM_ERRORS_COPY.requiredField({ field: field.label })
-    : undefined;
+): number | null | undefined {
+  if (amount === field.amount) return undefined;
+  if (amount !== undefined) return amount;
+  return field.optional ? null : undefined;
 }
 
 export interface MonthBalanceDialogProps {
@@ -61,9 +56,9 @@ export interface MonthBalanceDialogProps {
  * the amounts changed here are saved, compared with those it opened with, so
  * a field left alone never overwrites an edit made meanwhile on Reconcile.
  *
- * A value is required: a field that has one can't be blanked, and at least
- * one field must be filled. A field still blank for the month may stay blank
- * beside a filled one (a card's total before its statement, say).
+ * A field needs a value unless it is `optional` (a card's statement balance):
+ * an optional field may stay blank, and blanking one that has a value clears
+ * it.
  */
 export function MonthBalanceDialog({
   fields,
@@ -84,34 +79,25 @@ export function MonthBalanceDialog({
   const [isMonthClosed, setIsMonthClosed] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const monthLabel = formatReconciliationMonth(opened.month);
-  const allBlank = opened.fields.every(
-    (field) => amounts[field.key] === undefined,
+  const fieldErrors: Record<string, string> = Object.fromEntries(
+    opened.fields
+      .filter((field) => !field.optional && amounts[field.key] === undefined)
+      .map((field) => [
+        field.key,
+        FORM_ERRORS_COPY.requiredField({ field: field.label }),
+      ]),
   );
-  const fieldErrors: Record<string, string> = {};
-  for (const field of opened.fields) {
-    const error = blankError(
-      field,
-      amounts[field.key],
-      opened.fields.length === 1,
-    );
-    if (error !== undefined) fieldErrors[field.key] = error;
-  }
-  const formError =
-    opened.fields.length > 1 && allBlank ? COPY.requiredOneError : undefined;
-  const isValid = Object.keys(fieldErrors).length === 0 && !allBlank;
+  const isValid = Object.keys(fieldErrors).length === 0;
 
   async function handleSubmit() {
     if (isSubmitting || isMonthClosed) return;
     setHasTriedSave(true);
     if (!isValid) return;
-    const changes: MonthBalanceChanges = Object.fromEntries(
-      opened.fields.flatMap((field) => {
-        const amount = amounts[field.key];
-        return amount !== undefined && amount !== field.amount
-          ? [[field.key, amount]]
-          : [];
-      }),
-    );
+    const changes: MonthBalanceChanges = {};
+    for (const field of opened.fields) {
+      const amount = changedAmount(field, amounts[field.key]);
+      if (amount !== undefined) changes[field.key] = amount;
+    }
     if (Object.keys(changes).length === 0) {
       onClose();
       return;
@@ -150,7 +136,7 @@ export function MonthBalanceDialog({
         if (!isSubmitting) onClose();
       }}
       onSubmit={() => void handleSubmit()}
-      submitError={submitError ?? (hasTriedSave ? formError : undefined)}
+      submitError={submitError}
       title={title}
     />
   );

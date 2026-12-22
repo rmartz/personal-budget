@@ -3,6 +3,7 @@
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { MONTH_BALANCE_DIALOG_COPY as COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +14,6 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 
 /** One amount the dialog edits, such as a card's statement balance. */
 export interface MonthBalanceFieldView {
@@ -24,6 +24,8 @@ export interface MonthBalanceFieldView {
   label: string;
   /** Refuse a negative amount, as Add holding's current value does. */
   nonNegative?: boolean;
+  /** May be left blank; blanking a recorded amount clears it. */
+  optional?: boolean;
 }
 
 export interface MonthBalanceDialogViewProps {
@@ -83,7 +85,12 @@ export function MonthBalanceDialogView({
             <div className="mt-4 flex flex-col gap-4">
               {fields.map((field) => (
                 <div key={field.key} className="flex flex-col gap-1.5">
-                  <Label htmlFor={`${id}-${field.key}`}>{field.label}</Label>
+                  <FieldLabel
+                    htmlFor={`${id}-${field.key}`}
+                    optional={field.optional}
+                  >
+                    {field.label}
+                  </FieldLabel>
                   <CurrencyInput
                     id={`${id}-${field.key}`}
                     aria-invalid={field.error !== undefined}

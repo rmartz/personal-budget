@@ -395,6 +395,24 @@ describe("AccountsPage — updating a card's balances", () => {
     });
   });
 
+  it("clears a statement balance that is blanked", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    clickButton(
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Rewards Card",
+      }),
+    );
+    fill(optionalLabelText(CREDIT_CARD_LIST_COPY.statementBalanceLabel), "");
+    clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+        cardBalances: { c1: { statementBalance: null } },
+      });
+    });
+  });
+
   it("opens blank, and says so, when this month's balances can't load", () => {
     mocks.stored.mockReturnValue({ data: undefined, error: new Error("x") });
     renderPage();

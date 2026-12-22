@@ -34,8 +34,13 @@ export const NoBalanceYet: Story = {
 export const CreditCard: Story = {
   args: {
     fields: [
-      { amount: 480, key: "statementBalance", label: "Statement balance" },
-      { amount: undefined, key: "totalBalance", label: "Total balance" },
+      {
+        amount: 480,
+        key: "statementBalance",
+        label: "Statement balance",
+        optional: true,
+      },
+      { amount: 730, key: "totalBalance", label: "Total balance" },
     ],
     title: "Rewards Card balances",
   },
@@ -93,18 +98,23 @@ export const CannotClear: Story = {
   },
 };
 
-/** A card with neither balance entered: one of them is needed. */
-export const CreditCardBothBlank: Story = {
+/** A card with no total yet: the total is required, the statement isn't. */
+export const CreditCardTotalBlank: Story = {
   args: {
     fields: [
       {
         amount: undefined,
         key: "statementBalance",
         label: "Statement balance",
+        optional: true,
       },
-      { amount: undefined, key: "totalBalance", label: "Total balance" },
+      {
+        amount: undefined,
+        error: FORM_ERRORS_COPY.requiredField({ field: "Total balance" }),
+        key: "totalBalance",
+        label: "Total balance",
+      },
     ],
-    submitError: MONTH_BALANCE_DIALOG_COPY.requiredOneError,
     title: "Rewards Card balances",
   },
 };
