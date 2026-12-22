@@ -13,6 +13,8 @@ export interface LedgerTotalCardProps {
   investmentBalance: number;
   /** How far the cash is below zero (`overspentAmount`); 0 when it isn't. */
   overspent: number;
+  /** How far the invested money is below zero; 0 when it isn't. */
+  investedShort: number;
   /** Free (positive) or overallocated (negative) money; undefined to show neither. */
   shownAvailable: number | undefined;
   /** The total once every scheduled transaction has posted; undefined when none is scheduled. */
@@ -25,6 +27,7 @@ export function LedgerTotalCard({
   cashBalance,
   investmentBalance,
   overspent,
+  investedShort,
   shownAvailable,
   afterScheduledBalance,
   showSplit,
@@ -37,7 +40,7 @@ export function LedgerTotalCard({
       <p
         className={cn(
           "mt-2 font-mono text-3xl font-semibold",
-          overspent > 0 && "text-destructive",
+          (overspent > 0 || investedShort > 0) && "text-destructive",
         )}
       >
         {currencyFormatter.format(cashBalance + investmentBalance)}
@@ -53,6 +56,20 @@ export function LedgerTotalCard({
           />
           {LEDGER_DETAIL_COPY.overspentNotice(
             currencyFormatter.format(overspent),
+          )}
+        </p>
+      )}
+      {investedShort > 0 && (
+        <p
+          className="mt-2 flex items-start gap-1.5 text-sm text-destructive"
+          data-testid="invested-below-zero-notice"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0"
+          />
+          {LEDGER_DETAIL_COPY.investedBelowZeroNotice(
+            currencyFormatter.format(investedShort),
           )}
         </p>
       )}

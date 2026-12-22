@@ -27,6 +27,17 @@ describe("configForPhase", () => {
   );
 });
 
+describe("rewrites", () => {
+  it("proxies Firebase's auth handler to the configured auth domain", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN", "example.firebaseapp.com");
+    const rewrites = await configForPhase(PHASE_PRODUCTION_BUILD).rewrites?.();
+    expect(rewrites).toContainEqual({
+      destination: "https://example.firebaseapp.com/__/auth/:path*",
+      source: "/__/auth/:path*",
+    });
+  });
+});
+
 describe("browser source maps", () => {
   it("are left for Sentry to turn on, which it does only while productionBrowserSourceMaps is unset", () => {
     expect(configForPhase(PHASE_PRODUCTION_BUILD)).not.toHaveProperty(

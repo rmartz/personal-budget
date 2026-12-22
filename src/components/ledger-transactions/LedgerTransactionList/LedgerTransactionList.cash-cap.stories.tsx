@@ -99,6 +99,56 @@ export const CapSetAndRemoved: Story = {
   },
 };
 
+/**
+ * The cap the ledger started with is part of its Start of history row, and a
+ * later change still has a row of its own (#1161).
+ */
+export const OpeningCapWithStartingBalance: Story = {
+  args: {
+    openingCashCap: { cashCap: 1000, day: "2026-01-01" },
+    cashCapChanges: [
+      {
+        day: "2026-02-01",
+        kind: "changed",
+        cashCap: 2000,
+        previousCashCap: 1000,
+      },
+    ],
+    transactions: [
+      {
+        ...makeDeposit("tx-0", "2026-01-01", 500, "Starting balance"),
+        kind: "startingBalance",
+        order: "M",
+      },
+      makeDeposit("tx-1", "2026-01-15", 300, "January savings"),
+      makeDeposit("tx-2", "2026-02-01", 120, "February savings"),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(
+        LEDGER_TRANSACTION_LIST_COPY.startingBalanceCashCap({
+          cashCap: "$1,000.00",
+        }),
+      ),
+    ).toBeTruthy();
+  },
+};
+
+/** With no starting balance, the history opens with the cap (#1161). */
+export const OpeningCapWithoutStartingBalance: Story = {
+  args: {
+    openingCashCap: { cashCap: 1000, day: "2026-01-10" },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(
+        LEDGER_TRANSACTION_LIST_COPY.cashCapOpening({ cashCap: "$1,000.00" }),
+      ),
+    ).toBeTruthy();
+  },
+};
+
 /** In a narrow column the change row still spans the scrolling table. */
 export const Narrow: Story = {
   ...CapChanged,

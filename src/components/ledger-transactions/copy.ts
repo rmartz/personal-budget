@@ -4,6 +4,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
   cashCapChanged: (cashCap: string) => `Cash cap changed to ${cashCap}`,
   cashCapChangeSeparator: "·",
+  cashCapOpening: ({ cashCap }: { cashCap: string }) =>
+    `Start of history: cash cap ${cashCap}`,
   cashCapRemoved: "Cash cap removed",
   cashCapSet: (cashCap: string) => `Cash cap set to ${cashCap}`,
   columnActions: "Actions",
@@ -51,6 +53,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   oneOffLabel: "One-off: left out of projections",
   scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",
+  startingBalanceCashCap: ({ cashCap }: { cashCap: string }) =>
+    `Cash cap ${cashCap}`,
   startingBalanceParts: (cash: string, invested: string) =>
     `Cash ${cash} · Invested ${invested}`,
   title: "Transaction History",

@@ -2,23 +2,19 @@
 
 import { useState } from "react";
 
-import { CashCapChangeRow } from "@/components/ledger-transactions/CashCapChangeRow";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
 import {
   groupByMonthNewestFirst,
   withCashCapChanges,
 } from "@/components/ledger-transactions/history-rows";
+import { LedgerHistoryMonthRows } from "@/components/ledger-transactions/LedgerTransactionList/LedgerHistoryMonthRows";
 import {
   type ClosedGoal,
   deleteDialogPropsOf,
   transactionRowsOf,
 } from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
-import {
-  LedgerTransactionRow,
-  type LedgerTransactionRowData,
-} from "@/components/ledger-transactions/LedgerTransactionRow";
-import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
+import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
@@ -27,7 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
-import { isPosted } from "@/lib/ledgers/scheduled";
+import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +42,11 @@ export interface LedgerTransactionListViewProps {
   closedGoals?: Partial<Record<string, ClosedGoal>>;
   /** The ledger's cash cap changes in day order, each shown as a row on its day. */
   cashCapChanges?: CashCapChange[];
+  /**
+   * The cap the history opens with (`cashCapHistory`, #1161): shown on the
+   * starting balance of its day, else as the history's first row.
+   */
+  openingCashCap?: OpeningCashCap;
   ledgerName: string;
   /**
    * The last day whose transactions have posted, the browser's today
@@ -78,6 +79,7 @@ export function LedgerTransactionListView({
   budgetIds,
   closedGoals,
   cashCapChanges = [],
+  openingCashCap,
   ledgerName,
   postedThrough,
   transactions,
@@ -88,8 +90,15 @@ export function LedgerTransactionListView({
   onEditTransaction,
 }: LedgerTransactionListViewProps) {
   const rows = transactionRowsOf(transactions, goalNames, budgetIds);
+  const startId = rows.find(
+    (row) => row.kind === "startingBalance" && row.date === openingCashCap?.day,
+  )?.id;
   const months = groupByMonthNewestFirst(
-    withCashCapChanges(rows, cashCapChanges),
+    withCashCapChanges(
+      rows,
+      cashCapChanges,
+      startId === undefined ? openingCashCap : undefined,
+    ),
   );
   const [monthsShown, setMonthsShown] = useState(
     LEDGER_HISTORY_MONTHS_PER_PAGE,
@@ -188,32 +197,18 @@ export function LedgerTransactionListView({
                 </tr>
               </thead>
               {/* Newest first, each month its own row group (#870). */}
-              {months
-                .slice(0, monthsShown)
-                .map(({ month, rows: monthRows }) => (
-                  <tbody key={month}>
-                    <MonthHeaderRow columnCount={COLUMN_COUNT} month={month} />
-                    {monthRows.map((row) =>
-                      row.kind === "cashCapChange" ? (
-                        <CashCapChangeRow
-                          key={`cash-cap-${row.change.day}`}
-                          change={row.change}
-                          columnCount={COLUMN_COUNT}
-                        />
-                      ) : (
-                        <LedgerTransactionRow
-                          key={row.transaction.id}
-                          transaction={row.transaction}
-                          isScheduled={
-                            !isPosted(row.transaction, postedThrough)
-                          }
-                          onDelete={handleDeleteClick}
-                          onEdit={onEditTransaction}
-                        />
-                      ),
-                    )}
-                  </tbody>
-                ))}
+              {months.slice(0, monthsShown).map((history) => (
+                <LedgerHistoryMonthRows
+                  key={history.month}
+                  history={history}
+                  columnCount={COLUMN_COUNT}
+                  startId={startId}
+                  openingCashCap={openingCashCap?.cashCap}
+                  postedThrough={postedThrough}
+                  onDelete={handleDeleteClick}
+                  onEdit={onEditTransaction}
+                />
+              ))}
             </table>
           </div>
         </Card>

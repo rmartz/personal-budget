@@ -14,6 +14,8 @@ export const LEDGER_DETAIL_COPY = {
     `${String(count)} active ${count === 1 ? "goal" : "goals"}`,
   headerNoCashCap: "No cash cap",
   headerSummary: (cap: string, goals: string) => `${cap} · ${goals}`,
+  investedBelowZeroNotice: (amount: string) =>
+    `Investments are ${amount} below zero: move cash to investments to cover it.`,
   loadError: "Couldn't load this ledger. Refresh the page to try again.",
   monthChange: (change: string) => `(${change})`,
   monthChangeHint: "Change this month",
@@ -36,7 +38,7 @@ export const LEDGER_DETAIL_COPY = {
   overallocatedHint:
     "This ledger's budgets and goals hold, or have spent, more than it has. The next deposits cover the shortfall first, before any reaches a budget or goal, except a deposit made for one goal, which still goes to that goal.",
   overspentNotice: (amount: string) =>
-    `Overspent by ${amount}: this ledger has spent more than it holds.`,
+    `Cash is ${amount} below zero: deposits pay it back first.`,
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",

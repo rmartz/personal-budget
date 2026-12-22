@@ -57,6 +57,10 @@ export function LedgerSummaryCards({
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
+  // Investments below zero, after a move took more than they held (#1137).
+  const investedShort = isInvestmentNegative(investmentBalance)
+    ? toCents(-investmentBalance)
+    : 0;
   // In whole cents, so float dust never shows as free or overallocated. Free
   // money below zero by the overspend is that overspend, which the notice
   // above already says: only what budgets and goals hold beyond it is
@@ -69,9 +73,13 @@ export function LedgerSummaryCards({
     freeOrOverallocated === undefined || freeOrOverallocated === 0
       ? undefined
       : freeOrOverallocated;
-  const cashPercent =
-    totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
-  const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
+  // Shares of what the ledger holds: cash below zero (a starting deficit or
+  // overspending, #1155) holds none, so the split never reads below 0% or
+  // above 100%.
+  const heldCash = Math.max(0, cashBalance);
+  const held = heldCash + Math.max(0, investmentBalance);
+  const cashPercent = held > 0 ? Math.round((heldCash / held) * 100) : 0;
+  const investedPercent = held > 0 ? 100 - cashPercent : 0;
 
   const thisMonth = calendarDayMonth(todayCalendarDay());
   const isThisMonth = (date: CalendarDay) =>
@@ -107,6 +115,7 @@ export function LedgerSummaryCards({
         cashBalance={cashBalance}
         investmentBalance={investmentBalance}
         overspent={overspent}
+        investedShort={investedShort}
         shownAvailable={shownAvailable}
         afterScheduledBalance={afterScheduledBalance}
         showSplit={showSplit}

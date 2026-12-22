@@ -7,6 +7,7 @@ import {
 import {
   investedChangeFor,
   investmentMoveLimit,
+  investmentMoveOf,
   isMoreThanAvailable,
   isValidInvestmentMoveAmount,
 } from "@/lib/ledgers/investment-move";
@@ -183,5 +184,30 @@ describe("investedChangeFor", () => {
     ["toCash", -250],
   ] as const)("stores %s as %d", (direction, change) => {
     expect(investedChangeFor({ amount: 250, direction })).toBe(change);
+  });
+});
+
+describe("investmentMoveOf", () => {
+  const saved = {
+    date: "2026-12-12",
+    description: "Rebalance",
+  };
+
+  it("reads a move back to cash from a negative invested change", () => {
+    expect(investmentMoveOf({ ...saved, investedChange: -750.5 })).toEqual({
+      amount: 750.5,
+      date: "2026-12-12",
+      description: "Rebalance",
+      direction: "toCash",
+    });
+  });
+
+  it("reads a move into investments from a positive invested change", () => {
+    expect(investmentMoveOf({ ...saved, investedChange: 320 })).toEqual({
+      amount: 320,
+      date: "2026-12-12",
+      description: "Rebalance",
+      direction: "toInvestments",
+    });
   });
 });

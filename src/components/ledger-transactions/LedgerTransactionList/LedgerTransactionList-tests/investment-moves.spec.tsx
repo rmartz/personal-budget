@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
@@ -38,7 +38,10 @@ function makeMove(investedChange: number): BudgetLedgerTransaction {
   };
 }
 
-function renderList(move: BudgetLedgerTransaction) {
+function renderList(
+  move: BudgetLedgerTransaction,
+  onEditTransaction = vi.fn(),
+) {
   render(
     <LedgerTransactionListView
       postedThrough="2099-12-31"
@@ -47,7 +50,7 @@ function renderList(move: BudgetLedgerTransaction) {
       isLoading={false}
       onAddExpense={vi.fn()}
       onDeleteTransaction={vi.fn()}
-      onEditTransaction={vi.fn()}
+      onEditTransaction={onEditTransaction}
     />,
   );
 }
@@ -77,13 +80,22 @@ describe("LedgerTransactionListView — investment moves", () => {
     ).toBe("$1,500.00");
   });
 
-  it("can be deleted but not edited", () => {
-    renderList(makeMove(800));
-    expect(
-      screen.queryByRole("button", {
+  it("opens the move for editing (#1154)", () => {
+    const onEdit = vi.fn();
+    const move = makeMove(800);
+    renderList(move, onEdit);
+    fireEvent.click(
+      screen.getByRole("button", {
         name: COPY.editAriaLabel({ description: "Moved" }),
       }),
-    ).toBeNull();
+    );
+    expect(onEdit).toHaveBeenCalledWith(
+      expect.objectContaining({ id: move.id }),
+    );
+  });
+
+  it("can be deleted", () => {
+    renderList(makeMove(800));
     expect(
       screen.getByRole("button", {
         name: COPY.deleteAriaLabel({ description: "Moved" }),

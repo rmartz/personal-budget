@@ -119,6 +119,11 @@ export function balanceCents(amount: number): number {
  * down; it is never rebuilt above the cap. A lowered cap likewise leaves the
  * cash already held alone, since only deposits are split at the cap.
  *
+ * `retained` is negative for a ledger that starts owing money (#1155): its
+ * cash starts below zero, and later deposits repay it before any reaches
+ * investment. The starting invested part never covers that deficit, since
+ * the user said the ledger starts with both.
+ *
  * The day's investment moves (#1137) shift money between cash and
  * investments, whatever the cap. Moves in (`movedIn`) and back (`movedOut`)
  * on one day net against each other first. What moves back to cash altogether
@@ -187,7 +192,7 @@ function settleDayNet(
   retained: number,
   soldFromStarting: number,
 ): LedgerBalanceResult {
-  if (net === 0 && invested === 0) return balance;
+  if (net === 0 && invested === 0 && retained === 0) return balance;
   const rest = net - invested - retained;
   const investedLeft = invested - soldFromStarting;
   const held = { ...balance, cashBalance: balance.cashBalance + retained };
@@ -197,7 +202,11 @@ function settleDayNet(
       : applyExpenseDeduction({ ...held, expenseAmount: -rest });
   // The day's own cash repays overspending first; the invested part covers
   // only what is still overspent after it.
-  const repaid = Math.min(Math.max(0, -settled.cashBalance), investedLeft);
+  const startingDeficit = Math.max(0, -retained);
+  const repaid = Math.min(
+    Math.max(0, -settled.cashBalance - startingDeficit),
+    investedLeft,
+  );
   return {
     cashBalance: balanceCents(settled.cashBalance + repaid),
     investmentBalance: balanceCents(

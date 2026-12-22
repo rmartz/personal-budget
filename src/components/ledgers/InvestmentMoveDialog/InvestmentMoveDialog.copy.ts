@@ -16,6 +16,11 @@ export const INVESTMENT_MOVE_DIALOG_COPY = {
   directionLabel: "Direction",
   directionToCash: "Investments to cash",
   directionToInvestments: "Cash to investments",
+  /** The dialog editing a saved move (#1154). */
+  editSubmitButton: "Save changes",
+  editSubmitError: "Failed to save the move. Please try again.",
+  editSubmittingButton: "Saving…",
+  editTitle: "Edit Move Between Cash and Investments",
   hint: "This changes how much of the ledger is cash and how much is invested, not its total. It isn't a deposit or an expense, and Reconcile shows it as a buy or a sale.",
   submitButton: "Move money",
   submitError: "Failed to move money. Please try again.",

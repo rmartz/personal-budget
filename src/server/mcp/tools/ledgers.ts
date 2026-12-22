@@ -54,7 +54,7 @@ const createLedgerTool = defineTool({
   name: "create_ledger",
   title: "Create ledger",
   description:
-    "Create a new budget ledger with a name and optional cash cap. startingCash and startingInvested, optional, are the money it starts with in cash and already invested; together they are saved as its starting balance, a one-off deposit left out of goal projections, with the invested part going straight to investments. Either needs startedOn, the user's today as a YYYY-MM-DD calendar day.",
+    "Create a new budget ledger with a name and optional cash cap. startingCash and startingInvested, optional, are the money it starts with in cash and already invested (startingCash may be negative for a ledger that starts owing money; startingInvested may not); together they are saved as its starting balance, a one-off deposit left out of goal projections, with the invested part going straight to investments. Either needs startedOn, the user's today as a YYYY-MM-DD calendar day.",
   inputSchema: createLedgerSchema,
   scopes: [LEDGERS_WRITE],
   handler: (ctx, input) => ledgers.createLedger(ctx.uid, input),
@@ -64,7 +64,7 @@ const updateLedgerTool = defineTool({
   name: "update_ledger",
   title: "Update ledger",
   description:
-    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change. startingCash and startingInvested, given together, set the ledger's starting balance (both 0 removes it); this works only during the month the ledger was created.",
+    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change. startingCash and startingInvested, given together, set the ledger's starting balance (both 0 removes it; startingCash may be negative, startingInvested may not); this works only during the month the ledger was created.",
   inputSchema: updateSchema,
   scopes: [LEDGERS_WRITE],
   handler: async (ctx, { id, ...updates }) => {
