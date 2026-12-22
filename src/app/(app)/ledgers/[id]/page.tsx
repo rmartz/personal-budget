@@ -47,7 +47,7 @@ import { type BudgetInput, createBudget } from "@/services/budgets";
 import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { loadGoalOpening } from "@/services/goal-opening";
 import { updateLedger } from "@/services/ledgers";
-import { createSavingsGoal } from "@/services/savings-goals";
+import { createNewGoal } from "@/services/savings-goals";
 import { loadEditableStartingParts } from "@/services/starting-balance";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
@@ -127,20 +127,11 @@ export default function LedgerDetailPage() {
     void invalidateLedgers(queryClient, uid);
   };
 
-  const handleAddGoal = async (
+  const handleAddGoal = (
     name: string,
     targetAmount: number,
     openingAmount?: number,
-  ): Promise<void> => {
-    await createSavingsGoal(uid, id, {
-      name,
-      targetAmount,
-      purchases: [],
-      ...(openingAmount !== undefined && openingAmount > 0
-        ? { openingAmount }
-        : {}),
-    });
-  };
+  ): Promise<void> => createNewGoal(uid, id, name, targetAmount, openingAmount);
 
   const handleAddBudget = async (data: BudgetInput): Promise<void> => {
     await createBudget(uid, id, data);

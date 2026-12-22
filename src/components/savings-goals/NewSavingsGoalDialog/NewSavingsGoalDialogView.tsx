@@ -6,6 +6,10 @@ import {
   textFromAmount,
 } from "@/components/currency-input";
 import { AlreadySavedField } from "@/components/savings-goals/AlreadySavedField";
+import {
+  GoalLedgerField,
+  type GoalLedgerOption,
+} from "@/components/savings-goals/GoalLedgerField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
 import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
@@ -22,7 +26,20 @@ import { Label } from "@/components/ui/label";
 /** The target input points at the cash-cap warning with this id. */
 const CASH_CAP_WARNING_ID = "new-savings-goal-target-amount-cash-cap";
 
+/**
+ * The ledger a new goal goes in, picked in the dialog when it is opened away
+ * from a ledger, as on the Goals page (#1115). The cash cap and free money the
+ * dialog is given are then the picked ledger's.
+ */
+export interface NewGoalLedgerPicker {
+  ledgerId: string;
+  ledgers: GoalLedgerOption[];
+  onLedgerChange: (ledgerId: string) => void;
+}
+
 export interface NewSavingsGoalDialogViewProps {
+  /** Leave out to keep the goal in the ledger the dialog was opened from. */
+  ledgerPicker?: NewGoalLedgerPicker;
   /** "Already saved" (#849), shown when `freeMoney` is known. */
   alreadySaved?: number;
   alreadySavedError?: string;
@@ -48,6 +65,7 @@ export interface NewSavingsGoalDialogViewProps {
 }
 
 export function NewSavingsGoalDialogView({
+  ledgerPicker,
   alreadySaved,
   alreadySavedError,
   freeMoney,
@@ -79,6 +97,14 @@ export function NewSavingsGoalDialogView({
             }}
           >
             <div className="mt-4 flex flex-col gap-4">
+              {ledgerPicker !== undefined && (
+                <GoalLedgerField
+                  ledgers={ledgerPicker.ledgers}
+                  currentLedgerId={ledgerPicker.ledgerId}
+                  value={ledgerPicker.ledgerId}
+                  onChange={ledgerPicker.onLedgerChange}
+                />
+              )}
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="new-savings-goal-name">
                   {NEW_SAVINGS_GOAL_DIALOG_COPY.nameLabel}

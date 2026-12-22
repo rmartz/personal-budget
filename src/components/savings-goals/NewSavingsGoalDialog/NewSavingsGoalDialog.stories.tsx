@@ -90,3 +90,25 @@ export const NoFreeMoney: Story = {
     onAlreadySavedChange: () => undefined,
   },
 };
+
+/**
+ * Opened from the Goals page (#1115): the goal's ledger is picked in the
+ * dialog, and the cash cap and free money are the picked ledger's.
+ */
+export const WithLedgerPicker: Story = {
+  args: {
+    name: "New car",
+    targetAmount: "1500",
+    cashCap: 1000,
+    freeMoney: 400,
+    onAlreadySavedChange: () => undefined,
+    ledgerPicker: {
+      ledgerId: "ledger-cars",
+      ledgers: [
+        { cashCap: undefined, id: "ledger-general", name: "General" },
+        { cashCap: 1000, id: "ledger-cars", name: "Car Maintenance" },
+      ],
+      onLedgerChange: () => undefined,
+    },
+  },
+};

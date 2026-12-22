@@ -4,9 +4,17 @@ import { useState } from "react";
 
 import { alreadySavedError } from "@/components/savings-goals/AlreadySavedField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
-import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
+import {
+  type NewGoalLedgerPicker,
+  NewSavingsGoalDialogView,
+} from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 
 export interface NewSavingsGoalDialogProps {
+  /**
+   * Lets the user pick the goal's ledger (#1115); leave out to keep it in the
+   * ledger the dialog was opened from.
+   */
+  ledgerPicker?: NewGoalLedgerPicker;
   /** The ledger's cash cap: a target typed above it shows a warning. */
   cashCap?: number;
   /**
@@ -24,6 +32,7 @@ export interface NewSavingsGoalDialogProps {
 }
 
 export function NewSavingsGoalDialog({
+  ledgerPicker,
   cashCap,
   freeMoney,
   open,
@@ -99,6 +108,7 @@ export function NewSavingsGoalDialog({
 
   return (
     <NewSavingsGoalDialogView
+      ledgerPicker={ledgerPicker}
       alreadySaved={alreadySaved}
       alreadySavedError={savedError}
       cashCap={cashCap}

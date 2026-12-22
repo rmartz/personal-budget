@@ -1,0 +1,72 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+import type { NewSavingsGoalDialogProps } from "@/components/savings-goals/NewSavingsGoalDialog";
+import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
+import { budgetOpeningFreeMoney } from "@/lib/budgets/budget-opening";
+import type { Ledger } from "@/lib/types";
+import { createNewGoal } from "@/services/savings-goals";
+
+/**
+ * New goal opened from the Goals page (#1115), where the user picks the
+ * goal's ledger in the dialog. It starts on the ledger the page is filtered
+ * to, else the first ledger, and the cash-cap warning and "Already saved"
+ * follow the ledger picked, as they do from that ledger's own page.
+ *
+ * Returns `openDialog`, undefined while there is no ledger to add to, and the
+ * props for `NewSavingsGoalDialog`.
+ */
+export function useGoalsNewGoal(
+  uid: string,
+  ledgers: Ledger[],
+  ledgerFilter: string | undefined,
+) {
+  // When the dialog opened, while it is open: the moment "Already saved"
+  // free money stands for, as on the ledger page.
+  const [openedAt, setOpenedAt] = useState<Date | undefined>(undefined);
+  const [ledgerId, setLedgerId] = useState("");
+  // Read only while the dialog is open.
+  const funded = useFundedSavingsGoals(
+    uid,
+    openedAt === undefined ? "" : ledgerId,
+  );
+  const { available, records, transactions } = funded;
+
+  const freeMoney = useMemo(
+    () =>
+      openedAt === undefined || available === undefined
+        ? undefined
+        : budgetOpeningFreeMoney(records, transactions, openedAt),
+    [openedAt, available, records, transactions],
+  );
+
+  const defaultLedgerId =
+    ledgers.find((ledger) => ledger.id === ledgerFilter)?.id ?? ledgers[0]?.id;
+
+  const openDialog =
+    defaultLedgerId === undefined
+      ? undefined
+      : () => {
+          setLedgerId(defaultLedgerId);
+          setOpenedAt(new Date());
+        };
+
+  const dialogProps: NewSavingsGoalDialogProps = {
+    cashCap: ledgers.find((ledger) => ledger.id === ledgerId)?.cashCap,
+    freeMoney,
+    ledgerPicker: {
+      ledgerId,
+      ledgers: ledgers.map(({ cashCap, id, name }) => ({ cashCap, id, name })),
+      onLedgerChange: setLedgerId,
+    },
+    open: openedAt !== undefined,
+    onOpenChange: (open) => {
+      if (!open) setOpenedAt(undefined);
+    },
+    onSubmit: (name, targetAmount, openingAmount) =>
+      createNewGoal(uid, ledgerId, name, targetAmount, openingAmount),
+  };
+
+  return { dialogProps, openDialog };
+}

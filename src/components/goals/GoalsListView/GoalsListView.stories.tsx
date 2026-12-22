@@ -28,6 +28,7 @@ export const Empty: Story = {
   args: {
     goals: [],
     ledgerNames,
+    onAddGoal: () => undefined,
     isLoading: false,
   },
 };
