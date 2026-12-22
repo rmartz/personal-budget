@@ -39,10 +39,11 @@ export interface LedgerSummaryCardsProps {
    */
   available?: number;
   /**
-   * The total once every scheduled transaction has posted (#1157), shown
-   * beside the total; leave it undefined when none is scheduled.
+   * What the scheduled transactions change the total by, signed (#1157,
+   * #1177), shown under the total; leave it undefined when none is scheduled
+   * or they net to zero.
    */
-  afterScheduledBalance?: number;
+  scheduledChange?: number;
 }
 
 export function LedgerSummaryCards({
@@ -51,7 +52,7 @@ export function LedgerSummaryCards({
   isLoading = false,
   showSplit = false,
   available,
-  afterScheduledBalance,
+  scheduledChange,
 }: LedgerSummaryCardsProps) {
   const cashBalance = ledger?.cashBalance ?? 0;
   const investmentBalance = ledger?.investmentBalance ?? 0;
@@ -116,7 +117,7 @@ export function LedgerSummaryCards({
         overspent={overspent}
         investedShort={investedShort}
         shownAvailable={shownAvailable}
-        afterScheduledBalance={afterScheduledBalance}
+        scheduledChange={scheduledChange}
         showSplit={showSplit}
       />
 
