@@ -31,6 +31,8 @@ const meta: Meta<typeof LedgerTransactionListView> = {
   component: LedgerTransactionListView,
   title: "Ledgers/LedgerTransactionList/Cash Cap Changes",
   args: {
+    // Every transaction here has posted.
+    postedThrough: "2099-12-31",
     ledgerName: "Car Maintenance",
     isLoading: false,
     onAddExpense: () => undefined,

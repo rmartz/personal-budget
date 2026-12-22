@@ -106,7 +106,13 @@ describe("the active profile's closed months", () => {
       closed.map(async ({ month }) => {
         const bounds = monthBounds(month);
         if (!bounds) throw new Error(`Not a month: ${month}`);
-        const { outcome } = await deriveLiveMonth("uid-1", month, bounds);
+        // Cut after the month's end, as when it closed: all of it counts.
+        const { outcome } = await deriveLiveMonth(
+          "uid-1",
+          month,
+          bounds,
+          bounds.end,
+        );
         return { month, outcome };
       }),
     );

@@ -20,6 +20,7 @@ import { deriveMonth } from "@/server/data/derive-month";
 import { deriveLiveMonth } from "@/server/data/live-month";
 
 const NOW = new Date("2026-12-16T09:00:00.000Z");
+const CLOCK = { now: NOW, postedThrough: "2026-12-16" };
 const BOUNDS = monthBounds("2026-11") ?? { end: "", start: "" };
 
 const liveOutcome = {
@@ -60,17 +61,27 @@ afterEach(() => {
 
 describe("deriveMonth", () => {
   it("closes the months that have ended first", async () => {
-    await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+    await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
     expect(closeEndedMonths).toHaveBeenCalledExactlyOnceWith("uid-1", NOW);
   });
 
+  it("works out the month with the day it was asked for (#1157)", async () => {
+    await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
+    expect(deriveLiveMonth).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "2026-11",
+      BOUNDS,
+      "2026-12-16",
+    );
+  });
+
   it("works out an open month live", async () => {
-    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
     expect(derived.outcome).toBe(liveOutcome);
   });
 
   it("previews each posture for an open month", async () => {
-    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
     expect(derived.tradeByPosture).toEqual(tradeByPosture);
   });
 
@@ -82,24 +93,24 @@ describe("deriveMonth", () => {
     });
 
     it("keeps the outcome it closed with", async () => {
-      const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+      const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
       expect(derived.outcome).toBe(closed.outcome);
     });
 
     it("keeps the posture it closed with", async () => {
-      const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+      const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
       expect(derived.posture).toBe(Posture.Conservative);
     });
 
     it("has no posture preview", async () => {
-      const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+      const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
       expect(derived.tradeByPosture).toBeUndefined();
     });
   });
 
   it("has no posture preview for a closed month it can't read", async () => {
     liveWith(makeReconciliation({ closedUnreadable: true, month: "2026-11" }));
-    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, NOW);
+    const derived = await deriveMonth("uid-1", "2026-11", BOUNDS, CLOCK);
     expect(derived.tradeByPosture).toBeUndefined();
   });
 });

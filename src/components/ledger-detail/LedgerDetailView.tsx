@@ -41,11 +41,11 @@ export interface LedgerDetailViewProps {
   /** Every transaction of the ledger, scheduled ones too. */
   transactions: BudgetLedgerTransaction[];
   /**
-   * The last day whose transactions have posted (`postedThroughDay`): later
-   * ones are listed as Scheduled and left out of this month's figures and
-   * budgets' spending (#1157). Leave it out to count every transaction.
+   * The last day whose transactions have posted, the browser's today
+   * (`usePostedThroughDay`): later ones are listed as Scheduled and left out
+   * of this month's figures and budgets' spending (#1157).
    */
-  postedThrough?: CalendarDay;
+  postedThrough: CalendarDay;
   /** The total once every scheduled transaction has posted; undefined when none is. */
   afterScheduledBalance?: number;
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
@@ -123,10 +123,7 @@ export function LedgerDetailView({
     headingRef.current?.focus({ preventScroll: true });
   };
 
-  const posted =
-    postedThrough === undefined
-      ? transactions
-      : postedTransactions(transactions, postedThrough);
+  const posted = postedTransactions(transactions, postedThrough);
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
   // Which budgets, and goals with money already saved (#849), deleting

@@ -12,7 +12,7 @@ export {
   formatCalendarDay,
   isCalendarDay,
   isTodaySomewhere,
-  postedThroughDay,
+  serverPostedThroughDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
 export {

@@ -1,4 +1,4 @@
-import { postedThroughDay } from "@/lib/dates";
+import type { CalendarDay } from "@/lib/dates";
 import {
   calculateLedgerMonthFigures,
   type LedgerMonthFigures,
@@ -19,20 +19,19 @@ import { listAllTransactions } from "@/server/data/transactions";
  * invest: counted, it would make all the user's holdings look like a gain to
  * sell. A ledger that was used and spent down to zero does count.
  *
- * The current month counts transactions posted by `now` (`postedThroughDay`):
- * a scheduled one counts from its date (#1157). A month that has ended is
- * cut at its end, as before.
+ * The current month counts transactions posted by `postedThrough`: a
+ * scheduled one counts from its date (#1157). A month that has ended is cut
+ * at its end, as before.
  */
 export async function listLedgerMonthFigures(
   uid: string,
   bounds: MonthBounds,
-  now: Date = new Date(),
+  postedThrough: CalendarDay,
 ): Promise<LedgerMonthFigures[]> {
   const [ledgers, transactions] = await Promise.all([
     listLedgerRecords(uid),
     listAllTransactions(uid),
   ]);
-  const postedThrough = postedThroughDay(now);
   const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
   const hasBeenUsed = transactions.some(
     (tx) =>

@@ -11,8 +11,9 @@ import { postedTransactions } from "@/lib/ledgers/scheduled";
 
 /**
  * Gives each goal its funding, derived from its own ledger's transactions
- * posted by `postedThrough` (`computeLedgerGoalFunding`, `postedThroughDay`):
- * a scheduled transaction funds nothing until its date (#1157). Goals and
+ * posted by `postedThrough` (`computeLedgerGoalFunding`): the browser's today
+ * in the app, UTC−12's in the MCP tools (`serverPostedThroughDay`). A
+ * scheduled transaction funds nothing until its date (#1157). Goals and
  * transactions may span ledgers. Deleted goals take part in the replay but
  * are left out of the result.
  */

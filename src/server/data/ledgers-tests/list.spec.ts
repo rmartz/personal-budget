@@ -19,6 +19,9 @@ const ref = vi.fn();
 
 const refObject = { child, get, set, update, push };
 
+// The browser's today, which the balances are cut at (#1157).
+const TODAY = "2026-12-22";
+
 beforeEach(() => {
   child.mockReturnValue(refObject);
   ref.mockReturnValue(refObject);
@@ -69,13 +72,13 @@ describe("listLedgers", () => {
   }
 
   it("scopes the query to the caller's user subtree", async () => {
-    await listLedgers("uid-1");
+    await listLedgers("uid-1", TODAY);
     expect(ref).toHaveBeenCalledWith("users/uid-1");
     expect(child).toHaveBeenCalledWith("budgetLedgers");
   });
 
   it("gives a user with no ledgers one empty default ledger", async () => {
-    expect(await listLedgers("uid-1")).toEqual([
+    expect(await listLedgers("uid-1", TODAY)).toEqual([
       {
         id: "generated-id",
         name: DEFAULT_LEDGER_NAME,
@@ -89,16 +92,16 @@ describe("listLedgers", () => {
 
   it("returns the ledger another request created first, not a second one", async () => {
     storedAtCommit({ "ledger-other-tab": { name: "Everyday" } });
-    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
-      "ledger-other-tab",
-    ]);
+    expect(
+      (await listLedgers("uid-1", TODAY)).map((ledger) => ledger.id),
+    ).toEqual(["ledger-other-tab"]);
   });
 
   // Dated the earliest day it is anywhere, so its starting balance (#849)
   // can be set until that month has ended everywhere.
   it("stores the default ledger in the documented shape", async () => {
     vi.useFakeTimers({ now: new Date("2027-01-01T05:00:00.000Z") });
-    await listLedgers("uid-1");
+    await listLedgers("uid-1", TODAY);
     vi.useRealTimers();
     const update = ledgersTransaction.mock.calls[0]?.[0] as (
       current: unknown,
@@ -117,31 +120,31 @@ describe("listLedgers", () => {
       storeLedgers({ "ledger-new": { name: "Groceries" } });
       return Promise.reject(new Error("set"));
     });
-    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
-      "ledger-new",
-    ]);
+    expect(
+      (await listLedgers("uid-1", TODAY)).map((ledger) => ledger.id),
+    ).toEqual(["ledger-new"]);
   });
 
   it("fails when the creation fails and leaves no ledger", async () => {
     ledgersTransaction.mockRejectedValue(new Error("unavailable"));
-    await expect(listLedgers("uid-1")).rejects.toThrow("unavailable");
+    await expect(listLedgers("uid-1", TODAY)).rejects.toThrow("unavailable");
   });
 
   it("creates no default ledger for a user who has ledgers", async () => {
     storeLedgers({ "ledger-a": { name: "Groceries" } });
-    await listLedgers("uid-1");
+    await listLedgers("uid-1", TODAY);
     expect(ledgersTransaction).not.toHaveBeenCalled();
   });
 
   it("creates no default ledger beside ledgers it can't read", async () => {
     storeLedgers({ "ledger-bad": { invalid: true } });
-    await listLedgers("uid-1");
+    await listLedgers("uid-1", TODAY);
     expect(ledgersTransaction).not.toHaveBeenCalled();
   });
 
   it("maps stored ledgers to domain ledgers", async () => {
     storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
-    const [ledger] = await listLedgers("uid-1");
+    const [ledger] = await listLedgers("uid-1", TODAY);
     expect([ledger?.id, ledger?.name, ledger?.cashCap]).toEqual([
       "ledger-a",
       "Groceries",
@@ -154,9 +157,9 @@ describe("listLedgers", () => {
       "ledger-good": { name: "Groceries", cashCap: 300 },
       "ledger-bad": { invalid: true },
     });
-    expect((await listLedgers("uid-1")).map((ledger) => ledger.id)).toEqual([
-      "ledger-good",
-    ]);
+    expect(
+      (await listLedgers("uid-1", TODAY)).map((ledger) => ledger.id),
+    ).toEqual(["ledger-good"]);
   });
 
   function storeTransactions(data: Record<string, Record<string, unknown>>) {
@@ -179,7 +182,7 @@ describe("listLedgers", () => {
   it("overflows a capped ledger's deposits past the cap into investment", async () => {
     storeLedgers({ "ledger-a": { name: "Groceries", cashCap: 300 } });
     storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
-    const [ledger] = await listLedgers("uid-1");
+    const [ledger] = await listLedgers("uid-1", TODAY);
     expect(balances(ledger)).toEqual([300, 200]);
   });
 
@@ -198,7 +201,7 @@ describe("listLedgers", () => {
         },
       },
     });
-    const [ledger] = await listLedgers("uid-1");
+    const [ledger] = await listLedgers("uid-1", TODAY);
     expect(balances(ledger)).toEqual([650, 0]);
   });
 
@@ -208,7 +211,7 @@ describe("listLedgers", () => {
       "ledger-b": { name: "Rent", cashCap: null },
     });
     storeTransactions({ "ledger-a": { "tx-a": deposit(500) } });
-    const result = await listLedgers("uid-1");
+    const result = await listLedgers("uid-1", TODAY);
     expect(result.map(balances)).toEqual([
       [500, 0],
       [0, 0],
@@ -223,10 +226,7 @@ describe("listLedgers", () => {
         "tx-b": { ...deposit(200), date: "2027-01-01" },
       },
     });
-    const [ledger] = await listLedgers(
-      "uid-1",
-      new Date("2026-12-28T18:00:00.000Z"),
-    );
+    const [ledger] = await listLedgers("uid-1", "2026-12-28");
     expect(balances(ledger)).toEqual([500, 0]);
   });
 
@@ -238,10 +238,7 @@ describe("listLedgers", () => {
         "tx-b": { ...deposit(200), date: "2027-01-01" },
       },
     });
-    const [ledger] = await listLedgers(
-      "uid-1",
-      new Date("2027-01-01T18:00:00.000Z"),
-    );
+    const [ledger] = await listLedgers("uid-1", "2027-01-01");
     expect(balances(ledger)).toEqual([700, 0]);
   });
 
@@ -262,7 +259,7 @@ describe("listLedgers", () => {
         },
       }),
     });
-    const [ledger] = await listLedgers("uid-1");
+    const [ledger] = await listLedgers("uid-1", TODAY);
     expect(ledger?.lastActivity).toEqual({
       date: "2026-12-03",
       amount: -42,

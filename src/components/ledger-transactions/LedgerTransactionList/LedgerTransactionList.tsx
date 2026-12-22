@@ -48,11 +48,11 @@ export interface LedgerTransactionListViewProps {
   cashCapChanges?: CashCapChange[];
   ledgerName: string;
   /**
-   * The last day whose transactions have posted (`postedThroughDay`): a
-   * transaction dated after it is marked Scheduled (#1157). Leave it out to
-   * mark none.
+   * The last day whose transactions have posted, the browser's today
+   * (`usePostedThroughDay`): a transaction dated after it is marked Scheduled
+   * (#1157).
    */
-  postedThrough?: CalendarDay;
+  postedThrough: CalendarDay;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
   onAddExpense: () => void;
@@ -205,7 +205,6 @@ export function LedgerTransactionListView({
                           key={row.transaction.id}
                           transaction={row.transaction}
                           isScheduled={
-                            postedThrough !== undefined &&
                             !isPosted(row.transaction, postedThrough)
                           }
                           onDelete={handleDeleteClick}

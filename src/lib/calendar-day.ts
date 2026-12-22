@@ -71,17 +71,18 @@ export function earliestTodayCalendarDay(now: Date): CalendarDay {
 }
 
 /**
- * The last day whose transactions have posted at `now`: a transaction dated
- * on or before it counts in live figures (balances, funding, this month's
- * Reconcile), and one dated after it is scheduled (#1157). Server and client
- * both use it, so their figures always agree.
+ * The last day whose transactions have posted at `now`, for a server figure
+ * no browser asked for: the MCP tools and month closing (#1157). A
+ * transaction dated on or before it counts in live figures, and one dated
+ * after it is scheduled.
  *
- * It is the earliest day it is anywhere (UTC−12), so it never counts a
- * transaction early. The trade-off: it can count one up to about a day late
- * for a user far east of UTC−12; in US time zones, a few hours after local
- * midnight.
+ * The server can't know the user's timezone, so it takes the earliest day it
+ * is anywhere (UTC−12) and never counts a transaction early; it can count one
+ * up to about a day late for a user far east of UTC−12. Everything the app
+ * shows is cut at the browser's own today instead (`usePostedThroughDay`),
+ * which it sends with each read (`postedThrough`).
  */
-export function postedThroughDay(now: Date = new Date()): CalendarDay {
+export function serverPostedThroughDay(now: Date): CalendarDay {
   return earliestTodayCalendarDay(now);
 }
 

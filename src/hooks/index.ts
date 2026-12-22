@@ -8,6 +8,7 @@ export { useDeleteInvestmentAccount } from "@/hooks/use-delete-investment-accoun
 export { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 export { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 export { useInvestmentsSummary } from "@/hooks/use-investments-summary";
+export { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 export { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 export { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 export { useSavingsGoal } from "@/hooks/use-savings-goal";

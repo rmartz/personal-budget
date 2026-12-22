@@ -12,10 +12,10 @@ vi.mock("@/server/data/ledgers", () => ({
   listLedgers: vi.fn(),
 }));
 
-import { POST } from "@/app/api/ledgers/route";
+import { GET, POST } from "@/app/api/ledgers/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { findExistingRecord } from "@/server/data/existing-record";
-import { createLedger } from "@/server/data/ledgers";
+import { createLedger, listLedgers } from "@/server/data/ledgers";
 
 const KEY = "-OaBcDeFgHiJkLmNopqr";
 const rent = { cashCap: undefined, id: KEY, name: "Rent" };
@@ -106,6 +106,49 @@ describe("POST /api/ledgers", () => {
 
   it("refuses a key that isn't a push key", async () => {
     const response = await post({ id: "budgetLedgers/other", name: "Rent" });
+    expect(response.status).toBe(400);
+  });
+});
+
+describe("GET /api/ledgers", () => {
+  const TODAY = "2026-12-22";
+
+  function get(query: string) {
+    return GET(
+      new NextRequest(`http://localhost/api/ledgers${query}`),
+      undefined,
+    );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({
+      now: new Date("2026-12-22T18:00:00.000Z"),
+      toFake: ["Date"],
+    });
+    vi.mocked(listLedgers).mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("lists the ledgers as of the browser's today (#1157)", async () => {
+    await get(`?postedThrough=${TODAY}`);
+    expect(listLedgers).toHaveBeenCalledExactlyOnceWith("uid-1", TODAY);
+  });
+
+  it("rejects a read without the browser's today", async () => {
+    const response = await get("");
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects a day that isn't today anywhere", async () => {
+    const response = await get("?postedThrough=2026-12-25");
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects a malformed day", async () => {
+    const response = await get("?postedThrough=2026-12-32");
     expect(response.status).toBe(400);
   });
 });

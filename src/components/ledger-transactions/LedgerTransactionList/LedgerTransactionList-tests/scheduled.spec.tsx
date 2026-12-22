@@ -35,7 +35,7 @@ const transactions = [
   }),
 ];
 
-function renderList(postedThrough: string | undefined) {
+function renderList(postedThrough: string) {
   render(
     <LedgerTransactionListView
       ledgerName="Groceries"
@@ -71,11 +71,6 @@ describe("LedgerTransactionListView — scheduled transactions (#1157)", () => {
 
   it("marks nothing once every date has posted", () => {
     renderList("2027-01-01");
-    expect(scheduledDescriptions()).toEqual([]);
-  });
-
-  it("marks nothing without a posted day", () => {
-    renderList(undefined);
     expect(scheduledDescriptions()).toEqual([]);
   });
 });

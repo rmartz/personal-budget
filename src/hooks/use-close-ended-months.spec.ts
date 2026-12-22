@@ -13,6 +13,9 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { getReconciliationStatus } from "@/services/reconciliations";
 
+vi.mock("@/hooks/use-posted-through-day", () => ({
+  usePostedThroughDay: () => "2026-12-16",
+}));
 vi.mock("@/services/reconciliations", () => ({
   getReconciliationStatus: vi.fn(),
 }));
@@ -59,6 +62,7 @@ describe("useCloseEndedMonthsOnLoad", () => {
     await waitFor(() => {
       expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith(
         "2026-11",
+        "2026-12-16",
       );
     });
   });
@@ -77,7 +81,10 @@ describe("useCloseEndedMonthsOnLoad", () => {
     vi.setSystemTime(new Date("2027-01-01T11:59:30.000Z"));
     await vi.advanceTimersByTimeAsync(60 * 1000);
     await waitFor(() => {
-      expect(getReconciliationStatus).toHaveBeenLastCalledWith("2026-12");
+      expect(getReconciliationStatus).toHaveBeenLastCalledWith(
+        "2026-12",
+        "2026-12-16",
+      );
     });
   });
 
@@ -125,6 +132,7 @@ describe("useCloseEndedMonths", () => {
     await waitFor(() => {
       expect(getReconciliationStatus).toHaveBeenCalledExactlyOnceWith(
         "2026-11",
+        "2026-12-16",
       );
     });
   });

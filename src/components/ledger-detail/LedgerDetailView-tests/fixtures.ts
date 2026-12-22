@@ -72,6 +72,8 @@ export const baseProps = {
   onEditTransaction: vi.fn(),
   onReorderGoal: vi.fn().mockResolvedValue(undefined),
   onSaveLedger: vi.fn().mockResolvedValue(undefined),
+  // Every fixture transaction has posted.
+  postedThrough: "2099-12-31",
   savingsGoals: [] as FundedGoal[],
   transactions: [] as BudgetLedgerTransaction[],
   transactionsState: "ready",

@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/dates";
 import {
   type InvestmentAccount,
   Posture,
@@ -64,17 +65,21 @@ export interface LiveMonth extends DerivedMonth {
  * recommends once chosen, to the cent.
  *
  * This is the month as it stands today, whether or not it has closed: read a
- * month through `deriveMonth`, which keeps a closed one as it closed.
+ * month through `deriveMonth`, which keeps a closed one as it closed. The
+ * ledgers' figures count the transactions dated by `postedThrough`: the
+ * browser's today for a read it asked for, the server's (UTC−12) when a month
+ * closes (#1157).
  */
 export async function deriveLiveMonth(
   uid: string,
   month: string,
   bounds: MonthBounds,
+  postedThrough: CalendarDay,
 ): Promise<LiveMonth> {
   const [allHoldings, ledgerFigures, posture, todaysSetup, stored] =
     await Promise.all([
       listInvestmentAccounts(uid),
-      listLedgerMonthFigures(uid, bounds),
+      listLedgerMonthFigures(uid, bounds, postedThrough),
       getReconciliationPosture(uid),
       getReconciliationSetup(uid),
       getReconciliation(uid, month),

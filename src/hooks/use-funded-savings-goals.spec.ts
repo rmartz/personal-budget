@@ -60,8 +60,9 @@ describe("useFundedSavingsGoals", () => {
       vi.useRealTimers();
     });
 
-    function fundedOn(now: string) {
-      vi.useFakeTimers({ now: new Date(now), toFake: ["Date"] });
+    // The browser's local today is the cutoff, so these are local times.
+    function fundedOn(now: Date) {
+      vi.useFakeTimers({ now, toFake: ["Date"] });
       reads.goals = { savingsGoals: [goal], ...ready };
       reads.transactions = { transactions: [deposit, scheduled], ...ready };
       const { result } = renderHook(() =>
@@ -71,11 +72,27 @@ describe("useFundedSavingsGoals", () => {
     }
 
     it("leaves it out of the funding before its date", () => {
-      expect(fundedOn("2026-01-28T18:00:00.000Z")).toBe(250);
+      expect(fundedOn(new Date(2026, 0, 31, 23, 30))).toBe(250);
     });
 
-    it("funds from it once its date has posted", () => {
-      expect(fundedOn("2026-02-01T18:00:00.000Z")).toBe(500);
+    it("funds from it on its date, by the browser's clock", () => {
+      expect(fundedOn(new Date(2026, 1, 1, 0, 30))).toBe(500);
+    });
+
+    it("gives it apart from the posted transactions", () => {
+      vi.useFakeTimers({
+        now: new Date(2026, 0, 31, 23, 30),
+        toFake: ["Date"],
+      });
+      reads.goals = { savingsGoals: [goal], ...ready };
+      reads.transactions = { transactions: [deposit, scheduled], ...ready };
+      const { result } = renderHook(() =>
+        useFundedSavingsGoals("uid-1", "ledger-1"),
+      );
+      expect([result.current.posted, result.current.scheduled]).toEqual([
+        [deposit],
+        [scheduled],
+      ]);
     });
   });
 

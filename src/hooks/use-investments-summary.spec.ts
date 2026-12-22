@@ -62,8 +62,12 @@ async function loadThenFailRefetch() {
   await queryClient.refetchQueries();
   await waitFor(() => {
     expect(
-      queryClient.getQueryState(["investments-summary", "uid-1", "2026-03"])
-        ?.status,
+      queryClient.getQueryState([
+        "investments-summary",
+        "uid-1",
+        "2026-03",
+        "2026-03-15",
+      ])?.status,
     ).toBe("error");
   });
   return { queryClient, result, spy };
@@ -89,7 +93,8 @@ describe("useInvestmentsSummary", () => {
       wrapper: makeWrapper(),
     });
     await waitFor(() => {
-      expect(spy).toHaveBeenCalledWith("2026-03");
+      // The local month, and the local today its figures are cut at (#1157).
+      expect(spy).toHaveBeenCalledWith("2026-03", "2026-03-15");
     });
   });
 
@@ -161,7 +166,7 @@ describe("useInvestmentsSummary", () => {
       defaultOptions: { queries: { retryDelay: 60_000 } },
     });
     queryClient.setQueryData(
-      ["investments-summary", "uid-1", "2026-03"],
+      ["investments-summary", "uid-1", "2026-03", "2026-03-15"],
       makeInvestmentsSummaryData(),
     );
     vi.spyOn(investmentsService, "getInvestmentsSummary").mockRejectedValue(

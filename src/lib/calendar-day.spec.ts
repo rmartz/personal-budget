@@ -8,7 +8,7 @@ import {
   formatCalendarDay,
   isCalendarDay,
   isTodaySomewhere,
-  postedThroughDay,
+  serverPostedThroughDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
 
@@ -110,15 +110,15 @@ describe("isTodaySomewhere", () => {
   });
 });
 
-describe("postedThroughDay", () => {
+describe("serverPostedThroughDay", () => {
   it("is the day it still is at UTC−12, before UTC's day", () => {
-    expect(postedThroughDay(new Date("2027-01-01T08:00:00.000Z"))).toBe(
+    expect(serverPostedThroughDay(new Date("2027-01-01T08:00:00.000Z"))).toBe(
       "2026-12-31",
     );
   });
 
   it("reaches the new day once it has started at UTC−12", () => {
-    expect(postedThroughDay(new Date("2027-01-01T12:00:00.000Z"))).toBe(
+    expect(serverPostedThroughDay(new Date("2027-01-01T12:00:00.000Z"))).toBe(
       "2027-01-01",
     );
   });

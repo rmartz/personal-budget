@@ -31,7 +31,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function renderView(postedThrough: string | undefined) {
+function renderView(postedThrough: string) {
   render(
     <LedgerDetailView
       {...baseProps}
@@ -53,8 +53,8 @@ describe("LedgerDetailView — scheduled transactions (#1157)", () => {
     expect(depositsThisMonth()).toContain("$300.00");
   });
 
-  it("counts every transaction this month without a posted day", () => {
-    renderView(undefined);
+  it("counts it in this month's figures from its date", () => {
+    renderView("2026-12-30");
     expect(depositsThisMonth()).toContain("$350.00");
   });
 

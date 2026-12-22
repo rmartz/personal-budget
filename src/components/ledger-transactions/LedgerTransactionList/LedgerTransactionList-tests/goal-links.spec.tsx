@@ -29,6 +29,7 @@ function makeExpense(
 function renderList() {
   render(
     <LedgerTransactionListView
+      postedThrough="2099-12-31"
       ledgerName="Travel"
       transactions={[
         makeExpense("tx-air", "Airfare", "vacation"),
@@ -98,6 +99,7 @@ describe("LedgerTransactionListView — before the goals have loaded", () => {
   function renderWithoutGoals() {
     render(
       <LedgerTransactionListView
+        postedThrough="2099-12-31"
         ledgerName="Travel"
         transactions={[makeExpense("tx-air", "Airfare", "vacation")]}
         isLoading={false}
@@ -123,6 +125,7 @@ describe("LedgerTransactionListView — a moved goal's funding transfer", () => 
   function renderTransfer() {
     render(
       <LedgerTransactionListView
+        postedThrough="2099-12-31"
         ledgerName="Travel"
         transactions={[
           {
@@ -161,6 +164,7 @@ describe("LedgerTransactionListView — a closed goal's purchase", () => {
   function renderClosed(onDeleteTransaction = vi.fn()) {
     render(
       <LedgerTransactionListView
+        postedThrough="2099-12-31"
         ledgerName="Travel"
         transactions={[makeExpense("tx-air", "Airfare", "vacation")]}
         goalNames={{ vacation: "Vacation" }}

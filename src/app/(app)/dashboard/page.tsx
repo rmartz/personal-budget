@@ -9,13 +9,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 import { useLedgers } from "@/hooks/use-ledgers";
 import { useMonthStanding } from "@/hooks/use-month-standing";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
-import {
-  calendarDayMonth,
-  postedThroughDay,
-  todayCalendarDay,
-} from "@/lib/calendar-day";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
 import { postedTransactions } from "@/lib/ledgers/scheduled";
 
 function cardStatus(
@@ -36,6 +33,7 @@ export default function DashboardPage() {
   const ledgers = useLedgers(uid);
   const month = useMonthStanding(uid);
   const transactions = useAllTransactions(uid);
+  const postedThrough = usePostedThroughDay();
 
   if (authLoading || !user) return null;
 
@@ -77,7 +75,7 @@ export default function DashboardPage() {
         // shows from its date (#1157).
         transactions:
           transactions.error === undefined
-            ? postedTransactions(transactions.transactions, postedThroughDay())
+            ? postedTransactions(transactions.transactions, postedThrough)
             : undefined,
       }}
       reconcile={{

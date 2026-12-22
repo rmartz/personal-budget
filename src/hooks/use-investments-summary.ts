@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   computeInvestmentsSummary,
@@ -34,9 +35,11 @@ const NO_DATA: InvestmentsSummaryData = {
  */
 export function useInvestmentsSummary(uid: string) {
   const month = currentReconciliationMonth();
+  // The figures count the transactions dated by the browser's today (#1157).
+  const postedThrough = usePostedThroughDay();
   const { data, error, failureCount, isPending } = useQuery({
-    queryKey: ["investments-summary", uid, month],
-    queryFn: () => getInvestmentsSummary(month),
+    queryKey: ["investments-summary", uid, month, postedThrough],
+    queryFn: () => getInvestmentsSummary(month, postedThrough),
     enabled: uid.length > 0,
   });
 

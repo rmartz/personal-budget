@@ -1,4 +1,19 @@
-import type { CalendarDay } from "@/lib/calendar-day";
+import {
+  type CalendarDay,
+  calendarDaySchema,
+  isTodaySomewhere,
+} from "@/lib/calendar-day";
+
+/**
+ * The `postedThrough` a browser sends with a read: its local today, the day
+ * its figures are cut at (#1157). The server can't know the user's timezone,
+ * so, as for a cash cap's `changedOn`, it accepts only a day that is today
+ * somewhere on Earth: a wrong day is off by about a day at most.
+ */
+export const postedThroughSchema = calendarDaySchema.refine(
+  (day) => isTodaySomewhere(day, new Date()),
+  { error: "postedThrough must be today" },
+);
 
 interface Dated {
   date: CalendarDay;
@@ -12,8 +27,11 @@ export interface ScheduledSplit<T extends Dated> {
 }
 
 /**
- * Whether a transaction has posted by `through` (`postedThroughDay`). A
- * transaction dated later is scheduled: it counts only from its date (#1157).
+ * Whether a transaction has posted by `through`: the browser's local today in
+ * the app (`usePostedThroughDay`), UTC−12's on the server alone
+ * (`serverPostedThroughDay`). A transaction dated later is scheduled: it
+ * counts only from its date (#1157). One dated today counts today, as the
+ * app dates what it writes with the browser's today.
  */
 export function isPosted(tx: Dated, through: CalendarDay): boolean {
   return tx.date <= through;

@@ -6,6 +6,7 @@ import { reconciliationPatchSchema } from "@/lib/reconciliation/reconciliation-p
 import { closeEndedMonths } from "@/server/data/close-months";
 import { readReconciliationMonth } from "@/server/data/read-month";
 import { patchReconciliation } from "@/server/data/reconciliations";
+import { postedThroughParam } from "@/server/http/posted-through";
 import { withIdentity } from "@/server/http/with-identity";
 
 interface ReconciliationRouteContext {
@@ -17,19 +18,28 @@ function invalidMonth() {
 }
 
 /**
- * `GET /api/reconciliations/YYYY-MM` — the month's stored inputs (`null` if
- * none have been entered), with its `closed` snapshot once it has closed, and
- * its outcome and posture: derived with today's setup while the month is
- * open, as it closed after, with no outcome when a closed month's snapshot
+ * `GET /api/reconciliations/YYYY-MM?postedThrough=YYYY-MM-DD` — the month's
+ * stored inputs (`null` if none have been entered), with its `closed` snapshot
+ * once it has closed, and its outcome and posture: derived with today's setup
+ * while the month is open, as it closed after, with no outcome when a closed month's snapshot
  * can't be read (`readReconciliationMonth`). Closes every month that has
  * ended first. `hasEnded` says whether the month has ended by the server's
  * clock, so a client can tell a month still open from one that ended but
- * couldn't be closed.
+ * couldn't be closed. An open month's outcome counts the transactions dated by
+ * `postedThrough`, the browser's today (#1157).
  */
 export const GET = withIdentity<ReconciliationRouteContext>(
-  async (uid, _request, { params }) => {
+  async (uid, request, { params }) => {
     const { month } = await params;
-    const read = await readReconciliationMonth(uid, month, new Date());
+    if (!monthBounds(month)) {
+      return invalidMonth();
+    }
+    const param = postedThroughParam(request);
+    if (!param.ok) return param.response;
+    const read = await readReconciliationMonth(uid, month, {
+      now: new Date(),
+      postedThrough: param.postedThrough,
+    });
     return read ? NextResponse.json(read) : invalidMonth();
   },
 );

@@ -37,6 +37,8 @@ function makeInput(
   return {
     bounds: DECEMBER,
     ledger: { id: "ledger-1", name: "Primary", cashCap: 1000 },
+    // After December: every transaction in the month has posted.
+    postedThrough: "2027-01-15",
     transactions: [],
     ...overrides,
   };

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
@@ -36,9 +37,12 @@ export function useReconciliation(
   const cardsQuery = useCreditCards(uid, expensesQuery.reconciliationExpenses);
   const holdingsQuery = useInvestmentAccounts(uid);
   const postureQuery = useReconciliationPosture(uid);
+  // The month's figures count the transactions dated by the browser's today
+  // (#1157).
+  const postedThrough = usePostedThroughDay();
   const figuresQuery = useQuery({
-    queryKey: ["ledger-figures", uid, month],
-    queryFn: () => getLedgerMonthFigures(month),
+    queryKey: ["ledger-figures", uid, month, postedThrough],
+    queryFn: () => getLedgerMonthFigures(month, postedThrough),
     enabled: uid.length > 0,
   });
 
