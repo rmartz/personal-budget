@@ -21,6 +21,25 @@ export const ACCOUNTS_PAGE_COPY = {
       .join(" · "),
   addAccountButton: ADD_ACCOUNT,
   addCreditCardButton: "Add credit card",
+  /** Record before this month has a balance, Update once it has one. */
+  balanceActionAriaLabel: ({
+    isRecorded,
+    name,
+  }: {
+    isRecorded: boolean;
+    name: string;
+  }) =>
+    isRecorded ? `Update balance of ${name}` : `Record balance of ${name}`,
+  balanceActionButton: ({ isRecorded }: { isRecorded: boolean }) =>
+    isRecorded ? "Update balance" : "Record balance",
+  balanceDialogTitle: ({
+    isRecorded,
+    name,
+  }: {
+    isRecorded: boolean;
+    name: string;
+  }) => (isRecorded ? `Update ${name} balance` : `Record ${name} balance`),
+  balanceLabel: "Balance",
   balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,

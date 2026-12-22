@@ -31,10 +31,19 @@ describe("calculateReconciliation — investment", () => {
     expect(resultOf().recommendedInvestment).toBe(200);
   });
 
-  it("offsets a buy by a positive margin under the balanced posture", () => {
+  it("makes the ledgers' full buy under the balanced posture when ahead", () => {
     expect(
       resultOf({ holdingBalances: { ...balances, stocks: 250 } })
         .recommendedInvestment,
+    ).toBe(200);
+  });
+
+  it("offsets a buy by a positive margin under the conservative posture", () => {
+    expect(
+      resultOf({
+        holdingBalances: { ...balances, stocks: 250 },
+        posture: Posture.Conservative,
+      }).recommendedInvestment,
     ).toBe(150);
   });
 

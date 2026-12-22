@@ -88,8 +88,9 @@ Good to know:
 - **Try each investment recommendation case by editing the month.** On
   `/reconcile`, edit only the holding balances and "Already invested this
   month"; each change saves as it is entered. With the sample data's $600 ledger
-  buys, holdings totalling $2,750 put investments ahead (Balanced recommends
-  nothing) and $1,500 puts them behind. `/investments` works its
+  buys, holdings totalling $2,750 put investments ahead (Balanced still makes the
+  ledgers' buy, Conservative sells the gain) and $1,500 puts them behind
+  (Aggressive buys to catch up with the cash left over). `/investments` works its
   recommendation out from the stored balances and today's setup, so changing
   the posture there shows each posture's explanation at once.
 - **Reach the dashboard's other states through the app.** An expense larger than

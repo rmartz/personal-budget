@@ -38,6 +38,7 @@ function makeProps(
     onDeleteHolding: vi.fn(),
     onEditHolding: vi.fn(),
     onPostureChange: vi.fn(),
+    onUpdateHoldingValue: vi.fn(),
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary(),
     ...overrides,

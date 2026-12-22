@@ -49,20 +49,21 @@ function makeMonthInputs({
 }
 
 describe("calculateReconciliation — sales by posture", () => {
-  // The examples in issue #707: no trade called for by the ledgers.
+  // No trade called for by the ledgers. Every posture sells to cover cash
+  // that is short; only Conservative sells a gain beyond that (#709).
   it.each([
     [Aggressive, 5200, 400, -200, 0],
-    [Balanced, 5200, 400, 0, 200],
+    [Balanced, 5200, 400, -200, 0],
     [Conservative, 5200, 400, -400, 0],
-    [Aggressive, 5600, 400, -400, 200],
-    [Balanced, 5600, 400, 0, 600],
-    [Conservative, 5600, 400, -400, 200],
+    [Aggressive, 5600, 400, -600, 0],
+    [Balanced, 5600, 400, -600, 0],
+    [Conservative, 5600, 400, -600, 0],
     [Aggressive, 4500, 400, 0, 0],
     [Balanced, 4500, 400, 0, 0],
     [Conservative, 4500, 400, -400, 0],
-    [Aggressive, 5200, -100, 0, 200],
-    [Balanced, 5200, -100, 0, 200],
-    [Conservative, 5200, -100, 0, 200],
+    [Aggressive, 5200, -100, -200, 0],
+    [Balanced, 5200, -100, -200, 0],
+    [Conservative, 5200, -100, -200, 0],
   ])(
     "%s, needing $%d and ahead by $%d, trades %d and is short $%d",
     (posture, cashNeeded, ahead, recommendedInvestment, cashGap) => {
@@ -104,7 +105,7 @@ describe("calculateReconciliation — sales by posture", () => {
     ).toBe(-400);
   });
 
-  it("counts the cash the ledgers hold toward an Aggressive sale", () => {
+  it("counts the cash the ledgers hold toward a sale for cash", () => {
     expect(
       resultOf(
         makeMonthInputs({
@@ -117,7 +118,7 @@ describe("calculateReconciliation — sales by posture", () => {
     ).toBe(-200);
   });
 
-  it("makes an Aggressive buy in full and shows the cash it leaves short", () => {
+  it("buys no more of the ledgers' buy than the cash left over", () => {
     // $200 of cash to spare. The holdings haven't received the buy yet.
     expect(
       resultOf(
@@ -128,7 +129,16 @@ describe("calculateReconciliation — sales by posture", () => {
           posture: Aggressive,
         }),
       ),
-    ).toMatchObject({ cashGap: 100, recommendedInvestment: 300 });
+    ).toMatchObject({ cashGap: 0, recommendedInvestment: 200 });
+  });
+
+  it("buys an Aggressive shortfall with the cash left over", () => {
+    // Investments $300 behind, $500 of cash to spare.
+    expect(
+      resultOf(
+        makeMonthInputs({ ahead: -300, cashNeeded: 4500, posture: Aggressive }),
+      ).recommendedInvestment,
+    ).toBe(300);
   });
 });
 
@@ -142,11 +152,13 @@ describe("calculateReconciliation — trade breakdown", () => {
       ahead: 400,
       alreadyInvestedThisMonth: 0,
       amount: -200,
+      behind: 0,
       cashGap: 200,
+      freeCash: -200,
       ledgerTarget: 0,
       margin: 400,
       posture: Aggressive,
-      rule: "aggressiveSale",
+      rule: "cashShortfall",
     });
   });
 });

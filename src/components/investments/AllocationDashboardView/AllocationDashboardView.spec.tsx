@@ -7,7 +7,11 @@ import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
-const handlers = { onDelete: vi.fn(), onEdit: vi.fn() };
+const handlers = {
+  onDelete: vi.fn(),
+  onEdit: vi.fn(),
+  onUpdateValue: vi.fn(),
+};
 
 describe("AllocationDashboardView — empty state", () => {
   it("renders the card title", () => {
