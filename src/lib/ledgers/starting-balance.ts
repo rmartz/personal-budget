@@ -3,6 +3,7 @@ import { calendarDayMonth, hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  startingCashOf,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
@@ -80,8 +81,7 @@ export interface StartingParts {
 export function startingPartsOf(
   tx: Pick<BudgetLedgerTransaction, "amount" | "investedAmount" | "kind">,
 ): StartingParts {
-  const invested = startingInvestedOf(tx);
-  return { cash: toCents(tx.amount - invested), invested };
+  return { cash: startingCashOf(tx), invested: startingInvestedOf(tx) };
 }
 
 /**
