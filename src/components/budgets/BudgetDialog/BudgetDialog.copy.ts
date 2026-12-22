@@ -1,7 +1,6 @@
 export const BUDGET_DIALOG_COPY = {
   amountInvalid: "Enter an amount above zero.",
   amountLabel: "Cap",
-  amountPlaceholder: "0.00",
   cancelButton: "Cancel",
   capBelowMonthly: "The cap can't be less than the amount each month.",
   createButton: "Create budget",

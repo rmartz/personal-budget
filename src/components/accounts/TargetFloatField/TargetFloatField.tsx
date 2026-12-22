@@ -1,8 +1,8 @@
 "use client";
 
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export interface TargetFloatFieldProps {
   disabled?: boolean;
@@ -27,7 +27,9 @@ export function TargetFloatField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{TARGET_FLOAT_FIELD_COPY.label}</Label>
+      <FieldLabel htmlFor={id} optional>
+        {TARGET_FLOAT_FIELD_COPY.label}
+      </FieldLabel>
       {/* Text, because a number input reports a typo as blank. */}
       <Input
         id={id}

@@ -1,9 +1,8 @@
 export const ADD_EXPENSE_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
-  amountPlaceholder: "e.g. 25.00",
   amountRequiredError: "Amount is required.",
-  budgetLabel: "From Budget",
+  budgetLabel: "From budget",
   cancelButton: "Cancel",
   dateLabel: "Date",
   descriptionLabel: "Description",

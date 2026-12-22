@@ -11,6 +11,7 @@ import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog/EditAccountDialog";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -69,9 +70,12 @@ describe("EditAccountDialog — validation", () => {
     const { onSave } = renderContainer({
       account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
     });
-    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
-      target: { value: "-5" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "-5" },
+      },
+    );
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     expect(onSave).not.toHaveBeenCalled();
     expect(
@@ -86,9 +90,12 @@ describe("EditAccountDialog — validation", () => {
         tier: ReconciliationAccountTier.ShortTerm,
       }),
     });
-    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
-      target: { value: "" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "" },
+      },
+    );
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith(
@@ -133,9 +140,12 @@ describe("EditAccountDialog — submit", () => {
       screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.nameLabel),
       { target: { value: "Updated Savings" } },
     );
-    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
-      target: { value: "3000" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "3000" },
+      },
+    );
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("account-42", {

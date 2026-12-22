@@ -26,8 +26,8 @@ export const WithoutCashCap: Story = {
 };
 
 /**
- * During the month the ledger was created (#849): Starting cash and
- * Starting invested can still change. Afterwards they are hidden.
+ * During the month the ledger was created (#849): the starting balances
+ * (cash and investment) can still change. Afterwards they are hidden.
  */
 export const WithStartingBalance: Story = {
   args: {

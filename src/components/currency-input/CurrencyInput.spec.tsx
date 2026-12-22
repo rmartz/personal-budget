@@ -283,6 +283,15 @@ describe("CurrencyInput", () => {
     );
   });
 
+  it("shows an empty amount that counts as 0 with a 0.00 as a placeholder, not a value", () => {
+    const input = renderInput({ emptyIsZero: true });
+    expect([input.value, input.placeholder]).toEqual(["", "0.00"]);
+  });
+
+  it("leaves an empty required amount blank", () => {
+    expect(renderInput().placeholder).toBe("");
+  });
+
   it("describes the amount as dollars to assistive technology", () => {
     expect(renderInput().getAttribute("aria-describedby")).toBe(
       screen.getByText(CURRENCY_INPUT_COPY.currencyDescription).id,

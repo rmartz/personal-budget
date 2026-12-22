@@ -22,7 +22,7 @@ const meta = {
   title: "Ledger Transactions/GoalPickerField",
   component: GoalPickerField,
   args: {
-    label: "From Budget",
+    label: "From budget",
     options,
     kinds: ["budget"],
     value: "",

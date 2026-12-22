@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField";
 import {
   EDIT_SAVINGS_GOAL_DIALOG_COPY,
@@ -235,7 +236,7 @@ export const AlreadySavedEditable: Story = {
     );
     await expect(
       await within(document.body).findByLabelText(
-        ALREADY_SAVED_FIELD_COPY.label,
+        optionalLabelText(ALREADY_SAVED_FIELD_COPY.label),
       ),
     ).toBeVisible();
   },

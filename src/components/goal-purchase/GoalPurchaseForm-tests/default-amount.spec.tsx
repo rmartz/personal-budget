@@ -31,7 +31,7 @@ function renderForm(defaultAmount: number, startBlank = false) {
 describe("GoalPurchaseForm — pre-filled amount", () => {
   it("pre-fills what is left to spend", () => {
     const { amountField } = renderForm(640);
-    expect(amountField().value).toBe("640");
+    expect(amountField().value).toBe("640.00");
   });
 
   it("leaves the amount empty when nothing is left to spend", () => {
@@ -47,7 +47,7 @@ describe("GoalPurchaseForm — pre-filled amount", () => {
   it("follows what is left of the goal until the user types", () => {
     const { amountField, changeDefault } = renderForm(2550);
     changeDefault(3050);
-    expect(amountField().value).toBe("3050");
+    expect(amountField().value).toBe("3,050.00");
   });
 
   it("keeps the user's own amount when what is left changes", () => {

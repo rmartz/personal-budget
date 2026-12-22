@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog";
+import { STARTING_BALANCE_FIELDS_COPY } from "@/components/ledgers/StartingBalanceFields";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
 
 afterEach(cleanup);
@@ -58,8 +59,8 @@ describe("CreateLedgerDialog", () => {
         .querySelectorAll("input, select, textarea");
       expect([...inputs]).toEqual([
         screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingCashLabel),
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel),
+        screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel),
+        screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.investedLabel),
       ]);
     });
 
@@ -168,11 +169,11 @@ describe("CreateLedgerDialog", () => {
         { target: { value: "Travel" } },
       );
       fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingCashLabel),
+        screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel),
         { target: { value: "250" } },
       );
       fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.startingInvestedLabel),
+        screen.getByLabelText(STARTING_BALANCE_FIELDS_COPY.investedLabel),
         { target: { value: "1000" } },
       );
       fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 
 afterEach(cleanup);
 
@@ -17,9 +18,12 @@ describe("TargetFloatField", () => {
         value=""
       />,
     );
-    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
-      target: { value: "12x" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label)),
+      {
+        target: { value: "12x" },
+      },
+    );
     expect(onChange).toHaveBeenCalledExactlyOnceWith("12x");
   });
 
@@ -34,7 +38,7 @@ describe("TargetFloatField", () => {
     );
     expect(
       screen
-        .getByLabelText(TARGET_FLOAT_FIELD_COPY.label)
+        .getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))
         .getAttribute("aria-describedby"),
     ).toBe("float-hint float-error");
   });
@@ -66,6 +70,9 @@ describe("TargetFloatField", () => {
     );
     expect(
       screen.getByText(TARGET_FLOAT_FIELD_COPY.label).getAttribute("for"),
-    ).toBe(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label).id);
+    ).toBe(
+      screen.getByLabelText(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label))
+        .id,
+    );
   });
 });

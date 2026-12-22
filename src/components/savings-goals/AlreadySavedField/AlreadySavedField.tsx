@@ -3,8 +3,8 @@
 import { TriangleAlert } from "lucide-react";
 
 import { CurrencyInput } from "@/components/currency-input/CurrencyInput";
+import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField.copy";
-import { Label } from "@/components/ui/label";
 import { currencyFormatter } from "@/lib/formatters";
 
 export interface AlreadySavedFieldProps {
@@ -39,8 +39,11 @@ export function AlreadySavedField({
   const overFree = amount !== undefined && amount > Math.max(0, freeMoney);
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{ALREADY_SAVED_FIELD_COPY.label}</Label>
+      <FieldLabel htmlFor={id} optional>
+        {ALREADY_SAVED_FIELD_COPY.label}
+      </FieldLabel>
       <CurrencyInput
+        emptyIsZero
         id={id}
         amount={amount}
         onAmountChange={onAmountChange}

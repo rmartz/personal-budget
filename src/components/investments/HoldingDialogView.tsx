@@ -92,10 +92,8 @@ export function HoldingDialogView({
                 </Label>
                 <Input
                   id="holding-target-percent"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   value={targetPercent}
                   onChange={(e) => {
                     onTargetPercentChange(e.target.value);

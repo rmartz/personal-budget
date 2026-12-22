@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   EDIT_TRANSACTION_DIALOG_COPY as COPY,
   EditTransactionDialog,
@@ -25,10 +26,17 @@ function renderDialog(defaultDescription?: string) {
   return onSubmit;
 }
 
-function clearDescriptionAndSave() {
-  fireEvent.change(screen.getByLabelText(COPY.descriptionLabel), {
-    target: { value: "  " },
-  });
+function clearDescriptionAndSave(optional = true) {
+  fireEvent.change(
+    screen.getByLabelText(
+      optional
+        ? optionalLabelText(COPY.descriptionLabel)
+        : COPY.descriptionLabel,
+    ),
+    {
+      target: { value: "  " },
+    },
+  );
   fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
 }
 
@@ -46,13 +54,15 @@ describe("EditTransactionDialog — default description", () => {
   it("shows the default as the placeholder", () => {
     renderDialog("Windfall");
     expect(
-      screen.getByLabelText(COPY.descriptionLabel).getAttribute("placeholder"),
+      screen
+        .getByLabelText(optionalLabelText(COPY.descriptionLabel))
+        .getAttribute("placeholder"),
     ).toBe("Windfall");
   });
 
   it("still requires a description with no default", () => {
     renderDialog();
-    clearDescriptionAndSave();
+    clearDescriptionAndSave(false);
     expect(screen.getByText(COPY.descriptionRequiredError)).toBeDefined();
   });
 });

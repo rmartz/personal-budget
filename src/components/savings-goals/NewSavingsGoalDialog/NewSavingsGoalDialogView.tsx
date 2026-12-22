@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  amountFromText,
+  CurrencyInput,
+  textFromAmount,
+} from "@/components/currency-input";
 import { AlreadySavedField } from "@/components/savings-goals/AlreadySavedField";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialog.copy";
 import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
@@ -107,18 +112,13 @@ export function NewSavingsGoalDialogView({
                 <Label htmlFor="new-savings-goal-target-amount">
                   {NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel}
                 </Label>
-                <Input
+                <CurrencyInput
                   id="new-savings-goal-target-amount"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={targetAmount}
-                  onChange={(e) => {
-                    onTargetAmountChange(e.target.value);
+                  nonNegative
+                  amount={amountFromText(targetAmount)}
+                  onAmountChange={(next) => {
+                    onTargetAmountChange(textFromAmount(next));
                   }}
-                  placeholder={
-                    NEW_SAVINGS_GOAL_DIALOG_COPY.targetAmountPlaceholder
-                  }
                   aria-invalid={targetAmountError !== undefined}
                   aria-describedby={
                     targetAmountError !== undefined

@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
@@ -37,7 +38,7 @@ function renderDialog(tier: ReconciliationAccountTier) {
 describe("CreateAccountDialog — reserve", () => {
   it("accepts 0", async () => {
     const onSubmit = renderDialog(ShortTerm);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "0");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "0");
     clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
@@ -65,7 +66,7 @@ describe("CreateAccountDialog — reserve", () => {
 
   it("creates a long-term account with one", async () => {
     const onSubmit = renderDialog(LongTerm);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "750");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "750");
     clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -76,7 +77,7 @@ describe("CreateAccountDialog — reserve", () => {
 
   it("refuses an invalid value", () => {
     const onSubmit = renderDialog(ShortTerm);
-    fill(TARGET_FLOAT_FIELD_COPY.label, "abc");
+    fill(optionalLabelText(TARGET_FLOAT_FIELD_COPY.label), "abc");
     clickButton(CREATE_ACCOUNT_DIALOG_COPY.submitButton);
     expect(
       screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),

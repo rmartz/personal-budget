@@ -51,6 +51,8 @@ export const LargeAmount: Story = { args: { amount: 1234567.8 } };
 
 export const Estimated: Story = { args: { placeholderAmount: 1650 } };
 
+export const EmptyIsZero: Story = { args: { emptyIsZero: true } };
+
 export const Negative: Story = { args: { amount: -50 } };
 
 /** Commas drop away while the field is focused and return when it blurs. */

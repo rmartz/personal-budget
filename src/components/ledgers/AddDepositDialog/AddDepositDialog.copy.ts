@@ -1,7 +1,6 @@
 export const ADD_DEPOSIT_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
-  amountPlaceholder: "0.00",
   amountRequiredError: "Amount is required.",
   cancelButton: "Cancel",
   dateLabel: "Date",

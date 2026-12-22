@@ -214,6 +214,7 @@ export function EditTransactionDialog({
       onNotesChange={setNotes}
       descriptionError={descriptionError}
       descriptionPlaceholder={defaultDescription}
+      descriptionOptional={defaultDescription !== undefined}
       submitError={submitError}
       onSubmit={() => void handleSubmit()}
       oneOffField={

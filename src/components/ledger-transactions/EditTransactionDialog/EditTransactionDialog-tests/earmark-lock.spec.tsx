@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import {
   EDIT_TRANSACTION_DIALOG_COPY as COPY,
   EditTransactionDialog,
@@ -34,7 +35,9 @@ function renderDialog(initialDate: string, initialGoalId?: string) {
 }
 
 function goalField() {
-  return screen.getByLabelText<HTMLSelectElement>(COPY.goalLabel);
+  return screen.getByLabelText<HTMLSelectElement>(
+    optionalLabelText(COPY.goalLabel),
+  );
 }
 
 function redate(date: string) {
