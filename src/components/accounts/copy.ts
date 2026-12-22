@@ -21,6 +21,7 @@ export const ACCOUNTS_PAGE_COPY = {
       .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
       .join(" · "),
   addAccountButton: ADD_ACCOUNT,
+  addCreditCardButton: "Add credit card",
   balanceUnavailable: "Balance unavailable",
   configuredCount: (n: number) => `${String(n)} configured`,
   deleteAriaLabel: (name: string) => `Delete ${name}`,

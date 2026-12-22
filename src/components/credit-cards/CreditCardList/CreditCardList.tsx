@@ -12,7 +12,6 @@ export interface CreditCardListProps {
   hasError?: boolean;
   /** The cards are still loading. */
   isLoading?: boolean;
-  onAddCard: () => void;
   onDeleteCard: (card: CreditCard) => void;
   onEditCard: (card: CreditCard) => void;
 }
@@ -21,7 +20,6 @@ export function CreditCardList({
   cards,
   hasError = false,
   isLoading = false,
-  onAddCard,
   onDeleteCard,
   onEditCard,
 }: CreditCardListProps) {
@@ -91,17 +89,6 @@ export function CreditCardList({
             </li>
           ))}
         </ul>
-      )}
-
-      {isReady && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          onClick={onAddCard}
-        >
-          {COPY.addButton}
-        </Button>
       )}
     </section>
   );

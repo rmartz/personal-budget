@@ -34,6 +34,7 @@ function renderView(props: Partial<AccountsViewProps> = {}) {
       balances={{}}
       currentMonth="2026-12"
       onAddAccount={() => undefined}
+      onAddCreditCard={() => undefined}
       onDeleteAccount={() => undefined}
       onEditAccount={() => undefined}
       {...props}
@@ -140,6 +141,21 @@ describe("AccountsView", () => {
     renderView({ onAddAccount });
     fireEvent.click(screen.getByText(ACCOUNTS_PAGE_COPY.addAccountButton));
     expect(onAddAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens Add credit card from beside the page title (#1079)", () => {
+    const onAddCreditCard = vi.fn();
+    renderView({ onAddCreditCard });
+    fireEvent.click(screen.getByText(ACCOUNTS_PAGE_COPY.addCreditCardButton));
+    expect(onAddCreditCard).toHaveBeenCalledOnce();
+  });
+
+  it("puts Add credit card in the page title's row (#1079)", () => {
+    renderView();
+    expect(
+      screen.getByText(ACCOUNTS_PAGE_COPY.addCreditCardButton).parentElement
+        ?.parentElement,
+    ).toBe(screen.getByRole("heading", { level: 1 }).parentElement);
   });
 
   // With no accounts, the header button stands in for the empty state's own

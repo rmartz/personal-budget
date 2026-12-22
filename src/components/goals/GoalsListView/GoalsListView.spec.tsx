@@ -44,6 +44,17 @@ describe("GoalsListView — title", () => {
     ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${GOALS_LIST_COPY.title}`);
   });
 
+  it("offers no controls that don't work yet", () => {
+    render(
+      <GoalsListView goals={[]} ledgerNames={ledgerNames} isLoading={false} />,
+    );
+    expect(
+      screen
+        .queryAllByRole("button")
+        .filter((button) => button.hasAttribute("disabled")),
+    ).toEqual([]);
+  });
+
   describe("renders the page title", () => {
     it("shows the Goals title", () => {
       render(

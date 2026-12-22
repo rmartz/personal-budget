@@ -2,7 +2,6 @@
 
 import { AllocationRow } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -19,7 +18,6 @@ export interface AllocationDashboardViewProps {
   accounts: InvestmentAccount[];
   /** Each holding's current share; undefined until a month is saved. */
   allocation?: CurrentAllocation;
-  onAdd: () => void;
   onDelete: (account: InvestmentAccount) => void;
   onEdit: (account: InvestmentAccount) => void;
 }
@@ -27,7 +25,6 @@ export interface AllocationDashboardViewProps {
 export function AllocationDashboardView({
   accounts,
   allocation,
-  onAdd,
   onDelete,
   onEdit,
 }: AllocationDashboardViewProps) {
@@ -76,15 +73,6 @@ export function AllocationDashboardView({
             {TARGET_ALLOCATION_COPY.totalNotFull(totalPercent)}
           </p>
         )}
-
-        <Button
-          type="button"
-          variant="outline"
-          className="self-start"
-          onClick={onAdd}
-        >
-          {TARGET_ALLOCATION_COPY.addButton}
-        </Button>
       </CardContent>
     </Card>
   );

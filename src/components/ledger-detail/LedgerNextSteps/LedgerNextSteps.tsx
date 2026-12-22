@@ -5,12 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export interface LedgerNextStepsProps {
+  onAddBudget: () => void;
   onAddDeposit: () => void;
   onAddExpense: () => void;
   onAddGoal: () => void;
 }
 
+/**
+ * An empty ledger's first steps: add money, record spending, or plan with a
+ * budget or a goal, the same choices its page offers once it has activity.
+ */
 export function LedgerNextSteps({
+  onAddBudget,
   onAddDeposit,
   onAddExpense,
   onAddGoal,
@@ -31,6 +37,9 @@ export function LedgerNextSteps({
         </Button>
         <Button variant="outline" onClick={onAddExpense}>
           {LEDGER_DETAIL_COPY.nextStepsExpenseButton}
+        </Button>
+        <Button variant="outline" onClick={onAddBudget}>
+          {LEDGER_DETAIL_COPY.nextStepsBudgetButton}
         </Button>
         <Button variant="outline" onClick={onAddGoal}>
           {LEDGER_DETAIL_COPY.nextStepsGoalButton}
