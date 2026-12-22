@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  isInvestmentMove,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 
@@ -16,11 +17,12 @@ export interface LedgerActivity {
 /**
  * Whether a transaction is activity: money that came into or went out of the
  * ledger. A starting balance is money the ledger already had, so it isn't
- * (#1152). A moved goal's transfer is: money really left one ledger and
- * reached another.
+ * (#1152). Nor is a move between the ledger's cash and its investments
+ * (#1137), which changes the split but not the total. A moved goal's transfer
+ * is: money really left one ledger and reached another.
  */
 export function isActivity(tx: BudgetLedgerTransaction): boolean {
-  return tx.kind !== "startingBalance";
+  return tx.kind !== "startingBalance" && !isInvestmentMove(tx);
 }
 
 /**
