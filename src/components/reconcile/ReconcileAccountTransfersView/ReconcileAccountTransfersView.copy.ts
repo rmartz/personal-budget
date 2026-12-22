@@ -10,7 +10,7 @@ export const RECONCILE_ACCOUNT_TRANSFERS_VIEW_COPY = {
     `Every transfer goes to or from ${account}, your primary account.`,
   hubChosenHint: "The account you chose to move money through.",
   hubInferredHint:
-    "Your Everyday account with the highest target, so each other account needs a link to it alone.",
+    "Your Everyday account with the highest target (with no Everyday account, the account with the highest target), so each other account needs a link to it alone.",
   nothingToMove: {
     buy: "Nothing to move: once you've invested, no account has cash to spare.",
     none: "Nothing to move: no account has cash to spare.",

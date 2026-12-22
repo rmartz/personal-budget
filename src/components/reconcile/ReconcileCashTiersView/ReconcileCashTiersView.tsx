@@ -92,9 +92,13 @@ export function ReconcileCashTiersView({
                 ) : (
                   <button
                     type="button"
-                    aria-controls={tierAccounts
-                      .map((t) => rowId(t.accountId))
-                      .join(" ")}
+                    // The rows exist only while open, so only then are
+                    // they named.
+                    aria-controls={
+                      isOpen
+                        ? tierAccounts.map((t) => rowId(t.accountId)).join(" ")
+                        : undefined
+                    }
                     aria-expanded={isOpen}
                     className="flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => {
