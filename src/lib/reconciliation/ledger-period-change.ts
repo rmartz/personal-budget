@@ -1,10 +1,14 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerTransaction,
+  startingInvestedOf,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import {
   balanceCents,
   groupLedgerDays,
   type LedgerBalanceResult,
+  type LedgerDay,
   settleLedgerDay,
 } from "@/lib/reconciliation/ledger-balance";
 
@@ -36,6 +40,10 @@ export interface LedgerPeriodChange {
  * with the ledger's balances: the cash and invested changes add up to the
  * period's deposits minus expenses, and each is the period's step in that
  * balance's settlement.
+ *
+ * A starting balance (#849) is money the ledger already had, not a change:
+ * in its period the change is measured from it, so a ledger with nothing but
+ * its starting balance changed by nothing (#1131).
  */
 export function calculateLedgerPeriodChange({
   ledger,
@@ -53,8 +61,9 @@ export function calculateLedgerPeriodChange({
       day.invested,
     );
     if (inPeriod(day.date)) {
-      cashChange += next.cashBalance - balance.cashBalance;
-      investmentChange += next.investmentBalance - balance.investmentBalance;
+      const start = startingStep(balance, day, cashCapOn(ledger, day.date));
+      cashChange += next.cashBalance - start.cashBalance;
+      investmentChange += next.investmentBalance - start.investmentBalance;
     }
     balance = next;
   }
@@ -62,4 +71,25 @@ export function calculateLedgerPeriodChange({
     cashChange: balanceCents(cashChange),
     investmentChange: balanceCents(investmentChange),
   };
+}
+
+/**
+ * The balance a day's change is measured from: the balance before it, or on
+ * the day of a starting balance, that balance settled with just its starting
+ * balance (the oldest entry on its day).
+ */
+function startingStep(
+  before: LedgerBalanceResult,
+  day: LedgerDay,
+  cashCap: number | undefined,
+): LedgerBalanceResult {
+  const starting = day.transactions.find((tx) => tx.kind === "startingBalance");
+  return starting === undefined
+    ? before
+    : settleLedgerDay(
+        before,
+        starting.amount,
+        cashCap,
+        startingInvestedOf(starting),
+      );
 }
