@@ -39,6 +39,7 @@ function renderList(transactions: BudgetLedgerTransaction[]) {
   render(
     <LedgerTransactionListView
       openingCashCap={opening}
+      postedThrough="2099-12-31"
       ledgerName="Car Maintenance"
       transactions={transactions}
       isLoading={false}

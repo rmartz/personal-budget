@@ -55,7 +55,6 @@ export function LedgerSummaryCards({
 }: LedgerSummaryCardsProps) {
   const cashBalance = ledger?.cashBalance ?? 0;
   const investmentBalance = ledger?.investmentBalance ?? 0;
-  const totalBalance = cashBalance + investmentBalance;
   const overspent = overspentAmount(cashBalance);
   // Investments below zero, after a move took more than they held (#1137).
   const investedShort = isInvestmentNegative(investmentBalance)

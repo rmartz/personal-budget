@@ -1,4 +1,5 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
@@ -81,5 +82,37 @@ describe("usePostedThroughDay", () => {
       vi.advanceTimersByTime(2 * 60 * 1000);
     });
     expect(second.result.current).toBe("2027-01-01");
+  });
+
+  it("runs one timer however many callers there are", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    renderHook(() => usePostedThroughDay());
+    renderHook(() => usePostedThroughDay());
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it("stops its timer once the last caller unmounts", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    const first = renderHook(() => usePostedThroughDay());
+    const second = renderHook(() => usePostedThroughDay());
+    first.unmount();
+    second.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("starts watching again for a caller that mounts after the rest left", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    renderHook(() => usePostedThroughDay()).unmount();
+    const { result } = renderHook(() => usePostedThroughDay());
+    act(() => {
+      vi.advanceTimersByTime(2 * 60 * 1000);
+    });
+    expect(result.current).toBe("2027-01-01");
+  });
+
+  it("runs one timer under StrictMode's double subscribe", () => {
+    vi.useFakeTimers({ now: LATE_EVENING });
+    renderHook(() => usePostedThroughDay(), { wrapper: StrictMode });
+    expect(vi.getTimerCount()).toBe(1);
   });
 });
