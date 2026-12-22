@@ -1,5 +1,8 @@
 import { calendarDayMonthIndex, calendarDayOf } from "@/lib/calendar-day";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type {
+  FundedGoal,
+  FundedSavingsGoal,
+} from "@/lib/firebase/schema/savings-goals";
 import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { rankedByPriority } from "@/lib/goal-reflow";
@@ -78,7 +81,7 @@ export function computeZipfShares(
  * here to keep the total work O(n) instead of O(n²).
  */
 export function computeGoalEtaFromShare(
-  goal: FundedSavingsGoal,
+  goal: FundedGoal,
   share: number,
   monthlyAllocation: number,
   referenceDate: Date = new Date(),
@@ -114,7 +117,7 @@ export function computeGoalEtaFromShare(
  * the harmonic sum for each goal.
  */
 export function computeGoalEta(
-  goal: FundedSavingsGoal,
+  goal: FundedGoal,
   allGoals: Pick<FundedSavingsGoal, "priority">[],
   monthlyAllocation: number,
   referenceDate: Date = new Date(),

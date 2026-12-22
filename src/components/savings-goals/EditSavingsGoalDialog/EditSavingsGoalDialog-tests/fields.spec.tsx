@@ -9,13 +9,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",

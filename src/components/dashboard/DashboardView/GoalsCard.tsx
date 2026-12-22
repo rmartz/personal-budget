@@ -7,13 +7,13 @@ import {
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsCardProps {
-  goals: FundedSavingsGoal[];
+  goals: FundedGoal[];
   status: DashboardCardStatus;
 }
 

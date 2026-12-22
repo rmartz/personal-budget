@@ -16,13 +16,14 @@ type DrawingBudget = Pick<
  * closed budget still owed keeps collecting until it is repaid, so it takes
  * its monthly amount, at most what it owes. A budget with no monthly amount
  * takes its whole target, or all it owes: only one saved before allowances
- * has none.
+ * has none, and it always has a cap.
  */
 export function budgetsMonthlyDraw(budgets: readonly DrawingBudget[]): number {
   const cents = budgets.reduce((sum, budget) => {
-    const limitCents = dollarsToWholeCents(
-      isGoalOpen(budget) ? budget.targetAmount : budget.owedAmount,
-    );
+    // An open budget with no cap (#1082) has no limit but its monthly amount.
+    const limit = isGoalOpen(budget) ? budget.targetAmount : budget.owedAmount;
+    const limitCents =
+      limit === undefined ? Infinity : dollarsToWholeCents(limit);
     const monthlyCents =
       budget.monthlyAmount === undefined
         ? limitCents

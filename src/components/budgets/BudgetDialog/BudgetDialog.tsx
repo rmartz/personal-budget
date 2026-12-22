@@ -2,10 +2,14 @@
 
 import { useId, useState } from "react";
 
+import {
+  capFromText,
+  capText,
+} from "@/components/budgets/BudgetDialog/budget-cap-input";
+import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
-import { TargetCashCapWarning } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -54,9 +58,8 @@ export function BudgetDialog({
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
   const [name, setName] = useState(budget?.name ?? "");
-  const [amount, setAmount] = useState(
-    budget === undefined ? "" : String(budget.targetAmount),
-  );
+  // Blank for no cap (#1082).
+  const [amount, setAmount] = useState(capText(budget));
   const [monthly, setMonthly] = useState(
     budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
   );
@@ -71,7 +74,7 @@ export function BudgetDialog({
 
   const reset = () => {
     setName(budget?.name ?? "");
-    setAmount(budget === undefined ? "" : String(budget.targetAmount));
+    setAmount(capText(budget));
     setMonthly(
       budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
     );
@@ -95,11 +98,13 @@ export function BudgetDialog({
     onOpenChange(next);
   };
 
-  // What it will start with shows once both amounts are valid.
-  const enteredCap = parseFloat(amount);
+  // What it will start with shows once the amounts are valid; a blank cap
+  // is no cap (#1082).
+  const enteredCap = capFromText(amount);
   const enteredMonthly = parseFloat(monthly);
   // Shown as soon as both amounts are entered, so the form is right first time.
   const capTooLow =
+    enteredCap !== undefined &&
     enteredCap > 0 &&
     enteredMonthly > 0 &&
     capBelowMonthly({
@@ -110,17 +115,20 @@ export function BudgetDialog({
     !isEdit &&
     !capTooLow &&
     freeMoney !== undefined &&
-    enteredCap > 0 &&
+    (enteredCap === undefined || enteredCap > 0) &&
     enteredMonthly > 0
-      ? { monthlyAmount: enteredMonthly, targetAmount: enteredCap }
+      ? {
+          monthlyAmount: enteredMonthly,
+          ...(enteredCap !== undefined ? { targetAmount: enteredCap } : {}),
+        }
       : undefined;
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
     const trimmed = name.trim();
-    const parsed = parseFloat(amount);
     const nameMissing = trimmed === "";
-    const amountBad = isNaN(parsed) || parsed <= 0;
+    const amountBad =
+      enteredCap !== undefined && (isNaN(enteredCap) || enteredCap <= 0);
     const parsedMonthly = parseFloat(monthly);
     const monthlyBad = isNaN(parsedMonthly) || parsedMonthly <= 0;
     setNameError(nameMissing ? COPY.nameRequired : undefined);
@@ -133,7 +141,7 @@ export function BudgetDialog({
       await onSubmit({
         monthlyAmount: parsedMonthly,
         name: trimmed,
-        targetAmount: parsed,
+        ...(enteredCap !== undefined ? { targetAmount: enteredCap } : {}),
       });
       if (!isEdit) reset();
       onOpenChange(false);
@@ -183,21 +191,12 @@ export function BudgetDialog({
               setMonthlyError(undefined);
             }}
           />
-          <GoalFormField
+          <BudgetCapField
             id={`${baseId}-amount`}
-            label={COPY.amountLabel}
             error={
               amountError ?? (capTooLow ? COPY.capBelowMonthly : undefined)
             }
-            aria-describedby={`${baseId}-amount-cash-cap`}
-            note={
-              <TargetCashCapWarning
-                cashCap={cashCap}
-                id={`${baseId}-amount-cash-cap`}
-                targetAmount={amount}
-              />
-            }
-            currency
+            cashCap={cashCap}
             value={amount}
             onValueChange={(value) => {
               setAmount(value);

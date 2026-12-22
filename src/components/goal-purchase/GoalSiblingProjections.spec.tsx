@@ -3,13 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { GOAL_SIBLING_PROJECTIONS_COPY } from "@/components/goal-purchase/copy";
 import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
-function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
+function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
