@@ -51,8 +51,10 @@ describe("ReconcileResultsView", () => {
         result={makeResult()}
       />,
     );
-    expect(figure(RECONCILE_RESULTS_VIEW_COPY.toInvest)).toBe(
-      currencyFormatter.format(175),
+    expect(figure(RECONCILE_RESULTS_VIEW_COPY.tradeThisMonth)).toBe(
+      RECONCILE_RESULTS_VIEW_COPY.tradeBuy({
+        amount: currencyFormatter.format(175),
+      }),
     );
   });
 
@@ -64,8 +66,10 @@ describe("ReconcileResultsView", () => {
         result={makeResult({ recommendedInvestment: -80 })}
       />,
     );
-    expect(figure(RECONCILE_RESULTS_VIEW_COPY.toSell)).toBe(
-      currencyFormatter.format(80),
+    expect(figure(RECONCILE_RESULTS_VIEW_COPY.tradeThisMonth)).toBe(
+      RECONCILE_RESULTS_VIEW_COPY.tradeSell({
+        amount: currencyFormatter.format(80),
+      }),
     );
   });
 

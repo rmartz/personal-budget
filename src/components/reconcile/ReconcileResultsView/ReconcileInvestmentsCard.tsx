@@ -36,15 +36,23 @@ export function ReconcileInvestmentsCard({
   const headingId = useId();
   // Older saved months can hold a fraction of a cent, which isn't a trade.
   const trade = toCents(result.recommendedInvestment);
+  const traded = toCents(result.trade?.alreadyInvestedThisMonth ?? 0) !== 0;
+  const amount = currencyFormatter.format(Math.abs(trade));
   const outcome =
     trade > 0
-      ? COPY.toInvest
+      ? COPY.tradeBuy({ amount })
       : trade < 0
-        ? COPY.toSell
+        ? COPY.tradeSell({ amount })
         : // After the month's recorded trades, none is left, not none needed.
-          toCents(result.trade?.alreadyInvestedThisMonth ?? 0) !== 0
+          traded
           ? COPY.noTradeAfterRecorded
           : COPY.noTrade;
+  // A result says what it means; only one left after recorded trades needs it.
+  const outcomeHint = !traded
+    ? undefined
+    : trade === 0
+      ? COPY.noTradeAfterRecordedHint
+      : COPY.tradeLeftHint;
   const steps = tradeSteps(result.trade);
   // A buy's split, or a sale's (#1193): what to buy or sell of each holding.
   const split =
@@ -67,12 +75,16 @@ export function ReconcileInvestmentsCard({
       <dl>
         <div className="flex justify-between px-4 py-2 text-base">
           <dt>
-            <InfoTooltip label={COPY.investmentsOutcomeHint}>
-              {outcome}
+            <InfoTooltip label={COPY.tradeThisMonthHint}>
+              {COPY.tradeThisMonth}
             </InfoTooltip>
           </dt>
           <dd className="font-semibold whitespace-nowrap tabular-nums">
-            {trade !== 0 && currencyFormatter.format(Math.abs(trade))}
+            {outcomeHint === undefined ? (
+              outcome
+            ) : (
+              <InfoTooltip label={outcomeHint}>{outcome}</InfoTooltip>
+            )}
           </dd>
         </div>
       </dl>

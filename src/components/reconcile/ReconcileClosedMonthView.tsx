@@ -33,7 +33,7 @@ export function ReconcileClosedMonthView({
         : COPY.nothingEntered(monthName)}
     </p>
   ) : (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <section className="space-y-6">
         <div>
           <h2 className="text-lg font-semibold">{COPY.inputsHeading}</h2>
