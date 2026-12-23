@@ -5,12 +5,18 @@ import { useState } from "react";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { HoldingDialogView } from "@/components/investments/HoldingDialog/HoldingDialogView";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 
-export type HoldingInput = Pick<InvestmentAccount, "name" | "targetPercent">;
+export type HoldingInput = Pick<
+  InvestmentAccount,
+  "name" | "settlementAccountId" | "targetPercent"
+>;
 
 export interface HoldingDialogProps {
+  /** The cash accounts a holding can settle through; undefined until loaded. */
+  accounts: ReconciliationAccount[] | undefined;
   /** The holding to edit; omitted when adding one. */
   holding?: InvestmentAccount;
   onClose: () => void;
@@ -44,6 +50,7 @@ function targetPercentErrorFor(value: string): string | undefined {
  * holdings are entered one at a time, and the page says what they total.
  */
 export function HoldingDialog({
+  accounts,
   holding,
   onClose,
   onSubmit,
@@ -54,6 +61,15 @@ export function HoldingDialog({
   const [currentValue, setCurrentValue] = useState<number | undefined>(
     undefined,
   );
+  const [chosenSettlement, setChosenSettlement] = useState(
+    holding?.settlementAccountId,
+  );
+  // An account deleted elsewhere reads as the one Reconcile chooses; until the
+  // accounts load, the choice is kept.
+  const settlementAccountId =
+    accounts === undefined || accounts.some((a) => a.id === chosenSettlement)
+      ? chosenSettlement
+      : undefined;
   const [targetPercent, setTargetPercent] = useState(
     holding === undefined ? "" : String(holding.targetPercent),
   );
@@ -86,7 +102,12 @@ export function HoldingDialog({
     setIsSubmitting(true);
     try {
       await onSubmit(
-        { name: trimmedName, targetPercent: Number(targetPercent) },
+        {
+          name: trimmedName,
+          // Always passed, so an edit clears a choice set back to Reconcile's.
+          settlementAccountId,
+          targetPercent: Number(targetPercent),
+        },
         currentValue,
       );
       onClose();
@@ -108,6 +129,7 @@ export function HoldingDialog({
 
   return (
     <HoldingDialogView
+      accounts={accounts}
       currentValue={currentValue}
       isHoldingSaved={valuePending || isMonthClosed}
       isSaveBlocked={isMonthClosed}
@@ -119,8 +141,10 @@ export function HoldingDialog({
       }}
       onCurrentValueChange={isAdding ? setCurrentValue : undefined}
       onNameChange={setName}
+      onSettlementAccountChange={setChosenSettlement}
       onSubmit={() => void handleSubmit()}
       onTargetPercentChange={setTargetPercent}
+      settlementAccountId={settlementAccountId}
       submitError={submitError}
       targetPercent={targetPercent}
       targetPercentError={targetPercentError}

@@ -13,7 +13,9 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 /**
  * Changes to a cash account that reach past it: a tier change or a delete
  * also clears what names the account for a role it gives up, in the same
- * write, so no expense or card points at an account that can't fill it.
+ * write, so no expense or card points at an account that can't fill it. A
+ * delete also clears the holdings that settle through it (#1186), which then
+ * settle through the month's inferred trade account.
  * Months saved with the account keep its balances.
  */
 
@@ -93,13 +95,42 @@ export async function updateReconciliationAccount(
   return true;
 }
 
+const SettlementSchema = z.object({
+  settlementAccountId: z.string().optional(),
+});
+
+// Any cash account can settle a holding's trades, so only a delete clears it.
+async function settlementClears(
+  uid: string,
+  accountId: string,
+): Promise<Record<string, null>> {
+  const path = "investmentAccounts";
+  const holdings = await userRef(uid).child(path).get();
+  const clears: Record<string, null> = {};
+  for (const [id, record] of Object.entries(
+    storedCollection(path, holdings.val()),
+  )) {
+    if (
+      SettlementSchema.safeParse(record).data?.settlementAccountId === accountId
+    ) {
+      clears[`${path}/${id}/settlementAccountId`] = null;
+    }
+  }
+  return clears;
+}
+
 /** Deletes the account and clears everything that names it. */
 export async function deleteReconciliationAccount(
   uid: string,
   id: string,
 ): Promise<void> {
+  const [references, settlements] = await Promise.all([
+    referenceClears(uid, id, ROLES_ON_DELETE),
+    settlementClears(uid, id),
+  ]);
   await userRef(uid).update({
     [`reconciliationAccounts/${id}`]: null,
-    ...(await referenceClears(uid, id, ROLES_ON_DELETE)),
+    ...references,
+    ...settlements,
   });
 }

@@ -1,5 +1,6 @@
-import type { AccountTarget } from "@/lib/reconciliation/account-targets";
+import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 /** Cash to move from one account to another; one end is the primary account. */
 export interface AccountTransfer {
@@ -13,11 +14,10 @@ export interface AccountTransferInputs {
   accountTargets: AccountTarget[];
   primaryAccountId: string;
   /**
-   * The recommended investment trade, which `tradeAccountId` settles: a buy
-   * (+) leaves it and a sale (−) adds to it before any transfer.
+   * The trade by the account each part settles through: a buy (+) leaves it
+   * and a sale (−) adds to it before any transfer.
    */
-  recommendedInvestment: number;
-  tradeAccountId: string;
+  tradeSettlements: AccountTrade[];
 }
 
 /**
@@ -31,17 +31,16 @@ export function calculateAccountTransfers({
   accountBalances,
   accountTargets,
   primaryAccountId,
-  recommendedInvestment,
-  tradeAccountId,
+  tradeSettlements,
 }: AccountTransferInputs): AccountTransfer[] {
   return accountTargets
     .filter(({ accountId }) => accountId !== primaryAccountId)
     .flatMap(({ accountId, target }) => {
       const balance =
         dollarsToWholeCents(accountBalances[accountId] ?? 0) -
-        (accountId === tradeAccountId
-          ? dollarsToWholeCents(recommendedInvestment)
-          : 0);
+        dollarsToWholeCents(
+          tradeSettlements.find((t) => t.accountId === accountId)?.amount ?? 0,
+        );
       const change = dollarsToWholeCents(target) - balance;
       if (change === 0) return [];
       return [

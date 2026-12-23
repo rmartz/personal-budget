@@ -16,6 +16,7 @@ import {
 } from "@/components/investments/copy";
 import { DELETE_HOLDING_DIALOG_COPY } from "@/components/investments/DeleteHoldingDialog.copy";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
+import { HOLDING_SETTLEMENT_FIELD_COPY } from "@/components/investments/HoldingSettlementField";
 import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import {
@@ -41,6 +42,14 @@ vi.mock("@/services/investments-summary");
 vi.mock("@/services/user-settings");
 vi.mock("@/hooks/use-stored-reconciliation");
 vi.mock("@/services/reconciliations");
+vi.mock("@/hooks/use-reconciliation-accounts", () => ({
+  useReconciliationAccounts: () => ({
+    loadedAccounts: [
+      { id: "mm", name: "Money Market", tier: "long-term" },
+      { id: "thrift", name: "Thrift Checking", tier: "short-term" },
+    ],
+  }),
+}));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -184,6 +193,25 @@ describe("InvestmentsPage — editing a holding", () => {
         "uid-1",
         "bonds",
         { name: "Bonds", targetPercent: 55 },
+      );
+    });
+  });
+
+  it("saves the cash account the holding settles through", async () => {
+    await renderPage({ accounts: [stocks, bonds] }, {});
+    fireEvent.click(
+      screen.getByLabelText(TARGET_ALLOCATION_COPY.editLabel("Bonds")),
+    );
+    fireEvent.change(
+      screen.getByLabelText(new RegExp(HOLDING_SETTLEMENT_FIELD_COPY.label)),
+      { target: { value: "thrift" } },
+    );
+    fireEvent.click(screen.getByText(HOLDING_DIALOG_COPY.saveButton));
+    await waitFor(() => {
+      expect(accountsService.updateInvestmentAccount).toHaveBeenCalledWith(
+        "uid-1",
+        "bonds",
+        expect.objectContaining({ settlementAccountId: "thrift" }),
       );
     });
   });

@@ -148,6 +148,27 @@ describe("firebaseToClosedMonth", () => {
     ).toEqual(closed);
   });
 
+  it("keeps the trade by settlement account", () => {
+    const closed = makeClosedMonth({
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({
+          tradeSettlements: [
+            { accountId: "account-a", amount: 400 },
+            { accountId: "account-b", amount: 200 },
+          ],
+        }),
+      },
+    });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
+        .result?.tradeSettlements,
+    ).toEqual([
+      { accountId: "account-a", amount: 400 },
+      { accountId: "account-b", amount: 200 },
+    ]);
+  });
+
   it("refuses a snapshot without its outcome", () => {
     expect(() =>
       firebaseToClosedMonth({

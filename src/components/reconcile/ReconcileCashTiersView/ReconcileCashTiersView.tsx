@@ -10,7 +10,7 @@ import type {
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
-import type { AccountTarget } from "@/lib/reconciliation/account-targets";
+import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import { cn } from "@/lib/utils";
 
 export interface CashTier {

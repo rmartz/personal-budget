@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
+  accountBuyFunding,
   buyFunding,
   transfersNeedSale,
 } from "@/lib/reconciliation/trade-funding";
@@ -82,5 +83,57 @@ describe("transfersNeedSale", () => {
         tierTransfers: [{ amount: 500, from: Reserve, to: ShortTerm }],
       }),
     ).toBe(false);
+  });
+});
+
+describe("accountBuyFunding", () => {
+  const into = (amount: number) => ({
+    amount,
+    fromAccountId: "hub",
+    toAccountId: "thrift",
+  });
+
+  it("is covered when the account holds its part", () => {
+    expect(
+      accountBuyFunding({
+        accountId: "thrift",
+        amount: 200,
+        balance: 200,
+        transfers: [],
+      }),
+    ).toBe("covered");
+  });
+
+  it("is covered after the transfers into the account", () => {
+    expect(
+      accountBuyFunding({
+        accountId: "thrift",
+        amount: 200,
+        balance: 50,
+        transfers: [into(150)],
+      }),
+    ).toBe("afterTransfers");
+  });
+
+  it("is short when nothing moves into the account", () => {
+    expect(
+      accountBuyFunding({
+        accountId: "thrift",
+        amount: 200,
+        balance: 50,
+        transfers: [{ amount: 500, fromAccountId: "hub", toAccountId: "mm" }],
+      }),
+    ).toBe("short");
+  });
+
+  it("is short even after too small a transfer", () => {
+    expect(
+      accountBuyFunding({
+        accountId: "thrift",
+        amount: 200,
+        balance: 50,
+        transfers: [into(100)],
+      }),
+    ).toBe("shortAfterTransfers");
   });
 });

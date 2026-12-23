@@ -10,6 +10,29 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   alreadyInvestedHint:
     "What you entered on this page as already invested this month.",
   alreadyInvestedStep: "Already invested this month",
+  /** One account's part of a buy (#1186), a sentence each. */
+  buyFromAccountHint: {
+    afterTransfers: ({
+      account,
+      amount,
+    }: {
+      account: string;
+      amount: string;
+    }) =>
+      `${amount} comes out of ${account}, so make the transfers into it first.`,
+    covered: ({ account, amount }: { account: string; amount: string }) =>
+      `${amount} comes out of ${account}.`,
+    short: ({ account, amount }: { account: string; amount: string }) =>
+      `${amount} comes out of ${account}, but there won't be enough there to cover it.`,
+    shortAfterTransfers: ({
+      account,
+      amount,
+    }: {
+      account: string;
+      amount: string;
+    }) =>
+      `${amount} comes out of ${account}, but there won't be enough there to cover it, even after the transfers into it.`,
+  },
   buyHint: {
     afterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
@@ -20,6 +43,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     shortAfterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it, even after the transfers below. The targets are for after you invest it.`,
   },
+  /** Closes the buy's sentences by account. */
+  buyTargetsNote: "The targets are for after you invest it.",
   cappedByHoldings: ({ amount }: { amount: string }) =>
     `Capped at the holdings' ${amount} worth: no sale can raise more than they are worth.`,
   cappedByHoldingsAfterShortfall: ({

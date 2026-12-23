@@ -61,7 +61,16 @@ export async function updateInvestmentAccount(
   id: string,
   data: Partial<Omit<InvestmentAccount, "id">>,
 ): Promise<void> {
-  const updates: Partial<FirebaseInvestmentAccount> = {};
+  const updates: Partial<
+    Omit<FirebaseInvestmentAccount, "settlementAccountId"> & {
+      settlementAccountId: string | null;
+    }
+  > = {};
+  // Passed as undefined, the settlement account is cleared: RTDB removes a key
+  // set to null.
+  if ("settlementAccountId" in data) {
+    updates.settlementAccountId = data.settlementAccountId ?? null;
+  }
   if (data.name !== undefined) {
     updates.name = data.name;
   }

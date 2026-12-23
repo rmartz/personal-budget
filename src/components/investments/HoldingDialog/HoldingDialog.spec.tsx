@@ -13,17 +13,32 @@ import {
   type HoldingDialogProps,
 } from "@/components/investments/HoldingDialog/HoldingDialog";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
+import { HOLDING_SETTLEMENT_FIELD_COPY } from "@/components/investments/HoldingSettlementField";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 import { HoldingValueSaveError } from "@/lib/reconciliation/holding-value-save-error";
 
 afterEach(cleanup);
 
+const ACCOUNTS = [
+  {
+    id: "thrift",
+    name: "Thrift Checking",
+    tier: ReconciliationAccountTier.ShortTerm,
+  },
+];
+
 function renderDialog(overrides: Partial<HoldingDialogProps> = {}) {
   const onClose = vi.fn();
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
-    <HoldingDialog onClose={onClose} onSubmit={onSubmit} {...overrides} />,
+    <HoldingDialog
+      accounts={ACCOUNTS}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      {...overrides}
+    />,
   );
   return { onClose, onSubmit };
 }
@@ -259,5 +274,50 @@ describe("HoldingDialog — current value", () => {
         .getByRole("button", { name: HOLDING_DIALOG_COPY.saveButton })
         .hasAttribute("disabled"),
     ).toBe(true);
+  });
+});
+
+describe("HoldingDialog — settlement account", () => {
+  const chooseAccount = (value: string) => {
+    fireEvent.change(
+      screen.getByLabelText(new RegExp(HOLDING_SETTLEMENT_FIELD_COPY.label)),
+      { target: { value } },
+    );
+  };
+
+  it("saves the account the holding settles through", () => {
+    const { onSubmit } = renderDialog();
+    fill("Bonds", "40");
+    chooseAccount("thrift");
+    save();
+    expect(onSubmit).toHaveBeenCalledWith(
+      { name: "Bonds", settlementAccountId: "thrift", targetPercent: 40 },
+      undefined,
+    );
+  });
+
+  it("starts from the holding's account", () => {
+    renderDialog({
+      holding: makeInvestmentAccount({ settlementAccountId: "thrift" }),
+    });
+    const select = screen.getByLabelText<HTMLSelectElement>(
+      new RegExp(HOLDING_SETTLEMENT_FIELD_COPY.label),
+    );
+    expect(select.value).toBe("thrift");
+  });
+
+  it("saves an account deleted elsewhere as the one Reconcile chooses", () => {
+    const { onSubmit } = renderDialog({
+      holding: makeInvestmentAccount({
+        name: "Bonds",
+        settlementAccountId: "gone",
+        targetPercent: 40,
+      }),
+    });
+    save();
+    const [saved] = onSubmit.mock.calls[0] as [
+      { settlementAccountId?: string },
+    ];
+    expect(saved.settlementAccountId).toBeUndefined();
   });
 });

@@ -58,4 +58,22 @@ describe("firebaseToInvestmentAccount", () => {
     expect(result.name).toBe(original.name);
     expect(result.targetPercent).toBe(original.targetPercent);
   });
+
+  it("keeps the account its trades settle through", () => {
+    const result = firebaseToInvestmentAccount(
+      "acct-3",
+      investmentAccountToFirebase({
+        name: "Index Fund",
+        settlementAccountId: "money-market",
+        targetPercent: 50,
+      }),
+    );
+    expect(result.settlementAccountId).toBe("money-market");
+  });
+
+  it("stores no settlement account for one Reconcile chooses", () => {
+    expect(
+      investmentAccountToFirebase({ name: "Index Fund", targetPercent: 50 }),
+    ).not.toHaveProperty("settlementAccountId");
+  });
 });

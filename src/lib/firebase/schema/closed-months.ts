@@ -86,6 +86,9 @@ const resultSchema = z.object({
     })
     .optional(),
   tradeAccountId: z.string().optional(),
+  tradeSettlements: z
+    .array(z.object({ accountId: z.string(), amount: z.number() }))
+    .optional(),
   unallocatedCash: z.number(),
 });
 

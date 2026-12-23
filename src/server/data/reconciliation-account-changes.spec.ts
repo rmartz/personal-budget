@@ -164,4 +164,35 @@ describe("deleteReconciliationAccount", () => {
       "reconciliationExpenses/odd/payingAccountId": null,
     });
   });
+
+  it("clears the holdings that settle through it", async () => {
+    stored = {
+      investmentAccounts: {
+        bonds: { name: "Bonds", settlementAccountId: "other" },
+        stocks: { name: "Stocks", settlementAccountId: "acct" },
+      },
+    };
+    await deleteReconciliationAccount("uid-1", "acct");
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "investmentAccounts/stocks/settlementAccountId": null,
+      "reconciliationAccounts/acct": null,
+    });
+  });
+});
+
+describe("updateReconciliationAccount and settlement", () => {
+  it("keeps a holding's settlement account when the tier changes", async () => {
+    stored = {
+      investmentAccounts: { stocks: { settlementAccountId: "acct" } },
+      "reconciliationAccounts/acct": { name: "Checking", tier: "short-term" },
+    };
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.LongTerm),
+    );
+    expect(Object.keys(update.mock.calls[0]?.[0] as object)).not.toContain(
+      "investmentAccounts/stocks/settlementAccountId",
+    );
+  });
 });

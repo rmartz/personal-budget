@@ -2,17 +2,32 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
 import { HoldingDialogView } from "@/components/investments/HoldingDialog/HoldingDialogView";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof HoldingDialogView> = {
   component: HoldingDialogView,
   title: "Investments/HoldingDialog",
   args: {
+    accounts: [
+      {
+        id: "thrift",
+        name: "Thrift Checking",
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+      {
+        id: "mm",
+        name: "Money Market",
+        tier: ReconciliationAccountTier.LongTerm,
+      },
+    ],
     name: "US Stocks",
     onClose: () => undefined,
     onNameChange: () => undefined,
+    onSettlementAccountChange: () => undefined,
     onSubmit: () => undefined,
     onTargetPercentChange: () => undefined,
+    settlementAccountId: undefined,
     targetPercent: "60",
     title: HOLDING_DIALOG_COPY.editTitle,
   },
@@ -82,4 +97,9 @@ export const MonthClosed: Story = {
     submitError: HOLDING_DIALOG_COPY.monthClosedError,
     title: HOLDING_DIALOG_COPY.addTitle,
   },
+};
+
+/** Buys for this holding come out of the account chosen here (#1186). */
+export const SettlesThroughAccount: Story = {
+  args: { settlementAccountId: "thrift" },
 };

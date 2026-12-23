@@ -39,6 +39,22 @@ export const WithBuy: Story = {
   },
 };
 
+/** Each holding's buy comes out of the account it settles through (#1186). */
+export const WithBuyFromTwoAccounts: Story = {
+  args: {
+    trade: "buy",
+    tradeAccountId: "mm",
+    tradeAmount: 600,
+    tradeSettlements: [
+      { accountId: "thrift", amount: 200 },
+      { accountId: "mm", amount: 400 },
+    ],
+    transfers: [
+      { amount: 150, fromAccountId: "checking", toAccountId: "thrift" },
+    ],
+  },
+};
+
 export const WithSale: Story = {
   args: {
     trade: "sell",
