@@ -130,7 +130,13 @@ export function ReconcileView({
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
   const missingCount =
-    isLoading || hasError || isMonthOver || outcome.result !== undefined
+    isLoading ||
+    hasError ||
+    isMonthOver ||
+    outcome.result !== undefined ||
+    // Entering balances alone won't give a plan here; the panel says why.
+    hasUnreadableHolding ||
+    outcome.holdingsNeeded
       ? 0
       : outcome.completeness.missingAccountIds.length +
         outcome.missingCardIds.length +

@@ -265,6 +265,21 @@ describe("ReconcileView", () => {
       ).toBeNull();
     });
 
+    it.each([
+      ["while loading", { isLoading: true }],
+      ["on a load error", { hasError: true }],
+      ["when a Holding can't be read", { hasUnreadableHolding: true }],
+      [
+        "when Holdings must be set up first",
+        { outcome: { ...incomplete, holdingsNeeded: true } },
+      ],
+    ])("is not shown %s", (_label, props: Partial<ReconcileViewProps>) => {
+      renderView(props);
+      expect(
+        screen.queryByText(RECONCILE_VIEW_COPY.missingBalances({ count: 1 })),
+      ).toBeNull();
+    });
+
     it("is not asked of a month that is over", () => {
       renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
       expect(

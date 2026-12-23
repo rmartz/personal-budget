@@ -49,6 +49,39 @@ describe("ReconcileMissingInputsView", () => {
     ).toBeNull();
   });
 
+  it("doesn't say an open month has ended", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{ isComplete: false, missingAccountIds: ["a2"] }}
+        holdings={holdings}
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.closed.body),
+    ).toBeNull();
+  });
+
+  it("says nothing was missed when a closed month had every value", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{ isComplete: true, missingAccountIds: [] }}
+        holdings={holdings}
+        isClosed
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.closed.body),
+    ).toBeNull();
+  });
+
   it("says a closed month ended without the missing values", () => {
     render(
       <ReconcileMissingInputsView
