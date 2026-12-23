@@ -12,7 +12,7 @@ import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-t
  * there is a setting to choose it.
  */
 export function calculateAccountPlan(
-  inputs: AccountTargetInputs & { recommendedInvestment: number },
+  inputs: AccountTargetInputs,
 ): Pick<
   ReconciliationResult,
   | "accountTargets"

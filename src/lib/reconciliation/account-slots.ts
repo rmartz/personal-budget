@@ -1,0 +1,155 @@
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
+import { countsTowardTarget } from "@/lib/firebase/schema/reconciliation-expenses";
+import type {
+  TierExpense,
+  TierTargets,
+} from "@/lib/reconciliation/tier-targets";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+
+export const TIER_KEYS = {
+  [ReconciliationAccountTier.LongTerm]: "longTerm",
+  [ReconciliationAccountTier.Reserve]: "reserve",
+  [ReconciliationAccountTier.ShortTerm]: "shortTerm",
+} as const satisfies Record<ReconciliationAccountTier, keyof TierTargets>;
+
+/** A tier's part of one account's full target, in whole cents. */
+export interface Slot {
+  accountId: string;
+  cents: number;
+  float: number;
+  holds: number;
+  name: string;
+  pays: number;
+  /** The part of `cents` that is the tier's remainder, on its anchor. */
+  rest: number;
+  tier: ReconciliationAccountTier;
+}
+
+/** A tier's target when the tier has no accounts, in whole cents. */
+export interface OrphanTarget {
+  cents: number;
+  tier: ReconciliationAccountTier;
+}
+
+export const byName = (
+  a: Pick<ReconciliationAccount, "id" | "name">,
+  b: Pick<ReconciliationAccount, "id" | "name">,
+) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+
+/**
+ * The tier's account with the largest entered balance, ties broken by name:
+ * it carries the tier's unassigned bills and, for Long-term, the remainder.
+ */
+function tierAnchor(
+  accounts: ReconciliationAccount[],
+  balances: Record<string, number | undefined>,
+): ReconciliationAccount | undefined {
+  return accounts.toSorted(
+    (a, b) => (balances[b.id] ?? 0) - (balances[a.id] ?? 0) || byName(a, b),
+  )[0];
+}
+
+/**
+ * The account an expense names for its tier: the paying account for a bill,
+ * the reserve account for pending card charges. One that is missing or in
+ * another tier counts as unassigned.
+ */
+function assignedAccountId(
+  expense: TierExpense,
+  tierAccounts: ReconciliationAccount[],
+): string | undefined {
+  const id =
+    expense.inReserve === true
+      ? expense.reserveAccountId
+      : expense.payingAccountId;
+  return tierAccounts.some((a) => a.id === id) ? id : undefined;
+}
+
+export interface TierSlotInputs {
+  accountBalances: Record<string, number | undefined>;
+  accounts: ReconciliationAccount[];
+  expenseAmounts: Record<string, number | undefined>;
+  expenses: TierExpense[];
+  tierTargets: TierTargets;
+}
+
+/**
+ * Each tier's full target split over its accounts: each account's float plus
+ * the bills it pays or holds, with what no account is chosen for and the
+ * tier's remainder on its anchor. A tier with no accounts is an orphan.
+ */
+export function tierSlots({
+  accountBalances,
+  accounts,
+  expenseAmounts,
+  expenses,
+  tierTargets,
+}: TierSlotInputs): {
+  anchors: Map<ReconciliationAccountTier, string>;
+  orphans: OrphanTarget[];
+  slots: Slot[];
+} {
+  const counted = expenses.filter(countsTowardTarget);
+  const slots: Slot[] = [];
+  const orphans: OrphanTarget[] = [];
+  const anchors = new Map<ReconciliationAccountTier, string>();
+
+  for (const tier of Object.values(ReconciliationAccountTier)) {
+    const tierAccounts = accounts.filter((a) => a.tier === tier);
+    const tierCents = dollarsToWholeCents(tierTargets[TIER_KEYS[tier]]);
+    const anchor = tierAnchor(tierAccounts, accountBalances);
+    if (anchor === undefined) {
+      orphans.push({ cents: tierCents, tier });
+      continue;
+    }
+    anchors.set(tier, anchor.id);
+
+    const inTier = counted.filter(
+      (e) =>
+        (e.inReserve === true) === (tier === ReconciliationAccountTier.Reserve),
+    );
+    const own = tierAccounts.map((account) => {
+      const float = dollarsToWholeCents(account.targetFloat ?? 0);
+      const bills =
+        tier === ReconciliationAccountTier.LongTerm
+          ? 0
+          : inTier
+              .filter(
+                (e) =>
+                  (assignedAccountId(e, tierAccounts) ?? anchor.id) ===
+                  account.id,
+              )
+              .reduce(
+                (sum, e) =>
+                  sum +
+                  dollarsToWholeCents(expenseAmounts[e.id] ?? e.typicalAmount),
+                0,
+              );
+      const isReserve = tier === ReconciliationAccountTier.Reserve;
+      return {
+        accountId: account.id,
+        cents: float + bills,
+        float,
+        holds: isReserve ? bills : 0,
+        name: account.name,
+        pays: isReserve ? 0 : bills,
+        rest: 0,
+        tier,
+      };
+    });
+    // The anchor takes whatever the tier's target holds beyond these: Long-term's
+    // remainder, and any rounding left over.
+    const rest = tierCents - own.reduce((sum, s) => sum + s.cents, 0);
+    const anchorSlot = own.find((s) => s.accountId === anchor.id);
+    if (anchorSlot !== undefined && rest !== 0) {
+      anchorSlot.cents += rest;
+      anchorSlot.holds += rest;
+      anchorSlot.rest = rest;
+    }
+    slots.push(...own);
+  }
+  return { anchors, orphans, slots };
+}
