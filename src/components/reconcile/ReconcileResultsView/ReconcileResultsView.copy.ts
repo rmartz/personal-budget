@@ -107,6 +107,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "No cash is free for a buy this month: a trade never leaves cash short.",
   noHoldingsToSell: "There are no holdings to sell.",
   noTrade: "No trade this month",
+  noTradeAfterRecorded: "No further trades needed",
   /** An amount added in the cash rows. */
   plannedTrade: "Planned trade",
   plannedTradeHint: "The steps above added together, before any limit.",

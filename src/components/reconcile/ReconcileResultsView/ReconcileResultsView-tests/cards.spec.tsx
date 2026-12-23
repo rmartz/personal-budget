@@ -10,6 +10,7 @@ import {
   termValue,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
 import {
   recommendTrade,
   type TradeRecommendationInput,
@@ -111,6 +112,22 @@ describe("ReconcileResultsView — Investments card", () => {
   it("says there is no trade in a month without one", () => {
     renderResult(makeResult({ recommendedInvestment: 0 }));
     expect(outcome(COPY.investmentsHeading)).toEqual([COPY.noTrade, ""]);
+  });
+
+  it("says no further trade is needed once the month's trades cover it", () => {
+    renderResult(
+      makeResult({
+        recommendedInvestment: 0,
+        trade: makeTradeBreakdown({
+          alreadyInvestedThisMonth: -9778,
+          amount: 0,
+        }),
+      }),
+    );
+    expect(outcome(COPY.investmentsHeading)).toEqual([
+      COPY.noTradeAfterRecorded,
+      "",
+    ]);
   });
 
   it("keeps its worked figures collapsed until opened", () => {

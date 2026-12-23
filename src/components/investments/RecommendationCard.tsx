@@ -6,6 +6,7 @@ import { tradeHeadline } from "@/components/investments/trade-headline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface RecommendationCardProps {
   buysTotal: number;
@@ -31,7 +32,10 @@ export function RecommendationCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-1 p-0">
         <p className="text-2xl font-bold tabular-nums">
-          {tradeHeadline(recommendedAmount)}
+          {tradeHeadline(
+            recommendedAmount,
+            toCents(trade?.alreadyInvestedThisMonth ?? 0) !== 0,
+          )}
         </p>
         {trade !== undefined && (
           <p className="text-sm">{explainTrade(trade).join(" ")}</p>

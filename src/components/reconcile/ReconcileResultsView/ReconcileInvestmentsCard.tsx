@@ -37,7 +37,14 @@ export function ReconcileInvestmentsCard({
   // Older saved months can hold a fraction of a cent, which isn't a trade.
   const trade = toCents(result.recommendedInvestment);
   const outcome =
-    trade > 0 ? COPY.toInvest : trade < 0 ? COPY.toSell : COPY.noTrade;
+    trade > 0
+      ? COPY.toInvest
+      : trade < 0
+        ? COPY.toSell
+        : // After the month's recorded trades, none is left, not none needed.
+          toCents(result.trade?.alreadyInvestedThisMonth ?? 0) !== 0
+          ? COPY.noTradeAfterRecorded
+          : COPY.noTrade;
   const steps = tradeSteps(result.trade);
   // A buy's split, or a sale's (#1193): what to buy or sell of each holding.
   const split =
