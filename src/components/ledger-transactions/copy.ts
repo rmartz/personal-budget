@@ -21,7 +21,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteClosedGoalPurchaseDescription: (goalName: string) =>
     `This is a purchase for the Closed Goal ${goalName} and is removed from it too. This can't be undone.`,
   deleteClosingPurchaseDescription: (goalName: string) =>
-    `This purchase closed the Goal ${goalName}. Reopen the Goal or delete it with the expense.`,
+    `This purchase closed the Goal ${goalName}. Reopen the Goal or delete it with the Expense.`,
   deleteConfirmButton: "Delete",
   deleteConfirmDescription: "This can't be undone.",
   deleteConfirmTitle: "Delete transaction?",
@@ -46,7 +46,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
   goalPurchaseLabel: "Goal purchase",
   goalTransferLabel: "Goal funding moved between ledgers",
-  moveHint: "Moved between cash and investments. The total didn't change.",
+  moveHint: "Moved between cash and Investments. The total didn't change.",
   oneOffLabel: "One-off: left out of projections",
   scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",

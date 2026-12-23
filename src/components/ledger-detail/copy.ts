@@ -2,7 +2,8 @@ export const LEDGER_DETAIL_COPY = {
   addDepositButton: "Add deposit",
   addExpenseButton: "Add expense",
   available: (amount: string) => `${amount} free`,
-  availableHint: "Money in this Ledger that no Budget or Goal holds yet.",
+  availableHint:
+    "Money no Budget or Goal holds, less what Goals spent ahead of funding.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
@@ -10,7 +11,7 @@ export const LEDGER_DETAIL_COPY = {
   headerNoCashCap: "No cash cap",
   headerSummary: (cap: string, goals: string) => `${cap} · ${goals}`,
   investedBelowZeroNotice: (amount: string) =>
-    `Investments are ${amount} below zero. Move cash to investments to cover it.`,
+    `Investments are ${amount} below zero. Move cash to Investments to cover it.`,
   loadError: "Couldn't load this ledger. Refresh the page to try again.",
   monthChange: (change: string) => `(${change})`,
   monthChangeHint: "Change this month",

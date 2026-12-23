@@ -3,7 +3,7 @@ export const BUDGET_DIALOG_COPY = {
   amountLabel: "Carryover cap",
   cancelButton: "Cancel",
   capHint:
-    "The most unspent money it keeps from past months (blank for Uncapped).",
+    "The most unspent money it keeps from past months (blank for no cap).",
   createButton: "Create budget",
   editTitle: "Edit Budget",
   /** The monthly amount, as a required-field error names it. */
@@ -17,7 +17,7 @@ export const BUDGET_DIALOG_COPY = {
   openingFunded: (amount: string) =>
     `Starts with ${amount} of free cash to spend this month.`,
   openingPartlyFunded: (available: string, asked: string) =>
-    `Only ${available} of the ${asked} is free, so it starts with that.`,
+    `Only ${available} is free, so it starts with that of its ${asked}.`,
   openingUnfunded: (asked: string) =>
     `No cash is free, so it starts with none of its ${asked}.`,
   saveButton: "Save",

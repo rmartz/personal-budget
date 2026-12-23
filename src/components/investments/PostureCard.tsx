@@ -137,6 +137,9 @@ export function PostureCard({
             </li>
           ))}
         </ul>
+        <p hidden={!isExpanded} className="text-xs text-muted-foreground">
+          {POSTURE_CARD_COPY.cashFirstNote}
+        </p>
 
         {error !== undefined && (
           <p role="alert" className="text-sm text-destructive">

@@ -15,7 +15,7 @@ import {
   InvestmentsView,
   type InvestmentsViewProps,
 } from "@/components/investments/InvestmentsView";
-import { explainTrade } from "@/components/investments/trade-explanation";
+import { explainTradeRule } from "@/components/investments/trade-explanation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
@@ -105,7 +105,7 @@ describe("InvestmentsView — with data", () => {
 });
 
 describe("InvestmentsView — recommendation", () => {
-  it("gives the posture's rule for the recommendation", () => {
+  it("explains the rule that decided the recommendation", () => {
     const trade = makeTradeBreakdown({ margin: 215 });
     render(
       <InvestmentsView
@@ -116,7 +116,7 @@ describe("InvestmentsView — recommendation", () => {
         })}
       />,
     );
-    expect(screen.getByText(explainTrade(trade).at(-1) ?? "")).toBeDefined();
+    expect(screen.getByText(explainTradeRule(trade).join(" "))).toBeDefined();
   });
 
   it("puts the posture above the recommendation", () => {

@@ -3,13 +3,15 @@ export const INVESTMENTS_VIEW_COPY = {
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   recordTradesButton: "Record trades",
   refreshFailed: "Couldn't refresh your figures. Reload the page to try again.",
-  tagline: "What to buy or sell so your Holdings match your Ledgers.",
+  tagline:
+    "What to buy or sell this month, from your Ledgers and your Posture.",
   title: "Investments",
   titleSummary: (invested: string, numLedgers: number) =>
     `${invested} invested across ${String(numLedgers)} ${numLedgers === 1 ? "ledger" : "ledgers"}`,
 } as const;
 
 export const POSTURE_CARD_COPY = {
+  cashFirstNote: "A cash shortfall always comes first, whatever the Posture.",
   change: "Change",
   done: "Done",
   postureAggressive: "Aggressive",

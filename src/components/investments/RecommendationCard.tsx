@@ -1,7 +1,7 @@
 "use client";
 
 import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
-import { explainTrade } from "@/components/investments/trade-explanation";
+import { explainTradeRule } from "@/components/investments/trade-explanation";
 import { tradeHeadline } from "@/components/investments/trade-headline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
@@ -38,7 +38,7 @@ export function RecommendationCard({
           )}
         </p>
         {trade !== undefined && (
-          <p className="text-sm">{explainTrade(trade).at(-1)}</p>
+          <p className="text-sm">{explainTradeRule(trade).join(" ")}</p>
         )}
         <p className="text-sm text-muted-foreground">
           {RECOMMENDATION_CARD_COPY.buysAndSells(

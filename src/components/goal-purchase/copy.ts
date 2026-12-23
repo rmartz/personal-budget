@@ -9,13 +9,13 @@ export const GOAL_PURCHASE_VIEW_COPY = {
   headerPrefix: "Purchases",
   headerSummary: (ledgerName: string, targetAmount: string) =>
     `${ledgerName} · ${targetAmount} target`,
-  tagline: "Spend from this Goal or edit its target.",
+  tagline: "What this Goal has funded and spent.",
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
   emptyPurchases: "Nothing spent on this goal yet.",
   fundedBeyondCash: (cash: string) =>
-    `More than the Ledger's ${cash} in cash. Spending it all draws on investments.`,
+    `More than the Ledger's ${cash} in cash. Spending it all draws on Investments.`,
   fundedLabel: "Currently funded",
   overTargetLabel: "Over target",
   owedLabel: "Spent ahead of funding",
@@ -63,7 +63,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",
   expenseNote: (ledgerName: string) =>
-    `Recorded as a one-time spend from ${ledgerName}.`,
+    `Records a one-time spend from ${ledgerName}.`,
   notesLabel: "Notes",
   notesPlaceholder: "e.g. Booking reference",
   submitButton: "Record",
@@ -76,7 +76,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
 
 export const GOAL_PURCHASE_WARNING_COPY = {
   message: (cash: string) =>
-    `This Ledger has only ${cash} in cash. The rest draws on investments or goes below zero.`,
+    `This Ledger has only ${cash} in cash. The rest draws on Investments or goes below zero.`,
 } as const;
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {

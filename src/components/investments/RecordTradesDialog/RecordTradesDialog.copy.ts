@@ -16,7 +16,7 @@ export const RECORD_TRADES_DIALOG_COPY = {
   netSell: ({ amount }: { amount: string }) => `Net trade: sell ${amount}`,
   noAmountError: "Enter an amount for at least one holding.",
   prefilledHint:
-    "Started from this month's recommendation. Change it to what you traded.",
+    "Started from this month's recommendation, so change it to what you traded.",
   recommendedBuy: ({ amount }: { amount: string }) =>
     `Recommended: buy ${amount}`,
   recommendedSell: ({ amount }: { amount: string }) =>

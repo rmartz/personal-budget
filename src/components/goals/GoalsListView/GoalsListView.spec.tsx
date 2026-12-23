@@ -156,17 +156,16 @@ describe("GoalsListView — fullyFundedCount", () => {
         makeGoal({ id: "g1", targetAmount: 5000, fundedAmount: 5000 }),
         makeGoal({ id: "g2", targetAmount: 5000, fundedAmount: 3000 }),
       ];
-      const { container } = render(
+      render(
         <GoalsListView
           goals={goals}
           ledgerNames={ledgerNames}
           isLoading={false}
         />,
       );
-      const summaryParagraph = container.querySelector("h1 + p + p");
-      expect(summaryParagraph?.textContent).toContain(
-        GOALS_LIST_COPY.fullyFundedCount(1),
-      );
+      expect(
+        screen.getByText(GOALS_LIST_COPY.fullyFundedCount(1), { exact: false }),
+      ).toBeDefined();
     });
 
     it("does not count a goal with targetAmount === 0 as fully funded", () => {
@@ -174,27 +173,28 @@ describe("GoalsListView — fullyFundedCount", () => {
         makeGoal({ id: "g1", targetAmount: 0, fundedAmount: 0 }),
         makeGoal({ id: "g2", targetAmount: 5000, fundedAmount: 5000 }),
       ];
-      const { container } = render(
+      render(
         <GoalsListView
           goals={goals}
           ledgerNames={ledgerNames}
           isLoading={false}
         />,
       );
-      const summaryParagraph = container.querySelector("h1 + p + p");
-      expect(summaryParagraph?.textContent).toContain(
-        GOALS_LIST_COPY.fullyFundedCount(1),
-      );
-      expect(summaryParagraph?.textContent).not.toContain(
-        GOALS_LIST_COPY.fullyFundedCount(2),
-      );
+      expect(
+        screen.getByText(GOALS_LIST_COPY.fullyFundedCount(1), { exact: false }),
+      ).toBeDefined();
+      expect(
+        screen.queryByText(GOALS_LIST_COPY.fullyFundedCount(2), {
+          exact: false,
+        }),
+      ).toBeNull();
     });
   });
 });
 
 describe("GoalsListView — fullyFundedCount with purchases", () => {
   it("counts a goal whose purchases reached its target", () => {
-    const { container } = render(
+    render(
       <GoalsListView
         goals={[
           makeGoal({
@@ -208,13 +208,13 @@ describe("GoalsListView — fullyFundedCount with purchases", () => {
         isLoading={false}
       />,
     );
-    expect(container.querySelector("h1 + p + p")?.textContent).toContain(
-      GOALS_LIST_COPY.fullyFundedCount(1),
-    );
+    expect(
+      screen.getByText(GOALS_LIST_COPY.fullyFundedCount(1), { exact: false }),
+    ).toBeDefined();
   });
 
   it("leaves out a goal whose purchases passed its target", () => {
-    const { container } = render(
+    render(
       <GoalsListView
         goals={[
           makeGoal({
@@ -228,9 +228,9 @@ describe("GoalsListView — fullyFundedCount with purchases", () => {
         isLoading={false}
       />,
     );
-    expect(container.querySelector("h1 + p + p")?.textContent).toContain(
-      GOALS_LIST_COPY.fullyFundedCount(0),
-    );
+    expect(
+      screen.getByText(GOALS_LIST_COPY.fullyFundedCount(0), { exact: false }),
+    ).toBeDefined();
   });
 });
 

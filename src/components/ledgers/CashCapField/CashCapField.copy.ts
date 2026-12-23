@@ -1,5 +1,5 @@
 export const CASH_CAP_FIELD_COPY = {
-  hint: "Reconcile suggests investing cash above this (blank for Uncapped).",
+  hint: "Deposits above this count as invested (blank for no cap).",
   invalid: "Cash cap must be a positive number.",
   label: "Cash cap",
 } as const;

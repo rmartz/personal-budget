@@ -64,7 +64,7 @@ export const ACCOUNTS_PAGE_COPY = {
    */
   staleBalanceNote: (month: string) =>
     `Balance from ${month}, missing recent data`,
-  tagline: "The bank Accounts and credit cards that hold your money.",
+  tagline: "Your bank accounts and credit cards.",
   tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;
@@ -83,8 +83,8 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   title: "New Account",
   typeLabel: "Account type",
   typeOptions: {
-    "long-term": `${TIER_LABELS[LongTerm]}: spare cash (e.g. money market)`,
-    reserve: `${TIER_LABELS[Reserve]}: money set aside (e.g. savings)`,
+    "long-term": `${TIER_LABELS[LongTerm]}: Ledger savings (e.g. money market)`,
+    reserve: `${TIER_LABELS[Reserve]}: Reserves and unbilled card charges (e.g. savings)`,
     "short-term": `${TIER_LABELS[ShortTerm]}: pays bills (e.g. checking)`,
   },
   typePlaceholder: "Select a type…",

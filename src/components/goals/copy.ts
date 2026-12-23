@@ -7,7 +7,7 @@ export const GOALS_LIST_COPY = {
   etaFunded: "Funded",
   etaOverspent: "Overspent",
   etaOwed: "Spent ahead",
-  etaPlaceholder: "No date yet",
+  etaPlaceholder: "Funding",
   filterClearLink: "Show all goals",
   filterEmptyMessage: "No open goals in this ledger.",
   filterNotice: (ledgerName: string) => `Showing goals in ${ledgerName}`,
@@ -60,5 +60,5 @@ export const GOAL_OVERSPENT_BAR_COPY = {
 
 export const GOAL_CASH_CAP_WARNING_COPY = {
   label: (cashCap: string) =>
-    `Above the Ledger's ${cashCap} cash cap, so buying it draws on investments.`,
+    `Above the Ledger's ${cashCap} cash cap, so buying it draws on Investments.`,
 } as const;

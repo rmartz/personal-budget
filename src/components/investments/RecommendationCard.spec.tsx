@@ -6,7 +6,7 @@ import {
   RecommendationCard,
   type RecommendationCardProps,
 } from "@/components/investments/RecommendationCard";
-import { explainTrade } from "@/components/investments/trade-explanation";
+import { explainTradeRule } from "@/components/investments/trade-explanation";
 import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -73,7 +73,7 @@ describe("RecommendationCard — ledger totals", () => {
 });
 
 describe("RecommendationCard — explanation", () => {
-  it("gives the posture's rule for the trade", () => {
+  it("explains the rule that decided the trade", () => {
     const trade = makeTradeBreakdown({
       ahead: 150,
       amount: 0,
@@ -83,7 +83,7 @@ describe("RecommendationCard — explanation", () => {
     render(
       <RecommendationCard {...makeProps({ recommendedAmount: 0, trade })} />,
     );
-    expect(screen.getByText(explainTrade(trade).at(-1) ?? "")).toBeDefined();
+    expect(screen.getByText(explainTradeRule(trade).join(" "))).toBeDefined();
   });
 
   it("shows the recommendation without an explanation when there is no breakdown", () => {

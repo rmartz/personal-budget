@@ -77,7 +77,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   fromInvestments: "From investments",
   fromInvestmentsHint: "The month's sale.",
   gapHint: ({ amount }: { amount: string }) =>
-    `Move money into your Accounts or lower a Reserve to close the ${amount} gap.`,
+    `Targets are lowered by the ${amount} gap. Move money in or lower a Reserve to close it.`,
   heading: "Recommendation",
   investedInLedgers: "Invested in ledgers",
   investedInLedgersHint:
@@ -188,8 +188,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tradeOutcomeHint: "The planned trade, with nothing holding it back.",
   tradeSell: ({ amount }: { amount: string }) => `Sell ${amount}`,
   tradeThisMonth: "Trade this month",
-  tradeThisMonthHint:
-    "What to buy or sell so your Holdings match your Ledgers.",
+  tradeThisMonthHint: "Set by your Ledgers, Posture and cash.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
   unallocatedCashHint: "Account cash no Ledger holds.",

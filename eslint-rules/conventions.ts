@@ -258,7 +258,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   },
   {
     // User-facing text lives in copy files as whole messages, not inline in
-    // JSX or joined from fragments (#1139). Stories, specs and fixtures show
+    // JSX or joined from fragments (#1139), and a tooltip is one short line
+    // (#1218). Stories, specs and fixtures show
     // sample text, and ShadCN's ui/ primitives take theirs as props.
     files: ["src/**/*.tsx"],
     ignores: [

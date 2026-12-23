@@ -41,7 +41,7 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
           <span className="text-xs font-semibold tracking-widest text-muted-foreground">
             {ledgerName.toUpperCase()} {GOAL_CARD_COPY.eyebrowSeparator}{" "}
             {goal.closedAt === undefined
-              ? GOAL_CARD_COPY.priorityLabel(goal.priority)
+              ? GOAL_CARD_COPY.priorityLabel(goal.priority).toUpperCase()
               : GOAL_CARD_COPY.closedLabel(
                   formatCalendarDay(goal.closedAt),
                 ).toUpperCase()}

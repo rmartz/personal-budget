@@ -1,6 +1,6 @@
 export const MONTH_BALANCE_DIALOG_COPY = {
   cancelButton: "Cancel",
-  hint: (month: string) => `For ${month}. Also shown on Reconcile.`,
+  hint: (month: string) => `For ${month}, as also shown on Reconcile.`,
   loadFailedNote:
     "This month's figures couldn't be loaded, so the fields start blank.",
   monthClosedError: (month: string) =>

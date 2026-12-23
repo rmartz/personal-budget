@@ -110,5 +110,5 @@ When it lands, this page will name it, as it does for the rules already enforced
 
 - **Multi-word concepts.** "Primary account" capitalises only its first word. It is not yet settled whether other multi-word terms ("Carryover cap", "Cash gap", "Worked figures") are concepts that keep their capital mid-sentence, or only when they label something.
 - **The concept list.** The list of primary concepts ends "and the like". The planned capitalisation check will need a closed list, which that PR should settle with the owner.
-- **Reconcile's description and the comma rule.** The owner named "Where the money is, and where it should go." as a good page description. Its comma may be one the comma rule would drop. Whether it stays as written is for the copy-fix PR to settle.
+- **Reconcile's description and the comma rule.** The owner named "Where the money is, and where it should go." as a good page description. Its comma may be one the comma rule would drop. It stays as written until the owner decides.
 - **Terms in running text.** Whether Reserves, Closed and Uncapped are capitalised in running text, or only where they label a state, is not stated.

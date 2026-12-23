@@ -49,7 +49,9 @@ describe("GoalCard — content", () => {
         <GoalCard goal={makeGoal({ priority: 3 })} ledgerName="Primary" />,
       );
       expect(
-        screen.getByText(GOAL_CARD_COPY.priorityLabel(3), { exact: false }),
+        screen.getByText(GOAL_CARD_COPY.priorityLabel(3).toUpperCase(), {
+          exact: false,
+        }),
       ).toBeDefined();
     });
   });

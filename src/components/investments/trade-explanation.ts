@@ -86,20 +86,37 @@ function ruleSentences(trade: TradeBreakdown): string[] {
 }
 
 /**
+ * Why the month's trade is what it is, in a sentence or two: the figure the
+ * deciding rule turns on, then the rule and what it leads to. The card shows
+ * this, after what was already traded this month; `explainTrade` adds the Ledgers' and margin figures before it.
+ */
+export function explainTradeRule(trade: TradeBreakdown): string[] {
+  return trade.ledgerTarget === undefined
+    ? [COPY.noLedgers]
+    : [...alreadyTradedSentences(trade), ...ruleSentences(trade)];
+}
+
+function alreadyTradedSentences({
+  alreadyInvestedThisMonth,
+}: TradeBreakdown): string[] {
+  if (alreadyInvestedThisMonth > 0)
+    return [COPY.alreadyInvested(money(alreadyInvestedThisMonth))];
+  if (alreadyInvestedThisMonth < 0)
+    return [COPY.alreadySold(money(-alreadyInvestedThisMonth))];
+  return [];
+}
+
+/**
  * How the month's trade was reached under its posture, sentence by sentence, from
  * the figures and rule `recommendTrade` worked it out with.
  */
 export function explainTrade(trade: TradeBreakdown): string[] {
-  const { alreadyInvestedThisMonth, ledgerTarget, margin } = trade;
+  const { ledgerTarget, margin } = trade;
   if (ledgerTarget === undefined) return [COPY.noLedgers];
   return [
     ledgersSentence(ledgerTarget),
     marginSentence(margin),
-    ...(alreadyInvestedThisMonth > 0
-      ? [COPY.alreadyInvested(money(alreadyInvestedThisMonth))]
-      : alreadyInvestedThisMonth < 0
-        ? [COPY.alreadySold(money(-alreadyInvestedThisMonth))]
-        : []),
+    ...alreadyTradedSentences(trade),
     ...ruleSentences(trade),
   ];
 }

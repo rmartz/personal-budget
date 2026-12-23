@@ -17,7 +17,19 @@ const TIP_COPY = {
     if (n > 1) return "Short.";
     return "This branch is far too long for it.";
   },
+  wrapped: ("This tip is wrapped and far too long." satisfies string),
 } as const;
+const LONG_ALIAS = TIP_COPY.long;
+const HOP1 = { v: \`Hi \${TIP_COPY.longFn({ amount: "$1" })}\` };
+const HOP2 = { v: HOP1.v };
+const HOP3 = { v: HOP2.v };
+const HOP4 = { v: HOP3.v };
+const HOP5 = { v: HOP4.v };
+const HOP6 = { v: HOP5.v };
+const HOP7 = { v: HOP6.v };
+const HOP8 = { v: HOP7.v };
+function held() { return HOP8.v; }
+const SHORTHAND = { LONG_ALIAS };
 declare function InfoTooltip(props: { label: string }): null;
 declare const fromHook: string;
 `;
@@ -47,10 +59,46 @@ ruleTester.run("max-tooltip-length", maxTooltipLength, {
       filename,
       options,
     },
+    // `&&` measures only what it renders.
+    {
+      code: `${copy}declare const flag: boolean; <InfoTooltip label={flag && TIP_COPY.short} />;`,
+      filename,
+      options,
+    },
     // The default limit is 120 characters.
     { code: `${copy}<InfoTooltip label={TIP_COPY.long} />;`, filename },
   ],
   invalid: [
+    {
+      code: `${copy}<InfoTooltip label={fromHook ?? TIP_COPY.long} />;`,
+      filename,
+      options,
+      errors: tooLong,
+    },
+    {
+      code: `${copy}declare const flag: boolean; <InfoTooltip label={flag && TIP_COPY.long} />;`,
+      filename,
+      options,
+      errors: tooLong,
+    },
+    {
+      code: `${copy}<InfoTooltip label={TIP_COPY.short + " and then some more"} />;`,
+      filename,
+      options,
+      errors: tooLong,
+    },
+    {
+      code: `${copy}<InfoTooltip label={TIP_COPY.wrapped} />;`,
+      filename,
+      options,
+      errors: tooLong,
+    },
+    {
+      code: `${copy}<InfoTooltip label={SHORTHAND.LONG_ALIAS} />;`,
+      filename,
+      options,
+      errors: tooLong,
+    },
     {
       code: `${copy}<InfoTooltip label={TIP_COPY.long} />;`,
       filename,
@@ -83,6 +131,13 @@ ruleTester.run("max-tooltip-length", maxTooltipLength, {
     },
     {
       code: `${copy}<InfoTooltip label={TIP_COPY.blockFn(2)} />;`,
+      filename,
+      options,
+      errors: tooLong,
+    },
+    // A deep chain of constants, which an eight-step limit lost.
+    {
+      code: `${copy}declare const on: boolean; <InfoTooltip label={on ? held() : (fromHook ?? held())} />;`,
       filename,
       options,
       errors: tooLong,
