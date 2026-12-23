@@ -22,7 +22,7 @@ function isAuthRoute(pathname: string): boolean {
 // The app's icons (src/app/favicon.ico, icon.svg, apple-icon.png) must load
 // signed out too, or the sign-in page's tab shows no icon. Keep in step with
 // `config.matcher`, which Next.js needs as a literal.
-const APP_ICON_PATHS = ["/apple-icon.png", "/favicon.ico", "/icon.svg"];
+export const APP_ICON_PATHS = ["/apple-icon.png", "/favicon.ico", "/icon.svg"];
 
 function isExcludedPath(pathname: string): boolean {
   return (

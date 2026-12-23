@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { verifySessionCookie } from "@/lib/auth/verify-session-cookie";
 import { SESSION_COOKIE_NAME } from "@/lib/auth-constants";
-import { config, middleware } from "@/middleware";
+import { APP_ICON_PATHS, config, middleware } from "@/middleware";
 
 // Session-cookie verification (X.509 keys, signature) is exercised in
 // verify-session-cookie.spec.ts / x509-spki.spec.ts. Here we mock it to a
@@ -158,9 +158,7 @@ describe("all /api routes are excluded from the session redirect", () => {
 });
 
 describe("the app's icons load signed out", () => {
-  const iconPaths = ["/favicon.ico", "/icon.svg", "/apple-icon.png"];
-
-  it.each(iconPaths)(
+  it.each(APP_ICON_PATHS)(
     "allows a signed-out request to %s through",
     async (path) => {
       const response = await middleware(makeRequest(path));
@@ -168,7 +166,7 @@ describe("the app's icons load signed out", () => {
     },
   );
 
-  it.each(iconPaths)("leaves %s out of the middleware matcher", (path) => {
+  it.each(APP_ICON_PATHS)("leaves %s out of the middleware matcher", (path) => {
     const matcher = new RegExp(`^${config.matcher[0] ?? ""}$`);
     expect(matcher.test(path)).toBe(false);
   });
