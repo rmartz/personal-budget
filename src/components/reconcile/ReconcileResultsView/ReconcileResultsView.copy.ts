@@ -7,11 +7,9 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
-  alreadyInvestedHint:
-    "What your recorded trades bought this month, less what they sold, or what you entered before trades were recorded.",
+  alreadyInvestedHint: "Your recorded buys this month, less sales.",
   alreadyInvestedStep: "Already invested this month",
-  alreadySoldHint:
-    "What your recorded trades sold this month, less what they bought. It counts as money you moved, not a market loss.",
+  alreadySoldHint: "Your recorded sales this month, less buys.",
   alreadySoldStep: "Already sold this month",
   /** One account's part of a buy (#1186), a sentence each. */
   buyFromAccountHint: {
@@ -22,11 +20,11 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
       account: string;
       amount: string;
     }) =>
-      `${amount} comes out of ${account}, so make the transfers into it first.`,
+      `${amount} comes out of ${account}. Make the transfers into it first.`,
     covered: ({ account, amount }: { account: string; amount: string }) =>
       `${amount} comes out of ${account}.`,
     short: ({ account, amount }: { account: string; amount: string }) =>
-      `${amount} comes out of ${account}, but there won't be enough there to cover it.`,
+      `${amount} comes out of ${account}. It won't have enough.`,
     shortAfterTransfers: ({
       account,
       amount,
@@ -34,22 +32,22 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
       account: string;
       amount: string;
     }) =>
-      `${amount} comes out of ${account}, but there won't be enough there to cover it, even after the transfers into it.`,
+      `${amount} comes out of ${account}. It won't have enough even after the transfers.`,
   },
   buyHint: {
     afterTransfers: (amount: string) =>
-      `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
+      `Invest ${amount} from Long-term cash after the transfers below. Targets are after the buy.`,
     covered: (amount: string) =>
-      `The ${amount} to invest comes out of Long-term cash. The targets are for after you invest it.`,
+      `Invest ${amount} from Long-term cash. Targets are after the buy.`,
     short: (amount: string) =>
-      `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it. The targets are for after you invest it.`,
+      `Invest ${amount} from Long-term cash. It won't have enough.`,
     shortAfterTransfers: (amount: string) =>
-      `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it, even after the transfers below. The targets are for after you invest it.`,
+      `Invest ${amount} from Long-term cash. It won't have enough even after the transfers below.`,
   },
   /** Closes the buy's sentences by account. */
-  buyTargetsNote: "The targets are for after you invest it.",
+  buyTargetsNote: "Targets are after the buy.",
   cappedByHoldings: ({ amount }: { amount: string }) =>
-    `Capped at the holdings' ${amount} worth: no sale can raise more than they are worth.`,
+    `Capped at the Holdings' ${amount} worth.`,
   cappedByHoldingsAfterShortfall: ({
     amount,
     shortfall,
@@ -57,52 +55,47 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     amount: string;
     shortfall: string;
   }) =>
-    `Set by the ${shortfall} cash shortfall, then capped at the holdings' ${amount} worth: no sale can raise more than they are worth.`,
+    `Set by the ${shortfall} cash shortfall and capped at the Holdings' ${amount} worth.`,
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
-    `Your ledgers hold ${amount} more cash than your accounts have free after expenses and reserves.`,
+    `Your Accounts are ${amount} short of Expenses, Reserves and Ledger cash.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
-  cashInAccountsHint:
-    "The balances you entered on this page for your Everyday, Savings and Long-term accounts.",
+  cashInAccountsHint: "The Account balances entered on this page.",
   deletedHolding: "Deleted holding",
   estimatedExpenses: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "expense" : "expenses"}`,
   expenses: "Expenses",
   expensesAndReserves: "Expenses and reserves",
   expensesAndReservesHint:
-    "The Everyday and Savings targets (their accounts' reserves plus expenses and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
+    "The Everyday and Savings targets plus Long-term Reserves.",
   expensesHint:
-    "The expenses and card statements Everyday pays this month, plus the card charges not yet on a statement that Savings holds.",
+    "This month's Expenses and card bills plus card charges not yet billed.",
   freeCash: "Free cash",
-  freeCashHint:
-    "Cash in accounts, after any trade, less expenses and reserves.",
+  freeCashHint: "Cash in Accounts after any trade, less Expenses and Reserves.",
   fromInvestments: "From investments",
-  fromInvestmentsHint: "The month's sale, which adds to your cash.",
+  fromInvestmentsHint: "The month's sale.",
   gapHint: ({ amount }: { amount: string }) =>
-    `Targets are lowered by the ${amount} cash gap, from Long-term first.`,
+    `Targets are lowered by the ${amount} gap. Move money in or lower a Reserve to close it.`,
   heading: "Recommendation",
   investedInLedgers: "Invested in ledgers",
   investedInLedgersHint:
-    "What the ledgers held invested at the start of the month, before this month's trades.",
+    "What your Ledgers held invested at the start of the month.",
   investmentMargin: "Investment margin",
   investmentMarginHint:
-    "Investment value less what your ledgers held invested and what you invested this month: how far the market has moved your holdings.",
+    "How far your Holdings are above or below what your Ledgers have invested.",
   investmentsHeading: "Investments",
   investmentValue: "Investment value",
-  investmentValueHint: "The holdings' worth you entered on this page.",
+  investmentValueHint: "The Holding balances entered on this page.",
   ledgerCash: "Ledger cash",
-  ledgerCashHint:
-    "The cash your ledgers hold now, as their pages show it. An overspent ledger counts as none.",
-  ledgerTradesHint:
-    "Every ledger's trades this month added together: a positive amount invests, a negative one sells.",
+  ledgerCashHint: "The cash your Ledgers hold now.",
+  ledgerTradesHint: "Every Ledger's trades this month added together.",
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
   /** An amount taken away in the cash rows. */
-  noFreeCash:
-    "No cash is free for a buy this month: a trade never leaves cash short.",
+  noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
@@ -113,25 +106,23 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   plannedTradeHint: "The steps above added together, before any limit.",
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
-  postureHint:
-    "The posture this trade was worked out under, set on the Investments page.",
+  postureHint: "Set on the Investments page.",
   postureLabels: {
     [Posture.Aggressive]: "Aggressive",
     [Posture.Balanced]: "Balanced",
     [Posture.Conservative]: "Conservative",
   },
   postureStep: ({ posture }: { posture: string }) => `${posture} posture`,
-  postureStepHint:
-    "What your posture does with the margin: Conservative sells a gain, and Aggressive buys back a loss with spare cash.",
+  postureStepHint: "What your posture does with the margin.",
   /**
    * A recorded trade's cash the entered balance doesn't include yet (#1210):
    * the figures count the account after it.
    */
   recordedIntoAccountHint: {
     buy: ({ account, amount }: { account: string; amount: string }) =>
-      `The figures for ${account} take out the ${amount} you bought after you entered its balance.`,
+      `Less the ${amount} bought after ${account}'s balance was entered.`,
     sell: ({ account, amount }: { account: string; amount: string }) =>
-      `The figures for ${account} include the ${amount} you sold after you entered its balance.`,
+      `Plus the ${amount} sold after ${account}'s balance was entered.`,
   },
   /**
    * A recorded trade the entered holding balance doesn't include yet
@@ -139,20 +130,19 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
    */
   recordedIntoHoldingHint: {
     buy: ({ amount, holding }: { amount: string; holding: string }) =>
-      `The figures for ${holding} include the ${amount} you bought after you entered its balance.`,
+      `Plus the ${amount} bought after ${holding}'s balance was entered.`,
     sell: ({ amount, holding }: { amount: string; holding: string }) =>
-      `The figures for ${holding} take out the ${amount} you sold after you entered its balance.`,
+      `Less the ${amount} sold after ${holding}'s balance was entered.`,
   },
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
   reserves: "Reserves",
-  reservesHint:
-    "The reserve every cash account keeps, as set on the Accounts page, in Everyday, Savings and Long-term.",
+  reservesHint: "Set for each Account on the Accounts page.",
   salesHeading: "Sell by holding",
   sellHint: {
     beforeTransfers: (amount: string) =>
-      `The ${amount} you sell goes into Long-term cash, so sell it before you make the transfers below. The targets are for after you sell it.`,
+      `Sell ${amount} into Long-term cash before the transfers below. Targets are after the sale.`,
     inAnyOrder: (amount: string) =>
-      `The ${amount} you sell goes into Long-term cash. The targets are for after you sell it.`,
+      `Sell ${amount} into Long-term cash. Targets are after the sale.`,
   },
   /** The sale's note when the month names the account it goes into. */
   sellIntoAccountHint: {
@@ -163,9 +153,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
       account: string;
       amount: string;
     }) =>
-      `The ${amount} you sell goes into ${account}, so sell it before you make the transfers below. The targets are for after you sell it.`,
+      `Sell ${amount} into ${account} before the transfers below. Targets are after the sale.`,
     inAnyOrder: ({ account, amount }: { account: string; amount: string }) =>
-      `The ${amount} you sell goes into ${account}. The targets are for after you sell it.`,
+      `Sell ${amount} into ${account}. Targets are after the sale.`,
   },
   /** One account's part of a sale split over several (#1193). */
   sellIntoAccountPart: ({
@@ -178,18 +168,18 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   /** Closes a sale split over several accounts (#1193). */
   sellSplitNote: {
     beforeTransfers:
-      "Sell before you make the transfers below. The targets are for after you sell.",
-    inAnyOrder: "The targets are for after you sell.",
+      "Sell before the transfers below. Targets are after the sale.",
+    inAnyOrder: "Targets are after the sale.",
   },
   setByCashShortfall: ({ amount }: { amount: string }) =>
-    `Set by the ${amount} cash shortfall: a trade never leaves cash short.`,
+    `Cash is ${amount} short of Expenses, Reserves and Ledger cash.`,
   setByFreeCash: ({ amount }: { amount: string }) =>
-    `Set by the ${amount} of free cash: a trade never leaves cash short.`,
+    `Set by the ${amount} of free cash.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",
-  toInvestmentsHint: "The month's buy, which comes out of your cash.",
+  toInvestmentsHint: "The month's buy.",
   toSell: "To sell",
   tradeBreakdown: "How the trade adds up",
   tradeBuy: ({ amount }: { amount: string }) => `Buy ${amount}`,
@@ -198,11 +188,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tradeOutcomeHint: "The planned trade, with nothing holding it back.",
   tradeSell: ({ amount }: { amount: string }) => `Sell ${amount}`,
   tradeThisMonth: "Trade this month",
-  tradeThisMonthHint:
-    "The month's trade, worked out under Worked figures: the ledgers' trades, your posture and any limit.",
+  tradeThisMonthHint: "Set by your Ledgers, Posture and cash.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
-  unallocatedCashHint:
-    "Free cash beyond what your ledgers hold: cash no ledger has claimed.",
+  unallocatedCashHint: "Account cash no Ledger holds.",
   workedFigures: "Worked figures",
 } as const;

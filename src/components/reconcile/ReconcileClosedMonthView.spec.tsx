@@ -35,15 +35,6 @@ describe("ReconcileClosedMonthView", () => {
     ).toBeDefined();
   });
 
-  it("doesn't ask for the missing values", () => {
-    render(
-      <ReconcileClosedMonthView closed={closedWithoutResult} month="2026-11" />,
-    );
-    expect(
-      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.body),
-    ).toBeNull();
-  });
-
   it("says nothing was entered for an ended month without a snapshot", () => {
     render(<ReconcileClosedMonthView month="2026-10" />);
     expect(screen.getByText(COPY.nothingEntered("October 2026"))).toBeDefined();

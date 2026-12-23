@@ -12,6 +12,28 @@ import {
 afterEach(cleanup);
 
 describe("GoalPurchaseView — header", () => {
+  it("shows the page description", () => {
+    render(
+      <GoalPurchaseView
+        goal={makeGoal()}
+        ledgerCashBalance={10000}
+        ledgerName="Tech Fund"
+        ledgers={[]}
+        purchaseEntries={{}}
+        monthlyAllocation={500}
+        referenceDate={referenceDate}
+        siblingGoals={[]}
+        onClose={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
+        onReopen={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(GOAL_PURCHASE_VIEW_COPY.tagline)).toBeDefined();
+  });
+
   it("links back to /goals", () => {
     render(
       <GoalPurchaseView

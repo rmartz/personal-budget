@@ -141,6 +141,9 @@ export function InvestmentsView({
           <h1 className="text-2xl font-semibold tracking-tight">
             {INVESTMENTS_VIEW_COPY.title}
           </h1>
+          <p className="text-sm text-muted-foreground">
+            {INVESTMENTS_VIEW_COPY.tagline}
+          </p>
           {!loadFailed && hasLedgers && (
             <p className="mt-1 text-sm text-muted-foreground">
               {INVESTMENTS_VIEW_COPY.titleSummary(

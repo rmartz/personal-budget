@@ -75,9 +75,14 @@ export function AccountsView({
           </>
         }
       >
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {ACCOUNTS_PAGE_COPY.title}
-        </h1>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {ACCOUNTS_PAGE_COPY.title}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {ACCOUNTS_PAGE_COPY.tagline}
+          </p>
+        </div>
       </SectionHeader>
 
       {hasError && (

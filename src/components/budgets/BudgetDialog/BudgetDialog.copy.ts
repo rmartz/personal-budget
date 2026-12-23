@@ -3,7 +3,7 @@ export const BUDGET_DIALOG_COPY = {
   amountLabel: "Carryover cap",
   cancelButton: "Cancel",
   capHint:
-    "The most it carries over unspent from earlier months. This month's amount and next month's never count towards it. Leave it blank for no limit.",
+    "The most unspent money it keeps from past months (blank for no cap).",
   createButton: "Create budget",
   editTitle: "Edit Budget",
   /** The monthly amount, as a required-field error names it. */
@@ -12,14 +12,14 @@ export const BUDGET_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Eating Out",
   newDescription:
-    "Each month a budget collects its amount from your deposits, ahead of your goals, for spending the next month, after first making up anything this month is short. What it doesn't spend carries over, up to its carryover cap if it has one.",
+    "Each month this much of the Ledger's deposits is kept for next month's spending.",
   newTitle: "New Budget",
   openingFunded: (amount: string) =>
-    `It starts with ${amount} to spend this month, from the ledger's free cash.`,
+    `Starts with ${amount} of free cash to spend this month.`,
   openingPartlyFunded: (available: string, asked: string) =>
-    `Only ${available} of free cash is available, so this budget will start with ${available} of its ${asked}.`,
+    `Only ${available} is free, so it starts with that of its ${asked}.`,
   openingUnfunded: (asked: string) =>
-    `This ledger has no free cash, so this budget will start with nothing of its ${asked}.`,
+    `No cash is free, so it starts with none of its ${asked}.`,
   saveButton: "Save",
   savingButton: "Saving…",
   submitError: "The budget couldn't be saved. Try again.",

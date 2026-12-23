@@ -1,7 +1,7 @@
 export const HOLDING_SETTLEMENT_FIELD_COPY = {
   chosenByReconcile: "Chosen by Reconcile",
-  hint: "The cash account this holding's buys come out of. Chosen by Reconcile, they come out of the account that keeps your Long-term cash.",
+  hint: "Buys come out of and sales go into this Account (by default where your Long-term cash is).",
   label: "Settles through",
   notLoaded:
-    "Your accounts haven't loaded. If this holding settles through one of them, wait for them or refresh the page before saving.",
+    "Your Accounts haven't loaded. Wait or refresh the page before saving.",
 } as const;

@@ -41,8 +41,7 @@ export const ANNUITY_LIST_COPY = {
   activeEmptyMessage: "No active annuities. Every annuity here has finished.",
   activeTab: (count: number) => `Active Annuities (${String(count)})`,
   emptyStateMessage: "You don't have any annuities.",
-  finishedEmptyMessage:
-    "No finished annuities yet. An annuity moves here once its term ends.",
+  finishedEmptyMessage: "No finished annuities yet.",
   finishedTab: (count: number) => `Finished Annuities (${String(count)})`,
   loadError: "Couldn't load your annuities. Refresh the page to try again.",
   paymentsLoadError:

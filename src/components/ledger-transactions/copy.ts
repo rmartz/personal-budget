@@ -19,22 +19,21 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteButtonLabel: "Delete transaction",
   deleteCancelButton: "Cancel",
   deleteClosedGoalPurchaseDescription: (goalName: string) =>
-    `This expense is a purchase for the closed goal ${goalName}. Deleting it also removes the purchase from that goal. Keep the goal closed, or reopen it to save toward it again. This action cannot be undone.`,
+    `This is a purchase for the Closed Goal ${goalName} and is removed from it too. This can't be undone.`,
   deleteClosingPurchaseDescription: (goalName: string) =>
-    `This expense is the purchase that closed the goal ${goalName}. Reopen the goal to save toward it again, or delete the goal along with the expense. This action cannot be undone.`,
+    `This purchase closed the Goal ${goalName}. Reopen the Goal or delete it with the Expense.`,
   deleteConfirmButton: "Delete",
-  deleteConfirmDescription:
-    "This transaction will be permanently deleted. This action cannot be undone.",
+  deleteConfirmDescription: "This can't be undone.",
   deleteConfirmTitle: "Delete transaction?",
   deletedBudgetLabel: "Budget spending · budget deleted",
   deleteDeletedGoalPurchaseDescription:
-    "This expense was a purchase for a goal that has since been deleted. This action cannot be undone.",
+    "This was a purchase for a deleted Goal. This can't be undone.",
   deletedGoalLabel: "Goal purchase · goal deleted",
   deleteEarmarkDescription: (goalName: string) =>
-    `This deposit is for the goal ${goalName}. Deleting it takes this funding away from that goal. This action cannot be undone.`,
+    `This deposit funds the Goal ${goalName}. This can't be undone.`,
   deleteGoalButton: "Delete goal",
   deleteGoalPurchaseDescription: (goalName: string) =>
-    `This expense is a purchase for the goal ${goalName}. Deleting it also removes the purchase from that goal. This action cannot be undone.`,
+    `This is a purchase for the Goal ${goalName} and is removed from it too. This can't be undone.`,
   deleteKeepGoalClosedButton: "Keep goal closed",
   deleteReopenGoalButton: "Reopen goal",
   earmarkGoneLabel: "For a goal no longer in this ledger",
@@ -43,13 +42,11 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   editAriaLabel: ({ description }: { description: string }) =>
     `Edit transaction: ${description}`,
   editButtonLabel: "Edit transaction",
-  emptyStateMessage:
-    "No transactions yet. Record your first transaction to get started.",
+  emptyStateMessage: "No transactions yet.",
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
   goalPurchaseLabel: "Goal purchase",
   goalTransferLabel: "Goal funding moved between ledgers",
-  moveHint:
-    "Moved between this ledger's cash and its investments: the split changed, the total didn't.",
+  moveHint: "Moved between cash and Investments. The total didn't change.",
   oneOffLabel: "One-off: left out of projections",
   scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",

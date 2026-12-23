@@ -1,7 +1,6 @@
 export const RESTORE_DATA_COPY = {
   chooseFileButton: "Restore from a file…",
-  description:
-    "Replace all of your data with an export file. Everything currently in your account is overwritten.",
+  description: "Replace all your data with an export file.",
   failure: {
     failed:
       "The restore didn't complete. Reload the page to check your data, then try again.",

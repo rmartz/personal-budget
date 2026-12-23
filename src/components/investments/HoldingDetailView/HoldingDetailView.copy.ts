@@ -9,11 +9,10 @@ export const HOLDING_DETAIL_VIEW_COPY = {
   editTradeLabel: ({ date }: { date: string }) => `Edit the trade of ${date}`,
   enteredValue: "Value entered",
   estimatedHint: ({ since }: { since: string }) =>
-    `The value you entered on ${since}, plus the trades recorded since. Record a value to replace it.`,
+    `Estimated from the ${since} value plus trades since.`,
   estimatedMarker: "est.",
   historyDateColumn: "Date",
-  historyEmpty:
-    "No values or trades yet. Record a value to start the holding's history.",
+  historyEmpty: "No values or trades yet.",
   historyEntryColumn: "Entry",
   historyHeading: "Value over time",
   historyValueColumn: "Value",

@@ -129,6 +129,18 @@ export function ReconcileView({
   saveStatus,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
+  const missingCount =
+    isLoading ||
+    hasError ||
+    isMonthOver ||
+    outcome.result !== undefined ||
+    // Entering balances alone won't give a plan here; the panel says why.
+    hasUnreadableHolding ||
+    outcome.holdingsNeeded
+      ? 0
+      : outcome.completeness.missingAccountIds.length +
+        outcome.missingCardIds.length +
+        outcome.missingHoldingIds.length;
 
   return (
     <PageContainer className="space-y-8">
@@ -142,6 +154,11 @@ export function ReconcileView({
             <p className="text-sm text-muted-foreground">
               {RECONCILE_VIEW_COPY.tagline}
             </p>
+            {missingCount > 0 && (
+              <p className="mt-2 text-sm font-medium">
+                {RECONCILE_VIEW_COPY.missingBalances({ count: missingCount })}
+              </p>
+            )}
           </div>
           <div className="flex items-end gap-2">
             <ReconcileMonthPickerView

@@ -102,6 +102,9 @@ export function GoalsListView({
           <h1 className="text-2xl font-semibold tracking-tight">
             {GOALS_LIST_COPY.title}
           </h1>
+          <p className="text-sm text-muted-foreground">
+            {GOALS_LIST_COPY.tagline}
+          </p>
           {!isLoading && error === undefined && (
             <p className="text-sm text-muted-foreground">
               {GOALS_LIST_COPY.goalCount(openGoals.length)}

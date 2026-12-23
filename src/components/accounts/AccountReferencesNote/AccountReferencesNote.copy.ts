@@ -1,12 +1,11 @@
 export const ACCOUNT_REFERENCES_NOTE_COPY = {
   cardsHeading: "Credit cards",
-  deleteIntro:
-    "These are paid from or held in this account. Deleting it sets each back to any account of its type:",
+  deleteIntro: "These use this Account and go back to any Account of its type:",
   deleteNotLoaded:
-    "Anything paid from or held in this account will be set back to any account of its type.",
+    "Anything using this Account goes back to any Account of its type.",
   expensesHeading: "Expenses",
   tierChangeIntro:
-    "These are paid from or held in this account. Changing its type sets each back to any account of the old type:",
+    "These use this Account and go back to any Account of the old type:",
   tierChangeNotLoaded:
-    "Anything paid from or held in this account will be set back to any account of the old type.",
+    "Anything using this Account goes back to any Account of the old type.",
 } as const;

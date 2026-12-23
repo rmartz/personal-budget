@@ -237,6 +237,57 @@ describe("ReconcileView", () => {
     expect(screen.queryByText(RECONCILE_VIEW_COPY.actionAddExpense)).toBeNull();
   });
 
+  describe("the balances still to enter", () => {
+    it("counts one balance in the singular", () => {
+      renderView();
+      expect(
+        screen.getByText(RECONCILE_VIEW_COPY.missingBalances({ count: 1 })),
+      ).toBeDefined();
+    });
+
+    it("counts Account, card and Holding balances together", () => {
+      renderView({
+        outcome: {
+          ...incomplete,
+          missingCardIds: ["c1"],
+          missingHoldingIds: ["h1"],
+        },
+      });
+      expect(
+        screen.getByText(RECONCILE_VIEW_COPY.missingBalances({ count: 3 })),
+      ).toBeDefined();
+    });
+
+    it("is gone once there is a plan", () => {
+      renderView({ outcome: complete });
+      expect(
+        screen.queryByText(RECONCILE_VIEW_COPY.missingBalances({ count: 1 })),
+      ).toBeNull();
+    });
+
+    it.each([
+      ["while loading", { isLoading: true }],
+      ["on a load error", { hasError: true }],
+      ["when a Holding can't be read", { hasUnreadableHolding: true }],
+      [
+        "when Holdings must be set up first",
+        { outcome: { ...incomplete, holdingsNeeded: true } },
+      ],
+    ])("is not shown %s", (_label, props: Partial<ReconcileViewProps>) => {
+      renderView(props);
+      expect(
+        screen.queryByText(RECONCILE_VIEW_COPY.missingBalances({ count: 1 })),
+      ).toBeNull();
+    });
+
+    it("is not asked of a month that is over", () => {
+      renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
+      expect(
+        screen.queryByText(RECONCILE_VIEW_COPY.missingBalances({ count: 1 })),
+      ).toBeNull();
+    });
+  });
+
   describe("a month that is over", () => {
     it("shows the month as it closed", () => {
       renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
