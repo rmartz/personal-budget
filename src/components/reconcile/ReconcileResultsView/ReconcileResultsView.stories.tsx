@@ -6,6 +6,7 @@ import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileRes
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 const meta: Meta<typeof ReconcileResultsView> = {
   title: "Reconcile/ReconcileResultsView",
@@ -25,47 +26,98 @@ const holdings = [
  * Conservative, $120 ahead: the ledgers' $400 buy, less $50 already invested
  * and the $120 ahead, is $230 to invest.
  */
+const buyResult: ReconciliationResult = {
+  cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
+  cashGap: 0,
+  grossInvestmentTarget: 400,
+  holdingAllocations: [
+    { accountId: "stocks", allocatedAmount: 0 },
+    { accountId: "bonds", allocatedAmount: 230 },
+  ],
+  // $5,000 of holdings, less $4,830 in the ledgers and $50 already
+  // invested: the $120 margin.
+  holdingsTotal: 5000,
+  investmentMargin: 120,
+  ledgerCash: 250,
+  ledgerInvestedTotal: 4830,
+  recommendedInvestment: 230,
+  tierTargets: { longTerm: 4170, reserve: 2000, shortTerm: 2600 },
+  trade: recommendTrade({
+    alreadyInvestedThisMonth: 50,
+    freeCash: 4150,
+    invested: 5000,
+    ledgerTarget: 400,
+    margin: 120,
+    posture: Posture.Conservative,
+  }),
+  tierTransfers: [
+    {
+      amount: 400,
+      from: ReconciliationAccountTier.ShortTerm,
+      to: ReconciliationAccountTier.Reserve,
+    },
+    {
+      amount: 600,
+      from: ReconciliationAccountTier.LongTerm,
+      to: ReconciliationAccountTier.Reserve,
+    },
+  ],
+  unallocatedCash: 3920,
+};
+
 export const Buy: Story = {
   args: {
     holdings,
     posture: Posture.Conservative,
+    result: buyResult,
+  },
+};
+
+/** The Buy month worked out per account, every transfer through checking. */
+export const PerAccount: Story = {
+  args: {
+    ...Buy.args,
+    accountBalances: { checking: 3000, mm: 5000, savings: 1000 },
+    accounts: [
+      { id: "checking", name: "Pursue Checking" },
+      { id: "savings", name: "Alley Savings" },
+      { id: "mm", name: "Money Market" },
+    ],
     result: {
-      cashBalances: { longTerm: 5000, reserve: 1000, shortTerm: 3000 },
-      cashGap: 0,
-      grossInvestmentTarget: 400,
-      holdingAllocations: [
-        { accountId: "stocks", allocatedAmount: 0 },
-        { accountId: "bonds", allocatedAmount: 230 },
-      ],
-      // $5,000 of holdings, less $4,830 in the ledgers and $50 already
-      // invested: the $120 margin.
-      holdingsTotal: 5000,
-      investmentMargin: 120,
-      ledgerCash: 250,
-      ledgerInvestedTotal: 4830,
-      recommendedInvestment: 230,
-      tierTargets: { longTerm: 4170, reserve: 2000, shortTerm: 2600 },
-      trade: recommendTrade({
-        alreadyInvestedThisMonth: 50,
-        freeCash: 4150,
-        invested: 5000,
-        ledgerTarget: 400,
-        margin: 120,
-        posture: Posture.Conservative,
-      }),
-      tierTransfers: [
+      ...buyResult,
+      accountTargets: [
         {
-          amount: 400,
-          from: ReconciliationAccountTier.ShortTerm,
-          to: ReconciliationAccountTier.Reserve,
+          accountId: "checking",
+          float: 1000,
+          holds: 0,
+          pays: 1600,
+          target: 2600,
+          tier: ReconciliationAccountTier.ShortTerm,
         },
         {
-          amount: 600,
-          from: ReconciliationAccountTier.LongTerm,
-          to: ReconciliationAccountTier.Reserve,
+          accountId: "savings",
+          float: 1800,
+          holds: 200,
+          pays: 0,
+          target: 2000,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+        {
+          accountId: "mm",
+          float: 0,
+          holds: 4170,
+          pays: 0,
+          target: 4170,
+          tier: ReconciliationAccountTier.LongTerm,
         },
       ],
-      unallocatedCash: 3920,
+      accountTransfers: [
+        { amount: 1000, fromAccountId: "checking", toAccountId: "savings" },
+        { amount: 600, fromAccountId: "mm", toAccountId: "checking" },
+      ],
+      primaryAccountId: "checking",
+      primaryInferred: true,
+      tradeAccountId: "mm",
     },
   },
 };

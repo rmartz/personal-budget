@@ -14,6 +14,8 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileOutcomeViewProps {
+  /** Entered balances by account id. */
+  accountBalances?: Record<string, number | undefined>;
   accounts: Pick<ReconciliationAccount, "id" | "name">[];
   cards: Pick<CreditCard, "id" | "name">[];
   hasNoLedgers?: boolean;
@@ -30,6 +32,7 @@ export interface ReconcileOutcomeViewProps {
 
 /** The month's recommendation, or what is still needed to work it out. */
 export function ReconcileOutcomeView({
+  accountBalances = {},
   accounts,
   cards,
   hasNoLedgers = false,
@@ -71,6 +74,8 @@ export function ReconcileOutcomeView({
       )}
       {result !== undefined && (
         <ReconcileResultsView
+          accountBalances={accountBalances}
+          accounts={accounts}
           estimatedBillCount={outcome.estimatedExpenseIds.length}
           holdings={holdings}
           posture={posture}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ReconcileAccountTransfersView } from "@/components/reconcile/ReconcileAccountTransfersView";
+import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
 import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
 import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
@@ -8,6 +10,10 @@ import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -18,6 +24,10 @@ import {
 } from "@/lib/reconciliation/trade-funding";
 
 export interface ReconcileResultsViewProps {
+  /** Entered balances by account id. */
+  accountBalances?: Record<string, number | undefined>;
+  /** Names by id: the month's accounts, or a closed month's snapshot rows. */
+  accounts?: Pick<ReconciliationAccount, "id" | "name">[];
   /** Bills counted at their expected amount because none was entered. */
   estimatedBillCount?: number;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
@@ -29,6 +39,8 @@ export interface ReconcileResultsViewProps {
 const GAP_NOTE_ID = "reconcile-gap-note";
 
 export function ReconcileResultsView({
+  accountBalances = {},
+  accounts = [],
   estimatedBillCount = 0,
   holdings,
   posture,
@@ -40,6 +52,7 @@ export function ReconcileResultsView({
   const isSell = trade < 0;
   const isBuy = trade > 0;
   const tradeAmount = Math.abs(trade);
+  const tradeKind = isBuy ? "buy" : isSell ? "sell" : "none";
   const tradeHint = isBuy
     ? COPY.buyHint[buyFunding(result)]
     : COPY.sellHint[
@@ -61,16 +74,19 @@ export function ReconcileResultsView({
       current: result.cashBalances.shortTerm,
       label: COPY.shortTerm,
       target: planned.shortTerm,
+      tier: ReconciliationAccountTier.ShortTerm,
     },
     {
       current: result.cashBalances.reserve,
       label: COPY.reserve,
       target: planned.reserve,
+      tier: ReconciliationAccountTier.Reserve,
     },
     {
       current: result.cashBalances.longTerm,
       label: COPY.longTerm,
       target: planned.longTerm,
+      tier: ReconciliationAccountTier.LongTerm,
     },
   ];
 
@@ -99,31 +115,14 @@ export function ReconcileResultsView({
         <h3 className="mb-2 text-sm font-semibold">
           {COPY.tierTargetsHeading}
         </h3>
-        <table
-          aria-describedby={hasGap ? GAP_NOTE_ID : undefined}
-          className="w-full text-sm"
-        >
-          <thead className="text-left text-muted-foreground">
-            <tr>
-              <th className="py-1 font-normal">{COPY.tier}</th>
-              <th className="py-1 text-right font-normal">{COPY.current}</th>
-              <th className="py-1 text-right font-normal">{COPY.target}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tiers.map((tier) => (
-              <tr key={tier.label} className="border-t">
-                <td className="py-1">{tier.label}</td>
-                <td className="py-1 text-right tabular-nums">
-                  {currencyFormatter.format(tier.current)}
-                </td>
-                <td className="py-1 text-right tabular-nums">
-                  {currencyFormatter.format(tier.target)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ReconcileCashTiersView
+          accountBalances={accountBalances}
+          accountTargets={result.accountTargets}
+          accounts={accounts}
+          describedBy={hasGap ? GAP_NOTE_ID : undefined}
+          primaryAccountId={result.primaryAccountId}
+          tiers={tiers}
+        />
         {(isBuy || isSell) && (
           <p className="mt-2 text-sm text-muted-foreground">
             {tradeHint(currencyFormatter.format(tradeAmount))}
@@ -138,11 +137,25 @@ export function ReconcileResultsView({
 
       <div>
         <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
-        <ReconcileTierTransfersView
-          belowTarget={belowTarget}
-          trade={isBuy ? "buy" : isSell ? "sell" : "none"}
-          transfers={result.tierTransfers}
-        />
+        {result.accountTransfers !== undefined &&
+        result.primaryAccountId !== undefined ? (
+          <ReconcileAccountTransfersView
+            accounts={accounts}
+            belowTarget={belowTarget}
+            primaryAccountId={result.primaryAccountId}
+            primaryInferred={result.primaryInferred}
+            trade={tradeKind}
+            tradeAccountId={result.tradeAccountId}
+            tradeAmount={tradeAmount}
+            transfers={result.accountTransfers}
+          />
+        ) : (
+          <ReconcileTierTransfersView
+            belowTarget={belowTarget}
+            trade={tradeKind}
+            transfers={result.tierTransfers}
+          />
+        )}
       </div>
     </section>
   );
