@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { currencyFormatter, formatCurrency } from "@/lib/formatters";
 import type { CashBreakdown } from "@/lib/reconciliation/cash-breakdown";
-import { cn } from "@/lib/utils";
 
 export interface ReconcileCashBreakdownProps {
   breakdown: CashBreakdown;
@@ -29,9 +29,6 @@ export const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 // The warning colour other amber warnings use, for a gap's amount only.
 export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
-const minus = (amount: number) =>
-  COPY.minusAmount({ amount: currencyFormatter.format(amount) });
-
 /**
  * The cash in the accounts, less the trade, the expenses and the reserves (one
  * combined row for a month closed before accounts had targets), down to the
@@ -41,9 +38,10 @@ const minus = (amount: number) =>
  * info tooltip saying what it is. Red stays for the "bad" state, a negative
  * ledger balance.
  *
- * Expenses and reserves show their own sign: positive in the normal case, so
- * a "−" before the label says they are taken away. A negative amount is the
- * unusual case, such as a card refund that leaves a credit balance.
+ * A buy, the expenses and the reserves show their own sign: positive in the
+ * normal case, with a "−" before the label saying they are taken away. A
+ * negative amount is the unusual case, such as a card refund that leaves a
+ * credit balance.
  */
 export function ReconcileCashBreakdown({
   breakdown,
@@ -70,7 +68,8 @@ export function ReconcileCashBreakdown({
                     {COPY.toInvestments}
                   </InfoTooltip>
                 ),
-                value: minus(trade.amount),
+                subtracted: true,
+                value: formatCurrency(trade.amount),
               }
             : {
                 key: "trade",
@@ -167,33 +166,8 @@ export function ReconcileCashBreakdown({
   return (
     <div role="group" aria-label={COPY.cashBreakdown}>
       <dl className="divide-y">
-        {rows.map((row) => (
-          <div
-            key={row.key}
-            className={cn("flex justify-between px-4 py-2", row.className)}
-          >
-            <dt className="text-muted-foreground">
-              {row.subtracted && (
-                <>
-                  <span data-operator aria-hidden="true" className="mr-1.5">
-                    −
-                  </span>
-                  <span data-operator className="sr-only">
-                    {COPY.subtractedRow}
-                  </span>
-                </>
-              )}
-              {row.label}
-            </dt>
-            <dd
-              className={cn(
-                "font-medium whitespace-nowrap tabular-nums",
-                row.valueClassName,
-              )}
-            >
-              {row.value}
-            </dd>
-          </div>
+        {rows.map(({ key, ...row }) => (
+          <WorkedFigureRow key={key} {...row} />
         ))}
       </dl>
     </div>

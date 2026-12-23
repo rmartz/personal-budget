@@ -4,11 +4,15 @@ import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import type { Posture } from "@/lib/firebase/schema/investments";
-import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
+import {
+  currencyFormatter,
+  formatCurrency,
+  formatSignedCurrency,
+} from "@/lib/formatters";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import type { TradeLimit, TradeSteps } from "@/lib/reconciliation/trade-steps";
-import { cn } from "@/lib/utils";
 
 export interface ReconcileTradeBreakdownProps {
   /** The ledgers' trades, for a month with no steps to show. */
@@ -22,13 +26,17 @@ interface TradeRow {
   className?: string;
   key: string;
   label: ReactNode;
+  subtracted?: boolean;
   value: string;
 }
 
 /**
  * The steps `recommendTrade` took to the month's trade, signed so a buy is
  * positive and a sale negative: the ledgers' trades, then what was already
- * invested and the posture, each only when it changed something. When a limit
+ * invested and the posture, each only when it changed something. What was
+ * already invested is taken away from a buy, so it shows with a "−" before its
+ * label and its own sign: positive normally, negative after a sale earlier in
+ * the month, which adds to the buy. When a limit
  * held the trade back (the cash, or the holdings' worth), they add up to a
  * planned trade instead, and the outcome's tooltip names the limit. Below a
  * rule, the posture the trade was worked out under and the trade. A month closed
@@ -85,7 +93,10 @@ export function ReconcileTradeBreakdown({
                 {COPY.alreadyInvestedStep}
               </InfoTooltip>
             ),
-            value: steps.alreadyInvested,
+            subtracted: true,
+            // Taken away, so a reduction reads positive. `+ 0` turns a −0
+            // into 0.
+            value: -steps.alreadyInvested + 0,
           },
           {
             key: "posture",
@@ -102,7 +113,13 @@ export function ReconcileTradeBreakdown({
           },
         ]
           .filter((row) => row.key === "ledgers" || row.value !== 0)
-          .map((row) => ({ ...row, value: formatSignedCurrency(row.value) }));
+          .map((row) => ({
+            ...row,
+            value:
+              row.subtracted === true
+                ? formatCurrency(row.value)
+                : formatSignedCurrency(row.value),
+          }));
   const limit = steps?.limit;
   // What held the trade back, measured before any trade, so the outcome
   // explains itself without a row that depends on it.
@@ -156,16 +173,8 @@ export function ReconcileTradeBreakdown({
   return (
     <div role="group" aria-label={COPY.tradeBreakdown}>
       <dl className="divide-y">
-        {rows.map((row) => (
-          <div
-            key={row.key}
-            className={cn("flex justify-between px-4 py-2", row.className)}
-          >
-            <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className="font-medium whitespace-nowrap tabular-nums">
-              {row.value}
-            </dd>
-          </div>
+        {rows.map(({ key, ...row }) => (
+          <WorkedFigureRow key={key} {...row} />
         ))}
       </dl>
     </div>
