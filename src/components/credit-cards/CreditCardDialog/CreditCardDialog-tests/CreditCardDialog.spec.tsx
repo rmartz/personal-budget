@@ -22,6 +22,7 @@ function renderDialog(props: Partial<CreditCardDialogProps> = {}) {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
     <CreditCardDialog
+      accounts={[]}
       onOpenChange={onOpenChange}
       onSubmit={onSubmit}
       open

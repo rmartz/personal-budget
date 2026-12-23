@@ -6,9 +6,22 @@ import {
   type WithCreatedMonth,
 } from "@/lib/firebase/schema/created-month";
 
-/** Input contract for adding or renaming a credit card. */
+// An id is used as an RTDB key, so it must be a legal single path segment.
+const rtdbKeySchema = z
+  .string()
+  .min(1)
+  .regex(/^[^.$#[\]/]+$/, "id must be a valid RTDB key");
+
+/**
+ * Input contract for adding or editing a credit card. An account left out is
+ * any account of its type: the Everyday account that pays the statement
+ * (`payingAccountId`) and the Savings account that holds pending charges
+ * (`reserveAccountId`). An edit without one clears it.
+ */
 export const creditCardInputSchema = z.object({
   name: z.string().trim().min(1),
+  payingAccountId: rtdbKeySchema.optional(),
+  reserveAccountId: rtdbKeySchema.optional(),
 });
 
 export type CreditCardInput = z.infer<typeof creditCardInputSchema>;
@@ -32,8 +45,4 @@ export type CreateCreditCardRequest = z.infer<
   typeof createCreditCardRequestSchema
 >;
 
-// An id is used as an RTDB key, so it must be a legal single path segment.
-export const creditCardIdSchema = z
-  .string()
-  .min(1)
-  .regex(/^[^.$#[\]/]+$/, "id must be a valid RTDB key");
+export const creditCardIdSchema = rtdbKeySchema;

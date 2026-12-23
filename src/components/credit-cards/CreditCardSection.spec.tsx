@@ -31,6 +31,9 @@ vi.mock("@/services/credit-cards", () => ({
   updateCreditCard: mocks.update,
 }));
 
+vi.mock("@/hooks/use-reconciliation-accounts", () => ({
+  useReconciliationAccounts: () => ({ loadedAccounts: [] }),
+}));
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
   useReconciliationExpenses: () => ({
     error: undefined,

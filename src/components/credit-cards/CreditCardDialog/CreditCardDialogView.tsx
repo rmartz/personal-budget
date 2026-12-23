@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { CardAccountSelect } from "@/components/credit-cards/CreditCardDialog/CardAccountSelect";
 import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,8 +14,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface CreditCardDialogViewProps {
+  /** The cash accounts the card can name; undefined until they load. */
+  accounts: ReconciliationAccount[] | undefined;
   isEditing?: boolean;
   isSubmitting?: boolean;
   /** An add that may have been saved: only Try again (unchanged) or Cancel. */
@@ -23,12 +30,19 @@ export interface CreditCardDialogViewProps {
   nameError: string | undefined;
   onNameChange: (name: string) => void;
   onOpenChange: (open: boolean) => void;
+  onPayingAccountChange: (accountId: string | undefined) => void;
+  onReserveAccountChange: (accountId: string | undefined) => void;
   onSubmit: () => void;
   open: boolean;
+  /** Undefined for any Everyday account. */
+  payingAccountId: string | undefined;
+  /** Undefined for any Savings account. */
+  reserveAccountId: string | undefined;
   submitError: string | undefined;
 }
 
 export function CreditCardDialogView({
+  accounts,
   isEditing = false,
   isSubmitting = false,
   mustRetry = false,
@@ -36,11 +50,17 @@ export function CreditCardDialogView({
   nameError,
   onNameChange,
   onOpenChange,
+  onPayingAccountChange,
+  onReserveAccountChange,
   onSubmit,
   open,
+  payingAccountId,
+  reserveAccountId,
   submitError,
 }: CreditCardDialogViewProps) {
   const nameId = useId();
+  const ofTier = (tier: ReconciliationAccountTier) =>
+    (accounts ?? []).filter((a) => a.tier === tier);
 
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
@@ -83,6 +103,29 @@ export function CreditCardDialogView({
                 </p>
               )}
             </div>
+            {accounts === undefined && (
+              <p role="status" className="mt-4 text-sm text-muted-foreground">
+                {COPY.accountsNotLoaded}
+              </p>
+            )}
+            <CardAccountSelect
+              accounts={ofTier(ReconciliationAccountTier.ShortTerm)}
+              accountId={payingAccountId}
+              anyAccountLabel={COPY.anyEverydayAccount}
+              disabled={isSubmitting || mustRetry}
+              hint={COPY.payingHint}
+              label={COPY.payingLabel}
+              onAccountChange={onPayingAccountChange}
+            />
+            <CardAccountSelect
+              accounts={ofTier(ReconciliationAccountTier.Reserve)}
+              accountId={reserveAccountId}
+              anyAccountLabel={COPY.anySavingsAccount}
+              disabled={isSubmitting || mustRetry}
+              hint={COPY.reserveHint}
+              label={COPY.reserveLabel}
+              onAccountChange={onReserveAccountChange}
+            />
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {submitError}

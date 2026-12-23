@@ -52,6 +52,11 @@ describe("PATCH /api/credit-cards/[id]", () => {
     ["an id that is not a legal key", "a/b", rename],
     ["malformed JSON", "rewards", "{"],
     ["a blank name", "rewards", JSON.stringify({ name: "" })],
+    [
+      "an account id that is not a legal key",
+      "rewards",
+      JSON.stringify({ name: "Travel card", payingAccountId: "a/b" }),
+    ],
   ])("rejects %s", async (_name, id, body) => {
     const response = await PATCH(makeRequest("PATCH", body), context(id));
     expect(response.status).toBe(400);
@@ -70,6 +75,29 @@ describe("PATCH /api/credit-cards/[id]", () => {
       "rewards",
       {
         name: "Travel card",
+      },
+    );
+  });
+
+  it("passes the accounts the card names", async () => {
+    await PATCH(
+      makeRequest(
+        "PATCH",
+        JSON.stringify({
+          name: "Travel card",
+          payingAccountId: "thrift",
+          reserveAccountId: "savings",
+        }),
+      ),
+      context("rewards"),
+    );
+    expect(updateCreditCard).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "rewards",
+      {
+        name: "Travel card",
+        payingAccountId: "thrift",
+        reserveAccountId: "savings",
       },
     );
   });

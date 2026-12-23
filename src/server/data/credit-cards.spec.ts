@@ -82,7 +82,25 @@ describe("updateCreditCard", () => {
   it("renames the card", async () => {
     stored({ name: "Rewards Card" });
     await updateCreditCard("uid-1", "rewards", { name: "Travel card" });
-    expect(update).toHaveBeenCalledExactlyOnceWith({ name: "Travel card" });
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      name: "Travel card",
+      payingAccountId: null,
+      reserveAccountId: null,
+    });
+  });
+
+  it("writes the accounts the card names", async () => {
+    stored({ name: "Rewards Card" });
+    await updateCreditCard("uid-1", "rewards", {
+      name: "Rewards Card",
+      payingAccountId: "thrift",
+      reserveAccountId: "savings",
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      name: "Rewards Card",
+      payingAccountId: "thrift",
+      reserveAccountId: "savings",
+    });
   });
 
   it("does not create a card that does not exist", async () => {
