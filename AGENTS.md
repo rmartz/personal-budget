@@ -177,6 +177,10 @@ When you add a rule or check:
 - **Redux slices**: File suffix `-slice.ts`.
 - **Presentational views**: Components extracted for testability use the `{Component}View` suffix.
 
+## UX Guidelines
+
+- UI work and reviews of it follow [`docs/ux/guidelines.md`](docs/ux/guidelines.md): where each kind of text goes (labels, help text, tooltips, page notes, collapsed sections), copy style, level of detail, and how figures and states read. It builds on the User-Facing Text, Hover Information and Form Fields rules here rather than repeating them.
+
 ## User-Facing Text
 
 - Keep every user-facing string in a co-located copy file (`ComponentName.copy.ts`, or a domain's `copy.ts`), ready for internationalization (i18n). `local/no-inline-ui-strings` blocks words written inline in a `src/` `.tsx`: JSX text, string literals rendered as children (through `?:` and `&&` too), and literals in user-facing props (`aria-label`, `alt`, `label`, `placeholder`, `title` and the like). Punctuation, digits and spacing are fine, and stories, specs, fixtures and ShadCN's `ui/` are exempt. The rule can't follow a string through a variable, so don't route one around it that way.
