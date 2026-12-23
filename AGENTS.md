@@ -179,7 +179,7 @@ When you add a rule or check:
 
 ## UX Guidelines
 
-- UI work and reviews of it follow [`docs/ux/guidelines.md`](docs/ux/guidelines.md): where each kind of text goes (labels, help text, tooltips, page notes, collapsed sections), copy style, level of detail, and how figures and states read. It builds on the User-Facing Text, Hover Information and Form Fields rules here rather than repeating them.
+- UI work and reviews of it follow [`docs/ux/guidelines.md`](docs/ux/guidelines.md): where each kind of text goes (labels, page descriptions, help text, tooltips, page notes, collapsed sections), page layout, copy style, level of detail, and how figures and states read. It builds on the User-Facing Text, Hover Information and Form Fields rules here rather than repeating them.
 
 ## User-Facing Text
 

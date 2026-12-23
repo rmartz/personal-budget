@@ -2,7 +2,7 @@ The app's UX and copy guidelines, the use cases a UX audit walks through, and th
 
 # Guide
 
-- [UX and Copy Guidelines](guidelines.md) - Where each kind of text goes, the copy style, the level of detail, and how figures and states read.
+- [UX and Copy Guidelines](guidelines.md) - Where each kind of text goes, page layout, the copy style, the level of detail, and how figures and states read.
 
 # Reference
 

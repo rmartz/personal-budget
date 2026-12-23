@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: UX and Copy Guidelines
-description: The rules the app's UI and copy follow — where each kind of text goes, copy style, level of detail, and how figures and states read. UI work and reviews follow this page.
+description: The rules the app's UI and copy follow — where each kind of text goes, page layout, copy style, level of detail, and how figures and states read. UI work and reviews follow this page.
 resource: src/components
 tags: [ux, copy, design, review]
 ---
@@ -64,6 +64,12 @@ Page notes give outcomes and next actions ("Sell before you make the transfers b
 ### Collapsed sections
 
 Collapsed sections ("Worked figures", "Advanced") hold calculations and power settings. They are collapsed by default and open automatically when something inside them is set.
+
+## Page layout
+
+- **Order.** Every page opens with a top-level executive summary: the outcome or state at a glance. Below it, content runs from the most used and most basic to the least used and most nuanced.
+- **Card sizing.** Cards are sized to their content. Avoid pairing a small card beside a much larger one, which leaves empty space.
+- **Consistency.** The same element (cards, rows, buttons, badges, amount columns) looks and behaves the same on every page.
 
 ## Copy style
 
