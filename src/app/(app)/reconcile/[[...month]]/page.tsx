@@ -15,7 +15,6 @@ import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import { paidFromFields } from "@/lib/expenses/paid-from";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
-import { recordedNetTraded } from "@/lib/reconciliation/net-traded";
 import {
   currentReconciliationMonth,
   latestReconciliationMonth,
@@ -72,7 +71,6 @@ export default function ReconcilePage() {
       <ReconcileView
         accountBalances={shown.accountBalances}
         accounts={reconciliation.accounts}
-        alreadyInvested={shown.alreadyInvested}
         cardBalances={shown.cardBalances}
         cards={reconciliation.cards}
         closedMonth={inputs.closed}
@@ -121,7 +119,6 @@ export default function ReconcilePage() {
         outcome={reconciliation.outcome}
         pastMonth={pastMonth.values}
         posture={reconciliation.posture}
-        recordedNetTraded={recordedNetTraded(month, reconciliation.trades)}
         refreshFailed={reconciliation.refreshFailed}
         saveStatus={{
           status: inputs.saveStatus,

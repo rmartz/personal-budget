@@ -33,7 +33,6 @@ import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-
 export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
-  alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
   /** The month as it closed, shown read-only in place of the inputs. */
@@ -86,11 +85,6 @@ export interface ReconcileViewProps {
   /** Last month's values, hinted beside this month's inputs. */
   pastMonth?: PastMonthValues;
   posture: Posture;
-  /**
-   * The month's recorded trades, buys less sales (#1080); undefined while it
-   * has none.
-   */
-  recordedNetTraded?: number;
   refreshFailed?: boolean;
   /** How the month's inputs are saving. */
   saveStatus: ReconcileSaveStatusViewProps;
@@ -99,7 +93,6 @@ export interface ReconcileViewProps {
 export function ReconcileView({
   accountBalances,
   accounts,
-  alreadyInvested,
   cardBalances,
   cards,
   closedMonth,
@@ -128,7 +121,6 @@ export function ReconcileView({
   outcome,
   pastMonth,
   posture,
-  recordedNetTraded,
   refreshFailed = false,
   saveStatus,
 }: ReconcileViewProps) {
@@ -229,14 +221,12 @@ export function ReconcileView({
                 />
               )}
               <ReconcileInvestmentInputsView
-                alreadyInvested={alreadyInvested}
                 fieldSaves={fieldSaves}
                 onRetrySave={onRetrySave}
                 hasUnreadableHolding={hasUnreadableHolding}
                 holdingBalances={holdingBalances}
                 holdings={holdings}
                 onHoldingBalanceChange={onHoldingBalanceChange}
-                recordedNetTraded={recordedNetTraded}
               />
             </fieldset>
           </section>

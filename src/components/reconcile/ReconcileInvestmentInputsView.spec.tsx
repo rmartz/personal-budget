@@ -9,11 +9,9 @@ afterEach(cleanup);
 const holdings = [{ id: "h1", name: "Total market", targetPercent: 60 }];
 
 const baseProps = {
-  alreadyInvested: undefined,
   holdingBalances: {},
   holdings,
   onHoldingBalanceChange: () => undefined,
-  recordedNetTraded: undefined,
 };
 
 describe("ReconcileInvestmentInputsView", () => {
@@ -78,52 +76,14 @@ describe("ReconcileInvestmentInputsView", () => {
   });
 });
 
-describe("ReconcileInvestmentInputsView — traded this month (#1080)", () => {
-  it("has no input for what was already invested", () => {
+describe("ReconcileInvestmentInputsView — no traded row (#1080)", () => {
+  it("has an input for each holding and nothing else", () => {
     render(<ReconcileInvestmentInputsView {...baseProps} />);
     expect(screen.getAllByRole("textbox")).toHaveLength(holdings.length);
   });
 
-  it("shows the recorded trades' net sale", () => {
-    render(
-      <ReconcileInvestmentInputsView {...baseProps} recordedNetTraded={-300} />,
-    );
-    expect(screen.getByText(COPY.netSold({ amount: "$300.00" }))).toBeDefined();
-  });
-
-  it("shows the recorded trades' net buy over what was entered before", () => {
-    render(
-      <ReconcileInvestmentInputsView
-        {...baseProps}
-        alreadyInvested={900}
-        recordedNetTraded={120}
-      />,
-    );
-    expect(
-      screen.getByText(COPY.netBought({ amount: "$120.00" })),
-    ).toBeDefined();
-  });
-
-  it("shows what was entered before trades, with how to replace it", () => {
-    render(
-      <ReconcileInvestmentInputsView {...baseProps} alreadyInvested={250} />,
-    );
-    expect(screen.getByText(COPY.enteredBeforeTradesHint).textContent).toBe(
-      COPY.enteredBeforeTradesHint,
-    );
-  });
-
-  it("says none were recorded when there is nothing", () => {
+  it("leaves what was traded to the worksheet", () => {
     render(<ReconcileInvestmentInputsView {...baseProps} />);
-    expect(screen.getByText(COPY.noTrades)).toBeDefined();
-  });
-
-  it("links to the Investments page to record trades", () => {
-    render(<ReconcileInvestmentInputsView {...baseProps} />);
-    expect(
-      screen
-        .getByRole("link", { name: COPY.recordTradesLink })
-        .getAttribute("href"),
-    ).toBe("/investments");
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });
