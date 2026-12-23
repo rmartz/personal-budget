@@ -50,10 +50,14 @@ function save() {
 }
 
 describe("EditAccountDialog — reserve", () => {
-  it.each([ShortTerm, LongTerm])("shows a stored 0 on a %s account", (tier) => {
-    renderDialog(tier, 0);
-    expect(floatInput()?.value).toBe("0.00");
-  });
+  it.each([ShortTerm, LongTerm])(
+    "shows a stored 0 on a %s account as the 0.00 placeholder, so typing replaces it",
+    (tier) => {
+      renderDialog(tier, 0);
+      const input = floatInput();
+      expect([input?.value, input?.placeholder]).toEqual(["", "0.00"]);
+    },
+  );
 
   it("saves 0", async () => {
     const onSubmit = renderDialog(ShortTerm, 900);

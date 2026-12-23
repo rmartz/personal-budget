@@ -7,12 +7,12 @@ import { STARTING_BALANCE_FIELDS_COPY } from "@/components/ledgers/StartingBalan
 
 afterEach(cleanup);
 
-function renderFields(onCashChange = vi.fn()) {
+function renderFields(onCashChange = vi.fn(), stored?: number) {
   render(
     <StartingBalanceFields
       idPrefix="ledger"
-      cash={undefined}
-      invested={undefined}
+      cash={stored}
+      invested={stored}
       disabled={false}
       hint="Starting hint"
       onCashChange={onCashChange}
@@ -45,6 +45,15 @@ describe("StartingBalanceFields", () => {
         .getByLabelText(STARTING_BALANCE_FIELDS_COPY.cashLabel)
         .getAttribute("placeholder"),
     ).toBe("0.00");
+  });
+
+  it("starts a ledger's stored $0 starting cash blank, as Edit ledger loads it (#1232)", () => {
+    renderFields(vi.fn(), 0);
+    const cash = screen.getByLabelText<HTMLInputElement>(
+      STARTING_BALANCE_FIELDS_COPY.cashLabel,
+    );
+    fireEvent.focus(cash);
+    expect(cash.value).toBe("");
   });
 
   it("reports a typed cash amount", () => {
