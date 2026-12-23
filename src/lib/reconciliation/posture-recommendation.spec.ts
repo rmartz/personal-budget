@@ -99,6 +99,18 @@ describe("recommendTrade — Conservative", () => {
     ).toBe(0);
   });
 
+  it("clears once the lead is sold after an earlier buy", () => {
+    // $300 bought and $150 sold earlier, then the $4,850 left of the lead.
+    expect(
+      trade({
+        alreadyInvestedThisMonth: -4700,
+        margin: 5000,
+        posture: Conservative,
+        soldThisMonth: 5000,
+      }),
+    ).toBe(0);
+  });
+
   it("doesn't sell back what was bought beyond the ledgers", () => {
     expect(
       trade({

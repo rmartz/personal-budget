@@ -37,6 +37,21 @@ function withCash(
   };
 }
 
+// A sale into the money market, recorded after its balance was entered.
+function soldSinceEntered(amount: number): Partial<ReconciliationInputs> {
+  return {
+    cashEnteredAt: { mm: new Date("2026-12-10T12:00:00.000Z") },
+    recordedTradesThisMonth: [
+      {
+        amount: -amount,
+        createdAt: new Date("2026-12-10T13:00:00.000Z"),
+        date: "2026-12-10",
+        settlementAccountId: "mm",
+      },
+    ],
+  };
+}
+
 // The rows' signed total, in whole cents: what the remainder row must show.
 function rowsTotal({
   accountCash,
@@ -144,11 +159,9 @@ describe("cashBreakdown", () => {
   });
 
   it("counts a sale recorded since the cash was entered as account cash (#1210)", () => {
-    const result = resultOf({
-      ...withCash(500),
-      tradesSinceCashEntered: [{ amount: -300 }],
-    });
-    expect(cashBreakdown(result).accountCash).toBe(6810);
+    const entered = cashBreakdown(resultOf(withCash(500))).accountCash;
+    const result = resultOf({ ...withCash(500), ...soldSinceEntered(300) });
+    expect(cashBreakdown(result).accountCash).toBe(entered + 300);
   });
 
   it("has no trade row when there is no trade", () => {
@@ -262,7 +275,7 @@ describe("cashBreakdown", () => {
     ["no trade, with a gap", withCash(500, 700)],
     [
       "a sale recorded since the cash was entered",
-      { ...withCash(500, 700), tradesSinceCashEntered: [{ amount: -300 }] },
+      { ...withCash(500, 700), ...soldSinceEntered(300) },
     ],
   ])("matches the result's own figures: %s", (_name, overrides) => {
     const result = resultOf(overrides);

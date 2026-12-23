@@ -22,9 +22,29 @@ export interface TradeNoteInputs {
  * naming an account that is gone, names Long-term cash instead. A sale
  * split over several accounts (#1193) names each account and its part; one
  * going into a single account names it, and a month that names none, or an
- * account that is gone, names Long-term cash. Empty with no trade.
+ * account that is gone, names Long-term cash. Each account counting trades
+ * recorded since its balance was entered says so first (#1210).
  */
-export function tradeNote({
+export function tradeNote(inputs: TradeNoteInputs): string[] {
+  return [...recordedNote(inputs), ...recommendedNote(inputs)];
+}
+
+/**
+ * A sentence for each account whose entered balance leaves out trades
+ * recorded since (#1210), so its figures can be squared with the balance.
+ */
+function recordedNote({ accounts, result }: TradeNoteInputs): string[] {
+  return (result.recordedSettlements ?? []).map(({ accountId, amount }) =>
+    COPY.recordedIntoAccountHint[amount > 0 ? "buy" : "sell"]({
+      account:
+        accounts.find((a) => a.id === accountId)?.name ??
+        COPY.recordedUnknownAccount,
+      amount: currencyFormatter.format(Math.abs(amount)),
+    }),
+  );
+}
+
+function recommendedNote({
   accountBalances,
   accounts,
   result,
@@ -47,7 +67,12 @@ export function tradeNote({
           accountBuyFunding({
             accountId: part.accountId,
             amount: part.amount,
-            balance: accountBalances[part.accountId] ?? 0,
+            // After the recorded trades its balance doesn't include yet.
+            balance:
+              (accountBalances[part.accountId] ?? 0) -
+              (result.recordedSettlements?.find(
+                (r) => r.accountId === part.accountId,
+              )?.amount ?? 0),
             transfers: result.accountTransfers ?? [],
           })
         ]({

@@ -71,7 +71,7 @@ afterEach(() => {
 
 describe("useMonthStanding", () => {
   it("works this month out from its stored inputs", () => {
-    const cashEnteredAt = new Date("2026-12-17T15:00:00.000Z");
+    const cashEnteredAt = { checking: new Date("2026-12-17T15:00:00.000Z") };
     storeMonths({
       "2026-12": makeReconciliation({
         accountBalances: { checking: 815 },

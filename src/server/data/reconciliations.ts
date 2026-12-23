@@ -134,8 +134,8 @@ function storedReconciliation(
 
 /**
  * Writes the inputs named in `patch` to the month, as one multi-path update
- * stamped with `updatedAt`, and with `accountBalancesUpdatedAt` when it
- * writes a cash-account balance. Fields not named are left as they are, so the last
+ * stamped with `updatedAt`, and each cash-account balance it writes with its
+ * `accountBalancesUpdatedAt` entry. Fields not named are left as they are, so the last
  * write to each field wins.
  */
 export async function patchReconciliation(
@@ -147,10 +147,13 @@ export async function patchReconciliation(
   const monthPaths = Object.fromEntries(
     Object.entries({
       ...patchPaths(patch),
-      // A trade recorded after this is not yet in the balances (#1210).
-      ...(Object.keys(patch.accountBalances ?? {}).length > 0 && {
-        accountBalancesUpdatedAt: formatIsoTimestamp(updatedAt),
-      }),
+      // A trade recorded after this is not yet in the balance (#1210).
+      ...Object.fromEntries(
+        Object.keys(patch.accountBalances ?? {}).map((id) => [
+          `accountBalancesUpdatedAt/${id}`,
+          formatIsoTimestamp(updatedAt),
+        ]),
+      ),
       updatedAt: formatIsoTimestamp(updatedAt),
     }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
   );

@@ -70,7 +70,9 @@ const resultSchema = z.object({
   primaryAccountId: z.string().optional(),
   primaryInferred: z.boolean().optional(),
   recommendedInvestment: z.number(),
-  recordedTrades: z.number().optional(),
+  recordedSettlements: z
+    .array(z.object({ accountId: z.string(), amount: z.number() }))
+    .optional(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(
     z.object({ amount: z.number(), from: tierSchema, to: tierSchema }),

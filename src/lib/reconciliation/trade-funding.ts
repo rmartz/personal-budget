@@ -13,15 +13,31 @@ export type BuyFunding =
 
 type TradeFigures = Pick<
   ReconciliationResult,
-  "cashBalances" | "recommendedInvestment" | "tierTransfers"
+  | "cashBalances"
+  | "recommendedInvestment"
+  | "recordedSettlements"
+  | "tierTransfers"
 >;
+
+/** What the recorded trades the balances don't include yet moved, net. */
+function recordedNet(
+  recordedSettlements: TradeFigures["recordedSettlements"] = [],
+): number {
+  return recordedSettlements.reduce((sum, { amount }) => sum + amount, 0);
+}
 
 export function buyFunding({
   cashBalances,
   recommendedInvestment,
+  recordedSettlements,
   tierTransfers,
 }: TradeFigures): BuyFunding {
-  const missing = toCents(recommendedInvestment - cashBalances.longTerm);
+  // Long-term cash after the recorded trades, which the tier transfers take
+  // from it (#1210).
+  const missing = toCents(
+    recommendedInvestment -
+      (cashBalances.longTerm - recordedNet(recordedSettlements)),
+  );
   if (missing <= 0) return "covered";
 
   // Long-term gives nothing away while it holds less than the buy.
@@ -34,16 +50,28 @@ export function buyFunding({
     : "shortAfterTransfers";
 }
 
-/** Whether the recommended transfers need cash the sale brings in. */
+/**
+ * Whether the recommended transfers need cash the sale brings in. Long-term
+ * cash counts after the recorded trades its balances don't include yet
+ * (#1210), as the tier transfers take them.
+ */
 export function transfersNeedSale({
   cashBalances,
+  recordedSettlements,
   tierTransfers,
-}: Pick<TradeFigures, "cashBalances" | "tierTransfers">): boolean {
+}: Pick<
+  ReconciliationResult,
+  "cashBalances" | "recordedSettlements" | "tierTransfers"
+>): boolean {
   const transferredOut = tierTransfers
     .filter(({ from }) => from === ReconciliationAccountTier.LongTerm)
     .reduce((sum, { amount }) => sum + amount, 0);
   return (
-    transferredOut > 0 && toCents(transferredOut - cashBalances.longTerm) > 0
+    transferredOut > 0 &&
+    toCents(
+      transferredOut -
+        (cashBalances.longTerm - recordedNet(recordedSettlements)),
+    ) > 0
   );
 }
 

@@ -12,15 +12,13 @@ import type { AllocationResult } from "@/lib/reconciliation/allocation-distribut
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import type { RecordedTradeCash } from "@/lib/reconciliation/recorded-trade-cash";
 import type { TierTargets } from "@/lib/reconciliation/tier-targets";
 import type {
   TierCurrentBalances,
   TierTransfer,
 } from "@/lib/reconciliation/tier-transfers";
-import type {
-  AccountTrade,
-  TradeShare,
-} from "@/lib/reconciliation/trade-settlements";
+import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 /** One ledger's figures for the month, balances as of the month's end. */
 export type ReconciliationLedgerFigures = Pick<
@@ -58,11 +56,19 @@ export interface ReconciliationInputs {
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
   /**
-   * This month's recorded trades that `accountBalances` don't include yet
-   * (`tradesSinceCashEntered`, #1210): a buy (+) has left its settlement
-   * account and a sale (−) has landed in it. Absent counts as none.
+   * When each cash account's balance was last written, by account id
+   * (#1210). With `recordedTradesThisMonth`, it says which trades the
+   * balances don't include yet (`tradesSinceCashEntered`). Absent counts as
+   * every trade being in them.
    */
-  tradesSinceCashEntered?: TradeShare[];
+  cashEnteredAt?: Record<string, Date>;
+  /** The month's recorded trades, as their cash moves. Absent counts as none. */
+  recordedTradesThisMonth?: RecordedTradeCash[];
+  /**
+   * What the month's recorded trades sold, in all (#1210). Absent counts as
+   * the net sale in `alreadyInvestedThisMonth`, if any.
+   */
+  soldThisMonth?: number;
 }
 
 export interface ReconciliationResult {
@@ -125,10 +131,11 @@ export interface ReconciliationResult {
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
   recommendedInvestment: number;
   /**
-   * The recorded trades whose cash `cashBalances` don't include yet, net: a
-   * buy (+) took cash and a sale (−) added it (#1210). Absent when none.
+   * The recorded trades whose cash `cashBalances` don't include yet, by the
+   * account each settled through (#1210): a buy (+) took cash from it and a
+   * sale (−) added to it. Absent when none.
    */
-  recordedTrades?: number;
+  recordedSettlements?: AccountTrade[];
   /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
   /**

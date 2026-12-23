@@ -73,8 +73,11 @@ function monthPaths(
 ): Record<string, unknown> {
   const inputs = patchPaths({ accountBalances: { [accountId]: amount } });
   return Object.fromEntries(
-    Object.entries({ ...inputs, updatedAt: formatIsoTimestamp(now) }).map(
-      ([path, value]) => [`reconciliations/${month}/${path}`, value],
-    ),
+    Object.entries({
+      ...inputs,
+      // A trade recorded after this is not yet in the balance (#1210).
+      [`accountBalancesUpdatedAt/${accountId}`]: formatIsoTimestamp(now),
+      updatedAt: formatIsoTimestamp(now),
+    }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
   );
 }

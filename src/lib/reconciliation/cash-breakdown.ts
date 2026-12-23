@@ -57,7 +57,10 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     dollarsToWholeCents(cashBalances.shortTerm) +
     dollarsToWholeCents(cashBalances.reserve) +
     dollarsToWholeCents(cashBalances.longTerm) -
-    dollarsToWholeCents(result.recordedTrades ?? 0);
+    (result.recordedSettlements ?? []).reduce(
+      (sum, { amount }) => sum + dollarsToWholeCents(amount),
+      0,
+    );
   const trade = dollarsToWholeCents(result.recommendedInvestment);
   const ledgerCash = dollarsToWholeCents(result.ledgerCash);
   const longTermFloats =

@@ -34,13 +34,13 @@ describe("firebaseToReconciliation", () => {
     });
   });
 
-  it("reads when a cash balance was last written (#1210)", () => {
+  it("reads when each cash balance was last written (#1210)", () => {
     expect(
       firebaseToReconciliation("2026-11", {
         ...stored,
-        accountBalancesUpdatedAt: "2026-11-29T09:30:00.000Z",
+        accountBalancesUpdatedAt: { "account-a": "2026-11-29T09:30:00.000Z" },
       }).accountBalancesUpdatedAt,
-    ).toEqual(new Date("2026-11-29T09:30:00.000Z"));
+    ).toEqual({ "account-a": new Date("2026-11-29T09:30:00.000Z") });
   });
 
   it("sets the month from the record's key", () => {

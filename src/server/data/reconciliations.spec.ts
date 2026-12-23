@@ -111,7 +111,7 @@ describe("patchReconciliation", () => {
     );
   });
 
-  it("stamps when a cash balance was written (#1210)", async () => {
+  it("stamps when each cash balance was written (#1210)", async () => {
     await patchReconciliation(
       "uid-1",
       "2026-11",
@@ -120,7 +120,7 @@ describe("patchReconciliation", () => {
     );
     expect(update).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        "reconciliations/2026-11/accountBalancesUpdatedAt":
+        "reconciliations/2026-11/accountBalancesUpdatedAt/a1":
           "2026-11-30T18:00:00.000Z",
       }),
     );
@@ -133,9 +133,11 @@ describe("patchReconciliation", () => {
       { expenseAmounts: { rent: 1500 } },
       updatedAt,
     );
-    expect(update.mock.calls[0]?.[0]).not.toHaveProperty(
-      "reconciliations/2026-11/accountBalancesUpdatedAt",
-    );
+    expect(
+      Object.keys(update.mock.calls[0]?.[0] as object).filter((path) =>
+        path.includes("accountBalancesUpdatedAt"),
+      ),
+    ).toEqual([]);
   });
 
   it("records a holding balance as the day's value in the same write", async () => {

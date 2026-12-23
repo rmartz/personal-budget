@@ -39,8 +39,8 @@ export function useReconciliation(
   uid: string,
   month: string,
   entries: ReconciliationEntryValues,
-  /** When a cash balance was last saved (`tradesSinceCashEntered`). */
-  cashEnteredAt?: Date,
+  /** When each cash balance was entered (`tradesSinceCashEntered`). */
+  cashEnteredAt?: Record<string, Date>,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const expensesQuery = useReconciliationExpenses(uid);

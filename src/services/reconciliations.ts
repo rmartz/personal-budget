@@ -17,7 +17,11 @@ import { fetchApi } from "@/services/api-fetch";
 
 type ClosedMonthJson = Omit<ClosedMonth, "closedAt"> & { closedAt: string };
 
-type ReconciliationJson = Omit<Reconciliation, "closed" | "updatedAt"> & {
+type ReconciliationJson = Omit<
+  Reconciliation,
+  "accountBalancesUpdatedAt" | "closed" | "updatedAt"
+> & {
+  accountBalancesUpdatedAt?: Record<string, string>;
   closed?: ClosedMonthJson;
   updatedAt?: string;
 };
@@ -27,12 +31,21 @@ function reconciliationUrl(month: string): string {
 }
 
 function fromJson({
+  accountBalancesUpdatedAt,
   closed,
   updatedAt,
   ...rest
 }: ReconciliationJson): Reconciliation {
   return {
     ...rest,
+    ...(accountBalancesUpdatedAt !== undefined && {
+      accountBalancesUpdatedAt: Object.fromEntries(
+        Object.entries(accountBalancesUpdatedAt).map(([id, at]) => [
+          id,
+          parseIsoTimestamp(at),
+        ]),
+      ),
+    }),
     ...(closed !== undefined
       ? {
           closed: { ...closed, closedAt: parseIsoTimestamp(closed.closedAt) },

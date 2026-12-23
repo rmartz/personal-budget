@@ -122,3 +122,22 @@ describe("ReconcileResultsView — a sale split by holding", () => {
     },
   );
 });
+
+describe("ReconcileResultsView — trades recorded since the cash was entered (#1210)", () => {
+  it("says a recorded sale counts as already in its account", () => {
+    renderSale({
+      ...sale,
+      recommendedInvestment: 0,
+      recordedSettlements: [{ accountId: "mm", amount: -480 }],
+      tradeSettlements: undefined,
+    });
+    expect(
+      screen.getByText(
+        COPY.recordedIntoAccountHint.sell({
+          account: "Money Market",
+          amount: "$480.00",
+        }),
+      ),
+    ).toBeDefined();
+  });
+});

@@ -190,13 +190,15 @@ describe("firebaseToClosedMonth", () => {
     const closed = makeClosedMonth({
       outcome: {
         ...makeClosedMonth().outcome,
-        result: makeReconciliationResult({ recordedTrades: -400 }),
+        result: makeReconciliationResult({
+          recordedSettlements: [{ accountId: "savings", amount: -400 }],
+        }),
       },
     });
     expect(
       firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
-        .result?.recordedTrades,
-    ).toBe(-400);
+        .result?.recordedSettlements,
+    ).toEqual([{ accountId: "savings", amount: -400 }]);
   });
 
   it("reads a month closed before the sale split with no split", () => {

@@ -26,6 +26,12 @@ export interface TradeRecommendationInput {
    */
   margin: number;
   posture: Posture;
+  /**
+   * What this month's recorded trades sold, in all (#1210), so a sale already
+   * made comes off the lead a Conservative posture sells. Absent counts as
+   * the net sale in `alreadyInvestedThisMonth`, if any.
+   */
+  soldThisMonth?: number;
 }
 
 /**
@@ -66,8 +72,8 @@ export function ruleMatchesLedgers({
 export interface TradeBreakdown {
   /**
    * How far investments are ahead of the ledgers' invested balances once the
-   * ledgers' own trades are made, less what was sold this month beyond them
-   * and leaving out what was bought beyond them; zero when not ahead.
+   * ledgers' own trades are made, less what was sold this month beyond a sale
+   * they call for and leaving out what was bought; zero when not ahead.
    */
   ahead: number;
   /** As given: the month's buys less its sales, negative when more was sold. */
@@ -121,6 +127,7 @@ export function recommendTrade({
   ledgerTarget: exactLedgerTarget,
   margin: exactMargin,
   posture,
+  soldThisMonth,
 }: TradeRecommendationInput): TradeBreakdown {
   const alreadyInvestedThisMonth = toCents(exactInvested);
   const freeCash = toCents(exactFreeCash);
@@ -138,18 +145,20 @@ export function recommendTrade({
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
   const ledgerTrade = ledgerTradeOf(ledgerTarget, alreadyInvestedThisMonth);
-  // What this month traded beyond the ledgers' own trades: a buy (+) or a
-  // sale (−).
-  const beyondLedgers = toCents(
-    alreadyInvestedThisMonth + ledgerTrade - ledgerTarget,
-  );
   // Where investments stand against the ledgers once the ledgers' trades are
   // made: the margin, plus whatever was invested this month beyond them.
-  const after = toCents(margin + beyondLedgers);
-  // A sale beyond the ledgers' trades has already taken some of the lead off,
-  // so only what is left is sold (#1210). A buy beyond them never adds to it:
-  // nobody is told to sell back what they just bought.
-  const ahead = Math.max(0, toCents(margin + Math.min(0, beyondLedgers)));
+  const after = toCents(
+    margin + alreadyInvestedThisMonth + ledgerTrade - ledgerTarget,
+  );
+  // What was sold this month beyond a sale the ledgers call for has already
+  // taken that much off the lead, so only what is left is sold (#1210). A buy
+  // never adds to the lead: nobody is told to sell back what they bought.
+  const sold = toCents(soldThisMonth ?? Math.max(0, -alreadyInvestedThisMonth));
+  const soldBeyondLedgers = Math.max(
+    0,
+    toCents(sold - Math.max(0, -ledgerTarget)),
+  );
+  const ahead = Math.max(0, toCents(margin - soldBeyondLedgers));
   const behind = Math.max(0, -after);
   const { amount: chosen, rule: chosenRule } = postureTradeOf({
     ahead,

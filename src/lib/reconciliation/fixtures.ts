@@ -206,7 +206,12 @@ export function toStoredReconciliation({
   return {
     ...inputs,
     ...(accountBalancesUpdatedAt !== undefined && {
-      accountBalancesUpdatedAt: accountBalancesUpdatedAt.toISOString(),
+      accountBalancesUpdatedAt: Object.fromEntries(
+        Object.entries(accountBalancesUpdatedAt).map(([id, at]) => [
+          id,
+          at.toISOString(),
+        ]),
+      ),
     }),
     ...(closed !== undefined ? { closed: closedMonthToFirebase(closed) } : {}),
     ...(updatedAt !== undefined ? { updatedAt: updatedAt.toISOString() } : {}),

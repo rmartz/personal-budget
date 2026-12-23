@@ -22,6 +22,17 @@ function fundingWith(longTerm: number, transfersIn: number[] = []) {
 }
 
 describe("buyFunding", () => {
+  it("counts a buy recorded since Long-term was entered (#1210)", () => {
+    expect(
+      buyFunding({
+        cashBalances: { longTerm: 600, reserve: 3000, shortTerm: 2000 },
+        recommendedInvestment: 600,
+        recordedSettlements: [{ accountId: "mm", amount: 100 }],
+        tierTransfers: [],
+      }),
+    ).toBe("short");
+  });
+
   it("is covered when Long-term holds exactly the buy", () => {
     expect(fundingWith(600)).toBe("covered");
   });
@@ -74,6 +85,16 @@ describe("transfersNeedSale", () => {
         })),
       }),
     ).toBe(expected);
+  });
+
+  it("counts a sale recorded since Long-term was entered (#1210)", () => {
+    expect(
+      transfersNeedSale({
+        cashBalances: { longTerm: 100, reserve: 0, shortTerm: 0 },
+        recordedSettlements: [{ accountId: "mm", amount: -500 }],
+        tierTransfers: [{ amount: 600, from: LongTerm, to: ShortTerm }],
+      }),
+    ).toBe(false);
   });
 
   it("ignores transfers from other tiers", () => {

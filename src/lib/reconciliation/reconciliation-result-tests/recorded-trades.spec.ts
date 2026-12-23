@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
@@ -18,8 +19,20 @@ const shortOfCash: Partial<ReconciliationInputs> = {
   ],
 };
 
+// Every balance was entered on Dec 10 at noon (UTC).
+const enteredAt = new Date("2026-12-10T12:00:00.000Z");
+const cashEnteredAt = {
+  checking: enteredAt,
+  mm: enteredAt,
+  savings: enteredAt,
+};
+// Recorded after the balances were entered.
+const recordedAt = new Date("2026-12-10T15:00:00.000Z");
+
 // The same month once some of the sale is recorded: the holdings are worth
-// that much less, as their estimate adds the trades (#1202).
+// that much less, as their estimate adds the trades (#1202). The sale names
+// no settlement account, so it settles through the trade account, the money
+// market.
 function afterSelling(
   sold: { bonds: number; stocks: number },
   overrides: Partial<ReconciliationInputs> = {},
@@ -28,20 +41,25 @@ function afterSelling(
   return {
     ...shortOfCash,
     alreadyInvestedThisMonth: -total,
+    cashEnteredAt,
     holdingBalances: { bonds: 4000 - sold.bonds, stocks: 6000 - sold.stocks },
-    tradesSinceCashEntered: [{ amount: -total }],
+    recordedTradesThisMonth: [
+      { amount: -total, createdAt: recordedAt, date: "2026-12-10" },
+    ],
+    soldThisMonth: total,
     ...overrides,
   };
 }
 
-describe("calculateReconciliation with trades recorded since the cash was entered (#1210)", () => {
+const fullSale = { bonds: 1440, stocks: 2160 };
+
+describe("calculateReconciliation with recorded trades (#1210)", () => {
   it("recommends the whole sale while none is recorded", () => {
     expect(resultOf(shortOfCash).recommendedInvestment).toBe(-3600);
   });
 
   it("recommends no trade once the recorded sale covers it", () => {
-    const result = resultOf(afterSelling({ bonds: 1440, stocks: 2160 }));
-    expect(result.recommendedInvestment).toBe(0);
+    expect(resultOf(afterSelling(fullSale)).recommendedInvestment).toBe(0);
   });
 
   it("recommends only what is left after a partial sale", () => {
@@ -51,47 +69,94 @@ describe("calculateReconciliation with trades recorded since the cash was entere
 
   it("keeps the transfers once the recorded sale covers the trade", () => {
     const planned = resultOf(shortOfCash).accountTransfers;
-    const result = resultOf(afterSelling({ bonds: 1440, stocks: 2160 }));
-    expect(result.accountTransfers).toEqual(planned);
+    expect(resultOf(afterSelling(fullSale)).accountTransfers).toEqual(planned);
   });
 
   it("leaves no cash gap once the recorded sale covers the trade", () => {
-    const result = resultOf(afterSelling({ bonds: 1440, stocks: 2160 }));
-    expect(result.cashGap).toBe(0);
+    expect(resultOf(afterSelling(fullSale)).cashGap).toBe(0);
   });
 
   it("lists no sale into an account once it is recorded", () => {
-    const result = resultOf(afterSelling({ bonds: 1440, stocks: 2160 }));
-    expect(result.tradeSettlements).toBeUndefined();
+    expect(resultOf(afterSelling(fullSale)).tradeSettlements).toBeUndefined();
   });
 
-  it("counts a sale once when the cash entered already includes it", () => {
-    const result = resultOf(
-      afterSelling(
-        { bonds: 1440, stocks: 2160 },
-        {
-          accountBalances: { checking: 3000, mm: 8600, savings: 1000 },
-          tradesSinceCashEntered: [],
-        },
-      ),
-    );
-    expect(result.recommendedInvestment).toBe(0);
+  it("settles a sale naming no account through the trade account", () => {
+    expect(resultOf(afterSelling(fullSale)).recordedSettlements).toEqual([
+      { accountId: "mm", amount: -3600 },
+    ]);
   });
 
   it("settles a recorded sale through the account it names", () => {
     const result = resultOf(
-      afterSelling(
-        { bonds: 1440, stocks: 2160 },
-        {
-          tradesSinceCashEntered: [
-            { amount: -3600, settlementAccountId: "checking" },
-          ],
-        },
-      ),
+      afterSelling(fullSale, {
+        recordedTradesThisMonth: [
+          {
+            amount: -3600,
+            createdAt: recordedAt,
+            date: "2026-12-10",
+            settlementAccountId: "checking",
+          },
+        ],
+      }),
     );
-    expect(result.accountTransfers).toEqual([
-      { amount: 1000, fromAccountId: "checking", toAccountId: "savings" },
-      { amount: 3000, fromAccountId: "checking", toAccountId: "mm" },
+    expect(result.recordedSettlements).toEqual([
+      { accountId: "checking", amount: -3600 },
     ]);
+  });
+
+  it("counts a sale once when its account is re-entered after it", () => {
+    const result = resultOf(
+      afterSelling(fullSale, {
+        accountBalances: { checking: 3000, mm: 8600, savings: 1000 },
+        cashEnteredAt: {
+          ...cashEnteredAt,
+          mm: new Date("2026-12-10T16:00:00.000Z"),
+        },
+      }),
+    );
+    expect(result.recommendedInvestment).toBe(0);
+  });
+
+  it("still counts a sale when another account is re-entered after it", () => {
+    const result = resultOf(
+      afterSelling(fullSale, {
+        cashEnteredAt: {
+          ...cashEnteredAt,
+          checking: new Date("2026-12-10T16:00:00.000Z"),
+        },
+      }),
+    );
+    expect(result.recommendedInvestment).toBe(0);
+  });
+});
+
+describe("calculateReconciliation — Conservative with recorded sales (#1210)", () => {
+  // Investments are $1,000 ahead of the ledgers, so Conservative sells it
+  // on top of the ledgers' $200 buy: a sale of $800.
+  const ahead: Partial<ReconciliationInputs> = {
+    holdingBalances: { bonds: 4400, stocks: 6600 },
+    ledgers: [
+      {
+        cashBalance: 100,
+        investmentBalance: 10200,
+        ledgerId: "ledger",
+        monthlyInvestmentTarget: 200,
+      },
+    ],
+    posture: Posture.Conservative,
+  };
+
+  it("sells the lead less the ledgers' buy", () => {
+    expect(resultOf(ahead).recommendedInvestment).toBe(-800);
+  });
+
+  it("sells nothing more once the sale is recorded", () => {
+    const result = resultOf({
+      ...ahead,
+      alreadyInvestedThisMonth: -800,
+      holdingBalances: { bonds: 4080, stocks: 6120 },
+      soldThisMonth: 800,
+    });
+    expect(result.recommendedInvestment).toBe(0);
   });
 });
