@@ -20,6 +20,7 @@ const gym = {
 function renderView(overrides: Partial<ExpenseDetailViewProps> = {}) {
   render(
     <ExpenseDetailView
+      accounts={[]}
       cards={[{ id: "rewards", name: "Rewards Card" }]}
       expense={gym}
       history={undefined}

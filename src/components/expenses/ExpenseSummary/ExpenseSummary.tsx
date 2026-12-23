@@ -1,23 +1,34 @@
 import { EXPENSE_SUMMARY_COPY as COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
+import { payingAccounts } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 function countsAs(
   expense: ReconciliationExpense,
+  accounts: ReconciliationAccount[] | undefined,
   cards: CreditCard[] | undefined,
 ): string {
-  if (expense.cardId === undefined) {
-    return COPY.notChargedToCard;
+  if (expense.cardId !== undefined) {
+    const card = cards?.find(({ id }) => id === expense.cardId);
+    return card === undefined
+      ? COPY.chargedToUnknownCard
+      : COPY.chargedTo(card.name);
   }
-  const card = cards?.find(({ id }) => id === expense.cardId);
-  return card === undefined
-    ? COPY.chargedToUnknownCard
-    : COPY.chargedTo(card.name);
+  // An account that is gone, or no longer Everyday, pays as any Everyday one.
+  const account = payingAccounts(accounts ?? []).find(
+    ({ id }) => id === expense.payingAccountId,
+  );
+  return account === undefined
+    ? COPY.notChargedToCard
+    : COPY.paidFrom({ account: account.name });
 }
 
 export interface ExpenseSummaryProps {
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   className?: string;
@@ -29,6 +40,7 @@ export interface ExpenseSummaryProps {
  * detail page both show it, so the page always has what the row has.
  */
 export function ExpenseSummary({
+  accounts,
   cards,
   className,
   expense,
@@ -36,7 +48,7 @@ export function ExpenseSummary({
   return (
     <p className={cn("text-xs text-muted-foreground", className)}>
       {COPY.detail(
-        countsAs(expense, cards),
+        countsAs(expense, accounts, cards),
         currencyFormatter.format(expense.typicalAmount),
       )}
     </p>

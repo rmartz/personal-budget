@@ -6,6 +6,7 @@ const meta: Meta<typeof ExpenseDetailView> = {
   component: ExpenseDetailView,
   title: "Expenses/ExpenseDetailView",
   args: {
+    accounts: [],
     cards: [{ id: "rewards", name: "Rewards Card" }],
     expense: {
       id: "electric",

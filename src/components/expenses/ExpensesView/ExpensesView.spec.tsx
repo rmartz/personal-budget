@@ -24,6 +24,7 @@ function makeExpense(
 function renderView(overrides: Partial<ExpensesViewProps> = {}) {
   render(
     <ExpensesView
+      accounts={[]}
       cards={[]}
       expenses={[]}
       onAddExpense={vi.fn()}

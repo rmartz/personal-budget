@@ -81,6 +81,7 @@ export default function ExpensesPage() {
   return (
     <>
       <ExpensesView
+        accounts={loadedAccounts}
         cards={loadedCards}
         expenses={unlinkMissingCards(reconciliationExpenses, loadedCards)}
         hasError={error !== undefined}
