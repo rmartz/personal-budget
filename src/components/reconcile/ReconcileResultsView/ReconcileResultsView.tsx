@@ -5,7 +5,10 @@ import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTier
 import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
 import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
-import { tradeNote } from "@/components/reconcile/ReconcileResultsView/trade-note";
+import {
+  recordedHoldingNote,
+  tradeNote,
+} from "@/components/reconcile/ReconcileResultsView/trade-note";
 import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import type {
   InvestmentAccount,
@@ -51,6 +54,7 @@ export function ReconcileResultsView({
   const tradeAmount = Math.abs(trade);
   const tradeKind = isBuy ? "buy" : isSell ? "sell" : "none";
   const tradeSentences = tradeNote({ accountBalances, accounts, result });
+  const holdingSentences = recordedHoldingNote(holdings, result);
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The Cash card's figures keep the full targets, so the gap shows
   // there.
@@ -102,6 +106,11 @@ export function ReconcileResultsView({
           />
           <ReconcileCashCard result={result} />
         </div>
+        {holdingSentences.length > 0 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {holdingSentences.join(" ")}
+          </p>
+        )}
       </div>
 
       <div>

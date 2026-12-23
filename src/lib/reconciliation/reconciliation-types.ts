@@ -12,6 +12,10 @@ import type { AllocationResult } from "@/lib/reconciliation/allocation-distribut
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import type {
+  RecordedHoldingTrade,
+  RecordedTradeCash,
+} from "@/lib/reconciliation/recorded-trade-cash";
 import type { TierTargets } from "@/lib/reconciliation/tier-targets";
 import type {
   TierCurrentBalances,
@@ -54,6 +58,26 @@ export interface ReconciliationInputs {
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
+  /**
+   * When each cash account's balance was last written, by account id
+   * (#1210). With `recordedTradesThisMonth`, it says which trades the
+   * balances don't include yet (`tradesSinceCashEntered`). Absent counts as
+   * every trade being in them.
+   */
+  cashEnteredAt?: Record<string, Date>;
+  /**
+   * When each holding's balance was last written, by holding id (#1210): an
+   * entered balance counts the holding's trades recorded since
+   * (`holdingsAfterRecorded`). Absent counts as every trade being in them.
+   */
+  holdingEnteredAt?: Record<string, Date>;
+  /** The month's recorded trades, as their cash moves. Absent counts as none. */
+  recordedTradesThisMonth?: RecordedTradeCash[];
+  /**
+   * What the month's recorded trades sold, in all (#1210). Absent counts as
+   * the net sale in `alreadyInvestedThisMonth`, if any.
+   */
+  soldThisMonth?: number;
 }
 
 export interface ReconciliationResult {
@@ -115,6 +139,17 @@ export interface ReconciliationResult {
   primaryInferred?: boolean;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
   recommendedInvestment: number;
+  /**
+   * The trades recorded since a holding's balance was entered, net by
+   * holding (#1210): its balance counts after them. Absent when none.
+   */
+  recordedHoldingTrades?: RecordedHoldingTrade[];
+  /**
+   * The recorded trades whose cash `cashBalances` don't include yet, by the
+   * account each settled through (#1210): a buy (+) took cash from it and a
+   * sale (−) added to it. Absent when none.
+   */
+  recordedSettlements?: AccountTrade[];
   /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
   /**

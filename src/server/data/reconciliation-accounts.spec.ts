@@ -27,6 +27,8 @@ const NOW = new Date("2026-12-20T18:00:00.000Z");
 
 beforeEach(() => {
   push.mockReturnValue({ key: "acct-new" });
+  // No month stored yet, unless a test says otherwise.
+  get.mockResolvedValue({ exists: () => false });
   ref.mockReturnValue({ child: () => ({ push }), get, update });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
@@ -56,8 +58,30 @@ describe("createReconciliationAccount", () => {
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/acct-new": ACCOUNT,
       "reconciliations/2026-12/accountBalances/acct-new": 1250.5,
+      "reconciliations/2026-12/accountBalancesUpdatedAt/acct-new":
+        "2026-12-20T18:00:00.000Z",
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
     });
+  });
+
+  it("keeps the month's untimed balances' time before adding one (#1210)", async () => {
+    const transaction = vi.fn();
+    const child = vi.fn(() => ({ push, transaction }));
+    ref.mockReturnValue({ child, get, update });
+    get.mockResolvedValue({
+      exists: () => true,
+      val: () => ({
+        accountBalances: { alley: 8000 },
+        updatedAt: "2026-12-10T09:00:00.000Z",
+      }),
+    });
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 1250.5, month: "2026-12" },
+      NOW,
+    );
+    expect(child).toHaveBeenCalledWith("accountBalancesUpdatedAt/alley");
   });
 
   it("stores a balance that /reconcile shows filled in", async () => {
@@ -125,6 +149,8 @@ describe("createReconciliationAccount", () => {
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/client-key": ACCOUNT,
       "reconciliations/2026-12/accountBalances/client-key": 5,
+      "reconciliations/2026-12/accountBalancesUpdatedAt/client-key":
+        "2026-12-20T18:00:00.000Z",
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
     });
   });

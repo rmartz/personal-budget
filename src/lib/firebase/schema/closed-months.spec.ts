@@ -186,6 +186,36 @@ describe("firebaseToClosedMonth", () => {
     ).toEqual([{ accountId: "holding-a", allocatedAmount: 250 }]);
   });
 
+  it("keeps the recorded trades the cash didn't include (#1210)", () => {
+    const closed = makeClosedMonth({
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({
+          recordedSettlements: [{ accountId: "savings", amount: -400 }],
+        }),
+      },
+    });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
+        .result?.recordedSettlements,
+    ).toEqual([{ accountId: "savings", amount: -400 }]);
+  });
+
+  it("keeps the recorded trades the holdings didn't include (#1210)", () => {
+    const closed = makeClosedMonth({
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({
+          recordedHoldingTrades: [{ amount: -250, holdingId: "bonds" }],
+        }),
+      },
+    });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
+        .result?.recordedHoldingTrades,
+    ).toEqual([{ amount: -250, holdingId: "bonds" }]);
+  });
+
   it("reads a month closed before the sale split with no split", () => {
     const closed = makeClosedMonth();
     expect(

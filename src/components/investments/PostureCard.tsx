@@ -21,6 +21,8 @@ export interface PostureCardProps {
    * Absent while the month has no recommendation.
    */
   tradeByPosture?: Record<Posture, number>;
+  /** The month's recorded trades net to something, so none left isn't none needed. */
+  tradedThisMonth?: boolean;
 }
 
 const POSTURES: Record<
@@ -62,6 +64,7 @@ export function PostureCard({
   onPostureChange,
   posture,
   tradeByPosture,
+  tradedThisMonth = false,
 }: PostureCardProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const optionsId = useId();
@@ -121,7 +124,7 @@ export function PostureCard({
                     id={`${optionsId}-${value}-trade`}
                     className="text-sm font-medium tabular-nums"
                   >
-                    {tradeHeadline(tradeByPosture[value])}
+                    {tradeHeadline(tradeByPosture[value], tradedThisMonth)}
                   </span>
                 )}
               </div>

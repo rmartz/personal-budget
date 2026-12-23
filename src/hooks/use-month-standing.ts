@@ -8,6 +8,7 @@ import {
   currentReconciliationMonth,
   shiftReconciliationMonth,
 } from "@/lib/reconciliation/reconciliation-month";
+import { balanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import { storedEntries } from "@/lib/reconciliation/stored-entries";
 
 /**
@@ -25,6 +26,10 @@ export function useMonthStanding(uid: string) {
     () => storedEntries(stored.data ?? undefined),
     [stored.data],
   );
+  const enteredAt = useMemo(
+    () => balanceEntryTimes(stored.data ?? undefined),
+    [stored.data],
+  );
   const {
     accounts,
     error,
@@ -32,7 +37,7 @@ export function useMonthStanding(uid: string) {
     isLoading,
     outcome,
     refreshFailed,
-  } = useReconciliation(uid, month, entries);
+  } = useReconciliation(uid, month, entries, enteredAt);
 
   return {
     error: error ?? stored.error,

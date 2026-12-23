@@ -37,6 +37,7 @@ export const RECOMMENDATION_CARD_COPY = {
   buysAndSells: (buys: string, sells: string) =>
     `Ledgers: buys ${buys} · sells ${sells}`,
   hold: "Nothing to buy or sell",
+  holdAfterTrades: "Nothing more to buy or sell",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
 } as const;

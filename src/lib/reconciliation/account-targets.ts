@@ -11,7 +11,10 @@ import type {
 } from "@/lib/reconciliation/account-target-types";
 import { keepBalances } from "@/lib/reconciliation/keep-balances";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-import { tradeSettlements } from "@/lib/reconciliation/trade-settlements";
+import {
+  type AccountTrade,
+  tradeSettlements,
+} from "@/lib/reconciliation/trade-settlements";
 
 // Each tier's tiers above it, nearest first: where its target goes when it has
 // no accounts.
@@ -57,6 +60,7 @@ export function calculateAccountTargets({
   expenses,
   plannedTargets,
   recommendedInvestment,
+  recordedTradeShares = [],
   tierTargets,
   tradeShares = [],
 }: AccountTargetInputs): AccountTargetsResult {
@@ -118,10 +122,21 @@ export function calculateAccountTargets({
     shares: tradeShares,
     total: recommendedInvestment,
   });
+  // The recorded trades settle the same way, through the same default.
+  const recorded = tradeSettlements({
+    accounts,
+    defaultAccountId: tradeAccountId,
+    shares: recordedTradeShares,
+    total: recordedTradeShares.reduce((sum, { amount }) => sum + amount, 0),
+  });
+  const centsIn = (trades: AccountTrade[], id: string) =>
+    dollarsToWholeCents(trades.find((t) => t.accountId === id)?.amount ?? 0);
   const settledBy = (id: string) =>
-    dollarsToWholeCents(
-      settlements.find((t) => t.accountId === id)?.amount ?? 0,
-    );
+    centsIn(settlements, id) + centsIn(recorded, id);
+  const settledBeforeTransfers = accounts.flatMap(({ id }) => {
+    const cents = settledBy(id);
+    return cents === 0 ? [] : [{ accountId: id, amount: cents / 100 }];
+  });
   const owned = (id: string) => slots.filter((s) => s.accountId === id);
   // What an account must hold: its float and the bills it pays or holds,
   // including those chosen for it (payingAccountId, reserveAccountId) and the
@@ -179,6 +194,7 @@ export function calculateAccountTargets({
   return {
     accountTargets,
     primaryAccountId: primary.accountId,
+    settledBeforeTransfers,
     tradeAccountId,
     tradeSettlements: settlements,
   };

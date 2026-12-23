@@ -19,6 +19,7 @@ import {
 } from "@/lib/reconciliation/current-allocation";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface InvestmentsCardProps {
   data: Pick<
@@ -64,7 +65,11 @@ export function InvestmentsCard({
           ? undefined
           : "missing" in recommendation
             ? MISSING_INPUTS_CARD_COPY[recommendation.missing].title
-            : tradeHeadline(recommendation.recommendedAmount)
+            : tradeHeadline(
+                recommendation.recommendedAmount,
+                toCents(recommendation.trade?.alreadyInvestedThisMonth ?? 0) !==
+                  0,
+              )
       }
       href="/investments"
       isOutOfDate={isOutOfDate}

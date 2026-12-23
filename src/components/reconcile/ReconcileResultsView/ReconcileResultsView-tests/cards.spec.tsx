@@ -10,6 +10,7 @@ import {
   termValue,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
 import {
   recommendTrade,
   type TradeRecommendationInput,
@@ -54,7 +55,7 @@ function outcome(name: string): [string, string] {
   const row = card(name).querySelector("dl > div");
   return [
     termText(row?.querySelector("dt")),
-    row?.querySelector("dd")?.textContent ?? "",
+    termText(row?.querySelector("dd")),
   ];
 }
 
@@ -98,19 +99,78 @@ describe("ReconcileResultsView — Investments card", () => {
   it("leads with the amount to invest in a buy month", () => {
     renderResult(makeResult());
     expect(outcome(COPY.investmentsHeading)).toEqual([
-      COPY.toInvest,
-      "$175.00",
+      COPY.tradeThisMonth,
+      COPY.tradeBuy({ amount: "$175.00" }),
     ]);
   });
 
   it("leads with the amount to sell in a sell month", () => {
     renderResult(makeResult({ recommendedInvestment: -300 }));
-    expect(outcome(COPY.investmentsHeading)).toEqual([COPY.toSell, "$300.00"]);
+    expect(outcome(COPY.investmentsHeading)).toEqual([
+      COPY.tradeThisMonth,
+      COPY.tradeSell({ amount: "$300.00" }),
+    ]);
   });
 
   it("says there is no trade in a month without one", () => {
     renderResult(makeResult({ recommendedInvestment: 0 }));
-    expect(outcome(COPY.investmentsHeading)).toEqual([COPY.noTrade, ""]);
+    expect(outcome(COPY.investmentsHeading)).toEqual([
+      COPY.tradeThisMonth,
+      COPY.noTrade,
+    ]);
+  });
+
+  it("says no further trade is needed once the month's trades cover it", () => {
+    renderResult(
+      makeResult({
+        recommendedInvestment: 0,
+        trade: makeTradeBreakdown({
+          alreadyInvestedThisMonth: -9778,
+          amount: 0,
+        }),
+      }),
+    );
+    expect(outcome(COPY.investmentsHeading)).toEqual([
+      COPY.tradeThisMonth,
+      COPY.noTradeAfterRecorded,
+    ]);
+  });
+
+  it("doesn't bold no further trade", () => {
+    renderResult(
+      makeResult({
+        recommendedInvestment: 0,
+        trade: makeTradeBreakdown({
+          alreadyInvestedThisMonth: -9778,
+          amount: 0,
+        }),
+      }),
+    );
+    const result = card(COPY.investmentsHeading).querySelector("dl dd");
+    expect(result?.classList.contains("font-semibold")).toBe(false);
+  });
+
+  it("bolds a trade left to make", () => {
+    renderResult(makeResult({ recommendedInvestment: -300 }));
+    const result = card(COPY.investmentsHeading).querySelector("dl dd");
+    expect(result?.classList.contains("font-semibold")).toBe(true);
+  });
+
+  it("says what no further trade means", () => {
+    renderResult(
+      makeResult({
+        recommendedInvestment: 0,
+        trade: makeTradeBreakdown({
+          alreadyInvestedThisMonth: -9778,
+          amount: 0,
+        }),
+      }),
+    );
+    expect(
+      within(card(COPY.investmentsHeading)).getByText(
+        COPY.noTradeAfterRecordedHint,
+      ),
+    ).toBeDefined();
   });
 
   it("keeps its worked figures collapsed until opened", () => {

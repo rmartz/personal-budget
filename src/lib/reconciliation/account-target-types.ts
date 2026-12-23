@@ -47,6 +47,12 @@ export interface AccountTargetsResult {
   tradeAccountId: string;
   /** The trade split by the cash account each part settles through. */
   tradeSettlements: AccountTrade[];
+  /**
+   * What each account's balance moves by before any transfer: its part of
+   * the recommended trade and of the recorded trades its balance doesn't
+   * include yet.
+   */
+  settledBeforeTransfers: AccountTrade[];
 }
 
 export interface AccountTargetInputs {
@@ -58,6 +64,12 @@ export interface AccountTargetInputs {
   plannedTargets: TierTargets;
   /** The whole trade: a buy (+) leaves cash, a sale (−) adds to it. */
   recommendedInvestment: number;
+  /**
+   * Trades already made whose cash `accountBalances` don't include yet
+   * (`tradesSinceCashEntered`, #1210): each account's balance counts after
+   * them, as after the recommended trade, but they are no part of it.
+   */
+  recordedTradeShares?: TradeShare[];
   /**
    * Each holding's part of the trade and its settlement account (#1186).
    * Omitted, or for a part naming no account, it settles through the

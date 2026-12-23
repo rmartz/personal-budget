@@ -15,6 +15,7 @@ import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileInvestmentsCardProps {
   holdings: Pick<InvestmentAccount, "id" | "name">[];
@@ -36,8 +37,23 @@ export function ReconcileInvestmentsCard({
   const headingId = useId();
   // Older saved months can hold a fraction of a cent, which isn't a trade.
   const trade = toCents(result.recommendedInvestment);
+  const traded = toCents(result.trade?.alreadyInvestedThisMonth ?? 0) !== 0;
+  const amount = currencyFormatter.format(Math.abs(trade));
   const outcome =
-    trade > 0 ? COPY.toInvest : trade < 0 ? COPY.toSell : COPY.noTrade;
+    trade > 0
+      ? COPY.tradeBuy({ amount })
+      : trade < 0
+        ? COPY.tradeSell({ amount })
+        : // After the month's recorded trades, none is left, not none needed.
+          traded
+          ? COPY.noTradeAfterRecorded
+          : COPY.noTrade;
+  // A result says what it means; only one left after recorded trades needs it.
+  const outcomeHint = !traded
+    ? undefined
+    : trade === 0
+      ? COPY.noTradeAfterRecordedHint
+      : COPY.tradeLeftHint;
   const steps = tradeSteps(result.trade);
   // A buy's split, or a sale's (#1193): what to buy or sell of each holding.
   const split =
@@ -60,12 +76,22 @@ export function ReconcileInvestmentsCard({
       <dl>
         <div className="flex justify-between px-4 py-2 text-base">
           <dt>
-            <InfoTooltip label={COPY.investmentsOutcomeHint}>
-              {outcome}
+            <InfoTooltip label={COPY.tradeThisMonthHint}>
+              {COPY.tradeThisMonth}
             </InfoTooltip>
           </dt>
-          <dd className="font-semibold whitespace-nowrap tabular-nums">
-            {trade !== 0 && currencyFormatter.format(Math.abs(trade))}
+          <dd
+            className={cn(
+              "whitespace-nowrap tabular-nums",
+              // Nothing left after the month's trades isn't a figure to stand out.
+              !(trade === 0 && traded) && "font-semibold",
+            )}
+          >
+            {outcomeHint === undefined ? (
+              outcome
+            ) : (
+              <InfoTooltip label={outcomeHint}>{outcome}</InfoTooltip>
+            )}
           </dd>
         </div>
       </dl>

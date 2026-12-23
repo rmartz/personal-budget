@@ -122,3 +122,39 @@ describe("ReconcileResultsView — a sale split by holding", () => {
     },
   );
 });
+
+describe("ReconcileResultsView — trades recorded since the cash was entered (#1210)", () => {
+  it("says a recorded sale counts as already in its account", () => {
+    renderSale({
+      ...sale,
+      recommendedInvestment: 0,
+      recordedSettlements: [{ accountId: "mm", amount: -480 }],
+      tradeSettlements: undefined,
+    });
+    expect(
+      screen.getByText(
+        COPY.recordedIntoAccountHint.sell({
+          account: "Money Market",
+          amount: "$480.00",
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says a recorded sale counts as already off its holding", () => {
+    renderSale({
+      ...sale,
+      recommendedInvestment: 0,
+      recordedHoldingTrades: [{ amount: -120, holdingId: "stocks" }],
+      tradeSettlements: undefined,
+    });
+    expect(
+      screen.getByText(
+        COPY.recordedIntoHoldingHint.sell({
+          amount: "$120.00",
+          holding: "US Stocks",
+        }),
+      ),
+    ).toBeDefined();
+  });
+});

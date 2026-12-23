@@ -1,5 +1,7 @@
 import { calendarDayMonth } from "@/lib/calendar-day";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
+import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
+import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -52,12 +54,27 @@ export function netTradedThisMonth(
 
 /**
  * A month's entries with what was already traded counted from its recorded
- * trades (`netTradedThisMonth`). `entries.alreadyInvestedThisMonth` is what
- * was entered before trades were recorded.
+ * trades (`netTradedThisMonth`) and what of it was sold, plus the trades
+ * themselves and when each balance was entered, so the engine can tell which
+ * trades the balances don't include yet (#1210). A month with no recorded
+ * trade keeps what was entered, and its sale (if any) as what was sold.
  */
 export function withNetTraded<
   T extends Pick<ReconciliationEntryValues, "alreadyInvestedThisMonth">,
->(entries: T, month: string, trades: readonly InvestmentTrade[]): T {
+>(
+  entries: T,
+  month: string,
+  trades: readonly InvestmentTrade[],
+  enteredAt: BalanceEntryTimes = { cash: {}, holdings: {} },
+): T &
+  Pick<
+    ReconciliationInputs,
+    | "cashEnteredAt"
+    | "holdingEnteredAt"
+    | "recordedTradesThisMonth"
+    | "soldThisMonth"
+  > {
+  const inMonth = tradesInMonth(month, trades);
   return {
     ...entries,
     alreadyInvestedThisMonth: netTradedThisMonth(
@@ -65,5 +82,23 @@ export function withNetTraded<
       trades,
       entries.alreadyInvestedThisMonth,
     ),
+    cashEnteredAt: enteredAt.cash,
+    holdingEnteredAt: enteredAt.holdings,
+    recordedTradesThisMonth: inMonth.map(
+      ({ amount, createdAt, date, holdingId, kind, settlementAccountId }) => ({
+        amount: kind === "buy" ? amount : -amount,
+        createdAt,
+        date,
+        holdingId,
+        ...(settlementAccountId !== undefined && { settlementAccountId }),
+      }),
+    ),
+    ...(inMonth.length > 0 && {
+      soldThisMonth: toCents(
+        inMonth
+          .filter(({ kind }) => kind === "sell")
+          .reduce((sum, { amount }) => sum + amount, 0),
+      ),
+    }),
   };
 }

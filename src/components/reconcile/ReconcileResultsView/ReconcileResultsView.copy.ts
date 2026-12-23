@@ -90,8 +90,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentMarginHint:
     "Investment value less what your ledgers held invested and what you invested this month: how far the market has moved your holdings.",
   investmentsHeading: "Investments",
-  investmentsOutcomeHint:
-    "The month's trade, worked out under Worked figures: the ledgers' trades, your posture and any limit.",
   investmentValue: "Investment value",
   investmentValueHint: "The holdings' worth you entered on this page.",
   ledgerCash: "Ledger cash",
@@ -107,6 +105,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "No cash is free for a buy this month: a trade never leaves cash short.",
   noHoldingsToSell: "There are no holdings to sell.",
   noTrade: "No trade this month",
+  noTradeAfterRecorded: "No further trades needed",
+  noTradeAfterRecordedHint:
+    "The trades you recorded this month cover the recommendation.",
   /** An amount added in the cash rows. */
   plannedTrade: "Planned trade",
   plannedTradeHint: "The steps above added together, before any limit.",
@@ -122,6 +123,26 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   postureStep: ({ posture }: { posture: string }) => `${posture} posture`,
   postureStepHint:
     "What your posture does with the margin: Conservative sells a gain, and Aggressive buys back a loss with spare cash.",
+  /**
+   * A recorded trade's cash the entered balance doesn't include yet (#1210):
+   * the figures count the account after it.
+   */
+  recordedIntoAccountHint: {
+    buy: ({ account, amount }: { account: string; amount: string }) =>
+      `The figures for ${account} take out the ${amount} you bought after you entered its balance.`,
+    sell: ({ account, amount }: { account: string; amount: string }) =>
+      `The figures for ${account} include the ${amount} you sold after you entered its balance.`,
+  },
+  /**
+   * A recorded trade the entered holding balance doesn't include yet
+   * (#1210): the figures count the holding after it.
+   */
+  recordedIntoHoldingHint: {
+    buy: ({ amount, holding }: { amount: string; holding: string }) =>
+      `The figures for ${holding} include the ${amount} you bought after you entered its balance.`,
+    sell: ({ amount, holding }: { amount: string; holding: string }) =>
+      `The figures for ${holding} take out the ${amount} you sold after you entered its balance.`,
+  },
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
   reserves: "Reserves",
   reservesHint:
@@ -171,7 +192,14 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   toInvestmentsHint: "The month's buy, which comes out of your cash.",
   toSell: "To sell",
   tradeBreakdown: "How the trade adds up",
+  tradeBuy: ({ amount }: { amount: string }) => `Buy ${amount}`,
+  tradeLeftHint:
+    "What's left to trade after the trades you recorded this month.",
   tradeOutcomeHint: "The planned trade, with nothing holding it back.",
+  tradeSell: ({ amount }: { amount: string }) => `Sell ${amount}`,
+  tradeThisMonth: "Trade this month",
+  tradeThisMonthHint:
+    "The month's trade, worked out under Worked figures: the ledgers' trades, your posture and any limit.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
   unallocatedCashHint:

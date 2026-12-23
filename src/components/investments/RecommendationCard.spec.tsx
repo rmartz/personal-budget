@@ -42,6 +42,23 @@ describe("RecommendationCard — headline", () => {
     render(<RecommendationCard {...makeProps({ recommendedAmount: 0 })} />);
     expect(screen.getByText(RECOMMENDATION_CARD_COPY.hold)).toBeDefined();
   });
+
+  it("says nothing more is needed once the month's trades cover it", () => {
+    render(
+      <RecommendationCard
+        {...makeProps({
+          recommendedAmount: 0,
+          trade: makeTradeBreakdown({
+            alreadyInvestedThisMonth: -9778,
+            amount: 0,
+          }),
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(RECOMMENDATION_CARD_COPY.holdAfterTrades),
+    ).toBeDefined();
+  });
 });
 
 describe("RecommendationCard — ledger totals", () => {

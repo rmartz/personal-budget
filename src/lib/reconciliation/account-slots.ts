@@ -43,7 +43,7 @@ export const byName = (
  * The tier's account with the largest entered balance, ties broken by name:
  * it carries the tier's unassigned bills and, for Long-term, the remainder.
  */
-function tierAnchor(
+export function tierAnchor(
   accounts: ReconciliationAccount[],
   balances: Record<string, number | undefined>,
 ): ReconciliationAccount | undefined {

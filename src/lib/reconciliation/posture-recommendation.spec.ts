@@ -67,6 +67,59 @@ describe("recommendTrade — Conservative", () => {
   it("doesn't buy when investments are behind", () => {
     expect(trade({ margin: -400, posture: Conservative })).toBe(0);
   });
+
+  it("sells nothing more once this month's sale covers the lead (#1210)", () => {
+    expect(
+      trade({
+        alreadyInvestedThisMonth: -400,
+        margin: 400,
+        posture: Conservative,
+      }),
+    ).toBe(0);
+  });
+
+  it("sells only what is left of the lead after a partial sale", () => {
+    expect(
+      trade({
+        alreadyInvestedThisMonth: -150,
+        margin: 400,
+        posture: Conservative,
+      }),
+    ).toBe(-250);
+  });
+
+  it("sells nothing more once the sale net of the ledgers' buy is made", () => {
+    expect(
+      trade({
+        alreadyInvestedThisMonth: -300,
+        ledgerTarget: 500,
+        margin: 800,
+        posture: Conservative,
+      }),
+    ).toBe(0);
+  });
+
+  it("clears once the lead is sold after an earlier buy", () => {
+    // $300 bought and $150 sold earlier, then the $4,850 left of the lead.
+    expect(
+      trade({
+        alreadyInvestedThisMonth: -4700,
+        margin: 5000,
+        posture: Conservative,
+        soldThisMonth: 5000,
+      }),
+    ).toBe(0);
+  });
+
+  it("doesn't sell back what was bought beyond the ledgers", () => {
+    expect(
+      trade({
+        alreadyInvestedThisMonth: 100,
+        margin: 400,
+        posture: Conservative,
+      }),
+    ).toBe(-400);
+  });
 });
 
 describe("recommendTrade — Balanced", () => {

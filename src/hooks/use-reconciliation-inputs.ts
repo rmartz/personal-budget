@@ -28,6 +28,10 @@ import {
   cardBalanceKey,
   shownInputs,
 } from "@/lib/reconciliation/input-fields";
+import {
+  balanceEntryTimes,
+  enteredWithEdits,
+} from "@/lib/reconciliation/recorded-trade-cash";
 import { patchReconciliation } from "@/services/reconciliations";
 
 const CARD_FIELDS: CardBalanceField[] = ["statementBalance", "totalBalance"];
@@ -96,7 +100,29 @@ export function useReconciliationInputs(uid: string, month: string) {
     [month, snapshot, storedInputs],
   );
 
+  const enteredAt = useMemo(() => {
+    const times = balanceEntryTimes(storedInputs);
+    return {
+      cash: enteredWithEdits(
+        times.cash,
+        storedInputs?.accountBalances ?? {},
+        shown.accountBalances,
+      ),
+      holdings: enteredWithEdits(
+        times.holdings,
+        storedInputs?.holdingBalances ?? {},
+        shown.holdingBalances,
+      ),
+    };
+  }, [shown.accountBalances, shown.holdingBalances, storedInputs]);
+
   return {
+    /**
+     * When each cash and holding balance was last saved, an unsaved edit
+     * counting as entered now: a trade recorded after it isn't in that
+     * balance yet (#1210).
+     */
+    enteredAt,
     /** The month as it closed; absent while it is open. */
     closed: storedInputs?.closed,
     /** The month has closed, but its snapshot can't be read. */

@@ -56,8 +56,13 @@ const HOUR_MS = 60 * 60 * 1000;
 export function isTodaySomewhere(day: CalendarDay, now: Date): boolean {
   return (
     day >= utcCalendarDayOf(new Date(now.getTime() - 12 * HOUR_MS)) &&
-    day <= utcCalendarDayOf(new Date(now.getTime() + 14 * HOUR_MS))
+    day <= latestTodayCalendarDay(now)
   );
+}
+
+/** The latest calendar day it is anywhere on Earth at `now`: the day in UTC+14. */
+export function latestTodayCalendarDay(now: Date): CalendarDay {
+  return utcCalendarDayOf(new Date(now.getTime() + 14 * HOUR_MS));
 }
 
 /**
@@ -83,7 +88,7 @@ export function clampToTodaySomewhere(
   now: Date,
 ): CalendarDay {
   const earliest = earliestTodayCalendarDay(now);
-  const latest = utcCalendarDayOf(new Date(now.getTime() + 14 * HOUR_MS));
+  const latest = latestTodayCalendarDay(now);
   return day < earliest ? earliest : day > latest ? latest : day;
 }
 

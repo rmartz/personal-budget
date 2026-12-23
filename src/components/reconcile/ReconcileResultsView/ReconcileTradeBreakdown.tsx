@@ -143,7 +143,9 @@ export function ReconcileTradeBreakdown({
         ? COPY.toInvest
         : steps.amount < 0
           ? COPY.toSell
-          : COPY.noTrade;
+          : steps.alreadyInvested !== 0
+            ? COPY.noTradeAfterRecorded
+            : COPY.noTrade;
   const rows: TradeRow[] = [
     ...stepRows,
     ...(steps && limit
