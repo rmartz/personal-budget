@@ -9,17 +9,19 @@ tags: [ux, audit, use-cases]
 
 The tasks a UX audit walks through, such as the [persona audit](persona-audit.md). Each one is judged against the [UX and Copy Guidelines](guidelines.md). Starting states use the [local test users](../staging-test-accounts.md#local-test-users): **Start empty** for a new user, **Start with sample data** for everything else.
 
+Tap counts start on the Dashboard (`/dashboard`), signed in as the test user. A tap is a navigation or action tap: a link, a menu or a button such as Save. Filling in a form (tapping into a field, picking an option, typing) doesn't count.
+
 ## 1. First setup
 
 - **Goal:** set up Accounts, Ledgers, a Budget and a Goal.
 - **Start:** an empty user (**Start empty**).
 - **Success:** the user creates at least one Account, a Ledger, a Budget and a Goal without outside help, and the app shows them where the money stands.
 
-## 2. Log an Expense on a phone
+## 2. Log a spend on a phone
 
-- **Goal:** record a spend while out.
-- **Start:** sample data, on a phone-sized screen (375 px wide).
-- **Success:** the Expense is recorded against the right Ledger in a few taps, with no zoom on focus, and its effect on the Ledger shows straight away.
+- **Goal:** record a dated spend on a Ledger while out, not a recurring Expense: $12 of parking from the Car Maintenance Ledger's Parking Budget. The two currently share the name Expense; [#1205](https://github.com/rmartz/personal-budget/issues/1205) is the open decision on naming them apart.
+- **Start:** sample data, on a phone-sized screen (375 px wide), on the Dashboard.
+- **Success:** the spend is recorded on Car Maintenance against its Parking Budget in at most 5 taps from the Dashboard, with no zoom on focus, and its effect on the Ledger shows straight away.
 
 ## 3. Month-end close
 
@@ -31,7 +33,7 @@ The tasks a UX audit walks through, such as the [persona audit](persona-audit.md
 
 - **Goal:** record the card's bill and see how it is paid.
 - **Start:** sample data, which has two credit cards.
-- **Success:** the user enters the statement where they expect, and the app shows which Account pays it and when.
+- **Success:** the user reaches the place they expect to enter the statement in at most 3 taps from the Dashboard and enters it. The app then shows which Account pays it and when.
 
 ## 5. Save for a purchase, then buy it
 
@@ -67,8 +69,11 @@ The tasks a UX audit walks through, such as the [persona audit](persona-audit.md
 
 - **Goal:** look back at last month and at how a Goal was funded.
 - **Start:** sample data, which has a closed month and a year of Expense history.
-- **Success:** the user finds last month's Reconcile, reads it as fixed history and follows a Goal's deposits and purchases over time.
+- **Success:** the user reaches last month's Reconcile in at most 3 taps from the Dashboard, reads it as fixed history and follows a Goal's deposits and purchases over time.
 
 ## Open questions
 
+- **Tap counting.** What counts as a tap, and the 3-tap limits for use cases 4 and 10, are proposed defaults not yet confirmed by the owner. Use case 2's 5 taps came from the owner.
+- **Use case 9's target.** "Takes effect where the user expects" stays qualitative: it is about where a change shows, not how far away it is.
+- **An everyday spend for use case 2.** No sample Ledger fits an everyday spend such as groceries or coffee, so use case 2 uses parking. A follow-up could seed an everyday-spending Ledger with a Budget.
 - **Use case 8's starting state.** It needs setup by hand. Seeding a Holding that settles through its own Account would let the audit start from sample data directly.
