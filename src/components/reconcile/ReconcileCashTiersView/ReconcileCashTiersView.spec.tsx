@@ -69,14 +69,6 @@ describe("ReconcileCashTiersView", () => {
     expect(screen.getByText(COPY.noBalance)).toBeDefined();
   });
 
-  it("shows what an account's target is made up of", () => {
-    renderTiers(true);
-    expand();
-    expect(
-      screen.getByText(COPY.billsPart({ amount: "$1,400.00" })),
-    ).toBeDefined();
-  });
-
   it("marks the primary account", () => {
     renderTiers(true);
     expand();

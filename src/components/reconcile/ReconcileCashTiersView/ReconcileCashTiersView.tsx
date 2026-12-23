@@ -11,7 +11,6 @@ import type {
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import type { AccountTarget } from "@/lib/reconciliation/account-targets";
-import { toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
 export interface CashTier {
@@ -41,8 +40,8 @@ const AMOUNT_CELL = "py-1 text-right tabular-nums";
 
 /**
  * The cash tiers' current balances and targets, as a table. A tier with
- * accounts has a button that shows them, each with its balance, its target and
- * what the target is made up of. Tiers start collapsed. A collapsible panel
+ * accounts has a button that shows them, each with its balance and its target.
+ * Tiers start collapsed. A collapsible panel
  * can't hold table rows, so the button shows and hides the rows itself.
  */
 export function ReconcileCashTiersView({
@@ -122,11 +121,6 @@ export function ReconcileCashTiersView({
             {isOpen &&
               tierAccounts.map((target) => {
                 const balance = accountBalances[target.accountId];
-                const parts = [
-                  { amount: target.float, key: "float", label: COPY.floatPart },
-                  { amount: target.pays, key: "bills", label: COPY.billsPart },
-                  { amount: target.holds, key: "held", label: COPY.heldPart },
-                ].filter(({ amount }) => toCents(amount) !== 0);
                 return (
                   <tr key={target.accountId} id={rowId(target.accountId)}>
                     <td className="py-1 pl-5">
@@ -142,22 +136,11 @@ export function ReconcileCashTiersView({
                           </InfoTooltip>
                         </>
                       )}
-                      {parts.length > 0 && (
-                        <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                          {parts.map(({ amount, key, label }) => (
-                            <span key={key}>
-                              {label({ amount: format(amount) })}
-                            </span>
-                          ))}
-                        </span>
-                      )}
                     </td>
-                    <td className={cn(AMOUNT_CELL, "align-top")}>
+                    <td className={AMOUNT_CELL}>
                       {balance === undefined ? COPY.noBalance : format(balance)}
                     </td>
-                    <td className={cn(AMOUNT_CELL, "align-top")}>
-                      {format(target.target)}
-                    </td>
+                    <td className={AMOUNT_CELL}>{format(target.target)}</td>
                   </tr>
                 );
               })}
