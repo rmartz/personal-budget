@@ -8,6 +8,7 @@ ruleTester.run("no-small-form-text", noSmallFormText, {
     { code: '<input className="text-base pointer-fine:text-sm" />', filename },
     { code: '<Input className="w-24" />', filename },
     { code: '<Select className="pointer-fine:text-xs" />', filename },
+    { code: '<Input className="md:pointer-fine:text-sm" />', filename },
     { code: '<Input className="text-lg" />', filename },
     { code: '<Input className="text-[18px]" />', filename },
     { code: '<Input className="text-[1.25rem]" />', filename },

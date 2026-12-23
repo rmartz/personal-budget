@@ -46,7 +46,7 @@ function isSmallOnTouch(token: string): boolean {
   const utility = variants.pop() ?? "";
   const match = SIZE_UTILITY.exec(utility);
   if (!match) return false;
-  if (variants.length === 1 && variants[0] === SAFE_VARIANT) return false;
+  if (variants.includes(SAFE_VARIANT)) return false;
   const size = match[1] ?? "";
   if (!size.startsWith("[")) return true;
   const length = ARBITRARY_LENGTH.exec(size);
@@ -140,8 +140,8 @@ export const noSmallFormText = createRule({
   create(context) {
     /**
      * Rewrites `text-sm` to `text-base pointer-fine:text-sm` in the source
-     * text. Only for a plain string with nothing escaped, whose small sizes
-     * are all plain, and with no pointer-fine size already there.
+     * text. Only for a plain string with no `\` or `&` in it, whose small
+     * sizes are all plain, and with no `pointer-fine:` class already there.
      */
     function fixFor(
       part: TSESTree.Literal | TSESTree.TemplateElement,

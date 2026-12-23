@@ -10,8 +10,8 @@ afterEach(cleanup);
 // iOS Safari zooms in when a field under 16px takes focus. ESLint ignores
 // ui/, so local/no-small-form-text can't see these primitives: this pins them.
 // Any font-size class, behind any variant: text-sm, md:text-xs, text-sm!,
-// text-sm/6, text-[13px].
-const FONT_SIZE = /^(?:[\w-]+:)*!?text-(?:xs|sm|base|lg|[2-9]?xl|\[[^\]]+\])(?:\/\S+)?!?$/;
+// text-sm/6, text-[13px], max-[900px]:text-sm.
+const FONT_SIZE = /^(?:\S*:)?!?text-(?:xs|sm|base|lg|[2-9]?xl|\[[^\]]+\])(?:\/\S+)?!?$/;
 
 function fontSizeClasses(element: Element): string[] {
   return element.className
