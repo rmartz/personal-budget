@@ -19,6 +19,7 @@ import type {
   ReconciliationInputs,
   ReconciliationOutcome,
 } from "@/lib/reconciliation/reconciliation-types";
+import { distributeInvestmentSale } from "@/lib/reconciliation/sale-distribution";
 import {
   calculateLongTermMinimum,
   calculateTierTargets,
@@ -199,6 +200,20 @@ export function calculateReconciliation(
           recommendedInvestment,
         )
       : [];
+  // A sale splits across the holdings above their ideal (#1193).
+  const holdingSales =
+    recommendedInvestment < 0
+      ? distributeInvestmentSale(
+          inputs.holdings.map((h) => ({
+            accountId: h.id,
+            currentBalance: holdingBalances[h.id] ?? 0,
+            targetPercent: h.targetPercent,
+          })),
+          -recommendedInvestment,
+        )
+      : undefined;
+  const settlementOf = (holdingId: string) =>
+    inputs.holdings.find((h) => h.id === holdingId)?.settlementAccountId;
 
   return {
     completeness,
@@ -215,20 +230,24 @@ export function calculateReconciliation(
         plannedTargets,
         recommendedInvestment,
         tierTargets,
-        // A buy settles through each holding's own account (#1186). A sale
-        // isn't split by holding, so it settles through the inferred account.
-        tradeShares: holdingAllocations.map(
-          ({ accountId, allocatedAmount }) => ({
+        // Each holding's part of a buy comes out of its own account (#1186),
+        // and its part of a sale goes into it (#1193).
+        tradeShares: [
+          ...holdingAllocations.map(({ accountId, allocatedAmount }) => ({
             amount: allocatedAmount,
-            settlementAccountId: inputs.holdings.find((h) => h.id === accountId)
-              ?.settlementAccountId,
-          }),
-        ),
+            settlementAccountId: settlementOf(accountId),
+          })),
+          ...(holdingSales ?? []).map(({ accountId, allocatedAmount }) => ({
+            amount: -allocatedAmount,
+            settlementAccountId: settlementOf(accountId),
+          })),
+        ],
       }),
       cashBalances,
       cashGap,
       grossInvestmentTarget,
       holdingAllocations,
+      ...(holdingSales && { holdingSales }),
       holdingsTotal,
       investmentMargin,
       ledgerCash,

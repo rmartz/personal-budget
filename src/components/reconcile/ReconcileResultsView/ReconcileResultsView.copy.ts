@@ -123,6 +123,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   reserves: "Reserves",
   reservesHint:
     "The reserve every cash account keeps, as set on the Accounts page, in Everyday, Savings and Long-term.",
+  salesHeading: "Sell by holding",
   sellHint: {
     beforeTransfers: (amount: string) =>
       `The ${amount} you sell goes into Long-term cash, so sell it before you make the transfers below. The targets are for after you sell it.`,
@@ -141,6 +142,20 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
       `The ${amount} you sell goes into ${account}, so sell it before you make the transfers below. The targets are for after you sell it.`,
     inAnyOrder: ({ account, amount }: { account: string; amount: string }) =>
       `The ${amount} you sell goes into ${account}. The targets are for after you sell it.`,
+  },
+  /** One account's part of a sale split over several (#1193). */
+  sellIntoAccountPart: ({
+    account,
+    amount,
+  }: {
+    account: string;
+    amount: string;
+  }) => `${amount} goes into ${account}.`,
+  /** Closes a sale split over several accounts (#1193). */
+  sellSplitNote: {
+    beforeTransfers:
+      "Sell before you make the transfers below. The targets are for after you sell.",
+    inAnyOrder: "The targets are for after you sell.",
   },
   setByCashShortfall: ({ amount }: { amount: string }) =>
     `Set by the ${amount} cash shortfall: a trade never leaves cash short.`,

@@ -169,6 +169,31 @@ describe("firebaseToClosedMonth", () => {
     ]);
   });
 
+  it("keeps a sale's split by holding", () => {
+    const closed = makeClosedMonth({
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({
+          holdingAllocations: [],
+          holdingSales: [{ accountId: "holding-a", allocatedAmount: 250 }],
+          recommendedInvestment: -250,
+        }),
+      },
+    });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
+        .result?.holdingSales,
+    ).toEqual([{ accountId: "holding-a", allocatedAmount: 250 }]);
+  });
+
+  it("reads a month closed before the sale split with no split", () => {
+    const closed = makeClosedMonth();
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
+        .result?.holdingSales,
+    ).toBeUndefined();
+  });
+
   it("refuses a snapshot without its outcome", () => {
     expect(() =>
       firebaseToClosedMonth({
