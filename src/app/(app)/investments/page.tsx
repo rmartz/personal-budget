@@ -18,6 +18,7 @@ import { useCreateInvestmentAccount } from "@/hooks/use-create-investment-accoun
 import { useDeleteInvestmentAccount } from "@/hooks/use-delete-investment-account";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 import { useMonthBalances } from "@/hooks/use-month-balances";
+import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useUpdateInvestmentAccount } from "@/hooks/use-update-investment-account";
 import { useUpdateReconciliationPosture } from "@/hooks/use-update-reconciliation-posture";
 import type {
@@ -42,6 +43,8 @@ export default function InvestmentsPage() {
   const { updateOne } = useUpdateInvestmentAccount(uid);
   const { deleteOne } = useDeleteInvestmentAccount(uid);
   const monthBalances = useMonthBalances(uid);
+  // The cash accounts a holding can settle through (#1186).
+  const { loadedAccounts } = useReconciliationAccounts(uid);
   const { isSubmitting: isSavingPosture, setPosture } =
     useUpdateReconciliationPosture(uid);
 
@@ -102,6 +105,7 @@ export default function InvestmentsPage() {
 
       {isAdding && (
         <HoldingDialog
+          accounts={loadedAccounts}
           onClose={() => {
             newHolding.close();
             setIsAdding(false);
@@ -113,6 +117,7 @@ export default function InvestmentsPage() {
 
       {editing !== undefined && (
         <HoldingDialog
+          accounts={loadedAccounts}
           holding={editing}
           onClose={() => {
             setEditing(undefined);

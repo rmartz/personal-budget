@@ -4,10 +4,8 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type AccountTargetInputs,
-  calculateAccountTargets,
-} from "@/lib/reconciliation/account-targets";
+import type { AccountTargetInputs } from "@/lib/reconciliation/account-target-types";
+import { calculateAccountTargets } from "@/lib/reconciliation/account-targets";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 

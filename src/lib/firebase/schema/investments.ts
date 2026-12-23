@@ -16,6 +16,8 @@ export enum Posture {
 const FirebaseInvestmentAccountSchema = z.object({
   createdMonth: createdMonthSchema,
   name: z.string(),
+  // Absent on holdings saved before #1186: the trade's inferred account.
+  settlementAccountId: z.string().optional(),
   targetPercent: z.number(),
 });
 
@@ -28,6 +30,12 @@ export interface InvestmentAccount {
   createdMonth?: string;
   id: string;
   name: string;
+  /**
+   * The cash account this holding's trades settle through. Absent, or naming
+   * an account that is gone, they settle through the month's inferred trade
+   * account (`tradeAccountId`).
+   */
+  settlementAccountId?: string;
   targetPercent: number;
 }
 
@@ -37,6 +45,9 @@ export function investmentAccountToFirebase(
   return {
     ...createdMonthField(account.createdMonth),
     name: account.name,
+    ...(account.settlementAccountId !== undefined
+      ? { settlementAccountId: account.settlementAccountId }
+      : {}),
     targetPercent: account.targetPercent,
   };
 }
@@ -50,6 +61,9 @@ export function firebaseToInvestmentAccount(
     ...createdMonthField(parsed.createdMonth),
     id,
     name: parsed.name,
+    ...(parsed.settlementAccountId !== undefined
+      ? { settlementAccountId: parsed.settlementAccountId }
+      : {}),
     targetPercent: parsed.targetPercent,
   };
 }

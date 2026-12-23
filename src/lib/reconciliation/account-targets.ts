@@ -1,65 +1,17 @@
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   byName,
   type Slot,
   TIER_KEYS,
   tierSlots,
 } from "@/lib/reconciliation/account-slots";
-import { keepBalances } from "@/lib/reconciliation/keep-balances";
 import type {
-  TierExpense,
-  TierTargets,
-} from "@/lib/reconciliation/tier-targets";
+  AccountTargetInputs,
+  AccountTargetsResult,
+} from "@/lib/reconciliation/account-target-types";
+import { keepBalances } from "@/lib/reconciliation/keep-balances";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-
-/** One account's share of its tier's target. */
-export interface AccountTarget {
-  accountId: string;
-  /** The account's own float (`targetFloat`). */
-  float: number;
-  /**
-   * What it holds beyond its float and bills: a card's pending charges in
-   * Savings, the target of a tier with no accounts that it keeps, and the
-   * balance it keeps above those.
-   */
-  holds: number;
-  /** Bills it pays: expenses and card statements, in Everyday. */
-  pays: number;
-  /**
-   * What the account should hold after the transfers: `float + pays + holds`,
-   * less what it gives up in a cash gap.
-   */
-  target: number;
-  /**
-   * The account's tier, so a closed month can list it under its tier. Absent
-   * on months closed before it was stored.
-   */
-  tier?: ReconciliationAccountTier;
-}
-
-export interface AccountTargetsResult {
-  accountTargets: AccountTarget[];
-  /** The account every transfer goes to or from. */
-  primaryAccountId: string;
-  /** The account that settles the recommended trade. */
-  tradeAccountId: string;
-}
-
-export interface AccountTargetInputs {
-  accountBalances: Record<string, number | undefined>;
-  accounts: ReconciliationAccount[];
-  expenseAmounts: Record<string, number | undefined>;
-  expenses: TierExpense[];
-  /** The tier targets less the cash gap (`plannedTierTargets`). */
-  plannedTargets: TierTargets;
-  /** The trade the settling account makes: a buy (+) leaves it. */
-  recommendedInvestment: number;
-  /** The full tier targets (`calculateTierTargets`). */
-  tierTargets: TierTargets;
-}
+import { tradeSettlements } from "@/lib/reconciliation/trade-settlements";
 
 // Each tier's tiers above it, nearest first: where its target goes when it has
 // no accounts.
@@ -91,7 +43,8 @@ const TIERS_ABOVE = {
  * the nearest tier above with accounts (Long-term, then Savings, then
  * Everyday): on the primary account in Everyday, else on that tier's anchor.
  * With no such tier, it goes on the primary account. The trade settles where
- * Long-term's target is kept, and its balance there counts after the trade.
+ * Long-term's target is kept, unless a holding names its own account
+ * (`tradeShares`); each account's balance counts after its part of the trade.
  * In a gap month, once every balance above its floor is given, the floors are
  * taken one account at a time, highest first, each down to $0.
  *
@@ -105,6 +58,7 @@ export function calculateAccountTargets({
   plannedTargets,
   recommendedInvestment,
   tierTargets,
+  tradeShares = [],
 }: AccountTargetInputs): AccountTargetsResult {
   const { anchors, orphans, slots } = tierSlots({
     accountBalances,
@@ -158,6 +112,16 @@ export function calculateAccountTargets({
   }
 
   const tradeAccountId = keeperOf(ReconciliationAccountTier.LongTerm);
+  const settlements = tradeSettlements({
+    accounts,
+    defaultAccountId: tradeAccountId,
+    shares: tradeShares,
+    total: recommendedInvestment,
+  });
+  const settledBy = (id: string) =>
+    dollarsToWholeCents(
+      settlements.find((t) => t.accountId === id)?.amount ?? 0,
+    );
   const owned = (id: string) => slots.filter((s) => s.accountId === id);
   // What an account must hold: its float and the bills it pays or holds,
   // including those chosen for it (payingAccountId, reserveAccountId) and the
@@ -180,11 +144,10 @@ export function calculateAccountTargets({
         .filter((a) => a.tier === tier)
         .map((a) => ({
           accountId: a.id,
+          // After its part of the trade: a buy it settles raises what it
+          // needs before the trade, and a sale's proceeds land in it.
           balance:
-            dollarsToWholeCents(accountBalances[a.id] ?? 0) -
-            (a.id === tradeAccountId
-              ? dollarsToWholeCents(recommendedInvestment)
-              : 0),
+            dollarsToWholeCents(accountBalances[a.id] ?? 0) - settledBy(a.id),
           floor: floorOf(a.id),
           name: a.name,
         })),
@@ -217,5 +180,6 @@ export function calculateAccountTargets({
     accountTargets,
     primaryAccountId: primary.accountId,
     tradeAccountId,
+    tradeSettlements: settlements,
   };
 }

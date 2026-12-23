@@ -5,6 +5,7 @@ import { RECONCILE_ACCOUNT_TRANSFERS_VIEW_COPY as COPY } from "@/components/reco
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
+import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 export interface ReconcileAccountTransfersViewProps {
   /** Names by id: the month's accounts, or a closed month's snapshot rows. */
@@ -21,12 +22,18 @@ export interface ReconcileAccountTransfersViewProps {
   trade?: "buy" | "none" | "sell";
   tradeAccountId?: string;
   tradeAmount?: number;
+  /**
+   * The trade by the account each part settles through (#1186), a line each.
+   * Absent from months closed before it: one line for `tradeAccountId`.
+   */
+  tradeSettlements?: AccountTrade[];
   transfers: AccountTransfer[];
 }
 
 /**
  * The month's transfers between named accounts, every one to or from the
- * primary account, with the trade as a line of its own.
+ * primary account, with the trade as a line for each account it settles
+ * through.
  */
 export function ReconcileAccountTransfersView({
   accounts,
@@ -36,11 +43,23 @@ export function ReconcileAccountTransfersView({
   trade = "none",
   tradeAccountId,
   tradeAmount = 0,
+  tradeSettlements,
   transfers,
 }: ReconcileAccountTransfersViewProps) {
   const nameOf = (id: string) =>
     accounts.find((a) => a.id === id)?.name ?? COPY.deletedAccount;
-  const tradeAccount = nameOf(tradeAccountId ?? primaryAccountId);
+  const tradeLines =
+    trade === "none"
+      ? []
+      : (tradeSettlements?.map(({ accountId, amount }) => ({
+          accountId,
+          amount: Math.abs(amount),
+        })) ?? [
+          {
+            accountId: tradeAccountId ?? primaryAccountId,
+            amount: tradeAmount,
+          },
+        ]);
 
   return (
     <div className="space-y-2 text-sm">
@@ -54,18 +73,21 @@ export function ReconcileAccountTransfersView({
         </p>
       )}
       <ul className="space-y-2">
-        {trade !== "none" && (
-          <li className="flex items-center justify-between gap-2">
+        {tradeLines.map(({ accountId, amount }) => (
+          <li
+            key={`trade-${accountId}`}
+            className="flex items-center justify-between gap-2"
+          >
             <span>
               {trade === "buy"
-                ? COPY.buyFrom({ account: tradeAccount })
-                : COPY.sellInto({ account: tradeAccount })}
+                ? COPY.buyFrom({ account: nameOf(accountId) })
+                : COPY.sellInto({ account: nameOf(accountId) })}
             </span>
             <span className="font-medium tabular-nums">
-              {currencyFormatter.format(tradeAmount)}
+              {currencyFormatter.format(amount)}
             </span>
           </li>
-        )}
+        ))}
         {transfers.map((transfer) => (
           <li
             key={`${transfer.fromAccountId}-${transfer.toAccountId}`}

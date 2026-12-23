@@ -3,6 +3,7 @@
 import { CurrencyInput } from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog/HoldingDialog.copy";
+import { HoldingSettlementField } from "@/components/investments/HoldingSettlementField";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -13,8 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface HoldingDialogViewProps {
+  /** The cash accounts a holding can settle through; undefined until loaded. */
+  accounts: ReconciliationAccount[] | undefined;
   /**
    * The holding's value now, offered only when adding one (#1132); leave
    * `onCurrentValueChange` out to hide the field.
@@ -30,8 +34,11 @@ export interface HoldingDialogViewProps {
   onClose: () => void;
   onCurrentValueChange?: (amount: number | undefined) => void;
   onNameChange: (value: string) => void;
+  onSettlementAccountChange: (accountId: string | undefined) => void;
   onSubmit: () => void;
   onTargetPercentChange: (value: string) => void;
+  /** Undefined for the account Reconcile chooses. */
+  settlementAccountId: string | undefined;
   submitError?: string;
   targetPercent: string;
   targetPercentError?: string;
@@ -39,6 +46,7 @@ export interface HoldingDialogViewProps {
 }
 
 export function HoldingDialogView({
+  accounts,
   currentValue,
   isHoldingSaved = false,
   isSaveBlocked = false,
@@ -48,8 +56,10 @@ export function HoldingDialogView({
   onClose,
   onCurrentValueChange,
   onNameChange,
+  onSettlementAccountChange,
   onSubmit,
   onTargetPercentChange,
+  settlementAccountId,
   submitError,
   targetPercent,
   targetPercentError,
@@ -134,6 +144,13 @@ export function HoldingDialogView({
                   </p>
                 )}
               </div>
+
+              <HoldingSettlementField
+                accounts={accounts}
+                disabled={isSubmitting || isHoldingSaved}
+                onSettlementAccountChange={onSettlementAccountChange}
+                settlementAccountId={settlementAccountId}
+              />
 
               {onCurrentValueChange !== undefined && (
                 <div className="flex flex-col gap-1.5">

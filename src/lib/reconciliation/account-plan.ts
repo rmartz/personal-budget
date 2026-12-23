@@ -1,7 +1,5 @@
-import {
-  type AccountTargetInputs,
-  calculateAccountTargets,
-} from "@/lib/reconciliation/account-targets";
+import type { AccountTargetInputs } from "@/lib/reconciliation/account-target-types";
+import { calculateAccountTargets } from "@/lib/reconciliation/account-targets";
 import { calculateAccountTransfers } from "@/lib/reconciliation/account-transfers";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
@@ -20,8 +18,9 @@ export function calculateAccountPlan(
   | "primaryAccountId"
   | "primaryInferred"
   | "tradeAccountId"
+  | "tradeSettlements"
 > {
-  const { accountTargets, primaryAccountId, tradeAccountId } =
+  const { accountTargets, primaryAccountId, tradeAccountId, tradeSettlements } =
     calculateAccountTargets(inputs);
   return {
     accountTargets,
@@ -29,11 +28,13 @@ export function calculateAccountPlan(
       accountBalances: inputs.accountBalances,
       accountTargets,
       primaryAccountId,
-      recommendedInvestment: inputs.recommendedInvestment,
-      tradeAccountId,
+      tradeSettlements,
     }),
     primaryAccountId,
     primaryInferred: true,
     tradeAccountId,
+    // An empty list reads back absent from a closed month, so a month with no
+    // trade stores none.
+    ...(tradeSettlements.length > 0 ? { tradeSettlements } : {}),
   };
 }

@@ -5,6 +5,7 @@ import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTier
 import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
 import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { tradeNote } from "@/components/reconcile/ReconcileResultsView/trade-note";
 import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import type {
   InvestmentAccount,
@@ -18,10 +19,6 @@ import { currencyFormatter } from "@/lib/formatters";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
-import {
-  buyFunding,
-  transfersNeedSale,
-} from "@/lib/reconciliation/trade-funding";
 
 export interface ReconcileResultsViewProps {
   /** Entered balances by account id. */
@@ -53,23 +50,7 @@ export function ReconcileResultsView({
   const isBuy = trade > 0;
   const tradeAmount = Math.abs(trade);
   const tradeKind = isBuy ? "buy" : isSell ? "sell" : "none";
-  const amountText = currencyFormatter.format(tradeAmount);
-  const sellOrder = transfersNeedSale(result)
-    ? "beforeTransfers"
-    : "inAnyOrder";
-  // Named when the month says which account the sale goes into and it still
-  // exists; otherwise by its tier, as months closed before accounts were.
-  const tradeAccount = accounts.find(
-    (a) => a.id === result.tradeAccountId,
-  )?.name;
-  const tradeHint = isBuy
-    ? COPY.buyHint[buyFunding(result)](amountText)
-    : tradeAccount === undefined
-      ? COPY.sellHint[sellOrder](amountText)
-      : COPY.sellIntoAccountHint[sellOrder]({
-          account: tradeAccount,
-          amount: amountText,
-        });
+  const tradeSentences = tradeNote({ accountBalances, accounts, result });
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The Cash card's figures keep the full targets, so the gap shows
   // there.
@@ -135,8 +116,15 @@ export function ReconcileResultsView({
           primaryAccountId={result.primaryAccountId}
           tiers={tiers}
         />
-        {(isBuy || isSell) && (
-          <p className="mt-2 text-sm text-muted-foreground">{tradeHint}</p>
+        {tradeSentences.length > 0 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {tradeSentences.map((sentence, i) => (
+              <span key={i}>
+                {i > 0 && " "}
+                {sentence}
+              </span>
+            ))}
+          </p>
         )}
         {hasGap && (
           <p id={GAP_NOTE_ID} className="mt-2 text-sm text-muted-foreground">
@@ -157,6 +145,7 @@ export function ReconcileResultsView({
             trade={tradeKind}
             tradeAccountId={result.tradeAccountId}
             tradeAmount={tradeAmount}
+            tradeSettlements={result.tradeSettlements}
             transfers={result.accountTransfers}
           />
         ) : (

@@ -122,6 +122,26 @@ export const PerAccount: Story = {
   },
 };
 
+/** The buy comes out of the account each holding settles through (#1186). */
+export const PerAccountSettlement: Story = {
+  args: {
+    ...PerAccount.args,
+    accountBalances: { checking: 3000, mm: 5000, savings: 1000, thrift: 20 },
+    accounts: [
+      ...(PerAccount.args?.accounts ?? []),
+      { id: "thrift", name: "Thrift Checking" },
+    ],
+    result: {
+      ...buyResult,
+      ...PerAccount.args?.result,
+      tradeSettlements: [
+        { accountId: "mm", amount: 130 },
+        { accountId: "thrift", amount: 100 },
+      ],
+    },
+  },
+};
+
 export const DeletedHolding: Story = {
   args: { ...Buy.args, holdings: [] },
 };

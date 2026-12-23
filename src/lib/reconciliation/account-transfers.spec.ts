@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AccountTarget } from "@/lib/reconciliation/account-targets";
+import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import { calculateAccountTransfers } from "@/lib/reconciliation/account-transfers";
 
 function target(accountId: string, amount: number): AccountTarget {
@@ -14,8 +14,7 @@ describe("calculateAccountTransfers", () => {
         accountBalances: { a: 500, hub: 2000 },
         accountTargets: [target("hub", 1500), target("a", 1000)],
         primaryAccountId: "hub",
-        recommendedInvestment: 0,
-        tradeAccountId: "hub",
+        tradeSettlements: [],
       }),
     ).toEqual([{ amount: 500, fromAccountId: "hub", toAccountId: "a" }]);
   });
@@ -26,8 +25,7 @@ describe("calculateAccountTransfers", () => {
         accountBalances: { a: 1500, hub: 1000 },
         accountTargets: [target("hub", 1500), target("a", 1000)],
         primaryAccountId: "hub",
-        recommendedInvestment: 0,
-        tradeAccountId: "hub",
+        tradeSettlements: [],
       }),
     ).toEqual([{ amount: 500, fromAccountId: "a", toAccountId: "hub" }]);
   });
@@ -42,8 +40,7 @@ describe("calculateAccountTransfers", () => {
           target("b", 1000),
         ],
         primaryAccountId: "hub",
-        recommendedInvestment: 0,
-        tradeAccountId: "hub",
+        tradeSettlements: [],
       }),
     ).toEqual([
       { amount: 500, fromAccountId: "a", toAccountId: "hub" },
@@ -57,8 +54,7 @@ describe("calculateAccountTransfers", () => {
         accountBalances: { hub: 1000, mm: 5000 },
         accountTargets: [target("hub", 1000), target("mm", 4000)],
         primaryAccountId: "hub",
-        recommendedInvestment: 1000,
-        tradeAccountId: "mm",
+        tradeSettlements: [{ accountId: "mm", amount: 1000 }],
       }),
     ).toEqual([]);
   });
@@ -69,8 +65,7 @@ describe("calculateAccountTransfers", () => {
         accountBalances: { a: 1000, hub: 1500 },
         accountTargets: [target("hub", 1500), target("a", 1000)],
         primaryAccountId: "hub",
-        recommendedInvestment: 0,
-        tradeAccountId: "hub",
+        tradeSettlements: [],
       }),
     ).toEqual([]);
   });

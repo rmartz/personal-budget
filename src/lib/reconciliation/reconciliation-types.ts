@@ -6,7 +6,7 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
-import type { AccountTarget } from "@/lib/reconciliation/account-targets";
+import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
@@ -17,6 +17,7 @@ import type {
   TierCurrentBalances,
   TierTransfer,
 } from "@/lib/reconciliation/tier-transfers";
+import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 /** One ledger's figures for the month, balances as of the month's end. */
 export type ReconciliationLedgerFigures = Pick<
@@ -27,7 +28,7 @@ export type ReconciliationLedgerFigures = Pick<
 /** An investment holding and its target share of the portfolio. */
 export type ReconciliationHolding = Pick<
   InvestmentAccount,
-  "id" | "targetPercent"
+  "id" | "settlementAccountId" | "targetPercent"
 >;
 
 export interface ReconciliationInputs {
@@ -115,8 +116,17 @@ export interface ReconciliationResult {
    * posture.
    */
   trade?: TradeBreakdown;
-  /** The cash account that settles the recommended trade. */
+  /**
+   * The cash account that settles the recommended trade, or any part of it no
+   * holding names an account for (#1186).
+   */
   tradeAccountId?: string;
+  /**
+   * The trade by the cash account each part settles through (#1186): a buy
+   * (+) or a sale (−). Absent from months closed before it, where the whole
+   * trade settles through `tradeAccountId`.
+   */
+  tradeSettlements?: AccountTrade[];
   /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
   unallocatedCash: number;
 }

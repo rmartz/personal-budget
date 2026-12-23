@@ -188,6 +188,17 @@ export function calculateReconciliation(
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The stored targets stay full.
   const plannedTargets = plannedTierTargets({ cashGap, tierTargets });
+  const holdingAllocations =
+    recommendedInvestment > 0
+      ? distributeInvestmentAllocation(
+          inputs.holdings.map((h) => ({
+            accountId: h.id,
+            currentBalance: holdingBalances[h.id] ?? 0,
+            targetPercent: h.targetPercent,
+          })),
+          recommendedInvestment,
+        )
+      : [];
 
   return {
     completeness,
@@ -204,21 +215,20 @@ export function calculateReconciliation(
         plannedTargets,
         recommendedInvestment,
         tierTargets,
+        // A buy settles through each holding's own account (#1186). A sale
+        // isn't split by holding, so it settles through the inferred account.
+        tradeShares: holdingAllocations.map(
+          ({ accountId, allocatedAmount }) => ({
+            amount: allocatedAmount,
+            settlementAccountId: inputs.holdings.find((h) => h.id === accountId)
+              ?.settlementAccountId,
+          }),
+        ),
       }),
       cashBalances,
       cashGap,
       grossInvestmentTarget,
-      holdingAllocations:
-        recommendedInvestment > 0
-          ? distributeInvestmentAllocation(
-              inputs.holdings.map((h) => ({
-                accountId: h.id,
-                currentBalance: holdingBalances[h.id] ?? 0,
-                targetPercent: h.targetPercent,
-              })),
-              recommendedInvestment,
-            )
-          : [],
+      holdingAllocations,
       holdingsTotal,
       investmentMargin,
       ledgerCash,

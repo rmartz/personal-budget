@@ -100,4 +100,26 @@ describe("ReconcileAccountTransfersView", () => {
     );
     expect(screen.getByText(COPY.nothingToMove.none)).toBeDefined();
   });
+
+  it("lists the buy from each account it settles through", () => {
+    render(
+      <ReconcileAccountTransfersView
+        accounts={accounts}
+        primaryAccountId="checking"
+        trade="buy"
+        tradeAccountId="mm"
+        tradeAmount={600}
+        tradeSettlements={[
+          { accountId: "thrift", amount: 200 },
+          { accountId: "mm", amount: 400 },
+        ]}
+        transfers={[]}
+      />,
+    );
+    const lines = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(lines).toEqual([
+      `${COPY.buyFrom({ account: "Thrift Checking" })}$200.00`,
+      `${COPY.buyFrom({ account: "Money Market" })}$400.00`,
+    ]);
+  });
 });

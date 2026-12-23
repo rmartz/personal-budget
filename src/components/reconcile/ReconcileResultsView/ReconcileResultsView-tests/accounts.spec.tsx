@@ -28,6 +28,7 @@ const tierResult: ReconciliationResult = {
 
 const accounts = [
   { id: "checking", name: "Pursue Checking" },
+  { id: "mm", name: "Money Market" },
   { id: "thrift", name: "Thrift Checking" },
 ];
 
@@ -92,6 +93,83 @@ describe("ReconcileResultsView transfers", () => {
     expect(
       screen.getByText(
         `${tierLabel[ShortTerm]} ${transferArrow} ${tierLabel[LongTerm]}`,
+      ),
+    ).toBeDefined();
+  });
+});
+
+describe("ReconcileResultsView buy note by account", () => {
+  const buy: ReconciliationResult = {
+    ...tierResult,
+    accountTransfers: [
+      { amount: 150, fromAccountId: "checking", toAccountId: "thrift" },
+    ],
+    primaryAccountId: "checking",
+    recommendedInvestment: 600,
+    tradeAccountId: "mm",
+    tradeSettlements: [
+      { accountId: "mm", amount: 400 },
+      { accountId: "thrift", amount: 200 },
+    ],
+  };
+
+  function renderBuy(result: ReconciliationResult) {
+    render(
+      <ReconcileResultsView
+        accountBalances={{ checking: 3000, mm: 5000, thrift: 50 }}
+        accounts={accounts}
+        holdings={[]}
+        posture={Posture.Balanced}
+        result={result}
+      />,
+    );
+  }
+
+  it("names an account that covers its part", () => {
+    renderBuy(buy);
+    expect(
+      screen.getByText(
+        COPY.buyFromAccountHint.covered({
+          account: "Money Market",
+          amount: "$400.00",
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("counts the transfers into an account toward its part", () => {
+    renderBuy(buy);
+    expect(
+      screen.getByText(
+        COPY.buyFromAccountHint.afterTransfers({
+          account: "Thrift Checking",
+          amount: "$200.00",
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("names Long-term cash for a month closed before settlements", () => {
+    renderBuy({ ...buy, tradeSettlements: undefined });
+    expect(screen.getByText(COPY.buyHint.covered("$600.00"))).toBeDefined();
+  });
+
+  it("names Long-term cash when a settlement account is gone", () => {
+    renderBuy({
+      ...buy,
+      tradeSettlements: [{ accountId: "gone", amount: 600 }],
+    });
+    expect(screen.getByText(COPY.buyHint.covered("$600.00"))).toBeDefined();
+  });
+
+  it("checks each account's own cash, not its tier's", () => {
+    renderBuy({ ...buy, accountTransfers: [] });
+    expect(
+      screen.getByText(
+        COPY.buyFromAccountHint.short({
+          account: "Thrift Checking",
+          amount: "$200.00",
+        }),
       ),
     ).toBeDefined();
   });
