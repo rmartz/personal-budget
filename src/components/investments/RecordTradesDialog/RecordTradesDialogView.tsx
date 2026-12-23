@@ -186,6 +186,26 @@ export function RecordTradesDialogView({
                 </li>
               ))}
             </ul>
+            {/* Hidden once every holding has a row: nothing is left to add. */}
+            {addableHoldings.length > 0 && (
+              <Select
+                aria-label={COPY.addHoldingLabel}
+                value=""
+                disabled={isSubmitting}
+                onChange={(e) => {
+                  if (e.target.value !== "") onAddHolding(e.target.value);
+                }}
+              >
+                <option value="" disabled>
+                  {COPY.addHoldingPlaceholder}
+                </option>
+                {addableHoldings.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            )}
             <div
               aria-live="polite"
               className="flex flex-col gap-0.5 border-t pt-2 text-sm"
@@ -213,26 +233,6 @@ export function RecordTradesDialogView({
                 )}
               </div>
             </div>
-            {/* Hidden once every holding has a row: nothing is left to add. */}
-            {addableHoldings.length > 0 && (
-              <Select
-                aria-label={COPY.addHoldingLabel}
-                value=""
-                disabled={isSubmitting}
-                onChange={(e) => {
-                  if (e.target.value !== "") onAddHolding(e.target.value);
-                }}
-              >
-                <option value="" disabled>
-                  {COPY.addHoldingPlaceholder}
-                </option>
-                {addableHoldings.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
-            )}
           </div>
           {submitError !== undefined && (
             <p role="alert" className="mt-2 text-sm text-destructive">

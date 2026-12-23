@@ -67,6 +67,15 @@ describe("RecordTradesDialog", () => {
     ).toBe("buy");
   });
 
+  it("puts the way to add a holding above the total", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "buy" }]);
+    const add = screen.getByLabelText(COPY.addHoldingLabel);
+    const total = screen.getByText(COPY.totalBought({ amount: "$480.00" }));
+    expect(
+      add.compareDocumentPosition(total) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("hides the way to add a holding once every holding is shown", () => {
     renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
     fireEvent.change(screen.getByLabelText(COPY.addHoldingLabel), {
