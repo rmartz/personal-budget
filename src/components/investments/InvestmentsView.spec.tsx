@@ -100,7 +100,7 @@ describe("InvestmentsView — with data", () => {
 });
 
 describe("InvestmentsView — recommendation", () => {
-  it("explains the recommendation", () => {
+  it("gives the posture's rule for the recommendation", () => {
     const trade = makeTradeBreakdown({ margin: 215 });
     render(
       <InvestmentsView
@@ -111,7 +111,7 @@ describe("InvestmentsView — recommendation", () => {
         })}
       />,
     );
-    expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
+    expect(screen.getByText(explainTrade(trade).at(-1) ?? "")).toBeDefined();
   });
 
   it("puts the posture above the recommendation", () => {

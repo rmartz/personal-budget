@@ -1,9 +1,8 @@
 export const MONTH_BALANCE_DIALOG_COPY = {
   cancelButton: "Cancel",
-  hint: (month: string) =>
-    `For ${month}. Reconcile shows the same figures, and saving here replaces them there.`,
+  hint: (month: string) => `For ${month}. Also shown on Reconcile.`,
   loadFailedNote:
-    "This month's figures couldn't be loaded, so the fields start blank. Only what you enter is saved.",
+    "This month's figures couldn't be loaded, so the fields start blank.",
   monthClosedError: (month: string) =>
     `${month} has closed, so its balances can't change.`,
   saveButton: "Save",

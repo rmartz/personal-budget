@@ -73,7 +73,7 @@ describe("RecommendationCard — ledger totals", () => {
 });
 
 describe("RecommendationCard — explanation", () => {
-  it("explains how the trade was reached", () => {
+  it("gives the posture's rule for the trade", () => {
     const trade = makeTradeBreakdown({
       ahead: 150,
       amount: 0,
@@ -83,7 +83,7 @@ describe("RecommendationCard — explanation", () => {
     render(
       <RecommendationCard {...makeProps({ recommendedAmount: 0, trade })} />,
     );
-    expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
+    expect(screen.getByText(explainTrade(trade).at(-1) ?? "")).toBeDefined();
   });
 
   it("shows the recommendation without an explanation when there is no breakdown", () => {

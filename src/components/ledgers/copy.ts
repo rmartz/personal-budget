@@ -6,8 +6,7 @@ export const CREATE_LEDGER_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   retryButton: "Try again",
-  startingHint:
-    "Money already set aside for this ledger, as cash and already invested. Enter negative cash if it starts out owing money. It counts as a one-off, so it doesn't speed up goal projections.",
+  startingHint: "Money already set aside. Use negative cash for money owed.",
   submitButton: "Create ledger",
   submitError: "Failed to create ledger. Please try again.",
   title: "New Ledger",
@@ -22,8 +21,7 @@ export const EDIT_LEDGER_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   saveButton: "Save",
-  startingHint:
-    "What the ledger started with; cash is negative if it started out owing money. You can change it until the month it was created in ends.",
+  startingHint: "Editable until the Ledger's first month ends.",
   submitError: "Failed to save. Please try again.",
 } as const;
 
@@ -35,7 +33,7 @@ export const LEDGER_LIST_ITEM_COPY = {
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
-    "This will permanently delete this ledger and all its associated transactions and goals. This action cannot be undone.",
+    "This deletes the Ledger with its transactions and Goals. This can't be undone.",
   deleteConfirmTitle: "Delete ledger?",
   deleteMenuLabel: "Delete",
   deleteOnlyLedgerNote: `This is your only ledger, so a new, empty one named “${DEFAULT_LEDGER_NAME}” will replace it.`,

@@ -1,8 +1,8 @@
 export const GOALS_LIST_COPY = {
   addGoalButton: "Add goal",
-  closedEmptyMessage: "No closed goals yet. A goal moves here once it closes.",
+  closedEmptyMessage: "No Closed Goals yet.",
   closedTab: (count: number) => `Closed Goals (${String(count)})`,
-  emptyStateMessage: "No savings goals yet. Add one to get started.",
+  emptyStateMessage: "No Goals yet.",
   errorMessage: "Failed to load goals. Please try again later.",
   etaFunded: "Funded",
   etaOverspent: "Overspent",
@@ -41,8 +41,7 @@ export const GOAL_CARD_COPY = {
 
 export const GOAL_BAR_COPY = {
   funded: (amount: string) => `${amount} funded`,
-  legend:
-    "Blue is funded, grey is spent ahead of its funding up to the target, red is spent ahead of its funding past the target, and the empty track is still to fund.",
+  legend: "Blue is funded, grey spent ahead and red past the target.",
   overTarget: (amount: string) => `over target by ${amount}`,
   owed: (amount: string) => `${amount} spent ahead of funding`,
   owedPastTarget: (amount: string) =>
@@ -51,14 +50,14 @@ export const GOAL_BAR_COPY = {
 } as const;
 
 export const GOAL_OWED_COPY = {
-  hint: `More was spent than has been earmarked for this goal so far. As much of each deposit is held back until the ledger's unassigned money matches it, and the goal is repaid only through its usual share of the rest, ahead of the open goals once it is closed. ${GOAL_BAR_COPY.legend}`,
+  hint: `Spent ahead of funding. Later deposits make it up. ${GOAL_BAR_COPY.legend}`,
 } as const;
 
 export const GOAL_OVERSPENT_BAR_COPY = {
-  hint: `The bar runs to what was spent, past the target. ${GOAL_BAR_COPY.legend}`,
+  hint: `The bar runs to what was spent. ${GOAL_BAR_COPY.legend}`,
 } as const;
 
 export const GOAL_CASH_CAP_WARNING_COPY = {
   label: (cashCap: string) =>
-    `This target is above the ledger's ${cashCap} cash cap, so part of its funding is held in investments, and buying it will draw on them.`,
+    `Above the Ledger's ${cashCap} cash cap, so buying it draws on investments.`,
 } as const;

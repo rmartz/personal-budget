@@ -1,5 +1,5 @@
 export const CASH_CAP_FIELD_COPY = {
-  hint: "The most cash this ledger holds. Money above it is set aside for investing. Leave it blank to keep it uncapped.",
+  hint: "Cash above this is invested. Leave blank for Uncapped.",
   invalid: "Cash cap must be a positive number.",
   label: "Cash cap",
 } as const;

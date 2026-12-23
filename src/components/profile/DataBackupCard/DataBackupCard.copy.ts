@@ -1,6 +1,5 @@
 export const DATA_BACKUP_COPY = {
-  description:
-    "Download everything stored in your account as one JSON file, exactly as it is saved. Keep it as a snapshot of your data.",
+  description: "Download all your data as one JSON file.",
   exportButton: "Export my data",
   exported: (filename: string) => `Your export is downloading as ${filename}.`,
   exportError: "The export could not be downloaded. Please try again.",

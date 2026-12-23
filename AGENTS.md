@@ -233,6 +233,7 @@ When you add a rule or check:
 ### Hover Information
 
 - Show every piece of hover-only information with `InfoTooltip` (`src/components/info-tooltip/`). The ShadCN `Tooltip` parts in `src/components/ui/tooltip.tsx` are the primitive behind it; don't use them directly for information (importing them outside `info-tooltip/` is ESLint-blocked).
+- Keep it to one short line that gives the source: `local/max-tooltip-length` caps an `InfoTooltip` label at 120 characters, following it into its copy file (an interpolated value counts as 8). It can't follow a label that comes from a hook, so keep labels in copy files.
 - It must show immediately: no hover delay. It also opens on keyboard focus, and on tap for touch screens, which have no hover.
 - It must always have a visible cue that more information is available. `InfoTooltip` gives its text a dotted underline and an info icon; don't restyle that away.
 - A warning icon is itself the cue. For a warning, use `InfoTooltip`'s `variant="warning"`, which shows the warning triangle in the warning colour in place of the info icon. Never pair a hazard icon with the info icon (a hazard icon inside `InfoTooltip` is ESLint-blocked).

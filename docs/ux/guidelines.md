@@ -54,7 +54,7 @@ Help text covers what the user needs to fill the field in correctly _before_ sav
 Tooltips (`InfoTooltip`, see [Hover Information](../../AGENTS.md#hover-information)) say where a figure comes from or how it is worked out, with optional depth.
 
 - A tooltip is never needed to finish a task.
-- It is succinct: one or two short sentences. A long tooltip is a UX smell that suggests the UI isn't intuitive.
+- It is succinct: one short line. A long tooltip is a UX smell that suggests the UI isn't intuitive. `local/max-tooltip-length` caps it at 120 characters.
 - Give the source, not the engine.
 
 ### Page notes
@@ -99,18 +99,12 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 
 ## Enforcement
 
-Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence), two checks are planned for a later PR:
+Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 
-- A lint rule capping tooltip copy length in copy files, at about 120 characters.
-- A check that flags lower-case primary-concept words in copy files.
+- `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
+- A check that flags lower-case primary-concept words in copy files is planned for a later PR.
 
-When they land, this page will name them, as it does for the rules already enforced. The comma and mechanics-first rules need judgment, so they stay prose here and are checked by the [persona audit](persona-audit.md).
-
-### Known violations
-
-Existing copy that breaks this page, for the copy-fix PR to change:
-
-- **Expenses' page description** goes on to say "Credit cards go on the Accounts page instead: if an expense stands in for a card's bill, add the card there and delete the expense." That is a cross-page fix-up instruction. Drop it or shorten it (`src/components/expenses/ExpensesView/ExpensesView.copy.ts`, `tagline`).
+When it lands, this page will name it, as it does for the rules already enforced. The comma and mechanics-first rules need judgment, so they stay prose here and are checked by the [persona audit](persona-audit.md).
 
 ## Open questions
 

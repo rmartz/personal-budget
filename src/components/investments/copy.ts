@@ -1,10 +1,8 @@
 export const INVESTMENTS_VIEW_COPY = {
-  ledgersUnused:
-    "No money has gone into your ledgers as of this month. Add some to see how much of your savings should be invested.",
+  ledgersUnused: "No money has gone into your Ledgers yet.",
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   recordTradesButton: "Record trades",
-  refreshFailed:
-    "Couldn't refresh your figures, so they may be out of date. Reload the page to try again.",
+  refreshFailed: "Couldn't refresh your figures. Reload the page to try again.",
   title: "Investments",
   titleSummary: (invested: string, numLedgers: number) =>
     `${invested} invested across ${String(numLedgers)} ${numLedgers === 1 ? "ledger" : "ledgers"}`,
@@ -15,19 +13,17 @@ export const POSTURE_CARD_COPY = {
   done: "Done",
   postureAggressive: "Aggressive",
   postureAggressiveDescription:
-    "Make the trades your ledgers call for. When your investments are ahead, keep the gain. When they're behind, buy to catch up, using only cash you have left over. Never leave yourself short of cash: if you would be, sell enough to cover it.",
+    "Keep gains and buy back losses with spare cash.",
   postureAggressiveSummary:
-    "Trades what your ledgers ask, and buys to catch up with cash left over.",
+    "Trades what your Ledgers ask and buys back losses with spare cash.",
   postureBalanced: "Balanced",
-  postureBalancedDescription:
-    "Make the trades your ledgers call for, and leave any gain or loss where it is. Never leave yourself short of cash: if you would be, sell enough to cover it.",
-  postureBalancedSummary:
-    "Trades only what your ledgers ask, whether investments are ahead or behind.",
+  postureBalancedDescription: "Leave gains and losses where they are.",
+  postureBalancedSummary: "Trades only what your Ledgers ask.",
   postureConservative: "Conservative",
   postureConservativeDescription:
-    "Make the trades your ledgers call for. When your investments are ahead, sell the gain back to cash. When they're behind, don't buy to catch up. Never leave yourself short of cash: if you would be, sell enough to cover it.",
+    "Sell gains back to cash and never buy back losses.",
   postureConservativeSummary:
-    "Trades what your ledgers ask, and sells any gain back to cash.",
+    "Trades what your Ledgers ask and sells any gain.",
   saveError: "Failed to save your posture. Please try again.",
   title: "Posture",
 } as const;
@@ -44,18 +40,15 @@ export const RECOMMENDATION_CARD_COPY = {
 
 export const MISSING_INPUTS_CARD_COPY = {
   balances: {
-    description:
-      "Enter your cash account, card and holding balances for this month on Reconcile to see what to buy or sell.",
+    description: "Enter them on Reconcile.",
     title: "Enter this month's balances",
   },
   cashAccounts: {
-    description:
-      "Add your cash accounts on the Accounts page, then enter this month's balances on Reconcile to see what to buy or sell.",
+    description: "Add one on the Accounts page.",
     title: "Add a cash account",
   },
   holdings: {
-    description:
-      "Your ledgers hold money to invest. Add a holding below for it, then enter this month's balances on Reconcile to see what to buy or sell.",
+    description: "Your Ledgers hold money to invest. Add a Holding below.",
     title: "Add a holding",
   },
 } as const;
@@ -90,8 +83,7 @@ export const TRADE_EXPLANATION_COPY = {
     `Before this month's trades, your investments were ${amount} behind your ledgers' invested balances.`,
   marginEven:
     "Before this month's trades, your investments matched your ledgers' invested balances.",
-  noLedgers:
-    "No money had gone into your ledgers by the end of the month, so there is nothing to buy or sell.",
+  noLedgers: "No money had gone into your Ledgers by the end of the month.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
   notAheadBeforeInvesting:
@@ -103,32 +95,32 @@ export const TRADE_EXPLANATION_COPY = {
   },
   rule: {
     aggressiveBuy: (outcome: string) =>
-      `Aggressive buys everything your ledgers ask, less anything already invested this month, so ${outcome}.`,
+      `Aggressive buys what your Ledgers ask, so ${outcome}.`,
     aggressiveCatchUp: (outcome: string) =>
-      `Aggressive makes the trades your ledgers ask, then buys to catch up, up to the cash left over, so ${outcome}.`,
+      `Aggressive buys back losses with spare cash, so ${outcome}.`,
     aggressiveSale: (outcome: string) =>
-      `Aggressive sells only to cover cash you're short, and no more than your investments are ahead, so ${outcome}.`,
+      `Aggressive sells only to cover a cash shortfall, so ${outcome}.`,
     balancedBuy: (outcome: string) =>
-      `Balanced buys what your ledgers ask, less how far your investments were ahead before this month's trades and anything already invested this month, so ${outcome}.`,
+      `Balanced buys what your Ledgers ask less any gain, so ${outcome}.`,
     balancedNone: (outcome: string) =>
-      `Balanced buys or sells only when your ledgers ask, so ${outcome}.`,
+      `Balanced trades only when your Ledgers ask, so ${outcome}.`,
     balancedSale: (outcome: string) =>
-      `Balanced sells what your ledgers ask, less how far your investments were behind before this month's trades, so ${outcome}.`,
+      `Balanced sells what your Ledgers ask less any loss, so ${outcome}.`,
     cashShortfall: (outcome: string) =>
-      `Whatever your posture, a trade never leaves you short of cash if it can help it: it buys no more than the cash left over, or sells to cover what's short, as far as your investments allow, so ${outcome}.`,
+      `A trade never leaves you short of cash, so ${outcome}.`,
     conservativeAhead: (outcome: string) =>
-      `Conservative makes the trades your ledgers ask, then sells what your investments are ahead, so ${outcome}.`,
+      `Conservative sells any gain, so ${outcome}.`,
     conservativeBuy: (outcome: string) =>
-      `Conservative buys what your ledgers ask, less how far your investments were ahead before this month's trades and anything already invested this month, then sells anything still ahead, so ${outcome}.`,
+      `Conservative buys what your Ledgers ask less any gain, so ${outcome}.`,
     conservativeSale: (outcome: string) =>
-      `Conservative sells everything your investments are ahead, and never less than your ledgers ask, so ${outcome}.`,
+      `Conservative sells any gain and at least what your Ledgers ask, so ${outcome}.`,
     ledgersOnly: {
       aggressive: (outcome: string) =>
-        `Aggressive makes the trades your ledgers ask, and buys to catch up only when your investments are behind and cash is left over, so ${outcome}.`,
+        `Aggressive trades what your Ledgers ask and buys back losses with spare cash, so ${outcome}.`,
       balanced: (outcome: string) =>
-        `Balanced makes only the trades your ledgers ask, whether your investments are ahead or behind, so ${outcome}.`,
+        `Balanced trades only what your Ledgers ask, so ${outcome}.`,
       conservative: (outcome: string) =>
-        `Conservative makes the trades your ledgers ask, sells only when your investments are ahead, and never buys to catch up, so ${outcome}.`,
+        `Conservative trades what your Ledgers ask and sells any gain, so ${outcome}.`,
     },
   },
 } as const;
@@ -145,16 +137,16 @@ export const TARGET_ALLOCATION_COPY = {
   currentBarLabel: (holdingName: string) => `${holdingName} current allocation`,
   currentOnly: (percent: number) => `Now ${String(percent)}%`,
   currentSource: (month: string) =>
-    `Current shares come from the holding balances you saved on Reconcile for ${month}.`,
+    `From the Holding balances on Reconcile for ${month}.`,
   currentSourcePartial: (month: string) =>
-    `Current shares come from the holding balances you saved on Reconcile for ${month}. Not every holding has a balance for that month, so the shares cover only the ones that do and aren't compared with targets.`,
+    `From the Holding balances on Reconcile for ${month}. Some Holdings have none, so targets aren't compared.`,
   deleteButton: "Delete",
   deleteLabel: (holdingName: string) => `Delete ${holdingName}`,
   editButton: "Edit",
   editLabel: (holdingName: string) => `Edit ${holdingName}`,
   noBalance: (month: string) => `No balance saved for ${month}`,
   noHoldings:
-    "No holdings yet. A holding is something your invested money is in, such as a fund or a brokerage balance. Add your first one to set how your investments should be split.",
+    "No Holdings yet. Add a fund or brokerage balance your Investments are in.",
   /** A target that counts as a different share once all targets are scaled. */
   scaledTarget: (shown: string, entered: number) =>
     `${shown} · set as ${String(entered)}%`,
@@ -162,7 +154,7 @@ export const TARGET_ALLOCATION_COPY = {
   title: "Target allocation",
   titleWithCurrent: "Current vs target allocation",
   totalNotFull: ({ total }: { total: number }) =>
-    `Your targets add up to ${String(total)}%, so investments are shared in proportion to them.`,
+    `Targets add up to ${String(total)}%, so they're scaled to 100%.`,
   totalZero: "Set a target on a holding to allocate your investments.",
   /** Record before this month has a value, Update once it has one. */
   valueActionButton: ({ isRecorded }: { isRecorded: boolean }) =>

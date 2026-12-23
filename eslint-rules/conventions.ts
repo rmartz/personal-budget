@@ -272,6 +272,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     ],
     plugins: { local: localPlugin },
     rules: {
+      "local/max-tooltip-length": "error",
       "local/no-assembled-copy": "error",
       "local/no-inline-ui-strings": "error",
     },

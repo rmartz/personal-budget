@@ -8,10 +8,10 @@ export const BUDGET_LIST_ITEM_COPY = {
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
-    "Any spending from it stays in the ledger. What it hasn't spent of the money it started with goes back to free cash, and the rest goes to this ledger's other budgets and goals.",
+    "Its spending stays. Its unspent money goes back to the Ledger.",
   deleteConfirmTitle: "Delete budget?",
   deleteUnusedDescription:
-    "It's new and nothing has been spent from it, so it's removed as if it never existed. The money it started with stays free cash, and what it collected goes to this ledger's other budgets and goals.",
+    "Nothing was spent from it, so its money goes back to the Ledger.",
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>

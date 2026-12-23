@@ -38,7 +38,7 @@ export function RecommendationCard({
           )}
         </p>
         {trade !== undefined && (
-          <p className="text-sm">{explainTrade(trade).join(" ")}</p>
+          <p className="text-sm">{explainTrade(trade).at(-1)}</p>
         )}
         <p className="text-sm text-muted-foreground">
           {RECOMMENDATION_CARD_COPY.buysAndSells(

@@ -3,9 +3,9 @@ export const INVESTMENT_MOVE_DIALOG_COPY = {
   amountLabel: "Amount",
   /** Warns, without blocking, that a move is for more than is available. */
   amountOverAvailableToCash: ({ available }: { available: string }) =>
-    `That's more than the ${available} available. You can still move it, but this ledger's investments will go below zero.`,
+    `More than the ${available} available. This Ledger's investments will go below zero.`,
   amountOverAvailableToInvestments: ({ available }: { available: string }) =>
-    `That's more than the ${available} available. You can still move it, but this ledger's cash will go below zero.`,
+    `More than the ${available} available. This Ledger's cash will go below zero.`,
   available: (amount: string) => `${amount} available to move on this date.`,
   cancelButton: "Cancel",
   dateLabel: "Date",
@@ -21,7 +21,7 @@ export const INVESTMENT_MOVE_DIALOG_COPY = {
   editSubmitError: "Failed to save the move. Please try again.",
   editSubmittingButton: "Saving…",
   editTitle: "Edit Move Between Cash and Investments",
-  hint: "This changes how much of the ledger is cash and how much is invested, not its total. It isn't a deposit or an expense, and Reconcile shows it as a buy or a sale.",
+  hint: "Changes the Ledger's split between cash and investments, not its total.",
   submitButton: "Move money",
   submitError: "Failed to move money. Please try again.",
   submittingButton: "Moving…",

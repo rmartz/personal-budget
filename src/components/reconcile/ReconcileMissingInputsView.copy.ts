@@ -7,14 +7,12 @@ export const RECONCILE_MISSING_INPUTS_VIEW_COPY = {
     body: "These values weren't entered before the month ended.",
     heading: "Closed without a result",
     noAccounts: "There was no cash account when this month ended.",
-    noHoldings:
-      "Your ledgers held investment money, but no holdings were set up when this month ended.",
+    noHoldings: "No Holdings were set up when this month ended.",
   },
   heading: "Missing inputs",
   holdingsLabel: "Investment balances",
-  noAccounts: "Add a cash account on the Accounts page to start reconciling.",
-  noHoldings:
-    "Your ledgers hold investment money. Add your holdings on the Investments page to include them.",
+  noAccounts: "Add a cash account on the Accounts page.",
+  noHoldings: "Add your Holdings on the Investments page.",
   unreadableHolding:
-    "Some of your investments couldn't be read, so this month's recommendation can't be worked out.",
+    "Some Holdings couldn't be read, so there is no recommendation.",
 } as const;
