@@ -8,7 +8,7 @@ import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import {
   addedTradeRow,
-  netOfRows,
+  rowTotals,
   type RowTrade,
   type TradeRow,
   tradesFromRows,
@@ -81,7 +81,6 @@ export function RecordTradesDialog({
       date={date}
       dateError={dateError}
       isPrefilled={initialRows.length > 0}
-      netTotal={netOfRows(rows)}
       isSubmitting={isSubmitting}
       onAddHolding={(holdingId) => {
         setRows((current) => [
@@ -109,6 +108,7 @@ export function RecordTradesDialog({
         holdingName: nameById.get(row.holdingId) ?? "",
       }))}
       submitError={submitError}
+      totals={rowTotals(rows)}
     />
   );
 }

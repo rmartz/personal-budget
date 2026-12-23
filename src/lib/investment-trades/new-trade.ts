@@ -72,16 +72,18 @@ export function addedTradeRow(
 }
 
 /**
- * The rows' net trade in dollars: buys less sales, so positive for a net buy
- * and negative for a net sale. Summed in cents, so it carries no float dust.
+ * What the rows buy and sell in all, in dollars, both positive. Summed in
+ * cents, so they carry no float dust.
  */
-export function netOfRows(rows: readonly TradeRow[]): number {
-  const cents = rows.reduce(
-    (sum, { amount, kind }) =>
-      sum + (kind === "sell" ? -1 : 1) * dollarsToWholeCents(amount ?? 0),
-    0,
-  );
-  return cents / 100;
+export function rowTotals(rows: readonly TradeRow[]): {
+  bought: number;
+  sold: number;
+} {
+  const cents = { buy: 0, sell: 0 };
+  for (const { amount, kind } of rows) {
+    cents[kind] += dollarsToWholeCents(amount ?? 0);
+  }
+  return { bought: cents.buy / 100, sold: cents.sell / 100 };
 }
 
 /** A trade the dialog records, before its holding's settlement is added. */

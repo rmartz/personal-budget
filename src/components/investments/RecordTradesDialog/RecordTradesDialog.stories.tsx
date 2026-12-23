@@ -49,7 +49,7 @@ export const NothingRecommended: Story = {
   },
 };
 
-/** A sale and a buy together: the total shows the net, here a sale. */
+/** A sale and a buy together: each shown apart, then the net, here a sale. */
 export const MixedTrades: Story = {
   args: {
     ...PrefilledSale.args,
@@ -62,7 +62,7 @@ export const MixedTrades: Story = {
     const body = within(document.body);
     await expect(
       await body.findByText(
-        RECORD_TRADES_DIALOG_COPY.totalSold({ amount: "$2,286.00" }),
+        RECORD_TRADES_DIALOG_COPY.netSell({ amount: "$2,286.00" }),
       ),
     ).toBeVisible();
   },

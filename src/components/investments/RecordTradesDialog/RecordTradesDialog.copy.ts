@@ -9,6 +9,11 @@ export const RECORD_TRADES_DIALOG_COPY = {
   kindBuy: "Buy",
   kindLabel: ({ holding }: { holding: string }) => `Buy or sell ${holding}`,
   kindSell: "Sell",
+  mixedBought: ({ amount }: { amount: string }) => `Bought ${amount}`,
+  mixedSold: ({ amount }: { amount: string }) => `Sold ${amount}`,
+  netBuy: ({ amount }: { amount: string }) => `Net trade: buy ${amount}`,
+  netNone: "Net trade: none",
+  netSell: ({ amount }: { amount: string }) => `Net trade: sell ${amount}`,
   noAmountError: "Enter an amount for at least one holding.",
   prefilledHint:
     "Started from this month's recommendation. Change each amount to what you actually traded, and add any other holding you traded.",

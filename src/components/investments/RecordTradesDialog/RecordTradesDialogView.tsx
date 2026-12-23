@@ -34,8 +34,8 @@ export interface RecordTradesDialogViewProps {
   /** The rows started from this month's recommendation. */
   isPrefilled?: boolean;
   isSubmitting?: boolean;
-  /** The rows' buys less sales, in dollars (`netOfRows`). */
-  netTotal: number;
+  /** What the rows buy and sell in all, both positive (`rowTotals`). */
+  totals: { bought: number; sold: number };
   onAddHolding: (holdingId: string) => void;
   onAmountChange: (holdingId: string, amount: number | undefined) => void;
   onClose: () => void;
@@ -56,7 +56,6 @@ export function RecordTradesDialogView({
   dateError,
   isPrefilled = false,
   isSubmitting = false,
-  netTotal,
   onAddHolding,
   onAmountChange,
   onClose,
@@ -67,13 +66,22 @@ export function RecordTradesDialogView({
   recommendedAmount,
   rows,
   submitError,
+  totals,
 }: RecordTradesDialogViewProps) {
-  // Shown positive, the word giving the direction.
-  const total =
-    netTotal > 0
-      ? COPY.totalBought({ amount: formatCurrency(netTotal) })
-      : netTotal < 0
-        ? COPY.totalSold({ amount: formatCurrency(-netTotal) })
+  // Every figure is shown positive, the words giving the direction. Buys and
+  // sales together show each apart, then the net they come to.
+  const isMixed = totals.bought > 0 && totals.sold > 0;
+  const net = Math.round((totals.bought - totals.sold) * 100) / 100;
+  const total = isMixed
+    ? net > 0
+      ? COPY.netBuy({ amount: formatCurrency(net) })
+      : net < 0
+        ? COPY.netSell({ amount: formatCurrency(-net) })
+        : COPY.netNone
+    : totals.bought > 0
+      ? COPY.totalBought({ amount: formatCurrency(totals.bought) })
+      : totals.sold > 0
+        ? COPY.totalSold({ amount: formatCurrency(totals.sold) })
         : COPY.totalNone;
   const recommended =
     recommendedAmount === undefined || recommendedAmount === 0
@@ -180,14 +188,28 @@ export function RecordTradesDialogView({
             </ul>
             <div
               aria-live="polite"
-              className="flex items-baseline justify-between gap-2 border-t pt-2 text-sm"
+              className="flex flex-col gap-0.5 border-t pt-2 text-sm"
             >
-              <span className="font-medium tabular-nums">{total}</span>
-              {recommended !== undefined && (
-                <span className="text-muted-foreground tabular-nums">
-                  {recommended}
-                </span>
+              {isMixed && (
+                <>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {COPY.mixedBought({
+                      amount: formatCurrency(totals.bought),
+                    })}
+                  </span>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {COPY.mixedSold({ amount: formatCurrency(totals.sold) })}
+                  </span>
+                </>
               )}
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-medium tabular-nums">{total}</span>
+                {recommended !== undefined && (
+                  <span className="text-muted-foreground tabular-nums">
+                    {recommended}
+                  </span>
+                )}
+              </div>
             </div>
             {/* Hidden once every holding has a row: nothing is left to add. */}
             {addableHoldings.length > 0 && (

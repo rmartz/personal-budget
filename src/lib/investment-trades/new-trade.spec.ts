@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   addedTradeRow,
   isValidTradeAmount,
-  netOfRows,
   prefilledTradeRows,
+  rowTotals,
   tradesFromRows,
 } from "@/lib/investment-trades/new-trade";
 
@@ -83,19 +83,20 @@ describe("addedTradeRow", () => {
   });
 });
 
-describe("netOfRows", () => {
-  it("is buys less sales, ignoring blank rows", () => {
+describe("rowTotals", () => {
+  it("totals the buys and the sales apart, ignoring blank rows", () => {
     expect(
-      netOfRows([
+      rowTotals([
         { amount: 100.1, holdingId: "bonds", kind: "buy" },
         { amount: 300.2, holdingId: "stocks", kind: "sell" },
-        { holdingId: "intl", kind: "buy" },
+        { amount: 0.2, holdingId: "intl", kind: "sell" },
+        { holdingId: "gold", kind: "buy" },
       ]),
-    ).toBe(-200.1);
+    ).toEqual({ bought: 100.1, sold: 300.4 });
   });
 
-  it("is zero with no rows", () => {
-    expect(netOfRows([])).toBe(0);
+  it("is zero both ways with no rows", () => {
+    expect(rowTotals([])).toEqual({ bought: 0, sold: 0 });
   });
 });
 

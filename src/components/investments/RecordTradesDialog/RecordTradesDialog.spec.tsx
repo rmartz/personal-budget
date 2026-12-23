@@ -105,14 +105,42 @@ describe("RecordTradesDialog", () => {
     ).toBe("480.00");
   });
 
-  it("totals a net sale as a positive amount sold", () => {
+  it("totals sales alone as a positive amount sold", () => {
     renderDialog([
       { amount: 480, holdingId: "bonds", kind: "sell" },
-      { amount: 80, holdingId: "stocks", kind: "buy" },
+      { amount: 20, holdingId: "stocks", kind: "sell" },
     ]);
     expect(
-      screen.getByText(COPY.totalSold({ amount: "$400.00" })),
+      screen.getByText(COPY.totalSold({ amount: "$500.00" })),
     ).toBeDefined();
+  });
+
+  describe("with buys and sales together", () => {
+    const mixed: TradeRow[] = [
+      { amount: 480, holdingId: "bonds", kind: "sell" },
+      { amount: 80, holdingId: "stocks", kind: "buy" },
+    ];
+
+    it("shows what was bought", () => {
+      renderDialog(mixed);
+      expect(
+        screen.getByText(COPY.mixedBought({ amount: "$80.00" })),
+      ).toBeDefined();
+    });
+
+    it("shows what was sold", () => {
+      renderDialog(mixed);
+      expect(
+        screen.getByText(COPY.mixedSold({ amount: "$480.00" })),
+      ).toBeDefined();
+    });
+
+    it("shows the net trade in its direction", () => {
+      renderDialog(mixed);
+      expect(
+        screen.getByText(COPY.netSell({ amount: "$400.00" })),
+      ).toBeDefined();
+    });
   });
 
   it("updates the total as an amount changes", () => {
