@@ -1,0 +1,102 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+
+import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { Buy } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.stories";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+
+/** The Cash card's worked figures: the rows the cash splits into. */
+const meta: Meta<typeof ReconcileResultsView> = {
+  title: "Reconcile/ReconcileResultsView/Cash worksheet",
+  component: ReconcileResultsView,
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ReconcileResultsView>;
+
+/** Opens the Cash card's worked figures and hovers a row's label. */
+async function expectCashTermHint(
+  canvasElement: HTMLElement,
+  label: string,
+  hint: string,
+) {
+  const cash = within(canvasElement).getByRole("region", {
+    name: RECONCILE_RESULTS_VIEW_COPY.cashHeading,
+  });
+  await userEvent.click(
+    within(cash).getByRole("button", {
+      name: (name) =>
+        name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
+    }),
+  );
+  const group = within(canvasElement).getByRole("group", {
+    name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
+  });
+  await userEvent.hover(
+    within(group).getByRole("button", {
+      name: (name) => name.startsWith(label),
+    }),
+  );
+  await waitFor(async () => {
+    await expect(
+      canvasElement.ownerDocument.querySelector('[data-slot="tooltip-content"]')
+        ?.textContent,
+    ).toBe(hint);
+  });
+}
+
+/**
+ * A month closed before accounts had targets: hovering its one Bills and
+ * reserves row says what it counts.
+ */
+export const BillsAndReservesTooltip: Story = {
+  args: Buy.args,
+  play: async ({ canvasElement }) => {
+    await expectCashTermHint(
+      canvasElement,
+      RECONCILE_RESULTS_VIEW_COPY.billsAndReserves,
+      RECONCILE_RESULTS_VIEW_COPY.billsAndReservesHint,
+    );
+  },
+};
+
+/**
+ * With each account's target, the worked figures split Bills ($1,500) from
+ * Reserves ($3,500, the accounts' floats) out of the $5,000 of Everyday and
+ * Savings targets; hovering Reserves says what it is.
+ */
+export const BillsAndReservesSplit: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      accountTargets: [
+        {
+          accountId: "checking",
+          float: 1000,
+          holds: 0,
+          pays: 800,
+          target: 1800,
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          accountId: "savings",
+          float: 2500,
+          holds: 700,
+          pays: 0,
+          target: 3200,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+      ],
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    await expectCashTermHint(
+      canvasElement,
+      RECONCILE_RESULTS_VIEW_COPY.reserves,
+      RECONCILE_RESULTS_VIEW_COPY.reservesHint,
+    );
+  },
+};
