@@ -34,6 +34,24 @@ describe("firebaseToReconciliation", () => {
     });
   });
 
+  it("reads when each cash balance was last written (#1210)", () => {
+    expect(
+      firebaseToReconciliation("2026-11", {
+        ...stored,
+        accountBalancesUpdatedAt: { "account-a": "2026-11-29T09:30:00.000Z" },
+      }).accountBalancesUpdatedAt,
+    ).toEqual({ "account-a": new Date("2026-11-29T09:30:00.000Z") });
+  });
+
+  it("reads when each holding balance was last written (#1210)", () => {
+    expect(
+      firebaseToReconciliation("2026-11", {
+        ...stored,
+        holdingBalancesUpdatedAt: { "holding-a": "2026-11-29T10:15:00.000Z" },
+      }).holdingBalancesUpdatedAt,
+    ).toEqual({ "holding-a": new Date("2026-11-29T10:15:00.000Z") });
+  });
+
   it("sets the month from the record's key", () => {
     expect(firebaseToReconciliation("2025-04", stored).month).toBe("2025-04");
   });

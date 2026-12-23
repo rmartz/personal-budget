@@ -20,15 +20,20 @@ export function calculateAccountPlan(
   | "tradeAccountId"
   | "tradeSettlements"
 > {
-  const { accountTargets, primaryAccountId, tradeAccountId, tradeSettlements } =
-    calculateAccountTargets(inputs);
+  const {
+    accountTargets,
+    primaryAccountId,
+    settledBeforeTransfers,
+    tradeAccountId,
+    tradeSettlements,
+  } = calculateAccountTargets(inputs);
   return {
     accountTargets,
     accountTransfers: calculateAccountTransfers({
       accountBalances: inputs.accountBalances,
       accountTargets,
       primaryAccountId,
-      tradeSettlements,
+      tradeSettlements: settledBeforeTransfers,
     }),
     primaryAccountId,
     primaryInferred: true,

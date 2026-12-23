@@ -24,7 +24,6 @@ import {
   listHoldingSnapshots,
   listOpenMonths,
   listReconciliations,
-  patchReconciliation,
   writeClosedMonth,
 } from "@/server/data/reconciliations";
 
@@ -35,6 +34,8 @@ const child = vi.fn();
 const ref = vi.fn();
 
 beforeEach(() => {
+  // No month stored yet, unless a test says otherwise.
+  get.mockResolvedValue({ exists: () => false });
   child.mockReturnValue({ transaction });
   ref.mockReturnValue({ child, get, update });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
@@ -83,50 +84,6 @@ describe("getReconciliation with a malformed record", () => {
     expect(reportUnreadableRecord).toHaveBeenCalledWith(
       "reconciliations/2026-11",
       expect.any(Error),
-    );
-  });
-});
-
-describe("patchReconciliation", () => {
-  const updatedAt = new Date("2026-11-30T18:00:00.000Z");
-
-  it("writes to the caller's record for the month", async () => {
-    await patchReconciliation("uid-1", "2026-11", {}, updatedAt);
-    expect(ref).toHaveBeenCalledWith("users/uid-1");
-  });
-
-  it("writes only the named inputs, with the update time", async () => {
-    await patchReconciliation(
-      "uid-1",
-      "2026-11",
-      { accountBalances: { a1: 1500 }, holdingBalances: { h1: null } },
-      updatedAt,
-    );
-    expect(update).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        "reconciliations/2026-11/accountBalances/a1": 1500,
-        "reconciliations/2026-11/holdingBalances/h1": null,
-        "reconciliations/2026-11/updatedAt": "2026-11-30T18:00:00.000Z",
-      }),
-    );
-  });
-
-  it("records a holding balance as the day's value in the same write", async () => {
-    await patchReconciliation(
-      "uid-1",
-      "2026-11",
-      { holdingBalances: { h1: 2500 }, valuesDate: "2026-11-29" },
-      updatedAt,
-    );
-    expect(update).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        "holdingValues/2026-11-29_h1": {
-          date: "2026-11-29",
-          holdingId: "h1",
-          recordedAt: "2026-11-30T18:00:00.000Z",
-          value: 2500,
-        },
-      }),
     );
   });
 });

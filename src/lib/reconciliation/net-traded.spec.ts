@@ -15,10 +15,11 @@ function makeTrade(
   kind: InvestmentTradeKind,
   amount: number,
   date: string,
+  createdAt = new Date("2026-12-01T00:00:00.000Z"),
 ): InvestmentTrade {
   return {
     amount,
-    createdAt: new Date("2026-12-01T00:00:00.000Z"),
+    createdAt,
     date,
     holdingId: "bonds",
     id: `${kind}-${date}-${String(amount)}`,
@@ -74,13 +75,67 @@ describe("netTradedThisMonth", () => {
 });
 
 describe("withNetTraded", () => {
+  const entries = { alreadyInvestedThisMonth: 500, holdingBalances: {} };
+
   it("replaces what was entered with the month's recorded trades", () => {
-    const entries = { alreadyInvestedThisMonth: 500, holdingBalances: {} };
     const trades = [makeTrade("sell", 120, "2026-12-09")];
-    expect(withNetTraded(entries, "2026-12", trades)).toEqual({
-      alreadyInvestedThisMonth: -120,
-      holdingBalances: {},
-    });
+    expect(
+      withNetTraded(entries, "2026-12", trades).alreadyInvestedThisMonth,
+    ).toBe(-120);
+  });
+
+  it("adds up what the month's trades sold (#1210)", () => {
+    const trades = [
+      makeTrade("buy", 300, "2026-12-02"),
+      makeTrade("sell", 120.1, "2026-12-09"),
+      makeTrade("sell", 30.2, "2026-12-11"),
+      makeTrade("sell", 999, "2026-11-30"),
+    ];
+    expect(withNetTraded(entries, "2026-12", trades).soldThisMonth).toBe(150.3);
+  });
+
+  it("passes on the month's trades as their cash moves", () => {
+    const createdAt = new Date("2026-12-09T15:00:00.000Z");
+    const trades = [
+      {
+        ...makeTrade("sell", 75, "2026-12-09", createdAt),
+        settlementAccountId: "savings",
+      },
+      makeTrade("buy", 300, "2026-11-30"),
+    ];
+    expect(
+      withNetTraded(entries, "2026-12", trades).recordedTradesThisMonth,
+    ).toEqual([
+      {
+        amount: -75,
+        createdAt,
+        date: "2026-12-09",
+        holdingId: "bonds",
+        settlementAccountId: "savings",
+      },
+    ]);
+  });
+
+  it("passes on when each cash balance was entered", () => {
+    const cash = { savings: new Date("2026-12-09T14:00:00.000Z") };
+    expect(
+      withNetTraded(entries, "2026-12", [], { cash, holdings: {} })
+        .cashEnteredAt,
+    ).toBe(cash);
+  });
+
+  it("passes on when each holding balance was entered", () => {
+    const holdings = { bonds: new Date("2026-12-09T14:00:00.000Z") };
+    expect(
+      withNetTraded(entries, "2026-12", [], { cash: {}, holdings })
+        .holdingEnteredAt,
+    ).toBe(holdings);
+  });
+
+  it("leaves what was sold to the entered sale with no recorded trade", () => {
+    expect(withNetTraded(entries, "2026-12", [])).not.toHaveProperty(
+      "soldThisMonth",
+    );
   });
 });
 

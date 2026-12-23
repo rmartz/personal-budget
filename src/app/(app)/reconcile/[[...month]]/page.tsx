@@ -45,7 +45,12 @@ export default function ReconcilePage() {
     }),
     [shown],
   );
-  const reconciliation = useReconciliation(uid, month, entries);
+  const reconciliation = useReconciliation(
+    uid,
+    month,
+    entries,
+    inputs.enteredAt,
+  );
   const pastMonth = usePastMonthValues(uid, month);
   const { expenses } = reconciliation;
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());

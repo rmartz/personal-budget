@@ -29,6 +29,7 @@ import {
 } from "@/lib/reconciliation/current-allocation";
 import type { InvestmentsSummary } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];
@@ -187,6 +188,10 @@ export function InvestmentsView({
             hasLedgers && !("missing" in recommendation)
               ? recommendation.tradeByPosture
               : undefined
+          }
+          tradedThisMonth={
+            !("missing" in recommendation) &&
+            toCents(recommendation.trade?.alreadyInvestedThisMonth ?? 0) !== 0
           }
         />
       )}

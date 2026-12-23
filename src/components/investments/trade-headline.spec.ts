@@ -18,6 +18,12 @@ describe("tradeHeadline", () => {
     expect(tradeHeadline(0)).toBe(RECOMMENDATION_CARD_COPY.hold);
   });
 
+  it("says nothing more is needed at zero after the month's trades", () => {
+    expect(tradeHeadline(0, true)).toBe(
+      RECOMMENDATION_CARD_COPY.holdAfterTrades,
+    );
+  });
+
   it("treats negative zero as nothing to trade", () => {
     expect(tradeHeadline(-0)).toBe(RECOMMENDATION_CARD_COPY.hold);
   });

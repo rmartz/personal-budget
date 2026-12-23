@@ -44,6 +44,19 @@ describe("getReconciliation", () => {
     );
   });
 
+  it("returns each cash balance's entry time as a date (#1210)", async () => {
+    const reconciliation = makeReconciliation({
+      accountBalancesUpdatedAt: {
+        checking: new Date("2026-11-20T09:30:00.000Z"),
+      },
+    });
+    fetchMock.mockResolvedValue(jsonResponse({ outcome: {}, reconciliation }));
+    expect(
+      (await getReconciliation("2026-11", "2026-12-22"))
+        ?.accountBalancesUpdatedAt,
+    ).toEqual({ checking: new Date("2026-11-20T09:30:00.000Z") });
+  });
+
   it("returns a closed month with its close time as a date", async () => {
     const reconciliation = makeReconciliation({ closed: makeClosedMonth() });
     fetchMock.mockResolvedValue(jsonResponse({ outcome: {}, reconciliation }));
