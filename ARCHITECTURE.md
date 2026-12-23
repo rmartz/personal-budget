@@ -124,6 +124,8 @@ When using Realtime Database, separate public and private data at the path level
 | `FIREBASE_DATABASE_URL`  | Server | RTDB URL                                                     |
 | `NEXT_PUBLIC_FIREBASE_*` | Client | Client SDK config (API key, auth domain, project ID, DB URL) |
 
+Sentry (`src/lib/sentry-init.ts`, shared by the client, server and edge runtimes) reports only from deployments: production, staging and PR previews, told apart by `NEXT_PUBLIC_APP_ENV`. A local dev server (`NODE_ENV=development`), or a build with no `NEXT_PUBLIC_APP_ENV`, reports as `development` and sends nothing. To test Sentry locally, set `NEXT_PUBLIC_SENTRY_DEV_ENABLED=true` in `.env.local` and restart the dev server; remove it when done.
+
 `NEXT_PUBLIC_` variables are bundled into client JavaScript — this is by design. Access control is enforced by Firebase security rules (RTDB rules or Firestore rules), not by hiding these keys.
 
 ## Vitest Configuration
