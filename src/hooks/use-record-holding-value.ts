@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useMonthBalances } from "@/hooks/use-month-balances";
-import { todayCalendarDay } from "@/lib/calendar-day";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
 import {
   deleteHoldingValue,
   recordHoldingValue,
@@ -31,7 +31,14 @@ export function useRecordHoldingValue(uid: string) {
     if (!uid) {
       throw new Error("Cannot record a value: user is not authenticated");
     }
-    if (date === todayCalendarDay() && monthBalances.canUpdate) {
+    // Today's value is this month's balance only when today falls in the
+    // month still open: on a new month's first hours the open month is the
+    // last one, whose balance a value of today mustn't replace.
+    if (
+      date === todayCalendarDay() &&
+      calendarDayMonth(date) === monthBalances.month &&
+      monthBalances.canUpdate
+    ) {
       // The month's PATCH writes today's value entry with the balance.
       await monthBalances.save(monthBalances.month, {
         holdingBalances: { [holdingId]: value },
