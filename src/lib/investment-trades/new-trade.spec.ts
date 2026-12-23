@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addedTradeRow,
   isValidTradeAmount,
   prefilledTradeRows,
   tradesFromRows,
@@ -19,7 +20,7 @@ describe("isValidTradeAmount", () => {
 });
 
 describe("prefilledTradeRows", () => {
-  it("starts each holding at its share of a recommended buy", () => {
+  it("starts only the holdings the recommended buy gives a share", () => {
     const rows = prefilledTradeRows(HOLDINGS, {
       holdingSales: [],
       holdingSplit: [
@@ -28,14 +29,10 @@ describe("prefilledTradeRows", () => {
       ],
       recommendedAmount: 300,
     });
-    expect(rows).toEqual([
-      { amount: 300, holdingId: "bonds", kind: "buy" },
-      { holdingId: "stocks", kind: "buy" },
-      { holdingId: "intl", kind: "buy" },
-    ]);
+    expect(rows).toEqual([{ amount: 300, holdingId: "bonds", kind: "buy" }]);
   });
 
-  it("starts each holding at its share of a recommended sale", () => {
+  it("starts only the holdings the recommended sale sells", () => {
     const rows = prefilledTradeRows(HOLDINGS, {
       holdingSales: [
         { accountId: "bonds", amount: 480 },
@@ -47,16 +44,26 @@ describe("prefilledTradeRows", () => {
     expect(rows).toEqual([
       { amount: 480, holdingId: "bonds", kind: "sell" },
       { amount: 120, holdingId: "stocks", kind: "sell" },
-      { holdingId: "intl", kind: "sell" },
     ]);
   });
 
-  it("starts every row blank as a buy with no recommendation", () => {
-    expect(prefilledTradeRows(HOLDINGS, undefined)).toEqual([
-      { holdingId: "bonds", kind: "buy" },
-      { holdingId: "stocks", kind: "buy" },
-      { holdingId: "intl", kind: "buy" },
-    ]);
+  it("starts with no rows when nothing is recommended", () => {
+    expect(prefilledTradeRows(HOLDINGS, undefined)).toEqual([]);
+  });
+
+  it("leaves out a recommended holding that no longer exists", () => {
+    const rows = prefilledTradeRows([{ id: "stocks" }], {
+      holdingSales: [],
+      holdingSplit: [{ accountId: "gone", amount: 50 }],
+      recommendedAmount: 50,
+    });
+    expect(rows).toEqual([]);
+  });
+});
+
+describe("addedTradeRow", () => {
+  it("adds a holding as a buy with no amount", () => {
+    expect(addedTradeRow("intl")).toEqual({ holdingId: "intl", kind: "buy" });
   });
 });
 

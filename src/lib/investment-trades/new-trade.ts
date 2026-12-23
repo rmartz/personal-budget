@@ -29,9 +29,10 @@ export interface HoldingShare {
 }
 
 /**
- * The dialog's rows, one per holding, each started from this month's
- * recommended split: what to buy of each holding, or with a sale what to sell
- * of each. A holding the split leaves out, or gives nothing, starts blank.
+ * The dialog's starting rows: one per holding in this month's recommended
+ * split, pre-filled with what to buy of it, or with a sale what to sell. A
+ * holding the split leaves out, or gives nothing, starts without a row, so a
+ * user with many holdings sees only the ones to trade; they add any other.
  */
 export function prefilledTradeRows(
   holdings: readonly Pick<InvestmentAccount, "id">[],
@@ -46,13 +47,16 @@ export function prefilledTradeRows(
   const isSale = (recommended?.recommendedAmount ?? 0) < 0;
   const split = isSale ? recommended?.holdingSales : recommended?.holdingSplit;
   const kind: InvestmentTradeKind = isSale ? "sell" : "buy";
-  return holdings.map(({ id }) => {
+  return holdings.flatMap(({ id }) => {
     const share = split?.find(({ accountId }) => accountId === id);
     const cents = dollarsToWholeCents(share?.amount ?? 0);
-    return cents > 0
-      ? { amount: cents / 100, holdingId: id, kind }
-      : { holdingId: id, kind };
+    return cents > 0 ? [{ amount: cents / 100, holdingId: id, kind }] : [];
   });
+}
+
+/** A row for a holding the user adds: a buy, with no amount yet. */
+export function addedTradeRow(holdingId: string): TradeRow {
+  return { holdingId, kind: "buy" };
 }
 
 /** A trade the dialog records, before its holding's settlement is added. */

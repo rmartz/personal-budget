@@ -19,16 +19,14 @@ const holdings = [
   { id: "intl", name: "International" },
 ];
 
-/** Started from a recommended sale split across two holdings. */
+/** Started from a recommended sale of two of the three holdings. */
 export const PrefilledSale: Story = {
   args: {
     holdings,
     initialRows: [
       { amount: 2786, holdingId: "bonds", kind: "sell" },
       { amount: 1179, holdingId: "stocks", kind: "sell" },
-      { holdingId: "intl", kind: "sell" },
     ],
-    isPrefilled: true,
     onClose: () => undefined,
     onSubmit: () => Promise.resolve(),
     today: "2026-12-22",
@@ -41,11 +39,26 @@ export const PrefilledSale: Story = {
   },
 };
 
-/** Nothing recommended this month: every row starts blank. */
-export const Blank: Story = {
+/** Nothing recommended this month: no rows, only the way to add one. */
+export const NothingRecommended: Story = {
+  args: { ...PrefilledSale.args, initialRows: [] },
+};
+
+/** Every holding already has a row, so there is nothing left to add. */
+export const EveryHoldingShown: Story = {
   args: {
     ...PrefilledSale.args,
-    initialRows: holdings.map(({ id }) => ({ holdingId: id, kind: "buy" })),
-    isPrefilled: false,
+    initialRows: [
+      { amount: 2786, holdingId: "bonds", kind: "sell" },
+      { amount: 1179, holdingId: "stocks", kind: "sell" },
+      { amount: 400, holdingId: "intl", kind: "sell" },
+    ],
+  },
+  play: async () => {
+    const body = within(document.body);
+    await body.findByText(RECORD_TRADES_DIALOG_COPY.prefilledHint);
+    await expect(
+      body.queryByLabelText(RECORD_TRADES_DIALOG_COPY.addHoldingLabel),
+    ).toBeNull();
   },
 };

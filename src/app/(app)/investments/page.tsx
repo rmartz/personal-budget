@@ -141,9 +141,6 @@ export default function InvestmentsPage() {
         <RecordTradesDialog
           holdings={accounts}
           initialRows={initialTradeRows}
-          isPrefilled={initialTradeRows.some(
-            ({ amount }) => amount !== undefined,
-          )}
           onClose={() => {
             setIsRecordingTrades(false);
           }}

@@ -29,44 +29,79 @@ function renderDialog(
   return { onClose };
 }
 
-const BLANK: TradeRow[] = [
-  { holdingId: "bonds", kind: "buy" },
-  { holdingId: "stocks", kind: "buy" },
-];
-
 describe("RecordTradesDialog", () => {
-  it("starts each holding at its pre-filled amount", () => {
-    renderDialog([
-      { amount: 480, holdingId: "bonds", kind: "sell" },
-      { holdingId: "stocks", kind: "sell" },
-    ]);
+  it("starts each recommended holding at its pre-filled amount", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
     const bonds = screen.getByLabelText<HTMLInputElement>(
       COPY.amountLabel({ holding: "Bonds" }),
     );
     expect(bonds.value).toBe("480.00");
   });
 
-  it("saves only the holdings with an amount, on the date chosen", async () => {
+  it("shows no row for a holding the recommendation leaves out", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
+    expect(
+      screen.queryByLabelText(COPY.amountLabel({ holding: "US Stocks" })),
+    ).toBeNull();
+  });
+
+  it("offers to add only the holdings not already shown", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
+    const options = [
+      ...screen.getByLabelText<HTMLSelectElement>(COPY.addHoldingLabel).options,
+    ].map(({ textContent }) => textContent);
+    expect(options).toEqual([COPY.addHoldingPlaceholder, "US Stocks"]);
+  });
+
+  it("adds a chosen holding as an empty buy", () => {
+    renderDialog([]);
+    fireEvent.change(screen.getByLabelText(COPY.addHoldingLabel), {
+      target: { value: "stocks" },
+    });
+    expect(
+      screen.getByLabelText<HTMLSelectElement>(
+        COPY.kindLabel({ holding: "US Stocks" }),
+      ).value,
+    ).toBe("buy");
+  });
+
+  it("hides the way to add a holding once every holding is shown", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
+    fireEvent.change(screen.getByLabelText(COPY.addHoldingLabel), {
+      target: { value: "stocks" },
+    });
+    expect(screen.queryByLabelText(COPY.addHoldingLabel)).toBeNull();
+  });
+
+  it("removes a row and offers its holding again", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.removeLabel({ holding: "Bonds" }),
+      }),
+    );
+    const options = [
+      ...screen.getByLabelText<HTMLSelectElement>(COPY.addHoldingLabel).options,
+    ].map(({ textContent }) => textContent);
+    expect(options).toContain("Bonds");
+  });
+
+  it("saves only the rows with an amount, on the date chosen", async () => {
     const onSubmit = vi.fn(() => Promise.resolve());
-    renderDialog(BLANK, onSubmit);
-    fireEvent.change(
-      screen.getByLabelText(COPY.amountLabel({ holding: "US Stocks" })),
-      { target: { value: "120" } },
-    );
-    fireEvent.change(
-      screen.getByLabelText(COPY.kindLabel({ holding: "US Stocks" })),
-      { target: { value: "sell" } },
-    );
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }], onSubmit);
+    fireEvent.change(screen.getByLabelText(COPY.addHoldingLabel), {
+      target: { value: "stocks" },
+    });
     fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
     await screen.findByRole("button", { name: COPY.saveButton });
     expect(onSubmit).toHaveBeenCalledWith([
-      { amount: 120, date: "2026-12-22", holdingId: "stocks", kind: "sell" },
+      { amount: 480, date: "2026-12-22", holdingId: "bonds", kind: "sell" },
     ]);
   });
 
-  it("asks for an amount when every row is blank", () => {
+  it("asks for an amount when there is none", () => {
     const onSubmit = vi.fn(() => Promise.resolve());
-    renderDialog(BLANK, onSubmit);
+    renderDialog([], onSubmit);
     fireEvent.click(screen.getByRole("button", { name: COPY.saveButton }));
     expect(screen.getByRole("alert").textContent).toBe(COPY.noAmountError);
   });

@@ -7,6 +7,7 @@ import { RecordTradesDialogView } from "@/components/investments/RecordTradesDia
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import {
+  addedTradeRow,
   type RowTrade,
   type TradeRow,
   tradesFromRows,
@@ -14,10 +15,8 @@ import {
 
 export interface RecordTradesDialogProps {
   holdings: Pick<InvestmentAccount, "id" | "name">[];
-  /** The rows to start from, one per holding (`prefilledTradeRows`). */
+  /** The rows to start from: the recommended holdings (`prefilledTradeRows`). */
   initialRows: TradeRow[];
-  /** The rows started from this month's recommendation. */
-  isPrefilled?: boolean;
   onClose: () => void;
   /** Saves the trades, every one or none. */
   onSubmit: (trades: RowTrade[]) => Promise<unknown>;
@@ -32,7 +31,6 @@ export interface RecordTradesDialogProps {
 export function RecordTradesDialog({
   holdings,
   initialRows,
-  isPrefilled = false,
   onClose,
   onSubmit,
   today,
@@ -43,6 +41,7 @@ export function RecordTradesDialog({
   const [submitError, setSubmitError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const nameById = new Map(holdings.map(({ id, name }) => [id, name]));
+  const shownIds = new Set(rows.map(({ holdingId }) => holdingId));
 
   function changeRow(holdingId: string, change: Partial<TradeRow>) {
     setRows((current) =>
@@ -74,10 +73,14 @@ export function RecordTradesDialog({
 
   return (
     <RecordTradesDialogView
+      addableHoldings={holdings.filter(({ id }) => !shownIds.has(id))}
       date={date}
       dateError={dateError}
-      isPrefilled={isPrefilled}
+      isPrefilled={initialRows.length > 0}
       isSubmitting={isSubmitting}
+      onAddHolding={(holdingId) => {
+        setRows((current) => [...current, addedTradeRow(holdingId)]);
+      }}
       onAmountChange={(holdingId, amount) => {
         changeRow(holdingId, { amount });
       }}
@@ -85,6 +88,11 @@ export function RecordTradesDialog({
       onDateChange={setDate}
       onKindChange={(holdingId, kind) => {
         changeRow(holdingId, { kind });
+      }}
+      onRemoveRow={(holdingId) => {
+        setRows((current) =>
+          current.filter((row) => row.holdingId !== holdingId),
+        );
       }}
       onSubmit={() => void handleSubmit()}
       rows={rows.map((row) => ({

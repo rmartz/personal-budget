@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
@@ -25,15 +26,19 @@ export interface TradeRowView extends TradeRow {
 }
 
 export interface RecordTradesDialogViewProps {
+  /** The holdings without a row yet, which the user can add. */
+  addableHoldings: { id: string; name: string }[];
   date: string;
   dateError?: string;
   /** The rows started from this month's recommendation. */
   isPrefilled?: boolean;
   isSubmitting?: boolean;
+  onAddHolding: (holdingId: string) => void;
   onAmountChange: (holdingId: string, amount: number | undefined) => void;
   onClose: () => void;
   onDateChange: (date: string) => void;
   onKindChange: (holdingId: string, kind: InvestmentTradeKind) => void;
+  onRemoveRow: (holdingId: string) => void;
   onSubmit: () => void;
   rows: TradeRowView[];
   /** Saving failed, or no row had an amount. */
@@ -41,14 +46,17 @@ export interface RecordTradesDialogViewProps {
 }
 
 export function RecordTradesDialogView({
+  addableHoldings,
   date,
   dateError,
   isPrefilled = false,
   isSubmitting = false,
+  onAddHolding,
   onAmountChange,
   onClose,
   onDateChange,
   onKindChange,
+  onRemoveRow,
   onSubmit,
   rows,
   submitError,
@@ -106,7 +114,7 @@ export function RecordTradesDialogView({
               {rows.map(({ amount, holdingId, holdingName, kind }) => (
                 <li
                   key={holdingId}
-                  className="grid grid-cols-[1fr_auto_8rem] items-center gap-2"
+                  className="grid grid-cols-[1fr_auto_8rem_auto] items-center gap-2"
                 >
                   <span className="truncate text-sm font-medium">
                     {holdingName}
@@ -135,9 +143,41 @@ export function RecordTradesDialogView({
                       onAmountChange(holdingId, next);
                     }}
                   />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={COPY.removeLabel({ holding: holdingName })}
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      onRemoveRow(holdingId);
+                    }}
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </Button>
                 </li>
               ))}
             </ul>
+            {/* Hidden once every holding has a row: nothing is left to add. */}
+            {addableHoldings.length > 0 && (
+              <Select
+                aria-label={COPY.addHoldingLabel}
+                value=""
+                disabled={isSubmitting}
+                onChange={(e) => {
+                  if (e.target.value !== "") onAddHolding(e.target.value);
+                }}
+              >
+                <option value="" disabled>
+                  {COPY.addHoldingPlaceholder}
+                </option>
+                {addableHoldings.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            )}
           </div>
           {submitError !== undefined && (
             <p role="alert" className="mt-2 text-sm text-destructive">
