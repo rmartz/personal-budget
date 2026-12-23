@@ -8,7 +8,7 @@ export const EDIT_TRANSACTION_DIALOG_COPY = {
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
   earmarkDateFrozenError: (moveDay: string) =>
-    `A Goal moved out of this Ledger on ${moveDay}, so this deposit's date can't change.`,
+    `A Goal moved out of this Ledger on ${moveDay}, so this deposit can't be re-dated across that day.`,
   goalLabel: "For",
   goalNotInLedgerOption: "A goal no longer in this ledger",
   notesLabel: "Notes",

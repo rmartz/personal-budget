@@ -1,5 +1,5 @@
 export const CASH_CAP_FIELD_COPY = {
-  hint: "Deposits above this count as invested (blank for no cap).",
+  hint: "Deposits that take cash above this go to Investments (blank for no cap).",
   invalid: "Cash cap must be a positive number.",
   label: "Cash cap",
 } as const;

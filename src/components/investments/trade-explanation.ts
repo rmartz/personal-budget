@@ -86,9 +86,9 @@ function ruleSentences(trade: TradeBreakdown): string[] {
 }
 
 /**
- * Why the month's trade is what it is, in a sentence or two: the figure the
- * deciding rule turns on, then the rule and what it leads to. The card shows
- * this, after what was already traded this month; `explainTrade` adds the Ledgers' and margin figures before it.
+ * Why the month's trade is what it is, as the card shows it: what was already
+ * traded this month, then the deciding rule and what it leads to. `explainTrade`
+ * adds the Ledgers' and margin figures before these.
  */
 export function explainTradeRule(trade: TradeBreakdown): string[] {
   return trade.ledgerTarget === undefined

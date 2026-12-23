@@ -83,7 +83,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   title: "New Account",
   typeLabel: "Account type",
   typeOptions: {
-    "long-term": `${TIER_LABELS[LongTerm]}: Ledger savings (e.g. money market)`,
+    "long-term": `${TIER_LABELS[LongTerm]}: Ledger cash and spare cash (e.g. money market)`,
     reserve: `${TIER_LABELS[Reserve]}: Reserves and unbilled card charges (e.g. savings)`,
     "short-term": `${TIER_LABELS[ShortTerm]}: pays bills (e.g. checking)`,
   },

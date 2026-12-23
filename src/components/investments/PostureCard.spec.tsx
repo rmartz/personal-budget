@@ -117,6 +117,28 @@ describe("PostureCard — expanding", () => {
   });
 });
 
+describe("PostureCard — cash first", () => {
+  it("says a cash shortfall comes first once expanded", () => {
+    render(
+      <PostureCard
+        defaultExpanded
+        onPostureChange={vi.fn()}
+        posture={Posture.Balanced}
+      />,
+    );
+    expect(screen.getByText(POSTURE_CARD_COPY.cashFirstNote)).toBeDefined();
+  });
+
+  it("hides the note while collapsed", () => {
+    render(
+      <PostureCard onPostureChange={vi.fn()} posture={Posture.Balanced} />,
+    );
+    expect(screen.queryByText(POSTURE_CARD_COPY.cashFirstNote)?.hidden).toBe(
+      true,
+    );
+  });
+});
+
 describe("PostureCard — choosing a posture", () => {
   it("marks the current posture as pressed", () => {
     render(
