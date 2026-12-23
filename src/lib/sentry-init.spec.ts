@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { join } from "path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@sentry/nextjs", () => ({
   captureRequestError: vi.fn(),
@@ -159,6 +159,85 @@ describe("Sentry errors from staging are distinguishable from production errors 
 
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({ environment: "development" }),
+    );
+  });
+});
+
+// ─── Local dev servers don't report to Sentry ─────────────────────────────────
+
+describe("Sentry reports from deployments but not from a local dev server", () => {
+  const DSN = "https://abc@o1.ingest.sentry.io/1";
+
+  // A developer testing Sentry may have the opt-in exported in their shell.
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DEV_ENABLED", "");
+  });
+
+  it.each(["production", "staging", "preview"])(
+    "is enabled in a %s deployment",
+    async (appEnv) => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("NEXT_PUBLIC_APP_ENV", appEnv);
+      const { initSentry } = await import("@/lib/sentry-init");
+      const { init } = await import("@sentry/nextjs");
+
+      initSentry(DSN);
+
+      expect(init).toHaveBeenCalledWith(
+        expect.objectContaining({ enabled: true }),
+      );
+    },
+  );
+
+  it("is disabled on a dev server whatever NEXT_PUBLIC_APP_ENV says", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "staging");
+    const { initSentry } = await import("@/lib/sentry-init");
+    const { init } = await import("@sentry/nextjs");
+
+    initSentry(DSN);
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: false }),
+    );
+  });
+
+  it("stays enabled in a build with no NEXT_PUBLIC_APP_ENV", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "");
+    const { initSentry } = await import("@/lib/sentry-init");
+    const { init } = await import("@sentry/nextjs");
+
+    initSentry(DSN);
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: true }),
+    );
+  });
+
+  it("is enabled on a dev server that opts in with NEXT_PUBLIC_SENTRY_DEV_ENABLED=true", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DEV_ENABLED", "true");
+    const { initSentry } = await import("@/lib/sentry-init");
+    const { init } = await import("@sentry/nextjs");
+
+    initSentry(DSN);
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: true }),
+    );
+  });
+
+  it("stays disabled on a dev server when NEXT_PUBLIC_SENTRY_DEV_ENABLED is not exactly 'true'", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DEV_ENABLED", "1");
+    const { initSentry } = await import("@/lib/sentry-init");
+    const { init } = await import("@sentry/nextjs");
+
+    initSentry(DSN);
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: false }),
     );
   });
 });
