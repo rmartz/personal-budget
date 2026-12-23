@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ACCOUNT_REFERENCES_NOTE_COPY } from "@/components/accounts/AccountReferencesNote";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog/EditAccountDialog";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
@@ -46,6 +47,17 @@ function renderContainer(
     open: true,
     onOpenChange,
     account: makeAccount(),
+    cards: [
+      { id: "rewards", name: "Rewards Card", payingAccountId: "account-1" },
+    ],
+    expenses: [
+      {
+        id: "rent",
+        name: "Rent",
+        payingAccountId: "account-1",
+        typicalAmount: 900,
+      },
+    ],
     onSubmit: onSave,
     ...overrides,
   };
@@ -182,5 +194,28 @@ describe("EditAccountDialog — form reset on close", () => {
     ).toBeDefined();
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.cancelButton));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("EditAccountDialog — changing the type", () => {
+  it("lists what an Everyday account pays when it leaves Everyday", () => {
+    renderContainer();
+    changeType(ReconciliationAccountTier.Reserve);
+    expect(
+      screen.getAllByRole("listitem").map(({ textContent }) => textContent),
+    ).toEqual(["Rent", "Rewards Card"]);
+  });
+
+  it("lists nothing while the type stays", () => {
+    renderContainer();
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
+  it("says what a change clears while the expenses load", () => {
+    renderContainer({ expenses: undefined });
+    changeType(ReconciliationAccountTier.LongTerm);
+    expect(
+      screen.getByText(ACCOUNT_REFERENCES_NOTE_COPY.tierChangeNotLoaded),
+    ).toBeDefined();
   });
 });

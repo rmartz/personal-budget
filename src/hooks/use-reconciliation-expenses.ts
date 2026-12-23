@@ -25,5 +25,11 @@ export function useReconciliationExpenses(uid: string) {
     queryKey: ["reconciliationExpenses", uid],
   });
 
-  return { reconciliationExpenses: data ?? NO_EXPENSES, isLoading, error };
+  return {
+    error,
+    isLoading,
+    /** Undefined until the expenses load, so "none" can be told from that. */
+    loadedExpenses: data,
+    reconciliationExpenses: data ?? NO_EXPENSES,
+  };
 }

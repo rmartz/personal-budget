@@ -1,17 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("firebase/database", () => ({
-  getDatabase: vi.fn(),
-  ref: vi.fn(),
-  update: vi.fn(),
-  remove: vi.fn(),
-}));
-
-vi.mock("@/lib/firebase/client", () => ({
-  getClientApp: vi.fn(() => ({ name: "mock-app" })),
-}));
-
-import { getDatabase, ref, remove, update } from "firebase/database";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
@@ -22,13 +9,15 @@ import {
   updateReconciliationAccount,
 } from "@/services/reconciliation-accounts";
 
-const mockDb = { type: "mock-db" };
-const mockRef = { type: "mock-ref" };
-
-beforeEach(() => {
-  vi.mocked(getDatabase).mockReturnValue(mockDb as never);
-  vi.mocked(ref).mockReturnValue(mockRef as never);
-});
+function respondWith(status: number, body: unknown = {}) {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(
+      new Response(status === 204 ? null : JSON.stringify(body), { status }),
+    );
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -79,14 +68,6 @@ describe("createReconciliationAccount", () => {
     tier: ReconciliationAccountTier.Reserve,
   };
 
-  function respondWith(status: number, body: unknown = {}) {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(JSON.stringify(body), { status }));
-    vi.stubGlobal("fetch", fetchMock);
-    return fetchMock;
-  }
-
   it("posts the account and its starting balance to the API", async () => {
     const fetchMock = respondWith(201);
     await createReconciliationAccount(input);
@@ -121,38 +102,46 @@ describe("createReconciliationAccount", () => {
 });
 
 describe("updateReconciliationAccount", () => {
-  it("calls update with the partial fields", async () => {
-    vi.mocked(update).mockResolvedValue(undefined);
-    await updateReconciliationAccount("uid-1", "account-1", {
-      targetFloat: 3000,
-    });
-    expect(update).toHaveBeenCalledWith(mockRef, { targetFloat: 3000 });
+  const edit = {
+    name: "Pursue Checking",
+    tier: ReconciliationAccountTier.Reserve,
+  };
+
+  it("patches the account through the API", async () => {
+    const fetchMock = respondWith(204);
+    await updateReconciliationAccount("account-1", edit);
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/reconciliation-accounts/account-1",
+      {
+        body: JSON.stringify(edit),
+        headers: { "Content-Type": "application/json" },
+        method: "PATCH",
+      },
+    );
   });
 
-  it.each([
-    ["stores a target float of 0", 0, 0],
-    ["removes a cleared target float", undefined, null],
-  ])("%s", async (_name, targetFloat, stored) => {
-    vi.mocked(update).mockResolvedValue(undefined);
-    await updateReconciliationAccount("uid-1", "account-1", { targetFloat });
-    expect(update).toHaveBeenLastCalledWith(mockRef, { targetFloat: stored });
-  });
-
-  it("writes a new tier to the existing account", async () => {
-    vi.mocked(update).mockResolvedValue(undefined);
-    await updateReconciliationAccount("uid-1", "account-1", {
-      tier: ReconciliationAccountTier.Reserve,
-    });
-    expect(update).toHaveBeenCalledWith(mockRef, {
-      tier: ReconciliationAccountTier.Reserve,
-    });
+  it("throws when the request fails", async () => {
+    respondWith(500);
+    await expect(
+      updateReconciliationAccount("account-1", edit),
+    ).rejects.toThrow("500");
   });
 });
 
 describe("deleteReconciliationAccount", () => {
-  it("calls remove on the account ref", async () => {
-    vi.mocked(remove).mockResolvedValue(undefined);
-    await deleteReconciliationAccount("uid-1", "account-1");
-    expect(remove).toHaveBeenCalledWith(mockRef);
+  it("deletes the account through the API", async () => {
+    const fetchMock = respondWith(204);
+    await deleteReconciliationAccount("account-1");
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/reconciliation-accounts/account-1",
+      { method: "DELETE" },
+    );
+  });
+
+  it("throws when the request fails", async () => {
+    respondWith(500);
+    await expect(deleteReconciliationAccount("account-1")).rejects.toThrow(
+      "500",
+    );
   });
 });

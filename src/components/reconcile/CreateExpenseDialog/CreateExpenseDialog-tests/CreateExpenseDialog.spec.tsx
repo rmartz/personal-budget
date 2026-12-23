@@ -1,27 +1,37 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
+const accounts = [
+  {
+    id: "checking",
+    name: "Pursue Checking",
+    tier: ReconciliationAccountTier.ShortTerm,
+  },
+];
 const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 describe("CreateExpenseDialog — container integration", () => {
   it.each([
-    ["", undefined],
-    ["rewards", "rewards"],
+    ["", { kind: "everyday" }],
+    ["account:checking", { accountId: "checking", kind: "account" }],
+    ["card:rewards", { cardId: "rewards", kind: "card" }],
   ])(
-    "submits the entered expense with the card choice %j",
-    async (choice, cardId) => {
+    "submits the entered expense with the Paid from choice %j",
+    async (choice, paidFrom) => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
 
       render(
         <CreateExpenseDialog
+          accounts={accounts}
           cards={cards}
           open={true}
           onOpenChange={vi.fn()}
@@ -33,9 +43,12 @@ describe("CreateExpenseDialog — container integration", () => {
         screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
         { target: { value: "Electric bill" } },
       );
-      fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-        target: { value: choice },
-      });
+      fireEvent.change(
+        screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+        {
+          target: { value: choice },
+        },
+      );
       fireEvent.change(
         screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
         { target: { value: "120" } },
@@ -46,9 +59,9 @@ describe("CreateExpenseDialog — container integration", () => {
 
       await vi.waitFor(() => {
         expect(onSubmit).toHaveBeenCalledWith({
-          cardId,
           isFixed: true,
           name: "Electric bill",
+          paidFrom,
           typicalAmount: 120,
         });
       });
@@ -59,6 +72,7 @@ describe("CreateExpenseDialog — container integration", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={vi.fn()}
@@ -85,6 +99,7 @@ describe("CreateExpenseDialog — container integration", () => {
   it("turns the box back on after the dialog closes", () => {
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={vi.fn()}
@@ -104,6 +119,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={vi.fn()}
@@ -132,6 +148,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={vi.fn()}
@@ -160,6 +177,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={vi.fn()}
@@ -189,6 +207,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={onOpenChange}
@@ -217,6 +236,7 @@ describe("CreateExpenseDialog — container integration", () => {
 
     render(
       <CreateExpenseDialog
+        accounts={accounts}
         cards={cards}
         open={true}
         onOpenChange={onOpenChange}

@@ -9,4 +9,5 @@ export const EXPENSE_SUMMARY_COPY = {
   /** An expense not charged to a card is paid from Everyday cash. */
   notChargedToCard:
     ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm],
+  paidFrom: ({ account }: { account: string }) => `Paid from ${account}`,
 } as const;

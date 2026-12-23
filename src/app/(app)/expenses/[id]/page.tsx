@@ -6,6 +6,7 @@ import { ExpenseDetailView } from "@/components/expenses/ExpenseDetailView";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useExpenseHistory } from "@/hooks/use-expense-history";
+import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 
@@ -16,6 +17,7 @@ export default function ExpenseDetailPage() {
   const { reconciliationExpenses, isLoading, error } =
     useReconciliationExpenses(uid);
   const { loadedCards } = useCreditCards(uid, reconciliationExpenses);
+  const { loadedAccounts } = useReconciliationAccounts(uid);
   const expense = unlinkMissingCards(reconciliationExpenses, loadedCards).find(
     (candidate) => candidate.id === id,
   );
@@ -28,6 +30,7 @@ export default function ExpenseDetailPage() {
 
   return (
     <ExpenseDetailView
+      accounts={loadedAccounts}
       cards={loadedCards}
       expense={expense}
       hasError={error !== undefined}

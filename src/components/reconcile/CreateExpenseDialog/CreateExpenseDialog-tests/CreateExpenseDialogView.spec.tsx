@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
-import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
+import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
@@ -13,9 +13,10 @@ const baseProps = {
   onOpenChange: vi.fn(),
   name: "",
   onNameChange: vi.fn(),
-  cardId: undefined,
+  accounts: [],
   cards: [{ id: "rewards", name: "Rewards Card" }],
-  onCardIdChange: vi.fn(),
+  onPaidFromChange: vi.fn(),
+  paidFrom: { kind: "everyday" } as const,
   typicalAmount: "",
   onTypicalAmountChange: vi.fn(),
   nameError: undefined,
@@ -80,19 +81,25 @@ describe("CreateExpenseDialogView — name field", () => {
   });
 });
 
-describe("CreateExpenseDialogView — card field", () => {
+describe("CreateExpenseDialogView — Paid from field", () => {
   it("reports the chosen card", () => {
-    const onCardIdChange = vi.fn();
+    const onPaidFromChange = vi.fn();
     render(
       <CreateExpenseDialogView
         {...baseProps}
-        onCardIdChange={onCardIdChange}
+        onPaidFromChange={onPaidFromChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "card:rewards" },
+      },
+    );
+    expect(onPaidFromChange).toHaveBeenCalledExactlyOnceWith({
+      cardId: "rewards",
+      kind: "card",
     });
-    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
   });
 });
 

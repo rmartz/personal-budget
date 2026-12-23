@@ -1,6 +1,7 @@
 "use client";
 
 import { TIER_ORDER } from "@/components/accounts/account-type-counts";
+import { AccountReferencesNote } from "@/components/accounts/AccountReferencesNote";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
@@ -15,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import type { AccountReferences } from "@/lib/accounts/account-roles";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface EditAccountDialogViewProps {
@@ -31,6 +33,11 @@ export interface EditAccountDialogViewProps {
   targetFloat: string;
   targetFloatError: string | undefined;
   tier: ReconciliationAccountTier;
+  /**
+   * Set when the chosen type gives up a role the account fills: what names it
+   * for that role, undefined until the expenses and cards load.
+   */
+  tierChange?: { references: AccountReferences | undefined };
 }
 
 export function EditAccountDialogView({
@@ -47,6 +54,7 @@ export function EditAccountDialogView({
   targetFloat,
   targetFloatError,
   tier,
+  tierChange,
 }: EditAccountDialogViewProps) {
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
@@ -110,6 +118,12 @@ export function EditAccountDialogView({
                     </option>
                   ))}
                 </Select>
+                {tierChange !== undefined && (
+                  <AccountReferencesNote
+                    change="tierChange"
+                    references={tierChange.references}
+                  />
+                )}
               </div>
 
               <TargetFloatField

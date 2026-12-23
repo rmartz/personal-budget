@@ -4,10 +4,13 @@ import { ExpenseNotFound } from "@/components/expenses/ExpenseDetailView/Expense
 import { ExpenseHistorySection } from "@/components/expenses/ExpenseHistorySection";
 import { ExpenseSummary } from "@/components/expenses/ExpenseSummary";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { ExpenseHistory } from "@/lib/reconciliation/expense-history";
 
 export interface ExpenseDetailViewProps {
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   /** Undefined while loading, after a failed load, or when none has the ID. */
@@ -24,6 +27,7 @@ export interface ExpenseDetailViewProps {
 
 /** One recurring expense: what its list row shows, then its history. */
 export function ExpenseDetailView({
+  accounts,
   cards,
   expense,
   hasError = false,
@@ -45,6 +49,7 @@ export function ExpenseDetailView({
               {expense.name}
             </h1>
             <ExpenseSummary
+              accounts={accounts}
               cards={cards}
               className="mt-1 text-sm"
               expense={expense}

@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
-import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogView";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialogView";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
@@ -11,9 +11,10 @@ afterEach(cleanup);
 const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 const baseProps = {
-  cardId: undefined,
+  accounts: [],
   cards,
-  onCardIdChange: vi.fn(),
+  onPaidFromChange: vi.fn(),
+  paidFrom: { kind: "everyday" } as const,
   open: true,
   onOpenChange: vi.fn(),
   name: "Electric bill",
@@ -87,16 +88,25 @@ describe("EditExpenseDialogView — name field", () => {
   });
 });
 
-describe("EditExpenseDialogView — card field", () => {
+describe("EditExpenseDialogView — Paid from field", () => {
   it("reports the chosen card", () => {
-    const onCardIdChange = vi.fn();
+    const onPaidFromChange = vi.fn();
     render(
-      <EditExpenseDialogView {...baseProps} onCardIdChange={onCardIdChange} />,
+      <EditExpenseDialogView
+        {...baseProps}
+        onPaidFromChange={onPaidFromChange}
+      />,
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "card:rewards" },
+      },
+    );
+    expect(onPaidFromChange).toHaveBeenCalledExactlyOnceWith({
+      cardId: "rewards",
+      kind: "card",
     });
-    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
   });
 });
 

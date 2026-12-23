@@ -57,6 +57,9 @@ export function reconciliationState(complete: boolean) {
     holdings: [],
     isLoading: false,
     isRefreshing: false,
+    loadedAccounts: [
+      { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
+    ],
     loadedCards: [{ id: "rewards", name: "Rewards Card" }],
     outcome: {
       completeness: {

@@ -1,0 +1,105 @@
+import { z } from "zod";
+
+import {
+  type AccountRole,
+  ROLES_ON_DELETE,
+  rolesLeaving,
+} from "@/lib/accounts/account-roles";
+import type { UpdateAccountBody } from "@/lib/accounts/schema";
+import { getAdminDatabase } from "@/lib/firebase/admin";
+import { storedCollection } from "@/lib/firebase/schema/parse-collection";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+
+/**
+ * Changes to a cash account that reach past it: a tier change or a delete
+ * also clears what names the account for a role it gives up, in the same
+ * write, so no expense or card points at an account that can't fill it.
+ * Months saved with the account keep its balances.
+ */
+
+function userRef(uid: string) {
+  return getAdminDatabase().ref(`users/${uid}`);
+}
+
+// All that clearing needs of a record, so one that is unreadable for another
+// reason is still cleared.
+const ReferencesSchema = z.object({
+  payingAccountId: z.string().optional(),
+  reserveAccountId: z.string().optional(),
+});
+
+function clearsIn(
+  path: string,
+  value: unknown,
+  accountId: string,
+  roles: readonly AccountRole[],
+): Record<string, null> {
+  const fields = [
+    ...(roles.includes("paying") ? (["payingAccountId"] as const) : []),
+    ...(roles.includes("reserve") ? (["reserveAccountId"] as const) : []),
+  ];
+  const clears: Record<string, null> = {};
+  for (const [id, record] of Object.entries(storedCollection(path, value))) {
+    const references = ReferencesSchema.safeParse(record).data;
+    for (const field of fields) {
+      if (references?.[field] === accountId) {
+        clears[`${path}/${id}/${field}`] = null;
+      }
+    }
+  }
+  return clears;
+}
+
+async function referenceClears(
+  uid: string,
+  accountId: string,
+  roles: readonly AccountRole[],
+): Promise<Record<string, null>> {
+  if (roles.length === 0) return {};
+  const [expenses, cards] = await Promise.all([
+    userRef(uid).child("reconciliationExpenses").get(),
+    userRef(uid).child("creditCards").get(),
+  ]);
+  return {
+    ...clearsIn("reconciliationExpenses", expenses.val(), accountId, roles),
+    ...clearsIn("creditCards", cards.val(), accountId, roles),
+  };
+}
+
+const StoredTierSchema = z.object({ tier: z.enum(ReconciliationAccountTier) });
+
+/**
+ * Updates the account's name, tier and reserve; a missing `targetFloat`
+ * removes the stored one. `false` if there is no such account.
+ */
+export async function updateReconciliationAccount(
+  uid: string,
+  id: string,
+  { name, targetFloat, tier }: UpdateAccountBody,
+): Promise<boolean> {
+  const snapshot = await userRef(uid)
+    .child(`reconciliationAccounts/${id}`)
+    .get();
+  if (!snapshot.exists()) return false;
+  const from = StoredTierSchema.safeParse(snapshot.val()).data?.tier;
+  const path = `reconciliationAccounts/${id}`;
+  await userRef(uid).update({
+    [`${path}/name`]: name,
+    // RTDB deletes a key written as null.
+    [`${path}/targetFloat`]: targetFloat ?? null,
+    [`${path}/tier`]: tier,
+    ...(await referenceClears(uid, id, rolesLeaving(from, tier))),
+  });
+  return true;
+}
+
+/** Deletes the account and clears everything that names it. */
+export async function deleteReconciliationAccount(
+  uid: string,
+  id: string,
+): Promise<void> {
+  await userRef(uid).update({
+    [`reconciliationAccounts/${id}`]: null,
+    ...(await referenceClears(uid, id, ROLES_ON_DELETE)),
+  });
+}
