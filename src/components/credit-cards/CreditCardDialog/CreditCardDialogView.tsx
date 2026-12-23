@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { AdvancedSection } from "@/components/advanced-section/AdvancedSection";
 import { CardAccountSelect } from "@/components/credit-cards/CreditCardDialog/CardAccountSelect";
 import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,8 @@ export function CreditCardDialogView({
   const nameId = useId();
   const ofTier = (tier: ReconciliationAccountTier) =>
     (accounts ?? []).filter((a) => a.tier === tier);
+  const everydayAccounts = ofTier(ReconciliationAccountTier.ShortTerm);
+  const savingsAccounts = ofTier(ReconciliationAccountTier.Reserve);
 
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
@@ -108,24 +111,36 @@ export function CreditCardDialogView({
                 {COPY.accountsNotLoaded}
               </p>
             )}
-            <CardAccountSelect
-              accounts={ofTier(ReconciliationAccountTier.ShortTerm)}
-              accountId={payingAccountId}
-              anyAccountLabel={COPY.anyEverydayAccount}
-              disabled={isSubmitting || mustRetry}
-              hint={COPY.payingHint}
-              label={COPY.payingLabel}
-              onAccountChange={onPayingAccountChange}
-            />
-            <CardAccountSelect
-              accounts={ofTier(ReconciliationAccountTier.Reserve)}
-              accountId={reserveAccountId}
-              anyAccountLabel={COPY.anySavingsAccount}
-              disabled={isSubmitting || mustRetry}
-              hint={COPY.reserveHint}
-              label={COPY.reserveLabel}
-              onAccountChange={onReserveAccountChange}
-            />
+            {(everydayAccounts.length > 0 || savingsAccounts.length > 0) && (
+              <div className="mt-4">
+                <AdvancedSection
+                  hasValue={
+                    payingAccountId !== undefined ||
+                    reserveAccountId !== undefined
+                  }
+                  hasError={false}
+                >
+                  <CardAccountSelect
+                    accounts={everydayAccounts}
+                    accountId={payingAccountId}
+                    anyAccountLabel={COPY.anyEverydayAccount}
+                    disabled={isSubmitting || mustRetry}
+                    hint={COPY.payingHint}
+                    label={COPY.payingLabel}
+                    onAccountChange={onPayingAccountChange}
+                  />
+                  <CardAccountSelect
+                    accounts={savingsAccounts}
+                    accountId={reserveAccountId}
+                    anyAccountLabel={COPY.anySavingsAccount}
+                    disabled={isSubmitting || mustRetry}
+                    hint={COPY.reserveHint}
+                    label={COPY.reserveLabel}
+                    onAccountChange={onReserveAccountChange}
+                  />
+                </AdvancedSection>
+              </div>
+            )}
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {submitError}

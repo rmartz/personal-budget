@@ -1,26 +1,26 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LedgerAdvancedSection } from "@/components/ledgers/LedgerAdvancedSection/LedgerAdvancedSection";
-import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection/LedgerAdvancedSection.copy";
+import { AdvancedSection } from "@/components/advanced-section/AdvancedSection/AdvancedSection";
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection/AdvancedSection.copy";
 
 afterEach(cleanup);
 
 function section(hasValue: boolean, hasError = false) {
   return (
-    <LedgerAdvancedSection hasValue={hasValue} hasError={hasError}>
+    <AdvancedSection hasValue={hasValue} hasError={hasError}>
       <p>Inside</p>
-    </LedgerAdvancedSection>
+    </AdvancedSection>
   );
 }
 
 function trigger() {
   return screen.getByRole("button", {
-    name: LEDGER_ADVANCED_SECTION_COPY.title,
+    name: ADVANCED_SECTION_COPY.title,
   });
 }
 
-describe("LedgerAdvancedSection", () => {
+describe("AdvancedSection", () => {
   it("starts collapsed", () => {
     render(section(false));
     expect(trigger().getAttribute("aria-expanded")).toBe("false");

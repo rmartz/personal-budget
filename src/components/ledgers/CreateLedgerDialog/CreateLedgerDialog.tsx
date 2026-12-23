@@ -2,9 +2,9 @@
 
 import { useId, useState } from "react";
 
+import { AdvancedSection } from "@/components/advanced-section/AdvancedSection";
 import { CashCapField, parseCashCap } from "@/components/ledgers/CashCapField";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
-import { LedgerAdvancedSection } from "@/components/ledgers/LedgerAdvancedSection";
 import { StartingBalanceFields } from "@/components/ledgers/StartingBalanceFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -145,7 +145,7 @@ export function CreateLedgerDialog({
                 </p>
               )}
             </div>
-            <LedgerAdvancedSection
+            <AdvancedSection
               hasValue={
                 cashCapRaw.trim() !== "" ||
                 Boolean(startingCash) ||
@@ -172,7 +172,7 @@ export function CreateLedgerDialog({
                 onCashChange={setStartingCash}
                 onInvestedChange={setStartingInvested}
               />
-            </LedgerAdvancedSection>
+            </AdvancedSection>
             {shownError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {shownError}

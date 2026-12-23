@@ -7,9 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog";
-import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection";
 import { STARTING_BALANCE_FIELDS_COPY } from "@/components/ledgers/StartingBalanceFields";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { RequestRefusedError } from "@/lib/http/request-refused-error";
@@ -174,7 +174,7 @@ describe("CreateLedgerDialog", () => {
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: LEDGER_ADVANCED_SECTION_COPY.title,
+          name: ADVANCED_SECTION_COPY.title,
         }),
       );
       fireEvent.change(

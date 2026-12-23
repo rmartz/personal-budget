@@ -7,11 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { CASH_CAP_FIELD_COPY } from "@/components/ledgers/CashCapField";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
-import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
@@ -40,7 +40,7 @@ function openDialog(ledgerName = "Everyday Spending") {
 
 function openAdvanced() {
   fireEvent.click(
-    screen.getByRole("button", { name: LEDGER_ADVANCED_SECTION_COPY.title }),
+    screen.getByRole("button", { name: ADVANCED_SECTION_COPY.title }),
   );
 }
 

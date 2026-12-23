@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
 import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -48,6 +49,15 @@ const select = (label: string) =>
 const optionNames = (label: string) =>
   [...select(label).options].map((o) => o.text);
 
+const advanced = () =>
+  screen.queryByRole("button", { name: ADVANCED_SECTION_COPY.title });
+
+function openAdvanced() {
+  const trigger = advanced();
+  if (trigger === null) throw new Error("No Advanced section");
+  fireEvent.click(trigger);
+}
+
 function save() {
   fireEvent.click(screen.getByText(COPY.submitButton));
 }
@@ -55,6 +65,7 @@ function save() {
 describe("CreditCardDialog accounts", () => {
   it("offers only Everyday accounts to pay the statement", () => {
     renderDialog();
+    openAdvanced();
     expect(optionNames(COPY.payingLabel)).toEqual([
       COPY.anyEverydayAccount,
       "Pursue Checking",
@@ -64,6 +75,7 @@ describe("CreditCardDialog accounts", () => {
 
   it("offers only Savings accounts to hold the charges", () => {
     renderDialog();
+    openAdvanced();
     expect(optionNames(COPY.reserveLabel)).toEqual([
       COPY.anySavingsAccount,
       "Alley Savings",
@@ -75,6 +87,7 @@ describe("CreditCardDialog accounts", () => {
     fireEvent.change(screen.getByLabelText(COPY.nameLabel), {
       target: { value: "Rewards Card" },
     });
+    openAdvanced();
     fireEvent.change(select(COPY.payingLabel), {
       target: { value: "thrift" },
     });
@@ -109,7 +122,31 @@ describe("CreditCardDialog accounts", () => {
     renderDialog({
       accounts: [{ id: "checking", name: "Pursue Checking", tier: ShortTerm }],
     });
+    openAdvanced();
     expect(screen.queryByLabelText(new RegExp(COPY.reserveLabel))).toBeNull();
+  });
+
+  it("keeps the accounts collapsed for a card with none chosen", () => {
+    renderDialog();
+    expect(screen.queryByLabelText(new RegExp(COPY.payingLabel))).toBeNull();
+  });
+
+  it("shows the accounts open for a card with one chosen", () => {
+    renderDialog({
+      card: {
+        id: "rewards",
+        name: "Rewards Card",
+        reserveAccountId: "savings",
+      },
+    });
+    expect(select(COPY.reserveLabel).value).toBe("savings");
+  });
+
+  it("leaves out the Advanced section with no Everyday or Savings account", () => {
+    renderDialog({
+      accounts: [{ id: "mm", name: "Money Market", tier: LongTerm }],
+    });
+    expect(advanced()).toBeNull();
   });
 
   it("says the accounts haven't loaded", () => {

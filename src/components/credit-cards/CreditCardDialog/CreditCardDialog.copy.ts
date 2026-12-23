@@ -12,7 +12,7 @@ export const CREDIT_CARD_DIALOG_COPY = {
   payingLabel: "Paid from",
   reserveHint:
     "The Savings account that holds the money for charges not yet on a statement.",
-  reserveLabel: "Charges held in",
+  reserveLabel: "Pending charges held in",
   retryButton: "Try again",
   submitButton: "Save",
   submitError: "Failed to save credit card. Please try again.",
