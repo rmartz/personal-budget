@@ -29,7 +29,7 @@ A UX audit run by agents that each model one kind of user. They walk the [use ca
   - **Consistency:** the same element looks or behaves differently from one page to another.
   - **Layout:** cards not sized to their content, such as a small card paired beside a much larger one.
   - **Order:** whether the page opens with a summary and then runs from basic to nuanced for the persona's use case.
-  - **Affordance and discoverability:** controls that don't look tappable, and primary actions that are hidden.
+  - **Affordance/discoverability:** controls that don't look tappable, and primary actions that are hidden.
 - **Dev artifacts:** the app runs under `next dev`, so ignore the Next.js dev badge and the delay while a route compiles on its first visit. Warm up the routes the path touches before timing anything.
 
 ## Output
@@ -51,7 +51,7 @@ A friction log, one entry per finding:
 
 Log outages and lost steps (the server stopped, a page failed to load, a step had to be redone) in a separate section of the log, not as findings.
 
-Each run's logs are files in a dated folder, `persona-audit-<yyyy-mm-dd>/`, in the coordinator session's shared notes folder, outside the repo: one `<persona>.md` per persona, with its screenshots beside it.
+Each run's logs are files in a dated folder, `persona-audit-<yyyy-mm-dd>/` (proposed). It sits outside the repo, in the notes folder the coordinator session shares with the sessions it starts. Each persona gets one `<persona>.md`, with its screenshots beside it.
 
 ## Triage
 
