@@ -1,6 +1,5 @@
 export const RECONCILE_MISSING_INPUTS_VIEW_COPY = {
   accountsLabel: "Account balances",
-  body: "Enter these values to see this month's recommendation.",
   cardsLabel: "Credit card balances",
   /** The same panel for a month that closed without a result: nothing to do now. */
   closed: {

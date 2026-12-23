@@ -52,8 +52,9 @@ export function ReconcileMissingInputsView({
       {accounts.length === 0 && (
         <p className="text-muted-foreground">{text.noAccounts}</p>
       )}
-      {accounts.length > 0 && hasMissingValues && (
-        <p className="text-muted-foreground">{text.body}</p>
+      {/* An open month asks for its balances at the top of Reconcile. */}
+      {isClosed && accounts.length > 0 && hasMissingValues && (
+        <p className="text-muted-foreground">{COPY.closed.body}</p>
       )}
       {hasUnreadableHolding && (
         <p className="text-muted-foreground">{COPY.unreadableHolding}</p>

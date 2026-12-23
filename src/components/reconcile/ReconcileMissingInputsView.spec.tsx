@@ -66,23 +66,6 @@ describe("ReconcileMissingInputsView", () => {
     ).toBeDefined();
   });
 
-  it("doesn't ask a closed month for the missing values", () => {
-    render(
-      <ReconcileMissingInputsView
-        accounts={accounts}
-        cards={[]}
-        completeness={{ isComplete: false, missingAccountIds: ["a2"] }}
-        holdings={holdings}
-        isClosed
-        missingCardIds={[]}
-        missingHoldingIds={[]}
-      />,
-    );
-    expect(
-      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.body),
-    ).toBeNull();
-  });
-
   it("says a closed month had no cash account", () => {
     render(
       <ReconcileMissingInputsView
@@ -205,26 +188,6 @@ describe("ReconcileMissingInputsView", () => {
     expect(
       screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noHoldings),
     ).toBeDefined();
-  });
-
-  it("doesn't ask for values when none are missing", () => {
-    render(
-      <ReconcileMissingInputsView
-        accounts={accounts}
-        cards={[]}
-        completeness={{
-          isComplete: true,
-          missingAccountIds: [],
-        }}
-        holdings={[]}
-        holdingsNeeded
-        missingCardIds={[]}
-        missingHoldingIds={[]}
-      />,
-    );
-    expect(
-      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.body),
-    ).toBeNull();
   });
 
   it("prompts to add a cash account when there are none", () => {
