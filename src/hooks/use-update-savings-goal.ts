@@ -6,7 +6,7 @@ import {
   editSavingsGoal,
   type EditSavingsGoalInput,
 } from "@/services/goal-edit";
-import { swapSavingsGoalPriorities } from "@/services/savings-goals";
+import { moveSavingsGoal } from "@/services/savings-goals";
 
 export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,19 +31,20 @@ export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
   };
 
   /**
-   * Swaps two goals' priorities in one write (`swapSavingsGoalPriorities`):
-   * refused if either was closed, deleted or moved meanwhile.
+   * Moves a goal or budget to where `order` (its group's ids, as the user
+   * left them) puts it, in one write (`moveSavingsGoal`): refused if it was
+   * closed, deleted or moved meanwhile, or its group's order changed.
    */
   const reorderGoal = async (
     goalId: string,
-    swapWithId: string,
+    order: readonly string[],
   ): Promise<void> => {
     if (!uid || !ledgerId) {
       throw new Error("Cannot reorder goal: missing uid or ledgerId");
     }
     setIsSubmitting(true);
     try {
-      await swapSavingsGoalPriorities(uid, ledgerId, goalId, swapWithId);
+      await moveSavingsGoal(uid, ledgerId, goalId, order);
     } finally {
       setIsSubmitting(false);
     }

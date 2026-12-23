@@ -21,10 +21,7 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
     ),
   ],
   args: {
-    isFirst: false,
-    isLast: false,
-    prevGoalId: "goal-0",
-    nextGoalId: "goal-2",
+    rank: 1,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteDialogOpenChange: () => {},
     // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -32,8 +29,6 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteConfirm: () => {},
     onEdit: () => Promise.resolve(),
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onReorder: () => {},
   },
 };
 
@@ -157,32 +152,19 @@ export const MenuClosedByOutsideClick: Story = {
 };
 
 /**
- * The top goal's menu, with "Move up" disabled. The actions stay visible
- * while the menu is open, though the pointer is in the menu.
+ * The goal's open menu. The actions stay visible while the menu is open,
+ * though the pointer is in the menu.
  */
-export const FirstItem: Story = {
+export const MenuOpen: Story = {
   args: {
     goal,
     deleteDialogOpen: false,
     dropdownOpen: true,
-    isFirst: true,
-    prevGoalId: undefined,
   },
   play: async ({ canvasElement }) => {
     await waitFor(async () => {
       await expect(actionsOpacity(canvasElement)).toBe("1");
     });
-  },
-};
-
-/** The bottom goal's menu, with "Move down" disabled. */
-export const LastItem: Story = {
-  args: {
-    goal,
-    deleteDialogOpen: false,
-    dropdownOpen: true,
-    isLast: true,
-    nextGoalId: undefined,
   },
 };
 

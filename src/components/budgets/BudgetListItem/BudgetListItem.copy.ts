@@ -16,7 +16,6 @@ export const BUDGET_LIST_ITEM_COPY = {
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>
     `${percent.toString()}% of next month's ${monthly}`,
-  reorderFailedToast: "The new order couldn't be saved. Try again.",
   // Read before the name, so a screen reader says "Budget: Eating Out".
   screenReaderPrefix: "Budget: ",
   spentAheadHint: (collected: string, spentAhead: string) =>
