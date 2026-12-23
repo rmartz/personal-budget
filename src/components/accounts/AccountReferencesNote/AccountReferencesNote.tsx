@@ -36,8 +36,12 @@ export function AccountReferencesNote({
             <div key={heading}>
               <p className="font-medium">{heading}</p>
               <ul className="list-disc pl-5">
-                {names.map((name) => (
-                  <li key={name} className="wrap-anywhere">
+                {/* Names can repeat, and the list never reorders. */}
+                {names.map((name, index) => (
+                  <li
+                    key={`${String(index)}-${name}`}
+                    className="wrap-anywhere"
+                  >
                     {name}
                   </li>
                 ))}
