@@ -59,6 +59,11 @@ describe("InvestmentsView — header", () => {
     );
   });
 
+  it("shows the page description", () => {
+    render(<InvestmentsView {...makeProps()} />);
+    expect(screen.getByText(INVESTMENTS_VIEW_COPY.tagline)).toBeDefined();
+  });
+
   it("summarizes the total invested across ledgers", () => {
     render(
       <InvestmentsView

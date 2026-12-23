@@ -4,7 +4,7 @@ export const BUDGET_LIST_ITEM_COPY = {
     `${percent.toString()}% of its ${cap} carryover cap`,
   carriedOverLabel: ({ amount }: { amount: string }) =>
     `${amount} carried over`,
-  collectingLabel: (amount: string) => `${amount} for next month`,
+  collectingLabel: (amount: string) => `${amount} set aside for next month`,
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:

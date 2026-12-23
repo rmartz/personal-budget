@@ -7,7 +7,7 @@ export const GOALS_LIST_COPY = {
   etaFunded: "Funded",
   etaOverspent: "Overspent",
   etaOwed: "Spent ahead",
-  etaPlaceholder: "—",
+  etaPlaceholder: "No date yet",
   filterClearLink: "Show all goals",
   filterEmptyMessage: "No open goals in this ledger.",
   filterNotice: (ledgerName: string) => `Showing goals in ${ledgerName}`,
@@ -16,6 +16,7 @@ export const GOALS_LIST_COPY = {
   goalCount: (count: number) =>
     count === 1 ? "1 goal" : `${String(count)} goals`,
   openTab: (count: number) => `Open Goals (${String(count)})`,
+  tagline: "Things you're saving up for and how close each is.",
   title: "Goals",
   zipfProgress: "—% weighted progress",
 } as const;
@@ -30,7 +31,7 @@ export const GOAL_CARD_COPY = {
   fundedLabel: (percent: number) => `${String(percent)}% funded`,
   ofTarget: (target: string) => `of ${target}`,
   overTargetLabel: (amount: string) => `Over target by ${amount}`,
-  priorityLabel: (n: number) => `P${String(n)}`,
+  priorityLabel: (n: number) => `Priority ${String(n)}`,
   spentAheadLabel: (amount: string) => `${amount} spent ahead of funding`,
   spentAheadToGoLabel: (ahead: string, toGo: string) =>
     `${ahead} spent ahead of funding · ${toGo} to go`,

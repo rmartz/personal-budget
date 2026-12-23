@@ -32,6 +32,7 @@ export const DASHBOARD_VIEW_COPY = {
   noTransactions: "No transactions yet",
   recentTransactions: "Recent transactions",
   sharesFrom: (month: string) => `Holdings as of ${month}`,
+  tagline: "See your money at a glance and log spending from a Ledger.",
   title: "Dashboard",
   transactionsUnavailable: "Transactions couldn't be loaded",
   unallocatedCash: (amount: string) => `${amount} unallocated`,

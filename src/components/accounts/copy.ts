@@ -64,6 +64,7 @@ export const ACCOUNTS_PAGE_COPY = {
    */
   staleBalanceNote: (month: string) =>
     `Balance from ${month}, missing recent data`,
+  tagline: "The bank Accounts and credit cards that hold your money.",
   tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;
@@ -75,17 +76,16 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Pursue Checking",
   retryButton: "Try again",
-  startingBalanceHint:
-    "What it holds now. It becomes this month's balance on Reconcile.",
+  startingBalanceHint: "What it holds today.",
   startingBalanceLabel: "Starting balance",
   submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",
   typeLabel: "Account type",
   typeOptions: {
-    "long-term": `${TIER_LABELS[LongTerm]} (e.g. money market)`,
-    reserve: `${TIER_LABELS[Reserve]} (e.g. a savings account)`,
-    "short-term": `${TIER_LABELS[ShortTerm]} (e.g. checking)`,
+    "long-term": `${TIER_LABELS[LongTerm]}: spare cash (e.g. money market)`,
+    reserve: `${TIER_LABELS[Reserve]}: money set aside (e.g. savings)`,
+    "short-term": `${TIER_LABELS[ShortTerm]}: pays bills (e.g. checking)`,
   },
   typePlaceholder: "Select a type…",
   unclearError:

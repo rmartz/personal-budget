@@ -3,6 +3,7 @@ export const INVESTMENTS_VIEW_COPY = {
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   recordTradesButton: "Record trades",
   refreshFailed: "Couldn't refresh your figures. Reload the page to try again.",
+  tagline: "What to buy or sell so your Holdings match your Ledgers.",
   title: "Investments",
   titleSummary: (invested: string, numLedgers: number) =>
     `${invested} invested across ${String(numLedgers)} ${numLedgers === 1 ? "ledger" : "ledgers"}`,
@@ -106,8 +107,7 @@ export const TRADE_EXPLANATION_COPY = {
       `Balanced trades only when your Ledgers ask, so ${outcome}.`,
     balancedSale: (outcome: string) =>
       `Balanced sells what your Ledgers ask less any loss, so ${outcome}.`,
-    cashShortfall: (outcome: string) =>
-      `A trade never leaves you short of cash, so ${outcome}.`,
+    cashShortfall: (outcome: string) => `Cash needs come first, so ${outcome}.`,
     conservativeAhead: (outcome: string) =>
       `Conservative sells any gain, so ${outcome}.`,
     conservativeBuy: (outcome: string) =>

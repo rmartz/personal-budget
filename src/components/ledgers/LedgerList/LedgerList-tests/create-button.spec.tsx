@@ -45,6 +45,13 @@ function createButtons() {
   });
 }
 
+describe("LedgerList — page header", () => {
+  it("shows the page description", () => {
+    renderList({ ledgers: [LEDGER] });
+    expect(screen.getByText(LEDGERS_PAGE_COPY.tagline)).toBeDefined();
+  });
+});
+
 describe("LedgerList — create button", () => {
   it("sits beside Import in the page header", () => {
     renderList({ ledgers: [LEDGER] });

@@ -2,7 +2,7 @@ export const LEDGER_DETAIL_COPY = {
   addDepositButton: "Add deposit",
   addExpenseButton: "Add expense",
   available: (amount: string) => `${amount} free`,
-  availableHint: "Money no Goal holds, less what Goals spent ahead.",
+  availableHint: "Money in this Ledger that no Budget or Goal holds yet.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
@@ -31,12 +31,13 @@ export const LEDGER_DETAIL_COPY = {
   overallocatedHint:
     "Budgets and Goals hold more than this Ledger has. Deposits cover it first.",
   overspentNotice: (amount: string) =>
-    `Cash is ${amount} below zero: deposits pay it back first.`,
+    `Cash is ${amount} below zero. Add a deposit to cover it.`,
   scheduledChange: ({ amount }: { amount: string }) => `${amount} scheduled`,
   scheduledChangeHint: "Transactions dated after today.",
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",
+  tagline: "Deposits, spending and the Budgets and Goals this Ledger funds.",
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,

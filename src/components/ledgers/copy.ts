@@ -6,7 +6,8 @@ export const CREATE_LEDGER_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
   retryButton: "Try again",
-  startingHint: "Money already set aside. Use negative cash for money owed.",
+  startingHint:
+    "The part of your Account balances already here, with negative cash for money owed.",
   submitButton: "Create ledger",
   submitError: "Failed to create ledger. Please try again.",
   title: "New Ledger",
@@ -71,5 +72,6 @@ export const LEDGERS_PAGE_COPY = {
   loadingMessage: "Loading ledgers…",
   mobileTotalLabel: "Total",
   noCashCapLabel: "no cash cap",
+  tagline: "Pots of money, each set aside for one purpose.",
   title: "Ledgers",
 } as const;

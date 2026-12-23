@@ -53,6 +53,13 @@ describe("GoalsListView — title", () => {
     ).toEqual([]);
   });
 
+  it("shows the page description", () => {
+    render(
+      <GoalsListView goals={[]} ledgerNames={ledgerNames} isLoading={false} />,
+    );
+    expect(screen.getByText(GOALS_LIST_COPY.tagline)).toBeDefined();
+  });
+
   describe("renders the page title", () => {
     it("shows the Goals title", () => {
       render(
@@ -156,9 +163,7 @@ describe("GoalsListView — fullyFundedCount", () => {
           isLoading={false}
         />,
       );
-      const summaryParagraph = container.querySelector(
-        "p.text-muted-foreground",
-      );
+      const summaryParagraph = container.querySelector("h1 + p + p");
       expect(summaryParagraph?.textContent).toContain(
         GOALS_LIST_COPY.fullyFundedCount(1),
       );
@@ -176,9 +181,7 @@ describe("GoalsListView — fullyFundedCount", () => {
           isLoading={false}
         />,
       );
-      const summaryParagraph = container.querySelector(
-        "p.text-muted-foreground",
-      );
+      const summaryParagraph = container.querySelector("h1 + p + p");
       expect(summaryParagraph?.textContent).toContain(
         GOALS_LIST_COPY.fullyFundedCount(1),
       );
@@ -205,9 +208,9 @@ describe("GoalsListView — fullyFundedCount with purchases", () => {
         isLoading={false}
       />,
     );
-    expect(
-      container.querySelector("p.text-muted-foreground")?.textContent,
-    ).toContain(GOALS_LIST_COPY.fullyFundedCount(1));
+    expect(container.querySelector("h1 + p + p")?.textContent).toContain(
+      GOALS_LIST_COPY.fullyFundedCount(1),
+    );
   });
 
   it("leaves out a goal whose purchases passed its target", () => {
@@ -225,9 +228,9 @@ describe("GoalsListView — fullyFundedCount with purchases", () => {
         isLoading={false}
       />,
     );
-    expect(
-      container.querySelector("p.text-muted-foreground")?.textContent,
-    ).toContain(GOALS_LIST_COPY.fullyFundedCount(0));
+    expect(container.querySelector("h1 + p + p")?.textContent).toContain(
+      GOALS_LIST_COPY.fullyFundedCount(0),
+    );
   });
 });
 

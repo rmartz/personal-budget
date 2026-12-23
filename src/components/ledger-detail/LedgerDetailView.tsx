@@ -199,6 +199,9 @@ export function LedgerDetailView({
           >
             {ledger?.name ?? ""}
           </h1>
+          <p className="text-sm text-muted-foreground">
+            {LEDGER_DETAIL_COPY.tagline}
+          </p>
           {isSummaryLoading ? (
             <Skeleton className="mt-1 h-5 w-40" />
           ) : (

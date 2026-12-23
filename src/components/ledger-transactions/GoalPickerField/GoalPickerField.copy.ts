@@ -1,6 +1,6 @@
 export const GOAL_PICKER_FIELD_COPY = {
   /** The empty choice of a deposit's "For" field (#981). */
-  allGoals: "All goals, by priority",
+  allGoals: "Budgets first, then Goals by priority",
   /** Why a deposit's "For" field is locked (#991). */
   earmarkFrozenHint: (moveDay: string) =>
     `Locked: a Goal moved out of this Ledger on ${moveDay}.`,

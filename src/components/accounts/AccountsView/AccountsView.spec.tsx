@@ -59,6 +59,11 @@ describe("AccountsView", () => {
     ).toBeDefined();
   });
 
+  it("shows the page description", () => {
+    renderView();
+    expect(screen.getByText(ACCOUNTS_PAGE_COPY.tagline)).toBeDefined();
+  });
+
   it("shows the setup section heading", () => {
     renderView();
     expect(
@@ -156,7 +161,9 @@ describe("AccountsView", () => {
     expect(
       screen.getByText(ACCOUNTS_PAGE_COPY.addCreditCardButton).parentElement
         ?.parentElement,
-    ).toBe(screen.getByRole("heading", { level: 1 }).parentElement);
+    ).toBe(
+      screen.getByRole("heading", { level: 1 }).parentElement?.parentElement,
+    );
   });
 
   // Add account is the page's main action, so it is primary whether or not

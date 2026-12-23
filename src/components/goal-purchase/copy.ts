@@ -9,6 +9,7 @@ export const GOAL_PURCHASE_VIEW_COPY = {
   headerPrefix: "Purchases",
   headerSummary: (ledgerName: string, targetAmount: string) =>
     `${ledgerName} · ${targetAmount} target`,
+  tagline: "Spend from this Goal or edit its target.",
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
@@ -20,7 +21,7 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
   owedLabel: "Spent ahead of funding",
   purchasesTitle: "Purchases",
   purchaseTitle: "Purchase",
-  remainingTargetLabel: "Remaining target",
+  remainingTargetLabel: "Target left to spend",
   spentLabel: "Spent so far",
 } as const;
 
@@ -62,7 +63,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",
   expenseNote: (ledgerName: string) =>
-    `Will record an expense in ${ledgerName}`,
+    `Recorded as a one-time spend from ${ledgerName}.`,
   notesLabel: "Notes",
   notesPlaceholder: "e.g. Booking reference",
   submitButton: "Record",

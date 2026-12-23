@@ -2,7 +2,8 @@ export const BUDGET_DIALOG_COPY = {
   amountInvalid: "Enter an amount above zero.",
   amountLabel: "Carryover cap",
   cancelButton: "Cancel",
-  capHint: "The most it carries over unspent. Leave blank for Uncapped.",
+  capHint:
+    "The most unspent money it keeps from past months (blank for Uncapped).",
   createButton: "Create budget",
   editTitle: "Edit Budget",
   /** The monthly amount, as a required-field error names it. */
@@ -11,7 +12,7 @@ export const BUDGET_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Eating Out",
   newDescription:
-    "Collects a monthly amount from deposits for next month's spending.",
+    "Each month this much of the Ledger's deposits is kept for next month's spending.",
   newTitle: "New Budget",
   openingFunded: (amount: string) =>
     `Starts with ${amount} of free cash to spend this month.`,

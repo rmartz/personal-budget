@@ -35,6 +35,11 @@ const bothActions = [
 ];
 
 describe("LedgerDetailView — header actions", () => {
+  it("shows the page description", () => {
+    render(<LedgerDetailView {...baseProps} ledger={makeSimpleLedger()} />);
+    expect(screen.getByText(LEDGER_DETAIL_COPY.tagline)).toBeDefined();
+  });
+
   it("leave deposit and expense to the next steps while those show", () => {
     render(<LedgerDetailView {...baseProps} ledger={makeSimpleLedger()} />);
     expect(headerActions()).toEqual([]);

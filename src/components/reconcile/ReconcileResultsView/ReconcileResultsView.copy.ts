@@ -59,7 +59,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
-    `Your Ledgers hold ${amount} more cash than your Accounts have free.`,
+    `Your Accounts are ${amount} short of Expenses, Reserves and Ledger cash.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint: "The Account balances entered on this page.",
@@ -77,13 +77,14 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   fromInvestments: "From investments",
   fromInvestmentsHint: "The month's sale.",
   gapHint: ({ amount }: { amount: string }) =>
-    `Lowered by the ${amount} Cash gap, Long-term first.`,
+    `Move money into your Accounts or lower a Reserve to close the ${amount} gap.`,
   heading: "Recommendation",
   investedInLedgers: "Invested in ledgers",
   investedInLedgersHint:
     "What your Ledgers held invested at the start of the month.",
   investmentMargin: "Investment margin",
-  investmentMarginHint: "How far the market has moved your Holdings.",
+  investmentMarginHint:
+    "How far your Holdings are above or below what your Ledgers have invested.",
   investmentsHeading: "Investments",
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
@@ -171,7 +172,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     inAnyOrder: "Targets are after the sale.",
   },
   setByCashShortfall: ({ amount }: { amount: string }) =>
-    `Set by the ${amount} cash shortfall.`,
+    `Cash is ${amount} short of Expenses, Reserves and Ledger cash.`,
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
@@ -187,9 +188,10 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tradeOutcomeHint: "The planned trade, with nothing holding it back.",
   tradeSell: ({ amount }: { amount: string }) => `Sell ${amount}`,
   tradeThisMonth: "Trade this month",
-  tradeThisMonthHint: "Worked out under Worked figures.",
+  tradeThisMonthHint:
+    "What to buy or sell so your Holdings match your Ledgers.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
-  unallocatedCashHint: "Free cash no Ledger has claimed.",
+  unallocatedCashHint: "Account cash no Ledger holds.",
   workedFigures: "Worked figures",
 } as const;
