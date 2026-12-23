@@ -1,6 +1,7 @@
 export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   accountsHeading: "Account balances",
   alreadyInvestedLabel: "Already invested this month",
+  alreadySoldLabel: "Already sold this month",
   assumedTotalHint:
     "No total was entered, so the month counted the statement balance.",
   cardsHeading: "Credit cards",

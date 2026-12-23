@@ -9,9 +9,14 @@ import type {
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
+import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import { storedEntries } from "@/lib/reconciliation/stored-entries";
+import {
+  type ReconciliationEntryValues,
+  storedEntries,
+} from "@/lib/reconciliation/stored-entries";
+import { listInvestmentTrades } from "@/server/data/investment-trades";
 import {
   getReconciliationPosture,
   listInvestmentAccounts,
@@ -46,6 +51,11 @@ export interface DerivedMonth {
 
 /** A month worked out live, with the setup it was worked out from. */
 export interface LiveMonth extends DerivedMonth {
+  /**
+   * The values the outcome counted: the stored inputs, with what was already
+   * traded taken from the month's recorded trades once it has one.
+   */
+  entries: ReconciliationEntryValues;
   setup: ReconciliationSetup;
 }
 
@@ -76,15 +86,16 @@ export async function deriveLiveMonth(
   bounds: MonthBounds,
   postedThrough: CalendarDay,
 ): Promise<LiveMonth> {
-  const [allHoldings, ledgerFigures, posture, todaysSetup, stored] =
+  const [allHoldings, ledgerFigures, posture, todaysSetup, stored, trades] =
     await Promise.all([
       listInvestmentAccounts(uid),
       listLedgerMonthFigures(uid, bounds, postedThrough),
       getReconciliationPosture(uid),
       getReconciliationSetup(uid),
       getReconciliation(uid, month),
+      listInvestmentTrades(uid),
     ]);
-  const entries = storedEntries(stored);
+  const entries = withNetTraded(storedEntries(stored), month, trades);
   const { holdings, ...setup } = setupForMonth(
     month,
     { ...todaysSetup, holdings: allHoldings },
@@ -107,6 +118,7 @@ export async function deriveLiveMonth(
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
+    entries,
     hasCashAccounts: setup.accounts.length > 0,
     holdings,
     inputs: stored,

@@ -68,9 +68,9 @@ export function ReconcileMarginBreakdown({
           subtracted: true,
           value: formatCurrency(ledgerInvestedTotal),
         },
-        // A sale earlier in the month leaves it below zero; the margin
-        // still counts it, so the row shows to keep the sum whole.
-        ...(invested !== 0
+        // What was bought this month comes off the margin; what was sold
+        // (#1080) is added back, so a sale never reads as a market loss.
+        ...(invested > 0
           ? [
               {
                 key: "invested",
@@ -83,7 +83,19 @@ export function ReconcileMarginBreakdown({
                 value: formatCurrency(invested),
               },
             ]
-          : []),
+          : invested < 0
+            ? [
+                {
+                  key: "sold",
+                  label: (
+                    <InfoTooltip label={COPY.alreadySoldHint}>
+                      {COPY.alreadySoldStep}
+                    </InfoTooltip>
+                  ),
+                  value: formatCurrency(-invested),
+                },
+              ]
+            : []),
       ];
 
   return (

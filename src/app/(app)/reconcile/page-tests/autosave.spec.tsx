@@ -60,9 +60,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function alreadyInvestedInput(): HTMLInputElement {
+function holdingInput(): HTMLInputElement {
   return screen.getByLabelText(
-    RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+    RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.holdingBalanceAriaLabel("Bonds"),
   );
 }
 
@@ -124,13 +124,17 @@ describe("ReconcilePage — saving as values are entered", () => {
   });
 
   it("sends the waiting fields together", () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(false),
+      holdings: [{ id: "h1", name: "Bonds", targetPercent: 100 }],
+    });
     renderPage();
     enterChecking("5200");
-    fireEvent.change(alreadyInvestedInput(), { target: { value: "40" } });
-    fireEvent.blur(alreadyInvestedInput());
+    fireEvent.change(holdingInput(), { target: { value: "40" } });
+    fireEvent.blur(holdingInput());
     expect(vi.mocked(patchReconciliation).mock.lastCall?.[1]).toEqual({
       accountBalances: { a1: 5200 },
-      alreadyInvestedThisMonth: 40,
+      holdingBalances: { h1: 40 },
     });
   });
 

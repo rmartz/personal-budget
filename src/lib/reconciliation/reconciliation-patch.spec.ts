@@ -35,11 +35,18 @@ describe("reconciliationPatchSchema", () => {
     ).toBe(false);
   });
 
-  it("refuses a negative amount already invested", () => {
+  it("refuses an amount already invested, which recorded trades replace", () => {
     expect(
-      reconciliationPatchSchema.safeParse({ alreadyInvestedThisMonth: -5 })
+      reconciliationPatchSchema.safeParse({ alreadyInvestedThisMonth: 250 })
         .success,
     ).toBe(false);
+  });
+
+  it("still clears an amount already invested entered before trades", () => {
+    expect(
+      reconciliationPatchSchema.safeParse({ alreadyInvestedThisMonth: null })
+        .success,
+    ).toBe(true);
   });
 
   it("refuses a negative bill amount", () => {

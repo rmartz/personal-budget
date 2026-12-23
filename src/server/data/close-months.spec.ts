@@ -13,6 +13,7 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { storedEntries } from "@/lib/reconciliation/stored-entries";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { deriveLiveMonth, type LiveMonth } from "@/server/data/live-month";
 import {
@@ -33,7 +34,9 @@ const outcome = {
   result: undefined,
 };
 
+// The entries come from the stored month, as deriveLiveMonth reads them.
 const liveMonth: LiveMonth = {
+  entries: storedEntries(makeReconciliation({ month: "2026-12" })),
   hasCashAccounts: true,
   holdings: [],
   inputs: undefined,

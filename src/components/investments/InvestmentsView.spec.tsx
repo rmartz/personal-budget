@@ -35,12 +35,15 @@ function makeProps(
     isLoading: false,
     ledgerFigures: [makeLedgerMonthFigures()],
     onAddHolding: vi.fn(),
+    onRecordTrades: vi.fn(),
     onDeleteHolding: vi.fn(),
+    onDeleteTrade: vi.fn(),
     onEditHolding: vi.fn(),
     onPostureChange: vi.fn(),
     onUpdateHoldingValue: vi.fn(),
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary(),
+    tradesThisMonth: [],
     ...overrides,
   };
 }

@@ -97,7 +97,9 @@ export function explainTrade(trade: TradeBreakdown): string[] {
     marginSentence(margin),
     ...(alreadyInvestedThisMonth > 0
       ? [COPY.alreadyInvested(money(alreadyInvestedThisMonth))]
-      : []),
+      : alreadyInvestedThisMonth < 0
+        ? [COPY.alreadySold(money(-alreadyInvestedThisMonth))]
+        : []),
     ...ruleSentences(trade),
   ];
 }

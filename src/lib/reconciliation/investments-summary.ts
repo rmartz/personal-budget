@@ -2,6 +2,7 @@ import {
   type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
@@ -50,6 +51,11 @@ export interface HoldingSplitRow {
 
 /** What the month's entries and today's setup recommend. */
 export interface Recommendation {
+  /**
+   * How a sale splits across holdings, each amount to sell (positive); empty
+   * when the month is not a sale.
+   */
+  holdingSales: HoldingSplitRow[];
   /** How the buy splits across holdings; empty when the month is not a buy. */
   holdingSplit: HoldingSplitRow[];
   /** Still to buy (positive) or to sell (negative). */
@@ -99,6 +105,14 @@ export function computeInvestmentsSummary({
     toCents(values.reduce((total, value) => total + value, 0));
   const targets = ledgerFigures.map((f) => f.monthlyInvestmentTarget);
   const nameById = new Map(accounts.map((a) => [a.id, a.name]));
+  // Each holding's share, named, leaving out a holding given nothing.
+  const splitRows = (split: readonly AllocationResult[]) =>
+    split.flatMap(({ accountId, allocatedAmount }) => {
+      const accountName = nameById.get(accountId);
+      return allocatedAmount > 0 && accountName !== undefined
+        ? [{ accountId, accountName, amount: toCents(allocatedAmount) }]
+        : [];
+    });
 
   return {
     buysTotal: sum(targets.filter((t) => t > 0)),
@@ -108,20 +122,8 @@ export function computeInvestmentsSummary({
             missing: findMissingInput({ hasCashAccounts, holdingsNeeded }),
           }
         : {
-            holdingSplit: result.holdingAllocations.flatMap(
-              ({ accountId, allocatedAmount }) => {
-                const accountName = nameById.get(accountId);
-                return allocatedAmount > 0 && accountName !== undefined
-                  ? [
-                      {
-                        accountId,
-                        accountName,
-                        amount: toCents(allocatedAmount),
-                      },
-                    ]
-                  : [];
-              },
-            ),
+            holdingSales: splitRows(result.holdingSales ?? []),
+            holdingSplit: splitRows(result.holdingAllocations),
             recommendedAmount: toCents(result.recommendedInvestment),
             trade: result.trade,
             ...(tradeByPosture && {

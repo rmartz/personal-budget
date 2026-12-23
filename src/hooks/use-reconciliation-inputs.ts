@@ -22,7 +22,6 @@ import {
 } from "@/lib/reconciliation/input-draft-status";
 import { InputDraftStore } from "@/lib/reconciliation/input-draft-store";
 import {
-  ALREADY_INVESTED_KEY,
   type AmountGroup,
   amountKey,
   type CardBalanceField,
@@ -124,9 +123,6 @@ export function useReconciliationInputs(uid: string, month: string) {
       retryMonth(month);
     },
     saveStatus: saveStatus(snapshot, month),
-    setAlreadyInvested: (amount: number | undefined) => {
-      store.edit(month, ALREADY_INVESTED_KEY, amount);
-    },
     setAmount: (group: AmountGroup, id: string, amount: number | undefined) => {
       store.edit(month, amountKey(group, id), amount);
     },

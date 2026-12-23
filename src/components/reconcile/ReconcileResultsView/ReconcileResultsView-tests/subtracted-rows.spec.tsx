@@ -103,9 +103,9 @@ describe("ReconcileResultsView — subtracted rows", () => {
       expect(row(COPY.alreadyInvestedStep)).toEqual(["$300.00", true]);
     });
 
-    it("shows a sale earlier in the month below zero, so the rows still add up", () => {
+    it("adds a sale earlier in the month back, as a positive amount (#1080)", () => {
       renderMargin(9000, -300);
-      expect(row(COPY.alreadyInvestedStep)).toEqual(["−$300.00", true]);
+      expect(row(COPY.alreadySoldStep)).toEqual(["$300.00", false]);
     });
 
     it("leaves the holdings' worth unmarked", () => {
@@ -120,9 +120,9 @@ describe("ReconcileResultsView — subtracted rows", () => {
       expect(row(COPY.alreadyInvestedStep)).toEqual(["$50.00", true]);
     });
 
-    it("shows a sale earlier in the month below zero, since it adds to the buy", () => {
+    it("shows a sale earlier in the month taking a sale down (#1080)", () => {
       renderSteps(75);
-      expect(row(COPY.alreadyInvestedStep)).toEqual(["−$75.00", true]);
+      expect(row(COPY.alreadySoldStep)).toEqual(["+$75.00", false]);
     });
 
     it("keeps the ledgers' trades signed and unmarked", () => {

@@ -7,9 +7,9 @@ import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-pa
 /**
  * One reconciliation input, named by its path under the month's record:
  * `accountBalances/{id}`, `expenseAmounts/{id}`, `holdingBalances/{id}`,
- * `cardBalances/{id}/{statementBalance|totalBalance}` or
- * `alreadyInvestedThisMonth`. Inputs save one field at a time, so each is
- * tracked by this key.
+ * `cardBalances/{id}/{statementBalance|totalBalance}`. Inputs save one field
+ * at a time, so each is tracked by this key. "Already invested this month" is
+ * no longer an input: recorded trades replace it (#1080).
  */
 export type InputFieldKey = string;
 
@@ -17,8 +17,6 @@ export type AmountGroup =
   "accountBalances" | "expenseAmounts" | "holdingBalances";
 
 export type CardBalanceField = keyof CardBalances;
-
-export const ALREADY_INVESTED_KEY: InputFieldKey = "alreadyInvestedThisMonth";
 
 export function amountKey(group: AmountGroup, id: string): InputFieldKey {
   return `${group}/${id}`;
@@ -40,9 +38,7 @@ export function toPatch(values: InputValues): ReconciliationPatch {
   for (const [key, value] of Object.entries(values)) {
     const stored = value ?? null;
     const [group, id, field] = key.split("/");
-    if (group === "alreadyInvestedThisMonth") {
-      patch.alreadyInvestedThisMonth = stored;
-    } else if (group === "cardBalances" && id && field) {
+    if (group === "cardBalances" && id && field) {
       patch.cardBalances = {
         ...patch.cardBalances,
         [id]: { ...patch.cardBalances?.[id], [field]: stored },
@@ -62,6 +58,7 @@ export function toPatch(values: InputValues): ReconciliationPatch {
 /** The values shown in the inputs: stored ones, overlaid with `edits`. */
 export interface ShownInputs {
   accountBalances: Record<string, number | undefined>;
+  /** As entered before trades were recorded; no longer edited (#1080). */
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   expenseAmounts: Record<string, number | undefined>;
@@ -85,9 +82,7 @@ export function shownInputs(
   };
   for (const [key, value] of Object.entries(edits)) {
     const [group, id, field] = key.split("/");
-    if (group === "alreadyInvestedThisMonth") {
-      shown.alreadyInvested = value;
-    } else if (group === "cardBalances" && id && field) {
+    if (group === "cardBalances" && id && field) {
       shown.cardBalances[id] = { ...shown.cardBalances[id], [field]: value };
     } else if (
       (group === "accountBalances" ||

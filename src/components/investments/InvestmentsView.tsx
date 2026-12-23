@@ -13,9 +13,11 @@ import { MissingInputsCard } from "@/components/investments/MissingInputsCard";
 import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
 import { PostureCard } from "@/components/investments/PostureCard";
 import { RecommendationCard } from "@/components/investments/RecommendationCard";
+import { TradesThisMonthCard } from "@/components/investments/TradesThisMonthCard";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import type {
   InvestmentAccount,
   Posture,
@@ -40,7 +42,10 @@ export interface InvestmentsViewProps {
   loadFailed?: boolean;
   onAddHolding: () => void;
   onDeleteHolding: (holding: InvestmentAccount) => void;
+  onDeleteTrade: (trade: InvestmentTrade) => void;
   onEditHolding: (holding: InvestmentAccount) => void;
+  /** Opens the dialog that records this month's trades (#1080). */
+  onRecordTrades: () => void;
   /** Opens this month's value for a holding (#993). */
   onUpdateHoldingValue: (holding: InvestmentAccount) => void;
   /** The holdings with a value recorded this month. */
@@ -51,6 +56,10 @@ export interface InvestmentsViewProps {
   /** The figures shown are the last good ones and may be out of date. */
   refreshFailed?: boolean;
   summary: InvestmentsSummary;
+  /** A recorded trade couldn't be deleted. */
+  tradeDeleteError?: string;
+  /** The trades recorded this month, in the order to list them. */
+  tradesThisMonth: InvestmentTrade[];
 }
 
 export function InvestmentsView({
@@ -63,14 +72,18 @@ export function InvestmentsView({
   loadFailed = false,
   onAddHolding,
   onDeleteHolding,
+  onDeleteTrade,
   onEditHolding,
   onPostureChange,
+  onRecordTrades,
   onUpdateHoldingValue,
   recordedHoldingIds,
   posture,
   postureError,
   refreshFailed = false,
   summary,
+  tradeDeleteError,
+  tradesThisMonth,
 }: InvestmentsViewProps) {
   const hasLedgers = ledgerFigures.length > 0;
   const hasAccounts = accounts.length > 0;
@@ -97,16 +110,29 @@ export function InvestmentsView({
       <SectionHeader
         actions={
           !loadFailed && (
-            // The page's one create button sits beside its title (#1079),
-            // filled while there are no holdings, as it is the next step.
-            <Button
-              type="button"
-              variant={hasAccounts ? "outline" : "default"}
-              size="sm"
-              onClick={onAddHolding}
-            >
-              {TARGET_ALLOCATION_COPY.addButton}
-            </Button>
+            // The page's create buttons sit beside its title (#1079). Add
+            // holding is filled while there are none, as it is the next step;
+            // trades can be recorded once there is a holding to trade.
+            <>
+              {hasAccounts && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onRecordTrades}
+                >
+                  {INVESTMENTS_VIEW_COPY.recordTradesButton}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant={hasAccounts ? "outline" : "default"}
+                size="sm"
+                onClick={onAddHolding}
+              >
+                {TARGET_ALLOCATION_COPY.addButton}
+              </Button>
+            </>
           )
         }
       >
@@ -200,6 +226,15 @@ export function InvestmentsView({
             />
           )}
         </div>
+      )}
+
+      {!loadFailed && hasAccounts && (
+        <TradesThisMonthCard
+          deleteError={tradeDeleteError}
+          holdingNames={new Map(accounts.map(({ id, name }) => [id, name]))}
+          onDelete={onDeleteTrade}
+          trades={tradesThisMonth}
+        />
       )}
 
       {!loadFailed && hasLedgers && (

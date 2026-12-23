@@ -6,12 +6,14 @@ import { useMemo } from "react";
 import { keepAcrossDays } from "@/hooks/keep-across-days";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
+import { useInvestmentTrades } from "@/hooks/use-investment-trades";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
+import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
@@ -37,6 +39,7 @@ export function useReconciliation(
   const expensesQuery = useReconciliationExpenses(uid);
   const cardsQuery = useCreditCards(uid, expensesQuery.reconciliationExpenses);
   const holdingsQuery = useInvestmentAccounts(uid);
+  const tradesQuery = useInvestmentTrades(uid);
   const postureQuery = useReconciliationPosture(uid);
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
@@ -81,17 +84,21 @@ export function useReconciliation(
   const calculated = useMemo(
     () =>
       calculateReconciliation({
-        ...entries,
+        // What was already traded comes from the month's recorded trades once
+        // it has one (#1080).
+        ...withNetTraded(entries, month, tradesQuery.trades),
         ...monthSetup,
         ledgers: ledgers ?? [],
         posture,
       }),
-    [entries, ledgers, monthSetup, posture],
+    [entries, ledgers, month, monthSetup, posture, tradesQuery.trades],
   );
 
   // Without every holding the investments look short by its balance, and the
-  // recommendation would say to buy it again.
-  const hasUnreadableHolding = holdingsQuery.hasUnreadable;
+  // recommendation would say to buy it again. Without every recorded trade,
+  // it could repeat one.
+  const hasUnreadableHolding =
+    holdingsQuery.hasUnreadable || tradesQuery.hasUnreadable;
   const outcome = hasUnreadableHolding
     ? { ...calculated, result: undefined }
     : calculated;
@@ -104,6 +111,7 @@ export function useReconciliation(
       cardsQuery.error ??
       expensesQuery.error ??
       holdingsQuery.error ??
+      tradesQuery.error ??
       postureQuery.error ??
       // A failed refetch keeps the last figures: see `refreshFailed`.
       (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
@@ -111,7 +119,7 @@ export function useReconciliation(
     expenses,
     /** The ledgers have loaded and there are none. */
     hasNoLedgers: ledgers?.length === 0,
-    /** A holding couldn't be read, so `outcome` has no result. */
+    /** A holding or recorded trade couldn't be read, so `outcome` has no result. */
     hasUnreadableHolding,
     holdings,
     isLoading:
@@ -119,6 +127,7 @@ export function useReconciliation(
       cardsQuery.isLoading ||
       expensesQuery.isLoading ||
       holdingsQuery.isLoading ||
+      tradesQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
     /**
@@ -130,6 +139,8 @@ export function useReconciliation(
     loadedCards,
     outcome,
     posture,
+    /** Every investment trade the user recorded, in any month. */
+    trades: tradesQuery.trades,
     /** The ledger figures or cards shown are the last good ones. */
     refreshFailed: figuresQuery.isRefetchError || cardsQuery.refreshFailed,
   };

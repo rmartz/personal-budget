@@ -86,18 +86,30 @@ export function ReconcileTradeBreakdown({
         ]
       : [
           { key: "ledgers", label: ledgersLabel, value: steps.ledgers },
-          {
-            key: "invested",
-            label: (
-              <InfoTooltip label={COPY.alreadyInvestedHint}>
-                {COPY.alreadyInvestedStep}
-              </InfoTooltip>
-            ),
-            subtracted: true,
-            // Taken away, so a reduction reads positive. `+ 0` turns a −0
-            // into 0.
-            value: -steps.alreadyInvested + 0,
-          },
+          // What was already sold this month (#1080) takes a sale down, so it
+          // adds to the signed sum; what was already bought takes a buy down.
+          steps.alreadyInvested > 0
+            ? {
+                key: "sold",
+                label: (
+                  <InfoTooltip label={COPY.alreadySoldHint}>
+                    {COPY.alreadySoldStep}
+                  </InfoTooltip>
+                ),
+                value: steps.alreadyInvested,
+              }
+            : {
+                key: "invested",
+                label: (
+                  <InfoTooltip label={COPY.alreadyInvestedHint}>
+                    {COPY.alreadyInvestedStep}
+                  </InfoTooltip>
+                ),
+                subtracted: true,
+                // Taken away, so a reduction reads positive. `+ 0` turns a −0
+                // into 0.
+                value: -steps.alreadyInvested + 0,
+              },
           {
             key: "posture",
             // The posture the stored trade was worked out under, which the

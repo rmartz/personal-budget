@@ -19,3 +19,7 @@ export type { PostureCardProps } from "@/components/investments/PostureCard";
 export { PostureCard } from "@/components/investments/PostureCard";
 export type { RecommendationCardProps } from "@/components/investments/RecommendationCard";
 export { RecommendationCard } from "@/components/investments/RecommendationCard";
+export type { RecordTradesDialogProps } from "@/components/investments/RecordTradesDialog";
+export { RecordTradesDialog } from "@/components/investments/RecordTradesDialog";
+export type { TradesThisMonthCardProps } from "@/components/investments/TradesThisMonthCard";
+export { TradesThisMonthCard } from "@/components/investments/TradesThisMonthCard";

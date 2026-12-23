@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
@@ -7,14 +8,18 @@ import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSav
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { Label } from "@/components/ui/label";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { formatCurrency } from "@/lib/formatters";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
-  ALREADY_INVESTED_KEY,
   amountKey,
   type InputFieldKey,
 } from "@/lib/reconciliation/input-fields";
 
 export interface ReconcileInvestmentInputsViewProps {
+  /**
+   * "Already invested this month" as entered before trades were recorded;
+   * it counts only while the month has no recorded trade.
+   */
   alreadyInvested: number | undefined;
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
@@ -24,11 +29,20 @@ export interface ReconcileInvestmentInputsViewProps {
   hasUnreadableHolding?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
-  onAlreadyInvestedChange: (amount: number | undefined) => void;
   onHoldingBalanceChange: (
     holdingId: string,
     balance: number | undefined,
   ) => void;
+  /**
+   * The month's recorded trades, buys less sales (#1080); undefined while it
+   * has none.
+   */
+  recordedNetTraded: number | undefined;
+}
+
+function tradedText(net: number): string {
+  const amount = formatCurrency(Math.abs(net));
+  return net < 0 ? COPY.netSold({ amount }) : COPY.netBought({ amount });
 }
 
 export function ReconcileInvestmentInputsView({
@@ -38,11 +52,16 @@ export function ReconcileInvestmentInputsView({
   hasUnreadableHolding = false,
   holdingBalances,
   holdings,
-  onAlreadyInvestedChange,
   onHoldingBalanceChange,
+  recordedNetTraded,
 }: ReconcileInvestmentInputsViewProps) {
   const instanceId = useId();
-  const alreadyInvestedId = `${instanceId}-already-invested`;
+  // What was entered before trades counts only until one is recorded.
+  const enteredBefore =
+    recordedNetTraded === undefined && (alreadyInvested ?? 0) !== 0
+      ? alreadyInvested
+      : undefined;
+  const traded = recordedNetTraded ?? enteredBefore;
 
   return (
     <section className="space-y-3">
@@ -81,24 +100,26 @@ export function ReconcileInvestmentInputsView({
           ))}
         </ul>
       )}
-      <div className="flex items-center gap-3">
-        <Label htmlFor={alreadyInvestedId} className="min-w-0 flex-1 text-sm">
-          {COPY.alreadyInvestedLabel}
-        </Label>
-        <CurrencyInput
-          id={alreadyInvestedId}
-          aria-describedby={`${alreadyInvestedId}-save`}
-          className="w-36 text-right"
-          nonNegative
-          amount={alreadyInvested}
-          onAmountChange={onAlreadyInvestedChange}
-        />
-        <ReconcileFieldSaveView
-          id={`${alreadyInvestedId}-save`}
-          label={COPY.alreadyInvestedLabel}
-          onRetry={onRetrySave}
-          save={fieldSaves[ALREADY_INVESTED_KEY]}
-        />
+      <div className="space-y-1">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="min-w-0 flex-1">{COPY.tradedLabel}</span>
+          <span className="tabular-nums">
+            {traded === undefined || traded === 0
+              ? COPY.noTrades
+              : tradedText(traded)}
+          </span>
+        </div>
+        {enteredBefore !== undefined && (
+          <p className="text-xs text-muted-foreground">
+            {COPY.enteredBeforeTradesHint}
+          </p>
+        )}
+        <Link
+          href="/investments"
+          className="text-xs text-primary hover:underline"
+        >
+          {COPY.recordTradesLink}
+        </Link>
       </div>
     </section>
   );

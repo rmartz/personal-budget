@@ -1,62 +1,42 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
-import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 
 afterEach(cleanup);
 
 const holdings = [{ id: "h1", name: "Total market", targetPercent: 60 }];
 
+const baseProps = {
+  alreadyInvested: undefined,
+  holdingBalances: {},
+  holdings,
+  onHoldingBalanceChange: () => undefined,
+  recordedNetTraded: undefined,
+};
+
 describe("ReconcileInvestmentInputsView", () => {
   it("doesn't ask for holdings when the only one couldn't be read", () => {
     render(
       <ReconcileInvestmentInputsView
-        alreadyInvested={undefined}
+        {...baseProps}
         hasUnreadableHolding
-        holdingBalances={{}}
         holdings={[]}
-        onAlreadyInvestedChange={() => undefined}
-        onHoldingBalanceChange={() => undefined}
       />,
     );
-    expect(
-      screen.queryByText(RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.emptyState),
-    ).toBeNull();
-  });
-
-  it("shows a $ beside the already-invested input", () => {
-    render(
-      <ReconcileInvestmentInputsView
-        alreadyInvested={undefined}
-        holdingBalances={{}}
-        holdings={holdings}
-        onAlreadyInvestedChange={() => undefined}
-        onHoldingBalanceChange={() => undefined}
-      />,
-    );
-    expect(
-      screen.getByLabelText(
-        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
-      ).parentElement?.textContent,
-    ).toContain(CURRENCY_INPUT_COPY.prefix);
+    expect(screen.queryByText(COPY.emptyState)).toBeNull();
   });
 
   it("shows each holding's entered balance", () => {
     render(
       <ReconcileInvestmentInputsView
-        alreadyInvested={undefined}
+        {...baseProps}
         holdingBalances={{ h1: 1234 }}
-        holdings={holdings}
-        onAlreadyInvestedChange={() => undefined}
-        onHoldingBalanceChange={() => undefined}
       />,
     );
     const input = screen.getByLabelText<HTMLInputElement>(
-      RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.holdingBalanceAriaLabel(
-        "Total market",
-      ),
+      COPY.holdingBalanceAriaLabel("Total market"),
     );
     expect(input.value).toBe("1,234.00");
   });
@@ -65,102 +45,85 @@ describe("ReconcileInvestmentInputsView", () => {
     const onHoldingBalanceChange = vi.fn();
     render(
       <ReconcileInvestmentInputsView
-        alreadyInvested={undefined}
-        holdingBalances={{}}
-        holdings={holdings}
-        onAlreadyInvestedChange={() => undefined}
+        {...baseProps}
         onHoldingBalanceChange={onHoldingBalanceChange}
       />,
     );
     fireEvent.change(
-      screen.getByLabelText(
-        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.holdingBalanceAriaLabel(
-          "Total market",
-        ),
-      ),
+      screen.getByLabelText(COPY.holdingBalanceAriaLabel("Total market")),
       { target: { value: "800" } },
     );
     expect(onHoldingBalanceChange).toHaveBeenCalledWith("h1", 800);
   });
 
-  it("reports a cleared amount already invested as undefined", () => {
-    const onAlreadyInvestedChange = vi.fn();
-    render(
-      <ReconcileInvestmentInputsView
-        alreadyInvested={50}
-        holdingBalances={{}}
-        holdings={holdings}
-        onAlreadyInvestedChange={onAlreadyInvestedChange}
-        onHoldingBalanceChange={() => undefined}
-      />,
-    );
-    fireEvent.change(
-      screen.getByLabelText(
-        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
-      ),
-      { target: { value: "" } },
-    );
-    expect(onAlreadyInvestedChange).toHaveBeenCalledWith(undefined);
-  });
-
-  it("ignores a negative amount already invested", () => {
-    const onAlreadyInvestedChange = vi.fn();
-    render(
-      <ReconcileInvestmentInputsView
-        alreadyInvested={50}
-        holdingBalances={{}}
-        holdings={holdings}
-        onAlreadyInvestedChange={onAlreadyInvestedChange}
-        onHoldingBalanceChange={() => undefined}
-      />,
-    );
-    fireEvent.change(
-      screen.getByLabelText(
-        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
-      ),
-      { target: { value: "-100" } },
-    );
-    expect(onAlreadyInvestedChange).not.toHaveBeenCalled();
-  });
-
-  it("shows the empty state when there are no holdings", () => {
-    render(
-      <ReconcileInvestmentInputsView
-        alreadyInvested={undefined}
-        holdingBalances={{}}
-        holdings={[]}
-        onAlreadyInvestedChange={() => undefined}
-        onHoldingBalanceChange={() => undefined}
-      />,
-    );
-    expect(
-      screen.getByText(RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.emptyState),
-    ).toBeDefined();
-  });
-
-  it.each([
-    [
-      "a holding's balance",
-      RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.holdingBalanceAriaLabel(
-        "Total market",
-      ),
-    ],
-    [
-      "the amount already invested",
-      RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
-    ],
-  ])("steps %s by a cent", (_name, label) => {
+  it("steps a holding's balance by a cent", () => {
     const onChange = vi.fn();
     render(
       <ReconcileInvestmentInputsView
-        alreadyInvested={50}
+        {...baseProps}
         holdingBalances={{ h1: 50 }}
-        holdings={holdings}
-        onAlreadyInvestedChange={onChange}
         onHoldingBalanceChange={onChange}
       />,
     );
-    fireEvent.keyDown(screen.getByLabelText(label), { key: "ArrowUp" });
+    fireEvent.keyDown(
+      screen.getByLabelText(COPY.holdingBalanceAriaLabel("Total market")),
+      { key: "ArrowUp" },
+    );
     expect(onChange.mock.lastCall?.at(-1)).toBe(50.01);
+  });
+
+  it("shows the empty state when there are no holdings", () => {
+    render(<ReconcileInvestmentInputsView {...baseProps} holdings={[]} />);
+    expect(screen.getByText(COPY.emptyState)).toBeDefined();
+  });
+});
+
+describe("ReconcileInvestmentInputsView — traded this month (#1080)", () => {
+  it("has no input for what was already invested", () => {
+    render(<ReconcileInvestmentInputsView {...baseProps} />);
+    expect(screen.getAllByRole("textbox")).toHaveLength(holdings.length);
+  });
+
+  it("shows the recorded trades' net sale", () => {
+    render(
+      <ReconcileInvestmentInputsView {...baseProps} recordedNetTraded={-300} />,
+    );
+    expect(screen.getByText(COPY.netSold({ amount: "$300.00" }))).toBeDefined();
+  });
+
+  it("shows the recorded trades' net buy over what was entered before", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        {...baseProps}
+        alreadyInvested={900}
+        recordedNetTraded={120}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.netBought({ amount: "$120.00" })),
+    ).toBeDefined();
+  });
+
+  it("shows what was entered before trades, with how to replace it", () => {
+    render(
+      <ReconcileInvestmentInputsView {...baseProps} alreadyInvested={250} />,
+    );
+    expect(screen.getByText(COPY.enteredBeforeTradesHint).textContent).toBe(
+      COPY.enteredBeforeTradesHint,
+    );
+  });
+
+  it("says none were recorded when there is nothing", () => {
+    render(<ReconcileInvestmentInputsView {...baseProps} />);
+    expect(screen.getByText(COPY.noTrades)).toBeDefined();
+  });
+
+  it("links to the Investments page to record trades", () => {
+    render(<ReconcileInvestmentInputsView {...baseProps} />);
+    expect(
+      screen
+        .getByRole("link", { name: COPY.recordTradesLink })
+        .getAttribute("href"),
+    ).toBe("/investments");
   });
 });

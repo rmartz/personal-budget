@@ -78,6 +78,7 @@ export function makeRecommendation(
   overrides: Partial<Recommendation> = {},
 ): Recommendation {
   return {
+    holdingSales: [],
     holdingSplit: [makeHoldingSplitRow()],
     recommendedAmount: 330,
     trade: makeTradeBreakdown(),

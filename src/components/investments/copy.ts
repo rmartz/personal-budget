@@ -2,6 +2,7 @@ export const INVESTMENTS_VIEW_COPY = {
   ledgersUnused:
     "No money has gone into your ledgers as of this month. Add some to see how much of your savings should be invested.",
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
+  recordTradesButton: "Record trades",
   refreshFailed:
     "Couldn't refresh your figures, so they may be out of date. Reload the page to try again.",
   title: "Investments",
@@ -69,6 +70,8 @@ export const TRADE_EXPLANATION_COPY = {
     `Counting this month's ledger buys and sells, but not what you've already invested, your investments are ${amount} ahead.`,
   alreadyInvested: (amount: string) =>
     `You've already invested ${amount} this month.`,
+  alreadySold: (amount: string) =>
+    `You've already sold ${amount} of your investments this month.`,
   behindAfterLedgers: (amount: string) =>
     `Counting this month's ledger buys and sells, your investments are ${amount} behind.`,
   cashCovered: "You aren't short of cash.",

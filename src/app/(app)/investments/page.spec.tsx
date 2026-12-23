@@ -41,6 +41,14 @@ vi.mock("@/services/investment-accounts");
 vi.mock("@/services/investments-summary");
 vi.mock("@/services/user-settings");
 vi.mock("@/hooks/use-stored-reconciliation");
+vi.mock("@/hooks/use-investment-trades", () => ({
+  useInvestmentTrades: () => ({
+    error: undefined,
+    hasUnreadable: false,
+    isLoading: false,
+    trades: [],
+  }),
+}));
 vi.mock("@/services/reconciliations");
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   useReconciliationAccounts: () => ({

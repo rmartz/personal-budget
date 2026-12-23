@@ -66,7 +66,6 @@ export interface ReconcileViewProps {
     accountId: string,
     balance: number | undefined,
   ) => void;
-  onAlreadyInvestedChange: (amount: number | undefined) => void;
   onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
   onEditExpense: (expense: ReconciliationExpense) => void;
   onExpenseAmountChange: (
@@ -87,6 +86,11 @@ export interface ReconcileViewProps {
   /** Last month's values, hinted beside this month's inputs. */
   pastMonth?: PastMonthValues;
   posture: Posture;
+  /**
+   * The month's recorded trades, buys less sales (#1080); undefined while it
+   * has none.
+   */
+  recordedNetTraded?: number;
   refreshFailed?: boolean;
   /** How the month's inputs are saving. */
   saveStatus: ReconcileSaveStatusViewProps;
@@ -113,7 +117,6 @@ export function ReconcileView({
   latestMonth,
   month,
   onAccountBalanceChange,
-  onAlreadyInvestedChange,
   onCardBalancesChange,
   onEditExpense,
   onExpenseAmountChange,
@@ -125,6 +128,7 @@ export function ReconcileView({
   outcome,
   pastMonth,
   posture,
+  recordedNetTraded,
   refreshFailed = false,
   saveStatus,
 }: ReconcileViewProps) {
@@ -231,8 +235,8 @@ export function ReconcileView({
                 hasUnreadableHolding={hasUnreadableHolding}
                 holdingBalances={holdingBalances}
                 holdings={holdings}
-                onAlreadyInvestedChange={onAlreadyInvestedChange}
                 onHoldingBalanceChange={onHoldingBalanceChange}
+                recordedNetTraded={recordedNetTraded}
               />
             </fieldset>
           </section>
