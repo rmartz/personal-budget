@@ -74,6 +74,11 @@ export interface ReconciliationResult {
   /** How a recommended buy splits across holdings (empty for a sell). */
   holdingAllocations: AllocationResult[];
   /**
+   * How a recommended sale splits across holdings, as positive amounts sold
+   * (#1193). Absent with no sale, and from months closed before it.
+   */
+  holdingSales?: AllocationResult[];
+  /**
    * What the holdings are worth, as entered. With `ledgerInvestedTotal` and
    * this month's contributions it makes up `investmentMargin`. Absent on
    * months closed before #1180.

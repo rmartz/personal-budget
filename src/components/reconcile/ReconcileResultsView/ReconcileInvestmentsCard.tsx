@@ -39,8 +39,12 @@ export function ReconcileInvestmentsCard({
   const outcome =
     trade > 0 ? COPY.toInvest : trade < 0 ? COPY.toSell : COPY.noTrade;
   const steps = tradeSteps(result.trade);
-  const allocations = result.holdingAllocations
-    .filter((a) => a.allocatedAmount > 0)
+  // A buy's split, or a sale's (#1193): what to buy or sell of each holding.
+  const split =
+    trade > 0 ? result.holdingAllocations : (result.holdingSales ?? []);
+  const splitHeading = trade > 0 ? COPY.allocationsHeading : COPY.salesHeading;
+  const allocations = split
+    .filter((a) => toCents(a.allocatedAmount) > 0)
     .map((a) => ({
       amount: a.allocatedAmount,
       id: a.accountId,
@@ -67,8 +71,8 @@ export function ReconcileInvestmentsCard({
       </dl>
       {allocations.length > 0 && (
         <div className="border-t px-4 py-2">
-          <h4 className="mb-1 font-medium">{COPY.allocationsHeading}</h4>
-          <ul aria-label={COPY.allocationsHeading} className="space-y-1">
+          <h4 className="mb-1 font-medium">{splitHeading}</h4>
+          <ul aria-label={splitHeading} className="space-y-1">
             {allocations.map((allocation) => (
               <li key={allocation.id} className="flex justify-between">
                 <span>{allocation.name}</span>

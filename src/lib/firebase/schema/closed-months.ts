@@ -60,6 +60,9 @@ const resultSchema = z.object({
   holdingAllocations: listOf(
     z.object({ accountId: z.string(), allocatedAmount: z.number() }),
   ),
+  holdingSales: z
+    .array(z.object({ accountId: z.string(), allocatedAmount: z.number() }))
+    .optional(),
   holdingsTotal: z.number().optional(),
   investmentMargin: z.number(),
   ledgerCash: z.number(),
