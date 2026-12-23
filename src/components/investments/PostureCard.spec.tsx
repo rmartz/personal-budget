@@ -234,6 +234,26 @@ describe("PostureCard — previewing each posture's trade", () => {
     expect(document.getElementById(tradeId ?? "")?.textContent).toBe(trade);
   });
 
+  it("says nothing more is needed after the month's trades", () => {
+    render(
+      <PostureCard
+        defaultExpanded
+        onPostureChange={vi.fn()}
+        posture={Posture.Balanced}
+        tradeByPosture={tradeByPosture}
+        tradedThisMonth
+      />,
+    );
+    const [tradeId] = (
+      option(POSTURE_CARD_COPY.postureBalanced).getAttribute(
+        "aria-describedby",
+      ) ?? ""
+    ).split(" ");
+    expect(document.getElementById(tradeId ?? "")?.textContent).toBe(
+      RECOMMENDATION_CARD_COPY.holdAfterTrades,
+    );
+  });
+
   it("shows no trades without a recommendation", () => {
     render(
       <PostureCard
