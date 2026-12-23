@@ -64,6 +64,26 @@ describe("createReconciliationAccount", () => {
     });
   });
 
+  it("keeps the month's untimed balances' time before adding one (#1210)", async () => {
+    const transaction = vi.fn();
+    const child = vi.fn(() => ({ push, transaction }));
+    ref.mockReturnValue({ child, get, update });
+    get.mockResolvedValue({
+      exists: () => true,
+      val: () => ({
+        accountBalances: { alley: 8000 },
+        updatedAt: "2026-12-10T09:00:00.000Z",
+      }),
+    });
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 1250.5, month: "2026-12" },
+      NOW,
+    );
+    expect(child).toHaveBeenCalledWith("accountBalancesUpdatedAt/alley");
+  });
+
   it("stores a balance that /reconcile shows filled in", async () => {
     await createReconciliationAccount(
       "uid-1",

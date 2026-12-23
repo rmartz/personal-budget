@@ -2,6 +2,7 @@ import {
   earliestTodayCalendarDay,
   latestTodayCalendarDay,
 } from "@/lib/calendar-day";
+import { parseIsoTimestamp } from "@/lib/dates";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -128,13 +129,14 @@ export function recordedSettlementsOf(
   });
 }
 
-// Later than any trade: a balance typed but not yet saved includes them all.
-const TYPED_NOW = new Date(8.64e15);
+// Later than any trade, so a balance typed but not yet saved includes them
+// all, with room for the day math `recordedSince` does on it.
+const TYPED_NOW = parseIsoTimestamp("9999-12-01T00:00:00.000Z");
 
 /**
  * Each balance's entry time (cash or holding), with a balance edited on the
- * page but not yet saved counted as entered after every trade: the user typed it from the
- * bank as it is now, so a trade recorded earlier is in it.
+ * page but not yet saved counted as entered after every trade: the user
+ * typed it from the bank as it is now, so a trade recorded earlier is in it.
  */
 export function enteredWithEdits(
   enteredAt: Record<string, Date>,

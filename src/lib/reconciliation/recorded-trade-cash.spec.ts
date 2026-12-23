@@ -171,8 +171,18 @@ describe("enteredWithEdits", () => {
       { checking: 7 },
     );
     expect(entered["checking"]?.getTime()).toBeGreaterThan(
-      new Date("9999-12-31T23:59:59.999Z").getTime(),
+      new Date("9999-01-01T00:00:00.000Z").getTime(),
     );
+  });
+
+  it("includes a future-dated trade in an unsaved balance", () => {
+    const entered = enteredWithEdits(
+      cashEnteredAt,
+      { checking: 5 },
+      { checking: 7 },
+    );
+    const trade = sale({ date: "2026-12-28", settlementAccountId: "checking" });
+    expect(since([trade], entered)).toEqual([]);
   });
 
   it("keeps an unedited balance's entry time beside an edited one", () => {
