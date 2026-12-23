@@ -44,6 +44,9 @@ export function ReconcileClosedMonthView({
         <ReconcileClosedInputsView closed={closed} />
       </section>
       <ReconcileOutcomeView
+        accountBalances={Object.fromEntries(
+          closed.accounts.map(({ balance, id }) => [id, balance]),
+        )}
         accounts={closed.accounts}
         cards={closed.cards}
         holdings={closed.holdings}

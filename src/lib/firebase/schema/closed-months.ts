@@ -41,6 +41,7 @@ const resultSchema = z.object({
         holds: z.number(),
         pays: z.number(),
         target: z.number(),
+        tier: tierSchema.optional(),
       }),
     )
     .optional(),
