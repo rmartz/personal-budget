@@ -48,7 +48,11 @@ export async function createCreditCard(
   return { id, ...input };
 }
 
-/** Updates the card; `undefined` if there is no such card. */
+/**
+ * Updates the card; `undefined` if there is no such card. An account left out
+ * is removed (RTDB deletes a key written as null), so the card goes back to
+ * any account of that type.
+ */
 export async function updateCreditCard(
   uid: string,
   id: string,
@@ -58,7 +62,11 @@ export async function updateCreditCard(
   if (!(await cardRef.get()).exists()) {
     return undefined;
   }
-  await cardRef.update(creditCardToFirebase(input));
+  await cardRef.update({
+    payingAccountId: null,
+    reserveAccountId: null,
+    ...creditCardToFirebase(input),
+  });
   return { id, ...input };
 }
 

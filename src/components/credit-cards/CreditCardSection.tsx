@@ -14,6 +14,7 @@ import {
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
+import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
@@ -42,6 +43,8 @@ export function CreditCardSection({
 }: CreditCardSectionProps) {
   const cardsQuery = useCreditCards(uid);
   const expensesQuery = useReconciliationExpenses(uid);
+  // The accounts a card's statement is paid from or its charges held in.
+  const { loadedAccounts } = useReconciliationAccounts(uid);
   const queryClient = useQueryClient();
   const saveCard = useSaveCreditCard(uid);
   const deleteCard = useDeleteCreditCard(uid);
@@ -76,6 +79,7 @@ export function CreditCardSection({
         recordedCardIds={recordedCardIds}
       />
       <CreditCardDialog
+        accounts={loadedAccounts}
         mustRetry={addCard.mustRetry}
         open={isAdding}
         onOpenChange={(open) => {
@@ -90,6 +94,7 @@ export function CreditCardSection({
         }
       />
       <CreditCardDialog
+        accounts={loadedAccounts}
         key={editing?.id ?? "none"}
         card={editing}
         open={editing !== undefined}

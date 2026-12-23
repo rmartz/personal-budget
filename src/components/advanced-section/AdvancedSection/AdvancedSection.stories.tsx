@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerAdvancedSection } from "@/components/ledgers/LedgerAdvancedSection/LedgerAdvancedSection";
+import { AdvancedSection } from "@/components/advanced-section/AdvancedSection/AdvancedSection";
 
-const meta: Meta<typeof LedgerAdvancedSection> = {
-  component: LedgerAdvancedSection,
-  title: "Ledgers/LedgerAdvancedSection",
+const meta: Meta<typeof AdvancedSection> = {
+  component: AdvancedSection,
+  title: "Forms/AdvancedSection",
   args: {
     hasValue: false,
     hasError: false,
@@ -13,7 +13,7 @@ const meta: Meta<typeof LedgerAdvancedSection> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof LedgerAdvancedSection>;
+type Story = StoryObj<typeof AdvancedSection>;
 
 export const Collapsed: Story = {};
 

@@ -12,12 +12,17 @@ afterEach(cleanup);
 function renderView(props: Partial<CreditCardDialogViewProps> = {}) {
   render(
     <CreditCardDialogView
+      accounts={[]}
       name="Rewards Card"
       nameError={undefined}
       onNameChange={() => undefined}
       onOpenChange={() => undefined}
+      onPayingAccountChange={() => undefined}
+      onReserveAccountChange={() => undefined}
       onSubmit={() => undefined}
       open
+      payingAccountId={undefined}
+      reserveAccountId={undefined}
       submitError={undefined}
       {...props}
     />,

@@ -6,9 +6,15 @@ import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/Credi
 import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialog/CreditCardDialogView";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface CreditCardDialogProps {
+  /** The cash accounts the card can name; undefined until they load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** The card to edit; absent to add one. Key the dialog by it. */
   card?: CreditCard;
   /**
@@ -21,7 +27,23 @@ export interface CreditCardDialogProps {
   open: boolean;
 }
 
+/**
+ * The choice, unless the accounts have loaded and it names none of the type:
+ * an account deleted or moved to another type reads as any account of it.
+ */
+function keptChoice(
+  accounts: ReconciliationAccount[] | undefined,
+  tier: ReconciliationAccountTier,
+  accountId: string | undefined,
+): string | undefined {
+  return accounts === undefined ||
+    accounts.some((a) => a.id === accountId && a.tier === tier)
+    ? accountId
+    : undefined;
+}
+
 export function CreditCardDialog({
+  accounts,
   card,
   mustRetry = false,
   onOpenChange,
@@ -30,6 +52,18 @@ export function CreditCardDialog({
 }: CreditCardDialogProps) {
   const [name, setName] = useState(card?.name ?? "");
   const [nameError, setNameError] = useState<string>();
+  const [chosenPaying, setChosenPaying] = useState(card?.payingAccountId);
+  const [chosenReserve, setChosenReserve] = useState(card?.reserveAccountId);
+  const payingAccountId = keptChoice(
+    accounts,
+    ReconciliationAccountTier.ShortTerm,
+    chosenPaying,
+  );
+  const reserveAccountId = keptChoice(
+    accounts,
+    ReconciliationAccountTier.Reserve,
+    chosenReserve,
+  );
   const [submitError, setSubmitError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -37,6 +71,8 @@ export function CreditCardDialog({
     if (!nextOpen && isSubmitting) return;
     if (!nextOpen) {
       setName(card?.name ?? "");
+      setChosenPaying(card?.payingAccountId);
+      setChosenReserve(card?.reserveAccountId);
       setNameError(undefined);
       setSubmitError(undefined);
     }
@@ -56,8 +92,14 @@ export function CreditCardDialog({
 
     setIsSubmitting(true);
     try {
-      await onSubmit({ name: trimmed });
-      setName(card === undefined ? "" : trimmed);
+      await onSubmit({ name: trimmed, payingAccountId, reserveAccountId });
+      if (card === undefined) {
+        setName("");
+        setChosenPaying(undefined);
+        setChosenReserve(undefined);
+      } else {
+        setName(trimmed);
+      }
       onOpenChange(false);
     } catch {
       setSubmitError(COPY.submitError);
@@ -68,6 +110,7 @@ export function CreditCardDialog({
 
   return (
     <CreditCardDialogView
+      accounts={accounts}
       isEditing={card !== undefined}
       isSubmitting={isSubmitting}
       mustRetry={mustRetry}
@@ -75,8 +118,12 @@ export function CreditCardDialog({
       nameError={nameError}
       onNameChange={setName}
       onOpenChange={handleOpenChange}
+      onPayingAccountChange={setChosenPaying}
+      onReserveAccountChange={setChosenReserve}
       onSubmit={() => void handleSubmit()}
       open={open}
+      payingAccountId={payingAccountId}
+      reserveAccountId={reserveAccountId}
       submitError={mustRetry ? COPY.unclearAddError : submitError}
     />
   );
