@@ -128,9 +128,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
    */
   recordedIntoAccountHint: {
     buy: ({ account, amount }: { account: string; amount: string }) =>
-      `${account} is counted with the ${amount} you bought since you entered its balance already taken out.`,
+      `The figures for ${account} take out the ${amount} you bought after you entered its balance.`,
     sell: ({ account, amount }: { account: string; amount: string }) =>
-      `${account} is counted with the ${amount} you sold since you entered its balance already in it.`,
+      `The figures for ${account} include the ${amount} you sold after you entered its balance.`,
   },
   /**
    * A recorded trade the entered holding balance doesn't include yet
@@ -138,9 +138,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
    */
   recordedIntoHoldingHint: {
     buy: ({ amount, holding }: { amount: string; holding: string }) =>
-      `${holding} is counted with the ${amount} you bought since you entered its balance already added.`,
+      `The figures for ${holding} include the ${amount} you bought after you entered its balance.`,
     sell: ({ amount, holding }: { amount: string; holding: string }) =>
-      `${holding} is counted with the ${amount} you sold since you entered its balance already taken out.`,
+      `The figures for ${holding} take out the ${amount} you sold after you entered its balance.`,
   },
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
   reserves: "Reserves",

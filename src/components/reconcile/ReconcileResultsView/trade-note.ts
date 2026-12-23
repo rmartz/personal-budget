@@ -17,16 +17,6 @@ export interface TradeNoteInputs {
 }
 
 /**
- * The note under the cash tiers on the month's trade, as whole sentences.
- * A buy names each account it comes out of with its part and whether that
- * account's own cash covers it (#1186); a month closed before that, or one
- * naming an account that is gone, names Long-term cash instead. A sale
- * split over several accounts (#1193) names each account and its part; one
- * going into a single account names it, and a month that names none, or an
- * account that is gone, names Long-term cash. Each account counting trades
- * recorded since its balance was entered says so first (#1210).
- */
-/**
  * A sentence for each holding whose entered balance leaves out trades
  * recorded since (#1210), so its figures can be squared with the balance. A
  * holding removed since the month closed has no name to give.
@@ -50,6 +40,16 @@ export function recordedHoldingNote(
   );
 }
 
+/**
+ * The note under the cash tiers on the month's trade, as whole sentences.
+ * A buy names each account it comes out of with its part and whether that
+ * account's own cash covers it (#1186); a month closed before that, or one
+ * naming an account that is gone, names Long-term cash instead. A sale
+ * split over several accounts (#1193) names each account and its part; one
+ * going into a single account names it, and a month that names none, or an
+ * account that is gone, names Long-term cash. Each account counting trades
+ * recorded since its balance was entered says so first (#1210).
+ */
 export function tradeNote(inputs: TradeNoteInputs): string[] {
   return [...recordedNote(inputs), ...recommendedNote(inputs)];
 }

@@ -126,12 +126,12 @@ export function recordedSettlementsOf(
 const TYPED_NOW = new Date(8.64e15);
 
 /**
- * Each cash balance's entry time, with a balance edited on the page but not
- * yet saved counted as entered after every trade: the user typed it from the
+ * Each balance's entry time (cash or holding), with a balance edited on the
+ * page but not yet saved counted as entered after every trade: the user typed it from the
  * bank as it is now, so a trade recorded earlier is in it.
  */
 export function enteredWithEdits(
-  cashEnteredAt: Record<string, Date>,
+  enteredAt: Record<string, Date>,
   stored: Record<string, number | undefined>,
   shown: Record<string, number | undefined>,
 ): Record<string, Date> {
@@ -139,9 +139,9 @@ export function enteredWithEdits(
     (id) => stored[id] !== shown[id],
   );
   return edited.length === 0
-    ? cashEnteredAt
+    ? enteredAt
     : {
-        ...cashEnteredAt,
+        ...enteredAt,
         ...Object.fromEntries(edited.map((id) => [id, TYPED_NOW])),
       };
 }

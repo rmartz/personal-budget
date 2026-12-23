@@ -132,13 +132,7 @@ function storedReconciliation(
   );
 }
 
-/**
- * Writes the inputs named in `patch` to the month, as one multi-path update
- * stamped with `updatedAt`, and each cash-account or holding balance it sets
- * or clears with its `accountBalancesUpdatedAt` or `holdingBalancesUpdatedAt`
- * entry. Fields not named are left as they are, so the last
- * write to each field wins.
- */
+/** The entry-time paths of the balances a patch sets or clears (#1210). */
 function entryTimePaths(
   field: "accountBalances" | "holdingBalances",
   balances: Record<string, unknown> | undefined,
@@ -152,6 +146,13 @@ function entryTimePaths(
   );
 }
 
+/**
+ * Writes the inputs named in `patch` to the month, as one multi-path update
+ * stamped with `updatedAt`, and each cash-account or holding balance it sets
+ * or clears with its `accountBalancesUpdatedAt` or `holdingBalancesUpdatedAt`
+ * entry. Fields not named are left as they are, so the last
+ * write to each field wins.
+ */
 export async function patchReconciliation(
   uid: string,
   month: string,

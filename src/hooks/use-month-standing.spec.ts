@@ -71,6 +71,19 @@ afterEach(() => {
 
 describe("useMonthStanding", () => {
   it("works this month out from its stored inputs", () => {
+    storeMonths({
+      "2026-12": makeReconciliation({ accountBalances: { checking: 815 } }),
+    });
+    renderHook(() => useMonthStanding("uid-1"));
+    expect(mocks.reconciliation).toHaveBeenCalledWith(
+      "uid-1",
+      "2026-12",
+      expect.objectContaining({ accountBalances: { checking: 815 } }),
+      expect.anything(),
+    );
+  });
+
+  it("passes on when each balance was entered (#1210)", () => {
     const cashEnteredAt = { checking: new Date("2026-12-17T15:00:00.000Z") };
     storeMonths({
       "2026-12": makeReconciliation({
@@ -82,7 +95,7 @@ describe("useMonthStanding", () => {
     expect(mocks.reconciliation).toHaveBeenCalledWith(
       "uid-1",
       "2026-12",
-      expect.objectContaining({ accountBalances: { checking: 815 } }),
+      expect.anything(),
       expect.objectContaining({ cash: cashEnteredAt }),
     );
   });
