@@ -33,6 +33,7 @@ function targetsOf(overrides: Partial<AccountTargetInputs> = {}) {
     expenseAmounts: {},
     expenses: [],
     plannedTargets: overrides.tierTargets ?? tiers,
+    recommendedInvestment: 0,
     tierTargets: tiers,
     ...overrides,
   });
@@ -144,13 +145,50 @@ describe("calculateAccountTargets", () => {
     expect(targetOf(result, "s2")?.holds).toBe(200);
   });
 
-  it("puts Long-term's remainder on its account with the largest balance", () => {
+  it("keeps each Long-term balance when the tier is at its target", () => {
     const result = targetsOf({
       accountBalances: { big: 4000, small: 1000 },
       accounts: [account("big", LongTerm), account("small", LongTerm, 300)],
       tierTargets: { longTerm: 5000, reserve: 0, shortTerm: 0 },
     });
-    expect(targetOf(result, "big")?.holds).toBe(4700);
+    expect(result.accountTargets.map((t) => t.target)).toEqual([4000, 1000]);
+  });
+
+  it("puts a tier's shortfall on its largest balance", () => {
+    const result = targetsOf({
+      accountBalances: { big: 4000, small: 1000 },
+      accounts: [account("big", LongTerm), account("small", LongTerm)],
+      tierTargets: { longTerm: 5600, reserve: 0, shortTerm: 0 },
+    });
+    expect(result.accountTargets.map((t) => t.target)).toEqual([4600, 1000]);
+  });
+
+  it("gives a tier's excess from its largest balance first", () => {
+    const result = targetsOf({
+      accountBalances: { big: 4000, small: 1000 },
+      accounts: [account("big", LongTerm), account("small", LongTerm)],
+      tierTargets: { longTerm: 2000, reserve: 0, shortTerm: 0 },
+    });
+    expect(result.accountTargets.map((t) => t.target)).toEqual([1000, 1000]);
+  });
+
+  it("keeps an account's float when its tier gives money", () => {
+    const result = targetsOf({
+      accountBalances: { big: 4000, small: 1000 },
+      accounts: [account("big", LongTerm, 1500), account("small", LongTerm)],
+      tierTargets: { longTerm: 2000, reserve: 0, shortTerm: 0 },
+    });
+    expect(result.accountTargets.map((t) => t.target)).toEqual([1500, 500]);
+  });
+
+  it("counts the settling account's balance after the trade", () => {
+    const result = targetsOf({
+      accountBalances: { big: 4000, small: 1000 },
+      accounts: [account("big", LongTerm), account("small", LongTerm)],
+      recommendedInvestment: 500,
+      tierTargets: { longTerm: 4500, reserve: 0, shortTerm: 0 },
+    });
+    expect(result.accountTargets.map((t) => t.target)).toEqual([3500, 1000]);
   });
 
   it("makes the Everyday account with the highest target the primary account", () => {
