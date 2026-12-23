@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Personal Budget</title>
+  <rect width="256" height="256" rx="56" fill="#0f4ea3"/>
+  <path fill="#ffffff" d="M128 28A100 100 0 0 1 128 228L128 188A60 60 0 0 0 128 68Z"/>
+  <path fill="#9cc0f5" d="M128 228A100 100 0 0 1 32.89 97.1L70.94 109.46A60 60 0 0 0 128 188Z"/>
+  <path fill="#f6b73c" d="M32.89 97.1A100 100 0 0 1 128 28L128 68A60 60 0 0 0 70.94 109.46Z"/>
+  <circle cx="128" cy="128" r="28" fill="#ffffff"/>
+</svg>

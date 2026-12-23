@@ -157,6 +157,23 @@ describe("all /api routes are excluded from the session redirect", () => {
   });
 });
 
+describe("the app's icons load signed out", () => {
+  const iconPaths = ["/favicon.ico", "/icon.svg", "/apple-icon.png"];
+
+  it.each(iconPaths)(
+    "allows a signed-out request to %s through",
+    async (path) => {
+      const response = await middleware(makeRequest(path));
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
+
+  it.each(iconPaths)("leaves %s out of the middleware matcher", (path) => {
+    const matcher = new RegExp(`^${config.matcher[0] ?? ""}$`);
+    expect(matcher.test(path)).toBe(false);
+  });
+});
+
 describe("Firebase's proxied auth handler is excluded from the session check", () => {
   it("allows a signed-out request to /__/auth/handler through", async () => {
     const response = await middleware(makeRequest("/__/auth/handler"));
