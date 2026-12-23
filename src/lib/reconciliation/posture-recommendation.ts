@@ -2,7 +2,11 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface TradeRecommendationInput {
-  /** Contributions already made to investment holdings this month. */
+  /**
+   * What was already traded this month: its buys less its sales, negative
+   * when more was sold (#1080). Months before recorded trades only ever had
+   * buys here.
+   */
   alreadyInvestedThisMonth: number;
   /**
    * Cash left over once reconciliation has everything it needs, before any
@@ -66,6 +70,7 @@ export interface TradeBreakdown {
    * beyond them; zero when not ahead.
    */
   ahead: number;
+  /** As given: the month's buys less its sales, negative when more was sold. */
   alreadyInvestedThisMonth: number;
   /** Still to buy (+) or to sell (−). */
   amount: number;
@@ -95,9 +100,9 @@ export interface TradeBreakdown {
  * The month's recommended trade under a posture: still to buy (+) or to sell
  * (−), in whole cents, with the figures behind it (#709).
  *
- * - Every posture makes the trades the ledgers call for: a buy, less what was
- *   already invested this month (nobody is told to undo a purchase they just
- *   made), or a sale.
+ * - Every posture makes the trades the ledgers call for, less what was
+ *   already traded this month in the same direction (`ledgerTradeOf`):
+ *   nobody is told to undo a trade they just made, or to repeat one.
  * - Postures differ only in the margin left once those trades are made.
  *   Conservative sells what investments are ahead and never buys when they
  *   are behind. Balanced holds either way. Aggressive holds when ahead and,
@@ -158,16 +163,21 @@ export function recommendTrade({
 }
 
 /**
- * The trades the ledgers call for, less what was already invested this month
- * when they call for a buy: nobody is told to undo a purchase they just made.
+ * The trades the ledgers call for, less what was already traded this month in
+ * the same direction (#1080): a buy less what was already bought, a sale less
+ * what was already sold, each down to nothing. A trade the other way is never
+ * undone or made up for: what was sold never adds a buy, and what was bought
+ * never adds to a sale, so nobody is told to undo a trade they just made.
+ * `netTraded` is the month's buys less its sales, negative when more was sold.
  */
-export function ledgerTradeOf(
-  ledgerTarget: number,
-  alreadyInvestedThisMonth: number,
-): number {
-  return ledgerTarget > 0
-    ? Math.max(0, toCents(ledgerTarget - alreadyInvestedThisMonth))
-    : ledgerTarget;
+export function ledgerTradeOf(ledgerTarget: number, netTraded: number): number {
+  if (ledgerTarget > 0) {
+    return Math.max(0, toCents(ledgerTarget - Math.max(0, netTraded)));
+  }
+  if (ledgerTarget < 0) {
+    return Math.min(0, toCents(ledgerTarget + Math.max(0, -netTraded)));
+  }
+  return 0;
 }
 
 export interface PostureTradeInput {

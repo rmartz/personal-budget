@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import {
-  ALREADY_INVESTED_KEY,
   amountKey,
   cardBalanceKey,
   shownInputs,
@@ -30,12 +29,6 @@ describe("toPatch", () => {
       }),
     ).toEqual({
       cardBalances: { c1: { statementBalance: 310, totalBalance: null } },
-    });
-  });
-
-  it("sets the amount already invested", () => {
-    expect(toPatch({ [ALREADY_INVESTED_KEY]: 40 })).toEqual({
-      alreadyInvestedThisMonth: 40,
     });
   });
 });

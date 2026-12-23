@@ -26,7 +26,9 @@ const nonNegativeAmountsPatchSchema = z.record(
 export const reconciliationPatchSchema = z
   .object({
     accountBalances: amountsPatchSchema.optional(),
-    alreadyInvestedThisMonth: z.number().nonnegative().nullable().optional(),
+    // Recorded trades replace it (#1080): a value entered before them can be
+    // cleared, but no longer set.
+    alreadyInvestedThisMonth: z.null().optional(),
     cardBalances: z
       .record(
         idSchema,

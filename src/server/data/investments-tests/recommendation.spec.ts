@@ -94,6 +94,7 @@ describe("getInvestmentsSummary — recommendation", () => {
   it("works out the trade from the month's entries", async () => {
     storeEntries("2026-12");
     expect(await recommendation()).toEqual({
+      holdingSales: [],
       holdingSplit: [{ accountId: "fund", accountName: "Fund", amount: 200 }],
       recommendedAmount: 200,
       trade: {

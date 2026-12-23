@@ -15,6 +15,7 @@ import {
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { storedEntries } from "@/lib/reconciliation/stored-entries";
 import { closeEndedMonths } from "@/server/data/close-months";
 import { deriveMonth } from "@/server/data/derive-month";
 import { deriveLiveMonth } from "@/server/data/live-month";
@@ -39,6 +40,7 @@ const tradeByPosture = {
 
 function liveWith(inputs: Reconciliation | undefined) {
   vi.mocked(deriveLiveMonth).mockResolvedValue({
+    entries: storedEntries(inputs),
     hasCashAccounts: true,
     holdings: [],
     inputs,

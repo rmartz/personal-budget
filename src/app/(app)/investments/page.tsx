@@ -7,24 +7,33 @@ import {
   DeleteHoldingDialog,
   HoldingDialog,
   InvestmentsView,
+  RecordTradesDialog,
 } from "@/components/investments";
 import {
   POSTURE_CARD_COPY,
   TARGET_ALLOCATION_COPY,
 } from "@/components/investments/copy";
+import { TRADES_THIS_MONTH_CARD_COPY } from "@/components/investments/TradesThisMonthCard";
 import { MonthBalanceDialog } from "@/components/month-balance/MonthBalanceDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateInvestmentAccount } from "@/hooks/use-create-investment-account";
 import { useDeleteInvestmentAccount } from "@/hooks/use-delete-investment-account";
+import { useInvestmentTrades } from "@/hooks/use-investment-trades";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 import { useMonthBalances } from "@/hooks/use-month-balances";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
+import { useRecordInvestmentTrades } from "@/hooks/use-record-investment-trades";
 import { useUpdateInvestmentAccount } from "@/hooks/use-update-investment-account";
 import { useUpdateReconciliationPosture } from "@/hooks/use-update-reconciliation-posture";
+import { todayCalendarDay } from "@/lib/calendar-day";
+import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import { prefilledTradeRows } from "@/lib/investment-trades/new-trade";
+import { tradesInMonth } from "@/lib/reconciliation/net-traded";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 export default function InvestmentsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -47,6 +56,8 @@ export default function InvestmentsPage() {
   const { loadedAccounts } = useReconciliationAccounts(uid);
   const { isSubmitting: isSavingPosture, setPosture } =
     useUpdateReconciliationPosture(uid);
+  const { trades } = useInvestmentTrades(uid);
+  const { deleteTrade, recordTrades } = useRecordInvestmentTrades(uid);
 
   const [isAdding, setIsAdding] = useState(false);
   const [editing, setEditing] = useState<InvestmentAccount | undefined>(
@@ -61,9 +72,26 @@ export default function InvestmentsPage() {
   const [postureError, setPostureError] = useState<string | undefined>(
     undefined,
   );
+  const [isRecordingTrades, setIsRecordingTrades] = useState(false);
+  const [tradeDeleteError, setTradeDeleteError] = useState<string>();
 
   if (authLoading || !user) {
     return null;
+  }
+
+  const { recommendation } = summary;
+  const initialTradeRows = prefilledTradeRows(
+    accounts,
+    "missing" in recommendation ? undefined : recommendation,
+  );
+
+  async function handleDeleteTrade(trade: InvestmentTrade) {
+    setTradeDeleteError(undefined);
+    try {
+      await deleteTrade(trade.id);
+    } catch {
+      setTradeDeleteError(TRADES_THIS_MONTH_CARD_COPY.deleteError);
+    }
   }
 
   async function handlePostureChange(next: Posture) {
@@ -89,8 +117,12 @@ export default function InvestmentsPage() {
           setIsAdding(true);
         }}
         onDeleteHolding={setDeleting}
+        onDeleteTrade={(trade) => void handleDeleteTrade(trade)}
         onEditHolding={setEditing}
         onPostureChange={(next) => void handlePostureChange(next)}
+        onRecordTrades={() => {
+          setIsRecordingTrades(true);
+        }}
         onUpdateHoldingValue={setValueHolding}
         recordedHoldingIds={
           new Set(
@@ -101,7 +133,24 @@ export default function InvestmentsPage() {
         postureError={postureError}
         refreshFailed={refreshFailed}
         summary={summary}
+        tradeDeleteError={tradeDeleteError}
+        tradesThisMonth={tradesInMonth(currentReconciliationMonth(), trades)}
       />
+
+      {isRecordingTrades && (
+        <RecordTradesDialog
+          holdings={accounts}
+          initialRows={initialTradeRows}
+          isPrefilled={initialTradeRows.some(
+            ({ amount }) => amount !== undefined,
+          )}
+          onClose={() => {
+            setIsRecordingTrades(false);
+          }}
+          onSubmit={(rowTrades) => recordTrades(rowTrades, accounts)}
+          today={todayCalendarDay()}
+        />
+      )}
 
       {isAdding && (
         <HoldingDialog

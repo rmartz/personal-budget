@@ -76,11 +76,14 @@ const base = {
   ledgerFigures,
   onAddHolding: () => undefined,
   onDeleteHolding: () => undefined,
+  onDeleteTrade: () => undefined,
   onEditHolding: () => undefined,
   onPostureChange: () => undefined,
+  onRecordTrades: () => undefined,
   onUpdateHoldingValue: () => undefined,
   posture: Posture.Balanced,
   summary,
+  tradesThisMonth: [],
 };
 
 export const Loading: Story = {

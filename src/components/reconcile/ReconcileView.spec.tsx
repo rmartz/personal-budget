@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
@@ -81,7 +82,6 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       latestMonth="2026-12"
       month="2026-05"
       onAccountBalanceChange={() => undefined}
-      onAlreadyInvestedChange={() => undefined}
       onCardBalancesChange={() => undefined}
       onEditExpense={() => undefined}
       onExpenseAmountChange={() => undefined}
@@ -175,7 +175,7 @@ describe("ReconcileView", () => {
     renderView({ onInputsBlur });
     fireEvent.blur(
       screen.getByLabelText(
-        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
       ),
     );
     expect(onInputsBlur).toHaveBeenCalledOnce();
@@ -193,18 +193,6 @@ describe("ReconcileView", () => {
     expect(
       screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.ledgersUnused),
     ).toBeDefined();
-  });
-
-  it("reports the amount already invested", () => {
-    const onAlreadyInvestedChange = vi.fn();
-    renderView({ onAlreadyInvestedChange });
-    fireEvent.change(
-      screen.getByLabelText(
-        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
-      ),
-      { target: { value: "125" } },
-    );
-    expect(onAlreadyInvestedChange).toHaveBeenCalledWith(125);
   });
 
   it("shows the missing inputs when the reconciliation is incomplete", () => {

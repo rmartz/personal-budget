@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   type ReconciliationAccount,
@@ -69,6 +70,20 @@ vi.mock("@/hooks/use-investment-accounts", () => ({
     accounts: [{ id: "stocks", name: "Stocks", targetPercent: 100 }],
     error: undefined,
     isLoading: false,
+  }),
+}));
+
+const tradesRead = vi.hoisted(() => ({
+  hasUnreadable: false,
+  trades: [] as InvestmentTrade[],
+}));
+
+vi.mock("@/hooks/use-investment-trades", () => ({
+  useInvestmentTrades: () => ({
+    error: undefined,
+    hasUnreadable: tradesRead.hasUnreadable,
+    isLoading: false,
+    trades: tradesRead.trades,
   }),
 }));
 
@@ -263,6 +278,50 @@ describe("useReconciliation", () => {
     await waitFor(() => {
       expect(result.current.outcome.result?.recommendedInvestment).toBe(250);
     });
+  });
+
+  it("counts the month's recorded trades as already traded (#1080)", async () => {
+    tradesRead.trades = [
+      {
+        amount: 100,
+        createdAt: new Date("2026-05-03T12:00:00.000Z"),
+        date: "2026-05-03",
+        holdingId: "stocks",
+        id: "trade-1",
+        kind: "buy",
+      },
+    ];
+    mockGetLedgerMonthFigures.mockResolvedValue([
+      makeLedgerMonthFigures({
+        cashBalance: 0,
+        investmentBalance: 550,
+        monthlyInvestmentTarget: 250,
+      }),
+    ]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(
+        result.current.outcome.result?.trade?.alreadyInvestedThisMonth,
+      ).toBe(100);
+    });
+    tradesRead.trades = [];
+  });
+
+  it("gives no result while a recorded trade can't be read", async () => {
+    tradesRead.hasUnreadable = true;
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.outcome.result).toBeUndefined();
+    tradesRead.hasUnreadable = false;
   });
 
   it("reports a missing holding balance", () => {

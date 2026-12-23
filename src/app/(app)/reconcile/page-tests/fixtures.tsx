@@ -74,6 +74,7 @@ export function reconciliationState(complete: boolean) {
     },
     posture: Posture.Balanced,
     refreshFailed: false,
+    trades: [],
   };
 }
 

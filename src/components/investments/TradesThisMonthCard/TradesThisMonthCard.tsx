@@ -1,0 +1,86 @@
+"use client";
+
+import { Trash2 } from "lucide-react";
+
+import { TRADES_THIS_MONTH_CARD_COPY as COPY } from "@/components/investments/TradesThisMonthCard/TradesThisMonthCard.copy";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatCalendarDay } from "@/lib/calendar-day";
+import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
+import { formatCurrency } from "@/lib/formatters";
+
+export interface TradesThisMonthCardProps {
+  /** A trade couldn't be deleted. */
+  deleteError?: string;
+  /** Each holding's name by id; a trade of a deleted holding has none. */
+  holdingNames: ReadonlyMap<string, string>;
+  onDelete: (trade: InvestmentTrade) => void;
+  /** The month's trades, in the order to list them. */
+  trades: InvestmentTrade[];
+}
+
+/** The trades recorded this month (#1080), each with a way to delete it. */
+export function TradesThisMonthCard({
+  deleteError,
+  holdingNames,
+  onDelete,
+  trades,
+}: TradesThisMonthCardProps) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{COPY.heading}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2 text-sm">
+        {trades.length === 0 ? (
+          <p className="text-muted-foreground">{COPY.empty}</p>
+        ) : (
+          <ul className="flex flex-col divide-y">
+            {trades.map((trade) => {
+              const holding =
+                holdingNames.get(trade.holdingId) ?? COPY.removedHolding;
+              const label =
+                trade.kind === "buy"
+                  ? COPY.bought({ holding })
+                  : COPY.sold({ holding });
+              return (
+                <li
+                  key={trade.id}
+                  className="flex items-center justify-between gap-3 py-2"
+                >
+                  <div className="flex flex-col">
+                    <span>{label}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatCalendarDay(trade.date)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="tabular-nums">
+                      {formatCurrency(trade.amount)}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={COPY.deleteLabel({ trade: label })}
+                      onClick={() => {
+                        onDelete(trade);
+                      }}
+                    >
+                      <Trash2 aria-hidden="true" className="size-4" />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {deleteError !== undefined && (
+          <p role="alert" className="text-destructive">
+            {deleteError}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

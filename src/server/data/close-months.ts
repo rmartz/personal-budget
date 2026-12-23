@@ -6,7 +6,6 @@ import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MAX_NAMED_KEYS } from "@/lib/firebase/unreadable-records";
 import { buildClosedMonth } from "@/lib/reconciliation/closed-month";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { storedEntries } from "@/lib/reconciliation/stored-entries";
 import { deriveLiveMonth } from "@/server/data/live-month";
 import {
   listOpenMonths,
@@ -72,7 +71,7 @@ async function closeMonth(
     buildClosedMonth(
       {
         ...live.setup,
-        entries: storedEntries(stored),
+        entries: live.entries,
         holdings: live.holdings,
         outcome: live.outcome,
         posture: live.posture,

@@ -8,8 +8,11 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
   alreadyInvestedHint:
-    "What you entered on this page as already invested this month.",
+    "What your recorded trades bought this month, less what they sold, or what you entered before trades were recorded.",
   alreadyInvestedStep: "Already invested this month",
+  alreadySoldHint:
+    "What your recorded trades sold this month, less what they bought. It counts as money you moved, not a market loss.",
+  alreadySoldStep: "Already sold this month",
   /** One account's part of a buy (#1186), a sentence each. */
   buyFromAccountHint: {
     afterTransfers: ({

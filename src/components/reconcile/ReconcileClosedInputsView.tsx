@@ -126,10 +126,15 @@ export function ReconcileClosedInputsView({
               <span className={AMOUNT}>{amountText(holding.balance)}</span>
             </li>
           ))}
+          {/* Since #1080 a month can close having sold more than it bought. */}
           <li className={ROW}>
-            <span className={NAME}>{COPY.alreadyInvestedLabel}</span>
+            <span className={NAME}>
+              {closed.alreadyInvested < 0
+                ? COPY.alreadySoldLabel
+                : COPY.alreadyInvestedLabel}
+            </span>
             <span className={AMOUNT}>
-              {currencyFormatter.format(closed.alreadyInvested)}
+              {currencyFormatter.format(Math.abs(closed.alreadyInvested))}
             </span>
           </li>
         </ul>
