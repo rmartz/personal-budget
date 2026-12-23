@@ -17,6 +17,11 @@ export interface ClosedMonthSource {
   entries: ReconciliationEntryValues;
   expenses: ReconciliationExpense[];
   holdings: InvestmentAccount[];
+  /**
+   * What each holding with no balance entered counted at (#1080); see
+   * `ReconciliationInputs.estimatedHoldingBalances`.
+   */
+  holdingEstimates?: Record<string, number>;
   outcome: ReconciliationOutcome;
   posture: Posture;
 }
@@ -32,6 +37,7 @@ export function buildClosedMonth(
     cards,
     entries,
     expenses,
+    holdingEstimates,
     holdings,
     outcome,
     posture,
@@ -52,11 +58,19 @@ export function buildClosedMonth(
     })),
     closedAt,
     expenses: countedExpenses(entries.expenseAmounts, expenses),
-    holdings: holdings.map(({ id, name }) => ({
-      balance: entries.holdingBalances[id],
-      id,
-      name,
-    })),
+    // A holding counts at its estimate where no balance was entered, as an
+    // expense counts at its expected amount, and is kept marked as such.
+    holdings: holdings.map(({ id, name }) => {
+      const entered = entries.holdingBalances[id];
+      const estimate =
+        entered === undefined ? holdingEstimates?.[id] : undefined;
+      return {
+        balance: entered ?? estimate,
+        estimated: estimate !== undefined,
+        id,
+        name,
+      };
+    }),
     outcome,
     posture,
   };

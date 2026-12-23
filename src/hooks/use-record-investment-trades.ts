@@ -7,10 +7,12 @@ import type { RowTrade } from "@/lib/investment-trades/new-trade";
 import {
   createInvestmentTrades,
   deleteInvestmentTrade,
+  type InvestmentTradeEdit,
+  updateInvestmentTrade,
 } from "@/services/investment-trades";
 
 /**
- * Records and deletes investment trades (#1080), then refetches the
+ * Records, corrects and deletes investment trades (#1080), then refetches the
  * Investments page's figures, which count this month's trades. The trades
  * themselves update live (`useInvestmentTrades`).
  */
@@ -56,5 +58,16 @@ export function useRecordInvestmentTrades(uid: string) {
     refresh();
   };
 
-  return { deleteTrade, recordTrades };
+  const updateTrade = async (
+    id: string,
+    edit: InvestmentTradeEdit,
+  ): Promise<void> => {
+    if (!uid) {
+      throw new Error("Cannot update a trade: user is not authenticated");
+    }
+    await updateInvestmentTrade(uid, id, edit);
+    refresh();
+  };
+
+  return { deleteTrade, recordTrades, updateTrade };
 }

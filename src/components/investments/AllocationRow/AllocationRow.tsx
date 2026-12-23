@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
+
 import { allocationShareText } from "@/components/investments/allocation-share-text";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import { holdingDetailPath } from "@/lib/investment-trades/holding-detail-path";
 import {
   type CurrentShare,
   roundTenth,
@@ -68,7 +71,12 @@ export function AllocationRow({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-        <span className="min-w-0 font-medium break-words">{account.name}</span>
+        <Link
+          href={holdingDetailPath(account.id)}
+          className="min-w-0 font-medium break-words hover:underline"
+        >
+          {account.name}
+        </Link>
         <div className="flex shrink-0 items-center gap-2 sm:justify-end">
           <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
             {isScaled

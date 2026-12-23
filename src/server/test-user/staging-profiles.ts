@@ -2,14 +2,17 @@
  * The per-account data subtrees, keyed by account `key`, shaped exactly as the
  * Firebase layer stores them under `/users/{uid}/` (see docs/database-schema.md).
  * Deterministic keys + fixed timestamps keep re-runs byte-identical, except the
- * active user's current-month deposit and its reconciliations
- * (staging-reconciliations.ts), which are dated from the month the seed runs.
+ * active user's current-month deposit, its reconciliations
+ * (staging-reconciliations.ts) and its holding history
+ * (staging-holding-history.ts), which are dated from the month the seed runs.
  *
  * Shared by scripts/seed-staging.mjs, which Node runs directly, and the local
  * test users. Node knows no path aliases and only erases types, so keep this
  * file free of non-erasable TypeScript, and import only its sibling fixtures,
  * by relative path with the extension.
  */
+// eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
+import { buildHoldingHistory } from "./staging-holding-history.ts";
 // eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
 import { buildReconciliations } from "./staging-reconciliations.ts";
 
@@ -165,6 +168,7 @@ export function buildProfiles() {
         },
         bonds: { name: "Bonds", targetPercent: 40 },
       },
+      ...buildHoldingHistory(now),
       settings: { reconciliationPosture: "balanced" },
       reconciliations: buildReconciliations(now),
       // Funding is derived from the ledger's transactions: the $1,500 deposit

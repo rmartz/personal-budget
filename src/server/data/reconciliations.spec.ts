@@ -92,7 +92,7 @@ describe("patchReconciliation", () => {
 
   it("writes to the caller's record for the month", async () => {
     await patchReconciliation("uid-1", "2026-11", {}, updatedAt);
-    expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-11");
+    expect(ref).toHaveBeenCalledWith("users/uid-1");
   });
 
   it("writes only the named inputs, with the update time", async () => {
@@ -102,11 +102,32 @@ describe("patchReconciliation", () => {
       { accountBalances: { a1: 1500 }, holdingBalances: { h1: null } },
       updatedAt,
     );
-    expect(update).toHaveBeenCalledExactlyOnceWith({
-      "accountBalances/a1": 1500,
-      "holdingBalances/h1": null,
-      updatedAt: "2026-11-30T18:00:00.000Z",
-    });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/accountBalances/a1": 1500,
+        "reconciliations/2026-11/holdingBalances/h1": null,
+        "reconciliations/2026-11/updatedAt": "2026-11-30T18:00:00.000Z",
+      }),
+    );
+  });
+
+  it("records a holding balance as the day's value in the same write", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { holdingBalances: { h1: 2500 }, valuesDate: "2026-11-29" },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "holdingValues/2026-11-29_h1": {
+          date: "2026-11-29",
+          holdingId: "h1",
+          recordedAt: "2026-11-30T18:00:00.000Z",
+          value: 2500,
+        },
+      }),
+    );
   });
 });
 

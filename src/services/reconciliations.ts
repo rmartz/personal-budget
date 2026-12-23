@@ -1,4 +1,8 @@
-import { type CalendarDay, parseIsoTimestamp } from "@/lib/dates";
+import {
+  type CalendarDay,
+  parseIsoTimestamp,
+  todayCalendarDay,
+} from "@/lib/dates";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
@@ -100,8 +104,14 @@ export async function patchReconciliation(
   patch: ReconciliationPatch,
   { keepalive = false }: { keepalive?: boolean } = {},
 ): Promise<Date> {
+  // A holding balance is also today's entry in its value history (#1080),
+  // dated by the user's own calendar, not the server's.
+  const body: ReconciliationPatch =
+    patch.holdingBalances === undefined
+      ? patch
+      : { ...patch, valuesDate: todayCalendarDay() };
   const response = await fetchApi(reconciliationUrl(month), {
-    body: JSON.stringify(patch),
+    body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
     keepalive,
     method: "PATCH",

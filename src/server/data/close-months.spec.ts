@@ -38,6 +38,7 @@ const outcome = {
 const liveMonth: LiveMonth = {
   entries: storedEntries(makeReconciliation({ month: "2026-12" })),
   hasCashAccounts: true,
+  holdingEstimates: {},
   holdings: [],
   inputs: undefined,
   ledgerFigures: [],
