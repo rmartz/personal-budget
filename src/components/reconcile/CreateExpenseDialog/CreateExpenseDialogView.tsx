@@ -7,9 +7,9 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
-import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { ExpensePaidFrom } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface CreateExpenseDialogViewProps {
   open: boolean;
@@ -26,10 +28,12 @@ export interface CreateExpenseDialogViewProps {
   name: string;
   onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
-  cardId: string | undefined;
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  onCardIdChange: (cardId: string | undefined) => void;
+  onPaidFromChange: (paidFrom: ExpensePaidFrom) => void;
+  paidFrom: ExpensePaidFrom;
   typicalAmount: string;
   onTypicalAmountChange: (value: string) => void;
   nameError: string | undefined;
@@ -46,9 +50,10 @@ export function CreateExpenseDialogView({
   name,
   onIsFixedChange,
   onNameChange,
-  cardId,
+  accounts,
   cards,
-  onCardIdChange,
+  onPaidFromChange,
+  paidFrom,
   typicalAmount,
   onTypicalAmountChange,
   nameError,
@@ -150,14 +155,15 @@ export function CreateExpenseDialogView({
 
             <ExpenseFixedField
               isFixed={isFixed}
-              isOnCard={cardId !== undefined}
+              isOnCard={paidFrom.kind === "card"}
               onIsFixedChange={onIsFixedChange}
             />
 
-            <ExpenseCardField
-              cardId={cardId}
+            <ExpensePaidFromField
+              accounts={accounts}
               cards={cards}
-              onCardIdChange={onCardIdChange}
+              onPaidFromChange={onPaidFromChange}
+              paidFrom={paidFrom}
             />
 
             {submitError !== undefined && (

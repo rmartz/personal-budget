@@ -25,5 +25,11 @@ export function useReconciliationAccounts(uid: string) {
     queryKey: ["reconciliationAccounts", uid],
   });
 
-  return { reconciliationAccounts: data ?? NO_ACCOUNTS, isLoading, error };
+  return {
+    error,
+    isLoading,
+    /** Undefined until the accounts load, so "none" can be told from that. */
+    loadedAccounts: data,
+    reconciliationAccounts: data ?? NO_ACCOUNTS,
+  };
 }

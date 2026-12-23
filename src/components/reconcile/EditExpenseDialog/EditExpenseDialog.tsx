@@ -2,54 +2,64 @@
 
 import { useState } from "react";
 
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
-import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
-import { availableCardId } from "@/lib/credit-cards/available-cards";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialogView";
+import {
+  availablePaidFrom,
+  type ExpensePaidFrom,
+  paidFromOf,
+} from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
-export interface CreateExpenseInput {
-  cardId: string | undefined;
+export interface EditExpenseInput {
   isFixed: boolean;
   name: string;
+  paidFrom: ExpensePaidFrom;
   typicalAmount: number;
 }
 
-export interface CreateExpenseDialogProps {
+export interface EditExpenseDialogProps {
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  open: boolean;
+  expense: ReconciliationExpense | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: CreateExpenseInput) => Promise<void>;
+  onSubmit: (id: string, data: EditExpenseInput) => Promise<unknown>;
+  open: boolean;
 }
 
-export function CreateExpenseDialog({
+export function EditExpenseDialog({
+  accounts,
   cards,
-  open,
+  expense,
   onOpenChange,
   onSubmit,
-}: CreateExpenseDialogProps) {
-  const [name, setName] = useState("");
-  const [chosenCardId, setChosenCardId] = useState<string>();
-  const [isFixed, setIsFixed] = useState(true);
-  const [typicalAmount, setTypicalAmount] = useState("");
-
+  open,
+}: EditExpenseDialogProps) {
+  const [name, setName] = useState(expense?.name ?? "");
+  const [chosenPaidFrom, setChosenPaidFrom] = useState(
+    paidFromOf(expense ?? {}),
+  );
+  const [isFixed, setIsFixed] = useState(expense?.isFixed ?? false);
+  const [typicalAmount, setTypicalAmount] = useState(
+    expense?.typicalAmount !== undefined ? String(expense.typicalAmount) : "",
+  );
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [typicalAmountError, setTypicalAmountError] = useState<
     string | undefined
   >(undefined);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // The card can be deleted elsewhere while the dialog is open.
-  const cardId = availableCardId(chosenCardId, cards);
+  // The account or card can be deleted elsewhere while the dialog is open.
+  const paidFrom = availablePaidFrom(chosenPaidFrom, accounts, cards);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
     if (!nextOpen) {
-      setName("");
-      setChosenCardId(undefined);
-      setIsFixed(true);
-      setTypicalAmount("");
       setNameError(undefined);
       setTypicalAmountError(undefined);
       setSubmitError(undefined);
@@ -58,34 +68,36 @@ export function CreateExpenseDialog({
   }
 
   async function handleSubmit() {
-    if (isSubmitting) return;
+    if (isSubmitting || expense === undefined) return;
     setSubmitError(undefined);
     let valid = true;
+    let validatedName = "";
 
     if (name.trim() === "") {
       setNameError(
         FORM_ERRORS_COPY.requiredField({
-          field: CREATE_EXPENSE_DIALOG_COPY.nameLabel,
+          field: EDIT_EXPENSE_DIALOG_COPY.nameLabel,
         }),
       );
       valid = false;
     } else {
       setNameError(undefined);
+      validatedName = name.trim();
     }
 
-    const parsed = Number(typicalAmount);
+    const parsed = parseFloat(typicalAmount);
     if (typicalAmount.trim() === "") {
       setTypicalAmountError(
         FORM_ERRORS_COPY.requiredField({
           // The label the field shows.
           field: isFixed
-            ? CREATE_EXPENSE_DIALOG_COPY.amountLabel
-            : CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries,
+            ? EDIT_EXPENSE_DIALOG_COPY.amountLabel
+            : EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries,
         }),
       );
       valid = false;
-    } else if (isNaN(parsed) || parsed <= 0 || !isFinite(parsed)) {
-      setTypicalAmountError(CREATE_EXPENSE_DIALOG_COPY.amountInvalidError);
+    } else if (isNaN(parsed) || parsed <= 0) {
+      setTypicalAmountError(EDIT_EXPENSE_DIALOG_COPY.amountInvalidError);
       valid = false;
     } else {
       setTypicalAmountError(undefined);
@@ -95,29 +107,30 @@ export function CreateExpenseDialog({
 
     setIsSubmitting(true);
     try {
-      await onSubmit({
-        cardId,
+      await onSubmit(expense.id, {
         isFixed,
-        name: name.trim(),
+        name: validatedName,
+        paidFrom,
         typicalAmount: parsed,
       });
       handleOpenChange(false);
     } catch {
-      setSubmitError(CREATE_EXPENSE_DIALOG_COPY.submitError);
+      setSubmitError(EDIT_EXPENSE_DIALOG_COPY.submitError);
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <CreateExpenseDialogView
+    <EditExpenseDialogView
       open={open}
       onOpenChange={handleOpenChange}
       name={name}
       onNameChange={setName}
-      cardId={cardId}
+      accounts={accounts}
       cards={cards}
-      onCardIdChange={setChosenCardId}
+      onPaidFromChange={setChosenPaidFrom}
+      paidFrom={paidFrom}
       isFixed={isFixed}
       onIsFixedChange={setIsFixed}
       typicalAmount={typicalAmount}

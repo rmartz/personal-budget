@@ -126,6 +126,7 @@ export function useReconciliation(
      * network. The rest update live.
      */
     isRefreshing: figuresQuery.fetchStatus !== "idle" || cardsQuery.isFetching,
+    loadedAccounts: accountsQuery.loadedAccounts,
     loadedCards,
     outcome,
     posture,

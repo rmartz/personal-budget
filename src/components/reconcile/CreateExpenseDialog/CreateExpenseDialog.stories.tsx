@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
-import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialogView";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
+import { CreateExpenseDialogView } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialogView";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const meta: Meta<typeof CreateExpenseDialogView> = {
@@ -13,9 +14,16 @@ export default meta;
 type Story = StoryObj<typeof CreateExpenseDialogView>;
 
 const baseProps = {
-  cardId: undefined,
+  accounts: [
+    {
+      id: "checking",
+      name: "Pursue Checking",
+      tier: ReconciliationAccountTier.ShortTerm,
+    },
+  ],
   cards: [{ id: "rewards", name: "Rewards Card" }],
-  onCardIdChange: () => undefined,
+  onPaidFromChange: () => undefined,
+  paidFrom: { kind: "everyday" } as const,
   open: true,
   onOpenChange: () => undefined,
   name: "",
@@ -33,12 +41,22 @@ const baseProps = {
 
 export const Blank: Story = { args: baseProps };
 
-export const NoCards: Story = { args: { ...baseProps, cards: [] } };
+export const NoCards: Story = { args: { ...baseProps, accounts: [], cards: [] } };
 
 export const Varies: Story = { args: { ...baseProps, isFixed: false } };
 
+export const PaidFromAccount: Story = {
+  args: {
+    ...baseProps,
+    paidFrom: { accountId: "checking", kind: "account" } as const,
+  },
+};
+
 export const ChargedToCard: Story = {
-  args: { ...baseProps, cardId: "rewards" },
+  args: {
+    ...baseProps,
+    paidFrom: { cardId: "rewards", kind: "card" } as const,
+  },
 };
 
 export const WithValidationErrors: Story = {
