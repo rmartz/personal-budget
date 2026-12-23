@@ -40,7 +40,7 @@ function makeResult(
 const format = (amount: number) => currencyFormatter.format(amount);
 const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
 // The tooltip's text is read out as part of its label.
-const billsLabel = COPY.billsAndReserves;
+const combinedLabel = COPY.expensesAndReserves;
 
 function renderResult(result: ReconciliationResult) {
   render(
@@ -67,7 +67,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(renderResult(makeResult()))).toEqual([
       [COPY.cashInAccounts, format(9000)],
       [COPY.toInvestments, minus(175)],
-      [billsLabel, minus(4600)],
+      [combinedLabel, minus(4600)],
       [COPY.freeCash, format(4225)],
       [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4105)],
@@ -85,7 +85,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(group)).toEqual([
       [COPY.cashInAccounts, format(9000)],
       [COPY.fromInvestments, COPY.plusAmount({ amount: format(80) })],
-      [billsLabel, minus(4600)],
+      [combinedLabel, minus(4600)],
       [COPY.freeCash, format(4480)],
       [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4360)],
@@ -102,7 +102,7 @@ describe("ReconcileResultsView — cash rows", () => {
     );
     expect(rows(group).map(([label]) => label)).toEqual([
       COPY.cashInAccounts,
-      billsLabel,
+      combinedLabel,
       COPY.freeCash,
       COPY.ledgerCash,
       COPY.unallocatedCash,
@@ -147,7 +147,7 @@ describe("ReconcileResultsView — cash rows", () => {
     });
 
     it("shows the free cash below zero with a true minus sign", () => {
-      // $4,000 of cash less $4,600 of bills and reserves.
+      // $4,000 of cash less $4,600 of expenses and reserves.
       expect(rows(renderResult(gapResult))).toContainEqual([
         COPY.freeCash,
         "\u2212$600.00",
@@ -174,7 +174,7 @@ describe("ReconcileResultsView — cash rows", () => {
 
   describe("with each account's target", () => {
     // $2,000 and $1,500 of reserves in Everyday and Savings, none in
-    // Long-term: $3,500 of the $4,600, so $1,100 of bills.
+    // Long-term: $3,500 of the $4,600, so $1,100 of expenses.
     const splitResult = makeResult({
       accountTargets: [
         {
@@ -196,15 +196,15 @@ describe("ReconcileResultsView — cash rows", () => {
       ],
     });
 
-    it("splits bills and reserves into two rows", () => {
+    it("splits expenses and reserves into two rows", () => {
       expect(rows(renderResult(splitResult)).slice(2, 4)).toEqual([
-        [COPY.bills, minus(1100)],
+        [COPY.expenses, minus(1100)],
         [COPY.reserves, minus(3500)],
       ]);
     });
 
     it.each([
-      [COPY.bills, COPY.billsHint],
+      [COPY.expenses, COPY.expensesHint],
       [COPY.reserves, COPY.reservesHint],
     ])("explains %s in a tooltip", (label, hint) => {
       const term = Array.from(
@@ -214,11 +214,11 @@ describe("ReconcileResultsView — cash rows", () => {
     });
   });
 
-  it("explains what bills and reserves are in a tooltip", () => {
+  it("explains what expenses and reserves are in a tooltip", () => {
     const group = renderResult(makeResult());
-    const bills = Array.from(group.querySelectorAll("dt")).find(
-      (term) => termText(term) === COPY.billsAndReserves,
+    const combined = Array.from(group.querySelectorAll("dt")).find(
+      (term) => termText(term) === COPY.expensesAndReserves,
     );
-    expect(termHint(bills)).toBe(COPY.billsAndReservesHint);
+    expect(termHint(combined)).toBe(COPY.expensesAndReservesHint);
   });
 });

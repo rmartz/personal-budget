@@ -49,26 +49,26 @@ async function expectCashTermHint(
 }
 
 /**
- * A month closed before accounts had targets: hovering its one Bills and
- * reserves row says what it counts.
+ * A month closed before accounts had targets: hovering its one Expenses
+ * and reserves row says what it counts.
  */
-export const BillsAndReservesTooltip: Story = {
+export const ExpensesAndReservesTooltip: Story = {
   args: Buy.args,
   play: async ({ canvasElement }) => {
     await expectCashTermHint(
       canvasElement,
-      RECONCILE_RESULTS_VIEW_COPY.billsAndReserves,
-      RECONCILE_RESULTS_VIEW_COPY.billsAndReservesHint,
+      RECONCILE_RESULTS_VIEW_COPY.expensesAndReserves,
+      RECONCILE_RESULTS_VIEW_COPY.expensesAndReservesHint,
     );
   },
 };
 
 /**
- * With each account's target, the worked figures split Bills ($1,500) from
+ * With each account's target, the worked figures split Expenses ($1,500) from
  * Reserves ($3,500, the accounts' floats) out of the $5,000 of Everyday and
  * Savings targets; hovering Reserves says what it is.
  */
-export const BillsAndReservesSplit: Story = {
+export const ExpensesAndReservesSplit: Story = {
   args: {
     ...Buy.args,
     result: makeReconciliationResult({

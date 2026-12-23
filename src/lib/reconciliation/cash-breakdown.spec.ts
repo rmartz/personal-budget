@@ -39,7 +39,7 @@ function withCash(
 // The rows' signed total, in whole cents: what the remainder row must show.
 function rowsTotal({
   accountCash,
-  billsAndReserves,
+  expensesAndReserves,
   ledgerCash,
   trade,
 }: CashBreakdown): number {
@@ -52,7 +52,7 @@ function rowsTotal({
   return (
     dollarsToWholeCents(accountCash) +
     tradeCents -
-    dollarsToWholeCents(billsAndReserves) -
+    dollarsToWholeCents(expensesAndReserves) -
     dollarsToWholeCents(ledgerCash)
   );
 }
@@ -147,13 +147,13 @@ describe("cashBreakdown", () => {
   });
 
   it("counts the targets and the Long-term floats as bills and reserves", () => {
-    expect(cashBreakdown(resultOf(withCash(1000, 700))).billsAndReserves).toBe(
-      2000 + 4010 + 700,
-    );
+    expect(
+      cashBreakdown(resultOf(withCash(1000, 700))).expensesAndReserves,
+    ).toBe(2000 + 4010 + 700);
   });
 
-  it("splits off the accounts' reserves from the bills", () => {
-    // $6,710 of floats and $150 of bills.
+  it("splits off the accounts' reserves from the expenses", () => {
+    // $6,710 of floats and $150 of expenses.
     const breakdown = cashBreakdown(
       resultOf({
         ...withCash(1000, 700),
@@ -161,8 +161,8 @@ describe("cashBreakdown", () => {
         expenses: [{ id: "rent", name: "Rent", typicalAmount: 150 }],
       }),
     );
-    expect(breakdown.billsSplit).toEqual({
-      bills: 150,
+    expect(breakdown.expensesSplit).toEqual({
+      expenses: 150,
       reserves: 2000 + 4010 + 700,
     });
   });
@@ -172,7 +172,7 @@ describe("cashBreakdown", () => {
       ...resultOf(withCash(1000, 700)),
       accountTargets: undefined,
     };
-    expect(cashBreakdown(result).billsSplit).toBeUndefined();
+    expect(cashBreakdown(result).expensesSplit).toBeUndefined();
   });
 
   it("counts the ledgers' cash on its own row", () => {
@@ -190,7 +190,7 @@ describe("cashBreakdown", () => {
       }),
     );
     expect(breakdown).toMatchObject({
-      billsAndReserves: 2000 + 4010 + 700,
+      expensesAndReserves: 2000 + 4010 + 700,
       ledgerCash: 250,
     });
   });

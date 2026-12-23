@@ -10,12 +10,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   alreadyInvestedHint:
     "What you entered on this page as already invested this month.",
   alreadyInvestedStep: "Already invested this month",
-  bills: "Bills",
-  billsAndReserves: "Bills and reserves",
-  billsAndReservesHint:
-    "The Everyday and Savings targets (their accounts' reserves plus bills and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
-  billsHint:
-    "The expenses and card statements Everyday pays this month, plus the card charges not yet on a statement that Savings holds.",
   buyHint: {
     afterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
@@ -39,16 +33,23 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
-    `Your ledgers hold ${amount} more cash than your accounts have free after bills and reserves.`,
+    `Your ledgers hold ${amount} more cash than your accounts have free after expenses and reserves.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint:
     "The balances you entered on this page for your Everyday, Savings and Long-term accounts.",
   deletedHolding: "Deleted holding",
-  estimatedBills: (count: number) =>
-    `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
+  estimatedExpenses: (count: number) =>
+    `Includes ${String(count)} estimated ${count === 1 ? "expense" : "expenses"}`,
+  expenses: "Expenses",
+  expensesAndReserves: "Expenses and reserves",
+  expensesAndReservesHint:
+    "The Everyday and Savings targets (their accounts' reserves plus expenses and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
+  expensesHint:
+    "The expenses and card statements Everyday pays this month, plus the card charges not yet on a statement that Savings holds.",
   freeCash: "Free cash",
-  freeCashHint: "Cash in accounts, after any trade, less bills and reserves.",
+  freeCashHint:
+    "Cash in accounts, after any trade, less expenses and reserves.",
   fromInvestments: "From investments",
   fromInvestmentsHint: "The month's sale, which adds to your cash.",
   gapHint: ({ amount }: { amount: string }) =>

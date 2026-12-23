@@ -31,7 +31,7 @@ const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
 
 /**
- * The cash in the accounts, less the trade, the bills and the reserves (one
+ * The cash in the accounts, less the trade, the expenses and the reserves (one
  * combined row for a month closed before accounts had targets), down to the
  * free cash, which is then compared with the ledger cash: what is left is the
  * unallocated cash, or the cash gap when the ledgers hold more. A gap's amount
@@ -42,7 +42,7 @@ const minus = (amount: number) =>
 export function ReconcileCashBreakdown({
   breakdown,
 }: ReconcileCashBreakdownProps) {
-  const { billsSplit, remainder, trade } = breakdown;
+  const { expensesSplit, remainder, trade } = breakdown;
   const rows: CashRow[] = [
     {
       key: "accounts",
@@ -79,25 +79,27 @@ export function ReconcileCashBreakdown({
               },
         ]),
     // A month closed before accounts had targets has only the combined figure.
-    ...(billsSplit === undefined
+    ...(expensesSplit === undefined
       ? [
           {
-            key: "bills-and-reserves",
+            key: "expenses-and-reserves",
             label: (
-              <InfoTooltip label={COPY.billsAndReservesHint}>
-                {COPY.billsAndReserves}
+              <InfoTooltip label={COPY.expensesAndReservesHint}>
+                {COPY.expensesAndReserves}
               </InfoTooltip>
             ),
-            value: minus(breakdown.billsAndReserves),
+            value: minus(breakdown.expensesAndReserves),
           },
         ]
       : [
           {
-            key: "bills",
+            key: "expenses",
             label: (
-              <InfoTooltip label={COPY.billsHint}>{COPY.bills}</InfoTooltip>
+              <InfoTooltip label={COPY.expensesHint}>
+                {COPY.expenses}
+              </InfoTooltip>
             ),
-            value: minus(billsSplit.bills),
+            value: minus(expensesSplit.expenses),
           },
           {
             key: "reserves",
@@ -106,7 +108,7 @@ export function ReconcileCashBreakdown({
                 {COPY.reserves}
               </InfoTooltip>
             ),
-            value: minus(billsSplit.reserves),
+            value: minus(expensesSplit.reserves),
           },
         ]),
     {

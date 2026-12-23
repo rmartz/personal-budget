@@ -99,7 +99,7 @@ export function ReconcileCard({
     <DashboardCard
       detail={
         estimatedBills > 0
-          ? RECONCILE_RESULTS_VIEW_COPY.estimatedBills(estimatedBills)
+          ? RECONCILE_RESULTS_VIEW_COPY.estimatedExpenses(estimatedBills)
           : undefined
       }
       figure={currentFigure(outcome, hasCashAccounts, hasUnreadableHolding)}

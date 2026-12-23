@@ -3,7 +3,7 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * How the cash in the accounts splits, as rows that add up:
- * `accountCash ∓ trade − billsAndReserves = freeCash`, where a buy is
+ * `accountCash ∓ trade − expensesAndReserves = freeCash`, where a buy is
  * subtracted and a sale added, and then `freeCash − ledgerCash = remainder`:
  * the free cash compared with what the ledgers hold.
  */
@@ -14,13 +14,13 @@ export interface CashBreakdown {
    * The short-term and reserve targets plus the long-term accounts' reserves
    * (their floats), as they stand after the trade.
    */
-  billsAndReserves: number;
+  expensesAndReserves: number;
   /**
-   * `billsAndReserves` split into the accounts' reserves (their floats) and
-   * the bills (expenses and card charges), which add up to it. Absent from a
+   * `expensesAndReserves` split into the accounts' reserves (their floats) and
+   * the expenses (bills and card charges), which add up to it. Absent from a
    * month closed before accounts had targets, which shows the one figure.
    */
-  billsSplit?: { bills: number; reserves: number };
+  expensesSplit?: { expenses: number; reserves: number };
   /**
    * What the accounts hold beyond the trade, bills and reserves; negative in
    * a gap month. Not the `freeCash` that `recommendTrade` takes and a closed
@@ -60,7 +60,7 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     dollarsToWholeCents(tierTargets.longTerm) -
     dollarsToWholeCents(result.unallocatedCash) -
     ledgerCash;
-  const billsAndReserves =
+  const expensesAndReserves =
     dollarsToWholeCents(tierTargets.shortTerm) +
     dollarsToWholeCents(tierTargets.reserve) +
     longTermFloats;
@@ -68,15 +68,15 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     (sum, account) => sum + dollarsToWholeCents(account.float),
     0,
   );
-  const freeCash = accountCash - trade - billsAndReserves;
+  const freeCash = accountCash - trade - expensesAndReserves;
   const remainder = freeCash - ledgerCash;
 
   return {
     accountCash: accountCash / 100,
-    billsAndReserves: billsAndReserves / 100,
+    expensesAndReserves: expensesAndReserves / 100,
     ...(reserves !== undefined && {
-      billsSplit: {
-        bills: (billsAndReserves - reserves) / 100,
+      expensesSplit: {
+        expenses: (expensesAndReserves - reserves) / 100,
         reserves: reserves / 100,
       },
     }),
