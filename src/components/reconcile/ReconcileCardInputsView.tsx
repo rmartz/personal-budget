@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
 import { InfoTooltip } from "@/components/info-tooltip";
+import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { ReconcilePastMonthHintView } from "@/components/reconcile/ReconcilePastMonthHintView";
@@ -79,15 +80,6 @@ export function ReconcileCardInputsView({
                     />
                   )}
                 </div>
-                {field.key === "totalBalance" &&
-                  isCardTotalAssumed(cardBalances[card.id]) && (
-                    <InfoTooltip
-                      className="text-xs text-muted-foreground"
-                      label={COPY.assumedTotalHint}
-                    >
-                      {COPY.assumedTotalMarker}
-                    </InfoTooltip>
-                  )}
                 <CurrencyInput
                   id={`${instanceId}-${card.id}-${field.key}`}
                   aria-label={field.ariaLabel(card.name)}
@@ -111,6 +103,17 @@ export function ReconcileCardInputsView({
                     });
                   }}
                 />
+                <span className={AMOUNT_ASIDE_CLASS}>
+                  {field.key === "totalBalance" &&
+                    isCardTotalAssumed(cardBalances[card.id]) && (
+                      <InfoTooltip
+                        className="text-xs text-muted-foreground"
+                        label={COPY.assumedTotalHint}
+                      >
+                        {COPY.assumedTotalMarker}
+                      </InfoTooltip>
+                    )}
+                </span>
                 <ReconcileFieldSaveView
                   id={`${instanceId}-${card.id}-${field.key}-save`}
                   label={field.ariaLabel(card.name)}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
+import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { Label } from "@/components/ui/label";
@@ -90,6 +91,7 @@ export function ReconcileInvestmentInputsView({
                   onHoldingBalanceChange(holding.id, amount);
                 }}
               />
+              <span className={AMOUNT_ASIDE_CLASS} />
               <ReconcileFieldSaveView
                 id={`${instanceId}-holding-${holding.id}-save`}
                 label={holding.name}

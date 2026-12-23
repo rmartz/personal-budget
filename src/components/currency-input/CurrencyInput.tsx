@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
 
+import { AMOUNT_TEXT_INSET } from "@/components/currency-input/amount-text-inset";
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import {
   type AmountText,
@@ -154,8 +155,10 @@ export function CurrencyInput({
         // negative gets the full keyboard instead.
         inputMode={nonNegative ? "decimal" : "text"}
         autoComplete="off"
-        // `pl-6` comes last so a caller's padding can't slide text under the `$`.
-        className={cn(className, "pl-6")}
+        // The shared inset comes first, so plain amounts beside the input
+        // line up with its text (`AMOUNT_TEXT_CLASS`). `pl-6` comes last so a
+        // caller's padding can't slide text under the `$`.
+        className={cn(AMOUNT_TEXT_INSET, className, "pl-6")}
         aria-describedby={
           ariaDescribedBy === undefined
             ? currencyId
