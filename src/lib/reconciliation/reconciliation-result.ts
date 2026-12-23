@@ -158,6 +158,14 @@ export function calculateReconciliation(
   };
   const totalCash =
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
+  // Trades recorded since the balances were entered have already moved cash
+  // (#1210): a buy took it and a sale added to it. The month's plan counts
+  // from the cash after them, so a trade already made isn't recommended again.
+  const recordedTradeShares = inputs.tradesSinceCashEntered ?? [];
+  const recordedTrades = toCents(
+    recordedTradeShares.reduce((sum, { amount }) => sum + amount, 0),
+  );
+  const cashAfterRecorded = totalCash - recordedTrades;
   // One ledger's overspending doesn't free up cash another holds.
   const ledgerCash = inputs.ledgers.reduce(
     (sum, l) => sum + Math.max(0, l.cashBalance),
@@ -186,19 +194,20 @@ export function calculateReconciliation(
     });
   };
 
-  const before = targetsWith(totalCash);
+  const before = targetsWith(cashAfterRecorded);
   const trade = recommendTrade({
     alreadyInvestedThisMonth,
     // What is left once every target and the long-term minimum are met;
     // negative when cash falls short of them.
-    freeCash: totalCash - before.shortTerm - before.reserve - longTermMinimum,
+    freeCash:
+      cashAfterRecorded - before.shortTerm - before.reserve - longTermMinimum,
     invested: holdingsTotal,
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,
   });
   const recommendedInvestment = trade.amount;
-  const availableCash = totalCash - recommendedInvestment;
+  const availableCash = cashAfterRecorded - recommendedInvestment;
   const tierTargets = targetsWith(availableCash);
   const cashGap = gapWith(availableCash);
   // The targets to plan around: lowered by any gap, so they add up to the cash
@@ -245,6 +254,7 @@ export function calculateReconciliation(
         expenses,
         plannedTargets,
         recommendedInvestment,
+        recordedTradeShares,
         tierTargets,
         // Each holding's part of a buy comes out of its own account (#1186),
         // and its part of a sale goes into it (#1193).
@@ -269,10 +279,12 @@ export function calculateReconciliation(
       ledgerCash,
       ledgerInvestedTotal,
       recommendedInvestment,
+      ...(recordedTrades !== 0 && { recordedTrades }),
       tierTargets,
       tierTransfers: calculateTierTransfers({
         currentBalances: cashBalances,
-        recommendedInvestment,
+        // The recorded trades' cash moves with the recommended trade's.
+        recommendedInvestment: recommendedInvestment + recordedTrades,
         targets: plannedTargets,
       }),
       trade,

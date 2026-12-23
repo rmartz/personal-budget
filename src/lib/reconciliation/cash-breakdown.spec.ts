@@ -143,6 +143,14 @@ describe("cashBreakdown", () => {
     });
   });
 
+  it("counts a sale recorded since the cash was entered as account cash (#1210)", () => {
+    const result = resultOf({
+      ...withCash(500),
+      tradesSinceCashEntered: [{ amount: -300 }],
+    });
+    expect(cashBreakdown(result).accountCash).toBe(6810);
+  });
+
   it("has no trade row when there is no trade", () => {
     expect(cashBreakdown(resultOf(withCash(500))).trade).toBeUndefined();
   });
@@ -252,6 +260,10 @@ describe("cashBreakdown", () => {
     ["no trade, with a surplus", withCash(1000, 700)],
     ["no trade, with nothing left over", withCash(700, 700)],
     ["no trade, with a gap", withCash(500, 700)],
+    [
+      "a sale recorded since the cash was entered",
+      { ...withCash(500, 700), tradesSinceCashEntered: [{ amount: -300 }] },
+    ],
   ])("matches the result's own figures: %s", (_name, overrides) => {
     const result = resultOf(overrides);
     expect(signedRemainder(cashBreakdown(result))).toBe(

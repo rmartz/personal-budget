@@ -8,6 +8,7 @@ import {
   netTradedThisMonth,
   recordedNetTraded,
   tradesInMonth,
+  tradesSinceCashEntered,
   withNetTraded,
 } from "@/lib/reconciliation/net-traded";
 
@@ -15,10 +16,11 @@ function makeTrade(
   kind: InvestmentTradeKind,
   amount: number,
   date: string,
+  createdAt = new Date("2026-12-01T00:00:00.000Z"),
 ): InvestmentTrade {
   return {
     amount,
-    createdAt: new Date("2026-12-01T00:00:00.000Z"),
+    createdAt,
     date,
     holdingId: "bonds",
     id: `${kind}-${date}-${String(amount)}`,
@@ -80,7 +82,73 @@ describe("withNetTraded", () => {
     expect(withNetTraded(entries, "2026-12", trades)).toEqual({
       alreadyInvestedThisMonth: -120,
       holdingBalances: {},
+      tradesSinceCashEntered: [],
     });
+  });
+
+  it("lists the trades recorded since the cash was entered", () => {
+    const entries = { alreadyInvestedThisMonth: 0, holdingBalances: {} };
+    const trades = [
+      makeTrade("sell", 120, "2026-12-09", new Date("2026-12-09T15:00:00Z")),
+    ];
+    expect(
+      withNetTraded(
+        entries,
+        "2026-12",
+        trades,
+        new Date("2026-12-09T14:00:00Z"),
+      ).tradesSinceCashEntered,
+    ).toEqual([{ amount: -120 }]);
+  });
+});
+
+describe("tradesSinceCashEntered", () => {
+  const cashEnteredAt = new Date("2026-12-10T12:00:00.000Z");
+
+  it("counts a trade recorded after the cash was entered", () => {
+    const trades = [
+      makeTrade("buy", 300, "2026-12-10", new Date("2026-12-10T12:00:01Z")),
+    ];
+    expect(tradesSinceCashEntered("2026-12", trades, cashEnteredAt)).toEqual([
+      { amount: 300 },
+    ]);
+  });
+
+  it("leaves out a trade recorded before the cash was entered", () => {
+    const trades = [
+      makeTrade("buy", 300, "2026-12-10", new Date("2026-12-10T11:59:59Z")),
+    ];
+    expect(tradesSinceCashEntered("2026-12", trades, cashEnteredAt)).toEqual(
+      [],
+    );
+  });
+
+  it("signs a sale negative and keeps its settlement account", () => {
+    const trades = [
+      {
+        ...makeTrade("sell", 75, "2026-12-11", new Date("2026-12-11T09:00Z")),
+        settlementAccountId: "savings",
+      },
+    ];
+    expect(tradesSinceCashEntered("2026-12", trades, cashEnteredAt)).toEqual([
+      { amount: -75, settlementAccountId: "savings" },
+    ]);
+  });
+
+  it("leaves out another month's trade", () => {
+    const trades = [
+      makeTrade("buy", 300, "2027-01-02", new Date("2027-01-02T09:00Z")),
+    ];
+    expect(tradesSinceCashEntered("2026-12", trades, cashEnteredAt)).toEqual(
+      [],
+    );
+  });
+
+  it("counts every trade as in the balances without an entry time", () => {
+    const trades = [
+      makeTrade("buy", 300, "2026-12-10", new Date("2026-12-10T13:00Z")),
+    ];
+    expect(tradesSinceCashEntered("2026-12", trades, undefined)).toEqual([]);
   });
 });
 

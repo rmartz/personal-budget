@@ -32,7 +32,12 @@ export function useMonthStanding(uid: string) {
     isLoading,
     outcome,
     refreshFailed,
-  } = useReconciliation(uid, month, entries);
+  } = useReconciliation(
+    uid,
+    month,
+    entries,
+    stored.data?.accountBalancesUpdatedAt,
+  );
 
   return {
     error: error ?? stored.error,

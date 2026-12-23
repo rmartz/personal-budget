@@ -186,6 +186,19 @@ describe("firebaseToClosedMonth", () => {
     ).toEqual([{ accountId: "holding-a", allocatedAmount: 250 }]);
   });
 
+  it("keeps the recorded trades the cash didn't include (#1210)", () => {
+    const closed = makeClosedMonth({
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({ recordedTrades: -400 }),
+      },
+    });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))).outcome
+        .result?.recordedTrades,
+    ).toBe(-400);
+  });
+
   it("reads a month closed before the sale split with no split", () => {
     const closed = makeClosedMonth();
     expect(

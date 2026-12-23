@@ -30,6 +30,7 @@ const cardBalancesSchema = z.object({
 
 const FirebaseReconciliationSchema = z.object({
   accountBalances: amountsSchema.optional(),
+  accountBalancesUpdatedAt: z.iso.datetime().optional(),
   alreadyInvestedThisMonth: z.number().optional(),
   cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
   // Read by `firebaseToClosedMonth`.
@@ -49,6 +50,13 @@ export type CardBalances = z.infer<typeof cardBalancesSchema>;
 export interface Reconciliation {
   /** Entered cash-account balances, keyed by `ReconciliationAccount` id. */
   accountBalances: Record<string, number>;
+  /**
+   * When a cash-account balance was last written (#1210). A trade recorded
+   * after it isn't in the balances yet, so its cash counts as moved in its
+   * settlement account. Absent before any balance is written since this
+   * field was added: every recorded trade then counts as in the balances.
+   */
+  accountBalancesUpdatedAt?: Date;
   /** Absent until entered; the engine counts that as nothing invested. */
   alreadyInvestedThisMonth?: number;
   /** Entered card balances, keyed by `CreditCard` id. */
@@ -93,6 +101,13 @@ export function firebaseToReconciliation(
   const parsed = FirebaseReconciliationSchema.parse(data);
   return {
     accountBalances: parsed.accountBalances ?? {},
+    ...(parsed.accountBalancesUpdatedAt !== undefined
+      ? {
+          accountBalancesUpdatedAt: parseIsoTimestamp(
+            parsed.accountBalancesUpdatedAt,
+          ),
+        }
+      : {}),
     ...(parsed.alreadyInvestedThisMonth !== undefined
       ? { alreadyInvestedThisMonth: parsed.alreadyInvestedThisMonth }
       : {}),

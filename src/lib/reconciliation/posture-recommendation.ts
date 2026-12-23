@@ -66,8 +66,8 @@ export function ruleMatchesLedgers({
 export interface TradeBreakdown {
   /**
    * How far investments are ahead of the ledgers' invested balances once the
-   * ledgers' own trades are made, leaving out what was invested this month
-   * beyond them; zero when not ahead.
+   * ledgers' own trades are made, less what was sold this month beyond them
+   * and leaving out what was bought beyond them; zero when not ahead.
    */
   ahead: number;
   /** As given: the month's buys less its sales, negative when more was sold. */
@@ -138,12 +138,18 @@ export function recommendTrade({
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
   const ledgerTrade = ledgerTradeOf(ledgerTarget, alreadyInvestedThisMonth);
+  // What this month traded beyond the ledgers' own trades: a buy (+) or a
+  // sale (−).
+  const beyondLedgers = toCents(
+    alreadyInvestedThisMonth + ledgerTrade - ledgerTarget,
+  );
   // Where investments stand against the ledgers once the ledgers' trades are
   // made: the margin, plus whatever was invested this month beyond them.
-  const after = toCents(
-    margin + alreadyInvestedThisMonth + ledgerTrade - ledgerTarget,
-  );
-  const ahead = Math.max(0, margin);
+  const after = toCents(margin + beyondLedgers);
+  // A sale beyond the ledgers' trades has already taken some of the lead off,
+  // so only what is left is sold (#1210). A buy beyond them never adds to it:
+  // nobody is told to sell back what they just bought.
+  const ahead = Math.max(0, toCents(margin + Math.min(0, beyondLedgers)));
   const behind = Math.max(0, -after);
   const { amount: chosen, rule: chosenRule } = postureTradeOf({
     ahead,

@@ -8,7 +8,10 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
  * the free cash compared with what the ledgers hold.
  */
 export interface CashBreakdown {
-  /** Every cash account's balance, before the trade. */
+  /**
+   * Every cash account's balance before the recommended trade: as entered,
+   * after the recorded trades it doesn't include yet (#1210).
+   */
   accountCash: number;
   /**
    * The short-term and reserve targets plus the long-term accounts' reserves
@@ -53,7 +56,8 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
   const accountCash =
     dollarsToWholeCents(cashBalances.shortTerm) +
     dollarsToWholeCents(cashBalances.reserve) +
-    dollarsToWholeCents(cashBalances.longTerm);
+    dollarsToWholeCents(cashBalances.longTerm) -
+    dollarsToWholeCents(result.recordedTrades ?? 0);
   const trade = dollarsToWholeCents(result.recommendedInvestment);
   const ledgerCash = dollarsToWholeCents(result.ledgerCash);
   const longTermFloats =

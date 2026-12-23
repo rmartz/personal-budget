@@ -17,7 +17,10 @@ import type {
   TierCurrentBalances,
   TierTransfer,
 } from "@/lib/reconciliation/tier-transfers";
-import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
+import type {
+  AccountTrade,
+  TradeShare,
+} from "@/lib/reconciliation/trade-settlements";
 
 /** One ledger's figures for the month, balances as of the month's end. */
 export type ReconciliationLedgerFigures = Pick<
@@ -54,6 +57,12 @@ export interface ReconciliationInputs {
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
+  /**
+   * This month's recorded trades that `accountBalances` don't include yet
+   * (`tradesSinceCashEntered`, #1210): a buy (+) has left its settlement
+   * account and a sale (−) has landed in it. Absent counts as none.
+   */
+  tradesSinceCashEntered?: TradeShare[];
 }
 
 export interface ReconciliationResult {
@@ -115,6 +124,11 @@ export interface ReconciliationResult {
   primaryInferred?: boolean;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
   recommendedInvestment: number;
+  /**
+   * The recorded trades whose cash `cashBalances` don't include yet, net: a
+   * buy (+) took cash and a sale (−) added it (#1210). Absent when none.
+   */
+  recordedTrades?: number;
   /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
   /**

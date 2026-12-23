@@ -115,7 +115,12 @@ export async function deriveLiveMonth(
     listInvestmentTrades(uid),
     listHoldingValues(uid),
   ]);
-  const entries = withNetTraded(storedEntries(stored), month, trades);
+  const entries = withNetTraded(
+    storedEntries(stored),
+    month,
+    trades,
+    stored?.accountBalancesUpdatedAt,
+  );
   const { holdings, ...setup } = setupForMonth(
     month,
     { ...todaysSetup, holdings: allHoldings },

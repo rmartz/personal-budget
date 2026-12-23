@@ -97,6 +97,11 @@ export function useReconciliationInputs(uid: string, month: string) {
   );
 
   return {
+    /**
+     * When a cash-account balance was last saved: a trade recorded after it
+     * isn't in the balances yet (`tradesSinceCashEntered`, #1210).
+     */
+    cashEnteredAt: storedInputs?.accountBalancesUpdatedAt,
     /** The month as it closed; absent while it is open. */
     closed: storedInputs?.closed,
     /** The month has closed, but its snapshot can't be read. */

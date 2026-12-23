@@ -1,7 +1,9 @@
 import { calendarDayMonth } from "@/lib/calendar-day";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
+import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { toCents } from "@/lib/reconciliation/to-cents";
+import type { TradeShare } from "@/lib/reconciliation/trade-settlements";
 
 /** A month's recorded trades, latest first. */
 export function tradesInMonth(
@@ -51,19 +53,51 @@ export function netTradedThisMonth(
 }
 
 /**
+ * The month's recorded trades that the entered cash balances don't include yet
+ * (#1210): those recorded after a cash balance was last written. Each is
+ * signed the way it moves cash: a buy (+) leaves its settlement account, and a
+ * sale (−) lands in it. A month with no `cashEnteredAt` counts every trade as
+ * in the balances, as before the time was stored.
+ */
+export function tradesSinceCashEntered(
+  month: string,
+  trades: readonly InvestmentTrade[],
+  cashEnteredAt: Date | undefined,
+): TradeShare[] {
+  if (cashEnteredAt === undefined) return [];
+  return tradesInMonth(month, trades)
+    .filter(({ createdAt }) => createdAt.getTime() > cashEnteredAt.getTime())
+    .map(({ amount, kind, settlementAccountId }) => ({
+      amount: kind === "buy" ? amount : -amount,
+      ...(settlementAccountId !== undefined && { settlementAccountId }),
+    }));
+}
+
+/**
  * A month's entries with what was already traded counted from its recorded
- * trades (`netTradedThisMonth`). `entries.alreadyInvestedThisMonth` is what
- * was entered before trades were recorded.
+ * trades (`netTradedThisMonth`), and the trades the cash balances don't
+ * include yet (`tradesSinceCashEntered`). `entries.alreadyInvestedThisMonth`
+ * is what was entered before trades were recorded.
  */
 export function withNetTraded<
   T extends Pick<ReconciliationEntryValues, "alreadyInvestedThisMonth">,
->(entries: T, month: string, trades: readonly InvestmentTrade[]): T {
+>(
+  entries: T,
+  month: string,
+  trades: readonly InvestmentTrade[],
+  cashEnteredAt?: Date,
+): T & Pick<ReconciliationInputs, "tradesSinceCashEntered"> {
   return {
     ...entries,
     alreadyInvestedThisMonth: netTradedThisMonth(
       month,
       trades,
       entries.alreadyInvestedThisMonth,
+    ),
+    tradesSinceCashEntered: tradesSinceCashEntered(
+      month,
+      trades,
+      cashEnteredAt,
     ),
   };
 }

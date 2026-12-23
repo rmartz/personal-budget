@@ -39,6 +39,8 @@ export function useReconciliation(
   uid: string,
   month: string,
   entries: ReconciliationEntryValues,
+  /** When a cash balance was last saved (`tradesSinceCashEntered`). */
+  cashEnteredAt?: Date,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const expensesQuery = useReconciliationExpenses(uid);
@@ -111,7 +113,7 @@ export function useReconciliation(
       calculateReconciliation({
         // What was already traded comes from the month's recorded trades once
         // it has one (#1080).
-        ...withNetTraded(entries, month, tradesQuery.trades),
+        ...withNetTraded(entries, month, tradesQuery.trades, cashEnteredAt),
         ...monthSetup,
         estimatedHoldingBalances: Object.fromEntries(
           Object.entries(holdingEstimates).map(([id, { amount }]) => [
@@ -123,6 +125,7 @@ export function useReconciliation(
         posture,
       }),
     [
+      cashEnteredAt,
       entries,
       holdingEstimates,
       ledgers,

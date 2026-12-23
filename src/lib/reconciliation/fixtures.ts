@@ -197,6 +197,7 @@ export function makeClosedMonth(
 
 /** The reconciliation as RTDB stores it, for faking a stored month. */
 export function toStoredReconciliation({
+  accountBalancesUpdatedAt,
   closed,
   month: _month,
   updatedAt,
@@ -204,6 +205,9 @@ export function toStoredReconciliation({
 }: Reconciliation): FirebaseReconciliation {
   return {
     ...inputs,
+    ...(accountBalancesUpdatedAt !== undefined && {
+      accountBalancesUpdatedAt: accountBalancesUpdatedAt.toISOString(),
+    }),
     ...(closed !== undefined ? { closed: closedMonthToFirebase(closed) } : {}),
     ...(updatedAt !== undefined ? { updatedAt: updatedAt.toISOString() } : {}),
   };
