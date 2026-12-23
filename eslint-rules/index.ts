@@ -12,6 +12,7 @@ import { noInlineUiStrings } from "./no-inline-ui-strings.ts";
 import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
 import { noRelativeImports } from "./no-relative-imports.ts";
 import { noScreamingCaseJsx } from "./no-screaming-case-jsx.ts";
+import { noSmallFormText } from "./no-small-form-text.ts";
 import { noUndefinedFirebaseField } from "./no-undefined-firebase-field.ts";
 import { noUnreportedRead } from "./no-unreported-read.ts";
 import { requireRtlCleanup } from "./require-rtl-cleanup.ts";
@@ -35,6 +36,7 @@ export const localPlugin = {
     "no-nullish-string-conversion": noNullishStringConversion,
     "no-relative-imports": noRelativeImports,
     "no-screaming-case-jsx": noScreamingCaseJsx,
+    "no-small-form-text": noSmallFormText,
     "no-undefined-firebase-field": noUndefinedFirebaseField,
     "no-unreported-read": noUnreportedRead,
     "require-rtl-cleanup": requireRtlCleanup,
