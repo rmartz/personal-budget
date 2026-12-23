@@ -243,8 +243,8 @@ export function CurrencyInput({
           e.preventDefault();
           const stepped = stepAmount(amount, direction);
           // Stepping an empty amount that can't be negative down leaves it
-          // empty, rather than entering 0.
-          if (nonNegative && stepped < 0 && amount === undefined) return;
+          // empty, rather than entering 0. So does a 0 shown blank.
+          if (nonNegative && stepped < 0 && textAmount === undefined) return;
           const next = nonNegative ? Math.max(0, stepped) : stepped;
           enter(next.toString(), next);
         }}
