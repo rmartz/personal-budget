@@ -54,7 +54,7 @@ The tasks a UX audit walks through, such as the [persona audit](persona-audit.md
 ## 8. A sell month with Holdings settling through different Accounts
 
 - **Goal:** follow a month where Reconcile sells, with each Holding settling into its own Account.
-- **Start:** sample data with Holdings set to settle through different Accounts and balances that put Investments ahead.
+- **Start:** sample data. No sample Holding settles through its own Account, so first edit two Holdings on Investments to settle through different Accounts ("Settles through"). Then enter holding balances totalling $2,750 on Reconcile, which puts Investments ahead.
 - **Success:** the user can tell how much to sell from each Holding, into which Account, and in what order relative to the transfers.
 
 ## 9. Change targets, or delete an Account that pays Expenses
@@ -71,4 +71,4 @@ The tasks a UX audit walks through, such as the [persona audit](persona-audit.md
 
 ## Open questions
 
-- **Use case 8's starting state.** The sample data may not have Holdings settling through different Accounts. Setting that up by hand may need its own steps here, or a seeded profile.
+- **Use case 8's starting state.** It needs setup by hand. Seeding a Holding that settles through its own Account would let the audit start from sample data directly.

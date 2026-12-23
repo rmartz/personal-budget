@@ -9,6 +9,10 @@ Each page's `type` is drawn from this repo's vocabulary:
 
 This is a `type` convention, not a closed set — add a new value when none fits, and record it here.
 
+# Sections
+
+- [UX](ux/index.md) - The app's UX and copy guidelines, the use cases for a UX audit, and the plan for a persona-based audit.
+
 # Schema
 
 - [Firebase Realtime Database Schema](database-schema.md) - Path structure, field formats, and security rules for all user data in the Firebase Realtime Database.
@@ -24,7 +28,6 @@ This is a `type` convention, not a closed set — add a new value when none fits
 
 - [Deploying the Database Rules](database-rules-deployment.md) - How `firebase/database.rules.json` reaches the staging and production Realtime Databases, how drift is detected, and the one-time credential setup.
 - [Staging Test Accounts](staging-test-accounts.md) - Sign in locally as an isolated test user with no password at `<name>.localhost`, and the seeded email/password test users in the staging Firebase project.
-- [UX](ux/index.md) - The app's UX and copy guidelines, the use cases for a UX audit, and the plan for a persona-based audit.
 - [Testing the MCP server](mcp-server-testing.md) - Mint a staging ID token and exercise the MCP tools (locally or against a preview) from a Claude Code session or the CLI.
 
 # Design
