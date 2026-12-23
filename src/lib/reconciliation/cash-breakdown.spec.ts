@@ -152,6 +152,29 @@ describe("cashBreakdown", () => {
     );
   });
 
+  it("splits off the accounts' reserves from the bills", () => {
+    // $6,710 of floats and $150 of bills.
+    const breakdown = cashBreakdown(
+      resultOf({
+        ...withCash(1000, 700),
+        expenseAmounts: { rent: 150 },
+        expenses: [{ id: "rent", name: "Rent", typicalAmount: 150 }],
+      }),
+    );
+    expect(breakdown.billsSplit).toEqual({
+      bills: 150,
+      reserves: 2000 + 4010 + 700,
+    });
+  });
+
+  it("has no split for a month without account targets", () => {
+    const result = {
+      ...resultOf(withCash(1000, 700)),
+      accountTargets: undefined,
+    };
+    expect(cashBreakdown(result).billsSplit).toBeUndefined();
+  });
+
   it("counts the ledgers' cash on its own row", () => {
     const breakdown = cashBreakdown(
       resultOf({

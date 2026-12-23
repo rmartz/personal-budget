@@ -16,6 +16,12 @@ export interface CashBreakdown {
    */
   billsAndReserves: number;
   /**
+   * `billsAndReserves` split into the accounts' reserves (their floats) and
+   * the bills (expenses and card charges), which add up to it. Absent from a
+   * month closed before accounts had targets, which shows the one figure.
+   */
+  billsSplit?: { bills: number; reserves: number };
+  /**
    * What the accounts hold beyond the trade, bills and reserves; negative in
    * a gap month. Not the `freeCash` that `recommendTrade` takes and a closed
    * month stores, which is before the trade and after ledger cash.
@@ -58,12 +64,22 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     dollarsToWholeCents(tierTargets.shortTerm) +
     dollarsToWholeCents(tierTargets.reserve) +
     longTermFloats;
+  const reserves = result.accountTargets?.reduce(
+    (sum, account) => sum + dollarsToWholeCents(account.float),
+    0,
+  );
   const freeCash = accountCash - trade - billsAndReserves;
   const remainder = freeCash - ledgerCash;
 
   return {
     accountCash: accountCash / 100,
     billsAndReserves: billsAndReserves / 100,
+    ...(reserves !== undefined && {
+      billsSplit: {
+        bills: (billsAndReserves - reserves) / 100,
+        reserves: reserves / 100,
+      },
+    }),
     freeCash: freeCash / 100,
     ledgerCash: ledgerCash / 100,
     remainder: {

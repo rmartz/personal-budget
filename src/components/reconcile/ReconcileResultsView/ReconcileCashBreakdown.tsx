@@ -31,7 +31,8 @@ const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
 
 /**
- * The cash in the accounts, less the trade, bills and reserves, down to the
+ * The cash in the accounts, less the trade, the bills and the reserves (one
+ * combined row for a month closed before accounts had targets), down to the
  * free cash, which is then compared with the ledger cash: what is left is the
  * unallocated cash, or the cash gap when the ledgers hold more. A gap's amount
  * is negative and amber, a warning; its label keeps the normal colour, with an
@@ -41,7 +42,7 @@ const minus = (amount: number) =>
 export function ReconcileCashBreakdown({
   breakdown,
 }: ReconcileCashBreakdownProps) {
-  const { remainder, trade } = breakdown;
+  const { billsSplit, remainder, trade } = breakdown;
   const rows: CashRow[] = [
     {
       key: "accounts",
@@ -77,15 +78,37 @@ export function ReconcileCashBreakdown({
                 }),
               },
         ]),
-    {
-      key: "bills",
-      label: (
-        <InfoTooltip label={COPY.billsAndReservesHint}>
-          {COPY.billsAndReserves}
-        </InfoTooltip>
-      ),
-      value: minus(breakdown.billsAndReserves),
-    },
+    // A month closed before accounts had targets has only the combined figure.
+    ...(billsSplit === undefined
+      ? [
+          {
+            key: "bills-and-reserves",
+            label: (
+              <InfoTooltip label={COPY.billsAndReservesHint}>
+                {COPY.billsAndReserves}
+              </InfoTooltip>
+            ),
+            value: minus(breakdown.billsAndReserves),
+          },
+        ]
+      : [
+          {
+            key: "bills",
+            label: (
+              <InfoTooltip label={COPY.billsHint}>{COPY.bills}</InfoTooltip>
+            ),
+            value: minus(billsSplit.bills),
+          },
+          {
+            key: "reserves",
+            label: (
+              <InfoTooltip label={COPY.reservesHint}>
+                {COPY.reserves}
+              </InfoTooltip>
+            ),
+            value: minus(billsSplit.reserves),
+          },
+        ]),
     {
       className: TOTAL_ROW,
       key: "free",

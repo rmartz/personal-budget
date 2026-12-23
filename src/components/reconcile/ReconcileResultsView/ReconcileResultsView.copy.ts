@@ -10,9 +10,12 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   alreadyInvestedHint:
     "What you entered on this page as already invested this month.",
   alreadyInvestedStep: "Already invested this month",
+  bills: "Bills",
   billsAndReserves: "Bills and reserves",
   billsAndReservesHint:
     "The Everyday and Savings targets (their accounts' reserves plus bills and card charges) and the Long-term accounts' reserves. The Cash tiers table below shows the Everyday and Savings targets, lowered by any cash gap.",
+  billsHint:
+    "The expenses and card statements Everyday pays this month, plus the card charges not yet on a statement that Savings holds.",
   buyHint: {
     afterTransfers: (amount: string) =>
       `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
@@ -92,6 +95,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   postureStepHint:
     "What your posture does with the margin: Conservative sells a gain, and Aggressive buys back a loss with spare cash.",
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
+  reserves: "Reserves",
+  reservesHint:
+    "The reserve every cash account keeps, as set on the Accounts page, in Everyday, Savings and Long-term.",
   sellHint: {
     beforeTransfers: (amount: string) =>
       `The ${amount} you sell goes into Long-term cash, so sell it before you make the transfers below. The targets are for after you sell it.`,

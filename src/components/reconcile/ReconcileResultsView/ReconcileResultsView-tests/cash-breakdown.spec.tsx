@@ -9,6 +9,7 @@ import {
   termText,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
@@ -168,6 +169,48 @@ describe("ReconcileResultsView — cash rows", () => {
         renderResult(gapResult).querySelector("dl > div:last-child > dt")
           ?.outerHTML,
       ).not.toMatch(/amber-|destructive|red-/);
+    });
+  });
+
+  describe("with each account's target", () => {
+    // $2,000 and $1,500 of reserves in Everyday and Savings, none in
+    // Long-term: $3,500 of the $4,600, so $1,100 of bills.
+    const splitResult = makeResult({
+      accountTargets: [
+        {
+          accountId: "checking",
+          float: 2000,
+          holds: 0,
+          pays: 600,
+          target: 2600,
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          accountId: "savings",
+          float: 1500,
+          holds: 500,
+          pays: 0,
+          target: 2000,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+      ],
+    });
+
+    it("splits bills and reserves into two rows", () => {
+      expect(rows(renderResult(splitResult)).slice(2, 4)).toEqual([
+        [COPY.bills, minus(1100)],
+        [COPY.reserves, minus(3500)],
+      ]);
+    });
+
+    it.each([
+      [COPY.bills, COPY.billsHint],
+      [COPY.reserves, COPY.reservesHint],
+    ])("explains %s in a tooltip", (label, hint) => {
+      const term = Array.from(
+        renderResult(splitResult).querySelectorAll("dt"),
+      ).find((t) => termText(t) === label);
+      expect(termHint(term)).toBe(hint);
     });
   });
 

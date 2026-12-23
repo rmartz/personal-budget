@@ -277,7 +277,10 @@ export const NothingUnallocated: Story = {
   },
 };
 
-/** Hovering Bills and reserves says what it counts. */
+/**
+ * A month closed before accounts had targets: hovering its one Bills and
+ * reserves row says what it counts.
+ */
 export const BillsAndReservesTooltip: Story = {
   args: Buy.args,
   play: async ({ canvasElement }) => {
@@ -330,5 +333,62 @@ export const WorkedFiguresOpen: Story = {
         name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
       }),
     ).toBeDefined();
+  },
+};
+
+/**
+ * With each account's target, the worked figures split Bills ($1,100) from
+ * Reserves ($3,500, the accounts' floats); hovering Reserves says what it is.
+ */
+export const BillsAndReservesSplit: Story = {
+  args: {
+    ...Buy.args,
+    result: {
+      ...buyResult,
+      accountTargets: [
+        {
+          accountId: "checking",
+          float: 2000,
+          holds: 0,
+          pays: 600,
+          target: 2600,
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          accountId: "savings",
+          float: 1500,
+          holds: 500,
+          pays: 0,
+          target: 2000,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const cash = within(canvasElement).getByRole("region", {
+      name: RECONCILE_RESULTS_VIEW_COPY.cashHeading,
+    });
+    await userEvent.click(
+      within(cash).getByRole("button", {
+        name: (name) =>
+          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
+      }),
+    );
+    const group = within(canvasElement).getByRole("group", {
+      name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
+    });
+    await userEvent.hover(
+      within(group).getByRole("button", {
+        name: (name) => name.startsWith(RECONCILE_RESULTS_VIEW_COPY.reserves),
+      }),
+    );
+    await waitFor(async () => {
+      await expect(
+        canvasElement.ownerDocument.querySelector(
+          '[data-slot="tooltip-content"]',
+        )?.textContent,
+      ).toBe(RECONCILE_RESULTS_VIEW_COPY.reservesHint);
+    });
   },
 };
