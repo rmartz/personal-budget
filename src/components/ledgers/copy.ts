@@ -72,6 +72,7 @@ export const LEDGERS_PAGE_COPY = {
   loadingMessage: "Loading ledgers…",
   mobileTotalLabel: "Total",
   noCashCapLabel: "no cash cap",
-  tagline: "Pots of money, each set aside for one purpose.",
+  tagline:
+    "Keep money for different areas apart, such as spending, savings, car or home.",
   title: "Ledgers",
 } as const;
