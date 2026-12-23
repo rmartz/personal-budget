@@ -124,16 +124,24 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "What your posture does with the margin: Conservative sells a gain, and Aggressive buys back a loss with spare cash.",
   /**
    * A recorded trade's cash the entered balance doesn't include yet (#1210):
-   * the account counts after it.
+   * the figures count the account after it.
    */
   recordedIntoAccountHint: {
     buy: ({ account, amount }: { account: string; amount: string }) =>
-      `The ${amount} you bought after you entered the balance for ${account} counts as already taken out of it.`,
+      `${account} is counted with the ${amount} you bought since you entered its balance already taken out.`,
     sell: ({ account, amount }: { account: string; amount: string }) =>
-      `The ${amount} you sold after you entered the balance for ${account} counts as already in it.`,
+      `${account} is counted with the ${amount} you sold since you entered its balance already in it.`,
   },
-  /** Names an account that is gone in `recordedIntoAccountHint`. */
-  recordedUnknownAccount: "a removed account",
+  /**
+   * A recorded trade the entered holding balance doesn't include yet
+   * (#1210): the figures count the holding after it.
+   */
+  recordedIntoHoldingHint: {
+    buy: ({ amount, holding }: { amount: string; holding: string }) =>
+      `${holding} is counted with the ${amount} you bought since you entered its balance already added.`,
+    sell: ({ amount, holding }: { amount: string; holding: string }) =>
+      `${holding} is counted with the ${amount} you sold since you entered its balance already taken out.`,
+  },
   reserve: tierLabels[ReconciliationAccountTier.Reserve],
   reserves: "Reserves",
   reservesHint:

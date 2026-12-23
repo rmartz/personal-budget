@@ -134,10 +134,24 @@ function storedReconciliation(
 
 /**
  * Writes the inputs named in `patch` to the month, as one multi-path update
- * stamped with `updatedAt`, and each cash-account balance it writes with its
- * `accountBalancesUpdatedAt` entry. Fields not named are left as they are, so the last
+ * stamped with `updatedAt`, and each cash-account or holding balance it sets
+ * or clears with its `accountBalancesUpdatedAt` or `holdingBalancesUpdatedAt`
+ * entry. Fields not named are left as they are, so the last
  * write to each field wins.
  */
+function entryTimePaths(
+  field: "accountBalances" | "holdingBalances",
+  balances: Record<string, unknown> | undefined,
+  at: Date,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.keys(balances ?? {}).map((id) => [
+      `${field}UpdatedAt/${id}`,
+      formatIsoTimestamp(at),
+    ]),
+  );
+}
+
 export async function patchReconciliation(
   uid: string,
   month: string,
@@ -148,12 +162,8 @@ export async function patchReconciliation(
     Object.entries({
       ...patchPaths(patch),
       // A trade recorded after this is not yet in the balance (#1210).
-      ...Object.fromEntries(
-        Object.keys(patch.accountBalances ?? {}).map((id) => [
-          `accountBalancesUpdatedAt/${id}`,
-          formatIsoTimestamp(updatedAt),
-        ]),
-      ),
+      ...entryTimePaths("accountBalances", patch.accountBalances, updatedAt),
+      ...entryTimePaths("holdingBalances", patch.holdingBalances, updatedAt),
       updatedAt: formatIsoTimestamp(updatedAt),
     }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
   );

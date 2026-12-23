@@ -83,7 +83,7 @@ describe("useMonthStanding", () => {
       "uid-1",
       "2026-12",
       expect.objectContaining({ accountBalances: { checking: 815 } }),
-      cashEnteredAt,
+      expect.objectContaining({ cash: cashEnteredAt }),
     );
   });
 

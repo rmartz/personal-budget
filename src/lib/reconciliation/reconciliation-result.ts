@@ -20,6 +20,7 @@ import type {
   ReconciliationOutcome,
 } from "@/lib/reconciliation/reconciliation-types";
 import {
+  holdingsAfterRecorded,
   recordedSettlementsOf,
   tradesSinceCashEntered,
 } from "@/lib/reconciliation/recorded-trade-cash";
@@ -62,6 +63,13 @@ export function calculateReconciliation(
   inputs: ReconciliationInputs,
 ): ReconciliationOutcome {
   const { accountBalances, accounts, alreadyInvestedThisMonth } = inputs;
+  // An entered holding balance counts the trades of it recorded since
+  // (#1210); an estimate already counts them (#1202).
+  const enteredHoldings = holdingsAfterRecorded(
+    inputs.holdingBalances,
+    inputs.holdingEnteredAt ?? {},
+    inputs.recordedTradesThisMonth ?? [],
+  );
   // A holding with no balance entered counts at its estimate, if it has one.
   const estimatedHoldingIds = inputs.holdings
     .filter(
@@ -71,7 +79,7 @@ export function calculateReconciliation(
     )
     .map(({ id }) => id);
   const holdingBalances: Record<string, number | undefined> = {
-    ...inputs.holdingBalances,
+    ...enteredHoldings.balances,
     ...Object.fromEntries(
       estimatedHoldingIds.map((id) => [
         id,
@@ -299,6 +307,9 @@ export function calculateReconciliation(
       ledgerCash,
       ledgerInvestedTotal,
       recommendedInvestment,
+      ...(enteredHoldings.recorded.length > 0 && {
+        recordedHoldingTrades: enteredHoldings.recorded,
+      }),
       ...(recordedSettlements.length > 0 && { recordedSettlements }),
       tierTargets,
       tierTransfers: calculateTierTransfers({

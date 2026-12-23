@@ -46,6 +46,7 @@ function soldSinceEntered(amount: number): Partial<ReconciliationInputs> {
         amount: -amount,
         createdAt: new Date("2026-12-10T13:00:00.000Z"),
         date: "2026-12-10",
+        holdingId: "stocks",
         settlementAccountId: "mm",
       },
     ],

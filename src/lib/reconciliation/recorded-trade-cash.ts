@@ -3,6 +3,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { tierAnchor } from "@/lib/reconciliation/account-slots";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import type {
@@ -18,6 +19,8 @@ export interface RecordedTradeCash {
   createdAt: Date;
   /** The user's `YYYY-MM-DD` day of the trade. */
   date: string;
+  /** The holding traded. */
+  holdingId: string;
   /** Absent when its holding named no account. */
   settlementAccountId?: string;
 }
@@ -43,6 +46,23 @@ function tradeAccountOf(
     if (anchor !== undefined) return anchor.id;
   }
   return undefined;
+}
+
+/**
+ * Whether a trade was recorded after a balance was entered at `enteredAt`:
+ * after it, unless dated before the day it was entered anywhere on Earth, as
+ * a trade recorded after the fact is already in a balance entered later. A
+ * balance with no entry time includes every trade.
+ */
+function recordedSince(
+  { createdAt, date }: Pick<RecordedTradeCash, "createdAt" | "date">,
+  enteredAt: Date | undefined,
+): boolean {
+  return (
+    enteredAt !== undefined &&
+    createdAt.getTime() > enteredAt.getTime() &&
+    date >= earliestTodayCalendarDay(enteredAt)
+  );
 }
 
 export interface TradesSinceCashEnteredInputs {
@@ -75,13 +95,9 @@ export function tradesSinceCashEntered({
     const accountId = accounts.some((a) => a.id === settlementAccountId)
       ? settlementAccountId
       : tradeAccount;
-    const enteredAt =
-      accountId === undefined ? undefined : cashEnteredAt[accountId];
     if (
       accountId === undefined ||
-      enteredAt === undefined ||
-      createdAt.getTime() <= enteredAt.getTime() ||
-      date < earliestTodayCalendarDay(enteredAt)
+      !recordedSince({ createdAt, date }, cashEnteredAt[accountId])
     ) {
       return [];
     }
@@ -114,7 +130,7 @@ const TYPED_NOW = new Date(8.64e15);
  * yet saved counted as entered after every trade: the user typed it from the
  * bank as it is now, so a trade recorded earlier is in it.
  */
-export function cashEnteredWithEdits(
+export function enteredWithEdits(
   cashEnteredAt: Record<string, Date>,
   stored: Record<string, number | undefined>,
   shown: Record<string, number | undefined>,
@@ -128,4 +144,93 @@ export function cashEnteredWithEdits(
         ...cashEnteredAt,
         ...Object.fromEntries(edited.map((id) => [id, TYPED_NOW])),
       };
+}
+
+/** A holding's trades recorded since its balance was entered, net (#1210). */
+export interface RecordedHoldingTrade {
+  /** A buy (+) added to the holding; a sale (−) took from it. */
+  amount: number;
+  holdingId: string;
+}
+
+/**
+ * Each entered holding balance after the trades of it recorded since it was
+ * entered (the same rule as `tradesSinceCashEntered`), never below 0, with
+ * those trades by holding in whole cents. An estimated holding already counts
+ * its trades (#1202), so only `enteredBalances` are touched.
+ */
+export function holdingsAfterRecorded(
+  enteredBalances: Record<string, number | undefined>,
+  holdingEnteredAt: Record<string, Date>,
+  trades: readonly RecordedTradeCash[],
+): {
+  balances: Record<string, number | undefined>;
+  recorded: RecordedHoldingTrade[];
+} {
+  const recorded = Object.keys(enteredBalances).flatMap((holdingId) => {
+    const cents = trades
+      .filter(
+        (trade) =>
+          trade.holdingId === holdingId &&
+          recordedSince(trade, holdingEnteredAt[holdingId]),
+      )
+      .reduce((sum, { amount }) => sum + dollarsToWholeCents(amount), 0);
+    return cents === 0 ? [] : [{ amount: cents / 100, holdingId }];
+  });
+  const balances = { ...enteredBalances };
+  for (const { amount, holdingId } of recorded) {
+    const cents =
+      dollarsToWholeCents(balances[holdingId] ?? 0) +
+      dollarsToWholeCents(amount);
+    balances[holdingId] = Math.max(0, cents) / 100;
+  }
+  return { balances, recorded };
+}
+
+/** When each cash and holding balance was entered (#1210). */
+export interface BalanceEntryTimes {
+  cash: Record<string, Date>;
+  holdings: Record<string, Date>;
+}
+
+/**
+ * Each entered balance's entry time, by id. A balance saved before these
+ * were stored counts from the month's last write (`updatedAt`): a trade
+ * recorded after that can't be in it, as entering it would have moved that
+ * time on. A month with neither counts every trade as in its balances.
+ */
+export function balanceEntryTimes(
+  stored:
+    | Pick<
+        Reconciliation,
+        | "accountBalances"
+        | "accountBalancesUpdatedAt"
+        | "holdingBalances"
+        | "holdingBalancesUpdatedAt"
+        | "updatedAt"
+      >
+    | undefined,
+): BalanceEntryTimes {
+  const updatedAt = stored?.updatedAt;
+  const withFallback = (
+    balances: Record<string, number> | undefined,
+    times: Record<string, Date> | undefined,
+  ): Record<string, Date> => ({
+    ...(updatedAt === undefined
+      ? {}
+      : Object.fromEntries(
+          Object.keys(balances ?? {}).map((id) => [id, updatedAt]),
+        )),
+    ...times,
+  });
+  return {
+    cash: withFallback(
+      stored?.accountBalances,
+      stored?.accountBalancesUpdatedAt,
+    ),
+    holdings: withFallback(
+      stored?.holdingBalances,
+      stored?.holdingBalancesUpdatedAt,
+    ),
+  };
 }

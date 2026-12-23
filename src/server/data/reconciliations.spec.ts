@@ -126,6 +126,21 @@ describe("patchReconciliation", () => {
     );
   });
 
+  it("stamps when each holding balance was written (#1210)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { holdingBalances: { bonds: 900 } },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/holdingBalancesUpdatedAt/bonds":
+          "2026-11-30T18:00:00.000Z",
+      }),
+    );
+  });
+
   it("leaves the cash time alone when no cash balance is written", async () => {
     await patchReconciliation(
       "uid-1",

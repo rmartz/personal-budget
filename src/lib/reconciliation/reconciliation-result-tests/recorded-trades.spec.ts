@@ -44,7 +44,12 @@ function afterSelling(
     cashEnteredAt,
     holdingBalances: { bonds: 4000 - sold.bonds, stocks: 6000 - sold.stocks },
     recordedTradesThisMonth: [
-      { amount: -total, createdAt: recordedAt, date: "2026-12-10" },
+      {
+        amount: -total,
+        createdAt: recordedAt,
+        date: "2026-12-10",
+        holdingId: "stocks",
+      },
     ],
     soldThisMonth: total,
     ...overrides,
@@ -94,6 +99,7 @@ describe("calculateReconciliation with recorded trades (#1210)", () => {
             amount: -3600,
             createdAt: recordedAt,
             date: "2026-12-10",
+            holdingId: "stocks",
             settlementAccountId: "checking",
           },
         ],
@@ -158,5 +164,48 @@ describe("calculateReconciliation — Conservative with recorded sales (#1210)",
       soldThisMonth: 800,
     });
     expect(result.recommendedInvestment).toBe(0);
+  });
+
+  // The holdings entered before the sale: their balances don't include it.
+  const enteredBeforeSale: Partial<ReconciliationInputs> = {
+    ...ahead,
+    alreadyInvestedThisMonth: -800,
+    holdingEnteredAt: { bonds: enteredAt, stocks: enteredAt },
+    recordedTradesThisMonth: [
+      {
+        amount: -320,
+        createdAt: recordedAt,
+        date: "2026-12-10",
+        holdingId: "bonds",
+      },
+      {
+        amount: -480,
+        createdAt: recordedAt,
+        date: "2026-12-10",
+        holdingId: "stocks",
+      },
+    ],
+    soldThisMonth: 800,
+  };
+
+  it("sells nothing more when the holdings were entered before the sale", () => {
+    expect(resultOf(enteredBeforeSale).recommendedInvestment).toBe(0);
+  });
+
+  it("lists the sale off the entered holdings", () => {
+    expect(resultOf(enteredBeforeSale).recordedHoldingTrades).toEqual([
+      { amount: -320, holdingId: "bonds" },
+      { amount: -480, holdingId: "stocks" },
+    ]);
+  });
+
+  it("sells the lead less a sale entered by hand", () => {
+    expect(
+      resultOf({
+        ...ahead,
+        alreadyInvestedThisMonth: -800,
+        holdingBalances: { bonds: 4080, stocks: 6120 },
+      }).recommendedInvestment,
+    ).toBe(0);
   });
 });

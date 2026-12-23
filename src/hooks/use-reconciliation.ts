@@ -20,6 +20,7 @@ import {
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
@@ -39,8 +40,8 @@ export function useReconciliation(
   uid: string,
   month: string,
   entries: ReconciliationEntryValues,
-  /** When each cash balance was entered (`tradesSinceCashEntered`). */
-  cashEnteredAt?: Record<string, Date>,
+  /** When each cash and holding balance was entered (#1210). */
+  enteredAt?: BalanceEntryTimes,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const expensesQuery = useReconciliationExpenses(uid);
@@ -113,7 +114,7 @@ export function useReconciliation(
       calculateReconciliation({
         // What was already traded comes from the month's recorded trades once
         // it has one (#1080).
-        ...withNetTraded(entries, month, tradesQuery.trades, cashEnteredAt),
+        ...withNetTraded(entries, month, tradesQuery.trades, enteredAt),
         ...monthSetup,
         estimatedHoldingBalances: Object.fromEntries(
           Object.entries(holdingEstimates).map(([id, { amount }]) => [
@@ -125,7 +126,7 @@ export function useReconciliation(
         posture,
       }),
     [
-      cashEnteredAt,
+      enteredAt,
       entries,
       holdingEstimates,
       ledgers,

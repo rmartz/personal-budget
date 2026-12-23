@@ -19,9 +19,13 @@ type ClosedMonthJson = Omit<ClosedMonth, "closedAt"> & { closedAt: string };
 
 type ReconciliationJson = Omit<
   Reconciliation,
-  "accountBalancesUpdatedAt" | "closed" | "updatedAt"
+  | "accountBalancesUpdatedAt"
+  | "closed"
+  | "holdingBalancesUpdatedAt"
+  | "updatedAt"
 > & {
   accountBalancesUpdatedAt?: Record<string, string>;
+  holdingBalancesUpdatedAt?: Record<string, string>;
   closed?: ClosedMonthJson;
   updatedAt?: string;
 };
@@ -30,21 +34,28 @@ function reconciliationUrl(month: string): string {
   return `/api/reconciliations/${encodeURIComponent(month)}`;
 }
 
+function entryTimesFromJson(
+  times: Record<string, string>,
+): Record<string, Date> {
+  return Object.fromEntries(
+    Object.entries(times).map(([id, at]) => [id, parseIsoTimestamp(at)]),
+  );
+}
+
 function fromJson({
   accountBalancesUpdatedAt,
   closed,
+  holdingBalancesUpdatedAt,
   updatedAt,
   ...rest
 }: ReconciliationJson): Reconciliation {
   return {
     ...rest,
     ...(accountBalancesUpdatedAt !== undefined && {
-      accountBalancesUpdatedAt: Object.fromEntries(
-        Object.entries(accountBalancesUpdatedAt).map(([id, at]) => [
-          id,
-          parseIsoTimestamp(at),
-        ]),
-      ),
+      accountBalancesUpdatedAt: entryTimesFromJson(accountBalancesUpdatedAt),
+    }),
+    ...(holdingBalancesUpdatedAt !== undefined && {
+      holdingBalancesUpdatedAt: entryTimesFromJson(holdingBalancesUpdatedAt),
     }),
     ...(closed !== undefined
       ? {

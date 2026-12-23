@@ -199,19 +199,22 @@ export function makeClosedMonth(
 export function toStoredReconciliation({
   accountBalancesUpdatedAt,
   closed,
+  holdingBalancesUpdatedAt,
   month: _month,
   updatedAt,
   ...inputs
 }: Reconciliation): FirebaseReconciliation {
+  const isoTimes = (times: Record<string, Date>) =>
+    Object.fromEntries(
+      Object.entries(times).map(([id, at]) => [id, at.toISOString()]),
+    );
   return {
     ...inputs,
     ...(accountBalancesUpdatedAt !== undefined && {
-      accountBalancesUpdatedAt: Object.fromEntries(
-        Object.entries(accountBalancesUpdatedAt).map(([id, at]) => [
-          id,
-          at.toISOString(),
-        ]),
-      ),
+      accountBalancesUpdatedAt: isoTimes(accountBalancesUpdatedAt),
+    }),
+    ...(holdingBalancesUpdatedAt !== undefined && {
+      holdingBalancesUpdatedAt: isoTimes(holdingBalancesUpdatedAt),
     }),
     ...(closed !== undefined ? { closed: closedMonthToFirebase(closed) } : {}),
     ...(updatedAt !== undefined ? { updatedAt: updatedAt.toISOString() } : {}),

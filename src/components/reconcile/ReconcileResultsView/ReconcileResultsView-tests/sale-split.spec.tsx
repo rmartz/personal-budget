@@ -140,4 +140,21 @@ describe("ReconcileResultsView — trades recorded since the cash was entered (#
       ),
     ).toBeDefined();
   });
+
+  it("says a recorded sale counts as already off its holding", () => {
+    renderSale({
+      ...sale,
+      recommendedInvestment: 0,
+      recordedHoldingTrades: [{ amount: -120, holdingId: "stocks" }],
+      tradeSettlements: undefined,
+    });
+    expect(
+      screen.getByText(
+        COPY.recordedIntoHoldingHint.sell({
+          amount: "$120.00",
+          holding: "US Stocks",
+        }),
+      ),
+    ).toBeDefined();
+  });
 });

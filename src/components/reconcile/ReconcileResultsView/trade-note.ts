@@ -1,4 +1,5 @@
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -25,6 +26,30 @@ export interface TradeNoteInputs {
  * account that is gone, names Long-term cash. Each account counting trades
  * recorded since its balance was entered says so first (#1210).
  */
+/**
+ * A sentence for each holding whose entered balance leaves out trades
+ * recorded since (#1210), so its figures can be squared with the balance. A
+ * holding removed since the month closed has no name to give.
+ */
+export function recordedHoldingNote(
+  holdings: Pick<InvestmentAccount, "id" | "name">[],
+  result: ReconciliationResult,
+): string[] {
+  return (result.recordedHoldingTrades ?? []).flatMap(
+    ({ amount, holdingId }) => {
+      const holding = holdings.find((h) => h.id === holdingId)?.name;
+      return holding === undefined
+        ? []
+        : [
+            COPY.recordedIntoHoldingHint[amount > 0 ? "buy" : "sell"]({
+              amount: currencyFormatter.format(Math.abs(amount)),
+              holding,
+            }),
+          ];
+    },
+  );
+}
+
 export function tradeNote(inputs: TradeNoteInputs): string[] {
   return [...recordedNote(inputs), ...recommendedNote(inputs)];
 }
@@ -34,14 +59,18 @@ export function tradeNote(inputs: TradeNoteInputs): string[] {
  * recorded since (#1210), so its figures can be squared with the balance.
  */
 function recordedNote({ accounts, result }: TradeNoteInputs): string[] {
-  return (result.recordedSettlements ?? []).map(({ accountId, amount }) =>
-    COPY.recordedIntoAccountHint[amount > 0 ? "buy" : "sell"]({
-      account:
-        accounts.find((a) => a.id === accountId)?.name ??
-        COPY.recordedUnknownAccount,
-      amount: currencyFormatter.format(Math.abs(amount)),
-    }),
-  );
+  // An account removed since the month closed has no name to give.
+  return (result.recordedSettlements ?? []).flatMap(({ accountId, amount }) => {
+    const account = accounts.find((a) => a.id === accountId)?.name;
+    return account === undefined
+      ? []
+      : [
+          COPY.recordedIntoAccountHint[amount > 0 ? "buy" : "sell"]({
+            account,
+            amount: currencyFormatter.format(Math.abs(amount)),
+          }),
+        ];
+  });
 }
 
 function recommendedNote({

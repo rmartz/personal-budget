@@ -110,16 +110,32 @@ describe("withNetTraded", () => {
         amount: -75,
         createdAt,
         date: "2026-12-09",
+        holdingId: "bonds",
         settlementAccountId: "savings",
       },
     ]);
   });
 
   it("passes on when each cash balance was entered", () => {
-    const cashEnteredAt = { savings: new Date("2026-12-09T14:00:00.000Z") };
+    const cash = { savings: new Date("2026-12-09T14:00:00.000Z") };
     expect(
-      withNetTraded(entries, "2026-12", [], cashEnteredAt).cashEnteredAt,
-    ).toBe(cashEnteredAt);
+      withNetTraded(entries, "2026-12", [], { cash, holdings: {} })
+        .cashEnteredAt,
+    ).toBe(cash);
+  });
+
+  it("passes on when each holding balance was entered", () => {
+    const holdings = { bonds: new Date("2026-12-09T14:00:00.000Z") };
+    expect(
+      withNetTraded(entries, "2026-12", [], { cash: {}, holdings })
+        .holdingEnteredAt,
+    ).toBe(holdings);
+  });
+
+  it("leaves what was sold to the entered sale with no recorded trade", () => {
+    expect(withNetTraded(entries, "2026-12", [])).not.toHaveProperty(
+      "soldThisMonth",
+    );
   });
 });
 

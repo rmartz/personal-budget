@@ -37,8 +37,16 @@ const FirebaseReconciliationSchema = z.object({
   closed: z.unknown().optional(),
   expenseAmounts: amountsSchema.optional(),
   holdingBalances: amountsSchema.optional(),
+  holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   updatedAt: z.iso.datetime().optional(),
 });
+
+/** Each entry time of a stored `{ [id]: ISO }` map, as a date. */
+function parseEntryTimes(times: Record<string, string>): Record<string, Date> {
+  return Object.fromEntries(
+    Object.entries(times).map(([id, at]) => [id, parseIsoTimestamp(at)]),
+  );
+}
 
 export type FirebaseReconciliation = z.infer<
   typeof FirebaseReconciliationSchema
@@ -54,7 +62,8 @@ export interface Reconciliation {
    * When each cash account's balance was last written, keyed by account id
    * (#1210). A trade recorded after its settlement account's time isn't in
    * that balance yet (`tradesSinceCashEntered`). An account with no time,
-   * written before this was stored, counts every trade as in its balance.
+   * written before this was stored, counts from the month's `updatedAt`
+   * instead (`balanceEntryTimes`).
    */
   accountBalancesUpdatedAt?: Record<string, Date>;
   /** Absent until entered; the engine counts that as nothing invested. */
@@ -75,6 +84,13 @@ export interface Reconciliation {
   expenseAmounts: Record<string, number>;
   /** Entered holding balances, keyed by `InvestmentAccount` id. */
   holdingBalances: Record<string, number>;
+  /**
+   * When each holding's balance was last written, keyed by holding id
+   * (#1210). A trade of the holding recorded after it isn't in that balance
+   * yet (`holdingsAfterRecorded`). A holding with no time counts from the
+   * month's `updatedAt` instead.
+   */
+  holdingBalancesUpdatedAt?: Record<string, Date>;
   /** `YYYY-MM` */
   month: string;
   /** When an input was last written; absent on a record that predates it. */
@@ -103,11 +119,8 @@ export function firebaseToReconciliation(
     accountBalances: parsed.accountBalances ?? {},
     ...(parsed.accountBalancesUpdatedAt !== undefined
       ? {
-          accountBalancesUpdatedAt: Object.fromEntries(
-            Object.entries(parsed.accountBalancesUpdatedAt).map(([id, at]) => [
-              id,
-              parseIsoTimestamp(at),
-            ]),
+          accountBalancesUpdatedAt: parseEntryTimes(
+            parsed.accountBalancesUpdatedAt,
           ),
         }
       : {}),
@@ -118,6 +131,13 @@ export function firebaseToReconciliation(
     ...closedFields(month, parsed.closed),
     expenseAmounts: parsed.expenseAmounts ?? {},
     holdingBalances: parsed.holdingBalances ?? {},
+    ...(parsed.holdingBalancesUpdatedAt !== undefined
+      ? {
+          holdingBalancesUpdatedAt: parseEntryTimes(
+            parsed.holdingBalancesUpdatedAt,
+          ),
+        }
+      : {}),
     month,
     ...(parsed.updatedAt !== undefined
       ? { updatedAt: parseIsoTimestamp(parsed.updatedAt) }

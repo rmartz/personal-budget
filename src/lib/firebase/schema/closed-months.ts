@@ -70,6 +70,9 @@ const resultSchema = z.object({
   primaryAccountId: z.string().optional(),
   primaryInferred: z.boolean().optional(),
   recommendedInvestment: z.number(),
+  recordedHoldingTrades: z
+    .array(z.object({ amount: z.number(), holdingId: z.string() }))
+    .optional(),
   recordedSettlements: z
     .array(z.object({ accountId: z.string(), amount: z.number() }))
     .optional(),

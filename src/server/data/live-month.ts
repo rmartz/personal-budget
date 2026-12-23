@@ -16,6 +16,7 @@ import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
+import { balanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import {
   type ReconciliationEntryValues,
   storedEntries,
@@ -119,7 +120,7 @@ export async function deriveLiveMonth(
     storedEntries(stored),
     month,
     trades,
-    stored?.accountBalancesUpdatedAt,
+    balanceEntryTimes(stored),
   );
   const { holdings, ...setup } = setupForMonth(
     month,

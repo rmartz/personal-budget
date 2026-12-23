@@ -49,7 +49,7 @@ export default function ReconcilePage() {
     uid,
     month,
     entries,
-    inputs.cashEnteredAt,
+    inputs.enteredAt,
   );
   const pastMonth = usePastMonthValues(uid, month);
   const { expenses } = reconciliation;
