@@ -98,6 +98,19 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     inAnyOrder: (amount: string) =>
       `The ${amount} you sell goes into Long-term cash. The targets are for after you sell it.`,
   },
+  /** The sale's note when the month names the account it goes into. */
+  sellIntoAccountHint: {
+    beforeTransfers: ({
+      account,
+      amount,
+    }: {
+      account: string;
+      amount: string;
+    }) =>
+      `The ${amount} you sell goes into ${account}, so sell it before you make the transfers below. The targets are for after you sell it.`,
+    inAnyOrder: ({ account, amount }: { account: string; amount: string }) =>
+      `The ${amount} you sell goes into ${account}. The targets are for after you sell it.`,
+  },
   setByCashShortfall: ({ amount }: { amount: string }) =>
     `Set by the ${amount} cash shortfall: a trade never leaves cash short.`,
   setByFreeCash: ({ amount }: { amount: string }) =>

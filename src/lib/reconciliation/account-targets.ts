@@ -16,8 +16,8 @@ export interface AccountTarget {
   float: number;
   /**
    * Reserves it holds: a card's pending charges in Savings, or Long-term's
-   * remainder (ledger cash and unallocated cash). On the primary account, also
-   * the target of a tier that has no accounts.
+   * remainder (ledger cash and unallocated cash). Also the target of a tier
+   * below that has no accounts.
    */
   holds: number;
   /** Bills it pays: expenses and card statements, in Everyday. */
@@ -58,6 +58,20 @@ const TIER_KEYS = {
   [ReconciliationAccountTier.Reserve]: "reserve",
   [ReconciliationAccountTier.ShortTerm]: "shortTerm",
 } as const satisfies Record<ReconciliationAccountTier, keyof TierTargets>;
+
+// Each tier's tiers above it, nearest first: where its target goes when it has
+// no accounts.
+const TIERS_ABOVE = {
+  [ReconciliationAccountTier.LongTerm]: [
+    ReconciliationAccountTier.Reserve,
+    ReconciliationAccountTier.ShortTerm,
+  ],
+  [ReconciliationAccountTier.Reserve]: [ReconciliationAccountTier.ShortTerm],
+  [ReconciliationAccountTier.ShortTerm]: [],
+} as const satisfies Record<
+  ReconciliationAccountTier,
+  readonly ReconciliationAccountTier[]
+>;
 
 // A tier's part of one account's target, in whole cents.
 interface Slot {
@@ -112,8 +126,11 @@ function assignedAccountId(
  *
  * The primary account is the Everyday account with the highest full target,
  * ties broken by name; with no Everyday account, the account with the highest
- * full target of any tier. A tier with a target but no accounts puts it on the primary account.
- * In a gap month each tier's shortfall is taken from its accounts one at a
+ * full target of any tier. A tier with a target but no accounts keeps it in
+ * the nearest tier above with accounts (Long-term, then Savings, then
+ * Everyday): on the primary account in Everyday, else on that tier's anchor.
+ * With no such tier, it goes on the primary account. The trade settles where
+ * Long-term's target is kept. In a gap month each tier's shortfall is taken from its accounts one at a
  * time, highest full target first, each down to $0 before the next.
  *
  * Needs at least one account.
@@ -129,7 +146,7 @@ export function calculateAccountTargets({
   const counted = expenses.filter(countsTowardTarget);
   const slots: Slot[] = [];
   const orphans: { cents: number; tier: ReconciliationAccountTier }[] = [];
-  let tradeAccountId: string | undefined;
+  const anchors = new Map<ReconciliationAccountTier, string>();
 
   for (const tier of Object.values(ReconciliationAccountTier)) {
     const tierAccounts = accounts.filter((a) => a.tier === tier);
@@ -139,7 +156,7 @@ export function calculateAccountTargets({
       orphans.push({ cents: tierCents, tier });
       continue;
     }
-    if (tier === ReconciliationAccountTier.LongTerm) tradeAccountId = anchor.id;
+    anchors.set(tier, anchor.id);
 
     const inTier = counted.filter(
       (e) =>
@@ -202,10 +219,22 @@ export function calculateAccountTargets({
   if (primary === undefined) {
     throw new Error("calculateAccountTargets needs at least one account");
   }
+  // Where a tier with no accounts keeps its target: in Everyday the primary,
+  // which is there whenever Everyday has an account; in Savings its anchor.
+  const keeperOf = (tier: ReconciliationAccountTier): string => {
+    const own = anchors.get(tier);
+    if (own !== undefined) return own;
+    const above = TIERS_ABOVE[tier].find((t) => anchors.has(t));
+    return above === undefined || above === ReconciliationAccountTier.ShortTerm
+      ? primary.accountId
+      : (anchors.get(above) ?? primary.accountId);
+  };
   for (const { cents, tier } of orphans) {
     if (cents === 0) continue;
+    const keeperId = keeperOf(tier);
+    const keeper = slots.find((s) => s.accountId === keeperId) ?? primary;
     slots.push({
-      ...primary,
+      ...keeper,
       cents,
       float: 0,
       holds: tier === ReconciliationAccountTier.ShortTerm ? 0 : cents,
@@ -232,7 +261,7 @@ export function calculateAccountTargets({
   return {
     accountTargets,
     primaryAccountId: primary.accountId,
-    tradeAccountId: tradeAccountId ?? primary.accountId,
+    tradeAccountId: keeperOf(ReconciliationAccountTier.LongTerm),
   };
 }
 
