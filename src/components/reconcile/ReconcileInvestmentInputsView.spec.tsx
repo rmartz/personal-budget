@@ -28,6 +28,40 @@ describe("ReconcileInvestmentInputsView", () => {
     expect(screen.queryByText(COPY.emptyState)).toBeNull();
   });
 
+  it("marks a holding with no balance that counts at its estimate", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        {...baseProps}
+        holdingEstimates={{ h1: { amount: 7200, since: "2026-11-28" } }}
+      />,
+    );
+    expect(screen.getByText(COPY.estimatedMarker)).toBeDefined();
+  });
+
+  it("shows the estimate in place of a blank balance", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        {...baseProps}
+        holdingEstimates={{ h1: { amount: 7200, since: "2026-11-28" } }}
+      />,
+    );
+    const input = screen.getByLabelText<HTMLInputElement>(
+      COPY.holdingBalanceAriaLabel("Total market"),
+    );
+    expect(input.placeholder).toBe("7,200.00");
+  });
+
+  it("doesn't mark a holding whose balance is entered", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        {...baseProps}
+        holdingBalances={{ h1: 7000 }}
+        holdingEstimates={{ h1: { amount: 7200, since: "2026-11-28" } }}
+      />,
+    );
+    expect(screen.queryByText(COPY.estimatedMarker)).toBeNull();
+  });
+
   it("shows each holding's entered balance", () => {
     render(
       <ReconcileInvestmentInputsView

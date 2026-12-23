@@ -72,6 +72,7 @@ async function closeMonth(
       {
         ...live.setup,
         entries: live.entries,
+        holdingEstimates: live.holdingEstimates,
         holdings: live.holdings,
         outcome: live.outcome,
         posture: live.posture,

@@ -57,12 +57,26 @@ function sumTier(
 export function calculateReconciliation(
   inputs: ReconciliationInputs,
 ): ReconciliationOutcome {
-  const {
-    accountBalances,
-    accounts,
-    alreadyInvestedThisMonth,
-    holdingBalances,
-  } = inputs;
+  const { accountBalances, accounts, alreadyInvestedThisMonth } = inputs;
+  // A holding with no balance entered counts at its estimate, if it has one.
+  const estimatedHoldingIds = inputs.holdings
+    .filter(
+      ({ id }) =>
+        inputs.holdingBalances[id] === undefined &&
+        inputs.estimatedHoldingBalances?.[id] !== undefined,
+    )
+    .map(({ id }) => id);
+  const holdingBalances: Record<string, number | undefined> = {
+    ...inputs.holdingBalances,
+    ...Object.fromEntries(
+      estimatedHoldingIds.map((id) => [
+        id,
+        inputs.estimatedHoldingBalances?.[id],
+      ]),
+    ),
+  };
+  const estimatedHoldings =
+    estimatedHoldingIds.length > 0 ? { estimatedHoldingIds } : {};
   const expenseAmounts = withFixedAmounts(
     inputs.expenseAmounts,
     inputs.expenses,
@@ -93,6 +107,7 @@ export function calculateReconciliation(
     return {
       completeness,
       estimatedExpenseIds,
+      ...estimatedHoldings,
       holdingsNeeded,
       missingCardIds: missingCards,
       missingHoldingIds,
@@ -218,6 +233,7 @@ export function calculateReconciliation(
   return {
     completeness,
     estimatedExpenseIds,
+    ...estimatedHoldings,
     holdingsNeeded,
     missingCardIds: missingCards,
     missingHoldingIds,

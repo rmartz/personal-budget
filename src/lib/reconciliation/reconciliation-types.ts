@@ -43,6 +43,12 @@ export interface ReconciliationInputs {
   /** Entered expense amounts. Not used for fixed expenses. */
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
+  /**
+   * Estimated balances of the holdings (#1080), keyed by holding id: what a
+   * holding with no balance entered counts at, if it has one. Absent where
+   * no estimate is worked out.
+   */
+  estimatedHoldingBalances?: Record<string, number>;
   /** Entered actual balances of the holdings, keyed by holding id. */
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
@@ -143,6 +149,11 @@ export interface ReconciliationOutcome {
    * (`typicalAmount`).
    */
   estimatedExpenseIds: string[];
+  /**
+   * Holdings with no balance entered, counted at their estimate
+   * (`estimatedHoldingBalances`, #1080). Absent when there are none.
+   */
+  estimatedHoldingIds?: string[];
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded: boolean;
   /** Cards with either balance still to enter. */

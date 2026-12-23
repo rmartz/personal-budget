@@ -30,7 +30,7 @@ export const NotAllEntered: Story = {
         { id: "a2", name: "Savings" },
       ],
       cards: [{ id: "card-a", name: "Rewards Card", totalBalance: 730 }],
-      holdings: [{ id: "holding-a", name: "Index Fund" }],
+      holdings: [{ estimated: false, id: "holding-a", name: "Index Fund" }],
     }),
   },
 };
@@ -39,6 +39,17 @@ export const StatementOnly: Story = {
   args: {
     closed: makeClosedMonth({
       cards: [{ id: "card-a", name: "Rewards Card", statementBalance: 480 }],
+    }),
+  },
+};
+
+/** A holding with no balance entered closed at its estimate (#1080). */
+export const EstimatedHolding: Story = {
+  args: {
+    closed: makeClosedMonth({
+      holdings: [
+        { balance: 7200, estimated: true, id: "holding-a", name: "Index Fund" },
+      ],
     }),
   },
 };

@@ -7,6 +7,8 @@ export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   cardsHeading: "Credit cards",
   estimatedHint:
     "No amount was entered, so the month counted the expected amount.",
+  estimatedHoldingHint:
+    "No balance was entered, so the month counted the last entered value plus the trades recorded since.",
   estimatedMarker: "est.",
   expensesHeading: "Expense amounts",
   holdingsHeading: "Investment balances",
