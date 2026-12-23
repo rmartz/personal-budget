@@ -202,10 +202,12 @@ export function RecordTradesDialogView({
                   </span>
                 </>
               )}
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium tabular-nums">{total}</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="font-medium whitespace-nowrap tabular-nums">
+                  {total}
+                </span>
                 {recommended !== undefined && (
-                  <span className="text-muted-foreground tabular-nums">
+                  <span className="whitespace-nowrap text-muted-foreground tabular-nums">
                     {recommended}
                   </span>
                 )}
