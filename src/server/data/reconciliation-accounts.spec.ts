@@ -27,6 +27,8 @@ const NOW = new Date("2026-12-20T18:00:00.000Z");
 
 beforeEach(() => {
   push.mockReturnValue({ key: "acct-new" });
+  // No month stored yet, unless a test says otherwise.
+  get.mockResolvedValue({ exists: () => false });
   ref.mockReturnValue({ child: () => ({ push }), get, update });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });

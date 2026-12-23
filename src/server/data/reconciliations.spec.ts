@@ -35,6 +35,8 @@ const child = vi.fn();
 const ref = vi.fn();
 
 beforeEach(() => {
+  // No month stored yet, unless a test says otherwise.
+  get.mockResolvedValue({ exists: () => false });
   child.mockReturnValue({ transaction });
   ref.mockReturnValue({ child, get, update });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
@@ -122,6 +124,60 @@ describe("patchReconciliation", () => {
       expect.objectContaining({
         "reconciliations/2026-11/accountBalancesUpdatedAt/a1":
           "2026-11-30T18:00:00.000Z",
+      }),
+    );
+  });
+
+  it("keeps an untimed balance's time when another field is written (#1210)", async () => {
+    // Alley was entered before entry times were stored; the month was last
+    // written on Dec 10.
+    get.mockResolvedValue({
+      exists: () => true,
+      val: () =>
+        toStoredReconciliation(
+          makeReconciliation({
+            accountBalances: { alley: 8000 },
+            month: "2026-12",
+            updatedAt: new Date("2026-12-10T09:00:00.000Z"),
+          }),
+        ),
+    });
+    await patchReconciliation(
+      "uid-1",
+      "2026-12",
+      { expenseAmounts: { rent: 1500 } },
+      new Date("2026-12-24T10:05:00.000Z"),
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-12/accountBalancesUpdatedAt/alley":
+          "2026-12-10T09:00:00.000Z",
+      }),
+    );
+  });
+
+  it("gives a balance it writes the new time over an old one (#1210)", async () => {
+    get.mockResolvedValue({
+      exists: () => true,
+      val: () =>
+        toStoredReconciliation(
+          makeReconciliation({
+            accountBalances: { alley: 8000 },
+            month: "2026-12",
+            updatedAt: new Date("2026-12-10T09:00:00.000Z"),
+          }),
+        ),
+    });
+    await patchReconciliation(
+      "uid-1",
+      "2026-12",
+      { accountBalances: { alley: 14965 } },
+      new Date("2026-12-24T10:05:00.000Z"),
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-12/accountBalancesUpdatedAt/alley":
+          "2026-12-24T10:05:00.000Z",
       }),
     );
   });

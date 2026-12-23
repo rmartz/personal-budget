@@ -8,6 +8,7 @@ import {
   formatCalendarDay,
   isCalendarDay,
   isTodaySomewhere,
+  latestTodayCalendarDay,
   serverPostedThroughDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
@@ -80,6 +81,14 @@ describe("in a timezone behind UTC", () => {
 
   it("formatCalendarDay shows the same day", () => {
     expect(formatCalendarDay("2026-12-03")).toBe("Dec 3, 2026");
+  });
+});
+
+describe("latestTodayCalendarDay", () => {
+  it("is the day in UTC+14", () => {
+    expect(latestTodayCalendarDay(new Date("2026-03-04T10:00:00.000Z"))).toBe(
+      "2026-03-05",
+    );
   });
 });
 

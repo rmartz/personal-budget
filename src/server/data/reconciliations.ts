@@ -132,6 +132,40 @@ function storedReconciliation(
   );
 }
 
+/**
+ * Entry-time paths (relative to the month) that keep the time of each balance
+ * saved before entry times were stored (#1210). Such a balance counts from the
+ * month's `updatedAt` (`balanceEntryTimes`), which the write about to happen
+ * moves on, so it is fixed at the time it had first. Written in the same
+ * update, before any time the write sets itself.
+ */
+export function legacyEntryTimePaths(
+  stored: Reconciliation | undefined,
+): Record<string, string> {
+  if (stored?.updatedAt === undefined) return {};
+  const { updatedAt } = stored;
+  const untimed = (
+    field: "accountBalances" | "holdingBalances",
+    balances: Record<string, number>,
+    times: Record<string, Date> | undefined,
+  ): [string, string][] =>
+    Object.keys(balances)
+      .filter((id) => times?.[id] === undefined)
+      .map((id) => [`${field}UpdatedAt/${id}`, formatIsoTimestamp(updatedAt)]);
+  return Object.fromEntries([
+    ...untimed(
+      "accountBalances",
+      stored.accountBalances,
+      stored.accountBalancesUpdatedAt,
+    ),
+    ...untimed(
+      "holdingBalances",
+      stored.holdingBalances,
+      stored.holdingBalancesUpdatedAt,
+    ),
+  ]);
+}
+
 /** The entry-time paths of the balances a patch sets or clears (#1210). */
 function entryTimePaths(
   field: "accountBalances" | "holdingBalances",
@@ -159,8 +193,10 @@ export async function patchReconciliation(
   patch: ReconciliationPatch,
   updatedAt: Date,
 ): Promise<void> {
+  const stored = await getReconciliation(uid, month);
   const monthPaths = Object.fromEntries(
     Object.entries({
+      ...legacyEntryTimePaths(stored),
       ...patchPaths(patch),
       // A trade recorded after this is not yet in the balance (#1210).
       ...entryTimePaths("accountBalances", patch.accountBalances, updatedAt),

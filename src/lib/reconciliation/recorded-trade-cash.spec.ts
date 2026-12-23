@@ -107,6 +107,27 @@ describe("tradesSinceCashEntered", () => {
     ]);
   });
 
+  it("counts a trade dated after the balance was entered, though recorded first", () => {
+    const trade = sale({
+      createdAt: new Date("2026-12-08T09:00:00.000Z"),
+      date: "2026-12-28",
+      settlementAccountId: "checking",
+    });
+    expect(since([trade])).toEqual([
+      { amount: -250, settlementAccountId: "checking" },
+    ]);
+  });
+
+  it("leaves out a trade recorded first and dated a day it already was", () => {
+    // At Dec 10 12:00 UTC it is already Dec 11 in UTC+14.
+    const trade = sale({
+      createdAt: new Date("2026-12-08T09:00:00.000Z"),
+      date: "2026-12-11",
+      settlementAccountId: "checking",
+    });
+    expect(since([trade])).toEqual([]);
+  });
+
   it("counts every trade as in a balance with no entry time", () => {
     expect(since([sale({ settlementAccountId: "checking" })], {})).toEqual([]);
   });

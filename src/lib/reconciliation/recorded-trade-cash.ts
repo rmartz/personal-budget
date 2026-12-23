@@ -1,4 +1,7 @@
-import { earliestTodayCalendarDay } from "@/lib/calendar-day";
+import {
+  earliestTodayCalendarDay,
+  latestTodayCalendarDay,
+} from "@/lib/calendar-day";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -49,19 +52,22 @@ function tradeAccountOf(
 }
 
 /**
- * Whether a trade was recorded after a balance was entered at `enteredAt`:
- * after it, unless dated before the day it was entered anywhere on Earth, as
- * a trade recorded after the fact is already in a balance entered later. A
- * balance with no entry time includes every trade.
+ * Whether a balance entered at `enteredAt` doesn't include a trade yet: one
+ * recorded after it, unless dated before the day it was entered anywhere on
+ * Earth (a trade recorded after the fact is already in a balance entered
+ * later), or one dated after that day everywhere, which hadn't happened yet
+ * however early it was recorded. A balance with no entry time includes every
+ * trade.
  */
 function recordedSince(
   { createdAt, date }: Pick<RecordedTradeCash, "createdAt" | "date">,
   enteredAt: Date | undefined,
 ): boolean {
+  if (enteredAt === undefined) return false;
   return (
-    enteredAt !== undefined &&
-    createdAt.getTime() > enteredAt.getTime() &&
-    date >= earliestTodayCalendarDay(enteredAt)
+    (createdAt.getTime() > enteredAt.getTime() &&
+      date >= earliestTodayCalendarDay(enteredAt)) ||
+    date > latestTodayCalendarDay(enteredAt)
   );
 }
 

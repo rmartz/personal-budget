@@ -7,6 +7,10 @@ import {
   reconciliationAccountToFirebase,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { patchPaths } from "@/lib/reconciliation/reconciliation-patch";
+import {
+  getReconciliation,
+  legacyEntryTimePaths,
+} from "@/server/data/reconciliations";
 
 /** An account's balance for a month that hasn't ended. */
 export interface StartingBalance {
@@ -36,10 +40,16 @@ export async function createReconciliationAccount(
   if (!id) {
     throw new Error("Failed to generate reconciliation account key");
   }
+  const legacy =
+    startingBalance === undefined
+      ? {}
+      : legacyEntryTimePaths(
+          await getReconciliation(uid, startingBalance.month),
+        );
   await userRef.update({
     [`reconciliationAccounts/${id}`]: reconciliationAccountToFirebase(account),
     ...(startingBalance !== undefined
-      ? monthPaths(id, startingBalance, now)
+      ? monthPaths(id, startingBalance, now, legacy)
       : {}),
   });
   return { id, ...account };
@@ -70,10 +80,12 @@ function monthPaths(
   accountId: string,
   { amount, month }: StartingBalance,
   now: Date,
+  legacy: Record<string, string>,
 ): Record<string, unknown> {
   const inputs = patchPaths({ accountBalances: { [accountId]: amount } });
   return Object.fromEntries(
     Object.entries({
+      ...legacy,
       ...inputs,
       // A trade recorded after this is not yet in the balance (#1210).
       [`accountBalancesUpdatedAt/${accountId}`]: formatIsoTimestamp(now),
