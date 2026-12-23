@@ -8,6 +8,7 @@ import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import {
   addedTradeRow,
+  netOfRows,
   type RowTrade,
   type TradeRow,
   tradesFromRows,
@@ -20,6 +21,8 @@ export interface RecordTradesDialogProps {
   onClose: () => void;
   /** Saves the trades, every one or none. */
   onSubmit: (trades: RowTrade[]) => Promise<unknown>;
+  /** This month's recommended trade, signed, to compare the total with. */
+  recommendedAmount?: number;
   /** The user's today, the date the trades start on. */
   today: CalendarDay;
 }
@@ -33,6 +36,7 @@ export function RecordTradesDialog({
   initialRows,
   onClose,
   onSubmit,
+  recommendedAmount,
   today,
 }: RecordTradesDialogProps) {
   const [rows, setRows] = useState(initialRows);
@@ -77,9 +81,13 @@ export function RecordTradesDialog({
       date={date}
       dateError={dateError}
       isPrefilled={initialRows.length > 0}
+      netTotal={netOfRows(rows)}
       isSubmitting={isSubmitting}
       onAddHolding={(holdingId) => {
-        setRows((current) => [...current, addedTradeRow(holdingId)]);
+        setRows((current) => [
+          ...current,
+          addedTradeRow(holdingId, initialRows),
+        ]);
       }}
       onAmountChange={(holdingId, amount) => {
         changeRow(holdingId, { amount });
@@ -95,6 +103,7 @@ export function RecordTradesDialog({
         );
       }}
       onSubmit={() => void handleSubmit()}
+      recommendedAmount={recommendedAmount}
       rows={rows.map((row) => ({
         ...row,
         holdingName: nameById.get(row.holdingId) ?? "",

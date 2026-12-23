@@ -145,6 +145,11 @@ export default function InvestmentsPage() {
             setIsRecordingTrades(false);
           }}
           onSubmit={(rowTrades) => recordTrades(rowTrades, accounts)}
+          recommendedAmount={
+            "missing" in recommendation
+              ? undefined
+              : recommendation.recommendedAmount
+          }
           today={todayCalendarDay()}
         />
       )}

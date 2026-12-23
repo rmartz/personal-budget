@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addedTradeRow,
   isValidTradeAmount,
+  netOfRows,
   prefilledTradeRows,
   tradesFromRows,
 } from "@/lib/investment-trades/new-trade";
@@ -62,8 +63,39 @@ describe("prefilledTradeRows", () => {
 });
 
 describe("addedTradeRow", () => {
-  it("adds a holding as a buy with no amount", () => {
-    expect(addedTradeRow("intl")).toEqual({ holdingId: "intl", kind: "buy" });
+  const recommended = [
+    { amount: 480, holdingId: "bonds", kind: "sell" as const },
+  ];
+
+  it("adds a holding with no recommended trade as a buy with no amount", () => {
+    expect(addedTradeRow("intl", recommended)).toEqual({
+      holdingId: "intl",
+      kind: "buy",
+    });
+  });
+
+  it("restores a re-added holding's recommended trade", () => {
+    expect(addedTradeRow("bonds", recommended)).toEqual({
+      amount: 480,
+      holdingId: "bonds",
+      kind: "sell",
+    });
+  });
+});
+
+describe("netOfRows", () => {
+  it("is buys less sales, ignoring blank rows", () => {
+    expect(
+      netOfRows([
+        { amount: 100.1, holdingId: "bonds", kind: "buy" },
+        { amount: 300.2, holdingId: "stocks", kind: "sell" },
+        { holdingId: "intl", kind: "buy" },
+      ]),
+    ).toBe(-200.1);
+  });
+
+  it("is zero with no rows", () => {
+    expect(netOfRows([])).toBe(0);
   });
 });
 

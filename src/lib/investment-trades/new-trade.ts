@@ -54,9 +54,34 @@ export function prefilledTradeRows(
   });
 }
 
-/** A row for a holding the user adds: a buy, with no amount yet. */
-export function addedTradeRow(holdingId: string): TradeRow {
-  return { holdingId, kind: "buy" };
+/**
+ * A row for a holding the user adds: its recommended trade when it had one
+ * (`recommendedRows`, as the dialog started), so removing and re-adding it
+ * restores it; otherwise a buy with no amount yet.
+ */
+export function addedTradeRow(
+  holdingId: string,
+  recommendedRows: readonly TradeRow[] = [],
+): TradeRow {
+  return (
+    recommendedRows.find((row) => row.holdingId === holdingId) ?? {
+      holdingId,
+      kind: "buy",
+    }
+  );
+}
+
+/**
+ * The rows' net trade in dollars: buys less sales, so positive for a net buy
+ * and negative for a net sale. Summed in cents, so it carries no float dust.
+ */
+export function netOfRows(rows: readonly TradeRow[]): number {
+  const cents = rows.reduce(
+    (sum, { amount, kind }) =>
+      sum + (kind === "sell" ? -1 : 1) * dollarsToWholeCents(amount ?? 0),
+    0,
+  );
+  return cents / 100;
 }
 
 /** A trade the dialog records, before its holding's settlement is added. */

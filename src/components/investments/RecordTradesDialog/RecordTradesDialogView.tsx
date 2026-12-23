@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { InvestmentTradeKind } from "@/lib/firebase/schema/investment-trades";
+import { formatCurrency } from "@/lib/formatters";
 import type { TradeRow } from "@/lib/investment-trades/new-trade";
 
 /** A row as the dialog shows it: the holding's trade and its name. */
@@ -33,6 +34,8 @@ export interface RecordTradesDialogViewProps {
   /** The rows started from this month's recommendation. */
   isPrefilled?: boolean;
   isSubmitting?: boolean;
+  /** The rows' buys less sales, in dollars (`netOfRows`). */
+  netTotal: number;
   onAddHolding: (holdingId: string) => void;
   onAmountChange: (holdingId: string, amount: number | undefined) => void;
   onClose: () => void;
@@ -40,6 +43,8 @@ export interface RecordTradesDialogViewProps {
   onKindChange: (holdingId: string, kind: InvestmentTradeKind) => void;
   onRemoveRow: (holdingId: string) => void;
   onSubmit: () => void;
+  /** This month's recommended trade, signed; absent when there is none. */
+  recommendedAmount?: number;
   rows: TradeRowView[];
   /** Saving failed, or no row had an amount. */
   submitError?: string;
@@ -51,6 +56,7 @@ export function RecordTradesDialogView({
   dateError,
   isPrefilled = false,
   isSubmitting = false,
+  netTotal,
   onAddHolding,
   onAmountChange,
   onClose,
@@ -58,9 +64,23 @@ export function RecordTradesDialogView({
   onKindChange,
   onRemoveRow,
   onSubmit,
+  recommendedAmount,
   rows,
   submitError,
 }: RecordTradesDialogViewProps) {
+  // Shown positive, the word giving the direction.
+  const total =
+    netTotal > 0
+      ? COPY.totalBought({ amount: formatCurrency(netTotal) })
+      : netTotal < 0
+        ? COPY.totalSold({ amount: formatCurrency(-netTotal) })
+        : COPY.totalNone;
+  const recommended =
+    recommendedAmount === undefined || recommendedAmount === 0
+      ? undefined
+      : recommendedAmount > 0
+        ? COPY.recommendedBuy({ amount: formatCurrency(recommendedAmount) })
+        : COPY.recommendedSell({ amount: formatCurrency(-recommendedAmount) });
   const baseId = useId();
   const dateId = `${baseId}-date`;
   const dateErrorId = `${baseId}-date-error`;
@@ -158,6 +178,17 @@ export function RecordTradesDialogView({
                 </li>
               ))}
             </ul>
+            <div
+              aria-live="polite"
+              className="flex items-baseline justify-between gap-2 border-t pt-2 text-sm"
+            >
+              <span className="font-medium tabular-nums">{total}</span>
+              {recommended !== undefined && (
+                <span className="text-muted-foreground tabular-nums">
+                  {recommended}
+                </span>
+              )}
+            </div>
             {/* Hidden once every holding has a row: nothing is left to add. */}
             {addableHoldings.length > 0 && (
               <Select

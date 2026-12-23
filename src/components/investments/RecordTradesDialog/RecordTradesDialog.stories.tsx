@@ -29,6 +29,7 @@ export const PrefilledSale: Story = {
     ],
     onClose: () => undefined,
     onSubmit: () => Promise.resolve(),
+    recommendedAmount: -3965,
     today: "2026-12-22",
   },
   play: async () => {
@@ -41,7 +42,30 @@ export const PrefilledSale: Story = {
 
 /** Nothing recommended this month: no rows, only the way to add one. */
 export const NothingRecommended: Story = {
-  args: { ...PrefilledSale.args, initialRows: [] },
+  args: {
+    ...PrefilledSale.args,
+    initialRows: [],
+    recommendedAmount: undefined,
+  },
+};
+
+/** A sale and a buy together: the total shows the net, here a sale. */
+export const MixedTrades: Story = {
+  args: {
+    ...PrefilledSale.args,
+    initialRows: [
+      { amount: 2786, holdingId: "bonds", kind: "sell" },
+      { amount: 500, holdingId: "stocks", kind: "buy" },
+    ],
+  },
+  play: async () => {
+    const body = within(document.body);
+    await expect(
+      await body.findByText(
+        RECORD_TRADES_DIALOG_COPY.totalSold({ amount: "$2,286.00" }),
+      ),
+    ).toBeVisible();
+  },
 };
 
 /** Every holding already has a row, so there is nothing left to add. */

@@ -15,6 +15,7 @@ const HOLDINGS = [
 function renderDialog(
   initialRows: TradeRow[],
   onSubmit: (trades: unknown) => Promise<unknown> = () => Promise.resolve(),
+  recommendedAmount?: number,
 ) {
   const onClose = vi.fn();
   render(
@@ -23,6 +24,7 @@ function renderDialog(
       initialRows={initialRows}
       onClose={onClose}
       onSubmit={onSubmit}
+      recommendedAmount={recommendedAmount}
       today="2026-12-22"
     />,
   );
@@ -84,6 +86,55 @@ describe("RecordTradesDialog", () => {
       ...screen.getByLabelText<HTMLSelectElement>(COPY.addHoldingLabel).options,
     ].map(({ textContent }) => textContent);
     expect(options).toContain("Bonds");
+  });
+
+  it("restores a recommended holding's trade when it is added back", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "sell" }]);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.removeLabel({ holding: "Bonds" }),
+      }),
+    );
+    fireEvent.change(screen.getByLabelText(COPY.addHoldingLabel), {
+      target: { value: "bonds" },
+    });
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        COPY.amountLabel({ holding: "Bonds" }),
+      ).value,
+    ).toBe("480.00");
+  });
+
+  it("totals a net sale as a positive amount sold", () => {
+    renderDialog([
+      { amount: 480, holdingId: "bonds", kind: "sell" },
+      { amount: 80, holdingId: "stocks", kind: "buy" },
+    ]);
+    expect(
+      screen.getByText(COPY.totalSold({ amount: "$400.00" })),
+    ).toBeDefined();
+  });
+
+  it("updates the total as an amount changes", () => {
+    renderDialog([{ amount: 480, holdingId: "bonds", kind: "buy" }]);
+    fireEvent.change(
+      screen.getByLabelText(COPY.amountLabel({ holding: "Bonds" })),
+      { target: { value: "500" } },
+    );
+    expect(
+      screen.getByText(COPY.totalBought({ amount: "$500.00" })),
+    ).toBeDefined();
+  });
+
+  it("shows the recommended trade beside the total", () => {
+    renderDialog(
+      [{ amount: 480, holdingId: "bonds", kind: "sell" }],
+      undefined,
+      -480,
+    );
+    expect(
+      screen.getByText(COPY.recommendedSell({ amount: "$480.00" })),
+    ).toBeDefined();
   });
 
   it("saves only the rows with an amount, on the date chosen", async () => {

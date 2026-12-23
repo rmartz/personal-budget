@@ -12,9 +12,16 @@ export const RECORD_TRADES_DIALOG_COPY = {
   noAmountError: "Enter an amount for at least one holding.",
   prefilledHint:
     "Started from this month's recommendation. Change each amount to what you actually traded, and add any other holding you traded.",
+  recommendedBuy: ({ amount }: { amount: string }) =>
+    `Recommended: buy ${amount}`,
+  recommendedSell: ({ amount }: { amount: string }) =>
+    `Recommended: sell ${amount}`,
   removeLabel: ({ holding }: { holding: string }) => `Remove ${holding}`,
   saveButton: "Save trades",
   savingButton: "Saving…",
   submitError: "Your trades couldn't be saved. Try again.",
   title: "Record trades",
+  totalBought: ({ amount }: { amount: string }) => `Total bought ${amount}`,
+  totalNone: "Nothing traded yet",
+  totalSold: ({ amount }: { amount: string }) => `Total sold ${amount}`,
 } as const;
