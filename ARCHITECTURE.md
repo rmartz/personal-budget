@@ -126,7 +126,7 @@ When using Realtime Database, separate public and private data at the path level
 | `NEXT_PUBLIC_APP_ENV`            | Both   | Deployment name (`production`, `staging`, `preview`); Sentry's environment tag |
 | `NEXT_PUBLIC_SENTRY_DEV_ENABLED` | Both   | Local only: `true` lets a dev server report to Sentry                          |
 
-Sentry (`src/lib/sentry-init.ts`, shared by the client, server and edge runtimes) reports from every build, tagged with `NEXT_PUBLIC_APP_ENV` (`production`, `staging` or `preview`; a local `pnpm build && pnpm start` with a pulled `.env.local` reports as `preview`). A dev server (`pnpm dev`, `NODE_ENV=development`) sends nothing. To test Sentry from a dev server, set `NEXT_PUBLIC_SENTRY_DEV_ENABLED=true` in `.env.local` and restart it; its events are tagged `development`. Remove the flag when done.
+Sentry (`src/lib/sentry-init.ts`, shared by the client, server and edge runtimes) reports from every build, tagged with `NEXT_PUBLIC_APP_ENV` (`production`, `staging` or `preview`; a local `pnpm build && pnpm start` with a pulled `.env.local` reports as `preview`). A dev server (`pnpm dev`, `NODE_ENV=development`) sends nothing. To test Sentry from a dev server, set `NEXT_PUBLIC_SENTRY_DEV_ENABLED=true` in that worktree's own `.env.local` and restart it; its events are tagged `development`. Never set it in the root checkout's `.env.local`, which new worktrees copy, and remove it when done.
 
 `NEXT_PUBLIC_` variables are bundled into client JavaScript — this is by design. Access control is enforced by Firebase security rules (RTDB rules or Firestore rules), not by hiding these keys.
 
