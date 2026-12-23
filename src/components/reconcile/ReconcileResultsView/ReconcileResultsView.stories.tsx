@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
@@ -274,38 +274,6 @@ export const NothingUnallocated: Story = {
       tierTransfers: [],
       unallocatedCash: 0,
     },
-  },
-};
-
-/** Hovering Bills and reserves says what it counts. */
-export const BillsAndReservesTooltip: Story = {
-  args: Buy.args,
-  play: async ({ canvasElement }) => {
-    const cash = within(canvasElement).getByRole("region", {
-      name: RECONCILE_RESULTS_VIEW_COPY.cashHeading,
-    });
-    await userEvent.click(
-      within(cash).getByRole("button", {
-        name: (name) =>
-          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.workedFigures),
-      }),
-    );
-    const group = within(canvasElement).getByRole("group", {
-      name: RECONCILE_RESULTS_VIEW_COPY.cashBreakdown,
-    });
-    await userEvent.hover(
-      within(group).getByRole("button", {
-        name: (name) =>
-          name.startsWith(RECONCILE_RESULTS_VIEW_COPY.billsAndReserves),
-      }),
-    );
-    await waitFor(async () => {
-      await expect(
-        canvasElement.ownerDocument.querySelector(
-          '[data-slot="tooltip-content"]',
-        )?.textContent,
-      ).toBe(RECONCILE_RESULTS_VIEW_COPY.billsAndReservesHint);
-    });
   },
 };
 

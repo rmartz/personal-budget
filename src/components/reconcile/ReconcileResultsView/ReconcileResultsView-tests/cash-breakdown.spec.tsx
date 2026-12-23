@@ -9,6 +9,7 @@ import {
   termText,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
@@ -39,7 +40,7 @@ function makeResult(
 const format = (amount: number) => currencyFormatter.format(amount);
 const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
 // The tooltip's text is read out as part of its label.
-const billsLabel = COPY.billsAndReserves;
+const combinedLabel = COPY.expensesAndReserves;
 
 function renderResult(result: ReconciliationResult) {
   render(
@@ -66,7 +67,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(renderResult(makeResult()))).toEqual([
       [COPY.cashInAccounts, format(9000)],
       [COPY.toInvestments, minus(175)],
-      [billsLabel, minus(4600)],
+      [combinedLabel, format(4600)],
       [COPY.freeCash, format(4225)],
       [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4105)],
@@ -84,7 +85,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(group)).toEqual([
       [COPY.cashInAccounts, format(9000)],
       [COPY.fromInvestments, COPY.plusAmount({ amount: format(80) })],
-      [billsLabel, minus(4600)],
+      [combinedLabel, format(4600)],
       [COPY.freeCash, format(4480)],
       [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4360)],
@@ -101,7 +102,7 @@ describe("ReconcileResultsView — cash rows", () => {
     );
     expect(rows(group).map(([label]) => label)).toEqual([
       COPY.cashInAccounts,
-      billsLabel,
+      combinedLabel,
       COPY.freeCash,
       COPY.ledgerCash,
       COPY.unallocatedCash,
@@ -146,7 +147,7 @@ describe("ReconcileResultsView — cash rows", () => {
     });
 
     it("shows the free cash below zero with a true minus sign", () => {
-      // $4,000 of cash less $4,600 of bills and reserves.
+      // $4,000 of cash less $4,600 of expenses and reserves.
       expect(rows(renderResult(gapResult))).toContainEqual([
         COPY.freeCash,
         "\u2212$600.00",
@@ -171,11 +172,90 @@ describe("ReconcileResultsView — cash rows", () => {
     });
   });
 
-  it("explains what bills and reserves are in a tooltip", () => {
-    const group = renderResult(makeResult());
-    const bills = Array.from(group.querySelectorAll("dt")).find(
-      (term) => termText(term) === COPY.billsAndReserves,
+  describe("with each account's target", () => {
+    // $2,000 and $1,500 of reserves in Everyday and Savings, none in
+    // Long-term: $3,500 of the $4,600, so $1,100 of expenses.
+    const splitResult = makeResult({
+      accountTargets: [
+        {
+          accountId: "checking",
+          float: 2000,
+          holds: 0,
+          pays: 600,
+          target: 2600,
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          accountId: "savings",
+          float: 1500,
+          holds: 500,
+          pays: 0,
+          target: 2000,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+      ],
+    });
+
+    it("splits expenses and reserves into two rows", () => {
+      expect(rows(renderResult(splitResult)).slice(2, 4)).toEqual([
+        [COPY.expenses, format(1100)],
+        [COPY.reserves, format(3500)],
+      ]);
+    });
+
+    it.each([COPY.expenses, COPY.reserves])(
+      "marks %s as taken away before its label",
+      (label) => {
+        const term = Array.from(
+          renderResult(splitResult).querySelectorAll("dt"),
+        ).find((t) => termText(t) === label);
+        expect(
+          Array.from(term?.querySelectorAll("[data-operator]") ?? []).map(
+            (marker) => marker.textContent.trim(),
+          ),
+        ).toEqual(["−", COPY.subtractedRow]);
+      },
     );
-    expect(termHint(bills)).toBe(COPY.billsAndReservesHint);
+
+    it("leaves the cash in the accounts unmarked", () => {
+      expect(
+        renderResult(splitResult)
+          .querySelector("dl > div:first-child > dt")
+          ?.querySelector("[data-operator]"),
+      ).toBeNull();
+    });
+
+    it("shows negative expenses, such as a card's credit balance, below zero", () => {
+      // $5,000 of reserves against $4,600 of targets: the expenses are
+      // -$400, a credit.
+      const credit = makeResult({
+        accountTargets: [
+          { ...splitResult.accountTargets![0]!, float: 3000 },
+          { ...splitResult.accountTargets![1]!, float: 2000 },
+        ],
+      });
+      expect(rows(renderResult(credit)).slice(2, 4)).toEqual([
+        [COPY.expenses, "−$400.00"],
+        [COPY.reserves, format(5000)],
+      ]);
+    });
+
+    it.each([
+      [COPY.expenses, COPY.expensesHint],
+      [COPY.reserves, COPY.reservesHint],
+    ])("explains %s in a tooltip", (label, hint) => {
+      const term = Array.from(
+        renderResult(splitResult).querySelectorAll("dt"),
+      ).find((t) => termText(t) === label);
+      expect(termHint(term)).toBe(hint);
+    });
+  });
+
+  it("explains what expenses and reserves are in a tooltip", () => {
+    const group = renderResult(makeResult());
+    const combined = Array.from(group.querySelectorAll("dt")).find(
+      (term) => termText(term) === COPY.expensesAndReserves,
+    );
+    expect(termHint(combined)).toBe(COPY.expensesAndReservesHint);
   });
 });

@@ -16,6 +16,8 @@ interface CashRow {
   className?: string;
   key: string;
   label: ReactNode;
+  /** Taken away from the rows above: a "−" before the label, not the amount. */
+  subtracted?: boolean;
   value: string;
   valueClassName?: string;
 }
@@ -31,17 +33,22 @@ const minus = (amount: number) =>
   COPY.minusAmount({ amount: currencyFormatter.format(amount) });
 
 /**
- * The cash in the accounts, less the trade, bills and reserves, down to the
+ * The cash in the accounts, less the trade, the expenses and the reserves (one
+ * combined row for a month closed before accounts had targets), down to the
  * free cash, which is then compared with the ledger cash: what is left is the
  * unallocated cash, or the cash gap when the ledgers hold more. A gap's amount
  * is negative and amber, a warning; its label keeps the normal colour, with an
  * info tooltip saying what it is. Red stays for the "bad" state, a negative
  * ledger balance.
+ *
+ * Expenses and reserves show their own sign: positive in the normal case, so
+ * a "−" before the label says they are taken away. A negative amount is the
+ * unusual case, such as a card refund that leaves a credit balance.
  */
 export function ReconcileCashBreakdown({
   breakdown,
 }: ReconcileCashBreakdownProps) {
-  const { remainder, trade } = breakdown;
+  const { expensesSplit, remainder, trade } = breakdown;
   const rows: CashRow[] = [
     {
       key: "accounts",
@@ -77,15 +84,42 @@ export function ReconcileCashBreakdown({
                 }),
               },
         ]),
-    {
-      key: "bills",
-      label: (
-        <InfoTooltip label={COPY.billsAndReservesHint}>
-          {COPY.billsAndReserves}
-        </InfoTooltip>
-      ),
-      value: minus(breakdown.billsAndReserves),
-    },
+    // A month closed before accounts had targets has only the combined figure.
+    ...(expensesSplit === undefined
+      ? [
+          {
+            key: "expenses-and-reserves",
+            label: (
+              <InfoTooltip label={COPY.expensesAndReservesHint}>
+                {COPY.expensesAndReserves}
+              </InfoTooltip>
+            ),
+            subtracted: true,
+            value: formatCurrency(breakdown.expensesAndReserves),
+          },
+        ]
+      : [
+          {
+            key: "expenses",
+            label: (
+              <InfoTooltip label={COPY.expensesHint}>
+                {COPY.expenses}
+              </InfoTooltip>
+            ),
+            subtracted: true,
+            value: formatCurrency(expensesSplit.expenses),
+          },
+          {
+            key: "reserves",
+            label: (
+              <InfoTooltip label={COPY.reservesHint}>
+                {COPY.reserves}
+              </InfoTooltip>
+            ),
+            subtracted: true,
+            value: formatCurrency(expensesSplit.reserves),
+          },
+        ]),
     {
       className: TOTAL_ROW,
       key: "free",
@@ -138,7 +172,19 @@ export function ReconcileCashBreakdown({
             key={row.key}
             className={cn("flex justify-between px-4 py-2", row.className)}
           >
-            <dt className="text-muted-foreground">{row.label}</dt>
+            <dt className="text-muted-foreground">
+              {row.subtracted && (
+                <>
+                  <span data-operator aria-hidden="true" className="mr-1.5">
+                    −
+                  </span>
+                  <span data-operator className="sr-only">
+                    {COPY.subtractedRow}
+                  </span>
+                </>
+              )}
+              {row.label}
+            </dt>
             <dd
               className={cn(
                 "font-medium whitespace-nowrap tabular-nums",

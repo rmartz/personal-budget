@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   type CashBreakdown,
   cashBreakdown,
@@ -39,7 +40,7 @@ function withCash(
 // The rows' signed total, in whole cents: what the remainder row must show.
 function rowsTotal({
   accountCash,
-  billsAndReserves,
+  expensesAndReserves,
   ledgerCash,
   trade,
 }: CashBreakdown): number {
@@ -52,7 +53,7 @@ function rowsTotal({
   return (
     dollarsToWholeCents(accountCash) +
     tradeCents -
-    dollarsToWholeCents(billsAndReserves) -
+    dollarsToWholeCents(expensesAndReserves) -
     dollarsToWholeCents(ledgerCash)
   );
 }
@@ -147,9 +148,61 @@ describe("cashBreakdown", () => {
   });
 
   it("counts the targets and the Long-term floats as bills and reserves", () => {
-    expect(cashBreakdown(resultOf(withCash(1000, 700))).billsAndReserves).toBe(
-      2000 + 4010 + 700,
+    expect(
+      cashBreakdown(resultOf(withCash(1000, 700))).expensesAndReserves,
+    ).toBe(2000 + 4010 + 700);
+  });
+
+  it("splits off the accounts' reserves from the expenses", () => {
+    // $6,710 of floats and $150 of expenses.
+    const breakdown = cashBreakdown(
+      resultOf({
+        ...withCash(1000, 700),
+        expenseAmounts: { rent: 150 },
+        expenses: [{ id: "rent", name: "Rent", typicalAmount: 150 }],
+      }),
     );
+    expect(breakdown.expensesSplit).toEqual({
+      expenses: 150,
+      reserves: 2000 + 4010 + 700,
+    });
+  });
+
+  it("keeps expenses below zero when reserves are more than the targets", () => {
+    // A card's credit balance can leave the targets below the reserves:
+    // $5,000 of targets ($1,800 and $3,200) against $5,500 of reserves.
+    const result = makeReconciliationResult({
+      accountTargets: [
+        {
+          accountId: "checking",
+          float: 2500,
+          holds: 0,
+          pays: 0,
+          target: 1800,
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          accountId: "savings",
+          float: 3000,
+          holds: 0,
+          pays: 0,
+          target: 3200,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+      ],
+    });
+    expect(cashBreakdown(result).expensesSplit).toEqual({
+      expenses: -500,
+      reserves: 5500,
+    });
+  });
+
+  it("has no split for a month without account targets", () => {
+    const result = {
+      ...resultOf(withCash(1000, 700)),
+      accountTargets: undefined,
+    };
+    expect(cashBreakdown(result).expensesSplit).toBeUndefined();
   });
 
   it("counts the ledgers' cash on its own row", () => {
@@ -167,7 +220,7 @@ describe("cashBreakdown", () => {
       }),
     );
     expect(breakdown).toMatchObject({
-      billsAndReserves: 2000 + 4010 + 700,
+      expensesAndReserves: 2000 + 4010 + 700,
       ledgerCash: 250,
     });
   });
