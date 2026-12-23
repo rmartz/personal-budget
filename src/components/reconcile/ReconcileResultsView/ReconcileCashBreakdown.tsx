@@ -16,6 +16,8 @@ interface CashRow {
   className?: string;
   key: string;
   label: ReactNode;
+  /** Taken away from the rows above: a "−" before the label, not the amount. */
+  subtracted?: boolean;
   value: string;
   valueClassName?: string;
 }
@@ -38,6 +40,10 @@ const minus = (amount: number) =>
  * is negative and amber, a warning; its label keeps the normal colour, with an
  * info tooltip saying what it is. Red stays for the "bad" state, a negative
  * ledger balance.
+ *
+ * Expenses and reserves show their own sign: positive in the normal case, so
+ * a "−" before the label says they are taken away. A negative amount is the
+ * unusual case, such as a card refund that leaves a credit balance.
  */
 export function ReconcileCashBreakdown({
   breakdown,
@@ -88,7 +94,8 @@ export function ReconcileCashBreakdown({
                 {COPY.expensesAndReserves}
               </InfoTooltip>
             ),
-            value: minus(breakdown.expensesAndReserves),
+            subtracted: true,
+            value: formatCurrency(breakdown.expensesAndReserves),
           },
         ]
       : [
@@ -99,7 +106,8 @@ export function ReconcileCashBreakdown({
                 {COPY.expenses}
               </InfoTooltip>
             ),
-            value: minus(expensesSplit.expenses),
+            subtracted: true,
+            value: formatCurrency(expensesSplit.expenses),
           },
           {
             key: "reserves",
@@ -108,7 +116,8 @@ export function ReconcileCashBreakdown({
                 {COPY.reserves}
               </InfoTooltip>
             ),
-            value: minus(expensesSplit.reserves),
+            subtracted: true,
+            value: formatCurrency(expensesSplit.reserves),
           },
         ]),
     {
@@ -163,7 +172,19 @@ export function ReconcileCashBreakdown({
             key={row.key}
             className={cn("flex justify-between px-4 py-2", row.className)}
           >
-            <dt className="text-muted-foreground">{row.label}</dt>
+            <dt className="text-muted-foreground">
+              {row.subtracted && (
+                <>
+                  <span data-operator aria-hidden="true" className="mr-1.5">
+                    −
+                  </span>
+                  <span data-operator className="sr-only">
+                    {COPY.subtractedRow}
+                  </span>
+                </>
+              )}
+              {row.label}
+            </dt>
             <dd
               className={cn(
                 "font-medium whitespace-nowrap tabular-nums",

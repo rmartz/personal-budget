@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   type CashBreakdown,
   cashBreakdown,
@@ -164,6 +165,35 @@ describe("cashBreakdown", () => {
     expect(breakdown.expensesSplit).toEqual({
       expenses: 150,
       reserves: 2000 + 4010 + 700,
+    });
+  });
+
+  it("keeps expenses below zero when reserves are more than the targets", () => {
+    // A card's credit balance can leave the targets below the reserves:
+    // $5,000 of targets ($1,800 and $3,200) against $5,500 of reserves.
+    const result = makeReconciliationResult({
+      accountTargets: [
+        {
+          accountId: "checking",
+          float: 2500,
+          holds: 0,
+          pays: 0,
+          target: 1800,
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          accountId: "savings",
+          float: 3000,
+          holds: 0,
+          pays: 0,
+          target: 3200,
+          tier: ReconciliationAccountTier.Reserve,
+        },
+      ],
+    });
+    expect(cashBreakdown(result).expensesSplit).toEqual({
+      expenses: -500,
+      reserves: 5500,
     });
   });
 

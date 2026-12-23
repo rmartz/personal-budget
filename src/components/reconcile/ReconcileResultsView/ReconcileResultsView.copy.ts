@@ -123,6 +123,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash: a trade never leaves cash short.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
+  subtractedRow: "Less",
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",

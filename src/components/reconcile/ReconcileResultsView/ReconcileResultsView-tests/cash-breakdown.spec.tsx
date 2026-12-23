@@ -67,7 +67,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(renderResult(makeResult()))).toEqual([
       [COPY.cashInAccounts, format(9000)],
       [COPY.toInvestments, minus(175)],
-      [combinedLabel, minus(4600)],
+      [combinedLabel, format(4600)],
       [COPY.freeCash, format(4225)],
       [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4105)],
@@ -85,7 +85,7 @@ describe("ReconcileResultsView — cash rows", () => {
     expect(rows(group)).toEqual([
       [COPY.cashInAccounts, format(9000)],
       [COPY.fromInvestments, COPY.plusAmount({ amount: format(80) })],
-      [combinedLabel, minus(4600)],
+      [combinedLabel, format(4600)],
       [COPY.freeCash, format(4480)],
       [COPY.ledgerCash, format(120)],
       [COPY.unallocatedCash, format(4360)],
@@ -198,8 +198,45 @@ describe("ReconcileResultsView — cash rows", () => {
 
     it("splits expenses and reserves into two rows", () => {
       expect(rows(renderResult(splitResult)).slice(2, 4)).toEqual([
-        [COPY.expenses, minus(1100)],
-        [COPY.reserves, minus(3500)],
+        [COPY.expenses, format(1100)],
+        [COPY.reserves, format(3500)],
+      ]);
+    });
+
+    it.each([COPY.expenses, COPY.reserves])(
+      "marks %s as taken away before its label",
+      (label) => {
+        const term = Array.from(
+          renderResult(splitResult).querySelectorAll("dt"),
+        ).find((t) => termText(t) === label);
+        expect(
+          Array.from(term?.querySelectorAll("[data-operator]") ?? []).map(
+            (marker) => marker.textContent.trim(),
+          ),
+        ).toEqual(["−", COPY.subtractedRow]);
+      },
+    );
+
+    it("leaves the cash in the accounts unmarked", () => {
+      expect(
+        renderResult(splitResult)
+          .querySelector("dl > div:first-child > dt")
+          ?.querySelector("[data-operator]"),
+      ).toBeNull();
+    });
+
+    it("shows negative expenses, such as a card's credit balance, below zero", () => {
+      // $5,000 of reserves against $4,600 of targets: the expenses are
+      // -$400, a credit.
+      const credit = makeResult({
+        accountTargets: [
+          { ...splitResult.accountTargets![0]!, float: 3000 },
+          { ...splitResult.accountTargets![1]!, float: 2000 },
+        ],
+      });
+      expect(rows(renderResult(credit)).slice(2, 4)).toEqual([
+        [COPY.expenses, "−$400.00"],
+        [COPY.reserves, format(5000)],
       ]);
     });
 
