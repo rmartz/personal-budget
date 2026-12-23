@@ -2,7 +2,7 @@ export const RESTORE_CONFIRM_COPY = {
   cancelButton: "Cancel",
   confirmButton: "Replace all my data",
   description: (exportedAt: string) =>
-    `Restoring replaces everything in your account with this file's contents, exported ${exportedAt}. This can't be undone.`,
+    `Replaces all your data with this export from ${exportedAt}. This can't be undone.`,
   exported: (filename: string) =>
     `Your current data is downloading as ${filename}.`,
   exportError:

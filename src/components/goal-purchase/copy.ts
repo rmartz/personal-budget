@@ -9,18 +9,19 @@ export const GOAL_PURCHASE_VIEW_COPY = {
   headerPrefix: "Purchases",
   headerSummary: (ledgerName: string, targetAmount: string) =>
     `${ledgerName} · ${targetAmount} target`,
+  tagline: "What this Goal has funded and spent.",
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
   emptyPurchases: "Nothing spent on this goal yet.",
   fundedBeyondCash: (cash: string) =>
-    `More than the ledger's ${cash} in cash. Spending all of it now would draw on the ledger's investments, if it has any, and leave it overspent for whatever they can't cover.`,
+    `More than the Ledger's ${cash} in cash. Spending it all draws on Investments.`,
   fundedLabel: "Currently funded",
   overTargetLabel: "Over target",
   owedLabel: "Spent ahead of funding",
   purchasesTitle: "Purchases",
   purchaseTitle: "Purchase",
-  remainingTargetLabel: "Remaining target",
+  remainingTargetLabel: "Target left to spend",
   spentLabel: "Spent so far",
 } as const;
 
@@ -38,11 +39,11 @@ export const CLOSE_GOAL_DIALOG_COPY = {
   cancelButton: "Keep open",
   confirmButton: "Close goal",
   description: (goalName: string) =>
-    `${goalName} will close and move to Closed Goals. Its purchases stay in the ledger, and you can reopen it later.`,
+    `${goalName} moves to Closed Goals. You can reopen it later.`,
   owedFunding: (amount: string) =>
-    `It spent ${amount} ahead of its funding. After it closes, later deposits keep funding it at its priority until that is made up.`,
+    `It spent ${amount} ahead of funding, which later deposits make up.`,
   releasedFunding: (amount: string) =>
-    `Its ${amount} of unspent funding is released to the ledger. The other open goals take what they need, by priority, and the rest stays as unassigned cash.`,
+    `Its ${amount} of unspent funding goes back to the Ledger.`,
   submitError: "Something went wrong. Please try again.",
   title: "Close this goal?",
   triggerButton: "Close goal",
@@ -51,8 +52,7 @@ export const CLOSE_GOAL_DIALOG_COPY = {
 export const CLOSED_GOAL_NOTICE_COPY = {
   closedOn: (day: string) => `Closed on ${day}.`,
   reopenButton: "Reopen goal",
-  reopenHint:
-    "Reopen it to record another purchase. It reopens funded only for what it spent, or less if it spent ahead of its funding.",
+  reopenHint: "Reopen it to record another purchase.",
   submitError: "Something went wrong. Please try again.",
 } as const;
 
@@ -63,10 +63,9 @@ export const GOAL_PURCHASE_FORM_COPY = {
   dateError: "Please enter a valid date.",
   dateLabel: "Date purchased",
   expenseNote: (ledgerName: string) =>
-    `Will record an expense in ${ledgerName}`,
+    `Records a one-time spend from ${ledgerName}.`,
   notesLabel: "Notes",
-  notesPlaceholder:
-    "Details worth keeping, like a flight's booking reference or where the receipt is",
+  notesPlaceholder: "e.g. Booking reference",
   submitButton: "Record",
   submitClosingButton: "Record and close goal",
   submitError: "Something went wrong. Please try again.",
@@ -77,7 +76,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
 
 export const GOAL_PURCHASE_WARNING_COPY = {
   message: (cash: string) =>
-    `Not enough cash for this purchase: this ledger has ${cash}. The rest draws on its investments, if it has any, and whatever they can't cover takes the ledger below zero until deposits bring it back.`,
+    `This Ledger has only ${cash} in cash. The rest draws on Investments or goes below zero.`,
 } as const;
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {
@@ -85,7 +84,6 @@ export const GOAL_SIBLING_PROJECTIONS_COPY = {
   columnNewEta: "New ETA",
   columnPriorEta: "Was",
   etaPlaceholder: "—",
-  footer:
-    "Recalculated using current Zipf weights and the ledger's monthly allocation.",
+  footer: "Based on the Ledger's monthly deposits.",
   title: "Sibling Goals · Projected Funding Once This Goal Is Done",
 } as const;

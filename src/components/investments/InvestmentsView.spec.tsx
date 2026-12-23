@@ -15,7 +15,7 @@ import {
   InvestmentsView,
   type InvestmentsViewProps,
 } from "@/components/investments/InvestmentsView";
-import { explainTrade } from "@/components/investments/trade-explanation";
+import { explainTradeRule } from "@/components/investments/trade-explanation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
@@ -59,6 +59,11 @@ describe("InvestmentsView — header", () => {
     );
   });
 
+  it("shows the page description", () => {
+    render(<InvestmentsView {...makeProps()} />);
+    expect(screen.getByText(INVESTMENTS_VIEW_COPY.tagline)).toBeDefined();
+  });
+
   it("summarizes the total invested across ledgers", () => {
     render(
       <InvestmentsView
@@ -100,7 +105,7 @@ describe("InvestmentsView — with data", () => {
 });
 
 describe("InvestmentsView — recommendation", () => {
-  it("explains the recommendation", () => {
+  it("explains the rule that decided the recommendation", () => {
     const trade = makeTradeBreakdown({ margin: 215 });
     render(
       <InvestmentsView
@@ -111,7 +116,7 @@ describe("InvestmentsView — recommendation", () => {
         })}
       />,
     );
-    expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
+    expect(screen.getByText(explainTradeRule(trade).join(" "))).toBeDefined();
   });
 
   it("puts the posture above the recommendation", () => {

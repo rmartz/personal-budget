@@ -3,7 +3,7 @@ export const LEDGER_DETAIL_COPY = {
   addExpenseButton: "Add expense",
   available: (amount: string) => `${amount} free`,
   availableHint:
-    "Money in this ledger that no goal holds, less what any goal has spent beyond what it holds: that spending is still owed, so it isn't free. Creating a goal or raising its target doesn't take this money on its own: goals fill from money that comes in later.",
+    "Money no Budget or Goal holds, less what Goals spent ahead of funding.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
@@ -11,7 +11,7 @@ export const LEDGER_DETAIL_COPY = {
   headerNoCashCap: "No cash cap",
   headerSummary: (cap: string, goals: string) => `${cap} · ${goals}`,
   investedBelowZeroNotice: (amount: string) =>
-    `Investments are ${amount} below zero: move cash to investments to cover it.`,
+    `Investments are ${amount} below zero. Move cash to Investments to cover it.`,
   loadError: "Couldn't load this ledger. Refresh the page to try again.",
   monthChange: (change: string) => `(${change})`,
   monthChangeHint: "Change this month",
@@ -19,28 +19,26 @@ export const LEDGER_DETAIL_COPY = {
   monthExpensesLabel: "Expenses",
   monthNetLabel: "Net",
   monthSectionTitle: "This month",
-  monthTransfersHint:
-    "Money moved between this ledger and another, such as a goal's funding when the goal moved. It isn't a deposit or an expense.",
+  monthTransfersHint: "Money moved between this Ledger and another.",
   monthTransfersLabel: "Transfers",
   moveMoneyButton: "Move money",
   nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
-  nextStepsDescription:
-    "Add the money you have for it, record something you spent, or plan with a budget or a goal.",
+  nextStepsDescription: "Start with a deposit.",
   nextStepsExpenseButton: "Add an expense",
   nextStepsGoalButton: "Add a goal",
   nextStepsTitle: "This ledger is empty",
   overallocated: (amount: string) => `${amount} overallocated`,
   overallocatedHint:
-    "This ledger's budgets and goals hold, or have spent, more than it has. The next deposits cover the shortfall first, before any reaches a budget or goal, except a deposit made for one goal, which still goes to that goal.",
+    "Budgets and Goals hold more than this Ledger has. Deposits cover it first.",
   overspentNotice: (amount: string) =>
-    `Cash is ${amount} below zero: deposits pay it back first.`,
+    `Cash is ${amount} below zero. Add a deposit to cover it.`,
   scheduledChange: ({ amount }: { amount: string }) => `${amount} scheduled`,
-  scheduledChangeHint:
-    "What the transactions dated after today add to the total (+) or take from it (−), together. Each counts in balances and funding only from its date.",
+  scheduledChangeHint: "Transactions dated after today.",
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",
+  tagline: "Deposits, spending and the Budgets and Goals this Ledger funds.",
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,
@@ -55,7 +53,6 @@ export const LEDGER_GOALS_SUMMARY_COPY = {
 
 export const LEDGER_NOT_FOUND_COPY = {
   backLink: "Back to Ledgers",
-  description:
-    "This ledger doesn't exist. It may have been deleted, or the link may be out of date.",
+  description: "It may have been deleted.",
   title: "Ledger not found",
 } as const;

@@ -5,7 +5,7 @@ export const EDIT_TRADE_DIALOG_COPY = {
   dateLabel: "Date",
   dateRequiredError: "Enter the date of the trade.",
   description: ({ holding }: { holding: string }) =>
-    `Correct this trade of ${holding}. A month that has closed keeps the figures it closed with.`,
+    `Correct this trade of ${holding}.`,
   kindBuy: "Buy",
   kindLabel: "Buy or sell",
   kindSell: "Sell",

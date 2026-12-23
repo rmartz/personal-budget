@@ -23,6 +23,11 @@ function renderView(overrides: Partial<DashboardViewProps> = {}) {
 }
 
 describe("DashboardView", () => {
+  it("shows the page description", () => {
+    renderView();
+    expect(screen.getByText(COPY.tagline)).toBeDefined();
+  });
+
   it("links each area to its page, money first and setup last", () => {
     renderView();
     expect(

@@ -1,6 +1,6 @@
 export const CREDIT_CARD_DIALOG_COPY = {
   accountsNotLoaded:
-    "Your accounts haven't loaded. If this card is paid from or held in one of them, wait for them or refresh the page before saving.",
+    "Your Accounts haven't loaded. Wait or refresh the page before saving.",
   addTitle: "New credit card",
   anyEverydayAccount: "Any Everyday account",
   anySavingsAccount: "Any Savings account",
@@ -8,10 +8,9 @@ export const CREDIT_CARD_DIALOG_COPY = {
   editTitle: "Edit credit card",
   nameLabel: "Name",
   namePlaceholder: "e.g. Rewards Card",
-  payingHint: "The Everyday account that pays this card's statement.",
+  payingHint: "Pays this card's statement.",
   payingLabel: "Paid from",
-  reserveHint:
-    "The Savings account that holds the money for charges not yet on a statement.",
+  reserveHint: "Holds the money for charges not yet billed.",
   reserveLabel: "Pending charges held in",
   retryButton: "Try again",
   submitButton: "Save",

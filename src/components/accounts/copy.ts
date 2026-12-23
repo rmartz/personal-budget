@@ -48,7 +48,7 @@ export const ACCOUNTS_PAGE_COPY = {
   detailSeparator: " · ",
   editAriaLabel: (name: string) => `Edit ${name}`,
   editButton: "Edit",
-  emptyStateBody: `Organize your cash across three account types: ${TIER_LABELS[ShortTerm]} (checking), ${TIER_LABELS[Reserve]}, and ${TIER_LABELS[LongTerm]} (money market). Investment holdings live on the Investments page. Add your first one with “${ADD_ACCOUNT}” above.`,
+  emptyStateBody: `Add your checking, savings and money market accounts with “${ADD_ACCOUNT}” above.`,
   emptyStateHeading: "No accounts yet",
   loadError: "Couldn't load your accounts. Refresh the page to try again.",
   loading: "Loading accounts…",
@@ -64,6 +64,7 @@ export const ACCOUNTS_PAGE_COPY = {
    */
   staleBalanceNote: (month: string) =>
     `Balance from ${month}, missing recent data`,
+  tagline: "Your bank accounts and credit cards.",
   tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;
@@ -71,21 +72,20 @@ export const ACCOUNTS_PAGE_COPY = {
 export const CREATE_ACCOUNT_DIALOG_COPY = {
   cancelButton: "Cancel",
   monthClosedError:
-    "This month has already ended, so its balance can't be set. Check your device's date, or leave the starting balance blank.",
+    "This month has ended. Check your device's date or leave the starting balance blank.",
   nameLabel: "Name",
   namePlaceholder: "e.g. Pursue Checking",
   retryButton: "Try again",
-  startingBalanceHint:
-    "What the account holds now. It becomes this month's balance on Reconcile, where you can change it.",
+  startingBalanceHint: "What it holds today.",
   startingBalanceLabel: "Starting balance",
   submitButton: "Add account",
   submitError: "Failed to add account. Please try again.",
   title: "New Account",
   typeLabel: "Account type",
   typeOptions: {
-    "long-term": `${TIER_LABELS[LongTerm]} (e.g. money market)`,
-    reserve: `${TIER_LABELS[Reserve]} (e.g. a savings account)`,
-    "short-term": `${TIER_LABELS[ShortTerm]} (e.g. checking)`,
+    "long-term": `${TIER_LABELS[LongTerm]}: Ledger cash and spare cash (e.g. money market)`,
+    reserve: `${TIER_LABELS[Reserve]}: Reserves and unbilled card charges (e.g. savings)`,
+    "short-term": `${TIER_LABELS[ShortTerm]}: pays bills (e.g. checking)`,
   },
   typePlaceholder: "Select a type…",
   unclearError:

@@ -55,6 +55,9 @@ export function LedgerList({
           <h1 className="text-2xl font-semibold tracking-tight">
             {LEDGERS_PAGE_COPY.title}
           </h1>
+          <p className="text-sm text-muted-foreground">
+            {LEDGERS_PAGE_COPY.tagline}
+          </p>
           {!isLoading && !loadFailed && (
             <p className="mt-1 text-sm text-muted-foreground">{summaryLine}</p>
           )}

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
-import { explainTrade } from "@/components/investments/trade-explanation";
+import {
+  explainTrade,
+  explainTradeRule,
+} from "@/components/investments/trade-explanation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
 
@@ -99,5 +102,43 @@ describe("explainTrade — money already invested this month", () => {
         }),
       ),
     ).toContain(expected);
+  });
+});
+
+describe("explainTradeRule — what the card shows", () => {
+  it("starts with what was already traded this month", () => {
+    expect(
+      explainTradeRule(
+        makeTradeBreakdown({
+          alreadyInvestedThisMonth: 200,
+          ledgerTarget: 500,
+        }),
+      )[0],
+    ).toBe(COPY.alreadyInvested("$200.00"));
+  });
+
+  it("names a sale already made this month", () => {
+    expect(
+      explainTradeRule(
+        makeTradeBreakdown({
+          alreadyInvestedThisMonth: -90,
+          ledgerTarget: 500,
+        }),
+      )[0],
+    ).toBe(COPY.alreadySold("$90.00"));
+  });
+
+  it("leaves out the Ledgers' and margin figures", () => {
+    expect(
+      explainTradeRule(
+        makeTradeBreakdown({
+          alreadyInvestedThisMonth: 0,
+          amount: 330,
+          ledgerTarget: 450,
+          margin: 120,
+          rule: "balancedBuy",
+        }),
+      ),
+    ).toEqual([COPY.rule.balancedBuy(COPY.outcome.buy("$330.00"))]);
   });
 });

@@ -77,9 +77,14 @@ export function DashboardView({
 
   return (
     <PageContainer className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {DASHBOARD_VIEW_COPY.title}
-      </h1>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {DASHBOARD_VIEW_COPY.title}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {DASHBOARD_VIEW_COPY.tagline}
+        </p>
+      </div>
       {isHeld ? (
         <div
           role="status"

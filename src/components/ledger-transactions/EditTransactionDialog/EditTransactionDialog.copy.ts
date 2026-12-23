@@ -8,11 +8,11 @@ export const EDIT_TRANSACTION_DIALOG_COPY = {
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
   earmarkDateFrozenError: (moveDay: string) =>
-    `A deposit for one goal can't be re-dated to or from a day on or before ${moveDay}, when a goal moved out of this ledger.`,
+    `A Goal moved out of this Ledger on ${moveDay}, so this deposit can't be re-dated across that day.`,
   goalLabel: "For",
   goalNotInLedgerOption: "A goal no longer in this ledger",
   notesLabel: "Notes",
-  notesPlaceholder: "Details worth keeping, like a booking reference",
+  notesPlaceholder: "e.g. Booking reference",
   submitButton: "Save",
   submitError: "Failed to save. Please try again.",
   submittingButton: "Saving…",

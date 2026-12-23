@@ -4,6 +4,7 @@ import { componentCompanions } from "./component-companions.ts";
 import { componentFolder } from "./component-folder.ts";
 import { componentPropsInterface } from "./component-props-interface.ts";
 import { copyFileExports } from "./copy-file-exports.ts";
+import { maxTooltipLength } from "./max-tooltip-length.ts";
 import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
 import { noAssembledCopy } from "./no-assembled-copy.ts";
 import { noCapitalizedJsxHelper } from "./no-capitalized-jsx-helper.ts";
@@ -28,6 +29,7 @@ export const localPlugin = {
     "component-folder": componentFolder,
     "component-props-interface": componentPropsInterface,
     "copy-file-exports": copyFileExports,
+    "max-tooltip-length": maxTooltipLength,
     "no-ad-hoc-date-format": noAdHocDateFormat,
     "no-assembled-copy": noAssembledCopy,
     "no-capitalized-jsx-helper": noCapitalizedJsxHelper,
