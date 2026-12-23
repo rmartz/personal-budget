@@ -8,9 +8,12 @@ import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesV
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface ExpensesViewProps {
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   expenses: ReconciliationExpense[];
@@ -24,6 +27,7 @@ export interface ExpensesViewProps {
 }
 
 export function ExpensesView({
+  accounts,
   cards,
   expenses,
   hasError = false,
@@ -83,7 +87,11 @@ export function ExpensesView({
                   >
                     {expense.name}
                   </Link>
-                  <ExpenseSummary cards={cards} expense={expense} />
+                  <ExpenseSummary
+                    accounts={accounts}
+                    cards={cards}
+                    expense={expense}
+                  />
                 </div>
                 {/* Above the name link, which stretches over the whole row. */}
                 <div className="relative z-10 flex shrink-0 gap-2">

@@ -18,6 +18,10 @@ vi.mock("@/hooks/use-auth", () => ({
 vi.mock("@/hooks/use-credit-cards", () => ({
   useCreditCards: () => ({ loadedCards: [] }),
 }));
+vi.mock("@/hooks/use-reconciliation-accounts", () => ({
+  useReconciliationAccounts: () => ({ loadedAccounts: [] }),
+}));
+
 vi.mock("@/hooks/use-expense-history", () => ({
   useExpenseHistory: mocks.useExpenseHistory,
 }));

@@ -8,12 +8,13 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ExpensesPage from "@/app/(app)/expenses/page";
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const mocks = vi.hoisted(() => ({
@@ -38,6 +39,20 @@ vi.mock("@/hooks/use-credit-cards", () => ({
       loadedCards: [{ id: "rewards", name: "Rewards Card" }],
     };
   },
+}));
+
+vi.mock("@/hooks/use-reconciliation-accounts", () => ({
+  useReconciliationAccounts: () => ({
+    error: undefined,
+    isLoading: false,
+    loadedAccounts: [
+      {
+        id: "checking",
+        name: "Pursue Checking",
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+    ],
+  }),
 }));
 
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
@@ -136,13 +151,17 @@ describe("ExpensesPage", () => {
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
       { target: { value: "70" } },
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "card:rewards" },
+      },
+    );
     clickButton(CREATE_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
         cardId: "rewards",
+        payingAccountId: undefined,
         createdMonth: currentReconciliationMonth(),
         isFixed: true,
         name: "Internet",
@@ -151,17 +170,24 @@ describe("ExpensesPage", () => {
     });
   });
 
-  it("saves an edit to the chosen expense", async () => {
+  it("saves an edit to the chosen expense, paid from one account", async () => {
     render(<ExpensesPage />);
     clickButton(EXPENSES_VIEW_COPY.editAriaLabel("Credit card"));
     fireEvent.change(
       screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "900" } },
     );
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "account:checking" },
+      },
+    );
     clickButton(EDIT_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.update).toHaveBeenCalledExactlyOnceWith("uid-1", "e1", {
         cardId: undefined,
+        payingAccountId: "checking",
         isFixed: false,
         name: "Credit card",
         typicalAmount: 900,

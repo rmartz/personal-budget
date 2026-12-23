@@ -11,8 +11,10 @@ import type { EditExpenseInput } from "@/components/reconcile/EditExpenseDialog"
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreditCards } from "@/hooks/use-credit-cards";
+import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
+import { paidFromFields } from "@/lib/expenses/paid-from";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
@@ -27,6 +29,7 @@ export default function ExpensesPage() {
   const { reconciliationExpenses, isLoading, error } =
     useReconciliationExpenses(uid);
   const { loadedCards } = useCreditCards(uid, reconciliationExpenses);
+  const { loadedAccounts } = useReconciliationAccounts(uid);
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<
@@ -40,18 +43,25 @@ export default function ExpensesPage() {
 
   if (authLoading || !user) return null;
 
-  async function handleCreate(data: CreateExpenseInput): Promise<void> {
+  async function handleCreate({
+    paidFrom,
+    ...data
+  }: CreateExpenseInput): Promise<void> {
     await createReconciliationExpense(uid, {
       ...data,
+      ...paidFromFields(paidFrom),
       createdMonth: currentReconciliationMonth(),
     });
   }
 
   async function handleUpdate(
     id: string,
-    data: EditExpenseInput,
+    { paidFrom, ...data }: EditExpenseInput,
   ): Promise<void> {
-    await updateReconciliationExpense(uid, id, data);
+    await updateReconciliationExpense(uid, id, {
+      ...data,
+      ...paidFromFields(paidFrom),
+    });
   }
 
   async function handleConfirmDelete(): Promise<void> {
@@ -71,6 +81,7 @@ export default function ExpensesPage() {
   return (
     <>
       <ExpensesView
+        accounts={loadedAccounts}
         cards={loadedCards}
         expenses={unlinkMissingCards(reconciliationExpenses, loadedCards)}
         hasError={error !== undefined}
@@ -83,6 +94,7 @@ export default function ExpensesPage() {
       />
 
       <CreateExpenseDialog
+        accounts={loadedAccounts}
         cards={loadedCards}
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
@@ -90,6 +102,7 @@ export default function ExpensesPage() {
       />
 
       <EditExpenseDialog
+        accounts={loadedAccounts}
         cards={loadedCards}
         key={editingExpense?.id ?? "none"}
         open={editingExpense !== undefined}

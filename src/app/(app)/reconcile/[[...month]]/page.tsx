@@ -12,6 +12,7 @@ import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
+import { paidFromFields } from "@/lib/expenses/paid-from";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
 import {
@@ -127,26 +128,34 @@ export default function ReconcilePage() {
         }}
       />
       <CreateExpenseDialog
+        accounts={reconciliation.loadedAccounts}
         cards={reconciliation.loadedCards}
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
-        onSubmit={async (data) => {
+        onSubmit={async ({ paidFrom, ...data }) => {
           const current = currentReconciliationMonth();
           // Added while an earlier month is open, it counts in that month too.
           await createReconciliationExpense(uid, {
             ...data,
+            ...paidFromFields(paidFrom),
             createdMonth: month < current ? month : current,
           });
         }}
       />
       <EditExpenseDialog
+        accounts={reconciliation.loadedAccounts}
         cards={reconciliation.loadedCards}
         expense={editingExpense}
         key={editingExpense?.id ?? "none"}
         onOpenChange={(open) => {
           if (!open) setEditingExpense(undefined);
         }}
-        onSubmit={(id, data) => updateReconciliationExpense(uid, id, data)}
+        onSubmit={(id, { paidFrom, ...data }) =>
+          updateReconciliationExpense(uid, id, {
+            ...data,
+            ...paidFromFields(paidFrom),
+          })
+        }
         open={editingExpense !== undefined}
       />
     </>

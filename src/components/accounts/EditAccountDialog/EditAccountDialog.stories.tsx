@@ -67,3 +67,13 @@ export const Saving: Story = {
     isSubmitting: true,
   },
 };
+
+export const LeavingEveryday: Story = {
+  args: {
+    ...baseProps,
+    tier: ReconciliationAccountTier.Reserve,
+    tierChange: {
+      references: { cards: ["Rewards Card"], expenses: ["Rent", "Electric"] },
+    },
+  },
+};

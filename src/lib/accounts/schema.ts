@@ -37,3 +37,23 @@ export const createAccountSchema = z
   .strict();
 
 export type CreateAccountBody = z.infer<typeof createAccountSchema>;
+
+/**
+ * Input contract for `PATCH /api/reconciliation-accounts/{id}`: the whole
+ * editable account. A missing `targetFloat` removes the stored one.
+ */
+export const updateAccountSchema = z
+  .object({
+    name: z.string().trim().min(1),
+    targetFloat: z.number().nonnegative().optional(),
+    tier: z.enum(ReconciliationAccountTier),
+  })
+  .strict();
+
+export type UpdateAccountBody = z.infer<typeof updateAccountSchema>;
+
+// An id is used as an RTDB key, so it must be a legal single path segment.
+export const accountIdSchema = z
+  .string()
+  .min(1)
+  .regex(/^[^.$#[\]/]+$/, "id must be a valid RTDB key");

@@ -5,9 +5,9 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
-import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -18,42 +18,47 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { ExpensePaidFrom } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface EditExpenseDialogViewProps {
-  cardId: string | undefined;
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   isFixed: boolean;
   isSubmitting: boolean;
   name: string;
   nameError: string | undefined;
-  onCardIdChange: (cardId: string | undefined) => void;
   onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
   onOpenChange: (open: boolean) => void;
+  onPaidFromChange: (paidFrom: ExpensePaidFrom) => void;
   onSubmit: () => void;
   onTypicalAmountChange: (value: string) => void;
   open: boolean;
+  paidFrom: ExpensePaidFrom;
   submitError: string | undefined;
   typicalAmount: string;
   typicalAmountError: string | undefined;
 }
 
 export function EditExpenseDialogView({
-  cardId,
+  accounts,
   cards,
   isFixed,
   isSubmitting,
   name,
   nameError,
-  onCardIdChange,
   onIsFixedChange,
   onNameChange,
   onOpenChange,
+  onPaidFromChange,
   onSubmit,
   onTypicalAmountChange,
   open,
+  paidFrom,
   submitError,
   typicalAmount,
   typicalAmountError,
@@ -135,14 +140,15 @@ export function EditExpenseDialogView({
 
               <ExpenseFixedField
                 isFixed={isFixed}
-                isOnCard={cardId !== undefined}
+                isOnCard={paidFrom.kind === "card"}
                 onIsFixedChange={onIsFixedChange}
               />
 
-              <ExpenseCardField
-                cardId={cardId}
+              <ExpensePaidFromField
+                accounts={accounts}
                 cards={cards}
-                onCardIdChange={onCardIdChange}
+                onPaidFromChange={onPaidFromChange}
+                paidFrom={paidFrom}
               />
             </div>
 

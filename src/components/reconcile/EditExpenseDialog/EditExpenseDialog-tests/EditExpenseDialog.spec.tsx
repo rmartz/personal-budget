@@ -7,15 +7,23 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
+const accounts = [
+  {
+    id: "checking",
+    name: "Pursue Checking",
+    tier: ReconciliationAccountTier.ShortTerm,
+  },
+];
 const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 function makeExpense(
@@ -35,6 +43,7 @@ function renderExpenseContainer(
   const onSave = vi.fn().mockResolvedValue(undefined);
   const onOpenChange = vi.fn();
   const props = {
+    accounts,
     cards,
     open: true,
     onOpenChange,
@@ -114,52 +123,89 @@ describe("EditExpenseDialog — submit", () => {
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("expense-42", {
-        cardId: undefined,
         isFixed: false,
         name: "Updated Gas",
+        paidFrom: { kind: "everyday" },
         typicalAmount: 95,
       });
     });
   });
 
   it.each([
-    ["charges it to a card", undefined, "rewards", "rewards"],
-    ["takes it off its card", "rewards", "", undefined],
-  ])("%s", async (_name, savedCardId, choice, cardId) => {
+    [
+      "charges it to a card",
+      {},
+      "card:rewards",
+      { cardId: "rewards", kind: "card" },
+    ],
+    [
+      "pays it from one account",
+      { cardId: "rewards" },
+      "account:checking",
+      { accountId: "checking", kind: "account" },
+    ],
+    [
+      "returns it to any Everyday account",
+      { payingAccountId: "checking" },
+      "",
+      { kind: "everyday" },
+    ],
+  ])("%s", async (_name, saved, choice, paidFrom) => {
     const { onSave } = renderExpenseContainer({
-      expense: makeExpense({
-        cardId: savedCardId,
-      }),
+      expense: makeExpense(saved),
     });
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: choice },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: choice },
+      },
+    );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("expense-1", {
-        cardId,
         isFixed: false,
         name: "Electric bill",
+        paidFrom,
         typicalAmount: 120,
       });
     });
   });
 
   it.each([
-    ["drops a card deleted while the dialog was open", [], undefined],
-    ["keeps the card while the cards haven't loaded", undefined, "rewards"],
-  ])("%s", async (_name, loadedCards, cardId) => {
+    [
+      "drops a card deleted while the dialog was open",
+      { accounts, cards: [] },
+      { cardId: "rewards" },
+      { kind: "everyday" },
+    ],
+    [
+      "keeps the card while the cards haven't loaded",
+      { accounts, cards: undefined },
+      { cardId: "rewards" },
+      { cardId: "rewards", kind: "card" },
+    ],
+    [
+      "drops an account deleted while the dialog was open",
+      { accounts: [], cards },
+      { payingAccountId: "checking" },
+      { kind: "everyday" },
+    ],
+    [
+      "keeps the account while the accounts haven't loaded",
+      { accounts: undefined, cards },
+      { payingAccountId: "checking" },
+      { accountId: "checking", kind: "account" },
+    ],
+  ])("%s", async (_name, loaded, saved, paidFrom) => {
     const { onSave } = renderExpenseContainer({
-      cards: loadedCards,
-      expense: makeExpense({
-        cardId: "rewards",
-      }),
+      ...loaded,
+      expense: makeExpense(saved),
     });
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith(
         "expense-1",
-        expect.objectContaining({ cardId }),
+        expect.objectContaining({ paidFrom }),
       );
     });
   });

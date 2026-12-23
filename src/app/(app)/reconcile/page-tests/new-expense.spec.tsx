@@ -6,8 +6,8 @@ import {
   renderPage,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import {
   currentReconciliationMonth,
@@ -116,9 +116,12 @@ describe("ReconcilePage — new expense", () => {
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
       { target: { value: "40" } },
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "card:rewards" },
+      },
+    );
     fireEvent.click(
       screen.getByRole("button", {
         name: CREATE_EXPENSE_DIALOG_COPY.submitButton,

@@ -23,6 +23,8 @@ function renderDialog(tier: ReconciliationAccountTier, targetFloat?: number) {
   render(
     <EditAccountDialog
       account={{ id: "a1", name: "Everyday", targetFloat, tier }}
+      cards={[]}
+      expenses={[]}
       onOpenChange={vi.fn()}
       onSubmit={onSubmit}
       open

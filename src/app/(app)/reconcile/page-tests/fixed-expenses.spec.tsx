@@ -11,7 +11,7 @@ import {
   storedMonth,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { updateReconciliationExpense } from "@/services/reconciliation-expenses";
 import { patchReconciliation } from "@/services/reconciliations";

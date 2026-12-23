@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/firebase/admin", () => ({
+  getAdminDatabase: vi.fn(),
+}));
+
+import { getAdminDatabase } from "@/lib/firebase/admin";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import {
+  deleteReconciliationAccount,
+  updateReconciliationAccount,
+} from "@/server/data/reconciliation-account-changes";
+
+const update = vi.fn();
+let stored: Record<string, unknown> = {};
+
+beforeEach(() => {
+  const child = (path: string) => ({
+    get: () =>
+      Promise.resolve({
+        exists: () => stored[path] !== undefined,
+        val: () => stored[path] ?? null,
+      }),
+  });
+  vi.mocked(getAdminDatabase).mockReturnValue({
+    ref: () => ({ child, update }),
+  } as never);
+});
+
+afterEach(() => {
+  stored = {};
+  vi.clearAllMocks();
+});
+
+const EXPENSES = {
+  gym: { name: "Gym", payingAccountId: "other", typicalAmount: 40 },
+  rent: { name: "Rent", payingAccountId: "acct", typicalAmount: 900 },
+};
+const CARDS = {
+  rewards: {
+    name: "Rewards",
+    payingAccountId: "acct",
+    reserveAccountId: "acct",
+  },
+  travel: { name: "Travel", reserveAccountId: "acct" },
+};
+
+function storeAccount(tier: string) {
+  stored = {
+    creditCards: CARDS,
+    "reconciliationAccounts/acct": { name: "Checking", tier },
+    reconciliationExpenses: EXPENSES,
+  };
+}
+
+function edit(tier: ReconciliationAccountTier) {
+  return { name: "Checking", targetFloat: 200, tier };
+}
+
+describe("updateReconciliationAccount", () => {
+  it("is false for an account that does not exist", async () => {
+    expect(
+      await updateReconciliationAccount(
+        "uid-1",
+        "acct",
+        edit(ReconciliationAccountTier.ShortTerm),
+      ),
+    ).toBe(false);
+  });
+
+  it("writes the fields and nothing else when the tier stays", async () => {
+    storeAccount(ReconciliationAccountTier.ShortTerm);
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.ShortTerm),
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/acct/name": "Checking",
+      "reconciliationAccounts/acct/targetFloat": 200,
+      "reconciliationAccounts/acct/tier": ReconciliationAccountTier.ShortTerm,
+    });
+  });
+
+  it("removes a cleared reserve", async () => {
+    storeAccount(ReconciliationAccountTier.ShortTerm);
+    await updateReconciliationAccount("uid-1", "acct", {
+      name: "Checking",
+      tier: ReconciliationAccountTier.ShortTerm,
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliationAccounts/acct/targetFloat": null,
+      }),
+    );
+  });
+
+  it("clears what it pays when it leaves Everyday", async () => {
+    storeAccount(ReconciliationAccountTier.ShortTerm);
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.Reserve),
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "creditCards/rewards/payingAccountId": null,
+      "reconciliationAccounts/acct/name": "Checking",
+      "reconciliationAccounts/acct/targetFloat": 200,
+      "reconciliationAccounts/acct/tier": ReconciliationAccountTier.Reserve,
+      "reconciliationExpenses/rent/payingAccountId": null,
+    });
+  });
+
+  it("clears the reserves it holds when it leaves Savings", async () => {
+    storeAccount(ReconciliationAccountTier.Reserve);
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.LongTerm),
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "creditCards/rewards/reserveAccountId": null,
+      "creditCards/travel/reserveAccountId": null,
+      "reconciliationAccounts/acct/name": "Checking",
+      "reconciliationAccounts/acct/targetFloat": 200,
+      "reconciliationAccounts/acct/tier": ReconciliationAccountTier.LongTerm,
+    });
+  });
+
+  it("clears every role the new tier can't fill when the old tier is unreadable", async () => {
+    storeAccount("unknown");
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.ShortTerm),
+    );
+    expect(Object.keys(update.mock.calls[0]?.[0] as object)).toEqual(
+      expect.arrayContaining([
+        "creditCards/rewards/reserveAccountId",
+        "creditCards/travel/reserveAccountId",
+      ]),
+    );
+  });
+});
+
+describe("deleteReconciliationAccount", () => {
+  it("removes the account and clears everything that names it in one write", async () => {
+    storeAccount(ReconciliationAccountTier.ShortTerm);
+    await deleteReconciliationAccount("uid-1", "acct");
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "creditCards/rewards/payingAccountId": null,
+      "creditCards/rewards/reserveAccountId": null,
+      "creditCards/travel/reserveAccountId": null,
+      "reconciliationAccounts/acct": null,
+      "reconciliationExpenses/rent/payingAccountId": null,
+    });
+  });
+
+  it("clears a reference on a record that is unreadable otherwise", async () => {
+    stored = { reconciliationExpenses: { odd: { payingAccountId: "acct" } } };
+    await deleteReconciliationAccount("uid-1", "acct");
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/acct": null,
+      "reconciliationExpenses/odd/payingAccountId": null,
+    });
+  });
+});

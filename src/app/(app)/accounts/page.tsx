@@ -6,7 +6,6 @@ import { AccountsView } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { DeleteAccountDialog } from "@/components/accounts/DeleteAccountDialog";
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import type { EditAccountInput } from "@/components/accounts/EditAccountDialog";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
@@ -15,8 +14,10 @@ import { MonthBalanceDialog } from "@/components/month-balance/MonthBalanceDialo
 import { useAccountBalances } from "@/hooks/use-account-balances";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateAccount } from "@/hooks/use-create-account";
+import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useMonthBalances } from "@/hooks/use-month-balances";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
+import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
@@ -31,6 +32,9 @@ export default function AccountsPage() {
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
   const { balances, error: balancesError } = useAccountBalances(uid);
+  // What an account names, listed before a delete or type change clears it.
+  const { loadedExpenses } = useReconciliationExpenses(uid);
+  const { loadedCards } = useCreditCards(uid, loadedExpenses);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [addingCreditCard, setAddingCreditCard] = useState(false);
   const createAccount = useCreateAccount(uid);
@@ -47,8 +51,6 @@ export default function AccountsPage() {
   const [deletingAccount, setDeletingAccount] = useState<
     ReconciliationAccount | undefined
   >(undefined);
-  const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   if (authLoading || !user) {
     return null;
@@ -58,21 +60,7 @@ export default function AccountsPage() {
     id: string,
     data: EditAccountInput,
   ): Promise<void> {
-    await updateReconciliationAccount(uid, id, data);
-  }
-
-  async function handleConfirmDelete(): Promise<void> {
-    if (!deletingAccount) return;
-    setDeleteError(undefined);
-    setIsDeleting(true);
-    try {
-      await deleteReconciliationAccount(uid, deletingAccount.id);
-      setDeletingAccount(undefined);
-    } catch {
-      setDeleteError(DELETE_ACCOUNT_DIALOG_COPY.deleteError);
-    } finally {
-      setIsDeleting(false);
-    }
+    await updateReconciliationAccount(id, data);
   }
 
   return (
@@ -128,6 +116,8 @@ export default function AccountsPage() {
           if (!open) setEditingAccount(undefined);
         }}
         account={editingAccount}
+        cards={loadedCards}
+        expenses={loadedExpenses}
         onSubmit={handleUpdateAccount}
       />
 
@@ -210,17 +200,13 @@ export default function AccountsPage() {
       )}
 
       <DeleteAccountDialog
-        open={deletingAccount !== undefined}
-        onOpenChange={(open) => {
-          if (!open && !isDeleting) {
-            setDeletingAccount(undefined);
-            setDeleteError(undefined);
-          }
+        account={deletingAccount}
+        cards={loadedCards}
+        expenses={loadedExpenses}
+        onClose={() => {
+          setDeletingAccount(undefined);
         }}
-        accountName={deletingAccount?.name ?? ""}
-        onConfirm={() => void handleConfirmDelete()}
-        isDeleting={isDeleting}
-        deleteError={deleteError}
+        onDelete={deleteReconciliationAccount}
       />
     </>
   );
