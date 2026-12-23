@@ -88,7 +88,7 @@ export function ReconcileResultsView({
       <h2 className="text-lg font-semibold">{COPY.heading}</h2>
       {estimatedBillCount > 0 && (
         <p className="text-sm text-muted-foreground">
-          {COPY.estimatedBills(estimatedBillCount)}
+          {COPY.estimatedExpenses(estimatedBillCount)}
         </p>
       )}
 

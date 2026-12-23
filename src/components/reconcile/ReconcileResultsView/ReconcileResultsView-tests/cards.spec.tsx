@@ -133,7 +133,7 @@ describe("ReconcileResultsView — Investments card", () => {
     openWorkedFigures();
     expect(tradeRows()).toEqual([
       [ledgersLabel, "+$400.00"],
-      [COPY.alreadyInvestedStep, "−$50.00"],
+      [COPY.alreadyInvestedStep, "$50.00"],
       [COPY.postureStep({ posture: "Conservative" }), "−$120.00"],
       [COPY.posture, "Conservative"],
       [COPY.toInvest, "+$230.00"],
@@ -199,7 +199,7 @@ describe("ReconcileResultsView — Investments card", () => {
     openWorkedFigures();
     expect(marginRows()).toEqual([
       [COPY.investmentValue, "$10,000.00"],
-      [COPY.investedInLedgers, "−$9,965.00"],
+      [COPY.investedInLedgers, "$9,965.00"],
       [COPY.investmentMargin, "+$35.00"],
     ]);
   });

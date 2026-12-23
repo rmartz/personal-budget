@@ -2,18 +2,22 @@ import { screen } from "@testing-library/react";
 
 /**
  * A row label's visible text, without the screen-reader copy of its
- * `InfoTooltip` hint.
+ * `InfoTooltip` hint or a subtracted row's "−" marker.
  */
 export function termText(term: Element | null | undefined): string {
   if (!term) return "";
   const copy = term.cloneNode(true) as Element;
-  for (const hidden of copy.querySelectorAll(".sr-only")) hidden.remove();
+  for (const hidden of copy.querySelectorAll(".sr-only, [data-operator]"))
+    hidden.remove();
   return copy.textContent;
 }
 
 /** The `InfoTooltip` hint read out with a row label, if it has one. */
 export function termHint(term: Element | null | undefined): string {
-  return term?.querySelector(".sr-only")?.textContent.trim() ?? "";
+  return (
+    term?.querySelector(".sr-only:not([data-operator])")?.textContent.trim() ??
+    ""
+  );
 }
 
 /** Every row label whose visible text is `label`. */

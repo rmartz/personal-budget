@@ -123,7 +123,7 @@ describe("DashboardView reconcile", () => {
       outcome: makeOutcome({ estimatedExpenseIds: ["electric", "water"] }),
     });
     expect(
-      screen.getByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(2)),
+      screen.getByText(RECONCILE_RESULTS_VIEW_COPY.estimatedExpenses(2)),
     ).toBeDefined();
   });
 
