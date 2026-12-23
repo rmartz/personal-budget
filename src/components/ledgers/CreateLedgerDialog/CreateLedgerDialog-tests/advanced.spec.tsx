@@ -7,10 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import { CASH_CAP_FIELD_COPY } from "@/components/ledgers/CashCapField";
 import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { CreateLedgerDialog } from "@/components/ledgers/CreateLedgerDialog/CreateLedgerDialog";
-import { LEDGER_ADVANCED_SECTION_COPY } from "@/components/ledgers/LedgerAdvancedSection";
 
 afterEach(cleanup);
 
@@ -28,7 +28,7 @@ function renderDialog() {
     target: { value: "Travel" },
   });
   fireEvent.click(
-    screen.getByRole("button", { name: LEDGER_ADVANCED_SECTION_COPY.title }),
+    screen.getByRole("button", { name: ADVANCED_SECTION_COPY.title }),
   );
   return onSubmit;
 }

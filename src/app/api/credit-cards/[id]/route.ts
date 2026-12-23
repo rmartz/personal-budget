@@ -18,7 +18,7 @@ function invalidId() {
   );
 }
 
-/** `PATCH /api/credit-cards/{id}` — renames the card. */
+/** `PATCH /api/credit-cards/{id}` — sets the card's name and accounts. */
 export const PATCH = withIdentity<CreditCardRouteContext>(
   async (uid, request, { params }) => {
     const { id } = await params;
