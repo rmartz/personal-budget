@@ -15,6 +15,7 @@ import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileInvestmentsCardProps {
   holdings: Pick<InvestmentAccount, "id" | "name">[];
@@ -79,7 +80,13 @@ export function ReconcileInvestmentsCard({
               {COPY.tradeThisMonth}
             </InfoTooltip>
           </dt>
-          <dd className="font-semibold whitespace-nowrap tabular-nums">
+          <dd
+            className={cn(
+              "whitespace-nowrap tabular-nums",
+              // Nothing left after the month's trades isn't a figure to stand out.
+              !(trade === 0 && traded) && "font-semibold",
+            )}
+          >
             {outcomeHint === undefined ? (
               outcome
             ) : (

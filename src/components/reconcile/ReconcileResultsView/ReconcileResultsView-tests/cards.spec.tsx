@@ -136,6 +136,26 @@ describe("ReconcileResultsView — Investments card", () => {
     ]);
   });
 
+  it("doesn't bold no further trade", () => {
+    renderResult(
+      makeResult({
+        recommendedInvestment: 0,
+        trade: makeTradeBreakdown({
+          alreadyInvestedThisMonth: -9778,
+          amount: 0,
+        }),
+      }),
+    );
+    const result = card(COPY.investmentsHeading).querySelector("dl dd");
+    expect(result?.classList.contains("font-semibold")).toBe(false);
+  });
+
+  it("bolds a trade left to make", () => {
+    renderResult(makeResult({ recommendedInvestment: -300 }));
+    const result = card(COPY.investmentsHeading).querySelector("dl dd");
+    expect(result?.classList.contains("font-semibold")).toBe(true);
+  });
+
   it("says what no further trade means", () => {
     renderResult(
       makeResult({
