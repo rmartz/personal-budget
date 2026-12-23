@@ -42,6 +42,7 @@ function liveWith(inputs: Reconciliation | undefined) {
   vi.mocked(deriveLiveMonth).mockResolvedValue({
     entries: storedEntries(inputs),
     hasCashAccounts: true,
+    holdingEstimates: {},
     holdings: [],
     inputs,
     ledgerFigures: [],

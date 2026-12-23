@@ -122,7 +122,32 @@ describe("buildClosedMonth", () => {
 
   it("keeps a holding not entered without a balance", () => {
     expect(buildClosedMonth(makeSource(), CLOSED_AT).holdings).toEqual([
-      { balance: undefined, id: "h1", name: "Index Fund" },
+      { balance: undefined, estimated: false, id: "h1", name: "Index Fund" },
+    ]);
+  });
+
+  it("keeps a holding not entered at its estimate, estimated", () => {
+    expect(
+      buildClosedMonth(
+        makeSource({ holdingEstimates: { h1: 8250 } }),
+        CLOSED_AT,
+      ).holdings,
+    ).toEqual([
+      { balance: 8250, estimated: true, id: "h1", name: "Index Fund" },
+    ]);
+  });
+
+  it("keeps an entered holding at its balance, not its estimate", () => {
+    const source = makeSource({ holdingEstimates: { h1: 8250 } });
+    const closed = buildClosedMonth(
+      {
+        ...source,
+        entries: { ...source.entries, holdingBalances: { h1: 8400 } },
+      },
+      CLOSED_AT,
+    );
+    expect(closed.holdings).toEqual([
+      { balance: 8400, estimated: false, id: "h1", name: "Index Fund" },
     ]);
   });
 

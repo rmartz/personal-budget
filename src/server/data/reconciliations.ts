@@ -15,6 +15,7 @@ import {
   patchPaths,
   type ReconciliationPatch,
 } from "@/lib/reconciliation/reconciliation-patch";
+import { holdingValuePaths } from "@/server/data/holding-value-paths";
 
 /**
  * Server-side reads and writes of monthly reconciliation inputs over the
@@ -142,8 +143,17 @@ export async function patchReconciliation(
   patch: ReconciliationPatch,
   updatedAt: Date,
 ): Promise<void> {
-  await reconciliationRef(uid, month).update({
-    ...patchPaths(patch),
-    updatedAt: formatIsoTimestamp(updatedAt),
-  });
+  const monthPaths = Object.fromEntries(
+    Object.entries({
+      ...patchPaths(patch),
+      updatedAt: formatIsoTimestamp(updatedAt),
+    }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
+  );
+  // One update, so the month's balance and its value history never disagree.
+  await getAdminDatabase()
+    .ref(`users/${uid}`)
+    .update({
+      ...monthPaths,
+      ...holdingValuePaths(month, patch, updatedAt),
+    });
 }

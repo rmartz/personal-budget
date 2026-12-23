@@ -42,7 +42,8 @@ const HEADING = "mb-3 text-sm font-semibold";
  * A closed month's inputs, as text: each row with the name and value it had
  * when the month closed. A bill never entered shows the expected amount the
  * month counted, marked "est.", as does a card total left blank, which counted
- * as the statement balance.
+ * as the statement balance. A holding never entered shows the estimate the
+ * month counted, marked "est." too.
  */
 export function ReconcileClosedInputsView({
   closed,
@@ -123,6 +124,14 @@ export function ReconcileClosedInputsView({
           {closed.holdings.map((holding) => (
             <li key={holding.id} className={ROW}>
               <span className={NAME}>{holding.name}</span>
+              {holding.estimated && (
+                <InfoTooltip
+                  className="text-xs text-muted-foreground"
+                  label={COPY.estimatedHoldingHint}
+                >
+                  {COPY.estimatedMarker}
+                </InfoTooltip>
+              )}
               <span className={AMOUNT}>{amountText(holding.balance)}</span>
             </li>
           ))}

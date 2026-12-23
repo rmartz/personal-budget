@@ -1,5 +1,9 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
+  firebaseToHoldingValue,
+  type HoldingValue,
+} from "@/lib/firebase/schema/holding-values";
+import {
   firebaseToInvestmentTrade,
   type InvestmentTrade,
 } from "@/lib/firebase/schema/investment-trades";
@@ -23,5 +27,23 @@ export async function listInvestmentTrades(
     "investmentTrades",
     snapshot.val(),
     firebaseToInvestmentTrade,
+  );
+}
+
+/**
+ * Every holding value the user entered (#1080), over the Firebase Admin SDK.
+ * An entry that can't be read is left out and reported, like a trade.
+ */
+export async function listHoldingValues(uid: string): Promise<HoldingValue[]> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/holdingValues`)
+    .get();
+  if (!snapshot.exists()) {
+    return [];
+  }
+  return parseCollection(
+    "holdingValues",
+    snapshot.val(),
+    firebaseToHoldingValue,
   );
 }

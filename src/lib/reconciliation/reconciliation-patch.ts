@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { calendarDaySchema } from "@/lib/calendar-day";
+
 /**
  * Input contract for `PATCH /api/reconciliations/{month}`: the inputs that
  * changed, each set to its new value or to `null` to clear it. Fields not named
@@ -42,6 +44,12 @@ export const reconciliationPatchSchema = z
       .optional(),
     expenseAmounts: nonNegativeAmountsPatchSchema.optional(),
     holdingBalances: amountsPatchSchema.optional(),
+    /**
+     * The user's today (#1080): a holding balance set or cleared is also
+     * that day's entry in the holding's value history, when the day falls in
+     * the month. Without it, the server's today is used.
+     */
+    valuesDate: calendarDaySchema.optional(),
   })
   .strict();
 
@@ -54,7 +62,13 @@ export type ReconciliationPatch = z.infer<typeof reconciliationPatchSchema>;
 export function patchPaths(
   patch: ReconciliationPatch,
 ): Record<string, number | null> {
-  const { alreadyInvestedThisMonth, cardBalances, ...amounts } = patch;
+  const { alreadyInvestedThisMonth, cardBalances } = patch;
+  // `valuesDate` names a day, not an input, so it is no path of the month's.
+  const amounts = {
+    accountBalances: patch.accountBalances ?? {},
+    expenseAmounts: patch.expenseAmounts ?? {},
+    holdingBalances: patch.holdingBalances ?? {},
+  };
   return {
     ...Object.fromEntries(
       Object.entries(amounts).flatMap(([group, values]) =>

@@ -25,6 +25,7 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
@@ -47,6 +48,8 @@ export interface ReconcileViewProps {
   /** A holding couldn't be read, so there is no recommendation. */
   hasUnreadableHolding: boolean;
   holdingBalances: Record<string, number | undefined>;
+  /** What each holding is estimated at, where it has a value to start from. */
+  holdingEstimates?: Record<string, HoldingEstimate>;
   holdings: InvestmentAccount[];
   /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
   isLoading?: boolean;
@@ -103,6 +106,7 @@ export function ReconcileView({
   hasNoLedgers = false,
   hasUnreadableHolding,
   holdingBalances,
+  holdingEstimates,
   holdings,
   isLoading = false,
   isMonthOver = false,
@@ -225,6 +229,7 @@ export function ReconcileView({
                 onRetrySave={onRetrySave}
                 hasUnreadableHolding={hasUnreadableHolding}
                 holdingBalances={holdingBalances}
+                holdingEstimates={holdingEstimates}
                 holdings={holdings}
                 onHoldingBalanceChange={onHoldingBalanceChange}
               />

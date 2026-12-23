@@ -101,6 +101,7 @@ const outcomeSchema = z.object({
     missingAccountIds: listOf(z.string()),
   }),
   estimatedExpenseIds: listOf(z.string()),
+  estimatedHoldingIds: z.array(z.string()).optional(),
   holdingsNeeded: z.boolean(),
   missingCardIds: listOf(z.string()),
   missingHoldingIds: listOf(z.string()),
@@ -127,7 +128,13 @@ const FirebaseClosedMonthSchema = z.object({
       estimated: z.literal(true).optional(),
     }),
   ),
-  holdings: listOf(z.object({ ...rowSchema, balance: z.number().optional() })),
+  holdings: listOf(
+    z.object({
+      ...rowSchema,
+      balance: z.number().optional(),
+      estimated: z.literal(true).optional(),
+    }),
+  ),
   outcome: outcomeSchema,
   posture: z.enum(Posture),
 });
@@ -143,6 +150,12 @@ export interface ClosedMonthRow {
 /** A cash account or holding of a closed month; balance absent if not entered. */
 export interface ClosedMonthBalanceRow extends ClosedMonthRow {
   balance?: number;
+}
+
+/** A holding of a closed month, and the balance it counted at. */
+export interface ClosedMonthHoldingRow extends ClosedMonthBalanceRow {
+  /** No balance was entered, so its estimate was used (#1080). */
+  estimated: boolean;
 }
 
 export interface ClosedMonthCardRow extends ClosedMonthRow {
@@ -164,7 +177,7 @@ export interface ClosedMonth {
   cards: ClosedMonthCardRow[];
   closedAt: Date;
   expenses: ClosedMonthExpenseRow[];
-  holdings: ClosedMonthBalanceRow[];
+  holdings: ClosedMonthHoldingRow[];
   outcome: ReconciliationOutcome;
   /** The posture the outcome was worked out under. */
   posture: Posture;
@@ -194,7 +207,10 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
       ...row,
       estimated: estimated === true,
     })),
-    holdings: parsed.holdings,
+    holdings: parsed.holdings.map(({ estimated, ...row }) => ({
+      ...row,
+      estimated: estimated === true,
+    })),
     outcome: {
       ...parsed.outcome,
       result:
@@ -233,7 +249,10 @@ export function closedMonthToFirebase(
       ...row,
       ...(estimated ? { estimated: true as const } : {}),
     })),
-    holdings: closed.holdings.map(definedOnly),
+    holdings: closed.holdings.map(({ estimated, ...row }) => ({
+      ...definedOnly(row),
+      ...(estimated ? { estimated: true as const } : {}),
+    })),
     outcome: definedOnly({
       ...outcome,
       result:

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { keepAcrossDays } from "@/hooks/keep-across-days";
 import { useCreditCards } from "@/hooks/use-credit-cards";
+import { useHoldingValues } from "@/hooks/use-holding-values";
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 import { useInvestmentTrades } from "@/hooks/use-investment-trades";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
@@ -12,6 +13,10 @@ import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
+import {
+  estimateHoldingValues,
+  monthEstimateWindow,
+} from "@/lib/investment-trades/holding-estimate";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
@@ -40,6 +45,7 @@ export function useReconciliation(
   const cardsQuery = useCreditCards(uid, expensesQuery.reconciliationExpenses);
   const holdingsQuery = useInvestmentAccounts(uid);
   const tradesQuery = useInvestmentTrades(uid);
+  const valuesQuery = useHoldingValues(uid);
   const postureQuery = useReconciliationPosture(uid);
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
@@ -81,6 +87,25 @@ export function useReconciliation(
   // for the network and would make "not loaded" look like "no ledgers".
   const figuresLoading = uid.length > 0 && figuresQuery.isPending;
 
+  // A holding with no balance entered counts at its last entered value plus
+  // the trades since (#1080), through the browser's today.
+  const holdingEstimates = useMemo(
+    () =>
+      estimateHoldingValues(
+        monthSetup.holdings.map(({ id }) => id),
+        valuesQuery.values,
+        tradesQuery.trades,
+        monthEstimateWindow(month, postedThrough),
+      ),
+    [
+      month,
+      monthSetup.holdings,
+      postedThrough,
+      tradesQuery.trades,
+      valuesQuery.values,
+    ],
+  );
+
   const calculated = useMemo(
     () =>
       calculateReconciliation({
@@ -88,17 +113,33 @@ export function useReconciliation(
         // it has one (#1080).
         ...withNetTraded(entries, month, tradesQuery.trades),
         ...monthSetup,
+        estimatedHoldingBalances: Object.fromEntries(
+          Object.entries(holdingEstimates).map(([id, { amount }]) => [
+            id,
+            amount,
+          ]),
+        ),
         ledgers: ledgers ?? [],
         posture,
       }),
-    [entries, ledgers, month, monthSetup, posture, tradesQuery.trades],
+    [
+      entries,
+      holdingEstimates,
+      ledgers,
+      month,
+      monthSetup,
+      posture,
+      tradesQuery.trades,
+    ],
   );
 
   // Without every holding the investments look short by its balance, and the
   // recommendation would say to buy it again. Without every recorded trade,
   // it could repeat one.
   const hasUnreadableHolding =
-    holdingsQuery.hasUnreadable || tradesQuery.hasUnreadable;
+    holdingsQuery.hasUnreadable ||
+    tradesQuery.hasUnreadable ||
+    valuesQuery.hasUnreadable;
   const outcome = hasUnreadableHolding
     ? { ...calculated, result: undefined }
     : calculated;
@@ -112,6 +153,7 @@ export function useReconciliation(
       expensesQuery.error ??
       holdingsQuery.error ??
       tradesQuery.error ??
+      valuesQuery.error ??
       postureQuery.error ??
       // A failed refetch keeps the last figures: see `refreshFailed`.
       (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
@@ -119,8 +161,13 @@ export function useReconciliation(
     expenses,
     /** The ledgers have loaded and there are none. */
     hasNoLedgers: ledgers?.length === 0,
-    /** A holding or recorded trade couldn't be read, so `outcome` has no result. */
+    /**
+     * A holding, recorded trade or holding value couldn't be read, so
+     * `outcome` has no result.
+     */
     hasUnreadableHolding,
+    /** What each holding is estimated at, where it has a value to start from. */
+    holdingEstimates,
     holdings,
     isLoading:
       accountsQuery.isLoading ||
@@ -128,6 +175,7 @@ export function useReconciliation(
       expensesQuery.isLoading ||
       holdingsQuery.isLoading ||
       tradesQuery.isLoading ||
+      valuesQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
     /**

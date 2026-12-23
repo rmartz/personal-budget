@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
@@ -17,6 +18,7 @@ import {
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { makeHoldingValue } from "@/lib/investment-trades/fixtures";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
 const checking: ReconciliationAccount = {
@@ -84,6 +86,19 @@ vi.mock("@/hooks/use-investment-trades", () => ({
     hasUnreadable: tradesRead.hasUnreadable,
     isLoading: false,
     trades: tradesRead.trades,
+  }),
+}));
+
+const valuesRead = vi.hoisted(() => ({
+  values: [] as HoldingValue[],
+}));
+
+vi.mock("@/hooks/use-holding-values", () => ({
+  useHoldingValues: () => ({
+    error: undefined,
+    hasUnreadable: false,
+    isLoading: false,
+    values: valuesRead.values,
   }),
 }));
 
@@ -335,6 +350,23 @@ describe("useReconciliation", () => {
       { wrapper },
     );
     expect(result.current.outcome.missingHoldingIds).toEqual(["stocks"]);
+  });
+
+  it("counts a holding with no balance at its estimate (#1080)", () => {
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    valuesRead.values = [
+      makeHoldingValue({ date: "2026-05-02", holdingId: "stocks" }),
+    ];
+    const { result } = renderHook(
+      () =>
+        useReconciliation("uid-1", "2026-05", {
+          ...entries,
+          holdingBalances: {},
+        }),
+      { wrapper },
+    );
+    valuesRead.values = [];
+    expect(result.current.outcome.estimatedHoldingIds).toEqual(["stocks"]);
   });
 
   it("reports a card with a balance missing", () => {

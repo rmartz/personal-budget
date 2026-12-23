@@ -18,6 +18,39 @@ describe("calculateReconciliation — incomplete inputs", () => {
     expect(outcome.missingHoldingIds).toEqual(["bonds"]);
   });
 
+  it("counts a holding with no balance entered at its estimate", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({
+        estimatedHoldingBalances: { bonds: 100 },
+        holdingBalances: { stocks: 200 },
+      }),
+    );
+    expect(outcome.missingHoldingIds).toEqual([]);
+  });
+
+  it("lists the holdings counted at their estimate", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({
+        estimatedHoldingBalances: { bonds: 100, stocks: 999 },
+        holdingBalances: { stocks: 200 },
+      }),
+    );
+    expect(outcome.estimatedHoldingIds).toEqual(["bonds"]);
+  });
+
+  it("counts an entered balance over the holding's estimate", () => {
+    const entered = calculateReconciliation(
+      makeInputs({ holdingBalances: { bonds: 100, stocks: 200 } }),
+    );
+    const withEstimate = calculateReconciliation(
+      makeInputs({
+        estimatedHoldingBalances: { stocks: 5000 },
+        holdingBalances: { bonds: 100, stocks: 200 },
+      }),
+    );
+    expect(withEstimate.result).toEqual(entered.result);
+  });
+
   it("returns no result without any cash account", () => {
     const outcome = calculateReconciliation(
       makeInputs({ accountBalances: {}, accounts: [] }),

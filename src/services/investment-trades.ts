@@ -53,3 +53,29 @@ export async function deleteInvestmentTrade(
 ): Promise<void> {
   await remove(ref(db(), `users/${uid}/investmentTrades/${id}`));
 }
+
+/** What can change on a recorded trade: its day, direction and amount. */
+export type InvestmentTradeEdit = Pick<
+  InvestmentTrade,
+  "amount" | "date" | "kind"
+>;
+
+/**
+ * Corrects a recorded trade (#1080). Its holding, settlement account and when
+ * it was recorded stay as they were. Refused when the amount isn't a positive
+ * amount in whole cents.
+ */
+export async function updateInvestmentTrade(
+  uid: string,
+  id: string,
+  { amount, date, kind }: InvestmentTradeEdit,
+): Promise<void> {
+  if (!isValidTradeAmount(amount)) {
+    throw new Error("A trade's amount must be more than zero");
+  }
+  await update(ref(db(), `users/${uid}/investmentTrades/${id}`), {
+    amount,
+    date,
+    kind,
+  });
+}

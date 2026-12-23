@@ -4,6 +4,10 @@ import {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import {
+  estimateHoldingValues,
+  monthEstimateWindow,
+} from "@/lib/investment-trades/holding-estimate";
 import type {
   LedgerMonthFigures,
   MonthBounds,
@@ -16,7 +20,10 @@ import {
   type ReconciliationEntryValues,
   storedEntries,
 } from "@/lib/reconciliation/stored-entries";
-import { listInvestmentTrades } from "@/server/data/investment-trades";
+import {
+  listHoldingValues,
+  listInvestmentTrades,
+} from "@/server/data/investment-trades";
 import {
   getReconciliationPosture,
   listInvestmentAccounts,
@@ -56,6 +63,11 @@ export interface LiveMonth extends DerivedMonth {
    * traded taken from the month's recorded trades once it has one.
    */
   entries: ReconciliationEntryValues;
+  /**
+   * What each holding with an entered value to start from is estimated at
+   * (#1080); one with no balance entered counts at it.
+   */
+  holdingEstimates: Record<string, number>;
   setup: ReconciliationSetup;
 }
 
@@ -86,25 +98,46 @@ export async function deriveLiveMonth(
   bounds: MonthBounds,
   postedThrough: CalendarDay,
 ): Promise<LiveMonth> {
-  const [allHoldings, ledgerFigures, posture, todaysSetup, stored, trades] =
-    await Promise.all([
-      listInvestmentAccounts(uid),
-      listLedgerMonthFigures(uid, bounds, postedThrough),
-      getReconciliationPosture(uid),
-      getReconciliationSetup(uid),
-      getReconciliation(uid, month),
-      listInvestmentTrades(uid),
-    ]);
+  const [
+    allHoldings,
+    ledgerFigures,
+    posture,
+    todaysSetup,
+    stored,
+    trades,
+    values,
+  ] = await Promise.all([
+    listInvestmentAccounts(uid),
+    listLedgerMonthFigures(uid, bounds, postedThrough),
+    getReconciliationPosture(uid),
+    getReconciliationSetup(uid),
+    getReconciliation(uid, month),
+    listInvestmentTrades(uid),
+    listHoldingValues(uid),
+  ]);
   const entries = withNetTraded(storedEntries(stored), month, trades);
   const { holdings, ...setup } = setupForMonth(
     month,
     { ...todaysSetup, holdings: allHoldings },
     entries,
   );
+  // A holding with no balance entered counts at its last entered value plus
+  // the trades since, up to the day the ledgers' figures count through.
+  const holdingEstimates = Object.fromEntries(
+    Object.entries(
+      estimateHoldingValues(
+        holdings.map(({ id }) => id),
+        values,
+        trades,
+        monthEstimateWindow(month, postedThrough),
+      ),
+    ).map(([id, { amount }]) => [id, amount]),
+  );
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
       ...setup,
       ...entries,
+      estimatedHoldingBalances: holdingEstimates,
       holdings,
       ledgers: ledgerFigures,
       posture: p,
@@ -120,6 +153,7 @@ export async function deriveLiveMonth(
   return {
     entries,
     hasCashAccounts: setup.accounts.length > 0,
+    holdingEstimates,
     holdings,
     inputs: stored,
     ledgerFigures,
