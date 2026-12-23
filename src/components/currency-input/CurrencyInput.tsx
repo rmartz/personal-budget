@@ -141,7 +141,7 @@ export function CurrencyInput({
     <div className="relative">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm text-muted-foreground"
+        className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-base text-muted-foreground pointer-fine:text-sm"
       >
         {CURRENCY_INPUT_COPY.prefix}
       </span>

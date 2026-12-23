@@ -174,6 +174,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
         "error",
         { aliasRoot: path.join(import.meta.dirname, "..", "src") },
       ],
+      "local/no-small-form-text": "error",
     },
   },
   {
