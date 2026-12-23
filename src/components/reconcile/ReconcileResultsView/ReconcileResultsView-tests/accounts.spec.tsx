@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { RECONCILE_ACCOUNT_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileAccountTransfersView/ReconcileAccountTransfersView.copy";
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -59,6 +60,30 @@ describe("ReconcileResultsView transfers", () => {
         }),
       ),
     ).toBeDefined();
+  });
+
+  it("names the account a sale goes into", () => {
+    renderResult({
+      ...tierResult,
+      recommendedInvestment: -80,
+      tierTransfers: [],
+      tradeAccountId: "thrift",
+    });
+    const hints = Object.values(COPY.sellIntoAccountHint).map((hint) =>
+      hint({ account: "Thrift Checking", amount: "$80.00" }),
+    );
+    expect(hints.filter((hint) => screen.queryByText(hint))).toHaveLength(1);
+  });
+
+  it("names Long-term cash for a sale when its account is gone", () => {
+    renderResult({
+      ...tierResult,
+      recommendedInvestment: -80,
+      tierTransfers: [],
+      tradeAccountId: "deleted",
+    });
+    const hints = Object.values(COPY.sellHint).map((hint) => hint("$80.00"));
+    expect(hints.filter((hint) => screen.queryByText(hint))).toHaveLength(1);
   });
 
   it("lists tier-to-tier transfers for a month closed before account transfers", () => {

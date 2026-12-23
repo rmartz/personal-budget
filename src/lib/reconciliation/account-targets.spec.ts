@@ -186,7 +186,7 @@ describe("calculateAccountTargets", () => {
     expect(result.primaryAccountId).toBe("a");
   });
 
-  it("puts the target of a tier with no accounts on the primary account", () => {
+  it("keeps Savings' target on the primary account when Savings has none", () => {
     const result = targetsOf({
       accounts: [account("everyday", ShortTerm, 1500), account("mm", LongTerm)],
     });
@@ -198,6 +198,39 @@ describe("calculateAccountTargets", () => {
       target: 3500,
       tier: ShortTerm,
     });
+  });
+
+  it("keeps Long-term's target on Savings' largest balance when Long-term has none", () => {
+    const result = targetsOf({
+      accountBalances: { big: 900, small: 100 },
+      accounts: [
+        account("everyday", ShortTerm, 1500),
+        account("small", Reserve, 1000),
+        account("big", Reserve, 1000),
+      ],
+    });
+    expect(targetOf(result, "big")).toEqual({
+      accountId: "big",
+      float: 1000,
+      holds: 5000,
+      pays: 0,
+      target: 6000,
+      tier: Reserve,
+    });
+  });
+
+  it("keeps Long-term's target on the primary account when Savings has none either", () => {
+    const result = targetsOf({
+      accounts: [account("everyday", ShortTerm, 1500)],
+    });
+    expect(targetOf(result, "everyday")?.holds).toBe(7000);
+  });
+
+  it("puts Everyday's target on the primary account when Everyday has none", () => {
+    const result = targetsOf({
+      accounts: [account("savings", Reserve, 2000), account("mm", LongTerm)],
+    });
+    expect(targetOf(result, "mm")?.pays).toBe(1500);
   });
 
   it("takes a gap from the account with the highest target first", () => {
@@ -217,7 +250,19 @@ describe("calculateAccountTargets", () => {
     expect(result.tradeAccountId).toBe("big");
   });
 
-  it("settles the trade from the primary account when Long-term has none", () => {
+  it("settles the trade from Savings' largest balance when Long-term has none", () => {
+    const result = targetsOf({
+      accountBalances: { big: 900, small: 100 },
+      accounts: [
+        account("everyday", ShortTerm, 1500),
+        account("small", Reserve),
+        account("big", Reserve),
+      ],
+    });
+    expect(result.tradeAccountId).toBe("big");
+  });
+
+  it("settles the trade from the primary account when Long-term and Savings have none", () => {
     const result = targetsOf({
       accounts: [account("everyday", ShortTerm, 1500)],
     });

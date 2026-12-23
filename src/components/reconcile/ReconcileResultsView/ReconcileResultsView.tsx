@@ -53,11 +53,23 @@ export function ReconcileResultsView({
   const isBuy = trade > 0;
   const tradeAmount = Math.abs(trade);
   const tradeKind = isBuy ? "buy" : isSell ? "sell" : "none";
+  const amountText = currencyFormatter.format(tradeAmount);
+  const sellOrder = transfersNeedSale(result)
+    ? "beforeTransfers"
+    : "inAnyOrder";
+  // Named when the month says which account the sale goes into and it still
+  // exists; otherwise by its tier, as months closed before accounts were.
+  const tradeAccount = accounts.find(
+    (a) => a.id === result.tradeAccountId,
+  )?.name;
   const tradeHint = isBuy
-    ? COPY.buyHint[buyFunding(result)]
-    : COPY.sellHint[
-        transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
-      ];
+    ? COPY.buyHint[buyFunding(result)](amountText)
+    : tradeAccount === undefined
+      ? COPY.sellHint[sellOrder](amountText)
+      : COPY.sellIntoAccountHint[sellOrder]({
+          account: tradeAccount,
+          amount: amountText,
+        });
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The Cash card's figures keep the full targets, so the gap shows
   // there.
@@ -124,9 +136,7 @@ export function ReconcileResultsView({
           tiers={tiers}
         />
         {(isBuy || isSell) && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            {tradeHint(currencyFormatter.format(tradeAmount))}
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{tradeHint}</p>
         )}
         {hasGap && (
           <p id={GAP_NOTE_ID} className="mt-2 text-sm text-muted-foreground">
