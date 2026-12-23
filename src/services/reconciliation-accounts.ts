@@ -1,23 +1,12 @@
-import { getDatabase, ref, remove, update } from "firebase/database";
-
-import type { CreateAccountBody } from "@/lib/accounts/schema";
-import { getClientApp } from "@/lib/firebase/client";
-import type { WithCreatedMonth } from "@/lib/firebase/schema/created-month";
 import type {
-  FirebaseReconciliationAccount,
-  ReconciliationAccount,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+  CreateAccountBody,
+  UpdateAccountBody,
+} from "@/lib/accounts/schema";
+import type { WithCreatedMonth } from "@/lib/firebase/schema/created-month";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { fetchApi } from "@/services/api-fetch";
-
-function db() {
-  return getDatabase(getClientApp());
-}
-
-function reconciliationAccountRef(uid: string, id: string) {
-  return ref(db(), `users/${uid}/reconciliationAccounts/${id}`);
-}
 
 /**
  * Loads the caller's reconciliation accounts from the `/api/reconciliation-accounts`
@@ -62,31 +51,31 @@ export async function createReconciliationAccount(
   throwForFailedResponse(response, "Creating the reconciliation account");
 }
 
-/** Updates the given fields. An undefined `targetFloat` removes the stored one. */
+/**
+ * Updates the account through the API; an undefined `targetFloat` removes the
+ * stored one. A tier change also clears what names the account for a role the
+ * new tier can't fill (`rolesLeaving`).
+ */
 export async function updateReconciliationAccount(
-  uid: string,
   id: string,
-  data: Partial<Omit<ReconciliationAccount, "id">>,
+  data: UpdateAccountBody,
 ): Promise<void> {
-  const updates: Partial<Omit<FirebaseReconciliationAccount, "targetFloat">> & {
-    targetFloat?: number | null;
-  } = {};
-  if (data.name !== undefined) {
-    updates.name = data.name;
-  }
-  if (data.tier !== undefined) {
-    updates.tier = data.tier;
-  }
-  if ("targetFloat" in data) {
-    // RTDB deletes a key written as null.
-    updates.targetFloat = data.targetFloat ?? null;
-  }
-  await update(reconciliationAccountRef(uid, id), updates);
+  const response = await fetchApi(
+    `/api/reconciliation-accounts/${encodeURIComponent(id)}`,
+    {
+      body: JSON.stringify(data),
+      headers: { "Content-Type": "application/json" },
+      method: "PATCH",
+    },
+  );
+  throwForFailedResponse(response, "Updating the reconciliation account");
 }
 
-export async function deleteReconciliationAccount(
-  uid: string,
-  id: string,
-): Promise<void> {
-  await remove(reconciliationAccountRef(uid, id));
+/** Deletes the account through the API, clearing everything that names it. */
+export async function deleteReconciliationAccount(id: string): Promise<void> {
+  const response = await fetchApi(
+    `/api/reconciliation-accounts/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+  throwForFailedResponse(response, "Deleting the reconciliation account");
 }

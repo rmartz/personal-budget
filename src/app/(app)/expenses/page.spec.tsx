@@ -151,9 +151,12 @@ describe("ExpensesPage", () => {
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
       { target: { value: "70" } },
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label), {
-      target: { value: "card:rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "card:rewards" },
+      },
+    );
     clickButton(CREATE_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
@@ -174,9 +177,12 @@ describe("ExpensesPage", () => {
       screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "900" } },
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label), {
-      target: { value: "account:checking" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "account:checking" },
+      },
+    );
     clickButton(EDIT_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.update).toHaveBeenCalledExactlyOnceWith("uid-1", "e1", {

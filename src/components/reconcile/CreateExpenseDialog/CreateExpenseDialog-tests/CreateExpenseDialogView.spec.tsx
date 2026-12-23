@@ -90,9 +90,12 @@ describe("CreateExpenseDialogView — Paid from field", () => {
         onPaidFromChange={onPaidFromChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label), {
-      target: { value: "card:rewards" },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: "card:rewards" },
+      },
+    );
     expect(onPaidFromChange).toHaveBeenCalledExactlyOnceWith({
       cardId: "rewards",
       kind: "card",

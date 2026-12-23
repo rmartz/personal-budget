@@ -5,10 +5,13 @@ import { useState } from "react";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
 import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
+import { accountReferences, rolesLeaving } from "@/lib/accounts/account-roles";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface EditAccountInput {
@@ -20,6 +23,10 @@ export interface EditAccountInput {
 
 export interface EditAccountDialogProps {
   account: ReconciliationAccount | undefined;
+  /** Undefined until the cards load. */
+  cards: CreditCard[] | undefined;
+  /** Undefined until the expenses load. */
+  expenses: ReconciliationExpense[] | undefined;
   onOpenChange: (open: boolean) => void;
   onSubmit: (id: string, data: EditAccountInput) => Promise<unknown>;
   open: boolean;
@@ -27,6 +34,8 @@ export interface EditAccountDialogProps {
 
 export function EditAccountDialog({
   account,
+  cards,
+  expenses,
   onOpenChange,
   onSubmit,
   open,
@@ -44,6 +53,8 @@ export function EditAccountDialog({
   );
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // A new type that can't fill the account's role clears what names it.
+  const leaving = account === undefined ? [] : rolesLeaving(account.tier, tier);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSubmitting) return;
@@ -114,6 +125,16 @@ export function EditAccountDialog({
       onTargetFloatChange={handleTargetFloatChange}
       tier={tier}
       onTierChange={handleTierChange}
+      tierChange={
+        leaving.length === 0 || account === undefined
+          ? undefined
+          : {
+              references:
+                expenses === undefined || cards === undefined
+                  ? undefined
+                  : accountReferences(account.id, leaving, expenses, cards),
+            }
+      }
       nameError={nameError}
       targetFloatError={targetFloatError}
       submitError={submitError}

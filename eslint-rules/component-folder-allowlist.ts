@@ -5,7 +5,6 @@
  * moves a component deletes its entry, and CI rejects a PR that adds one.
  */
 export const componentFolderAllowlist: readonly string[] = [
-  "src/components/accounts/DeleteAccountDialog.tsx",
   "src/components/accounts/SetupSummaryRow.tsx",
   "src/components/annuities/AnnuityBalanceTrend.tsx",
   "src/components/annuities/AnnuityCard.tsx",

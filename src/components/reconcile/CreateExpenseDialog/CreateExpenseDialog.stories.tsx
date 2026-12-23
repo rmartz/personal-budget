@@ -41,7 +41,9 @@ const baseProps = {
 
 export const Blank: Story = { args: baseProps };
 
-export const NoCards: Story = { args: { ...baseProps, accounts: [], cards: [] } };
+export const NoCards: Story = {
+  args: { ...baseProps, accounts: [], cards: [] },
+};
 
 export const Varies: Story = { args: { ...baseProps, isFixed: false } };
 

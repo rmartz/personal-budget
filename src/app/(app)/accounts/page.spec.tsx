@@ -13,7 +13,7 @@ import {
   ACCOUNTS_PAGE_COPY,
   CREATE_ACCOUNT_DIALOG_COPY,
 } from "@/components/accounts/copy";
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
+import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
@@ -79,6 +79,20 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
       { id: "a1", name: "Checking", targetFloat: 2000, tier: "short-term" },
       { id: "a2", name: "Rearguard Money Market", tier: "long-term" },
     ],
+  }),
+}));
+
+vi.mock("@/hooks/use-reconciliation-expenses", () => ({
+  useReconciliationExpenses: () => ({
+    loadedExpenses: [
+      { id: "rent", name: "Rent", payingAccountId: "a2", typicalAmount: 900 },
+    ],
+  }),
+}));
+
+vi.mock("@/hooks/use-credit-cards", () => ({
+  useCreditCards: () => ({
+    loadedCards: [{ id: "c1", name: "Rewards Card" }],
   }),
 }));
 
@@ -247,7 +261,7 @@ describe("AccountsPage", () => {
     );
     clickButton(EDIT_ACCOUNT_DIALOG_COPY.submitButton);
     await waitFor(() => {
-      expect(mocks.update).toHaveBeenCalledExactlyOnceWith("uid-1", "a1", {
+      expect(mocks.update).toHaveBeenCalledExactlyOnceWith("a1", {
         name: "Checking",
         targetFloat: 2000,
         tier: ReconciliationAccountTier.Reserve,
@@ -260,8 +274,16 @@ describe("AccountsPage", () => {
     clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Rearguard Money Market"));
     clickButton(DELETE_ACCOUNT_DIALOG_COPY.confirmButton);
     await waitFor(() => {
-      expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("uid-1", "a2");
+      expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("a2");
     });
+  });
+
+  it("lists what an account pays before it is deleted", () => {
+    renderPage();
+    clickButton(ACCOUNTS_PAGE_COPY.deleteAriaLabel("Rearguard Money Market"));
+    expect(
+      screen.getAllByRole("listitem").map(({ textContent }) => textContent),
+    ).toEqual(["Rent"]);
   });
 
   it("closes the edit dialog once the changes are saved", async () => {

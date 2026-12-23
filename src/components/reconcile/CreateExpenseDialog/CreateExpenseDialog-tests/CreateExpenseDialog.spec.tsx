@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog/CreateExpenseDialog.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -43,9 +43,12 @@ describe("CreateExpenseDialog — container integration", () => {
         screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
         { target: { value: "Electric bill" } },
       );
-      fireEvent.change(screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label), {
-        target: { value: choice },
-      });
+      fireEvent.change(
+        screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+        {
+          target: { value: choice },
+        },
+      );
       fireEvent.change(
         screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
         { target: { value: "120" } },

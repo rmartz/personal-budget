@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
+import { EXPENSE_PAID_FROM_FIELD_COPY } from "@/components/expenses/ExpensePaidFromField";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog/EditExpenseDialog.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -154,9 +154,12 @@ describe("EditExpenseDialog — submit", () => {
     const { onSave } = renderExpenseContainer({
       expense: makeExpense(saved),
     });
-    fireEvent.change(screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label), {
-      target: { value: choice },
-    });
+    fireEvent.change(
+      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
+      {
+        target: { value: choice },
+      },
+    );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("expense-1", {
