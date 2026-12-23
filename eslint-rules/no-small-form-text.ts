@@ -1,4 +1,4 @@
-import type { TSESTree } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import { createRule } from "./create-rule.ts";
@@ -27,10 +27,35 @@ const NON_TEXT_TYPES = new Set([
   "submit",
 ]);
 
-// An unprefixed small size: `text-sm`, not `md:text-sm`.
-const SMALL_TEXT = /(^|\s)text-(xs|sm)(?=\s|$)/g;
+// The one variant a small size may sit behind: a mouse or trackpad, never a
+// touch screen, whatever its width (a phone held sideways is wider than `md`).
+const SAFE_VARIANT = "pointer-fine";
 
-function stringAttribute(
+// A font-size utility, with any `!`, and any `/line-height` modifier.
+const SIZE_UTILITY = /^!?text-(xs|sm|\[[^\]]+\])(?:\/\S+)?!?$/;
+
+// An arbitrary length: `[13px]`, `[0.8rem]`.
+const ARBITRARY_LENGTH = /^\[(\d*\.?\d+)(px|r?em)\]$/;
+
+// The plain form the auto-fix rewrites.
+const PLAIN_SMALL = /^text-(xs|sm)$/;
+
+/** Whether a class token sets text under 16px on a touch screen. */
+function isSmallOnTouch(token: string): boolean {
+  const variants = token.split(":");
+  const utility = variants.pop() ?? "";
+  const match = SIZE_UTILITY.exec(utility);
+  if (!match) return false;
+  if (variants.length === 1 && variants[0] === SAFE_VARIANT) return false;
+  const size = match[1] ?? "";
+  if (!size.startsWith("[")) return true;
+  const length = ARBITRARY_LENGTH.exec(size);
+  if (!length) return false;
+  const value = Number(length[1]);
+  return length[2] === "px" ? value < 16 : value < 1;
+}
+
+function findAttribute(
   node: TSESTree.JSXOpeningElement,
   name: string,
 ): TSESTree.JSXAttribute | undefined {
@@ -42,7 +67,20 @@ function stringAttribute(
   );
 }
 
-/** The class strings a className value is built from, through `cn()` and `?:`. */
+/** An input's `type`, written as `type="x"` or `type={"x"}`. */
+function literalType(node: TSESTree.JSXOpeningElement): string | undefined {
+  const value = findAttribute(node, "type")?.value;
+  const literal =
+    value?.type === AST_NODE_TYPES.JSXExpressionContainer
+      ? value.expression
+      : value;
+  return literal?.type === AST_NODE_TYPES.Literal &&
+    typeof literal.value === "string"
+    ? literal.value
+    : undefined;
+}
+
+/** The class strings a className is built from, through `cn()`, `?:` and `&&`. */
 function classStrings(
   node: TSESTree.Node | null,
 ): (TSESTree.Literal | TSESTree.TemplateElement)[] {
@@ -75,9 +113,14 @@ function classStrings(
 /**
  * iOS Safari zooms the page in whenever a text field under 16px takes focus,
  * and leaves it zoomed, so the user has to pinch back out. A form control's
- * text stays at 16px (`text-base`) on phones; a smaller size applies only from
- * a breakpoint up (`text-base md:text-sm`). Turning zoom off in the viewport
- * instead would block accessibility zoom.
+ * text stays at 16px (`text-base`) on touch screens; a smaller size applies
+ * only behind `pointer-fine:` (a mouse or trackpad). A width breakpoint won't
+ * do, since a phone held sideways is wider than `md`. Turning zoom off in the
+ * viewport instead would block accessibility zoom.
+ *
+ * The rule reads the class strings written on the element, through `cn()`,
+ * `?:` and `&&`. It can't see a size inherited from a parent, a className held
+ * in a variable or spread in, `clsx` object keys, or an inline `style`.
  */
 export const noSmallFormText = createRule({
   name: "no-small-form-text",
@@ -86,15 +129,39 @@ export const noSmallFormText = createRule({
     fixable: "code",
     docs: {
       description:
-        "Disallow text under 16px on phones in a form control's className.",
+        "Disallow text under 16px on touch screens in a form control's className.",
     },
     messages: {
       small:
-        "iOS zooms in when a field under 16px takes focus. Keep the field at 16px on phones and shrink it from a breakpoint: `text-base md:{{size}}`.",
+        "iOS zooms in when a field under 16px takes focus. Keep `{{token}}` off touch screens: `text-base pointer-fine:text-sm`.",
     },
     schema: [],
   },
   create(context) {
+    /**
+     * Rewrites `text-sm` to `text-base pointer-fine:text-sm` in the source
+     * text. Only for a plain string with nothing escaped, whose small sizes
+     * are all plain, and with no pointer-fine size already there.
+     */
+    function fixFor(
+      part: TSESTree.Literal | TSESTree.TemplateElement,
+      tokens: string[],
+    ): TSESLint.ReportFixFunction | undefined {
+      const raw = context.sourceCode.getText(part);
+      if (
+        part.type !== AST_NODE_TYPES.Literal ||
+        /[\\&]/.test(raw) ||
+        tokens.some((token) => token.startsWith(`${SAFE_VARIANT}:`)) ||
+        !tokens.filter(isSmallOnTouch).every((token) => PLAIN_SMALL.test(token))
+      )
+        return undefined;
+      const fixed = raw.replace(
+        /(^.|\s)text-(xs|sm)(?=\s|.$)/g,
+        `$1text-base ${SAFE_VARIANT}:text-$2`,
+      );
+      return (fixer) => fixer.replaceText(part, fixed);
+    }
+
     return {
       JSXOpeningElement(node) {
         if (
@@ -102,14 +169,9 @@ export const noSmallFormText = createRule({
           !FORM_CONTROLS.has(node.name.name)
         )
           return;
-        const type = stringAttribute(node, "type")?.value;
-        if (
-          type?.type === AST_NODE_TYPES.Literal &&
-          typeof type.value === "string" &&
-          NON_TEXT_TYPES.has(type.value)
-        )
-          return;
-        const className = stringAttribute(node, "className");
+        const type = literalType(node);
+        if (type !== undefined && NON_TEXT_TYPES.has(type)) return;
+        const className = findAttribute(node, "className");
         if (!className) return;
         for (const part of classStrings(className.value)) {
           const text =
@@ -118,24 +180,14 @@ export const noSmallFormText = createRule({
                 ? part.value
                 : ""
               : part.value.raw;
-          const match = [...text.matchAll(SMALL_TEXT)][0];
-          if (!match) continue;
+          const tokens = text.split(/\s+/).filter(Boolean);
+          const small = tokens.find(isSmallOnTouch);
+          if (small === undefined) continue;
           context.report({
             node: part,
             messageId: "small",
-            data: { size: `text-${match[2] ?? "sm"}` },
-            fix:
-              part.type === AST_NODE_TYPES.Literal
-                ? (fixer) => {
-                    const raw = context.sourceCode.getText(part);
-                    const quote = raw.slice(0, 1);
-                    const fixed = text.replace(
-                      SMALL_TEXT,
-                      "$1text-base md:text-$2",
-                    );
-                    return fixer.replaceText(part, `${quote}${fixed}${quote}`);
-                  }
-                : undefined,
+            data: { token: small },
+            fix: fixFor(part, tokens),
           });
         }
       },

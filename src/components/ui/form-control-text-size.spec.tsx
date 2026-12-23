@@ -9,8 +9,14 @@ afterEach(cleanup);
 
 // iOS Safari zooms in when a field under 16px takes focus. ESLint ignores
 // ui/, so local/no-small-form-text can't see these primitives: this pins them.
-function classTokens(element: Element): string[] {
-  return element.className.split(/\s+/);
+// Any font-size class, behind any variant: text-sm, md:text-xs, text-sm!,
+// text-sm/6, text-[13px].
+const FONT_SIZE = /^(?:[\w-]+:)*!?text-(?:xs|sm|base|lg|[2-9]?xl|\[[^\]]+\])(?:\/\S+)?!?$/;
+
+function fontSizeClasses(element: Element): string[] {
+  return element.className
+    .split(/\s+/)
+    .filter((token) => FONT_SIZE.test(token));
 }
 
 describe.each([
@@ -18,15 +24,11 @@ describe.each([
   ["Select", () => <Select aria-label="field" />],
   ["Textarea", () => <Textarea aria-label="field" />],
 ])("%s text size", (_name, renderControl) => {
-  it("is 16px on phones", () => {
+  it("is 16px on touch screens and 14px only with a mouse or trackpad", () => {
     const { getByLabelText } = render(renderControl());
-    const tokens = classTokens(getByLabelText("field"));
-    expect(tokens).toContain("text-base");
-    expect(tokens.filter((t) => /^text-(xs|sm)$/.test(t))).toEqual([]);
-  });
-
-  it("drops to 14px from the md breakpoint", () => {
-    const { getByLabelText } = render(renderControl());
-    expect(classTokens(getByLabelText("field"))).toContain("md:text-sm");
+    expect(fontSizeClasses(getByLabelText("field"))).toEqual([
+      "text-base",
+      "pointer-fine:text-sm",
+    ]);
   });
 });

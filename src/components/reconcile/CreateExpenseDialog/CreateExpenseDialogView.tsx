@@ -107,7 +107,7 @@ export function CreateExpenseDialogView({
                 placeholder={CREATE_EXPENSE_DIALOG_COPY.namePlaceholder}
                 aria-invalid={nameError !== undefined}
                 aria-describedby={nameError ? nameErrorId : undefined}
-                className="flex h-8 w-full rounded-lg border border-input bg-background px-3 py-1 text-base ring-offset-background md:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-8 w-full rounded-lg border border-input bg-background px-3 py-1 text-base ring-offset-background pointer-fine:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
               {nameError !== undefined && (
                 <p

@@ -243,7 +243,7 @@ When you add a rule or check:
 ### Form Fields
 
 - Mark an optional field with `FieldLabel`'s `optional` prop (`src/components/field-label/`), which follows the label with a muted "(optional)". A group of optional fields gets one heading instead: a `fieldset` whose `FieldLegend` has `optional`, with the fields' own labels unmarked. A required field has no marker. A hand-written "(optional)" is ESLint-blocked. An unset optional select shows its default ("None") as muted placeholder text.
-- A form field's text is 16px on phones (`text-base`), shrinking only from a breakpoint up (`text-base md:text-sm`): iOS Safari zooms in on focusing a smaller field. A small size on a field's `className` is ESLint-blocked (`local/no-small-form-text`); the `ui/` primitives, which ESLint skips, are pinned by `src/components/ui/form-control-text-size.spec.tsx`. Never disable viewport zoom instead.
+- A form field's text is 16px on touch screens (`text-base`), shrinking only for a mouse or trackpad (`text-base pointer-fine:text-sm`): iOS Safari zooms in on focusing a smaller field, and a width breakpoint such as `md:` still catches a phone held sideways. A small size on a field's `className` is ESLint-blocked (`local/no-small-form-text`); the `ui/` primitives, which ESLint skips, are pinned by `src/components/ui/form-control-text-size.spec.tsx`. Never disable viewport zoom instead.
 - Enter every amount through `CurrencyInput` (`src/components/currency-input/`); a `type="number"` input is ESLint-blocked. Give it `emptyIsZero` only when a blank amount is read as $0: it then shows a greyed-out 0.00 placeholder. A required amount, or one whose blank means "none" (no cash cap), stays blank, so the user can see it still needs a value.
 
 ### Page Width
