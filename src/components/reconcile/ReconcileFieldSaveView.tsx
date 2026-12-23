@@ -2,10 +2,12 @@
 
 import { CheckIcon, CircleAlertIcon } from "lucide-react";
 
+import { SAVE_MARK_CLASS } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { SaveDotRing } from "@/components/reconcile/SaveDotRing";
 import { Button } from "@/components/ui/button";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileFieldSaveViewProps {
   /** For the input's `aria-describedby`, so it reads out how it saved. */
@@ -35,7 +37,10 @@ export function ReconcileFieldSaveView({
   return (
     <span
       id={id}
-      className="flex w-14 shrink-0 items-center text-xs text-muted-foreground"
+      className={cn(
+        SAVE_MARK_CLASS,
+        "flex items-center text-xs text-muted-foreground",
+      )}
     >
       {(save?.state === "pending" || save?.state === "saving") && (
         // One element for both, so going from waiting to saving changes only

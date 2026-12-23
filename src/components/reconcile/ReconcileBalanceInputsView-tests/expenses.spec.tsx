@@ -49,6 +49,40 @@ describe("ReconcileBalanceInputsView — each expense renders with name and amou
   });
 });
 
+describe("ReconcileBalanceInputsView — an estimated expense", () => {
+  it("marks it after its input, in the column a fixed expense's Edit uses", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[makeExpense({ id: "exp-1", name: "Electric bill" })]}
+      />,
+    );
+    const input = screen.getByLabelText(
+      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
+    );
+    const marker = screen.getByText(
+      RECONCILE_BALANCE_INPUTS_COPY.estimatedMarker,
+    );
+    expect(
+      input.compareDocumentPosition(marker) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+});
+
+describe("ReconcileBalanceInputsView — a long expense name", () => {
+  it("wraps rather than being cut off", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[makeExpense({ name: "Homeowners association dues" })]}
+      />,
+    );
+    expect(
+      screen.getByText("Homeowners association dues").className,
+    ).not.toContain("truncate");
+  });
+});
+
 describe("ReconcileBalanceInputsView — fixed expenses", () => {
   const rent = makeExpense({
     id: "rent",

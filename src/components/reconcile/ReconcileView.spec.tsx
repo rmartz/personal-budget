@@ -69,7 +69,6 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
           tier: ReconciliationAccountTier.ShortTerm,
         },
       ]}
-      alreadyInvested={undefined}
       cardBalances={{}}
       cards={[]}
       expenseAmounts={{}}

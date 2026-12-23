@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 
@@ -9,11 +10,9 @@ afterEach(cleanup);
 const holdings = [{ id: "h1", name: "Total market", targetPercent: 60 }];
 
 const baseProps = {
-  alreadyInvested: undefined,
   holdingBalances: {},
   holdings,
   onHoldingBalanceChange: () => undefined,
-  recordedNetTraded: undefined,
 };
 
 describe("ReconcileInvestmentInputsView", () => {
@@ -112,52 +111,32 @@ describe("ReconcileInvestmentInputsView", () => {
   });
 });
 
-describe("ReconcileInvestmentInputsView — traded this month (#1080)", () => {
-  it("has no input for what was already invested", () => {
+describe("ReconcileInvestmentInputsView — an estimated holding's marker", () => {
+  it("sits after its input, in the column an expense's est. uses", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        {...baseProps}
+        holdingEstimates={{ h1: { amount: 7200, since: "2026-11-28" } }}
+      />,
+    );
+    const input = screen.getByLabelText(
+      COPY.holdingBalanceAriaLabel("Total market"),
+    );
+    const aside = input
+      .closest("li")
+      ?.querySelector(`[class="${AMOUNT_ASIDE_CLASS}"]`);
+    expect(aside?.textContent).toContain(COPY.estimatedMarker);
+  });
+});
+
+describe("ReconcileInvestmentInputsView — no traded row (#1080)", () => {
+  it("has an input for each holding and nothing else", () => {
     render(<ReconcileInvestmentInputsView {...baseProps} />);
     expect(screen.getAllByRole("textbox")).toHaveLength(holdings.length);
   });
 
-  it("shows the recorded trades' net sale", () => {
-    render(
-      <ReconcileInvestmentInputsView {...baseProps} recordedNetTraded={-300} />,
-    );
-    expect(screen.getByText(COPY.netSold({ amount: "$300.00" }))).toBeDefined();
-  });
-
-  it("shows the recorded trades' net buy over what was entered before", () => {
-    render(
-      <ReconcileInvestmentInputsView
-        {...baseProps}
-        alreadyInvested={900}
-        recordedNetTraded={120}
-      />,
-    );
-    expect(
-      screen.getByText(COPY.netBought({ amount: "$120.00" })),
-    ).toBeDefined();
-  });
-
-  it("shows what was entered before trades, with how to replace it", () => {
-    render(
-      <ReconcileInvestmentInputsView {...baseProps} alreadyInvested={250} />,
-    );
-    expect(screen.getByText(COPY.enteredBeforeTradesHint).textContent).toBe(
-      COPY.enteredBeforeTradesHint,
-    );
-  });
-
-  it("says none were recorded when there is nothing", () => {
+  it("leaves what was traded to the worksheet", () => {
     render(<ReconcileInvestmentInputsView {...baseProps} />);
-    expect(screen.getByText(COPY.noTrades)).toBeDefined();
-  });
-
-  it("links to the Investments page to record trades", () => {
-    render(<ReconcileInvestmentInputsView {...baseProps} />);
-    expect(
-      screen
-        .getByRole("link", { name: COPY.recordTradesLink })
-        .getAttribute("href"),
-    ).toBe("/investments");
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

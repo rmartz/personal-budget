@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AMOUNT_TEXT_CLASS } from "@/components/currency-input";
+import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import {
   ReconcileFixedExpenseView,
   type ReconcileFixedExpenseViewProps,
@@ -41,5 +43,27 @@ describe("ReconcileFixedExpenseView", () => {
       screen.getByRole("button", { name: COPY.editAriaLabel("Rent") }),
     );
     expect(onEdit).toHaveBeenCalledOnce();
+  });
+
+  it("lines the amount up with the text in the inputs", () => {
+    renderExpense({ amount: 1800 });
+    expect(screen.getByText("$1,800.00").className).toContain(
+      AMOUNT_TEXT_CLASS,
+    );
+  });
+
+  it("puts Edit in the column an estimate's marker uses", () => {
+    renderExpense();
+    expect(
+      screen.getByRole("button", { name: COPY.editAriaLabel("Rent") })
+        .parentElement?.className,
+    ).toBe(AMOUNT_ASIDE_CLASS);
+  });
+
+  it("wraps a long name rather than cutting it off", () => {
+    renderExpense({ name: "Homeowners association dues" });
+    const name = screen.getByText("Homeowners association dues");
+    expect(name.className).toContain("break-words");
+    expect(name.className).not.toContain("truncate");
   });
 });

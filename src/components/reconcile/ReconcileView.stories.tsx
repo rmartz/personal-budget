@@ -52,7 +52,6 @@ export const MissingInputs: Story = {
   args: {
     accountBalances: { checking: 3000 },
     accounts,
-    alreadyInvested: undefined,
     cardBalances: { rewards: { statementBalance: 500 } },
     cards: [{ id: "rewards", name: "Rewards Card" }],
     expenseAmounts: {},
@@ -94,7 +93,6 @@ export const Complete: Story = {
       mm: 5000,
       savings: 1000,
     },
-    alreadyInvested: 50,
     cardBalances: { rewards: { statementBalance: 0, totalBalance: 0 } },
     holdingBalances: { bonds: 3600, stocks: 8400 },
     expenseAmounts: { rent: 1600 },

@@ -13,7 +13,6 @@ type Story = StoryObj<typeof ReconcileInvestmentInputsView>;
 
 export const WithHoldings: Story = {
   args: {
-    alreadyInvested: undefined,
     holdingBalances: { bonds: 4000 },
     holdings: [
       {
@@ -24,7 +23,6 @@ export const WithHoldings: Story = {
       { id: "bonds", name: "Bonds", targetPercent: 40 },
     ],
     onHoldingBalanceChange: () => undefined,
-    recordedNetTraded: undefined,
   },
 };
 
@@ -39,18 +37,7 @@ export const EstimatedHolding: Story = {
       bonds: { amount: 3950, since: "2026-11-28" },
       stocks: { amount: 7200, since: "2026-11-28" },
     },
-    recordedNetTraded: 300,
   },
-};
-
-/** This month's recorded trades sold more than they bought (#1080). */
-export const RecordedSale: Story = {
-  args: { ...WithHoldings.args, recordedNetTraded: -300 },
-};
-
-/** An amount entered before trades were recorded still counts, read-only. */
-export const EnteredBeforeTrades: Story = {
-  args: { ...WithHoldings.args, alreadyInvested: 100 },
 };
 
 export const NoHoldings: Story = {

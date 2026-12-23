@@ -4,6 +4,8 @@ import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
 import { InfoTooltip } from "@/components/info-tooltip";
+import { AMOUNT_WIDTH_CLASS } from "@/components/reconcile/amount-row-columns";
+import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
@@ -20,6 +22,7 @@ import {
   amountKey,
   type InputFieldKey,
 } from "@/lib/reconciliation/input-fields";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileBalanceInputsViewProps {
   accounts: ReconciliationAccount[];
@@ -79,7 +82,7 @@ export function ReconcileBalanceInputsView({
                 <li key={account.id} className="flex items-center gap-3">
                   <Label
                     htmlFor={inputId}
-                    className="min-w-0 flex-1 truncate text-sm"
+                    className="min-w-0 flex-1 text-sm break-words"
                   >
                     {account.name}
                   </Label>
@@ -89,12 +92,13 @@ export function ReconcileBalanceInputsView({
                       account.name,
                     )}
                     aria-describedby={`${inputId}-save`}
-                    className="w-36 text-right"
+                    className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
                     amount={currentValue}
                     onAmountChange={(amount) => {
                       onAccountBalanceChange(account.id, amount);
                     }}
                   />
+                  <span className={AMOUNT_ASIDE_CLASS} />
                   <ReconcileFieldSaveView
                     id={`${inputId}-save`}
                     label={account.name}
@@ -129,7 +133,10 @@ export function ReconcileBalanceInputsView({
               ) : (
                 <li key={expense.id} className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <Label htmlFor={inputId} className="block truncate text-sm">
+                    <Label
+                      htmlFor={inputId}
+                      className="block text-sm break-words"
+                    >
                       {expense.name}
                     </Label>
                     <ReconcilePastMonthHintView
@@ -137,14 +144,6 @@ export function ReconcileBalanceInputsView({
                       id={`${inputId}-past`}
                     />
                   </div>
-                  {currentValue === undefined && (
-                    <InfoTooltip
-                      className="text-xs text-muted-foreground"
-                      label={RECONCILE_BALANCE_INPUTS_COPY.estimatedHint}
-                    >
-                      {RECONCILE_BALANCE_INPUTS_COPY.estimatedMarker}
-                    </InfoTooltip>
-                  )}
                   <CurrencyInput
                     id={inputId}
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
@@ -155,7 +154,7 @@ export function ReconcileBalanceInputsView({
                         ? `${inputId}-save`
                         : `${inputId}-past ${inputId}-save`
                     }
-                    className="w-36 text-right"
+                    className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
                     nonNegative
                     placeholderAmount={expense.typicalAmount}
                     amount={currentValue}
@@ -163,6 +162,16 @@ export function ReconcileBalanceInputsView({
                       onExpenseAmountChange(expense.id, amount);
                     }}
                   />
+                  <span className={AMOUNT_ASIDE_CLASS}>
+                    {currentValue === undefined && (
+                      <InfoTooltip
+                        className="text-xs text-muted-foreground"
+                        label={RECONCILE_BALANCE_INPUTS_COPY.estimatedHint}
+                      >
+                        {RECONCILE_BALANCE_INPUTS_COPY.estimatedMarker}
+                      </InfoTooltip>
+                    )}
+                  </span>
                   <ReconcileFieldSaveView
                     id={`${inputId}-save`}
                     label={expense.name}
