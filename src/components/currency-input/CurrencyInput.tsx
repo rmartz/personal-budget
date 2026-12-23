@@ -36,9 +36,10 @@ export interface CurrencyInputProps extends Omit<
   nonNegative?: boolean;
   /**
    * An amount read as 0 when left empty: it shows a greyed-out 0.00 until one
-   * is typed, never a real 0 that typing would add digits to (#1106). An
-   * amount that must be entered, or whose blank means "none" (no cash cap),
-   * stays blank.
+   * is typed, never a real 0 that typing would add digits to (#1106). A form
+   * that passes in a stored 0 gets the same blank field (#1232). An amount
+   * that must be entered, or whose blank means "none" (no cash cap), stays
+   * blank.
    */
   emptyIsZero?: boolean;
   /** Called with each new amount as it is typed, `undefined` when cleared. */
@@ -107,6 +108,12 @@ export function CurrencyInput({
   ...props
 }: CurrencyInputProps) {
   const currencyId = useId();
+  // A 0 that counts the same as blank is shown blank, so typing replaces it
+  // rather than giving "0500" (#1232).
+  const textAmount =
+    emptyIsZero && amount !== undefined && toCents(amount) === 0
+      ? undefined
+      : amount;
   // The text being edited, while the input has focus; undefined otherwise.
   const [draft, setDraft] = useState<string>();
   const [shownAmount, setShownAmount] = useState(amount);
@@ -129,7 +136,7 @@ export function CurrencyInput({
   if (!Object.is(amount, shownAmount)) {
     setShownAmount(amount);
     if (draft !== undefined && amountOf(parseAmountText(draft)) !== amount) {
-      setDraft(plainAmount(amount));
+      setDraft(plainAmount(textAmount));
     }
   }
 
@@ -168,11 +175,11 @@ export function CurrencyInput({
           formatAmount(placeholderAmount ?? (emptyIsZero ? 0 : undefined)) ||
           undefined
         }
-        value={draft ?? formatAmount(amount)}
+        value={draft ?? formatAmount(textAmount)}
         onFocus={(e) => {
           const input = e.currentTarget;
           const { selectionEnd, selectionStart, value } = input;
-          const plain = plainAmount(amount);
+          const plain = plainAmount(textAmount);
           focusSelection.current = {
             input,
             range: plainSelection(value, plain, [
