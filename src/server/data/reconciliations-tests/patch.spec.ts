@@ -122,6 +122,21 @@ describe("patchReconciliation", () => {
     expect(await legacyTimeOver(null)).toBe("2026-12-10T09:00:00.000Z");
   });
 
+  it("keeps an untimed balance's time before the month is written (#1210)", async () => {
+    const order: string[] = [];
+    transaction.mockImplementation(async () => {
+      await Promise.resolve();
+      order.push("legacy time");
+    });
+    update.mockImplementation(() => {
+      order.push("month");
+    });
+    await legacyTimeOver(null);
+    expect(order.lastIndexOf("legacy time")).toBeLessThan(
+      order.indexOf("month"),
+    );
+  });
+
   it("leaves a time a racing save wrote first (#1210)", async () => {
     expect(await legacyTimeOver("2026-12-24T10:05:01.000Z")).toBe(
       "2026-12-24T10:05:01.000Z",
