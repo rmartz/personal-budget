@@ -1,6 +1,7 @@
 "use client";
 
 import { AMOUNT_TEXT_CLASS } from "@/components/currency-input";
+import { AMOUNT_WIDTH_CLASS } from "@/components/reconcile/amount-row-columns";
 import {
   AMOUNT_ASIDE_CLASS,
   SAVE_MARK_CLASS,
@@ -25,9 +26,9 @@ export function ReconcileFixedExpenseView({
 }: ReconcileFixedExpenseViewProps) {
   return (
     <li className="flex items-center gap-3">
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">{name}</p>
+      <p className="min-w-0 flex-1 text-sm break-words font-medium">{name}</p>
       {/* Lined up with the text in the inputs above and below it. */}
-      <span className={cn(AMOUNT_TEXT_CLASS, "w-36")}>
+      <span className={cn(AMOUNT_TEXT_CLASS, AMOUNT_WIDTH_CLASS)}>
         {currencyFormatter.format(amount)}
       </span>
       <span className={AMOUNT_ASIDE_CLASS}>

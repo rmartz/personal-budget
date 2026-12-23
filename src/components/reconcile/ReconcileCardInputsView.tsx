@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
 import { InfoTooltip } from "@/components/info-tooltip";
+import { AMOUNT_WIDTH_CLASS } from "@/components/reconcile/amount-row-columns";
 import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
@@ -20,6 +21,7 @@ import {
   cardBalanceKey,
   type InputFieldKey,
 } from "@/lib/reconciliation/input-fields";
+import { cn } from "@/lib/utils";
 
 const FIELDS = [
   {
@@ -89,7 +91,7 @@ export function ReconcileCardInputsView({
                       ? `${instanceId}-${card.id}-${field.key}-past ${instanceId}-${card.id}-${field.key}-save`
                       : `${instanceId}-${card.id}-${field.key}-save`
                   }
-                  className="w-36 text-right"
+                  className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
                   placeholderAmount={
                     field.key === "totalBalance"
                       ? cardTotalBalance(cardBalances[card.id])

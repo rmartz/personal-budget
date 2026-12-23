@@ -59,4 +59,11 @@ describe("ReconcileFixedExpenseView", () => {
         .parentElement?.className,
     ).toBe(AMOUNT_ASIDE_CLASS);
   });
+
+  it("wraps a long name rather than cutting it off", () => {
+    renderExpense({ name: "Homeowners association dues" });
+    const name = screen.getByText("Homeowners association dues");
+    expect(name.className).toContain("break-words");
+    expect(name.className).not.toContain("truncate");
+  });
 });

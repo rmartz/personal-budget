@@ -69,6 +69,20 @@ describe("ReconcileBalanceInputsView — an estimated expense", () => {
   });
 });
 
+describe("ReconcileBalanceInputsView — a long expense name", () => {
+  it("wraps rather than being cut off", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[makeExpense({ name: "Homeowners association dues" })]}
+      />,
+    );
+    expect(
+      screen.getByText("Homeowners association dues").className,
+    ).not.toContain("truncate");
+  });
+});
+
 describe("ReconcileBalanceInputsView — fixed expenses", () => {
   const rent = makeExpense({
     id: "rent",

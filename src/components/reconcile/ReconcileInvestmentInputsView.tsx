@@ -3,6 +3,7 @@
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
+import { AMOUNT_WIDTH_CLASS } from "@/components/reconcile/amount-row-columns";
 import { AMOUNT_ASIDE_CLASS } from "@/components/reconcile/amount-row-columns";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
@@ -13,6 +14,7 @@ import {
   amountKey,
   type InputFieldKey,
 } from "@/lib/reconciliation/input-fields";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileInvestmentInputsViewProps {
   /** How each field's latest edit is saving, by field key. */
@@ -52,7 +54,7 @@ export function ReconcileInvestmentInputsView({
             <li key={holding.id} className="flex items-center gap-3">
               <Label
                 htmlFor={`${instanceId}-holding-${holding.id}`}
-                className="min-w-0 flex-1 truncate text-sm"
+                className="min-w-0 flex-1 text-sm break-words"
               >
                 {holding.name}
               </Label>
@@ -60,7 +62,7 @@ export function ReconcileInvestmentInputsView({
                 id={`${instanceId}-holding-${holding.id}`}
                 aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
                 aria-describedby={`${instanceId}-holding-${holding.id}-save`}
-                className="w-36 text-right"
+                className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
                 amount={holdingBalances[holding.id]}
                 onAmountChange={(amount) => {
                   onHoldingBalanceChange(holding.id, amount);
