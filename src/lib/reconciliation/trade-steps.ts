@@ -23,7 +23,10 @@ export type TradeLimit =
  * the planned one unless a limit held it back; no step depends on the trade.
  */
 export interface TradeSteps {
-  /** What was already invested this month comes off a buy (zero or less). */
+  /**
+   * What was already invested this month comes off a buy (zero or less); a
+   * sale earlier in the month adds to it instead (more than zero).
+   */
   alreadyInvested: number;
   /** The trade itself: still to buy (+) or to sell (−). */
   amount: number;

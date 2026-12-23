@@ -8,6 +8,7 @@ import {
   termHint,
   termText,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
+import { WORKED_FIGURE_ROW_COPY } from "@/components/reconcile/WorkedFigureRow";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
@@ -38,7 +39,6 @@ function makeResult(
 }
 
 const format = (amount: number) => currencyFormatter.format(amount);
-const minus = (amount: number) => COPY.minusAmount({ amount: format(amount) });
 // The tooltip's text is read out as part of its label.
 const combinedLabel = COPY.expensesAndReserves;
 
@@ -66,7 +66,7 @@ describe("ReconcileResultsView — cash rows", () => {
   it("takes a buy and what is spoken for from the cash, down to the unallocated cash", () => {
     expect(rows(renderResult(makeResult()))).toEqual([
       [COPY.cashInAccounts, format(9000)],
-      [COPY.toInvestments, minus(175)],
+      [COPY.toInvestments, format(175)],
       [combinedLabel, format(4600)],
       [COPY.freeCash, format(4225)],
       [COPY.ledgerCash, format(120)],
@@ -213,7 +213,7 @@ describe("ReconcileResultsView — cash rows", () => {
           Array.from(term?.querySelectorAll("[data-operator]") ?? []).map(
             (marker) => marker.textContent.trim(),
           ),
-        ).toEqual(["−", COPY.subtractedRow]);
+        ).toEqual(["−", WORKED_FIGURE_ROW_COPY.subtracted]);
       },
     );
 

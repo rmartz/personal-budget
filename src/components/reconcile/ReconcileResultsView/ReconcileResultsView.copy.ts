@@ -75,7 +75,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
   /** An amount taken away in the cash rows. */
-  minusAmount: ({ amount }: { amount: string }) => `−${amount}`,
   noFreeCash:
     "No cash is free for a buy this month: a trade never leaves cash short.",
   noHoldingsToSell: "There are no holdings to sell.",
@@ -123,7 +122,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash: a trade never leaves cash short.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
-  subtractedRow: "Less",
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",
