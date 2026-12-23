@@ -37,15 +37,11 @@ describe("A delete action is available on each goal row", () => {
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -65,15 +61,11 @@ describe("A delete action is available on each goal row", () => {
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -98,13 +90,9 @@ describe("A confirmation dialog explains where the goal's funding goes", () => {
         <tbody>
           <SavingsGoalListItem
             goal={goal}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDelete={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -130,13 +118,9 @@ describe("A confirmation dialog explains where the goal's funding goes", () => {
         <tbody>
           <SavingsGoalListItem
             goal={goal}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDelete={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -165,13 +149,9 @@ describe("Confirming deletes the goal via the service layer", () => {
         <tbody>
           <SavingsGoalListItem
             goal={goal}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDelete={onDelete}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -204,13 +184,9 @@ describe("Confirming deletes the goal via the service layer", () => {
         <tbody>
           <SavingsGoalListItem
             goal={goal}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDelete={onDelete}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -240,15 +216,11 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -266,15 +238,11 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -292,15 +260,11 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -318,15 +282,11 @@ describe("When targetAmount is 0, the goal is not considered funded", () => {
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -347,15 +307,11 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
             goal={goal}
             deleteDialogOpen={false}
             dropdownOpen={true}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -374,15 +330,11 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
             goal={goal}
             deleteDialogOpen={false}
             dropdownOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -400,15 +352,11 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
           <SavingsGoalListItemView
             goal={goal}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,
@@ -428,15 +376,11 @@ describe("A target above the ledger's cash cap shows a warning", () => {
             goal={makeSavingsGoal({ targetAmount: 5000 })}
             ledger={{ cashCap, name: "Vacation" }}
             deleteDialogOpen={false}
-            isFirst={true}
-            isLast={true}
-            prevGoalId={undefined}
-            nextGoalId={undefined}
+            rank={1}
             onDeleteDialogOpenChange={vi.fn()}
             onDeleteMenuClick={vi.fn()}
             onDeleteConfirm={vi.fn()}
             onEdit={noop}
-            onReorder={noop}
           />
         </tbody>
       </table>,

@@ -106,8 +106,11 @@ describe("SavingsGoalListView", () => {
       expect(screen.getByText("50%")).toBeDefined();
     });
 
-    it("renders the priority rank", () => {
-      const goals = [makeSavingsGoal({ priority: 2 })];
+    it("numbers the goals by their place, not their stored priority (#1064)", () => {
+      const goals = [
+        makeSavingsGoal({ id: "a", priority: 4 }),
+        makeSavingsGoal({ id: "b", priority: 7 }),
+      ];
       render(
         <SavingsGoalListView
           goals={goals}

@@ -34,6 +34,15 @@ export const GOAL_LEDGER_FIELD_COPY = {
 } as const;
 
 export const SAVINGS_GOAL_LIST_COPY = {
+  // Read by screen readers as a row is dragged (#1171).
+  announceCancelled: ({ name, place }: { name: string; place: string }) =>
+    `Reordering cancelled. ${name} stays at ${place}.`,
+  announceDropped: ({ name, place }: { name: string; place: string }) =>
+    `${name} dropped at ${place}.`,
+  announceMoved: ({ name, place }: { name: string; place: string }) =>
+    `${name} moved to ${place}.`,
+  announcePickedUp: ({ name, place }: { name: string; place: string }) =>
+    `Picked up ${name}, at ${place}.`,
   columnActions: "Actions",
   // A list with budgets: a budget shows what it has left, not "funded" (#759).
   columnAvailableWithBudgets: "Available",
@@ -42,14 +51,19 @@ export const SAVINGS_GOAL_LIST_COPY = {
   columnNameWithBudgets: "Budget or Goal",
   columnPriority: "#",
   columnProgress: "Progress",
+  columnReorder: "Reorder",
   columnTarget: "Target",
   columnTargetWithBudgets: "Amount",
+  dragHandleLabel: ({ name }: { name: string }) => `Reorder ${name}`,
+  dragInstructions:
+    "To reorder, press Space or Enter to pick it up, the up and down arrow keys to move it, and Space or Enter again to drop it. Press Escape to cancel.",
   emptyStateMessage:
     "No savings goals yet. Create your first goal to get started.",
-  moveDownAriaLabel: ({ name }: { name: string }) => `Move down ${name}`,
-  moveDownButton: "Move down",
-  moveUpAriaLabel: ({ name }: { name: string }) => `Move up ${name}`,
-  moveUpButton: "Move up",
+  // A place in a group, as the announcements read it: "2 of 5".
+  place: ({ count, position }: { count: number; position: number }) =>
+    `${String(position)} of ${String(count)}`,
+  reorderFailedToast:
+    "Couldn't save the new order. The list may have changed in another tab, or an item was closed or deleted.",
 } as const;
 
 export const SAVINGS_GOAL_LIST_ITEM_COPY = {
@@ -67,8 +81,6 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   overflowMenuLabel: "More options",
   overspentLabel: "Overspent",
   owedLabel: "Spent ahead",
-  reorderFailedToast:
-    "Couldn't reorder the goals. One of them may have been closed, deleted or moved.",
   // Read before the name, so a screen reader says "Goal: Buy a car".
   screenReaderPrefix: "Goal: ",
 } as const;

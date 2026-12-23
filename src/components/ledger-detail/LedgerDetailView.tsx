@@ -85,7 +85,7 @@ export interface LedgerDetailViewProps {
   ) => Promise<void>;
   /** Loads a goal's "Already saved" (#849) limit when its edit opens. */
   onLoadAlreadySaved?: LoadAlreadySaved;
-  onReorderGoal: (goalId: string, swapWithId: string) => Promise<void>;
+  onReorderGoal: (goalId: string, order: readonly string[]) => Promise<void>;
   onEditBudget: (id: string, data: BudgetInput) => Promise<void>;
 }
 

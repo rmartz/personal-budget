@@ -35,7 +35,9 @@ function getGoalsScroller(canvasElement: HTMLElement) {
 
 /** The goals table's # column, shown only when the goals card is wide (#826). */
 function getGoalPriorityDisplay(canvasElement: HTMLElement) {
-  const header = getGoalsScroller(canvasElement).querySelector("th");
+  // The drag handles' column comes first (#1171).
+  const header =
+    getGoalsScroller(canvasElement).querySelector("th:nth-child(2)");
   if (!header) throw new Error("Expected a goals table header");
   return getComputedStyle(header).display;
 }

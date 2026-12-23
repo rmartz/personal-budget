@@ -50,7 +50,7 @@ describe("SavingsGoalListView — columns", () => {
     const headers = screen
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers.slice(1, 5)).toEqual([
+    expect(headers.slice(2, 6)).toEqual([
       SAVINGS_GOAL_LIST_COPY.columnName,
       SAVINGS_GOAL_LIST_COPY.columnFunded,
       SAVINGS_GOAL_LIST_COPY.columnProgress,

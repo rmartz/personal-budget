@@ -1,17 +1,8 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
-import {
-  SAVINGS_GOAL_LIST_COPY,
-  SAVINGS_GOAL_LIST_ITEM_COPY,
-} from "@/components/savings-goals/copy";
+import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -32,7 +23,7 @@ function makeSavingsGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
   };
 }
 
-describe("SavingsGoalListView — edit and reorder actions", () => {
+describe("SavingsGoalListView — edit actions", () => {
   describe("An edit action on each goal row opens a pre-populated edit dialog", () => {
     it("renders an edit button for each goal row", () => {
       const goals = [
@@ -52,103 +43,6 @@ describe("SavingsGoalListView — edit and reorder actions", () => {
       expect(
         screen.getAllByRole("button", { name: /edit/i }).length,
       ).toBeGreaterThanOrEqual(2);
-    });
-  });
-
-  describe("Priority can be reordered from each goal's menu", () => {
-    function renderTwoGoals(onReorder = vi.fn().mockResolvedValue(undefined)) {
-      render(
-        <SavingsGoalListView
-          goals={[
-            makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
-            makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
-          ]}
-          onDelete={vi.fn()}
-          onEdit={vi.fn().mockResolvedValue(undefined)}
-          onReorder={onReorder}
-        />,
-      );
-      return onReorder;
-    }
-
-    function openMenu(rowIndex: number) {
-      const triggers = screen.getAllByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      });
-      const trigger = triggers[rowIndex];
-      if (trigger === undefined) throw new Error("No menu for that row");
-      fireEvent.click(trigger);
-    }
-
-    it("keeps the move buttons out of the row itself", () => {
-      renderTwoGoals();
-      expect(
-        screen.queryByRole("button", {
-          name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Second" }),
-        }),
-      ).toBeNull();
-    });
-
-    it("offers move up for a goal that is not first", async () => {
-      renderTwoGoals();
-      openMenu(1);
-      const item = await screen.findByRole("menuitem", {
-        name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Second" }),
-      });
-      expect(item.getAttribute("aria-disabled")).toBeNull();
-    });
-
-    it("disables move up for the first goal", async () => {
-      renderTwoGoals();
-      openMenu(0);
-      const item = await screen.findByRole("menuitem", {
-        name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "First" }),
-      });
-      expect(item.getAttribute("aria-disabled")).toBe("true");
-    });
-
-    it("offers move down for a goal that is not last", async () => {
-      renderTwoGoals();
-      openMenu(0);
-      const item = await screen.findByRole("menuitem", {
-        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "First" }),
-      });
-      expect(item.getAttribute("aria-disabled")).toBeNull();
-    });
-
-    it("disables move down for the last goal", async () => {
-      renderTwoGoals();
-      openMenu(1);
-      const item = await screen.findByRole("menuitem", {
-        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "Second" }),
-      });
-      expect(item.getAttribute("aria-disabled")).toBe("true");
-    });
-
-    it("swaps the goal with the one above when move up is chosen", async () => {
-      const onReorder = renderTwoGoals();
-      openMenu(1);
-      fireEvent.click(
-        await screen.findByRole("menuitem", {
-          name: SAVINGS_GOAL_LIST_COPY.moveUpAriaLabel({ name: "Second" }),
-        }),
-      );
-      await waitFor(() => {
-        expect(onReorder).toHaveBeenCalledWith("b", "a");
-      });
-    });
-
-    it("swaps the goal with the one below when move down is chosen", async () => {
-      const onReorder = renderTwoGoals();
-      openMenu(0);
-      fireEvent.click(
-        await screen.findByRole("menuitem", {
-          name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "First" }),
-        }),
-      );
-      await waitFor(() => {
-        expect(onReorder).toHaveBeenCalledWith("a", "b");
-      });
     });
   });
 });
@@ -271,23 +165,5 @@ describe("SavingsGoalListView — limit", () => {
   it("leaves out goals past the limit", () => {
     renderFourGoals();
     expect(screen.queryByText("Fourth")).toBeNull();
-  });
-
-  it("lets the last goal shown swap with the first hidden one", async () => {
-    const onReorder = renderFourGoals();
-    const triggers = screen.getAllByRole("button", {
-      name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-    });
-    const lastTrigger = triggers[2];
-    if (lastTrigger === undefined) throw new Error("Expected three menus");
-    fireEvent.click(lastTrigger);
-    fireEvent.click(
-      await screen.findByRole("menuitem", {
-        name: SAVINGS_GOAL_LIST_COPY.moveDownAriaLabel({ name: "Third" }),
-      }),
-    );
-    await waitFor(() => {
-      expect(onReorder).toHaveBeenCalledWith("c", "d");
-    });
   });
 });
