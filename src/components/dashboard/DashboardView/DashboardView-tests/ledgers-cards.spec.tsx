@@ -150,7 +150,14 @@ describe("DashboardView Ledger Balances card", () => {
 
   it("counts none when it lists every ledger", () => {
     renderView({ ledgers: manyLedgers(LEDGER_BALANCES_SHOWN) });
-    expect(screen.queryByText(COPY.moreLedgers({ count: 1 }))).toBeNull();
+    // No count line at all, not even "0 more".
+    expect(
+      [0, 1].map((count) =>
+        within(card(COPY.ledgerBalances)).queryByText(
+          COPY.moreLedgers({ count }),
+        ),
+      ),
+    ).toEqual([null, null]);
   });
 
   it("lists every ledger when there are no more than it shows", () => {
@@ -280,9 +287,11 @@ describe("DashboardView Recent Transactions card", () => {
     expect(card(COPY.recentTransactions).className).toContain("lg:row-span-2");
   });
 
-  it("runs the full width of two columns with one ledger", () => {
+  it("sits beside the Ledgers card on two columns with one ledger", () => {
     renderView({ ledgers: SINGLE });
-    expect(card(COPY.recentTransactions).className).toContain("sm:col-span-2");
+    expect(card(COPY.recentTransactions).className).not.toContain(
+      "sm:col-span-2",
+    );
   });
 
   it.each([

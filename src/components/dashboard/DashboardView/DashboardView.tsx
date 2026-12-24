@@ -107,9 +107,7 @@ export function DashboardView({
           ))}
         </div>
       ) : (
-        // Dense flow on two columns fills the cell beside a lone Ledgers
-        // card when Recent Transactions runs full width under it.
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:grid-flow-row-dense lg:grid-cols-3 lg:grid-flow-row">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <LedgersCards {...ledgers} />
           <GoalsCard {...goals} />
           <ReconcileCard {...reconcile} />

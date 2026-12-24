@@ -16,8 +16,8 @@ export type LedgersCardsProps = LedgersCardProps;
  * both hold their cells with a skeleton, so the cards after them don't jump
  * when they arrive. On a wide screen a list of transactions spans two rows
  * beside the smaller cards, and on two columns runs full width under the
- * first two (with one Ledger, the grid's dense flow moves the next card up
- * beside the Ledgers card).
+ * first two. With one Ledger it sits beside the Ledgers card instead, so the
+ * on-screen order stays the tab order.
  */
 export function LedgersCards(props: LedgersCardsProps) {
   const { ledgers, status, transactions } = props;
@@ -47,9 +47,11 @@ export function LedgersCards(props: LedgersCardsProps) {
       {hasRecent && (
         <RecentTransactionsCard
           className={
-            isRecentTall
-              ? "sm:col-span-2 lg:col-span-1 lg:row-span-2"
-              : undefined
+            !isRecentTall
+              ? undefined
+              : hasBalances
+                ? "sm:col-span-2 lg:col-span-1 lg:row-span-2"
+                : "lg:row-span-2"
           }
           isOutOfDate={props.isOutOfDate}
           ledgers={ledgers}
