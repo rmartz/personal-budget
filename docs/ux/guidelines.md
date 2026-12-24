@@ -8,11 +8,11 @@ tags: [ux, copy, design, review]
 
 # UX and Copy Guidelines
 
-Every UI change and every review of one follows this page. It sits beside the rules in [`AGENTS.md`](../../AGENTS.md), which it links to rather than repeats:
+Every UI change and every review of one follows this page. It sits beside the UI rules in [`src/components/AGENTS.md`](../../src/components/AGENTS.md), which it links to rather than repeats:
 
-- [User-Facing Text](../../AGENTS.md#user-facing-text): copy files, whole messages, button wording.
-- [Hover Information](../../AGENTS.md#hover-information): how `InfoTooltip` shows and is cued.
-- [Form Fields](../../AGENTS.md#form-fields): optional markers, field text size, `CurrencyInput`.
+- [User-Facing Text](../../src/components/AGENTS.md#user-facing-text): copy files, whole messages, button wording.
+- [Hover Information](../../src/components/AGENTS.md#hover-information): how `InfoTooltip` shows and is cued.
+- [Form Fields](../../src/components/AGENTS.md#form-fields): optional markers, field text size, `CurrencyInput`.
 
 Where a rule here is already enforced by a lint rule, the rule is named and is the source of truth.
 
@@ -51,7 +51,7 @@ Help text covers what the user needs to fill the field in correctly _before_ sav
 
 ### Hover tooltips
 
-Tooltips (`InfoTooltip`, see [Hover Information](../../AGENTS.md#hover-information)) say where a figure comes from or how it is worked out, with optional depth.
+Tooltips (`InfoTooltip`, see [Hover Information](../../src/components/AGENTS.md#hover-information)) say where a figure comes from or how it is worked out, with optional depth.
 
 - A tooltip is never needed to finish a task.
 - It is succinct: one short line. A long tooltip is a UX smell that suggests the UI isn't intuitive. `local/max-tooltip-length` caps it at 120 characters.
@@ -96,7 +96,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **Notes never move the form.** A note, warning or error under a field sits in a `NoteSlot` (`src/components/note-slot/`), which `GoalFormField` already uses: once shown it keeps its space, so a note that goes away doesn't pull the fields and buttons below up under the pointer. Put a note that depends on several fields after them, so it never moves a field the user is filling in. Dialogs are anchored to the top of the screen, not centred, so a note that appears only grows the dialog downward (pinned by `src/components/ui/dialog-anchor.spec.tsx`).
 - **Get the UI right the first time.** Prevent mistakes in the form where they happen, never with fix-up instructions on another page.
 - **The same action behaves the same everywhere.**
-- **Optional amount fields:** when a blank means $0, show a grey 0.00 placeholder (`CurrencyInput`'s `emptyIsZero`). When a blank means "none", leave it blank and mark it "(optional)" (`FieldLabel`'s `optional` prop). See [Form Fields](../../AGENTS.md#form-fields).
+- **Optional amount fields:** when a blank means $0, show a grey 0.00 placeholder (`CurrencyInput`'s `emptyIsZero`). When a blank means "none", leave it blank and mark it "(optional)" (`FieldLabel`'s `optional` prop). See [Form Fields](../../src/components/AGENTS.md#form-fields).
 - **Projections are conservative.** Subtract known future draws; never dilute them across history.
 - **URL paths name the resource shown** (months as `yyyy/mm`). Query params are only for filters and view state.
 

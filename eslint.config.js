@@ -162,7 +162,7 @@ export default tseslint.config(
       "boundaries/entry-point": "off",
     },
   },
-  // File-length caps (AGENTS.md hard cap: 2× the recommended max). Enforced by
+  // File-length caps (src/AGENTS.md hard cap: 2× the recommended max). Enforced by
   // ESLint's built-in max-lines rule via the Lint job, replacing the former
   // bespoke file-length.yml workflow + scripts/check-file-length.mjs. Physical
   // lines are counted (blank lines and comments included) to match the prior

@@ -63,4 +63,4 @@ So a reader can always walk `docs/index.md → sub/index.md → sub/page.md`.
 
 Both rules are enforced in CI by the [`rmartz/repo-hygiene-action`](https://github.com/rmartz/repo-hygiene-action) action (`.github/workflows/repo-hygiene.yml`): the **`okf`** check validates frontmatter on every non-reserved page, and the **`okf-index`** check validates index reachability. Per-check settings (the OKF `type` vocabulary, docs roots) live in `.repo-hygiene.yml`.
 
-See the **Documentation** section of [`AGENTS.md`](../AGENTS.md) for the day-to-day authoring rules.
+See [Writing docs agents can find](writing-docs.md) for the day-to-day authoring rules.

@@ -63,7 +63,7 @@ describe("ExpensePaidFromField", () => {
     });
   });
 
-  it("reports any Everyday account for the blank choice", () => {
+  it("reports the Primary account for the blank choice", () => {
     const onPaidFromChange = vi.fn();
     renderField({
       onPaidFromChange,

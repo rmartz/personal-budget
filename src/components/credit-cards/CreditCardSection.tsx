@@ -27,6 +27,8 @@ export interface CreditCardSectionProps {
   canUpdateBalance?: boolean;
   /** Opens this month's balances for a card; the page owns that dialog. */
   onUpdateBalance: (card: CreditCard) => void;
+  /** The Primary account, which pays a card that names none (#1212). */
+  primaryAccountId?: string;
   /** The cards with a balance recorded this month. */
   recordedCardIds?: ReadonlySet<string>;
   uid: string;
@@ -40,6 +42,7 @@ export function CreditCardSection({
   balances,
   canUpdateBalance = false,
   onUpdateBalance,
+  primaryAccountId,
   recordedCardIds,
   uid,
   isAdding,
@@ -83,6 +86,7 @@ export function CreditCardSection({
         onDeleteCard={setDeleting}
         onEditCard={setEditing}
         onUpdateBalance={onUpdateBalance}
+        primaryAccountId={primaryAccountId}
         recordedCardIds={recordedCardIds}
       />
       <CreditCardDialog

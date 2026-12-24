@@ -127,6 +127,7 @@ describe("ReconcileCashTiersView — card payments", () => {
             amount,
             cardId: "rewards",
             chosen: true,
+            primaryKnown: false,
             dueDay: 15,
             name: "Rewards Card",
           },
