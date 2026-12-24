@@ -1,6 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { LedgerEventDay } from "@/lib/goal-ledger-events";
 import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
+import { goalFundingHistory } from "@/lib/goal-ledger-history";
 
 /** What one flow of money to the goals did, for the deposit rate. */
 interface GoalFlow {
@@ -31,9 +32,12 @@ type DepositDay = Pick<LedgerEventDay, "date" | "netCents" | "oneOffCents">;
  * deposit counts once, when it reaches the goals: on its day, or, held for
  * overspending, on the day it is let go. One-off money, an earmark's rest and
  * what a closing gives back never count. `budgetInflows` holds, the same way, what
- * budgets collected of the day's plain deposits.
+ * budgets collected of the day's plain deposits. `history` holds each goal's
+ * funding history (`goalFundingHistory`): how much the day changed `funded`,
+ * the replay's funding in cents, which it reads at the start and end of each
+ * day.
  */
-export function goalInflowTracker() {
+export function goalInflowTracker(funded: ReadonlyMap<string, number>) {
   const inflows: GoalInflow[] = [];
   // What budgets collected of each day's deposits, apart from `inflows`.
   const budgetInflows: GoalInflow[] = [];
@@ -48,6 +52,9 @@ export function goalInflowTracker() {
   let heldToday = 0;
   let releasedToday = 0;
   let countable = 0;
+  const history = goalFundingHistory();
+  // Each goal's funding as the day started.
+  let fundedAtStart: ReadonlyMap<string, number> = new Map();
   const push = (date: CalendarDay, cents: number) => {
     if (cents > 0) inflows.push({ date, amount: cents / 100 });
   };
@@ -59,12 +66,14 @@ export function goalInflowTracker() {
   return {
     inflows,
     budgetInflows,
+    history: history.history,
     clamp,
     /** What budgets collected, from the day's deposits or not. */
     collected: (cents: number) => {
       takenToday += cents;
     },
     startDay: () => {
+      fundedAtStart = new Map(funded);
       takenToday = 0;
       heldToday = 0;
       releasedToday = 0;
@@ -126,6 +135,7 @@ export function goalInflowTracker() {
         heldFromDeposits +
           Math.min(heldToday - releasedHere, countable - countedNow),
       );
+      history.record(date, fundedAtStart, funded);
     },
   };
 }

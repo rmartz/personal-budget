@@ -33,3 +33,15 @@ export const Owed: Story = {
 export const OwedAndOverspent: Story = {
   args: { overspent: 33.3, owed: 40, value: 26.7 },
 };
+
+export const Spent: Story = {
+  args: { spent: 15, value: 40 },
+};
+
+export const FullySpent: Story = {
+  args: { spent: 40, value: 40 },
+};
+
+export const SpentAndOwed: Story = {
+  args: { owed: 30, spent: 20, value: 20 },
+};

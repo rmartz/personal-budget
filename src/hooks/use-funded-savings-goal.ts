@@ -15,7 +15,9 @@ type FundedLedger = ReturnType<typeof useFundedSavingsGoals>;
 interface FoundGoal {
   budgetInflows: FundedLedger["budgetInflows"];
   budgets: FundedLedger["budgets"];
+  earmarksFrozenThrough: FundedLedger["earmarksFrozenThrough"];
   goal: FundedLedger["savingsGoals"][number];
+  history: FundedLedger["history"];
   inflows: FundedLedger["inflows"];
   ledgerGoals: FundedLedger["savingsGoals"];
   ledgerId: string;
@@ -28,8 +30,9 @@ interface FoundGoal {
  * sibling goals, which it shares deposits with (`useFundedSavingsGoals`).
  * Also returns those siblings, funded, open and closed, the ledger's budgets,
  * the daily inflows to its goals and to its budgets, which project goal ETAs
- * together (`goalDepositRate`), the ledger's transactions, split into
- * `posted`, dated by the browser's today, and `scheduled`, dated later
+ * together (`goalDepositRate`), each goal's funding history, the ledger's
+ * latest move out (`earmarksFrozenThrough`), the ledger's transactions,
+ * split into `posted`, dated by the browser's today, and `scheduled`, dated later
  * (#1157), and
  * `fundedLedgerId`, the ledger all of these come from. A deleted goal
  * reads as not found. `isLedgerUnreadable` says a goal or transaction in the
@@ -56,7 +59,9 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
       : {
           budgetInflows: ledger.budgetInflows,
           budgets: ledger.budgets,
+          earmarksFrozenThrough: ledger.earmarksFrozenThrough,
           goal,
+          history: ledger.history,
           inflows: ledger.inflows,
           ledgerGoals: ledger.savingsGoals,
           ledgerId,
@@ -73,6 +78,8 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     (last?.goal !== current.goal ||
       last.budgetInflows !== current.budgetInflows ||
       last.budgets !== current.budgets ||
+      last.earmarksFrozenThrough !== current.earmarksFrozenThrough ||
+      last.history !== current.history ||
       last.inflows !== current.inflows ||
       last.ledgerGoals !== current.ledgerGoals ||
       last.ledgerId !== current.ledgerId ||
@@ -97,6 +104,9 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     goal: shown?.goal,
     budgetInflows: shown?.budgetInflows ?? ledger.budgetInflows,
     budgets: shown?.budgets ?? ledger.budgets,
+    earmarksFrozenThrough:
+      shown?.earmarksFrozenThrough ?? ledger.earmarksFrozenThrough,
+    history: shown?.history ?? ledger.history,
     inflows: shown?.inflows ?? ledger.inflows,
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,

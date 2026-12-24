@@ -3,6 +3,11 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 
 const meta: Meta<typeof GoalSiblingProjections> = {
+  args: {
+    budgetInflows: [],
+    // A deposit last month: a full month to project from.
+    inflows: [{ amount: 400, date: "2025-05-01" }],
+  },
   component: GoalSiblingProjections,
   title: "GoalPurchase/GoalSiblingProjections",
 };

@@ -49,7 +49,7 @@ export interface GoalPurchaseHistoryProps extends Omit<
 }
 
 /**
- * A goal's figures and purchases, where each purchase can be edited or
+ * A goal's purchases, where each purchase can be edited or
  * deleted. Both go through the purchase's ledger expense, so the goal and the
  * ledger always match.
  */

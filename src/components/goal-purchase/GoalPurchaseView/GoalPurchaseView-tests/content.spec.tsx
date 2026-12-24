@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
-  GOAL_PURCHASE_SUMMARY_COPY,
+  GOAL_SIBLING_PROJECTIONS_COPY,
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
 import {
   makeGoal,
   referenceDate,
-} from "@/components/goal-purchase/GoalPurchaseView-tests/fixtures";
+} from "@/components/goal-purchase/GoalPurchaseView/GoalPurchaseView-tests/fixtures";
+import { GOAL_CARD_COPY } from "@/components/goals/copy";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
 import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
 import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
@@ -22,12 +23,17 @@ describe("GoalPurchaseView — panels", () => {
     it("shows the cash warning when the pre-filled purchase exceeds the ledger's cash", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
           ledgerSpend={makeSpendLedger(0, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          inflows={[]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -49,12 +55,17 @@ describe("GoalPurchaseView — panels", () => {
     it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
           ledgerSpend={makeSpendLedger(5000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          inflows={[]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -74,12 +85,18 @@ describe("GoalPurchaseView — panels", () => {
     it("shows the sibling goals section title", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          // A deposit last month: a full month to project from.
+          inflows={[{ amount: 500, date: "2025-05-01" }]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
@@ -91,18 +108,25 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.getByText(/Sibling Goals/i)).toBeDefined();
+      expect(
+        screen.getByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
+      ).toBeDefined();
     });
 
     it("leaves the panel out when the ledger has no other open goals", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          inflows={[]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -114,7 +138,9 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.queryByText(/Sibling Goals/i)).toBeNull();
+      expect(
+        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
+      ).toBeNull();
     });
   });
 });
@@ -131,12 +157,17 @@ const partlySpentGoal = makeGoal({
 function renderPartlySpent(ledgerCashBalance = 1000) {
   render(
     <GoalPurchaseView
+      eta={{ kind: "no-history" }}
+      fundingEntries={[]}
+      ledgerHref="/ledgers/ledger-1"
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
       ledgerSpend={makeSpendLedger(ledgerCashBalance, 0)}
       ledgerName="Travel"
       ledgers={[]}
       purchaseEntries={{}}
+      budgetInflows={[]}
+      inflows={[]}
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
@@ -168,9 +199,8 @@ describe("GoalPurchaseView — a partly bought goal", () => {
   it("shows what has been spent", () => {
     renderPartlySpent();
     expect(
-      screen.getByText(GOAL_PURCHASE_SUMMARY_COPY.spentLabel).nextElementSibling
-        ?.textContent,
-    ).toBe("$2,500.00");
+      screen.getByText(GOAL_CARD_COPY.spentLabel({ spent: "$2,500.00" })),
+    ).toBeDefined();
   });
 
   it("offers to edit the goal", () => {
@@ -196,12 +226,17 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
   it("starts a blank form once the purchase is saved", async () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerSpend={makeSpendLedger(1000, 0)}
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
+        budgetInflows={[]}
+        inflows={[]}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
@@ -231,12 +266,17 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
   it("keeps the entered amount when the save fails", async () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerSpend={makeSpendLedger(1000, 0)}
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
+        budgetInflows={[]}
+        inflows={[]}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}

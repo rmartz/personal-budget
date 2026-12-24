@@ -5,7 +5,7 @@ import { goalBarParts, goalBarSegments } from "@/components/goals/goal-bar";
 describe("goalBarParts", () => {
   it("is funded and the track below the target when nothing is ahead", () => {
     expect(goalBarParts({ coveredAmount: 1200, spentAmount: 0 }, 3000)).toEqual(
-      { funded: 1200, owed: 0, owedPastTarget: 0, unfunded: 1800 },
+      { funded: 1200, owed: 0, owedPastTarget: 0, spent: 0, unfunded: 1800 },
     );
   });
 
@@ -13,31 +13,61 @@ describe("goalBarParts", () => {
     // $900 funded, then a $3,000 purchase against a $9,000 target.
     expect(
       goalBarParts({ coveredAmount: 900, spentAmount: 3000 }, 9000),
-    ).toEqual({ funded: 900, owed: 2100, owedPastTarget: 0, unfunded: 6000 });
+    ).toEqual({
+      funded: 900,
+      owed: 2100,
+      owedPastTarget: 0,
+      spent: 900,
+      unfunded: 6000,
+    });
   });
 
   it("splits spending ahead of the funding at the target", () => {
     expect(
       goalBarParts({ coveredAmount: 400, spentAmount: 1500 }, 1000),
-    ).toEqual({ funded: 400, owed: 600, owedPastTarget: 500, unfunded: 0 });
+    ).toEqual({
+      funded: 400,
+      owed: 600,
+      owedPastTarget: 500,
+      spent: 400,
+      unfunded: 0,
+    });
   });
 
   it("runs funding past the target once it covers everything spent", () => {
     expect(
       goalBarParts({ coveredAmount: 1500, spentAmount: 1500 }, 1000),
-    ).toEqual({ funded: 1500, owed: 0, owedPastTarget: 0, unfunded: 0 });
+    ).toEqual({
+      funded: 1500,
+      owed: 0,
+      owedPastTarget: 0,
+      spent: 1500,
+      unfunded: 0,
+    });
   });
 
   it("runs funding past the target ahead of the spending beyond it", () => {
     expect(
       goalBarParts({ coveredAmount: 1200, spentAmount: 1500 }, 1000),
-    ).toEqual({ funded: 1200, owed: 0, owedPastTarget: 300, unfunded: 0 });
+    ).toEqual({
+      funded: 1200,
+      owed: 0,
+      owedPastTarget: 300,
+      spent: 1200,
+      unfunded: 0,
+    });
   });
 
   it("counts unspent funding as funded, below the target", () => {
     expect(
       goalBarParts({ coveredAmount: 900, spentAmount: 400 }, 3000),
-    ).toEqual({ funded: 900, owed: 0, owedPastTarget: 0, unfunded: 2100 });
+    ).toEqual({
+      funded: 900,
+      owed: 0,
+      owedPastTarget: 0,
+      spent: 400,
+      unfunded: 2100,
+    });
   });
 });
 
@@ -51,13 +81,30 @@ describe("goalBarSegments", () => {
     ).toBe(39);
   });
 
+  it("draws the spent part as its share of the funded part", () => {
+    expect(
+      goalBarSegments(
+        { coveredAmount: 850, fundedPercent: 28, spentAmount: 400 },
+        3000,
+      ).spent,
+    ).toBeCloseTo(13.18, 2);
+  });
+
+  it("draws all of the funded part spent, exactly, when all of it was", () => {
+    const segments = goalBarSegments(
+      { coveredAmount: 3529.02, fundedPercent: 42, spentAmount: 8210.66 },
+      8000,
+    );
+    expect(segments.spent).toBe(segments.funded);
+  });
+
   it("spans the bar to what was spent past the target", () => {
     expect(
       goalBarSegments(
         { coveredAmount: 400, fundedPercent: 27, spentAmount: 2000 },
         1000,
       ),
-    ).toEqual({ funded: 20, owed: 30, owedPastTarget: 50 });
+    ).toEqual({ funded: 20, owed: 30, owedPastTarget: 50, spent: 20 });
   });
 
   it("measures owed spending against the target within it", () => {
@@ -75,7 +122,7 @@ describe("goalBarSegments", () => {
         { coveredAmount: 40, fundedPercent: 100, spentAmount: 40 },
         0,
       ),
-    ).toEqual({ funded: 100, owed: 0, owedPastTarget: 0 });
+    ).toEqual({ funded: 100, owed: 0, owedPastTarget: 0, spent: 100 });
   });
 
   it("is empty for a goal with no target and nothing spent", () => {
@@ -84,6 +131,6 @@ describe("goalBarSegments", () => {
         { coveredAmount: 0, fundedPercent: 0, spentAmount: 0 },
         0,
       ),
-    ).toEqual({ funded: 0, owed: 0, owedPastTarget: 0 });
+    ).toEqual({ funded: 0, owed: 0, owedPastTarget: 0, spent: 0 });
   });
 });
