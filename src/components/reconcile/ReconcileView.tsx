@@ -26,6 +26,7 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
+import { cardPayments } from "@/lib/reconciliation/card-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
@@ -233,6 +234,7 @@ export function ReconcileView({
               />
               {cards.length > 0 && (
                 <ReconcileCardInputsView
+                  accounts={accounts}
                   cardBalances={cardBalances}
                   cards={cards}
                   fieldSaves={fieldSaves}
@@ -256,6 +258,12 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accountBalances={accountBalances}
             accounts={accounts}
+            cardPayments={cardPayments({
+              accountBalances,
+              accounts,
+              cardBalances,
+              cards,
+            })}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}

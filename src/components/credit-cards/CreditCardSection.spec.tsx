@@ -10,6 +10,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
@@ -218,5 +219,50 @@ describe("CreditCardSection", () => {
       id: "rewards",
       name: "Rewards Card",
     });
+  });
+});
+
+describe("CreditCardSection — card rows", () => {
+  function renderSection() {
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <CreditCardSection
+          balances={{
+            rewards: {
+              statementBalance: {
+                amount: 480,
+                month: currentReconciliationMonth(),
+              },
+            },
+          }}
+          onUpdateBalance={mocks.updateBalance}
+          uid="uid-1"
+          isAdding={false}
+          onAddingChange={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("shows each card's latest balance", async () => {
+    renderSection();
+    expect(
+      await screen.findByText(
+        CREDIT_CARD_LIST_COPY.statementFigure({ amount: "$480.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says how each card is paid", async () => {
+    renderSection();
+    expect(
+      await screen.findByText(
+        CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
+      ),
+    ).toBeDefined();
   });
 });

@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { calculateAccountTargets } from "@/lib/reconciliation/account-targets";
+import { cardExpenses } from "@/lib/reconciliation/card-expenses";
+import { cardPayments } from "@/lib/reconciliation/card-payments";
+
+const { Reserve, ShortTerm } = ReconciliationAccountTier;
+
+const pursue = { id: "pursue", name: "Pursue Checking", tier: ShortTerm };
+const thrift = { id: "thrift", name: "Thrift Checking", tier: ShortTerm };
+const alley = { id: "alley", name: "Alley Savings", tier: Reserve };
+const ACCOUNTS = [pursue, thrift, alley];
+// Thrift holds more, so it is Everyday's anchor.
+const BALANCES = { alley: 3000, pursue: 800, thrift: 2400 };
+
+const rewards = { id: "rewards", name: "Rewards Card" };
+
+describe("cardPayments", () => {
+  it("puts the statement on the account the card names", () => {
+    expect(
+      cardPayments({
+        accountBalances: BALANCES,
+        accounts: ACCOUNTS,
+        cardBalances: { rewards: { statementBalance: 640 } },
+        cards: [{ ...rewards, dueDay: 15, payingAccountId: "pursue" }],
+      }),
+    ).toEqual([
+      {
+        accountId: "pursue",
+        amount: 640,
+        cardId: "rewards",
+        dueDay: 15,
+        name: "Rewards Card",
+      },
+    ]);
+  });
+
+  it("puts a card that names no account on Everyday's anchor", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 640 } },
+      cards: [rewards],
+    });
+    expect(payment?.accountId).toBe("thrift");
+  });
+
+  it("puts a card naming a Savings account on Everyday's anchor", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 640 } },
+      cards: [{ ...rewards, payingAccountId: "alley" }],
+    });
+    expect(payment?.accountId).toBe("thrift");
+  });
+
+  it("counts only what is still owed on a partly paid statement", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 640, totalBalance: 200 } },
+      cards: [rewards],
+    });
+    expect(payment?.amount).toBe(200);
+  });
+
+  it("leaves out a card that owes nothing on its statement", () => {
+    expect(
+      cardPayments({
+        accountBalances: BALANCES,
+        accounts: ACCOUNTS,
+        cardBalances: { rewards: { statementBalance: 0 } },
+        cards: [rewards],
+      }),
+    ).toEqual([]);
+  });
+
+  it("leaves out every card with no Everyday account", () => {
+    expect(
+      cardPayments({
+        accountBalances: BALANCES,
+        accounts: [alley],
+        cardBalances: { rewards: { statementBalance: 640 } },
+        cards: [rewards],
+      }),
+    ).toEqual([]);
+  });
+
+  // Guards against the two drifting apart: the account named here must be
+  // the one whose target pays the statement.
+  it("names the account whose target pays the statement", () => {
+    const cards = [rewards];
+    const cardBalances = { rewards: { statementBalance: 640 } };
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances,
+      cards,
+    });
+    const tiers = { longTerm: 0, reserve: 0, shortTerm: 640 };
+    const { accountTargets } = calculateAccountTargets({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      expenseAmounts: {},
+      expenses: cardExpenses(cards, cardBalances),
+      plannedTargets: tiers,
+      recommendedInvestment: 0,
+      tierTargets: tiers,
+    });
+    expect(
+      accountTargets.find((t) => t.accountId === payment?.accountId)?.pays,
+    ).toBe(640);
+  });
+});

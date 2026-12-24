@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import type {
@@ -11,6 +12,7 @@ import type {
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
+import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import { cn } from "@/lib/utils";
 
 export interface CashTier {
@@ -30,6 +32,11 @@ export interface ReconcileCashTiersViewProps {
    * before it was stored, whose tiers don't expand.
    */
   accountTargets?: AccountTarget[];
+  /**
+   * Each card's statement on the account that pays it, listed under that
+   * account (#1211). Absent for a closed month.
+   */
+  cardPayments?: CardPayment[];
   /** The id of a note that describes the list, such as the gap note. */
   describedBy?: string;
   primaryAccountId?: string;
@@ -48,6 +55,7 @@ export function ReconcileCashTiersView({
   accountBalances,
   accounts,
   accountTargets,
+  cardPayments = [],
   describedBy,
   primaryAccountId,
   tiers,
@@ -136,6 +144,20 @@ export function ReconcileCashTiersView({
                           </InfoTooltip>
                         </>
                       )}
+                      {cardPayments
+                        .filter((p) => p.accountId === target.accountId)
+                        .map((payment) => (
+                          <span
+                            key={payment.cardId}
+                            className="block text-xs text-muted-foreground"
+                          >
+                            {CARD_PAYMENT_COPY.statementPayment({
+                              amount: format(payment.amount),
+                              card: payment.name,
+                              dueDay: payment.dueDay,
+                            })}
+                          </span>
+                        ))}
                     </td>
                     <td className={AMOUNT_CELL}>
                       {balance === undefined ? COPY.noBalance : format(balance)}

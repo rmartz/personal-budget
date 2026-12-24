@@ -31,9 +31,24 @@ describe("credit card schema", () => {
     });
   });
 
+  it("round-trips its due day", () => {
+    const card = { dueDay: 21, name: "Rewards Card" };
+    expect(
+      firebaseToCreditCard("card-7", creditCardToFirebase(card)).dueDay,
+    ).toBe(21);
+  });
+
+  it("leaves out an unset due day", () => {
+    expect(
+      creditCardToFirebase({ dueDay: undefined, name: "Rewards Card" }),
+    ).not.toHaveProperty("dueDay");
+  });
+
   it.each([
     ["a missing name", {}],
     ["a name that isn't text", { name: 5 }],
+    ["a due day past the 31st", { dueDay: 32, name: "Rewards Card" }],
+    ["a due day that isn't whole", { dueDay: 1.5, name: "Rewards Card" }],
   ])("rejects %s", (_name, stored) => {
     expect(() => firebaseToCreditCard("card-7", stored)).toThrow();
   });

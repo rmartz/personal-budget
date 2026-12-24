@@ -11,9 +11,14 @@ afterEach(() => {
 
 describe("getAccountBalances", () => {
   it("returns the balances from the API", async () => {
-    const balances = { a1: { amount: 12, month: "2026-12" } };
-    fetchMock.mockResolvedValue(Response.json({ balances }));
-    expect(await getAccountBalances()).toEqual(balances);
+    const body = {
+      balances: { a1: { amount: 12, month: "2026-12" } },
+      cardBalances: {
+        c1: { statementBalance: { amount: 340, month: "2026-11" } },
+      },
+    };
+    fetchMock.mockResolvedValue(Response.json(body));
+    expect(await getAccountBalances()).toEqual(body);
   });
 
   it("throws when the request fails", async () => {

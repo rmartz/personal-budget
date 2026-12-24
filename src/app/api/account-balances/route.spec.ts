@@ -5,14 +5,17 @@ vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
 vi.mock("@/server/data/account-balances", () => ({
-  readLatestAccountBalances: vi.fn(),
+  readLatestBalances: vi.fn(),
 }));
 
 import { GET } from "@/app/api/account-balances/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
-import { readLatestAccountBalances } from "@/server/data/account-balances";
+import { readLatestBalances } from "@/server/data/account-balances";
 
-const BALANCES = { a1: { amount: 4257, month: "2026-12" } };
+const BALANCES = {
+  balances: { a1: { amount: 4257, month: "2026-12" } },
+  cardBalances: { c1: { totalBalance: { amount: 810, month: "2026-11" } } },
+};
 
 function makeRequest(): NextRequest {
   return new NextRequest("http://localhost/api/account-balances");
@@ -20,7 +23,7 @@ function makeRequest(): NextRequest {
 
 beforeEach(() => {
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
-  vi.mocked(readLatestAccountBalances).mockResolvedValue(BALANCES);
+  vi.mocked(readLatestBalances).mockResolvedValue(BALANCES);
 });
 
 afterEach(() => {
@@ -35,11 +38,11 @@ describe("GET /api/account-balances", () => {
 
   it("reads the caller's balances", async () => {
     await GET(makeRequest(), undefined);
-    expect(readLatestAccountBalances).toHaveBeenCalledExactlyOnceWith("uid-1");
+    expect(readLatestBalances).toHaveBeenCalledExactlyOnceWith("uid-1");
   });
 
   it("returns the balances", async () => {
     const response = await GET(makeRequest(), undefined);
-    expect(await response.json()).toEqual({ balances: BALANCES });
+    expect(await response.json()).toEqual(BALANCES);
   });
 });

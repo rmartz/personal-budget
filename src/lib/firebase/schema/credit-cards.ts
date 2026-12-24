@@ -11,8 +11,15 @@ import {
  * each month and saved with that month's reconciliation.
  */
 
+/** The days of the month a statement can be due on. */
+export const DUE_DAY_MIN = 1;
+export const DUE_DAY_MAX = 31;
+
+export const dueDaySchema = z.number().int().min(DUE_DAY_MIN).max(DUE_DAY_MAX);
+
 const FirebaseCreditCardSchema = z.object({
   createdMonth: createdMonthSchema,
+  dueDay: dueDaySchema.optional(),
   name: z.string(),
   payingAccountId: z.string().optional(),
   reserveAccountId: z.string().optional(),
@@ -23,6 +30,11 @@ export type FirebaseCreditCard = z.infer<typeof FirebaseCreditCardSchema>;
 export interface CreditCard {
   /** The user's local month when it was added (`createdMonthSchema`). */
   createdMonth?: string;
+  /**
+   * The day of the month its statement is due, 1–31; unset when the user
+   * hasn't said. In a shorter month it falls on the month's last day.
+   */
+  dueDay?: number;
   id: string;
   name: string;
   /**
@@ -38,10 +50,11 @@ export interface CreditCard {
   reserveAccountId?: string;
 }
 
-function accountFields(
-  card: Pick<CreditCard, "payingAccountId" | "reserveAccountId">,
+function optionalFields(
+  card: Pick<CreditCard, "dueDay" | "payingAccountId" | "reserveAccountId">,
 ) {
   return {
+    ...(card.dueDay !== undefined ? { dueDay: card.dueDay } : {}),
     ...(card.payingAccountId !== undefined
       ? { payingAccountId: card.payingAccountId }
       : {}),
@@ -57,7 +70,7 @@ export function creditCardToFirebase(
   return {
     ...createdMonthField(card.createdMonth),
     name: card.name,
-    ...accountFields(card),
+    ...optionalFields(card),
   };
 }
 
@@ -67,6 +80,6 @@ export function firebaseToCreditCard(id: string, data: unknown): CreditCard {
     ...createdMonthField(parsed.createdMonth),
     id,
     name: parsed.name,
-    ...accountFields(parsed),
+    ...optionalFields(parsed),
   };
 }

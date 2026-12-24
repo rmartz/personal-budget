@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -78,5 +79,46 @@ describe("ReconcileCashTiersView", () => {
   it("doesn't expand a month closed before account targets", () => {
     renderTiers(false);
     expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("ReconcileCashTiersView — card payments", () => {
+  function renderWithPayment() {
+    render(
+      <ReconcileCashTiersView
+        accountBalances={{ checking: 3000 }}
+        accountTargets={accountTargets}
+        accounts={accounts}
+        cardPayments={[
+          {
+            accountId: "thrift",
+            amount: 640,
+            cardId: "rewards",
+            dueDay: 15,
+            name: "Rewards Card",
+          },
+        ]}
+        tiers={tiers}
+      />,
+    );
+    expand();
+  }
+
+  const paymentText = CARD_PAYMENT_COPY.statementPayment({
+    amount: "$640.00",
+    card: "Rewards Card",
+    dueDay: 15,
+  });
+
+  it("lists a card's statement under the account that pays it", () => {
+    renderWithPayment();
+    expect(screen.getByText(paymentText).closest("tr")?.textContent).toContain(
+      "Thrift Checking",
+    );
+  });
+
+  it("lists it under no other account", () => {
+    renderWithPayment();
+    expect(screen.getAllByText(paymentText)).toHaveLength(1);
   });
 });

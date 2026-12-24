@@ -2,18 +2,35 @@
 
 import { useId } from "react";
 
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
+import {
+  type CardBalancesState,
+  cardRowFigures,
+} from "@/components/credit-cards/CreditCardList/card-row-figures";
+import { CardDetail } from "@/components/credit-cards/CreditCardList/CardDetail";
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { chosenPayingAccount } from "@/lib/credit-cards/paying-account";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface CreditCardListProps {
+  /**
+   * The cash accounts, to name the one that pays each card; undefined until
+   * they load, when the line is left out.
+   */
+  accounts?: ReconciliationAccount[];
+  /** Each card's latest balances; undefined while loading, "unavailable" on failure. */
+  balances?: CardBalancesState;
   /**
    * This month's stored balances are loaded, so Update balance can open with
    * them filled in.
    */
   canUpdateBalance?: boolean;
   cards: CreditCard[];
+  /** The user's current month, `YYYY-MM`, to say how old a balance is. */
+  currentMonth: string;
   /** The cards failed to load. */
   hasError?: boolean;
   /** The cards are still loading. */
@@ -29,8 +46,11 @@ export interface CreditCardListProps {
 const NONE_RECORDED: ReadonlySet<string> = new Set();
 
 export function CreditCardList({
+  accounts,
+  balances,
   canUpdateBalance = false,
   cards,
+  currentMonth,
   hasError = false,
   isLoading = false,
   onDeleteCard,
@@ -75,9 +95,20 @@ export function CreditCardList({
                 key={card.id}
                 className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
-                <span className="min-w-0 font-medium break-words">
-                  {card.name}
-                </span>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-medium break-words">{card.name}</span>
+                  <CardDetail
+                    figures={cardRowFigures(card.id, balances, currentMonth)}
+                    payment={
+                      accounts === undefined
+                        ? undefined
+                        : CARD_PAYMENT_COPY.payment({
+                            account: chosenPayingAccount(card, accounts)?.name,
+                            dueDay: card.dueDay,
+                          })
+                    }
+                  />
+                </div>
                 <div className="flex shrink-0 gap-2 sm:justify-end">
                   <Button
                     type="button"

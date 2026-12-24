@@ -5,17 +5,17 @@ vi.mock("@/server/data/reconciliations", () => ({
 }));
 
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
-import { readLatestAccountBalances } from "@/server/data/account-balances";
+import { readLatestBalances } from "@/server/data/account-balances";
 import { listReconciliations } from "@/server/data/reconciliations";
 
 afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("readLatestAccountBalances", () => {
+describe("readLatestBalances", () => {
   it("reads every month the caller has", async () => {
     vi.mocked(listReconciliations).mockResolvedValue([]);
-    await readLatestAccountBalances("uid-1");
+    await readLatestBalances("uid-1");
     expect(listReconciliations).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       "0000-01",
@@ -27,8 +27,23 @@ describe("readLatestAccountBalances", () => {
     vi.mocked(listReconciliations).mockResolvedValue([
       makeReconciliation({ accountBalances: { a1: 5 }, month: "2026-11" }),
     ]);
-    expect(await readLatestAccountBalances("uid-1")).toEqual({
+    expect((await readLatestBalances("uid-1")).balances).toEqual({
       a1: { amount: 5, month: "2026-11" },
+    });
+  });
+
+  it("returns each card's latest balances", async () => {
+    vi.mocked(listReconciliations).mockResolvedValue([
+      makeReconciliation({
+        cardBalances: { c1: { statementBalance: 7, totalBalance: 9 } },
+        month: "2026-11",
+      }),
+    ]);
+    expect((await readLatestBalances("uid-1")).cardBalances).toEqual({
+      c1: {
+        statementBalance: { amount: 7, month: "2026-11" },
+        totalBalance: { amount: 9, month: "2026-11" },
+      },
     });
   });
 });

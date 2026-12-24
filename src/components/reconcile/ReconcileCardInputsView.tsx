@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CurrencyInput } from "@/components/currency-input";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { AMOUNT_WIDTH_CLASS } from "@/components/reconcile/amount-row-columns";
@@ -10,7 +11,9 @@ import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { ReconcilePastMonthHintView } from "@/components/reconcile/ReconcilePastMonthHintView";
 import { Label } from "@/components/ui/label";
+import { chosenPayingAccount } from "@/lib/credit-cards/paying-account";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   cardTotalBalance,
@@ -37,6 +40,8 @@ const FIELDS = [
 ] as const;
 
 export interface ReconcileCardInputsViewProps {
+  /** The cash accounts, to name the one that pays each card (#1211). */
+  accounts: ReconciliationAccount[];
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
   /** How each field's latest edit is saving, by field key. */
@@ -49,6 +54,7 @@ export interface ReconcileCardInputsViewProps {
 }
 
 export function ReconcileCardInputsView({
+  accounts,
   cardBalances,
   cards,
   fieldSaves = {},
@@ -65,7 +71,15 @@ export function ReconcileCardInputsView({
       <ul className="space-y-4">
         {cards.map((card) => (
           <li key={card.id} className="space-y-2">
-            <p className="text-sm font-medium break-words">{card.name}</p>
+            <div>
+              <p className="text-sm font-medium break-words">{card.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {CARD_PAYMENT_COPY.payment({
+                  account: chosenPayingAccount(card, accounts)?.name,
+                  dueDay: card.dueDay,
+                })}
+              </p>
+            </div>
             {FIELDS.map((field) => (
               <div key={field.key} className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">

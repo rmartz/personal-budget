@@ -57,8 +57,13 @@ export function tierAnchor(
  * the reserve account for pending card charges. One that is missing or in
  * another tier counts as unassigned.
  */
+type BillAccounts = Pick<
+  TierExpense,
+  "inReserve" | "payingAccountId" | "reserveAccountId"
+>;
+
 function assignedAccountId(
-  expense: TierExpense,
+  expense: BillAccounts,
   tierAccounts: ReconciliationAccount[],
 ): string | undefined {
   const id =
@@ -66,6 +71,41 @@ function assignedAccountId(
       ? expense.reserveAccountId
       : expense.payingAccountId;
   return tierAccounts.some((a) => a.id === id) ? id : undefined;
+}
+
+/**
+ * The account in a tier that carries a bill: the one it names, or the tier's
+ * anchor when it names none of the tier's accounts.
+ */
+function billAccountId(
+  expense: BillAccounts,
+  tierAccounts: ReconciliationAccount[],
+  anchorId: string,
+): string {
+  return assignedAccountId(expense, tierAccounts) ?? anchorId;
+}
+
+/**
+ * The Everyday account a bill is paid from, as `tierSlots` puts it there: the
+ * one it names, or Everyday's anchor. Undefined with no Everyday account,
+ * when the bill is kept by a tier above.
+ */
+export function everydayBillAccountId(
+  expense: Pick<TierExpense, "payingAccountId">,
+  accounts: ReconciliationAccount[],
+  accountBalances: Record<string, number | undefined>,
+): string | undefined {
+  const everyday = accounts.filter(
+    (a) => a.tier === ReconciliationAccountTier.ShortTerm,
+  );
+  const anchor = tierAnchor(everyday, accountBalances);
+  return anchor === undefined
+    ? undefined
+    : billAccountId(
+        { payingAccountId: expense.payingAccountId },
+        everyday,
+        anchor.id,
+      );
 }
 
 export interface TierSlotInputs {
@@ -118,9 +158,7 @@ export function tierSlots({
           ? 0
           : inTier
               .filter(
-                (e) =>
-                  (assignedAccountId(e, tierAccounts) ?? anchor.id) ===
-                  account.id,
+                (e) => billAccountId(e, tierAccounts, anchor.id) === account.id,
               )
               .reduce(
                 (sum, e) =>
