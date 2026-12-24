@@ -18,6 +18,9 @@ function makeProps(
     onExportData: vi.fn(() => Promise.resolve("export.json")),
     onRestoreData: vi.fn(() => Promise.resolve()),
     onSignOut: vi.fn(),
+    onDeleteAccount: vi.fn(),
+    onReauthenticate: vi.fn(),
+    reauthMethod: "password" as const,
     ...overrides,
   };
 }

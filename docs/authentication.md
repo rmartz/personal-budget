@@ -45,3 +45,12 @@ A host whose redirect URI is missing fails Google sign-in with `redirect_uri_mis
 ## Signing out
 
 `signOut` (`src/services/auth.ts`) records the sign-out in `localStorage` (`signedOut`) before it signs the client out. While that is set, the session is never restored, so a sign-out whose cookie deletion failed is not undone on the next load. The next successful sign-in or renewal clears it.
+
+## Deleting an account
+
+`DELETE /api/account` (`src/app/api/account/route.ts`, logic in `src/server/auth/account-deletion.ts`) deletes the caller's account. The caller is named by a Firebase ID token in the `Authorization` header, never by the session cookie, and the body must be `{ "confirm": "delete" }`.
+
+- **Recent sign-in.** An active account needs an unrevoked token whose sign-in (`auth_time`) is under five minutes old, else 403. The Admin SDK has no such rule, so the route enforces it. The profile page's dialog then asks for the password, opens Google's popup, or (for any other sign-in, such as a local test user) asks the user to sign out and back in.
+- **Order.** (1) Disable the Auth user and revoke its refresh tokens, so nobody can sign in to a half-deleted account and other devices are signed out. (2) Remove `users/{uid}`. (3) Delete the Auth user. (4) Clear the session cookie. Every step is safe to repeat, and a missing Auth user counts as already deleted.
+- **Retry.** If step 2 or 3 fails, the account stays disabled and the dialog sends the same request again with the token it already holds (a disabled account can't get a fresh one). A disabled account's token, revoked or not, may finish the deletion. Every other route verifies tokens and cookies with `checkRevoked`, so they refuse it.
+- **Third-party data.** The app never tells Sentry who the user is (no `setUser`, no session replays), so Sentry holds no account to delete. An error's message or URL can still carry a record id; those events expire with Sentry's retention. Any analytics added later (#523) needs its own deletion path.

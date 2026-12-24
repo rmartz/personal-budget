@@ -3,14 +3,22 @@
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
+import { DeleteAccountCard } from "@/components/profile/DeleteAccountCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type {
+  AccountDeletionResult,
+  ReauthMethod,
+} from "@/lib/account-deletion";
 
 export interface ProfileSettingsViewProps {
   displayName: string;
   email: string;
   initials: string;
+  reauthMethod: ReauthMethod;
+  onDeleteAccount: () => Promise<AccountDeletionResult>;
   onExportData: () => Promise<string>;
+  onReauthenticate: (password: string | undefined) => Promise<void>;
   onRestoreData: (fileText: string) => Promise<void>;
   onSignOut: () => void;
 }
@@ -19,7 +27,10 @@ export function ProfileSettingsView({
   displayName,
   email,
   initials,
+  reauthMethod,
+  onDeleteAccount,
   onExportData,
+  onReauthenticate,
   onRestoreData,
   onSignOut,
 }: ProfileSettingsViewProps) {
@@ -47,6 +58,14 @@ export function ProfileSettingsView({
       </Card>
 
       <DataBackupCard onExport={onExportData} onRestore={onRestoreData} />
+
+      <DeleteAccountCard
+        reauthMethod={reauthMethod}
+        onDelete={onDeleteAccount}
+        onExport={onExportData}
+        onReauthenticate={onReauthenticate}
+        onSignInAgain={onSignOut}
+      />
     </div>
   );
 }

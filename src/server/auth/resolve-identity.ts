@@ -17,7 +17,9 @@ export async function verifyBearerToken(
   token: string,
 ): Promise<Identity | undefined> {
   try {
-    const decoded = await getAdminAuth().verifyIdToken(token);
+    // checkRevoked also refuses a disabled or deleted user's token, such as
+    // one held while its account is being deleted (`account-deletion.ts`).
+    const decoded = await getAdminAuth().verifyIdToken(token, true);
     return { uid: decoded.uid };
   } catch {
     return undefined;

@@ -19,6 +19,9 @@ export const Default: Story = {
     onRestoreData: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSignOut: () => {},
+    onDeleteAccount: () => Promise.resolve("deleted" as const),
+    onReauthenticate: () => Promise.resolve(),
+    reauthMethod: "password",
   },
 };
 
@@ -31,6 +34,9 @@ export const SingleName: Story = {
     onRestoreData: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSignOut: () => {},
+    onDeleteAccount: () => Promise.resolve("deleted" as const),
+    onReauthenticate: () => Promise.resolve(),
+    reauthMethod: "password",
   },
 };
 
@@ -43,5 +49,8 @@ export const EmailFallback: Story = {
     onRestoreData: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSignOut: () => {},
+    onDeleteAccount: () => Promise.resolve("deleted" as const),
+    onReauthenticate: () => Promise.resolve(),
+    reauthMethod: "password",
   },
 };

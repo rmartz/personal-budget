@@ -188,6 +188,10 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 
 `data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`, and a refusal names the path of the unstorable key or value. Restore is not exposed as an MCP tool.
 
+## Account Deletion
+
+The profile page's **Delete account** (`DELETE /api/account`) removes everything under the caller's `users/{uid}` and their Firebase Auth user. No other path holds user data. The order, sign-in rules and retry are in [Authentication and Sessions](authentication.md#deleting-an-account). Deletion is not exposed as an MCP tool.
+
 ## Design Notes
 
 The app is launched: when a breaking change to this schema needs a migration, and when it may take the owner-only manual path through [export and restore](#data-export-and-restore) instead, is set by "Firebase Schema Migrations" in [`AGENTS.md`](../AGENTS.md). A change that takes the manual path gives, in its note below, the exact edits to make to `data` in the export file, or the script that makes them. Changes made before launch needed no migration, which is why notes below say so.

@@ -28,7 +28,17 @@ describe("verifyBearerToken", () => {
   it("resolves a valid id token to its uid", async () => {
     verifyIdToken.mockResolvedValue({ uid: "user-1" });
     expect(await verifyBearerToken("id-token")).toEqual({ uid: "user-1" });
-    expect(verifyIdToken).toHaveBeenCalledWith("id-token");
+    expect(verifyIdToken).toHaveBeenCalledWith("id-token", true);
+  });
+
+  it("refuses a token Firebase rejects as revoked or disabled", async () => {
+    verifyIdToken.mockImplementation(
+      (_token: string, checkRevoked?: boolean) =>
+        checkRevoked === true
+          ? Promise.reject(new Error("auth/user-disabled"))
+          : Promise.resolve({ uid: "user-1" }),
+    );
+    expect(await verifyBearerToken("id-token")).toBeUndefined();
   });
 
   it("returns undefined when verification throws", async () => {
