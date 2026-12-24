@@ -32,6 +32,22 @@ export function LedgerTotalCard({
   scheduledChange,
   showSplit,
 }: LedgerTotalCardProps) {
+  const freeLine =
+    shownAvailable === undefined
+      ? undefined
+      : shownAvailable > 0
+        ? {
+            ...LEDGER_DETAIL_COPY.available({
+              amount: formatCurrency(shownAvailable),
+            }),
+            hint: LEDGER_DETAIL_COPY.availableHint,
+          }
+        : {
+            ...LEDGER_DETAIL_COPY.overallocated({
+              amount: formatCurrency(-shownAvailable),
+            }),
+            hint: LEDGER_DETAIL_COPY.overallocatedHint,
+          };
   return (
     <Card className={cn("p-4", showSplit && "md:col-span-2 lg:col-span-1")}>
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -79,23 +95,16 @@ export function LedgerTotalCard({
           )}
         </p>
       )}
-      {shownAvailable !== undefined && (
+      {freeLine !== undefined && (
         <p
           className="mt-1 text-sm text-muted-foreground"
           data-testid="available-money"
         >
-          {/* Neutral, not red: only a negative balance is bad. */}
-          {shownAvailable > 0 ? (
-            <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
-              {LEDGER_DETAIL_COPY.available(formatCurrency(shownAvailable))}
-            </InfoTooltip>
-          ) : (
-            <InfoTooltip label={LEDGER_DETAIL_COPY.overallocatedHint}>
-              {LEDGER_DETAIL_COPY.overallocated(
-                formatCurrency(-shownAvailable),
-              )}
-            </InfoTooltip>
-          )}
+          {/* Neutral, not red: only a negative balance is bad. The tooltip
+              explains the term, so it sits on that word, not the amount. */}
+          {freeLine.before}
+          <InfoTooltip label={freeLine.hint}>{freeLine.term}</InfoTooltip>
+          {freeLine.after}
         </p>
       )}
       {scheduledChange !== undefined && (

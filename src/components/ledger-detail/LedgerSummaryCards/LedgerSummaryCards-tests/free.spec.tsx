@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
@@ -11,6 +11,23 @@ afterEach(cleanup);
 // Nothing invested, so all free money is cash.
 const cashOnly: Ledger = { ...ledger, investmentBalance: 0 };
 
+// The whole free line as it reads, the tooltip's label included.
+const freeLine = (amount: string) => {
+  const { after, before, term } = LEDGER_DETAIL_COPY.available({ amount });
+  return `${before}${term} ${LEDGER_DETAIL_COPY.availableHint}${after}`;
+};
+
+// The start of the overallocated line, up to its term.
+const overallocatedStart = (amount: string) => {
+  const { before, term } = LEDGER_DETAIL_COPY.overallocated({ amount });
+  return `${before}${term}`;
+};
+
+// The text the line's tooltip sits on, without its screen-reader label.
+const tooltipText = () =>
+  within(screen.getByTestId("available-money")).getByRole("button").firstChild
+    ?.textContent;
+
 describe("LedgerSummaryCards — money the ledger has free", () => {
   it("says how much money the ledger has free", () => {
     render(
@@ -21,7 +38,7 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
       />,
     );
     expect(screen.getByTestId("available-money").textContent).toBe(
-      `${LEDGER_DETAIL_COPY.available("$250.00")} ${LEDGER_DETAIL_COPY.availableHint}`,
+      freeLine("$250.00"),
     );
   });
 
@@ -36,7 +53,29 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
       />,
     );
     expect(screen.getByTestId("available-money").textContent).toBe(
-      `${LEDGER_DETAIL_COPY.available("$30.00")} ${LEDGER_DETAIL_COPY.availableHint}`,
+      freeLine("$30.00"),
+    );
+  });
+
+  it("puts the free tooltip on the word it explains, not the amount", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={cashOnly}
+        transactions={[]}
+        available={250}
+      />,
+    );
+    expect(tooltipText()).toBe(
+      LEDGER_DETAIL_COPY.available({ amount: "$250.00" }).term,
+    );
+  });
+
+  it("puts the overallocated tooltip on the word it explains, not the amount", () => {
+    render(
+      <LedgerSummaryCards ledger={ledger} transactions={[]} available={-40} />,
+    );
+    expect(tooltipText()).toBe(
+      LEDGER_DETAIL_COPY.overallocated({ amount: "$40.00" }).term,
     );
   });
 
@@ -54,7 +93,7 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
     expect(
       screen
         .getByTestId("available-money")
-        .textContent.startsWith(LEDGER_DETAIL_COPY.overallocated("$40.00")),
+        .textContent.startsWith(overallocatedStart("$40.00")),
     ).toBe(true);
   });
 
@@ -80,7 +119,7 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
     expect(
       screen
         .getByTestId("available-money")
-        .textContent.startsWith(LEDGER_DETAIL_COPY.overallocated("$300.00")),
+        .textContent.startsWith(overallocatedStart("$300.00")),
     ).toBe(true);
   });
 

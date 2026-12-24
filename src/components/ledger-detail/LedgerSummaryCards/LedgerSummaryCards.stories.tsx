@@ -79,8 +79,13 @@ export const WithInvestedMoney: Story = {
     available: 250,
   },
   play: async ({ canvas }) => {
+    // The tooltip sits on the word free, not on the amount.
+    const { before, term } = LEDGER_DETAIL_COPY.available({
+      amount: "$250.00",
+    });
+    await expect(canvas.getByText(before.trim())).toBeVisible();
     await expect(
-      canvas.getByText(LEDGER_DETAIL_COPY.available("$250.00")),
+      canvas.getByRole("button", { name: new RegExp(`^${term}`) }),
     ).toBeVisible();
   },
 };
