@@ -8,6 +8,8 @@ import {
 } from "@/server/auth/account-deletion";
 import { bearerTokenFrom } from "@/server/auth/resolve-identity";
 import { sessionCookieOptions } from "@/server/auth/session-cookie";
+import { checkTestUserHost } from "@/server/test-user/gate";
+import { TEST_USER_UID_PREFIX } from "@/server/test-user/provision";
 
 interface DeleteAccountBody {
   confirm?: unknown;
@@ -42,7 +44,13 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       { status: 400 },
     );
   }
-  const authorization = await authorizeAccountDeletion(token, new Date());
+  const now = new Date();
+  const testUser = checkTestUserHost(request.headers).name;
+  const authorization = await authorizeAccountDeletion(token, {
+    localTestUserUid:
+      testUser === undefined ? undefined : `${TEST_USER_UID_PREFIX}${testUser}`,
+    now,
+  });
   if (authorization.kind === "unauthorized") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -52,7 +60,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       { status: 403 },
     );
   }
-  await deleteAccount(authorization.uid);
+  await deleteAccount(authorization.uid, now);
   const response = NextResponse.json({ status: "deleted" });
   response.cookies.set(SESSION_COOKIE_NAME, "", sessionCookieOptions(0));
   return response;

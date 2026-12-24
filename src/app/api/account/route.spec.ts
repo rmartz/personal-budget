@@ -40,7 +40,7 @@ afterEach(() => {
 describe("DELETE /api/account", () => {
   it("deletes the account the token names", async () => {
     await DELETE(makeRequest(CONFIRMED));
-    expect(vi.mocked(deleteAccount).mock.calls).toEqual([["user-a"]]);
+    expect(vi.mocked(deleteAccount).mock.calls[0]?.[0]).toBe("user-a");
   });
 
   it("answers 200 once deleted", async () => {
@@ -95,6 +95,13 @@ describe("DELETE /api/account", () => {
     });
     await DELETE(makeRequest(CONFIRMED));
     expect(deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it("counts no custom sign-in as recent outside a local test host", async () => {
+    await DELETE(makeRequest(CONFIRMED));
+    expect(
+      vi.mocked(authorizeAccountDeletion).mock.calls[0]?.[1].localTestUserUid,
+    ).toBeUndefined();
   });
 
   it("passes the bearer token to the authorization check", async () => {
