@@ -80,7 +80,10 @@ export function PostureCard({
             {POSTURE_CARD_COPY.title}
           </CardTitle>
           <p className="text-lg font-semibold">{current.label}</p>
-          <p className="text-sm text-muted-foreground">{current.summary}</p>
+          {/* Expanded, the options give it. */}
+          <p hidden={isExpanded} className="text-sm text-muted-foreground">
+            {current.summary}
+          </p>
         </div>
         <Button
           type="button"
