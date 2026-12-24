@@ -2,7 +2,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  EDIT_LEDGER_DIALOG_COPY,
   LEDGER_LIST_ITEM_COPY,
   LEDGER_LIST_MOBILE_ITEM_COPY,
   OVERSPENT_LABEL_COPY,
@@ -26,7 +25,7 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
 }
 
 function renderItem(ledger: Ledger) {
-  render(
+  return render(
     <ul>
       <LedgerListMobileItem
         ledger={ledger}
@@ -77,16 +76,12 @@ describe("LedgerListMobileItem", () => {
     expect(screen.queryByText(OVERSPENT_LABEL_COPY.label)).toBeNull();
   });
 
-  it("shows the ledger's Edit button without hover, for touch screens", () => {
-    renderItem(makeLedger({ name: "Groceries" }));
-    expect(
-      screen.getByRole("button", {
-        name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "Groceries" }),
-      }),
-    ).toBeDefined();
+  it("shows a chevron, so the item reads as opening the ledger (#1207)", () => {
+    const { container } = renderItem(makeLedger());
+    expect(container.querySelector("[data-row-chevron]")).not.toBeNull();
   });
 
-  it("shows the ledger's actions menu, which holds Delete", () => {
+  it("shows the ledger's actions menu without hover, for touch screens", () => {
     renderItem(makeLedger());
     expect(
       screen.getByRole("button", {
