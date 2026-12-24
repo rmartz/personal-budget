@@ -378,7 +378,7 @@ export const MonthWithMovedGoal: Story = {
     await expect(row(LEDGER_DETAIL_COPY.monthTransfersLabel)).toContain(
       "−$800.00",
     );
-    // Net matches the cash change beside it, said as what went out.
+    // Net is the same $300.00 as the cash change, said as what went out.
     await expect(row(LEDGER_DETAIL_COPY.monthNetOutLabel)).toContain("$300.00");
     await expect(canvas.getByTestId("cash-month-change").textContent).toContain(
       "(−$300.00)",
