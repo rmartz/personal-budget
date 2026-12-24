@@ -2,7 +2,10 @@
 
 Directives for all code under `src/`. UI code also follows
 [`src/components/AGENTS.md`](components/AGENTS.md); code that reads or writes stored data also
-follows [`src/lib/firebase/AGENTS.md`](lib/firebase/AGENTS.md). The judgment calls that no rule
+follows [`src/lib/firebase/AGENTS.md`](lib/firebase/AGENTS.md). **A change to the shape of
+stored data (in `src/server/data/`, a service or an API route as much as in `src/lib/firebase/`)
+is a schema change: read its
+[Schema Migrations](lib/firebase/AGENTS.md#schema-migrations) before making it.** The judgment calls that no rule
 enforces, which reviews check, are in [`docs/review-checklist.md`](../docs/review-checklist.md):
 read it before writing code, not after review flags it.
 
@@ -41,7 +44,7 @@ read it before writing code, not after review flags it.
   directory (ShadCN-generated `src/components/ui/` has no barrel by convention).
 - Use named exports, not default exports, except for Next.js special route files such as pages
   and layouts, Redux slices, and Storybook story files, where the only allowed default export
-  is the required `export default meta` (`no-restricted-exports`, exceptions scoped in
+  is the required `export default meta` (stories and components themselves stay named exports) (`no-restricted-exports`, exceptions scoped in
   `eslint-rules/conventions.ts`).
 - **Improve on write**: leave a domain cleaner than you found it. `src/` is type-siloed today
   (`hooks/`, `services/` and `lib/` apart from the `components/<domain>/` they serve); when you
@@ -53,7 +56,8 @@ read it before writing code, not after review flags it.
 
 - **Inside `src/`, import through the `@/` alias, never a relative path**
   (`local/no-relative-imports`, auto-fixes). Stylesheets such as `./globals.css` are the
-  exception, as is a path that leaves `src/`.
+  exception, as is a path that leaves `src/`. Code outside `src/` (`eslint-rules/`, `scripts/`)
+  has no alias and keeps relative imports.
 - **Client code never calls `fetch` directly; it calls the app's `/api` through `fetchApi`
   (`@/services/api-fetch`)** (`no-restricted-globals` / `no-restricted-properties`, scoped in
   `eslint-rules/conventions.ts`): `fetchApi` counts the records the server couldn't read, which
@@ -75,7 +79,7 @@ read it before writing code, not after review flags it.
 - **No function-style type imports** (ESLint-enforced): use `import type { … } from "…"`, never
   inline `import("…").Type`. Dynamic `await import("…")` remains acceptable for services that
   require conditional loading (e.g., Sentry instrumentation), except in `.spec.tsx` files.
-- **Alphabetical ordering** wherever sequence has no semantic value: imports and barrel
+- **Alphabetical ordering** wherever sequence has no semantic value, to minimize merge conflicts: imports and barrel
   re-exports (`simple-import-sort`, `pnpm lint --fix`), and enum members and `as const` objects
   (`local/alphabetical-members`, an editor suggestion). Exempt: enums with any implicit, numeric
   or computed member, and objects with a spread or a computed key. Where order is meaningful at

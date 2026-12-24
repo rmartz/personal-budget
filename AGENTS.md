@@ -35,7 +35,7 @@ answer that is written down only helps if the person with the question can find 
 Each `AGENTS.md` below is loaded when an agent reads or edits a file in its directory (Claude
 Code, through the `CLAUDE.md` beside it), but read the one for an area before you start work
 there: an agent that only searches or lists files there, or a tool that reads only the files
-above its starting folder, never loads it. `src/agents-md-map.spec.ts` fails when an
+above its starting folder, never loads it. `scripts/agents-md-map.spec.ts` fails when an
 `AGENTS.md` is missing from this list.
 
 - [`src/AGENTS.md`](src/AGENTS.md): all application code: TypeScript, imports, data and date
@@ -49,11 +49,15 @@ above its starting folder, never loads it. `src/agents-md-map.spec.ts` fails whe
 - [`firebase/AGENTS.md`](firebase/AGENTS.md): database security rules.
 - [`deployment/AGENTS.md`](deployment/AGENTS.md): public environment config and `envctl`.
 - [`.github/AGENTS.md`](.github/AGENTS.md): GitHub Actions pinning and the workflows.
+- [`scripts/AGENTS.md`](scripts/AGENTS.md): repo scripts and checks, including migration,
+  export-edit and seed scripts for stored data.
 - [`eslint-rules/AGENTS.md`](eslint-rules/AGENTS.md): writing, testing and enabling a local lint
   rule.
 
-Reviews also check [`docs/review-checklist.md`](docs/review-checklist.md), the judgment calls
-no rule enforces.
+A review (`/review`, or self-review's compliance pass) checks a diff against this file, the
+`AGENTS.md` of every directory on each changed file's path (walk up from the file), and
+[`docs/review-checklist.md`](docs/review-checklist.md), the judgment calls no rule enforces.
+A reviewer reads the diff, not the files, so these load only when it opens them.
 
 ## Package Manager
 
@@ -143,8 +147,11 @@ When you add a rule or check:
 
 ## Agent Directive Files
 
-- **All directives live in `AGENTS.md`.** `AGENTS.md` is the single source of truth for a
-  directory's agent instructions; author and edit directives there, never in `CLAUDE.md`.
+- **Directives live in `AGENTS.md`, never in `CLAUDE.md`.** A directory's `AGENTS.md` is the
+  single source of truth for its agent instructions. Two kinds live in `docs/` instead, linked
+  from here: judgment calls that reviews check, in
+  [`docs/review-checklist.md`](docs/review-checklist.md), which binds like any directive, and
+  rules for writing docs, in [`docs/writing-docs.md`](docs/writing-docs.md).
 - **Every `AGENTS.md` has a companion `CLAUDE.md`** in the same directory, and every `CLAUDE.md`
   has a companion `AGENTS.md`. The two files are always paired.
 - **Every `CLAUDE.md` is a bare wrapper** whose only content is the Claude Code import line

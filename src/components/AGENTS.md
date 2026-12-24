@@ -72,6 +72,8 @@ savings-goals/SavingsGoalListItem/
   the type system or guarded against by the calling component. An early `return null` can be
   acceptable if the invalid state is infeasible for the parent component to detect, but the
   component itself should be returned as a single JSX block.
+- A view that renders a whole page (`DashboardView`, `ReconcileView`) follows
+  [Page Width](../app/AGENTS.md#page-width).
 - **Presentational views**: components extracted for testability use the `{Component}View`
   suffix.
 
@@ -119,7 +121,8 @@ savings-goals/SavingsGoalListItem/
   (`@/lib/form-errors.copy`), named by the label the field shows ("Name is required."), or by a
   plain noun for it where the label isn't one ("Each month" → "Monthly amount"). A copy file
   that writes "… is required." itself is ESLint-blocked (`no-restricted-syntax`,
-  `copyFileNoRestrictedSyntax`). Keep the more specific messages, such as a range or a format,
+  `copyFileNoRestrictedSyntax`). The block covers copy files only, since code elsewhere has
+  developer errors worded that way; a component's own copy belongs in a copy file anyway. Keep the more specific messages, such as a range or a format,
   for a field that has a value.
 - Label actions in words: "Add deposit", never "+ Deposit", a bare "+" or "New goal". Text that
   starts with "+" and a word, or is only "+", is blocked in copy files and in JSX. Button

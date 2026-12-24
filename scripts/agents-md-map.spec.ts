@@ -1,6 +1,6 @@
 import { execFileSync } from "child_process";
 import { existsSync, readFileSync } from "fs";
-import { resolve } from "path";
+import { relative, resolve } from "path";
 import { describe, expect, it } from "vitest";
 
 // The root AGENTS.md's "Directive Map" is how an agent learns that an area has
@@ -17,7 +17,9 @@ const mapSection =
 
 const mappedPaths = [
   ...mapSection.matchAll(/\]\(([^)]+AGENTS\.md)\)/g),
-].flatMap(([, path]) => path ?? []);
+].flatMap(([, path]) =>
+  path === undefined ? [] : [relative(ROOT, resolve(ROOT, path))],
+);
 
 const nestedAgentsFiles = execFileSync(
   "git",
