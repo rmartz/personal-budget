@@ -37,7 +37,6 @@ export function GoalProgressBar({
     leftToFund,
     overTargetAmount,
     owedAmount,
-    spentAmount,
     standing,
   } = progress;
   const isOwed = owedAmount > 0;
@@ -50,20 +49,31 @@ export function GoalProgressBar({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-baseline gap-1.5">
-        <span className="text-2xl font-bold tabular-nums">
-          {currencyFormatter.format(coveredAmount)}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {GOAL_CARD_COPY.ofTarget(currencyFormatter.format(targetAmount))}
-        </span>
-        {isTargetAboveCashCap(targetAmount, cashCap) && (
-          <GoalCashCapWarning cashCap={cashCap} />
-        )}
+      {/* What the goal has left to spend leads: its total funding includes
+          what it already spent, so it would read as more to spend (#1246). */}
+      <div>
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-2xl font-bold tabular-nums">
+            {currencyFormatter.format(fundedAvailable)}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {GOAL_CARD_COPY.available}
+          </span>
+          {isTargetAboveCashCap(targetAmount, cashCap) && (
+            <GoalCashCapWarning cashCap={cashCap} />
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {GOAL_CARD_COPY.fundedOfTarget({
+            funded: currencyFormatter.format(coveredAmount),
+            target: currencyFormatter.format(targetAmount),
+          })}
+        </p>
       </div>
 
       <Bar
         value={segments.funded}
+        spent={segments.spent}
         owed={segments.owed}
         overspent={segments.owedPastTarget}
         aria-valuetext={valueText}
@@ -97,10 +107,10 @@ export function GoalProgressBar({
           >
             <span>
               {parts.unfunded > 0
-                ? GOAL_CARD_COPY.spentAheadToGoLabel(
-                    spentAhead,
-                    currencyFormatter.format(parts.unfunded),
-                  )
+                ? GOAL_CARD_COPY.spentAheadToTargetLabel({
+                    ahead: spentAhead,
+                    toTarget: currencyFormatter.format(parts.unfunded),
+                  })
                 : GOAL_CARD_COPY.spentAheadLabel(spentAhead)}
             </span>
           </InfoTooltip>
@@ -119,18 +129,22 @@ export function GoalProgressBar({
               ? GOAL_CARD_COPY.fullySpent
               : standing === "funded"
                 ? GOAL_CARD_COPY.fullyFunded
-                : GOAL_CARD_COPY.toGoLabel(
-                    currencyFormatter.format(leftToFund),
-                  )}
+                : GOAL_CARD_COPY.toTargetLabel({
+                    amount: currencyFormatter.format(leftToFund),
+                  })}
           </span>
         )}
       </div>
 
-      {spentAmount > 0 && (
-        <p className="text-xs text-muted-foreground">
+      {/* The key to the bar's pale part: the funding already spent. */}
+      {parts.spent > 0 && (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="size-2.5 shrink-0 rounded-sm bg-primary/40"
+          />
           {GOAL_CARD_COPY.spentLabel({
-            spent: currencyFormatter.format(spentAmount),
-            unspent: currencyFormatter.format(fundedAvailable),
+            spent: currencyFormatter.format(parts.spent),
           })}
         </p>
       )}

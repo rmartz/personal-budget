@@ -76,7 +76,7 @@ describe("GoalCard — content", () => {
       expect(screen.getByText("$2,500.00")).toBeDefined();
     });
 
-    it("shows the target amount via the ofTarget copy", () => {
+    it("shows its funding against its target", () => {
       render(
         <GoalCard
           rank={1}
@@ -85,7 +85,12 @@ describe("GoalCard — content", () => {
         />,
       );
       expect(
-        screen.getByText(GOAL_CARD_COPY.ofTarget("$10,000.00")),
+        screen.getByText(
+          GOAL_CARD_COPY.fundedOfTarget({
+            funded: "$1,000.00",
+            target: "$10,000.00",
+          }),
+        ),
       ).toBeDefined();
     });
   });
@@ -104,7 +109,7 @@ describe("GoalCard — content", () => {
   });
 
   describe("when fully funded", () => {
-    it("does not show 'to go' label when fully funded", () => {
+    it("does not show an amount to target when fully funded", () => {
       render(
         <GoalCard
           rank={1}
@@ -112,7 +117,9 @@ describe("GoalCard — content", () => {
           ledgerName="Primary"
         />,
       );
-      expect(screen.queryByText(/to go/)).toBeNull();
+      expect(
+        screen.queryByText(GOAL_CARD_COPY.toTargetLabel({ amount: "$0.00" })),
+      ).toBeNull();
     });
   });
 
@@ -201,7 +208,7 @@ describe("GoalCard — content", () => {
   });
 
   describe("renders amount-to-go when not fully funded", () => {
-    it("shows '$Y to go' when fundedAmount < targetAmount", () => {
+    it("shows the amount to target when fundedAmount < targetAmount", () => {
       render(
         <GoalCard
           rank={1}
@@ -210,7 +217,7 @@ describe("GoalCard — content", () => {
         />,
       );
       expect(
-        screen.getByText(GOAL_CARD_COPY.toGoLabel("$4,000.00")),
+        screen.getByText(GOAL_CARD_COPY.toTargetLabel({ amount: "$4,000.00" })),
       ).toBeDefined();
     });
   });
@@ -249,9 +256,7 @@ describe("GoalCard — purchases", () => {
       />,
     );
     expect(
-      screen.getByText(
-        GOAL_CARD_COPY.spentLabel({ spent: "$640.00", unspent: "$560.00" }),
-      ),
+      screen.getByText(GOAL_CARD_COPY.spentLabel({ spent: "$640.00" })),
     ).toBeDefined();
   });
 });

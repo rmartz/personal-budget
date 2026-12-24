@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { GOAL_OVERVIEW_COPY as COPY } from "@/components/goal-purchase/copy";
 import { GoalOverview } from "@/components/goal-purchase/GoalOverview";
+import { GOAL_CARD_COPY } from "@/components/goals/copy";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import type { GoalOwnEta } from "@/lib/goal-own-eta";
 
@@ -40,7 +41,14 @@ function renderOverview({
 describe("GoalOverview — figures", () => {
   it("shows the same funded figure as the Goals list", () => {
     renderOverview();
-    expect(screen.getByText("$650.00")).toBeDefined();
+    expect(
+      screen.getByText(
+        GOAL_CARD_COPY.fundedOfTarget({
+          funded: "$650.00",
+          target: "$3,000.00",
+        }),
+      ),
+    ).toBeDefined();
   });
 
   it("says how the goal fills", () => {

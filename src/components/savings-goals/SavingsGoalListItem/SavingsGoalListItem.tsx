@@ -168,6 +168,7 @@ export function SavingsGoalListItemView({
         >
           <Bar
             value={segments.funded}
+            spent={segments.spent}
             owed={segments.owed}
             overspent={segments.owedPastTarget}
             aria-valuetext={valueText}

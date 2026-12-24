@@ -21,20 +21,26 @@ export const GOALS_LIST_COPY = {
 } as const;
 
 export const GOAL_CARD_COPY = {
+  available: "available",
   closedLabel: (day: string) => `Closed ${day}`,
   eyebrowSeparator: "·",
   fullyFunded: "Fully funded",
   fullySpent: "Funding target reached",
   fundedLabel: (percent: number) => `${String(percent)}% funded`,
-  ofTarget: (target: string) => `of ${target}`,
+  fundedOfTarget: ({ funded, target }: { funded: string; target: string }) =>
+    `${funded} funded of ${target}`,
   overTargetLabel: (amount: string) => `Over target by ${amount}`,
   priorityLabel: (n: number) => `Priority ${String(n)}`,
   spentAheadLabel: (amount: string) => `${amount} spent ahead of funding`,
-  spentAheadToGoLabel: (ahead: string, toGo: string) =>
-    `${ahead} spent ahead of funding · ${toGo} to go`,
-  spentLabel: ({ spent, unspent }: { spent: string; unspent: string }) =>
-    `${spent} spent · ${unspent} unspent`,
-  toGoLabel: (amount: string) => `${amount} to go`,
+  spentAheadToTargetLabel: ({
+    ahead,
+    toTarget,
+  }: {
+    ahead: string;
+    toTarget: string;
+  }) => `${ahead} spent ahead of funding · ${toTarget} to target`,
+  spentLabel: ({ spent }: { spent: string }) => `${spent} spent`,
+  toTargetLabel: ({ amount }: { amount: string }) => `${amount} to target`,
 } as const;
 
 export const GOAL_FIGURES_COPY = {
@@ -53,12 +59,14 @@ export const GOAL_FIGURES_COPY = {
 
 export const GOAL_BAR_COPY = {
   funded: (amount: string) => `${amount} funded`,
-  legend: "Blue is funded, grey spent ahead and red past the target.",
+  legend: "Pale blue is spent, grey spent ahead and red past the target.",
   overTarget: (amount: string) => `over target by ${amount}`,
   owed: (amount: string) => `${amount} spent ahead of funding`,
   owedPastTarget: (amount: string) =>
     `${amount} more spent ahead of funding past the target`,
+  spent: (amount: string) => `${amount} funded and spent`,
   unfunded: (amount: string) => `${amount} still to fund`,
+  unspent: (amount: string) => `${amount} funded and unspent`,
 } as const;
 
 export const GOAL_OWED_COPY = {

@@ -191,9 +191,7 @@ describe("GoalPurchaseView — a partly bought goal", () => {
   it("shows what has been spent", () => {
     renderPartlySpent();
     expect(
-      screen.getByText(
-        GOAL_CARD_COPY.spentLabel({ spent: "$2,500.00", unspent: "$0.00" }),
-      ),
+      screen.getByText(GOAL_CARD_COPY.spentLabel({ spent: "$2,500.00" })),
     ).toBeDefined();
   });
 

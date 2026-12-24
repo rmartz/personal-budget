@@ -43,17 +43,32 @@ function renderBar({
   );
 }
 
-describe("GoalProgressBar — funded amount", () => {
-  it("shows the funded amount formatted as currency", () => {
-    renderBar({ fundedAmount: 2500, spentAmount: 0, targetAmount: 10000 });
-    expect(screen.getByText("$2,500.00")).toBeDefined();
+describe("GoalProgressBar — headline", () => {
+  it("leads with what the goal has left to spend", () => {
+    renderBar({ fundedAmount: 850, spentAmount: 400, targetAmount: 3000 });
+    expect(screen.getByText("$450.00")).toBeDefined();
   });
 
-  it("shows the target amount via the ofTarget copy", () => {
-    renderBar({ fundedAmount: 1000, spentAmount: 0, targetAmount: 8000 });
+  it("names the headline figure as available", () => {
+    renderBar({ fundedAmount: 850, spentAmount: 400, targetAmount: 3000 });
+    expect(screen.getByText(GOAL_CARD_COPY.available)).toBeDefined();
+  });
+
+  it("gives all it was funded, spent or not, against its target", () => {
+    renderBar({ fundedAmount: 850, spentAmount: 400, targetAmount: 3000 });
     expect(
-      screen.getByText(GOAL_CARD_COPY.ofTarget("$8,000.00")),
+      screen.getByText(
+        GOAL_CARD_COPY.fundedOfTarget({
+          funded: "$850.00",
+          target: "$3,000.00",
+        }),
+      ),
     ).toBeDefined();
+  });
+
+  it("leads with all its funding while nothing is spent", () => {
+    renderBar({ fundedAmount: 2500, spentAmount: 0, targetAmount: 10000 });
+    expect(screen.getByText("$2,500.00")).toBeDefined();
   });
 });
 
@@ -75,16 +90,18 @@ describe("GoalProgressBar — percent funded", () => {
 });
 
 describe("GoalProgressBar — amount remaining", () => {
-  it("shows amount to go when not fully funded", () => {
+  it("shows the amount to target when not fully funded", () => {
     renderBar({ fundedAmount: 1000, spentAmount: 0, targetAmount: 5000 });
     expect(
-      screen.getByText(GOAL_CARD_COPY.toGoLabel("$4,000.00")),
+      screen.getByText(GOAL_CARD_COPY.toTargetLabel({ amount: "$4,000.00" })),
     ).toBeDefined();
   });
 
-  it("does not show the to-go label when fully funded", () => {
+  it("does not show an amount to target when fully funded", () => {
     renderBar({ fundedAmount: 5000, spentAmount: 0, targetAmount: 5000 });
-    expect(screen.queryByText(/to go/)).toBeNull();
+    expect(
+      screen.queryByText(GOAL_CARD_COPY.toTargetLabel({ amount: "$0.00" })),
+    ).toBeNull();
   });
 });
 
@@ -104,22 +121,39 @@ describe("GoalProgressBar — fully funded indicator", () => {
     expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
   });
 
-  it("shows what has been spent and what is still funded", () => {
+  it("keys the bar's pale part to what was spent", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 725.5, targetAmount: 3000 });
     expect(
-      screen.getByText(
-        GOAL_CARD_COPY.spentLabel({ spent: "$725.50", unspent: "$474.50" }),
-      ),
+      screen.getByText(GOAL_CARD_COPY.spentLabel({ spent: "$725.50" })),
     ).toBeDefined();
   });
 
-  it("leaves out the spent line when nothing has been spent", () => {
+  it("draws the spent funding as its share of the funded part", () => {
+    // 40% funded, of which $400 of $1,200 spent: a third of it.
+    renderBar({ fundedAmount: 1200, spentAmount: 400, targetAmount: 3000 });
+    expect(parseFloat(screen.getByTestId("bar-spent").style.width)).toBeCloseTo(
+      33.33,
+      2,
+    );
+  });
+
+  it("reads out the spent and unspent funding", () => {
+    renderBar({ fundedAmount: 1200, spentAmount: 400, targetAmount: 3000 });
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      [
+        GOAL_BAR_COPY.spent("$400.00"),
+        GOAL_BAR_COPY.unspent("$800.00"),
+        GOAL_BAR_COPY.unfunded("$1,800.00"),
+      ].join(", "),
+    );
+  });
+
+  it("leaves out the spent key and part when nothing has been spent", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 0, targetAmount: 3000 });
-    expect(
-      screen.queryByText(
-        GOAL_CARD_COPY.spentLabel({ spent: "$0.00", unspent: "$1,200.00" }),
-      ),
-    ).toBeNull();
+    expect([
+      screen.queryByText(GOAL_CARD_COPY.spentLabel({ spent: "$0.00" })),
+      screen.queryByTestId("bar-spent"),
+    ]).toEqual([null, null]);
   });
 
   it("says a fully spent goal reached its funding target, without suggesting closing it", () => {
@@ -174,9 +208,11 @@ describe("GoalProgressBar — overspent", () => {
     ).toBe(true);
   });
 
-  it("does not show an amount to go", () => {
+  it("does not show an amount to target", () => {
     renderBar(overspent);
-    expect(screen.queryByText(GOAL_CARD_COPY.toGoLabel("$0.00"))).toBeNull();
+    expect(
+      screen.queryByText(GOAL_CARD_COPY.toTargetLabel({ amount: "$0.00" })),
+    ).toBeNull();
   });
 
   it("runs the funded segment past the target to all it spent", () => {
@@ -245,12 +281,15 @@ describe("GoalProgressBar — owed", () => {
     );
   }
 
-  it("says how much was spent ahead of funding, and how far is left", () => {
-    // Bought for $600 on a $1,000 target with $100 funded: $400 still to go.
+  it("says how much was spent ahead of funding, and how far to target", () => {
+    // Bought for $600 on a $1,000 target with $100 funded: $400 to target.
     renderOwed(600, 100);
     expect(
       screen.getByText(
-        GOAL_CARD_COPY.spentAheadToGoLabel("$500.00", "$400.00"),
+        GOAL_CARD_COPY.spentAheadToTargetLabel({
+          ahead: "$500.00",
+          toTarget: "$400.00",
+        }),
       ),
     ).toBeDefined();
   });
@@ -267,9 +306,9 @@ describe("GoalProgressBar — owed", () => {
     expect(screen.getByText(GOAL_OWED_COPY.hint)).toBeDefined();
   });
 
-  it("shows only what is funded as its amount", () => {
+  it("has nothing available once spending passed its funding", () => {
     renderOwed();
-    expect(screen.getByText("$400.00")).toBeDefined();
+    expect(screen.getByText("$0.00")).toBeDefined();
   });
 
   it("does not say it reached its funding target", () => {
@@ -292,7 +331,7 @@ describe("GoalProgressBar — owed", () => {
   it("reads out each part of the bar", () => {
     renderOwed();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      [GOAL_BAR_COPY.funded("$400.00"), GOAL_BAR_COPY.owed("$600.00")].join(
+      [GOAL_BAR_COPY.spent("$400.00"), GOAL_BAR_COPY.owed("$600.00")].join(
         ", ",
       ),
     );
@@ -302,7 +341,7 @@ describe("GoalProgressBar — owed", () => {
     renderOwed(1500);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
       [
-        GOAL_BAR_COPY.funded("$400.00"),
+        GOAL_BAR_COPY.spent("$400.00"),
         GOAL_BAR_COPY.owed("$600.00"),
         GOAL_BAR_COPY.owedPastTarget("$500.00"),
         GOAL_BAR_COPY.overTarget("$500.00"),

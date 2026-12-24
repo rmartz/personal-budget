@@ -23,24 +23,34 @@ function makeGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
 }
 
 describe("GoalFigures", () => {
+  it("leads with what is left to spend", () => {
+    render(<GoalFigures goal={makeGoal()} />);
+    expect(screen.getByText("$250.00")).toBeDefined();
+  });
+
   it("shows everything funded, spent or not", () => {
     render(<GoalFigures goal={makeGoal()} />);
-    expect(screen.getByText("$650.00")).toBeDefined();
+    expect(
+      screen.getByText(
+        GOAL_CARD_COPY.fundedOfTarget({
+          funded: "$650.00",
+          target: "$3,000.00",
+        }),
+      ),
+    ).toBeDefined();
   });
 
   it("shows what is left to fund up to the target", () => {
     render(<GoalFigures goal={makeGoal()} />);
     expect(
-      screen.getByText(GOAL_CARD_COPY.toGoLabel("$2,350.00")),
+      screen.getByText(GOAL_CARD_COPY.toTargetLabel({ amount: "$2,350.00" })),
     ).toBeDefined();
   });
 
-  it("splits what was funded into spent and unspent", () => {
+  it("keys what was spent", () => {
     render(<GoalFigures goal={makeGoal()} />);
     expect(
-      screen.getByText(
-        GOAL_CARD_COPY.spentLabel({ spent: "$400.00", unspent: "$250.00" }),
-      ),
+      screen.getByText(GOAL_CARD_COPY.spentLabel({ spent: "$400.00" })),
     ).toBeDefined();
   });
 

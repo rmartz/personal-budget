@@ -28,7 +28,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/goal-purchase/GoalPurchaseWarning.tsx",
   "src/components/goal-purchase/PurchaseDetailsFields.tsx",
   "src/components/goals/GoalCashCapWarning.tsx",
-  "src/components/goals/GoalProgressBar.tsx",
   "src/components/goals/GoalsLedgerFilterNotice.tsx",
   "src/components/goals/GoalsPageContent.tsx",
   "src/components/home/LandingPage.tsx",
