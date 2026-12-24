@@ -91,7 +91,16 @@ export function tierBillAccountId(
   const anchor = tierAnchor(tierAccounts, accountBalances);
   return anchor === undefined
     ? undefined
-    : (assignedAccountId(expense, tierAccounts) ?? anchor.id);
+    : billAccountIn(expense, tierAccounts, anchor.id);
+}
+
+/** `tierBillAccountId` with the tier's accounts and anchor worked out. */
+function billAccountIn(
+  expense: BillAccounts,
+  tierAccounts: ReconciliationAccount[],
+  anchorId: string,
+): string {
+  return assignedAccountId(expense, tierAccounts) ?? anchorId;
 }
 
 export interface TierSlotInputs {
@@ -144,9 +153,7 @@ export function tierSlots({
           ? 0
           : inTier
               .filter(
-                (e) =>
-                  tierBillAccountId(e, tier, accounts, accountBalances) ===
-                  account.id,
+                (e) => billAccountIn(e, tierAccounts, anchor.id) === account.id,
               )
               .reduce(
                 (sum, e) =>

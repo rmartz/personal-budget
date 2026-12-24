@@ -37,7 +37,7 @@ export interface ReconcileViewProps {
   accounts: ReconciliationAccount[];
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
-  cardPayments?: CardPayment[];
+  cardPayments: CardPayment[];
   cards: CreditCard[];
   /** The month as it closed, shown read-only in place of the inputs. */
   closedMonth?: ClosedMonth;

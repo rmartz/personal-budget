@@ -36,8 +36,7 @@ export const CARD_PAYMENT_COPY = {
       : `Paid from ${account} by the ${ordinal(dueDay)}`;
   },
   /** Why a card's payer on Reconcile is one it didn't name. */
-  pickedPayerHint:
-    "Picked by Reconcile: the Everyday account with the largest balance entered, or the first by name.",
+  pickedPayerHint: "Picked by Reconcile: this card names no Everyday account.",
   /**
    * A card's statement still owed, listed under the Everyday account that
    * pays it on Reconcile.

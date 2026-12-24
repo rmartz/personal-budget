@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
-import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
-import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView/ReconcileCardInputsView.copy";
+import {
+  RECONCILE_CARD_INPUTS_VIEW_COPY as COPY,
+  ReconcileCardInputsView,
+} from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
 
 afterEach(cleanup);

@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
-import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView/ReconcileCardInputsView.copy";
+import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
@@ -70,6 +71,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
         },
       ]}
       cardBalances={{}}
+      cardPayments={[]}
       cards={[]}
       expenseAmounts={{}}
       expenses={[]}
@@ -95,6 +97,27 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
 }
 
 describe("ReconcileView", () => {
+  it("names the account that pays each card in the card inputs", () => {
+    renderView({
+      cardPayments: [
+        {
+          accountId: "a1",
+          accountName: "Checking",
+          amount: 0,
+          cardId: "rewards",
+          chosen: true,
+          name: "Rewards Card",
+        },
+      ],
+      cards: [{ id: "rewards", name: "Rewards Card" }],
+    });
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.payment({ account: "Checking", dueDay: undefined }),
+      ),
+    ).toBeDefined();
+  });
+
   it("has a breadcrumb back to the dashboard", () => {
     renderView();
     expect(

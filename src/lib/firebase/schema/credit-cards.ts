@@ -32,7 +32,7 @@ export interface CreditCard {
   createdMonth?: string;
   /**
    * The day of the month its statement is due, 1–31; unset when the user
-   * hasn't said. In a shorter month it falls on the month's last day.
+   * hasn't said. It is shown as set, and changes no figure.
    */
   dueDay?: number;
   id: string;
