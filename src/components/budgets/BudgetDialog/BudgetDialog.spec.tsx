@@ -226,7 +226,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     fill(CAP_LABEL, cap);
   }
 
-  it("says it starts with its monthly amount when free cash covers it", () => {
+  it("says it starts with its monthly amount when free money covers it", () => {
     renderDialog({ freeMoney: 500 });
     enter("60", "300");
     expect(openingNote()?.textContent).toBe(
@@ -234,7 +234,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     );
   });
 
-  it("warns when free cash covers only part of its first month", () => {
+  it("warns when free money covers only part of its first month", () => {
     renderDialog({ freeMoney: 40 });
     enter("60", "300");
     expect(openingNote()?.textContent).toBe(
@@ -242,7 +242,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     );
   });
 
-  it("warns when the ledger has no free cash", () => {
+  it("warns when the ledger has no free money", () => {
     renderDialog({ freeMoney: -25 });
     enter("60", "300");
     expect(openingNote()?.textContent).toBe(
@@ -264,7 +264,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
     );
   });
 
-  it("says nothing while the ledger's free cash is unknown", () => {
+  it("says nothing while the ledger's free money is unknown", () => {
     renderDialog();
     enter("60", "300");
     expect(openingNote()).toBeUndefined();
