@@ -3,25 +3,32 @@ import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 /**
- * Who pays a card's statement, as far as it is settled: the Everyday account
- * chosen for it, or the only Everyday account there is (`account`); any of
- * several Everyday accounts when none is chosen (`any`); or none, with no
- * Everyday account, when a tier above keeps the statement (`none`). A choice
- * that is gone or no longer in Everyday counts as none chosen.
+ * Who pays a card's statement: the Everyday account the card names
+ * (`account`); the Primary account when it names none (`primary`, #1212),
+ * with that account when it is known (the only Everyday account, or the one
+ * `primaryAccountId` gives); or none, with no Everyday account, when a tier
+ * above keeps the statement (`none`). A choice that is gone or no longer in
+ * Everyday counts as none named.
  */
 export type CardPayer =
   | { account: ReconciliationAccount; kind: "account" }
-  | { kind: "any" }
+  | { account?: ReconciliationAccount; kind: "primary" }
   | { kind: "none" };
 
 export function cardPayer(
   card: Pick<CreditCard, "payingAccountId">,
   accounts: ReconciliationAccount[],
+  primaryAccountId?: string,
 ): CardPayer {
   const everyday = payingAccounts(accounts);
-  const account =
-    everyday.find((a) => a.id === card.payingAccountId) ??
-    (everyday.length === 1 ? everyday[0] : undefined);
-  if (account !== undefined) return { account, kind: "account" };
-  return everyday.length === 0 ? { kind: "none" } : { kind: "any" };
+  if (everyday.length === 0) return { kind: "none" };
+  const named = everyday.find((a) => a.id === card.payingAccountId);
+  if (named !== undefined) return { account: named, kind: "account" };
+  const primary =
+    everyday.length === 1
+      ? everyday[0]
+      : everyday.find((a) => a.id === primaryAccountId);
+  return primary === undefined
+    ? { kind: "primary" }
+    : { account: primary, kind: "primary" };
 }

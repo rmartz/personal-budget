@@ -88,14 +88,14 @@ describe("cardPayments", () => {
     expect(payment?.chosen).toBe(false);
   });
 
-  it("counts the only Everyday account as chosen", () => {
+  it("counts the only Everyday account as the Primary, not chosen", () => {
     const [payment] = cardPayments({
       accountBalances: BALANCES,
       accounts: [thrift, alley],
       cardBalances: {},
       cards: [rewards],
     });
-    expect(payment?.chosen).toBe(true);
+    expect(payment?.chosen).toBe(false);
   });
 
   it("leaves out every card with no Everyday account", () => {
@@ -143,7 +143,7 @@ describe("cardPayments — the chosen Primary account (#1212)", () => {
       accounts: ACCOUNTS,
       cardBalances: { rewards: { statementBalance: 640 } },
       cards: [rewards],
-      chosenPrimaryAccountId: "pursue",
+      primaryAccountId: "pursue",
     });
     expect(payment?.accountId).toBe("pursue");
   });
@@ -154,7 +154,7 @@ describe("cardPayments — the chosen Primary account (#1212)", () => {
       accounts: ACCOUNTS,
       cardBalances: { rewards: { statementBalance: 640 } },
       cards: [rewards],
-      chosenPrimaryAccountId: "pursue",
+      primaryAccountId: "pursue",
     });
     const { accountTargets } = calculateAccountTargets({
       accountBalances: BALANCES,
@@ -177,7 +177,7 @@ describe("cardPayments — the chosen Primary account (#1212)", () => {
       accounts: ACCOUNTS,
       cardBalances: { rewards: { statementBalance: 640 } },
       cards: [{ ...rewards, payingAccountId: "thrift" }],
-      chosenPrimaryAccountId: "pursue",
+      primaryAccountId: "pursue",
     });
     expect(payment?.accountId).toBe("thrift");
   });

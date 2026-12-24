@@ -1,5 +1,5 @@
 export const EXPENSE_PAID_FROM_FIELD_COPY = {
-  anyEverydayAccount: "Any Everyday account",
+  anyEverydayAccount: "Your Primary account",
   cardHint: "Counted in the card's balances.",
   creditCardsGroup: "Credit cards",
   everydayAccountsGroup: "Everyday accounts",

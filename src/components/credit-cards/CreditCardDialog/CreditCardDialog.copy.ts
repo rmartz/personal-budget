@@ -2,7 +2,7 @@ export const CREDIT_CARD_DIALOG_COPY = {
   accountsNotLoaded:
     "Your Accounts haven't loaded. Wait or refresh the page before saving.",
   addTitle: "New credit card",
-  anyEverydayAccount: "Any Everyday account",
+  anyEverydayAccount: "Your Primary account",
   anySavingsAccount: "Any Savings account",
   cancelButton: "Cancel",
   /** The day of the month the statement is due (#1211). */

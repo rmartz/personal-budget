@@ -111,6 +111,7 @@ export default function AccountsPage() {
         }
         canUpdateBalance={monthBalances.canUpdate}
         onUpdateBalance={setBalanceCard}
+        primaryAccountId={primary?.accountId}
         recordedCardIds={
           new Set(Object.keys(monthBalances.reconciliation?.cardBalances ?? {}))
         }

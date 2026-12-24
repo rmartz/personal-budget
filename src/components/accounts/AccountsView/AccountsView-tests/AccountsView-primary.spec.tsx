@@ -37,16 +37,45 @@ describe("AccountsView — the Primary account (#1212)", () => {
     );
   });
 
-  it("shows nothing with only one Everyday account", () => {
+  it("marks the only Everyday account Primary", () => {
     renderView({
       accounts: [
-        makeAccount({ id: "pursue" }),
-        makeAccount({ id: "alley", tier: ReconciliationAccountTier.Reserve }),
+        makeAccount({ id: "pursue", name: "Pursue Checking" }),
+        makeAccount({
+          id: "alley",
+          name: "Alley Savings",
+          tier: ReconciliationAccountTier.Reserve,
+        }),
       ],
+    });
+    const pursue = screen.getByText("Pursue Checking").closest("li");
+    expect(pursue?.textContent).toContain(PRIMARY_ACCOUNT_LINE_COPY.primary);
+  });
+
+  it("offers no choice with only one Everyday account", () => {
+    renderView({
+      accounts: [makeAccount({ id: "pursue" })],
       primary: { accountId: "pursue", inferred: true },
     });
     expect(
-      screen.queryByText(PRIMARY_ACCOUNT_LINE_COPY.primary, { exact: false }),
+      screen.queryByRole("button", {
+        name: PRIMARY_ACCOUNT_LINE_COPY.changeAriaLabel,
+      }),
+    ).toBeNull();
+  });
+
+  it("doesn't call the only Everyday account Dynamic", () => {
+    renderView({
+      accounts: [makeAccount({ id: "pursue" })],
+      primary: { accountId: "pursue", inferred: true },
+    });
+    expect(screen.queryByText(PRIMARY_ACCOUNT_LINE_COPY.dynamic)).toBeNull();
+  });
+
+  it("doesn't wait for Reconcile with only one Everyday account", () => {
+    renderView({ accounts: [makeAccount({ id: "pursue" })] });
+    expect(
+      screen.queryByText(PRIMARY_ACCOUNT_LINE_COPY.notYetPicked),
     ).toBeNull();
   });
 

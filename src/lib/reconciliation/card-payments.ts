@@ -17,8 +17,8 @@ export interface CardPayment {
   amount: number;
   cardId: string;
   /**
-   * The card names this account, or it is the only Everyday account. False
-   * when Reconcile picked Everyday's anchor for a card that names none.
+   * The card names this account. False when it names none, so the Primary
+   * account pays it (#1212).
    */
   chosen: boolean;
   dueDay?: number;
@@ -27,9 +27,8 @@ export interface CardPayment {
 
 /**
  * Each card's statement still owed, on the Everyday account that pays it
- * (#1211): the one the card names, or else Everyday's anchor, as the targets
- * put it (`tierBillAccountId`): the chosen Primary account while it is
- * Everyday (#1212). A card owing nothing is listed with an
+ * (#1211): the one the card names, or else the Primary account (#1212), as
+ * the targets put it (`tierBillAccountId`). A card owing nothing is listed with an
  * amount of 0; one with no Everyday account to pay it is left out.
  */
 export function cardPayments({
@@ -37,14 +36,17 @@ export function cardPayments({
   accounts,
   cardBalances,
   cards,
-  chosenPrimaryAccountId,
+  primaryAccountId,
 }: {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
-  /** The Primary account the user chose (#1212). */
-  chosenPrimaryAccountId?: string;
+  /**
+   * This month's Primary account (#1212), chosen or inferred: the result's
+   * `primaryAccountId`, else the chosen one while Reconcile can't infer yet.
+   */
+  primaryAccountId?: string;
 }): CardPayment[] {
   return cards.flatMap((card) => {
     const { dueDay, id, name, payingAccountId } = card;
@@ -57,7 +59,7 @@ export function cardPayments({
       ReconciliationAccountTier.ShortTerm,
       accounts,
       accountBalances,
-      chosenPrimaryAccountId,
+      primaryAccountId,
     );
     const account = accounts.find((a) => a.id === accountId);
     if (account === undefined) return [];
