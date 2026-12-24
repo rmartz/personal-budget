@@ -16,6 +16,7 @@ Read this list before a task (the Documentation Loop in [`AGENTS.md`](../AGENTS.
 - [Agent directives](../AGENTS.md) - What applies everywhere, and the directive map: which `AGENTS.md` governs each area of the code.
 - [Technical architecture](../ARCHITECTURE.md) - The stack, the project's folder structure, the Firebase, service, state and auth patterns, and the CI/CD setup.
 - [Review checklist](review-checklist.md) - The judgment calls that reviews check and no rule enforces.
+- [Contributing](../CONTRIBUTING.md) - Prerequisites and setup, branch naming, commits and the pull request workflow.
 
 # Sections
 
