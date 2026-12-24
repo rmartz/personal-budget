@@ -161,7 +161,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
 
 ## Security Rules
 
-All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`, and [Deploying the Database Rules](database-rules-deployment.md) for how it reaches each project. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
+All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`, and stop being writable once `/accountDeletions/{uid}` exists. All other paths deny access by default. See `firebase/database.rules.json`, and [Deploying the Database Rules](database-rules-deployment.md) for how it reaches each project. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
 
 ## Data Export and Restore
 
@@ -187,6 +187,18 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 - breaks a `.validate` in the database rules, which the Admin SDK would skip: a `reconciliations` key that isn't a `YYYY-MM` month (an array counts, since it is stored as keys `0`, `1`, …). A spec (`src/lib/data-export/rules-mirror.spec.ts`) fails when the rules gain a `.validate` or nested `.write` under `users/$uid` that the parser doesn't check.
 
 `data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`, and a refusal names the path of the unstorable key or value. Restore is not exposed as an MCP tool.
+
+## Account Deletion
+
+Deleting an account (`DELETE /api/account`, added by [#1259](https://github.com/rmartz/personal-budget/pull/1259)) removes everything under the caller's `users/{uid}` and their Firebase Auth user. No other path holds user data. The deletion is recorded at a top-level path only the server reads or writes:
+
+```
+/accountDeletions/{uid}/
+  startedAt     string         UTC ISO 8601 timestamp of the first request to delete the account
+  finishedAt    string|absent  When the data and Auth user were both gone; absent while unfinished
+```
+
+While the record exists, the rules refuse writes to `users/{uid}`, so a tab or device still signed in can't write data back. The record is additive and needs no migration. Until the server writes one, the rule changes nothing. The deletion's order, sign-in rules and retry are described in [#1259](https://github.com/rmartz/personal-budget/pull/1259). Deletion is not exposed as an MCP tool.
 
 ## Design Notes
 
