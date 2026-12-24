@@ -229,6 +229,24 @@ describe("DeleteAccountDialog", () => {
     expect(onSignInAgain).toHaveBeenCalledOnce();
   });
 
+  it("offers no delete button until the user signs out and back in", async () => {
+    const onDelete = vi.fn(() => Promise.resolve("sign-in-required" as const));
+    render(
+      <DeleteAccountDialog
+        {...makeProps({ onDelete, reauthMethod: "sign-in-again" })}
+      />,
+    );
+    typeAndDelete();
+    await screen.findByRole("button", {
+      name: DELETE_ACCOUNT_DIALOG_COPY.signOutButton,
+    });
+    expect(
+      screen.queryByRole("button", {
+        name: DELETE_ACCOUNT_DIALOG_COPY.reauthPasswordButton,
+      }),
+    ).toBeNull();
+  });
+
   it("exports the data first when asked", async () => {
     render(<DeleteAccountDialog {...makeProps()} />);
     fireEvent.click(

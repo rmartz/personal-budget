@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
+import { ConfirmStep } from "@/components/profile/DeleteAccountDialog/ConfirmStep";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog/DeleteAccountDialog.copy";
 import { ReauthStep } from "@/components/profile/DeleteAccountDialog/ReauthStep";
 import {
@@ -16,8 +17,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   ACCOUNT_DELETION_CONFIRMATION,
   type AccountDeletionResult,
@@ -69,9 +68,7 @@ export function DeleteAccountDialog({
   const [note, setNote] = useState<Note>({ kind: "none" });
   const confirmed =
     typed.trim().toLowerCase() === ACCOUNT_DELETION_CONFIRMATION;
-  const canSubmit =
-    busy === undefined &&
-    (step === "confirm" ? confirmed : reauthMethod !== "sign-in-again");
+  const canSubmit = busy === undefined && (step === "reauth" || confirmed);
 
   async function runDeletion() {
     const result = await onDelete();
@@ -159,27 +156,11 @@ export function DeleteAccountDialog({
             {DELETE_ACCOUNT_DIALOG_COPY.description}
           </AlertDialogDescription>
           {step === "confirm" ? (
-            <div className="mt-4 flex flex-col gap-3">
-              <AlertDialogDescription>
-                {DELETE_ACCOUNT_DIALOG_COPY.exportHint}
-              </AlertDialogDescription>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="delete-account-confirm">
-                  {DELETE_ACCOUNT_DIALOG_COPY.confirmLabel({
-                    word: ACCOUNT_DELETION_CONFIRMATION,
-                  })}
-                </Label>
-                <Input
-                  id="delete-account-confirm"
-                  autoComplete="off"
-                  value={typed}
-                  disabled={busy !== undefined}
-                  onChange={(e) => {
-                    setTyped(e.target.value);
-                  }}
-                />
-              </div>
-            </div>
+            <ConfirmStep
+              busy={busy !== undefined}
+              typed={typed}
+              onTypedChange={setTyped}
+            />
           ) : (
             <ReauthStep
               busy={busy !== undefined}
@@ -219,16 +200,18 @@ export function DeleteAccountDialog({
                   : DELETE_ACCOUNT_DIALOG_COPY.exportFirstButton}
               </Button>
             )}
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={!canSubmit}
-              onClick={() => void handleSubmit()}
-            >
-              {busy === "deleting"
-                ? DELETE_ACCOUNT_DIALOG_COPY.deleting
-                : submitLabel(step, reauthMethod)}
-            </Button>
+            {(step === "confirm" || reauthMethod !== "sign-in-again") && (
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={!canSubmit}
+                onClick={() => void handleSubmit()}
+              >
+                {busy === "deleting"
+                  ? DELETE_ACCOUNT_DIALOG_COPY.deleting
+                  : submitLabel(step, reauthMethod)}
+              </Button>
+            )}
           </div>
         </AlertDialogPopup>
       </AlertDialogPortal>
