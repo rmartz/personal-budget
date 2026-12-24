@@ -30,7 +30,8 @@ export interface GoalFundingEntry {
  * gained is named from that day's transactions: its move, each deposit for
  * it and, on the day it was created, its opening amount, each up to what the
  * day gave it. The rest is its share of the ledger's deposits on a day with
- * another deposit, and otherwise money the ledger freed. A day it lost gave funding back to the ledger.
+ * another deposit, and otherwise money the ledger freed. A day it lost gave
+ * funding back to the ledger.
  */
 export function goalFundingEntries(
   goal: Pick<FundedGoal, "createdAt" | "id" | "openingAmount">,

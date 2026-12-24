@@ -18,8 +18,8 @@ import { splitScheduled } from "@/lib/ledgers/scheduled";
  * transactions (`computeLedgerGoalFunding`, through the month of the day
  * transactions have posted by), the replay's daily inflows to
  * the goals and to the budgets, which project goal ETAs together
- * (`goalDepositRate`), each goal's funding history (`history`), the money the ledger has free
- * (`availableLedgerMoney`), and the transactions themselves, split into
+ * (`goalDepositRate`), each goal's funding history (`history`), the money
+ * the ledger has free (`availableLedgerMoney`), and the transactions themselves, split into
  * `posted` and `scheduled`. Both sources
  * are kept live, so any deposit, expense or goal change re-derives every
  * goal's funding. Deleted goals take part in the replay but are left out of

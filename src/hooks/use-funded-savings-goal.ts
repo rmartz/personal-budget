@@ -31,8 +31,8 @@ interface FoundGoal {
  * Also returns those siblings, funded, open and closed, the ledger's budgets,
  * the daily inflows to its goals and to its budgets, which project goal ETAs
  * together (`goalDepositRate`), each goal's funding history, the ledger's
- * latest move out (`earmarksFrozenThrough`), the ledger's transactions, split into
- * `posted`, dated by the browser's today, and `scheduled`, dated later
+ * latest move out (`earmarksFrozenThrough`), the ledger's transactions,
+ * split into `posted`, dated by the browser's today, and `scheduled`, dated later
  * (#1157), and
  * `fundedLedgerId`, the ledger all of these come from. A deleted goal
  * reads as not found. `isLedgerUnreadable` says a goal or transaction in the

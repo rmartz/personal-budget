@@ -127,6 +127,14 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     budgets,
     referenceDate,
   );
+  // Fund earmarks a deposit for this goal, so not while a moved goal's new
+  // ledger loads (it would go to the old one), nor while a record in the
+  // ledger can't be read (the earmark would be refused). If that happens
+  // while the dialog is open, it closes and stays closed.
+  const canFund = goal.ledgerId === fundedLedgerId && !isLedgerUnreadable;
+  if (isFunding && !canFund) {
+    setIsFunding(false);
+  }
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id);
   const eta = goalOwnEta({
     budgetInflows,
@@ -201,10 +209,8 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
           await deleteTransaction({ transactionId });
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
-        // Not while a moved goal's new ledger loads: the deposit would go
-        // to its old one.
         onFund={
-          goal.ledgerId === fundedLedgerId
+          canFund
             ? () => {
                 setIsFunding(true);
               }
@@ -216,8 +222,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         onSubmit={handlePurchase}
       />
       <AddDepositDialog
-        // Closes if the goal moves while it is open, as Fund hides then.
-        open={isFunding && goal.ledgerId === fundedLedgerId}
+        open={isFunding}
         onOpenChange={setIsFunding}
         onSubmit={async (data) => {
           await createDeposit(data);

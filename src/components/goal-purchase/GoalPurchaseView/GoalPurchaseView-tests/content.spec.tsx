@@ -5,6 +5,7 @@ import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
   GOAL_PURCHASE_WARNING_COPY,
+  GOAL_SIBLING_PROJECTIONS_COPY,
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
 import {
@@ -101,7 +102,9 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.getByText(/Other Goals in This Ledger/i)).toBeDefined();
+      expect(
+        screen.getByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
+      ).toBeDefined();
     });
 
     it("leaves the panel out when the ledger has no other open goals", () => {
@@ -128,7 +131,9 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.queryByText(/Other Goals in This Ledger/i)).toBeNull();
+      expect(
+        screen.queryByText(GOAL_SIBLING_PROJECTIONS_COPY.title),
+      ).toBeNull();
     });
   });
 });

@@ -38,8 +38,9 @@ function renderEta(eta: GoalOwnEta) {
 
 /**
  * When each of the ledger's other open goals is expected to be funded, now
- * ("Expected now") and once this goal is done ("Once this Goal is done"). Each date is the goal's own
- * (`goalOwnEta`), so "Expected now" matches the date on that goal's page.
+ * ("Expected now") and once this goal is done ("Once this Goal is done").
+ * Each date is the goal's own (`goalOwnEta`), so "Expected now" matches the
+ * date on that goal's page.
  */
 export function GoalSiblingProjections({
   budgetInflows,
