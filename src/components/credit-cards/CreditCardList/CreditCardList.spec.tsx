@@ -202,13 +202,14 @@ describe("CreditCardList — figures and payment", () => {
 describe("CreditCardList — row actions on touch screens", () => {
   it("hides Edit and Delete on touch screens, which swipe instead", () => {
     renderList();
-    const classes = [
-      COPY.editAriaLabel(rewards.name),
-      COPY.deleteAriaLabel(rewards.name),
-    ].map((name) => screen.getByRole("button", { name }).className);
-    expect(classes.every((c) => c.includes(HIDDEN_ON_TOUCH_SCREENS))).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole("button", { name: COPY.editAriaLabel(rewards.name) })
+        .className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+    expect(
+      screen.getByRole("button", { name: COPY.deleteAriaLabel(rewards.name) })
+        .className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
   });
 
   it("keeps Update balance on the row", () => {

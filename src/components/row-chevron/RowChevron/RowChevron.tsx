@@ -16,7 +16,6 @@ export function RowChevron({ className }: RowChevronProps) {
     <ChevronRight
       aria-hidden="true"
       className={cn("size-4 shrink-0 text-muted-foreground", className)}
-      // eslint-disable-next-line no-restricted-syntax -- RowChevron is the one place that draws the chevron.
       data-row-chevron
     />
   );

@@ -41,13 +41,16 @@ describe("ExpensesView — row actions on touch screens", () => {
 
   it("hides the Edit and Delete buttons on touch screens, which swipe instead", () => {
     renderView();
-    const classes = [
-      EXPENSES_VIEW_COPY.editAriaLabel(insurance.name),
-      EXPENSES_VIEW_COPY.deleteAriaLabel(insurance.name),
-    ].map((name) => screen.getByRole("button", { name }).className);
-    expect(classes.every((c) => c.includes(HIDDEN_ON_TOUCH_SCREENS))).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole("button", {
+        name: EXPENSES_VIEW_COPY.editAriaLabel(insurance.name),
+      }).className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+    expect(
+      screen.getByRole("button", {
+        name: EXPENSES_VIEW_COPY.deleteAriaLabel(insurance.name),
+      }).className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
   });
 
   it("edits the expense from the swipe's Edit", () => {

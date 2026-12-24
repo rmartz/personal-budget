@@ -171,8 +171,9 @@ savings-goals/SavingsGoalListItem/
 - The swipe runs to the list's edges: give the list's container no side padding and pad each
   row inside `SwipeReveal`, or the revealed buttons stop short and clip the row's focus rings.
 - A row that opens something stretches its link over the whole row and ends in a
-  `RowChevron` (`src/components/row-chevron/`); a hand-drawn chevron (`data-row-chevron`) is
-  ESLint-blocked (`no-restricted-syntax`).
+  `RowChevron` (`src/components/row-chevron/`). Importing `ChevronRight` elsewhere is
+  ESLint-blocked (`no-restricted-imports`); a chevron that isn't a row's is allowed by file in
+  `eslint-rules/conventions.ts`.
 
 ## Create Buttons
 

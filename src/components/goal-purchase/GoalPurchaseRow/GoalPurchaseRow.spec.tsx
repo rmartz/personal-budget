@@ -78,13 +78,14 @@ describe("GoalPurchaseRow", () => {
 describe("GoalPurchaseRow — row actions on touch screens", () => {
   it("hides the edit and delete buttons on touch screens, which swipe instead", () => {
     renderRow(ENTRY);
-    const classes = [
-      COPY.editButtonLabel("Airfare"),
-      COPY.deleteButtonLabel("Airfare"),
-    ].map((name) => screen.getByRole("button", { name }).className);
-    expect(classes.every((c) => c.includes(HIDDEN_ON_TOUCH_SCREENS))).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole("button", { name: COPY.editButtonLabel("Airfare") })
+        .className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+    expect(
+      screen.getByRole("button", { name: COPY.deleteButtonLabel("Airfare") })
+        .className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
   });
 
   it("edits the purchase from the swipe's Edit", () => {
@@ -101,6 +102,22 @@ describe("GoalPurchaseRow — row actions on touch screens", () => {
 
   it("offers no swipe actions when the purchase's expense wasn't found", () => {
     renderRow(undefined);
-    expect(screen.queryByText(SWIPE_REVEAL_COPY.deleteAction)).toBeNull();
+    expect(
+      document.querySelector("[data-swipe-actions]")?.children.length,
+    ).toBe(0);
+  });
+
+  it("offers no swipe actions for a goal whose purchases can't change", () => {
+    render(
+      <GoalPurchaseRow
+        purchase={PURCHASE}
+        entry={ENTRY}
+        standalone
+        swipe={{ onOpenChange: vi.fn(), open: false }}
+      />,
+    );
+    expect(
+      document.querySelector("[data-swipe-actions]")?.children.length,
+    ).toBe(0);
   });
 });

@@ -209,13 +209,16 @@ describe("AllocationRow — opening the holding", () => {
 describe("AllocationRow — row actions on touch screens", () => {
   it("hides Edit and Delete on touch screens, which swipe instead", () => {
     renderRow();
-    const classes = [
-      TARGET_ALLOCATION_COPY.editLabel("Bonds"),
-      TARGET_ALLOCATION_COPY.deleteLabel("Bonds"),
-    ].map((name) => screen.getByRole("button", { name }).className);
-    expect(classes.every((c) => c.includes(HIDDEN_ON_TOUCH_SCREENS))).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole("button", {
+        name: TARGET_ALLOCATION_COPY.editLabel("Bonds"),
+      }).className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+    expect(
+      screen.getByRole("button", {
+        name: TARGET_ALLOCATION_COPY.deleteLabel("Bonds"),
+      }).className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
   });
 
   it("keeps Update value on the row", () => {

@@ -71,14 +71,6 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
-    // A row that opens something ends in `RowChevron`, so every list's
-    // chevron looks alike (#1207). The chevron's marker is the giveaway of a
-    // hand-drawn one.
-    selector: "JSXAttribute[name.name='data-row-chevron']",
-    message:
-      "Use `RowChevron` (src/components/row-chevron/) for a row's chevron instead of drawing one.",
-  },
-  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
@@ -148,9 +140,24 @@ const accountConverterImportPaths = [
 // `no-restricted-imports` likewise does not merge across config objects, so
 // the story block repeats the general paths, and the block for the files that
 // may read the account converter repeats every path but that one.
-export const restrictedImportPaths = [
+export const restrictedImportPathsButRowChevron = [
   tooltipImportPath,
   ...accountConverterImportPaths,
+];
+
+// A row that opens something ends in `RowChevron`, so every list's chevron
+// looks alike (#1207). The few other chevrons (a disclosure, a month
+// picker) are allowed by file in conventions.ts.
+const rowChevronImportPath = {
+  name: "lucide-react",
+  importNames: ["ChevronRight"],
+  message:
+    "End a row that opens something with `RowChevron` (src/components/row-chevron/). For another kind of chevron, allow this file in eslint-rules/conventions.ts.",
+};
+
+export const restrictedImportPaths = [
+  ...restrictedImportPathsButRowChevron,
+  rowChevronImportPath,
 ];
 
 // For the files that read one account record, or define the account order.
