@@ -43,6 +43,13 @@ export interface ReconcileCashTiersViewProps {
 
 const AMOUNT_CELL = "py-1 text-right tabular-nums";
 
+/** Names the tiers with no accounts a target includes: at most two. */
+function includesHint([first = "", second]: string[]): string {
+  return second === undefined
+    ? COPY.includesTier({ tier: first })
+    : COPY.includesTiers({ first, second });
+}
+
 /**
  * The cash tiers' current balances and targets, as a table. A tier with
  * accounts has a button that shows them, each with its balance and its target.
@@ -125,11 +132,7 @@ export function ReconcileCashTiersView({
                 {tier.includes === undefined ? (
                   format(tier.target)
                 ) : (
-                  <InfoTooltip
-                    label={tier.includes
-                      .map((included) => COPY.includesTier({ tier: included }))
-                      .join(" ")}
-                  >
+                  <InfoTooltip label={includesHint(tier.includes)}>
                     {format(tier.target)}
                   </InfoTooltip>
                 )}

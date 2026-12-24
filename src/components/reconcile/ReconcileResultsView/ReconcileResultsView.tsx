@@ -94,7 +94,8 @@ export function ReconcileResultsView({
     hasGap &&
     tiers.some(
       (t) =>
-        t.tier !== ReconciliationAccountTier.LongTerm &&
+        (t.tier !== ReconciliationAccountTier.LongTerm ||
+          t.includes !== undefined) &&
         toCents(t.current) < toCents(t.target),
     );
 

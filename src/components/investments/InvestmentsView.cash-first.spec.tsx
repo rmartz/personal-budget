@@ -18,7 +18,7 @@ import type { TradeRule } from "@/lib/reconciliation/posture-recommendation";
 
 afterEach(cleanup);
 
-function renderWithRule(rule: TradeRule) {
+function renderWithRule(rule: TradeRule, cashGap = 900) {
   const props: InvestmentsViewProps = {
     accounts: [makeInvestmentAccount()],
     isLoading: false,
@@ -33,7 +33,7 @@ function renderWithRule(rule: TradeRule) {
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary({
       recommendation: makeRecommendation({
-        trade: makeTradeBreakdown({ cashGap: 900, rule }),
+        trade: makeTradeBreakdown({ cashGap, rule }),
       }),
     }),
     tradesThisMonth: [],
@@ -47,6 +47,11 @@ describe("InvestmentsView — cash first (#1229)", () => {
   it("shows the Posture note collapsed when a cash shortfall set the trade", () => {
     renderWithRule("cashShortfall");
     expect(note().hidden).toBe(false);
+  });
+
+  it("keeps it collapsed when a buy is only cut to the free cash", () => {
+    renderWithRule("cashShortfall", 0);
+    expect(note().hidden).toBe(true);
   });
 
   it("keeps it collapsed when the Posture's own sale covers the shortfall", () => {

@@ -110,6 +110,33 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     ).toBeDefined();
   });
 
+  it("has no such note when the Ledgers' sale outgrows the holdings", () => {
+    // $500 short, but the Ledgers ask to sell $8,000 of $5,000 of holdings.
+    renderTrade({ freeCash: -500, ledgerTarget: -8000 });
+    expect(
+      within(card()).queryByText(COPY.sellsEveryHolding({ amount: "$500.00" })),
+    ).toBeNull();
+  });
+
+  it("says why whichever posture's sale outgrew the holdings", () => {
+    // Conservative sells its $6,000 gain, but cash is $5,500 short too.
+    renderTrade({
+      freeCash: -5500,
+      margin: 6000,
+      posture: Posture.Conservative,
+    });
+    expect(
+      within(card()).getByText(COPY.sellsEveryHolding({ amount: "$5,500.00" })),
+    ).toBeDefined();
+  });
+
+  it("shows a smaller planned sale dropped for the shortfall", () => {
+    // Conservative plans to sell its $120 gain, but cash is $900 short.
+    renderTrade({ freeCash: -900, margin: 120, posture: Posture.Conservative });
+    openWorkedFigures();
+    expect(tradeRows()).toContainEqual([COPY.plannedDroppedStep, "−$120.00"]);
+  });
+
   it("has no such note for a sale the cash covers", () => {
     renderTrade({ freeCash: -700 });
     expect(

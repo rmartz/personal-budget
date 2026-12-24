@@ -96,6 +96,29 @@ describe("ReconcileCashTiersView", () => {
     ).toBeDefined();
   });
 
+  it("names two tiers with no accounts in one sentence", () => {
+    render(
+      <ReconcileCashTiersView
+        accountBalances={{}}
+        accounts={accounts}
+        tiers={[
+          {
+            current: 3200,
+            includes: ["Savings", "Long-term"],
+            label: "Everyday",
+            target: 4810,
+            tier: ShortTerm,
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByText(
+        COPY.includesTiers({ first: "Savings", second: "Long-term" }),
+      ),
+    ).toBeDefined();
+  });
+
   it("doesn't expand a month closed before account targets", () => {
     renderTiers(false);
     expect(screen.queryByRole("button")).toBeNull();

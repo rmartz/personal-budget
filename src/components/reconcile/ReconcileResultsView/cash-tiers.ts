@@ -2,6 +2,7 @@ import type { CashTier } from "@/components/reconcile/ReconcileCashTiersView";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import { TIERS_ABOVE } from "@/lib/reconciliation/account-targets";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * The cash tiers as the table shows them: a tier with no accounts is folded
@@ -31,15 +32,17 @@ export function foldEmptyTiers(
     const folded = tiers.filter(
       (t) => !withAccounts.has(t.tier) && keeperOf(t.tier) === tier.tier,
     );
-    return folded.length === 0
+    // Only a target there is to keep is worth naming.
+    const named = folded.filter((t) => toCents(t.target) !== 0);
+    return named.length === 0
       ? tier
-      : folded.reduce(
+      : named.reduce(
           (sum, t) => ({
             ...sum,
             current: sum.current + t.current,
             target: sum.target + t.target,
           }),
-          { ...tier, includes: folded.map((t) => t.label) },
+          { ...tier, includes: named.map((t) => t.label) },
         );
   });
 }

@@ -67,6 +67,16 @@ describe("foldEmptyTiers", () => {
     ]);
   });
 
+  it("doesn't name a folded tier whose target is nothing", () => {
+    const targets = [target("checking", ShortTerm), target("savings", Reserve)];
+    const empty = tiers.map((t) =>
+      t.tier === LongTerm ? { ...t, target: 0 } : t,
+    );
+    expect(
+      foldEmptyTiers(empty, targets, "checking")[1]?.includes,
+    ).toBeUndefined();
+  });
+
   it("keeps every tier for a month closed before account targets", () => {
     expect(foldEmptyTiers(tiers, undefined, undefined)).toEqual(tiers);
   });
