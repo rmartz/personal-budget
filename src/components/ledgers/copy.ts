@@ -38,6 +38,7 @@ export const LEDGER_LIST_ITEM_COPY = {
   deleteConfirmTitle: "Delete ledger?",
   deleteMenuLabel: "Delete",
   deleteOnlyLedgerNote: `This is your only ledger, so a new, empty one named “${DEFAULT_LEDGER_NAME}” will replace it.`,
+  editMenuLabel: "Edit",
   goalsNone: "—",
   overflowMenuLabel: "More options",
 } as const;

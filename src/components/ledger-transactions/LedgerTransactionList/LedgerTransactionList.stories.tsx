@@ -160,7 +160,11 @@ function lineCount(element: Element): number {
   ).size;
 }
 
-/** A phone-width column: amounts and dates stay on one line. */
+/**
+ * A phone-width column: each row stacks (#1207), with its date and type under
+ * the description and its balance under the amount. Nothing scrolls sideways,
+ * and amounts and dates stay on one line.
+ */
 export const Narrow: Story = {
   decorators: [
     (Story) => (
@@ -195,10 +199,31 @@ export const Narrow: Story = {
     ],
   },
   play: async ({ canvasElement }) => {
-    const cells = Array.from(
-      canvasElement.querySelectorAll("tbody tr td:nth-child(-n+5)"),
-    ).filter((_cell, index) => index % 5 !== 2);
-    await expect(cells.map(lineCount)).toEqual(cells.map(() => 1));
+    const table = canvasElement.querySelector("table");
+    const scroller = table?.parentElement;
+    if (!table || !scroller) throw new Error("Expected a transaction table");
+    await expect(scroller.scrollWidth).toBeLessThanOrEqual(
+      scroller.clientWidth,
+    );
+    const rows = Array.from(table.querySelectorAll("tbody tr")).filter(
+      (row) => row.querySelector("td") !== null,
+    );
+    await expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const cells = row.querySelectorAll("td");
+      // Date, Type and Balance are hidden; the description and amount show.
+      await expect(
+        [0, 1, 4].map((index) => cells[index]?.checkVisibility()),
+      ).toEqual([false, false, false]);
+      const amount = cells[3]?.firstElementChild;
+      const meta = row.querySelector("[data-narrow-meta] > span");
+      const balance = row.querySelector("[data-narrow-balance]");
+      if (!amount || !meta || !balance)
+        throw new Error("Expected a stacked row");
+      await expect(
+        [amount, meta, balance].map((element) => lineCount(element)),
+      ).toEqual([1, 1, 1]);
+    }
   },
 };
 

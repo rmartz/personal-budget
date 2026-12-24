@@ -122,6 +122,8 @@ export function LedgerList({
                       {LEDGERS_PAGE_COPY.columnActivity}
                     </th>
                     <th className="px-4 py-3" />
+                    {/* The rows' chevrons. */}
+                    <th className="pr-4" />
                   </tr>
                 </thead>
                 <tbody>

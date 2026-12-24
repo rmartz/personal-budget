@@ -59,8 +59,12 @@ type Story = StoryObj<typeof LedgerTransactionListView>;
 export const WithScheduled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    // Each row has a mark for a wide card and one for a narrow card (#1207):
+    // only one of them shows.
     await expect(
-      canvas.getAllByText(LEDGER_TRANSACTION_LIST_COPY.scheduledBadge),
+      canvas
+        .getAllByText(LEDGER_TRANSACTION_LIST_COPY.scheduledBadge)
+        .filter((badge) => badge.checkVisibility()),
     ).toHaveLength(2);
   },
 };
