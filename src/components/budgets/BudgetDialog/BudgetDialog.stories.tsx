@@ -89,7 +89,7 @@ export const NewPartlyFunded: Story = {
   },
 };
 
-/** The ledger has no free cash. */
+/** The ledger has no free money. */
 export const NewUnfunded: Story = {
   args: { freeMoney: 0 },
   play: async ({ canvasElement }) => {

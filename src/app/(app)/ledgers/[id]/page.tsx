@@ -43,6 +43,7 @@ import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import {
   type BudgetLedgerTransaction,
   isInvestmentMove,
+  isPlainExpense,
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
@@ -203,35 +204,37 @@ export default function LedgerDetailPage() {
     .filter(isGoalOpen)
     .sort((a, b) => a.priority - b.priority);
   const budgetOptions = openBudgets.map(goalPickerOptionOf);
+  // What New Expense checks a spend against, and an edit, without the
+  // expense it edits (#1250). Only a ledger read whole is checked.
+  const spendContextFor = (excludeId?: string) =>
+    expenseSpendContext({
+      budgets: openBudgets,
+      excludeId,
+      ledger: available === undefined ? undefined : budgetLedger,
+      posted: replayedTransactions,
+      postedThrough,
+      scheduled,
+    });
 
-  // What a budget created now would start from, only while the dialog is
-  // open and the ledger was read whole (`available`).
-  const budgetFreeMoney = useMemo(
-    () =>
-      budgetDialogOpenedAt === undefined || available === undefined
+  // What a budget created now would start from, and what a goal could start
+  // with as "Already saved" (#849): the same replay, at the moment its dialog
+  // opened, only while it is open and the ledger was read whole (`available`).
+  const { budgetFreeMoney, goalFreeMoney } = useMemo(() => {
+    const freeMoneyAt = (openedAt: Date | undefined) =>
+      openedAt === undefined || available === undefined
         ? undefined
-        : budgetOpeningFreeMoney(
-            goalRecords,
-            replayedTransactions,
-            budgetDialogOpenedAt,
-          ),
-    [budgetDialogOpenedAt, available, goalRecords, replayedTransactions],
-  );
-
-  // What a goal created now could start with as "Already saved" (#849): the
-  // same replay as a budget's opening, while the dialog is open and the
-  // ledger was read whole.
-  const goalFreeMoney = useMemo(
-    () =>
-      goalDialogOpenedAt === undefined || available === undefined
-        ? undefined
-        : budgetOpeningFreeMoney(
-            goalRecords,
-            replayedTransactions,
-            goalDialogOpenedAt,
-          ),
-    [goalDialogOpenedAt, available, goalRecords, replayedTransactions],
-  );
+        : budgetOpeningFreeMoney(goalRecords, replayedTransactions, openedAt);
+    return {
+      budgetFreeMoney: freeMoneyAt(budgetDialogOpenedAt),
+      goalFreeMoney: freeMoneyAt(goalDialogOpenedAt),
+    };
+  }, [
+    budgetDialogOpenedAt,
+    goalDialogOpenedAt,
+    available,
+    goalRecords,
+    replayedTransactions,
+  ]);
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
   const goalsRead = !goalsLoading && goalsError === undefined;
@@ -318,14 +321,7 @@ export default function LedgerDetailPage() {
         }}
         isSubmitting={isExpenseSubmitting}
         budgets={budgetOptions}
-        {...expenseSpendContext({
-          budgets: openBudgets,
-          // Only a ledger read whole (`available`) is checked against.
-          ledger: available === undefined ? undefined : budgetLedger,
-          posted: replayedTransactions,
-          postedThrough,
-          scheduled,
-        })}
+        {...spendContextFor()}
       />
       <NewSavingsGoalDialog
         freeMoney={goalFreeMoney}
@@ -390,6 +386,11 @@ export default function LedgerDetailPage() {
             earmarksFrozenThrough={earmarksFrozenThrough}
             {...depositDefaultDescriptionFor(editingTransaction)}
             {...oneOffChoiceFor(editingTransaction)}
+            // An expense says what its edit does past the Ledger's cash and
+            // its Budget (#1250); a deposit or a transfer says nothing.
+            {...(isPlainExpense(editingTransaction)
+              ? spendContextFor(editingTransaction.id)
+              : {})}
           />
         )}
     </>

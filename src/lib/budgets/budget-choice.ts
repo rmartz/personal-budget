@@ -1,6 +1,6 @@
 import {
   type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
+  isPlainExpense,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 /** The budget picker an expense's edit dialog shows (#759). */
@@ -26,12 +26,9 @@ export function budgetChoiceFor<T extends { id: string }>(
   transaction: BudgetLedgerTransaction,
 ): BudgetChoice<T> {
   const { goalId } = transaction;
-  const isPlainExpense =
-    transaction.type === BudgetLedgerTransactionType.Expense &&
-    transaction.transferId === undefined;
   const offersPicker =
     openBudgets !== undefined &&
-    isPlainExpense &&
+    isPlainExpense(transaction) &&
     (goalId === undefined || openBudgets.some((b) => b.id === goalId));
   return offersPicker
     ? { budgets: openBudgets, initialBudgetId: goalId }

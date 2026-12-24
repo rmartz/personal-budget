@@ -16,12 +16,18 @@ export interface ExpenseSpendContextInput {
   scheduled: BudgetLedgerTransaction[];
   /** The day transactions have posted by: its month is the current one. */
   postedThrough: CalendarDay;
+  /**
+   * The transaction being edited (#1250), left out so the form counts its
+   * new amount, date and Budget in its place.
+   */
+  excludeId?: string;
 }
 
 /**
  * What the New Expense form checks a spend against (#1217): the ledger, to
  * replay with the spend in it, and each budget's available amount this
- * month, as the ledger page shows it.
+ * month, as the ledger page shows it. The edit form leaves out the
+ * expense it edits.
  */
 export function expenseSpendContext({
   budgets,
@@ -29,17 +35,22 @@ export function expenseSpendContext({
   posted,
   scheduled,
   postedThrough,
+  excludeId,
 }: ExpenseSpendContextInput): Pick<
   AddExpenseDialogProps,
   "budgetAvailable" | "ledgerSpend"
 > {
   const month = calendarDayMonth(postedThrough);
+  const kept = (tx: BudgetLedgerTransaction) => tx.id !== excludeId;
+  const others = posted.filter(kept);
   return {
     budgetAvailable: {
-      amounts: budgetAvailableAmounts(budgets, posted, month),
+      amounts: budgetAvailableAmounts(budgets, others, month),
       month,
     },
     ledgerSpend:
-      ledger === undefined ? undefined : { ledger, posted, scheduled },
+      ledger === undefined
+        ? undefined
+        : { ledger, posted: others, scheduled: scheduled.filter(kept) },
   };
 }

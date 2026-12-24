@@ -9,6 +9,7 @@ import {
 } from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,6 +50,10 @@ export interface EditTransactionDialogViewProps {
   linkField?: ReactNode;
   /** The one-off checkbox (#849), for a deposit for all goals. */
   oneOffField?: ReactNode;
+  /** What an edited expense does past its Ledger and Budget (#1250). */
+  spendNote?: ReactNode;
+  /** The spend note's id while it shows, which the amount points at. */
+  spendNoteId?: string;
 }
 
 export function EditTransactionDialogView({
@@ -72,6 +77,8 @@ export function EditTransactionDialogView({
   onSubmit,
   linkField,
   oneOffField,
+  spendNote,
+  spendNoteId,
 }: EditTransactionDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -139,7 +146,11 @@ export function EditTransactionDialogView({
                   onAmountChange(textFromAmount(next));
                 }}
                 aria-invalid={amountError !== undefined}
-                aria-describedby={amountError ? amountErrorId : undefined}
+                aria-describedby={
+                  [amountError ? amountErrorId : undefined, spendNoteId]
+                    .filter((id) => id !== undefined)
+                    .join(" ") || undefined
+                }
               />
               {amountError !== undefined && (
                 <p
@@ -197,11 +208,15 @@ export function EditTransactionDialogView({
             </div>
             {linkField}
             {oneOffField}
-            {submitError !== undefined && (
-              <p role="alert" className="text-xs text-destructive">
-                {submitError}
-              </p>
-            )}
+            {/* After the fields it is about, so a note never moves them. */}
+            <NoteSlot>
+              {spendNote}
+              {submitError !== undefined && (
+                <p role="alert" className="text-xs text-destructive">
+                  {submitError}
+                </p>
+              )}
+            </NoteSlot>
           </div>
           <DialogFooter className="mt-2">
             <Button

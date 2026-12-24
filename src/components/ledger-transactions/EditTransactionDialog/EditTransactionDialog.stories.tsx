@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, screen, userEvent } from "storybook/test";
 
-import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
+import {
+  EDIT_TRANSACTION_DIALOG_COPY,
+  EditTransactionDialog,
+} from "@/components/ledger-transactions/EditTransactionDialog";
 import type { GoalPickerOption } from "@/components/ledger-transactions/GoalPickerField";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 const budgets: GoalPickerOption[] = [
   { id: "food", name: "Eating Out", kind: "budget", createdAt: "2026-01-01" },
@@ -105,5 +111,39 @@ export const DepositOfferingOneOff: Story = {
     initialDescription: "Paycheck",
     defaultDescription: "Deposit",
     offersOneOff: true,
+  },
+};
+
+/**
+ * A $40.00 expense from Eating Out, on a ledger that without it holds $30.00
+ * cash and $50.00 invested, with $20.00 left in Eating Out this month. Left as
+ * it is, it says nothing; raise the amount to see what the edit does (#1250).
+ */
+export const WithSpendNotes: Story = {
+  args: {
+    budgetAvailable: { amounts: { food: 20, fuel: 0 }, month: "2026-12" },
+    budgets,
+    initialAmount: 40,
+    initialBudgetId: "food",
+    initialDate: "2026-12-10",
+    initialDescription: "Dinner",
+    ledgerSpend: makeSpendLedger(30, 50),
+  },
+};
+
+/** The same expense raised to $100.00: over its Budget, and cash below zero. */
+export const RaisedPastCash: Story = {
+  args: WithSpendNotes.args,
+  play: async () => {
+    const amount = screen.getByLabelText(
+      EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+    );
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "100");
+    await expect(
+      await screen.findByText(
+        SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$20.00" }),
+      ),
+    ).toBeDefined();
   },
 };

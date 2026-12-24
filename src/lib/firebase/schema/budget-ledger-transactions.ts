@@ -116,6 +116,19 @@ export function isInvestmentMove(
 }
 
 /**
+ * Whether `tx` is an expense of the ledger's own, not one side of a
+ * transfer: the kind spent from a Budget, and checked as a spend (#1250).
+ */
+export function isPlainExpense(
+  tx: Pick<BudgetLedgerTransaction, "transferId" | "type">,
+): boolean {
+  return (
+    tx.type === BudgetLedgerTransactionType.Expense &&
+    tx.transferId === undefined
+  );
+}
+
+/**
  * How far an investment move (#1137) changes the ledger's invested balance,
  * to the cent: positive into investments, negative back to cash. 0 for any
  * other transaction.
