@@ -166,7 +166,8 @@ export function AddExpenseDialog({
         initialFocus={() => document.getElementById(amountInputId)}
       >
         <DialogHeader>
-          <DialogTitle>
+          {/* A long Ledger name breaks rather than widening the dialog. */}
+          <DialogTitle className="wrap-anywhere">
             {ledgerName === undefined
               ? ADD_EXPENSE_DIALOG_COPY.title
               : ADD_EXPENSE_DIALOG_COPY.titleInLedger({ ledgerName })}

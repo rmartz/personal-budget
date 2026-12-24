@@ -26,6 +26,24 @@ describe("AddDepositDialog — title and focus", () => {
     ).toBeDefined();
   });
 
+  it("breaks a long Ledger name in the title", () => {
+    render(
+      <AddDepositDialog
+        open={true}
+        onSubmit={vi.fn()}
+        onOpenChange={vi.fn()}
+        isSubmitting={false}
+        ledgerName="Car Maintenance"
+      />,
+    );
+    const title = screen.getByRole("heading", {
+      name: ADD_DEPOSIT_DIALOG_COPY.titleInLedger({
+        ledgerName: "Car Maintenance",
+      }),
+    });
+    expect(title.className).toContain("wrap-anywhere");
+  });
+
   it("opens with the amount focused, not the date", async () => {
     render(
       <AddDepositDialog

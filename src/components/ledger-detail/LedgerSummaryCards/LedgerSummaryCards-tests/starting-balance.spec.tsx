@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import { makeTransaction } from "@/components/ledger-detail/LedgerSummaryCards/LedgerSummaryCards-tests/fixtures";
-import { signedCurrencyFormatter } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 import type { Ledger } from "@/lib/types";
 
 afterEach(cleanup);
@@ -39,7 +39,10 @@ describe("LedgerSummaryCards — starting balance (#1131)", () => {
     render(
       <LedgerSummaryCards ledger={fresh} transactions={[startingBalance]} />,
     );
-    expect(rowText(LEDGER_DETAIL_COPY.monthNetInLabel)).toContain("$0.00");
+    // No change has no direction, so the label says neither in nor out.
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetLabel)).toBe(
+      `${LEDGER_DETAIL_COPY.monthNetLabel}$0.00`,
+    );
   });
 
   it("still counts a real deposit made the same month", () => {
@@ -61,7 +64,7 @@ describe("LedgerSummaryCards — starting balance (#1131)", () => {
       />,
     );
     expect(screen.getByTestId("cash-month-change").textContent).toContain(
-      LEDGER_DETAIL_COPY.monthChange(signedCurrencyFormatter.format(0)),
+      LEDGER_DETAIL_COPY.monthChange(formatSignedCurrency(0)),
     );
   });
 });

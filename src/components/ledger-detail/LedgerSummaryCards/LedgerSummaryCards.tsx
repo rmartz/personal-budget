@@ -218,7 +218,9 @@ export function LedgerSummaryCards({
             <span>
               {monthlyNet < 0
                 ? LEDGER_DETAIL_COPY.monthNetOutLabel
-                : LEDGER_DETAIL_COPY.monthNetInLabel}
+                : monthlyNet > 0
+                  ? LEDGER_DETAIL_COPY.monthNetInLabel
+                  : LEDGER_DETAIL_COPY.monthNetLabel}
             </span>
             <span className="tabular-nums">
               {formatCurrency(Math.abs(monthlyNet))}

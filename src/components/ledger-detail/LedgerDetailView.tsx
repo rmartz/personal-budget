@@ -230,13 +230,20 @@ export function LedgerDetailView({
                 </Button>
               )}
               {/* Spending is the everyday action, so it is the primary one,
-                  as in Transaction History (#1208). */}
-              <Button variant="outline" onClick={onAddDeposit}>
-                {LEDGER_DETAIL_COPY.addDepositButton}
-              </Button>
-              <Button onClick={onAddExpense}>
-                {LEDGER_DETAIL_COPY.addExpenseButton}
-              </Button>
+                  as in Transaction History. The pair wraps as one, so a
+                  phone never leaves the primary on a line of its own
+                  (#1208). */}
+              <div
+                className="flex items-center gap-2"
+                data-testid="ledger-header-add-actions"
+              >
+                <Button variant="outline" onClick={onAddDeposit}>
+                  {LEDGER_DETAIL_COPY.addDepositButton}
+                </Button>
+                <Button onClick={onAddExpense}>
+                  {LEDGER_DETAIL_COPY.addExpenseButton}
+                </Button>
+              </div>
             </>
           )}
         </div>

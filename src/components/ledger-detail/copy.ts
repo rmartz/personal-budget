@@ -31,6 +31,7 @@ export const LEDGER_DETAIL_COPY = {
   monthDepositsLabel: "Deposits",
   monthExpensesLabel: "Expenses",
   monthNetInLabel: "Net in",
+  monthNetLabel: "Net",
   monthNetOutLabel: "Net out",
   monthSectionTitle: "This month",
   monthTransfersHint: "Money moved between this Ledger and another.",

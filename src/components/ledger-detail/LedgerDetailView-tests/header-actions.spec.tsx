@@ -115,7 +115,7 @@ describe("LedgerDetailView — header actions", () => {
     ).toBeDefined();
   });
 
-  it("make Add expense the primary action, as Transaction History does", () => {
+  it("makes Add expense the primary action, as Transaction History does", () => {
     render(
       <LedgerDetailView
         {...baseProps}
@@ -126,5 +126,21 @@ describe("LedgerDetailView — header actions", () => {
     expect(primaryHeaderAction()).toEqual([
       LEDGER_DETAIL_COPY.addExpenseButton,
     ]);
+  });
+
+  it("keep Add deposit and Add expense together, so they wrap as a pair", () => {
+    render(
+      <LedgerDetailView
+        {...baseProps}
+        ledger={makeSimpleLedger()}
+        transactions={[makeTransaction()]}
+      />,
+    );
+    const group = screen.getByTestId("ledger-header-add-actions");
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(bothActions);
   });
 });
