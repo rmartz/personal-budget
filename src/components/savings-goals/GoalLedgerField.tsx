@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GOAL_LEDGER_FIELD_COPY as COPY } from "@/components/savings-goals/copy";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import { Label } from "@/components/ui/label";
@@ -66,14 +67,16 @@ export function GoalLedgerField({
           </option>
         ))}
       </Select>
-      {lock !== undefined && (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {COPY.lockedHint[lock]}
-        </p>
-      )}
-      {isMoving && (
-        <GoalFieldWarning id={hintId}>{COPY.moveWarning}</GoalFieldWarning>
-      )}
+      <NoteSlot>
+        {lock !== undefined && (
+          <p id={hintId} className="text-xs text-muted-foreground">
+            {COPY.lockedHint[lock]}
+          </p>
+        )}
+        {isMoving && (
+          <GoalFieldWarning id={hintId}>{COPY.moveWarning}</GoalFieldWarning>
+        )}
+      </NoteSlot>
     </div>
   );
 }

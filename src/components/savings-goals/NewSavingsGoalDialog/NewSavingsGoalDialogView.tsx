@@ -5,6 +5,7 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { AlreadySavedField } from "@/components/savings-goals/AlreadySavedField";
 import {
   GoalLedgerField,
@@ -159,21 +160,23 @@ export function NewSavingsGoalDialogView({
                       : CASH_CAP_WARNING_ID
                   }
                 />
-                {targetAmountError !== undefined && (
-                  <p
-                    id="new-savings-goal-target-amount-error"
-                    role="alert"
-                    className="text-sm text-destructive"
-                  >
-                    {targetAmountError}
-                  </p>
-                )}
-                <TargetCashCapWarning
-                  className="text-sm empty:-mt-1.5"
-                  id={CASH_CAP_WARNING_ID}
-                  ledger={ledger}
-                  targetAmount={targetAmount}
-                />
+                <NoteSlot>
+                  {targetAmountError !== undefined && (
+                    <p
+                      id="new-savings-goal-target-amount-error"
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {targetAmountError}
+                    </p>
+                  )}
+                  <TargetCashCapWarning
+                    className="text-sm"
+                    id={CASH_CAP_WARNING_ID}
+                    ledger={ledger}
+                    targetAmount={targetAmount}
+                  />
+                </NoteSlot>
               </div>
               {freeMoney !== undefined &&
                 onAlreadySavedChange !== undefined && (

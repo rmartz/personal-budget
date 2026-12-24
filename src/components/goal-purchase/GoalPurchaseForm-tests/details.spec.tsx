@@ -5,6 +5,7 @@ import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY as COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -12,7 +13,7 @@ function renderForm(onSubmit = vi.fn()) {
   render(
     <GoalPurchaseForm
       defaultAmount={500}
-      ledgerCashBalance={10000}
+      ledgerSpend={makeSpendLedger(10000)}
       ledgerName="Travel"
       onSubmit={onSubmit}
     />,

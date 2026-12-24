@@ -39,7 +39,7 @@ export function DeleteAccountDialogView({
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <DialogPopup>
           <DialogTitle>{DELETE_ACCOUNT_DIALOG_COPY.title}</DialogTitle>
           <p className="mt-3 text-sm text-muted-foreground">
             {DELETE_ACCOUNT_DIALOG_COPY.message(accountName)}
