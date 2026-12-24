@@ -71,6 +71,14 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
+    // A row that opens something ends in `RowChevron`, so every list's
+    // chevron looks alike (#1207). The chevron's marker is the giveaway of a
+    // hand-drawn one.
+    selector: "JSXAttribute[name.name='data-row-chevron']",
+    message:
+      "Use `RowChevron` (src/components/row-chevron/) for a row's chevron instead of drawing one.",
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",

@@ -38,9 +38,11 @@ export function TradesThisMonthCard({
       <CardHeader>
         <CardTitle>{COPY.heading}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-sm">
+      {/* No side padding: each row's swipe runs to the card's edges, and
+          the rows and notes pad themselves. */}
+      <CardContent className="flex flex-col gap-2 px-0 text-sm">
         {trades.length === 0 ? (
-          <p className="text-muted-foreground">{COPY.empty}</p>
+          <p className="px-6 text-muted-foreground">{COPY.empty}</p>
         ) : (
           <ul className="flex flex-col divide-y">
             {trades.map((trade) => {
@@ -62,7 +64,7 @@ export function TradesThisMonthCard({
                     })}
                     {...swipeRow(trade.id)}
                   >
-                    <div className="flex items-center justify-between gap-3 py-2">
+                    <div className="flex items-center justify-between gap-3 px-6 py-2">
                       <div className="flex flex-col">
                         <span>{label}</span>
                         <span className="text-xs text-muted-foreground">
@@ -94,7 +96,7 @@ export function TradesThisMonthCard({
           </ul>
         )}
         {deleteError !== undefined && (
-          <p role="alert" className="text-destructive">
+          <p role="alert" className="px-6 text-destructive">
             {deleteError}
           </p>
         )}

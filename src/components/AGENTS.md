@@ -166,9 +166,13 @@ savings-goals/SavingsGoalListItem/
   the row's own controls for the same actions (its "…" menu button, or its Edit and Delete
   buttons) and hide them on touch screens with `HIDDEN_ON_TOUCH_SCREENS`, which keeps them in
   the tab order and shows them on keyboard focus. Don't add a menu a row didn't have. A row's
-  other actions, such as Update balance, stay on the row. Delete keeps its confirmation.
+  other actions, such as Update balance, stay on the row. Delete keeps its confirmation, where
+  it has one.
+- The swipe runs to the list's edges: give the list's container no side padding and pad each
+  row inside `SwipeReveal`, or the revealed buttons stop short and clip the row's focus rings.
 - A row that opens something stretches its link over the whole row and ends in a
-  `RowChevron` (`src/components/row-chevron/`).
+  `RowChevron` (`src/components/row-chevron/`); a hand-drawn chevron (`data-row-chevron`) is
+  ESLint-blocked (`no-restricted-syntax`).
 
 ## Create Buttons
 

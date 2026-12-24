@@ -65,9 +65,11 @@ export function AllocationDashboardView({
           </CardDescription>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      {/* No side padding: each row's swipe runs to the card's edges, and
+          the rows and notes pad themselves. */}
+      <CardContent className="flex flex-col gap-3 px-0">
         {accounts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="px-6 text-sm text-muted-foreground">
             {TARGET_ALLOCATION_COPY.noHoldings}
           </p>
         ) : (
@@ -92,7 +94,7 @@ export function AllocationDashboardView({
         {accounts.length > 0 && !validateAllocationRatios(accounts) && (
           <p
             role="status"
-            className="flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-400"
+            className="flex items-start gap-1.5 px-6 text-sm text-amber-700 dark:text-amber-400"
           >
             <TriangleAlert
               aria-hidden="true"
