@@ -18,7 +18,7 @@ import { splitScheduled } from "@/lib/ledgers/scheduled";
  * transactions (`computeLedgerGoalFunding`, through the month of the day
  * transactions have posted by), the replay's daily inflows to
  * the goals and to the budgets, which project goal ETAs together
- * (`goalDepositRate`), the money the ledger has free
+ * (`goalDepositRate`), each goal's funding history (`history`), the money the ledger has free
  * (`availableLedgerMoney`), and the transactions themselves, split into
  * `posted` and `scheduled`. Both sources
  * are kept live, so any deposit, expense or goal change re-derives every
@@ -83,6 +83,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     budgetIds,
     earmarksFrozenThrough,
     inflows: funding.inflows,
+    history: funding.history,
     budgetInflows: funding.budgetInflows,
     available:
       isLoading || error !== undefined || hasUnreadable

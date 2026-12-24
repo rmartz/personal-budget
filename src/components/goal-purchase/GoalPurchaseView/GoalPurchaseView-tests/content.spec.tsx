@@ -11,7 +11,7 @@ import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
 import {
   makeGoal,
   referenceDate,
-} from "@/components/goal-purchase/GoalPurchaseView-tests/fixtures";
+} from "@/components/goal-purchase/GoalPurchaseView/GoalPurchaseView-tests/fixtures";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
 
 afterEach(cleanup);
