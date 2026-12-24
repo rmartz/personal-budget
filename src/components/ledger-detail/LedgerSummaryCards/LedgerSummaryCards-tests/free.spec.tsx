@@ -64,6 +64,19 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
     ).toBe(true);
   });
 
+  it("says the amount once when all the free money is invested", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
+        transactions={[]}
+        available={30}
+      />,
+    );
+    expect(
+      screen.getByTestId("available-money").textContent.split("$30.00").length,
+    ).toBe(2);
+  });
+
   it("says spending all the free money means selling investments", () => {
     render(
       <LedgerSummaryCards

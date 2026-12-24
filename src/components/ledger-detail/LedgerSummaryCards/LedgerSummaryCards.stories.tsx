@@ -68,6 +68,29 @@ export const WithAvailableMoney: Story = {
 };
 
 /** Free money that is partly invested (#1228): spending it all means selling investments. */
+export const WithPartlyInvestedFree: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Car Maintenance",
+      cashBalance: 900,
+      investmentBalance: 50,
+    },
+    available: 250,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(
+        LEDGER_DETAIL_COPY.availableInvested({
+          amount: "$250.00",
+          invested: "$50.00",
+        }),
+      ),
+    ).toBeVisible();
+  },
+};
+
+/** Free money that is all invested (#1228): the amount isn't repeated. */
 export const WithInvestedFree: Story = {
   args: {
     ledger: {

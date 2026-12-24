@@ -10,7 +10,11 @@ export const LEDGER_DETAIL_COPY = {
   }: {
     amount: string;
     invested: string;
-  }) => `${amount} free, ${invested} of it invested`,
+  }) =>
+    // Don't repeat the amount when all of free is invested.
+    invested === amount
+      ? `${amount} free (all in investments)`
+      : `${amount} free (${invested} in investments)`,
   availableInvestedHint:
     "Cash and invested money no Budget or Goal holds or owes. Using all of it means selling investments.",
   breadcrumbParent: "Ledgers",
