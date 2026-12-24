@@ -17,6 +17,8 @@ export interface LedgerTotalCardProps {
   investedShort: number;
   /** Free (positive) or overallocated (negative) money; undefined to show neither. */
   shownAvailable: number | undefined;
+  /** How much of the free money is invested (`investedPartOfFree`); 0 when none is. */
+  investedFree: number;
   /** What the scheduled transactions change the total by, signed; undefined when none is scheduled or they net to zero (#1177). */
   scheduledChange: number | undefined;
   showSplit: boolean;
@@ -29,6 +31,7 @@ export function LedgerTotalCard({
   overspent,
   investedShort,
   shownAvailable,
+  investedFree,
   scheduledChange,
   showSplit,
 }: LedgerTotalCardProps) {
@@ -87,7 +90,14 @@ export function LedgerTotalCard({
           data-testid="available-money"
         >
           {/* Neutral, not red: only a negative balance is bad. */}
-          {shownAvailable > 0 ? (
+          {shownAvailable > 0 && investedFree > 0 ? (
+            <InfoTooltip label={LEDGER_DETAIL_COPY.availableInvestedHint}>
+              {LEDGER_DETAIL_COPY.availableInvested({
+                amount: currencyFormatter.format(shownAvailable),
+                invested: currencyFormatter.format(investedFree),
+              })}
+            </InfoTooltip>
+          ) : shownAvailable > 0 ? (
             <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
               {LEDGER_DETAIL_COPY.available(
                 currencyFormatter.format(shownAvailable),

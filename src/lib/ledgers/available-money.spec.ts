@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { availableLedgerMoney } from "@/lib/ledgers/available-money";
+import {
+  availableLedgerMoney,
+  investedPartOfFree,
+} from "@/lib/ledgers/available-money";
 
 describe("availableLedgerMoney", () => {
   it("is the unassigned money when no goal is overspent", () => {
@@ -26,5 +29,38 @@ describe("availableLedgerMoney", () => {
     expect(
       availableLedgerMoney({ unassigned: 0.3, owed: { a: 0.1, b: 0.2 } }),
     ).toBe(0);
+  });
+});
+
+describe("investedPartOfFree", () => {
+  it("is all of free when Budgets and Goals hold all the cash", () => {
+    // The audit's ledger (#1228): $18 cash, $50 invested, Parking holds $38.
+    expect(investedPartOfFree({ available: 30, investmentBalance: 50 })).toBe(
+      30,
+    );
+  });
+
+  it("is the invested money when free is more than it", () => {
+    expect(
+      investedPartOfFree({ available: 950.25, investmentBalance: 50.5 }),
+    ).toBe(50.5);
+  });
+
+  it("is 0 when nothing is invested", () => {
+    expect(investedPartOfFree({ available: 300, investmentBalance: 0 })).toBe(
+      0,
+    );
+  });
+
+  it("is 0 when invested money is below zero", () => {
+    expect(investedPartOfFree({ available: 300, investmentBalance: -20 })).toBe(
+      0,
+    );
+  });
+
+  it("is 0 when the ledger is overallocated", () => {
+    expect(investedPartOfFree({ available: -40, investmentBalance: 50 })).toBe(
+      0,
+    );
   });
 });
