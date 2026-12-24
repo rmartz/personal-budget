@@ -101,9 +101,9 @@ export const SmallDesktop: Story = {
 };
 
 /**
- * At phone width the list shows each ledger's Edit button and actions menu
- * without hover, which touch screens don't have (#1090), and the page doesn't
- * scroll sideways.
+ * At phone width the list shows each ledger's actions menu, which holds Edit
+ * and Delete, without hover, which touch screens don't have (#1090), and a
+ * chevron (#1207). The page doesn't scroll sideways.
  */
 export const Phone: Story = {
   args: {

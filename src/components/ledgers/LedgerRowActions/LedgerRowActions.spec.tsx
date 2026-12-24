@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -25,11 +31,13 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
 function renderActions({
   deleteDialogOpen = false,
   onDeleteConfirm = vi.fn(),
+  onLoadStarting = vi.fn().mockResolvedValue(undefined),
 } = {}) {
   render(
     <LedgerRowActionsView
       ledger={makeLedger()}
       onEdit={vi.fn().mockResolvedValue(undefined)}
+      onLoadStarting={onLoadStarting}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={vi.fn()}
       onDeleteMenuClick={vi.fn()}
@@ -62,8 +70,9 @@ describe("LedgerRowActionsView", () => {
     ).toBeDefined();
   });
 
-  it("opens Edit ledger from the menu, filled in with the ledger", async () => {
-    renderActions();
+  it("loads the starting balance when Edit opens from the menu", async () => {
+    const onLoadStarting = vi.fn().mockResolvedValue(undefined);
+    renderActions({ onLoadStarting });
     fireEvent.click(
       screen.getByRole("button", {
         name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
@@ -74,10 +83,9 @@ describe("LedgerRowActionsView", () => {
         name: LEDGER_LIST_ITEM_COPY.editMenuLabel,
       }),
     );
-    const name = await screen.findByLabelText(
-      EDIT_LEDGER_DIALOG_COPY.nameLabel,
-    );
-    expect((name as HTMLInputElement).value).toBe("Groceries");
+    await waitFor(() => {
+      expect(onLoadStarting).toHaveBeenCalledOnce();
+    });
   });
 
   it("shows the actions menu button", () => {

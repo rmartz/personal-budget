@@ -121,7 +121,7 @@ export function LedgerListMobileItem({
       </div>
       <ChevronRight
         aria-hidden="true"
-        className="-ml-1 size-4 shrink-0 text-muted-foreground"
+        className="ml-1 size-4 shrink-0 text-muted-foreground"
         data-row-chevron
       />
     </li>

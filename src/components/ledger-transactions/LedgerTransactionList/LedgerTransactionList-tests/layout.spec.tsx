@@ -117,6 +117,15 @@ describe("LedgerTransactionListView — narrow card (#1207)", () => {
 
   it("names the balance in the amount column's heading", () => {
     renderList([makeTransaction()]);
+    expect(
+      screen.getByRole("columnheader", {
+        name: `${LEDGER_TRANSACTION_LIST_COPY.columnAmount} ${LEDGER_TRANSACTION_LIST_COPY.columnBalance}`,
+      }),
+    ).toBeDefined();
+  });
+
+  it("names the balance in that heading only in a narrow card", () => {
+    renderList([makeTransaction()]);
     const heading = screen.getByRole("columnheader", {
       name: `${LEDGER_TRANSACTION_LIST_COPY.columnAmount} ${LEDGER_TRANSACTION_LIST_COPY.columnBalance}`,
     });

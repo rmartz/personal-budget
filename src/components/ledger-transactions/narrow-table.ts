@@ -6,6 +6,14 @@
  * so each row's description and amount fit without scrolling sideways.
  */
 
+/*
+ * Each row renders both layouts and CSS shows one. So a field that moves
+ * between them (the date, type, Scheduled mark and balance) is rendered
+ * twice: once in its wide cell (`WIDE_ONLY_CELL`) and once on a narrow line
+ * (`NARROW_ONLY`). Add both copies when adding such a field, and give any
+ * test id a distinct narrow name (`scheduled-badge-narrow`).
+ */
+
 /** A cell's padding: tighter in a narrow card. */
 export const TRANSACTION_CELL = "px-3 py-3 @2xl:px-4";
 
