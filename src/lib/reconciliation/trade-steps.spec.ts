@@ -27,8 +27,12 @@ describe("tradeSteps", () => {
     expect(tradeSteps(tradeOf({ ledgerTarget: 500 }))).toEqual({
       alreadyInvested: 0,
       amount: 500,
+      beyondFreeCash: 0,
+      cashShortfall: 0,
       ledgers: 500,
+      needed: 500,
       planned: 500,
+      plannedDropped: 0,
       posture: 0,
       postureUsed: Balanced,
     });
@@ -98,6 +102,112 @@ describe("tradeSteps", () => {
     expect(
       tradeSteps(tradeOf({ freeCash: -900, invested: 500 }))?.limit,
     ).toEqual({ amount: 500, by: "holdings", shortfall: 900 });
+  });
+
+  it.each([
+    ["a buy cut to the free cash", { freeCash: 150, ledgerTarget: 500 }],
+    ["a buy turned into a sale", { freeCash: -2565, ledgerTarget: 600 }],
+    ["a sale capped by the holdings", { invested: 500, ledgerTarget: -800 }],
+    ["a capped sale covering a shortfall", { freeCash: -900, invested: 500 }],
+  ])(
+    "adds up row by row to the needed trade for %s (#1213)",
+    (_name, overrides) => {
+      const steps = tradeSteps(tradeOf(overrides));
+      expect(
+        (steps?.planned ?? 0) +
+          (steps?.plannedDropped ?? 0) +
+          (steps?.cashShortfall ?? 0) +
+          (steps?.beyondFreeCash ?? 0),
+      ).toBe(steps?.needed);
+    },
+  );
+
+  it.each([
+    ["a buy cut to the free cash", { freeCash: 150, ledgerTarget: 500 }, 150],
+    [
+      "a sale capped by the holdings",
+      { invested: 500, ledgerTarget: -800 },
+      -500,
+    ],
+    [
+      "a capped sale covering a shortfall",
+      { freeCash: -900, invested: 500 },
+      -500,
+    ],
+    ["a sale the holdings cover", { freeCash: -900 }, -900],
+  ])(
+    "trades the lesser of the needed trade and the holdings' worth for %s",
+    (_name, overrides, amount) => {
+      expect(tradeSteps(tradeOf(overrides))?.amount).toBe(amount);
+    },
+  );
+
+  it("drops a planned buy for the cash shortfall", () => {
+    // $2,565 short before any trade, with a $600 buy planned.
+    expect(
+      tradeSteps(tradeOf({ freeCash: -2565, ledgerTarget: 600 })),
+    ).toMatchObject({
+      beyondFreeCash: 0,
+      cashShortfall: -2565,
+      plannedDropped: -600,
+    });
+  });
+
+  it("takes off what a buy goes beyond the free cash", () => {
+    // Only $150 of cash is free for a $500 buy.
+    expect(
+      tradeSteps(tradeOf({ freeCash: 150, ledgerTarget: 500 })),
+    ).toMatchObject({
+      beyondFreeCash: -350,
+      cashShortfall: 0,
+      plannedDropped: 0,
+    });
+  });
+
+  it("drops a smaller planned sale for the cash shortfall", () => {
+    // Conservative plans to sell $120, but cash is $900 short.
+    expect(
+      tradeSteps(
+        tradeOf({ freeCash: -900, margin: 120, posture: Conservative }),
+      ),
+    ).toMatchObject({ amount: -900, cashShortfall: -900, plannedDropped: 120 });
+  });
+
+  it("needs the whole shortfall sold, though the holdings cap the sale", () => {
+    // $900 short, but the holdings are worth $500.
+    expect(
+      tradeSteps(tradeOf({ freeCash: -900, invested: 500 })),
+    ).toMatchObject({ amount: -500, needed: -900 });
+  });
+
+  it("names a shortfall that alone sells every holding, whatever the rule", () => {
+    // Conservative sells its $1,000 gain, capped at $500; cash is $900 short.
+    const steps = tradeSteps(
+      tradeOf({
+        freeCash: -900,
+        invested: 500,
+        margin: 1000,
+        posture: Conservative,
+      }),
+    );
+    expect(steps).toMatchObject({
+      limit: { amount: 500, by: "holdings" },
+      sellsEveryHolding: { shortfall: 900, stillShort: 400 },
+    });
+  });
+
+  it.each([
+    [
+      "the shortfall is smaller",
+      { freeCash: -500, invested: 1000, ledgerTarget: -3000 },
+    ],
+    ["Balanced sells exactly the holdings", { freeCash: -500, invested: 500 }],
+    [
+      "Conservative sells exactly the holdings",
+      { freeCash: -500, invested: 500, margin: 1000, posture: Conservative },
+    ],
+  ])("names no such shortfall when %s", (_name, overrides) => {
+    expect(tradeSteps(tradeOf(overrides))?.sellsEveryHolding).toBeUndefined();
   });
 
   it("names the posture the trade was worked out under", () => {

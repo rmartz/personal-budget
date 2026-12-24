@@ -34,3 +34,12 @@ export function termValue(label: string): string {
     getAllTerms(label)[0]?.parentElement?.querySelector("dd")?.textContent ?? ""
   );
 }
+
+/** A worked-figures group's rows, by its name: each label and its amount. */
+export function groupRows(name: string): [string, string][] {
+  const group = screen.getByRole("group", { name });
+  return Array.from(group.querySelectorAll("dl > div")).map((row) => [
+    termText(row.querySelector("dt")),
+    row.querySelector("dd")?.textContent ?? "",
+  ]);
+}
