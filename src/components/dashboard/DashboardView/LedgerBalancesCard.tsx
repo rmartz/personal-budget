@@ -17,7 +17,7 @@ export const LEDGER_BALANCES_SHOWN = 5;
 
 export interface LedgerBalancesCardProps {
   isOutOfDate?: boolean;
-  /** Two or more ledgers: with one, the Ledgers card already is it. */
+  /** Two or more ledgers, or none while they load: with one, the Ledgers card already is it. */
   ledgers: Ledger[];
   status: DashboardCardStatus;
 }

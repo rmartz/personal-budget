@@ -150,10 +150,14 @@ describe("DashboardView Ledger Balances card", () => {
 
   it("counts none when it lists every ledger", () => {
     renderView({ ledgers: manyLedgers(LEDGER_BALANCES_SHOWN) });
+    expect(screen.queryByText(COPY.moreLedgers({ count: 1 }))).toBeNull();
+  });
+
+  it("lists every ledger when there are no more than it shows", () => {
+    renderView({ ledgers: manyLedgers(LEDGER_BALANCES_SHOWN) });
     expect(
       within(card(COPY.ledgerBalances)).getAllByRole("listitem"),
     ).toHaveLength(LEDGER_BALANCES_SHOWN);
-    expect(screen.queryByText(COPY.moreLedgers({ count: 1 }))).toBeNull();
   });
 
   it("lists the most negative ledger first, ahead of every positive one", () => {
@@ -185,6 +189,23 @@ describe("DashboardView Ledger Balances card", () => {
     expect(
       screen.queryByRole("link", { name: COPY.ledgerBalances }),
     ).toBeNull();
+  });
+});
+
+describe("DashboardView Ledger cards that failed to load", () => {
+  it("leaves out the other Ledger cards beside the Ledgers error", () => {
+    renderView({
+      ledgers: makeLedgersCardProps({
+        ledgers: [],
+        status: "error",
+        transactions: [],
+      }),
+    });
+    expect(
+      [COPY.ledgerBalances, COPY.recentTransactions].map((name) =>
+        screen.queryByRole("link", { name }),
+      ),
+    ).toEqual([null, null]);
   });
 });
 
@@ -254,11 +275,14 @@ describe("DashboardView Recent Transactions card", () => {
     expect(card(COPY.recentTransactions).className).toContain("sm:col-span-2");
   });
 
-  it("sits beside the Ledgers card with one ledger", () => {
+  it("spans two rows with one ledger", () => {
     renderView({ ledgers: SINGLE });
-    const { className } = card(COPY.recentTransactions);
-    expect(className).toContain("lg:row-span-2");
-    expect(className).not.toContain("sm:col-span-2");
+    expect(card(COPY.recentTransactions).className).toContain("lg:row-span-2");
+  });
+
+  it("runs the full width of two columns with one ledger", () => {
+    renderView({ ledgers: SINGLE });
+    expect(card(COPY.recentTransactions).className).toContain("sm:col-span-2");
   });
 
   it.each([

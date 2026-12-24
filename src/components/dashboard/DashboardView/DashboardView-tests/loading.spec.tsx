@@ -8,7 +8,10 @@ import {
   type DashboardViewProps,
 } from "@/components/dashboard/DashboardView";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
-import { makeDashboardProps } from "@/components/dashboard/DashboardView/fixtures";
+import {
+  makeDashboardLedger,
+  makeDashboardProps,
+} from "@/components/dashboard/DashboardView/fixtures";
 import { DASHBOARD_WAIT_MS } from "@/components/dashboard/DashboardView/use-dashboard-hold";
 
 afterEach(() => {
@@ -58,7 +61,7 @@ describe("DashboardView loading", () => {
         ...makeDashboardProps().ledgers,
         ledgers: [],
         status: "loading",
-        transactions: undefined,
+        transactions: [],
       },
     });
     act(() => {
@@ -77,16 +80,36 @@ describe("DashboardView loading", () => {
     ).not.toContain(null);
   });
 
+  it("holds Recent Transactions' tall cell while the Ledgers load past the wait", () => {
+    vi.useFakeTimers();
+    renderView({
+      ledgers: {
+        ...makeDashboardProps().ledgers,
+        ledgers: [],
+        status: "loading",
+        transactions: [],
+      },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(
+      screen
+        .getByRole("status", {
+          name: DASHBOARD_CARD_COPY.loading(COPY.recentTransactions),
+        })
+        .closest("[data-slot=card]")?.className,
+    ).toContain("lg:row-span-2");
+  });
+
   it("leaves out Ledger Balances once one Ledger is known, while the transactions load", () => {
     vi.useFakeTimers();
     renderView({
       ledgers: {
         ...makeDashboardProps().ledgers,
-        ledgers: [makeDashboardProps().ledgers.ledgers[0]].filter(
-          (ledger) => ledger !== undefined,
-        ),
+        ledgers: [makeDashboardLedger()],
         status: "loading",
-        transactions: undefined,
+        transactions: [],
       },
     });
     act(() => {

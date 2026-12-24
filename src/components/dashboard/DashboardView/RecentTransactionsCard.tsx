@@ -27,7 +27,7 @@ export interface RecentTransactionsCardProps {
   className?: string;
   /** The ledgers its rows are labelled by may be the last good ones. */
   isOutOfDate?: boolean;
-  /** One or more ledgers. */
+  /** One or more ledgers, or none while they load. */
   ledgers: Ledger[];
   status: DashboardCardStatus;
   /** Every ledger's transactions; undefined if they couldn't load. */
