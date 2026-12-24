@@ -1,3 +1,4 @@
+import { recordKeySchema } from "@/lib/firebase/record-key";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliationAccount,
@@ -18,8 +19,13 @@ export const ACCOUNT_TIER_ORDER = [
  * alphabet that sorts in ASCII order, so comparing ids by code unit, not by
  * locale, compares when the accounts were added. Accounts carry no other
  * creation time: `createdMonth` is only a month, and absent on older ones.
+ * An id that isn't a push key (seeded sample data) counts as older than any
+ * push key, so an account added later still lists after it.
  */
 export function compareAccountsCreated(aId: string, bId: string): number {
+  const aPushKey = recordKeySchema.safeParse(aId).success;
+  const bPushKey = recordKeySchema.safeParse(bId).success;
+  if (aPushKey !== bPushKey) return aPushKey ? 1 : -1;
   if (aId === bId) return 0;
   return aId < bId ? -1 : 1;
 }

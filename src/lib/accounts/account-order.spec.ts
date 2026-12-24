@@ -26,6 +26,12 @@ describe("compareAccountsCreated", () => {
     expect(compareAccountsCreated("Z", "a")).toBeLessThan(0);
   });
 
+  it("puts a seeded id that isn't a push key before any push key", () => {
+    // "-" sorts before letters, so a code-unit comparison alone would put the
+    // new account first.
+    expect(compareAccountsCreated("pursue-checking", EARLY)).toBeLessThan(0);
+  });
+
   it("treats the same id as equal", () => {
     expect(compareAccountsCreated(MIDDLE, MIDDLE)).toBe(0);
   });
