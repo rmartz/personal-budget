@@ -80,6 +80,7 @@ A reviewer reads the diff, not the files, so these load only when it opens them.
 
 ```bash
 pnpm dev              # Start dev server
+pnpm dev:uat <name> <port>  # Agents start a UAT dev server only this way (stop: pnpm dev:uat:stop <port>)
 pnpm build            # Production build
 pnpm lint             # Lint
 pnpm format           # Format
