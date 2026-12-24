@@ -3,7 +3,7 @@ type: Guide
 title: Staging Test Accounts
 description: The isolated per-address test users for local testing, and the seeded email/password test users in the staging Firebase project.
 resource: scripts/seed-staging.mjs
-tags: [staging, testing, firebase, seed, preview]
+tags: [staging, testing, firebase, seed, preview, uat, dev-server]
 ---
 
 # Staging Test Accounts
@@ -154,27 +154,43 @@ under `next dev`, so a production build doesn't contain them.
 
 `next dev` also listens on the local network, where a caller can fake the host and
 origin. All that gains them is a `local-test:` user in staging. To close it off,
-run `pnpm dev -H 127.0.0.1`.
+run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](#starting-a-server-for-uat) does
+this already.
 
 ### Starting a server for UAT
 
-Agents start and stop a dev server for someone to test on with two fixed
-commands, run in the worktree, so one allow rule covers every start:
+Agents start and stop a dev server for someone to test on with only these two
+commands, run in the worktree:
 
 ```bash
 pnpm dev:uat <name> <port>   # e.g. pnpm dev:uat pr-700-review 3021
 pnpm dev:uat:stop <port>
 ```
 
-`dev:uat` runs `next dev` on `127.0.0.1` at that port, detached so it outlives
-the shell call, waits until it answers, and prints `http://<name>.localhost:<port>`.
-The name follows the rule in step 2 above, and the port is 3000–3999. It writes
-the server's PID and log to the gitignored `.dev-uat/` folder (`<port>.json`,
-`<port>.log`). If this worktree's server is already on the port, it says so and
-starts nothing; a port held by any other process is refused. `dev:uat:stop` stops
-only the server `dev:uat` recorded for that port in this worktree, after checking
-the PID is still that server, and never another process on the port. Neither
-command takes any other argument, so an allow rule for them runs nothing else.
+`dev:uat` starts `next dev` in the background and prints
+`http://<name>.localhost:<port>` once the server answers. The name follows the
+[address rule](#local-test-users) above. The port is 3000–3999. Neither command
+takes any other argument.
+
+The server's record and log go in the gitignored `.dev-uat/` folder, as
+`<port>.json` and `<port>.log`. The server listens on `127.0.0.1` only.
+
+If this worktree's server already runs on the port, `dev:uat` waits for it and
+starts no other. It refuses a port that any other process holds. `dev:uat:stop`
+stops only the server that `dev:uat` recorded for the port, and leaves any other
+process alone.
+
+Fixed commands let the owner allow them once, in `.claude/settings.json` or
+`.claude/settings.local.json`, instead of approving every start:
+
+```json
+"Bash(pnpm dev:uat *)",
+"Bash(pnpm dev:uat:stop *)"
+```
+
+The rules allow nothing passed in, but they do run this worktree's own code:
+`next dev` runs the app, its config and `node_modules`, and pnpm runs the
+`package.json` of the folder it is called in.
 
 ## Seeded accounts
 

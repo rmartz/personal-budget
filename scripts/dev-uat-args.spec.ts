@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseStartArgs, parseStopArgs } from "./dev-uat.mjs";
+import { parseStartArgs, parseStopArgs } from "./dev-uat-args.mjs";
 
 describe("parseStartArgs", () => {
   it("accepts a name and a port", () => {
@@ -10,9 +10,8 @@ describe("parseStartArgs", () => {
     });
   });
 
-  it("accepts the lowest and highest port", () => {
-    expect(parseStartArgs(["a", "3000"])).toEqual({ name: "a", port: 3000 });
-    expect(parseStartArgs(["a", "3999"])).toEqual({ name: "a", port: 3999 });
+  it.each([3000, 3999])("accepts the edge port %d", (port) => {
+    expect(parseStartArgs(["a", String(port)])).toEqual({ name: "a", port });
   });
 
   it.each([[[]], [["a"]], [["a", "3021", "extra"]], [["--", "a", "3021"]]])(
