@@ -39,6 +39,7 @@
 
 ```bash
 pnpm dev              # Start dev server
+pnpm dev:uat <name> <port> / pnpm dev:uat:stop <port>  # Agents start and stop UAT dev servers only with these
 pnpm build            # Production build
 pnpm lint             # Lint
 pnpm format           # Format

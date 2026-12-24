@@ -46,7 +46,8 @@ Good to know:
 
 - **Different PRs need different dev servers.** An address picks the user, not the
   code. To test two PRs at once, run one dev server per PR, in its own worktree on
-  its own port (`pnpm dev -p 3021`).
+  its own port (`pnpm dev:uat <name> 3021`, see
+  [Starting a server for UAT](#starting-a-server-for-uat)).
 - **The port isn't part of the user.** `a.localhost:3000` and `a.localhost:3021`
   are the same user, and share cookies. Choose a name that is yours, not only a
   port.
@@ -154,6 +155,26 @@ under `next dev`, so a production build doesn't contain them.
 `next dev` also listens on the local network, where a caller can fake the host and
 origin. All that gains them is a `local-test:` user in staging. To close it off,
 run `pnpm dev -H 127.0.0.1`.
+
+### Starting a server for UAT
+
+Agents start and stop a dev server for someone to test on with two fixed
+commands, run in the worktree, so one allow rule covers every start:
+
+```bash
+pnpm dev:uat <name> <port>   # e.g. pnpm dev:uat pr-700-review 3021
+pnpm dev:uat:stop <port>
+```
+
+`dev:uat` runs `next dev` on `127.0.0.1` at that port, detached so it outlives
+the shell call, waits until it answers, and prints `http://<name>.localhost:<port>`.
+The name follows the rule in step 2 above, and the port is 3000–3999. It writes
+the server's PID and log to the gitignored `.dev-uat/` folder (`<port>.json`,
+`<port>.log`). If this worktree's server is already on the port, it says so and
+starts nothing; a port held by any other process is refused. `dev:uat:stop` stops
+only the server `dev:uat` recorded for that port in this worktree, after checking
+the PID is still that server, and never another process on the port. Neither
+command takes any other argument, so an allow rule for them runs nothing else.
 
 ## Seeded accounts
 
