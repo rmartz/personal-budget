@@ -3,7 +3,16 @@ export const LEDGER_DETAIL_COPY = {
   addExpenseButton: "Add expense",
   available: (amount: string) => `${amount} free`,
   availableHint:
-    "Money no Budget or Goal holds, less what Goals spent ahead of funding.",
+    "Money no Budget or Goal holds, cash and invested together, less what Goals spent ahead of funding.",
+  availableInvested: ({
+    amount,
+    invested,
+  }: {
+    amount: string;
+    invested: string;
+  }) => `${amount} free, ${invested} of it invested`,
+  availableInvestedHint:
+    "Money no Budget or Goal holds, cash and invested together. Using all of it means selling investments.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>

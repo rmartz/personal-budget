@@ -67,6 +67,29 @@ export const WithAvailableMoney: Story = {
   args: { available: 1250 },
 };
 
+/** Free money that is partly invested (#1228): spending it all means selling investments. */
+export const WithInvestedFree: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Car Maintenance",
+      cashBalance: 18,
+      investmentBalance: 50,
+    },
+    available: 30,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(
+        LEDGER_DETAIL_COPY.availableInvested({
+          amount: "$30.00",
+          invested: "$30.00",
+        }),
+      ),
+    ).toBeDefined();
+  },
+};
+
 export const Overallocated: Story = {
   args: { available: -300 },
 };
