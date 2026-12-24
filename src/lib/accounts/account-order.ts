@@ -48,7 +48,8 @@ export function compareAccounts(
  * The stored accounts, read through `parseCollection` so a bad one is
  * reported, in the order they are listed in (`compareAccounts`). The one way
  * the app and the server read the account list, so every list agrees; the
- * converter is import-restricted elsewhere.
+ * converter is import-restricted elsewhere (`no-restricted-imports`,
+ * eslint-rules/restrictions.ts).
  */
 export function parseAccounts(stored: unknown): ReconciliationAccount[] {
   return parseCollection(

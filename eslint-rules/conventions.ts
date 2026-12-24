@@ -89,14 +89,12 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   },
   {
     // The account order's own module, the route that reads back one account
-    // it created, the schema barrel that re-exports it, and tests of the
-    // converter may use it directly.
+    // it created, and the schema modules (the barrel that re-exports the
+    // converter and the converter's tests) may use it directly.
     files: [
       "src/app/api/reconciliation-accounts/route.ts",
       "src/lib/accounts/account-order.ts",
-      "src/lib/firebase/schema/index.ts",
-      "src/**/*.spec.{ts,tsx}",
-      "src/**/*-tests/**",
+      "src/lib/firebase/schema/**",
     ],
     rules: {
       "no-restricted-imports": ["error", { paths: accountReaderImportPaths }],

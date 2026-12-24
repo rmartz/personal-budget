@@ -116,8 +116,6 @@ export const storyNoRestrictedSyntax = [
   },
 ];
 
-// `no-restricted-imports` likewise does not merge across config objects, so
-// the story block repeats the general paths.
 const tooltipImportPath = {
   // Hover information goes through InfoTooltip, which owns the no-delay,
   // focus/tap and visible-cue requirements.
@@ -139,6 +137,9 @@ const accountConverterImportPaths = [
     "Read the account list with `parseAccounts` (@/lib/accounts/account-order), which sorts it by type, then oldest first.",
 }));
 
+// `no-restricted-imports` likewise does not merge across config objects, so
+// the story block repeats the general paths, and the block for the files that
+// may read the account converter repeats every path but that one.
 export const restrictedImportPaths = [
   tooltipImportPath,
   ...accountConverterImportPaths,
