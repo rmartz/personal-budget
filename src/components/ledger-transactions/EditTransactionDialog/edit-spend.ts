@@ -2,7 +2,7 @@ import {
   type ExpenseSpend,
   type ExpenseSpendInput,
   expenseSpendOf,
-} from "@/components/ledger-transactions/AddExpenseDialog";
+} from "@/components/ledger-transactions/expense-spend";
 import {
   goalPickerOptionsOf,
   offeredGoalChoice,

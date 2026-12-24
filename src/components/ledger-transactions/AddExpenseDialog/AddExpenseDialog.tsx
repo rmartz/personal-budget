@@ -7,7 +7,7 @@ import { expenseFieldErrors } from "@/components/ledger-transactions/AddExpenseD
 import {
   type ExpenseSpendContext,
   expenseSpendOf,
-} from "@/components/ledger-transactions/AddExpenseDialog/expense-spend-context";
+} from "@/components/ledger-transactions/expense-spend";
 import {
   GoalPickerField,
   type GoalPickerOption,

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import type { ExpenseSpendContext } from "@/components/ledger-transactions/AddExpenseDialog";
 import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
 import {
   editOneOffOf,
@@ -14,6 +13,7 @@ import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/E
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
 import { editFieldErrors } from "@/components/ledger-transactions/EditTransactionDialog/validate-edit";
+import type { ExpenseSpendContext } from "@/components/ledger-transactions/expense-spend";
 import {
   type GoalPickerOption,
   goalPickerOptionsOf,

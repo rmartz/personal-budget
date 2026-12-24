@@ -8,8 +8,8 @@ import {
   textFromAmount,
 } from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
-import type { ExpenseSpend } from "@/components/ledger-transactions/AddExpenseDialog";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
+import type { ExpenseSpend } from "@/components/ledger-transactions/expense-spend";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import { Button } from "@/components/ui/button";

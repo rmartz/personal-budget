@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { editedExpenseSpendContext } from "@/components/ledger-transactions/AddExpenseDialog";
+import { editedExpenseSpendContext } from "@/components/ledger-transactions/expense-spend";
 import {
   makeDeposit,
   makeExpense,
