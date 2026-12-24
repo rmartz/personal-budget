@@ -201,8 +201,13 @@ export function SwipeReveal({
         ref={actionsRef}
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-0 right-0 flex",
+          "absolute inset-y-0 right-0 flex transition-[visibility] motion-reduce:transition-none",
           revealOn === "touch" && "hidden pointer-coarse:flex",
+          // A closed row's actions are invisible, or their colour shows as a
+          // hairline at the row's anti-aliased edges. They stay laid out, so
+          // a swipe can measure them, and stay visible while the row slides
+          // shut.
+          !open && drag === undefined && "invisible delay-200",
         )}
         data-swipe-actions
       >

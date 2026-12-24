@@ -3,6 +3,12 @@
 import { Trash2 } from "lucide-react";
 
 import { TRADES_THIS_MONTH_CARD_COPY as COPY } from "@/components/investments/TradesThisMonthCard/TradesThisMonthCard.copy";
+import {
+  editDeleteActions,
+  HIDDEN_ON_TOUCH_SCREENS,
+  SwipeReveal,
+  useSwipeOpenRow,
+} from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
@@ -26,6 +32,7 @@ export function TradesThisMonthCard({
   onDelete,
   trades,
 }: TradesThisMonthCardProps) {
+  const swipeRow = useSwipeOpenRow();
   return (
     <Card>
       <CardHeader>
@@ -44,32 +51,43 @@ export function TradesThisMonthCard({
                   ? COPY.bought({ holding })
                   : COPY.sold({ holding });
               return (
-                <li
-                  key={trade.id}
-                  className="flex items-center justify-between gap-3 py-2"
-                >
-                  <div className="flex flex-col">
-                    <span>{label}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatCalendarDay(trade.date)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="tabular-nums">
-                      {formatCurrency(trade.amount)}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={COPY.deleteLabel({ trade: label })}
-                      onClick={() => {
+                // On touch screens a left swipe reveals Delete in place of
+                // its button.
+                <li key={trade.id}>
+                  <SwipeReveal
+                    actions={editDeleteActions({
+                      onDelete: () => {
                         onDelete(trade);
-                      }}
-                    >
-                      <Trash2 aria-hidden="true" className="size-4" />
-                    </Button>
-                  </div>
+                      },
+                    })}
+                    {...swipeRow(trade.id)}
+                  >
+                    <div className="flex items-center justify-between gap-3 py-2">
+                      <div className="flex flex-col">
+                        <span>{label}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatCalendarDay(trade.date)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="tabular-nums">
+                          {formatCurrency(trade.amount)}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className={HIDDEN_ON_TOUCH_SCREENS}
+                          aria-label={COPY.deleteLabel({ trade: label })}
+                          onClick={() => {
+                            onDelete(trade);
+                          }}
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </SwipeReveal>
                 </li>
               );
             })}

@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -10,7 +9,12 @@ import {
 } from "@/components/ledgers/copy";
 import { LedgerRowActionsView } from "@/components/ledgers/LedgerRowActions";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
-import { SwipeReveal } from "@/components/swipe-reveal/SwipeReveal";
+import { RowChevron } from "@/components/row-chevron/RowChevron";
+import {
+  editDeleteActions,
+  type SwipeOpenRowProps,
+  SwipeReveal,
+} from "@/components/swipe-reveal/SwipeReveal";
 import { Bar } from "@/components/ui/bar";
 import { createDialogHandle } from "@/components/ui/dialog";
 import { currencyFormatter } from "@/lib/formatters";
@@ -32,9 +36,8 @@ export interface LedgerListMobileItemProps {
   /** Loads a ledger's starting balance parts for Edit ledger (#849). */
   onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
   onDelete: (id: string) => void;
-  /** Its swipe actions are revealed; the list keeps one row open at most. */
-  swipeOpen?: boolean;
-  onSwipeOpenChange: (open: boolean) => void;
+  /** Ties its swipe to the list's open row: one open at a time. */
+  swipe: SwipeOpenRowProps;
 }
 
 /** One ledger in the list's mobile layout. */
@@ -45,8 +48,7 @@ export function LedgerListMobileItem({
   onEdit,
   onLoadStarting,
   onDelete,
-  swipeOpen = false,
-  onSwipeOpenChange,
+  swipe,
 }: LedgerListMobileItemProps) {
   // Edit and Delete open from the swipe actions as well as the "…" menu.
   const [editHandle] = useState(createDialogHandle);
@@ -65,23 +67,15 @@ export function LedgerListMobileItem({
   return (
     <li className={cn(!isLast && "border-b")}>
       <SwipeReveal
-        actions={[
-          {
-            label: LEDGER_LIST_MOBILE_ITEM_COPY.swipeEdit,
-            onSelect: () => {
-              editHandle.open(null);
-            },
+        actions={editDeleteActions({
+          onDelete: () => {
+            setDeleteDialogOpen(true);
           },
-          {
-            label: LEDGER_LIST_MOBILE_ITEM_COPY.swipeDelete,
-            onSelect: () => {
-              setDeleteDialogOpen(true);
-            },
-            tone: "destructive",
+          onEdit: () => {
+            editHandle.open(null);
           },
-        ]}
-        open={swipeOpen}
-        onOpenChange={onSwipeOpenChange}
+        })}
+        {...swipe}
       >
         <div className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/50">
           <div className="flex min-w-0 flex-col gap-1">
@@ -157,11 +151,7 @@ export function LedgerListMobileItem({
               onLoadStarting={onLoadStarting}
             />
           </div>
-          <ChevronRight
-            aria-hidden="true"
-            className="ml-1 size-4 shrink-0 text-muted-foreground"
-            data-row-chevron
-          />
+          <RowChevron className="ml-1" />
         </div>
       </SwipeReveal>
     </li>

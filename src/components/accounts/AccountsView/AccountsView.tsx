@@ -17,6 +17,7 @@ import {
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
+import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { payingAccounts } from "@/lib/expenses/paid-from";
@@ -91,6 +92,7 @@ export function AccountsView({
       ? everyday[0]?.id
       : everyday.find((a) => a.id === primary?.accountId)?.id;
   const [isChangingPrimary, setIsChangingPrimary] = useState(false);
+  const swipeRow = useSwipeOpenRow();
   const isReady = !isLoading && !hasError;
 
   return (
@@ -184,6 +186,7 @@ export function AccountsView({
                     onUpdateBalance={() => {
                       onUpdateBalance(account);
                     }}
+                    swipe={swipeRow(account.id)}
                   >
                     {primaryAccountId === account.id && (
                       <PrimaryAccountLine

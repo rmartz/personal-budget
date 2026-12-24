@@ -23,6 +23,9 @@ const meta: Meta<typeof GoalPurchaseRow> = {
     entry: { description: "Airfare", notes: "Booking ref QX4T7B" },
     onDelete: fn(),
     onEdit: fn(),
+    // Storybook has a mouse, so the buttons show here; on a touch screen a
+    // left swipe reveals Edit and Delete instead (see SwipeReveal).
+    swipe: { onOpenChange: fn(), open: false },
   },
 };
 

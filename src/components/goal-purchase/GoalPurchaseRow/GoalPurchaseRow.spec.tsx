@@ -6,6 +6,11 @@ import {
   GoalPurchaseRow,
   type PurchaseEntry,
 } from "@/components/goal-purchase/GoalPurchaseRow";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/get-swipe-action";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -28,6 +33,7 @@ function renderRow(entry: PurchaseEntry | undefined) {
         entry={entry}
         onEdit={onEdit}
         onDelete={onDelete}
+        swipe={{ onOpenChange: vi.fn(), open: false }}
       />
     </ul>,
   );
@@ -57,7 +63,44 @@ describe("GoalPurchaseRow", () => {
   });
 
   it("renders a standalone purchase outside a list", () => {
-    render(<GoalPurchaseRow purchase={PURCHASE} entry={ENTRY} standalone />);
+    render(
+      <GoalPurchaseRow
+        purchase={PURCHASE}
+        entry={ENTRY}
+        standalone
+        swipe={{ onOpenChange: vi.fn(), open: false }}
+      />,
+    );
     expect(screen.queryByRole("listitem")).toBeNull();
+  });
+});
+
+describe("GoalPurchaseRow — row actions on touch screens", () => {
+  it("hides the edit and delete buttons on touch screens, which swipe instead", () => {
+    renderRow(ENTRY);
+    const classes = [
+      COPY.editButtonLabel("Airfare"),
+      COPY.deleteButtonLabel("Airfare"),
+    ].map((name) => screen.getByRole("button", { name }).className);
+    expect(classes.every((c) => c.includes(HIDDEN_ON_TOUCH_SCREENS))).toBe(
+      true,
+    );
+  });
+
+  it("edits the purchase from the swipe's Edit", () => {
+    const { onEdit } = renderRow(ENTRY);
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    expect(onEdit).toHaveBeenCalledWith(PURCHASE, ENTRY);
+  });
+
+  it("deletes the purchase from the swipe's Delete", () => {
+    const { onDelete } = renderRow(ENTRY);
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
+    expect(onDelete).toHaveBeenCalledWith(PURCHASE, ENTRY);
+  });
+
+  it("offers no swipe actions when the purchase's expense wasn't found", () => {
+    renderRow(undefined);
+    expect(screen.queryByText(SWIPE_REVEAL_COPY.deleteAction)).toBeNull();
   });
 });

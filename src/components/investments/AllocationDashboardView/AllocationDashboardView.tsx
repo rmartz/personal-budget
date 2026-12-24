@@ -4,6 +4,7 @@ import { TriangleAlert } from "lucide-react";
 
 import { AllocationRow } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
+import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import {
   Card,
   CardContent,
@@ -45,6 +46,7 @@ export function AllocationDashboardView({
   const totalPercent = Math.round(targetPercentTotal(accounts) * 100) / 100;
   // Targets that don't total 100% count as their shares of the total (#1138).
   const shares = normalizeTargets(accounts);
+  const swipeRow = useSwipeOpenRow();
   const month = allocation && formatReconciliationMonth(allocation.month);
 
   return (
@@ -81,6 +83,7 @@ export function AllocationDashboardView({
               onEdit={onEdit}
               onUpdateValue={onUpdateValue}
               share={allocation?.shares[account.id]}
+              swipe={swipeRow(account.id)}
               targetShare={shares[i]?.targetPercent ?? account.targetPercent}
             />
           ))

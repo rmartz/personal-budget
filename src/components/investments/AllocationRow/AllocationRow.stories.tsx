@@ -12,6 +12,9 @@ const meta: Meta<typeof AllocationRow> = {
     onDelete: () => undefined,
     onEdit: () => undefined,
     onUpdateValue: () => undefined,
+    // Storybook has a mouse, so the buttons show here; on a touch screen a
+    // left swipe reveals Edit and Delete instead (see SwipeReveal).
+    swipe: { onOpenChange: () => undefined, open: false },
     targetShare: 40,
   },
 };

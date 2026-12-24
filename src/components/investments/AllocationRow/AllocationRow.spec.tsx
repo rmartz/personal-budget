@@ -6,6 +6,11 @@ import {
   type AllocationRowProps,
 } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/get-swipe-action";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -17,7 +22,7 @@ const bonds = makeInvestmentAccount({
 });
 
 function renderRow(overrides: Partial<AllocationRowProps> = {}) {
-  render(
+  return render(
     <AllocationRow
       account={bonds}
       month={undefined}
@@ -25,6 +30,7 @@ function renderRow(overrides: Partial<AllocationRowProps> = {}) {
       onEdit={vi.fn()}
       onUpdateValue={vi.fn()}
       share={undefined}
+      swipe={{ onOpenChange: vi.fn(), open: false }}
       targetShare={40}
       {...overrides}
     />,
@@ -183,5 +189,58 @@ describe("AllocationRow — scaled target", () => {
         ),
       ),
     ).toBeDefined();
+  });
+});
+
+describe("AllocationRow — opening the holding", () => {
+  it("stretches the holding's link over the whole row", () => {
+    renderRow();
+    expect(screen.getByRole("link", { name: "Bonds" }).className).toContain(
+      "after:inset-0",
+    );
+  });
+
+  it("shows a chevron, so the row reads as opening the holding", () => {
+    const { container } = renderRow();
+    expect(container.querySelector("[data-row-chevron]")).not.toBeNull();
+  });
+});
+
+describe("AllocationRow — row actions on touch screens", () => {
+  it("hides Edit and Delete on touch screens, which swipe instead", () => {
+    renderRow();
+    const classes = [
+      TARGET_ALLOCATION_COPY.editLabel("Bonds"),
+      TARGET_ALLOCATION_COPY.deleteLabel("Bonds"),
+    ].map((name) => screen.getByRole("button", { name }).className);
+    expect(classes.every((c) => c.includes(HIDDEN_ON_TOUCH_SCREENS))).toBe(
+      true,
+    );
+  });
+
+  it("keeps Update value on the row", () => {
+    renderRow();
+    expect(
+      screen.getByRole("button", {
+        name: TARGET_ALLOCATION_COPY.valueActionLabel({
+          isRecorded: false,
+          name: "Bonds",
+        }),
+      }).className,
+    ).not.toContain(HIDDEN_ON_TOUCH_SCREENS);
+  });
+
+  it("edits the holding from the swipe's Edit", () => {
+    const onEdit = vi.fn();
+    renderRow({ onEdit });
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    expect(onEdit).toHaveBeenCalledWith(bonds);
+  });
+
+  it("deletes the holding from the swipe's Delete", () => {
+    const onDelete = vi.fn();
+    renderRow({ onDelete });
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
+    expect(onDelete).toHaveBeenCalledWith(bonds);
   });
 });

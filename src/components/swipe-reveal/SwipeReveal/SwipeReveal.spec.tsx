@@ -59,6 +59,12 @@ function swipe(dx: number, dy = 0) {
   fireEvent.pointerUp(row, at(300 + dx, 40 + dy));
 }
 
+function actionsClass() {
+  return (
+    document.querySelector("[data-swipe-actions]")?.getAttribute("class") ?? ""
+  );
+}
+
 function tapRow() {
   swipe(0);
   fireEvent.click(screen.getByText("Row"), { detail: 1 });
@@ -189,5 +195,23 @@ describe("SwipeReveal", () => {
   it("hides its actions from screen readers, which use the row's menu", () => {
     render(<Harness />);
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+  });
+
+  it("keeps a closed row's actions invisible, so no edge of them shows", () => {
+    render(<Harness />);
+    expect(actionsClass()).toContain("invisible");
+  });
+
+  it("shows its actions while the row is dragged", () => {
+    render(<Harness />);
+    const row = content();
+    fireEvent.pointerDown(row, at(300));
+    fireEvent.pointerMove(row, at(260));
+    expect(actionsClass()).not.toContain("invisible");
+  });
+
+  it("shows its actions while the row is open", () => {
+    render(<Harness initiallyOpen />);
+    expect(actionsClass()).not.toContain("invisible");
   });
 });
