@@ -23,7 +23,6 @@ import {
   type LedgerGoalFunding,
   ledgerGoalFundingFrom,
 } from "@/lib/goal-ledger-funding-result";
-import { goalFundingHistory } from "@/lib/goal-ledger-history";
 import { goalInflowTracker } from "@/lib/goal-ledger-inflows";
 import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import {
@@ -40,8 +39,9 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * calendar day at a time, as its balance is (`groupLedgerDays`). It settles
  * each day's net on unassigned money rather than through `settleLedgerDay`:
  * the whole deposit funds goals, so how the cash cap splits it between cash
- * and investments doesn't change funding. Nothing is stored: editing or
- * deleting a past transaction, or closing a goal, re-derives all funding.
+ * and investments doesn't change funding. Nothing is stored, so editing or
+ * deleting any past transaction, or closing a goal, re-derives every goal's
+ * funding.
  *
  * Each day, in order:
  * 1. A goal whose cap came down that day below its funding keeps only its
@@ -51,8 +51,9 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  *    target never changes, so deleting a purchase brings the cap back down.
  *    A budget's cap is its target plus what it has spent, so what it holds
  *    unspent never passes its target.
- * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding, funds
- *    that goal up to its cap; the rest comes in as a deposit would (step 3).
+ * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding arriving
+ *    with it, funds that goal up to its cap; the rest comes in as a deposit
+ *    would (step 3).
  *    Then each deposit earmarked for a goal (`goalLinkOf`) funds that
  *    goal up to its room (`goalRoomCents`), even while unassigned money is
  *    below zero; the rest joins the day's net (step 3). Its room counts the
@@ -129,8 +130,7 @@ export function computeLedgerGoalFunding(
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
   // The goal-ETA deposit rate's inflows, and each goal's funding history.
-  const rate = goalInflowTracker();
-  const history = goalFundingHistory();
+  const rate = goalInflowTracker(funded);
   let unassigned = 0;
   // The part of unassigned money held back for goals' overspending (step
   // 3). It flows on as a deposit would once the overspending shrinks:
@@ -263,10 +263,11 @@ export function computeLedgerGoalFunding(
 
   const spend = (date: CalendarDay, goalId: string, cents: number) => {
     spent.set(goalId, (spent.get(goalId) ?? 0) + cents);
-    // What the goal's funding can't cover is owed; later deposits repay it
-    // (step 4). A record deleted that day, as one a goal leaves moving away
-    // is, settles it from unassigned money instead (step 6), and a purchase
-    // dated after its goal was deleted owes nothing either.
+    // What the goal's funding can't cover is owed, never taken from money
+    // no goal holds; later deposits repay it (step 4). A record deleted that
+    // day, as one a goal leaves moving away is, settles it from unassigned
+    // money instead (step 6). A purchase dated after its goal was deleted
+    // owes nothing either.
     const deletedAt = goals.find((goal) => goal.id === goalId)?.deletedAt;
     if (deletedAt !== undefined && date > deletedAt) settleDeleted(goalId);
   };
@@ -288,7 +289,6 @@ export function computeLedgerGoalFunding(
 
   for (const day of ledgerEventDays(goals, transactions, throughMonth)) {
     rate.startDay();
-    const fundedBefore = new Map(funded);
     startBudgetMonth(collected, goals, day.date, balances);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
@@ -352,8 +352,9 @@ export function computeLedgerGoalFunding(
       unassigned -= openings.open(day, part, unassigned, held);
       clampHeld();
       if (netCents > 0) {
-        // A goal closing today still takes today's deposits: they come before
-        // its purchase, and its closing gives back what it doesn't spend.
+        // A goal closing today still takes today's deposits: they come
+        // before its purchase, and its closing gives back what it doesn't
+        // spend.
         toGoalsToday += fundGoals(
           day,
           netCents,
@@ -389,12 +390,10 @@ export function computeLedgerGoalFunding(
 
     for (const goalId of day.deletedGoalIds) settleDeleted(goalId);
     rate.endDay(day.date, held);
-    history.record(day.date, fundedBefore, funded);
   }
 
   return ledgerGoalFundingFrom(balances, unassigned, rate, {
     collected,
-    history: history.history,
     opened: openings.opened,
   });
 }

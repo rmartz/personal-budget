@@ -50,6 +50,53 @@ describe("goalFundingEntries", () => {
     ]);
   });
 
+  it("splits a day's gain into the deposit for the goal and its share", () => {
+    const earmark = makeTransaction({
+      amount: 100,
+      date: "2026-01-05",
+      description: "Birthday money",
+      goalId: "trip",
+    });
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: 150 }],
+        [earmark],
+      ),
+    ).toEqual([
+      {
+        amount: 100,
+        date: "2026-01-05",
+        description: "Birthday money",
+        kind: "earmark",
+      },
+      { amount: 50, date: "2026-01-05", kind: "share" },
+    ]);
+  });
+
+  it("names a deposit for the goal only up to what the day gave it", () => {
+    const earmark = makeTransaction({
+      amount: 500,
+      date: "2026-01-05",
+      description: "Bonus",
+      goalId: "trip",
+    });
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: 300 }],
+        [earmark],
+      ),
+    ).toEqual([
+      {
+        amount: 300,
+        date: "2026-01-05",
+        description: "Bonus",
+        kind: "earmark",
+      },
+    ]);
+  });
+
   it("ignores a deposit for another goal", () => {
     const other = makeTransaction({ date: "2026-01-05", goalId: "roof" });
     expect(

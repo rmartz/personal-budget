@@ -107,14 +107,18 @@ describe("GoalProgressBar — fully funded indicator", () => {
   it("shows what has been spent and what is still funded", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 725.5, targetAmount: 3000 });
     expect(
-      screen.getByText(GOAL_CARD_COPY.spentLabel("$725.50", "$474.50")),
+      screen.getByText(
+        GOAL_CARD_COPY.spentLabel({ spent: "$725.50", unspent: "$474.50" }),
+      ),
     ).toBeDefined();
   });
 
   it("leaves out the spent line when nothing has been spent", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 0, targetAmount: 3000 });
     expect(
-      screen.queryByText(GOAL_CARD_COPY.spentLabel("$0.00", "$1,200.00")),
+      screen.queryByText(
+        GOAL_CARD_COPY.spentLabel({ spent: "$0.00", unspent: "$1,200.00" }),
+      ),
     ).toBeNull();
   });
 

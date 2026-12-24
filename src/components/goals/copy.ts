@@ -22,8 +22,6 @@ export const GOALS_LIST_COPY = {
 
 export const GOAL_CARD_COPY = {
   closedLabel: (day: string) => `Closed ${day}`,
-  closedSpentLabel: (spent: string, target: string) =>
-    `${spent} spent of ${target} target`,
   eyebrowSeparator: "·",
   fullyFunded: "Fully funded",
   fullySpent: "Funding target reached",
@@ -34,9 +32,23 @@ export const GOAL_CARD_COPY = {
   spentAheadLabel: (amount: string) => `${amount} spent ahead of funding`,
   spentAheadToGoLabel: (ahead: string, toGo: string) =>
     `${ahead} spent ahead of funding · ${toGo} to go`,
-  spentLabel: (spent: string, unspent: string) =>
+  spentLabel: ({ spent, unspent }: { spent: string; unspent: string }) =>
     `${spent} spent · ${unspent} unspent`,
   toGoLabel: (amount: string) => `${amount} to go`,
+} as const;
+
+export const GOAL_FIGURES_COPY = {
+  closedSpent: ({ spent, target }: { spent: string; target: string }) =>
+    `${spent} spent of ${target} target`,
+  closedSpentAhead: ({
+    ahead,
+    spent,
+    target,
+  }: {
+    ahead: string;
+    spent: string;
+    target: string;
+  }) => `${spent} spent of ${target} target · ${ahead} spent ahead of funding`,
 } as const;
 
 export const GOAL_BAR_COPY = {

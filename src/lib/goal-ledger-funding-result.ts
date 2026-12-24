@@ -76,17 +76,13 @@ export function ledgerGoalFundingFrom(
   unassignedCents: number,
   {
     budgetInflows,
+    history,
     inflows,
-  }: Pick<LedgerGoalFunding, "budgetInflows" | "inflows">,
+  }: Pick<LedgerGoalFunding, "budgetInflows" | "history" | "inflows">,
   {
     collected,
-    history,
     opened,
-  }: {
-    collected: CollectedCents;
-    history: LedgerGoalFunding["history"];
-    opened: ReadonlyMap<string, number>;
-  },
+  }: { collected: CollectedCents; opened: ReadonlyMap<string, number> },
 ): LedgerGoalFunding {
   return {
     funded: Object.fromEntries(

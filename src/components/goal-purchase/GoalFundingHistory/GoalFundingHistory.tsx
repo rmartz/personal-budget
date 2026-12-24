@@ -39,9 +39,10 @@ export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
           </p>
         ) : (
           <ul>
-            {entries.map((entry) => (
+            {entries.map((entry, index) => (
               <li
-                key={`${entry.date}-${entry.kind}`}
+                // A day can list a deposit for the goal and its share both.
+                key={`${entry.date}-${String(index)}`}
                 className="flex items-start justify-between gap-4 border-t px-4 py-2 text-sm"
               >
                 <div className="flex min-w-0 flex-col gap-0.5">

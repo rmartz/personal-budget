@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_CARD_COPY } from "@/components/goals/copy";
+import { GOAL_CARD_COPY, GOAL_FIGURES_COPY } from "@/components/goals/copy";
 import { GoalFigures } from "@/components/goals/GoalFigures";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -38,7 +38,9 @@ describe("GoalFigures", () => {
   it("splits what was funded into spent and unspent", () => {
     render(<GoalFigures goal={makeGoal()} />);
     expect(
-      screen.getByText(GOAL_CARD_COPY.spentLabel("$400.00", "$250.00")),
+      screen.getByText(
+        GOAL_CARD_COPY.spentLabel({ spent: "$400.00", unspent: "$250.00" }),
+      ),
     ).toBeDefined();
   });
 
@@ -49,7 +51,33 @@ describe("GoalFigures", () => {
       />,
     );
     expect(
-      screen.getByText(GOAL_CARD_COPY.closedSpentLabel("$400.00", "$3,000.00")),
+      screen.getByText(
+        GOAL_FIGURES_COPY.closedSpent({
+          spent: "$400.00",
+          target: "$3,000.00",
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("adds what a closed goal spent ahead of its funding", () => {
+    render(
+      <GoalFigures
+        goal={makeGoal({
+          closedAt: "2026-03-09",
+          fundedAmount: 150,
+          owedAmount: 250,
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        GOAL_FIGURES_COPY.closedSpentAhead({
+          ahead: "$250.00",
+          spent: "$400.00",
+          target: "$3,000.00",
+        }),
+      ),
     ).toBeDefined();
   });
 });

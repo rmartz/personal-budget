@@ -249,7 +249,9 @@ describe("GoalCard — purchases", () => {
       />,
     );
     expect(
-      screen.getByText(GOAL_CARD_COPY.spentLabel("$640.00", "$560.00")),
+      screen.getByText(
+        GOAL_CARD_COPY.spentLabel({ spent: "$640.00", unspent: "$560.00" }),
+      ),
     ).toBeDefined();
   });
 });
@@ -268,13 +270,6 @@ describe("GoalCard — a closed goal", () => {
       screen.getByText(
         new RegExp(GOAL_CARD_COPY.closedLabel("Feb 20, 2026").toUpperCase()),
       ),
-    ).toBeDefined();
-  });
-
-  it("says what it spent instead of its funding", () => {
-    render(<GoalCard rank={1} goal={closed} ledgerName="Primary" />);
-    expect(
-      screen.getByText(GOAL_CARD_COPY.closedSpentLabel("$0.00", "$5,000.00")),
     ).toBeDefined();
   });
 
@@ -334,44 +329,5 @@ describe("GoalCard — owed", () => {
       />,
     );
     expect(screen.getByText(GOALS_LIST_COPY.etaOwed)).toBeDefined();
-  });
-
-  it("says how much a closed goal spent ahead of its funding", () => {
-    render(
-      <GoalCard
-        rank={1}
-        goal={makeGoal({
-          closedAt: "2026-03-09",
-          owedAmount: 4000,
-          purchases: [purchase],
-        })}
-        ledgerName="Primary"
-      />,
-    );
-    expect(
-      screen.getByText(GOAL_CARD_COPY.spentAheadLabel("$4,000.00"), {
-        exact: false,
-      }),
-    ).toBeDefined();
-  });
-
-  it("says nothing about spending ahead for a fully funded closed goal", () => {
-    render(
-      <GoalCard
-        rank={1}
-        goal={makeGoal({
-          closedAt: "2026-03-09",
-          fundedAmount: 5000,
-          owedAmount: 0,
-          purchases: [purchase],
-        })}
-        ledgerName="Primary"
-      />,
-    );
-    expect(
-      screen.queryByText(GOAL_CARD_COPY.spentAheadLabel("").trim(), {
-        exact: false,
-      }),
-    ).toBeNull();
   });
 });

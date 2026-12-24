@@ -16,7 +16,6 @@ import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { goalDepositRate } from "@/lib/budgets/goal-deposit-rate";
-import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { goalFundingEntries } from "@/lib/goal-funding-entries";
 import { goalOwnEta } from "@/lib/goal-own-eta";
 import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
@@ -128,7 +127,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     budgets,
     referenceDate,
   );
-  const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));
+  const siblings = ledgerGoals.filter((g) => g.id !== goal.id);
   const eta = goalOwnEta({
     budgetInflows,
     goal,
@@ -161,6 +160,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <GoalPurchaseView
+        budgetInflows={budgetInflows}
         eta={eta}
         fundingEntries={goalFundingEntries(
           goal,
@@ -168,6 +168,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
           posted,
         )}
         goal={goal}
+        inflows={inflows}
         isLedgerUnreadable={isLedgerUnreadable}
         ledgerCashBalance={ledgerCashBalance}
         ledgerCashCap={budgetLedger.cashCap}
@@ -200,9 +201,15 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
           await deleteTransaction({ transactionId });
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
-        onFund={() => {
-          setIsFunding(true);
-        }}
+        // Not while a moved goal's new ledger loads: the deposit would go
+        // to its old one.
+        onFund={
+          goal.ledgerId === fundedLedgerId
+            ? () => {
+                setIsFunding(true);
+              }
+            : undefined
+        }
         onLoadAlreadySaved={(opened) => loadGoalOpening(uid, opened)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
         onReopen={() => reopenGoal(uid, goal)}

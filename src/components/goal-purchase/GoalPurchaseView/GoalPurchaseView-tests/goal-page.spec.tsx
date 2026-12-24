@@ -28,6 +28,8 @@ function renderView(overrides: Partial<GoalPurchaseViewProps> = {}) {
       ledgerName="Emergency Fund"
       ledgers={[]}
       purchaseEntries={{}}
+      budgetInflows={[]}
+      inflows={[]}
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
@@ -57,6 +59,16 @@ describe("GoalPurchaseView — the goal's own page", () => {
       screen.getByRole("button", { name: GOAL_PURCHASE_VIEW_COPY.fundButton }),
     );
     expect(onFund).toHaveBeenCalledOnce();
+  });
+
+  it("offers no funding while the page can't take a deposit", () => {
+    // The page leaves out onFund while a moved goal's new ledger loads.
+    renderView();
+    expect(
+      screen.queryByRole("button", {
+        name: GOAL_PURCHASE_VIEW_COPY.fundButton,
+      }),
+    ).toBeNull();
   });
 
   it("offers no funding for a closed goal", () => {

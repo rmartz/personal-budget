@@ -128,10 +128,10 @@ export function GoalProgressBar({
 
       {spentAmount > 0 && (
         <p className="text-xs text-muted-foreground">
-          {GOAL_CARD_COPY.spentLabel(
-            currencyFormatter.format(spentAmount),
-            currencyFormatter.format(fundedAvailable),
-          )}
+          {GOAL_CARD_COPY.spentLabel({
+            spent: currencyFormatter.format(spentAmount),
+            unspent: currencyFormatter.format(fundedAvailable),
+          })}
         </p>
       )}
     </div>

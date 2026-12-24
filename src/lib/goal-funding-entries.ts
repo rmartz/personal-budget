@@ -21,9 +21,10 @@ export interface GoalFundingEntry {
 
 /**
  * A goal's funding history from its ledger's replay (`history`), newest
- * first, each day named by the deposit for the goal that day, the goal's
- * move or its opening amount when there is one. A day can mix sources: it
- * takes the first that applies.
+ * first. A day the goal gained is named by its source: each deposit for the
+ * goal that day, up to what the day gave it, with the rest as its share of
+ * the ledger's deposits; else its move or its opening amount when there is
+ * one. A day it lost gave funding back to the ledger.
  */
 export function goalFundingEntries(
   goal: Pick<FundedGoal, "createdAt" | "id" | "openingAmount">,
@@ -31,27 +32,36 @@ export function goalFundingEntries(
   transactions: readonly BudgetLedgerTransaction[],
 ): GoalFundingEntry[] {
   const linkedOn = (date: CalendarDay, kind: "earmark" | "transferIn") =>
-    transactions.find((tx) => {
+    transactions.filter((tx) => {
       const link = goalLinkOf(tx);
       return tx.date === date && link?.kind === kind && link.goalId === goal.id;
     });
 
-  return [...history].reverse().map(({ amount, date }): GoalFundingEntry => {
-    if (amount < 0) return { amount, date, kind: "returned" };
-    const earmark = linkedOn(date, "earmark");
-    if (earmark !== undefined) {
-      return {
-        amount,
+  return [...history].reverse().flatMap(({ amount, date }) => {
+    if (amount < 0) return [{ amount, date, kind: "returned" as const }];
+    if (linkedOn(date, "transferIn").length > 0) {
+      return [{ amount, date, kind: "moved" as const }];
+    }
+    let rest = Math.round(amount * 100);
+    const earmarks: GoalFundingEntry[] = [];
+    for (const { amount: given, description } of linkedOn(date, "earmark")) {
+      const cents = Math.min(rest, Math.round(given * 100));
+      if (cents <= 0) break;
+      earmarks.push({
+        amount: cents / 100,
         date,
-        description: earmark.description,
+        description,
         kind: "earmark",
-      };
+      });
+      rest -= cents;
     }
-    if (linkedOn(date, "transferIn") !== undefined) {
-      return { amount, date, kind: "moved" };
-    }
-    return goal.openingAmount !== undefined && date === goal.createdAt
-      ? { amount, date, kind: "opening" }
-      : { amount, date, kind: "share" };
+    if (rest <= 0) return earmarks;
+    const kind =
+      earmarks.length === 0 &&
+      goal.openingAmount !== undefined &&
+      date === goal.createdAt
+        ? ("opening" as const)
+        : ("share" as const);
+    return [...earmarks, { amount: rest / 100, date, kind }];
   });
 }

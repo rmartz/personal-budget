@@ -65,11 +65,16 @@ describe("GoalOverview — expected date", () => {
     expect(screen.getByText(COPY.noRate)).toBeDefined();
   });
 
-  it("shows no date or fill note for a closed goal", () => {
+  it("shows no expected date for a closed goal", () => {
     renderOverview({
       eta: { kind: "no-rate" },
       goal: makeGoal({ closedAt: "2026-03-09" }),
     });
+    expect(screen.queryByText(COPY.noRate)).toBeNull();
+  });
+
+  it("shows no fill note for a closed goal", () => {
+    renderOverview({ goal: makeGoal({ closedAt: "2026-03-09" }) });
     expect(screen.queryByText(COPY.fillNote)).toBeNull();
   });
 });

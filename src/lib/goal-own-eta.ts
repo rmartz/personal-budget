@@ -31,12 +31,16 @@ export interface GoalOwnEtaInput {
   referenceDate: Date;
 }
 
+// Below every stored priority, so an owing goal ranks first.
+const OWING_RANK = -1_000_000;
+
 /**
  * A goal's own expected funding date (#1067). It takes the goal's share of
  * the monthly amount goals can count on (`goalDepositRate`, which already
  * takes off what the budgets will draw), shared by priority with the
- * ledger's other open goals that still need funding, as the purchase page's
- * "Was" column does. A ledger whose ordinary deposits all came this month
+ * ledger's other open goals that still need funding and any goal still owed
+ * for purchases. The purchase page's "Was" and "New ETA" columns come from
+ * here too. A ledger whose ordinary deposits all came this month
  * has no full month to go by, so it gives no date yet: a partial month would
  * read as a whole month's rate.
  */
@@ -54,11 +58,19 @@ export function goalOwnEta({
     (inflow) => calendarDayMonth(inflow.date) < thisMonth,
   );
   if (!hasHistory) return { kind: "no-history" };
-  const sharing = ledgerGoals.filter(
-    (g) =>
-      g.id === goal.id ||
-      (isGoalOpen(g) && computeGoalProgress(g).leftToFund > 0),
-  );
+  const sharing = ledgerGoals.flatMap((g, index) => {
+    // A goal that owes for purchases ranks ahead of the rest, as in the
+    // replay (`inRankOrder`); a closed one on a rank of its own. It takes a
+    // share only until repaid, so counting it all along errs late.
+    const owes = g.owedAmount > 0;
+    if (!isGoalOpen(g)) {
+      return owes ? [{ id: g.id, priority: OWING_RANK - index }] : [];
+    }
+    if (g.id !== goal.id && computeGoalProgress(g).leftToFund <= 0) return [];
+    return [
+      { id: g.id, priority: owes ? g.priority + OWING_RANK : g.priority },
+    ];
+  });
   const date = computeGoalEtaFromShare(
     goal,
     computeZipfShares(sharing).get(goal.id) ?? 0,

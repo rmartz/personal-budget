@@ -23,9 +23,9 @@ export const GOAL_FUNDING_HISTORY_COPY = {
 export const GOAL_OVERVIEW_COPY = {
   eta: ({ month }: { month: string }) => `Expected to be funded by ${month}.`,
   etaSource: "From the Ledger's monthly deposits, less what its Budgets take.",
-  fillNote: "Filled from Ledger deposits in priority order.",
+  fillNote: "Filled from Ledger deposits, with more to higher-priority Goals.",
   noHistory:
-    "An expected date shows after a full month of deposits to this Ledger.",
+    "An expected date shows after a full month of deposits to this Ledger that aren't one-off or for one Goal.",
   noRate: "No expected date yet: this Ledger's Budgets take all its deposits.",
   unspentBeyondCash: "Unspent funding is more than the Ledger's cash.",
   unspentBeyondCashSource: ({ cash }: { cash: string }) =>
@@ -98,5 +98,6 @@ export const GOAL_SIBLING_PROJECTIONS_COPY = {
   columnPriorEta: "Was",
   etaPlaceholder: "—",
   footer: "Based on the Ledger's monthly deposits.",
+  noRate: "No date: this Ledger's Budgets take all its deposits.",
   title: "Sibling Goals · Projected Funding Once This Goal Is Done",
 } as const;

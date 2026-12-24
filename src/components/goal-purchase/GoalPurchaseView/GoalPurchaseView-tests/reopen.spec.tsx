@@ -37,6 +37,8 @@ function makeProps(
     ledgerHref: "/ledgers/fun",
     ledgerName: "Fun",
     ledgers: [{ cashCap: undefined, id: "fun", name: "Fun" }],
+    budgetInflows: [],
+    inflows: [],
     monthlyAllocation: 100,
     purchaseEntries: {
       "tx-1": { amount: 140, date: "2026-02-20", description: "Front row" },

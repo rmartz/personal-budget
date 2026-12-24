@@ -16,7 +16,6 @@ import {
   type PurchaseExpense,
 } from "@/components/goal-purchase/GoalPurchaseHistory";
 import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
-import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { goalsHref } from "@/components/goals/goals-href";
 import type { EditTransactionInput } from "@/components/ledger-transactions";
 import {
@@ -32,22 +31,27 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import type { GoalFundingEntry } from "@/lib/goal-funding-entries";
+import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 import type { GoalOwnEta } from "@/lib/goal-own-eta";
-import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalPurchaseViewProps {
+  /** What the ledger's deposits offered its budgets, by day. */
+  budgetInflows: readonly GoalInflow[];
   /** When the goal is expected to be funded (`goalOwnEta`). */
   eta: GoalOwnEta;
   /** The goal's funding, day by day, newest first (`goalFundingEntries`). */
   fundingEntries: GoalFundingEntry[];
   goal: FundedGoal;
+  /** What the ledger's deposits offered its goals, by day. */
+  inflows: readonly GoalInflow[];
   /**
    * A record in the goal's ledger can't be read, so the goal can't move to
    * another ledger.
    */
   isLedgerUnreadable?: boolean;
   ledgerCashBalance: number;
-  /** The ledger's cash cap: a target above it shows a warning. */
+  /** The ledger's cash cap: a target above it shows a warning on the bar. */
   ledgerCashCap?: number;
   /** The goal's ledger's page. */
   ledgerHref: string;
@@ -58,7 +62,7 @@ export interface GoalPurchaseViewProps {
   /** Each linked expense, keyed by transaction id. */
   purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   referenceDate: Date;
-  /** The ledger's other open goals. */
+  /** The ledger's other goals, closed ones too. */
   siblingGoals: FundedGoal[];
   onClose: () => Promise<void> | void;
   /** Deletes a purchase's ledger expense, and the purchase with it. */
@@ -86,9 +90,11 @@ export interface GoalPurchaseViewProps {
 }
 
 export function GoalPurchaseView({
+  budgetInflows,
   eta,
   fundingEntries,
   goal,
+  inflows,
   isLedgerUnreadable = false,
   ledgerCashBalance,
   ledgerCashCap,
@@ -144,10 +150,6 @@ export function GoalPurchaseView({
             {GOAL_PURCHASE_VIEW_COPY.targetSummary({
               target: currencyFormatter.format(goal.targetAmount),
             })}
-            {isOpen &&
-              isTargetAboveCashCap(goal.targetAmount, ledgerCashCap) && (
-                <GoalCashCapWarning cashCap={ledgerCashCap} />
-              )}
           </p>
           <div className="flex flex-wrap gap-2">
             {isOpen && onFund !== undefined && (
@@ -218,6 +220,8 @@ export function GoalPurchaseView({
           />
 
           <GoalSiblingProjections
+            budgetInflows={budgetInflows}
+            inflows={inflows}
             monthlyAllocation={monthlyAllocation}
             purchasedGoal={goal}
             referenceDate={referenceDate}

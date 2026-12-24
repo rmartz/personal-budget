@@ -29,6 +29,8 @@ describe("GoalPurchaseView — panels", () => {
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          inflows={[]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -56,6 +58,8 @@ describe("GoalPurchaseView — panels", () => {
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          inflows={[]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -83,6 +87,9 @@ describe("GoalPurchaseView — panels", () => {
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          // A deposit last month: a full month to project from.
+          inflows={[{ amount: 500, date: "2025-05-01" }]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
@@ -108,6 +115,8 @@ describe("GoalPurchaseView — panels", () => {
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
+          budgetInflows={[]}
+          inflows={[]}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
@@ -144,6 +153,8 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       ledgerName="Travel"
       ledgers={[]}
       purchaseEntries={{}}
+      budgetInflows={[]}
+      inflows={[]}
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
@@ -175,7 +186,9 @@ describe("GoalPurchaseView — a partly bought goal", () => {
   it("shows what has been spent", () => {
     renderPartlySpent();
     expect(
-      screen.getByText(GOAL_CARD_COPY.spentLabel("$2,500.00", "$0.00")),
+      screen.getByText(
+        GOAL_CARD_COPY.spentLabel({ spent: "$2,500.00", unspent: "$0.00" }),
+      ),
     ).toBeDefined();
   });
 
@@ -210,6 +223,8 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
+        budgetInflows={[]}
+        inflows={[]}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
@@ -247,6 +262,8 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
+        budgetInflows={[]}
+        inflows={[]}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}

@@ -53,6 +53,46 @@ describe("goalOwnEta", () => {
     });
   });
 
+  it("ranks a closed goal still owed ahead of the open goals", () => {
+    const goal = makeGoal({ id: "a", priority: 1, targetAmount: 300 });
+    const owed = makeGoal({
+      closedAt: "2026-05-20",
+      id: "b",
+      owedAmount: 50,
+      priority: 5,
+    });
+    // Second of two: a third of $300 a month for $300, three months.
+    expect(goalOwnEta(input({ goal, ledgerGoals: [owed, goal] }))).toEqual({
+      kind: "eta",
+      date: new Date(2026, 8, 1),
+    });
+  });
+
+  it("leaves out a closed goal that owes nothing", () => {
+    const goal = makeGoal({ id: "a", priority: 2, targetAmount: 300 });
+    const closed = makeGoal({ closedAt: "2026-05-20", id: "b", priority: 1 });
+    // The whole $300 a month: one month.
+    expect(goalOwnEta(input({ goal, ledgerGoals: [closed, goal] }))).toEqual({
+      kind: "eta",
+      date: new Date(2026, 6, 1),
+    });
+  });
+
+  it("ranks an open goal that owes ahead of the others", () => {
+    const goal = makeGoal({ id: "a", priority: 1, targetAmount: 300 });
+    const owing = makeGoal({
+      id: "b",
+      owedAmount: 50,
+      priority: 3,
+      targetAmount: 900,
+    });
+    // Second of two: three months, not one and a half.
+    expect(goalOwnEta(input({ goal, ledgerGoals: [owing, goal] }))).toEqual({
+      kind: "eta",
+      date: new Date(2026, 8, 1),
+    });
+  });
+
   it("says a funded goal is funded", () => {
     const goal = makeGoal({ targetAmount: 900, fundedAmount: 900 });
     expect(goalOwnEta(input({ goal, ledgerGoals: [goal] }))).toEqual({

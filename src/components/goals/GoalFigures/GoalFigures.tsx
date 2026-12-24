@@ -1,6 +1,6 @@
 "use client";
 
-import { GOAL_CARD_COPY } from "@/components/goals/copy";
+import { GOAL_FIGURES_COPY as COPY } from "@/components/goals/copy";
 import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import {
   type FundedGoal,
@@ -31,18 +31,16 @@ export function GoalFigures({ goal, ledgerCashCap }: GoalFiguresProps) {
     />
   ) : (
     <p className="text-sm text-muted-foreground">
-      {GOAL_CARD_COPY.closedSpentLabel(
-        currencyFormatter.format(progress.spentAmount),
-        currencyFormatter.format(goal.targetAmount),
-      )}
-      {progress.owedAmount > 0 && (
-        <>
-          {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
-          {GOAL_CARD_COPY.spentAheadLabel(
-            currencyFormatter.format(progress.owedAmount),
-          )}
-        </>
-      )}
+      {progress.owedAmount > 0
+        ? COPY.closedSpentAhead({
+            ahead: currencyFormatter.format(progress.owedAmount),
+            spent: currencyFormatter.format(progress.spentAmount),
+            target: currencyFormatter.format(goal.targetAmount),
+          })
+        : COPY.closedSpent({
+            spent: currencyFormatter.format(progress.spentAmount),
+            target: currencyFormatter.format(goal.targetAmount),
+          })}
     </p>
   );
 }
