@@ -9,7 +9,8 @@ import { parseRules } from "../scripts/database-rules.mjs";
 // binding each `$variable`, a grant at any level allows the access. The
 // expressions this file uses (`auth`, `===`, `&&`, `!`,
 // `root.child(…).exists()`) are also valid JavaScript, so they run as it.
-// A rule using anything else fails here rather than being misread.
+// A rule using anything else (`newData`, `data`, `.validate`) is not modelled,
+// and this spec doesn't compile the rules the way the database does.
 
 interface Auth {
   uid: string;
@@ -74,7 +75,7 @@ function allows(
     if (key !== "") {
       const children = node as Tree;
       const variable = Object.keys(children).find((k) => k.startsWith("$"));
-      if (key in children) {
+      if (Object.hasOwn(children, key)) {
         node = children[key];
       } else if (variable) {
         vars[variable] = key;
@@ -130,6 +131,21 @@ describe("database rules — account deletion", () => {
     expect(
       allows(".write", "users/user-b/budgetLedgers/l1", USER_B, DELETING_A),
     ).toBe(true);
+  });
+
+  it("refuses a write to a nested rule's path once deletion has begun", () => {
+    expect(
+      allows(
+        ".write",
+        "users/user-a/reconciliations/2026-01",
+        USER_A,
+        DELETING_A,
+      ),
+    ).toBe(false);
+  });
+
+  it("still lets the owner read their data while deletion is under way", () => {
+    expect(allows(".read", "users/user-a", USER_A, DELETING_A)).toBe(true);
   });
 
   it("lets no client read the deletions", () => {

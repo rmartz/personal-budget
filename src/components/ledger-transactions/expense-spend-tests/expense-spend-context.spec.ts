@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { expenseSpendContext } from "@/components/ledger-transactions/AddExpenseDialog";
+import { expenseSpendContext } from "@/components/ledger-transactions/expense-spend";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 

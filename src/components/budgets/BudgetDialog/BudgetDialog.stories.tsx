@@ -67,7 +67,7 @@ function openingNote(canvasElement: HTMLElement): HTMLElement | undefined {
   ).find((region) => !region.id.endsWith("-cash-cap"));
 }
 
-/** Free cash covers its first month. */
+/** Free money covers its first month. */
 export const NewFunded: Story = {
   args: { freeMoney: 500 },
   play: async ({ canvasElement }) => {
@@ -78,7 +78,7 @@ export const NewFunded: Story = {
   },
 };
 
-/** Free cash covers part of its first month. */
+/** Free money covers part of its first month. */
 export const NewPartlyFunded: Story = {
   args: { freeMoney: 40 },
   play: async ({ canvasElement }) => {
@@ -89,7 +89,7 @@ export const NewPartlyFunded: Story = {
   },
 };
 
-/** The ledger has no free cash. */
+/** The ledger has no free money. */
 export const NewUnfunded: Story = {
   args: { freeMoney: 0 },
   play: async ({ canvasElement }) => {
