@@ -21,17 +21,21 @@ export function NoteSlot({ children, className }: NoteSlotProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [heldHeight, setHeldHeight] = useState(0);
 
-  useLayoutEffect(() => {
+  const hold = () => {
     const content = contentRef.current;
     if (content === null) return;
-    const hold = () => {
-      const height = content.offsetHeight;
-      setHeldHeight((held) => Math.max(held, height));
-    };
-    hold();
-    // A note changing size, as one appears, goes or rewraps, is held before
-    // the browser paints it.
-    if (typeof ResizeObserver === "undefined") return;
+    const height = content.offsetHeight;
+    setHeldHeight((held) => Math.max(held, height));
+  };
+
+  // Each render that changes its notes is measured before the browser
+  // paints it; an unchanged height leaves the state as it is.
+  useLayoutEffect(hold);
+
+  // A note that rewraps, as the window narrows, is held too.
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (content === null || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(hold);
     observer.observe(content);
     return () => {

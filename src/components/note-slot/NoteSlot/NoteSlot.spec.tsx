@@ -88,6 +88,18 @@ describe("NoteSlot", () => {
     expect(slotOf(container).style.minHeight).toBe("48px");
   });
 
+  it("holds a note that appears without the browser reporting a resize", () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    const { container, rerender } = render(<NoteSlot />);
+    rerender(
+      <NoteSlot>
+        <p data-height="24">Note</p>
+      </NoteSlot>,
+    );
+    rerender(<NoteSlot />);
+    expect(slotOf(container).style.minHeight).toBe("24px");
+  });
+
   it("holds no height before any note shows", () => {
     const { container } = render(<NoteSlot />);
     expect(slotOf(container).style.minHeight).toBe("");
