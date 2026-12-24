@@ -24,11 +24,13 @@ function DialogBackdrop({
   );
 }
 
+// A dialog is anchored to the top of the screen, not centred: a centred one
+// re-centres as a note appears, moving the field being typed in (#1217).
 function DialogPopup({ className, ...props }: DialogPrimitive.Popup.Props) {
   return (
     <DialogPrimitive.Popup
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
+        "fixed left-1/2 top-[max(1rem,10dvh)] z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
         className,
       )}
       {...props}
@@ -48,7 +50,7 @@ function DialogContent({
       <DialogBackdrop />
       <DialogPrimitive.Popup
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
+          "fixed left-1/2 top-[max(1rem,10dvh)] z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
           className,
         )}
         {...props}
