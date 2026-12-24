@@ -19,8 +19,10 @@ export type TradeLimit =
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
- * sale negative: `ledgers + alreadyInvested + posture = planned`. The trade is
- * the planned one unless a limit held it back; no step depends on the trade.
+ * sale negative: `ledgers + alreadyInvested + posture = planned`, then
+ * `planned + plannedDropped + cashShortfall + beyondFreeCash = needed`
+ * (#1213). The trade is the needed one unless the holdings' worth caps a sale
+ * at less (`limit`): no sale raises more than the holdings are worth.
  */
 export interface TradeSteps {
   /**
@@ -30,16 +32,38 @@ export interface TradeSteps {
   alreadyInvested: number;
   /** The trade itself: still to buy (+) or to sell (−). */
   amount: number;
+  /**
+   * How far a buy goes beyond the free cash, taken off it (zero or less).
+   * Only when cash isn't short before any trade.
+   */
+  beyondFreeCash: number;
+  /**
+   * The cash missing before any trade (zero or less): when cash is short, the
+   * trade covers it in place of the planned one (`plannedDropped`).
+   */
+  cashShortfall: number;
   /** What the ledgers call for: a buy (+) or a sale (−). */
   ledgers: number;
   /** What held the trade back from the planned one, if anything. */
   limit?: TradeLimit;
+  /** The trade once the cash has its say, before the holdings' worth. */
+  needed: number;
   /** The trade the steps add up to, before any limit. */
   planned: number;
+  /**
+   * The planned trade taken back when a cash shortfall sets the trade in its
+   * place: minus the planned trade, or zero.
+   */
+  plannedDropped: number;
   /** What the posture does with the margin left once the ledgers trade. */
   posture: number;
   /** The posture the trade was worked out under. */
   postureUsed: TradeBreakdown["posture"];
+  /**
+   * When the cash shortfall alone would sell every holding (#1213), whichever
+   * rule set the sale: the shortfall, and what cash is still short after it.
+   */
+  sellsEveryHolding?: { shortfall: number; stillShort: number };
 }
 
 // The rules `recommendTrade` decides today (#709). Months closed under an
@@ -85,9 +109,10 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const short = trade.rule === "cashShortfall";
   // `+ 0` turns a −0 (an empty holdings floor) into 0, which formats unsigned.
   const dollars = (cents: number) => cents / 100 + 0;
+  const afterCash = short ? freeCash : afterPosture;
   // The holdings' worth binds last; the shortfall it trimmed stays with it.
   const limit: TradeLimit | undefined =
-    amount !== (short ? freeCash : afterPosture)
+    amount !== afterCash
       ? {
           amount: dollars(-amount),
           by: "holdings",
@@ -101,10 +126,24 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,
     amount: dollars(amount),
+    beyondFreeCash: dollars(
+      short && freeCash >= 0 ? freeCash - afterPosture : 0,
+    ),
+    cashShortfall: dollars(short && freeCash < 0 ? freeCash : 0),
     ledgers: ledgers / 100,
     ...(limit && { limit }),
+    needed: dollars(afterCash),
     planned: afterPosture / 100,
+    plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
     posture: (afterPosture - afterLedgers) / 100,
     postureUsed: trade.posture,
+    // Every holding sold (the holdings' worth binds), with cash short by more.
+    ...(amount !== afterCash &&
+      -freeCash > -amount && {
+        sellsEveryHolding: {
+          shortfall: dollars(-freeCash),
+          stillShort: dollars(amount - freeCash),
+        },
+      }),
   };
 }
