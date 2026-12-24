@@ -91,7 +91,9 @@ describe("GoalProgressBar — fully funded indicator", () => {
     renderBar({ fundedAmount: 2999, spentAmount: 0, targetAmount: 3000 });
     expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
   });
+});
 
+describe("GoalProgressBar — spent and available key", () => {
   it("keys the bar's pale part to what was spent", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 725.5, targetAmount: 3000 });
     expect(
@@ -111,6 +113,17 @@ describe("GoalProgressBar — fully funded indicator", () => {
     expect(
       screen.queryByText(GOAL_CARD_COPY.availableLabel({ available: "$0.00" })),
     ).toBeNull();
+  });
+
+  it("puts the key before the percent funded, so it wraps above it", () => {
+    renderBar({ fundedAmount: 1200, spentAmount: 400, targetAmount: 3000 });
+    const key = screen.getByText(
+      GOAL_CARD_COPY.spentLabel({ spent: "$400.00" }),
+    );
+    const percent = screen.getByText(GOAL_CARD_COPY.fundedLabel(40));
+    expect(
+      key.compareDocumentPosition(percent) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("draws the spent funding as its share of the funded part", () => {
@@ -144,7 +157,9 @@ describe("GoalProgressBar — fully funded indicator", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 0, targetAmount: 3000 });
     expect(screen.queryByTestId("bar-spent")).toBeNull();
   });
+});
 
+describe("GoalProgressBar — fully spent", () => {
   it("says a fully spent goal reached its funding target, without suggesting closing it", () => {
     renderBar({ fundedAmount: 3000, spentAmount: 3000, targetAmount: 3000 });
     expect(screen.getByText(GOAL_CARD_COPY.fullySpent)).toBeDefined();

@@ -81,90 +81,95 @@ export function GoalProgressBar({
         className="w-full"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm">
-        {isPastTarget && isOwed ? (
-          // The overspent hint describes a funded target, which this goal
-          // hasn't reached: its hint, on the right, explains the bar.
-          <span className={cn(WARNING_TEXT, "whitespace-nowrap")}>
-            {GOAL_CARD_COPY.overTargetLabel(overTarget)}
-          </span>
-        ) : isPastTarget ? (
-          <InfoTooltip
-            label={GOAL_OVERSPENT_BAR_COPY.hint}
-            variant="warning"
-            className={cn(WARNING_TEXT, "whitespace-nowrap")}
-          >
-            <span>{GOAL_CARD_COPY.overTargetLabel(overTarget)}</span>
-          </InfoTooltip>
-        ) : (
-          <span className="whitespace-nowrap text-muted-foreground">
-            {GOAL_CARD_COPY.fundedLabel(fundedPercent)}
-          </span>
-        )}
-        {isOwed ? (
-          <InfoTooltip
-            label={GOAL_OWED_COPY.hint}
-            className="ml-auto text-right text-muted-foreground"
-          >
-            <span>
-              {parts.unfunded > 0
-                ? GOAL_CARD_COPY.spentAheadToTargetLabel({
-                    ahead: spentAhead,
-                    toTarget: currencyFormatter.format(parts.unfunded),
-                  })
-                : GOAL_CARD_COPY.spentAheadLabel(spentAhead)}
-            </span>
-          </InfoTooltip>
-        ) : (
-          // Not spent ahead, so funding covers what was spent: purchases at
-          // or past the target reached it, overspent or not.
-          <span
-            className={cn(
-              "text-right",
-              isFullySpent || standing === "funded"
-                ? "font-medium text-green-600 dark:text-green-400"
-                : "text-muted-foreground",
-            )}
-          >
-            {isFullySpent
-              ? GOAL_CARD_COPY.fullySpent
-              : standing === "funded"
-                ? GOAL_CARD_COPY.fullyFunded
-                : GOAL_CARD_COPY.toTargetLabel({
-                    amount: currencyFormatter.format(leftToFund),
-                  })}
-          </span>
-        )}
-      </div>
-
-      {/* The key to the bar's two shades once it has both, in the bar's
-          order: the funding already spent, then what is available. Spent
-          ahead of funding, the pale part is only some of the spending, and
-          the hint beside the bar explains its colours instead. */}
-      {segments.spent > 0 && !isOwed && (
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <li className="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-sm bg-primary/40"
-            />
-            {GOAL_CARD_COPY.spentLabel({
-              spent: currencyFormatter.format(spentAmount),
-            })}
-          </li>
-          {fundedAvailable > 0 && (
+      {/* The key sits right under the bar it explains, and the figures to
+          its right; when the row wraps, the key stays first and the figures
+          drop below it. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {/* The key to the bar's two shades once it has both, in the bar's
+            order: the funding already spent, then what is available. Spent
+            ahead of funding, the pale part is only some of the spending, and
+            the hint beside the bar explains its colours instead. */}
+        {segments.spent > 0 && !isOwed && (
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <li className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="size-2.5 shrink-0 rounded-sm bg-primary"
+                className="size-2.5 shrink-0 rounded-sm bg-primary/40"
               />
-              {GOAL_CARD_COPY.availableLabel({
-                available: currencyFormatter.format(fundedAvailable),
+              {GOAL_CARD_COPY.spentLabel({
+                spent: currencyFormatter.format(spentAmount),
               })}
             </li>
+            {fundedAvailable > 0 && (
+              <li className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-sm bg-primary"
+                />
+                {GOAL_CARD_COPY.availableLabel({
+                  available: currencyFormatter.format(fundedAvailable),
+                })}
+              </li>
+            )}
+          </ul>
+        )}
+
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
+          {isPastTarget && isOwed ? (
+            // The overspent hint describes a funded target, which this goal
+            // hasn't reached: its hint, beside it, explains the bar.
+            <span className={cn(WARNING_TEXT, "whitespace-nowrap")}>
+              {GOAL_CARD_COPY.overTargetLabel(overTarget)}
+            </span>
+          ) : isPastTarget ? (
+            <InfoTooltip
+              label={GOAL_OVERSPENT_BAR_COPY.hint}
+              variant="warning"
+              className={cn(WARNING_TEXT, "whitespace-nowrap")}
+            >
+              <span>{GOAL_CARD_COPY.overTargetLabel(overTarget)}</span>
+            </InfoTooltip>
+          ) : (
+            <span className="whitespace-nowrap text-muted-foreground">
+              {GOAL_CARD_COPY.fundedLabel(fundedPercent)}
+            </span>
           )}
-        </ul>
-      )}
+          {isOwed ? (
+            <InfoTooltip
+              label={GOAL_OWED_COPY.hint}
+              className="text-right text-muted-foreground"
+            >
+              <span>
+                {parts.unfunded > 0
+                  ? GOAL_CARD_COPY.spentAheadToTargetLabel({
+                      ahead: spentAhead,
+                      toTarget: currencyFormatter.format(parts.unfunded),
+                    })
+                  : GOAL_CARD_COPY.spentAheadLabel(spentAhead)}
+              </span>
+            </InfoTooltip>
+          ) : (
+            // Not spent ahead, so funding covers what was spent: purchases at
+            // or past the target reached it, overspent or not.
+            <span
+              className={cn(
+                "text-right",
+                isFullySpent || standing === "funded"
+                  ? "font-medium text-green-600 dark:text-green-400"
+                  : "text-muted-foreground",
+              )}
+            >
+              {isFullySpent
+                ? GOAL_CARD_COPY.fullySpent
+                : standing === "funded"
+                  ? GOAL_CARD_COPY.fullyFunded
+                  : GOAL_CARD_COPY.toTargetLabel({
+                      amount: currencyFormatter.format(leftToFund),
+                    })}
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
