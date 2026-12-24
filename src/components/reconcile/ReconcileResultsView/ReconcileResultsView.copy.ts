@@ -12,6 +12,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   alreadySoldHint: "Your recorded sales this month, less buys.",
   alreadySoldStep: "Already sold this month",
   /** One account's part of a buy (#1186), a sentence each. */
+  beyondFreeCashStep: "Beyond your free cash",
+  beyondFreeCashStepHint:
+    "A buy can't spend more than the cash left after Expenses, Reserves and Ledger cash.",
   buyFromAccountHint: {
     afterTransfers: ({
       account,
@@ -63,6 +66,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint: "The Account balances entered on this page.",
+  cashShortfallStep: "Cash shortfall",
+  cashShortfallStepHint:
+    "What cash is short of Expenses, Reserves and Ledger cash before any trade.",
   deletedHolding: "Deleted holding",
   estimatedExpenses: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "expense" : "expenses"}`,
@@ -79,6 +85,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   gapHint: ({ amount }: { amount: string }) =>
     `Targets are lowered by the ${amount} gap. Move money in or lower a Reserve to close it.`,
   heading: "Recommendation",
+  holdingsWorthStep: "Holdings are worth",
+  holdingsWorthStepHint:
+    "A sale can't raise more than this, so it's the lesser of the two.",
   investedInLedgers: "Invested in ledgers",
   investedInLedgersHint:
     "What your Ledgers held invested at the start of the month.",
@@ -94,6 +103,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
+  neededSaleStep: "Needed sale",
+  neededSaleStepHint:
+    "The sale the steps above call for, before the Holdings' worth.",
   /** An amount taken away in the cash rows. */
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
@@ -101,9 +113,12 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
     "The trades you recorded this month cover the recommendation.",
-  /** An amount added in the cash rows. */
+  plannedDroppedStep: "Planned trade not made",
+  plannedDroppedStepHint:
+    "Cash is short, so covering the shortfall takes the planned trade's place.",
   plannedTrade: "Planned trade",
   plannedTradeHint: "The steps above added together, before any limit.",
+  /** An amount added in the cash rows. */
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
   postureHint: "Set on the Investments page.",
@@ -165,6 +180,15 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     account: string;
     amount: string;
   }) => `${amount} goes into ${account}.`,
+  /** Below a sale of every Holding that a cash shortfall set (#1213). */
+  sellsEveryHolding: ({
+    amount,
+    stillShort,
+  }: {
+    amount: string;
+    stillShort: string;
+  }) =>
+    `Cash is ${amount} short of Expenses, Reserves and Ledger cash, so this sells every Holding. Cash is still ${stillShort} short.`,
   /** Closes a sale split over several accounts (#1193). */
   sellSplitNote: {
     beforeTransfers:

@@ -19,7 +19,10 @@ describe("PostureCard — collapsed", () => {
     [Posture.Conservative, POSTURE_CARD_COPY.postureConservativeSummary],
   ])("summarizes %s in one line", (posture, summary) => {
     render(<PostureCard onPostureChange={vi.fn()} posture={posture} />);
-    expect(screen.getByText(summary)).toBeDefined();
+    // The options repeat it, hidden until expanded.
+    expect(
+      screen.getAllByText(summary).filter((line) => !line.closest("[hidden]")),
+    ).toHaveLength(1);
   });
 
   it("names the current posture", () => {
@@ -113,7 +116,7 @@ describe("PostureCard — expanding", () => {
       option(POSTURE_CARD_COPY.postureAggressive).getAttribute(
         "aria-describedby",
       ),
-    ).toBe(screen.getByText(POSTURE_CARD_COPY.postureAggressiveDescription).id);
+    ).toBe(screen.getByText(POSTURE_CARD_COPY.postureAggressiveSummary).id);
   });
 });
 
@@ -127,6 +130,19 @@ describe("PostureCard — cash first", () => {
       />,
     );
     expect(screen.getByText(POSTURE_CARD_COPY.cashFirstNote)).toBeDefined();
+  });
+
+  it("shows the note while collapsed in a month short of cash", () => {
+    render(
+      <PostureCard
+        cashShort
+        onPostureChange={vi.fn()}
+        posture={Posture.Balanced}
+      />,
+    );
+    expect(screen.getByText(POSTURE_CARD_COPY.cashFirstNote).hidden).toBe(
+      false,
+    );
   });
 
   it("hides the note while collapsed", () => {
