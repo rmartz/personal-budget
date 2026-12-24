@@ -80,8 +80,16 @@ export function AccountsView({
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
   const everyday = payingAccounts(accounts);
-  // With one Everyday Account it is always the Primary: nothing to show.
-  const showsPrimary = everyday.length > 1;
+  // The Primary label shows from the first Everyday Account, so its meaning
+  // never changes; choosing one only makes sense once there are two. With one,
+  // that account is the Primary whether or not Reconcile has run.
+  const canChoosePrimary = everyday.length > 1;
+  // With no Everyday Account there is no Primary to show: the label says it
+  // pays Everyday Expenses.
+  const primaryAccountId =
+    everyday.length === 1
+      ? everyday[0]?.id
+      : everyday.find((a) => a.id === primary?.accountId)?.id;
   const [isChangingPrimary, setIsChangingPrimary] = useState(false);
   const isReady = !isLoading && !hasError;
 
@@ -177,15 +185,16 @@ export function AccountsView({
                       onUpdateBalance(account);
                     }}
                   >
-                    {showsPrimary && primary?.accountId === account.id && (
+                    {primaryAccountId === account.id && (
                       <PrimaryAccountLine
                         accountId={account.id}
                         accountName={account.name}
-                        inferred={primary.inferred}
+                        inferred={primary?.inferred ?? true}
                         onChange={() => {
                           setIsChangingPrimary(true);
                         }}
                         onPrimaryAccountChange={onPrimaryAccountChange}
+                        showsControls={canChoosePrimary}
                       />
                     )}
                   </AccountRow>
@@ -194,7 +203,7 @@ export function AccountsView({
             </Card>
           )}
 
-          {showsPrimary && primary === undefined && (
+          {canChoosePrimary && primary === undefined && (
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {PRIMARY_ACCOUNT_LINE_COPY.notYetPicked}
               <Button

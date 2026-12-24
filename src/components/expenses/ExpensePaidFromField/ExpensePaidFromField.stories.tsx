@@ -12,7 +12,7 @@ export default meta;
 
 type Story = StoryObj<typeof ExpensePaidFromField>;
 
-export const AnyEverydayAccount: Story = {
+export const PrimaryAccount: Story = {
   args: {
     accounts: [
       {
@@ -42,18 +42,18 @@ export const AnyEverydayAccount: Story = {
 
 export const OneAccount: Story = {
   args: {
-    ...AnyEverydayAccount.args,
+    ...PrimaryAccount.args,
     paidFrom: { accountId: "thrift", kind: "account" },
   },
 };
 
 export const ChargedToCard: Story = {
   args: {
-    ...AnyEverydayAccount.args,
+    ...PrimaryAccount.args,
     paidFrom: { cardId: "rewards", kind: "card" },
   },
 };
 
 export const NotLoaded: Story = {
-  args: { ...AnyEverydayAccount.args, cards: undefined },
+  args: { ...PrimaryAccount.args, cards: undefined },
 };

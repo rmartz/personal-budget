@@ -106,6 +106,7 @@ describe("ReconcileView", () => {
           amount: 0,
           cardId: "rewards",
           chosen: true,
+          primaryKnown: false,
           name: "Rewards Card",
         },
       ],

@@ -267,7 +267,10 @@ describe("CreditCardSection — card rows", () => {
     renderSection();
     expect(
       await screen.findByText(
-        CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
+        CARD_PAYMENT_COPY.primaryPayment({
+          account: undefined,
+          dueDay: undefined,
+        }),
       ),
     ).toBeDefined();
   });

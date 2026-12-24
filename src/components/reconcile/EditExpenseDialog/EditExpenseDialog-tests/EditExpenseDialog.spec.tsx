@@ -145,7 +145,7 @@ describe("EditExpenseDialog — submit", () => {
       { accountId: "checking", kind: "account" },
     ],
     [
-      "returns it to any Everyday account",
+      "returns it to the Primary account",
       { payingAccountId: "checking" },
       "",
       { kind: "everyday" },
