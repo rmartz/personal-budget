@@ -317,6 +317,7 @@ export default function LedgerDetailPage() {
           setExpenseDialogOpen(false);
         }}
         isSubmitting={isExpenseSubmitting}
+        ledgerName={ledger?.name}
         budgets={budgetOptions}
         {...expenseSpendContext({
           budgets: openBudgets,

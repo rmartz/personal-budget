@@ -29,6 +29,18 @@ const headerActions = () => {
   ].filter((name) => within(header).queryByRole("button", { name }) !== null);
 };
 
+/** The header's primary (filled) button, by name. */
+const primaryHeaderAction = () => {
+  const header = screen.getAllByRole("heading", { level: 1 })[0]?.parentElement
+    ?.parentElement;
+  if (header === null || header === undefined)
+    throw new Error("The page header was not found");
+  return within(header)
+    .getAllByRole("button")
+    .filter((button) => button.className.includes("bg-primary"))
+    .map((button) => button.textContent);
+};
+
 const bothActions = [
   LEDGER_DETAIL_COPY.addDepositButton,
   LEDGER_DETAIL_COPY.addExpenseButton,
@@ -101,5 +113,18 @@ describe("LedgerDetailView — header actions", () => {
     expect(
       screen.getByRole("button", { name: LEDGER_DETAIL_COPY.moveMoneyButton }),
     ).toBeDefined();
+  });
+
+  it("make Add expense the primary action, as Transaction History does", () => {
+    render(
+      <LedgerDetailView
+        {...baseProps}
+        ledger={makeSimpleLedger()}
+        transactions={[makeTransaction()]}
+      />,
+    );
+    expect(primaryHeaderAction()).toEqual([
+      LEDGER_DETAIL_COPY.addExpenseButton,
+    ]);
   });
 });

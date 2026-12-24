@@ -5,7 +5,7 @@ import { TriangleAlert } from "lucide-react";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { Card } from "@/components/ui/card";
-import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 export interface LedgerTotalCardProps {
@@ -42,11 +42,11 @@ export function LedgerTotalCard({
       </p>
       <p
         className={cn(
-          "mt-2 font-mono text-3xl font-semibold",
+          "mt-2 tabular-nums text-3xl font-semibold",
           (overspent > 0 || investedShort > 0) && "text-destructive",
         )}
       >
-        {currencyFormatter.format(cashBalance + investmentBalance)}
+        {formatCurrency(cashBalance + investmentBalance)}
       </p>
       {overspent > 0 && (
         <p
@@ -57,9 +57,7 @@ export function LedgerTotalCard({
             aria-hidden="true"
             className="mt-0.5 size-4 shrink-0"
           />
-          {LEDGER_DETAIL_COPY.overspentNotice(
-            currencyFormatter.format(overspent),
-          )}
+          {LEDGER_DETAIL_COPY.overspentNotice(formatCurrency(overspent))}
         </p>
       )}
       {investedShort > 0 && (
@@ -72,15 +70,15 @@ export function LedgerTotalCard({
             className="mt-0.5 size-4 shrink-0"
           />
           {LEDGER_DETAIL_COPY.investedBelowZeroNotice(
-            currencyFormatter.format(investedShort),
+            formatCurrency(investedShort),
           )}
         </p>
       )}
       {showSplit && (
         <p className="mt-1 text-sm text-muted-foreground">
           {LEDGER_DETAIL_COPY.totalSubLabel(
-            currencyFormatter.format(cashBalance),
-            currencyFormatter.format(investmentBalance),
+            formatCurrency(cashBalance),
+            formatCurrency(investmentBalance),
           )}
         </p>
       )}
@@ -93,20 +91,18 @@ export function LedgerTotalCard({
           {shownAvailable > 0 && investedFree > 0 ? (
             <InfoTooltip label={LEDGER_DETAIL_COPY.availableInvestedHint}>
               {LEDGER_DETAIL_COPY.availableInvested({
-                amount: currencyFormatter.format(shownAvailable),
-                invested: currencyFormatter.format(investedFree),
+                amount: formatCurrency(shownAvailable),
+                invested: formatCurrency(investedFree),
               })}
             </InfoTooltip>
           ) : shownAvailable > 0 ? (
             <InfoTooltip label={LEDGER_DETAIL_COPY.availableHint}>
-              {LEDGER_DETAIL_COPY.available(
-                currencyFormatter.format(shownAvailable),
-              )}
+              {LEDGER_DETAIL_COPY.available(formatCurrency(shownAvailable))}
             </InfoTooltip>
           ) : (
             <InfoTooltip label={LEDGER_DETAIL_COPY.overallocatedHint}>
               {LEDGER_DETAIL_COPY.overallocated(
-                currencyFormatter.format(-shownAvailable),
+                formatCurrency(-shownAvailable),
               )}
             </InfoTooltip>
           )}

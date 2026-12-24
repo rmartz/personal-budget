@@ -10,4 +10,6 @@ export const ADD_EXPENSE_DIALOG_COPY = {
   submitError: "Failed to add expense. Please try again.",
   submittingButton: "Adding…",
   title: "New Expense",
+  titleInLedger: ({ ledgerName }: { ledgerName: string }) =>
+    `New Expense in ${ledgerName}`,
 } as const;

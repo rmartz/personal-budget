@@ -376,12 +376,14 @@ export const MonthWithMovedGoal: Story = {
       canvas.getByText(label).closest("div")?.textContent;
     await expect(row(LEDGER_DETAIL_COPY.monthExpensesLabel)).toContain("$0.00");
     await expect(row(LEDGER_DETAIL_COPY.monthTransfersLabel)).toContain(
-      "-$800.00",
+      "−$800.00",
     );
-    // Net matches the cash change beside it.
-    await expect(row(LEDGER_DETAIL_COPY.monthNetLabel)).toContain("-$300.00");
+    // Net matches the cash change beside it, said as what was spent.
+    await expect(row(LEDGER_DETAIL_COPY.monthNetSpentLabel)).toContain(
+      "$300.00",
+    );
     await expect(canvas.getByTestId("cash-month-change").textContent).toContain(
-      "(-$300.00)",
+      "(−$300.00)",
     );
   },
 };

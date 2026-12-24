@@ -8,7 +8,7 @@ import {
   makeTransaction,
 } from "@/components/ledger-detail/LedgerSummaryCards/LedgerSummaryCards-tests/fixtures";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { signedCurrencyFormatter } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 
 afterEach(cleanup);
 
@@ -46,7 +46,7 @@ describe("LedgerSummaryCards — transfers (#1134)", () => {
       />,
     );
     expect(rowText(LEDGER_DETAIL_COPY.monthTransfersLabel)).toContain(
-      signedCurrencyFormatter.format(-120),
+      formatSignedCurrency(-120),
     );
   });
 
@@ -57,7 +57,7 @@ describe("LedgerSummaryCards — transfers (#1134)", () => {
         transactions={[paycheck, goalMovedOut]}
       />,
     );
-    expect(rowText(LEDGER_DETAIL_COPY.monthNetLabel)).toContain("$380.00");
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetAddedLabel)).toContain("$380.00");
   });
 
   it("has no transfers line in a month without a transfer", () => {
