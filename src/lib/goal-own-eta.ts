@@ -16,8 +16,7 @@ import { computeGoalProgress } from "@/lib/goal-progress";
  * - `no-rate`: its ledger's budgets take all the deposits it expects.
  */
 export type GoalOwnEta =
-  | { kind: "eta"; date: Date }
-  | { kind: "funded" | "no-history" | "no-rate" };
+  { kind: "eta"; date: Date } | { kind: "funded" | "no-history" | "no-rate" };
 
 export interface GoalOwnEtaInput {
   /** What the ledger's deposits offered its budgets, by day. */

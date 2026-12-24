@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
 import { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
 import { GOAL_PURCHASE_VIEW_COPY } from "@/components/goal-purchase/copy";
+import { GoalFundingHistory } from "@/components/goal-purchase/GoalFundingHistory";
+import { GoalOverview } from "@/components/goal-purchase/GoalOverview";
 import type { PurchaseFormData } from "@/components/goal-purchase/GoalPurchaseForm";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import {
@@ -22,14 +25,21 @@ import {
   type GoalLedgerOption,
   type LoadAlreadySaved,
 } from "@/components/savings-goals";
+import { Button } from "@/components/ui/button";
 import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
+import type { GoalFundingEntry } from "@/lib/goal-funding-entries";
+import type { GoalOwnEta } from "@/lib/goal-own-eta";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 
 export interface GoalPurchaseViewProps {
+  /** When the goal is expected to be funded (`goalOwnEta`). */
+  eta: GoalOwnEta;
+  /** The goal's funding, day by day, newest first (`goalFundingEntries`). */
+  fundingEntries: GoalFundingEntry[];
   goal: FundedGoal;
   /**
    * A record in the goal's ledger can't be read, so the goal can't move to
@@ -39,6 +49,8 @@ export interface GoalPurchaseViewProps {
   ledgerCashBalance: number;
   /** The ledger's cash cap: a target above it shows a warning. */
   ledgerCashCap?: number;
+  /** The goal's ledger's page. */
+  ledgerHref: string;
   ledgerName: string;
   /** Ledgers the goal can move to, its own included. */
   ledgers: GoalLedgerOption[];
@@ -52,6 +64,11 @@ export interface GoalPurchaseViewProps {
   /** Deletes a purchase's ledger expense, and the purchase with it. */
   onDeletePurchase: (transactionId: string) => Promise<void>;
   onEditGoal: (id: string, data: EditSavingsGoalData) => Promise<void>;
+  /**
+   * Opens a deposit to the goal's ledger for this goal; leave out for no
+   * Fund action.
+   */
+  onFund?: () => void;
   /** Loads the goal's "Already saved" (#849) limit when its edit opens. */
   onLoadAlreadySaved?: LoadAlreadySaved;
   /** Saves a purchase's ledger expense; the purchase follows it. */
@@ -69,10 +86,13 @@ export interface GoalPurchaseViewProps {
 }
 
 export function GoalPurchaseView({
+  eta,
+  fundingEntries,
   goal,
   isLedgerUnreadable = false,
   ledgerCashBalance,
   ledgerCashCap,
+  ledgerHref,
   ledgerName,
   ledgers,
   monthlyAllocation,
@@ -82,6 +102,7 @@ export function GoalPurchaseView({
   onClose,
   onDeletePurchase,
   onEditGoal,
+  onFund,
   onLoadAlreadySaved,
   onEditPurchase,
   onReopen,
@@ -107,24 +128,33 @@ export function GoalPurchaseView({
         current={goal.name}
       />
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {GOAL_PURCHASE_VIEW_COPY.headerPrefix} · {goal.name}
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{goal.name}</h1>
         <p className="text-sm text-muted-foreground">
           {GOAL_PURCHASE_VIEW_COPY.tagline}
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1 text-sm text-muted-foreground">
-            {GOAL_PURCHASE_VIEW_COPY.headerSummary(
-              ledgerName,
-              currencyFormatter.format(goal.targetAmount),
-            )}
+            <Link
+              href={ledgerHref}
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              {ledgerName}
+            </Link>
+            {" · "}
+            {GOAL_PURCHASE_VIEW_COPY.targetSummary({
+              target: currencyFormatter.format(goal.targetAmount),
+            })}
             {isOpen &&
               isTargetAboveCashCap(goal.targetAmount, ledgerCashCap) && (
                 <GoalCashCapWarning cashCap={ledgerCashCap} />
               )}
           </p>
           <div className="flex flex-wrap gap-2">
+            {isOpen && onFund !== undefined && (
+              <Button onClick={onFund}>
+                {GOAL_PURCHASE_VIEW_COPY.fundButton}
+              </Button>
+            )}
             {isOpen && (
               <EditSavingsGoalDialog
                 goal={goal}
@@ -153,6 +183,13 @@ export function GoalPurchaseView({
         </div>
       </div>
 
+      <GoalOverview
+        eta={eta}
+        goal={goal}
+        ledgerCashBalance={ledgerCashBalance}
+        ledgerCashCap={ledgerCashCap}
+      />
+
       {!isOpen && goal.closedAt !== undefined && (
         <ClosedGoalNotice closedAt={goal.closedAt} onReopen={onReopen} />
       )}
@@ -160,8 +197,6 @@ export function GoalPurchaseView({
       <GoalPurchaseHistory
         goalName={goal.name}
         isReadOnly={!isOpen}
-        ledgerCashBalance={ledgerCashBalance}
-        progress={progress}
         purchaseEntries={purchaseEntries}
         purchases={goal.purchases}
         onDeletePurchase={onDeletePurchase}
@@ -190,6 +225,8 @@ export function GoalPurchaseView({
           />
         </div>
       )}
+
+      <GoalFundingHistory entries={fundingEntries} />
     </div>
   );
 }

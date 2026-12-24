@@ -7,6 +7,17 @@ const meta: Meta<typeof GoalPurchaseView> = {
   component: GoalPurchaseView,
   title: "GoalPurchase/GoalPurchaseView",
   args: {
+    eta: { kind: "eta", date: new Date(2027, 2, 1) },
+    fundingEntries: [
+      {
+        amount: 200,
+        date: "2026-12-02",
+        description: "Birthday money",
+        kind: "earmark",
+      },
+      { amount: 450, date: "2026-02-01", kind: "share" },
+    ],
+    ledgerHref: "/ledgers/ledger-1",
     ledgers: [
       { cashCap: undefined, id: "ledger-1", name: "Tech Fund" },
       { cashCap: undefined, id: "ledger-2", name: "Travel" },
@@ -15,6 +26,7 @@ const meta: Meta<typeof GoalPurchaseView> = {
     onDeletePurchase: fn(),
     onEditGoal: fn(),
     onEditPurchase: fn(),
+    onFund: fn(),
     onReopen: fn(),
     onSubmit: fn(),
   },

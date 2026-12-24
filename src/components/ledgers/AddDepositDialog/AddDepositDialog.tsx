@@ -45,6 +45,11 @@ export interface AddDepositDialogProps {
    * then or earlier is for all goals, and the "For" field says why.
    */
   earmarksFrozenThrough?: CalendarDay;
+  /**
+   * The goal the deposit starts out for, as a goal's Fund action opens it;
+   * by default it is for all goals.
+   */
+  initialGoalId?: string;
 }
 
 export function AddDepositDialog({
@@ -54,9 +59,10 @@ export function AddDepositDialog({
   isSubmitting,
   goals = [],
   earmarksFrozenThrough,
+  initialGoalId = "",
 }: AddDepositDialogProps) {
   const [date, setDate] = useState(todayCalendarDay);
-  const [goalId, setGoalId] = useState("");
+  const [goalId, setGoalId] = useState(initialGoalId);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [oneOff, setOneOff] = useState(false);
@@ -76,7 +82,7 @@ export function AddDepositDialog({
     setDate(todayCalendarDay());
     setAmount("");
     setDescription("");
-    setGoalId("");
+    setGoalId(initialGoalId);
     setOneOff(false);
     setDateError(undefined);
     setAmountError(undefined);

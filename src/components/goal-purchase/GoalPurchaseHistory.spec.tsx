@@ -8,23 +8,8 @@ import {
 import { GoalPurchaseHistory } from "@/components/goal-purchase/GoalPurchaseHistory";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
-import type { GoalProgress } from "@/lib/goal-progress";
 
 afterEach(cleanup);
-
-const PROGRESS: GoalProgress = {
-  coveredAmount: 500,
-  fundedAvailable: 100,
-  fundedPercent: 16,
-  isFullySpent: false,
-  leftToFund: 2500,
-  leftToSpend: 2600,
-  owedAmount: 0,
-  overTargetAmount: 0,
-  remainingTarget: 2600,
-  spentAmount: 400,
-  standing: "funding",
-};
 
 function renderHistory({
   isReadOnly = false,
@@ -35,8 +20,6 @@ function renderHistory({
     <GoalPurchaseHistory
       goalName="Vacation"
       isReadOnly={isReadOnly}
-      ledgerCashBalance={5000}
-      progress={PROGRESS}
       purchaseEntries={{
         "tx-1": {
           amount: 400,

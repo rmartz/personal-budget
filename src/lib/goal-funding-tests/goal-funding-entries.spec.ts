@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { goalFundingEntries } from "@/lib/goal-funding-entries";
+import { makeGoal, makeTransaction } from "@/lib/goal-funding-tests/fixtures";
+
+const goal = makeGoal({ id: "trip" });
+
+describe("goalFundingEntries", () => {
+  it("lists the newest day first", () => {
+    const entries = goalFundingEntries(
+      goal,
+      [
+        { date: "2026-01-05", amount: 100 },
+        { date: "2026-02-05", amount: 40 },
+      ],
+      [],
+    );
+    expect(entries.map((entry) => entry.date)).toEqual([
+      "2026-02-05",
+      "2026-01-05",
+    ]);
+  });
+
+  it("calls a gain with no deposit for the goal its share", () => {
+    expect(
+      goalFundingEntries(goal, [{ date: "2026-01-05", amount: 100 }], []),
+    ).toEqual([{ amount: 100, date: "2026-01-05", kind: "share" }]);
+  });
+
+  it("names a deposit for the goal that day", () => {
+    const earmark = makeTransaction({
+      date: "2026-01-05",
+      description: "Birthday money",
+      goalId: "trip",
+    });
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: 100 }],
+        [earmark],
+      ),
+    ).toEqual([
+      {
+        amount: 100,
+        date: "2026-01-05",
+        description: "Birthday money",
+        kind: "earmark",
+      },
+    ]);
+  });
+
+  it("ignores a deposit for another goal", () => {
+    const other = makeTransaction({ date: "2026-01-05", goalId: "roof" });
+    expect(
+      goalFundingEntries(goal, [{ date: "2026-01-05", amount: 100 }], [other]),
+    ).toEqual([{ amount: 100, date: "2026-01-05", kind: "share" }]);
+  });
+
+  it("marks funding arriving with a move", () => {
+    const transferIn = makeTransaction({
+      date: "2026-01-05",
+      goalId: "trip",
+      transferId: "move-1",
+    });
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: 100 }],
+        [transferIn],
+      )[0]?.kind,
+    ).toBe("moved");
+  });
+
+  it("marks what was already saved on the day the goal was created", () => {
+    const opened = makeGoal({
+      id: "trip",
+      createdAt: "2026-01-05",
+      openingAmount: 250,
+    });
+    expect(
+      goalFundingEntries(opened, [{ date: "2026-01-05", amount: 250 }], [])[0]
+        ?.kind,
+    ).toBe("opening");
+  });
+
+  it("marks a loss as returned to the ledger", () => {
+    const expense = makeTransaction({
+      date: "2026-01-05",
+      goalId: "trip",
+      type: BudgetLedgerTransactionType.Expense,
+    });
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: -30 }],
+        [expense],
+      ),
+    ).toEqual([{ amount: -30, date: "2026-01-05", kind: "returned" }]);
+  });
+});

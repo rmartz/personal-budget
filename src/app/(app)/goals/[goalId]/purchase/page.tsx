@@ -5,13 +5,20 @@ import { use, useMemo, useState } from "react";
 
 import { GoalPurchaseView } from "@/components/goal-purchase";
 import { GOAL_PURCHASE_PAGE_COPY } from "@/components/goal-purchase/copy";
+import {
+  AddDepositDialog,
+  depositGoalOptionsOf,
+} from "@/components/ledgers/AddDepositDialog";
 import { useAuth } from "@/hooks/use-auth";
+import { useCreateDeposit } from "@/hooks/use-create-deposit";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoal } from "@/hooks/use-funded-savings-goal";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { goalDepositRate } from "@/lib/budgets/goal-deposit-rate";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
+import { goalFundingEntries } from "@/lib/goal-funding-entries";
+import { goalOwnEta } from "@/lib/goal-own-eta";
 import { isPurchaseOf } from "@/lib/ledgers/goal-purchase";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import {
@@ -35,6 +42,8 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     goal,
     budgetInflows,
     budgets,
+    earmarksFrozenThrough,
+    history,
     inflows,
     ledgerGoals,
     fundedLedgerId,
@@ -57,6 +66,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     uid,
     fundedLedgerId,
   );
+  // A Fund deposit goes to the ledger the page shows, as edits do.
+  const { mutateAsync: createDeposit, isPending: isDepositPending } =
+    useCreateDeposit(uid, fundedLedgerId);
+  const [isFunding, setIsFunding] = useState(false);
   const referenceDate = useMemo(() => new Date(), []);
   // Once shown, the page stays up while a moved goal's new ledger loads, so
   // the edit dialog and any half-typed purchase aren't thrown away.
@@ -116,6 +129,14 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     referenceDate,
   );
   const siblings = ledgerGoals.filter((g) => g.id !== goal.id && isGoalOpen(g));
+  const eta = goalOwnEta({
+    budgetInflows,
+    goal,
+    inflows,
+    ledgerGoals,
+    monthlyAllocation,
+    referenceDate,
+  });
 
   // A purchase adds an expense, and moving a goal transfers its funding, so
   // both change ledger balances in the Ledgers list. The list refreshes even
@@ -140,10 +161,17 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <GoalPurchaseView
+        eta={eta}
+        fundingEntries={goalFundingEntries(
+          goal,
+          history[goal.id] ?? [],
+          posted,
+        )}
         goal={goal}
         isLedgerUnreadable={isLedgerUnreadable}
         ledgerCashBalance={ledgerCashBalance}
         ledgerCashCap={budgetLedger.cashCap}
+        ledgerHref={`/ledgers/${budgetLedger.id}`}
         ledgerName={ledgerName}
         ledgers={ledgers.map(({ cashCap, id, name }) => ({
           cashCap,
@@ -172,10 +200,24 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
           await deleteTransaction({ transactionId });
         }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
+        onFund={() => {
+          setIsFunding(true);
+        }}
         onLoadAlreadySaved={(opened) => loadGoalOpening(uid, opened)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
         onReopen={() => reopenGoal(uid, goal)}
         onSubmit={handlePurchase}
+      />
+      <AddDepositDialog
+        open={isFunding}
+        onOpenChange={setIsFunding}
+        onSubmit={async (data) => {
+          await createDeposit(data);
+        }}
+        isSubmitting={isDepositPending}
+        goals={depositGoalOptionsOf(ledgerGoals)}
+        earmarksFrozenThrough={earmarksFrozenThrough}
+        initialGoalId={goal.id}
       />
     </div>
   );

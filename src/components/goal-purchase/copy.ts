@@ -6,23 +6,36 @@ export const GOAL_PURCHASE_PAGE_COPY = {
 
 export const GOAL_PURCHASE_VIEW_COPY = {
   breadcrumbParent: "Goals",
-  headerPrefix: "Purchases",
-  headerSummary: (ledgerName: string, targetAmount: string) =>
-    `${ledgerName} · ${targetAmount} target`,
+  fundButton: "Fund goal",
   tagline: "What this Goal has funded and spent.",
+  targetSummary: ({ target }: { target: string }) => `${target} target`,
+} as const;
+
+export const GOAL_FUNDING_HISTORY_COPY = {
+  empty: "No funding yet.",
+  moved: "Moved in with its funding",
+  opening: "Already saved",
+  returned: "Returned to the Ledger",
+  share: "Share of Ledger deposits",
+  title: "Funding History",
+} as const;
+
+export const GOAL_OVERVIEW_COPY = {
+  eta: ({ month }: { month: string }) => `Expected to be funded by ${month}.`,
+  etaSource: "From the Ledger's monthly deposits, less what its Budgets take.",
+  fillNote: "Filled from Ledger deposits in priority order.",
+  noHistory:
+    "An expected date shows after a full month of deposits to this Ledger.",
+  noRate: "No expected date yet: this Ledger's Budgets take all its deposits.",
+  unspentBeyondCash: "Unspent funding is more than the Ledger's cash.",
+  unspentBeyondCashSource: ({ cash }: { cash: string }) =>
+    `The Ledger has ${cash} in cash. Spending it all draws on Investments.`,
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
   emptyPurchases: "Nothing spent on this goal yet.",
-  fundedBeyondCash: (cash: string) =>
-    `More than the Ledger's ${cash} in cash. Spending it all draws on Investments.`,
-  fundedLabel: "Currently funded",
-  overTargetLabel: "Over target",
-  owedLabel: "Spent ahead of funding",
   purchasesTitle: "Purchases",
   purchaseTitle: "Purchase",
-  remainingTargetLabel: "Target left to spend",
-  spentLabel: "Spent so far",
 } as const;
 
 export const GOAL_PURCHASE_HISTORY_COPY = {

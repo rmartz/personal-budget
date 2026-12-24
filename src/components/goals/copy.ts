@@ -18,7 +18,6 @@ export const GOALS_LIST_COPY = {
   openTab: (count: number) => `Open Goals (${String(count)})`,
   tagline: "Things you're saving up for and how close each is.",
   title: "Goals",
-  zipfProgress: "—% weighted progress",
 } as const;
 
 export const GOAL_CARD_COPY = {
@@ -35,8 +34,8 @@ export const GOAL_CARD_COPY = {
   spentAheadLabel: (amount: string) => `${amount} spent ahead of funding`,
   spentAheadToGoLabel: (ahead: string, toGo: string) =>
     `${ahead} spent ahead of funding · ${toGo} to go`,
-  spentLabel: (spent: string, stillFunded: string) =>
-    `${spent} spent · ${stillFunded} currently funded`,
+  spentLabel: (spent: string, unspent: string) =>
+    `${spent} spent · ${unspent} unspent`,
   toGoLabel: (amount: string) => `${amount} to go`,
 } as const;
 

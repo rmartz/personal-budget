@@ -3,14 +3,13 @@
 import Link from "next/link";
 
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
-import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
+import { GoalFigures } from "@/components/goals/GoalFigures";
 import { Card } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, type GoalStanding } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +27,19 @@ export interface GoalCardProps {
   /** The goal's ledger's cash cap, if it has one. */
   ledgerCashCap?: number;
   ledgerName: string;
+  /**
+   * Where the goal ranks among its ledger's open goals, from 1, as the
+   * ledger's Budgets & Goals list numbers it (`groupRanks`).
+   */
+  rank: number;
 }
 
-export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
+export function GoalCard({
+  goal,
+  ledgerCashCap,
+  ledgerName,
+  rank,
+}: GoalCardProps) {
   const progress = computeGoalProgress(goal);
   const isOpen = isGoalOpen(goal);
 
@@ -41,7 +50,7 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
           <span className="text-xs font-semibold tracking-widest text-muted-foreground">
             {ledgerName.toUpperCase()} {GOAL_CARD_COPY.eyebrowSeparator}{" "}
             {goal.closedAt === undefined
-              ? GOAL_CARD_COPY.priorityLabel(goal.priority).toUpperCase()
+              ? GOAL_CARD_COPY.priorityLabel(rank).toUpperCase()
               : GOAL_CARD_COPY.closedLabel(
                   formatCalendarDay(goal.closedAt),
                 ).toUpperCase()}
@@ -62,28 +71,7 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
 
         <p className="text-base font-semibold leading-snug">{goal.name}</p>
 
-        {isOpen ? (
-          <GoalProgressBar
-            cashCap={ledgerCashCap}
-            progress={progress}
-            targetAmount={goal.targetAmount}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {GOAL_CARD_COPY.closedSpentLabel(
-              currencyFormatter.format(progress.spentAmount),
-              currencyFormatter.format(goal.targetAmount),
-            )}
-            {progress.owedAmount > 0 && (
-              <>
-                {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
-                {GOAL_CARD_COPY.spentAheadLabel(
-                  currencyFormatter.format(progress.owedAmount),
-                )}
-              </>
-            )}
-          </p>
-        )}
+        <GoalFigures goal={goal} ledgerCashCap={ledgerCashCap} />
       </Card>
     </Link>
   );

@@ -30,8 +30,11 @@ function makeProps(
   overrides: Partial<GoalPurchaseViewProps> = {},
 ): GoalPurchaseViewProps {
   return {
+    eta: { kind: "funded" },
+    fundingEntries: [],
     goal: CLOSED,
     ledgerCashBalance: 5000,
+    ledgerHref: "/ledgers/fun",
     ledgerName: "Fun",
     ledgers: [{ cashCap: undefined, id: "fun", name: "Fun" }],
     monthlyAllocation: 100,

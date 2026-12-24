@@ -30,7 +30,11 @@ describe("GoalCard — content", () => {
   describe("renders the goal name", () => {
     it("shows the goal name prominently", () => {
       render(
-        <GoalCard goal={makeGoal({ name: "Vacation" })} ledgerName="Primary" />,
+        <GoalCard
+          rank={1}
+          goal={makeGoal({ name: "Vacation" })}
+          ledgerName="Primary"
+        />,
       );
       expect(screen.getByText("Vacation")).toBeDefined();
     });
@@ -38,18 +42,22 @@ describe("GoalCard — content", () => {
 
   describe("renders the ledger name in the eyebrow", () => {
     it("shows the ledger name in upper case in the eyebrow", () => {
-      render(<GoalCard goal={makeGoal()} ledgerName="My Ledger" />);
+      render(<GoalCard rank={1} goal={makeGoal()} ledgerName="My Ledger" />);
       expect(screen.getByText(/MY LEDGER/)).toBeDefined();
     });
   });
 
   describe("renders the priority in the eyebrow", () => {
-    it("shows the formatted priority label in the eyebrow", () => {
+    it("shows the goal's rank among its ledger's goals, not its stored priority", () => {
       render(
-        <GoalCard goal={makeGoal({ priority: 3 })} ledgerName="Primary" />,
+        <GoalCard
+          rank={2}
+          goal={makeGoal({ priority: 7 })}
+          ledgerName="Primary"
+        />,
       );
       expect(
-        screen.getByText(GOAL_CARD_COPY.priorityLabel(3).toUpperCase(), {
+        screen.getByText(GOAL_CARD_COPY.priorityLabel(2).toUpperCase(), {
           exact: false,
         }),
       ).toBeDefined();
@@ -60,6 +68,7 @@ describe("GoalCard — content", () => {
     it("shows the funded amount formatted as currency", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 2500 })}
           ledgerName="Primary"
         />,
@@ -70,6 +79,7 @@ describe("GoalCard — content", () => {
     it("shows the target amount via the ofTarget copy", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerName="Primary"
         />,
@@ -84,6 +94,7 @@ describe("GoalCard — content", () => {
     it("shows the funded percentage", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 1000, targetAmount: 4000 })}
           ledgerName="Primary"
         />,
@@ -96,6 +107,7 @@ describe("GoalCard — content", () => {
     it("does not show 'to go' label when fully funded", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 5000, targetAmount: 5000 })}
           ledgerName="Primary"
         />,
@@ -108,6 +120,7 @@ describe("GoalCard — content", () => {
     it("shows the fully funded label when fundedAmount equals targetAmount", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 5000, targetAmount: 5000 })}
           ledgerName="Primary"
         />,
@@ -118,6 +131,7 @@ describe("GoalCard — content", () => {
     it("shows the fully funded label when fundedAmount exceeds targetAmount", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 6000, targetAmount: 5000 })}
           ledgerName="Primary"
         />,
@@ -128,6 +142,7 @@ describe("GoalCard — content", () => {
     it("does not show the fully funded label when not fully funded", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 4999, targetAmount: 5000 })}
           ledgerName="Primary"
         />,
@@ -138,6 +153,7 @@ describe("GoalCard — content", () => {
     it("does not show the fully funded label when targetAmount is 0", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 0, targetAmount: 0 })}
           ledgerName="Primary"
         />,
@@ -158,12 +174,12 @@ describe("GoalCard — content", () => {
     });
 
     it("shows its status as overspent", () => {
-      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      render(<GoalCard rank={1} goal={overspent} ledgerName="Spending" />);
       expect(screen.getByText(GOALS_LIST_COPY.etaOverspent)).toBeDefined();
     });
 
     it("shows its overspent status in the warning colour", () => {
-      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      render(<GoalCard rank={1} goal={overspent} ledgerName="Spending" />);
       expect(
         screen
           .getByText(GOALS_LIST_COPY.etaOverspent)
@@ -172,12 +188,12 @@ describe("GoalCard — content", () => {
     });
 
     it("does not show its status as funded", () => {
-      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      render(<GoalCard rank={1} goal={overspent} ledgerName="Spending" />);
       expect(screen.queryByText(GOALS_LIST_COPY.etaFunded)).toBeNull();
     });
 
     it("says how far it is over target", () => {
-      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      render(<GoalCard rank={1} goal={overspent} ledgerName="Spending" />);
       expect(
         screen.getByText(GOAL_CARD_COPY.overTargetLabel("$4,228.96")),
       ).toBeDefined();
@@ -188,6 +204,7 @@ describe("GoalCard — content", () => {
     it("shows '$Y to go' when fundedAmount < targetAmount", () => {
       render(
         <GoalCard
+          rank={1}
           goal={makeGoal({ fundedAmount: 1000, targetAmount: 5000 })}
           ledgerName="Primary"
         />,
@@ -203,7 +220,11 @@ describe("GoalCard — navigation", () => {
   describe("links to the purchase page", () => {
     it("contains an anchor linking to /goals/[goalId]/purchase", () => {
       render(
-        <GoalCard goal={makeGoal({ id: "goal-abc" })} ledgerName="Primary" />,
+        <GoalCard
+          rank={1}
+          goal={makeGoal({ id: "goal-abc" })}
+          ledgerName="Primary"
+        />,
       );
       const link = screen.getByRole("link");
       expect(link.getAttribute("href")).toBe("/goals/goal-abc/purchase");
@@ -215,6 +236,7 @@ describe("GoalCard — purchases", () => {
   it("shows what has been spent on a partly bought goal", () => {
     render(
       <GoalCard
+        rank={1}
         goal={makeGoal({
           targetAmount: 3000,
           fundedAmount: 1200,
@@ -241,7 +263,7 @@ describe("GoalCard — a closed goal", () => {
   });
 
   it("says when it closed in place of its priority", () => {
-    render(<GoalCard goal={closed} ledgerName="Primary" />);
+    render(<GoalCard rank={1} goal={closed} ledgerName="Primary" />);
     expect(
       screen.getByText(
         new RegExp(GOAL_CARD_COPY.closedLabel("Feb 20, 2026").toUpperCase()),
@@ -250,14 +272,14 @@ describe("GoalCard — a closed goal", () => {
   });
 
   it("says what it spent instead of its funding", () => {
-    render(<GoalCard goal={closed} ledgerName="Primary" />);
+    render(<GoalCard rank={1} goal={closed} ledgerName="Primary" />);
     expect(
       screen.getByText(GOAL_CARD_COPY.closedSpentLabel("$0.00", "$5,000.00")),
     ).toBeDefined();
   });
 
   it("shows no fully funded label", () => {
-    render(<GoalCard goal={closed} ledgerName="Primary" />);
+    render(<GoalCard rank={1} goal={closed} ledgerName="Primary" />);
     expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
   });
 });
@@ -267,14 +289,24 @@ describe("GoalCard — a target above the ledger's cash cap", () => {
 
   it("warns when the target is above the ledger's cash cap", () => {
     render(
-      <GoalCard goal={makeGoal()} ledgerCashCap={500} ledgerName="Primary" />,
+      <GoalCard
+        rank={1}
+        goal={makeGoal()}
+        ledgerCashCap={500}
+        ledgerName="Primary"
+      />,
     );
     expect(screen.queryByText(warning)).not.toBeNull();
   });
 
   it("doesn't warn when the target is within the ledger's cash cap", () => {
     render(
-      <GoalCard goal={makeGoal()} ledgerCashCap={9000} ledgerName="Primary" />,
+      <GoalCard
+        rank={1}
+        goal={makeGoal()}
+        ledgerCashCap={9000}
+        ledgerName="Primary"
+      />,
     );
     expect(
       screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
@@ -293,6 +325,7 @@ describe("GoalCard — owed", () => {
   it("says an open goal is owed in its status", () => {
     render(
       <GoalCard
+        rank={1}
         goal={makeGoal({
           owedAmount: 4000,
           purchases: [purchase],
@@ -306,6 +339,7 @@ describe("GoalCard — owed", () => {
   it("says how much a closed goal spent ahead of its funding", () => {
     render(
       <GoalCard
+        rank={1}
         goal={makeGoal({
           closedAt: "2026-03-09",
           owedAmount: 4000,
@@ -324,6 +358,7 @@ describe("GoalCard — owed", () => {
   it("says nothing about spending ahead for a fully funded closed goal", () => {
     render(
       <GoalCard
+        rank={1}
         goal={makeGoal({
           closedAt: "2026-03-09",
           fundedAmount: 5000,

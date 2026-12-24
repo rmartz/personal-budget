@@ -15,6 +15,9 @@ describe("GoalPurchaseView — header", () => {
   it("shows the page description", () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={makeGoal()}
         ledgerCashBalance={10000}
         ledgerName="Tech Fund"
@@ -37,6 +40,9 @@ describe("GoalPurchaseView — header", () => {
   it("links back to /goals", () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={makeGoal()}
         ledgerCashBalance={10000}
         ledgerName="Tech Fund"
@@ -64,6 +70,9 @@ describe("GoalPurchaseView — header", () => {
   it("links a closed goal back to Closed Goals", () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={makeGoal({ closedAt: "2026-03-05" })}
         ledgerCashBalance={10000}
         ledgerName="Tech Fund"
@@ -91,6 +100,9 @@ describe("GoalPurchaseView — header", () => {
   it("ends the breadcrumb with the goal's name", () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={makeGoal({ name: "New Laptop" })}
         ledgerCashBalance={10000}
         ledgerName="Tech Fund"
@@ -116,9 +128,12 @@ describe("GoalPurchaseView — header", () => {
   });
 
   describe("renders the goal name in the header", () => {
-    it("shows the goal name alongside the header prefix", () => {
+    it("shows the goal name as the heading", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ name: "New Laptop" })}
           ledgerCashBalance={10000}
           ledgerName="Tech Fund"
@@ -136,15 +151,18 @@ describe("GoalPurchaseView — header", () => {
         />,
       );
       expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-        `${GOAL_PURCHASE_VIEW_COPY.headerPrefix} · New Laptop`,
+        "New Laptop",
       );
     });
   });
 
   describe("renders the ledger name and target in the summary line", () => {
-    it("shows the ledger name and target in the summary line", () => {
+    it("shows the target in the summary line", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerCashBalance={20000}
           ledgerName="Primary"
@@ -163,7 +181,8 @@ describe("GoalPurchaseView — header", () => {
       );
       expect(
         screen.getByText(
-          GOAL_PURCHASE_VIEW_COPY.headerSummary("Primary", "$10,000.00"),
+          GOAL_PURCHASE_VIEW_COPY.targetSummary({ target: "$10,000.00" }),
+          { exact: false },
         ),
       ).toBeDefined();
     });

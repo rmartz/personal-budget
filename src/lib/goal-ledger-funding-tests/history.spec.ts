@@ -54,7 +54,10 @@ describe("computeLedgerGoalFunding — funding history", () => {
     });
     const { history } = computeLedgerGoalFunding(
       [roof, closing],
-      [makeDeposit("2026-01-05", 600), makeGoalPurchase("italy", "2026-02-10", 150)],
+      [
+        makeDeposit("2026-01-05", 600),
+        makeGoalPurchase("italy", "2026-02-10", 150),
+      ],
     );
     expect(history["italy"]).toEqual([
       { date: "2026-01-05", amount: 200 },

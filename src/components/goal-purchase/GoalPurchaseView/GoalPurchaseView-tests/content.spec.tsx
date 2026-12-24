@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
-  GOAL_PURCHASE_SUMMARY_COPY,
   GOAL_PURCHASE_WARNING_COPY,
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
@@ -12,6 +11,7 @@ import {
   makeGoal,
   referenceDate,
 } from "@/components/goal-purchase/GoalPurchaseView/GoalPurchaseView-tests/fixtures";
+import { GOAL_CARD_COPY } from "@/components/goals/copy";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
 
 afterEach(cleanup);
@@ -21,6 +21,9 @@ describe("GoalPurchaseView — panels", () => {
     it("shows the cash warning when the pre-filled purchase exceeds the ledger's cash", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
           ledgerName="Primary"
@@ -45,6 +48,9 @@ describe("GoalPurchaseView — panels", () => {
     it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
           ledgerName="Primary"
@@ -69,6 +75,9 @@ describe("GoalPurchaseView — panels", () => {
     it("shows the sibling goals section title", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
@@ -91,6 +100,9 @@ describe("GoalPurchaseView — panels", () => {
     it("leaves the panel out when the ledger has no other open goals", () => {
       render(
         <GoalPurchaseView
+          eta={{ kind: "no-history" }}
+          fundingEntries={[]}
+          ledgerHref="/ledgers/ledger-1"
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
@@ -124,6 +136,9 @@ const partlySpentGoal = makeGoal({
 function renderPartlySpent(ledgerCashBalance = 1000) {
   render(
     <GoalPurchaseView
+      eta={{ kind: "no-history" }}
+      fundingEntries={[]}
+      ledgerHref="/ledgers/ledger-1"
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
       ledgerName="Travel"
@@ -160,9 +175,8 @@ describe("GoalPurchaseView — a partly bought goal", () => {
   it("shows what has been spent", () => {
     renderPartlySpent();
     expect(
-      screen.getByText(GOAL_PURCHASE_SUMMARY_COPY.spentLabel).nextElementSibling
-        ?.textContent,
-    ).toBe("$2,500.00");
+      screen.getByText(GOAL_CARD_COPY.spentLabel("$2,500.00", "$0.00")),
+    ).toBeDefined();
   });
 
   it("offers to edit the goal", () => {
@@ -188,6 +202,9 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
   it("starts a blank form once the purchase is saved", async () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
@@ -222,6 +239,9 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
   it("keeps the entered amount when the save fails", async () => {
     render(
       <GoalPurchaseView
+        eta={{ kind: "no-history" }}
+        fundingEntries={[]}
+        ledgerHref="/ledgers/ledger-1"
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
