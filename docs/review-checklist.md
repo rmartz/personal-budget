@@ -109,3 +109,8 @@ once configured (tracked in #383). See "Vertical structuring (colocation)" in
   hidden constraint)? Then the docs are missing it: the
   [documentation loop](../AGENTS.md#documentation-loop) asks the author to add it, or to fix the
   path to it if it already exists somewhere hard to find.
+- A new or moved directive sits in the narrowest `AGENTS.md` it fits, the deepest directory
+  whose whole subtree it applies to
+  ([Agent Directive Files](../AGENTS.md#agent-directive-files)), and isn't repeated in a
+  broader file. A components-only rule in `src/AGENTS.md`, or an area's rule in the root, is in
+  the wrong place.

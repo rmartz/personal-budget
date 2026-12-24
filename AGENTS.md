@@ -159,9 +159,13 @@ When you add a rule or check:
   to Claude Code while keeping them authored once, so the two files can never drift.
 - This pairing is enforced in CI by the `md-pairing` check in the `rmartz/repo-hygiene-action`
   action (`.github/workflows/repo-hygiene.yml`, configured in `.repo-hygiene.yml`).
-- **A directive goes in the `AGENTS.md` of the directory it governs**, not here, unless it
-  applies everywhere. A new `AGENTS.md` gets its `CLAUDE.md` and a line in the
-  [directive map](#directive-map). Never put one under `docs/`, where the OKF checks read every
+- **A directive goes in the narrowest `AGENTS.md` it fits:** that of the deepest directory
+  whose whole subtree it applies to, so an agent loads only the rules for the area it touches.
+  A directive for two sibling areas goes in each area's file, or in their closest shared parent
+  only if it is genuinely general there. This file holds only what applies everywhere. When the
+  narrowest directory has no `AGENTS.md` yet, add one if the area will gather directives of its
+  own; for a lone rule, the nearest existing parent's file is fine. A new `AGENTS.md` gets its
+  `CLAUDE.md` and a line in the [directive map](#directive-map). Never put one under `docs/`, where the OKF checks read every
   `.md` as a page: directives about docs go in [`docs/writing-docs.md`](docs/writing-docs.md).
 - `AGENTS.md` files are hand-authored: `next.config.ts` stops `next dev` from writing its block
   into them, and `scripts/check-next-agent-blocks.mjs` (pre-commit and the Lint CI job) fails on
