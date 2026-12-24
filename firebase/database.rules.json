@@ -8,7 +8,9 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        // Writes stop once the account's deletion has begun, so a tab or
+        // device still holding an unexpired token can't write data back.
+        ".write": "auth != null && auth.uid === $uid && !root.child('accountDeletions').child($uid).exists()",
         // Saved monthly reconciliations, one record per month. Access is the
         // owner's, inherited from $uid; the key must be a YYYY-MM month.
         "reconciliations": {
@@ -17,6 +19,12 @@
           }
         }
       }
+    },
+    // Account deletions in progress or done, by uid. Written only by the
+    // server (Admin SDK); no client may read or write them.
+    "accountDeletions": {
+      ".read": false,
+      ".write": false
     },
     // Deny all reads and writes that do not match a more specific rule above.
     // This is a safe default: new paths are private until explicitly opened.
