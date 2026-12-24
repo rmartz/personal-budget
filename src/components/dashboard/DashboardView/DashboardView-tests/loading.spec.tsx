@@ -54,7 +54,12 @@ describe("DashboardView loading", () => {
   it("holds the cells of every Ledger card while the Ledgers load past the wait", () => {
     vi.useFakeTimers();
     renderView({
-      ledgers: { ...makeDashboardProps().ledgers, status: "loading" },
+      ledgers: {
+        ...makeDashboardProps().ledgers,
+        ledgers: [],
+        status: "loading",
+        transactions: undefined,
+      },
     });
     act(() => {
       vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
@@ -70,6 +75,28 @@ describe("DashboardView loading", () => {
         }),
       ),
     ).not.toContain(null);
+  });
+
+  it("leaves out Ledger Balances once one Ledger is known, while the transactions load", () => {
+    vi.useFakeTimers();
+    renderView({
+      ledgers: {
+        ...makeDashboardProps().ledgers,
+        ledgers: [makeDashboardProps().ledgers.ledgers[0]].filter(
+          (ledger) => ledger !== undefined,
+        ),
+        status: "loading",
+        transactions: undefined,
+      },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(
+      screen.queryByRole("status", {
+        name: DASHBOARD_CARD_COPY.loading(COPY.ledgerBalances),
+      }),
+    ).toBeNull();
   });
 
   it("never holds the cards again once they have shown", () => {

@@ -45,7 +45,8 @@ export interface DashboardViewProps {
   reconcile: ReconcileCardProps;
 }
 
-const SKELETON_CARDS = 9;
+// Three Ledger cells and the five other cards; Annuities is optional.
+const SKELETON_CARDS = 8;
 
 /**
  * Every area's main figures on one page, money first and setup last. While

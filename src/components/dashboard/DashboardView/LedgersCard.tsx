@@ -10,7 +10,7 @@ import {
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
 import { monthActivity, monthNet } from "@/lib/ledgers/month-activity";
 import type { Ledger } from "@/lib/types";
@@ -65,7 +65,14 @@ export function LedgersCard({
       )}
       {!isEmpty && activity !== undefined && change !== undefined && (
         <div className="mt-1 text-sm tabular-nums">
-          <p>{COPY.monthChange({ change: formatSignedCurrency(change) })}</p>
+          {/* Positive either way, as on a Ledger's page (#1208): a month that
+              spent more than came in isn't in the red. */}
+          <p>
+            {COPY.monthNet({
+              amount: formatCurrency(Math.abs(change)),
+              net: change,
+            })}
+          </p>
           <p className="text-muted-foreground">
             {COPY.monthInOut({
               deposits: formatCurrency(activity.deposits),

@@ -25,6 +25,8 @@ const RECENT_TRANSACTIONS_SHOWN = 5;
 
 export interface RecentTransactionsCardProps {
   className?: string;
+  /** The ledgers its rows are labelled by may be the last good ones. */
+  isOutOfDate?: boolean;
   /** One or more ledgers. */
   ledgers: Ledger[];
   status: DashboardCardStatus;
@@ -40,6 +42,7 @@ export interface RecentTransactionsCardProps {
  */
 export function RecentTransactionsCard({
   className,
+  isOutOfDate = false,
   ledgers,
   status,
   transactions,
@@ -67,6 +70,7 @@ export function RecentTransactionsCard({
             : undefined
       }
       href={ledgerNavLink(target).href}
+      isOutOfDate={isOutOfDate}
       status={status}
       title={COPY.recentTransactions}
     >

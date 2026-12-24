@@ -21,7 +21,6 @@ export const DASHBOARD_VIEW_COPY = {
   ledgerBalances: "Ledger Balances",
   ledgersUnused: "No money in ledgers as of this month",
   loading: "Loading your dashboard",
-  monthChange: ({ change }: { change: string }) => `${change} this month`,
   monthInOut: ({
     deposits,
     spending,
@@ -29,6 +28,12 @@ export const DASHBOARD_VIEW_COPY = {
     deposits: string;
     spending: string;
   }) => `${deposits} in · ${spending} out`,
+  monthNet: ({ amount, net }: { amount: string; net: number }) =>
+    net > 0
+      ? `Net in ${amount} this month`
+      : net < 0
+        ? `Net out ${amount} this month`
+        : `Net ${amount} this month`,
   moreLedgers: ({ count }: { count: number }) => `${String(count)} more`,
   moveToCash: (amount: string) => `${amount} to cash`,
   moveToInvestments: (amount: string) => `${amount} to investments`,

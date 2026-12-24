@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
+import { DASHBOARD_CARD_COPY } from "@/components/dashboard/DashboardCard/DashboardCard.copy";
 import {
   DashboardView,
   type DashboardViewProps,
@@ -46,7 +47,7 @@ describe("DashboardView Ledgers card", () => {
   it("shows the month's change", () => {
     renderView();
     expect(
-      screen.getByText(COPY.monthChange({ change: "+$1,315.50" })),
+      screen.getByText(COPY.monthNet({ amount: "$1,315.50", net: 1315.5 })),
     ).toBeDefined();
   });
 
@@ -59,7 +60,7 @@ describe("DashboardView Ledgers card", () => {
     ).toBeDefined();
   });
 
-  it("gives a month of net spending its minus sign", () => {
+  it("shows a month of net spending as a positive Net out", () => {
     renderView({
       ledgers: makeLedgersCardProps({
         transactions: [
@@ -71,7 +72,7 @@ describe("DashboardView Ledgers card", () => {
       }),
     });
     expect(
-      screen.getByText(COPY.monthChange({ change: "−$40.00" })),
+      screen.getByText(COPY.monthNet({ amount: "$40.00", net: -40 })),
     ).toBeDefined();
   });
 
@@ -187,6 +188,19 @@ describe("DashboardView Ledger Balances card", () => {
   });
 });
 
+describe("DashboardView Ledger cards out of date", () => {
+  it.each([
+    APP_SHELL_COPY.linkLedgers,
+    COPY.ledgerBalances,
+    COPY.recentTransactions,
+  ])("notes it on %s", (title) => {
+    renderView({ ledgers: makeLedgersCardProps({ isOutOfDate: true }) });
+    expect(
+      within(card(title)).getByText(DASHBOARD_CARD_COPY.outOfDate),
+    ).toBeDefined();
+  });
+});
+
 describe("DashboardView Recent Transactions card", () => {
   it("labels each transaction with its ledger when there are several", () => {
     renderView();
@@ -242,9 +256,9 @@ describe("DashboardView Recent Transactions card", () => {
 
   it("sits beside the Ledgers card with one ledger", () => {
     renderView({ ledgers: SINGLE });
-    expect(card(COPY.recentTransactions).className).not.toContain(
-      "sm:col-span-2",
-    );
+    const { className } = card(COPY.recentTransactions);
+    expect(className).toContain("lg:row-span-2");
+    expect(className).not.toContain("sm:col-span-2");
   });
 
   it.each([
