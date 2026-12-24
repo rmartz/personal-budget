@@ -8,6 +8,7 @@ import {
   textFromAmount,
 } from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { Input } from "@/components/ui/input";
 
 export interface GoalFormFieldProps extends Omit<
@@ -31,7 +32,10 @@ export interface GoalFormFieldProps extends Omit<
   onValueChange: (value: string) => void;
 }
 
-/** A labelled input in a goal form, with its validation error and any note under it. */
+/**
+ * A labelled input in a form, with its validation error and any note under
+ * it, which hold their space once shown so the form doesn't shift (#1217).
+ */
 export function GoalFormField({
   id,
   label,
@@ -82,12 +86,14 @@ export function GoalFormField({
           aria-describedby={ariaDescribedBy}
         />
       )}
-      {error !== undefined && (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
-      {note}
+      <NoteSlot>
+        {error !== undefined && (
+          <p id={errorId} role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        )}
+        {note}
+      </NoteSlot>
     </div>
   );
 }

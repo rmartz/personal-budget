@@ -11,6 +11,7 @@ import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
   EditTransactionDialog,
+  expenseSpendContext,
 } from "@/components/ledger-transactions";
 import {
   EDIT_TRANSACTION_DIALOG_COPY,
@@ -92,6 +93,7 @@ export default function LedgerDetailPage() {
     records: goalRecords,
     // Posted only, as the replay that funds a new budget or goal counts them.
     posted: replayedTransactions,
+    scheduled,
     postedThrough,
     earmarksFrozenThrough,
     isLoading: goalsLoading,
@@ -197,10 +199,10 @@ export default function LedgerDetailPage() {
   };
 
   // The budgets an expense can be spent from: the open ones, by priority.
-  const budgetOptions = budgets
+  const openBudgets = budgets
     .filter(isGoalOpen)
-    .sort((a, b) => a.priority - b.priority)
-    .map(goalPickerOptionOf);
+    .sort((a, b) => a.priority - b.priority);
+  const budgetOptions = openBudgets.map(goalPickerOptionOf);
 
   // What a budget created now would start from, only while the dialog is
   // open and the ledger was read whole (`available`).
@@ -316,6 +318,14 @@ export default function LedgerDetailPage() {
         }}
         isSubmitting={isExpenseSubmitting}
         budgets={budgetOptions}
+        {...expenseSpendContext({
+          budgets: openBudgets,
+          // Only a ledger read whole (`available`) is checked against.
+          ledger: available === undefined ? undefined : budgetLedger,
+          posted: replayedTransactions,
+          postedThrough,
+          scheduled,
+        })}
       />
       <NewSavingsGoalDialog
         freeMoney={goalFreeMoney}

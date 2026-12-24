@@ -9,13 +9,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_PURCHASE_FORM_COPY as COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
 function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
   render(
     <GoalPurchaseForm
-      ledgerCashBalance={10000}
+      ledgerSpend={makeSpendLedger(10000)}
       ledgerName="Travel"
       defaultAmount={640}
       onSubmit={onSubmit}

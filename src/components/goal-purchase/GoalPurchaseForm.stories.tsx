@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 const meta: Meta<typeof GoalPurchaseForm> = {
   component: GoalPurchaseForm,
@@ -12,7 +13,7 @@ type Story = StoryObj<typeof GoalPurchaseForm>;
 
 export const Default: Story = {
   args: {
-    ledgerCashBalance: 10000,
+    ledgerSpend: makeSpendLedger(10000),
     ledgerName: "Primary",
     defaultAmount: 1500,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -22,7 +23,7 @@ export const Default: Story = {
 
 export const HighValueGoal: Story = {
   args: {
-    ledgerCashBalance: 30000,
+    ledgerSpend: makeSpendLedger(30000),
     ledgerName: "Tech Fund",
     defaultAmount: 25000,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -32,7 +33,7 @@ export const HighValueGoal: Story = {
 
 export const AfterAPurchase: Story = {
   args: {
-    ledgerCashBalance: 10000,
+    ledgerSpend: makeSpendLedger(10000),
     ledgerName: "Travel",
     defaultAmount: 640,
     startBlank: true,
@@ -43,7 +44,7 @@ export const AfterAPurchase: Story = {
 
 export const NotEnoughCash: Story = {
   args: {
-    ledgerCashBalance: 500,
+    ledgerSpend: makeSpendLedger(500),
     ledgerName: "Travel",
     defaultAmount: 640,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -53,7 +54,7 @@ export const NotEnoughCash: Story = {
 
 export const NothingLeftToSpend: Story = {
   args: {
-    ledgerCashBalance: 10000,
+    ledgerSpend: makeSpendLedger(10000),
     ledgerName: "Travel",
     defaultAmount: 0,
     // eslint-disable-next-line @typescript-eslint/no-empty-function

@@ -28,6 +28,7 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
+import type { SpendLedger } from "@/lib/ledgers/spend-outcome";
 
 export interface GoalPurchaseViewProps {
   goal: FundedGoal;
@@ -37,6 +38,11 @@ export interface GoalPurchaseViewProps {
    */
   isLedgerUnreadable?: boolean;
   ledgerCashBalance: number;
+  /**
+   * The ledger a purchase is spent from, to say what it does past the
+   * ledger's cash; undefined while it isn't read whole.
+   */
+  ledgerSpend: SpendLedger | undefined;
   /** The ledger's cash cap: a target above it shows a warning. */
   ledgerCashCap?: number;
   ledgerName: string;
@@ -72,6 +78,7 @@ export function GoalPurchaseView({
   goal,
   isLedgerUnreadable = false,
   ledgerCashBalance,
+  ledgerSpend,
   ledgerCashCap,
   ledgerName,
   ledgers,
@@ -173,7 +180,7 @@ export function GoalPurchaseView({
           <GoalPurchaseForm
             key={formKey}
             defaultAmount={progress.leftToSpend}
-            ledgerCashBalance={ledgerCashBalance}
+            ledgerSpend={ledgerSpend}
             ledgerName={ledgerName}
             startBlank={formKey > 0}
             onSubmit={async (data, closesGoal) => {

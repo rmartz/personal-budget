@@ -18,8 +18,6 @@ export type { GoalPurchaseSummaryProps } from "@/components/goal-purchase/GoalPu
 export { GoalPurchaseSummary } from "@/components/goal-purchase/GoalPurchaseSummary";
 export type { GoalPurchaseViewProps } from "@/components/goal-purchase/GoalPurchaseView";
 export { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
-export type { GoalPurchaseWarningProps } from "@/components/goal-purchase/GoalPurchaseWarning";
-export { GoalPurchaseWarning } from "@/components/goal-purchase/GoalPurchaseWarning";
 export type { GoalSiblingProjectionsProps } from "@/components/goal-purchase/GoalSiblingProjections";
 export { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 export type { PurchaseAmountFieldProps } from "@/components/goal-purchase/PurchaseAmountField";
