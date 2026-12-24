@@ -128,7 +128,7 @@ describe("LedgerDetailView — header actions", () => {
     ]);
   });
 
-  it("keep Add deposit and Add expense together, so they wrap as a pair", () => {
+  it("keeps Add deposit and Add expense together, so they wrap as a pair", () => {
     render(
       <LedgerDetailView
         {...baseProps}

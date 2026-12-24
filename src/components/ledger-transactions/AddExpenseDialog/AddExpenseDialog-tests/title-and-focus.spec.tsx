@@ -27,18 +27,19 @@ describe("AddExpenseDialog — title and focus", () => {
   });
 
   it("breaks a long Ledger name in the title", () => {
+    const longName = "Emergency-Car-Maintenance-And-Repairs-Fund";
     render(
       <AddExpenseDialog
         open={true}
         onSubmit={vi.fn()}
         onClose={vi.fn()}
         isSubmitting={false}
-        ledgerName="Car Maintenance"
+        ledgerName={longName}
       />,
     );
     const title = screen.getByRole("heading", {
       name: ADD_EXPENSE_DIALOG_COPY.titleInLedger({
-        ledgerName: "Car Maintenance",
+        ledgerName: longName,
       }),
     });
     expect(title.className).toContain("wrap-anywhere");
