@@ -21,9 +21,9 @@ export function goalBarValueText(
   const format = (amount: number) => currencyFormatter.format(amount);
   const unspent = parts.funded - parts.spent;
   return [
-    parts.spent > 0 && GOAL_BAR_COPY.spent(format(parts.spent)),
+    parts.spent > 0 && GOAL_BAR_COPY.spent({ amount: format(parts.spent) }),
     parts.spent > 0
-      ? unspent > 0 && GOAL_BAR_COPY.unspent(format(unspent))
+      ? unspent > 0 && GOAL_BAR_COPY.unspent({ amount: format(unspent) })
       : parts.funded > 0 && GOAL_BAR_COPY.funded(format(parts.funded)),
     parts.owed > 0 && GOAL_BAR_COPY.owed(format(parts.owed)),
     parts.owedPastTarget > 0 &&

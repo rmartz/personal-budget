@@ -207,7 +207,7 @@ describe("GoalCard — content", () => {
     });
   });
 
-  describe("renders amount-to-go when not fully funded", () => {
+  describe("renders the amount to target when not fully funded", () => {
     it("shows the amount to target when fundedAmount < targetAmount", () => {
       render(
         <GoalCard

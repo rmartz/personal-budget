@@ -66,7 +66,13 @@ export function goalBarSegments(
     funded,
     owed: percent(parts.owed),
     owedPastTarget: percent(parts.owedPastTarget),
-    // Its share of the funded part, which can be held below 100.
-    spent: parts.funded > 0 ? (funded * parts.spent) / parts.funded : 0,
+    // Its share of the funded part, which can be held below 100. All of it
+    // when all was spent, exactly, so rounding draws no gap at its end.
+    spent:
+      parts.funded <= 0
+        ? 0
+        : parts.spent >= parts.funded
+          ? funded
+          : (funded * parts.spent) / parts.funded,
   };
 }

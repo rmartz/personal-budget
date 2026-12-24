@@ -90,6 +90,14 @@ describe("goalBarSegments", () => {
     ).toBeCloseTo(13.18, 2);
   });
 
+  it("draws all of the funded part spent, exactly, when all of it was", () => {
+    const segments = goalBarSegments(
+      { coveredAmount: 3529.02, fundedPercent: 42, spentAmount: 8210.66 },
+      8000,
+    );
+    expect(segments.spent).toBe(segments.funded);
+  });
+
   it("spans the bar to what was spent past the target", () => {
     expect(
       goalBarSegments(

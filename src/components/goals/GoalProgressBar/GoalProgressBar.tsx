@@ -37,6 +37,7 @@ export function GoalProgressBar({
     leftToFund,
     overTargetAmount,
     owedAmount,
+    spentAmount,
     standing,
   } = progress;
   const isOwed = owedAmount > 0;
@@ -136,15 +137,17 @@ export function GoalProgressBar({
         )}
       </div>
 
-      {/* The key to the bar's pale part: the funding already spent. */}
-      {parts.spent > 0 && (
+      {/* The key to the bar's pale part: the funding already spent. Spent
+          ahead of funding, the pale part is only some of the spending, and
+          the hint beside the bar explains its colours instead. */}
+      {segments.spent > 0 && !isOwed && (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span
             aria-hidden="true"
             className="size-2.5 shrink-0 rounded-sm bg-primary/40"
           />
           {GOAL_CARD_COPY.spentLabel({
-            spent: currencyFormatter.format(parts.spent),
+            spent: currencyFormatter.format(spentAmount),
           })}
         </p>
       )}

@@ -64,9 +64,9 @@ export const GOAL_BAR_COPY = {
   owed: (amount: string) => `${amount} spent ahead of funding`,
   owedPastTarget: (amount: string) =>
     `${amount} more spent ahead of funding past the target`,
-  spent: (amount: string) => `${amount} funded and spent`,
+  spent: ({ amount }: { amount: string }) => `${amount} funded and spent`,
   unfunded: (amount: string) => `${amount} still to fund`,
-  unspent: (amount: string) => `${amount} funded and unspent`,
+  unspent: ({ amount }: { amount: string }) => `${amount} funded and unspent`,
 } as const;
 
 export const GOAL_OWED_COPY = {
