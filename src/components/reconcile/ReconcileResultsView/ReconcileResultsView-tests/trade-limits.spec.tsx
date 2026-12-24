@@ -51,6 +51,18 @@ const tradeRows = () => groupRows(COPY.tradeBreakdown);
 const card = () =>
   screen.getByRole("region", { name: COPY.investmentsHeading });
 
+// The sell-everything note's words around its two figures, so a test can
+// tell it's absent whatever figures a wrong note would show.
+const [noteStart, noteMiddle] = COPY.sellsEveryHolding({
+  amount: "\0",
+  stillShort: "\0",
+}).split("\0");
+const sellsEveryNote = () =>
+  within(card()).queryByText(
+    (text) =>
+      text.startsWith(noteStart ?? "") && text.includes(noteMiddle ?? ""),
+  );
+
 describe("ReconcileResultsView — trade limits (#1213)", () => {
   it("drops a planned buy for the cash shortfall, each as a row", () => {
     // $5,650 short before any trade, with a $450 buy planned.
@@ -94,6 +106,27 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     ]);
   });
 
+  it.each([
+    [COPY.neededSaleStep, COPY.neededSaleStepHint],
+    [COPY.holdingsWorthStep, COPY.holdingsWorthStepHint],
+  ])("explains the %s row", (label, hint) => {
+    renderTrade({ freeCash: -7000 });
+    openWorkedFigures();
+    expect(termHint(getAllTerms(label)[0])).toBe(hint);
+  });
+
+  it("sells nothing when the holdings are worth nothing", () => {
+    // $700 short, with no holdings to sell.
+    renderTrade({ freeCash: -700, invested: 0 });
+    openWorkedFigures();
+    expect(tradeRows().slice(-4)).toEqual([
+      [COPY.neededSaleStep, "−$700.00"],
+      [COPY.holdingsWorthStep, "$0.00"],
+      [COPY.posture, "Balanced"],
+      [COPY.noTrade, "$0.00"],
+    ]);
+  });
+
   it("shows no holdings' worth when the holdings cover the sale", () => {
     renderTrade({ freeCash: -700 });
     openWorkedFigures();
@@ -130,11 +163,7 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
   it("has no such note when the Ledgers' sale outgrows the holdings", () => {
     // $500 short, but the Ledgers ask to sell $8,000 of $5,000 of holdings.
     renderTrade({ freeCash: -500, ledgerTarget: -8000 });
-    expect(
-      within(card()).queryByText(
-        COPY.sellsEveryHolding({ amount: "$500.00", stillShort: "$0.00" }),
-      ),
-    ).toBeNull();
+    expect(sellsEveryNote()).toBeNull();
   });
 
   it("says why whichever posture's sale outgrew the holdings", () => {
@@ -156,11 +185,7 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     (posture) => {
       // Cash is exactly $5,000 short, and the holdings are worth $5,000.
       renderTrade({ freeCash: -5000, margin: 6000, posture });
-      expect(
-        within(card()).queryByText(
-          COPY.sellsEveryHolding({ amount: "$5,000.00", stillShort: "$0.00" }),
-        ),
-      ).toBeNull();
+      expect(sellsEveryNote()).toBeNull();
     },
   );
 
@@ -187,10 +212,6 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
 
   it("has no such note for a sale the cash covers", () => {
     renderTrade({ freeCash: -700 });
-    expect(
-      within(card()).queryByText(
-        COPY.sellsEveryHolding({ amount: "$700.00", stillShort: "$0.00" }),
-      ),
-    ).toBeNull();
+    expect(sellsEveryNote()).toBeNull();
   });
 });

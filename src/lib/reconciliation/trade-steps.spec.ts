@@ -122,6 +122,26 @@ describe("tradeSteps", () => {
     },
   );
 
+  it.each([
+    ["a buy cut to the free cash", { freeCash: 150, ledgerTarget: 500 }, 150],
+    [
+      "a sale capped by the holdings",
+      { invested: 500, ledgerTarget: -800 },
+      -500,
+    ],
+    [
+      "a capped sale covering a shortfall",
+      { freeCash: -900, invested: 500 },
+      -500,
+    ],
+    ["a sale the holdings cover", { freeCash: -900 }, -900],
+  ])(
+    "trades the lesser of the needed trade and the holdings' worth for %s",
+    (_name, overrides, amount) => {
+      expect(tradeSteps(tradeOf(overrides))?.amount).toBe(amount);
+    },
+  );
+
   it("drops a planned buy for the cash shortfall", () => {
     // $2,565 short before any trade, with a $600 buy planned.
     expect(

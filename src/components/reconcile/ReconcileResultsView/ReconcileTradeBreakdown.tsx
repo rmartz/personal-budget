@@ -1,18 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import {
+  cashLimitRows,
+  holdingsRows,
+  limitHintOf,
+  type TradeRow,
+} from "@/components/reconcile/ReconcileResultsView/ReconcileTradeLimitRows";
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import type { Posture } from "@/lib/firebase/schema/investments";
-import {
-  currencyFormatter,
-  formatCurrency,
-  formatSignedCurrency,
-} from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { toCents } from "@/lib/reconciliation/to-cents";
-import type { TradeLimit, TradeSteps } from "@/lib/reconciliation/trade-steps";
+import type { TradeSteps } from "@/lib/reconciliation/trade-steps";
 
 export interface ReconcileTradeBreakdownProps {
   /** The ledgers' trades, for a month with no steps to show. */
@@ -20,14 +20,6 @@ export interface ReconcileTradeBreakdownProps {
   /** The posture, for a month with no steps to show. */
   posture: Posture;
   steps: TradeSteps | undefined;
-}
-
-interface TradeRow {
-  className?: string;
-  key: string;
-  label: ReactNode;
-  subtracted?: boolean;
-  value: string;
 }
 
 /**
@@ -46,106 +38,6 @@ interface TradeRow {
  * was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
  */
-const money = (amount: number) => currencyFormatter.format(amount);
-
-/** What set the trade apart from the planned one, for the outcome's tooltip. */
-function limitHintOf(limit: TradeLimit): string {
-  switch (limit.by) {
-    case "cashShortfall":
-      return COPY.setByCashShortfall({ amount: money(limit.amount) });
-    case "freeCash":
-      return limit.amount === 0
-        ? COPY.noFreeCash
-        : COPY.setByFreeCash({ amount: money(limit.amount) });
-    case "holdings":
-      return limit.amount === 0
-        ? COPY.noHoldingsToSell
-        : limit.shortfall === undefined
-          ? COPY.cappedByHoldings({ amount: money(limit.amount) })
-          : COPY.cappedByHoldingsAfterShortfall({
-              amount: money(limit.amount),
-              shortfall: money(limit.shortfall),
-            });
-  }
-}
-
-/** The cash's rows between the planned trade and the trade, each when set. */
-function cashLimitRows(steps: TradeSteps): TradeRow[] {
-  const rows: [number, TradeRow][] = [
-    [
-      steps.plannedDropped,
-      {
-        key: "planned-dropped",
-        label: (
-          <InfoTooltip label={COPY.plannedDroppedStepHint}>
-            {COPY.plannedDroppedStep}
-          </InfoTooltip>
-        ),
-        subtracted: true,
-        // Taken away, so a dropped buy reads positive.
-        value: formatCurrency(-steps.plannedDropped + 0),
-      },
-    ],
-    [
-      steps.cashShortfall,
-      {
-        key: "cash-shortfall",
-        label: (
-          <InfoTooltip label={COPY.cashShortfallStepHint}>
-            {COPY.cashShortfallStep}
-          </InfoTooltip>
-        ),
-        subtracted: true,
-        value: formatCurrency(-steps.cashShortfall),
-      },
-    ],
-    [
-      steps.beyondFreeCash,
-      {
-        key: "beyond-free-cash",
-        label: (
-          <InfoTooltip label={COPY.beyondFreeCashStepHint}>
-            {COPY.beyondFreeCashStep}
-          </InfoTooltip>
-        ),
-        subtracted: true,
-        value: formatCurrency(-steps.beyondFreeCash),
-      },
-    ],
-  ];
-  return rows.filter(([amount]) => amount !== 0).map(([, row]) => row);
-}
-
-/**
- * The sale needed, when the cash changed it from the planned trade, and what
- * the holdings are worth, which caps it.
- */
-function holdingsRows(steps: TradeSteps, cashRows: TradeRow[]): TradeRow[] {
-  const worth: TradeRow = {
-    key: "holdings-worth",
-    label: (
-      <InfoTooltip label={COPY.holdingsWorthStepHint}>
-        {COPY.holdingsWorthStep}
-      </InfoTooltip>
-    ),
-    value: formatCurrency(steps.limit?.amount ?? 0),
-  };
-  return cashRows.length === 0
-    ? [worth]
-    : [
-        {
-          key: "needed",
-          label: (
-            <InfoTooltip label={COPY.neededSaleStepHint}>
-              {COPY.neededSaleStep}
-            </InfoTooltip>
-          ),
-          value: formatSignedCurrency(steps.needed),
-        },
-        worth,
-      ];
-}
-
 export function ReconcileTradeBreakdown({
   ledgerTrades,
   posture,
