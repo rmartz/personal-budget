@@ -111,6 +111,17 @@ describe("spendOutcome", () => {
     ).toBe(0);
   });
 
+  it("counts a scheduled deposit dated on the spend's own day", () => {
+    const ledger = {
+      ledger: {},
+      posted: [deposit(100, "2026-12-01")],
+      scheduled: [deposit(1000, "2026-12-30")],
+    };
+    expect(
+      spendOutcome({ amount: 500, date: "2026-12-30", ledger }).belowZero,
+    ).toBe(0);
+  });
+
   it("says nothing of the Ledger once the date is cleared", () => {
     expect(spendOutcome({ amount: 500, date: "", ledger: capped })).toEqual({
       belowZero: 0,
