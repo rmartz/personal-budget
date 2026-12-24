@@ -44,6 +44,11 @@ export interface ReconciliationInputs {
   /** Entered card balances, keyed by card id. Money owed, never cash. */
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /**
+   * The Primary account chosen on Accounts (#1212); absent, it is inferred
+   * (`calculateAccountTargets`).
+   */
+  chosenPrimaryAccountId?: string;
   /** Entered expense amounts. Not used for fixed expenses. */
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];

@@ -6,6 +6,7 @@ import {
   type AccountsViewProps,
 } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { PRIMARY_ACCOUNT_FIELD_COPY } from "@/components/accounts/PrimaryAccountField";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { formatIsoMonthLong } from "@/lib/dates";
 import {
@@ -37,6 +38,7 @@ function renderView(props: Partial<AccountsViewProps> = {}) {
       onAddCreditCard={() => undefined}
       onDeleteAccount={() => undefined}
       onEditAccount={() => undefined}
+      onPrimaryAccountChange={() => Promise.resolve()}
       onUpdateBalance={() => undefined}
       {...props}
     />,
@@ -348,5 +350,23 @@ describe("AccountsView", () => {
       ACCOUNTS_PAGE_COPY.loadError,
     );
     expect(screen.queryByText(ACCOUNTS_PAGE_COPY.emptyStateHeading)).toBeNull();
+  });
+});
+
+describe("AccountsView — the Primary account (#1212)", () => {
+  it("offers to choose it when there is an Everyday account", () => {
+    renderView({ accounts: [makeAccount()] });
+    expect(
+      screen.getByLabelText(PRIMARY_ACCOUNT_FIELD_COPY.label),
+    ).toBeDefined();
+  });
+
+  it("doesn't offer it with no Everyday account to choose", () => {
+    renderView({
+      accounts: [makeAccount({ tier: ReconciliationAccountTier.Reserve })],
+    });
+    expect(
+      screen.queryByLabelText(PRIMARY_ACCOUNT_FIELD_COPY.label),
+    ).toBeNull();
   });
 });

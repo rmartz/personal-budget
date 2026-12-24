@@ -15,6 +15,7 @@ import {
 } from "@/components/accounts/copy";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
+import { PRIMARY_ACCOUNT_FIELD_COPY } from "@/components/accounts/PrimaryAccountField";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import type { CreditCardSectionProps } from "@/components/credit-cards/CreditCardSection";
@@ -31,6 +32,7 @@ const mocks = vi.hoisted(() => ({
   stored: vi.fn(),
   create: vi.fn(),
   remove: vi.fn(),
+  setPrimary: vi.fn(),
   update: vi.fn(),
 }));
 
@@ -94,6 +96,14 @@ vi.mock("@/hooks/use-credit-cards", () => ({
   useCreditCards: () => ({
     loadedCards: [{ id: "c1", name: "Rewards Card" }],
   }),
+}));
+
+vi.mock("@/hooks/use-primary-account-setting", () => ({
+  usePrimaryAccountSetting: () => ({ chosenPrimaryAccountId: undefined }),
+}));
+
+vi.mock("@/services/user-settings", () => ({
+  setPrimaryAccount: mocks.setPrimary,
 }));
 
 vi.mock("@/services/reconciliation-accounts", () => ({
@@ -276,6 +286,15 @@ describe("AccountsPage", () => {
     await waitFor(() => {
       expect(mocks.remove).toHaveBeenCalledExactlyOnceWith("a2");
     });
+  });
+
+  it("saves the chosen Primary account (#1212)", () => {
+    mocks.setPrimary.mockResolvedValue(undefined);
+    renderPage();
+    fireEvent.change(screen.getByLabelText(PRIMARY_ACCOUNT_FIELD_COPY.label), {
+      target: { value: "a1" },
+    });
+    expect(mocks.setPrimary).toHaveBeenCalledExactlyOnceWith("uid-1", "a1");
   });
 
   it("lists what an account pays before it is deleted", () => {

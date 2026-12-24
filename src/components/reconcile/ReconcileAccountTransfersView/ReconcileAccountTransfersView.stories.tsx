@@ -28,6 +28,11 @@ export const ThroughPrimary: Story = {
   },
 };
 
+/** The user chose Pursue Checking as Primary on Accounts (#1212). */
+export const ThroughChosenPrimary: Story = {
+  args: { ...ThroughPrimary.args, primaryInferred: false },
+};
+
 export const WithBuy: Story = {
   args: {
     trade: "buy",

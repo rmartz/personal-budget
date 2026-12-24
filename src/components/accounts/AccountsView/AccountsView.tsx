@@ -7,11 +7,13 @@ import {
 } from "@/components/accounts/AccountsView/account-row-figures";
 import { AccountDetail } from "@/components/accounts/AccountsView/AccountDetail";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { PrimaryAccountField } from "@/components/accounts/PrimaryAccountField";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { payingAccounts } from "@/lib/expenses/paid-from";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface AccountsViewProps {
@@ -23,6 +25,8 @@ export interface AccountsViewProps {
   canUpdateBalance?: boolean;
   /** Each account's latest balance; undefined while loading, "unavailable" on failure. */
   balances: AccountBalances;
+  /** The Primary account chosen on this page (#1212); undefined lets Reconcile pick. */
+  chosenPrimaryAccountId?: string;
   /** The user's current month, `YYYY-MM`. */
   currentMonth: string;
   /** The accounts subscription failed. */
@@ -34,6 +38,8 @@ export interface AccountsViewProps {
   onAddCreditCard: () => void;
   onDeleteAccount: (account: ReconciliationAccount) => void;
   onEditAccount: (account: ReconciliationAccount) => void;
+  /** Saves the chosen Primary account; undefined clears it. */
+  onPrimaryAccountChange: (accountId: string | undefined) => Promise<void>;
   /** Opens this month's balance for the account (#993). */
   onUpdateBalance: (account: ReconciliationAccount) => void;
   /** The accounts with a balance recorded this month, which Update it. */
@@ -46,6 +52,7 @@ export function AccountsView({
   accounts,
   balances,
   canUpdateBalance = false,
+  chosenPrimaryAccountId,
   currentMonth,
   hasError = false,
   isLoading = false,
@@ -53,10 +60,12 @@ export function AccountsView({
   onAddCreditCard,
   onDeleteAccount,
   onEditAccount,
+  onPrimaryAccountChange,
   onUpdateBalance,
   recordedAccountIds = NONE_RECORDED,
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
+  const hasEveryday = payingAccounts(accounts).length > 0;
   const isReady = !isLoading && !hasError;
 
   return (
@@ -197,6 +206,14 @@ export function AccountsView({
                 ))}
               </ul>
             </Card>
+          )}
+
+          {hasEveryday && (
+            <PrimaryAccountField
+              accounts={accounts}
+              chosenAccountId={chosenPrimaryAccountId}
+              onPrimaryAccountChange={onPrimaryAccountChange}
+            />
           )}
         </section>
       )}

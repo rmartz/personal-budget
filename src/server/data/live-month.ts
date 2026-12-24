@@ -35,6 +35,7 @@ import {
   type ReconciliationSetup,
 } from "@/server/data/reconciliation-setup";
 import { getReconciliation } from "@/server/data/reconciliations";
+import { getChosenPrimaryAccountId } from "@/server/data/user-settings";
 
 /** A month's outcome and the figures it was worked out from. */
 export interface DerivedMonth {
@@ -101,6 +102,7 @@ export async function deriveLiveMonth(
 ): Promise<LiveMonth> {
   const [
     allHoldings,
+    chosenPrimaryAccountId,
     ledgerFigures,
     posture,
     todaysSetup,
@@ -109,6 +111,7 @@ export async function deriveLiveMonth(
     values,
   ] = await Promise.all([
     listInvestmentAccounts(uid),
+    getChosenPrimaryAccountId(uid),
     listLedgerMonthFigures(uid, bounds, postedThrough),
     getReconciliationPosture(uid),
     getReconciliationSetup(uid),
@@ -143,6 +146,9 @@ export async function deriveLiveMonth(
     calculateReconciliation({
       ...setup,
       ...entries,
+      ...(chosenPrimaryAccountId !== undefined
+        ? { chosenPrimaryAccountId }
+        : {}),
       estimatedHoldingBalances: holdingEstimates,
       holdings,
       ledgers: ledgerFigures,

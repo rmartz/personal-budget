@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   firebaseToUserSettings,
+  readPrimaryAccountId,
   userSettingsToFirebase,
 } from "@/lib/firebase/schema/user-settings";
 import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
@@ -88,5 +89,37 @@ describe("userSettingsToFirebase", () => {
   it("omits reconciliationPosture from the result when not provided", () => {
     const result = userSettingsToFirebase({});
     expect(result).not.toHaveProperty("reconciliationPosture");
+  });
+});
+
+describe("the chosen Primary account (#1212)", () => {
+  it("reads a chosen account", () => {
+    expect(
+      firebaseToUserSettings({ primaryAccountId: "acct-checking" })
+        .primaryAccountId,
+    ).toBe("acct-checking");
+  });
+
+  it("reads none when nothing is chosen, so Reconcile infers it", () => {
+    expect(firebaseToUserSettings({})).not.toHaveProperty("primaryAccountId");
+  });
+
+  it("reads a value that isn't an id as none", () => {
+    expect(readPrimaryAccountId(42)).toBeUndefined();
+  });
+
+  it("reports a value that isn't an id", () => {
+    readPrimaryAccountId(42);
+    expect(reportUnreadableRecord).toHaveBeenCalledExactlyOnceWith(
+      "settings/primaryAccountId",
+      expect.any(Error),
+    );
+  });
+
+  it("writes a chosen account", () => {
+    expect(
+      userSettingsToFirebase({ primaryAccountId: "acct-checking" })
+        .primaryAccountId,
+    ).toBe("acct-checking");
   });
 });

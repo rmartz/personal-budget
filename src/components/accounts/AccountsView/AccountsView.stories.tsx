@@ -15,6 +15,7 @@ const meta: Meta<typeof AccountsView> = {
     onAddCreditCard: () => undefined,
     onDeleteAccount: () => undefined,
     onEditAccount: () => undefined,
+    onPrimaryAccountChange: () => Promise.resolve(),
     onUpdateBalance: () => undefined,
   },
 };
@@ -63,6 +64,11 @@ export const Populated: Story = {
     // rest offer Record.
     recordedAccountIds: new Set(["1"]),
   },
+};
+
+/** Pursue Checking is the chosen Primary account (#1212). */
+export const PrimaryChosen: Story = {
+  args: { ...Populated.args, chosenPrimaryAccountId: "1" },
 };
 
 /** The balances haven't loaded yet: only the reserves show. */

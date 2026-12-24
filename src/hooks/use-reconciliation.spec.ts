@@ -102,6 +102,14 @@ vi.mock("@/hooks/use-holding-values", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use-primary-account-setting", () => ({
+  usePrimaryAccountSetting: () => ({
+    chosenPrimaryAccountId: undefined,
+    error: undefined,
+    isLoading: false,
+  }),
+}));
+
 vi.mock("@/hooks/use-reconciliation-posture", () => ({
   useReconciliationPosture: () => ({
     error: undefined,

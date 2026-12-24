@@ -33,6 +33,11 @@ export interface ReconcileCashTiersViewProps {
   /** The id of a note that describes the list, such as the gap note. */
   describedBy?: string;
   primaryAccountId?: string;
+  /**
+   * The primary account was worked out rather than chosen (#1212). Absent on
+   * a month closed before it was stored, when every primary was worked out.
+   */
+  primaryInferred?: boolean;
   tiers: CashTier[];
 }
 
@@ -50,6 +55,7 @@ export function ReconcileCashTiersView({
   accountTargets,
   describedBy,
   primaryAccountId,
+  primaryInferred = true,
   tiers,
 }: ReconcileCashTiersViewProps) {
   const [open, setOpen] = useState<ReadonlySet<ReconciliationAccountTier>>(
@@ -130,9 +136,15 @@ export function ReconcileCashTiersView({
                           {" "}
                           <InfoTooltip
                             className="text-muted-foreground"
-                            label={COPY.primaryHint}
+                            label={
+                              primaryInferred
+                                ? COPY.primaryInferredHint
+                                : COPY.primaryHint
+                            }
                           >
-                            {COPY.primary}
+                            {primaryInferred
+                              ? COPY.primaryInferred
+                              : COPY.primary}
                           </InfoTooltip>
                         </>
                       )}

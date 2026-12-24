@@ -196,3 +196,53 @@ describe("updateReconciliationAccount and settlement", () => {
     );
   });
 });
+
+describe("the chosen Primary account (#1212)", () => {
+  it("clears it when its account is deleted", async () => {
+    stored = { "settings/primaryAccountId": "acct" };
+    await deleteReconciliationAccount("uid-1", "acct");
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/acct": null,
+      "settings/primaryAccountId": null,
+    });
+  });
+
+  it("keeps it when another account is deleted", async () => {
+    stored = { "settings/primaryAccountId": "other" };
+    await deleteReconciliationAccount("uid-1", "acct");
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliationAccounts/acct": null,
+    });
+  });
+
+  it("clears it when its account leaves Everyday", async () => {
+    stored = {
+      "reconciliationAccounts/acct": { name: "Checking", tier: "short-term" },
+      "settings/primaryAccountId": "acct",
+    };
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.Reserve),
+    );
+    expect(update.mock.calls[0]?.[0]).toHaveProperty(
+      ["settings/primaryAccountId"],
+      null,
+    );
+  });
+
+  it("keeps it when its account stays in Everyday", async () => {
+    stored = {
+      "reconciliationAccounts/acct": { name: "Checking", tier: "short-term" },
+      "settings/primaryAccountId": "acct",
+    };
+    await updateReconciliationAccount(
+      "uid-1",
+      "acct",
+      edit(ReconciliationAccountTier.ShortTerm),
+    );
+    expect(update.mock.calls[0]?.[0]).not.toHaveProperty([
+      "settings/primaryAccountId",
+    ]);
+  });
+});

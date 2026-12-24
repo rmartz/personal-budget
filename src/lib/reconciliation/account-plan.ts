@@ -6,8 +6,8 @@ import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-t
 /**
  * The month's per-account figures: each account's target and the transfers
  * through the primary account that reach them. It runs after the tier
- * engine and changes none of its figures. The primary is always inferred until
- * there is a setting to choose it.
+ * engine and changes none of its figures. The primary is the one chosen on
+ * Accounts, else inferred (#1212).
  */
 export function calculateAccountPlan(
   inputs: AccountTargetInputs,
@@ -23,6 +23,7 @@ export function calculateAccountPlan(
   const {
     accountTargets,
     primaryAccountId,
+    primaryInferred,
     settledBeforeTransfers,
     tradeAccountId,
     tradeSettlements,
@@ -36,7 +37,7 @@ export function calculateAccountPlan(
       tradeSettlements: settledBeforeTransfers,
     }),
     primaryAccountId,
-    primaryInferred: true,
+    primaryInferred,
     tradeAccountId,
     // An empty list reads back absent from a closed month, so a month with no
     // trade stores none.

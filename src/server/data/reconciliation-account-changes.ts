@@ -15,7 +15,9 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
  * also clears what names the account for a role it gives up, in the same
  * write, so no expense or card points at an account that can't fill it. A
  * delete also clears the holdings that settle through it (#1186), which then
- * settle through the month's inferred trade account.
+ * settle through the month's inferred trade account. Only an Everyday account
+ * can be the chosen Primary (#1212), so a delete or a move out of Everyday
+ * clears that choice, and Reconcile infers the Primary again.
  * Months saved with the account keep its balances.
  */
 
@@ -68,6 +70,16 @@ async function referenceClears(
   };
 }
 
+// The chosen Primary account (#1212), cleared when it names this account.
+async function primaryClears(
+  uid: string,
+  accountId: string,
+): Promise<Record<string, null>> {
+  const path = "settings/primaryAccountId";
+  const chosen = await userRef(uid).child(path).get();
+  return chosen.val() === accountId ? { [path]: null } : {};
+}
+
 const StoredTierSchema = z.object({ tier: z.enum(ReconciliationAccountTier) });
 
 /**
@@ -91,6 +103,9 @@ export async function updateReconciliationAccount(
     [`${path}/targetFloat`]: targetFloat ?? null,
     [`${path}/tier`]: tier,
     ...(await referenceClears(uid, id, rolesLeaving(from, tier))),
+    ...(tier === ReconciliationAccountTier.ShortTerm
+      ? {}
+      : await primaryClears(uid, id)),
   });
   return true;
 }
@@ -124,13 +139,15 @@ export async function deleteReconciliationAccount(
   uid: string,
   id: string,
 ): Promise<void> {
-  const [references, settlements] = await Promise.all([
+  const [references, settlements, primary] = await Promise.all([
     referenceClears(uid, id, ROLES_ON_DELETE),
     settlementClears(uid, id),
+    primaryClears(uid, id),
   ]);
   await userRef(uid).update({
     [`reconciliationAccounts/${id}`]: null,
     ...references,
     ...settlements,
+    ...primary,
   });
 }

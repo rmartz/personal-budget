@@ -123,6 +123,7 @@ export function ReconcileResultsView({
           accounts={accounts}
           describedBy={hasGap ? GAP_NOTE_ID : undefined}
           primaryAccountId={result.primaryAccountId}
+          primaryInferred={result.primaryInferred}
           tiers={tiers}
         />
         {tradeSentences.length > 0 && (

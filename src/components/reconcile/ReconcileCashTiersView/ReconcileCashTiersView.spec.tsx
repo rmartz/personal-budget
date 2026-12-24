@@ -35,13 +35,14 @@ const accountTargets = [
   },
 ];
 
-function renderTiers(withTargets: boolean) {
+function renderTiers(withTargets: boolean, primaryInferred?: boolean) {
   render(
     <ReconcileCashTiersView
       accountBalances={{ checking: 3000 }}
       accountTargets={withTargets ? accountTargets : undefined}
       accounts={accounts}
       primaryAccountId="checking"
+      {...(primaryInferred !== undefined ? { primaryInferred } : {})}
       tiers={tiers}
     />,
   );
@@ -69,10 +70,22 @@ describe("ReconcileCashTiersView", () => {
     expect(screen.getByText(COPY.noBalance)).toBeDefined();
   });
 
-  it("marks the primary account", () => {
-    renderTiers(true);
+  it("marks the chosen primary account", () => {
+    renderTiers(true, false);
     expand();
     expect(screen.getByText(COPY.primary)).toBeDefined();
+  });
+
+  it("says Reconcile picked an inferred primary account (#1212)", () => {
+    renderTiers(true, true);
+    expand();
+    expect(screen.getByText(COPY.primaryInferred)).toBeDefined();
+  });
+
+  it("reads a month closed before the flag as inferred", () => {
+    renderTiers(true);
+    expand();
+    expect(screen.getByText(COPY.primaryInferred)).toBeDefined();
   });
 
   it("doesn't expand a month closed before account targets", () => {

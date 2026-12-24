@@ -35,6 +35,7 @@ describe("ReconcileAccountTransfersView", () => {
       <ReconcileAccountTransfersView
         accounts={accounts}
         primaryAccountId="checking"
+        primaryInferred={false}
         transfers={[
           { amount: 500, fromAccountId: "thrift", toAccountId: "checking" },
         ]}
@@ -42,6 +43,22 @@ describe("ReconcileAccountTransfersView", () => {
     );
     expect(
       screen.getByText(COPY.hub({ account: "Pursue Checking" })),
+    ).toBeDefined();
+  });
+
+  it("says Reconcile picked an inferred primary account (#1212)", () => {
+    render(
+      <ReconcileAccountTransfersView
+        accounts={accounts}
+        primaryAccountId="checking"
+        primaryInferred
+        transfers={[
+          { amount: 500, fromAccountId: "thrift", toAccountId: "checking" },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.hubInferred({ account: "Pursue Checking" })),
     ).toBeDefined();
   });
 
