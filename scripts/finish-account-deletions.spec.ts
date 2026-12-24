@@ -197,11 +197,12 @@ describe("run", () => {
           }
         : ref(path),
     );
-    const { failed } = await runWith(true).result;
-    expect({ failed, users: [...fake.users.keys()] }).toEqual({
-      failed: ["old"],
-      users: ["active"],
-    });
+    (fake.db["accountDeletions"] as Record<string, unknown>)["older"] = {
+      finishedAt: LONG_AGO,
+      startedAt: LONG_AGO,
+    };
+    const { failed, prune } = await runWith(true).result;
+    expect({ failed, prune }).toEqual({ failed: ["old"], prune: ["older"] });
   });
 
   it("can be run again after a failure", async () => {

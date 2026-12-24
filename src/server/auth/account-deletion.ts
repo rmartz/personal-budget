@@ -175,12 +175,15 @@ export async function deleteAccount(
   const retry = (step: () => Promise<void>) => withRetries(step, retryDelaysMs);
   const removeData = () =>
     retry(() => getAdminDatabase().ref(dataPath).remove());
-  try {
+  const ensureRecord = async () => {
     if (!(await hasDeletionRecord(uid))) {
       await retry(() =>
         recordRef.set({ startedAt: formatIsoTimestamp(clock()) }),
       );
     }
+  };
+  try {
+    await ensureRecord();
     try {
       await retry(() =>
         ignoringMissingUser(async () => {
@@ -192,6 +195,9 @@ export async function deleteAccount(
       await withdrawWhileActive(uid);
       throw error;
     }
+    // A concurrent request whose own disabling failed may have withdrawn the
+    // record; put it back before any data goes.
+    await ensureRecord();
     await removeData();
     await retry(() => ignoringMissingUser(() => auth.deleteUser(uid)));
     await removeData();

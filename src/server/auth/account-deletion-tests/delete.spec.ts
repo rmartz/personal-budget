@@ -138,6 +138,18 @@ describe("deleteAccount", () => {
     expect(deletionOfA()).toBeUndefined();
   });
 
+  it("puts back a record a concurrent request withdrew before removing data", async () => {
+    const revoke = fakeAuth.revokeRefreshTokens;
+    vi.spyOn(fakeAuth, "revokeRefreshTokens").mockImplementationOnce((uid) => {
+      // Another request's failed try withdraws the record meanwhile.
+      fake.db["accountDeletions"] = {};
+      return revoke(uid);
+    });
+    fake.failures.remove = DELETION_STEP_ATTEMPTS;
+    await requestDeletion("token-a").catch(() => undefined);
+    expect(deletionOfA()).toEqual({ startedAt: "2026-12-24T12:00:00.000Z" });
+  });
+
   it("keeps the record when revoking fails after the account was disabled", async () => {
     fake.failures.revokeRefreshTokens = DELETION_STEP_ATTEMPTS;
     await requestDeletion("token-a").catch(() => undefined);
