@@ -1,3 +1,9 @@
+export type { AccountDeletionCardProps } from "@/components/profile/AccountDeletionCard";
+export { AccountDeletionCard } from "@/components/profile/AccountDeletionCard";
+export { ACCOUNT_DELETION_CARD_COPY } from "@/components/profile/AccountDeletionCard/AccountDeletionCard.copy";
+export type { AccountDeletionDialogProps } from "@/components/profile/AccountDeletionDialog";
+export { AccountDeletionDialog } from "@/components/profile/AccountDeletionDialog";
+export { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog/AccountDeletionDialog.copy";
 export {
   PROFILE_SETTINGS_COPY,
   USER_PROFILE_COPY,

@@ -190,7 +190,7 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 
 ## Account Deletion
 
-Deleting an account (`DELETE /api/account`, added by [#1259](https://github.com/rmartz/personal-budget/pull/1259)) removes everything under the caller's `users/{uid}` and their Firebase Auth user. No other path holds user data. The deletion is recorded at a top-level path only the server reads or writes:
+The profile page's **Delete my account** (`DELETE /api/account`) removes everything under the caller's `users/{uid}` and their Firebase Auth user. No other path holds user data. The deletion is recorded at a top-level path only the server reads or writes:
 
 ```
 /accountDeletions/{uid}/
@@ -198,7 +198,7 @@ Deleting an account (`DELETE /api/account`, added by [#1259](https://github.com/
   finishedAt    string|absent  When the data and Auth user were both gone; absent while unfinished
 ```
 
-While the record exists, the rules refuse writes to `users/{uid}`, so a tab or device still signed in can't write data back. The record is additive and needs no migration. Until the server writes one, the rule changes nothing. The deletion's order, sign-in rules and retry are described in [#1259](https://github.com/rmartz/personal-budget/pull/1259). Deletion is not exposed as an MCP tool.
+While the record exists, the rules refuse writes to `users/{uid}`; a finished one stays until the owner's finishing script prunes it. It is additive and needs no migration. The order, sign-in rules and retry are in [Authentication and Sessions](authentication.md#deleting-an-account). Deletion is not exposed as an MCP tool.
 
 ## Design Notes
 

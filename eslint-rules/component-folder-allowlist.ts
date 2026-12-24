@@ -49,7 +49,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/profile/DisplayNameForm.tsx",
   "src/components/profile/EmailForm.tsx",
   "src/components/profile/PasswordForm.tsx",
-  "src/components/profile/ProfileSettingsView.tsx",
   "src/components/profile/UserProfile.tsx",
   "src/components/profile/UserProfileView.tsx",
   "src/components/reconcile/DeleteExpenseDialog.tsx",

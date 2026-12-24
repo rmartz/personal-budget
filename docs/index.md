@@ -28,7 +28,7 @@ Read this list before a task (the Documentation Loop in [`AGENTS.md`](../AGENTS.
 
 # Reference
 
-- [Authentication and Sessions](authentication.md) - How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, and the same-site Google sign-in handler with the OAuth settings it needs.
+- [Authentication and Sessions](authentication.md) - How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, the same-site Google sign-in handler with the OAuth settings it needs, and how an account and all its data are deleted.
 - [Dependabot grouping audit](dependabot-audit.md) - How `scripts/dependabot-audit.mjs` classifies every Dependabot PR's outcome and reports per-group intervention rates, keeping the `dependabot.yml` grouping evidence-based.
 - [Storybook CI (shared rmartz/storybook-ci)](storybook-ci.md) - How the Storybook story suite, build (with its canary render check), and screenshot gallery delegate to the shared rmartz/storybook-ci reusable workflows, and the `STORYBOOK_SCREENSHOT_PAT` setup.
 - [Deploys, previews and PR checks](deploys-and-pr-checks.md) - Which code and config each deploy tier runs, how to get a PR preview with the `preview` label, and what the `pr-policy` UAT gate and `bot-automerge` do.

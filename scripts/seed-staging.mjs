@@ -75,7 +75,12 @@ function assertStagingProject(projectId) {
 async function ensureUser(auth, email, password) {
   try {
     const user = await auth.getUserByEmail(email);
-    await auth.updateUser(user.uid, { password, emailVerified: true });
+    // disabled: false undoes an account deletion that stopped part way.
+    await auth.updateUser(user.uid, {
+      disabled: false,
+      emailVerified: true,
+      password,
+    });
     return user.uid;
   } catch (error) {
     if (error.code === "auth/user-not-found") {
@@ -118,6 +123,8 @@ async function main() {
     const uid = await ensureUser(auth, account.email, password);
     // Full-subtree set = deterministic upsert; resets the account to its profile.
     await db.ref(`/users/${uid}`).set(profiles[account.key]);
+    // A deletion record would keep the database rules refusing its writes.
+    await db.ref(`/accountDeletions/${uid}`).remove();
     console.log(`Seeded ${account.email} (${account.label}) → uid ${uid}`);
   }
 
