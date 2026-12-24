@@ -9,14 +9,13 @@ import {
   withCashCapChanges,
 } from "@/components/ledger-transactions/history-rows";
 import { LedgerHistoryMonthRows } from "@/components/ledger-transactions/LedgerTransactionList/LedgerHistoryMonthRows";
+import { LedgerTransactionTableHead } from "@/components/ledger-transactions/LedgerTransactionList/LedgerTransactionTableHead";
 import {
   type ClosedGoal,
   deleteDialogPropsOf,
   transactionRowsOf,
 } from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
-import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
-import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,7 +24,6 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 import type { OpeningCashCap } from "@/lib/ledgers/cash-cap-history";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
-import { cn } from "@/lib/utils";
 
 export interface LedgerTransactionListViewProps {
   /**
@@ -155,47 +153,16 @@ export function LedgerTransactionListView({
           {LEDGER_TRANSACTION_LIST_COPY.emptyStateMessage}
         </p>
       ) : (
-        // On a phone the card is narrower than the table. The actions column
-        // stays pinned to the card's right edge, so edit and delete show
-        // without scrolling (#850). The card is a size container, so that
-        // column's styles follow the card's width, not the viewport's.
+        // On a phone the rows stack (#1207): the date and type go under the
+        // description and the balance under the amount, so nothing needs
+        // scrolling sideways. The card is a size container, so the layout
+        // follows the card's width, not the viewport's.
         <Card className="@container overflow-hidden">
           {/* relative keeps the sr-only header, which is absolutely positioned,
               inside the scroll area; otherwise it widens the page. */}
           <div className="relative overflow-x-auto">
             <table className="w-full">
-              <thead>
-                <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-3">
-                    {LEDGER_TRANSACTION_LIST_COPY.columnDate}
-                  </th>
-                  <th className="px-4 py-3">
-                    {LEDGER_TRANSACTION_LIST_COPY.columnType}
-                  </th>
-                  <th className="px-4 py-3">
-                    {LEDGER_TRANSACTION_LIST_COPY.columnDescription}
-                  </th>
-                  <th className="whitespace-nowrap px-4 py-3 text-right">
-                    {LEDGER_TRANSACTION_LIST_COPY.columnAmount}
-                  </th>
-                  <th className="whitespace-nowrap px-4 py-3 text-right">
-                    {LEDGER_TRANSACTION_LIST_COPY.columnBalance}
-                  </th>
-                  {/* The row's half-muted tint, but opaque, so scrolled headings
-                      don't show through. */}
-                  <th
-                    className={cn(
-                      PINNED_ACTIONS_CELL,
-                      "bg-[color-mix(in_srgb,var(--muted),var(--card))]",
-                      HOVER_ROW_ACTIONS_CELL,
-                    )}
-                  >
-                    <span className="sr-only">
-                      {LEDGER_TRANSACTION_LIST_COPY.columnActions}
-                    </span>
-                  </th>
-                </tr>
-              </thead>
+              <LedgerTransactionTableHead />
               {/* Newest first, each month its own row group (#870). */}
               {months.slice(0, monthsShown).map((history) => (
                 <LedgerHistoryMonthRows

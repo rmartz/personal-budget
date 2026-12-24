@@ -1,0 +1,23 @@
+/**
+ * The transaction table's layout in a narrow card, such as on a phone (#1207).
+ * The card is a size container, so these follow the card's width, not the
+ * viewport's. Below `@2xl` the Date, Type and Balance columns are hidden: the
+ * date and type show under the description, and the balance under the amount,
+ * so each row's description and amount fit without scrolling sideways.
+ */
+
+/** A cell's padding: tighter in a narrow card. */
+export const TRANSACTION_CELL = "px-3 py-3 @2xl:px-4";
+
+/** A cell, or heading, shown only in a wide card. */
+export const WIDE_ONLY_CELL = `hidden ${TRANSACTION_CELL} @2xl:table-cell`;
+
+/** Content shown only in a narrow card, on a line of its own. */
+export const NARROW_ONLY = "block @2xl:hidden";
+
+/**
+ * The actions cells, the heading included, kept at the card's right edge
+ * should the table ever be wider than its card, such as with a very long
+ * amount (#850). Each cell adds its own opaque background.
+ */
+export const TRANSACTION_ACTIONS_CELL = "sticky right-0 px-1 py-3 @2xl:px-4";

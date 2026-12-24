@@ -36,6 +36,14 @@ function renderList(transactions: BudgetLedgerTransaction[]) {
   );
 }
 
+/** The first transaction's Date cell. */
+function dateCell() {
+  return screen
+    .getAllByRole("row")
+    .find((row) => row.querySelector("td") !== null)
+    ?.querySelector("td");
+}
+
 describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
   let originalTZ: string | undefined;
 
@@ -52,14 +60,14 @@ describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
 
   it("shows a deposit on the day it was dated", () => {
     renderList([makeTransaction()]);
-    expect(screen.getByText("Dec 3, 2026")).toBeDefined();
+    expect(dateCell()?.textContent).toBe("Dec 3, 2026");
   });
 
   it("shows an expense on the day it was dated", () => {
     renderList([
       makeTransaction({ type: BudgetLedgerTransactionType.Expense }),
     ]);
-    expect(screen.getByText("Dec 3, 2026")).toBeDefined();
+    expect(dateCell()?.textContent).toBe("Dec 3, 2026");
   });
 
   it("lists same-day transactions newest entry first", () => {
@@ -79,7 +87,10 @@ describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
     const descriptions = screen
       .getAllByRole("row")
       .filter((row) => row.querySelector("td") !== null)
-      .map((row) => row.querySelectorAll("td")[2]?.textContent);
+      .map(
+        (row) =>
+          row.querySelector("[data-transaction-description]")?.textContent,
+      );
     expect(descriptions).toEqual(["Paycheck", "Groceries"]);
   });
 });

@@ -39,13 +39,45 @@ function renderActions({
 }
 
 describe("LedgerRowActionsView", () => {
-  it("shows the Edit button named for the ledger", () => {
+  it("has no Edit button beside the menu (#1207)", () => {
     renderActions();
     expect(
-      screen.getByRole("button", {
+      screen.queryByRole("button", {
         name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "Groceries" }),
       }),
+    ).toBeNull();
+  });
+
+  it("lists Edit in the actions menu (#1207)", async () => {
+    renderActions();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      }),
+    );
+    expect(
+      await screen.findByRole("menuitem", {
+        name: LEDGER_LIST_ITEM_COPY.editMenuLabel,
+      }),
     ).toBeDefined();
+  });
+
+  it("opens Edit ledger from the menu, filled in with the ledger", async () => {
+    renderActions();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: LEDGER_LIST_ITEM_COPY.editMenuLabel,
+      }),
+    );
+    const name = await screen.findByLabelText(
+      EDIT_LEDGER_DIALOG_COPY.nameLabel,
+    );
+    expect((name as HTMLInputElement).value).toBe("Groceries");
   });
 
   it("shows the actions menu button", () => {

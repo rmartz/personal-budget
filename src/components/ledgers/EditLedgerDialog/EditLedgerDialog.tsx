@@ -13,6 +13,7 @@ import {
   Dialog,
   DialogContent,
   DialogFooter,
+  type DialogHandle,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -34,6 +35,11 @@ export interface EditLedgerDialogProps {
    */
   loadStarting?: () => Promise<StartingParts | undefined>;
   onSave: (id: string, data: UpdateLedgerInput) => Promise<void>;
+  /**
+   * Opens the dialog from elsewhere, such as a row's "…" menu (#1207). With
+   * it, the dialog has no Edit button of its own.
+   */
+  handle?: DialogHandle;
 }
 
 export function EditLedgerDialog({
@@ -42,6 +48,7 @@ export function EditLedgerDialog({
   initialCashCap,
   loadStarting,
   onSave,
+  handle,
 }: EditLedgerDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initialName);
@@ -128,20 +135,22 @@ export function EditLedgerDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={EDIT_LEDGER_DIALOG_COPY.editAriaLabel({
-              name: initialName,
-            })}
-          />
-        }
-      >
-        <Pencil aria-hidden="true" />
-      </DialogTrigger>
+    <Dialog handle={handle} open={open} onOpenChange={handleOpenChange}>
+      {handle === undefined && (
+        <DialogTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={EDIT_LEDGER_DIALOG_COPY.editAriaLabel({
+                name: initialName,
+              })}
+            />
+          }
+        >
+          <Pencil aria-hidden="true" />
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{EDIT_LEDGER_DIALOG_COPY.dialogTitle}</DialogTitle>

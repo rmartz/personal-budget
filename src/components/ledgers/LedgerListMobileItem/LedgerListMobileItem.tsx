@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -47,7 +48,8 @@ export function LedgerListMobileItem({
       : 0;
 
   // The name link stretches over the whole item (its ::after fills the
-  // relative <li>), so tapping anywhere opens the ledger.
+  // relative <li>), so tapping anywhere opens the ledger. The chevron shows
+  // that it does (#1207).
   return (
     <li
       className={cn(
@@ -59,7 +61,7 @@ export function LedgerListMobileItem({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/ledgers/${ledger.id}`}
-            className="font-medium wrap-anywhere after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+            className="font-medium wrap-anywhere after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
             {ledger.name}
           </Link>
@@ -117,6 +119,11 @@ export function LedgerListMobileItem({
           onDelete={onDelete}
         />
       </div>
+      <ChevronRight
+        aria-hidden="true"
+        className="-ml-1 size-4 shrink-0 text-muted-foreground"
+        data-row-chevron
+      />
     </li>
   );
 }

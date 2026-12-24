@@ -47,6 +47,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   goalPurchaseLabel: "Goal purchase",
   goalTransferLabel: "Goal funding moved between ledgers",
   moveHint: "Moved between cash and Investments. The total didn't change.",
+  narrowDetailSeparator: "·",
   oneOffLabel: "One-off: left out of projections",
   scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",
