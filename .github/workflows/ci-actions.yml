@@ -45,6 +45,12 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
+              # Agent directive files are checked by scripts/agents-md-map.spec.ts,
+              # so they run the suite like code.
+              AGENTS.md | */AGENTS.md | CLAUDE.md | */CLAUDE.md)
+                code_changed=true
+                break
+                ;;
               # Inert documentation — anything else trips the full suite.
               *.md | docs/* | LICENSE | *.txt) ;;
               *)

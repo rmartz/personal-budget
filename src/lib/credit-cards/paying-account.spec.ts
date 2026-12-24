@@ -26,21 +26,32 @@ describe("cardPayer", () => {
     ).toEqual({ account: thrift, kind: "account" });
   });
 
-  it("names the only Everyday account when none is chosen", () => {
+  it("is the only Everyday account, as Primary, when none is chosen", () => {
     expect(cardPayer({}, [pursue, savings])).toEqual({
       account: pursue,
-      kind: "account",
+      kind: "primary",
     });
   });
 
-  it("is any Everyday account when several could pay", () => {
-    expect(cardPayer({}, [pursue, thrift])).toEqual({ kind: "any" });
+  it("is the Primary account when several could pay", () => {
+    expect(cardPayer({}, [pursue, thrift], "thrift")).toEqual({
+      account: thrift,
+      kind: "primary",
+    });
   });
 
-  it("is any Everyday account when the chosen one left Everyday", () => {
+  it("is an unnamed Primary before Reconcile has picked one", () => {
+    expect(cardPayer({}, [pursue, thrift])).toEqual({ kind: "primary" });
+  });
+
+  it("is the Primary account when the chosen one left Everyday", () => {
     expect(
-      cardPayer({ payingAccountId: "savings" }, [pursue, thrift, savings]),
-    ).toEqual({ kind: "any" });
+      cardPayer(
+        { payingAccountId: "savings" },
+        [pursue, thrift, savings],
+        "pursue",
+      ),
+    ).toEqual({ account: pursue, kind: "primary" });
   });
 
   it("is none with no Everyday account", () => {

@@ -52,7 +52,9 @@ function scheduledDescriptions() {
   return screen
     .queryAllByTestId("scheduled-badge")
     .map(
-      (badge) => badge.closest("tr")?.querySelectorAll("td")[2]?.textContent,
+      (badge) =>
+        badge.closest("tr")?.querySelector("[data-transaction-description]")
+          ?.textContent,
     );
 }
 

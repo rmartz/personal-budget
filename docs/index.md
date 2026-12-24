@@ -9,6 +9,15 @@ Each page's `type` is drawn from this repo's vocabulary:
 
 This is a `type` convention, not a closed set — add a new value when none fits, and record it here.
 
+# Start here
+
+Read this list before a task (the Documentation Loop in [`AGENTS.md`](../AGENTS.md#documentation-loop)), then the pages that match it.
+
+- [Agent directives](../AGENTS.md) - What applies everywhere, and the directive map: which `AGENTS.md` governs each area of the code.
+- [Technical architecture](../ARCHITECTURE.md) - The stack, the project's folder structure, the Firebase, service, state and auth patterns, and the CI/CD setup.
+- [Review checklist](review-checklist.md) - The judgment calls that reviews check and no rule enforces.
+- [Contributing](../CONTRIBUTING.md) - Prerequisites and setup, branch naming, commits and the pull request workflow.
+
 # Sections
 
 - [UX](ux/index.md) - The app's UX and copy guidelines, the use cases for a UX audit, and the plan for a persona-based audit.
@@ -22,13 +31,16 @@ This is a `type` convention, not a closed set — add a new value when none fits
 - [Authentication and Sessions](authentication.md) - How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, the same-site Google sign-in handler with the OAuth settings it needs, and how an account and all its data are deleted.
 - [Dependabot grouping audit](dependabot-audit.md) - How `scripts/dependabot-audit.mjs` classifies every Dependabot PR's outcome and reports per-group intervention rates, keeping the `dependabot.yml` grouping evidence-based.
 - [Storybook CI (shared rmartz/storybook-ci)](storybook-ci.md) - How the Storybook story suite, build (with its canary render check), and screenshot gallery delegate to the shared rmartz/storybook-ci reusable workflows, and the `STORYBOOK_SCREENSHOT_PAT` setup.
+- [Deploys, previews and PR checks](deploys-and-pr-checks.md) - Which code and config each deploy tier runs, how to get a PR preview with the `preview` label, and what the `pr-policy` UAT gate and `bot-automerge` do.
 - [Open Knowledge Format (OKF)](open-knowledge-format.md) - How this repo structures `docs/` as OKF (frontmatter, the `type` vocabulary, reserved files, index reachability), with Google's spec as the authoritative reference.
 
 # Guide
 
 - [Deploying the Database Rules](database-rules-deployment.md) - How `firebase/database.rules.json` reaches the staging and production Realtime Databases, how drift is detected, and the one-time credential setup.
+- [Review checklist](review-checklist.md) - The judgment calls no lint rule enforces, which `/review` and the self-review compliance pass check a diff against: code style, enums, oversized files, test design, PR descriptions and docs.
 - [Staging Test Accounts](staging-test-accounts.md) - Sign in locally as an isolated test user with no password at `<name>.localhost`, and the seeded email/password test users in the staging Firebase project.
 - [Testing the MCP server](mcp-server-testing.md) - Mint a staging ID token and exercise the MCP tools (locally or against a preview) from a Claude Code session or the CLI.
+- [Writing docs agents can find](writing-docs.md) - How to add or change a page under `docs/`: the OKF frontmatter and index rules, and how to title, link and place an answer so the person with the question finds it.
 
 # Design
 
