@@ -21,19 +21,10 @@ function SwipeRevealDemo({
   return (
     <div className="max-w-sm overflow-hidden rounded-xl border">
       <SwipeReveal
-        actions={
-          <>
-            <button type="button" className="w-20 bg-muted text-sm">
-              Edit
-            </button>
-            <button
-              type="button"
-              className="w-20 bg-destructive text-sm text-white"
-            >
-              Delete
-            </button>
-          </>
-        }
+        actions={[
+          { label: "Edit", onSelect: () => undefined },
+          { label: "Delete", onSelect: () => undefined, tone: "destructive" },
+        ]}
         open={open}
         revealOn={revealOn}
         onOpenChange={setOpen}
@@ -48,7 +39,7 @@ function SwipeRevealDemo({
 // (`revealOn="any"`); the app's rows swipe on touch screens only.
 const meta: Meta<typeof SwipeRevealDemo> = {
   component: SwipeRevealDemo,
-  title: "SwipeReveal/SwipeReveal",
+  title: "Shared/SwipeReveal",
 };
 
 export default meta;
@@ -90,18 +81,7 @@ export const SwipedOpen: Story = {
   },
 };
 
-/** Tabbing to an action opens the row, so the keyboard needs no swipe. */
-export const KeyboardFocus: Story = {
-  play: async ({ canvasElement }) => {
-    await userEvent.tab();
-    await expect(
-      within(canvasElement).getByRole("button", { name: "Edit" }),
-    ).toHaveFocus();
-    await expect(rowTransform(canvasElement)).toBe("translateX(-160px)");
-  },
-};
-
-/** With a mouse, touch-only actions stay hidden and out of the tab order. */
+/** With a mouse, the touch-only actions aren't displayed, so it can't swipe. */
 export const TouchOnlyWithMouse: Story = {
   args: { revealOn: "touch" },
   play: async ({ canvasElement }) => {

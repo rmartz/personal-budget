@@ -11,12 +11,17 @@ import {
 } from "@/components/swipe-reveal/SwipeReveal/swipe-gesture";
 import { cn } from "@/lib/utils";
 
+/** One button a swipe reveals. */
+export interface SwipeRevealAction {
+  label: string;
+  onSelect: () => void;
+  /** `"destructive"` for an action such as Delete. */
+  tone?: "destructive" | "neutral";
+}
+
 export interface SwipeRevealProps {
-  /**
-   * The buttons a left swipe reveals, laid out in a row at the right edge.
-   * Give each a fixed width: the row slides by exactly their width.
-   */
-  actions: ReactNode;
+  /** The buttons a left swipe reveals at the row's right edge, in order. */
+  actions: readonly SwipeRevealAction[];
   /** The row itself, which slides left to reveal {@link actions}. */
   children: ReactNode;
   className?: string;
@@ -24,30 +29,45 @@ export interface SwipeRevealProps {
   open?: boolean;
   onOpenChange: (open: boolean) => void;
   /**
-   * Which pointers swipe. `"touch"` (the default) swipes with a finger and
-   * shows the actions only on touch screens (`pointer: coarse`), where a
-   * mouse has a menu instead. `"any"` lets a mouse or pen swipe too.
+   * Where the row swipes. `"touch"` (the default): on touch screens
+   * (`pointer: coarse`) only, where the row's own menu should be hidden
+   * with {@link HIDDEN_ON_TOUCH_SCREENS}. `"any"`: everywhere, for stories.
    */
   revealOn?: "any" | "touch";
 }
 
+/**
+ * Classes that hide a row's own actions menu on touch screens, where the
+ * swipe replaces it, while keeping it in the tab order and the
+ * accessibility tree: it shows again on keyboard focus, and while its menu
+ * is open, which a menu needs to anchor to. Swiping can't be discovered or
+ * done with a keyboard or screen reader, so the menu stays their way to the
+ * actions.
+ */
+export const HIDDEN_ON_TOUCH_SCREENS =
+  "pointer-coarse:sr-only pointer-coarse:focus-visible:not-sr-only pointer-coarse:data-popup-open:not-sr-only";
+
 interface Gesture {
   direction?: SwipeDirection;
+  pointerId: number;
+  revealWidth: number;
   startOffset: number;
   startX: number;
   startY: number;
 }
 
 /**
- * A row that a touch swipe slides left to reveal its actions behind it.
+ * A row that a swipe slides left to reveal full-height action buttons
+ * behind it.
  *
- * By default only touch moves it: a mouse or pen leaves it alone (see
- * {@link SwipeRevealProps.revealOn}). The swipe locks to a
- * direction once the finger has moved a little, so scrolling the page never
- * slides a row. A tap on the open row, or anywhere outside it, closes it,
- * and a tap that ends a swipe never reaches the row's link. The actions stay
- * in the accessibility tree and focus order: focusing one opens the row, so
- * the keyboard and screen readers reach them without a swipe.
+ * It swipes only where its actions are displayed (see
+ * {@link SwipeRevealProps.revealOn}), with any pointer there. The swipe
+ * locks to a direction once the finger has moved a little, so scrolling the
+ * page never slides a row, and it follows one finger at a time. A tap on the
+ * open row, or anywhere outside it, closes it, and the tap that ends a swipe
+ * never reaches the row's link. The actions are a pointer shortcut, hidden
+ * from the tab order and screen readers: keep the same actions in a menu
+ * the row hides with {@link HIDDEN_ON_TOUCH_SCREENS}. Left-to-right only.
  */
 export function SwipeReveal({
   actions,
@@ -66,14 +86,8 @@ export function SwipeReveal({
   const [revealWidth, setRevealWidth] = useState(0);
   const [drag, setDrag] = useState<number | undefined>(undefined);
 
-  const measure = () => {
-    const width = actionsRef.current?.offsetWidth ?? 0;
-    setRevealWidth(width);
-    return width;
-  };
-
-  // However it opened (a swipe, focus or its parent), slide by the actions'
-  // width as it is now.
+  // However it opened (a swipe or its parent), slide by the actions' width
+  // as it is now.
   useLayoutEffect(() => {
     if (open) setRevealWidth(actionsRef.current?.offsetWidth ?? 0);
   }, [open]);
@@ -96,12 +110,17 @@ export function SwipeReveal({
   }, [open, onOpenChange]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    // A second finger joins nothing: the first one's swipe goes on.
+    if (gesture.current !== undefined) return;
     clickAction.current = undefined;
-    if (revealOn === "touch" && event.pointerType !== "touch") return;
-    const width = measure();
+    // Zero while the actions aren't displayed, as with a mouse.
+    const width = actionsRef.current?.offsetWidth ?? 0;
     if (width === 0) return;
+    setRevealWidth(width);
     if (open) clickAction.current = "close";
     gesture.current = {
+      pointerId: event.pointerId,
+      revealWidth: width,
       startOffset: open ? -width : 0,
       startX: event.clientX,
       startY: event.clientY,
@@ -110,40 +129,41 @@ export function SwipeReveal({
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const current = gesture.current;
-    if (current === undefined) return;
+    if (current?.pointerId !== event.pointerId) return;
     const dx = event.clientX - current.startX;
     // A touch pointer is captured by the element it went down on, so the
     // moves keep coming here even when the finger leaves the row.
     current.direction ??= lockDirection(dx, event.clientY - current.startY);
     if (current.direction === "horizontal") {
-      setDrag(dragOffset(current.startOffset, dx, revealWidth));
+      setDrag(dragOffset(current.startOffset, dx, current.revealWidth));
     }
   };
 
   const endGesture = (event: PointerEvent<HTMLDivElement>) => {
     const current = gesture.current;
+    if (current?.pointerId !== event.pointerId) return;
     gesture.current = undefined;
     setDrag(undefined);
-    if (current?.direction !== "horizontal" || event.type === "pointercancel") {
+    if (current.direction !== "horizontal" || event.type === "pointercancel") {
       return;
     }
     clickAction.current = "ignore";
-    onOpenChange(
-      settlesOpen(
-        dragOffset(
-          current.startOffset,
-          event.clientX - current.startX,
-          revealWidth,
-        ),
-        revealWidth,
-      ),
+    const offset = dragOffset(
+      current.startOffset,
+      event.clientX - current.startX,
+      current.revealWidth,
     );
+    onOpenChange(settlesOpen(offset, current.revealWidth));
   };
 
   const offset = drag ?? (open ? -revealWidth : 0);
 
   return (
-    <div ref={rootRef} className={cn("relative overflow-hidden", className)}>
+    // `isolate` keeps the row's stacking inside it, under the page's menus.
+    <div
+      ref={rootRef}
+      className={cn("relative isolate overflow-hidden", className)}
+    >
       <div
         className={cn(
           "relative z-10 touch-pan-y bg-card",
@@ -168,30 +188,34 @@ export function SwipeReveal({
       >
         {children}
       </div>
-      {/* After the row, so focus reaches them after its link. */}
       <div
         ref={actionsRef}
+        aria-hidden="true"
         className={cn(
           "absolute inset-y-0 right-0 flex",
           revealOn === "touch" && "hidden pointer-coarse:flex",
         )}
         data-swipe-actions
-        onClick={() => {
-          onOpenChange(false);
-        }}
-        onFocus={(event) => {
-          // Keyboard focus only: focus a dialog hands back after a tap
-          // leaves the row as it is.
-          if (!event.target.matches(":focus-visible")) return;
-          onOpenChange(true);
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) {
-            onOpenChange(false);
-          }
-        }}
       >
-        {actions}
+        {actions.map(({ label, onSelect, tone = "neutral" }) => (
+          <button
+            key={label}
+            type="button"
+            tabIndex={-1}
+            className={cn(
+              "flex w-20 items-center justify-center text-sm font-medium",
+              tone === "destructive"
+                ? "bg-destructive text-white"
+                : "bg-muted text-foreground",
+            )}
+            onClick={() => {
+              onOpenChange(false);
+              onSelect();
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );

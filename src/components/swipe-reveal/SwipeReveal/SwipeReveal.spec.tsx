@@ -1,50 +1,32 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SwipeReveal } from "@/components/swipe-reveal/SwipeReveal";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/stub-actions-width";
 
-const ACTIONS_WIDTH = 160;
-
-// happy-dom lays nothing out, so give the actions their width.
-const offsetWidth = Object.getOwnPropertyDescriptor(
-  HTMLElement.prototype,
-  "offsetWidth",
-);
-beforeAll(() => {
-  Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
-    configurable: true,
-    get(this: HTMLElement) {
-      return this.hasAttribute("data-swipe-actions") ? ACTIONS_WIDTH : 0;
-    },
-  });
+stubSwipeActionsWidth(160);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
 });
-afterAll(() => {
-  if (offsetWidth) {
-    Object.defineProperty(HTMLElement.prototype, "offsetWidth", offsetWidth);
-  }
-});
-afterEach(cleanup);
 
 interface HarnessProps {
   initiallyOpen?: boolean;
+  onRemove?: () => void;
   onRowClick?: () => void;
 }
 
-function Harness({ initiallyOpen = false, onRowClick }: HarnessProps) {
+function Harness({
+  initiallyOpen = false,
+  onRemove = vi.fn(),
+  onRowClick,
+}: HarnessProps) {
   const [open, setOpen] = useState(initiallyOpen);
   return (
     <>
       <SwipeReveal
-        actions={<button type="button">Remove</button>}
+        actions={[{ label: "Remove", onSelect: onRemove }]}
         open={open}
         onOpenChange={setOpen}
       >
@@ -63,19 +45,23 @@ function content() {
   return element;
 }
 
-function swipe(dx: number, dy = 0, pointerType = "touch") {
+const at = (x: number, y = 40, pointerId = 1) => ({
+  clientX: x,
+  clientY: y,
+  pointerId,
+  pointerType: "touch",
+});
+
+function swipe(dx: number, dy = 0) {
   const row = content();
-  fireEvent.pointerDown(row, { clientX: 300, clientY: 40, pointerType });
-  fireEvent.pointerMove(row, {
-    clientX: 300 + dx,
-    clientY: 40 + dy,
-    pointerType,
-  });
-  fireEvent.pointerUp(row, {
-    clientX: 300 + dx,
-    clientY: 40 + dy,
-    pointerType,
-  });
+  fireEvent.pointerDown(row, at(300));
+  fireEvent.pointerMove(row, at(300 + dx, 40 + dy));
+  fireEvent.pointerUp(row, at(300 + dx, 40 + dy));
+}
+
+function tapRow() {
+  swipe(0);
+  fireEvent.click(screen.getByText("Row"), { detail: 1 });
 }
 
 describe("SwipeReveal", () => {
@@ -97,9 +83,10 @@ describe("SwipeReveal", () => {
     expect(content().style.transform).toBe("translateX(0px)");
   });
 
-  it("ignores a mouse by default", () => {
+  it("doesn't swipe while its actions aren't displayed, as with a mouse", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(0);
     render(<Harness />);
-    swipe(-100, 0, "mouse");
+    swipe(-100);
     expect(content().style.transform).toBe("translateX(0px)");
   });
 
@@ -107,6 +94,26 @@ describe("SwipeReveal", () => {
     render(<Harness initiallyOpen />);
     swipe(120);
     expect(content().style.transform).toBe("translateX(0px)");
+  });
+
+  it("leaves the row where it was when the browser cancels the touch", () => {
+    render(<Harness />);
+    const row = content();
+    fireEvent.pointerDown(row, at(300));
+    fireEvent.pointerMove(row, at(180));
+    fireEvent.pointerCancel(row, at(180));
+    expect(row.style.transform).toBe("translateX(0px)");
+  });
+
+  it("follows the first finger when a second one touches the row", () => {
+    render(<Harness />);
+    const row = content();
+    fireEvent.pointerDown(row, at(300, 40, 1));
+    fireEvent.pointerDown(row, at(100, 40, 2));
+    fireEvent.pointerMove(row, at(180, 40, 1));
+    fireEvent.pointerUp(row, at(100, 40, 2));
+    fireEvent.pointerUp(row, at(180, 40, 1));
+    expect(row.style.transform).toBe("translateX(-160px)");
   });
 
   it("keeps the click that ends a swipe from reaching the row", () => {
@@ -117,22 +124,31 @@ describe("SwipeReveal", () => {
     expect(onRowClick).not.toHaveBeenCalled();
   });
 
-  it("closes, without opening the row, on a tap on the open row", () => {
+  it("lets a keyboard click through after a swipe", () => {
+    const onRowClick = vi.fn();
+    render(<Harness onRowClick={onRowClick} />);
+    swipe(-100);
+    fireEvent.click(screen.getByText("Row"), { detail: 0 });
+    expect(onRowClick).toHaveBeenCalledOnce();
+  });
+
+  it("doesn't open the row on a tap while it is open", () => {
     const onRowClick = vi.fn();
     render(<Harness initiallyOpen onRowClick={onRowClick} />);
-    swipe(0);
-    fireEvent.click(screen.getByText("Row"), { detail: 1 });
-    expect([onRowClick.mock.calls.length, content().style.transform]).toEqual([
-      0,
-      "translateX(0px)",
-    ]);
+    tapRow();
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("closes on a tap on the open row", () => {
+    render(<Harness initiallyOpen />);
+    tapRow();
+    expect(content().style.transform).toBe("translateX(0px)");
   });
 
   it("lets a plain tap reach the closed row", () => {
     const onRowClick = vi.fn();
     render(<Harness onRowClick={onRowClick} />);
-    swipe(0);
-    fireEvent.click(screen.getByText("Row"), { detail: 1 });
+    tapRow();
     expect(onRowClick).toHaveBeenCalledOnce();
   });
 
@@ -142,9 +158,26 @@ describe("SwipeReveal", () => {
     expect(content().style.transform).toBe("translateX(0px)");
   });
 
+  it("runs an action when it is tapped", () => {
+    const onRemove = vi.fn();
+    render(<Harness initiallyOpen onRemove={onRemove} />);
+    fireEvent.click(screen.getByText("Remove"));
+    expect(onRemove).toHaveBeenCalledOnce();
+  });
+
   it("closes when one of its actions is used", () => {
     render(<Harness initiallyOpen />);
     fireEvent.click(screen.getByText("Remove"));
     expect(content().style.transform).toBe("translateX(0px)");
+  });
+
+  it("keeps its actions out of the tab order", () => {
+    render(<Harness />);
+    expect(screen.getByText("Remove").tabIndex).toBe(-1);
+  });
+
+  it("hides its actions from screen readers, which use the row's menu", () => {
+    render(<Harness />);
+    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
   });
 });

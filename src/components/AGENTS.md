@@ -155,6 +155,17 @@ savings-goals/SavingsGoalListItem/
 - An icon-only button names its action with `aria-label`; that is a label, not hover
   information, and needs no tooltip.
 
+## Row Actions on Touch Screens
+
+- A list row whose actions sit in a "…" menu can let a touch screen swipe them instead: wrap
+  the row in `SwipeReveal` (`src/components/swipe-reveal/`), which reveals full-height buttons
+  on a left swipe, keeps one gesture handler for every list, and leaves vertical scrolling
+  alone. Keep one open row per list by holding the open row's id in the list.
+- The swipe buttons are a pointer shortcut, hidden from the keyboard and screen readers. Keep
+  the same actions in the row's menu and hide only its button on touch screens with
+  `HIDDEN_ON_TOUCH_SCREENS`, which keeps it in the tab order and shows it on keyboard focus.
+  Destructive actions keep their confirmation dialog.
+
 ## Create Buttons
 
 - A create button sits in line with the heading of the section that manages what it creates,

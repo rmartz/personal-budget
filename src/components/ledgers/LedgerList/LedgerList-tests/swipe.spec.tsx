@@ -1,34 +1,10 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LedgerList } from "@/components/ledgers/LedgerList";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/stub-actions-width";
 
-// happy-dom lays nothing out, so give the swipe actions their width.
-const offsetWidth = Object.getOwnPropertyDescriptor(
-  HTMLElement.prototype,
-  "offsetWidth",
-);
-beforeAll(() => {
-  Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
-    configurable: true,
-    get(this: HTMLElement) {
-      return this.hasAttribute("data-swipe-actions") ? 160 : 0;
-    },
-  });
-});
-afterAll(() => {
-  if (offsetWidth) {
-    Object.defineProperty(HTMLElement.prototype, "offsetWidth", offsetWidth);
-  }
-});
+stubSwipeActionsWidth(160);
 afterEach(cleanup);
 
 function renderList() {

@@ -37,10 +37,6 @@ export interface LedgerListMobileItemProps {
   onSwipeOpenChange: (open: boolean) => void;
 }
 
-/** A full-height swipe action, easy to hit with a thumb. */
-const SWIPE_ACTION =
-  "flex w-20 items-center justify-center text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
-
 /** One ledger in the list's mobile layout. */
 export function LedgerListMobileItem({
   ledger,
@@ -69,34 +65,21 @@ export function LedgerListMobileItem({
   return (
     <li className={cn(!isLast && "border-b")}>
       <SwipeReveal
-        actions={
-          <>
-            <button
-              type="button"
-              aria-label={LEDGER_LIST_MOBILE_ITEM_COPY.swipeEditAriaLabel({
-                name: ledger.name,
-              })}
-              className={cn(SWIPE_ACTION, "bg-muted text-foreground")}
-              onClick={() => {
-                editHandle.open(null);
-              }}
-            >
-              {LEDGER_LIST_MOBILE_ITEM_COPY.swipeEdit}
-            </button>
-            <button
-              type="button"
-              aria-label={LEDGER_LIST_MOBILE_ITEM_COPY.swipeDeleteAriaLabel({
-                name: ledger.name,
-              })}
-              className={cn(SWIPE_ACTION, "bg-destructive text-white")}
-              onClick={() => {
-                setDeleteDialogOpen(true);
-              }}
-            >
-              {LEDGER_LIST_MOBILE_ITEM_COPY.swipeDelete}
-            </button>
-          </>
-        }
+        actions={[
+          {
+            label: LEDGER_LIST_MOBILE_ITEM_COPY.swipeEdit,
+            onSelect: () => {
+              editHandle.open(null);
+            },
+          },
+          {
+            label: LEDGER_LIST_MOBILE_ITEM_COPY.swipeDelete,
+            onSelect: () => {
+              setDeleteDialogOpen(true);
+            },
+            tone: "destructive",
+          },
+        ]}
         open={swipeOpen}
         onOpenChange={onSwipeOpenChange}
       >
@@ -153,14 +136,15 @@ export function LedgerListMobileItem({
             )}
           </div>
           {/* Above the name link, which stretches over the whole item. The
-          "…" menu shows for a mouse; touch screens swipe instead. */}
+          "…" menu shows for a mouse. Touch screens swipe instead, and keep
+              it only for the keyboard and screen readers. */}
           <div className="relative z-10 shrink-0">
             <LedgerRowActionsView
               deleteDialogOpen={deleteDialogOpen}
               editHandle={editHandle}
               isOnlyLedger={isOnlyLedger}
               ledger={ledger}
-              menuClassName="pointer-coarse:hidden"
+              menuHiddenOnTouch
               onDeleteConfirm={() => {
                 setDeleteDialogOpen(false);
                 onDelete(ledger.id);

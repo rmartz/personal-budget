@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LEDGER_LIST_ITEM_COPY } from "@/components/ledgers/copy";
 import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
 import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
+import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
 import { createDialogHandle, type DialogHandle } from "@/components/ui/dialog";
 import {
   DropdownMenuItem,
@@ -36,8 +37,11 @@ export interface LedgerRowActionsViewProps {
    * own.
    */
   editHandle?: DialogHandle;
-  /** Classes for the "…" button, such as hiding it on touch screens. */
-  menuClassName?: string;
+  /**
+   * Hide the "…" button on touch screens, where a swipe offers the same
+   * actions, keeping it for the keyboard and screen readers.
+   */
+  menuHiddenOnTouch?: boolean;
 }
 
 /**
@@ -57,7 +61,7 @@ export function LedgerRowActionsView({
   onDeleteMenuClick,
   onDeleteConfirm,
   editHandle: givenEditHandle,
-  menuClassName,
+  menuHiddenOnTouch = false,
 }: LedgerRowActionsViewProps) {
   // Opens Edit ledger from the menu, which closes as the dialog opens.
   const [ownEditHandle] = useState(createDialogHandle);
@@ -77,7 +81,7 @@ export function LedgerRowActionsView({
           aria-label={LEDGER_LIST_ITEM_COPY.overflowMenuLabel}
           className={cn(
             "inline-flex size-8 items-center justify-center rounded-md hover:bg-muted",
-            menuClassName,
+            menuHiddenOnTouch && HIDDEN_ON_TOUCH_SCREENS,
           )}
         >
           <MoreHorizontal className="size-4" />
