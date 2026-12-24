@@ -122,4 +122,32 @@ export const SingleLedger: Story = {
   }),
 };
 
+/** More ledgers than Ledger Balances lists: a negative one leads, the rest are counted. */
+export const ManyLedgers: Story = {
+  args: makeDashboardProps({
+    ledgers: makeLedgersCardProps({
+      ledgers: (
+        [
+          { cashBalance: 1200, name: "Everyday" },
+          { cashBalance: -130, name: "Car Maintenance" },
+          { cashBalance: 5200, name: "Emergency Fund" },
+          { cashBalance: 840, name: "Vacation" },
+          { cashBalance: 95, name: "Gifts" },
+          { cashBalance: 2100, name: "Home Repairs" },
+          { cashBalance: 310, name: "Pets" },
+        ] as const
+      ).map((ledger, i) =>
+        makeDashboardLedger({ ...ledger, id: `ledger-${String(i + 1)}` }),
+      ),
+    }),
+  }),
+};
+
+/** Ledgers with no transactions yet. */
+export const NoTransactions: Story = {
+  args: makeDashboardProps({
+    ledgers: makeLedgersCardProps({ transactions: [] }),
+  }),
+};
+
 export const LoadFailed: Story = { args: withStatus("error") };

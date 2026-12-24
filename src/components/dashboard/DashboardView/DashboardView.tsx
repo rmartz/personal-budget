@@ -22,10 +22,12 @@ import {
   InvestmentsCard,
   type InvestmentsCardProps,
 } from "@/components/dashboard/DashboardView/InvestmentsCard";
+import { LedgerBalancesCard } from "@/components/dashboard/DashboardView/LedgerBalancesCard";
 import {
   LedgersCard,
   type LedgersCardProps,
 } from "@/components/dashboard/DashboardView/LedgersCard";
+import { RecentTransactionsCard } from "@/components/dashboard/DashboardView/RecentTransactionsCard";
 import {
   ReconcileCard,
   type ReconcileCardProps,
@@ -44,7 +46,7 @@ export interface DashboardViewProps {
   reconcile: ReconcileCardProps;
 }
 
-const SKELETON_CARDS = 6;
+const SKELETON_CARDS = 9;
 
 /**
  * Every area's main figures on one page, money first and setup last. While
@@ -53,6 +55,11 @@ const SKELETON_CARDS = 6;
  * or shows the wrong title meanwhile. A failure never holds the page (that
  * card shows its error), and neither does a slow area past
  * `useDashboardHold`'s wait.
+ *
+ * The Ledgers' figures take three cards (#1278): the total, each Ledger's
+ * balance (with two or more) and the latest transactions. On a wide screen
+ * the transactions span two rows beside the smaller cards, so no small card
+ * sits beside a much larger one.
  */
 export function DashboardView({
   accounts,
@@ -63,6 +70,8 @@ export function DashboardView({
   ledgers,
   reconcile,
 }: DashboardViewProps) {
+  const hasLedgers = ledgers.status === "ready" && ledgers.ledgers.length > 0;
+  const hasBalances = hasLedgers && ledgers.ledgers.length > 1;
   const isHeld = useDashboardHold(
     [
       accounts,
@@ -91,14 +100,31 @@ export function DashboardView({
           aria-label={DASHBOARD_VIEW_COPY.loading}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <Skeleton className="h-40 rounded-xl sm:col-span-2 lg:col-span-3" />
-          {Array.from({ length: SKELETON_CARDS - 1 }, (_, i) => (
+          {Array.from({ length: SKELETON_CARDS }, (_, i) => (
             <Skeleton key={i} className="h-24 rounded-xl" />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <LedgersCard {...ledgers} />
+          {hasBalances && (
+            <LedgerBalancesCard
+              isOutOfDate={ledgers.isOutOfDate}
+              ledgers={ledgers.ledgers}
+            />
+          )}
+          {hasLedgers && (
+            <RecentTransactionsCard
+              className={
+                hasBalances
+                  ? "sm:col-span-2 lg:col-span-1 lg:row-span-2"
+                  : "lg:row-span-2"
+              }
+              isOutOfDate={ledgers.isOutOfDate}
+              ledgers={ledgers.ledgers}
+              transactions={ledgers.transactions}
+            />
+          )}
           <GoalsCard {...goals} />
           <ReconcileCard {...reconcile} />
           <InvestmentsCard {...investments} />

@@ -9,12 +9,15 @@ import {
   type DashboardCardStatus,
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
-import { LedgerActivity } from "@/components/dashboard/DashboardView/LedgerActivity";
-import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { currencyFormatter } from "@/lib/formatters";
+import {
+  currencyFormatter,
+  formatCurrency,
+  formatSignedCurrency,
+} from "@/lib/formatters";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
-import { isOverspent } from "@/lib/reconciliation/ledger-balance";
+import { monthActivity } from "@/lib/ledgers/month-activity";
+import { balanceCents } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger } from "@/lib/types";
 
 export interface LedgersCardProps {
@@ -28,9 +31,10 @@ export interface LedgersCardProps {
 }
 
 /**
- * The ledgers' money and activity. With one ledger it is that ledger's
- * Transactions, as the nav names it (#1102); otherwise the Ledgers, totalled
- * and with each transaction labelled by its ledger.
+ * What all the Ledgers hold and how that changed this month. With one ledger
+ * it is that ledger's Transactions, as the nav names it (#1102); otherwise
+ * the Ledgers list. Each Ledger's balance and the latest transactions have
+ * cards of their own beside it.
  */
 export function LedgersCard({
   isOutOfDate = false,
@@ -39,28 +43,28 @@ export function LedgersCard({
   status,
   transactions,
 }: LedgersCardProps) {
-  const target = ledgerNavTargetOf(ledgers);
-  const link = ledgerNavLink(target);
-  const single = target.kind === "single" ? ledgers[0] : undefined;
-  const overspent = ledgers.filter((l) => isOverspent(l.cashBalance));
+  const link = ledgerNavLink(ledgerNavTargetOf(ledgers));
   const isEmpty = ledgers.length === 0;
   const cash = ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
   const invested = ledgers.reduce((sum, l) => sum + l.investmentBalance, 0);
-  const ledgerNames =
-    single === undefined
-      ? new Map(ledgers.map((l) => [l.id, l.name]))
-      : undefined;
+  // With no transactions at all the month has nothing to say.
+  const activity =
+    transactions === undefined || transactions.length === 0
+      ? undefined
+      : monthActivity(transactions, month);
+  // Transfers between ledgers net to zero across them all, but a single
+  // ledger's count, as on its own page (#1134). In whole cents, so float dust
+  // never reads as -$0.00.
+  const change =
+    activity === undefined
+      ? undefined
+      : balanceCents(
+          activity.deposits - activity.spending + (activity.transfers ?? 0),
+        );
 
   return (
     <DashboardCard
-      className="sm:col-span-2 lg:col-span-3"
-      detail={
-        isEmpty
-          ? COPY.noLedgers
-          : single === undefined
-            ? COPY.ledgersActive(ledgers.length)
-            : undefined
-      }
+      detail={isEmpty ? COPY.noLedgers : undefined}
       figure={
         isEmpty
           ? undefined
@@ -79,25 +83,16 @@ export function LedgersCard({
           )}
         </p>
       )}
-      {overspent.length > 0 && (
-        <ul className="mt-1 flex flex-col gap-1 text-sm">
-          {overspent.map((ledger) => (
-            <li key={ledger.id} className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 break-words">{ledger.name}</span>
-              <span className="font-medium text-destructive tabular-nums">
-                {currencyFormatter.format(ledger.cashBalance)}
-              </span>
-              <OverspentLabel />
-            </li>
-          ))}
-        </ul>
-      )}
-      {!isEmpty && (
-        <LedgerActivity
-          ledgerNames={ledgerNames}
-          month={month}
-          transactions={transactions}
-        />
+      {!isEmpty && activity !== undefined && change !== undefined && (
+        <div className="mt-1 text-sm tabular-nums">
+          <p>{COPY.monthChange(formatSignedCurrency(change))}</p>
+          <p className="text-muted-foreground">
+            {COPY.monthInOut(
+              formatCurrency(activity.deposits),
+              formatCurrency(activity.spending),
+            )}
+          </p>
+        </div>
       )}
     </DashboardCard>
   );
