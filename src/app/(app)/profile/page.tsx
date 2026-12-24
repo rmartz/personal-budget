@@ -6,14 +6,14 @@ import { useRef } from "react";
 import { toast } from "sonner";
 
 import { ProfileSettingsView } from "@/components/profile";
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog";
+import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog";
 import { hasPasswordProvider } from "@/components/profile/has-password-provider";
 import { useAuth } from "@/hooks/use-auth";
 import type {
   AccountDeletionResult,
   ReauthMethod,
 } from "@/lib/account-deletion";
-import { requestAccountDeletion } from "@/services/account-deletion";
+import { deleteAccountWithToken } from "@/services/account-deletion";
 import { fetchApi } from "@/services/api-fetch";
 import { reauthenticate, signOut } from "@/services/auth";
 import { downloadDataExport } from "@/services/data-export";
@@ -65,21 +65,18 @@ export default function ProfilePage() {
 
   async function handleDeleteAccount(): Promise<AccountDeletionResult> {
     if (!user) return "failed";
-    let token: string;
-    try {
-      // A fresh token, so a retry after a failure has its full hour.
-      token = deletionToken.current ?? (await user.getIdToken(true));
-    } catch {
-      return "failed";
-    }
-    const result = await requestAccountDeletion(token);
-    deletionToken.current = result === "failed" ? token : undefined;
+    // A fresh token, so a retry after a failure has its full hour.
+    const { held, result } = await deleteAccountWithToken(
+      deletionToken.current,
+      () => user.getIdToken(true),
+    );
+    deletionToken.current = held;
     if (result === "deleted") {
       // The server deleted the session cookie and the Auth user.
       try {
         await signOut();
       } finally {
-        toast.success(DELETE_ACCOUNT_DIALOG_COPY.deleted);
+        toast.success(ACCOUNT_DELETION_DIALOG_COPY.deleted);
         router.replace("/");
       }
     }

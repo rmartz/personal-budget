@@ -1,4 +1,4 @@
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog/DeleteAccountDialog.copy";
+import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog/AccountDeletionDialog.copy";
 import { AlertDialogDescription } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,11 +18,11 @@ export function ConfirmStep({ busy, typed, onTypedChange }: ConfirmStepProps) {
   return (
     <div className="mt-4 flex flex-col gap-3">
       <AlertDialogDescription>
-        {DELETE_ACCOUNT_DIALOG_COPY.exportHint}
+        {ACCOUNT_DELETION_DIALOG_COPY.exportHint}
       </AlertDialogDescription>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="delete-account-confirm">
-          {DELETE_ACCOUNT_DIALOG_COPY.confirmLabel({
+          {ACCOUNT_DELETION_DIALOG_COPY.confirmLabel({
             word: ACCOUNT_DELETION_CONFIRMATION,
           })}
         </Label>

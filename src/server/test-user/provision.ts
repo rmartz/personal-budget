@@ -35,6 +35,8 @@ async function ensureTestUser(uid: string, name: string): Promise<void> {
     )) {
       throw error;
     }
+    // An account deletion that stopped part way leaves the user disabled.
+    await getAdminAuth().updateUser(uid, { disabled: false });
   }
 }
 

@@ -1,4 +1,4 @@
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog/DeleteAccountDialog.copy";
+import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog/AccountDeletionDialog.copy";
 import { AlertDialogDescription } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,13 +28,13 @@ export function ReauthStep({
     <div className="mt-4 flex flex-col gap-3">
       <AlertDialogDescription>
         {method === "sign-in-again"
-          ? DELETE_ACCOUNT_DIALOG_COPY.signInAgain
-          : DELETE_ACCOUNT_DIALOG_COPY.reauthDescription}
+          ? ACCOUNT_DELETION_DIALOG_COPY.signInAgain
+          : ACCOUNT_DELETION_DIALOG_COPY.reauthDescription}
       </AlertDialogDescription>
       {method === "password" && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="delete-account-password">
-            {DELETE_ACCOUNT_DIALOG_COPY.passwordLabel}
+            {ACCOUNT_DELETION_DIALOG_COPY.passwordLabel}
           </Label>
           <Input
             id="delete-account-password"
@@ -51,7 +51,7 @@ export function ReauthStep({
       {method === "sign-in-again" && (
         <div>
           <Button type="button" variant="outline" onClick={onSignInAgain}>
-            {DELETE_ACCOUNT_DIALOG_COPY.signOutButton}
+            {ACCOUNT_DELETION_DIALOG_COPY.signOutButton}
           </Button>
         </div>
       )}

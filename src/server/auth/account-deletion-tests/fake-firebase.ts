@@ -21,7 +21,7 @@ type Tree = Record<string, unknown>;
 
 export const fake = {
   db: {} as Tree,
-  failures: { deleteUser: 0, remove: 0, updateUser: 0 },
+  failures: { deleteUser: 0, remove: 0, revokeRefreshTokens: 0, updateUser: 0 },
   tokens: new Map<string, FakeToken>(),
   users: new Map<string, FakeUser>(),
 };
@@ -72,7 +72,16 @@ export const fakeAuth = {
       ? Promise.resolve()
       : Promise.reject(authError("user-not-found"));
   },
+  getUser: (uid: string) => {
+    const user = fake.users.get(uid);
+    return user
+      ? Promise.resolve({ disabled: user.disabled, uid })
+      : Promise.reject(authError("user-not-found"));
+  },
   revokeRefreshTokens: (uid: string) => {
+    if (failing("revokeRefreshTokens")) {
+      return Promise.reject(new Error("Auth down"));
+    }
     const user = fake.users.get(uid);
     if (!user) return Promise.reject(authError("user-not-found"));
     user.revoked = true;
@@ -98,15 +107,20 @@ export const fakeAuth = {
   },
 };
 
+function snapshotAt(path: string) {
+  const value = read(path);
+  return Promise.resolve({
+    exists: () => value !== undefined,
+    val: () => value,
+  });
+}
+
 export const fakeDatabase = {
   ref: (path: string) => ({
-    get: () => {
-      const value = read(path);
-      return Promise.resolve({
-        exists: () => value !== undefined,
-        val: () => value,
-      });
-    },
+    get: () => snapshotAt(path),
+    orderByKey: () => ({
+      limitToFirst: () => ({ get: () => snapshotAt(path) }),
+    }),
     remove: () => {
       if (failing("remove")) return Promise.reject(new Error("DB down"));
       write(path, undefined);

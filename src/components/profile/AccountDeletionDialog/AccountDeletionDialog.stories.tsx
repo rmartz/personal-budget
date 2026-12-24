@@ -2,26 +2,26 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent } from "storybook/test";
 
 import {
-  DELETE_ACCOUNT_DIALOG_COPY,
-  DeleteAccountDialog,
-} from "@/components/profile/DeleteAccountDialog";
+  ACCOUNT_DELETION_DIALOG_COPY,
+  AccountDeletionDialog,
+} from "@/components/profile/AccountDeletionDialog";
 
 // The dialog renders in a portal, outside the story's canvas.
 async function typeAndDelete() {
   await userEvent.type(
     await screen.findByLabelText(
-      DELETE_ACCOUNT_DIALOG_COPY.confirmLabel({ word: "delete" }),
+      ACCOUNT_DELETION_DIALOG_COPY.confirmLabel({ word: "delete" }),
     ),
     "delete",
   );
   await userEvent.click(
     screen.getByRole("button", {
-      name: DELETE_ACCOUNT_DIALOG_COPY.confirmButton,
+      name: ACCOUNT_DELETION_DIALOG_COPY.confirmButton,
     }),
   );
 }
 
-const meta: Meta<typeof DeleteAccountDialog> = {
+const meta: Meta<typeof AccountDeletionDialog> = {
   args: {
     onDelete: () => Promise.resolve("deleted"),
     onExport: () => Promise.resolve("personal-budget-export.json"),
@@ -31,12 +31,12 @@ const meta: Meta<typeof DeleteAccountDialog> = {
     open: true,
     reauthMethod: "password",
   },
-  component: DeleteAccountDialog,
-  title: "Profile/DeleteAccountDialog",
+  component: AccountDeletionDialog,
+  title: "Profile/AccountDeletionDialog",
 };
 
 export default meta;
-type Story = StoryObj<typeof DeleteAccountDialog>;
+type Story = StoryObj<typeof AccountDeletionDialog>;
 
 export const Default: Story = {};
 
@@ -45,7 +45,7 @@ export const Confirmed: Story = {
   play: async () => {
     await userEvent.type(
       await screen.findByLabelText(
-        DELETE_ACCOUNT_DIALOG_COPY.confirmLabel({ word: "delete" }),
+        ACCOUNT_DELETION_DIALOG_COPY.confirmLabel({ word: "delete" }),
       ),
       "delete",
     );
@@ -58,7 +58,7 @@ export const PasswordSignInAgain: Story = {
   play: async () => {
     await typeAndDelete();
     await expect(
-      await screen.findByLabelText(DELETE_ACCOUNT_DIALOG_COPY.passwordLabel),
+      await screen.findByLabelText(ACCOUNT_DELETION_DIALOG_COPY.passwordLabel),
     ).toBeVisible();
   },
 };
@@ -87,7 +87,7 @@ export const Failed: Story = {
   play: async () => {
     await typeAndDelete();
     await expect(await screen.findByRole("alert")).toHaveTextContent(
-      DELETE_ACCOUNT_DIALOG_COPY.failed,
+      ACCOUNT_DELETION_DIALOG_COPY.failed,
     );
   },
 };

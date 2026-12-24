@@ -4,9 +4,9 @@ import { useState } from "react";
 
 import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
-import { ConfirmStep } from "@/components/profile/DeleteAccountDialog/ConfirmStep";
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog/DeleteAccountDialog.copy";
-import { ReauthStep } from "@/components/profile/DeleteAccountDialog/ReauthStep";
+import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog/AccountDeletionDialog.copy";
+import { ConfirmStep } from "@/components/profile/AccountDeletionDialog/ConfirmStep";
+import { ReauthStep } from "@/components/profile/AccountDeletionDialog/ReauthStep";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -22,9 +22,10 @@ import {
   type AccountDeletionResult,
   type ReauthMethod,
 } from "@/lib/account-deletion";
+import { DataExportTooLargeError } from "@/lib/data-export/format";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
-export interface DeleteAccountDialogProps {
+export interface AccountDeletionDialogProps {
   open: boolean;
   reauthMethod: ReauthMethod;
   onOpenChange: (open: boolean) => void;
@@ -52,7 +53,7 @@ const WRONG_PASSWORD_CODES = new Set([
  * the data export first, and asks for a fresh sign-in when the last one is
  * too old. While a step runs the dialog can't be closed.
  */
-export function DeleteAccountDialog({
+export function AccountDeletionDialog({
   open,
   reauthMethod,
   onOpenChange,
@@ -60,7 +61,7 @@ export function DeleteAccountDialog({
   onExport,
   onReauthenticate,
   onSignInAgain,
-}: DeleteAccountDialogProps) {
+}: AccountDeletionDialogProps) {
   const [typed, setTyped] = useState("");
   const [password, setPassword] = useState("");
   const [step, setStep] = useState<"confirm" | "reauth">("confirm");
@@ -75,11 +76,15 @@ export function DeleteAccountDialog({
     if (result === "sign-in-required") {
       setStep("reauth");
     } else if (result === "failed") {
-      // A retry sends the same request again: the account is locked, so
-      // signing in again can't work.
-      setStep("confirm");
-      setNote({ kind: "error", message: DELETE_ACCOUNT_DIALOG_COPY.failed });
+      showFailed();
     }
+  }
+
+  function showFailed() {
+    // A retry sends the request again. The account may be disabled by now,
+    // so signing in again can't work.
+    setStep("confirm");
+    setNote({ kind: "error", message: ACCOUNT_DELETION_DIALOG_COPY.failed });
   }
 
   async function reauthenticateAndDelete() {
@@ -87,7 +92,7 @@ export function DeleteAccountDialog({
       setNote({
         kind: "error",
         message: FORM_ERRORS_COPY.requiredField({
-          field: DELETE_ACCOUNT_DIALOG_COPY.passwordLabel,
+          field: ACCOUNT_DELETION_DIALOG_COPY.passwordLabel,
         }),
       });
       return;
@@ -97,11 +102,16 @@ export function DeleteAccountDialog({
         reauthMethod === "password" ? password : undefined,
       );
     } catch (error) {
+      if (getFirebaseErrorCode(error) === "auth/user-disabled") {
+        // An earlier try disabled the account before it failed.
+        showFailed();
+        return;
+      }
       setNote({
         kind: "error",
         message: WRONG_PASSWORD_CODES.has(getFirebaseErrorCode(error))
-          ? DELETE_ACCOUNT_DIALOG_COPY.reauthWrongPassword
-          : DELETE_ACCOUNT_DIALOG_COPY.reauthError,
+          ? ACCOUNT_DELETION_DIALOG_COPY.reauthWrongPassword
+          : ACCOUNT_DELETION_DIALOG_COPY.reauthError,
       });
       return;
     }
@@ -123,10 +133,13 @@ export function DeleteAccountDialog({
     setBusy("exporting");
     try {
       setNote({ kind: "exported", filename: await onExport() });
-    } catch {
+    } catch (error) {
       setNote({
         kind: "error",
-        message: DELETE_ACCOUNT_DIALOG_COPY.exportError,
+        message:
+          error instanceof DataExportTooLargeError
+            ? ACCOUNT_DELETION_DIALOG_COPY.exportTooLarge
+            : ACCOUNT_DELETION_DIALOG_COPY.exportError,
       });
     } finally {
       setBusy(undefined);
@@ -150,10 +163,10 @@ export function DeleteAccountDialog({
         <AlertDialogBackdrop />
         <AlertDialogPopup>
           <AlertDialogTitle>
-            {DELETE_ACCOUNT_DIALOG_COPY.title}
+            {ACCOUNT_DELETION_DIALOG_COPY.title}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {DELETE_ACCOUNT_DIALOG_COPY.description}
+            {ACCOUNT_DELETION_DIALOG_COPY.description}
           </AlertDialogDescription>
           {step === "confirm" ? (
             <ConfirmStep
@@ -173,7 +186,7 @@ export function DeleteAccountDialog({
           <NoteSlot>
             {note.kind === "exported" && (
               <p role="status" className="mt-3 text-sm text-muted-foreground">
-                {DELETE_ACCOUNT_DIALOG_COPY.exported({
+                {ACCOUNT_DELETION_DIALOG_COPY.exported({
                   filename: note.filename,
                 })}
               </p>
@@ -186,7 +199,7 @@ export function DeleteAccountDialog({
           </NoteSlot>
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <AlertDialogClose disabled={busy !== undefined}>
-              {DELETE_ACCOUNT_DIALOG_COPY.cancelButton}
+              {ACCOUNT_DELETION_DIALOG_COPY.cancelButton}
             </AlertDialogClose>
             {step === "confirm" && (
               <Button
@@ -196,8 +209,8 @@ export function DeleteAccountDialog({
                 onClick={() => void handleExport()}
               >
                 {busy === "exporting"
-                  ? DELETE_ACCOUNT_DIALOG_COPY.exporting
-                  : DELETE_ACCOUNT_DIALOG_COPY.exportFirstButton}
+                  ? ACCOUNT_DELETION_DIALOG_COPY.exporting
+                  : ACCOUNT_DELETION_DIALOG_COPY.exportFirstButton}
               </Button>
             )}
             {(step === "confirm" || reauthMethod !== "sign-in-again") && (
@@ -208,7 +221,7 @@ export function DeleteAccountDialog({
                 onClick={() => void handleSubmit()}
               >
                 {busy === "deleting"
-                  ? DELETE_ACCOUNT_DIALOG_COPY.deleting
+                  ? ACCOUNT_DELETION_DIALOG_COPY.deleting
                   : submitLabel(step, reauthMethod)}
               </Button>
             )}
@@ -220,8 +233,8 @@ export function DeleteAccountDialog({
 }
 
 function submitLabel(step: "confirm" | "reauth", method: ReauthMethod): string {
-  if (step === "confirm") return DELETE_ACCOUNT_DIALOG_COPY.confirmButton;
+  if (step === "confirm") return ACCOUNT_DELETION_DIALOG_COPY.confirmButton;
   return method === "google"
-    ? DELETE_ACCOUNT_DIALOG_COPY.reauthGoogleButton
-    : DELETE_ACCOUNT_DIALOG_COPY.reauthPasswordButton;
+    ? ACCOUNT_DELETION_DIALOG_COPY.reauthGoogleButton
+    : ACCOUNT_DELETION_DIALOG_COPY.reauthPasswordButton;
 }

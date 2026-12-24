@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { DeleteAccountCard } from "@/components/profile/DeleteAccountCard";
+import { AccountDeletionCard } from "@/components/profile/AccountDeletionCard";
 
-const meta: Meta<typeof DeleteAccountCard> = {
+const meta: Meta<typeof AccountDeletionCard> = {
   args: {
     onDelete: () => Promise.resolve("deleted"),
     onExport: () => Promise.resolve("personal-budget-export.json"),
@@ -10,11 +10,11 @@ const meta: Meta<typeof DeleteAccountCard> = {
     onSignInAgain: () => undefined,
     reauthMethod: "password",
   },
-  component: DeleteAccountCard,
-  title: "Profile/DeleteAccountCard",
+  component: AccountDeletionCard,
+  title: "Profile/AccountDeletionCard",
 };
 
 export default meta;
-type Story = StoryObj<typeof DeleteAccountCard>;
+type Story = StoryObj<typeof AccountDeletionCard>;
 
 export const Default: Story = {};

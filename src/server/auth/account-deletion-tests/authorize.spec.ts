@@ -85,4 +85,24 @@ describe("authorizeAccountDeletion", () => {
       uid: "user-a",
     });
   });
+
+  it("lets a stale token finish a deletion once the Auth user is gone", async () => {
+    fake.users.delete("user-a");
+    fake.db["accountDeletions"] = {
+      "user-a": { startedAt: "2026-12-24T11:00:00.000Z" },
+    };
+    expect(await authorizeAccountDeletion("token-a-stale", OPTIONS)).toEqual({
+      kind: "authorized",
+      uid: "user-a",
+    });
+  });
+
+  it("asks for a recent sign-in while a recorded deletion's account is still active", async () => {
+    fake.db["accountDeletions"] = {
+      "user-a": { startedAt: "2026-12-24T11:00:00.000Z" },
+    };
+    expect(await authorizeAccountDeletion("token-a-stale", OPTIONS)).toEqual({
+      kind: "recent-sign-in-required",
+    });
+  });
 });

@@ -4,6 +4,8 @@ import {
 } from "@/server/auth/account-deletion-tests/fake-firebase";
 
 export const NOW = new Date("2026-12-24T12:00:00.000Z");
+/** Deletes without waiting between retries, stamping `NOW`. */
+export const DELETE_OPTIONS = { clock: () => NOW, retryDelaysMs: [0, 0] };
 const NOW_SECONDS = NOW.getTime() / 1000;
 export const OTHER_USER_DATA = {
   budgetLedgers: { "ledger-b": { name: "Rent" } },
@@ -39,5 +41,10 @@ export function resetFake(): void {
     ["token-a-restored", token("user-a", 60, "custom")],
     ["token-test-user", token("local-test:me", 60, "custom")],
   ]);
-  fake.failures = { deleteUser: 0, remove: 0, updateUser: 0 };
+  fake.failures = {
+    deleteUser: 0,
+    remove: 0,
+    revokeRefreshTokens: 0,
+    updateUser: 0,
+  };
 }

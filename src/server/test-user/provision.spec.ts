@@ -21,6 +21,7 @@ const createUser = vi.fn();
 const ref = vi.fn();
 const set = vi.fn();
 const remove = vi.fn();
+const updateUser = vi.fn();
 
 function setAdminDatabaseUrl(databaseURL: string): void {
   vi.mocked(getAdminApp).mockReturnValue({ options: { databaseURL } } as never);
@@ -35,6 +36,7 @@ beforeEach(() => {
   vi.mocked(getAdminAuth).mockReturnValue({
     createCustomToken,
     createUser,
+    updateUser,
   } as never);
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
@@ -87,6 +89,16 @@ describe("provisionTestUser", () => {
       );
     },
   );
+
+  it("re-enables an existing test user a part-way deletion left disabled", async () => {
+    createUser.mockRejectedValue(
+      new FirebaseAuthError({ code: "uid-already-exists", message: "exists" }),
+    );
+    await provisionTestUser("walk-1", "keep");
+    expect(updateUser).toHaveBeenCalledExactlyOnceWith("local-test:walk-1", {
+      disabled: false,
+    });
+  });
 
   it("rethrows any other creation failure", async () => {
     const failure = new FirebaseAuthError({

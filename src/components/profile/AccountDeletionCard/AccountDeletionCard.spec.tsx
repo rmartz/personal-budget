@@ -2,16 +2,16 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  DELETE_ACCOUNT_CARD_COPY,
-  DeleteAccountCard,
-} from "@/components/profile/DeleteAccountCard";
-import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog";
+  ACCOUNT_DELETION_CARD_COPY,
+  AccountDeletionCard,
+} from "@/components/profile/AccountDeletionCard";
+import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog";
 
 afterEach(cleanup);
 
 function renderCard() {
   render(
-    <DeleteAccountCard
+    <AccountDeletionCard
       reauthMethod="password"
       onDelete={vi.fn(() => Promise.resolve("deleted" as const))}
       onExport={vi.fn(() => Promise.resolve("export.json"))}
@@ -21,21 +21,21 @@ function renderCard() {
   );
 }
 
-describe("DeleteAccountCard", () => {
+describe("AccountDeletionCard", () => {
   it("keeps the dialog closed until asked", () => {
     renderCard();
-    expect(screen.queryByText(DELETE_ACCOUNT_DIALOG_COPY.title)).toBeNull();
+    expect(screen.queryByText(ACCOUNT_DELETION_DIALOG_COPY.title)).toBeNull();
   });
 
   it("opens the dialog from its button", async () => {
     renderCard();
     fireEvent.click(
       screen.getByRole("button", {
-        name: DELETE_ACCOUNT_CARD_COPY.deleteButton,
+        name: ACCOUNT_DELETION_CARD_COPY.deleteButton,
       }),
     );
     expect(
-      await screen.findByText(DELETE_ACCOUNT_DIALOG_COPY.title),
+      await screen.findByText(ACCOUNT_DELETION_DIALOG_COPY.title),
     ).toBeDefined();
   });
 });

@@ -6,6 +6,7 @@ import {
   fakeDatabase,
 } from "../src/server/auth/account-deletion-tests/fake-firebase";
 import {
+  checkTarget,
   parseArgs,
   planDeletions,
   PRUNE_AFTER_MS,
@@ -32,7 +33,12 @@ beforeEach(() => {
       stuck: { budgetLedgers: { l2: { name: "Food" } } },
     },
   };
-  fake.failures = { deleteUser: 0, remove: 0, updateUser: 0 };
+  fake.failures = {
+    deleteUser: 0,
+    remove: 0,
+    revokeRefreshTokens: 0,
+    updateUser: 0,
+  };
 });
 
 function runWith(apply: boolean) {
@@ -63,6 +69,37 @@ describe("parseArgs", () => {
 
   it("refuses an unknown argument", () => {
     expect(() => parseArgs(["--project=p", "--force"])).toThrow();
+  });
+});
+
+describe("checkTarget", () => {
+  const STAGING = {
+    FIREBASE_DATABASE_URL: "https://staging-1-default-rtdb.firebaseio.com",
+    FIREBASE_PROJECT_ID: "staging-1",
+  };
+
+  it("accepts credentials and a database of the named project", () => {
+    expect(() => {
+      checkTarget(STAGING, "staging-1");
+    }).not.toThrow();
+  });
+
+  it("refuses credentials of another project", () => {
+    expect(() => {
+      checkTarget(STAGING, "prod-1");
+    }).toThrow(/FIREBASE_PROJECT_ID/);
+  });
+
+  it("refuses a database of another project", () => {
+    expect(() => {
+      checkTarget(
+        {
+          ...STAGING,
+          FIREBASE_DATABASE_URL: "https://prod-1-default-rtdb.firebaseio.com",
+        },
+        "staging-1",
+      );
+    }).toThrow(/FIREBASE_DATABASE_URL/);
   });
 });
 
@@ -122,10 +159,28 @@ describe("run", () => {
     ]);
   });
 
+  it("reports a uid that fails and goes on with the rest", async () => {
+    fake.failures.deleteUser = 1;
+    const { failed } = await runWith(true).result;
+    expect({
+      failed,
+      records: Object.keys(fake.db["accountDeletions"] as object).sort(),
+    }).toEqual({ failed: ["stuck"], records: ["done", "stuck"] });
+  });
+
   it("can be run again after a failure", async () => {
     fake.failures.deleteUser = 1;
-    await runWith(true).result.catch(() => undefined);
+    await runWith(true).result;
     await runWith(true).result;
     expect([...fake.users.keys()]).toEqual(["active"]);
+  });
+
+  it("finishes an old record again, instead of pruning it, when its data has come back", async () => {
+    (fake.db["users"] as Record<string, unknown>)["old"] = { late: 1 };
+    await runWith(true).result;
+    expect({
+      data: Object.keys(fake.db["users"] as object),
+      records: Object.keys(fake.db["accountDeletions"] as object).sort(),
+    }).toEqual({ data: ["active"], records: ["done", "old", "stuck"] });
   });
 });

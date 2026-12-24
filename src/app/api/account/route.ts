@@ -60,7 +60,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       { status: 403 },
     );
   }
-  await deleteAccount(authorization.uid, now);
+  await deleteAccount(authorization.uid);
   const response = NextResponse.json({ status: "deleted" });
   response.cookies.set(SESSION_COOKIE_NAME, "", sessionCookieOptions(0));
   return response;

@@ -1,9 +1,9 @@
 "use client";
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import { AccountDeletionCard } from "@/components/profile/AccountDeletionCard";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
-import { DeleteAccountCard } from "@/components/profile/DeleteAccountCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type {
@@ -59,7 +59,7 @@ export function ProfileSettingsView({
 
       <DataBackupCard onExport={onExportData} onRestore={onRestoreData} />
 
-      <DeleteAccountCard
+      <AccountDeletionCard
         reauthMethod={reauthMethod}
         onDelete={onDeleteAccount}
         onExport={onExportData}

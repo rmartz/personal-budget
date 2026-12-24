@@ -2,9 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { ACCOUNT_DELETION_CARD_COPY } from "@/components/profile/AccountDeletionCard";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
-import { DELETE_ACCOUNT_CARD_COPY } from "@/components/profile/DeleteAccountCard";
 import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
 afterEach(cleanup);
@@ -99,7 +99,7 @@ describe("ProfileSettingsView", () => {
       render(<ProfileSettingsView {...makeProps()} />);
       expect(
         screen.getByRole("button", {
-          name: DELETE_ACCOUNT_CARD_COPY.deleteButton,
+          name: ACCOUNT_DELETION_CARD_COPY.deleteButton,
         }),
       ).toBeDefined();
     });

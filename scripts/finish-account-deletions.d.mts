@@ -7,6 +7,9 @@ interface Snapshot {
 
 interface Ref {
   get: () => Promise<Snapshot>;
+  orderByKey: () => {
+    limitToFirst: (limit: number) => { get: () => Promise<Snapshot> };
+  };
   remove: () => Promise<void>;
   update: (value: Record<string, unknown>) => Promise<void>;
 }
@@ -26,6 +29,15 @@ export interface DeletionPlan {
   prune: string[];
 }
 
+export interface DeletionRun extends DeletionPlan {
+  failed: string[];
+}
+
+export function checkTarget(
+  env: Record<string, string | undefined>,
+  project: string,
+): void;
+
 export function parseArgs(argv: string[]): { apply: boolean; project: string };
 
 export function planDeletions(records: unknown, now: Date): DeletionPlan;
@@ -43,4 +55,4 @@ export function run(options: {
   db: FinisherDatabase;
   log: (line: string) => void;
   now: Date;
-}): Promise<DeletionPlan>;
+}): Promise<DeletionRun>;

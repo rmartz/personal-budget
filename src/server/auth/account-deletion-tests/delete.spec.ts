@@ -13,8 +13,12 @@ import {
   deleteAccount,
   DELETION_STEP_ATTEMPTS,
 } from "@/server/auth/account-deletion";
-import { fake } from "@/server/auth/account-deletion-tests/fake-firebase";
 import {
+  fake,
+  fakeAuth,
+} from "@/server/auth/account-deletion-tests/fake-firebase";
+import {
+  DELETE_OPTIONS,
   NOW,
   OTHER_USER_DATA,
   resetFake,
@@ -28,7 +32,7 @@ async function requestDeletion(token: string): Promise<string> {
     now: NOW,
   });
   if (authorization.kind !== "authorized") return authorization.kind;
-  await deleteAccount(authorization.uid, NOW);
+  await deleteAccount(authorization.uid, DELETE_OPTIONS);
   return "deleted";
 }
 
@@ -45,7 +49,9 @@ function deletionOfA(): unknown {
 beforeEach(resetFake);
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 describe("deleteAccount", () => {
@@ -126,10 +132,43 @@ describe("deleteAccount", () => {
     expect(await requestDeletion("token-a")).toBe("deleted");
   });
 
+  it("finishes on retry after revoking the account's tokens failed", async () => {
+    fake.failures.revokeRefreshTokens = DELETION_STEP_ATTEMPTS;
+    await requestDeletion("token-a").catch(() => undefined);
+    expect(await requestDeletion("token-a-stale")).toBe("deleted");
+  });
+
+  it("removes data written while the Auth user was being deleted", async () => {
+    const deleteUser = fakeAuth.deleteUser;
+    vi.spyOn(fakeAuth, "deleteUser").mockImplementationOnce((uid) => {
+      (fake.db["users"] as Record<string, unknown>)["user-a"] = { late: 1 };
+      return deleteUser(uid);
+    });
+    await requestDeletion("token-a");
+    expect(Object.keys(users())).toEqual(["user-b"]);
+  });
+
+  it("waits before retrying a failed step", async () => {
+    vi.useFakeTimers();
+    fake.failures.remove = 1;
+    const deletion = deleteAccount("user-a", {
+      clock: () => NOW,
+      retryDelaysMs: [1000, 1000],
+    });
+    await vi.advanceTimersByTimeAsync(999);
+    const before = Object.keys(users());
+    await vi.advanceTimersByTimeAsync(1);
+    await deletion;
+    expect(before).toEqual(["user-a", "user-b"]);
+  });
+
   it("keeps the first start time on a retry", async () => {
     fake.failures.remove = DELETION_STEP_ATTEMPTS;
     await requestDeletion("token-a").catch(() => undefined);
-    await deleteAccount("user-a", new Date("2026-12-24T13:00:00.000Z"));
+    await deleteAccount("user-a", {
+      ...DELETE_OPTIONS,
+      clock: () => new Date("2026-12-24T13:00:00.000Z"),
+    });
     expect(deletionOfA()).toEqual({
       finishedAt: "2026-12-24T13:00:00.000Z",
       startedAt: "2026-12-24T12:00:00.000Z",
@@ -142,14 +181,14 @@ describe("deleteAccount", () => {
   });
 
   it("refuses an empty uid, which would address every user", async () => {
-    await expect(deleteAccount("", NOW)).rejects.toThrow();
+    await expect(deleteAccount("", DELETE_OPTIONS)).rejects.toThrow();
   });
 
   it("changes nothing for an unsafe uid", async () => {
     // Without the guard, "user-a/x" would address a child of user-a's data.
     fake.users.set("user-a/x", { disabled: false, revoked: false });
     const before = structuredClone(fake.db);
-    await deleteAccount("user-a/x", NOW).catch(() => undefined);
+    await deleteAccount("user-a/x", DELETE_OPTIONS).catch(() => undefined);
     expect({ db: fake.db, user: fake.users.get("user-a/x") }).toEqual({
       db: before,
       user: { disabled: false, revoked: false },

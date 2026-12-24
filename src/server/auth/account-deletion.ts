@@ -9,8 +9,11 @@ import { userRootPath } from "@/server/data/user-root";
 /** How recently the user must have signed in to delete an active account. */
 export const RECENT_SIGN_IN_MS = 5 * 60 * 1000;
 
+/** The waits before each retry of a deletion step within one request. */
+const RETRY_DELAYS_MS = [250, 1000] as const;
+
 /** How many times each deletion step is tried within one request. */
-export const DELETION_STEP_ATTEMPTS = 3;
+export const DELETION_STEP_ATTEMPTS = RETRY_DELAYS_MS.length + 1;
 
 export type AccountDeletionAuthorization =
   | { kind: "authorized"; uid: string }
@@ -26,6 +29,13 @@ export interface AccountDeletionOptions {
    */
   localTestUserUid: string | undefined;
   now: Date;
+}
+
+export interface DeleteAccountOptions {
+  /** Reads the time for the record's timestamps. */
+  clock?: () => Date;
+  /** The waits before each retry of a step; tests pass zeros. */
+  retryDelaysMs?: readonly number[];
 }
 
 function isUserNotFound(error: unknown): boolean {
@@ -51,12 +61,24 @@ async function hasDeletionRecord(uid: string): Promise<boolean> {
   return snapshot.exists();
 }
 
+/** Whether the account's Auth user is disabled or already deleted. */
+async function isDisabledOrGone(uid: string): Promise<boolean> {
+  try {
+    return (await getAdminAuth().getUser(uid)).disabled;
+  } catch (error) {
+    if (isUserNotFound(error)) return true;
+    throw error;
+  }
+}
+
 /**
  * Decides whether an ID token may delete its own account.
  *
- * Once a deletion has begun, its record lets the account's token finish it
- * even though the token is then revoked: this is the one place a revoked
- * token is accepted, and every other route refuses it. Otherwise the account
+ * Once a deletion has begun and the account is disabled, its record lets the
+ * account's token finish it even though the token is then revoked: this is
+ * the one place a revoked token is accepted, and every other route refuses
+ * it. While the account is still active a retry needs a fresh sign-in like
+ * the first try, so an old token can't use the record. Otherwise the account
  * must be active, the token unrevoked, and the sign-in from the last five
  * minutes, by password or Google: a restored session's custom-token sign-in
  * doesn't count.
@@ -70,7 +92,7 @@ export async function authorizeAccountDeletion(
     return { kind: "unauthorized" };
   }
   const { uid } = decoded;
-  if (await hasDeletionRecord(uid)) {
+  if ((await hasDeletionRecord(uid)) && (await isDisabledOrGone(uid))) {
     return { kind: "authorized", uid };
   }
   if (!(await decodeIdToken(idToken, true))) {
@@ -86,13 +108,17 @@ export async function authorizeAccountDeletion(
   return { kind: "authorized", uid };
 }
 
-async function withRetries(step: () => Promise<void>): Promise<void> {
-  for (let attempt = 1; ; attempt += 1) {
+async function withRetries(
+  step: () => Promise<void>,
+  delaysMs: readonly number[],
+): Promise<void> {
+  for (const delayMs of [...delaysMs, undefined]) {
     try {
       await step();
       return;
     } catch (error) {
-      if (attempt >= DELETION_STEP_ATTEMPTS) throw error;
+      if (delayMs === undefined) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
 }
@@ -112,30 +138,42 @@ async function ignoringMissingUser(step: () => Promise<unknown>) {
  * database rules read to refuse any further write to the user's data, and
  * which lets a retry finish the deletion. Then it disables the account and
  * revokes its tokens, so nobody can sign in to a half-deleted account, removes
- * the data and deletes the Auth user. Each step is tried a few times and is
- * safe to repeat. A deletion that still fails is reported to Sentry (by uid
- * only), and is finished by a retry or by `scripts/finish-account-deletions.mjs`.
+ * the data and deletes the Auth user. The rules don't bind the server, so the
+ * data is removed once more after that, to catch a write another request
+ * made in the meantime. Each step is tried a few times and is safe to repeat.
+ * A deletion that still fails is reported to Sentry (by uid only), and is
+ * finished by a retry or by `scripts/finish-account-deletions.mjs`.
  */
-export async function deleteAccount(uid: string, now: Date): Promise<void> {
+export async function deleteAccount(
+  uid: string,
+  {
+    clock = () => new Date(),
+    retryDelaysMs = RETRY_DELAYS_MS,
+  }: DeleteAccountOptions = {},
+): Promise<void> {
   const dataPath = userRootPath(uid);
   const auth = getAdminAuth();
   const recordRef = getAdminDatabase().ref(accountDeletionPath(uid));
+  const retry = (step: () => Promise<void>) => withRetries(step, retryDelaysMs);
+  const removeData = () =>
+    retry(() => getAdminDatabase().ref(dataPath).remove());
   try {
     if (!(await hasDeletionRecord(uid))) {
-      await withRetries(() =>
-        recordRef.set({ startedAt: formatIsoTimestamp(now) }),
+      await retry(() =>
+        recordRef.set({ startedAt: formatIsoTimestamp(clock()) }),
       );
     }
-    await withRetries(() =>
+    await retry(() =>
       ignoringMissingUser(async () => {
         await auth.updateUser(uid, { disabled: true });
         await auth.revokeRefreshTokens(uid);
       }),
     );
-    await withRetries(() => getAdminDatabase().ref(dataPath).remove());
-    await withRetries(() => ignoringMissingUser(() => auth.deleteUser(uid)));
-    await withRetries(() =>
-      recordRef.update({ finishedAt: formatIsoTimestamp(now) }),
+    await removeData();
+    await retry(() => ignoringMissingUser(() => auth.deleteUser(uid)));
+    await removeData();
+    await retry(() =>
+      recordRef.update({ finishedAt: formatIsoTimestamp(clock()) }),
     );
   } catch (error) {
     Sentry.captureException(error, {
