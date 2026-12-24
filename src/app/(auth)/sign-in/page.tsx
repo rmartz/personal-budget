@@ -17,7 +17,7 @@ function getAuthErrorMessage(code: string): string {
     case "auth/user-not-found":
       return SIGN_IN_FORM_COPY.errorInvalidCredential;
     case "auth/user-disabled":
-      return SIGN_IN_FORM_COPY.errorAccountDisabled;
+      return SIGN_IN_FORM_COPY.errorAccountBeingDeleted;
     case "auth/too-many-requests":
       return SIGN_IN_FORM_COPY.errorTooManyRequests;
     default:

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { getGoogleSignInErrorMessage } from "@/components/auth/google-sign-in-error";
 import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
+import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
 
 describe("getGoogleSignInErrorMessage", () => {
   it("returns undefined when the popup was closed by the user", () => {
@@ -34,9 +35,9 @@ describe("getGoogleSignInErrorMessage", () => {
     ).toBe(GOOGLE_SIGN_IN_COPY.errorNewAccountsClosed);
   });
 
-  it("explains a disabled account", () => {
+  it("explains that a disabled account is being deleted", () => {
     expect(getGoogleSignInErrorMessage({ code: "auth/user-disabled" })).toBe(
-      GOOGLE_SIGN_IN_COPY.errorAccountDisabled,
+      SIGN_IN_FORM_COPY.errorAccountBeingDeleted,
     );
   });
 

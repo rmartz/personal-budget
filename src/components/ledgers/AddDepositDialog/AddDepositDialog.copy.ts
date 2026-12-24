@@ -14,5 +14,7 @@ export const ADD_DEPOSIT_DIALOG_COPY = {
   submitButton: "Add deposit",
   submitError: "Failed to add deposit. Please try again.",
   submittingButton: "Adding…",
-  title: "Add Deposit",
+  title: "New Deposit",
+  titleInLedger: ({ ledgerName }: { ledgerName: string }) =>
+    `New Deposit to ${ledgerName}`,
 } as const;

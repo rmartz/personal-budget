@@ -15,11 +15,11 @@ export const BUDGET_DIALOG_COPY = {
     "Each month this much of the Ledger's deposits is kept for next month's spending.",
   newTitle: "New Budget",
   openingFunded: (amount: string) =>
-    `Starts with ${amount} of free cash to spend this month.`,
+    `Starts with ${amount} of free money to spend this month.`,
   openingPartlyFunded: (available: string, asked: string) =>
     `Only ${available} is free, so it starts with that of its ${asked}.`,
   openingUnfunded: (asked: string) =>
-    `No cash is free, so it starts with none of its ${asked}.`,
+    `Nothing is free, so it starts with none of its ${asked}.`,
   saveButton: "Save",
   savingButton: "Saving…",
   submitError: "The budget couldn't be saved. Try again.",

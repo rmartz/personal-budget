@@ -1,22 +1,15 @@
 export const LEDGER_DETAIL_COPY = {
   addDepositButton: "Add deposit",
   addExpenseButton: "Add expense",
-  available: (amount: string) => `${amount} free`,
+  // Split so the tooltip sits on the word it explains, not on the amount
+  // (#1257). A translation can put the term anywhere in the line.
+  available: ({ amount }: { amount: string }) => ({
+    after: "",
+    before: `${amount} `,
+    term: "free",
+  }),
   availableHint:
     "Cash and invested money no Budget or Goal holds, less what Goals spent ahead of funding.",
-  availableInvested: ({
-    amount,
-    invested,
-  }: {
-    amount: string;
-    invested: string;
-  }) =>
-    // Don't repeat the amount when all of free is invested.
-    invested === amount
-      ? `${amount} free (all in investments)`
-      : `${amount} free (${invested} in investments)`,
-  availableInvestedHint:
-    "Cash and invested money no Budget or Goal holds or owes. Using all of it means selling investments.",
   breadcrumbParent: "Ledgers",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
@@ -30,7 +23,9 @@ export const LEDGER_DETAIL_COPY = {
   monthChangeHint: "Change this month",
   monthDepositsLabel: "Deposits",
   monthExpensesLabel: "Expenses",
+  monthNetInLabel: "Net in",
   monthNetLabel: "Net",
+  monthNetOutLabel: "Net out",
   monthSectionTitle: "This month",
   monthTransfersHint: "Money moved between this Ledger and another.",
   monthTransfersLabel: "Transfers",
@@ -41,7 +36,11 @@ export const LEDGER_DETAIL_COPY = {
   nextStepsExpenseButton: "Add an expense",
   nextStepsGoalButton: "Add a goal",
   nextStepsTitle: "This ledger is empty",
-  overallocated: (amount: string) => `${amount} overallocated`,
+  overallocated: ({ amount }: { amount: string }) => ({
+    after: "",
+    before: `${amount} `,
+    term: "overallocated",
+  }),
   overallocatedHint:
     "Budgets and Goals hold more than this Ledger has. Deposits cover it first.",
   overspentNotice: (amount: string) =>

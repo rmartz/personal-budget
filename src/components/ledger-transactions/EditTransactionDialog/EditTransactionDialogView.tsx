@@ -9,6 +9,9 @@ import {
 } from "@/components/currency-input";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
+import type { ExpenseSpend } from "@/components/ledger-transactions/expense-spend";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
+import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,6 +52,8 @@ export interface EditTransactionDialogViewProps {
   linkField?: ReactNode;
   /** The one-off checkbox (#849), for a deposit for all goals. */
   oneOffField?: ReactNode;
+  /** What an edited expense does past its Ledger and Budget (#1250). */
+  spend?: ExpenseSpend;
 }
 
 export function EditTransactionDialogView({
@@ -72,6 +77,7 @@ export function EditTransactionDialogView({
   onSubmit,
   linkField,
   oneOffField,
+  spend,
 }: EditTransactionDialogViewProps) {
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
@@ -81,6 +87,7 @@ export function EditTransactionDialogView({
   const descriptionInputId = `${baseId}-description`;
   const descriptionErrorId = `${baseId}-description-error`;
   const notesInputId = `${baseId}-notes`;
+  const spendNoteId = `${baseId}-spend-note`;
 
   return (
     <Dialog
@@ -139,7 +146,14 @@ export function EditTransactionDialogView({
                   onAmountChange(textFromAmount(next));
                 }}
                 aria-invalid={amountError !== undefined}
-                aria-describedby={amountError ? amountErrorId : undefined}
+                aria-describedby={
+                  [
+                    amountError ? amountErrorId : undefined,
+                    spend === undefined ? undefined : spendNoteId,
+                  ]
+                    .filter((id) => id !== undefined)
+                    .join(" ") || undefined
+                }
               />
               {amountError !== undefined && (
                 <p
@@ -197,11 +211,21 @@ export function EditTransactionDialogView({
             </div>
             {linkField}
             {oneOffField}
-            {submitError !== undefined && (
-              <p role="alert" className="text-xs text-destructive">
-                {submitError}
-              </p>
-            )}
+            {/* After the fields it is about, so a note never moves them. */}
+            <NoteSlot>
+              {spend !== undefined && (
+                <SpendOutcomeNote
+                  id={spendNoteId}
+                  outcome={spend.outcome}
+                  budgetName={spend.budgetName}
+                />
+              )}
+              {submitError !== undefined && (
+                <p role="alert" className="text-xs text-destructive">
+                  {submitError}
+                </p>
+              )}
+            </NoteSlot>
           </div>
           <DialogFooter className="mt-2">
             <Button

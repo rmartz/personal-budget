@@ -5,11 +5,13 @@ import { useId, useState } from "react";
 import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog/AddExpenseDialog.copy";
 import { expenseFieldErrors } from "@/components/ledger-transactions/AddExpenseDialog/expense-field-errors";
 import {
+  type ExpenseSpendContext,
+  expenseSpendOf,
+} from "@/components/ledger-transactions/expense-spend";
+import {
   GoalPickerField,
   type GoalPickerOption,
-  goalPickerOptionsOf,
   isGoalChoiceValid,
-  offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -23,12 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
-import { calendarDayMonth } from "@/lib/dates";
-import {
-  type SpendLedger,
-  spendNeedsNote,
-  spendOutcome,
-} from "@/lib/ledgers/spend-outcome";
+import { spendNeedsNote } from "@/lib/ledgers/spend-outcome";
 
 export interface AddExpenseInput {
   /** The budget it was spent from, if any. */
@@ -38,24 +35,15 @@ export interface AddExpenseInput {
   description: string;
 }
 
-export interface AddExpenseDialogProps {
+export interface AddExpenseDialogProps extends ExpenseSpendContext {
   open: boolean;
   onSubmit: (data: AddExpenseInput) => Promise<void>;
   onClose: () => void;
   isSubmitting: boolean;
+  /** The Ledger's name, so the title says where the expense goes (#1208). */
+  ledgerName?: string;
   /** The ledger's open budgets: with any, the expense can name one. */
   budgets?: GoalPickerOption[];
-  /**
-   * The ledger, so the form says what a spend does past its cash before it
-   * is saved. Leave it out while it isn't read whole.
-   */
-  ledgerSpend?: SpendLedger;
-  /**
-   * What each budget has available in `month` (`YYYY-MM`, the current one),
-   * keyed by its id, so the form says when a spend in that month takes one
-   * over.
-   */
-  budgetAvailable?: { amounts: Record<string, number>; month: string };
 }
 
 export function AddExpenseDialog({
@@ -63,6 +51,7 @@ export function AddExpenseDialog({
   onSubmit,
   onClose,
   isSubmitting,
+  ledgerName,
   budgets = [],
   ledgerSpend,
   budgetAvailable,
@@ -86,23 +75,13 @@ export function AddExpenseDialog({
 
   // What the spend does past what the Ledger and its Budget hold, said
   // before it is saved, as the Goal purchase form does (#1217).
-  // A budget deleted while the dialog was open shows as None.
-  const pickedBudgetId = offeredGoalChoice(
-    goalPickerOptionsOf(budgets, ["budget"]),
+  const { outcome, pickedBudgetId, budgetName } = expenseSpendOf({
+    amount,
+    budgetAvailable,
     budgetId,
-  );
-  const pickedBudget = budgets.find((budget) => budget.id === pickedBudgetId);
-  // Only a spend in the month the budget figures are for is checked
-  // against them.
-  const outcome = spendOutcome({
-    amount: parseFloat(amount),
-    budgetAvailable:
-      pickedBudget === undefined ||
-      calendarDayMonth(date) !== budgetAvailable?.month
-        ? undefined
-        : budgetAvailable.amounts[pickedBudget.id],
+    budgets,
     date,
-    ledger: ledgerSpend,
+    ledgerSpend,
   });
   const showsSpendNote = spendNeedsNote(outcome);
 
@@ -155,9 +134,20 @@ export function AddExpenseDialog({
         if (!isOpen) handleClose();
       }}
     >
-      <DialogContent>
+      <DialogContent
+        // The date already reads today, so the amount is what is typed first
+        // (#1208). Opened from page state rather than a Dialog.Trigger, the
+        // dialog never learns it was opened by touch, so this applies on
+        // phones as well.
+        initialFocus={() => document.getElementById(amountInputId)}
+      >
         <DialogHeader>
-          <DialogTitle>{ADD_EXPENSE_DIALOG_COPY.title}</DialogTitle>
+          {/* A long Ledger name breaks rather than widening the dialog. */}
+          <DialogTitle className="wrap-anywhere">
+            {ledgerName === undefined
+              ? ADD_EXPENSE_DIALOG_COPY.title
+              : ADD_EXPENSE_DIALOG_COPY.titleInLedger({ ledgerName })}
+          </DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {
@@ -218,7 +208,7 @@ export function AddExpenseDialog({
                 <SpendOutcomeNote
                   id={spendNoteId}
                   outcome={outcome}
-                  budgetName={pickedBudget?.name}
+                  budgetName={budgetName}
                 />
               )}
               {submitError !== undefined && (

@@ -118,7 +118,7 @@ Good to know:
   buffer to another ledger (Vacation has a purchase, so it stays), then edit
   "Birthday money for the trip" or backdate a new deposit. The **For** field shows locked, with the move day.
 - **A deposit can be one-off.** Long-term Savings' "Opening balance" row is
-  marked one-off and reads "One-off: left out of projections". Add Deposit and
+  marked one-off and reads "One-off: left out of projections". New Deposit and
   Edit offer the one-off checkbox only on a deposit for all goals. Projections
   show on a goal's page (`/goals/<id>/purchase`), as its own expected date and
   its siblings' dates, and ignore one-off deposits.

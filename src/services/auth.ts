@@ -3,6 +3,7 @@ import {
   EmailAuthProvider,
   GoogleAuthProvider,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -79,6 +80,25 @@ export async function sendPasswordReset(email: string) {
 export async function signOut() {
   noteSignedOut();
   return firebaseSignOut(getClientAuth());
+}
+
+// Signs the current user in again, for an action that needs a recent sign-in.
+// `password` is for an email and password account; without it, Google's popup.
+export async function reauthenticate(
+  user: User,
+  password: string | undefined,
+): Promise<void> {
+  if (password === undefined) {
+    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+    return;
+  }
+  if (!user.email) {
+    throw new Error("This account has no email address to sign in with.");
+  }
+  await reauthenticateWithCredential(
+    user,
+    EmailAuthProvider.credential(user.email, password),
+  );
 }
 
 export async function updateDisplayName(user: User, displayName: string) {

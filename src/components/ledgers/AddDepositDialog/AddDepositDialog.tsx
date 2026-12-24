@@ -35,6 +35,8 @@ export interface AddDepositDialogProps {
   onSubmit: (data: DepositInput) => Promise<void>;
   onOpenChange: (open: boolean) => void;
   isSubmitting: boolean;
+  /** The Ledger's name, for the title (#1208). */
+  ledgerName?: string;
   /**
    * The ledger's open goals, by priority (#981). With any, the dialog asks
    * which goal the deposit is for; by default it is for all of them.
@@ -57,6 +59,7 @@ export function AddDepositDialog({
   onSubmit,
   onOpenChange,
   isSubmitting,
+  ledgerName,
   goals = [],
   earmarksFrozenThrough,
   initialGoalId = "",
@@ -151,6 +154,7 @@ export function AddDepositDialog({
       open={open}
       onClose={handleClose}
       isSubmitting={isSubmitting}
+      ledgerName={ledgerName}
       date={date}
       onDateChange={(next) => {
         setDate(next);
