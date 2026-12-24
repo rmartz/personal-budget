@@ -14,14 +14,6 @@ Node scripts that run in CI, in hooks or by hand (`check-*`, `validate-config`, 
 
 ## Scripts That Touch Stored Data
 
-The rules for these are in
-[`src/lib/firebase/AGENTS.md`](../src/lib/firebase/AGENTS.md#schema-migrations); read them
-before writing one. In short:
-
-- A migration script in `scripts/migrations/` reads the old data shape and writes the new one.
-  It is idempotent (safe to run multiple times) and never deletes old data until the migration
-  is verified complete.
-- An export-edit script in `scripts/export-edits/` turns an old export file into a new one, has
-  a spec, and never touches the database.
-- `seed-staging.mjs` and the `/test-user` sample data (`src/server/test-user/staging-profiles.ts`)
-  move to a new data shape in the same PR as the change.
+Migration scripts (`scripts/migrations/`), export-edit scripts (`scripts/export-edits/`) and
+`seed-staging.mjs` follow [Schema Migrations](../src/lib/firebase/AGENTS.md#schema-migrations)
+in `src/lib/firebase/AGENTS.md`: read it before writing or changing one.

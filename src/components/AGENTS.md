@@ -122,7 +122,8 @@ savings-goals/SavingsGoalListItem/
   plain noun for it where the label isn't one ("Each month" → "Monthly amount"). A copy file
   that writes "… is required." itself is ESLint-blocked (`no-restricted-syntax`,
   `copyFileNoRestrictedSyntax`). The block covers copy files only, since code elsewhere has
-  developer errors worded that way; a component's own copy belongs in a copy file anyway. Keep the more specific messages, such as a range or a format,
+  developer errors worded that way; a component's own copy belongs in a copy file anyway
+  (`local/no-inline-ui-strings`). Keep the more specific messages, such as a range or a format,
   for a field that has a value.
 - Label actions in words: "Add deposit", never "+ Deposit", a bare "+" or "New goal". Text that
   starts with "+" and a word, or is only "+", is blocked in copy files and in JSX. Button

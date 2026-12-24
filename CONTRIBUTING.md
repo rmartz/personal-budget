@@ -29,7 +29,7 @@ pnpm dev
 
    Where `123` is the issue number.
 
-2. Make your changes following the conventions in [AGENTS.md](AGENTS.md).
+2. Make your changes following the conventions in [AGENTS.md](AGENTS.md) and the area `AGENTS.md` files its directive map lists.
 
 3. Run checks locally before pushing:
 

@@ -4,9 +4,9 @@ Directives for all code under `src/`. UI code also follows
 [`src/components/AGENTS.md`](components/AGENTS.md); code that reads or writes stored data also
 follows [`src/lib/firebase/AGENTS.md`](lib/firebase/AGENTS.md). **A change to the shape of
 stored data (in `src/server/data/`, a service or an API route as much as in `src/lib/firebase/`)
-is a schema change: read its
-[Schema Migrations](lib/firebase/AGENTS.md#schema-migrations) before making it.** The judgment calls that no rule
-enforces, which reviews check, are in [`docs/review-checklist.md`](../docs/review-checklist.md):
+is a schema change: read its [Schema Migrations](lib/firebase/AGENTS.md#schema-migrations)
+before making it.** The judgment calls that no rule enforces, which reviews check, are in
+[`docs/review-checklist.md`](../docs/review-checklist.md):
 read it before writing code, not after review flags it.
 
 ## TypeScript
@@ -21,8 +21,9 @@ read it before writing code, not after review flags it.
 - Use `async/await`; `.then()` chains are blocked by ESLint (`no-restricted-syntax`).
 - **Default fixed value-sets to a structural type, not an `enum`:** a string union, or an
   `as const` array when you also need the values at runtime. A string `enum` is nominal and
-  forces a cast at every serialization boundary. An internal-only set that is never serialized
-  raw, or an enum already behind a `{domain}ToFirebase()` / `firebaseTo{Domain}()` converter
+  forces a cast at every serialization boundary. An internal-only set you iterate as a unit and
+  never serialize raw, or an enum already behind a `{domain}ToFirebase()` /
+  `firebaseTo{Domain}()` converter
   (the `src/lib/firebase/schema/` enums), may stay an `enum`; export any enum you keep from the
   module barrel. The reasoning is in
   [the review checklist](../docs/review-checklist.md#enums-and-unions).
@@ -44,8 +45,8 @@ read it before writing code, not after review flags it.
   directory (ShadCN-generated `src/components/ui/` has no barrel by convention).
 - Use named exports, not default exports, except for Next.js special route files such as pages
   and layouts, Redux slices, and Storybook story files, where the only allowed default export
-  is the required `export default meta` (stories and components themselves stay named exports) (`no-restricted-exports`, exceptions scoped in
-  `eslint-rules/conventions.ts`).
+  is the required `export default meta`; stories and components themselves stay named exports
+  (`no-restricted-exports`, exceptions scoped in `eslint-rules/conventions.ts`).
 - **Improve on write**: leave a domain cleaner than you found it. `src/` is type-siloed today
   (`hooks/`, `services/` and `lib/` apart from the `components/<domain>/` they serve); when you
   substantially touch a domain, move its scattered files toward that domain's vertical, scoped
@@ -79,8 +80,9 @@ read it before writing code, not after review flags it.
 - **No function-style type imports** (ESLint-enforced): use `import type { … } from "…"`, never
   inline `import("…").Type`. Dynamic `await import("…")` remains acceptable for services that
   require conditional loading (e.g., Sentry instrumentation), except in `.spec.tsx` files.
-- **Alphabetical ordering** wherever sequence has no semantic value, to minimize merge conflicts: imports and barrel
-  re-exports (`simple-import-sort`, `pnpm lint --fix`), and enum members and `as const` objects
+- **Alphabetical ordering** wherever sequence has no semantic value, to minimize merge
+  conflicts: imports and barrel re-exports (`simple-import-sort`, `pnpm lint --fix`), and enum
+  members and `as const` objects
   (`local/alphabetical-members`, an editor suggestion). Exempt: enums with any implicit, numeric
   or computed member, and objects with a spread or a computed key. Where order is meaningful at
   runtime (`Object.values` building a dropdown), disable the rule on that line with a reason.
