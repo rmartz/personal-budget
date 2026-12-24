@@ -46,7 +46,7 @@ export const SAVINGS_GOAL_LIST_COPY = {
   columnFunded: "Funded",
   columnName: "Goal",
   columnNameWithBudgets: "Budget or Goal",
-  columnPriority: "#",
+  columnPriority: "Priority",
   columnProgress: "Progress",
   columnReorder: "Reorder",
   columnTarget: "Target",

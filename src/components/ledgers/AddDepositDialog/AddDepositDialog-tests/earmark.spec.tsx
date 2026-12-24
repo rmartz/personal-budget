@@ -23,7 +23,7 @@ const bike: DepositGoalOption = {
   leftToFund: 0,
 };
 
-function renderDialog(goals?: DepositGoalOption[]) {
+function renderDialog(goals?: DepositGoalOption[], initialGoalId?: string) {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
     <AddDepositDialog
@@ -32,6 +32,7 @@ function renderDialog(goals?: DepositGoalOption[]) {
       onSubmit={onSubmit}
       isSubmitting={false}
       goals={goals}
+      initialGoalId={initialGoalId}
     />,
   );
   return onSubmit;
@@ -65,6 +66,15 @@ describe("AddDepositDialog — For", () => {
     expect(
       screen.queryByLabelText(optionalLabelText(COPY.goalLabel)),
     ).toBeNull();
+  });
+
+  it("starts out for the goal it was opened for", () => {
+    renderDialog([italy, bike], "bike");
+    expect(
+      screen.getByLabelText<HTMLSelectElement>(
+        optionalLabelText(COPY.goalLabel),
+      ).value,
+    ).toBe("bike");
   });
 
   it("is for all goals by default", () => {

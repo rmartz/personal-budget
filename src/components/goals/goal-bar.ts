@@ -5,12 +5,14 @@ import type { GoalProgress } from "@/lib/goal-progress";
  * and what was spent; its parts, in order, are:
  */
 export interface GoalBarParts {
-  /** Funded: what the goal covers, past the target too. */
+  /** Funded: what the goal covers, past the target too, spent or not. */
   funded: number;
   /** Spent ahead of its funding, up to the target. */
   owed: number;
   /** Spent ahead of its funding, past the target. */
   owedPastTarget: number;
+  /** The start of `funded` that was spent, drawn in a paler shade. */
+  spent: number;
   /** Below the target, neither funded nor spent: the empty track. */
   unfunded: number;
 }
@@ -35,6 +37,7 @@ export function goalBarParts(
     funded,
     owed: Math.max(0, Math.min(spentAmount, targetAmount) - funded),
     owedPastTarget: Math.max(0, spentAmount - Math.max(funded, targetAmount)),
+    spent: Math.min(spentAmount, funded),
     unfunded: Math.max(0, targetAmount - Math.max(funded, spentAmount)),
   };
 }
@@ -52,15 +55,24 @@ export function goalBarSegments(
   targetAmount: number,
 ): GoalBarSegments {
   const span = Math.max(targetAmount, progress.spentAmount);
-  if (span <= 0) return { funded: 0, owed: 0, owedPastTarget: 0 };
+  if (span <= 0) return { funded: 0, owed: 0, owedPastTarget: 0, spent: 0 };
   const parts = goalBarParts(progress, targetAmount);
   const percent = (amount: number) => (amount / span) * 100;
+  const funded =
+    progress.spentAmount <= targetAmount
+      ? progress.fundedPercent
+      : percent(parts.funded);
   return {
-    funded:
-      progress.spentAmount <= targetAmount
-        ? progress.fundedPercent
-        : percent(parts.funded),
+    funded,
     owed: percent(parts.owed),
     owedPastTarget: percent(parts.owedPastTarget),
+    // Its share of the funded part, which can be held below 100. All of it
+    // when all was spent, exactly, so rounding draws no gap at its end.
+    spent:
+      parts.funded <= 0
+        ? 0
+        : parts.spent >= parts.funded
+          ? funded
+          : (funded * parts.spent) / parts.funded,
   };
 }

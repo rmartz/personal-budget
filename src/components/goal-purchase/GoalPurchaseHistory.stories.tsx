@@ -8,20 +8,6 @@ const meta: Meta<typeof GoalPurchaseHistory> = {
   title: "GoalPurchase/GoalPurchaseHistory",
   args: {
     goalName: "Vacation",
-    ledgerCashBalance: 5000,
-    progress: {
-      coveredAmount: 500,
-      fundedAvailable: 100,
-      fundedPercent: 16,
-      isFullySpent: false,
-      leftToFund: 2500,
-      leftToSpend: 2600,
-      owedAmount: 0,
-      overTargetAmount: 0,
-      remainingTarget: 2600,
-      spentAmount: 400,
-      standing: "funding",
-    },
     purchaseEntries: {
       "tx-1": {
         amount: 400,

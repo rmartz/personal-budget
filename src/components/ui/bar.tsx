@@ -21,6 +21,12 @@ export interface BarProps {
    * The segments together fill at most the whole bar.
    */
   overspent?: number;
+  /**
+   * The start of `value` drawn in a paler shade of it: its width as a
+   * percentage of the bar, at most `value`, such as what a goal has spent of
+   * its funding.
+   */
+  spent?: number;
   "aria-label"?: string;
   /** Read in place of the percentage, as for a bar with several segments. */
   "aria-valuetext"?: string;
@@ -34,10 +40,12 @@ export function Bar({
   marker,
   owed = 0,
   overspent = 0,
+  spent = 0,
   "aria-label": ariaLabel,
   "aria-valuetext": ariaValueText,
 }: BarProps) {
   const clampedValue = clamp(value);
+  const spentWidth = Math.min(clamp(spent), clampedValue);
   const owedWidth = Math.min(clamp(owed), 100 - clampedValue);
   const overspentWidth = Math.min(
     clamp(overspent),
@@ -52,7 +60,9 @@ export function Bar({
     >
       <div
         className={cn(
-          "h-full shrink-0 rounded-full bg-primary transition-all",
+          "flex h-full shrink-0 overflow-hidden rounded-full transition-all",
+          // A spent part is drawn over the track, so it shows paler.
+          spentWidth === 0 && "bg-primary",
           owedWidth + overspentWidth > 0 && "rounded-r-none",
         )}
         style={{ width: `${clampedValue}%` }}
@@ -62,7 +72,22 @@ export function Bar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuetext={ariaValueText}
-      />
+      >
+        {spentWidth > 0 && (
+          <div
+            data-testid="bar-spent"
+            aria-hidden="true"
+            className={cn(
+              "h-full min-w-1 shrink-0 bg-primary/40 transition-all",
+              spentWidth < clampedValue && "border-r-2 border-background",
+            )}
+            style={{ width: `${(spentWidth / clampedValue) * 100}%` }}
+          />
+        )}
+        {spentWidth > 0 && spentWidth < clampedValue && (
+          <div aria-hidden="true" className="h-full grow bg-primary" />
+        )}
+      </div>
       {owedWidth > 0 && (
         <div
           data-testid="bar-owed"

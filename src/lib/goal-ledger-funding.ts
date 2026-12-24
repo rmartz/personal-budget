@@ -129,8 +129,8 @@ export function computeLedgerGoalFunding(
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
-  // The goal-ETA deposit rate's inflows.
-  const rate = goalInflowTracker();
+  // The goal-ETA deposit rate's inflows, and each goal's funding history.
+  const rate = goalInflowTracker(funded);
   let unassigned = 0;
   // The part of unassigned money held back for goals' overspending (step
   // 3). It flows on as a deposit would once the overspending shrinks:

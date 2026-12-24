@@ -52,6 +52,12 @@ export interface LedgerGoalFunding {
    */
   collected: Record<string, BudgetCollection[]>;
   /**
+   * Each goal's funding history, keyed by goal id: per day, by how much its
+   * funding changed, oldest first (`goalFundingHistory`). A goal whose
+   * funding never changed is left out.
+   */
+  history: Record<string, GoalInflow[]>;
+  /**
    * What each record created with an opening amount took from the ledger's
    * free money when it was created (#1068), keyed by id; one that took
    * nothing is left out.
@@ -62,15 +68,17 @@ export interface LedgerGoalFunding {
 /**
  * A replay's result in dollars, from each goal's funding and spending, the
  * ledger's unassigned money in cents, the day's inflows, and what each
- * budget collected and each record opened with, in cents.
+ * budget collected and each record opened with, in cents, and each goal's
+ * funding history.
  */
 export function ledgerGoalFundingFrom(
   balances: GoalBalances,
   unassignedCents: number,
   {
     budgetInflows,
+    history,
     inflows,
-  }: Pick<LedgerGoalFunding, "budgetInflows" | "inflows">,
+  }: Pick<LedgerGoalFunding, "budgetInflows" | "history" | "inflows">,
   {
     collected,
     opened,
@@ -96,6 +104,7 @@ export function ledgerGoalFundingFrom(
           .map(([month, cents]) => ({ amount: cents / 100, month })),
       ]),
     ),
+    history,
     opened: Object.fromEntries(
       [...opened].map(([id, cents]) => [id, cents / 100]),
     ),

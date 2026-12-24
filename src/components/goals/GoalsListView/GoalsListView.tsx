@@ -18,6 +18,7 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import { groupRanks } from "@/lib/goal-reorder";
 import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsListViewProps {
@@ -42,6 +43,21 @@ interface GoalGridProps {
   goals: FundedGoal[];
   ledgerCashCaps: Record<string, number>;
   ledgerNames: Record<string, string>;
+  /** Each open goal's rank among its ledger's open goals (`openGoalRanks`). */
+  ranks: ReadonlyMap<string, number>;
+}
+
+/**
+ * Each open goal's rank among its own ledger's open goals, as the ledger's
+ * Budgets & Goals list numbers them (`groupRanks`), so both show one number.
+ */
+function openGoalRanks(goals: FundedGoal[]): Map<string, number> {
+  const open = goals.filter(isGoalOpen);
+  return new Map(
+    [...new Set(open.map((goal) => goal.ledgerId))].flatMap((ledgerId) => [
+      ...groupRanks(open.filter((goal) => goal.ledgerId === ledgerId)),
+    ]),
+  );
 }
 
 function GoalGrid({
@@ -49,6 +65,7 @@ function GoalGrid({
   goals,
   ledgerCashCaps,
   ledgerNames,
+  ranks,
 }: GoalGridProps) {
   return goals.length === 0 ? (
     <p className="py-12 text-center text-muted-foreground">{emptyMessage}</p>
@@ -60,6 +77,7 @@ function GoalGrid({
           goal={goal}
           ledgerCashCap={ledgerCashCaps[goal.ledgerId]}
           ledgerName={ledgerNames[goal.ledgerId] ?? goal.ledgerId}
+          rank={ranks.get(goal.id) ?? goal.priority}
         />
       ))}
     </div>
@@ -82,6 +100,7 @@ export function GoalsListView({
       ? goals
       : goals.filter((goal) => goal.ledgerId === ledgerFilter);
   const { fullyFunded, openGoals } = summarizeOpenGoals(shownGoals);
+  const ranks = openGoalRanks(goals);
   // Most recently closed first.
   const closedGoals = shownGoals
     .filter((g) => !isGoalOpen(g))
@@ -110,8 +129,6 @@ export function GoalsListView({
               {GOALS_LIST_COPY.goalCount(openGoals.length)}
               {" · "}
               {GOALS_LIST_COPY.fullyFundedCount(fullyFunded)}
-              {" · "}
-              {GOALS_LIST_COPY.zipfProgress}
             </p>
           )}
         </div>
@@ -170,6 +187,7 @@ export function GoalsListView({
               goals={openGoals}
               ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}
+              ranks={ranks}
             />
           </TabsPanel>
           <TabsPanel value="closed">
@@ -178,6 +196,7 @@ export function GoalsListView({
               goals={closedGoals}
               ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}
+              ranks={ranks}
             />
           </TabsPanel>
         </TabsRoot>

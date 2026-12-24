@@ -106,3 +106,27 @@ describe("Bar owed segment", () => {
     expect(screen.queryByTestId("bar-owed")).toBeNull();
   });
 });
+
+describe("Bar spent segment", () => {
+  it("draws the spent part as its share of the value", () => {
+    render(<Bar value={40} spent={10} />);
+    expect(screen.getByTestId("bar-spent").style.width).toBe("25%");
+  });
+
+  it("fills the spent part in a paler shade of the value", () => {
+    render(<Bar value={40} spent={10} />);
+    expect(
+      screen.getByTestId("bar-spent").classList.contains("bg-primary/40"),
+    ).toBe(true);
+  });
+
+  it("fills the whole value when everything funded was spent", () => {
+    render(<Bar value={40} spent={70} />);
+    expect(screen.getByTestId("bar-spent").style.width).toBe("100%");
+  });
+
+  it("draws no spent part by default", () => {
+    render(<Bar value={40} />);
+    expect(screen.queryByTestId("bar-spent")).toBeNull();
+  });
+});
