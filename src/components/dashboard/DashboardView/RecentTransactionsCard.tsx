@@ -4,7 +4,10 @@ import {
   ledgerNavLink,
   ledgerNavTargetOf,
 } from "@/components/app-shell/AppShellNav/nav-links";
-import { DashboardCard } from "@/components/dashboard/DashboardCard";
+import {
+  DashboardCard,
+  type DashboardCardStatus,
+} from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import {
@@ -22,9 +25,9 @@ const RECENT_TRANSACTIONS_SHOWN = 5;
 
 export interface RecentTransactionsCardProps {
   className?: string;
-  isOutOfDate?: boolean;
   /** One or more ledgers. */
   ledgers: Ledger[];
+  status: DashboardCardStatus;
   /** Every ledger's transactions; undefined if they couldn't load. */
   transactions: BudgetLedgerTransaction[] | undefined;
 }
@@ -37,8 +40,8 @@ export interface RecentTransactionsCardProps {
  */
 export function RecentTransactionsCard({
   className,
-  isOutOfDate = false,
   ledgers,
+  status,
   transactions,
 }: RecentTransactionsCardProps) {
   const target = ledgerNavTargetOf(ledgers);
@@ -64,8 +67,7 @@ export function RecentTransactionsCard({
             : undefined
       }
       href={ledgerNavLink(target).href}
-      isOutOfDate={isOutOfDate}
-      status="ready"
+      status={status}
       title={COPY.recentTransactions}
     >
       {recent.length > 0 && (

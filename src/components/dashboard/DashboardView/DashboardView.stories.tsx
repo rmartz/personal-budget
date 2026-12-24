@@ -150,4 +150,11 @@ export const NoTransactions: Story = {
   }),
 };
 
+/** Ledgers whose transactions couldn't be loaded. */
+export const TransactionsUnavailable: Story = {
+  args: makeDashboardProps({
+    ledgers: makeLedgersCardProps({ transactions: undefined }),
+  }),
+};
+
 export const LoadFailed: Story = { args: withStatus("error") };

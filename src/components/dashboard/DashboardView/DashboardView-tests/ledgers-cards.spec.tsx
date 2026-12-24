@@ -149,7 +149,10 @@ describe("DashboardView Ledger Balances card", () => {
 
   it("counts none when it lists every ledger", () => {
     renderView({ ledgers: manyLedgers(LEDGER_BALANCES_SHOWN) });
-    expect(screen.queryByText(/ more$/)).toBeNull();
+    expect(
+      within(card(COPY.ledgerBalances)).getAllByRole("listitem"),
+    ).toHaveLength(LEDGER_BALANCES_SHOWN);
+    expect(screen.queryByText(COPY.moreLedgers({ count: 1 }))).toBeNull();
   });
 
   it("lists the most negative ledger first, ahead of every positive one", () => {
@@ -244,8 +247,11 @@ describe("DashboardView Recent Transactions card", () => {
     );
   });
 
-  it("takes one cell when it has no transactions to list", () => {
-    renderView({ ledgers: makeLedgersCardProps({ transactions: [] }) });
+  it.each([
+    ["has none yet", []],
+    ["couldn't load them", undefined],
+  ])("takes one cell when it %s", (_, transactions) => {
+    renderView({ ledgers: makeLedgersCardProps({ transactions }) });
     expect(card(COPY.recentTransactions).className).not.toMatch(/span-2/);
   });
 

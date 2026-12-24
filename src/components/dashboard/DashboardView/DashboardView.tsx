@@ -22,12 +22,10 @@ import {
   InvestmentsCard,
   type InvestmentsCardProps,
 } from "@/components/dashboard/DashboardView/InvestmentsCard";
-import { LedgerBalancesCard } from "@/components/dashboard/DashboardView/LedgerBalancesCard";
 import {
-  LedgersCard,
-  type LedgersCardProps,
-} from "@/components/dashboard/DashboardView/LedgersCard";
-import { RecentTransactionsCard } from "@/components/dashboard/DashboardView/RecentTransactionsCard";
+  LedgersCards,
+  type LedgersCardsProps,
+} from "@/components/dashboard/DashboardView/LedgersCards";
 import {
   ReconcileCard,
   type ReconcileCardProps,
@@ -43,7 +41,7 @@ export interface DashboardViewProps {
   expenses: ExpensesCardProps;
   goals: GoalsCardProps;
   investments: InvestmentsCardProps;
-  ledgers: LedgersCardProps;
+  ledgers: LedgersCardsProps;
   reconcile: ReconcileCardProps;
 }
 
@@ -56,11 +54,7 @@ const SKELETON_CARDS = 9;
  * or shows the wrong title meanwhile. A failure never holds the page (that
  * card shows its error), and neither does a slow area past
  * `useDashboardHold`'s wait.
- *
- * The Ledgers' figures take three cards (#1278): the total, each Ledger's
- * balance (with two or more) and the latest transactions. On a wide screen
- * the transactions span two rows beside the smaller cards, so no small card
- * sits beside a much larger one.
+ * The Ledgers' figures take three cells, laid out by `LedgersCards`.
  */
 export function DashboardView({
   accounts,
@@ -71,10 +65,6 @@ export function DashboardView({
   ledgers,
   reconcile,
 }: DashboardViewProps) {
-  const hasLedgers = ledgers.status === "ready" && ledgers.ledgers.length > 0;
-  const hasBalances = hasLedgers && ledgers.ledgers.length > 1;
-  // Only a list of transactions needs the taller, wider space.
-  const hasRecent = (ledgers.transactions?.length ?? 0) > 0;
   const isHeld = useDashboardHold(
     [
       accounts,
@@ -117,27 +107,7 @@ export function DashboardView({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <LedgersCard {...ledgers} />
-          {hasBalances && (
-            <LedgerBalancesCard
-              isOutOfDate={ledgers.isOutOfDate}
-              ledgers={ledgers.ledgers}
-            />
-          )}
-          {hasLedgers && (
-            <RecentTransactionsCard
-              className={
-                !hasRecent
-                  ? undefined
-                  : hasBalances
-                    ? "sm:col-span-2 lg:col-span-1 lg:row-span-2"
-                    : "lg:row-span-2"
-              }
-              isOutOfDate={ledgers.isOutOfDate}
-              ledgers={ledgers.ledgers}
-              transactions={ledgers.transactions}
-            />
-          )}
+          <LedgersCards {...ledgers} />
           <GoalsCard {...goals} />
           <ReconcileCard {...reconcile} />
           <InvestmentsCard {...investments} />

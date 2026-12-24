@@ -1,6 +1,8 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { APP_SHELL_COPY } from "@/components/app-shell/copy";
+import { DASHBOARD_CARD_COPY } from "@/components/dashboard/DashboardCard/DashboardCard.copy";
 import {
   DashboardView,
   type DashboardViewProps,
@@ -47,6 +49,27 @@ describe("DashboardView loading", () => {
       vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
     });
     expect(screen.queryByRole("status", { name: COPY.loading })).toBeNull();
+  });
+
+  it("holds the cells of every Ledger card while the Ledgers load past the wait", () => {
+    vi.useFakeTimers();
+    renderView({
+      ledgers: { ...makeDashboardProps().ledgers, status: "loading" },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(
+      [
+        APP_SHELL_COPY.linkLedgers,
+        COPY.ledgerBalances,
+        COPY.recentTransactions,
+      ].map((title) =>
+        screen.queryByRole("status", {
+          name: DASHBOARD_CARD_COPY.loading(title),
+        }),
+      ),
+    ).not.toContain(null);
   });
 
   it("never holds the cards again once they have shown", () => {

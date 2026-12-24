@@ -112,10 +112,9 @@ describe("DashboardPage", () => {
       ledgers: [makeDashboardLedger()],
     });
     render(<DashboardPage />);
-    // Each of the ledgers' cards says so (#1278).
-    expect(
-      screen.getAllByRole("status").map((status) => status.textContent),
-    ).toEqual([DASHBOARD_CARD_COPY.outOfDate, DASHBOARD_CARD_COPY.outOfDate]);
+    expect(screen.getByRole("status").textContent).toBe(
+      DASHBOARD_CARD_COPY.outOfDate,
+    );
   });
 
   it.each([

@@ -1,7 +1,10 @@
 "use client";
 
 import { ledgerNavLink } from "@/components/app-shell/AppShellNav/nav-links";
-import { DashboardCard } from "@/components/dashboard/DashboardCard";
+import {
+  DashboardCard,
+  type DashboardCardStatus,
+} from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { formatCurrency } from "@/lib/formatters";
@@ -16,6 +19,7 @@ export interface LedgerBalancesCardProps {
   isOutOfDate?: boolean;
   /** Two or more ledgers: with one, the Ledgers card already is it. */
   ledgers: Ledger[];
+  status: DashboardCardStatus;
 }
 
 /**
@@ -26,6 +30,7 @@ export interface LedgerBalancesCardProps {
 export function LedgerBalancesCard({
   isOutOfDate = false,
   ledgers,
+  status,
 }: LedgerBalancesCardProps) {
   const sorted = ledgers.toSorted(
     (a, b) =>
@@ -41,7 +46,7 @@ export function LedgerBalancesCard({
     <DashboardCard
       href={ledgerNavLink({ kind: "list" }).href}
       isOutOfDate={isOutOfDate}
-      status="ready"
+      status={status}
       title={COPY.ledgerBalances}
     >
       <ul className="flex flex-col divide-y text-sm">
