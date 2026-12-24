@@ -66,7 +66,7 @@ describe("CreditCardDialog accounts", () => {
   it("offers only Everyday accounts to pay the statement, outside Advanced", () => {
     renderDialog();
     expect(optionNames(COPY.payingLabel)).toEqual([
-      COPY.anyEverydayAccount,
+      COPY.primaryAccountOption,
       "Pursue Checking",
       "Thrift Checking",
     ]);
@@ -81,7 +81,7 @@ describe("CreditCardDialog accounts", () => {
       ],
     });
     expect(optionNames(COPY.payingLabel)).toEqual([
-      COPY.anyEverydayAccount,
+      COPY.primaryAccountOption,
       "Zephyr Checking",
       "Alley Checking",
     ]);
@@ -123,7 +123,7 @@ describe("CreditCardDialog accounts", () => {
     expect(select(COPY.payingLabel).value).toBe("thrift");
   });
 
-  it("saves an account moved out of Everyday as any Everyday account", () => {
+  it("saves an account moved out of Everyday as the Primary account", () => {
     const { onSubmit } = renderDialog({
       card: { id: "rewards", name: "Rewards Card", payingAccountId: "mm" },
     });

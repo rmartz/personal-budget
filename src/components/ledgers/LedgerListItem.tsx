@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -70,11 +71,7 @@ export function LedgerListItemView({
     >
       <td className="w-[30%] px-4 py-3 font-medium">
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/ledgers/${ledger.id}`}
-            className="hover:underline"
-            data-row-link
-          >
+          <Link href={`/ledgers/${ledger.id}`} data-row-link>
             {ledger.name}
           </Link>
           {overspent && <OverspentLabel />}
@@ -163,6 +160,14 @@ export function LedgerListItemView({
           onDeleteDialogOpenChange={onDeleteDialogOpenChange}
           onDeleteMenuClick={onDeleteMenuClick}
           onDeleteConfirm={onDeleteConfirm}
+        />
+      </td>
+      {/* Shows that the row opens the Ledger (#1207). */}
+      <td className="py-3 pr-4">
+        <ChevronRight
+          aria-hidden="true"
+          className="size-4 text-muted-foreground"
+          data-row-chevron
         />
       </td>
     </tr>

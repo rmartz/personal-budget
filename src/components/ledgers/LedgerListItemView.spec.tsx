@@ -64,6 +64,12 @@ describe("LedgerListItemView", () => {
       ).toBe("/ledgers/ledger-7");
     });
 
+    it("ends the row with a chevron, so it reads as opening the ledger (#1207)", () => {
+      renderRow(makeLedger());
+      const cells = screen.getAllByRole("cell");
+      expect(cells.at(-1)?.querySelector("[data-row-chevron]")).not.toBeNull();
+    });
+
     it("has one link per row, so the row's actions are not inside it", () => {
       renderRow(makeLedger());
       expect(screen.getAllByRole("link")).toHaveLength(1);

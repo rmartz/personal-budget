@@ -19,6 +19,7 @@ function renderLine(props: Partial<PrimaryAccountLineProps> = {}) {
       inferred
       onChange={onChange}
       onPrimaryAccountChange={onPrimaryAccountChange}
+      showsControls
       {...props}
     />,
   );
@@ -61,6 +62,27 @@ describe("PrimaryAccountLine", () => {
     const { onChange } = renderLine();
     fireEvent.click(screen.getByRole("button", { name: COPY.changeAriaLabel }));
     expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it("still explains Primary without its controls", () => {
+    renderLine({ showsControls: false });
+    expect(screen.getByText(COPY.primaryHint)).toBeDefined();
+  });
+
+  it("offers no Change without its controls", () => {
+    renderLine({ showsControls: false });
+    expect(
+      screen.queryByRole("button", { name: COPY.changeAriaLabel }),
+    ).toBeNull();
+  });
+
+  it("offers no Pin without its controls", () => {
+    renderLine({ showsControls: false });
+    expect(
+      screen.queryByRole("button", {
+        name: COPY.pinAriaLabel({ name: "Thrift Checking" }),
+      }),
+    ).toBeNull();
   });
 
   it("says when pinning couldn't be saved", async () => {

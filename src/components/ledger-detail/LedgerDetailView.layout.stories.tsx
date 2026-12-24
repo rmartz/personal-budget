@@ -98,6 +98,23 @@ async function expectHeadingInPageColumn(canvasElement: HTMLElement) {
   );
 }
 
+/**
+ * Every transaction's description and amount show without scrolling the
+ * table sideways (#1207).
+ */
+async function expectTransactionsFit(canvasElement: HTMLElement) {
+  const { scroller, table } = getTransactionTable(canvasElement);
+  await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+  const card = scroller.getBoundingClientRect();
+  const amounts = table.querySelectorAll("tbody td:nth-child(4) > span");
+  if (amounts.length === 0) throw new Error("Expected transaction amounts");
+  for (const amount of amounts) {
+    await expect(amount.getBoundingClientRect().right).toBeLessThanOrEqual(
+      card.right + 1,
+    );
+  }
+}
+
 /** A full-width goals card fits its whole table and keeps the # column. */
 async function expectGoalsTableFits(canvasElement: HTMLElement) {
   const scroller = getGoalsScroller(canvasElement);
@@ -106,9 +123,9 @@ async function expectGoalsTableFits(canvasElement: HTMLElement) {
 }
 
 /**
- * At phone width both tables scroll inside their cards (#798). The goals card
- * is narrow, so it drops the # column. Both keep their actions pinned (#826,
- * #850).
+ * At phone width the goals table scrolls inside its card (#798), and drops
+ * the # column, with its actions pinned (#826). The transactions stack
+ * instead, so their table fits its card (#1207).
  */
 export const Mobile: Story = {
   globals: { viewport: { value: "phone375" } },
@@ -132,12 +149,7 @@ export const Mobile: Story = {
     // A card that hides its overflow can be scrolled from script but not by the user.
     await expect(getComputedStyle(scroller).overflowX).toBe("auto");
     await expect(getGoalPriorityDisplay(canvasElement)).toBe("none");
-    const { scroller: transactionScroller } =
-      getTransactionTable(canvasElement);
-    await expect(transactionScroller.scrollWidth).toBeGreaterThan(
-      transactionScroller.clientWidth,
-    );
-    await expect(getComputedStyle(transactionScroller).overflowX).toBe("auto");
+    await expectTransactionsFit(canvasElement);
     await expectActionsVisible(canvasElement);
   },
 };

@@ -24,6 +24,14 @@ function makeTransaction(
   };
 }
 
+/** Each transaction row's text in the given column, counted from 0. */
+function cellText(column: number) {
+  return screen
+    .getAllByRole("row")
+    .filter((row) => row.querySelector("td") !== null)
+    .map((row) => row.querySelectorAll("td")[column]?.textContent);
+}
+
 describe("LedgerTransactionListView", () => {
   describe("empty state", () => {
     it("renders the empty state message when there are no transactions", () => {
@@ -117,9 +125,8 @@ describe("LedgerTransactionListView", () => {
       // After first deposit of 500: balance = $500.00 (same as amount; check via getAllByText)
       // After expense of 150: balance = $350.00
       // After second deposit of 75: balance = $425.00
-      expect(screen.getAllByText("$500.00").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText("$350.00")).toBeDefined();
-      expect(screen.getByText("$425.00")).toBeDefined();
+      // Newest first (#870).
+      expect(cellText(4)).toEqual(["$425.00", "$350.00", "$500.00"]);
     });
 
     it("orders transactions chronologically regardless of input order", () => {
@@ -156,7 +163,10 @@ describe("LedgerTransactionListView", () => {
         .filter((row) => row.querySelector("td") !== null);
       // Newest first (#870).
       expect(
-        rows.map((row) => row.querySelectorAll("td")[2]?.textContent),
+        rows.map(
+          (row) =>
+            row.querySelector("[data-transaction-description]")?.textContent,
+        ),
       ).toEqual(["Later", "Earlier"]);
     });
 
@@ -191,8 +201,7 @@ describe("LedgerTransactionListView", () => {
 
       // After deposit of 1000: balance = $1,000.00 (same as amount; check via getAllByText)
       // After expense of 375: balance = $625.00
-      expect(screen.getAllByText("$1,000.00").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText("$625.00")).toBeDefined();
+      expect(cellText(4)).toEqual(["$625.00", "$1,000.00"]);
     });
   });
 
@@ -230,9 +239,7 @@ describe("LedgerTransactionListView", () => {
         />,
       );
 
-      expect(
-        screen.getByText(LEDGER_TRANSACTION_LIST_COPY.typeDeposit),
-      ).toBeDefined();
+      expect(cellText(1)).toEqual([LEDGER_TRANSACTION_LIST_COPY.typeDeposit]);
     });
 
     it("renders the transaction type label for an expense", () => {
@@ -251,9 +258,7 @@ describe("LedgerTransactionListView", () => {
         />,
       );
 
-      expect(
-        screen.getByText(LEDGER_TRANSACTION_LIST_COPY.typeExpense),
-      ).toBeDefined();
+      expect(cellText(1)).toEqual([LEDGER_TRANSACTION_LIST_COPY.typeExpense]);
     });
   });
 

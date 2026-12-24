@@ -11,6 +11,7 @@ const meta: Meta<typeof PrimaryAccountLine> = {
     accountName: "Pursue Checking",
     onChange: fn(),
     onPrimaryAccountChange: fn(() => Promise.resolve()),
+    showsControls: true,
   },
 };
 
@@ -23,6 +24,11 @@ export const Dynamic: Story = { args: { inferred: true } };
 
 /** The user pinned it, so it can be unpinned. */
 export const Pinned: Story = { args: { inferred: false } };
+
+/** The only Everyday Account: Primary, with nothing to choose. */
+export const OnlyEverydayAccount: Story = {
+  args: { inferred: true, showsControls: false },
+};
 
 /** Pinning failed to save. */
 export const SaveFailed: Story = {

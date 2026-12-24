@@ -27,6 +27,7 @@ A rule here is the favored way to stop a recurring review comment (see
   person should decide, such as reordering members.
 - Shared JSX helpers (does this function return JSX, which name does it bind)
   live in `jsx-functions.ts`; reuse them instead of re-deriving.
+- Code here is outside `src/`: it has no `@/` alias and keeps relative imports.
 - Files here are TypeScript that Node runs directly (type stripping), so imports
   use the `.ts` extension and only erasable syntax is allowed: no `enum`, no
   `namespace`, no parameter properties.
@@ -51,4 +52,4 @@ A rule here is the favored way to stop a recurring review comment (see
 
 - Fix every existing violation in the PR that enables the rule, so `pnpm lint`
   stays at zero warnings. Run `pnpm exec eslint --fix .` for rules with an auto-fix.
-- Then point the root `AGENTS.md` prose at the rule, trimming what the rule fully covers.
+- Then point the prose in the `AGENTS.md` that states the convention at the rule, trimming what the rule fully covers.

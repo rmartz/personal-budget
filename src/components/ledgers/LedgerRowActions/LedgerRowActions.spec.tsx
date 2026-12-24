@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -25,11 +31,13 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
 function renderActions({
   deleteDialogOpen = false,
   onDeleteConfirm = vi.fn(),
+  onLoadStarting = vi.fn().mockResolvedValue(undefined),
 } = {}) {
   render(
     <LedgerRowActionsView
       ledger={makeLedger()}
       onEdit={vi.fn().mockResolvedValue(undefined)}
+      onLoadStarting={onLoadStarting}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={vi.fn()}
       onDeleteMenuClick={vi.fn()}
@@ -39,13 +47,45 @@ function renderActions({
 }
 
 describe("LedgerRowActionsView", () => {
-  it("shows the Edit button named for the ledger", () => {
+  it("has no Edit button beside the menu (#1207)", () => {
     renderActions();
     expect(
-      screen.getByRole("button", {
+      screen.queryByRole("button", {
         name: EDIT_LEDGER_DIALOG_COPY.editAriaLabel({ name: "Groceries" }),
       }),
+    ).toBeNull();
+  });
+
+  it("lists Edit in the actions menu (#1207)", async () => {
+    renderActions();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      }),
+    );
+    expect(
+      await screen.findByRole("menuitem", {
+        name: LEDGER_LIST_ITEM_COPY.editMenuLabel,
+      }),
     ).toBeDefined();
+  });
+
+  it("loads the starting balance when Edit opens from the menu", async () => {
+    const onLoadStarting = vi.fn().mockResolvedValue(undefined);
+    renderActions({ onLoadStarting });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: LEDGER_LIST_ITEM_COPY.editMenuLabel,
+      }),
+    );
+    await waitFor(() => {
+      expect(onLoadStarting).toHaveBeenCalledOnce();
+    });
   });
 
   it("shows the actions menu button", () => {

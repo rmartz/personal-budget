@@ -5,8 +5,8 @@
 # will be rejected by the pre-commit hook and CI.
 #
 # Sensitive variables are managed directly in Vercel and are never committed.
-# Sync public values to Vercel with `envctl config push` (see AGENTS.md,
-# Deployment Config); pull a local .env.local with `envctl config pull`.
+# Sync public values to Vercel with `envctl config push` (see deployment/AGENTS.md);
+# pull a local .env.local with `envctl config pull`.
 
 environment: production
 

@@ -8,6 +8,9 @@ export const DialogRoot = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogPortal = DialogPrimitive.Portal;
 export const DialogClose = DialogPrimitive.Close;
+/** Opens a dialog from outside it, such as from a menu item. */
+export const createDialogHandle = DialogPrimitive.createHandle;
+export type DialogHandle<Payload = unknown> = DialogPrimitive.Handle<Payload>;
 
 // Alias for use as <Dialog> in components that use the higher-level wrappers
 const Dialog = DialogPrimitive.Root;

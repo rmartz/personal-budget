@@ -22,5 +22,25 @@ checks:
   okf-index:
     severity: error
     roots: [docs]
+  docs-links:
+    severity: error
+    # Every relative link in every tracked .md file must reach a file that
+    # exists, and its #anchor a heading there, so moving or deleting a page
+    # fails CI wherever it was linked. The check has no whole-repo root, so this
+    # lists each directory and root file that holds Markdown;
+    # scripts/docs-reachability.spec.ts fails when a tracked .md is outside it.
+    roots:
+      - .github
+      - deployment
+      - docs
+      - eslint-rules
+      - firebase
+      - scripts
+      - src
+      - AGENTS.md
+      - ARCHITECTURE.md
+      - CLAUDE.md
+      - CONTRIBUTING.md
+      - README.md
   package-pins:
     severity: error

@@ -29,7 +29,7 @@ pnpm dev
 
    Where `123` is the issue number.
 
-2. Make your changes following the conventions in [AGENTS.md](AGENTS.md).
+2. Make your changes following the conventions in [AGENTS.md](AGENTS.md) and the area `AGENTS.md` files its directive map lists.
 
 3. Run checks locally before pushing:
 
@@ -54,7 +54,7 @@ If a pre-commit hook fails, fix the issues and try committing again.
 
 ## Code Standards
 
-See [AGENTS.md](AGENTS.md) for the full list of code conventions, including:
+See [AGENTS.md](AGENTS.md) and the area `AGENTS.md` files its directive map lists for the full set of code conventions, including:
 
 - TypeScript strict mode, no `any` types
 - Named exports (except Next.js pages and Redux slices)

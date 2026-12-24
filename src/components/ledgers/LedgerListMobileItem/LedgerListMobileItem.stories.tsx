@@ -17,6 +17,10 @@ const meta: Meta<typeof LedgerListMobileItem> = {
     onEdit: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDelete: () => {},
+    // Storybook has a mouse, so the "…" menu shows here; on a touch screen
+    // a left swipe reveals Edit and Delete instead (see SwipeReveal).
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSwipeOpenChange: () => {},
     ledger: {
       id: "ledger-1",
       name: "Dining Out",

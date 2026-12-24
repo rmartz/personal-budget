@@ -39,7 +39,7 @@ export interface CreditCardDialogViewProps {
   onReserveAccountChange: (accountId: string | undefined) => void;
   onSubmit: () => void;
   open: boolean;
-  /** Undefined for any Everyday account. */
+  /** Undefined for the Primary account. */
   payingAccountId: string | undefined;
   /** Undefined for any Savings account. */
   reserveAccountId: string | undefined;
@@ -122,7 +122,7 @@ export function CreditCardDialogView({
               <CardAccountSelect
                 accounts={everydayAccounts}
                 accountId={payingAccountId}
-                anyAccountLabel={COPY.anyEverydayAccount}
+                anyAccountLabel={COPY.primaryAccountOption}
                 disabled={isSubmitting || mustRetry}
                 hint={COPY.payingHint}
                 label={COPY.payingLabel}
