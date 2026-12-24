@@ -69,6 +69,32 @@ export const PerAccount: Story = {
   },
 };
 
+/** Expand Everyday: each card's statement shows under the account paying it. */
+export const WithCardPayments: Story = {
+  args: {
+    ...PerAccount.args,
+    cardPayments: [
+      {
+        accountId: "checking",
+        accountName: "Pursue Checking",
+        amount: 640,
+        cardId: "rewards",
+        chosen: true,
+        dueDay: 15,
+        name: "Rewards Card",
+      },
+      {
+        accountId: "thrift",
+        accountName: "Thrift Checking",
+        amount: 80,
+        cardId: "store",
+        chosen: false,
+        name: "Store card",
+      },
+    ],
+  },
+};
+
 export const ClosedBeforeAccountTargets: Story = {
   args: {},
 };

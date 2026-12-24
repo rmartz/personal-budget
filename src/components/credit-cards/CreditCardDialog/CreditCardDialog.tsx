@@ -54,6 +54,7 @@ export function CreditCardDialog({
   const [nameError, setNameError] = useState<string>();
   const [chosenPaying, setChosenPaying] = useState(card?.payingAccountId);
   const [chosenReserve, setChosenReserve] = useState(card?.reserveAccountId);
+  const [dueDay, setDueDay] = useState(card?.dueDay);
   const payingAccountId = keptChoice(
     accounts,
     ReconciliationAccountTier.ShortTerm,
@@ -73,6 +74,7 @@ export function CreditCardDialog({
       setName(card?.name ?? "");
       setChosenPaying(card?.payingAccountId);
       setChosenReserve(card?.reserveAccountId);
+      setDueDay(card?.dueDay);
       setNameError(undefined);
       setSubmitError(undefined);
     }
@@ -92,11 +94,17 @@ export function CreditCardDialog({
 
     setIsSubmitting(true);
     try {
-      await onSubmit({ name: trimmed, payingAccountId, reserveAccountId });
+      await onSubmit({
+        dueDay,
+        name: trimmed,
+        payingAccountId,
+        reserveAccountId,
+      });
       if (card === undefined) {
         setName("");
         setChosenPaying(undefined);
         setChosenReserve(undefined);
+        setDueDay(undefined);
       } else {
         setName(trimmed);
       }
@@ -111,11 +119,13 @@ export function CreditCardDialog({
   return (
     <CreditCardDialogView
       accounts={accounts}
+      dueDay={dueDay}
       isEditing={card !== undefined}
       isSubmitting={isSubmitting}
       mustRetry={mustRetry}
       name={name}
       nameError={nameError}
+      onDueDayChange={setDueDay}
       onNameChange={setName}
       onOpenChange={handleOpenChange}
       onPayingAccountChange={setChosenPaying}

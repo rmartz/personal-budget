@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
+import type { CardBalancesState } from "@/components/credit-cards/CreditCardList";
 import { CreditCardList } from "@/components/credit-cards/CreditCardList";
 import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
@@ -20,6 +21,8 @@ import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 export interface CreditCardSectionProps {
+  /** Each card's latest balances (see `CreditCardList`). */
+  balances?: CardBalancesState;
   /** This month's balances can be entered (see `CreditCardList`). */
   canUpdateBalance?: boolean;
   /** Opens this month's balances for a card; the page owns that dialog. */
@@ -34,6 +37,7 @@ export interface CreditCardSectionProps {
 
 /** The user's credit cards with their add, edit and delete dialogs. */
 export function CreditCardSection({
+  balances,
   canUpdateBalance = false,
   onUpdateBalance,
   recordedCardIds,
@@ -69,8 +73,11 @@ export function CreditCardSection({
   return (
     <>
       <CreditCardList
+        accounts={loadedAccounts}
+        balances={balances}
         canUpdateBalance={canUpdateBalance}
         cards={cardsQuery.creditCards}
+        currentMonth={currentReconciliationMonth()}
         hasError={cardsQuery.error !== undefined}
         isLoading={cardsQuery.isLoading}
         onDeleteCard={setDeleting}

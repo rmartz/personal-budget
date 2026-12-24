@@ -7,7 +7,7 @@ import {
   storedMonth,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView";
 import { SAVE_DEBOUNCE_MS } from "@/lib/reconciliation/input-draft-store";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { patchReconciliation } from "@/services/reconciliations";

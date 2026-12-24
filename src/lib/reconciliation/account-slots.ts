@@ -52,13 +52,19 @@ export function tierAnchor(
   )[0];
 }
 
+/** The fields that name the account an expense is paid from or held in. */
+type BillAccounts = Pick<
+  TierExpense,
+  "inReserve" | "payingAccountId" | "reserveAccountId"
+>;
+
 /**
  * The account an expense names for its tier: the paying account for a bill,
  * the reserve account for pending card charges. One that is missing or in
  * another tier counts as unassigned.
  */
 function assignedAccountId(
-  expense: TierExpense,
+  expense: BillAccounts,
   tierAccounts: ReconciliationAccount[],
 ): string | undefined {
   const id =
@@ -66,6 +72,35 @@ function assignedAccountId(
       ? expense.reserveAccountId
       : expense.payingAccountId;
   return tierAccounts.some((a) => a.id === id) ? id : undefined;
+}
+
+/**
+ * The account in a tier that carries a bill, the one place this is decided
+ * (#1211): the account it names, or the tier's anchor when it names none of
+ * the tier's accounts. Undefined when the tier has no accounts, and the bill
+ * is kept by a tier above. `tierSlots` and Reconcile's card lines both use
+ * it, so they always name the same account.
+ */
+export function tierBillAccountId(
+  expense: BillAccounts,
+  tier: ReconciliationAccountTier,
+  accounts: ReconciliationAccount[],
+  accountBalances: Record<string, number | undefined>,
+): string | undefined {
+  const tierAccounts = accounts.filter((a) => a.tier === tier);
+  const anchor = tierAnchor(tierAccounts, accountBalances);
+  return anchor === undefined
+    ? undefined
+    : billAccountIn(expense, tierAccounts, anchor.id);
+}
+
+/** `tierBillAccountId` with the tier's accounts and anchor worked out. */
+function billAccountIn(
+  expense: BillAccounts,
+  tierAccounts: ReconciliationAccount[],
+  anchorId: string,
+): string {
+  return assignedAccountId(expense, tierAccounts) ?? anchorId;
 }
 
 export interface TierSlotInputs {
@@ -118,9 +153,7 @@ export function tierSlots({
           ? 0
           : inTier
               .filter(
-                (e) =>
-                  (assignedAccountId(e, tierAccounts) ?? anchor.id) ===
-                  account.id,
+                (e) => billAccountIn(e, tierAccounts, anchor.id) === account.id,
               )
               .reduce(
                 (sum, e) =>

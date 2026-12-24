@@ -1,9 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
-import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
-import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import {
+  RECONCILE_CARD_INPUTS_VIEW_COPY as COPY,
+  ReconcileCardInputsView,
+} from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
 
 afterEach(cleanup);
@@ -148,5 +151,63 @@ describe("ReconcileCardInputsView", () => {
         RECONCILE_PAST_MONTH_HINT_VIEW_COPY.pastMonth("$410.00"),
       ),
     ).toHaveLength(1);
+  });
+});
+
+describe("ReconcileCardInputsView — payment", () => {
+  const payment = {
+    accountId: "checking",
+    accountName: "Pursue Checking",
+    amount: 0,
+    cardId: "rewards",
+    chosen: true,
+    name: "Rewards Card",
+  };
+
+  function renderPayment(chosen: boolean) {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{}}
+        cardPayments={[{ ...payment, chosen, dueDay: 22 }]}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
+  }
+
+  it("names the account that pays the card, and when", () => {
+    renderPayment(true);
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.payment({ account: "Pursue Checking", dueDay: 22 }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("marks a payer Reconcile picked for a card that names none", () => {
+    renderPayment(false);
+    expect(screen.getByRole("listitem").textContent).toContain(
+      CARD_PAYMENT_COPY.pickedPayerHint,
+    );
+  });
+
+  it("shows no payer for a card with none listed", () => {
+    renderView();
+    expect(screen.getByRole("listitem").textContent).not.toContain(
+      CARD_PAYMENT_COPY.payment({ account: "", dueDay: undefined }).trim(),
+    );
+  });
+
+  it("shows only the due day for a card with no payer", () => {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{}}
+        cards={[{ dueDay: 15, id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 })),
+    ).toBeDefined();
   });
 });

@@ -26,8 +26,10 @@ const meta: Meta<typeof CreditCardDialogView> = {
         tier: ReconciliationAccountTier.Reserve,
       },
     ],
+    dueDay: undefined,
     name: "",
     nameError: undefined,
+    onDueDayChange: () => undefined,
     onNameChange: () => undefined,
     onOpenChange: () => undefined,
     onPayingAccountChange: () => undefined,
@@ -76,9 +78,13 @@ export const MustRetry: Story = {
   },
 };
 
-/** The statement is paid from one Everyday account, the charges held in Savings. */
+/**
+ * The statement is paid from one Everyday account by the 15th, the charges
+ * held in Savings.
+ */
 export const WithAccounts: Story = {
   args: {
+    dueDay: 15,
     isEditing: true,
     name: "Rewards Card",
     payingAccountId: "thrift",
