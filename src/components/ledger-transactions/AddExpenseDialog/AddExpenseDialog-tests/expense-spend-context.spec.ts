@@ -43,36 +43,6 @@ describe("expenseSpendContext", () => {
     ).toBeUndefined();
   });
 
-  it("gives back to a budget the expense being edited", () => {
-    expect(
-      expenseSpendContext({
-        budgets: [food],
-        excludeId: lunch.id,
-        posted: [lunch],
-        postedThrough: "2026-12-23",
-        scheduled: [],
-      }).budgetAvailable?.amounts,
-    ).toEqual({ food: 400 });
-  });
-
-  it("leaves the expense being edited out of the ledger", () => {
-    const later = makeSpendTransaction(
-      BudgetLedgerTransactionType.Expense,
-      50,
-      "2027-01-02",
-    );
-    expect(
-      expenseSpendContext({
-        budgets: [],
-        excludeId: later.id,
-        ledger: {},
-        posted: [lunch],
-        postedThrough: "2026-12-23",
-        scheduled: [later],
-      }).ledgerSpend,
-    ).toEqual({ ledger: {}, posted: [lunch], scheduled: [] });
-  });
-
   it("passes the scheduled transactions on apart from the posted ones", () => {
     const later = makeSpendTransaction(
       BudgetLedgerTransactionType.Deposit,

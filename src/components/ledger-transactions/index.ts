@@ -4,6 +4,7 @@ export type {
 } from "@/components/ledger-transactions/AddExpenseDialog";
 export {
   AddExpenseDialog,
+  editedExpenseSpendContext,
   expenseSpendContext,
 } from "@/components/ledger-transactions/AddExpenseDialog";
 export { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";

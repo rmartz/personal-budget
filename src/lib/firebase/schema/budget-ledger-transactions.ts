@@ -116,8 +116,9 @@ export function isInvestmentMove(
 }
 
 /**
- * Whether `tx` is an expense of the ledger's own, not one side of a
- * transfer: the kind spent from a Budget, and checked as a spend (#1250).
+ * Whether `tx` is an expense of the ledger's own (from a Budget, a goal's
+ * purchase or neither), not one side of a transfer: the kind that can name
+ * a Budget, and that is checked as a spend when edited (#1250).
  */
 export function isPlainExpense(
   tx: Pick<BudgetLedgerTransaction, "transferId" | "type">,

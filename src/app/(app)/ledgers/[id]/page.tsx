@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
@@ -10,6 +10,7 @@ import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
+  editedExpenseSpendContext,
   EditTransactionDialog,
   expenseSpendContext,
 } from "@/components/ledger-transactions";
@@ -33,12 +34,12 @@ import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
+import { useOpeningFreeMoney } from "@/hooks/use-opening-free-money";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateInvestmentMove } from "@/hooks/use-update-investment-move";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
-import { budgetOpeningFreeMoney } from "@/lib/budgets/budget-opening";
 import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import {
   type BudgetLedgerTransaction,
@@ -204,37 +205,21 @@ export default function LedgerDetailPage() {
     .filter(isGoalOpen)
     .sort((a, b) => a.priority - b.priority);
   const budgetOptions = openBudgets.map(goalPickerOptionOf);
-  // What New Expense checks a spend against, and an edit, without the
-  // expense it edits (#1250). Only a ledger read whole is checked.
-  const spendContextFor = (excludeId?: string) =>
-    expenseSpendContext({
-      budgets: openBudgets,
-      excludeId,
-      ledger: available === undefined ? undefined : budgetLedger,
-      posted: replayedTransactions,
-      postedThrough,
-      scheduled,
-    });
+  // What a spend is checked against: only a ledger read whole (#1217).
+  const spendLedger = available === undefined ? undefined : budgetLedger;
 
   // What a budget created now would start from, and what a goal could start
-  // with as "Already saved" (#849): the same replay, at the moment its dialog
-  // opened, only while it is open and the ledger was read whole (`available`).
-  const { budgetFreeMoney, goalFreeMoney } = useMemo(() => {
-    const freeMoneyAt = (openedAt: Date | undefined) =>
-      openedAt === undefined || available === undefined
-        ? undefined
-        : budgetOpeningFreeMoney(goalRecords, replayedTransactions, openedAt);
-    return {
-      budgetFreeMoney: freeMoneyAt(budgetDialogOpenedAt),
-      goalFreeMoney: freeMoneyAt(goalDialogOpenedAt),
-    };
-  }, [
-    budgetDialogOpenedAt,
-    goalDialogOpenedAt,
+  // with as "Already saved" (#849), while its dialog is open.
+  const freeMoneyInput = {
     available,
-    goalRecords,
-    replayedTransactions,
-  ]);
+    posted: replayedTransactions,
+    records: goalRecords,
+  };
+  const budgetFreeMoney = useOpeningFreeMoney(
+    budgetDialogOpenedAt,
+    freeMoneyInput,
+  );
+  const goalFreeMoney = useOpeningFreeMoney(goalDialogOpenedAt, freeMoneyInput);
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
   const goalsRead = !goalsLoading && goalsError === undefined;
@@ -321,7 +306,13 @@ export default function LedgerDetailPage() {
         }}
         isSubmitting={isExpenseSubmitting}
         budgets={budgetOptions}
-        {...spendContextFor()}
+        {...expenseSpendContext({
+          budgets: openBudgets,
+          ledger: spendLedger,
+          posted: replayedTransactions,
+          postedThrough,
+          scheduled,
+        })}
       />
       <NewSavingsGoalDialog
         freeMoney={goalFreeMoney}
@@ -389,7 +380,14 @@ export default function LedgerDetailPage() {
             // An expense says what its edit does past the Ledger's cash and
             // its Budget (#1250); a deposit or a transfer says nothing.
             {...(isPlainExpense(editingTransaction)
-              ? spendContextFor(editingTransaction.id)
+              ? editedExpenseSpendContext({
+                  excludeId: editingTransaction.id,
+                  ledger: spendLedger,
+                  posted: replayedTransactions,
+                  postedThrough,
+                  records: goalRecords,
+                  scheduled,
+                })
               : {})}
           />
         )}

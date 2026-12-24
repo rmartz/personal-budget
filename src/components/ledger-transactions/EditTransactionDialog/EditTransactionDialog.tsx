@@ -1,16 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
+import type { ExpenseSpendContext } from "@/components/ledger-transactions/AddExpenseDialog";
 import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
 import {
   editOneOffOf,
   type OneOffChoice,
 } from "@/components/ledger-transactions/EditTransactionDialog/edit-one-off";
-import {
-  type EditSpendContext,
-  editSpendOf,
-} from "@/components/ledger-transactions/EditTransactionDialog/edit-spend";
+import { editSpendOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-spend";
 import type { EditTransactionInput } from "@/components/ledger-transactions/EditTransactionDialog/edit-transaction-input";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
@@ -23,11 +21,10 @@ import {
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
 import { OneOffDepositField } from "@/components/ledger-transactions/OneOffDepositField";
-import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import type { CalendarDay } from "@/lib/calendar-day";
 
 export interface EditTransactionDialogProps
-  extends OneOffChoice, EditSpendContext {
+  extends OneOffChoice, ExpenseSpendContext {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: EditTransactionInput) => Promise<void>;
@@ -146,8 +143,6 @@ export function EditTransactionDialog({
 
   // What an edited expense does past its Ledger's cash and its Budget
   // (#1250), as New Expense says it. It warns but never refuses the save.
-  const baseId = useId();
-  const spendNoteId = `${baseId}-spend-note`;
   const spend = editSpendOf({
     amount,
     budgetAvailable,
@@ -240,16 +235,7 @@ export function EditTransactionDialog({
       descriptionPlaceholder={defaultDescription}
       descriptionOptional={defaultDescription !== undefined}
       submitError={submitError}
-      spendNoteId={spend === undefined ? undefined : spendNoteId}
-      spendNote={
-        spend !== undefined && (
-          <SpendOutcomeNote
-            id={spendNoteId}
-            outcome={spend.outcome}
-            budgetName={spend.budgetName}
-          />
-        )
-      }
+      spend={spend}
       onSubmit={() => void handleSubmit()}
       oneOffField={
         showsOneOff && (

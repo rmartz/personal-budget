@@ -90,9 +90,17 @@ describe("EditTransactionDialog spend note", () => {
         budget: "Supermarket",
       }),
     );
-    expect(
-      select.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    // No field sits between the select and the note.
+    const fields = [
+      ...document.querySelectorAll("input, select, textarea, button"),
+    ];
+    const between = fields.filter(
+      (field) =>
+        select.compareDocumentPosition(field) &
+          Node.DOCUMENT_POSITION_FOLLOWING &&
+        note.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_PRECEDING,
+    );
+    expect(between).toEqual([]);
   });
 
   it("checks an expense moved into this month against its Budget", () => {
