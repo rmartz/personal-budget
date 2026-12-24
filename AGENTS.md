@@ -161,11 +161,11 @@ When you add a rule or check:
   action (`.github/workflows/repo-hygiene.yml`, configured in `.repo-hygiene.yml`).
 - **A directive goes in the narrowest `AGENTS.md` it fits:** that of the deepest directory
   that contains every file it governs, so an agent loads only the rules for the area it
-  touches. A directive for two sibling areas goes in each area's file: in full in one, with a
-  one-line link from the other, so it is still written once. Only a directive that is genuinely
-  general to their closest shared parent goes there instead. This file holds only what applies
-  everywhere. A new `AGENTS.md` gets its `CLAUDE.md` and a line in the
-  [directive map](#directive-map). Never put one under `docs/`, where the OKF checks read every
+  touches. A directive that spans sibling areas is the exception: it goes in each area's file
+  rather than their shared parent, in full in one with a one-line link from the other, so it is
+  still written once. It goes in the shared parent only if it is genuinely general there, true
+  of the parent's other areas too. This file holds only what applies everywhere. A new
+  `AGENTS.md` gets its `CLAUDE.md` and a line in the [directive map](#directive-map). Never put one under `docs/`, where the OKF checks read every
   `.md` as a page: directives about docs go in [`docs/writing-docs.md`](docs/writing-docs.md).
 - `AGENTS.md` files are hand-authored: `next.config.ts` stops `next dev` from writing its block
   into them, and `scripts/check-next-agent-blocks.mjs` (pre-commit and the Lint CI job) fails on
