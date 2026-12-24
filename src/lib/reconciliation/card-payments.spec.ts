@@ -135,3 +135,50 @@ describe("cardPayments", () => {
     ).toBe(640);
   });
 });
+
+describe("cardPayments — the chosen Primary account (#1212)", () => {
+  it("puts a card that names no account on the chosen Primary, though its balance is lower", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 640 } },
+      cards: [rewards],
+      chosenPrimaryAccountId: "pursue",
+    });
+    expect(payment?.accountId).toBe("pursue");
+  });
+
+  it("names the same account as the targets do", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 640 } },
+      cards: [rewards],
+      chosenPrimaryAccountId: "pursue",
+    });
+    const { accountTargets } = calculateAccountTargets({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      chosenPrimaryAccountId: "pursue",
+      expenseAmounts: {},
+      expenses: cardExpenses([rewards], { rewards: { statementBalance: 640 } }),
+      plannedTargets: { longTerm: 0, reserve: 0, shortTerm: 640 },
+      recommendedInvestment: 0,
+      tierTargets: { longTerm: 0, reserve: 0, shortTerm: 640 },
+    });
+    expect(accountTargets.find((t) => t.pays > 0)?.accountId).toBe(
+      payment?.accountId,
+    );
+  });
+
+  it("keeps a card's own payer over the chosen Primary", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 640 } },
+      cards: [{ ...rewards, payingAccountId: "thrift" }],
+      chosenPrimaryAccountId: "pursue",
+    });
+    expect(payment?.accountId).toBe("thrift");
+  });
+});

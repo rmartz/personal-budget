@@ -40,6 +40,8 @@ export interface AccountTargetsResult {
   accountTargets: AccountTarget[];
   /** The account every transfer goes to or from. */
   primaryAccountId: string;
+  /** It was worked out from the targets rather than chosen (#1212). */
+  primaryInferred: boolean;
   /**
    * The account that settles the recommended trade, or the part of it no
    * holding names an account for.
@@ -58,6 +60,12 @@ export interface AccountTargetsResult {
 export interface AccountTargetInputs {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
+  /**
+   * The Primary account the user chose (#1212). It counts only while it is an
+   * Everyday account, or there is no Everyday account; otherwise, or when
+   * absent, the primary is inferred.
+   */
+  chosenPrimaryAccountId?: string;
   expenseAmounts: Record<string, number | undefined>;
   expenses: TierExpense[];
   /** The tier targets less the cash gap (`plannedTierTargets`). */

@@ -15,6 +15,7 @@ const meta: Meta<typeof AccountsView> = {
     onAddCreditCard: () => undefined,
     onDeleteAccount: () => undefined,
     onEditAccount: () => undefined,
+    onPrimaryAccountChange: () => Promise.resolve(),
     onUpdateBalance: () => undefined,
   },
 };
@@ -63,6 +64,25 @@ export const Populated: Story = {
     // rest offer Record.
     recordedAccountIds: new Set(["1"]),
   },
+};
+
+/** Reconcile picked Pursue Checking as the Primary account this month (#1212). */
+export const PrimaryDynamic: Story = {
+  args: { ...Populated.args, primary: { accountId: "1", inferred: true } },
+};
+
+/** The user pinned Holdout Credit Union as the Primary account (#1212). */
+export const PrimaryPinned: Story = {
+  args: {
+    ...Populated.args,
+    chosenPrimaryAccountId: "5",
+    primary: { accountId: "5", inferred: false },
+  },
+};
+
+/** This month isn't fully entered, so Reconcile hasn't picked yet (#1212). */
+export const PrimaryNotYetPicked: Story = {
+  args: Populated.args,
 };
 
 /** The balances haven't loaded yet: only the reserves show. */

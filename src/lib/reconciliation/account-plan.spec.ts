@@ -102,3 +102,106 @@ describe("calculateAccountPlan", () => {
     ]);
   });
 });
+
+describe("calculateAccountPlan — a chosen Primary account (#1212)", () => {
+  const twoCheckings: ReconciliationAccount[] = [
+    { id: "pursue", name: "Pursue Checking", tier: ShortTerm },
+    { id: "thrift", name: "Thrift Checking", tier: ShortTerm },
+    { id: "mm", name: "Money Market", tier: LongTerm },
+  ];
+  const tierTargets = { longTerm: 10000, reserve: 0, shortTerm: 3000 };
+
+  const rent = { id: "rent", name: "Rent", typicalAmount: 1900 };
+
+  function planOf(
+    accountBalances: Record<string, number>,
+    chosenPrimaryAccountId?: string,
+  ) {
+    return calculateAccountPlan({
+      accountBalances,
+      accounts: twoCheckings,
+      ...(chosenPrimaryAccountId !== undefined
+        ? { chosenPrimaryAccountId }
+        : {}),
+      expenseAmounts: {},
+      expenses: [rent],
+      plannedTargets: tierTargets,
+      recommendedInvestment: 0,
+      tierTargets,
+    });
+  }
+
+  it("moves an inferred Primary when a low balance is entered", () => {
+    expect(
+      planOf({ mm: 10000, pursue: 50, thrift: 2500 }).primaryAccountId,
+    ).toBe("thrift");
+  });
+
+  it("keeps a chosen Primary through the same low balance", () => {
+    expect(
+      planOf({ mm: 10000, pursue: 50, thrift: 2500 }, "pursue")
+        .primaryAccountId,
+    ).toBe("pursue");
+  });
+
+  it("sends every transfer to or from the chosen Primary", () => {
+    const { accountTransfers = [] } = planOf(
+      { mm: 10000, pursue: 50, thrift: 2500 },
+      "pursue",
+    );
+    expect(
+      accountTransfers.every(
+        (t) => t.fromAccountId === "pursue" || t.toAccountId === "pursue",
+      ),
+    ).toBe(true);
+  });
+
+  it("moves an unassigned Expense with an inferred Primary", () => {
+    const { accountTargets = [] } = planOf({
+      mm: 10000,
+      pursue: 50,
+      thrift: 2500,
+    });
+    expect(accountTargets.find((t) => t.accountId === "thrift")?.pays).toBe(
+      1900,
+    );
+  });
+
+  it("keeps an unassigned Expense on the chosen Primary", () => {
+    const { accountTargets = [] } = planOf(
+      { mm: 10000, pursue: 50, thrift: 2500 },
+      "pursue",
+    );
+    expect(accountTargets.find((t) => t.accountId === "pursue")?.pays).toBe(
+      1900,
+    );
+  });
+
+  it("says a chosen Primary wasn't inferred", () => {
+    expect(
+      planOf({ mm: 10000, pursue: 50, thrift: 2500 }, "pursue").primaryInferred,
+    ).toBe(false);
+  });
+
+  it("says a Primary was inferred when none is chosen", () => {
+    expect(
+      planOf({ mm: 10000, pursue: 50, thrift: 2500 }).primaryInferred,
+    ).toBe(true);
+  });
+
+  it("infers it when the chosen account isn't in Everyday", () => {
+    const plan = planOf({ mm: 10000, pursue: 50, thrift: 2500 }, "mm");
+    expect([plan.primaryAccountId, plan.primaryInferred]).toEqual([
+      "thrift",
+      true,
+    ]);
+  });
+
+  it("infers it when the chosen account no longer exists", () => {
+    const plan = planOf({ mm: 10000, pursue: 50, thrift: 2500 }, "gone");
+    expect([plan.primaryAccountId, plan.primaryInferred]).toEqual([
+      "thrift",
+      true,
+    ]);
+  });
+});

@@ -75,20 +75,44 @@ function assignedAccountId(
 }
 
 /**
+ * The account that carries a tier's unassigned bills and remainder: in
+ * Everyday the Primary account the user chose (#1212), so a balance change
+ * never moves them; otherwise, or with none chosen, `tierAnchor`.
+ */
+function tierBillAnchor(
+  tier: ReconciliationAccountTier,
+  tierAccounts: ReconciliationAccount[],
+  accountBalances: Record<string, number | undefined>,
+  chosenPrimaryAccountId: string | undefined,
+): ReconciliationAccount | undefined {
+  const chosen =
+    tier === ReconciliationAccountTier.ShortTerm
+      ? tierAccounts.find((a) => a.id === chosenPrimaryAccountId)
+      : undefined;
+  return chosen ?? tierAnchor(tierAccounts, accountBalances);
+}
+
+/**
  * The account in a tier that carries a bill, the one place this is decided
- * (#1211): the account it names, or the tier's anchor when it names none of
- * the tier's accounts. Undefined when the tier has no accounts, and the bill
- * is kept by a tier above. `tierSlots` and Reconcile's card lines both use
- * it, so they always name the same account.
+ * (#1211): the account it names, or the tier's anchor (`tierBillAnchor`)
+ * when it names none of the tier's accounts. Undefined when the tier has no
+ * accounts, and the bill is kept by a tier above. `tierSlots` and Reconcile's
+ * card lines both use it, so they always name the same account.
  */
 export function tierBillAccountId(
   expense: BillAccounts,
   tier: ReconciliationAccountTier,
   accounts: ReconciliationAccount[],
   accountBalances: Record<string, number | undefined>,
+  chosenPrimaryAccountId?: string,
 ): string | undefined {
   const tierAccounts = accounts.filter((a) => a.tier === tier);
-  const anchor = tierAnchor(tierAccounts, accountBalances);
+  const anchor = tierBillAnchor(
+    tier,
+    tierAccounts,
+    accountBalances,
+    chosenPrimaryAccountId,
+  );
   return anchor === undefined
     ? undefined
     : billAccountIn(expense, tierAccounts, anchor.id);
@@ -106,6 +130,11 @@ function billAccountIn(
 export interface TierSlotInputs {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
+  /**
+   * The Primary account the user chose (#1212). While it is in Everyday it is
+   * Everyday's anchor, so a balance change never moves Everyday's bills.
+   */
+  chosenPrimaryAccountId?: string;
   expenseAmounts: Record<string, number | undefined>;
   expenses: TierExpense[];
   tierTargets: TierTargets;
@@ -119,6 +148,7 @@ export interface TierSlotInputs {
 export function tierSlots({
   accountBalances,
   accounts,
+  chosenPrimaryAccountId,
   expenseAmounts,
   expenses,
   tierTargets,
@@ -135,7 +165,12 @@ export function tierSlots({
   for (const tier of Object.values(ReconciliationAccountTier)) {
     const tierAccounts = accounts.filter((a) => a.tier === tier);
     const tierCents = dollarsToWholeCents(tierTargets[TIER_KEYS[tier]]);
-    const anchor = tierAnchor(tierAccounts, accountBalances);
+    const anchor = tierBillAnchor(
+      tier,
+      tierAccounts,
+      accountBalances,
+      chosenPrimaryAccountId,
+    );
     if (anchor === undefined) {
       orphans.push({ cents: tierCents, tier });
       continue;

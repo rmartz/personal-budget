@@ -28,7 +28,8 @@ export interface CardPayment {
 /**
  * Each card's statement still owed, on the Everyday account that pays it
  * (#1211): the one the card names, or else Everyday's anchor, as the targets
- * put it (`tierBillAccountId`). A card owing nothing is listed with an
+ * put it (`tierBillAccountId`): the chosen Primary account while it is
+ * Everyday (#1212). A card owing nothing is listed with an
  * amount of 0; one with no Everyday account to pay it is left out.
  */
 export function cardPayments({
@@ -36,11 +37,14 @@ export function cardPayments({
   accounts,
   cardBalances,
   cards,
+  chosenPrimaryAccountId,
 }: {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /** The Primary account the user chose (#1212). */
+  chosenPrimaryAccountId?: string;
 }): CardPayment[] {
   return cards.flatMap((card) => {
     const { dueDay, id, name, payingAccountId } = card;
@@ -53,6 +57,7 @@ export function cardPayments({
       ReconciliationAccountTier.ShortTerm,
       accounts,
       accountBalances,
+      chosenPrimaryAccountId,
     );
     const account = accounts.find((a) => a.id === accountId);
     if (account === undefined) return [];

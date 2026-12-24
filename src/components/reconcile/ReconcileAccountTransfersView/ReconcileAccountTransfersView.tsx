@@ -16,7 +16,10 @@ export interface ReconcileAccountTransfersViewProps {
    */
   belowTarget?: boolean;
   primaryAccountId: string;
-  /** The primary account was worked out rather than chosen. */
+  /**
+   * The primary account was worked out rather than chosen. Absent on a month
+   * closed before it was stored, when every primary was worked out.
+   */
   primaryInferred?: boolean;
   /** The recommended trade and its amount, settled by `tradeAccountId`. */
   trade?: "buy" | "none" | "sell";
@@ -39,7 +42,7 @@ export function ReconcileAccountTransfersView({
   accounts,
   belowTarget = false,
   primaryAccountId,
-  primaryInferred = false,
+  primaryInferred = true,
   trade = "none",
   tradeAccountId,
   tradeAmount = 0,
@@ -68,7 +71,9 @@ export function ReconcileAccountTransfersView({
           <InfoTooltip
             label={primaryInferred ? COPY.hubInferredHint : COPY.hubChosenHint}
           >
-            {COPY.hub({ account: nameOf(primaryAccountId) })}
+            {primaryInferred
+              ? COPY.hubInferred({ account: nameOf(primaryAccountId) })
+              : COPY.hub({ account: nameOf(primaryAccountId) })}
           </InfoTooltip>
         </p>
       )}

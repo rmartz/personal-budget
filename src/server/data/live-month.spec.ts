@@ -101,3 +101,36 @@ describe("deriveLiveMonth", () => {
     expect(outcome.result).toBeDefined();
   });
 });
+
+describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
+  const twoCheckings = {
+    pursue: { name: "Pursue Checking", tier: "short-term" },
+    thrift: { name: "Thrift Checking", tier: "short-term" },
+  };
+  const balances = {
+    [NOVEMBER]: { accountBalances: { pursue: 50, thrift: 2500 } },
+  };
+
+  it("works the month out through the chosen Primary", async () => {
+    useUser({
+      reconciliationAccounts: twoCheckings,
+      reconciliations: balances,
+      settings: { primaryAccountId: "thrift" },
+    });
+
+    const { outcome } = await deriveNovember();
+
+    expect(outcome.result?.primaryAccountId).toBe("thrift");
+  });
+
+  it("infers it from the balances when none is chosen", async () => {
+    useUser({
+      reconciliationAccounts: twoCheckings,
+      reconciliations: balances,
+    });
+
+    const { outcome } = await deriveNovember();
+
+    expect(outcome.result?.primaryAccountId).toBe("pursue");
+  });
+});

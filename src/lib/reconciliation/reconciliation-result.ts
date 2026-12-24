@@ -273,6 +273,7 @@ export function calculateReconciliation(
       ...calculateAccountPlan({
         accountBalances,
         accounts,
+        chosenPrimaryAccountId: inputs.chosenPrimaryAccountId,
         expenseAmounts,
         expenses,
         plannedTargets,

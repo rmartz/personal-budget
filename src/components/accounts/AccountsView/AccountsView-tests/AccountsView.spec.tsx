@@ -1,47 +1,17 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  AccountsView,
-  type AccountsViewProps,
-} from "@/components/accounts/AccountsView";
+  makeAccount,
+  renderView,
+} from "@/components/accounts/AccountsView/AccountsView-tests/render-view";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { formatIsoMonthLong } from "@/lib/dates";
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 
 afterEach(cleanup);
-
-function makeAccount(
-  overrides: Partial<ReconciliationAccount> = {},
-): ReconciliationAccount {
-  return {
-    id: "account-1",
-    name: "Pursue Checking",
-    tier: ReconciliationAccountTier.ShortTerm,
-    ...overrides,
-  };
-}
-
-function renderView(props: Partial<AccountsViewProps> = {}) {
-  return render(
-    <AccountsView
-      accounts={[]}
-      balances={{}}
-      currentMonth="2026-12"
-      onAddAccount={() => undefined}
-      onAddCreditCard={() => undefined}
-      onDeleteAccount={() => undefined}
-      onEditAccount={() => undefined}
-      onUpdateBalance={() => undefined}
-      {...props}
-    />,
-  );
-}
 
 describe("AccountsView", () => {
   it("has a breadcrumb back to the dashboard", () => {

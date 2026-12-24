@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCreateAccount } from "@/hooks/use-create-account";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useMonthBalances } from "@/hooks/use-month-balances";
+import { usePrimaryAccount } from "@/hooks/use-primary-account";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -26,6 +27,7 @@ import {
   deleteReconciliationAccount,
   updateReconciliationAccount,
 } from "@/services/reconciliation-accounts";
+import { setPrimaryAccount } from "@/services/user-settings";
 
 export default function AccountsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -42,6 +44,10 @@ export default function AccountsPage() {
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [addingCreditCard, setAddingCreditCard] = useState(false);
   const createAccount = useCreateAccount(uid);
+  const { chosenPrimaryAccountId, primary } = usePrimaryAccount(
+    uid,
+    accountsQuery.reconciliationAccounts,
+  );
   const monthBalances = useMonthBalances(uid);
   const [balanceAccount, setBalanceAccount] = useState<
     ReconciliationAccount | undefined
@@ -72,6 +78,7 @@ export default function AccountsPage() {
       <AccountsView
         accounts={accountsQuery.reconciliationAccounts}
         canUpdateBalance={monthBalances.canUpdate}
+        chosenPrimaryAccountId={chosenPrimaryAccountId}
         balances={
           balances ?? (balancesError === undefined ? undefined : "unavailable")
         }
@@ -86,7 +93,11 @@ export default function AccountsPage() {
         }}
         onDeleteAccount={setDeletingAccount}
         onEditAccount={setEditingAccount}
+        onPrimaryAccountChange={(accountId) =>
+          setPrimaryAccount(uid, accountId)
+        }
         onUpdateBalance={setBalanceAccount}
+        primary={primary}
         recordedAccountIds={
           new Set(
             Object.keys(monthBalances.reconciliation?.accountBalances ?? {}),

@@ -9,6 +9,7 @@ import { useHoldingValues } from "@/hooks/use-holding-values";
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 import { useInvestmentTrades } from "@/hooks/use-investment-trades";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
+import { usePrimaryAccountSetting } from "@/hooks/use-primary-account-setting";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
@@ -51,6 +52,7 @@ export function useReconciliation(
   const tradesQuery = useInvestmentTrades(uid);
   const valuesQuery = useHoldingValues(uid);
   const postureQuery = useReconciliationPosture(uid);
+  const primaryQuery = usePrimaryAccountSetting(uid);
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
   const postedThrough = usePostedThroughDay();
@@ -86,6 +88,7 @@ export function useReconciliation(
   );
   const { expenses } = monthSetup;
   const { posture } = postureQuery;
+  const { chosenPrimaryAccountId } = primaryQuery;
   const ledgers = figuresQuery.data;
   // Not react-query's own `isLoading`, which is false while a first load waits
   // for the network and would make "not loaded" look like "no ledgers".
@@ -117,6 +120,9 @@ export function useReconciliation(
         // it has one (#1080).
         ...withNetTraded(entries, month, tradesQuery.trades, enteredAt),
         ...monthSetup,
+        ...(chosenPrimaryAccountId !== undefined
+          ? { chosenPrimaryAccountId }
+          : {}),
         estimatedHoldingBalances: Object.fromEntries(
           Object.entries(holdingEstimates).map(([id, { amount }]) => [
             id,
@@ -127,6 +133,7 @@ export function useReconciliation(
         posture,
       }),
     [
+      chosenPrimaryAccountId,
       enteredAt,
       entries,
       holdingEstimates,
@@ -149,8 +156,17 @@ export function useReconciliation(
         // Every card with an input row, so each names its payer: one the
         // month leaves out has nothing entered, so it owes 0.
         cards,
+        ...(chosenPrimaryAccountId !== undefined
+          ? { chosenPrimaryAccountId }
+          : {}),
       }),
-    [cards, entries.accountBalances, entries.cardBalances, monthSetup.accounts],
+    [
+      cards,
+      chosenPrimaryAccountId,
+      entries.accountBalances,
+      entries.cardBalances,
+      monthSetup.accounts,
+    ],
   );
 
   // Without every holding the investments look short by its balance, and the
@@ -177,6 +193,7 @@ export function useReconciliation(
       tradesQuery.error ??
       valuesQuery.error ??
       postureQuery.error ??
+      primaryQuery.error ??
       // A failed refetch keeps the last figures: see `refreshFailed`.
       (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
       undefined,
@@ -199,6 +216,7 @@ export function useReconciliation(
       tradesQuery.isLoading ||
       valuesQuery.isLoading ||
       postureQuery.isLoading ||
+      primaryQuery.isLoading ||
       figuresLoading,
     /**
      * A fetch of the ledger figures or cards is under way, or waiting for the

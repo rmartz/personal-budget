@@ -42,9 +42,12 @@ export const TIERS_ABOVE = {
  * excess from its largest balance first. The account targets of a tier add up
  * to its target.
  *
- * The primary account is the Everyday account with the highest full target,
- * ties broken by name; with no Everyday account, the account with the highest
- * full target of any tier. A tier with a target but no accounts keeps it in
+ * The primary account is the one the user chose (`chosenPrimaryAccountId`),
+ * while it is an Everyday account or there is none; in Everyday it is also
+ * the anchor, so it carries the bills no account is chosen for. Otherwise it is inferred:
+ * the Everyday account with the highest full target, ties broken by name;
+ * with no Everyday account, the account with the highest full target of any
+ * tier. A tier with a target but no accounts keeps it in
  * the nearest tier above with accounts (Long-term, then Savings, then
  * Everyday): on the primary account in Everyday, else on that tier's anchor.
  * With no such tier, it goes on the primary account. The trade settles where
@@ -58,6 +61,7 @@ export const TIERS_ABOVE = {
 export function calculateAccountTargets({
   accountBalances,
   accounts,
+  chosenPrimaryAccountId,
   expenseAmounts,
   expenses,
   plannedTargets,
@@ -69,6 +73,7 @@ export function calculateAccountTargets({
   const { anchors, orphans, slots } = tierSlots({
     accountBalances,
     accounts,
+    chosenPrimaryAccountId,
     expenseAmounts,
     expenses,
     tierTargets,
@@ -78,17 +83,24 @@ export function calculateAccountTargets({
   const everyday = slots.filter(
     (s) => s.tier === ReconciliationAccountTier.ShortTerm,
   );
-  const primary = (everyday.length > 0 ? everyday : slots).toSorted(
-    (a, b) =>
-      b.cents - a.cents ||
-      byName(
-        { id: a.accountId, name: a.name },
-        {
-          id: b.accountId,
-          name: b.name,
-        },
-      ),
-  )[0];
+  const candidates = everyday.length > 0 ? everyday : slots;
+  // A chosen primary never moves with the balances (#1212).
+  const chosen = candidates.find(
+    (slot) => slot.accountId === chosenPrimaryAccountId,
+  );
+  const primary =
+    chosen ??
+    candidates.toSorted(
+      (a, b) =>
+        b.cents - a.cents ||
+        byName(
+          { id: a.accountId, name: a.name },
+          {
+            id: b.accountId,
+            name: b.name,
+          },
+        ),
+    )[0];
   if (primary === undefined) {
     throw new Error("calculateAccountTargets needs at least one account");
   }
@@ -196,6 +208,7 @@ export function calculateAccountTargets({
   return {
     accountTargets,
     primaryAccountId: primary.accountId,
+    primaryInferred: chosen === undefined,
     settledBeforeTransfers,
     tradeAccountId,
     tradeSettlements: settlements,
