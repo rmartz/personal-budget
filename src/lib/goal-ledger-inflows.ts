@@ -37,9 +37,7 @@ type DepositDay = Pick<LedgerEventDay, "date" | "netCents" | "oneOffCents">;
  * the replay's funding in cents, which it reads at the start and end of each
  * day.
  */
-export function goalInflowTracker(
-  funded: ReadonlyMap<string, number> = new Map(),
-) {
+export function goalInflowTracker(funded: ReadonlyMap<string, number>) {
   const inflows: GoalInflow[] = [];
   // What budgets collected of each day's deposits, apart from `inflows`.
   const budgetInflows: GoalInflow[] = [];

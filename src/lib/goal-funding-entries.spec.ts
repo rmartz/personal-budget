@@ -163,6 +163,48 @@ describe("goalFundingEntries", () => {
     ).toBe("opening");
   });
 
+  it("names the opening amount only up to what it was", () => {
+    const opened = makeGoal({
+      id: "trip",
+      createdAt: "2026-01-05",
+      openingAmount: 250,
+    });
+    expect(
+      goalFundingEntries(
+        opened,
+        [{ date: "2026-01-05", amount: 300 }],
+        [paycheck],
+      ),
+    ).toEqual([
+      { amount: 250, date: "2026-01-05", kind: "opening" },
+      { amount: 50, date: "2026-01-05", kind: "share" },
+    ]);
+  });
+
+  it("keeps the opening amount beside a deposit for the goal that day", () => {
+    const opened = makeGoal({
+      id: "trip",
+      createdAt: "2026-01-05",
+      openingAmount: 250,
+    });
+    const earmark = makeTransaction({
+      amount: 100,
+      date: "2026-01-05",
+      description: "Birthday money",
+      goalId: "trip",
+    });
+    expect(
+      goalFundingEntries(
+        opened,
+        [{ date: "2026-01-05", amount: 350 }],
+        [earmark],
+      ).map((entry) => [entry.kind, entry.amount]),
+    ).toEqual([
+      ["earmark", 100],
+      ["opening", 250],
+    ]);
+  });
+
   it("marks a loss as returned to the ledger", () => {
     const expense = makeTransaction({
       date: "2026-01-05",

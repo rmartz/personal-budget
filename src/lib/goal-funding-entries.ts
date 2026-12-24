@@ -27,19 +27,22 @@ export interface GoalFundingEntry {
 /**
  * A goal's funding history from its ledger's replay (`history`), newest
  * first. The replay gives only each day's net change, so a day the goal
- * gained is named from that day's transactions: its move and each deposit
- * for it, each up to what the day gave it, then the rest. The rest is its
- * opening amount on the day it was created with one, its share of the
- * ledger's deposits on a day with another deposit, and otherwise money the
- * ledger freed. A day it lost gave funding back to the ledger.
+ * gained is named from that day's transactions: its move, each deposit for
+ * it and, on the day it was created, its opening amount, each up to what the
+ * day gave it. The rest is its share of the ledger's deposits on a day with
+ * another deposit, and otherwise money the ledger freed. A day it lost gave funding back to the ledger.
  */
 export function goalFundingEntries(
   goal: Pick<FundedGoal, "createdAt" | "id" | "openingAmount">,
   history: readonly GoalInflow[],
   transactions: readonly BudgetLedgerTransaction[],
 ): GoalFundingEntry[] {
-  const onDay = (date: CalendarDay) =>
-    transactions.filter((tx) => tx.date === date);
+  // Grouped once, so each history day reads only its own transactions.
+  const byDay = new Map<CalendarDay, BudgetLedgerTransaction[]>();
+  for (const tx of transactions) {
+    byDay.set(tx.date, [...(byDay.get(tx.date) ?? []), tx]);
+  }
+  const onDay = (date: CalendarDay) => byDay.get(date) ?? [];
   const linkedTo = (tx: BudgetLedgerTransaction) => {
     const link = goalLinkOf(tx);
     return link?.goalId === goal.id ? link.kind : undefined;
@@ -67,6 +70,17 @@ export function goalFundingEntries(
       );
       rest -= cents;
     }
+    if (
+      rest > 0 &&
+      goal.openingAmount !== undefined &&
+      date === goal.createdAt
+    ) {
+      const cents = Math.min(rest, Math.round(goal.openingAmount * 100));
+      if (cents > 0) {
+        named.push({ amount: cents / 100, date, kind: "opening" });
+        rest -= cents;
+      }
+    }
     if (rest <= 0) return named;
     // A deposit for another goal counts: what that goal can't take is shared.
     const hasSharedDeposit = day.some(
@@ -75,14 +89,7 @@ export function goalFundingEntries(
         tx.transferId === undefined &&
         linkedTo(tx) === undefined,
     );
-    const kind =
-      named.length === 0 &&
-      goal.openingAmount !== undefined &&
-      date === goal.createdAt
-        ? ("opening" as const)
-        : hasSharedDeposit
-          ? ("share" as const)
-          : ("ledger" as const);
+    const kind = hasSharedDeposit ? ("share" as const) : ("ledger" as const);
     return [...named, { amount: rest / 100, date, kind }];
   });
 }

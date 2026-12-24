@@ -14,7 +14,6 @@ export const GOAL_PURCHASE_VIEW_COPY = {
 export const GOAL_FUNDING_HISTORY_COPY = {
   empty: "No funding yet.",
   ledger: "From the Ledger",
-  less: "Less",
   moved: "Moved in with its funding",
   opening: "Already saved",
   returned: "Returned to the Ledger",

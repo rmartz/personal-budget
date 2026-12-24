@@ -216,7 +216,8 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         onSubmit={handlePurchase}
       />
       <AddDepositDialog
-        open={isFunding}
+        // Closes if the goal moves while it is open, as Fund hides then.
+        open={isFunding && goal.ledgerId === fundedLedgerId}
         onOpenChange={setIsFunding}
         onSubmit={async (data) => {
           await createDeposit(data);

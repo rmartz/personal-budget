@@ -71,6 +71,18 @@ describe("GoalPurchaseView — the goal's own page", () => {
     ).toBeNull();
   });
 
+  it("offers no funding for a goal with nothing left to fund", () => {
+    renderView({
+      goal: makeGoal({ fundedAmount: 5000, targetAmount: 5000 }),
+      onFund: vi.fn(),
+    });
+    expect(
+      screen.queryByRole("button", {
+        name: GOAL_PURCHASE_VIEW_COPY.fundButton,
+      }),
+    ).toBeNull();
+  });
+
   it("offers no funding for a closed goal", () => {
     renderView({
       goal: makeGoal({ closedAt: "2026-03-09" }),

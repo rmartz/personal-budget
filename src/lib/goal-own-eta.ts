@@ -39,10 +39,10 @@ const OWING_RANK = -1_000_000;
  * the monthly amount goals can count on (`goalDepositRate`, which already
  * takes off what the budgets will draw), shared by priority with the
  * ledger's other open goals that still need funding and any closed goal still
- * owed for purchases. The purchase page's "Expected now" and "Once this Goal is done" columns come from
- * here too. A ledger whose ordinary deposits all came this month
- * has no full month to go by, so it gives no date yet: a partial month would
- * read as a whole month's rate.
+ * owed for purchases. The goal page's "Expected now" and "Once this Goal is
+ * done" columns come from here too. A ledger whose ordinary deposits all
+ * came this month has no full month to go by, so it gives no date yet: a
+ * partial month would read as a whole month's rate.
  */
 export function goalOwnEta({
   budgetInflows,

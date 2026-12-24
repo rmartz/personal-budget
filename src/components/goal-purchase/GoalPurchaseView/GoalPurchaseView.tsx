@@ -152,7 +152,9 @@ export function GoalPurchaseView({
             })}
           </p>
           <div className="flex flex-wrap gap-2">
-            {isOpen && onFund !== undefined && (
+            {/* A goal with nothing left to fund would pass the deposit on to
+                the other goals. */}
+            {isOpen && progress.leftToFund > 0 && onFund !== undefined && (
               <Button onClick={onFund}>
                 {GOAL_PURCHASE_VIEW_COPY.fundButton}
               </Button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { GOAL_FUNDING_HISTORY_COPY as COPY } from "@/components/goal-purchase/copy";
+import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter } from "@/lib/formatters";
@@ -25,8 +26,8 @@ const KIND_LABEL: Record<
 /**
  * What reached a goal, and what it gave back, day by day: its own part of
  * its ledger's deposits. Each amount reads positive; funding given back has a
- * "−" before its label (screen readers hear "Less"), as subtracted figures do
- * elsewhere.
+ * "−" before its label (screen readers hear "Less"), through the same
+ * `WorkedFigureRow` as every other subtracted figure.
  */
 export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
   return (
@@ -40,37 +41,29 @@ export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
             {COPY.empty}
           </p>
         ) : (
-          <ul>
+          <dl className="text-sm">
             {entries.map((entry, index) => (
-              <li
+              <WorkedFigureRow
                 // A day can list a deposit for the goal and its share both.
                 key={`${entry.date}-${String(index)}`}
-                className="flex items-start justify-between gap-4 border-t px-4 py-2 text-sm"
-              >
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate font-medium">
-                    {entry.kind === "returned" && (
-                      <>
-                        <span aria-hidden="true" className="mr-1.5">
-                          −
-                        </span>
-                        <span className="sr-only">{COPY.less}</span>
-                      </>
-                    )}
-                    {entry.kind === "earmark"
-                      ? entry.description
-                      : KIND_LABEL[entry.kind]}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatCalendarDay(entry.date)}
-                  </span>
-                </div>
-                <span className="shrink-0 font-mono tabular-nums">
-                  {currencyFormatter.format(Math.abs(entry.amount))}
-                </span>
-              </li>
+                className="items-start gap-4 border-t"
+                label={
+                  <>
+                    <span className="font-medium text-foreground">
+                      {entry.kind === "earmark"
+                        ? entry.description
+                        : KIND_LABEL[entry.kind]}
+                    </span>
+                    <span className="block text-xs">
+                      {formatCalendarDay(entry.date)}
+                    </span>
+                  </>
+                }
+                subtracted={entry.kind === "returned"}
+                value={currencyFormatter.format(Math.abs(entry.amount))}
+              />
             ))}
-          </ul>
+          </dl>
         )}
       </CardContent>
     </Card>

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { GOAL_FUNDING_HISTORY_COPY as COPY } from "@/components/goal-purchase/copy";
 import { GoalFundingHistory } from "@/components/goal-purchase/GoalFundingHistory";
+import { WORKED_FIGURE_ROW_COPY } from "@/components/reconcile/WorkedFigureRow";
 
 afterEach(cleanup);
 
@@ -18,7 +19,7 @@ describe("GoalFundingHistory", () => {
         entries={[{ amount: 450, date: "2026-02-01", kind: "share" }]}
       />,
     );
-    expect(screen.getByRole("listitem").textContent).toBe(
+    expect(screen.getByRole("definition").parentElement?.textContent).toBe(
       `${COPY.share}Feb 1, 2026$450.00`,
     );
   });
@@ -45,8 +46,8 @@ describe("GoalFundingHistory", () => {
         entries={[{ amount: -50, date: "2026-12-20", kind: "returned" }]}
       />,
     );
-    expect(screen.getByRole("listitem").textContent).toBe(
-      `−${COPY.less}${COPY.returned}Dec 20, 2026$50.00`,
+    expect(screen.getByRole("definition").parentElement?.textContent).toBe(
+      `−${WORKED_FIGURE_ROW_COPY.subtracted}${COPY.returned}Dec 20, 2026$50.00`,
     );
   });
 
