@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   baseProps,
@@ -35,11 +34,10 @@ describe("LedgerDetailView — phone width", () => {
 
   it("lets the header's buttons wrap among themselves", () => {
     renderWithTransaction();
-    // The transaction list has a deposit button of the same name; the
-    // page header's comes first.
-    const actions = screen.getAllByRole("button", {
-      name: LEDGER_DETAIL_COPY.addDepositButton,
-    })[0]?.parentElement;
+    // Deposit and expense wrap as a pair inside the header's actions.
+    const actions = screen.getByTestId(
+      "ledger-header-add-actions",
+    ).parentElement;
     expect(actions?.className).toContain("flex-wrap");
   });
 

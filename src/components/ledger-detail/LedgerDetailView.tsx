@@ -25,7 +25,7 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
 import { cashCapHistory } from "@/lib/ledgers/cash-cap-history";
@@ -169,9 +169,7 @@ export function LedgerDetailView({
 
   const capPart =
     ledger?.cashCap !== undefined
-      ? LEDGER_DETAIL_COPY.headerCashCap(
-          currencyFormatter.format(ledger.cashCap),
-        )
+      ? LEDGER_DETAIL_COPY.headerCashCap(formatCurrency(ledger.cashCap))
       : LEDGER_DETAIL_COPY.headerNoCashCap;
   const goalsPart = LEDGER_DETAIL_COPY.headerGoals(openGoals.length);
   const summaryLine = showSplit
@@ -231,12 +229,21 @@ export function LedgerDetailView({
                   {LEDGER_DETAIL_COPY.moveMoneyButton}
                 </Button>
               )}
-              <Button variant="outline" onClick={onAddExpense}>
-                {LEDGER_DETAIL_COPY.addExpenseButton}
-              </Button>
-              <Button onClick={onAddDeposit}>
-                {LEDGER_DETAIL_COPY.addDepositButton}
-              </Button>
+              {/* Spending is the everyday action, so it is the primary one,
+                  as in Transaction History. The pair wraps as one, so a
+                  phone never leaves the primary on a line of its own
+                  (#1208). */}
+              <div
+                className="flex items-center gap-2"
+                data-testid="ledger-header-add-actions"
+              >
+                <Button variant="outline" onClick={onAddDeposit}>
+                  {LEDGER_DETAIL_COPY.addDepositButton}
+                </Button>
+                <Button onClick={onAddExpense}>
+                  {LEDGER_DETAIL_COPY.addExpenseButton}
+                </Button>
+              </div>
             </>
           )}
         </div>

@@ -15,6 +15,7 @@ const meta: Meta<typeof AddExpenseDialog> = {
   args: {
     open: true,
     isSubmitting: false,
+    ledgerName: "Car Maintenance",
     onClose: () => undefined,
     onSubmit: () => Promise.resolve(),
   },
@@ -24,6 +25,9 @@ export default meta;
 type Story = StoryObj<typeof AddExpenseDialog>;
 
 export const Default: Story = {};
+
+/** Before the Ledger's name is known, the title names no Ledger. */
+export const WithoutLedgerName: Story = { args: { ledgerName: undefined } };
 
 export const Submitting: Story = {
   args: {

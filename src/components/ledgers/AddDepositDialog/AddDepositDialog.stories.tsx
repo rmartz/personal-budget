@@ -21,6 +21,7 @@ const meta: Meta<typeof AddDepositDialogView> = {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSubmit: () => {},
     isSubmitting: false,
+    ledgerName: "Car Maintenance",
     date: today,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDateChange: () => {},
@@ -40,6 +41,9 @@ export default meta;
 type Story = StoryObj<typeof AddDepositDialogView>;
 
 export const Empty: Story = {};
+
+/** Before the Ledger's name is known, the title names no Ledger. */
+export const WithoutLedgerName: Story = { args: { ledgerName: undefined } };
 
 export const Submitting: Story = {
   args: {

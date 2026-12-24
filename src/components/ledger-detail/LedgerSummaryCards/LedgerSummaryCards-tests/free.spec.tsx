@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
@@ -11,6 +11,23 @@ afterEach(cleanup);
 // Nothing invested, so all free money is cash.
 const cashOnly: Ledger = { ...ledger, investmentBalance: 0 };
 
+// The whole free line as it reads, the tooltip's label included.
+const freeLine = (amount: string) => {
+  const { after, before, term } = LEDGER_DETAIL_COPY.available({ amount });
+  return `${before}${term} ${LEDGER_DETAIL_COPY.availableHint}${after}`;
+};
+
+// The start of the overallocated line, up to its term.
+const overallocatedStart = (amount: string) => {
+  const { before, term } = LEDGER_DETAIL_COPY.overallocated({ amount });
+  return `${before}${term}`;
+};
+
+// The text the line's tooltip sits on, without its screen-reader label.
+const tooltipText = () =>
+  within(screen.getByTestId("available-money")).getByRole("button").firstChild
+    ?.textContent;
+
 describe("LedgerSummaryCards — money the ledger has free", () => {
   it("says how much money the ledger has free", () => {
     render(
@@ -20,33 +37,14 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
         available={250}
       />,
     );
-    // The whole line, so the invested wording can't pass for it.
     expect(screen.getByTestId("available-money").textContent).toBe(
-      `${LEDGER_DETAIL_COPY.available("$250.00")} ${LEDGER_DETAIL_COPY.availableHint}`,
+      freeLine("$250.00"),
     );
   });
 
-  it("counts all of free as invested when cash is below zero", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: -40, investmentBalance: 100 }}
-        transactions={[]}
-        available={60}
-      />,
-    );
-    expect(
-      screen.getByTestId("available-money").textContent.startsWith(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$60.00",
-          invested: "$60.00",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("says how much of the free money is invested", () => {
-    // The audit's ledger (#1228): $18 cash, $50 invested, Parking holds
-    // $38, so all $30 free is invested.
+  it("says only what is free when the ledger holds investments", () => {
+    // Money is fungible and an invested balance usually comes from a cash
+    // cap the user chose, so free says nothing of investments.
     render(
       <LedgerSummaryCards
         ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
@@ -54,63 +52,12 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
         available={30}
       />,
     );
-    expect(
-      screen.getByTestId("available-money").textContent.startsWith(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$30.00",
-          invested: "$30.00",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("says the amount once when all the free money is invested", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
-        transactions={[]}
-        available={30}
-      />,
+    expect(screen.getByTestId("available-money").textContent).toBe(
+      freeLine("$30.00"),
     );
-    expect(
-      screen.getByTestId("available-money").textContent.split("$30.00").length,
-    ).toBe(2);
   });
 
-  it("says spending all the free money means selling investments", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
-        transactions={[]}
-        available={30}
-      />,
-    );
-    expect(
-      screen
-        .getByTestId("available-money")
-        .textContent.includes(LEDGER_DETAIL_COPY.availableInvestedHint),
-    ).toBe(true);
-  });
-
-  it("counts only the invested money as invested when free is more", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: 900, investmentBalance: 50 }}
-        transactions={[]}
-        available={250}
-      />,
-    );
-    expect(
-      screen.getByTestId("available-money").textContent.startsWith(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$250.00",
-          invested: "$50.00",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("says nothing of investments when the free money is all cash", () => {
+  it("puts the free tooltip on the word it explains, not the amount", () => {
     render(
       <LedgerSummaryCards
         ledger={cashOnly}
@@ -118,11 +65,18 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
         available={250}
       />,
     );
-    expect(
-      screen
-        .getByTestId("available-money")
-        .textContent.includes(LEDGER_DETAIL_COPY.availableInvestedHint),
-    ).toBe(false);
+    expect(tooltipText()).toBe(
+      LEDGER_DETAIL_COPY.available({ amount: "$250.00" }).term,
+    );
+  });
+
+  it("puts the overallocated tooltip on the word it explains, not the amount", () => {
+    render(
+      <LedgerSummaryCards ledger={ledger} transactions={[]} available={-40} />,
+    );
+    expect(tooltipText()).toBe(
+      LEDGER_DETAIL_COPY.overallocated({ amount: "$40.00" }).term,
+    );
   });
 
   it("says nothing when no money is free", () => {
@@ -139,7 +93,7 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
     expect(
       screen
         .getByTestId("available-money")
-        .textContent.startsWith(LEDGER_DETAIL_COPY.overallocated("$40.00")),
+        .textContent.startsWith(overallocatedStart("$40.00")),
     ).toBe(true);
   });
 
@@ -165,7 +119,7 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
     expect(
       screen
         .getByTestId("available-money")
-        .textContent.startsWith(LEDGER_DETAIL_COPY.overallocated("$300.00")),
+        .textContent.startsWith(overallocatedStart("$300.00")),
     ).toBe(true);
   });
 

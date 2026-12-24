@@ -55,7 +55,26 @@ describe("LedgerSummaryCards", () => {
         ]}
       />,
     );
-    expect(rowText(LEDGER_DETAIL_COPY.monthNetLabel)).toContain("$45.00");
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetInLabel)).toContain("$45.00");
+  });
+
+  it("says a month where more went out than came in as Net out", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={ledger}
+        transactions={[
+          makeTransaction({ amount: 10 }),
+          makeTransaction({
+            id: "tx-2",
+            amount: 65,
+            type: BudgetLedgerTransactionType.Expense,
+          }),
+        ]}
+      />,
+    );
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetOutLabel)).toBe(
+      `${LEDGER_DETAIL_COPY.monthNetOutLabel}$55.00`,
+    );
   });
 
   it("leaves other months out of this month's deposits", () => {
@@ -94,7 +113,7 @@ describe("LedgerSummaryCards", () => {
         transactions={[]}
       />,
     );
-    expect(screen.getByText("-$25.00")).toBeDefined();
+    expect(screen.getByText("−$25.00")).toBeDefined();
   });
 
   it("has no overspent notice when cash is not negative", () => {
@@ -152,7 +171,7 @@ describe("LedgerSummaryCards", () => {
         />,
       );
       expect(changeText("invested-month-change")).toContain(
-        LEDGER_DETAIL_COPY.monthChange("-$300.00"),
+        LEDGER_DETAIL_COPY.monthChange("−$300.00"),
       );
     });
 
@@ -172,7 +191,7 @@ describe("LedgerSummaryCards", () => {
         />,
       );
       expect(changeText("cash-month-change")).toContain(
-        LEDGER_DETAIL_COPY.monthChange("-$3,200.00"),
+        LEDGER_DETAIL_COPY.monthChange("−$3,200.00"),
       );
     });
 
@@ -224,7 +243,7 @@ describe("LedgerSummaryCards", () => {
         />,
       );
       expect(changeText("cash-month-change")).toContain(
-        LEDGER_DETAIL_COPY.monthChange("-$300.00"),
+        LEDGER_DETAIL_COPY.monthChange("−$300.00"),
       );
     });
 

@@ -235,6 +235,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
           await createDeposit(data);
         }}
         isSubmitting={isDepositPending}
+        ledgerName={ledgerName}
         goals={depositGoalOptionsOf(ledgerGoals)}
         earmarksFrozenThrough={earmarksFrozenThrough}
         initialGoalId={goal.id}
