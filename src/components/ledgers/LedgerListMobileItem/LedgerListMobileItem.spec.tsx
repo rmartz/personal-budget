@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  EDIT_LEDGER_DIALOG_COPY,
   LEDGER_LIST_ITEM_COPY,
   LEDGER_LIST_MOBILE_ITEM_COPY,
   OVERSPENT_LABEL_COPY,
@@ -24,16 +25,21 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
   };
 }
 
-function renderItem(ledger: Ledger) {
+function renderItem(ledger: Ledger, onDelete = vi.fn()) {
   return render(
     <ul>
       <LedgerListMobileItem
         ledger={ledger}
         onEdit={vi.fn().mockResolvedValue(undefined)}
-        onDelete={vi.fn()}
+        onDelete={onDelete}
+        onSwipeOpenChange={vi.fn()}
       />
     </ul>,
   );
+}
+
+function clickSwipeAction(name: string) {
+  fireEvent.click(screen.getByRole("button", { name }));
 }
 
 describe("LedgerListMobileItem", () => {
@@ -81,12 +87,48 @@ describe("LedgerListMobileItem", () => {
     expect(container.querySelector("[data-row-chevron]")).not.toBeNull();
   });
 
-  it("shows the ledger's actions menu without hover, for touch screens", () => {
+  it("hides the actions menu on touch screens, which swipe instead", () => {
     renderItem(makeLedger());
     expect(
       screen.getByRole("button", {
         name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      }).className,
+    ).toContain("pointer-coarse:hidden");
+  });
+
+  it("opens Edit Ledger from the swipe's Edit", async () => {
+    renderItem(makeLedger());
+    clickSwipeAction(
+      LEDGER_LIST_MOBILE_ITEM_COPY.swipeEditAriaLabel({ name: "Dining Out" }),
+    );
+    expect(
+      await screen.findByRole("dialog", {
+        name: EDIT_LEDGER_DIALOG_COPY.dialogTitle,
       }),
     ).toBeDefined();
+  });
+
+  it("asks before deleting from the swipe's Delete", () => {
+    renderItem(makeLedger());
+    clickSwipeAction(
+      LEDGER_LIST_MOBILE_ITEM_COPY.swipeDeleteAriaLabel({ name: "Dining Out" }),
+    );
+    expect(
+      screen.getByText(LEDGER_LIST_ITEM_COPY.deleteConfirmTitle),
+    ).toBeDefined();
+  });
+
+  it("deletes the ledger once the swipe's Delete is confirmed", () => {
+    const onDelete = vi.fn();
+    renderItem(makeLedger({ id: "ledger-9" }), onDelete);
+    clickSwipeAction(
+      LEDGER_LIST_MOBILE_ITEM_COPY.swipeDeleteAriaLabel({ name: "Dining Out" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.deleteConfirmButton,
+      }),
+    );
+    expect(onDelete).toHaveBeenCalledWith("ledger-9");
   });
 });

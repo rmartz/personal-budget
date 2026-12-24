@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGERS_PAGE_COPY } from "@/components/ledgers/copy";
 import { LedgerListItem } from "@/components/ledgers/LedgerListItem";
@@ -35,6 +37,8 @@ export function LedgerList({
   onDeleteLedger,
 }: LedgerListProps) {
   const totalBalance = totalLedgerBalance(ledgers);
+  // The phone list's row whose swipe actions are open: one at a time.
+  const [swipeOpenId, setSwipeOpenId] = useState<string | undefined>();
 
   // The server gives every user at least one ledger, so an empty list means
   // the stored ledgers couldn't be read.
@@ -172,6 +176,16 @@ export function LedgerList({
                     onEdit={onEditLedger}
                     onLoadStarting={onLoadStarting}
                     onDelete={onDeleteLedger}
+                    swipeOpen={swipeOpenId === ledger.id}
+                    onSwipeOpenChange={(open) => {
+                      setSwipeOpenId((current) =>
+                        open
+                          ? ledger.id
+                          : current === ledger.id
+                            ? undefined
+                            : current,
+                      );
+                    }}
                   />
                 ))}
               </ul>
