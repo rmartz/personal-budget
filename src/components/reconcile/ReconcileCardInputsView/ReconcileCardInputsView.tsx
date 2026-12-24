@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { cardPaymentLine } from "@/components/credit-cards/card-payment-line";
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CurrencyInput } from "@/components/currency-input";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { AMOUNT_WIDTH_CLASS } from "@/components/reconcile/amount-row-columns";
@@ -12,12 +12,12 @@ import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSav
 import { ReconcilePastMonthHintView } from "@/components/reconcile/ReconcilePastMonthHintView";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   cardTotalBalance,
   isCardTotalAssumed,
 } from "@/lib/reconciliation/card-expenses";
+import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
   cardBalanceKey,
@@ -39,9 +39,12 @@ const FIELDS = [
 ] as const;
 
 export interface ReconcileCardInputsViewProps {
-  /** The cash accounts, to name the one that pays each card (#1211). */
-  accounts: ReconciliationAccount[];
   cardBalances: Record<string, CardBalances | undefined>;
+  /**
+   * The account that pays each card this month, as the targets put it
+   * (#1211). A card with none listed shows no payer.
+   */
+  cardPayments?: CardPayment[];
   cards: CreditCard[];
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
@@ -53,8 +56,8 @@ export interface ReconcileCardInputsViewProps {
 }
 
 export function ReconcileCardInputsView({
-  accounts,
   cardBalances,
+  cardPayments = [],
   cards,
   fieldSaves = {},
   onRetrySave,
@@ -72,11 +75,28 @@ export function ReconcileCardInputsView({
           <li key={card.id} className="space-y-2">
             <div>
               <p className="text-sm font-medium break-words">{card.name}</p>
-              {cardPaymentLine(card, accounts) !== undefined && (
-                <p className="text-xs text-muted-foreground">
-                  {cardPaymentLine(card, accounts)}
-                </p>
-              )}
+              {cardPayments
+                .filter((p) => p.cardId === card.id)
+                .map((payment) => (
+                  <p
+                    key={payment.cardId}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {payment.chosen ? (
+                      CARD_PAYMENT_COPY.payment({
+                        account: payment.accountName,
+                        dueDay: card.dueDay,
+                      })
+                    ) : (
+                      <InfoTooltip label={CARD_PAYMENT_COPY.pickedPayerHint}>
+                        {CARD_PAYMENT_COPY.payment({
+                          account: payment.accountName,
+                          dueDay: card.dueDay,
+                        })}
+                      </InfoTooltip>
+                    )}
+                  </p>
+                ))}
             </div>
             {FIELDS.map((field) => (
               <div key={field.key} className="flex items-center gap-3">

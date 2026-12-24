@@ -237,7 +237,7 @@ export function ReconcileView({
               />
               {cards.length > 0 && (
                 <ReconcileCardInputsView
-                  accounts={accounts}
+                  cardPayments={cardPayments}
                   cardBalances={cardBalances}
                   cards={cards}
                   fieldSaves={fieldSaves}

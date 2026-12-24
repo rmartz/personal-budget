@@ -27,6 +27,7 @@ import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
 const mocks = vi.hoisted(() => ({
   balances: vi.fn(),
+  cardSectionBalances: vi.fn(),
   patch: vi.fn(),
   stored: vi.fn(),
   create: vi.fn(),
@@ -35,23 +36,28 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // Has its own spec and loads its own data; this stands in for a card row's
-// Update balance, whose dialog the page owns.
+// Update balance, whose dialog the page owns, and records the card balances
+// the page hands it.
 vi.mock("@/components/credit-cards/CreditCardSection", () => ({
   CreditCardSection: ({
+    balances,
     onUpdateBalance,
-  }: Pick<CreditCardSectionProps, "onUpdateBalance">) => (
-    <button
-      type="button"
-      onClick={() => {
-        onUpdateBalance({ id: "c1", name: "Rewards Card" });
-      }}
-    >
-      {CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
-        isRecorded: true,
-        name: "Rewards Card",
-      })}
-    </button>
-  ),
+  }: Pick<CreditCardSectionProps, "balances" | "onUpdateBalance">) => {
+    mocks.cardSectionBalances(balances);
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          onUpdateBalance({ id: "c1", name: "Rewards Card" });
+        }}
+      >
+        {CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+          isRecorded: true,
+          name: "Rewards Card",
+        })}
+      </button>
+    );
+  },
 }));
 
 vi.mock("@/hooks/use-auth", () => ({
@@ -312,6 +318,31 @@ describe("AccountsPage", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       DELETE_ACCOUNT_DIALOG_COPY.deleteError,
     );
+  });
+});
+
+describe("AccountsPage — card balances", () => {
+  it("hands the card rows their latest balances", () => {
+    const cardBalances = {
+      c1: { statementBalance: { amount: 480, month: "2026-11" } },
+    };
+    mocks.balances.mockReturnValue({
+      balances: {},
+      cardBalances,
+      error: undefined,
+    });
+    renderPage();
+    expect(mocks.cardSectionBalances).toHaveBeenLastCalledWith(cardBalances);
+  });
+
+  it("tells the card rows when the balances fail to load", () => {
+    mocks.balances.mockReturnValue({
+      balances: undefined,
+      cardBalances: undefined,
+      error: new Error("network"),
+    });
+    renderPage();
+    expect(mocks.cardSectionBalances).toHaveBeenLastCalledWith("unavailable");
   });
 });
 

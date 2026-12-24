@@ -76,12 +76,21 @@ export const WithCardPayments: Story = {
     cardPayments: [
       {
         accountId: "checking",
+        accountName: "Pursue Checking",
         amount: 640,
         cardId: "rewards",
+        chosen: true,
         dueDay: 15,
         name: "Rewards Card",
       },
-      { accountId: "thrift", amount: 80, cardId: "store", name: "Store card" },
+      {
+        accountId: "thrift",
+        accountName: "Thrift Checking",
+        amount: 80,
+        cardId: "store",
+        chosen: false,
+        name: "Store card",
+      },
     ],
   },
 };

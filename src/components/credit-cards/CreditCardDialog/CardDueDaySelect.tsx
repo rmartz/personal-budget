@@ -50,7 +50,7 @@ export function CardDueDaySelect({
         </option>
         {DAYS.map((day) => (
           <option key={day} value={day} className="text-foreground">
-            {CARD_PAYMENT_COPY.dueDayOption(day)}
+            {CARD_PAYMENT_COPY.dueDayOption({ day })}
           </option>
         ))}
       </Select>

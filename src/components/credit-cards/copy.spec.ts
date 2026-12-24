@@ -16,7 +16,7 @@ describe("CARD_PAYMENT_COPY.dueDayOption", () => {
     [23, "23rd"],
     [31, "31st"],
   ])("writes day %i as %s", (day, text) => {
-    expect(CARD_PAYMENT_COPY.dueDayOption(day)).toBe(text);
+    expect(CARD_PAYMENT_COPY.dueDayOption({ day })).toBe(text);
   });
 });
 

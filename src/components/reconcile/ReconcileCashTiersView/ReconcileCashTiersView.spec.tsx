@@ -83,7 +83,7 @@ describe("ReconcileCashTiersView", () => {
 });
 
 describe("ReconcileCashTiersView — card payments", () => {
-  function renderWithPayment() {
+  function renderWithPayment(amount = 640) {
     render(
       <ReconcileCashTiersView
         accountBalances={{ checking: 3000 }}
@@ -92,8 +92,10 @@ describe("ReconcileCashTiersView — card payments", () => {
         cardPayments={[
           {
             accountId: "thrift",
-            amount: 640,
+            accountName: "Thrift Checking",
+            amount,
             cardId: "rewards",
+            chosen: true,
             dueDay: 15,
             name: "Rewards Card",
           },
@@ -120,5 +122,18 @@ describe("ReconcileCashTiersView — card payments", () => {
   it("lists it under no other account", () => {
     renderWithPayment();
     expect(screen.getAllByText(paymentText)).toHaveLength(1);
+  });
+
+  it("leaves out a card that owes nothing on its statement", () => {
+    renderWithPayment(0);
+    expect(
+      screen.queryByText(
+        CARD_PAYMENT_COPY.statementPayment({
+          amount: "$0.00",
+          card: "Rewards Card",
+          dueDay: 15,
+        }),
+      ),
+    ).toBeNull();
   });
 });

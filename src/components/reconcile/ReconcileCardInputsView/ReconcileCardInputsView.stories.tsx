@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const meta: Meta<typeof ReconcileCardInputsView> = {
   title: "Reconcile/ReconcileCardInputsView",
@@ -14,15 +13,28 @@ type Story = StoryObj<typeof ReconcileCardInputsView>;
 
 export const Blank: Story = {
   args: {
-    accounts: [
+    cardBalances: {},
+    // Rewards Card names its paying account and due day; Store card neither,
+    // so Reconcile picks its payer.
+    cardPayments: [
       {
-        id: "checking",
-        name: "Pursue Checking",
-        tier: ReconciliationAccountTier.ShortTerm,
+        accountId: "checking",
+        accountName: "Pursue Checking",
+        amount: 0,
+        cardId: "rewards",
+        chosen: true,
+        dueDay: 15,
+        name: "Rewards Card",
+      },
+      {
+        accountId: "checking",
+        accountName: "Pursue Checking",
+        amount: 0,
+        cardId: "store",
+        chosen: false,
+        name: "Store card",
       },
     ],
-    cardBalances: {},
-    // Rewards Card names its paying account and due day; Store card neither.
     cards: [
       {
         dueDay: 15,

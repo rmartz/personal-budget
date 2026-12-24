@@ -145,7 +145,10 @@ export function ReconcileCashTiersView({
                         </>
                       )}
                       {cardPayments
-                        .filter((p) => p.accountId === target.accountId)
+                        .filter(
+                          (p) =>
+                            p.accountId === target.accountId && p.amount > 0,
+                        )
                         .map((payment) => (
                           <span
                             key={payment.cardId}

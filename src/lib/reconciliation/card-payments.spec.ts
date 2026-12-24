@@ -28,8 +28,10 @@ describe("cardPayments", () => {
     ).toEqual([
       {
         accountId: "pursue",
+        accountName: "Pursue Checking",
         amount: 640,
         cardId: "rewards",
+        chosen: true,
         dueDay: 15,
         name: "Rewards Card",
       },
@@ -66,15 +68,34 @@ describe("cardPayments", () => {
     expect(payment?.amount).toBe(200);
   });
 
-  it("leaves out a card that owes nothing on its statement", () => {
-    expect(
-      cardPayments({
-        accountBalances: BALANCES,
-        accounts: ACCOUNTS,
-        cardBalances: { rewards: { statementBalance: 0 } },
-        cards: [rewards],
-      }),
-    ).toEqual([]);
+  it("lists a card that owes nothing at 0, to name its payer", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: { rewards: { statementBalance: 0 } },
+      cards: [rewards],
+    });
+    expect(payment?.amount).toBe(0);
+  });
+
+  it("marks the anchor as picked for a card that names no account", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: {},
+      cards: [rewards],
+    });
+    expect(payment?.chosen).toBe(false);
+  });
+
+  it("counts the only Everyday account as chosen", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: [thrift, alley],
+      cardBalances: {},
+      cards: [rewards],
+    });
+    expect(payment?.chosen).toBe(true);
   });
 
   it("leaves out every card with no Everyday account", () => {

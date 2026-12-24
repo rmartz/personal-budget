@@ -6,14 +6,12 @@ import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.c
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView/ReconcileCardInputsView.copy";
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
 
 function renderView(onCardBalancesChange = vi.fn()) {
   render(
     <ReconcileCardInputsView
-      accounts={[]}
       cardBalances={{ rewards: { statementBalance: 500 } }}
       cards={[{ id: "rewards", name: "Rewards Card" }]}
       onCardBalancesChange={onCardBalancesChange}
@@ -85,7 +83,6 @@ describe("ReconcileCardInputsView", () => {
   it("leaves a total blank while the statement is blank too", () => {
     render(
       <ReconcileCardInputsView
-        accounts={[]}
         cardBalances={{}}
         cards={[{ id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
@@ -101,7 +98,6 @@ describe("ReconcileCardInputsView", () => {
   it("does not mark an entered total", () => {
     render(
       <ReconcileCardInputsView
-        accounts={[]}
         cardBalances={{ rewards: { statementBalance: 500, totalBalance: 700 } }}
         cards={[{ id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
@@ -124,7 +120,6 @@ describe("ReconcileCardInputsView", () => {
   it("hints last month's statement balance beside the statement", () => {
     render(
       <ReconcileCardInputsView
-        accounts={[]}
         cardBalances={{}}
         cards={[{ id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
@@ -143,7 +138,6 @@ describe("ReconcileCardInputsView", () => {
   it("hints only the statement balance, not the total", () => {
     render(
       <ReconcileCardInputsView
-        accounts={[]}
         cardBalances={{}}
         cards={[{ id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
@@ -159,28 +153,28 @@ describe("ReconcileCardInputsView", () => {
 });
 
 describe("ReconcileCardInputsView — payment", () => {
-  it("names the account that pays the card, and when", () => {
+  const payment = {
+    accountId: "checking",
+    accountName: "Pursue Checking",
+    amount: 0,
+    cardId: "rewards",
+    chosen: true,
+    name: "Rewards Card",
+  };
+
+  function renderPayment(chosen: boolean) {
     render(
       <ReconcileCardInputsView
-        accounts={[
-          {
-            id: "checking",
-            name: "Pursue Checking",
-            tier: ReconciliationAccountTier.ShortTerm,
-          },
-        ]}
         cardBalances={{}}
-        cards={[
-          {
-            dueDay: 22,
-            id: "rewards",
-            name: "Rewards Card",
-            payingAccountId: "checking",
-          },
-        ]}
+        cardPayments={[{ ...payment, chosen }]}
+        cards={[{ dueDay: 22, id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
       />,
     );
+  }
+
+  it("names the account that pays the card, and when", () => {
+    renderPayment(true);
     expect(
       screen.getByText(
         CARD_PAYMENT_COPY.payment({ account: "Pursue Checking", dueDay: 22 }),
@@ -188,23 +182,20 @@ describe("ReconcileCardInputsView — payment", () => {
     ).toBeDefined();
   });
 
-  it("says any Everyday account pays a card with none chosen", () => {
-    const everyday = ReconciliationAccountTier.ShortTerm;
-    render(
-      <ReconcileCardInputsView
-        accounts={[
-          { id: "pursue", name: "Pursue Checking", tier: everyday },
-          { id: "thrift", name: "Thrift Checking", tier: everyday },
-        ]}
-        cardBalances={{}}
-        cards={[{ id: "rewards", name: "Rewards Card" }]}
-        onCardBalancesChange={vi.fn()}
-      />,
+  it("marks a payer Reconcile picked for a card that names none", () => {
+    renderPayment(false);
+    expect(screen.getByRole("listitem").textContent).toContain(
+      CARD_PAYMENT_COPY.pickedPayerHint,
     );
-    expect(
-      screen.getByText(
-        CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
-      ),
-    ).toBeDefined();
+  });
+
+  it("shows no payer for a card with none listed", () => {
+    renderView();
+    expect(screen.getByRole("listitem").textContent).not.toContain(
+      CARD_PAYMENT_COPY.payment({
+        account: "Pursue Checking",
+        dueDay: undefined,
+      }),
+    );
   });
 });

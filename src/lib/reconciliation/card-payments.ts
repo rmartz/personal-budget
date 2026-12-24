@@ -1,3 +1,4 @@
+import { cardPayer } from "@/lib/credit-cards/paying-account";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
@@ -10,9 +11,15 @@ import {
 /** A card's statement, as part of what the Everyday account paying it needs. */
 export interface CardPayment {
   accountId: string;
+  accountName: string;
   /** What is still owed on the statement, as it counts toward the target. */
   amount: number;
   cardId: string;
+  /**
+   * The card names this account, or it is the only Everyday account. False
+   * when Reconcile picked Everyday's anchor for a card that names none.
+   */
+  chosen: boolean;
   dueDay?: number;
   name: string;
 }
@@ -20,8 +27,8 @@ export interface CardPayment {
 /**
  * Each card's statement still owed, on the Everyday account that pays it
  * (#1211): the one the card names, or else Everyday's anchor, as the targets
- * put it (`everydayBillAccountId`). A card owing nothing on its statement, or
- * with no Everyday account to pay it, is left out.
+ * put it (`everydayBillAccountId`). A card owing nothing is listed with an
+ * amount of 0; one with no Everyday account to pay it is left out.
  */
 export function cardPayments({
   accountBalances,
@@ -34,7 +41,8 @@ export function cardPayments({
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
 }): CardPayment[] {
-  return cards.flatMap(({ dueDay, id, name, payingAccountId }) => {
+  return cards.flatMap((card) => {
+    const { dueDay, id, name, payingAccountId } = card;
     const { statement } = splitCardBalances({
       statementBalance: cardBalances[id]?.statementBalance ?? 0,
       totalBalance: cardTotalBalance(cardBalances[id]) ?? 0,
@@ -44,12 +52,15 @@ export function cardPayments({
       accounts,
       accountBalances,
     );
-    if (statement <= 0 || accountId === undefined) return [];
+    const account = accounts.find((a) => a.id === accountId);
+    if (account === undefined) return [];
     return [
       {
-        accountId,
-        amount: statement,
+        accountId: account.id,
+        accountName: account.name,
+        amount: Math.max(statement, 0),
         cardId: id,
+        chosen: cardPayer(card, accounts).kind === "account",
         ...(dueDay !== undefined ? { dueDay } : {}),
         name,
       },
