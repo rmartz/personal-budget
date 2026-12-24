@@ -40,6 +40,8 @@ export interface AddExpenseDialogProps extends ExpenseSpendContext {
   onSubmit: (data: AddExpenseInput) => Promise<void>;
   onClose: () => void;
   isSubmitting: boolean;
+  /** The Ledger's name, so the title says where the expense goes (#1208). */
+  ledgerName?: string;
   /** The ledger's open budgets: with any, the expense can name one. */
   budgets?: GoalPickerOption[];
 }
@@ -49,6 +51,7 @@ export function AddExpenseDialog({
   onSubmit,
   onClose,
   isSubmitting,
+  ledgerName,
   budgets = [],
   ledgerSpend,
   budgetAvailable,
@@ -131,9 +134,20 @@ export function AddExpenseDialog({
         if (!isOpen) handleClose();
       }}
     >
-      <DialogContent>
+      <DialogContent
+        // The date already reads today, so the amount is what is typed first
+        // (#1208). Opened from page state rather than a Dialog.Trigger, the
+        // dialog never learns it was opened by touch, so this applies on
+        // phones as well.
+        initialFocus={() => document.getElementById(amountInputId)}
+      >
         <DialogHeader>
-          <DialogTitle>{ADD_EXPENSE_DIALOG_COPY.title}</DialogTitle>
+          {/* A long Ledger name breaks rather than widening the dialog. */}
+          <DialogTitle className="wrap-anywhere">
+            {ledgerName === undefined
+              ? ADD_EXPENSE_DIALOG_COPY.title
+              : ADD_EXPENSE_DIALOG_COPY.titleInLedger({ ledgerName })}
+          </DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {

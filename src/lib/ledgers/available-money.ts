@@ -21,20 +21,3 @@ export function availableLedgerMoney({
   );
   return toCents(unassigned - owedTotal) || 0;
 }
-
-/**
- * How much of a ledger's free money (`availableLedgerMoney`) is invested
- * (#1228): free counts cash and invested together, and Budgets and Goals
- * spend cash, so what they hold counts as cash first and invested money is
- * the last of the ledger to be held. Spending more than the rest of free
- * means selling investments. 0 when nothing is free or nothing is invested.
- */
-export function investedPartOfFree({
-  available,
-  investmentBalance,
-}: {
-  available: number;
-  investmentBalance: number;
-}): number {
-  return toCents(Math.max(0, Math.min(available, investmentBalance))) || 0;
-}

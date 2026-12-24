@@ -24,6 +24,8 @@ export interface AddDepositDialogViewProps {
   open: boolean;
   onClose: () => void;
   isSubmitting: boolean;
+  /** The Ledger's name, so the title says where the deposit goes (#1208). */
+  ledgerName?: string;
   date: string;
   onDateChange: (value: string) => void;
   dateError: string | undefined;
@@ -44,6 +46,7 @@ export function AddDepositDialogView({
   open,
   onClose,
   isSubmitting,
+  ledgerName,
   date,
   onDateChange,
   dateError,
@@ -72,9 +75,20 @@ export function AddDepositDialogView({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent>
+      <DialogContent
+        // The date already reads today, so the amount is what is typed first
+        // (#1208). Opened from page state rather than a Dialog.Trigger, the
+        // dialog never learns it was opened by touch, so this applies on
+        // phones as well.
+        initialFocus={() => document.getElementById(amountInputId)}
+      >
         <DialogHeader>
-          <DialogTitle>{ADD_DEPOSIT_DIALOG_COPY.title}</DialogTitle>
+          {/* A long Ledger name breaks rather than widening the dialog. */}
+          <DialogTitle className="wrap-anywhere">
+            {ledgerName === undefined
+              ? ADD_DEPOSIT_DIALOG_COPY.title
+              : ADD_DEPOSIT_DIALOG_COPY.titleInLedger({ ledgerName })}
+          </DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {

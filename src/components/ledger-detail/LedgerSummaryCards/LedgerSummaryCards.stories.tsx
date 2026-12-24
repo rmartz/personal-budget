@@ -67,8 +67,8 @@ export const WithAvailableMoney: Story = {
   args: { available: 1250 },
 };
 
-/** Free money that is partly invested (#1228): spending it all means selling investments. */
-export const WithPartlyInvestedFree: Story = {
+/** Free money in a Ledger that holds investments: the line says only what is free. */
+export const WithInvestedMoney: Story = {
   args: {
     ledger: {
       id: "ledger-1",
@@ -79,36 +79,13 @@ export const WithPartlyInvestedFree: Story = {
     available: 250,
   },
   play: async ({ canvas }) => {
+    // The tooltip sits on the word free, not on the amount.
+    const { before, term } = LEDGER_DETAIL_COPY.available({
+      amount: "$250.00",
+    });
+    await expect(canvas.getByText(before.trim())).toBeVisible();
     await expect(
-      canvas.getByText(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$250.00",
-          invested: "$50.00",
-        }),
-      ),
-    ).toBeVisible();
-  },
-};
-
-/** Free money that is all invested (#1228): the amount isn't repeated. */
-export const WithInvestedFree: Story = {
-  args: {
-    ledger: {
-      id: "ledger-1",
-      name: "Car Maintenance",
-      cashBalance: 18,
-      investmentBalance: 50,
-    },
-    available: 30,
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$30.00",
-          invested: "$30.00",
-        }),
-      ),
+      canvas.getByRole("button", { name: new RegExp(`^${term}`) }),
     ).toBeVisible();
   },
 };
@@ -376,12 +353,12 @@ export const MonthWithMovedGoal: Story = {
       canvas.getByText(label).closest("div")?.textContent;
     await expect(row(LEDGER_DETAIL_COPY.monthExpensesLabel)).toContain("$0.00");
     await expect(row(LEDGER_DETAIL_COPY.monthTransfersLabel)).toContain(
-      "-$800.00",
+      "−$800.00",
     );
-    // Net matches the cash change beside it.
-    await expect(row(LEDGER_DETAIL_COPY.monthNetLabel)).toContain("-$300.00");
+    // Net is the same $300.00 as the cash change, said as what went out.
+    await expect(row(LEDGER_DETAIL_COPY.monthNetOutLabel)).toContain("$300.00");
     await expect(canvas.getByTestId("cash-month-change").textContent).toContain(
-      "(-$300.00)",
+      "(−$300.00)",
     );
   },
 };

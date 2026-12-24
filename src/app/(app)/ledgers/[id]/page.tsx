@@ -286,6 +286,7 @@ export default function LedgerDetailPage() {
         onOpenChange={setDepositDialogOpen}
         onSubmit={handleAddDeposit}
         isSubmitting={isDepositPending}
+        ledgerName={ledger?.name}
         goals={depositGoalOptions}
         earmarksFrozenThrough={earmarksFrozenThrough}
       />
@@ -305,6 +306,7 @@ export default function LedgerDetailPage() {
           setExpenseDialogOpen(false);
         }}
         isSubmitting={isExpenseSubmitting}
+        ledgerName={ledger?.name}
         budgets={budgetOptions}
         {...expenseSpendContext({
           budgets: openBudgets,
