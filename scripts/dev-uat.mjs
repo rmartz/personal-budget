@@ -41,6 +41,7 @@ import {
   readState,
   ROOT,
   serverArgs,
+  serverCommand,
   STATE_DIR,
   statePath,
   takeLock,
@@ -62,10 +63,12 @@ async function waitUntilReady(port, isRunning) {
   while (Date.now() < deadline) {
     if (!isRunning()) return "exited";
     try {
-      await fetch(`http://${HOST}:${String(port)}/`, {
+      const response = await fetch(`http://${HOST}:${String(port)}/`, {
         redirect: "manual",
         signal: AbortSignal.timeout(Math.max(deadline - Date.now(), 1)),
       });
+      // Free the keep-alive connection, so this command exits at once.
+      await response.body?.cancel();
       return "ready";
     } catch {
       await delay(500);
@@ -107,13 +110,13 @@ async function startLocked(name, port) {
     );
     return 1;
   }
-  if (read.kind === "ok" && isOurServer(read.state.pid, port)) {
+  if (read.kind === "ok" && isOurServer(read.state)) {
     const { pid } = read.state;
     console.log(
       `This worktree's dev server is already on port ${String(port)}; not starting another.`,
     );
     return report(
-      await waitUntilReady(port, () => isOurServer(pid, port)),
+      await waitUntilReady(port, () => isOurServer(read.state)),
       name,
       port,
       pid,
@@ -155,6 +158,7 @@ async function startLocked(name, port) {
     return 1;
   }
   writeState(port, {
+    command: serverCommand(port),
     name,
     pid: child.pid,
     port,
@@ -170,7 +174,7 @@ async function start(name, port) {
   mkdirSync(STATE_DIR, { recursive: true });
   if (!takeLock(port)) {
     console.error(
-      `Another dev:uat start on port ${String(port)} is running in this worktree. Wait for it to finish, then run this again.`,
+      `Another dev:uat start on port ${String(port)} is running in this worktree. Wait for it to finish, then run this again. If none is, delete ${lockPath(port)}.`,
     );
     return 1;
   }
@@ -189,7 +193,7 @@ async function stop(port) {
     );
     return 1;
   }
-  if (read.kind === "ok" && isOurServer(read.state.pid, port)) {
+  if (read.kind === "ok" && isOurServer(read.state)) {
     const { pid } = read.state;
     const signalGroup = (signal) => {
       try {

@@ -180,6 +180,10 @@ starts no other. It refuses a port that any other process holds. `dev:uat:stop`
 stops only the server that `dev:uat` recorded for the port, and leaves any other
 process alone.
 
+Next.js runs one dev server per folder, so a worktree has one `dev:uat` server
+at a time, and `pnpm dev` can't run beside it. To test another PR, start its
+server from that PR's worktree.
+
 Fixed commands let the owner allow them once, in `.claude/settings.json` or
 `.claude/settings.local.json`, instead of approving every start:
 

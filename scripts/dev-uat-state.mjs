@@ -7,7 +7,13 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { connect } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,8 +52,14 @@ export function readState(port) {
   }
   try {
     const state = JSON.parse(text);
-    if (Number.isInteger(state.pid) && state.pid > 1)
+    // The command must be this worktree's `next dev` on this port, under
+    // whichever Node binary started it.
+    const ownCommand =
+      typeof state.command === "string" &&
+      state.command.endsWith(` ${serverArgs(port).join(" ")}`);
+    if (Number.isInteger(state.pid) && state.pid > 1 && ownCommand) {
       return { kind: "ok", state };
+    }
   } catch {
     // Falls through to corrupt.
   }
@@ -70,16 +82,21 @@ export function isAlive(pid) {
   }
 }
 
-// True only if the PID's whole command line is this worktree's `next dev` on
-// the port, so a recycled PID is never signalled. A UTF-8 locale stops BSD ps
-// escaping non-ASCII characters in the path.
-export function isOurServer(pid, port) {
+// The command line a server started now runs as. The record keeps the one its
+// server was started with, so a later run under another Node binary still
+// recognises it.
+export const serverCommand = (port) =>
+  [process.execPath, ...serverArgs(port)].join(" ");
+
+// True only if the PID's whole command line is still the recorded one, so a
+// recycled PID is never signalled. A UTF-8 locale stops BSD ps escaping
+// non-ASCII characters in the path.
+export function isOurServer({ command, pid }) {
   const result = spawnSync("ps", ["-o", "command=", "-p", String(pid)], {
     encoding: "utf8",
     env: { ...process.env, LC_ALL: "en_US.UTF-8" },
   });
-  const expected = [process.execPath, ...serverArgs(port)].join(" ");
-  return result.status === 0 && result.stdout.trim() === expected;
+  return result.status === 0 && result.stdout.trim() === command;
 }
 
 function listensOn(host, port) {
@@ -103,12 +120,25 @@ export async function portInUse(port) {
   return results.includes(true);
 }
 
-function lockHolder(port) {
+// A lock written moments ago may not hold its PID yet: `wx` creates the file
+// before writing it.
+const FRESH_LOCK_MS = 5_000;
+
+// "held" | "stale" | "gone"
+function lockStatus(port) {
+  let text;
+  let age;
   try {
-    return Number(readFileSync(lockPath(port), "utf8"));
+    text = readFileSync(lockPath(port), "utf8");
+    age = Date.now() - statSync(lockPath(port)).mtimeMs;
   } catch {
-    return undefined;
+    return "gone";
   }
+  const holder = Number(text);
+  if (Number.isInteger(holder) && holder > 1) {
+    return isAlive(holder) ? "held" : "stale";
+  }
+  return age < FRESH_LOCK_MS ? "held" : "stale";
 }
 
 // One start per port at a time. A lock left by a start that was killed is
@@ -121,16 +151,9 @@ export function takeLock(port) {
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
     }
-    const holder = lockHolder(port);
-    if (
-      holder !== undefined &&
-      Number.isInteger(holder) &&
-      holder > 1 &&
-      isAlive(holder)
-    ) {
-      return false;
-    }
-    if (holder !== undefined) rmSync(lockPath(port), { force: true });
+    const status = lockStatus(port);
+    if (status === "held") return false;
+    if (status === "stale") rmSync(lockPath(port), { force: true });
   }
   return false;
 }
