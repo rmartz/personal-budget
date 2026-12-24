@@ -13,14 +13,28 @@ function ordinal(day: number): string {
 export const CARD_PAYMENT_COPY = {
   /** A due day as the dialog offers it, such as "15th". */
   dueDayOption: ({ day }: { day: number }) => ordinal(day),
-  /** A card's due day, when no Everyday account pays it. */
+  /** A card's due day, when no Everyday Account pays it. */
   dueOnly: ({ dueDay }: { dueDay: number }) =>
     `Due by the ${ordinal(dueDay)} of each month`,
-  /**
-   * The account that pays the statement, or any Everyday account when none
-   * is chosen, then the day it is due when one is set.
-   */
+  /** The account a card names to pay its statement, then the day it is due. */
   payment: ({
+    account,
+    dueDay,
+  }: {
+    account: string;
+    dueDay: number | undefined;
+  }) =>
+    dueDay === undefined
+      ? `Paid from ${account}`
+      : `Paid from ${account} by the ${ordinal(dueDay)} of each month`,
+  /** Why the Primary account pays a card's statement on Reconcile. */
+  pickedPayerHint:
+    "This card names no Account to pay it, so your Primary account does.",
+  /**
+   * A card that names no account is paid from the Primary account (#1212):
+   * named when it is known, then the day it is due.
+   */
+  primaryPayment: ({
     account,
     dueDay,
   }: {
@@ -29,15 +43,13 @@ export const CARD_PAYMENT_COPY = {
   }) => {
     if (account === undefined) {
       return dueDay === undefined
-        ? "Paid from any Everyday account"
-        : `Paid from any Everyday account by the ${ordinal(dueDay)} of each month`;
+        ? "Paid from your Primary account"
+        : `Paid from your Primary account by the ${ordinal(dueDay)} of each month`;
     }
     return dueDay === undefined
-      ? `Paid from ${account}`
-      : `Paid from ${account} by the ${ordinal(dueDay)} of each month`;
+      ? `Paid from your Primary account (${account})`
+      : `Paid from your Primary account (${account}) by the ${ordinal(dueDay)} of each month`;
   },
-  /** Why a card's payer on Reconcile is one it didn't name. */
-  pickedPayerHint: "Picked by Reconcile: this card names no Everyday account.",
   /**
    * A card's statement still owed, listed under the Everyday account that
    * pays it on Reconcile.

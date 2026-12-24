@@ -161,14 +161,15 @@ describe("ReconcileCardInputsView — payment", () => {
     amount: 0,
     cardId: "rewards",
     chosen: true,
+    primaryKnown: false,
     name: "Rewards Card",
   };
 
-  function renderPayment(chosen: boolean) {
+  function renderPayment(chosen: boolean, primaryKnown = true) {
     render(
       <ReconcileCardInputsView
         cardBalances={{}}
-        cardPayments={[{ ...payment, chosen, dueDay: 22 }]}
+        cardPayments={[{ ...payment, chosen, dueDay: 22, primaryKnown }]}
         cards={[{ id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
       />,
@@ -189,6 +190,27 @@ describe("ReconcileCardInputsView — payment", () => {
     expect(screen.getByRole("listitem").textContent).toContain(
       CARD_PAYMENT_COPY.pickedPayerHint,
     );
+  });
+
+  it("names the Primary account that pays a card that names none", () => {
+    renderPayment(false);
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.primaryPayment({
+          account: "Pursue Checking",
+          dueDay: 22,
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("names no account before Reconcile knows the Primary", () => {
+    renderPayment(false, false);
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.primaryPayment({ account: undefined, dueDay: 22 }),
+      ),
+    ).toBeDefined();
   });
 
   it("shows no payer for a card with none listed", () => {

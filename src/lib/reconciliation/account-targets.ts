@@ -36,18 +36,19 @@ export const TIERS_ABOVE = {
  * Splits each tier's target over its accounts so that accounts keep their
  * balances unless another tier needs the money (`keepBalances`). Each account
  * must hold at least its float plus the bills it pays and the reserves it
- * holds; bills no account is chosen for sit on the tier's anchor (its largest
- * balance). A tier short of its target takes the shortfall on its anchor, or
- * the primary account in Everyday. A tier with more than its target gives the
- * excess from its largest balance first. The account targets of a tier add up
+ * holds; bills no account is chosen for sit on the tier's anchor (the primary
+ * account in Everyday, else its largest balance). A tier short of its target
+ * takes the shortfall on its anchor, or the primary account in Everyday. A
+ * tier with more than its target gives the excess from its largest balance
+ * first. The account targets of a tier add up
  * to its target.
  *
  * The primary account is the one the user chose (`chosenPrimaryAccountId`),
- * while it is an Everyday account or there is none; in Everyday it is also
- * the anchor, so it carries the bills no account is chosen for. Otherwise it is inferred:
+ * while it is an Everyday account or there is none. Otherwise it is inferred:
  * the Everyday account with the highest full target, ties broken by name;
  * with no Everyday account, the account with the highest full target of any
- * tier. A tier with a target but no accounts keeps it in
+ * tier. Either way, in Everyday it is also the anchor, so it carries the bills
+ * no account is chosen for. A tier with a target but no accounts keeps it in
  * the nearest tier above with accounts (Long-term, then Savings, then
  * Everyday): on the primary account in Everyday, else on that tier's anchor.
  * With no such tier, it goes on the primary account. The trade settles where
@@ -70,25 +71,25 @@ export function calculateAccountTargets({
   tierTargets,
   tradeShares = [],
 }: AccountTargetInputs): AccountTargetsResult {
-  const { anchors, orphans, slots } = tierSlots({
+  const slotInputs = {
     accountBalances,
     accounts,
-    chosenPrimaryAccountId,
     expenseAmounts,
     expenses,
     tierTargets,
-  });
+  };
+  const firstPass = tierSlots({ ...slotInputs, chosenPrimaryAccountId });
 
   // Everyday holds the bills, so it is the hub when it has an account.
-  const everyday = slots.filter(
+  const everyday = firstPass.slots.filter(
     (s) => s.tier === ReconciliationAccountTier.ShortTerm,
   );
-  const candidates = everyday.length > 0 ? everyday : slots;
+  const candidates = everyday.length > 0 ? everyday : firstPass.slots;
   // A chosen primary never moves with the balances (#1212).
   const chosen = candidates.find(
     (slot) => slot.accountId === chosenPrimaryAccountId,
   );
-  const primary =
+  const primaryId = (
     chosen ??
     candidates.toSorted(
       (a, b) =>
@@ -100,9 +101,21 @@ export function calculateAccountTargets({
             name: b.name,
           },
         ),
-    )[0];
-  if (primary === undefined) {
+    )[0]
+  )?.accountId;
+  if (primaryId === undefined) {
     throw new Error("calculateAccountTargets needs at least one account");
+  }
+  // An inferred Primary account also carries Everyday's unassigned bills, as a
+  // chosen one does, so Reconcile names one account for both.
+  const { anchors, orphans, slots } =
+    everyday.length > 0 &&
+    firstPass.anchors.get(ReconciliationAccountTier.ShortTerm) !== primaryId
+      ? tierSlots({ ...slotInputs, chosenPrimaryAccountId: primaryId })
+      : firstPass;
+  const primary = slots.find((s) => s.accountId === primaryId);
+  if (primary === undefined) {
+    throw new Error("calculateAccountTargets lost its primary account");
   }
   // Where a tier with no accounts keeps its target: in Everyday the primary,
   // which is there whenever Everyday has an account; in Savings its anchor.
