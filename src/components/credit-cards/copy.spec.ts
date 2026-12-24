@@ -24,7 +24,7 @@ describe("CARD_PAYMENT_COPY.payment", () => {
   it("names the chosen account and the due day", () => {
     expect(
       CARD_PAYMENT_COPY.payment({ account: "Pursue Checking", dueDay: 15 }),
-    ).toBe("Paid from Pursue Checking by the 15th");
+    ).toBe("Paid from Pursue Checking by the 15th of each month");
   });
 
   it("says any Everyday account pays when none is chosen", () => {
@@ -42,12 +42,14 @@ describe("CARD_PAYMENT_COPY.statementPayment", () => {
         card: "Rewards Card",
         dueDay: 3,
       }),
-    ).toBe("Pays Rewards Card $640.00 by the 3rd");
+    ).toBe("Pays Rewards Card $640.00 by the 3rd of each month");
   });
 });
 
 describe("CARD_PAYMENT_COPY.dueOnly", () => {
   it("gives the due day alone", () => {
-    expect(CARD_PAYMENT_COPY.dueOnly({ dueDay: 22 })).toBe("Due by the 22nd");
+    expect(CARD_PAYMENT_COPY.dueOnly({ dueDay: 22 })).toBe(
+      "Due by the 22nd of each month",
+    );
   });
 });

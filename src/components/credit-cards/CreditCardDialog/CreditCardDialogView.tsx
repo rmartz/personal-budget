@@ -117,8 +117,8 @@ export function CreditCardDialogView({
                 {COPY.accountsNotLoaded}
               </p>
             )}
-            {/* How the statement is paid, out of Advanced so it is seen (#1211). */}
-            <div className="mt-4 flex flex-col gap-4">
+            {/* Which account pays the statement, out of Advanced so it is seen (#1211). */}
+            <div className="mt-4">
               <CardAccountSelect
                 accounts={everydayAccounts}
                 accountId={payingAccountId}
@@ -128,18 +128,20 @@ export function CreditCardDialogView({
                 label={COPY.payingLabel}
                 onAccountChange={onPayingAccountChange}
               />
-              <CardDueDaySelect
-                disabled={isSubmitting || mustRetry}
-                dueDay={dueDay}
-                onDueDayChange={onDueDayChange}
-              />
             </div>
-            {savingsAccounts.length > 0 && (
-              <div className="mt-4">
-                <AdvancedSection
-                  hasValue={reserveAccountId !== undefined}
-                  hasError={false}
-                >
+            <div className="mt-4">
+              <AdvancedSection
+                hasValue={
+                  dueDay !== undefined || reserveAccountId !== undefined
+                }
+                hasError={false}
+              >
+                <CardDueDaySelect
+                  disabled={isSubmitting || mustRetry}
+                  dueDay={dueDay}
+                  onDueDayChange={onDueDayChange}
+                />
+                {savingsAccounts.length > 0 && (
                   <CardAccountSelect
                     accounts={savingsAccounts}
                     accountId={reserveAccountId}
@@ -149,9 +151,9 @@ export function CreditCardDialogView({
                     label={COPY.reserveLabel}
                     onAccountChange={onReserveAccountChange}
                   />
-                </AdvancedSection>
-              </div>
-            )}
+                )}
+              </AdvancedSection>
+            </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {submitError}

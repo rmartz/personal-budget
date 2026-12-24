@@ -14,7 +14,8 @@ export const CARD_PAYMENT_COPY = {
   /** A due day as the dialog offers it, such as "15th". */
   dueDayOption: ({ day }: { day: number }) => ordinal(day),
   /** A card's due day, when no Everyday account pays it. */
-  dueOnly: ({ dueDay }: { dueDay: number }) => `Due by the ${ordinal(dueDay)}`,
+  dueOnly: ({ dueDay }: { dueDay: number }) =>
+    `Due by the ${ordinal(dueDay)} of each month`,
   /**
    * The account that pays the statement, or any Everyday account when none
    * is chosen, then the day it is due when one is set.
@@ -29,11 +30,11 @@ export const CARD_PAYMENT_COPY = {
     if (account === undefined) {
       return dueDay === undefined
         ? "Paid from any Everyday account"
-        : `Paid from any Everyday account by the ${ordinal(dueDay)}`;
+        : `Paid from any Everyday account by the ${ordinal(dueDay)} of each month`;
     }
     return dueDay === undefined
       ? `Paid from ${account}`
-      : `Paid from ${account} by the ${ordinal(dueDay)}`;
+      : `Paid from ${account} by the ${ordinal(dueDay)} of each month`;
   },
   /** Why a card's payer on Reconcile is one it didn't name. */
   pickedPayerHint: "Picked by Reconcile: this card names no Everyday account.",
@@ -52,5 +53,5 @@ export const CARD_PAYMENT_COPY = {
   }) =>
     dueDay === undefined
       ? `Pays ${card} ${amount}`
-      : `Pays ${card} ${amount} by the ${ordinal(dueDay)}`,
+      : `Pays ${card} ${amount} by the ${ordinal(dueDay)} of each month`,
 } as const;

@@ -140,11 +140,17 @@ describe("CreditCardDialog accounts", () => {
     expect(select(COPY.reserveLabel).value).toBe("savings");
   });
 
-  it("leaves out the Advanced section with no Savings account", () => {
+  it("offers the due day in Advanced with no Savings account", () => {
     renderDialog({
       accounts: [{ id: "checking", name: "Pursue Checking", tier: ShortTerm }],
     });
-    expect(advanced()).toBeNull();
+    openAdvanced();
+    expect(select(COPY.dueDayLabel)).toBeDefined();
+  });
+
+  it("keeps the due day collapsed for a card with none set", () => {
+    renderDialog();
+    expect(screen.queryByLabelText(new RegExp(COPY.dueDayLabel))).toBeNull();
   });
 
   it("saves the chosen due day with the card", () => {
@@ -152,6 +158,7 @@ describe("CreditCardDialog accounts", () => {
     fireEvent.change(screen.getByLabelText(COPY.nameLabel), {
       target: { value: "Rewards Card" },
     });
+    openAdvanced();
     fireEvent.change(select(COPY.dueDayLabel), { target: { value: "15" } });
     save();
     const [saved] = onSubmit.mock.calls[0] as [{ dueDay?: number }];
