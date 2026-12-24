@@ -20,33 +20,14 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
         available={250}
       />,
     );
-    // The whole line, so the invested wording can't pass for it.
     expect(screen.getByTestId("available-money").textContent).toBe(
       `${LEDGER_DETAIL_COPY.available("$250.00")} ${LEDGER_DETAIL_COPY.availableHint}`,
     );
   });
 
-  it("counts all of free as invested when cash is below zero", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: -40, investmentBalance: 100 }}
-        transactions={[]}
-        available={60}
-      />,
-    );
-    expect(
-      screen.getByTestId("available-money").textContent.startsWith(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$60.00",
-          invested: "$60.00",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("says how much of the free money is invested", () => {
-    // The audit's ledger (#1228): $18 cash, $50 invested, Parking holds
-    // $38, so all $30 free is invested.
+  it("says only what is free when the ledger holds investments", () => {
+    // Money is fungible and an invested balance usually comes from a cash
+    // cap the user chose, so free says nothing of investments.
     render(
       <LedgerSummaryCards
         ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
@@ -54,75 +35,9 @@ describe("LedgerSummaryCards — money the ledger has free", () => {
         available={30}
       />,
     );
-    expect(
-      screen.getByTestId("available-money").textContent.startsWith(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$30.00",
-          invested: "$30.00",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("says the amount once when all the free money is invested", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
-        transactions={[]}
-        available={30}
-      />,
+    expect(screen.getByTestId("available-money").textContent).toBe(
+      `${LEDGER_DETAIL_COPY.available("$30.00")} ${LEDGER_DETAIL_COPY.availableHint}`,
     );
-    expect(
-      screen.getByTestId("available-money").textContent.split("$30.00").length,
-    ).toBe(2);
-  });
-
-  it("says spending all the free money means selling investments", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: 18, investmentBalance: 50 }}
-        transactions={[]}
-        available={30}
-      />,
-    );
-    expect(
-      screen
-        .getByTestId("available-money")
-        .textContent.includes(LEDGER_DETAIL_COPY.availableInvestedHint),
-    ).toBe(true);
-  });
-
-  it("counts only the invested money as invested when free is more", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={{ ...ledger, cashBalance: 900, investmentBalance: 50 }}
-        transactions={[]}
-        available={250}
-      />,
-    );
-    expect(
-      screen.getByTestId("available-money").textContent.startsWith(
-        LEDGER_DETAIL_COPY.availableInvested({
-          amount: "$250.00",
-          invested: "$50.00",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("says nothing of investments when the free money is all cash", () => {
-    render(
-      <LedgerSummaryCards
-        ledger={cashOnly}
-        transactions={[]}
-        available={250}
-      />,
-    );
-    expect(
-      screen
-        .getByTestId("available-money")
-        .textContent.includes(LEDGER_DETAIL_COPY.availableInvestedHint),
-    ).toBe(false);
   });
 
   it("says nothing when no money is free", () => {

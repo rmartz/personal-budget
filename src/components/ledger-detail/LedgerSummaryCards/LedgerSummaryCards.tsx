@@ -12,7 +12,6 @@ import {
 } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
-import { investedPartOfFree } from "@/lib/ledgers/available-money";
 import { monthActivity } from "@/lib/ledgers/month-activity";
 import {
   balanceCents,
@@ -74,12 +73,6 @@ export function LedgerSummaryCards({
     freeOrOverallocated === undefined || freeOrOverallocated === 0
       ? undefined
       : freeOrOverallocated;
-  // Free counts invested money too (#1228): say how much, since spending
-  // that part means selling investments.
-  const investedFree =
-    shownAvailable === undefined
-      ? 0
-      : investedPartOfFree({ available: shownAvailable, investmentBalance });
   // Shares of what the ledger holds: cash below zero (a starting deficit or
   // overspending, #1155) holds none, so the split never reads below 0% or
   // above 100%.
@@ -124,7 +117,6 @@ export function LedgerSummaryCards({
         overspent={overspent}
         investedShort={investedShort}
         shownAvailable={shownAvailable}
-        investedFree={investedFree}
         scheduledChange={scheduledChange}
         showSplit={showSplit}
       />
