@@ -113,6 +113,17 @@ describe("GoalProgressBar — fully funded indicator", () => {
     ).toBeNull();
   });
 
+  it("puts the key before the percent funded, so it wraps above it", () => {
+    renderBar({ fundedAmount: 1200, spentAmount: 400, targetAmount: 3000 });
+    const key = screen.getByText(
+      GOAL_CARD_COPY.spentLabel({ spent: "$400.00" }),
+    );
+    const percent = screen.getByText(GOAL_CARD_COPY.fundedLabel(40));
+    expect(
+      key.compareDocumentPosition(percent) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("draws the spent funding as its share of the funded part", () => {
     // 40% funded, of which $400 of $1,200 spent: a third of it.
     renderBar({ fundedAmount: 1200, spentAmount: 400, targetAmount: 3000 });
