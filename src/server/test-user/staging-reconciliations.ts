@@ -192,7 +192,7 @@ function olderMonths(monthOf: (offset: number) => string) {
           outcome: {
             completeness: {
               isComplete: false,
-              missingAccountIds: ["alley-savings", "pursue-checking"],
+              missingAccountIds: ["pursue-checking", "alley-savings"],
             },
             ...(electric === undefined
               ? { estimatedExpenseIds: ["electric"] }
