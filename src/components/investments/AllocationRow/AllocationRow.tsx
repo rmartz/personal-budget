@@ -158,14 +158,17 @@ export function AllocationRow({
             <RowChevron className="ml-auto sm:ml-0" />
           </div>
         </div>
+        {/* A bar paints over the row's stretched link: let clicks through. */}
         {month === undefined ? (
           <Bar
             value={targetShare}
+            className="pointer-events-none"
             aria-label={TARGET_ALLOCATION_COPY.barLabel(account.name)}
           />
         ) : (
           <Bar
             value={share?.percent ?? 0}
+            className="pointer-events-none"
             marker={targetShare}
             aria-label={TARGET_ALLOCATION_COPY.currentBarLabel(account.name)}
           />

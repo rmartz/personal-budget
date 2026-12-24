@@ -43,7 +43,7 @@ export function GoalPurchaseSummary({
   }));
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader className="px-4 pb-2">
         <CardTitle className="text-sm font-semibold">
           {rows.length === 1 ? COPY.purchaseTitle : COPY.purchasesTitle}

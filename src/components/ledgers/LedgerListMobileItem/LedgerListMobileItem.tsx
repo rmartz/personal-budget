@@ -109,7 +109,7 @@ export function LedgerListMobileItem({
             {ledger.cashCap != null && (
               <Bar
                 value={capUsagePercent}
-                className="max-w-[120px]"
+                className="pointer-events-none max-w-[120px]"
                 aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
               />
             )}

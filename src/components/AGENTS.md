@@ -174,6 +174,10 @@ savings-goals/SavingsGoalListItem/
   `RowChevron` (`src/components/row-chevron/`). Importing `ChevronRight` elsewhere is
   ESLint-blocked (`no-restricted-imports`); a chevron that isn't a row's is allowed by file in
   `eslint-rules/conventions.ts`.
+- A row's rounded container clips it (`overflow-hidden`), or the square row covers its
+  corners. Anything drawn over a stretched link (a `Bar`) takes `pointer-events-none`, so a
+  click on it still opens the row. Trying the swipe in the running app:
+  [Testing touch gestures](../../docs/touch-gesture-testing.md).
 
 ## Create Buttons
 
