@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   update: vi.fn(),
   updateBalance: vi.fn(),
+  accounts: [] as unknown[],
 }));
 
 vi.mock("@/services/credit-cards", () => ({
@@ -33,7 +34,7 @@ vi.mock("@/services/credit-cards", () => ({
 }));
 
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
-  useReconciliationAccounts: () => ({ loadedAccounts: [] }),
+  useReconciliationAccounts: () => ({ loadedAccounts: mocks.accounts }),
 }));
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
   useReconciliationExpenses: () => ({
@@ -57,6 +58,7 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.accounts = [];
   mocks.list.mockResolvedValue([{ id: "rewards", name: "Rewards Card" }]);
 });
 
@@ -258,6 +260,10 @@ describe("CreditCardSection — card rows", () => {
   });
 
   it("says how each card is paid", async () => {
+    mocks.accounts = [
+      { id: "pursue", name: "Pursue Checking", tier: "short-term" },
+      { id: "thrift", name: "Thrift Checking", tier: "short-term" },
+    ];
     renderSection();
     expect(
       await screen.findByText(

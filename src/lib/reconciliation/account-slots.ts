@@ -52,16 +52,17 @@ export function tierAnchor(
   )[0];
 }
 
-/**
- * The account an expense names for its tier: the paying account for a bill,
- * the reserve account for pending card charges. One that is missing or in
- * another tier counts as unassigned.
- */
+/** The fields that name the account an expense is paid from or held in. */
 type BillAccounts = Pick<
   TierExpense,
   "inReserve" | "payingAccountId" | "reserveAccountId"
 >;
 
+/**
+ * The account an expense names for its tier: the paying account for a bill,
+ * the reserve account for pending card charges. One that is missing or in
+ * another tier counts as unassigned.
+ */
 function assignedAccountId(
   expense: BillAccounts,
   tierAccounts: ReconciliationAccount[],

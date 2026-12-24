@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
+import { cardPaymentLine } from "@/components/credit-cards/card-payment-line";
 import {
   type CardBalancesState,
   cardRowFigures,
@@ -11,7 +11,6 @@ import { CardDetail } from "@/components/credit-cards/CreditCardList/CardDetail"
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { chosenPayingAccount } from "@/lib/credit-cards/paying-account";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -102,10 +101,7 @@ export function CreditCardList({
                     payment={
                       accounts === undefined
                         ? undefined
-                        : CARD_PAYMENT_COPY.payment({
-                            account: chosenPayingAccount(card, accounts)?.name,
-                            dueDay: card.dueDay,
-                          })
+                        : cardPaymentLine(card, accounts)
                     }
                   />
                 </div>

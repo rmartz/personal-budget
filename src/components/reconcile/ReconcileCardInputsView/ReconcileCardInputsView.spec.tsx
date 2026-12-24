@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
-import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView/ReconcileCardInputsView.copy";
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -189,7 +189,18 @@ describe("ReconcileCardInputsView — payment", () => {
   });
 
   it("says any Everyday account pays a card with none chosen", () => {
-    renderView();
+    const everyday = ReconciliationAccountTier.ShortTerm;
+    render(
+      <ReconcileCardInputsView
+        accounts={[
+          { id: "pursue", name: "Pursue Checking", tier: everyday },
+          { id: "thrift", name: "Thrift Checking", tier: everyday },
+        ]}
+        cardBalances={{}}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
     expect(
       screen.getByText(
         CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),

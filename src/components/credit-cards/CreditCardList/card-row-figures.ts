@@ -1,7 +1,7 @@
 import {
   type BalanceNote,
   balanceNote,
-} from "@/components/accounts/AccountsView/account-row-figures";
+} from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
 import type { LatestCardBalances } from "@/lib/accounts/latest-balances";
@@ -19,8 +19,8 @@ export interface CardRowFigure {
 
 /**
  * A card row's figures (#1146): its latest statement balance, then its total
- * when that differs, each with a note when it is from an earlier month. None
- * while the balances load.
+ * unless it is the same amount from the same month, each with a note when it
+ * is from an earlier month. None while the balances load.
  */
 export function cardRowFigures(
   cardId: string,
@@ -41,9 +41,12 @@ export function cardRowFigures(
       }),
     });
   }
+  // A total the same as the statement, entered for the same month, says
+  // nothing more.
   if (
     totalBalance !== undefined &&
-    totalBalance.amount !== statementBalance?.amount
+    (totalBalance.amount !== statementBalance?.amount ||
+      totalBalance.month !== statementBalance.month)
   ) {
     figures.push({
       note: balanceNote(totalBalance.month, currentMonth),

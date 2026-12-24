@@ -140,6 +140,30 @@ describe("CreditCardList — figures and payment", () => {
 
   it("leaves the payment out until the accounts load", () => {
     renderList({ cards: [{ ...rewards, payingAccountId: "checking" }] });
+    const text = screen.getByRole("listitem").textContent;
+    for (const account of ["Pursue Checking", undefined]) {
+      expect(text).not.toContain(
+        CARD_PAYMENT_COPY.payment({ account, dueDay: undefined }),
+      );
+    }
+  });
+
+  it("names the only Everyday account when none is chosen", () => {
+    renderList({ accounts: [checking] });
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.payment({
+          account: "Pursue Checking",
+          dueDay: undefined,
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("leaves the payment out with no Everyday account", () => {
+    renderList({
+      accounts: [{ ...checking, tier: ReconciliationAccountTier.Reserve }],
+    });
     expect(screen.getByRole("listitem").textContent).not.toContain(
       CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
     );

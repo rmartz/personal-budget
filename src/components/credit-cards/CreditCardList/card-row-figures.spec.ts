@@ -56,6 +56,23 @@ describe("cardRowFigures", () => {
     ]);
   });
 
+  it("shows a total of the same amount from a later month", () => {
+    const figures = cardRowFigures(
+      "c1",
+      {
+        c1: {
+          statementBalance: { amount: 300, month: "2026-10" },
+          totalBalance: { amount: 300, month: MONTH },
+        },
+      },
+      MONTH,
+    );
+    expect(figures.map((f) => f.text)).toEqual([
+      COPY.statementFigure({ amount: "$300.00" }),
+      COPY.totalFigure({ amount: "$300.00" }),
+    ]);
+  });
+
   it("notes a statement from an earlier month", () => {
     const [statement] = cardRowFigures(
       "c1",
