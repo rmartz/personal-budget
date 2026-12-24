@@ -63,6 +63,21 @@ describe("SpendOutcomeNote", () => {
     ).toContain("text-muted-foreground");
   });
 
+  it("puts the Budget note first, right under the Budget select", () => {
+    render(
+      <SpendOutcomeNote
+        budgetName="Supermarket"
+        outcome={{ ...NONE, belowZero: 40, budgetOver: 150 }}
+      />,
+    );
+    expect(screen.getAllByRole("status")[0]?.textContent).toBe(
+      SPEND_OUTCOME_NOTE_COPY.budgetOver({
+        amount: "$150.00",
+        budget: "Supermarket",
+      }),
+    );
+  });
+
   it("carries the id the amount input points at", () => {
     const { container } = render(
       <SpendOutcomeNote id="amount-note" outcome={{ ...NONE, belowZero: 1 }} />,

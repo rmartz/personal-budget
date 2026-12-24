@@ -15,7 +15,8 @@ export interface SpendOutcomeNoteProps {
  * Says, before a spend is saved, what it does past what the Ledger and its
  * Budget hold (#1217). Only cash going below zero is a warning; drawing on
  * the invested share or going over a Budget is a neutral note. Each gives
- * the next step. Show it only when `spendNeedsNote(outcome)`.
+ * the next step. The Budget note comes first, so it sits right under the
+ * Budget select. Show it only when `spendNeedsNote(outcome)`.
  */
 export function SpendOutcomeNote({
   id,
@@ -24,6 +25,14 @@ export function SpendOutcomeNote({
 }: SpendOutcomeNoteProps) {
   return (
     <div id={id} className="flex flex-col gap-1">
+      {outcome.budgetOver > 0 && budgetName !== undefined && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {COPY.budgetOver({
+            amount: formatCurrency(outcome.budgetOver),
+            budget: budgetName,
+          })}
+        </p>
+      )}
       {outcome.belowZero > 0 ? (
         <GoalFieldWarning>
           {COPY.belowZero({ amount: formatCurrency(outcome.belowZero) })}
@@ -36,14 +45,6 @@ export function SpendOutcomeNote({
             })}
           </p>
         )
-      )}
-      {outcome.budgetOver > 0 && budgetName !== undefined && (
-        <p role="status" className="text-xs text-muted-foreground">
-          {COPY.budgetOver({
-            amount: formatCurrency(outcome.budgetOver),
-            budget: budgetName,
-          })}
-        </p>
       )}
     </div>
   );
