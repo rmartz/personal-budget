@@ -8,7 +8,7 @@ tags: [firebase, schema, migrations, versioning, persistence]
 
 # Versioned data roots
 
-> Status: **design** (not built yet; #744). Until "Firebase Schema Migrations" in [`AGENTS.md`](../AGENTS.md) points here, the rules there apply.
+> Status: **design** (not built yet; #744). Until "Schema Migrations" in [`src/lib/firebase/AGENTS.md`](../src/lib/firebase/AGENTS.md#schema-migrations) points here, the rules there apply.
 
 When a stored shape changes after launch, the server upgrades all of a user's data together, the first time that data is needed after the release. The upgraded copy goes into a new folder and the old one stays as a backup. The app therefore only ever reads one shape.
 
@@ -159,7 +159,7 @@ The alternative is a new version for every change. That leaves nothing to judge,
 
 ### How many old copies to keep
 
-**Recommended: all of them, for now.** One user's data is small (the sample account exports as about 10 KB), and a script may need an old copy to repair a faulty step. It also keeps to the rule in [`AGENTS.md`](../AGENTS.md) that a migration must not delete old data until it is verified. Removing copies can be added if an account with all its copies ever nears the SDK's write limit. Exports leave old copies out.
+**Recommended: all of them, for now.** One user's data is small (the sample account exports as about 10 KB), and a script may need an old copy to repair a faulty step. It also keeps to the rule in [`src/lib/firebase/AGENTS.md`](../src/lib/firebase/AGENTS.md#from-launch) that a migration must not delete old data until it is verified. Removing copies can be added if an account with all its copies ever nears the SDK's write limit. Exports leave old copies out.
 
 ### What runs an upgrade
 
@@ -183,7 +183,7 @@ The first upgrade only moves the data: each collection goes from `users/{uid}` t
 2. **The upgrade on the server:** steps, saved reader, `ensureDataVersion`, the specs and the local script. Nothing calls it yet.
 3. **The version checks:** the API and MCP checks, the app shell's check, and the reload and failure screens, with `DATA_VERSION` still 0. It must be live before step 6.
 4. **Rules tests** in the Firebase emulator, which the repo doesn't have yet, starting with today's rules.
-5. **`AGENTS.md`:** "Firebase Schema Migrations" points here, with the table of [which changes get a new version](#which-changes-get-a-new-version), and the rest as confirmed.
+5. **`src/lib/firebase/AGENTS.md`:** "Schema Migrations" points here, with the table of [which changes get a new version](#which-changes-get-a-new-version), and the rest as confirmed.
 6. **The move to `data/v1`.** Sample data, test-user setup and the staging seed script store the new folder and version together. Export and restore record and check the version. The [schema page](database-schema.md) gets the new paths, and its export section the new file version.
 7. **The rules,** once step 6 is live in production, with the schema page's security section and #893's `rules-mirror.spec.ts`. Merging it deploys the rules to staging, where branches without step 6 can then no longer save, so update open branches first.
 

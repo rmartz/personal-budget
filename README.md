@@ -109,7 +109,7 @@ project-root/
 
 1. Import your repository in the [Vercel dashboard](https://vercel.com/new)
 2. Add all environment variables from `.env.example`
-3. Deploy — Vercel deploys production on merge to `main`; a PR gets a preview deployment only when it carries the `preview` label (see the Git Conventions in [AGENTS.md](AGENTS.md))
+3. Deploy — Vercel deploys production on merge to `main`; a PR gets a preview deployment only when it carries the `preview` label (see [Deploys, previews and PR checks](docs/deploys-and-pr-checks.md))
 
 ### GitHub Actions
 
