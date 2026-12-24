@@ -6,29 +6,42 @@ import {
   textFromAmount,
 } from "@/components/currency-input";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
-import { GoalPurchaseWarning } from "@/components/goal-purchase/GoalPurchaseWarning";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
+import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import { Label } from "@/components/ui/label";
+import { spendNeedsNote, spendOutcome } from "@/lib/ledgers/spend-outcome";
 
 export interface PurchaseAmountFieldProps {
-  /** The ledger's cash, never below zero; a larger amount gets a warning. */
-  availableCash: number;
+  /** The ledger's cash, which a purchase is spent from first. */
+  cashBalance: number;
+  /** The ledger's invested share, which a purchase draws on past its cash. */
+  investmentBalance: number;
   error?: string;
   onChange: (value: string) => void;
   value: string;
 }
 
-/** The purchase amount, with its validation error or cash warning below it. */
+/**
+ * The purchase amount, with its validation error, or what it does past the
+ * ledger's cash, below it (#1217): the same note as a New Expense's.
+ */
 export function PurchaseAmountField({
-  availableCash,
+  cashBalance,
+  investmentBalance,
   error,
   onChange,
   value,
 }: PurchaseAmountFieldProps) {
-  const exceedsCash = error === undefined && parseFloat(value) > availableCash;
+  const outcome = spendOutcome({
+    amount: parseFloat(value),
+    cashBalance,
+    investmentBalance,
+  });
+  const showsNote = error === undefined && spendNeedsNote(outcome);
   const describedBy =
     error !== undefined
       ? "purchase-amount-error"
-      : exceedsCash
+      : showsNote
         ? "purchase-amount-warning"
         : undefined;
 
@@ -47,21 +60,20 @@ export function PurchaseAmountField({
         aria-invalid={error !== undefined}
         aria-describedby={describedBy}
       />
-      {error !== undefined && (
-        <p
-          id="purchase-amount-error"
-          role="alert"
-          className="text-xs text-destructive"
-        >
-          {error}
-        </p>
-      )}
-      {exceedsCash && (
-        <GoalPurchaseWarning
-          id="purchase-amount-warning"
-          ledgerCashBalance={availableCash}
-        />
-      )}
+      <NoteSlot>
+        {error !== undefined && (
+          <p
+            id="purchase-amount-error"
+            role="alert"
+            className="text-xs text-destructive"
+          >
+            {error}
+          </p>
+        )}
+        {showsNote && (
+          <SpendOutcomeNote id="purchase-amount-warning" outcome={outcome} />
+        )}
+      </NoteSlot>
     </div>
   );
 }

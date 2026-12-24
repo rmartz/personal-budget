@@ -30,8 +30,10 @@ export interface GoalPurchaseFormProps {
    * field follows it until the user types an amount of their own.
    */
   defaultAmount: number;
-  /** The ledger's cash, to warn when the purchase would take more. */
+  /** The ledger's cash, to say what a purchase does past it. */
   ledgerCashBalance: number;
+  /** The ledger's invested share, which a purchase draws on past its cash. */
+  ledgerInvestmentBalance?: number;
   ledgerName: string;
   /**
    * Records the purchase. `closesGoal` is set by "Record and close goal",
@@ -51,6 +53,7 @@ export interface GoalPurchaseFormProps {
 export function GoalPurchaseForm({
   defaultAmount,
   ledgerCashBalance,
+  ledgerInvestmentBalance = 0,
   ledgerName,
   onSubmit,
   startBlank = false,
@@ -68,9 +71,6 @@ export function GoalPurchaseForm({
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
-
-  // An overspent ledger has no cash to spend, not a negative amount of it.
-  const availableCash = Math.max(0, ledgerCashBalance);
 
   async function handleSubmit(closesGoal = false) {
     if (isSubmitting) return;
@@ -141,7 +141,8 @@ export function GoalPurchaseForm({
           }}
         >
           <PurchaseAmountField
-            availableCash={availableCash}
+            cashBalance={ledgerCashBalance}
+            investmentBalance={ledgerInvestmentBalance}
             error={amountError}
             onChange={(value) => {
               setTypedAmount(value);

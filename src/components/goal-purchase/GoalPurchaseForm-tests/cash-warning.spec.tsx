@@ -1,19 +1,18 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  GOAL_PURCHASE_FORM_COPY,
-  GOAL_PURCHASE_WARNING_COPY,
-} from "@/components/goal-purchase/copy";
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
 
 afterEach(cleanup);
 
-function renderForm(ledgerCashBalance: number) {
+function renderForm(ledgerCashBalance: number, ledgerInvestmentBalance = 0) {
   render(
     <GoalPurchaseForm
       defaultAmount={4000}
       ledgerCashBalance={ledgerCashBalance}
+      ledgerInvestmentBalance={ledgerInvestmentBalance}
       ledgerName="Travel"
       startBlank
       onSubmit={vi.fn()}
@@ -29,22 +28,34 @@ function enterAmount(amount: string) {
   fireEvent.change(amountInput(), { target: { value: amount } });
 }
 
-describe("GoalPurchaseForm — cash warning", () => {
-  it("warns, naming the cash, when the purchase is more than the ledger's cash", () => {
+describe("GoalPurchaseForm — spend note", () => {
+  it("warns how far below zero a purchase past cash and Investments takes cash", () => {
     renderForm(1000);
     enterAmount("1200");
     expect(
-      screen.getByText(GOAL_PURCHASE_WARNING_COPY.message("$1,000.00")),
+      screen.getByText(
+        SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$200.00" }),
+      ),
     ).toBeDefined();
   });
 
-  it("ties the warning to the amount input", () => {
+  it("notes, without a warning, what the Investments cover past cash", () => {
+    renderForm(1000, 500);
+    enterAmount("1200");
+    expect(
+      screen.getByText(
+        SPEND_OUTCOME_NOTE_COPY.fromInvested({ amount: "$200.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("ties the note to the amount input", () => {
     renderForm(1000);
     enterAmount("1200");
-    const warningId =
+    const noteId =
       amountInput().getAttribute("aria-describedby")?.split(" ").at(-1) ?? "";
-    expect(document.getElementById(warningId)?.textContent).toBe(
-      GOAL_PURCHASE_WARNING_COPY.message("$1,000.00"),
+    expect(document.getElementById(noteId)?.textContent).toBe(
+      SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$200.00" }),
     );
   });
 
@@ -60,11 +71,11 @@ describe("GoalPurchaseForm — cash warning", () => {
     expect(document.getElementById("purchase-amount-warning")).toBeNull();
   });
 
-  it("counts an overspent ledger as having no cash", () => {
+  it("counts an overspent ledger's cash in how far below zero it goes", () => {
     renderForm(-50);
     enterAmount("10");
     expect(
-      screen.getByText(GOAL_PURCHASE_WARNING_COPY.message("$0.00")),
+      screen.getByText(SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$60.00" })),
     ).toBeDefined();
   });
 

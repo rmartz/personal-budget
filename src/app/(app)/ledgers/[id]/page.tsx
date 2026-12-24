@@ -12,6 +12,7 @@ import {
   AddExpenseDialog,
   EditTransactionDialog,
 } from "@/components/ledger-transactions";
+import { expenseSpendContext } from "@/components/ledger-transactions/AddExpenseDialog";
 import {
   EDIT_TRANSACTION_DIALOG_COPY,
   oneOffChoiceFor,
@@ -197,10 +198,10 @@ export default function LedgerDetailPage() {
   };
 
   // The budgets an expense can be spent from: the open ones, by priority.
-  const budgetOptions = budgets
+  const openBudgets = budgets
     .filter(isGoalOpen)
-    .sort((a, b) => a.priority - b.priority)
-    .map(goalPickerOptionOf);
+    .sort((a, b) => a.priority - b.priority);
+  const budgetOptions = openBudgets.map(goalPickerOptionOf);
 
   // What a budget created now would start from, only while the dialog is
   // open and the ledger was read whole (`available`).
@@ -316,6 +317,13 @@ export default function LedgerDetailPage() {
         }}
         isSubmitting={isExpenseSubmitting}
         budgets={budgetOptions}
+        {...expenseSpendContext({
+          budgets: openBudgets,
+          // Only a ledger read whole (`available`) is checked against.
+          ledger: available === undefined ? undefined : ledger,
+          posted: replayedTransactions,
+          postedThrough,
+        })}
       />
       <NewSavingsGoalDialog
         freeMoney={goalFreeMoney}

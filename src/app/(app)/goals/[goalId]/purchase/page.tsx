@@ -105,7 +105,10 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
 
   const ledgerName = budgetLedger.name;
   // Posted transactions only: a scheduled one counts from its date (#1157).
-  const { cashBalance: ledgerCashBalance } = calculateLedgerBalance({
+  const {
+    cashBalance: ledgerCashBalance,
+    investmentBalance: ledgerInvestmentBalance,
+  } = calculateLedgerBalance({
     ledger: budgetLedger,
     transactions: posted,
   });
@@ -143,6 +146,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         goal={goal}
         isLedgerUnreadable={isLedgerUnreadable}
         ledgerCashBalance={ledgerCashBalance}
+        ledgerInvestmentBalance={ledgerInvestmentBalance}
         ledgerCashCap={budgetLedger.cashCap}
         ledgerName={ledgerName}
         ledgers={ledgers.map(({ cashCap, id, name }) => ({

@@ -17,6 +17,7 @@ describe("GoalPurchaseView — header", () => {
       <GoalPurchaseView
         goal={makeGoal()}
         ledgerCashBalance={10000}
+        ledgerInvestmentBalance={0}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -39,6 +40,7 @@ describe("GoalPurchaseView — header", () => {
       <GoalPurchaseView
         goal={makeGoal()}
         ledgerCashBalance={10000}
+        ledgerInvestmentBalance={0}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -66,6 +68,7 @@ describe("GoalPurchaseView — header", () => {
       <GoalPurchaseView
         goal={makeGoal({ closedAt: "2026-03-05" })}
         ledgerCashBalance={10000}
+        ledgerInvestmentBalance={0}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -93,6 +96,7 @@ describe("GoalPurchaseView — header", () => {
       <GoalPurchaseView
         goal={makeGoal({ name: "New Laptop" })}
         ledgerCashBalance={10000}
+        ledgerInvestmentBalance={0}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -121,6 +125,7 @@ describe("GoalPurchaseView — header", () => {
         <GoalPurchaseView
           goal={makeGoal({ name: "New Laptop" })}
           ledgerCashBalance={10000}
+          ledgerInvestmentBalance={0}
           ledgerName="Tech Fund"
           ledgers={[]}
           purchaseEntries={{}}
@@ -147,6 +152,7 @@ describe("GoalPurchaseView — header", () => {
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerCashBalance={20000}
+          ledgerInvestmentBalance={0}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}

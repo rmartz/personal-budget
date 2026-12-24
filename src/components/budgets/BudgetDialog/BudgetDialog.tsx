@@ -9,6 +9,7 @@ import {
 import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { Button } from "@/components/ui/button";
@@ -200,14 +201,21 @@ export function BudgetDialog({
               setAmountError(undefined);
             }}
           />
-          {startingBudget !== undefined && freeMoney !== undefined && (
-            <BudgetOpeningNote budget={startingBudget} freeMoney={freeMoney} />
-          )}
-          {submitError !== undefined && (
-            <p role="alert" className="text-xs text-destructive">
-              {submitError}
-            </p>
-          )}
+          {/* Holds its space once shown, so the buttons below stay put as
+              the note comes and goes (#1217). */}
+          <NoteSlot>
+            {startingBudget !== undefined && freeMoney !== undefined && (
+              <BudgetOpeningNote
+                budget={startingBudget}
+                freeMoney={freeMoney}
+              />
+            )}
+            {submitError !== undefined && (
+              <p role="alert" className="text-xs text-destructive">
+                {submitError}
+              </p>
+            )}
+          </NoteSlot>
           <DialogFooter className="mt-2">
             <Button
               type="button"

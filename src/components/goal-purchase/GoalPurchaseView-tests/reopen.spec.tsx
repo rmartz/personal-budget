@@ -32,6 +32,7 @@ function makeProps(
   return {
     goal: CLOSED,
     ledgerCashBalance: 5000,
+    ledgerInvestmentBalance: 0,
     ledgerName: "Fun",
     ledgers: [{ cashCap: undefined, id: "fun", name: "Fun" }],
     monthlyAllocation: 100,

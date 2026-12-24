@@ -66,6 +66,7 @@ export const NoSiblings: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 2000,
+    ledgerInvestmentBalance: 0,
     ledgerName: "Tech Fund",
     purchaseEntries: {},
     monthlyAllocation: 400,
@@ -78,6 +79,7 @@ export const WithSiblings: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 2000,
+    ledgerInvestmentBalance: 0,
     ledgerName: "Tech Fund",
     purchaseEntries: {},
     monthlyAllocation: 400,
@@ -90,6 +92,7 @@ export const TargetAboveCashCap: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 2000,
+    ledgerInvestmentBalance: 0,
     ledgerCashCap: 500,
     ledgerName: "Tech Fund",
     purchaseEntries: {},
@@ -103,6 +106,7 @@ export const InsufficientCash: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 0,
+    ledgerInvestmentBalance: 0,
     ledgerName: "Tech Fund",
     purchaseEntries: {},
     monthlyAllocation: 400,
@@ -130,6 +134,7 @@ export const PartlySpent: Story = {
       ],
     },
     ledgerCashBalance: 2000,
+    ledgerInvestmentBalance: 0,
     ledgerName: "Travel",
     purchaseEntries: {
       "txn-1": {
@@ -166,6 +171,7 @@ export const Closed: Story = {
       ],
     },
     ledgerCashBalance: 2000,
+    ledgerInvestmentBalance: 0,
     ledgerName: "Emergency Fund",
     purchaseEntries: {
       "txn-1": {

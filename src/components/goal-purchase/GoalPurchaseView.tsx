@@ -37,6 +37,8 @@ export interface GoalPurchaseViewProps {
    */
   isLedgerUnreadable?: boolean;
   ledgerCashBalance: number;
+  /** The ledger's invested share, which a purchase draws on past its cash. */
+  ledgerInvestmentBalance: number;
   /** The ledger's cash cap: a target above it shows a warning. */
   ledgerCashCap?: number;
   ledgerName: string;
@@ -72,6 +74,7 @@ export function GoalPurchaseView({
   goal,
   isLedgerUnreadable = false,
   ledgerCashBalance,
+  ledgerInvestmentBalance,
   ledgerCashCap,
   ledgerName,
   ledgers,
@@ -174,6 +177,7 @@ export function GoalPurchaseView({
             key={formKey}
             defaultAmount={progress.leftToSpend}
             ledgerCashBalance={ledgerCashBalance}
+            ledgerInvestmentBalance={ledgerInvestmentBalance}
             ledgerName={ledgerName}
             startBlank={formKey > 0}
             onSubmit={async (data, closesGoal) => {
