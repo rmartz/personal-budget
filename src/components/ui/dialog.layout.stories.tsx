@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen } from "storybook/test";
+import { useState } from "react";
+import { expect, screen, userEvent } from "storybook/test";
 
 import {
   AlertDialogBackdrop,
@@ -19,7 +20,9 @@ import {
 
 /**
  * Dialogs at phone width keep an even margin from both screen edges (#987),
- * and stay at their maximum width on wider screens.
+ * and stay at their maximum width on wider screens. They are anchored to the
+ * top, so a note that appears grows them downward without moving the fields
+ * above it, and a dialog taller than the screen scrolls inside it (#1217).
  */
 const meta: Meta = {
   title: "UI/Dialog/Layout",
@@ -118,5 +121,59 @@ export const DialogPopupOnDesktop: Story = {
   play: async () => {
     const popup = await screen.findByRole("dialog");
     await expect(popup.getBoundingClientRect().width).toBe(448);
+  },
+};
+
+/** A form that grows by a tall note when its button is pressed. */
+function GrowingDialog() {
+  const [grown, setGrown] = useState(false);
+  return (
+    <DialogRoot open>
+      <DialogContent>
+        <DialogTitle>Growing dialog</DialogTitle>
+        <button
+          type="button"
+          onClick={() => {
+            setGrown(true);
+          }}
+        >
+          Grow
+        </button>
+        {grown && <div style={{ height: 120 }} />}
+      </DialogContent>
+    </DialogRoot>
+  );
+}
+
+/** A note that appears grows the dialog downward: the button stays put. */
+export const GrowingDialogOnPhone: Story = {
+  ...PHONE_VIEWPORT,
+  render: () => <GrowingDialog />,
+  play: async () => {
+    const button = await screen.findByRole("button", { name: "Grow" });
+    const before = button.getBoundingClientRect().top;
+    await userEvent.click(button);
+    await expect(button.getBoundingClientRect().top).toBe(before);
+  },
+};
+
+/** A dialog taller than the screen ends 1rem above its bottom and scrolls. */
+export const TallDialogOnPhone: Story = {
+  ...PHONE_VIEWPORT,
+  render: () => (
+    <DialogRoot open>
+      <DialogContent>
+        <DialogTitle>Tall dialog</DialogTitle>
+        <div style={{ height: 2000 }} />
+      </DialogContent>
+    </DialogRoot>
+  ),
+  play: async () => {
+    const popup = await screen.findByRole("dialog");
+    const { bottom, top } = popup.getBoundingClientRect();
+    const viewportHeight = popup.ownerDocument.documentElement.clientHeight;
+    await expect(top).toBeGreaterThanOrEqual(16);
+    await expect(viewportHeight - bottom).toBeGreaterThanOrEqual(15);
+    await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight);
   },
 };

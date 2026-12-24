@@ -24,13 +24,15 @@ function DialogBackdrop({
   );
 }
 
-// A dialog is anchored to the top of the screen, not centred: a centred one
-// re-centres as a note appears, moving the field being typed in (#1217).
+// Every popup here and in alert-dialog.tsx is anchored to the top of the
+// screen, not centred: a centred one re-centres as a note appears, moving the
+// field being typed in (#1217). Its height cap keeps a 1rem margin below it,
+// and a taller one scrolls.
 function DialogPopup({ className, ...props }: DialogPrimitive.Popup.Props) {
   return (
     <DialogPrimitive.Popup
       className={cn(
-        "fixed left-1/2 top-[max(1rem,10dvh)] z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
+        "fixed left-1/2 top-[max(1rem,10dvh)] z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg max-h-[calc(100dvh-max(1rem,10dvh)-1rem)] overflow-y-auto",
         className,
       )}
       {...props}
@@ -50,7 +52,7 @@ function DialogContent({
       <DialogBackdrop />
       <DialogPrimitive.Popup
         className={cn(
-          "fixed left-1/2 top-[max(1rem,10dvh)] z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg",
+          "fixed left-1/2 top-[max(1rem,10dvh)] z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground p-6 shadow-lg max-h-[calc(100dvh-max(1rem,10dvh)-1rem)] overflow-y-auto",
           className,
         )}
         {...props}
