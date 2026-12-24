@@ -150,15 +150,29 @@ export const GrowingDialogOnPhone: Story = {
   ...PHONE_VIEWPORT,
   render: () => <GrowingDialog />,
   play: async () => {
+    const dialog = await screen.findByRole("dialog");
     const button = await screen.findByRole("button", { name: "Grow" });
     const before = button.getBoundingClientRect().top;
+    const heightBefore = dialog.getBoundingClientRect().height;
     await userEvent.click(button);
+    await expect(dialog.getBoundingClientRect().height).toBeGreaterThan(
+      heightBefore,
+    );
     await expect(button.getBoundingClientRect().top).toBe(before);
   },
 };
 
-/** A dialog taller than the screen ends 1rem above its bottom and scrolls. */
-export const TallDialogOnPhone: Story = {
+/** A popup taller than the screen ends 1rem above its bottom and scrolls. */
+async function expectCappedAndScrolling(popup: HTMLElement) {
+  const { bottom, top } = popup.getBoundingClientRect();
+  const viewportHeight = popup.ownerDocument.documentElement.clientHeight;
+  await expect(top).toBeGreaterThanOrEqual(16);
+  await expect(viewportHeight - bottom).toBeGreaterThanOrEqual(15);
+  await expect(getComputedStyle(popup).overflowY).toBe("auto");
+  await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight);
+}
+
+export const TallDialogContentOnPhone: Story = {
   ...PHONE_VIEWPORT,
   render: () => (
     <DialogRoot open>
@@ -169,11 +183,42 @@ export const TallDialogOnPhone: Story = {
     </DialogRoot>
   ),
   play: async () => {
-    const popup = await screen.findByRole("dialog");
-    const { bottom, top } = popup.getBoundingClientRect();
-    const viewportHeight = popup.ownerDocument.documentElement.clientHeight;
-    await expect(top).toBeGreaterThanOrEqual(16);
-    await expect(viewportHeight - bottom).toBeGreaterThanOrEqual(15);
-    await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight);
+    await expectCappedAndScrolling(await screen.findByRole("dialog"));
+  },
+};
+
+export const TallDialogPopupOnPhone: Story = {
+  ...PHONE_VIEWPORT,
+  render: () => (
+    <DialogRoot open>
+      <DialogPortal>
+        <DialogBackdrop />
+        <DialogPopup>
+          <DialogTitle>Tall dialog</DialogTitle>
+          <div style={{ height: 2000 }} />
+        </DialogPopup>
+      </DialogPortal>
+    </DialogRoot>
+  ),
+  play: async () => {
+    await expectCappedAndScrolling(await screen.findByRole("dialog"));
+  },
+};
+
+export const TallAlertDialogPopupOnPhone: Story = {
+  ...PHONE_VIEWPORT,
+  render: () => (
+    <AlertDialogRoot open>
+      <AlertDialogPortal>
+        <AlertDialogBackdrop />
+        <AlertDialogPopup>
+          <AlertDialogTitle>Tall alert dialog</AlertDialogTitle>
+          <div style={{ height: 2000 }} />
+        </AlertDialogPopup>
+      </AlertDialogPortal>
+    </AlertDialogRoot>
+  ),
+  play: async () => {
+    await expectCappedAndScrolling(await screen.findByRole("alertdialog"));
   },
 };
