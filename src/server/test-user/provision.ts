@@ -6,6 +6,7 @@ import {
   getAdminDatabase,
 } from "@/lib/firebase/admin";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
+import { accountDeletionPath } from "@/server/auth/account-deletion-record";
 import { STAGING_DATABASE_URL } from "@/server/test-user/gate";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
 
@@ -34,6 +35,8 @@ async function ensureTestUser(uid: string, name: string): Promise<void> {
     )) {
       throw error;
     }
+    // An account deletion that stopped part way leaves the user disabled.
+    await getAdminAuth().updateUser(uid, { disabled: false });
   }
 }
 
@@ -53,6 +56,9 @@ export async function provisionTestUser(
 
   const uid = `${TEST_USER_UID_PREFIX}${name}`;
   await ensureTestUser(uid, name);
+  // A test user deleted earlier comes back with the same uid, so its
+  // deletion record would otherwise keep the rules refusing its writes.
+  await getAdminDatabase().ref(accountDeletionPath(uid)).remove();
   if (start !== "keep") {
     const profiles = buildProfiles();
     await getAdminDatabase()

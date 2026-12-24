@@ -78,6 +78,16 @@ describe("SignInPage — redirect", () => {
   });
 });
 
+describe("SignInPage — email sign-in errors", () => {
+  it("says the account is being deleted when its sign-in is disabled", async () => {
+    signIn.mockRejectedValue({ code: "auth/user-disabled" });
+    render(<SignInPage />);
+    submitValidForm();
+    await screen.findByText(SIGN_IN_FORM_COPY.errorAccountBeingDeleted);
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+});
+
 describe("SignInPage — Google sign-in", () => {
   it("replaces the route with a same-origin next param", async () => {
     nav.search = "next=%2Fgoals";
@@ -110,6 +120,14 @@ describe("SignInPage — Google sign-in", () => {
       ).toBe(false);
     });
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says the account is being deleted when its sign-in is disabled", async () => {
+    signInWithGoogle.mockRejectedValue({ code: "auth/user-disabled" });
+    render(<SignInPage />);
+    clickGoogle();
+    await screen.findByText(SIGN_IN_FORM_COPY.errorAccountBeingDeleted);
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("shows the blocked-popup message when the popup is blocked", async () => {

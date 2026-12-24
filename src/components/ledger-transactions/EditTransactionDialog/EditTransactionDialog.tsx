@@ -7,11 +7,13 @@ import {
   editOneOffOf,
   type OneOffChoice,
 } from "@/components/ledger-transactions/EditTransactionDialog/edit-one-off";
+import { editSpendOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-spend";
 import type { EditTransactionInput } from "@/components/ledger-transactions/EditTransactionDialog/edit-transaction-input";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 import { EditTransactionLinkField } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionLinkField";
 import { editFieldErrors } from "@/components/ledger-transactions/EditTransactionDialog/validate-edit";
+import type { ExpenseSpendContext } from "@/components/ledger-transactions/expense-spend";
 import {
   type GoalPickerOption,
   goalPickerOptionsOf,
@@ -21,7 +23,8 @@ import {
 import { OneOffDepositField } from "@/components/ledger-transactions/OneOffDepositField";
 import type { CalendarDay } from "@/lib/calendar-day";
 
-export interface EditTransactionDialogProps extends OneOffChoice {
+export interface EditTransactionDialogProps
+  extends OneOffChoice, ExpenseSpendContext {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: EditTransactionInput) => Promise<void>;
@@ -75,6 +78,8 @@ export function EditTransactionDialog({
   defaultDescription,
   offersOneOff = false,
   initialOneOff = false,
+  ledgerSpend,
+  budgetAvailable,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
@@ -134,6 +139,20 @@ export function EditTransactionDialog({
     shownGoalId,
     initialGoalId,
     offersGoals: goals.length > 0,
+  });
+
+  // What an edited expense does past its Ledger's cash and its Budget
+  // (#1250), as New Expense says it. It warns but never refuses the save.
+  const spend = editSpendOf({
+    amount,
+    budgetAvailable,
+    budgetId,
+    budgets,
+    date,
+    initialAmount,
+    initialBudgetId,
+    initialDate,
+    ledgerSpend,
   });
 
   const handleClose = () => {
@@ -216,6 +235,7 @@ export function EditTransactionDialog({
       descriptionPlaceholder={defaultDescription}
       descriptionOptional={defaultDescription !== undefined}
       submitError={submitError}
+      spend={spend}
       onSubmit={() => void handleSubmit()}
       oneOffField={
         showsOneOff && (

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { SignInFormView } from "@/components/auth/SignInForm";
+import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
 
 const meta: Meta<typeof SignInFormView> = {
   component: SignInFormView,
@@ -33,5 +34,12 @@ export const WithError: Story = {
   args: {
     isLoading: false,
     error: "The email address or password is incorrect. Please try again.",
+  },
+};
+
+export const AccountBeingDeleted: Story = {
+  args: {
+    isLoading: false,
+    error: SIGN_IN_FORM_COPY.errorAccountBeingDeleted,
   },
 };

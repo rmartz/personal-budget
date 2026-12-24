@@ -20,6 +20,8 @@ const createCustomToken = vi.fn();
 const createUser = vi.fn();
 const ref = vi.fn();
 const set = vi.fn();
+const remove = vi.fn();
+const updateUser = vi.fn();
 
 function setAdminDatabaseUrl(databaseURL: string): void {
   vi.mocked(getAdminApp).mockReturnValue({ options: { databaseURL } } as never);
@@ -29,16 +31,24 @@ beforeEach(() => {
   vi.clearAllMocks();
   createCustomToken.mockResolvedValue("custom-token");
   createUser.mockResolvedValue({});
-  ref.mockReturnValue({ set });
+  ref.mockReturnValue({ remove, set });
   setAdminDatabaseUrl(STAGING_DATABASE_URL);
   vi.mocked(getAdminAuth).mockReturnValue({
     createCustomToken,
     createUser,
+    updateUser,
   } as never);
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
 
 describe("provisionTestUser", () => {
+  it("clears the deletion record of a test user deleted earlier", async () => {
+    await provisionTestUser("walk-1", "keep");
+    expect(ref.mock.calls).toContainEqual([
+      "accountDeletions/local-test:walk-1",
+    ]);
+  });
+
   it("mints a token for the reserved uid", async () => {
     await expect(provisionTestUser("walk-1", "keep")).resolves.toBe(
       "custom-token",
@@ -80,6 +90,16 @@ describe("provisionTestUser", () => {
     },
   );
 
+  it("re-enables an existing test user a part-way deletion left disabled", async () => {
+    createUser.mockRejectedValue(
+      new FirebaseAuthError({ code: "uid-already-exists", message: "exists" }),
+    );
+    await provisionTestUser("walk-1", "keep");
+    expect(updateUser).toHaveBeenCalledExactlyOnceWith("local-test:walk-1", {
+      disabled: false,
+    });
+  });
+
   it("rethrows any other creation failure", async () => {
     const failure = new FirebaseAuthError({
       code: "insufficient-permission",
@@ -89,9 +109,12 @@ describe("provisionTestUser", () => {
     await expect(provisionTestUser("walk-1", "keep")).rejects.toBe(failure);
   });
 
-  it("writes only under the test user's own path", async () => {
+  it("writes only under the test user's own paths", async () => {
     await provisionTestUser("walk-1", "sample");
-    expect(ref.mock.calls).toEqual([["/users/local-test:walk-1"]]);
+    expect(ref.mock.calls).toEqual([
+      ["accountDeletions/local-test:walk-1"],
+      ["/users/local-test:walk-1"],
+    ]);
   });
 
   it("replaces the data with the seed's active profile for sample", async () => {
@@ -106,6 +129,6 @@ describe("provisionTestUser", () => {
 
   it("leaves the data alone for keep", async () => {
     await provisionTestUser("walk-1", "keep");
-    expect(ref).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
   });
 });

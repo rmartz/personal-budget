@@ -17,7 +17,9 @@ export async function verifyBearerToken(
   token: string,
 ): Promise<Identity | undefined> {
   try {
-    const decoded = await getAdminAuth().verifyIdToken(token);
+    // checkRevoked also refuses a disabled or deleted user's token, such as
+    // one held while its account is being deleted (`account-deletion.ts`).
+    const decoded = await getAdminAuth().verifyIdToken(token, true);
     return { uid: decoded.uid };
   } catch {
     return undefined;
@@ -35,7 +37,8 @@ async function verifySessionCookie(
   }
 }
 
-function bearerFrom(request: Request): string | undefined {
+/** The bearer token in the `Authorization` header, if any. */
+export function bearerTokenFrom(request: Request): string | undefined {
   const header = request.headers.get("authorization");
   if (!header?.startsWith("Bearer ")) {
     return undefined;
@@ -60,7 +63,7 @@ function sessionCookieFrom(request: Request): string | undefined {
 export async function resolveIdentity(
   request: Request,
 ): Promise<Identity | undefined> {
-  const bearer = bearerFrom(request);
+  const bearer = bearerTokenFrom(request);
   if (bearer) {
     return verifyBearerToken(bearer);
   }
