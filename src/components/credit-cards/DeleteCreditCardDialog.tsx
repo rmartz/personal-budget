@@ -37,7 +37,7 @@ export function DeleteCreditCardDialog({
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <DialogPopup>
           <DialogTitle>{COPY.title}</DialogTitle>
           <div className="mt-3 space-y-2 text-sm text-muted-foreground">
             <p>{COPY.message(cardName)}</p>

@@ -89,11 +89,6 @@ export const GOAL_PURCHASE_FORM_COPY = {
   title: "Record a purchase",
 } as const;
 
-export const GOAL_PURCHASE_WARNING_COPY = {
-  message: (cash: string) =>
-    `This Ledger has only ${cash} in cash. The rest draws on Investments or goes below zero.`,
-} as const;
-
 export const GOAL_SIBLING_PROJECTIONS_COPY = {
   columnGoal: "Goal",
   columnNewEta: "If this Goal closes now",

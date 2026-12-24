@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -10,7 +11,7 @@ function renderForm(defaultAmount: number, startBlank = false) {
   const form = (amount: number) => (
     <GoalPurchaseForm
       defaultAmount={amount}
-      ledgerCashBalance={10000}
+      ledgerSpend={makeSpendLedger(10000)}
       ledgerName="Primary"
       startBlank={startBlank}
       onSubmit={vi.fn()}

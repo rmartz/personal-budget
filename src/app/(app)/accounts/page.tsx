@@ -31,7 +31,11 @@ export default function AccountsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
-  const { balances, error: balancesError } = useAccountBalances(uid);
+  const {
+    balances,
+    cardBalances,
+    error: balancesError,
+  } = useAccountBalances(uid);
   // What an account names, listed before a delete or type change clears it.
   const { loadedExpenses } = useReconciliationExpenses(uid);
   const { loadedCards } = useCreditCards(uid, loadedExpenses);
@@ -90,6 +94,10 @@ export default function AccountsPage() {
         }
       />
       <CreditCardSection
+        balances={
+          cardBalances ??
+          (balancesError === undefined ? undefined : "unavailable")
+        }
         canUpdateBalance={monthBalances.canUpdate}
         onUpdateBalance={setBalanceCard}
         recordedCardIds={

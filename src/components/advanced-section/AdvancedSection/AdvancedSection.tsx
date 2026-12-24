@@ -21,7 +21,7 @@ export interface AdvancedSectionProps {
 /**
  * A form's "Advanced" settings, collapsed unless one of them has something
  * in it: a ledger's cash cap and starting balances (#1104), a credit card's
- * paying and reserve accounts. A value opens it, and clearing the value
+ * due day and reserve account. A value opens it, and clearing the value
  * leaves it open; it can still be closed by hand, unless a field in it has
  * an error. A form's add and edit dialogs share it, so the two lay out
  * alike (#1101).

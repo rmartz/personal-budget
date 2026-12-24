@@ -179,6 +179,13 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         inflows={inflows}
         isLedgerUnreadable={isLedgerUnreadable}
         ledgerCashBalance={ledgerCashBalance}
+        // The purchase form replays the ledger with the purchase in it, so
+        // it says what the purchase does as the balance will settle it.
+        ledgerSpend={
+          isLedgerUnreadable
+            ? undefined
+            : { ledger: budgetLedger, posted, scheduled }
+        }
         ledgerCashCap={budgetLedger.cashCap}
         ledgerHref={`/ledgers/${budgetLedger.id}`}
         ledgerName={ledgerName}

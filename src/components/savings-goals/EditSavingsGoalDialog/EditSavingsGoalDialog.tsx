@@ -3,6 +3,7 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
   alreadySavedError,
   AlreadySavedField,
@@ -236,7 +237,9 @@ export function EditSavingsGoalDialog({
             onValueChange={setTargetAmountRaw}
             error={targetAmountError}
           />
-          <TargetOutcomeNote goal={goal} targetAmountRaw={targetAmountRaw} />
+          <NoteSlot className="-mt-2">
+            <TargetOutcomeNote goal={goal} targetAmountRaw={targetAmountRaw} />
+          </NoteSlot>
           {saved.limit !== undefined && ledgerId === goal.ledgerId && (
             <AlreadySavedField
               id={`edit-goal-already-saved-${goal.id}`}

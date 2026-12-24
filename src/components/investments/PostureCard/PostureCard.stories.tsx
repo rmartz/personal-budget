@@ -41,6 +41,22 @@ export const ExpandedWithTrades: Story = {
   },
 };
 
+/**
+ * A cash shortfall set the trade, so the note shows collapsed. Conservative
+ * sells more, its gain being larger than the shortfall.
+ */
+export const CashShort: Story = {
+  args: {
+    cashShort: true,
+    posture: Posture.Balanced,
+    tradeByPosture: {
+      [Posture.Aggressive]: -5685,
+      [Posture.Balanced]: -5685,
+      [Posture.Conservative]: -8850,
+    },
+  },
+};
+
 export const Saving: Story = {
   args: { defaultExpanded: true, isSaving: true, posture: Posture.Balanced },
 };

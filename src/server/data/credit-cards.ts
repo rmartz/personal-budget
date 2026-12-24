@@ -49,9 +49,9 @@ export async function createCreditCard(
 }
 
 /**
- * Updates the card; `undefined` if there is no such card. An account left out
- * is removed (RTDB deletes a key written as null), so the card goes back to
- * any account of that type.
+ * Updates the card; `undefined` if there is no such card. An account or due
+ * day left out is removed (RTDB deletes a key written as null), so the card
+ * goes back to any account of that type, or to no due day.
  */
 export async function updateCreditCard(
   uid: string,
@@ -63,6 +63,7 @@ export async function updateCreditCard(
     return undefined;
   }
   await cardRef.update({
+    dueDay: null,
     payingAccountId: null,
     reserveAccountId: null,
     ...creditCardToFirebase(input),

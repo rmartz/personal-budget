@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
-  GOAL_PURCHASE_WARNING_COPY,
   GOAL_SIBLING_PROJECTIONS_COPY,
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
@@ -14,6 +13,8 @@ import {
 } from "@/components/goal-purchase/GoalPurchaseView/GoalPurchaseView-tests/fixtures";
 import { GOAL_CARD_COPY } from "@/components/goals/copy";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -27,6 +28,7 @@ describe("GoalPurchaseView — panels", () => {
           ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
+          ledgerSpend={makeSpendLedger(0, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -44,7 +46,9 @@ describe("GoalPurchaseView — panels", () => {
         />,
       );
       expect(
-        screen.getByText(GOAL_PURCHASE_WARNING_COPY.message("$0.00")),
+        screen.getByText(
+          SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$5,000.00" }),
+        ),
       ).toBeDefined();
     });
 
@@ -56,6 +60,7 @@ describe("GoalPurchaseView — panels", () => {
           ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
+          ledgerSpend={makeSpendLedger(5000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -85,6 +90,7 @@ describe("GoalPurchaseView — panels", () => {
           ledgerHref="/ledgers/ledger-1"
           goal={makeGoal()}
           ledgerCashBalance={10000}
+          ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -115,6 +121,7 @@ describe("GoalPurchaseView — panels", () => {
           ledgerHref="/ledgers/ledger-1"
           goal={makeGoal()}
           ledgerCashBalance={10000}
+          ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -155,6 +162,7 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       ledgerHref="/ledgers/ledger-1"
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
+      ledgerSpend={makeSpendLedger(ledgerCashBalance, 0)}
       ledgerName="Travel"
       ledgers={[]}
       purchaseEntries={{}}
@@ -223,6 +231,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         ledgerHref="/ledgers/ledger-1"
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
+        ledgerSpend={makeSpendLedger(1000, 0)}
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
@@ -262,6 +271,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         ledgerHref="/ledgers/ledger-1"
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
+        ledgerSpend={makeSpendLedger(1000, 0)}
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}

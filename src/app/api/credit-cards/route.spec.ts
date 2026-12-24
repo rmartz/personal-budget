@@ -61,6 +61,10 @@ describe("POST /api/credit-cards", () => {
       "a created month later than any timezone's",
       JSON.stringify({ createdMonth: "9999-12", name: "Rewards Card" }),
     ],
+    [
+      "a due day past the 31st",
+      JSON.stringify({ dueDay: 32, name: "Rewards Card" }),
+    ],
   ])("rejects %s", async (_name, body) => {
     const response = await POST(postRequest(body), undefined);
     expect(response.status).toBe(400);
@@ -88,6 +92,18 @@ describe("POST /api/credit-cards", () => {
     expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       { createdMonth: "2026-12", name: "Rewards Card" },
+      undefined,
+    );
+  });
+
+  it("adds the card with its due day", async () => {
+    await POST(
+      postRequest(JSON.stringify({ dueDay: 12, name: "Rewards Card" })),
+      undefined,
+    );
+    expect(createCreditCard).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      { dueDay: 12, name: "Rewards Card" },
       undefined,
     );
   });

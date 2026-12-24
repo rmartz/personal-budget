@@ -8,6 +8,7 @@ import {
   makeGoal,
   referenceDate,
 } from "@/components/goal-purchase/GoalPurchaseView/GoalPurchaseView-tests/fixtures";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -20,6 +21,7 @@ describe("GoalPurchaseView — header", () => {
         ledgerHref="/ledgers/ledger-1"
         goal={makeGoal()}
         ledgerCashBalance={10000}
+        ledgerSpend={makeSpendLedger(10000, 0)}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -47,6 +49,7 @@ describe("GoalPurchaseView — header", () => {
         ledgerHref="/ledgers/ledger-1"
         goal={makeGoal()}
         ledgerCashBalance={10000}
+        ledgerSpend={makeSpendLedger(10000, 0)}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -79,6 +82,7 @@ describe("GoalPurchaseView — header", () => {
         ledgerHref="/ledgers/ledger-1"
         goal={makeGoal({ closedAt: "2026-03-05" })}
         ledgerCashBalance={10000}
+        ledgerSpend={makeSpendLedger(10000, 0)}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -111,6 +115,7 @@ describe("GoalPurchaseView — header", () => {
         ledgerHref="/ledgers/ledger-1"
         goal={makeGoal({ name: "New Laptop" })}
         ledgerCashBalance={10000}
+        ledgerSpend={makeSpendLedger(10000, 0)}
         ledgerName="Tech Fund"
         ledgers={[]}
         purchaseEntries={{}}
@@ -144,6 +149,7 @@ describe("GoalPurchaseView — header", () => {
           ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ name: "New Laptop" })}
           ledgerCashBalance={10000}
+          ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Tech Fund"
           ledgers={[]}
           purchaseEntries={{}}
@@ -175,6 +181,7 @@ describe("GoalPurchaseView — header", () => {
           ledgerHref="/ledgers/ledger-1"
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerCashBalance={20000}
+          ledgerSpend={makeSpendLedger(20000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}

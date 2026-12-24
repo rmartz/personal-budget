@@ -13,8 +13,10 @@ function renderView(props: Partial<CreditCardDialogViewProps> = {}) {
   render(
     <CreditCardDialogView
       accounts={[]}
+      dueDay={undefined}
       name="Rewards Card"
       nameError={undefined}
+      onDueDayChange={() => undefined}
       onNameChange={() => undefined}
       onOpenChange={() => undefined}
       onPayingAccountChange={() => undefined}

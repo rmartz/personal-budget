@@ -7,6 +7,7 @@ import {
   type GoalPurchaseViewProps,
 } from "@/components/goal-purchase/GoalPurchaseView";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -35,6 +36,7 @@ function makeProps(
     goal: CLOSED,
     ledgerCashBalance: 5000,
     ledgerHref: "/ledgers/fun",
+    ledgerSpend: makeSpendLedger(5000),
     ledgerName: "Fun",
     ledgers: [{ cashCap: undefined, id: "fun", name: "Fun" }],
     budgetInflows: [],

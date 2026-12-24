@@ -26,6 +26,10 @@ export const CREDIT_CARD_LIST_COPY = {
   loadError: "Couldn't load your credit cards. Refresh the page to try again.",
   loading: "Loading credit cards…",
   statementBalanceLabel: "Statement balance",
+  /** The latest statement balance on the card's row. */
+  statementFigure: ({ amount }: { amount: string }) => `Statement ${amount}`,
   totalBalanceHint: "A blank total counts as the statement balance.",
   totalBalanceLabel: "Total balance",
+  /** The latest total on the card's row, shown when it differs. */
+  totalFigure: ({ amount }: { amount: string }) => `Total ${amount}`,
 } as const;

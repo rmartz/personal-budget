@@ -9,6 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Posture } from "@/lib/firebase/schema/investments";
 
 export interface PostureCardProps {
+  /**
+   * A cash shortfall set this month's trade: the note that it comes first
+   * shows without expanding (#1229). A posture that would sell more, such as
+   * Conservative's gain, still can.
+   */
+  cashShort?: boolean;
   /** Show every option from the start, rather than only the current posture. */
   defaultExpanded?: boolean;
   /** Why the last choice couldn't be saved. */
@@ -25,22 +31,17 @@ export interface PostureCardProps {
   tradedThisMonth?: boolean;
 }
 
-const POSTURES: Record<
-  Posture,
-  { description: string; label: string; summary: string }
-> = {
+// One line each, the same collapsed and in the options (#1229).
+const POSTURES: Record<Posture, { label: string; summary: string }> = {
   [Posture.Aggressive]: {
-    description: POSTURE_CARD_COPY.postureAggressiveDescription,
     label: POSTURE_CARD_COPY.postureAggressive,
     summary: POSTURE_CARD_COPY.postureAggressiveSummary,
   },
   [Posture.Balanced]: {
-    description: POSTURE_CARD_COPY.postureBalancedDescription,
     label: POSTURE_CARD_COPY.postureBalanced,
     summary: POSTURE_CARD_COPY.postureBalancedSummary,
   },
   [Posture.Conservative]: {
-    description: POSTURE_CARD_COPY.postureConservativeDescription,
     label: POSTURE_CARD_COPY.postureConservative,
     summary: POSTURE_CARD_COPY.postureConservativeSummary,
   },
@@ -55,9 +56,12 @@ const POSTURE_ORDER = [
 
 /**
  * The posture, compact: its name and a one-line summary. Expanding it shows
- * every option with its description, to choose another.
+ * every option with its summary, to choose another. In a month whose trade a
+ * cash shortfall set, the note that the shortfall comes first shows either
+ * way.
  */
 export function PostureCard({
+  cashShort = false,
   defaultExpanded = false,
   error,
   isSaving = false,
@@ -78,7 +82,10 @@ export function PostureCard({
             {POSTURE_CARD_COPY.title}
           </CardTitle>
           <p className="text-lg font-semibold">{current.label}</p>
-          <p className="text-sm text-muted-foreground">{current.summary}</p>
+          {/* Expanded, the options give it. */}
+          <p hidden={isExpanded} className="text-sm text-muted-foreground">
+            {current.summary}
+          </p>
         </div>
         <Button
           type="button"
@@ -132,12 +139,15 @@ export function PostureCard({
                 id={`${optionsId}-${value}-description`}
                 className="text-xs text-muted-foreground"
               >
-                {POSTURES[value].description}
+                {POSTURES[value].summary}
               </p>
             </li>
           ))}
         </ul>
-        <p hidden={!isExpanded} className="text-xs text-muted-foreground">
+        <p
+          hidden={!isExpanded && !cashShort}
+          className="text-xs text-muted-foreground"
+        >
           {POSTURE_CARD_COPY.cashFirstNote}
         </p>
 

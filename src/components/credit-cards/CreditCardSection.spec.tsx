@@ -10,6 +10,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   update: vi.fn(),
   updateBalance: vi.fn(),
+  accounts: [] as unknown[],
 }));
 
 vi.mock("@/services/credit-cards", () => ({
@@ -32,7 +34,7 @@ vi.mock("@/services/credit-cards", () => ({
 }));
 
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
-  useReconciliationAccounts: () => ({ loadedAccounts: [] }),
+  useReconciliationAccounts: () => ({ loadedAccounts: mocks.accounts }),
 }));
 vi.mock("@/hooks/use-reconciliation-expenses", () => ({
   useReconciliationExpenses: () => ({
@@ -56,6 +58,7 @@ vi.mock("@/hooks/use-reconciliation-expenses", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.accounts = [];
   mocks.list.mockResolvedValue([{ id: "rewards", name: "Rewards Card" }]);
 });
 
@@ -218,5 +221,54 @@ describe("CreditCardSection", () => {
       id: "rewards",
       name: "Rewards Card",
     });
+  });
+});
+
+describe("CreditCardSection — card rows", () => {
+  function renderSection() {
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <CreditCardSection
+          balances={{
+            rewards: {
+              statementBalance: {
+                amount: 480,
+                month: currentReconciliationMonth(),
+              },
+            },
+          }}
+          onUpdateBalance={mocks.updateBalance}
+          uid="uid-1"
+          isAdding={false}
+          onAddingChange={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("shows each card's latest balance", async () => {
+    renderSection();
+    expect(
+      await screen.findByText(
+        CREDIT_CARD_LIST_COPY.statementFigure({ amount: "$480.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says how each card is paid", async () => {
+    mocks.accounts = [
+      { id: "pursue", name: "Pursue Checking", tier: "short-term" },
+      { id: "thrift", name: "Thrift Checking", tier: "short-term" },
+    ];
+    renderSection();
+    expect(
+      await screen.findByText(
+        CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
+      ),
+    ).toBeDefined();
   });
 });

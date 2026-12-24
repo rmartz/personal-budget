@@ -79,11 +79,20 @@ describe("PATCH /api/credit-cards/[id]", () => {
     );
   });
 
+  it("rejects a due day outside the month", async () => {
+    const response = await PATCH(
+      makeRequest("PATCH", JSON.stringify({ dueDay: 0, name: "Travel card" })),
+      context("rewards"),
+    );
+    expect(response.status).toBe(400);
+  });
+
   it("passes the accounts the card names", async () => {
     await PATCH(
       makeRequest(
         "PATCH",
         JSON.stringify({
+          dueDay: 15,
           name: "Travel card",
           payingAccountId: "thrift",
           reserveAccountId: "savings",
@@ -95,6 +104,7 @@ describe("PATCH /api/credit-cards/[id]", () => {
       "uid-1",
       "rewards",
       {
+        dueDay: 15,
         name: "Travel card",
         payingAccountId: "thrift",
         reserveAccountId: "savings",

@@ -34,6 +34,7 @@ import type { GoalFundingEntry } from "@/lib/goal-funding-entries";
 import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 import type { GoalOwnEta } from "@/lib/goal-own-eta";
 import { computeGoalProgress } from "@/lib/goal-progress";
+import type { SpendLedger } from "@/lib/ledgers/spend-outcome";
 
 export interface GoalPurchaseViewProps {
   /** What the ledger's deposits offered its budgets, by day. */
@@ -51,6 +52,11 @@ export interface GoalPurchaseViewProps {
    */
   isLedgerUnreadable?: boolean;
   ledgerCashBalance: number;
+  /**
+   * The ledger a purchase is spent from, to say what it does past the
+   * ledger's cash; undefined while it isn't read whole.
+   */
+  ledgerSpend: SpendLedger | undefined;
   /** The ledger's cash cap: a target above it shows a warning on the bar. */
   ledgerCashCap?: number;
   /** The goal's ledger's page. */
@@ -97,6 +103,7 @@ export function GoalPurchaseView({
   inflows,
   isLedgerUnreadable = false,
   ledgerCashBalance,
+  ledgerSpend,
   ledgerCashCap,
   ledgerHref,
   ledgerName,
@@ -212,7 +219,7 @@ export function GoalPurchaseView({
           <GoalPurchaseForm
             key={formKey}
             defaultAmount={progress.leftToSpend}
-            ledgerCashBalance={ledgerCashBalance}
+            ledgerSpend={ledgerSpend}
             ledgerName={ledgerName}
             startBlank={formKey > 0}
             onSubmit={async (data, closesGoal) => {

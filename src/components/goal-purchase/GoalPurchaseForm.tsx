@@ -7,6 +7,7 @@ import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
 import { PurchaseDetailsFields } from "@/components/goal-purchase/PurchaseDetailsFields";
 import { goalsHref } from "@/components/goals/goals-href";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/lib/calendar-day";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { currencyFormatter } from "@/lib/formatters";
+import type { SpendLedger } from "@/lib/ledgers/spend-outcome";
 
 export interface PurchaseFormData {
   amount: number;
@@ -30,8 +32,11 @@ export interface GoalPurchaseFormProps {
    * field follows it until the user types an amount of their own.
    */
   defaultAmount: number;
-  /** The ledger's cash, to warn when the purchase would take more. */
-  ledgerCashBalance: number;
+  /**
+   * The ledger it is spent from, to say what a purchase does past its cash;
+   * undefined while it isn't read whole.
+   */
+  ledgerSpend: SpendLedger | undefined;
   ledgerName: string;
   /**
    * Records the purchase. `closesGoal` is set by "Record and close goal",
@@ -50,7 +55,7 @@ export interface GoalPurchaseFormProps {
 
 export function GoalPurchaseForm({
   defaultAmount,
-  ledgerCashBalance,
+  ledgerSpend,
   ledgerName,
   onSubmit,
   startBlank = false,
@@ -68,9 +73,6 @@ export function GoalPurchaseForm({
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
-
-  // An overspent ledger has no cash to spend, not a negative amount of it.
-  const availableCash = Math.max(0, ledgerCashBalance);
 
   async function handleSubmit(closesGoal = false) {
     if (isSubmitting) return;
@@ -141,7 +143,8 @@ export function GoalPurchaseForm({
           }}
         >
           <PurchaseAmountField
-            availableCash={availableCash}
+            date={dateStr}
+            ledger={ledgerSpend}
             error={amountError}
             onChange={(value) => {
               setTypedAmount(value);
@@ -174,11 +177,13 @@ export function GoalPurchaseForm({
             </span>
           </div>
 
-          {submitError !== undefined && (
-            <p role="alert" className="text-sm text-destructive">
-              {submitError}
-            </p>
-          )}
+          <NoteSlot>
+            {submitError !== undefined && (
+              <p role="alert" className="text-sm text-destructive">
+                {submitError}
+              </p>
+            )}
+          </NoteSlot>
 
           <div className="flex items-center justify-between">
             <Link

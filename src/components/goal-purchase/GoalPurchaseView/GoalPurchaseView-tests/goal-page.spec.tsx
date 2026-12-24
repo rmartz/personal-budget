@@ -14,6 +14,7 @@ import {
   makeGoal,
   referenceDate,
 } from "@/components/goal-purchase/GoalPurchaseView/GoalPurchaseView-tests/fixtures";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -25,6 +26,7 @@ function renderView(overrides: Partial<GoalPurchaseViewProps> = {}) {
       goal={makeGoal()}
       ledgerCashBalance={5000}
       ledgerHref="/ledgers/emergency-fund"
+      ledgerSpend={makeSpendLedger(5000)}
       ledgerName="Emergency Fund"
       ledgers={[]}
       purchaseEntries={{}}

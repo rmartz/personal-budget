@@ -26,6 +26,7 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
+import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
@@ -35,6 +36,8 @@ export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   cardBalances: Record<string, CardBalances | undefined>;
+  /** Each card's statement on the account paying it (`cardPayments`). */
+  cardPayments: CardPayment[];
   cards: CreditCard[];
   /** The month as it closed, shown read-only in place of the inputs. */
   closedMonth?: ClosedMonth;
@@ -97,6 +100,7 @@ export function ReconcileView({
   accountBalances,
   accounts,
   cardBalances,
+  cardPayments,
   cards,
   closedMonth,
   expenseAmounts,
@@ -233,6 +237,7 @@ export function ReconcileView({
               />
               {cards.length > 0 && (
                 <ReconcileCardInputsView
+                  cardPayments={cardPayments}
                   cardBalances={cardBalances}
                   cards={cards}
                   fieldSaves={fieldSaves}
@@ -256,6 +261,7 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accountBalances={accountBalances}
             accounts={accounts}
+            cardPayments={cardPayments}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}
