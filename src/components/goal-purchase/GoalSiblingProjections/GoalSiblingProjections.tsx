@@ -38,7 +38,7 @@ function renderEta(eta: GoalOwnEta) {
 
 /**
  * When each of the ledger's other open goals is expected to be funded, now
- * ("Expected now") and once this goal is done ("Once this Goal is done").
+ * ("Expected now") and if this goal closed now ("If this Goal closes now").
  * Each date is the goal's own (`goalOwnEta`), so "Expected now" matches the
  * date on that goal's page.
  */

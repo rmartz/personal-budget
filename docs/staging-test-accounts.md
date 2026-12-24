@@ -124,7 +124,13 @@ Good to know:
 - **A goal's page shows its own funding.** Vacation's page has the same funded
   and remaining figures as its card on `/goals`, its funding history ($450 from
   January's deposit and the $200 earmark), and **Fund goal**, which opens Add
-  Deposit for Vacation on Emergency Fund.
+  Deposit for Vacation on Emergency Fund. Each **Fund goal** deposit stays on
+  that host's user, so for the exact figures above use a host of your own with
+  **Start with sample data**.
+- **A new goal has no expected date** until its ledger has a deposit for all
+  goals dated in an earlier month. On a **Start empty** user, add a goal, then
+  use **Fund goal**, set **For** back to all goals and backdate the deposit to
+  last month: the date appears. A deposit for the goal alone doesn't count.
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.

@@ -96,7 +96,7 @@ export const GOAL_PURCHASE_WARNING_COPY = {
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {
   columnGoal: "Goal",
-  columnNewEta: "Once this Goal is done",
+  columnNewEta: "If this Goal closes now",
   columnPriorEta: "Expected now",
   etaPlaceholder: "—",
   footer: "Based on the Ledger's monthly deposits.",

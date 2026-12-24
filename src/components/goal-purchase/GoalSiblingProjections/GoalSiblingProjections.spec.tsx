@@ -79,7 +79,7 @@ describe("GoalSiblingProjections — structure", () => {
 });
 
 describe("GoalSiblingProjections — dates", () => {
-  it("dates it later now than once this goal is done while this goal still takes a share", () => {
+  it("dates it later now than if this goal closed now, while this goal still takes a share", () => {
     // Monitor (rank 1) and Vacation (rank 2) share $1,200: Vacation gets
     // 1/3, $400 a month, so $600 takes 2 months; alone it takes 1.
     renderCard();
@@ -103,7 +103,7 @@ describe("GoalSiblingProjections — dates", () => {
 
   it("dates both later while a closed goal is still owed", () => {
     // The owed goal ranks first, so Vacation drops from rank 2 to rank 3
-    // (now) and from rank 1 to rank 2 (once this goal is done).
+    // (now) and from rank 1 to rank 2 (if this goal closed now).
     renderCard({
       siblingGoals: [
         vacation,
