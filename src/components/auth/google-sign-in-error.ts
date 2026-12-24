@@ -1,5 +1,6 @@
 import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
 import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
+import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
 
 // Maps a failed Google popup sign-in to the message to show. Returns undefined
 // when the person closed or replaced the popup themselves, which is not an
@@ -14,7 +15,8 @@ export function getGoogleSignInErrorMessage(err: unknown): string | undefined {
     case "auth/admin-restricted-operation":
       return GOOGLE_SIGN_IN_COPY.errorNewAccountsClosed;
     case "auth/user-disabled":
-      return GOOGLE_SIGN_IN_COPY.errorAccountDisabled;
+      // The same message as email sign-in: it is one account either way.
+      return SIGN_IN_FORM_COPY.errorAccountBeingDeleted;
     case "auth/popup-blocked":
       return GOOGLE_SIGN_IN_COPY.errorPopupBlocked;
     case "auth/unauthorized-domain":
