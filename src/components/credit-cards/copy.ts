@@ -13,6 +13,8 @@ function ordinal(day: number): string {
 export const CARD_PAYMENT_COPY = {
   /** A due day as the dialog offers it, such as "15th". */
   dueDayOption: ({ day }: { day: number }) => ordinal(day),
+  /** A card's due day, when no Everyday account pays it. */
+  dueOnly: ({ dueDay }: { dueDay: number }) => `Due by the ${ordinal(dueDay)}`,
   /**
    * The account that pays the statement, or any Everyday account when none
    * is chosen, then the day it is due when one is set.
@@ -26,8 +28,8 @@ export const CARD_PAYMENT_COPY = {
   }) => {
     if (account === undefined) {
       return dueDay === undefined
-        ? "Paid from any Everyday Account"
-        : `Paid from any Everyday Account by the ${ordinal(dueDay)}`;
+        ? "Paid from any Everyday account"
+        : `Paid from any Everyday account by the ${ordinal(dueDay)}`;
     }
     return dueDay === undefined
       ? `Paid from ${account}`
@@ -35,7 +37,7 @@ export const CARD_PAYMENT_COPY = {
   },
   /** Why a card's payer on Reconcile is one it didn't name. */
   pickedPayerHint:
-    "Picked by Reconcile: the Everyday Account with the largest balance entered, or the first by name.",
+    "Picked by Reconcile: the Everyday account with the largest balance entered, or the first by name.",
   /**
    * A card's statement still owed, listed under the Everyday account that
    * pays it on Reconcile.

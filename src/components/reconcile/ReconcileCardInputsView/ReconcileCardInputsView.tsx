@@ -75,6 +75,12 @@ export function ReconcileCardInputsView({
           <li key={card.id} className="space-y-2">
             <div>
               <p className="text-sm font-medium break-words">{card.name}</p>
+              {card.dueDay !== undefined &&
+                !cardPayments.some((p) => p.cardId === card.id) && (
+                  <p className="text-xs text-muted-foreground">
+                    {CARD_PAYMENT_COPY.dueOnly({ dueDay: card.dueDay })}
+                  </p>
+                )}
               {cardPayments
                 .filter((p) => p.cardId === card.id)
                 .map((payment) => (
@@ -85,13 +91,13 @@ export function ReconcileCardInputsView({
                     {payment.chosen ? (
                       CARD_PAYMENT_COPY.payment({
                         account: payment.accountName,
-                        dueDay: card.dueDay,
+                        dueDay: payment.dueDay,
                       })
                     ) : (
                       <InfoTooltip label={CARD_PAYMENT_COPY.pickedPayerHint}>
                         {CARD_PAYMENT_COPY.payment({
                           account: payment.accountName,
-                          dueDay: card.dueDay,
+                          dueDay: payment.dueDay,
                         })}
                       </InfoTooltip>
                     )}

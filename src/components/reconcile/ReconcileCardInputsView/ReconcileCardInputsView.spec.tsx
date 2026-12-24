@@ -166,8 +166,8 @@ describe("ReconcileCardInputsView — payment", () => {
     render(
       <ReconcileCardInputsView
         cardBalances={{}}
-        cardPayments={[{ ...payment, chosen }]}
-        cards={[{ dueDay: 22, id: "rewards", name: "Rewards Card" }]}
+        cardPayments={[{ ...payment, chosen, dueDay: 22 }]}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
         onCardBalancesChange={vi.fn()}
       />,
     );
@@ -194,5 +194,18 @@ describe("ReconcileCardInputsView — payment", () => {
     expect(screen.getByRole("listitem").textContent).not.toContain(
       CARD_PAYMENT_COPY.payment({ account: "", dueDay: undefined }).trim(),
     );
+  });
+
+  it("shows only the due day for a card with no payer", () => {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{}}
+        cards={[{ dueDay: 15, id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 })),
+    ).toBeDefined();
   });
 });

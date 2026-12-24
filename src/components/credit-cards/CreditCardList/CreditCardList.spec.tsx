@@ -183,4 +183,14 @@ describe("CreditCardList — figures and payment", () => {
     });
     expect(screen.getByRole("listitem").textContent).not.toContain(PAID_FROM);
   });
+
+  it("shows only the due day with no Everyday account", () => {
+    renderList({
+      accounts: [{ ...checking, tier: ReconciliationAccountTier.Reserve }],
+      cards: [{ ...rewards, dueDay: 15 }],
+    });
+    expect(
+      screen.getByText(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 })),
+    ).toBeDefined();
+  });
 });

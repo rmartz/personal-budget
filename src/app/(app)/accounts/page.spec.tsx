@@ -448,6 +448,24 @@ describe("AccountsPage — updating a card's balances", () => {
     });
   });
 
+  it("refreshes the card rows' latest balances once saved", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    const queryClient = renderPage();
+    const queryKey = ["account-balances", "uid-1"];
+    queryClient.setQueryData(queryKey, { balances: {}, cardBalances: {} });
+    clickButton(
+      CREDIT_CARD_LIST_COPY.balanceActionAriaLabel({
+        isRecorded: true,
+        name: "Rewards Card",
+      }),
+    );
+    fill(CREDIT_CARD_LIST_COPY.totalBalanceLabel, "755");
+    clickButton(MONTH_BALANCE_DIALOG_COPY.saveButton);
+    await waitFor(() => {
+      expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
+    });
+  });
+
   it("lets the total be blanked, to count as the statement balance", async () => {
     mocks.patch.mockResolvedValue(new Date());
     renderPage();

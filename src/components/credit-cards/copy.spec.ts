@@ -30,7 +30,7 @@ describe("CARD_PAYMENT_COPY.payment", () => {
   it("says any Everyday account pays when none is chosen", () => {
     expect(
       CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
-    ).toBe("Paid from any Everyday Account");
+    ).toBe("Paid from any Everyday account");
   });
 });
 
@@ -43,5 +43,11 @@ describe("CARD_PAYMENT_COPY.statementPayment", () => {
         dueDay: 3,
       }),
     ).toBe("Pays Rewards Card $640.00 by the 3rd");
+  });
+});
+
+describe("CARD_PAYMENT_COPY.dueOnly", () => {
+  it("gives the due day alone", () => {
+    expect(CARD_PAYMENT_COPY.dueOnly({ dueDay: 22 })).toBe("Due by the 22nd");
   });
 });
