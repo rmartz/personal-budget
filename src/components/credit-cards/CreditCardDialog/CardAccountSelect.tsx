@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { Select } from "@/components/ui/select";
+import { compareAccounts } from "@/lib/accounts/account-order";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface CardAccountSelectProps {
@@ -33,7 +34,7 @@ export function CardAccountSelect({
 }: CardAccountSelectProps) {
   const selectId = useId();
   const hintId = `${selectId}-hint`;
-  const choices = accounts.toSorted((a, b) => a.name.localeCompare(b.name));
+  const choices = accounts.toSorted(compareAccounts);
 
   return (
     choices.length > 0 && (

@@ -65,6 +65,24 @@ describe("ReconcileCashTiersView", () => {
     expect(screen.getByText("Thrift Checking")).toBeDefined();
   });
 
+  it("lists a tier's accounts oldest first, whatever order the targets come in", () => {
+    render(
+      <ReconcileCashTiersView
+        accountBalances={{}}
+        accountTargets={accountTargets.toReversed()}
+        accounts={accounts}
+        tiers={tiers}
+      />,
+    );
+    expand();
+    const names = accounts.map((a) => a.name);
+    const rows = screen
+      .getAllByRole("row")
+      .map((row) => names.find((name) => row.textContent.includes(name)))
+      .filter((name) => name !== undefined);
+    expect(rows).toEqual(["Pursue Checking", "Thrift Checking"]);
+  });
+
   it("shows a missing balance as a dash", () => {
     renderTiers(true);
     expand();

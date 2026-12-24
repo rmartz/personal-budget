@@ -1,20 +1,11 @@
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
-
-/** Most to least liquid: the order the account types are listed in. */
-export const TIER_ORDER = [
-  ReconciliationAccountTier.ShortTerm,
-  ReconciliationAccountTier.Reserve,
-  ReconciliationAccountTier.LongTerm,
-];
+import { ACCOUNT_TIER_ORDER } from "@/lib/accounts/account-order";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 /** How many accounts there are of each type that has any. */
 export function accountTypeCounts(
   accounts: Pick<ReconciliationAccount, "tier">[],
 ) {
-  return TIER_ORDER.map((tier) => ({
+  return ACCOUNT_TIER_ORDER.map((tier) => ({
     count: accounts.filter((account) => account.tier === tier).length,
     tier,
   })).filter(({ count }) => count > 0);

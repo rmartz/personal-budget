@@ -1,6 +1,5 @@
 "use client";
 
-import { TIER_ORDER } from "@/components/accounts/account-type-counts";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { StartingBalanceField } from "@/components/accounts/CreateAccountDialog/StartingBalanceField";
 import { TargetFloatField } from "@/components/accounts/TargetFloatField";
@@ -15,13 +14,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { ACCOUNT_TIER_ORDER } from "@/lib/accounts/account-order";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 // ReconciliationAccountTier is a string enum, so its values double as the
 // <select> option values; this lookup narrows a raw option string back to the
 // enum without an unsound `as` assertion.
 const TIERS_BY_VALUE: ReadonlyMap<string, ReconciliationAccountTier> = new Map(
-  TIER_ORDER.map((tier) => [tier, tier]),
+  ACCOUNT_TIER_ORDER.map((tier) => [tier, tier]),
 );
 
 export interface CreateAccountDialogViewProps {
@@ -132,7 +132,7 @@ export function CreateAccountDialogView({
                   <option value="" disabled>
                     {CREATE_ACCOUNT_DIALOG_COPY.typePlaceholder}
                   </option>
-                  {TIER_ORDER.map((tier) => (
+                  {ACCOUNT_TIER_ORDER.map((tier) => (
                     <option key={tier} value={tier}>
                       {CREATE_ACCOUNT_DIALOG_COPY.typeOptions[tier]}
                     </option>

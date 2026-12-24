@@ -7,9 +7,10 @@ import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { HOLDING_SETTLEMENT_FIELD_COPY as COPY } from "@/components/investments/HoldingSettlementField/HoldingSettlementField.copy";
 import { Select } from "@/components/ui/select";
 import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+  ACCOUNT_TIER_ORDER,
+  compareAccounts,
+} from "@/lib/accounts/account-order";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface HoldingSettlementFieldProps {
   /** Undefined until the accounts load, when a note replaces the choice. */
@@ -19,13 +20,6 @@ export interface HoldingSettlementFieldProps {
   /** Undefined for the account Reconcile chooses. */
   settlementAccountId: string | undefined;
 }
-
-// Everyday first, as the Accounts page lists the types.
-const TIER_ORDER = [
-  ReconciliationAccountTier.ShortTerm,
-  ReconciliationAccountTier.Reserve,
-  ReconciliationAccountTier.LongTerm,
-];
 
 /**
  * The cash account a holding's trades settle through, any cash account
@@ -40,10 +34,11 @@ export function HoldingSettlementField({
 }: HoldingSettlementFieldProps) {
   const selectId = useId();
   const hintId = `${selectId}-hint`;
-  const groups = TIER_ORDER.map((tier) => ({
+  // Grouped by type in the order the Accounts page lists them.
+  const groups = ACCOUNT_TIER_ORDER.map((tier) => ({
     accounts: (accounts ?? [])
       .filter((a) => a.tier === tier)
-      .toSorted((a, b) => a.name.localeCompare(b.name)),
+      .toSorted(compareAccounts),
     tier,
   })).filter((g) => g.accounts.length > 0);
 

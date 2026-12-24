@@ -72,6 +72,21 @@ describe("CreditCardDialog accounts", () => {
     ]);
   });
 
+  it("lists the Everyday accounts oldest first, not by name", () => {
+    // Push-key ids sort by when the account was added.
+    renderDialog({
+      accounts: [
+        { id: "-OB", name: "Alley Checking", tier: ShortTerm },
+        { id: "-OA", name: "Zephyr Checking", tier: ShortTerm },
+      ],
+    });
+    expect(optionNames(COPY.payingLabel)).toEqual([
+      COPY.anyEverydayAccount,
+      "Zephyr Checking",
+      "Alley Checking",
+    ]);
+  });
+
   it("offers only Savings accounts to hold the charges", () => {
     renderDialog();
     openAdvanced();
