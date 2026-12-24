@@ -11,7 +11,7 @@ Node scripts that run in CI, in hooks or by hand (`check-*`, `validate-config`, 
 - A spec here can also check a cross-file invariant directly, with no script: it runs in the
   `node` Vitest project in CI. `agents-md-map.spec.ts` (the root directive map) and
   `docs-reachability.spec.ts` (Markdown outside `docs/`, and the `docs-links` roots) are two;
-  `pnpm docs:validate` runs them with repo-hygiene's docs checks, as
+  `pnpm agents:validate` and `pnpm docs:validate` run them with repo-hygiene's checks, as
   [Writing docs agents can find](../docs/writing-docs.md#format) describes.
 - Specs follow the test rules in [`src/AGENTS.md`](../src/AGENTS.md#tests) (`.spec.ts`,
   `describe`/`it`, `make{Domain}()` fixtures, generic or parody names) and its

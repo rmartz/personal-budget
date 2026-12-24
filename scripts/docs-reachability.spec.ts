@@ -1,33 +1,66 @@
+import { intraRepoTarget, resolveRel, scanLinks } from "@rmartz/repo-hygiene";
 import { execFileSync } from "child_process";
-import { readFileSync } from "fs";
-import { basename, dirname, relative, resolve } from "path";
+import { existsSync, readFileSync } from "fs";
+import { basename, resolve } from "path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 // repo-hygiene's okf-index check makes every page under docs/ reachable from
 // docs/index.md, and its docs-links check fails on a relative link to a file or
-// heading that doesn't exist. This spec covers what those two can't see: the
-// Markdown outside docs/, and docs-links' roots list, which names directories
-// one by one because the check has no whole-repo root.
+// heading that doesn't exist. This spec covers what those two can't see: that
+// both actually run in CI, the Markdown outside docs/, and docs-links' roots
+// list, which names directories one by one because the check has no whole-repo
+// root.
 const ROOT = resolve(import.meta.dirname, "..");
 
+const readRepoFile = (path: string) =>
+  readFileSync(resolve(ROOT, path), "utf8");
+
+// Untracked files count too (as in agents-md-map.spec.ts), so a new folder
+// fails here before it is committed; a deleted file doesn't.
 const markdownFiles = execFileSync(
   "git",
   ["ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
   { cwd: ROOT, encoding: "utf8" },
 )
   .split("\n")
-  .filter((path) => path !== "");
+  .filter((path) => path !== "" && existsSync(resolve(ROOT, path)));
 
-interface HygieneConfig {
-  checks?: { "docs-links"?: { roots?: string[] } };
+interface CheckSettings {
+  enabled?: boolean;
+  severity?: string;
+  roots?: string[];
 }
 
-const hygieneConfig = parse(
-  readFileSync(resolve(ROOT, ".repo-hygiene.yml"), "utf8"),
-) as HygieneConfig;
+interface HygieneConfig {
+  checks?: Partial<Record<string, CheckSettings>>;
+}
+
+const hygieneConfig = parse(readRepoFile(".repo-hygiene.yml")) as HygieneConfig;
 
 const docsLinksRoots = hygieneConfig.checks?.["docs-links"]?.roots ?? [];
+
+interface Workflow {
+  jobs?: Partial<
+    Record<string, { steps?: { uses?: string; with?: { checks?: string } }[] }>
+  >;
+}
+
+const workflowChecks = Object.values(
+  (parse(readRepoFile(".github/workflows/repo-hygiene.yml")) as Workflow)
+    .jobs ?? {},
+)
+  .flatMap((job) => job?.steps ?? [])
+  .filter((step) => step.uses?.startsWith("rmartz/repo-hygiene-action@"))
+  .flatMap((step) => step.with?.checks?.split(/\s+/) ?? []);
+
+const docsValidate = (
+  JSON.parse(readRepoFile("package.json")) as {
+    scripts?: Record<string, string>;
+  }
+).scripts?.["docs:validate"];
+
+const DOCS_CHECKS = ["okf", "okf-index", "docs-links"];
 
 const isUnder = (path: string, root: string) =>
   path === root || path.startsWith(`${root}/`);
@@ -42,18 +75,29 @@ const isExempt = (path: string) =>
   basename(path) === "CLAUDE.md" ||
   (basename(path) === "AGENTS.md" && path !== "AGENTS.md");
 
-const indexTargets = [
-  ...readFileSync(resolve(ROOT, "docs/index.md"), "utf8").matchAll(
-    /\]\(([^)\s#]+)(?:#[^)\s]*)?\)/g,
-  ),
-].flatMap(([, href]) =>
-  href === undefined || /^[a-z]+:/i.test(href)
-    ? []
-    : [relative(ROOT, resolve(ROOT, dirname("docs/index.md"), href))],
+// repo-hygiene's own scanner, so "linked" means what it means to okf-index
+// (a link shown in code is not a link).
+const indexTargets = scanLinks(readRepoFile("docs/index.md")).flatMap(
+  ({ href }) => {
+    const target = intraRepoTarget(href);
+    return target === null ? [] : [resolveRel("docs", target)];
+  },
 );
 
 describe("Markdown reachability", () => {
-  it("scans every tracked .md file for broken links", () => {
+  it("runs the docs checks in CI and in docs:validate, at error", () => {
+    expect(
+      DOCS_CHECKS.filter(
+        (check) =>
+          !workflowChecks.includes(check) ||
+          !(docsValidate ?? "").split(/\s+/).includes(check) ||
+          hygieneConfig.checks?.[check]?.enabled === false ||
+          hygieneConfig.checks?.[check]?.severity !== "error",
+      ),
+    ).toEqual([]);
+  });
+
+  it("scans every .md file git doesn't ignore for broken links", () => {
     expect(
       markdownFiles.filter(
         (path) => !docsLinksRoots.some((root) => isUnder(path, root)),

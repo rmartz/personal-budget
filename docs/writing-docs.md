@@ -33,14 +33,19 @@ Why the docs exist, and the duty to read them before a task, is the Documentatio
   in any tracked `.md` file, to a file that doesn't exist or to a `#anchor` with no matching
   heading. Moving or deleting a page, or renaming a heading, fails CI wherever it was linked:
   fix each link it names, or link a page that still answers the question.
-- **Markdown outside `docs/` is linked from [`index.md`](index.md)** (as `AGENTS.md`,
-  `ARCHITECTURE.md` and `CONTRIBUTING.md` are), except `README.md` (the repo's landing page),
-  every `CLAUDE.md` (a bare `@AGENTS.md` wrapper) and a nested `AGENTS.md` (listed in the root
-  `AGENTS.md` directive map instead). `scripts/docs-reachability.spec.ts` checks this, and that
-  `docs-links` scans every directory that holds Markdown: a new top-level folder with a `.md`
-  file needs a line in `docs-links`' `roots` in `.repo-hygiene.yml`.
-- `pnpm docs:validate` runs all of these locally: repo-hygiene's `okf`, `okf-index`,
-  `docs-links` and `md-pairing` checks, then the reachability and directive-map specs.
+- **Markdown outside `docs/` is linked from [`index.md`](index.md)**, as `AGENTS.md`,
+  `ARCHITECTURE.md` and `CONTRIBUTING.md` are. Three kinds need no link:
+  - `README.md` is the repo's landing page.
+  - Every `CLAUDE.md` is a bare `@AGENTS.md` wrapper.
+  - A nested `AGENTS.md` is listed in the root `AGENTS.md` directive map instead.
+- `scripts/docs-reachability.spec.ts` checks the rule above. It also fails when `docs-links`
+  doesn't scan a `.md` file, or when CI stops running these checks. A new top-level folder
+  with a `.md` file, or a new `.md` file at the repo root, needs a line in the `docs-links`
+  `roots` in `.repo-hygiene.yml`.
+- `pnpm docs:validate` runs all of these locally: repo-hygiene's `okf`, `okf-index` and
+  `docs-links` checks, then the reachability spec. `pnpm agents:validate` runs the checks on
+  `AGENTS.md` and `CLAUDE.md` files: `md-pairing`, the `next dev` block check and the
+  directive-map spec.
 
 ## Making answers findable
 

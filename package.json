@@ -20,11 +20,11 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "prepare": "husky",
-    "agents:validate": "node scripts/check-agents-md.mjs",
+    "agents:validate": "repo-hygiene md-pairing --check --config .repo-hygiene.yml && pnpm run check:next-agent-blocks && vitest run --project node scripts/agents-md-map.spec.ts",
     "check:action-pins": "node scripts/check-action-pins.mjs",
     "check:next-agent-blocks": "node scripts/check-next-agent-blocks.mjs",
     "check:package-pins": "node scripts/check-package-pins.mjs",
-    "docs:validate": "repo-hygiene okf okf-index docs-links md-pairing --check --config .repo-hygiene.yml && vitest run --project node scripts/docs-reachability.spec.ts scripts/agents-md-map.spec.ts",
+    "docs:validate": "repo-hygiene okf okf-index docs-links --check --config .repo-hygiene.yml && vitest run --project node scripts/docs-reachability.spec.ts",
     "env:validate": "node scripts/validate-config.mjs",
     "mcp:smoke": "node --env-file-if-exists=.env.local scripts/mcp-smoke.mjs",
     "mcp:token": "node --env-file-if-exists=.env.local scripts/mint-test-token.mjs"

@@ -29,8 +29,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: rmartz/repo-hygiene-action@f1a6de7b1b05f6ceba57f3a284e544a27926a0d1 # v7.0.0
         with:
-          # Explicit set (not the default-on set) so the opt-in package-pins check
-          # is included alongside the default-on checks we rely on.
-          # Keep in step with `pnpm docs:validate`, which runs the docs ones locally.
+          # An explicit list, so a check the package adds or turns on by default
+          # doesn't run here until it is listed (docs-links was missed this way).
+          # scripts/docs-reachability.spec.ts fails if okf, okf-index or docs-links
+          # leaves this list or `pnpm docs:validate`.
           checks: conflict-markers action-pins package-pins okf okf-index docs-links md-pairing
           config: .repo-hygiene.yml
