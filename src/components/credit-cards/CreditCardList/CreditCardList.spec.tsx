@@ -164,11 +164,11 @@ describe("CreditCardList — figures and payment", () => {
     expect(text).not.toContain(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 }));
   });
 
-  it("names the only Everyday account when none is chosen", () => {
+  it("names the only Everyday account as the Primary when none is chosen", () => {
     renderList({ accounts: [checking] });
     expect(
       screen.getByText(
-        CARD_PAYMENT_COPY.payment({
+        CARD_PAYMENT_COPY.primaryPayment({
           account: "Pursue Checking",
           dueDay: undefined,
         }),

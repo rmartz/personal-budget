@@ -16,11 +16,18 @@ export interface PrimaryAccountLineProps {
   onPrimaryAccountChange: (accountId: string | undefined) => Promise<void>;
   /** The account this line is on. */
   accountId: string;
+  /**
+   * Shows Dynamic, Pin or Unpin and Change, which only mean something with
+   * two or more Everyday Accounts to choose from.
+   */
+  showsControls?: boolean;
 }
 
 /**
- * The line under the Primary account on Accounts (#1212): its badge, whether
- * Reconcile picked it, and Pin or Unpin and Change.
+ * The line under the Primary account on Accounts (#1212): its badge and, with
+ * `showsControls`, whether Reconcile picked it, and Pin or Unpin and Change.
+ * The badge shows even with one Everyday Account, so the concept is the same
+ * from the start; only the controls arrive with a second one.
  */
 export function PrimaryAccountLine({
   accountId,
@@ -28,6 +35,7 @@ export function PrimaryAccountLine({
   inferred,
   onChange,
   onPrimaryAccountChange,
+  showsControls = false,
 }: PrimaryAccountLineProps) {
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -46,35 +54,41 @@ export function PrimaryAccountLine({
         <span className="inline-flex items-center rounded-full border border-primary/40 px-2 py-0.5 text-xs font-medium text-primary">
           <InfoTooltip label={COPY.primaryHint}>{COPY.primary}</InfoTooltip>
         </span>
-        {inferred && (
-          <span className="text-xs text-muted-foreground">
-            <InfoTooltip label={COPY.dynamicHint}>{COPY.dynamic}</InfoTooltip>
-          </span>
+        {showsControls && (
+          <>
+            {inferred && (
+              <span className="text-xs text-muted-foreground">
+                <InfoTooltip label={COPY.dynamicHint}>
+                  {COPY.dynamic}
+                </InfoTooltip>
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              aria-label={
+                inferred
+                  ? COPY.pinAriaLabel({ name: accountName })
+                  : COPY.unpinAriaLabel
+              }
+              onClick={() => {
+                void save(inferred ? accountId : undefined);
+              }}
+            >
+              {inferred ? COPY.pinButton : COPY.unpinButton}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              aria-label={COPY.changeAriaLabel}
+              onClick={onChange}
+            >
+              {COPY.changeButton}
+            </Button>
+          </>
         )}
-        <Button
-          type="button"
-          variant="link"
-          size="xs"
-          aria-label={
-            inferred
-              ? COPY.pinAriaLabel({ name: accountName })
-              : COPY.unpinAriaLabel
-          }
-          onClick={() => {
-            void save(inferred ? accountId : undefined);
-          }}
-        >
-          {inferred ? COPY.pinButton : COPY.unpinButton}
-        </Button>
-        <Button
-          type="button"
-          variant="link"
-          size="xs"
-          aria-label={COPY.changeAriaLabel}
-          onClick={onChange}
-        >
-          {COPY.changeButton}
-        </Button>
       </div>
       {saveFailed && (
         <p role="alert" className="text-xs text-destructive">

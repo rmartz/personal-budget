@@ -1,5 +1,5 @@
 // `no-restricted-syntax` selectors that statically enforce prose conventions
-// from AGENTS.md. ESLint does not merge this rule's array across config
+// from the AGENTS.md files. ESLint does not merge this rule's array across config
 // objects — the last matching config wins — so the test-file block in conventions.ts must
 // re-include these general selectors alongside its test-only additions.
 export const noRestrictedSyntax = [

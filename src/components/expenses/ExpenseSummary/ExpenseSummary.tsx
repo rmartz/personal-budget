@@ -17,7 +17,7 @@ function countsAs(
       ? COPY.chargedToUnknownCard
       : COPY.chargedTo(card.name);
   }
-  // An account that is gone, or no longer Everyday, pays as any Everyday one.
+  // An account that is gone, or no longer Everyday, leaves the Primary paying.
   const account = payingAccounts(accounts ?? []).find(
     ({ id }) => id === expense.payingAccountId,
   );

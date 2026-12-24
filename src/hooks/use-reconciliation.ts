@@ -145,6 +145,8 @@ export function useReconciliation(
     ],
   );
 
+  const primaryAccountId =
+    calculated.result?.primaryAccountId ?? chosenPrimaryAccountId;
   // From the same setup and balances as the outcome, so each statement is
   // listed under the account whose target pays it (#1211).
   const payments = useMemo(
@@ -156,13 +158,13 @@ export function useReconciliation(
         // Every card with an input row, so each names its payer: one the
         // month leaves out has nothing entered, so it owes 0.
         cards,
-        ...(chosenPrimaryAccountId !== undefined
-          ? { chosenPrimaryAccountId }
-          : {}),
+        // The month's Primary account, chosen or inferred, which the targets
+        // put Everyday's unassigned bills on.
+        ...(primaryAccountId !== undefined ? { primaryAccountId } : {}),
       }),
     [
       cards,
-      chosenPrimaryAccountId,
+      primaryAccountId,
       entries.accountBalances,
       entries.cardBalances,
       monthSetup.accounts,
