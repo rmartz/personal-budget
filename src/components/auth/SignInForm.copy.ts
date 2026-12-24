@@ -4,7 +4,7 @@ export const SIGN_IN_FORM_COPY = {
   emailPlaceholder: "you@example.com",
   // Sign-in is turned off only when an account deletion has begun.
   errorAccountBeingDeleted:
-    "Your account is being deleted. Try again in a few minutes.",
+    "Your account is being deleted, so you can't sign in to it.",
   errorDefault: "An unexpected error occurred. Please try again.",
   errorEmailInvalid: "Please enter a valid email address.",
   errorInvalidCredential:
