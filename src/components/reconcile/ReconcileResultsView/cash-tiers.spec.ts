@@ -59,6 +59,14 @@ describe("foldEmptyTiers", () => {
     ]);
   });
 
+  it("names the tiers a tier includes", () => {
+    const targets = [target("checking", ShortTerm)];
+    expect(foldEmptyTiers(tiers, targets, "checking")[0]?.includes).toEqual([
+      "Savings",
+      "Long-term",
+    ]);
+  });
+
   it("keeps every tier for a month closed before account targets", () => {
     expect(foldEmptyTiers(tiers, undefined, undefined)).toEqual(tiers);
   });

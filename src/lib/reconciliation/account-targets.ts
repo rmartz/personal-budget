@@ -16,9 +16,11 @@ import {
   tradeSettlements,
 } from "@/lib/reconciliation/trade-settlements";
 
-// Each tier's tiers above it, nearest first: where its target goes when it has
-// no accounts.
-const TIERS_ABOVE = {
+/**
+ * Each tier's tiers above it, nearest first: where its target goes when it
+ * has no accounts. The Cash tiers table folds an empty tier by it too.
+ */
+export const TIERS_ABOVE = {
   [ReconciliationAccountTier.LongTerm]: [
     ReconciliationAccountTier.Reserve,
     ReconciliationAccountTier.ShortTerm,

@@ -15,6 +15,11 @@ import { cn } from "@/lib/utils";
 
 export interface CashTier {
   current: number;
+  /**
+   * The labels of tiers with no accounts whose targets this tier keeps
+   * (#1213), each named in a tooltip on the target.
+   */
+  includes?: string[];
   label: string;
   target: number;
   tier: ReconciliationAccountTier;
@@ -116,7 +121,19 @@ export function ReconcileCashTiersView({
                 )}
               </td>
               <td className={AMOUNT_CELL}>{format(tier.current)}</td>
-              <td className={AMOUNT_CELL}>{format(tier.target)}</td>
+              <td className={AMOUNT_CELL}>
+                {tier.includes === undefined ? (
+                  format(tier.target)
+                ) : (
+                  <InfoTooltip
+                    label={tier.includes
+                      .map((included) => COPY.includesTier({ tier: included }))
+                      .join(" ")}
+                  >
+                    {format(tier.target)}
+                  </InfoTooltip>
+                )}
+              </td>
             </tr>
             {isOpen &&
               tierAccounts.map((target) => {

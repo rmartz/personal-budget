@@ -38,7 +38,9 @@ interface TradeRow {
  * label and its own sign: positive normally, negative after a sale earlier in
  * the month, which adds to the buy. When a limit held the trade back (the
  * cash, or the holdings' worth), they add up to a planned trade instead,
- * followed by a row for each limit so the rows still add up (#1213), and the
+ * followed by a row for each limit so the rows still add up (#1213): the
+ * planned trade dropped and the cash shortfall in its place, what a buy goes
+ * beyond the free cash, or what a sale can't raise beyond the holdings, and the
  * outcome's tooltip names the limit. Below a rule, the posture the trade
  * was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
@@ -64,6 +66,72 @@ function limitHintOf(limit: TradeLimit): string {
               shortfall: money(limit.shortfall),
             });
   }
+}
+
+/** The rows between the planned trade and the trade, each only when set. */
+function limitRows(steps: TradeSteps): TradeRow[] {
+  const rows: [number, TradeRow][] = [
+    [
+      steps.plannedDropped,
+      {
+        key: "planned-dropped",
+        label: (
+          <InfoTooltip label={COPY.plannedDroppedStepHint}>
+            {COPY.plannedDroppedStep}
+          </InfoTooltip>
+        ),
+        subtracted: true,
+        // Taken away, so a dropped buy reads positive.
+        value: formatCurrency(-steps.plannedDropped + 0),
+      },
+    ],
+    [
+      steps.cashShortfall,
+      {
+        key: "cash-shortfall",
+        label: (
+          <InfoTooltip label={COPY.cashShortfallStepHint}>
+            {COPY.cashShortfallStep}
+          </InfoTooltip>
+        ),
+        subtracted: true,
+        value: formatCurrency(-steps.cashShortfall),
+      },
+    ],
+    [
+      steps.beyondFreeCash,
+      {
+        key: "beyond-free-cash",
+        label: (
+          <InfoTooltip label={COPY.beyondFreeCashStepHint}>
+            {COPY.beyondFreeCashStep}
+          </InfoTooltip>
+        ),
+        subtracted: true,
+        value: formatCurrency(-steps.beyondFreeCash),
+      },
+    ],
+    [
+      steps.overHoldings,
+      {
+        key: "over-holdings",
+        label: (
+          <InfoTooltip
+            label={
+              steps.limit?.by === "holdings" &&
+              steps.limit.shortfall !== undefined
+                ? COPY.overHoldingsGapHint
+                : COPY.overHoldingsStepHint
+            }
+          >
+            {COPY.overHoldingsStep}
+          </InfoTooltip>
+        ),
+        value: formatSignedCurrency(steps.overHoldings),
+      },
+    ],
+  ];
+  return rows.filter(([amount]) => amount !== 0).map(([, row]) => row);
 }
 
 export function ReconcileTradeBreakdown({
@@ -161,35 +229,11 @@ export function ReconcileTradeBreakdown({
             value: formatSignedCurrency(steps.planned),
           },
           // Each limit as a row of its own, so the rows add up to the trade
-          // (#1213): the cash the plan would leave short is taken off, and
-          // what a sale would need beyond the holdings is given back.
-          ...(steps.cashShort !== 0
-            ? [
-                {
-                  key: "cash-short",
-                  label: (
-                    <InfoTooltip label={COPY.cashShortStepHint}>
-                      {COPY.cashShortStep}
-                    </InfoTooltip>
-                  ),
-                  subtracted: true,
-                  value: formatCurrency(-steps.cashShort),
-                },
-              ]
-            : []),
-          ...(steps.overHoldings !== 0
-            ? [
-                {
-                  key: "over-holdings",
-                  label: (
-                    <InfoTooltip label={COPY.overHoldingsStepHint}>
-                      {COPY.overHoldingsStep}
-                    </InfoTooltip>
-                  ),
-                  value: formatSignedCurrency(steps.overHoldings),
-                },
-              ]
-            : []),
+          // (#1213). A cash shortfall takes the planned trade's place; a buy
+          // goes no further than the free cash; a sale raises no more than
+          // the holdings are worth, so what it would need beyond that is
+          // given back.
+          ...limitRows(steps),
         ]
       : []),
     {

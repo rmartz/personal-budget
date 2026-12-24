@@ -20,7 +20,8 @@ export type TradeLimit =
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
  * sale negative: `ledgers + alreadyInvested + posture = planned`, then
- * `planned + cashShort + overHoldings = amount` (#1213). The trade is the
+ * `planned + plannedDropped + cashShortfall + beyondFreeCash + overHoldings =
+ * amount` (#1213). The trade is the
  * planned one unless a limit held it back.
  */
 export interface TradeSteps {
@@ -32,21 +33,31 @@ export interface TradeSteps {
   /** The trade itself: still to buy (+) or to sell (−). */
   amount: number;
   /**
-   * How far the planned trade would leave cash short, taken off it (zero or
-   * less): the planned trade plus this is the free cash before any trade.
+   * How far a buy goes beyond the free cash, taken off it (zero or less).
+   * Only when cash isn't short before any trade.
    */
-  cashShort: number;
+  beyondFreeCash: number;
+  /**
+   * The cash missing before any trade (zero or less): when cash is short, the
+   * trade covers it in place of the planned one (`plannedDropped`).
+   */
+  cashShortfall: number;
+  /** What the ledgers call for: a buy (+) or a sale (−). */
+  ledgers: number;
+  /** What held the trade back from the planned one, if anything. */
+  limit?: TradeLimit;
   /**
    * What a sale would need beyond the holdings' worth, given back (zero or
    * more): no sale raises more than the holdings are worth.
    */
   overHoldings: number;
-  /** What the ledgers call for: a buy (+) or a sale (−). */
-  ledgers: number;
-  /** What held the trade back from the planned one, if anything. */
-  limit?: TradeLimit;
   /** The trade the steps add up to, before any limit. */
   planned: number;
+  /**
+   * The planned trade taken back when a cash shortfall sets the trade in its
+   * place: minus the planned trade, or zero.
+   */
+  plannedDropped: number;
   /** What the posture does with the margin left once the ledgers trade. */
   posture: number;
   /** The posture the trade was worked out under. */
@@ -113,11 +124,15 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,
     amount: dollars(amount),
-    cashShort: dollars(afterCash - afterPosture),
+    beyondFreeCash: dollars(
+      short && freeCash >= 0 ? freeCash - afterPosture : 0,
+    ),
+    cashShortfall: dollars(short && freeCash < 0 ? freeCash : 0),
     ledgers: ledgers / 100,
     ...(limit && { limit }),
     overHoldings: dollars(amount - afterCash),
     planned: afterPosture / 100,
+    plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
     posture: (afterPosture - afterLedgers) / 100,
     postureUsed: trade.posture,
   };

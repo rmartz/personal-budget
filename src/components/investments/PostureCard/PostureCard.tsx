@@ -10,8 +10,9 @@ import { Posture } from "@/lib/firebase/schema/investments";
 
 export interface PostureCardProps {
   /**
-   * Cash is short this month, so the shortfall sets the trade whatever the
-   * posture: the note saying so shows without expanding (#1229).
+   * A cash shortfall set this month's trade: the note that it comes first
+   * shows without expanding (#1229). A posture that would sell more, such as
+   * Conservative's gain, still can.
    */
   cashShort?: boolean;
   /** Show every option from the start, rather than only the current posture. */
@@ -55,8 +56,9 @@ const POSTURE_ORDER = [
 
 /**
  * The posture, compact: its name and a one-line summary. Expanding it shows
- * every option with its summary, to choose another. In a month short of cash
- * the note that the shortfall comes first shows either way.
+ * every option with its summary, to choose another. In a month whose trade a
+ * cash shortfall set, the note that the shortfall comes first shows either
+ * way.
  */
 export function PostureCard({
   cashShort = false,

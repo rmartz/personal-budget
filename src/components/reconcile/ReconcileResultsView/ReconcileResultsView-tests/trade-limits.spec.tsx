@@ -4,13 +4,17 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
-import { termText } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
+import {
+  getAllTerms,
+  groupRows,
+  termHint,
+} from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import {
   recommendTrade,
   type TradeRecommendationInput,
 } from "@/lib/reconciliation/posture-recommendation";
-import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 afterEach(cleanup);
 
@@ -26,20 +30,13 @@ function renderTrade(input: Partial<TradeRecommendationInput>) {
     posture: Posture.Balanced,
     ...input,
   });
-  const result: ReconciliationResult = {
-    cashBalances: { longTerm: 0, reserve: 1000, shortTerm: 3000 },
-    cashGap: 0,
+  const result = makeReconciliationResult({
     grossInvestmentTarget: trade.ledgerTarget ?? 0,
     holdingAllocations: [],
     holdingSales: [{ accountId: "bonds", allocatedAmount: -trade.amount }],
-    investmentMargin: 0,
-    ledgerCash: 0,
     recommendedInvestment: trade.amount,
-    tierTargets: { longTerm: 0, reserve: 1000, shortTerm: 3000 },
-    tierTransfers: [],
     trade,
-    unallocatedCash: 0,
-  };
+  });
   render(
     <ReconcileResultsView
       holdings={holdings}
@@ -49,26 +46,21 @@ function renderTrade(input: Partial<TradeRecommendationInput>) {
   );
 }
 
-function tradeRows(): [string, string][] {
-  const group = screen.getByRole("group", { name: COPY.tradeBreakdown });
-  return Array.from(group.querySelectorAll("dl > div")).map((row) => [
-    termText(row.querySelector("dt")),
-    row.querySelector("dd")?.textContent ?? "",
-  ]);
-}
+const tradeRows = () => groupRows(COPY.tradeBreakdown);
 
 const card = () =>
   screen.getByRole("region", { name: COPY.investmentsHeading });
 
 describe("ReconcileResultsView — trade limits (#1213)", () => {
-  it("shows the cash a planned buy would leave short as a row", () => {
+  it("drops a planned buy for the cash shortfall, each as a row", () => {
     // $5,650 short before any trade, with a $450 buy planned.
     renderTrade({ freeCash: -5650, invested: 11_800, ledgerTarget: 450 });
     openWorkedFigures();
     expect(tradeRows()).toEqual([
       [COPY.ledgerTradesStep, "+$450.00"],
       [COPY.plannedTrade, "+$450.00"],
-      [COPY.cashShortStep, "$6,100.00"],
+      [COPY.plannedDroppedStep, "$450.00"],
+      [COPY.cashShortfallStep, "$5,650.00"],
       [COPY.posture, "Balanced"],
       [COPY.toSell, "−$5,650.00"],
     ]);
@@ -81,11 +73,34 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     expect(tradeRows()).toEqual([
       [COPY.ledgerTradesStep, "$0.00"],
       [COPY.plannedTrade, "$0.00"],
-      [COPY.cashShortStep, "$7,000.00"],
+      [COPY.cashShortfallStep, "$7,000.00"],
       [COPY.overHoldingsStep, "+$2,000.00"],
       [COPY.posture, "Balanced"],
       [COPY.toSell, "−$5,000.00"],
     ]);
+  });
+
+  it("takes off what a buy goes beyond the free cash", () => {
+    // Only $150 of cash is free for a $500 buy.
+    renderTrade({ freeCash: 150, ledgerTarget: 500 });
+    openWorkedFigures();
+    expect(tradeRows()).toEqual([
+      [COPY.ledgerTradesStep, "+$500.00"],
+      [COPY.plannedTrade, "+$500.00"],
+      [COPY.beyondFreeCashStep, "$350.00"],
+      [COPY.posture, "Balanced"],
+      [COPY.toInvest, "+$150.00"],
+    ]);
+  });
+
+  it.each([
+    ["covering a shortfall", { freeCash: -7000 }, COPY.overHoldingsGapHint],
+    ["with cash to spare", { ledgerTarget: -8000 }, COPY.overHoldingsStepHint],
+  ])("explains the holdings' worth for a sale %s", (_name, input, hint) => {
+    renderTrade(input);
+    openWorkedFigures();
+    const term = getAllTerms(COPY.overHoldingsStep)[0];
+    expect(termHint(term)).toBe(hint);
   });
 
   it("says why a shortfall sells every holding", () => {

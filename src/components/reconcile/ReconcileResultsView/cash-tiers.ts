@@ -1,20 +1,14 @@
 import type { CashTier } from "@/components/reconcile/ReconcileCashTiersView";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
-
-// From the top tier down: a tier with no accounts keeps its target in the
-// nearest tier above it that has some (`calculateAccountTargets`).
-const TIER_ORDER = [
-  ReconciliationAccountTier.ShortTerm,
-  ReconciliationAccountTier.Reserve,
-  ReconciliationAccountTier.LongTerm,
-];
+import { TIERS_ABOVE } from "@/lib/reconciliation/account-targets";
 
 /**
  * The cash tiers as the table shows them: a tier with no accounts is folded
  * into the tier that keeps its target (#1213), the nearest tier above with
  * accounts, else the primary account's, so no row shows a target nothing can
- * meet and each tier's accounts add up to it. A month closed before account
+ * meet and each tier's accounts add up to it. The tier names the ones it
+ * includes. A month closed before account
  * targets were stored, or with no tier to fold into, keeps every tier.
  */
 export function foldEmptyTiers(
@@ -27,10 +21,9 @@ export function foldEmptyTiers(
   const primaryTier = accountTargets.find(
     (t) => t.accountId === primaryAccountId,
   )?.tier;
+  // As `calculateAccountTargets` places it.
   const keeperOf = (tier: ReconciliationAccountTier) =>
-    TIER_ORDER.slice(0, TIER_ORDER.indexOf(tier))
-      .toReversed()
-      .find((t) => withAccounts.has(t)) ?? primaryTier;
+    TIERS_ABOVE[tier].find((t) => withAccounts.has(t)) ?? primaryTier;
   const kept = tiers.filter(
     (t) => withAccounts.has(t.tier) || keeperOf(t.tier) === undefined,
   );
@@ -38,13 +31,15 @@ export function foldEmptyTiers(
     const folded = tiers.filter(
       (t) => !withAccounts.has(t.tier) && keeperOf(t.tier) === tier.tier,
     );
-    return folded.reduce(
-      (sum, t) => ({
-        ...sum,
-        current: sum.current + t.current,
-        target: sum.target + t.target,
-      }),
-      tier,
-    );
+    return folded.length === 0
+      ? tier
+      : folded.reduce(
+          (sum, t) => ({
+            ...sum,
+            current: sum.current + t.current,
+            target: sum.target + t.target,
+          }),
+          { ...tier, includes: folded.map((t) => t.label) },
+        );
   });
 }

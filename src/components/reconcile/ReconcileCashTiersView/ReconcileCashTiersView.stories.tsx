@@ -72,3 +72,37 @@ export const PerAccount: Story = {
 export const ClosedBeforeAccountTargets: Story = {
   args: {},
 };
+
+/** No Long-term Account, so Savings keeps Long-term's target (#1213). */
+export const IncludesTierWithNoAccount: Story = {
+  args: {
+    accountTargets: [
+      {
+        accountId: "checking",
+        float: 2500,
+        holds: 0,
+        pays: 2310,
+        target: 4810,
+        tier: ShortTerm,
+      },
+      {
+        accountId: "savings",
+        float: 10_000,
+        holds: 5390,
+        pays: 0,
+        target: 15_390,
+        tier: Reserve,
+      },
+    ],
+    tiers: [
+      { current: 3200, label: "Everyday", target: 4810, tier: ShortTerm },
+      {
+        current: 12_000,
+        includes: ["Long-term"],
+        label: "Savings",
+        target: 15_390,
+        tier: Reserve,
+      },
+    ],
+  },
+};

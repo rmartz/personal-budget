@@ -27,10 +27,12 @@ describe("tradeSteps", () => {
     expect(tradeSteps(tradeOf({ ledgerTarget: 500 }))).toEqual({
       alreadyInvested: 0,
       amount: 500,
-      cashShort: 0,
+      beyondFreeCash: 0,
+      cashShortfall: 0,
       ledgers: 500,
       overHoldings: 0,
       planned: 500,
+      plannedDropped: 0,
       posture: 0,
       postureUsed: Balanced,
     });
@@ -111,23 +113,49 @@ describe("tradeSteps", () => {
     const steps = tradeSteps(tradeOf(overrides));
     expect(
       (steps?.planned ?? 0) +
-        (steps?.cashShort ?? 0) +
+        (steps?.plannedDropped ?? 0) +
+        (steps?.cashShortfall ?? 0) +
+        (steps?.beyondFreeCash ?? 0) +
         (steps?.overHoldings ?? 0),
     ).toBe(steps?.amount);
   });
 
-  it("takes off how far a planned buy would leave cash short", () => {
-    // $2,565 short before any trade, so a $600 buy leaves it $3,165 short.
+  it("drops a planned buy for the cash shortfall", () => {
+    // $2,565 short before any trade, with a $600 buy planned.
     expect(
       tradeSteps(tradeOf({ freeCash: -2565, ledgerTarget: 600 })),
-    ).toMatchObject({ cashShort: -3165, overHoldings: 0 });
+    ).toMatchObject({
+      beyondFreeCash: 0,
+      cashShortfall: -2565,
+      plannedDropped: -600,
+    });
+  });
+
+  it("takes off what a buy goes beyond the free cash", () => {
+    // Only $150 of cash is free for a $500 buy.
+    expect(
+      tradeSteps(tradeOf({ freeCash: 150, ledgerTarget: 500 })),
+    ).toMatchObject({
+      beyondFreeCash: -350,
+      cashShortfall: 0,
+      plannedDropped: 0,
+    });
+  });
+
+  it("drops a smaller planned sale for the cash shortfall", () => {
+    // Conservative plans to sell $120, but cash is $900 short.
+    expect(
+      tradeSteps(
+        tradeOf({ freeCash: -900, margin: 120, posture: Conservative }),
+      ),
+    ).toMatchObject({ amount: -900, cashShortfall: -900, plannedDropped: 120 });
   });
 
   it("gives back what a sale would need beyond the holdings' worth", () => {
     // $900 short, but the holdings are worth $500.
     expect(
       tradeSteps(tradeOf({ freeCash: -900, invested: 500 })),
-    ).toMatchObject({ cashShort: -900, overHoldings: 400 });
+    ).toMatchObject({ cashShortfall: -900, overHoldings: 400 });
   });
 
   it("names the posture the trade was worked out under", () => {

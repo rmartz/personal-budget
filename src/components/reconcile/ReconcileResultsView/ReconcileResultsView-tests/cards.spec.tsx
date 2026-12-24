@@ -5,6 +5,7 @@ import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsVie
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
 import {
+  groupRows,
   termHint,
   termText,
   termValue,
@@ -73,14 +74,6 @@ const outcomeHint = () =>
 
 const marginRows = () => groupRows(COPY.marginBreakdown);
 const tradeRows = () => groupRows(COPY.tradeBreakdown);
-
-function groupRows(name: string): [string, string][] {
-  const group = screen.getByRole("group", { name });
-  return Array.from(group.querySelectorAll("dl > div")).map((row) => [
-    termText(row.querySelector("dt")),
-    row.querySelector("dd")?.textContent ?? "",
-  ]);
-}
 
 function withTrade(input: Partial<TradeRecommendationInput>) {
   const trade = recommendTrade({
@@ -206,7 +199,8 @@ describe("ReconcileResultsView — Investments card", () => {
     expect(tradeRows()).toEqual([
       [ledgersLabel, "+$600.00"],
       [COPY.plannedTrade, "+$600.00"],
-      [COPY.cashShortStep, "$1,100.00"],
+      [COPY.plannedDroppedStep, "$600.00"],
+      [COPY.cashShortfallStep, "$500.00"],
       [COPY.posture, "Balanced"],
       [COPY.toSell, "−$500.00"],
     ]);

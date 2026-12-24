@@ -185,7 +185,7 @@ export function InvestmentsView({
         <PostureCard
           cashShort={
             !("missing" in recommendation) &&
-            (recommendation.trade?.cashGap ?? 0) > 0
+            recommendation.trade?.rule === "cashShortfall"
           }
           error={postureError}
           isSaving={isSavingPosture}

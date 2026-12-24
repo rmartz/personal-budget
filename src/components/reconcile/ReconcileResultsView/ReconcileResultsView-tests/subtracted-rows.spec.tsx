@@ -27,10 +27,12 @@ function renderSteps(alreadyInvested: number) {
   const steps: TradeSteps = {
     alreadyInvested,
     amount: 400 + alreadyInvested,
-    cashShort: 0,
+    beyondFreeCash: 0,
+    cashShortfall: 0,
     ledgers: 400,
     overHoldings: 0,
     planned: 400 + alreadyInvested,
+    plannedDropped: 0,
     posture: 0,
     postureUsed: Posture.Balanced,
   };

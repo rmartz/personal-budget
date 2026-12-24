@@ -12,6 +12,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   alreadySoldHint: "Your recorded sales this month, less buys.",
   alreadySoldStep: "Already sold this month",
   /** One account's part of a buy (#1186), a sentence each. */
+  beyondFreeCashStep: "Beyond your free cash",
+  beyondFreeCashStepHint:
+    "A buy can't spend more than the cash left after Expenses, Reserves and Ledger cash.",
   buyFromAccountHint: {
     afterTransfers: ({
       account,
@@ -63,9 +66,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint: "The Account balances entered on this page.",
-  cashShortStep: "Cash short after the planned trade",
-  cashShortStepHint:
-    "How far the planned trade would leave cash short of Expenses, Reserves and Ledger cash.",
+  cashShortfallStep: "Cash shortfall",
+  cashShortfallStepHint:
+    "What cash is short of Expenses, Reserves and Ledger cash before any trade.",
   deletedHolding: "Deleted holding",
   estimatedExpenses: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "expense" : "expenses"}`,
@@ -104,12 +107,16 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
     "The trades you recorded this month cover the recommendation.",
-  /** An amount added in the cash rows. */
-  overHoldingsStep: "More than the Holdings are worth",
-  overHoldingsStepHint:
+  overHoldingsGapHint:
     "A sale can't raise more than the Holdings are worth, so the rest stays a Cash gap.",
+  overHoldingsStep: "More than the Holdings are worth",
+  overHoldingsStepHint: "A sale can't raise more than the Holdings are worth.",
+  plannedDroppedStep: "Planned trade not made",
+  plannedDroppedStepHint:
+    "Cash is short, so covering the shortfall takes the planned trade's place.",
   plannedTrade: "Planned trade",
   plannedTradeHint: "The steps above added together, before any limit.",
+  /** An amount added in the cash rows. */
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
   posture: "Posture",
   postureHint: "Set on the Investments page.",
