@@ -6,7 +6,8 @@ import { useState } from "react";
 import { LEDGER_LIST_ITEM_COPY } from "@/components/ledgers/copy";
 import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
 import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
-import { createDialogHandle } from "@/components/ui/dialog";
+import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
+import { createDialogHandle, type DialogHandle } from "@/components/ui/dialog";
 import {
   DropdownMenuItem,
   DropdownMenuPopup,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export interface LedgerRowActionsViewProps {
   /** The user has no other ledger. */
@@ -29,6 +31,17 @@ export interface LedgerRowActionsViewProps {
   onDeleteDialogOpenChange: (open: boolean) => void;
   onDeleteMenuClick: () => void;
   onDeleteConfirm: () => void;
+  /**
+   * Opens Edit ledger, for a row that offers Edit somewhere besides the
+   * menu (the phone list's swipe actions). Without it the view keeps its
+   * own.
+   */
+  editHandle?: DialogHandle;
+  /**
+   * Hide the "…" button on touch screens, where a swipe offers the same
+   * actions, keeping it for the keyboard and screen readers.
+   */
+  menuHiddenOnTouch?: boolean;
 }
 
 /**
@@ -47,9 +60,12 @@ export function LedgerRowActionsView({
   onDeleteDialogOpenChange,
   onDeleteMenuClick,
   onDeleteConfirm,
+  editHandle: givenEditHandle,
+  menuHiddenOnTouch = false,
 }: LedgerRowActionsViewProps) {
   // Opens Edit ledger from the menu, which closes as the dialog opens.
-  const [editHandle] = useState(createDialogHandle);
+  const [ownEditHandle] = useState(createDialogHandle);
+  const editHandle = givenEditHandle ?? ownEditHandle;
   return (
     <div className="flex items-center justify-end">
       <EditLedgerDialog
@@ -63,7 +79,10 @@ export function LedgerRowActionsView({
       <DropdownMenuRoot>
         <DropdownMenuTrigger
           aria-label={LEDGER_LIST_ITEM_COPY.overflowMenuLabel}
-          className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
+          className={cn(
+            "inline-flex size-8 items-center justify-center rounded-md hover:bg-muted",
+            menuHiddenOnTouch && HIDDEN_ON_TOUCH_SCREENS,
+          )}
         >
           <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>

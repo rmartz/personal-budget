@@ -48,6 +48,8 @@ export const LEDGER_LIST_MOBILE_ITEM_COPY = {
   goals: (count: number) =>
     `${String(count)} ${count === 1 ? "goal" : "goals"}`,
   invested: (amount: string) => ` · ${amount} inv`,
+  swipeDelete: "Delete",
+  swipeEdit: "Edit",
 } as const;
 
 export const OVERSPENT_LABEL_COPY = {

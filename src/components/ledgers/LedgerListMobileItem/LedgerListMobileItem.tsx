@@ -2,14 +2,17 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 import {
   LEDGER_LIST_MOBILE_ITEM_COPY,
   LEDGERS_PAGE_COPY,
 } from "@/components/ledgers/copy";
-import { LedgerRowActions } from "@/components/ledgers/LedgerRowActions";
+import { LedgerRowActionsView } from "@/components/ledgers/LedgerRowActions";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
+import { SwipeReveal } from "@/components/swipe-reveal/SwipeReveal";
 import { Bar } from "@/components/ui/bar";
+import { createDialogHandle } from "@/components/ui/dialog";
 import { currencyFormatter } from "@/lib/formatters";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import {
@@ -29,6 +32,9 @@ export interface LedgerListMobileItemProps {
   /** Loads a ledger's starting balance parts for Edit ledger (#849). */
   onLoadStarting?: (ledger: Ledger) => Promise<StartingParts | undefined>;
   onDelete: (id: string) => void;
+  /** Its swipe actions are revealed; the list keeps one row open at most. */
+  swipeOpen?: boolean;
+  onSwipeOpenChange: (open: boolean) => void;
 }
 
 /** One ledger in the list's mobile layout. */
@@ -39,7 +45,12 @@ export function LedgerListMobileItem({
   onEdit,
   onLoadStarting,
   onDelete,
+  swipeOpen = false,
+  onSwipeOpenChange,
 }: LedgerListMobileItemProps) {
+  // Edit and Delete open from the swipe actions as well as the "…" menu.
+  const [editHandle] = useState(createDialogHandle);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const ledgerTotal = ledger.cashBalance + ledger.investmentBalance;
   const overspent = isOverspent(ledger.cashBalance);
   const capUsagePercent =
@@ -48,82 +59,111 @@ export function LedgerListMobileItem({
       : 0;
 
   // The name link stretches over the whole item (its ::after fills the
-  // relative <li>), so tapping anywhere opens the ledger. The chevron shows
-  // that it does (#1207).
+  // swipe's sliding row), so tapping anywhere opens the ledger. The chevron
+  // shows that it does (#1207). On touch screens a left swipe reveals Edit
+  // and Delete in place of the "…" menu.
   return (
-    <li
-      className={cn(
-        "relative flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/50",
-        !isLast && "border-b",
-      )}
-    >
-      <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/ledgers/${ledger.id}`}
-            className="font-medium wrap-anywhere after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-          >
-            {ledger.name}
-          </Link>
-          {overspent && <OverspentLabel />}
-        </div>
-        <span className="font-mono text-xs text-muted-foreground">
-          {LEDGER_LIST_MOBILE_ITEM_COPY.cash(
-            currencyFormatter.format(ledger.cashBalance),
-          )}
-          {/* A negative invested balance (#1137) shows too, in red. */}
-          {ledger.investmentBalance !== 0 && (
-            <span
-              className={cn(
-                isInvestmentNegative(ledger.investmentBalance) &&
-                  "text-destructive",
+    <li className={cn(!isLast && "border-b")}>
+      <SwipeReveal
+        actions={[
+          {
+            label: LEDGER_LIST_MOBILE_ITEM_COPY.swipeEdit,
+            onSelect: () => {
+              editHandle.open(null);
+            },
+          },
+          {
+            label: LEDGER_LIST_MOBILE_ITEM_COPY.swipeDelete,
+            onSelect: () => {
+              setDeleteDialogOpen(true);
+            },
+            tone: "destructive",
+          },
+        ]}
+        open={swipeOpen}
+        onOpenChange={onSwipeOpenChange}
+      >
+        <div className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/50">
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/ledgers/${ledger.id}`}
+                className="font-medium wrap-anywhere after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+              >
+                {ledger.name}
+              </Link>
+              {overspent && <OverspentLabel />}
+            </div>
+            <span className="font-mono text-xs text-muted-foreground">
+              {LEDGER_LIST_MOBILE_ITEM_COPY.cash(
+                currencyFormatter.format(ledger.cashBalance),
               )}
-            >
-              {LEDGER_LIST_MOBILE_ITEM_COPY.invested(
-                currencyFormatter.format(ledger.investmentBalance),
+              {/* A negative invested balance (#1137) shows too, in red. */}
+              {ledger.investmentBalance !== 0 && (
+                <span
+                  className={cn(
+                    isInvestmentNegative(ledger.investmentBalance) &&
+                      "text-destructive",
+                  )}
+                >
+                  {LEDGER_LIST_MOBILE_ITEM_COPY.invested(
+                    currencyFormatter.format(ledger.investmentBalance),
+                  )}
+                </span>
               )}
             </span>
-          )}
-        </span>
-        {ledger.cashCap != null && (
-          <Bar
-            value={capUsagePercent}
-            className="max-w-[120px]"
-            aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
+            {ledger.cashCap != null && (
+              <Bar
+                value={capUsagePercent}
+                className="max-w-[120px]"
+                aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
+              />
+            )}
+          </div>
+          <div className="ml-auto flex flex-col items-end gap-1">
+            <span
+              className={cn(
+                "font-mono text-sm font-medium",
+                overspent && "text-destructive",
+              )}
+            >
+              {currencyFormatter.format(ledgerTotal)}
+            </span>
+            {!!ledger.goalsCount && (
+              <span className="text-xs text-muted-foreground">
+                {LEDGER_LIST_MOBILE_ITEM_COPY.goals(ledger.goalsCount)}
+              </span>
+            )}
+          </div>
+          {/* Above the name link, which stretches over the whole item. The
+          "…" menu shows for a mouse. Touch screens swipe instead, and keep
+              it only for the keyboard and screen readers. */}
+          <div className="relative z-10 shrink-0">
+            <LedgerRowActionsView
+              deleteDialogOpen={deleteDialogOpen}
+              editHandle={editHandle}
+              isOnlyLedger={isOnlyLedger}
+              ledger={ledger}
+              menuHiddenOnTouch
+              onDeleteConfirm={() => {
+                setDeleteDialogOpen(false);
+                onDelete(ledger.id);
+              }}
+              onDeleteDialogOpenChange={setDeleteDialogOpen}
+              onDeleteMenuClick={() => {
+                setDeleteDialogOpen(true);
+              }}
+              onEdit={onEdit}
+              onLoadStarting={onLoadStarting}
+            />
+          </div>
+          <ChevronRight
+            aria-hidden="true"
+            className="ml-1 size-4 shrink-0 text-muted-foreground"
+            data-row-chevron
           />
-        )}
-      </div>
-      <div className="ml-auto flex flex-col items-end gap-1">
-        <span
-          className={cn(
-            "font-mono text-sm font-medium",
-            overspent && "text-destructive",
-          )}
-        >
-          {currencyFormatter.format(ledgerTotal)}
-        </span>
-        {!!ledger.goalsCount && (
-          <span className="text-xs text-muted-foreground">
-            {LEDGER_LIST_MOBILE_ITEM_COPY.goals(ledger.goalsCount)}
-          </span>
-        )}
-      </div>
-      {/* Above the name link, which stretches over the whole item. Touch
-          screens have no hover, so the actions are always shown (#1090). */}
-      <div className="relative z-10 shrink-0">
-        <LedgerRowActions
-          isOnlyLedger={isOnlyLedger}
-          ledger={ledger}
-          onEdit={onEdit}
-          onLoadStarting={onLoadStarting}
-          onDelete={onDelete}
-        />
-      </div>
-      <ChevronRight
-        aria-hidden="true"
-        className="ml-1 size-4 shrink-0 text-muted-foreground"
-        data-row-chevron
-      />
+        </div>
+      </SwipeReveal>
     </li>
   );
 }
