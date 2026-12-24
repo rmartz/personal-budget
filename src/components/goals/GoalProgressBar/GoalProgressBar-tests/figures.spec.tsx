@@ -91,7 +91,9 @@ describe("GoalProgressBar — fully funded indicator", () => {
     renderBar({ fundedAmount: 2999, spentAmount: 0, targetAmount: 3000 });
     expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
   });
+});
 
+describe("GoalProgressBar — spent and available key", () => {
   it("keys the bar's pale part to what was spent", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 725.5, targetAmount: 3000 });
     expect(
@@ -155,7 +157,9 @@ describe("GoalProgressBar — fully funded indicator", () => {
     renderBar({ fundedAmount: 1200, spentAmount: 0, targetAmount: 3000 });
     expect(screen.queryByTestId("bar-spent")).toBeNull();
   });
+});
 
+describe("GoalProgressBar — fully spent", () => {
   it("says a fully spent goal reached its funding target, without suggesting closing it", () => {
     renderBar({ fundedAmount: 3000, spentAmount: 3000, targetAmount: 3000 });
     expect(screen.getByText(GOAL_CARD_COPY.fullySpent)).toBeDefined();

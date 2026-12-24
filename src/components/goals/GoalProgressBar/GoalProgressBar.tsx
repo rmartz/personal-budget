@@ -114,7 +114,7 @@ export function GoalProgressBar({
           </ul>
         )}
 
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-sm">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
           {isPastTarget && isOwed ? (
             // The overspent hint describes a funded target, which this goal
             // hasn't reached: its hint, beside it, explains the bar.
@@ -134,9 +134,6 @@ export function GoalProgressBar({
               {GOAL_CARD_COPY.fundedLabel(fundedPercent)}
             </span>
           )}
-          <span aria-hidden="true" className="text-muted-foreground">
-            ·
-          </span>
           {isOwed ? (
             <InfoTooltip
               label={GOAL_OWED_COPY.hint}

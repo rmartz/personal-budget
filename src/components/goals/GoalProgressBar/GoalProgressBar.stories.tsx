@@ -48,6 +48,18 @@ export const PartlySpent: Story = { args: barArgs(1200, 725.5, 3000) };
 /** About half its funding spent: $450 available leads, the spent half pale. */
 export const HalfSpent: Story = { args: barArgs(850, 400, 3000) };
 
+/** Too narrow for one line: the key stays under the bar, the figures below it. */
+export const HalfSpentNarrow: Story = {
+  args: barArgs(850, 400, 3000),
+  decorators: [
+    (Story) => (
+      <div className="w-64">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /** Purchases used up the target: "Funding target reached", in green, with no prompt to close. */
 export const FullySpent: Story = { args: barArgs(3000, 3000, 3000) };
 
