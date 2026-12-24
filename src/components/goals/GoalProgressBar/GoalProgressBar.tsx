@@ -137,19 +137,33 @@ export function GoalProgressBar({
         )}
       </div>
 
-      {/* The key to the bar's pale part: the funding already spent. Spent
+      {/* The key to the bar's two shades once it has both, in the bar's
+          order: the funding already spent, then what is available. Spent
           ahead of funding, the pale part is only some of the spending, and
           the hint beside the bar explains its colours instead. */}
       {segments.spent > 0 && !isOwed && (
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span
-            aria-hidden="true"
-            className="size-2.5 shrink-0 rounded-sm bg-primary/40"
-          />
-          {GOAL_CARD_COPY.spentLabel({
-            spent: currencyFormatter.format(spentAmount),
-          })}
-        </p>
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="size-2.5 shrink-0 rounded-sm bg-primary/40"
+            />
+            {GOAL_CARD_COPY.spentLabel({
+              spent: currencyFormatter.format(spentAmount),
+            })}
+          </li>
+          {fundedAvailable > 0 && (
+            <li className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-sm bg-primary"
+              />
+              {GOAL_CARD_COPY.availableLabel({
+                available: currencyFormatter.format(fundedAvailable),
+              })}
+            </li>
+          )}
+        </ul>
       )}
     </div>
   );

@@ -99,6 +99,20 @@ describe("GoalProgressBar — fully funded indicator", () => {
     ).toBeDefined();
   });
 
+  it("keys the bar's blue part to what is available", () => {
+    renderBar({ fundedAmount: 1200, spentAmount: 725.5, targetAmount: 3000 });
+    expect(
+      screen.getByText(GOAL_CARD_COPY.availableLabel({ available: "$474.50" })),
+    ).toBeDefined();
+  });
+
+  it("leaves the available key out once all funding is spent", () => {
+    renderBar({ fundedAmount: 3000, spentAmount: 3000, targetAmount: 3000 });
+    expect(
+      screen.queryByText(GOAL_CARD_COPY.availableLabel({ available: "$0.00" })),
+    ).toBeNull();
+  });
+
   it("draws the spent funding as its share of the funded part", () => {
     // 40% funded, of which $400 of $1,200 spent: a third of it.
     renderBar({ fundedAmount: 1200, spentAmount: 400, targetAmount: 3000 });

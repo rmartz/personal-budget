@@ -22,6 +22,8 @@ export const GOALS_LIST_COPY = {
 
 export const GOAL_CARD_COPY = {
   available: "available",
+  availableLabel: ({ available }: { available: string }) =>
+    `${available} available`,
   closedLabel: (day: string) => `Closed ${day}`,
   eyebrowSeparator: "·",
   fullyFunded: "Fully funded",
