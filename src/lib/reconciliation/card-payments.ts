@@ -34,8 +34,8 @@ export interface CardPayment {
 /**
  * Each card's statement still owed, on the Everyday account that pays it
  * (#1211): the one the card names, or else the Primary account (#1212), as
- * the targets put it (`tierBillAccountId`). A card owing nothing is listed with an
- * amount of 0; one with no Everyday account to pay it is left out.
+ * the targets put it (`tierBillAccountId`). A card owing nothing is listed
+ * with an amount of 0; one with no Everyday account to pay it is left out.
  */
 export function cardPayments({
   accountBalances,

@@ -38,8 +38,9 @@ export const TIERS_ABOVE = {
  * must hold at least its float plus the bills it pays and the reserves it
  * holds; bills no account is chosen for sit on the tier's anchor (the primary
  * account in Everyday, else its largest balance). A tier short of its target
- * takes the shortfall on its anchor, or the primary account in Everyday. A tier with more than its target gives the
- * excess from its largest balance first. The account targets of a tier add up
+ * takes the shortfall on its anchor, or the primary account in Everyday. A
+ * tier with more than its target gives the excess from its largest balance
+ * first. The account targets of a tier add up
  * to its target.
  *
  * The primary account is the one the user chose (`chosenPrimaryAccountId`),
