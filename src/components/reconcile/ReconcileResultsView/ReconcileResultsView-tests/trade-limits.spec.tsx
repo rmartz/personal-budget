@@ -130,19 +130,21 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     ).toBeDefined();
   });
 
-  it("says why when the shortfall equals the holdings' worth", () => {
-    // Conservative sells its $6,000 gain; cash is exactly $5,000 short.
-    renderTrade({
-      freeCash: -5000,
-      margin: 6000,
-      posture: Posture.Conservative,
-    });
-    expect(
-      within(card()).getByText(COPY.sellsEveryHolding({ amount: "$5,000.00" })),
-    ).toBeDefined();
-  });
+  it.each([Posture.Balanced, Posture.Conservative])(
+    "has no such note when %s sells exactly what cash is short",
+    (posture) => {
+      // Cash is exactly $5,000 short, and the holdings are worth $5,000.
+      renderTrade({ freeCash: -5000, margin: 6000, posture });
+      expect(
+        within(card()).queryByText(
+          COPY.sellsEveryHolding({ amount: "$5,000.00" }),
+        ),
+      ).toBeNull();
+    },
+  );
 
-  it("names the shortfall in the tooltip whichever posture set the sale", () => {
+  it("credits the posture, not the shortfall, for a sale it set", () => {
+    // Conservative sells its $6,000 gain, more than the $5,500 shortfall.
     renderTrade({
       freeCash: -5500,
       margin: 6000,
@@ -151,10 +153,7 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     openWorkedFigures();
     const terms = getAllTerms(COPY.toSell);
     expect(termHint(terms[terms.length - 1])).toBe(
-      COPY.cappedByHoldingsAfterShortfall({
-        amount: "$5,000.00",
-        shortfall: "$5,500.00",
-      }),
+      COPY.cappedByHoldings({ amount: "$5,000.00" }),
     );
   });
 

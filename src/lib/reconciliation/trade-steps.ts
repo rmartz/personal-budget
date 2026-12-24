@@ -10,8 +10,7 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
  * What set a month's trade apart from the planned one, measured before any
  * trade, as a positive amount: the cash missing, the free cash a buy was cut
  * to, or what the holdings were worth, the most a sale could raise. A sale
- * capped at the holdings' worth carries the cash shortfall when the shortfall
- * alone would sell every holding.
+ * capped at the holdings' worth carries the shortfall it was covering, if any.
  */
 export type TradeLimit =
   | { amount: number; by: "cashShortfall" }
@@ -54,6 +53,11 @@ export interface TradeSteps {
   overHoldings: number;
   /** The trade the steps add up to, before any limit. */
   planned: number;
+  /**
+   * The cash shortfall, when it alone would sell every holding and still
+   * leave cash short (#1213), whichever rule set the sale.
+   */
+  sellsEveryHoldingFor?: number;
   /**
    * The planned trade taken back when a cash shortfall sets the trade in its
    * place: minus the planned trade, or zero.
@@ -109,17 +113,13 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   // `+ 0` turns a −0 (an empty holdings floor) into 0, which formats unsigned.
   const dollars = (cents: number) => cents / 100 + 0;
   const afterCash = short ? freeCash : afterPosture;
-  // The holdings' worth binds last; a shortfall it trimmed, or one that would
-  // have sold every holding anyway, stays with it.
+  // The holdings' worth binds last; the shortfall it trimmed stays with it.
   const limit: TradeLimit | undefined =
     amount !== afterCash
       ? {
           amount: dollars(-amount),
           by: "holdings",
-          // The shortfall alone would sell every holding, whichever rule
-          // set the sale (#1213).
-          ...(freeCash < 0 &&
-            -freeCash >= -amount && { shortfall: dollars(-freeCash) }),
+          ...(short && freeCash < 0 && { shortfall: dollars(-freeCash) }),
         }
       : !short
         ? undefined
@@ -140,5 +140,8 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
     plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
     posture: (afterPosture - afterLedgers) / 100,
     postureUsed: trade.posture,
+    // Every holding sold (the holdings' worth binds), with cash short by more.
+    ...(amount !== afterCash &&
+      -freeCash > -amount && { sellsEveryHoldingFor: dollars(-freeCash) }),
   };
 }

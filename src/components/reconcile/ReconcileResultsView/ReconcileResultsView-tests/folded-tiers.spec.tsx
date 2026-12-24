@@ -11,7 +11,7 @@ import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
-const { LongTerm } = ReconciliationAccountTier;
+const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 
 // A gap month with only a Long-term Account holding $500, which keeps
 // Everyday's target. Selling $2,000 still leaves cash $500 short of
@@ -46,7 +46,56 @@ function renderEverydayInLongTerm() {
   );
 }
 
+// A gap month with no Long-term Account: its target is kept in Savings, so
+// the $1,000 sale settles there and fills Savings' lowered $1,000 target.
+function renderSaleIntoSavings() {
+  render(
+    <ReconcileResultsView
+      accounts={[
+        { id: "checking", name: "Pursue Checking" },
+        { id: "savings", name: "Alley Savings" },
+      ]}
+      holdings={[]}
+      posture={Posture.Balanced}
+      result={makeReconciliationResult({
+        accountTargets: [
+          {
+            accountId: "checking",
+            float: 1000,
+            holds: 0,
+            pays: 1600,
+            target: 2600,
+            tier: ShortTerm,
+          },
+          {
+            accountId: "savings",
+            float: 2000,
+            holds: 0,
+            pays: 0,
+            target: 1000,
+            tier: Reserve,
+          },
+        ],
+        accountTransfers: [],
+        cashBalances: { longTerm: 0, reserve: 0, shortTerm: 2600 },
+        cashGap: 1100,
+        primaryAccountId: "checking",
+        recommendedInvestment: -1000,
+        tierTargets: { longTerm: 100, reserve: 2000, shortTerm: 2600 },
+        tierTransfers: [],
+        tradeAccountId: "savings",
+        tradeSettlements: [{ accountId: "savings", amount: -1000 }],
+      })}
+    />,
+  );
+}
+
 describe("ReconcileResultsView — a tier with no Account (#1213)", () => {
+  it("needs no transfers when a sale fills the Savings that keeps Long-term", () => {
+    renderSaleIntoSavings();
+    expect(screen.getByText(TRANSFERS_COPY.emptyState.sell)).toBeDefined();
+  });
+
   it("shows its target inside the tier that keeps it", () => {
     renderEverydayInLongTerm();
     expect(screen.queryByText(COPY.shortTerm)).toBeNull();

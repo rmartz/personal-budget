@@ -1,8 +1,10 @@
 import type { CashTier } from "@/components/reconcile/ReconcileCashTiersView";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { TIER_KEYS } from "@/lib/reconciliation/account-slots";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import { TIERS_ABOVE } from "@/lib/reconciliation/account-targets";
-import { toCents } from "@/lib/reconciliation/to-cents";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * The cash tiers as the table shows them: a tier with no accounts is folded
@@ -52,4 +54,43 @@ export function foldEmptyTiers(
           includes: second === undefined ? [first] : [first, second],
         };
   });
+}
+
+type TradedCash = Pick<
+  ReconciliationResult,
+  | "accountTargets"
+  | "cashBalances"
+  | "recommendedInvestment"
+  | "recordedSettlements"
+  | "tradeAccountId"
+  | "tradeSettlements"
+>;
+
+/**
+ * A tier's cash once the month's trade and the trades recorded since its
+ * balances were entered have settled: what the lowered
+ * targets add up to (#1213), in dollars rounded to the cent. A buy (+) takes cash from the account it
+ * settles through and a sale (−) adds to it. A month closed before its trade
+ * named accounts settles the whole trade through `tradeAccountId`.
+ */
+export function tierCashAfterTrades(
+  result: TradedCash,
+  tier: ReconciliationAccountTier,
+): number {
+  const tierOf = (accountId: string) =>
+    result.accountTargets?.find((t) => t.accountId === accountId)?.tier;
+  const trade =
+    result.tradeSettlements ??
+    (result.tradeAccountId === undefined
+      ? []
+      : [
+          {
+            accountId: result.tradeAccountId,
+            amount: result.recommendedInvestment,
+          },
+        ]);
+  const settled = [...trade, ...(result.recordedSettlements ?? [])]
+    .filter((s) => tierOf(s.accountId) === tier)
+    .reduce((sum, s) => sum + dollarsToWholeCents(s.amount), 0);
+  return toCents(result.cashBalances[TIER_KEYS[tier]] - settled / 100);
 }

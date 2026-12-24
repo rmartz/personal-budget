@@ -2,7 +2,10 @@
 
 import { ReconcileAccountTransfersView } from "@/components/reconcile/ReconcileAccountTransfersView";
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
-import { foldEmptyTiers } from "@/components/reconcile/ReconcileResultsView/cash-tiers";
+import {
+  foldEmptyTiers,
+  tierCashAfterTrades,
+} from "@/components/reconcile/ReconcileResultsView/cash-tiers";
 import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
 import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
@@ -95,12 +98,15 @@ export function ReconcileResultsView({
   const hasAccounts = (tier: ReconciliationAccountTier) =>
     targets === undefined ||
     targets.some((t) => t.tier === undefined || t.tier === tier);
+  // Each tier counts after its share of the trades, as its target does.
   const belowTarget =
     hasGap &&
     ((hasAccounts(ReconciliationAccountTier.ShortTerm) &&
-      toCents(result.cashBalances.shortTerm) < toCents(planned.shortTerm)) ||
+      tierCashAfterTrades(result, ReconciliationAccountTier.ShortTerm) <
+        toCents(planned.shortTerm)) ||
       (hasAccounts(ReconciliationAccountTier.Reserve) &&
-        toCents(result.cashBalances.reserve) < toCents(planned.reserve)));
+        tierCashAfterTrades(result, ReconciliationAccountTier.Reserve) <
+          toCents(planned.reserve)));
 
   return (
     <section className="space-y-6">
