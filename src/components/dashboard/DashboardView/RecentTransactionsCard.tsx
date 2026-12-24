@@ -18,7 +18,7 @@ import { recentTransactions } from "@/lib/ledgers/month-activity";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export const RECENT_TRANSACTIONS_SHOWN = 5;
+const RECENT_TRANSACTIONS_SHOWN = 5;
 
 export interface RecentTransactionsCardProps {
   className?: string;

@@ -13,6 +13,7 @@ import {
   makeDashboardTransaction,
   makeLedgersCardProps,
 } from "@/components/dashboard/DashboardView/fixtures";
+import { LEDGER_BALANCES_SHOWN } from "@/components/dashboard/DashboardView/LedgerBalancesCard";
 import { OVERSPENT_LABEL_COPY } from "@/components/ledgers/copy";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
@@ -44,13 +45,17 @@ describe("DashboardView Ledgers card", () => {
 
   it("shows the month's change", () => {
     renderView();
-    expect(screen.getByText(COPY.monthChange("+$1,315.50"))).toBeDefined();
+    expect(
+      screen.getByText(COPY.monthChange({ change: "+$1,315.50" })),
+    ).toBeDefined();
   });
 
   it("shows the month's money in and out", () => {
     renderView();
     expect(
-      screen.getByText(COPY.monthInOut("$1,500.00", "$184.50")),
+      screen.getByText(
+        COPY.monthInOut({ deposits: "$1,500.00", spending: "$184.50" }),
+      ),
     ).toBeDefined();
   });
 
@@ -65,7 +70,9 @@ describe("DashboardView Ledgers card", () => {
         ],
       }),
     });
-    expect(screen.getByText(COPY.monthChange("−$40.00"))).toBeDefined();
+    expect(
+      screen.getByText(COPY.monthChange({ change: "−$40.00" })),
+    ).toBeDefined();
   });
 
   it("is the one ledger's Transactions, linking to it", () => {
@@ -127,15 +134,46 @@ describe("DashboardView Ledger Balances card", () => {
     expect(screen.queryByText(OVERSPENT_LABEL_COPY.label)).toBeNull();
   });
 
-  it("counts the ledgers past the first five", () => {
+  function manyLedgers(count: number) {
+    return makeLedgersCardProps({
+      ledgers: Array.from({ length: count }, (_, i) =>
+        makeDashboardLedger({ id: String(i), name: `Ledger ${String(i)}` }),
+      ),
+    });
+  }
+
+  it("counts the ledgers past the ones it lists", () => {
+    renderView({ ledgers: manyLedgers(LEDGER_BALANCES_SHOWN + 2) });
+    expect(screen.getByText(COPY.moreLedgers({ count: 2 }))).toBeDefined();
+  });
+
+  it("counts none when it lists every ledger", () => {
+    renderView({ ledgers: manyLedgers(LEDGER_BALANCES_SHOWN) });
+    expect(screen.queryByText(/ more$/)).toBeNull();
+  });
+
+  it("lists the most negative ledger first, ahead of every positive one", () => {
     renderView({
       ledgers: makeLedgersCardProps({
-        ledgers: Array.from({ length: 7 }, (_, i) =>
-          makeDashboardLedger({ id: String(i), name: `Ledger ${String(i)}` }),
-        ),
+        ledgers: [
+          ...Array.from({ length: LEDGER_BALANCES_SHOWN }, (_, i) =>
+            makeDashboardLedger({
+              cashBalance: 1000 + i,
+              id: `p${String(i)}`,
+              name: `Positive ${String(i)}`,
+            }),
+          ),
+          makeDashboardLedger({ cashBalance: -20, id: "n1", name: "Short" }),
+          makeDashboardLedger({ cashBalance: -300, id: "n2", name: "Shorter" }),
+        ],
       }),
     });
-    expect(screen.getByText(COPY.moreLedgers(2))).toBeDefined();
+    expect(
+      within(card(COPY.ledgerBalances))
+        .getAllByRole("listitem")
+        .slice(0, 2)
+        .map((row) => row.firstChild?.firstChild?.textContent),
+    ).toEqual(["Shorter", "Short"]);
   });
 
   it("is left out with one ledger", () => {
@@ -187,6 +225,28 @@ describe("DashboardView Recent Transactions card", () => {
   it("says when the transactions couldn't be loaded", () => {
     renderView({ ledgers: makeLedgersCardProps({ transactions: undefined }) });
     expect(screen.getByText(COPY.transactionsUnavailable)).toBeDefined();
+  });
+
+  it("spans two rows beside the Ledger Balances card", () => {
+    renderView();
+    expect(card(COPY.recentTransactions).className).toContain("lg:row-span-2");
+  });
+
+  it("runs the full width of two columns under the Ledger Balances card", () => {
+    renderView();
+    expect(card(COPY.recentTransactions).className).toContain("sm:col-span-2");
+  });
+
+  it("sits beside the Ledgers card with one ledger", () => {
+    renderView({ ledgers: SINGLE });
+    expect(card(COPY.recentTransactions).className).not.toContain(
+      "sm:col-span-2",
+    );
+  });
+
+  it("takes one cell when it has no transactions to list", () => {
+    renderView({ ledgers: makeLedgersCardProps({ transactions: [] }) });
+    expect(card(COPY.recentTransactions).className).not.toMatch(/span-2/);
   });
 
   it("is left out for someone with no ledgers", () => {

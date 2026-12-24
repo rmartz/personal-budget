@@ -34,6 +34,7 @@ import {
 } from "@/components/dashboard/DashboardView/ReconcileCard";
 import { useDashboardHold } from "@/components/dashboard/DashboardView/use-dashboard-hold";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 /** Each area's figures, loading and failing on their own. */
 export interface DashboardViewProps {
@@ -72,6 +73,8 @@ export function DashboardView({
 }: DashboardViewProps) {
   const hasLedgers = ledgers.status === "ready" && ledgers.ledgers.length > 0;
   const hasBalances = hasLedgers && ledgers.ledgers.length > 1;
+  // Only a list of transactions needs the taller, wider space.
+  const hasRecent = (ledgers.transactions?.length ?? 0) > 0;
   const isHeld = useDashboardHold(
     [
       accounts,
@@ -101,7 +104,15 @@ export function DashboardView({
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
+            <Skeleton
+              key={i}
+              // The third stands in for Recent Transactions, two rows tall.
+              className={cn(
+                "h-24 rounded-xl",
+                i === 2 &&
+                  "sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:h-auto",
+              )}
+            />
           ))}
         </div>
       ) : (
@@ -116,9 +127,11 @@ export function DashboardView({
           {hasLedgers && (
             <RecentTransactionsCard
               className={
-                hasBalances
-                  ? "sm:col-span-2 lg:col-span-1 lg:row-span-2"
-                  : "lg:row-span-2"
+                !hasRecent
+                  ? undefined
+                  : hasBalances
+                    ? "sm:col-span-2 lg:col-span-1 lg:row-span-2"
+                    : "lg:row-span-2"
               }
               isOutOfDate={ledgers.isOutOfDate}
               ledgers={ledgers.ledgers}

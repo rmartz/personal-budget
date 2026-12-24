@@ -68,7 +68,7 @@ export function LedgerBalancesCard({
       </ul>
       {hiddenCount > 0 && (
         <p className="text-sm text-muted-foreground">
-          {COPY.moreLedgers(hiddenCount)}
+          {COPY.moreLedgers({ count: hiddenCount })}
         </p>
       )}
     </DashboardCard>

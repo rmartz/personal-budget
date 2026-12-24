@@ -10,14 +10,9 @@ import {
 } from "@/components/dashboard/DashboardCard";
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import {
-  currencyFormatter,
-  formatCurrency,
-  formatSignedCurrency,
-} from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
-import { monthActivity } from "@/lib/ledgers/month-activity";
-import { balanceCents } from "@/lib/reconciliation/ledger-balance";
+import { monthActivity, monthNet } from "@/lib/ledgers/month-activity";
 import type { Ledger } from "@/lib/types";
 
 export interface LedgersCardProps {
@@ -52,24 +47,12 @@ export function LedgersCard({
     transactions === undefined || transactions.length === 0
       ? undefined
       : monthActivity(transactions, month);
-  // Transfers between ledgers net to zero across them all, but a single
-  // ledger's count, as on its own page (#1134). In whole cents, so float dust
-  // never reads as -$0.00.
-  const change =
-    activity === undefined
-      ? undefined
-      : balanceCents(
-          activity.deposits - activity.spending + (activity.transfers ?? 0),
-        );
+  const change = activity === undefined ? undefined : monthNet(activity);
 
   return (
     <DashboardCard
       detail={isEmpty ? COPY.noLedgers : undefined}
-      figure={
-        isEmpty
-          ? undefined
-          : currencyFormatter.format(totalLedgerBalance(ledgers))
-      }
+      figure={isEmpty ? undefined : formatCurrency(totalLedgerBalance(ledgers))}
       href={link.href}
       isOutOfDate={isOutOfDate}
       status={status}
@@ -77,20 +60,17 @@ export function LedgersCard({
     >
       {!isEmpty && (
         <p className="text-sm text-muted-foreground tabular-nums">
-          {COPY.cashAndInvested(
-            currencyFormatter.format(cash),
-            currencyFormatter.format(invested),
-          )}
+          {COPY.cashAndInvested(formatCurrency(cash), formatCurrency(invested))}
         </p>
       )}
       {!isEmpty && activity !== undefined && change !== undefined && (
         <div className="mt-1 text-sm tabular-nums">
-          <p>{COPY.monthChange(formatSignedCurrency(change))}</p>
+          <p>{COPY.monthChange({ change: formatSignedCurrency(change) })}</p>
           <p className="text-muted-foreground">
-            {COPY.monthInOut(
-              formatCurrency(activity.deposits),
-              formatCurrency(activity.spending),
-            )}
+            {COPY.monthInOut({
+              deposits: formatCurrency(activity.deposits),
+              spending: formatCurrency(activity.spending),
+            })}
           </p>
         </div>
       )}
