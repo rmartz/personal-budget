@@ -10,7 +10,7 @@ import {
   HIDDEN_ON_TOUCH_SCREENS,
   SWIPE_REVEAL_COPY,
 } from "@/components/swipe-reveal/SwipeReveal";
-import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/get-swipe-action";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 
 afterEach(cleanup);
 

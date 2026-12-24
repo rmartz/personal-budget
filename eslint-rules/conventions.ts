@@ -83,8 +83,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
-    // Chevrons that aren't a row's: RowChevron itself, a disclosure and the
-    // month picker.
+    // Chevrons that aren't a row's: RowChevron itself, disclosure toggles and
+    // the month picker.
     files: [
       "src/components/advanced-section/AdvancedSection/AdvancedSection.tsx",
       "src/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.tsx",

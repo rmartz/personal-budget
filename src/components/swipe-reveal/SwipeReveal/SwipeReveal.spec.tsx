@@ -3,7 +3,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SwipeReveal } from "@/components/swipe-reveal/SwipeReveal";
-import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/stub-actions-width";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 
 stubSwipeActionsWidth(160);
 afterEach(() => {
