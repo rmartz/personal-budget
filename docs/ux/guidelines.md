@@ -70,6 +70,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **Order.** Every page opens with a top-level executive summary: the outcome or state at a glance. Below it, content runs from the most used and most basic to the least used and most nuanced.
 - **Card sizing.** Cards are sized to their content. Avoid pairing a small card beside a much larger one, which leaves empty space.
 - **Consistency.** The same element (cards, rows, buttons, badges, amount columns) looks and behaves the same on every page.
+- **Buttons highlight; links underline.** A button, including a link-style one (`variant="link"`), shows a background highlight on hover, as Edit and Delete do on Accounts. An underline on hover is only for a link that goes to another page.
 
 ## Copy style
 
@@ -102,6 +103,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 
 - `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
+- `Button`'s `link` variant highlights on hover, and `no-restricted-syntax` blocks `hover:underline` in a button's `className` (#1212).
 - A check that flags lower-case primary-concept words in copy files is planned for a later PR.
 
 When it lands, this page will name it, as it does for the rules already enforced. The comma and mechanics-first rules need judgment, so they stay prose here and are checked by the [persona audit](persona-audit.md).

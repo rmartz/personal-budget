@@ -15,7 +15,7 @@ import {
 } from "@/components/accounts/copy";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog";
-import { PRIMARY_ACCOUNT_FIELD_COPY } from "@/components/accounts/PrimaryAccountField";
+import { PRIMARY_ACCOUNT_LINE_COPY } from "@/components/accounts/PrimaryAccountLine";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField/TargetFloatField.copy";
 import { CREDIT_CARD_LIST_COPY } from "@/components/credit-cards/CreditCardList";
 import type { CreditCardSectionProps } from "@/components/credit-cards/CreditCardSection";
@@ -80,6 +80,7 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
     reconciliationAccounts: [
       { id: "a1", name: "Checking", targetFloat: 2000, tier: "short-term" },
       { id: "a2", name: "Rearguard Money Market", tier: "long-term" },
+      { id: "a3", name: "Thrift Checking", tier: "short-term" },
     ],
   }),
 }));
@@ -98,8 +99,11 @@ vi.mock("@/hooks/use-credit-cards", () => ({
   }),
 }));
 
-vi.mock("@/hooks/use-primary-account-setting", () => ({
-  usePrimaryAccountSetting: () => ({ chosenPrimaryAccountId: undefined }),
+vi.mock("@/hooks/use-primary-account", () => ({
+  usePrimaryAccount: () => ({
+    chosenPrimaryAccountId: undefined,
+    primary: { accountId: "a1", inferred: true },
+  }),
 }));
 
 vi.mock("@/services/user-settings", () => ({
@@ -288,12 +292,10 @@ describe("AccountsPage", () => {
     });
   });
 
-  it("saves the chosen Primary account (#1212)", () => {
+  it("pins the Primary account Reconcile picked (#1212)", () => {
     mocks.setPrimary.mockResolvedValue(undefined);
     renderPage();
-    fireEvent.change(screen.getByLabelText(PRIMARY_ACCOUNT_FIELD_COPY.label), {
-      target: { value: "a1" },
-    });
+    clickButton(PRIMARY_ACCOUNT_LINE_COPY.pinAriaLabel({ name: "Checking" }));
     expect(mocks.setPrimary).toHaveBeenCalledExactlyOnceWith("uid-1", "a1");
   });
 

@@ -1,49 +1,17 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  AccountsView,
-  type AccountsViewProps,
-} from "@/components/accounts/AccountsView";
+  makeAccount,
+  renderView,
+} from "@/components/accounts/AccountsView/AccountsView-tests/render-view";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
-import { PRIMARY_ACCOUNT_FIELD_COPY } from "@/components/accounts/PrimaryAccountField";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { formatIsoMonthLong } from "@/lib/dates";
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
 
 afterEach(cleanup);
-
-function makeAccount(
-  overrides: Partial<ReconciliationAccount> = {},
-): ReconciliationAccount {
-  return {
-    id: "account-1",
-    name: "Pursue Checking",
-    tier: ReconciliationAccountTier.ShortTerm,
-    ...overrides,
-  };
-}
-
-function renderView(props: Partial<AccountsViewProps> = {}) {
-  return render(
-    <AccountsView
-      accounts={[]}
-      balances={{}}
-      currentMonth="2026-12"
-      onAddAccount={() => undefined}
-      onAddCreditCard={() => undefined}
-      onDeleteAccount={() => undefined}
-      onEditAccount={() => undefined}
-      onPrimaryAccountChange={() => Promise.resolve()}
-      onUpdateBalance={() => undefined}
-      {...props}
-    />,
-  );
-}
 
 describe("AccountsView", () => {
   it("has a breadcrumb back to the dashboard", () => {
@@ -350,23 +318,5 @@ describe("AccountsView", () => {
       ACCOUNTS_PAGE_COPY.loadError,
     );
     expect(screen.queryByText(ACCOUNTS_PAGE_COPY.emptyStateHeading)).toBeNull();
-  });
-});
-
-describe("AccountsView — the Primary account (#1212)", () => {
-  it("offers to choose it when there is an Everyday account", () => {
-    renderView({ accounts: [makeAccount()] });
-    expect(
-      screen.getByLabelText(PRIMARY_ACCOUNT_FIELD_COPY.label),
-    ).toBeDefined();
-  });
-
-  it("doesn't offer it with no Everyday account to choose", () => {
-    renderView({
-      accounts: [makeAccount({ tier: ReconciliationAccountTier.Reserve })],
-    });
-    expect(
-      screen.queryByLabelText(PRIMARY_ACCOUNT_FIELD_COPY.label),
-    ).toBeNull();
   });
 });

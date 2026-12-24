@@ -1,13 +1,20 @@
 "use client";
 
+import { useState } from "react";
+
 import { accountTypeCounts } from "@/components/accounts/account-type-counts";
 import {
   type AccountBalances,
   accountRowFigures,
 } from "@/components/accounts/AccountsView/account-row-figures";
-import { AccountDetail } from "@/components/accounts/AccountsView/AccountDetail";
+import { AccountRow } from "@/components/accounts/AccountsView/AccountRow";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
-import { PrimaryAccountField } from "@/components/accounts/PrimaryAccountField";
+import { PrimaryAccountDialog } from "@/components/accounts/PrimaryAccountDialog";
+import {
+  PRIMARY_ACCOUNT_LINE_COPY,
+  PrimaryAccountLine,
+  type PrimaryPick,
+} from "@/components/accounts/PrimaryAccountLine";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
@@ -40,6 +47,12 @@ export interface AccountsViewProps {
   onEditAccount: (account: ReconciliationAccount) => void;
   /** Saves the chosen Primary account; undefined clears it. */
   onPrimaryAccountChange: (accountId: string | undefined) => Promise<void>;
+  /**
+   * The account Reconcile moves money through this month (#1212): the pinned
+   * one, else Reconcile's pick from this month's figures; undefined until
+   * Reconcile can pick.
+   */
+  primary?: PrimaryPick;
   /** Opens this month's balance for the account (#993). */
   onUpdateBalance: (account: ReconciliationAccount) => void;
   /** The accounts with a balance recorded this month, which Update it. */
@@ -62,10 +75,14 @@ export function AccountsView({
   onEditAccount,
   onPrimaryAccountChange,
   onUpdateBalance,
+  primary,
   recordedAccountIds = NONE_RECORDED,
 }: AccountsViewProps) {
   const typeCounts = accountTypeCounts(accounts);
-  const hasEveryday = payingAccounts(accounts).length > 0;
+  const everyday = payingAccounts(accounts);
+  // With one Everyday Account it is always the Primary: nothing to show.
+  const showsPrimary = everyday.length > 1;
+  const [isChangingPrimary, setIsChangingPrimary] = useState(false);
   const isReady = !isLoading && !hasError;
 
   return (
@@ -140,78 +157,67 @@ export function AccountsView({
                 className="divide-y"
               >
                 {accounts.map((account) => (
-                  <li
+                  <AccountRow
                     key={account.id}
-                    className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                    account={account}
+                    canUpdateBalance={canUpdateBalance}
+                    figures={accountRowFigures({
+                      account,
+                      balances,
+                      currentMonth,
+                    })}
+                    isRecorded={recordedAccountIds.has(account.id)}
+                    onDelete={() => {
+                      onDeleteAccount(account);
+                    }}
+                    onEdit={() => {
+                      onEditAccount(account);
+                    }}
+                    onUpdateBalance={() => {
+                      onUpdateBalance(account);
+                    }}
                   >
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-medium break-words">
-                        {account.name}
-                      </span>
-                      <AccountDetail
-                        figures={accountRowFigures({
-                          account,
-                          balances,
-                          currentMonth,
-                        })}
-                        tierLabel={ACCOUNTS_PAGE_COPY.tierLabels[account.tier]}
+                    {showsPrimary && primary?.accountId === account.id && (
+                      <PrimaryAccountLine
+                        accountId={account.id}
+                        accountName={account.name}
+                        inferred={primary.inferred}
+                        onChange={() => {
+                          setIsChangingPrimary(true);
+                        }}
+                        onPrimaryAccountChange={onPrimaryAccountChange}
                       />
-                    </div>
-                    <div className="flex shrink-0 gap-2 sm:justify-end">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={!canUpdateBalance}
-                        aria-label={ACCOUNTS_PAGE_COPY.balanceActionAriaLabel({
-                          isRecorded: recordedAccountIds.has(account.id),
-                          name: account.name,
-                        })}
-                        onClick={() => {
-                          onUpdateBalance(account);
-                        }}
-                      >
-                        {ACCOUNTS_PAGE_COPY.balanceActionButton({
-                          isRecorded: recordedAccountIds.has(account.id),
-                        })}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={ACCOUNTS_PAGE_COPY.editAriaLabel(
-                          account.name,
-                        )}
-                        onClick={() => {
-                          onEditAccount(account);
-                        }}
-                      >
-                        {ACCOUNTS_PAGE_COPY.editButton}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={ACCOUNTS_PAGE_COPY.deleteAriaLabel(
-                          account.name,
-                        )}
-                        onClick={() => {
-                          onDeleteAccount(account);
-                        }}
-                      >
-                        {ACCOUNTS_PAGE_COPY.deleteButton}
-                      </Button>
-                    </div>
-                  </li>
+                    )}
+                  </AccountRow>
                 ))}
               </ul>
             </Card>
           )}
 
-          {hasEveryday && (
-            <PrimaryAccountField
-              accounts={accounts}
+          {showsPrimary && primary === undefined && (
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              {PRIMARY_ACCOUNT_LINE_COPY.notYetPicked}
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                aria-label={PRIMARY_ACCOUNT_LINE_COPY.changeAriaLabel}
+                onClick={() => {
+                  setIsChangingPrimary(true);
+                }}
+              >
+                {PRIMARY_ACCOUNT_LINE_COPY.changeButton}
+              </Button>
+            </p>
+          )}
+
+          {isChangingPrimary && (
+            <PrimaryAccountDialog
+              candidates={everyday}
               chosenAccountId={chosenPrimaryAccountId}
+              onClose={() => {
+                setIsChangingPrimary(false);
+              }}
               onPrimaryAccountChange={onPrimaryAccountChange}
             />
           )}

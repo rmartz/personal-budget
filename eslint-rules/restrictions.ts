@@ -62,6 +62,15 @@ export const noRestrictedSyntax = [
       "No hand-written optional marker in parentheses. Use the `optional` prop of `FieldLabel`, or of `FieldLegend` for a group of fields (src/components/field-label/).",
   },
   {
+    // A button reads as one on hover: a background highlight, as Edit and
+    // Delete have, never an underline (#1212). `Button`'s `link` variant
+    // highlights, so a button gets an underline only from its className.
+    selector:
+      "JSXOpeningElement[name.name=/^(Button|button)$/] > JSXAttribute[name.name='className'] :matches(Literal[value=/hover:underline/], TemplateElement[value.raw=/hover:underline/])",
+    message:
+      'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
