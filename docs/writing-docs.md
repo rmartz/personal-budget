@@ -29,6 +29,18 @@ Why the docs exist, and the duty to read them before a task, is the Documentatio
   `okf-index` check validates index reachability, configured in `.repo-hygiene.yml`. Because
   every `.md` under `docs/` is a page to those checks, directives about docs live here and in
   the root `AGENTS.md`, never in a `docs/AGENTS.md`.
+- **No link may dangle, anywhere in the repo.** The `docs-links` check fails on a relative link,
+  in any tracked `.md` file, to a file that doesn't exist or to a `#anchor` with no matching
+  heading. Moving or deleting a page, or renaming a heading, fails CI wherever it was linked:
+  fix each link it names, or link a page that still answers the question.
+- **Markdown outside `docs/` is linked from [`index.md`](index.md)** (as `AGENTS.md`,
+  `ARCHITECTURE.md` and `CONTRIBUTING.md` are), except `README.md` (the repo's landing page),
+  every `CLAUDE.md` (a bare `@AGENTS.md` wrapper) and a nested `AGENTS.md` (listed in the root
+  `AGENTS.md` directive map instead). `scripts/docs-reachability.spec.ts` checks this, and that
+  `docs-links` scans every directory that holds Markdown: a new top-level folder with a `.md`
+  file needs a line in `docs-links`' `roots` in `.repo-hygiene.yml`.
+- `pnpm docs:validate` runs all of these locally: repo-hygiene's `okf`, `okf-index`,
+  `docs-links` and `md-pairing` checks, then the reachability and directive-map specs.
 
 ## Making answers findable
 

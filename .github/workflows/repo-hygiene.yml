@@ -31,5 +31,6 @@ jobs:
         with:
           # Explicit set (not the default-on set) so the opt-in package-pins check
           # is included alongside the default-on checks we rely on.
-          checks: conflict-markers action-pins package-pins okf okf-index md-pairing
+          # Keep in step with `pnpm docs:validate`, which runs the docs ones locally.
+          checks: conflict-markers action-pins package-pins okf okf-index docs-links md-pairing
           config: .repo-hygiene.yml

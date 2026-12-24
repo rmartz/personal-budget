@@ -88,6 +88,7 @@ pnpm tsc              # Type check
 pnpm storybook        # Start Storybook dev server (port 6006)
 pnpm build-storybook  # Build static Storybook
 pnpm run env:validate # Validate deployment config files against schema
+pnpm docs:validate    # Check docs frontmatter, index reachability and Markdown links
 ```
 
 Local environment config (pulling `.env.local`, syncing values to Vercel) is
