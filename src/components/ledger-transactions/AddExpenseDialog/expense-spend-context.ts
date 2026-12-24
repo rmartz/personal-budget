@@ -12,8 +12,8 @@ export interface ExpenseSpendContextInput {
   ledger?: LedgerCashCaps;
   /** The ledger's posted transactions, as its budgets' figures count them. */
   posted: BudgetLedgerTransaction[];
-  /** Every one of its transactions, scheduled ones included, to replay. */
-  transactions: BudgetLedgerTransaction[];
+  /** Its transactions dated later, which count from their dates. */
+  scheduled: BudgetLedgerTransaction[];
   /** The day transactions have posted by: its month is the current one. */
   postedThrough: CalendarDay;
 }
@@ -27,7 +27,7 @@ export function expenseSpendContext({
   budgets,
   ledger,
   posted,
-  transactions,
+  scheduled,
   postedThrough,
 }: ExpenseSpendContextInput): Pick<
   AddExpenseDialogProps,
@@ -39,6 +39,7 @@ export function expenseSpendContext({
       amounts: budgetAvailableAmounts(budgets, posted, month),
       month,
     },
-    ledgerSpend: ledger === undefined ? undefined : { ledger, transactions },
+    ledgerSpend:
+      ledger === undefined ? undefined : { ledger, posted, scheduled },
   };
 }

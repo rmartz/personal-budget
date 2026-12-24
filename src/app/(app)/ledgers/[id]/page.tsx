@@ -93,6 +93,7 @@ export default function LedgerDetailPage() {
     records: goalRecords,
     // Posted only, as the replay that funds a new budget or goal counts them.
     posted: replayedTransactions,
+    scheduled,
     postedThrough,
     earmarksFrozenThrough,
     isLoading: goalsLoading,
@@ -323,7 +324,7 @@ export default function LedgerDetailPage() {
           ledger: available === undefined ? undefined : budgetLedger,
           posted: replayedTransactions,
           postedThrough,
-          transactions,
+          scheduled,
         })}
       />
       <NewSavingsGoalDialog

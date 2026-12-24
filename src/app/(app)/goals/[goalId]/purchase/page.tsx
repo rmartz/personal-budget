@@ -148,7 +148,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerSpend={
           isLedgerUnreadable
             ? undefined
-            : { ledger: budgetLedger, transactions: [...posted, ...scheduled] }
+            : { ledger: budgetLedger, posted, scheduled }
         }
         ledgerCashCap={budgetLedger.cashCap}
         ledgerName={ledgerName}

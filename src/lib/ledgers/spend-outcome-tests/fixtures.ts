@@ -30,7 +30,8 @@ export function makeSpendLedger(cash: number, invested = 0): SpendLedger {
   const day = "2026-01-01";
   return {
     ledger: { cashCap: Math.max(0, cash) },
-    transactions: [
+    scheduled: [],
+    posted: [
       makeSpendTransaction(
         BudgetLedgerTransactionType.Deposit,
         Math.max(0, cash) + invested,

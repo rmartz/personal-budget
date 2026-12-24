@@ -27,7 +27,7 @@ describe("expenseSpendContext", () => {
         budgets: [food],
         posted: [lunch],
         postedThrough: "2026-12-23",
-        transactions: [lunch],
+        scheduled: [],
       }).budgetAvailable,
     ).toEqual({ amounts: { food: 250 }, month: "2026-12" });
   });
@@ -38,12 +38,12 @@ describe("expenseSpendContext", () => {
         budgets: [food],
         posted: [lunch],
         postedThrough: "2026-12-23",
-        transactions: [lunch],
+        scheduled: [],
       }).ledgerSpend,
     ).toBeUndefined();
   });
 
-  it("replays every transaction, scheduled ones too", () => {
+  it("passes the scheduled transactions on apart from the posted ones", () => {
     const later = makeSpendTransaction(
       BudgetLedgerTransactionType.Deposit,
       50,
@@ -55,8 +55,8 @@ describe("expenseSpendContext", () => {
         ledger: {},
         posted: [lunch],
         postedThrough: "2026-12-23",
-        transactions: [lunch, later],
-      }).ledgerSpend?.transactions,
-    ).toEqual([lunch, later]);
+        scheduled: [later],
+      }).ledgerSpend?.scheduled,
+    ).toEqual([later]);
   });
 });

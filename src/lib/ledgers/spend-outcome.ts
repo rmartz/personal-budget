@@ -1,4 +1,4 @@
-import type { CalendarDay } from "@/lib/calendar-day";
+import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -14,8 +14,10 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 /** A ledger as the balance replay reads it: its caps and its transactions. */
 export interface SpendLedger {
   ledger: LedgerCashCaps;
-  /** Every transaction it knows of, scheduled ones included. */
-  transactions: BudgetLedgerTransaction[];
+  /** Its transactions dated by today, which its balance counts. */
+  posted: BudgetLedgerTransaction[];
+  /** Its transactions dated later, which count from their dates (#1157). */
+  scheduled: BudgetLedgerTransaction[];
 }
 
 export interface SpendOutcomeInput {
@@ -44,22 +46,32 @@ export interface SpendOutcome {
   fromInvested: number;
 }
 
-/** What `ledger` holds once all of its transactions, and `extra`, settle. */
-function settled(
-  { ledger, transactions }: SpendLedger,
+/**
+ * What `ledger` holds on `day`, or today if that is later, with `extra`:
+ * its posted transactions and the scheduled ones dated by then, as its
+ * balance will show once the spend posts.
+ */
+function settledBy(
+  { ledger, posted, scheduled }: SpendLedger,
+  day: CalendarDay,
   extra: BudgetLedgerTransaction[] = [],
 ): LedgerBalanceResult {
   return calculateLedgerBalance({
     ledger,
-    transactions: [...transactions, ...extra],
+    transactions: [
+      ...posted,
+      ...scheduled.filter((tx) => tx.date <= day),
+      ...extra,
+    ],
   });
 }
 
 /**
  * What a spend does before it is saved (#1217). The ledger is replayed as it
- * stands and again with the spend on its day (`calculateLedgerBalance`), so
- * a same-day deposit, a cash cap or a back- or forward-dated spend count
- * just as they will once it is saved. A Budget goes over by what the spend
+ * stands and again with the spend on its day (`calculateLedgerBalance`),
+ * through that day or today if later, so a same-day deposit, a cash cap or a
+ * back- or forward-dated spend count just as the balance will show them once
+ * it posts. A Budget goes over by what the spend
  * takes past what it has available. Worked in whole cents.
  */
 export function spendOutcome({
@@ -73,11 +85,12 @@ export function spendOutcome({
     budgetAvailable === undefined || spent === 0
       ? 0
       : Math.max(0, spent - dollarsToWholeCents(budgetAvailable)) / 100;
-  if (ledger === undefined || spent === 0) {
+  // A cleared date has no day to replay the spend on.
+  if (ledger === undefined || spent === 0 || !isCalendarDay(date)) {
     return { belowZero: 0, budgetOver, fromInvested: 0 };
   }
-  const before = settled(ledger);
-  const after = settled(ledger, [
+  const before = settledBy(ledger, date);
+  const after = settledBy(ledger, date, [
     {
       amount: spent / 100,
       createdAt: new Date(0),
