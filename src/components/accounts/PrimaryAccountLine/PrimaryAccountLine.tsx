@@ -6,13 +6,6 @@ import { PRIMARY_ACCOUNT_LINE_COPY as COPY } from "@/components/accounts/Primary
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
 import { Button } from "@/components/ui/button";
 
-/** The account Reconcile moves money through this month, pinned or picked. */
-export interface PrimaryPick {
-  accountId: string;
-  /** Reconcile picked it from this month's targets; not pinned. */
-  inferred: boolean;
-}
-
 export interface PrimaryAccountLineProps {
   accountName: string;
   /** Reconcile picked it from this month's targets; not pinned. */

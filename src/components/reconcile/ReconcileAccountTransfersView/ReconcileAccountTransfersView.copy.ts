@@ -8,11 +8,11 @@ export const RECONCILE_ACCOUNT_TRANSFERS_VIEW_COPY = {
   },
   hub: ({ account }: { account: string }) =>
     `Every transfer goes to or from your Primary account (${account}).`,
-  hubChosenHint: "The Account you chose as Primary on Accounts.",
+  hubChosenHint: "The Account you pinned as Primary on Accounts.",
   hubInferred: ({ account }: { account: string }) =>
     `Every transfer goes to or from ${account}, which Reconcile picked as your Primary account.`,
   hubInferredHint:
-    "The Everyday Account with the highest target, which can change with a balance. Choose one on Accounts to keep it.",
+    "The Everyday Account with the highest target, which can change with a balance. Pin it on Accounts to keep it.",
   nothingToMove: {
     buy: "Nothing to move: no Account has cash to spare.",
     none: "Nothing to move: no Account has cash to spare.",

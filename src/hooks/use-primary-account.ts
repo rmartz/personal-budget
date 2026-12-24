@@ -2,12 +2,12 @@
 
 import { useMemo } from "react";
 
-import type { PrimaryPick } from "@/components/accounts/PrimaryAccountLine";
 import { usePrimaryAccountSetting } from "@/hooks/use-primary-account-setting";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import { payingAccounts } from "@/lib/expenses/paid-from";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { PrimaryPick } from "@/lib/reconciliation/primary-pick";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { balanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import { storedEntries } from "@/lib/reconciliation/stored-entries";

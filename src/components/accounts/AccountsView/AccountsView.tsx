@@ -13,7 +13,6 @@ import { PrimaryAccountDialog } from "@/components/accounts/PrimaryAccountDialog
 import {
   PRIMARY_ACCOUNT_LINE_COPY,
   PrimaryAccountLine,
-  type PrimaryPick,
 } from "@/components/accounts/PrimaryAccountLine";
 import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
@@ -22,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { payingAccounts } from "@/lib/expenses/paid-from";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { PrimaryPick } from "@/lib/reconciliation/primary-pick";
 
 export interface AccountsViewProps {
   accounts: ReconciliationAccount[];
