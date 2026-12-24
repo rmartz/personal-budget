@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
+import { DELETE_ACCOUNT_CARD_COPY } from "@/components/profile/DeleteAccountCard";
 import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
 afterEach(cleanup);
@@ -18,8 +19,8 @@ function makeProps(
     onExportData: vi.fn(() => Promise.resolve("export.json")),
     onRestoreData: vi.fn(() => Promise.resolve()),
     onSignOut: vi.fn(),
-    onDeleteAccount: vi.fn(),
-    onReauthenticate: vi.fn(),
+    onDeleteAccount: vi.fn(() => Promise.resolve("deleted" as const)),
+    onReauthenticate: vi.fn(() => Promise.resolve()),
     reauthMethod: "password" as const,
     ...overrides,
   };
@@ -90,6 +91,17 @@ describe("ProfileSettingsView", () => {
         }),
       );
       expect(onSignOut).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("Delete account", () => {
+    it("offers to delete the account", () => {
+      render(<ProfileSettingsView {...makeProps()} />);
+      expect(
+        screen.getByRole("button", {
+          name: DELETE_ACCOUNT_CARD_COPY.deleteButton,
+        }),
+      ).toBeDefined();
     });
   });
 });

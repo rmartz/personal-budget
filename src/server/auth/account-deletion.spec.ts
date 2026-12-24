@@ -215,10 +215,13 @@ describe("deleteAccount", () => {
   });
 
   it("changes nothing for an unsafe uid", async () => {
+    // Without the guard, "user-a/x" would address a child of user-a's data.
+    fake.users.set("user-a/x", { disabled: false, revoked: false });
+    const before = structuredClone(fake.data);
     await deleteAccount("user-a/x").catch(() => undefined);
-    expect(fake.users.get("user-a")).toEqual({
-      disabled: false,
-      revoked: false,
+    expect({ data: fake.data, user: fake.users.get("user-a/x") }).toEqual({
+      data: before,
+      user: { disabled: false, revoked: false },
     });
   });
 });

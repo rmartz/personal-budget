@@ -81,9 +81,7 @@ describe("DeleteAccountDialog", () => {
   });
 
   it("asks for the password when the sign-in is too old", async () => {
-    const onDelete = vi.fn(() =>
-      Promise.resolve("recent-sign-in-required" as const),
-    );
+    const onDelete = vi.fn(() => Promise.resolve("sign-in-required" as const));
     render(<DeleteAccountDialog {...makeProps({ onDelete })} />);
     typeAndDelete();
     expect(
@@ -94,7 +92,7 @@ describe("DeleteAccountDialog", () => {
   it("signs in with the password, then deletes again", async () => {
     const onDelete = vi
       .fn<DeleteAccountDialogProps["onDelete"]>()
-      .mockResolvedValueOnce("recent-sign-in-required")
+      .mockResolvedValueOnce("sign-in-required")
       .mockResolvedValue("deleted");
     const onReauthenticate = vi.fn(() => Promise.resolve());
     render(
@@ -116,10 +114,39 @@ describe("DeleteAccountDialog", () => {
     expect(onReauthenticate).toHaveBeenCalledWith("hunter2");
   });
 
-  it("asks for a password before signing in again", async () => {
-    const onDelete = vi.fn(() =>
-      Promise.resolve("recent-sign-in-required" as const),
+  it("retries a failed deletion without signing in again", async () => {
+    const onDelete = vi
+      .fn<DeleteAccountDialogProps["onDelete"]>()
+      .mockResolvedValueOnce("sign-in-required")
+      .mockResolvedValueOnce("failed")
+      .mockResolvedValue("deleted");
+    const onReauthenticate = vi.fn(() => Promise.resolve());
+    render(
+      <DeleteAccountDialog {...makeProps({ onDelete, onReauthenticate })} />,
     );
+    typeAndDelete();
+    fireEvent.change(
+      await screen.findByLabelText(DELETE_ACCOUNT_DIALOG_COPY.passwordLabel),
+      { target: { value: "hunter2" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: DELETE_ACCOUNT_DIALOG_COPY.reauthPasswordButton,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: DELETE_ACCOUNT_DIALOG_COPY.confirmButton,
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(onDelete).toHaveBeenCalledTimes(3);
+    });
+    expect(onReauthenticate).toHaveBeenCalledOnce();
+  });
+
+  it("asks for a password before signing in again", async () => {
+    const onDelete = vi.fn(() => Promise.resolve("sign-in-required" as const));
     render(<DeleteAccountDialog {...makeProps({ onDelete })} />);
     typeAndDelete();
     fireEvent.click(
@@ -135,9 +162,7 @@ describe("DeleteAccountDialog", () => {
   });
 
   it("says when the password is wrong", async () => {
-    const onDelete = vi.fn(() =>
-      Promise.resolve("recent-sign-in-required" as const),
-    );
+    const onDelete = vi.fn(() => Promise.resolve("sign-in-required" as const));
     const onReauthenticate = vi.fn(() =>
       Promise.reject(
         Object.assign(new Error(), { code: "auth/invalid-credential" }),
@@ -164,7 +189,7 @@ describe("DeleteAccountDialog", () => {
   it("signs a Google account in with the popup", async () => {
     const onDelete = vi
       .fn<DeleteAccountDialogProps["onDelete"]>()
-      .mockResolvedValueOnce("recent-sign-in-required")
+      .mockResolvedValueOnce("sign-in-required")
       .mockResolvedValue("deleted");
     const onReauthenticate = vi.fn(() => Promise.resolve());
     render(
@@ -184,9 +209,7 @@ describe("DeleteAccountDialog", () => {
   });
 
   it("offers a sign-out for any other sign-in", async () => {
-    const onDelete = vi.fn(() =>
-      Promise.resolve("recent-sign-in-required" as const),
-    );
+    const onDelete = vi.fn(() => Promise.resolve("sign-in-required" as const));
     const onSignInAgain = vi.fn();
     render(
       <DeleteAccountDialog

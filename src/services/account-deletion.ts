@@ -23,7 +23,11 @@ export async function requestAccountDeletion(
       method: "DELETE",
     });
     if (response.ok) return "deleted";
-    if (response.status === 403) return "recent-sign-in-required";
+    // 403: the sign-in is too old. 401: the token was refused, such as one
+    // revoked by a sign-out elsewhere. Signing in again fixes either.
+    if (response.status === 401 || response.status === 403) {
+      return "sign-in-required";
+    }
     return "failed";
   } catch {
     return "failed";

@@ -44,9 +44,8 @@ export default function ProfilePage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
-  // The ID token a deletion was first sent with. A failed deletion disables
-  // the account, after which no fresh token can be issued, so a retry reuses
-  // this one.
+  // The ID token of a deletion that failed part way. The account may then be
+  // locked, so no fresh token can be issued, and a retry reuses this one.
   const deletionToken = useRef<string | undefined>(undefined);
 
   if (loading || !user) {
@@ -68,17 +67,21 @@ export default function ProfilePage() {
     if (!user) return "failed";
     let token: string;
     try {
-      token = deletionToken.current ?? (await user.getIdToken());
+      // A fresh token, so a retry after a failure has its full hour.
+      token = deletionToken.current ?? (await user.getIdToken(true));
     } catch {
       return "failed";
     }
-    deletionToken.current = token;
     const result = await requestAccountDeletion(token);
+    deletionToken.current = result === "failed" ? token : undefined;
     if (result === "deleted") {
       // The server deleted the session cookie and the Auth user.
-      await signOut();
-      toast.success(DELETE_ACCOUNT_DIALOG_COPY.deleted);
-      router.replace("/sign-in");
+      try {
+        await signOut();
+      } finally {
+        toast.success(DELETE_ACCOUNT_DIALOG_COPY.deleted);
+        router.replace("/");
+      }
     }
     return result;
   }
@@ -86,7 +89,6 @@ export default function ProfilePage() {
   async function handleReauthenticate(password: string | undefined) {
     if (!user) return;
     await reauthenticate(user, password);
-    deletionToken.current = await user.getIdToken(true);
   }
 
   async function handleSignOut() {

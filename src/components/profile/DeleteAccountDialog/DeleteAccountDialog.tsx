@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/profile/DeleteAccountDialog/DeleteAccountDialog.copy";
 import { ReauthStep } from "@/components/profile/DeleteAccountDialog/ReauthStep";
 import {
@@ -74,9 +75,12 @@ export function DeleteAccountDialog({
 
   async function runDeletion() {
     const result = await onDelete();
-    if (result === "recent-sign-in-required") {
+    if (result === "sign-in-required") {
       setStep("reauth");
     } else if (result === "failed") {
+      // A retry sends the same request again: the account is locked, so
+      // signing in again can't work.
+      setStep("confirm");
       setNote({ kind: "error", message: DELETE_ACCOUNT_DIALOG_COPY.failed });
     }
   }
@@ -185,16 +189,20 @@ export function DeleteAccountDialog({
               onSignInAgain={onSignInAgain}
             />
           )}
-          {note.kind === "exported" && (
-            <p role="status" className="mt-3 text-sm text-muted-foreground">
-              {DELETE_ACCOUNT_DIALOG_COPY.exported({ filename: note.filename })}
-            </p>
-          )}
-          {note.kind === "error" && (
-            <p role="alert" className="mt-3 text-sm text-destructive">
-              {note.message}
-            </p>
-          )}
+          <NoteSlot>
+            {note.kind === "exported" && (
+              <p role="status" className="mt-3 text-sm text-muted-foreground">
+                {DELETE_ACCOUNT_DIALOG_COPY.exported({
+                  filename: note.filename,
+                })}
+              </p>
+            )}
+            {note.kind === "error" && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {note.message}
+              </p>
+            )}
+          </NoteSlot>
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <AlertDialogClose disabled={busy !== undefined}>
               {DELETE_ACCOUNT_DIALOG_COPY.cancelButton}

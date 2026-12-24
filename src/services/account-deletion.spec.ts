@@ -37,9 +37,12 @@ describe("requestAccountDeletion", () => {
 
   it("reports a 403 as needing a recent sign-in", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 403 }));
-    expect(await requestAccountDeletion("token-a")).toBe(
-      "recent-sign-in-required",
-    );
+    expect(await requestAccountDeletion("token-a")).toBe("sign-in-required");
+  });
+
+  it("reports a refused token as needing a sign-in", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
+    expect(await requestAccountDeletion("token-a")).toBe("sign-in-required");
   });
 
   it("reports a server error as failed", async () => {

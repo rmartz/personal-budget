@@ -11,6 +11,9 @@ export const ACCOUNT_DELETION_CONFIRMATION = "delete";
  */
 export type ReauthMethod = "google" | "password" | "sign-in-again";
 
-/** How a request to delete the account ended. */
-export type AccountDeletionResult =
-  "deleted" | "failed" | "recent-sign-in-required";
+/**
+ * How a request to delete the account ended. `sign-in-required`: nothing was
+ * deleted, and signing in again will let it through. `failed`: it may have
+ * stopped part way, leaving the account locked until it is retried.
+ */
+export type AccountDeletionResult = "deleted" | "failed" | "sign-in-required";

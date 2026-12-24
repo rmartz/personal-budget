@@ -54,7 +54,7 @@ export const Confirmed: Story = {
 
 /** The last sign-in was too old: a password account signs in again. */
 export const PasswordSignInAgain: Story = {
-  args: { onDelete: () => Promise.resolve("recent-sign-in-required") },
+  args: { onDelete: () => Promise.resolve("sign-in-required") },
   play: async () => {
     await typeAndDelete();
     await expect(
@@ -66,7 +66,7 @@ export const PasswordSignInAgain: Story = {
 /** A Google account signs in again with the popup. */
 export const GoogleSignInAgain: Story = {
   args: {
-    onDelete: () => Promise.resolve("recent-sign-in-required"),
+    onDelete: () => Promise.resolve("sign-in-required"),
     reauthMethod: "google",
   },
   play: typeAndDelete,
@@ -75,7 +75,7 @@ export const GoogleSignInAgain: Story = {
 /** Any other sign-in, such as a local test user, signs out and back in. */
 export const SignOutAndBackIn: Story = {
   args: {
-    onDelete: () => Promise.resolve("recent-sign-in-required"),
+    onDelete: () => Promise.resolve("sign-in-required"),
     reauthMethod: "sign-in-again",
   },
   play: typeAndDelete,

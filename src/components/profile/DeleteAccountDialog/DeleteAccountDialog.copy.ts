@@ -5,7 +5,7 @@ export const DELETE_ACCOUNT_DIALOG_COPY = {
   deleted: "Your account was deleted.",
   deleting: "Deleting…",
   description:
-    "This deletes every Ledger, Goal, Budget, Account, Expense, Deposit and Reconciliation you have, and your sign-in. It can't be undone.",
+    "This deletes your sign-in and every Ledger, Goal, Budget, Account, Expense, Deposit and Reconciliation you have. It can't be undone.",
   exported: ({ filename }: { filename: string }) =>
     `Your data is downloading as ${filename}.`,
   exportError: "Your data could not be exported. Try again.",
@@ -15,8 +15,7 @@ export const DELETE_ACCOUNT_DIALOG_COPY = {
   failed:
     "Your account is locked but not fully deleted. Try again to finish deleting it.",
   passwordLabel: "Password",
-  reauthDescription:
-    "Your last sign-in was too long ago. Sign in again to delete your account.",
+  reauthDescription: "Sign in again to delete your account.",
   reauthError: "Sign-in did not work. Try again.",
   reauthGoogleButton: "Sign in with Google and delete",
   reauthPasswordButton: "Sign in and delete",

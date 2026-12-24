@@ -6,18 +6,11 @@ import {
   authorizeAccountDeletion,
   deleteAccount,
 } from "@/server/auth/account-deletion";
+import { bearerTokenFrom } from "@/server/auth/resolve-identity";
 import { sessionCookieOptions } from "@/server/auth/session-cookie";
 
 interface DeleteAccountBody {
   confirm?: unknown;
-}
-
-function bearerToken(request: NextRequest): string | undefined {
-  const header = request.headers.get("authorization");
-  if (!header?.startsWith("Bearer ")) {
-    return undefined;
-  }
-  return header.slice("Bearer ".length).trim() || undefined;
 }
 
 async function isConfirmed(request: NextRequest): Promise<boolean> {
@@ -39,7 +32,7 @@ async function isConfirmed(request: NextRequest): Promise<boolean> {
  * and is finished by sending the same request again.
  */
 export async function DELETE(request: NextRequest): Promise<NextResponse> {
-  const token = bearerToken(request);
+  const token = bearerTokenFrom(request);
   if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
