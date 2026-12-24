@@ -160,8 +160,11 @@ export function AddExpenseDialog({
     >
       <DialogContent
         // The date already reads today, so the amount is what is typed first
-        // (#1208), on a phone too: its keypad is what logging a spend needs.
-        initialFocus={() => document.getElementById(amountInputId)}
+        // (#1208). A touch open keeps Base UI's default, focusing the dialog
+        // itself, so the keyboard doesn't cover the form.
+        initialFocus={(openType) =>
+          openType === "touch" || document.getElementById(amountInputId)
+        }
       >
         <DialogHeader>
           <DialogTitle>

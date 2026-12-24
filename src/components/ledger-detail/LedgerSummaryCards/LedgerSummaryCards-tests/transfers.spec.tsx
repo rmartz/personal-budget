@@ -57,7 +57,7 @@ describe("LedgerSummaryCards — transfers (#1134)", () => {
         transactions={[paycheck, goalMovedOut]}
       />,
     );
-    expect(rowText(LEDGER_DETAIL_COPY.monthNetAddedLabel)).toContain("$380.00");
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetInLabel)).toContain("$380.00");
   });
 
   it("has no transfers line in a month without a transfer", () => {

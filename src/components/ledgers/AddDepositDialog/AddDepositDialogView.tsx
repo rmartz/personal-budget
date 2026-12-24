@@ -24,6 +24,8 @@ export interface AddDepositDialogViewProps {
   open: boolean;
   onClose: () => void;
   isSubmitting: boolean;
+  /** The Ledger's name, so the title says where the deposit goes (#1208). */
+  ledgerName?: string;
   date: string;
   onDateChange: (value: string) => void;
   dateError: string | undefined;
@@ -44,6 +46,7 @@ export function AddDepositDialogView({
   open,
   onClose,
   isSubmitting,
+  ledgerName,
   date,
   onDateChange,
   dateError,
@@ -72,9 +75,20 @@ export function AddDepositDialogView({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent>
+      <DialogContent
+        // The date already reads today, so the amount is what is typed first
+        // (#1208). A touch open keeps Base UI's default, focusing the dialog
+        // itself, so the keyboard doesn't cover the form.
+        initialFocus={(openType) =>
+          openType === "touch" || document.getElementById(amountInputId)
+        }
+      >
         <DialogHeader>
-          <DialogTitle>{ADD_DEPOSIT_DIALOG_COPY.title}</DialogTitle>
+          <DialogTitle>
+            {ledgerName === undefined
+              ? ADD_DEPOSIT_DIALOG_COPY.title
+              : ADD_DEPOSIT_DIALOG_COPY.titleInLedger({ ledgerName })}
+          </DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {

@@ -213,12 +213,12 @@ export function LedgerSummaryCards({
             </div>
           )}
           <div className="flex justify-between border-t pt-2 text-sm font-medium">
-            {/* Positive either way, so spending more than came in doesn't
-                read as being in the red (#1208). */}
+            {/* Positive either way, so a month where more went out than came
+                in doesn't read as being in the red (#1208). */}
             <span>
               {monthlyNet < 0
-                ? LEDGER_DETAIL_COPY.monthNetSpentLabel
-                : LEDGER_DETAIL_COPY.monthNetAddedLabel}
+                ? LEDGER_DETAIL_COPY.monthNetOutLabel
+                : LEDGER_DETAIL_COPY.monthNetInLabel}
             </span>
             <span className="tabular-nums">
               {formatCurrency(Math.abs(monthlyNet))}

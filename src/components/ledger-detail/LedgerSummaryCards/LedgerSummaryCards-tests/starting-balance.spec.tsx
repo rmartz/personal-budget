@@ -39,7 +39,7 @@ describe("LedgerSummaryCards — starting balance (#1131)", () => {
     render(
       <LedgerSummaryCards ledger={fresh} transactions={[startingBalance]} />,
     );
-    expect(rowText(LEDGER_DETAIL_COPY.monthNetAddedLabel)).toContain("$0.00");
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetInLabel)).toContain("$0.00");
   });
 
   it("still counts a real deposit made the same month", () => {

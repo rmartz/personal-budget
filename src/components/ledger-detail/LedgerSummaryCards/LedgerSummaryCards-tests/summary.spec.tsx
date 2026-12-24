@@ -55,7 +55,26 @@ describe("LedgerSummaryCards", () => {
         ]}
       />,
     );
-    expect(rowText(LEDGER_DETAIL_COPY.monthNetAddedLabel)).toContain("$45.00");
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetInLabel)).toContain("$45.00");
+  });
+
+  it("says a month where more went out than came in as Net out", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={ledger}
+        transactions={[
+          makeTransaction({ amount: 10 }),
+          makeTransaction({
+            id: "tx-2",
+            amount: 65,
+            type: BudgetLedgerTransactionType.Expense,
+          }),
+        ]}
+      />,
+    );
+    expect(rowText(LEDGER_DETAIL_COPY.monthNetOutLabel)).toBe(
+      `${LEDGER_DETAIL_COPY.monthNetOutLabel}$55.00`,
+    );
   });
 
   it("leaves other months out of this month's deposits", () => {
