@@ -26,11 +26,36 @@ describe("CARD_PAYMENT_COPY.payment", () => {
       CARD_PAYMENT_COPY.payment({ account: "Pursue Checking", dueDay: 15 }),
     ).toBe("Paid from Pursue Checking by the 15th of each month");
   });
+});
 
-  it("says any Everyday account pays when none is chosen", () => {
+describe("CARD_PAYMENT_COPY.primaryPayment", () => {
+  it("names the Primary account after the concept", () => {
     expect(
-      CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
-    ).toBe("Paid from any Everyday account");
+      CARD_PAYMENT_COPY.primaryPayment({
+        account: "Pursue Checking",
+        dueDay: undefined,
+      }),
+    ).toBe("Paid from your Primary account (Pursue Checking)");
+  });
+
+  it("adds the due day after the Primary account", () => {
+    expect(
+      CARD_PAYMENT_COPY.primaryPayment({
+        account: "Pursue Checking",
+        dueDay: 2,
+      }),
+    ).toBe(
+      "Paid from your Primary account (Pursue Checking) by the 2nd of each month",
+    );
+  });
+
+  it("says the Primary account pays before Reconcile has picked one", () => {
+    expect(
+      CARD_PAYMENT_COPY.primaryPayment({
+        account: undefined,
+        dueDay: undefined,
+      }),
+    ).toBe("Paid from your Primary account");
   });
 });
 

@@ -38,6 +38,8 @@ export interface CreditCardListProps {
   onEditCard: (card: CreditCard) => void;
   /** Opens this month's balances for the card (#993). */
   onUpdateBalance: (card: CreditCard) => void;
+  /** The Primary account, which pays a card that names none (#1212). */
+  primaryAccountId?: string;
   /** The cards with a balance recorded this month, which Update it. */
   recordedCardIds?: ReadonlySet<string>;
 }
@@ -55,6 +57,7 @@ export function CreditCardList({
   onDeleteCard,
   onEditCard,
   onUpdateBalance,
+  primaryAccountId,
   recordedCardIds = NONE_RECORDED,
 }: CreditCardListProps) {
   const headingId = useId();
@@ -101,7 +104,7 @@ export function CreditCardList({
                     payment={
                       accounts === undefined
                         ? undefined
-                        : cardPaymentLine(card, accounts)
+                        : cardPaymentLine(card, accounts, primaryAccountId)
                     }
                   />
                 </div>

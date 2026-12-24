@@ -37,7 +37,7 @@ export const Populated: Story = {
     ],
     // Rewards Card has this month's balances, a total above its statement,
     // a paying account and a due day. Store card has only last month's
-    // statement, and is paid from any Everyday account.
+    // statement, and is paid from the Primary account.
     balances: {
       rewards: {
         statementBalance: { amount: 640, month: "2026-12" },

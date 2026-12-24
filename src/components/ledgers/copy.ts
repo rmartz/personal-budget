@@ -38,6 +38,7 @@ export const LEDGER_LIST_ITEM_COPY = {
   deleteConfirmTitle: "Delete ledger?",
   deleteMenuLabel: "Delete",
   deleteOnlyLedgerNote: `This is your only ledger, so a new, empty one named “${DEFAULT_LEDGER_NAME}” will replace it.`,
+  editMenuLabel: "Edit",
   goalsNone: "—",
   overflowMenuLabel: "More options",
 } as const;
@@ -47,6 +48,8 @@ export const LEDGER_LIST_MOBILE_ITEM_COPY = {
   goals: (count: number) =>
     `${String(count)} ${count === 1 ? "goal" : "goals"}`,
   invested: (amount: string) => ` · ${amount} invested`,
+  swipeDelete: "Delete",
+  swipeEdit: "Edit",
 } as const;
 
 export const OVERSPENT_LABEL_COPY = {

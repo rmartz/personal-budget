@@ -85,6 +85,17 @@ export const PrimaryNotYetPicked: Story = {
   args: Populated.args,
 };
 
+/**
+ * One Everyday Account: it is the Primary, with nothing to choose until a
+ * second one is added.
+ */
+export const PrimaryOnlyEveryday: Story = {
+  args: {
+    ...Populated.args,
+    accounts: Populated.args?.accounts?.filter((a) => a.id !== "5"),
+  },
+};
+
 /** The balances haven't loaded yet: only the reserves show. */
 export const BalancesNotLoaded: Story = {
   args: { ...Populated.args, balances: undefined },

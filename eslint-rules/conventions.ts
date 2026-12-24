@@ -19,13 +19,13 @@ const fetchApiMessage =
   "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.";
 
 /**
- * The config blocks that enforce this repo's code conventions (AGENTS.md), in
+ * The config blocks that enforce this repo's code conventions (the AGENTS.md files the root directive map lists), in
  * the order `eslint.config.js` spreads them: core-rule restrictions, then the
  * `local/*` rules, then the test-file overrides that must win over both.
  */
 export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   // Core ESLint and typescript-eslint rules that enforce the prose code-style
-  // conventions in AGENTS.md, which review used to catch by eye. The AGENTS.md
+  // conventions in the area AGENTS.md files, which review used to catch by eye. That
   // prose points at these rules: the rule is the source of truth.
   {
     files: [
@@ -246,8 +246,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
-    // Each component lives in a folder of its own name (AGENTS.md, "File
-    // Organization"). ShadCN's generated ui/ keeps its flat layout; stories,
+    // Each component lives in a folder of its own name (src/components/AGENTS.md, "Component
+    // Folders"). ShadCN's generated ui/ keeps its flat layout; stories,
     // specs and their split folders belong to a component, not components of
     // their own. Unmoved components wait on the shrinking allowlist.
     files: ["src/components/**/*.tsx"],

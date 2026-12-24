@@ -1,4 +1,63 @@
-# Code Standards
+# Agent Directives
+
+This file holds what applies everywhere in the repository. Each area's own directives are in an
+`AGENTS.md` beside its code (the [directive map](#directive-map) lists them), and the reference
+docs are under [`docs/`](docs/index.md).
+
+## Documentation Loop
+
+The docs are how one agent's research reaches the next. They only help if they are read, and an
+answer that is written down only helps if the person with the question can find it.
+
+1. **Read first.** Before starting a task, and before reading code, read
+   [`docs/index.md`](docs/index.md) and the pages that match the task: how that part of the app
+   works, its goals and its structure, and the directive file for each area you will touch (the
+   [directive map](#directive-map)). Search the docs (`grep -ril <term> docs`, or the
+   frontmatter `title`/`description`/`tags`) for the terms in the task. Go to the code to change
+   it, not to rediscover what is already written down.
+2. **Write down what you had to research.** When a task needed research whose answer the docs
+   didn't have (how something works, why it is that way, a setup step, a gotcha), decide whether
+   a future agent would need it, and if so write it down in the same PR: a page under `docs/`, a
+   line in the nearest `AGENTS.md`, or a comment at the code. Not everything is worth keeping: a
+   one-off detail the code states plainly isn't.
+3. **Fix the path to answers that were hard to find.** When the answer did exist but you
+   couldn't find it with what you knew at the start, improve the way to it: an index entry, a
+   link from where the question arises, a better title or description, a pointer in the nearest
+   `AGENTS.md`. If it lives somewhere no research before a task would reach (deep in an
+   unrelated page, or only in code), add a page that points at it or move it to where it
+   belongs.
+
+[Writing docs agents can find](docs/writing-docs.md) says how; the
+[review checklist](docs/review-checklist.md#documentation) checks it.
+
+## Directive Map
+
+Each `AGENTS.md` below is loaded when an agent reads or edits a file in its directory (Claude
+Code, through the `CLAUDE.md` beside it), but read the one for an area before you start work
+there: an agent that only searches or lists files there, or a tool that reads only the files
+above its starting folder, never loads it. `scripts/agents-md-map.spec.ts` fails when an
+`AGENTS.md` is missing from this list.
+
+- [`src/AGENTS.md`](src/AGENTS.md): all application code: TypeScript, imports, data and date
+  helpers, file size, exports, tests.
+- [`src/components/AGENTS.md`](src/components/AGENTS.md): React components and everything a
+  user sees: component folders, JSX, copy, tooltips, buttons, form fields, Storybook,
+  component tests.
+- [`src/app/AGENTS.md`](src/app/AGENTS.md): pages, layouts and API routes.
+- [`src/lib/firebase/AGENTS.md`](src/lib/firebase/AGENTS.md): reading stored records,
+  converters, and **any change to the shape of stored data** (launch status and migrations).
+- [`firebase/AGENTS.md`](firebase/AGENTS.md): database security rules.
+- [`deployment/AGENTS.md`](deployment/AGENTS.md): public environment config and `envctl`.
+- [`.github/AGENTS.md`](.github/AGENTS.md): GitHub Actions pinning and the workflows.
+- [`scripts/AGENTS.md`](scripts/AGENTS.md): repo scripts and checks, including migration,
+  export-edit and seed scripts for stored data.
+- [`eslint-rules/AGENTS.md`](eslint-rules/AGENTS.md): writing, testing and enabling a local lint
+  rule.
+
+A review (`/review`, or self-review's compliance pass) checks a diff against this file, the
+`AGENTS.md` of every directory on each changed file's path (walk up from the file), and
+[`docs/review-checklist.md`](docs/review-checklist.md), the judgment calls no rule enforces.
+A reviewer reads the diff, not the files, so these load only when it opens them.
 
 ## Package Manager
 
@@ -8,37 +67,20 @@
 
 - **Pin every `package.json` version specifier to a full `major.minor.patch`.** A range
   annotation (`^`, `~`) is allowed as a prefix, but the version after it must always be the
-  complete three-part semver — `"^3.8.3"` or `"~3.8.3"`, never `"^3"` or `"^3.8"`. This holds
-  for `dependencies`, `devDependencies`, and any other dependency block.
-- The reason is dependency-update visibility. Dependabot preserves the existing constraint
-  style when it bumps a package, so a full pin like `"^3.8.3" → "^3.9.0"` is recorded as a
-  diff in `package.json` itself, not buried in `pnpm-lock.yaml` alone. A short pin like `"^3"`
-  satisfies any 3.x release, so a minor/patch bump changes only the lockfile — the update
-  becomes invisible in `package.json` and easy to miss in review (e.g. a Prettier minor bump
-  that silently changes formatting). Full pins keep every bump explicit.
-- The `package-pins` check enforces this rule across every `package.json`; it also enforces the
-  stricter exact pin (no range annotation) for Prettier and its plugins. It runs in CI via the
+  complete three-part semver — `"^3.8.3"` or `"~3.8.3"`, never `"^3"` or `"^3.8"`, in every
+  dependency block. Dependabot preserves the constraint style when it bumps a package, so a full
+  pin records each bump in `package.json` itself; a short pin like `"^3"` hides minor/patch
+  bumps in `pnpm-lock.yaml`, where they are easy to miss in review.
+- The `package-pins` check enforces this across every `package.json`, plus the stricter exact
+  pin (no range annotation) for Prettier and its plugins. It runs in CI via the
   `rmartz/repo-hygiene-action` action (`.github/workflows/repo-hygiene.yml`, configured in
   `.repo-hygiene.yml`).
-
-## GitHub Actions
-
-- **Pin every external GitHub Action to a full commit SHA _and_ a full `major.minor.patch`
-  version comment**: `uses: actions/checkout@<40-hex-sha> # v7.0.0`. A mutable tag (`@v7`) can be
-  re-pointed at malicious code by a compromised maintainer or token; an immutable SHA cannot.
-  The `# vMAJOR.MINOR.PATCH` comment is required, not cosmetic — Dependabot reads it to know the
-  current version, and tracks partial comments (`# v7`, `# v7.0`) inconsistently, so a SHA with
-  no or partial version comment is pinned but un-updatable. Local composite actions
-  (`./.github/actions/*`) and `docker://` image refs are exempt — they are not mutable Git tags.
-- The `action-pins` check enforces **both** the SHA pin and a full-semver version comment across
-  every workflow and composite action. It runs in CI via the `rmartz/repo-hygiene-action` action
-  (`.github/workflows/repo-hygiene.yml`). Dependabot's `github-actions` updater then bumps the SHA
-  and the `# vX.Y.Z` comment together on new releases.
 
 ## Common Commands
 
 ```bash
 pnpm dev              # Start dev server
+pnpm dev:uat <name> <port>  # Agents start a UAT dev server only this way (stop: pnpm dev:uat:stop <port>)
 pnpm build            # Production build
 pnpm lint             # Lint
 pnpm format           # Format
@@ -47,6 +89,8 @@ pnpm tsc              # Type check
 pnpm storybook        # Start Storybook dev server (port 6006)
 pnpm build-storybook  # Build static Storybook
 pnpm run env:validate # Validate deployment config files against schema
+pnpm docs:validate    # Run the docs and Markdown link checks CI runs
+pnpm agents:validate  # Run the AGENTS.md and CLAUDE.md checks CI runs
 ```
 
 Local environment config (pulling `.env.local`, syncing values to Vercel) is
@@ -69,7 +113,8 @@ to pull the Preview values (as PR previews see them) instead, and `--force` to o
 `.env.local`. There is no separate development Firebase project: the development
 target points at the staging project (its public values come from
 `deployment/staging.yml`), so local runs talk to the **staging** Firebase project
-(`personal-budget-staging-a99af`).
+(`personal-budget-staging-a99af`). Pushing config to Vercel is in
+[`deployment/AGENTS.md`](deployment/AGENTS.md).
 
 To test the running app, open it at a `<name>.localhost` address of your own instead
 of plain `localhost`: each one has its own passwordless staging test user. This needs the
@@ -83,14 +128,6 @@ with no external dependency).
 
 After creating a git worktree (`git worktree add .git-worktrees/<name>`), run `pnpm install --frozen-lockfile` inside it before invoking any build, lint, format, type-check, or test commands. pnpm's `node-modules` linker creates per-directory `node_modules` trees; a fresh worktree has none. This step typically requires no network access when the global store is already populated, since only hardlinks are created — it takes a few seconds. To run the app locally the worktree needs the gitignored `.env.local`. Worktrees created by Claude Code copy it from the root checkout automatically (it is listed in `.worktreeinclude`). Otherwise, or if the root checkout has none, run `envctl config pull` (see [Common Commands](#common-commands)).
 
-## Deployment Config
-
-Public (non-secret) environment config lives in `deployment/{env}.yml` and is validated against `deployment/schema.yml`. Only `NEXT_PUBLIC_*` and explicitly allowlisted keys are permitted; patterns matching `*SECRET*`, `*_TOKEN*`, or `*PRIVATE_KEY*` are hard-denied.
-
-- To validate config files against schema locally: `pnpm run env:validate` (also runs in the pre-commit hook and the CI `Validate Config` workflow).
-- Sync config values to Vercel with `envctl config push` (preview with `--dry-run` first; it upserts and never deletes). Each `deployment/{env}.yml` maps to a Vercel target (`production` → Production, `staging` → Preview), and the Development target is populated implicitly from `staging.yml`. Only the default (`--env all`) or `--env development` updates Development — `--env staging` alone leaves it stale, so after editing `staging.yml` run plain `envctl config push`. `envctl` is local-only — not wired into CI. See [Common Commands](#common-commands) for pulling a local `.env.local`.
-- Secret scanning (gitleaks) was provided by the shared deploy-scripts package and has been removed with it — there is currently **no** gitleaks scan locally or in CI. envctl does not provide secret scanning, so restoring it is still pending. Until then, take extra care not to commit secrets (`.gitleaks.toml` is retained for when scanning returns).
-
 ## Preventing Recurrence
 
 Every piece of review feedback is two tasks: fix this instance, and stop the next one. The feedback may come from a person, the `/review` skill, a bot, or a CI failure. After the fix, climb this ladder and take the **highest rung that fits**. Settle on a lower rung only when every rung above it doesn't fit.
@@ -99,7 +136,7 @@ Every piece of review feedback is two tasks: fix this instance, and stop the nex
 2. **Enable an existing lint rule.** Core ESLint, typescript-eslint or an installed plugin may already catch it. A `no-restricted-syntax` selector or a `no-restricted-imports` entry in `eslint-rules/restrictions.ts` covers most "never do X (here)" feedback in a few lines.
 3. **Write a custom ESLint rule** in `eslint-rules/` (see [its AGENTS.md](eslint-rules/AGENTS.md)). **Strongly favored** whenever the pattern shows in the syntax tree or the types but no existing rule fits. A rule is usually well under 100 lines plus a `RuleTester` spec. It runs in the editor, in pre-commit and in CI, and when the fix is mechanical it fixes the code too. Don't settle for prose because a rule looks like effort.
 4. **Add another automated check**, for what ESLint can't see (file layout, config files, cross-file invariants): a test that pins the behavior, a `scripts/` check, or a `repo-hygiene` check.
-5. **Write it down.** Add or sharpen a directive in this file only for what needs judgment, such as naming quality, when to split a component, or test design. Prose is the last resort, because it only works when someone notices, every time.
+5. **Write it down.** Add or sharpen a directive in the `AGENTS.md` of the area it governs, or an item in [`docs/review-checklist.md`](docs/review-checklist.md), only for what needs judgment, such as naming quality, when to split a component, or test design. Prose is the last resort, because it only works when someone notices, every time.
 
 A one-off slip that no reasonable rule would catch needs only the fix. Say so; don't force a rule.
 
@@ -111,95 +148,13 @@ When you add a rule or check:
 - **Point the prose at the rule** that now enforces it, and trim what the rule fully covers: the rule is the source of truth. Keep the parts it can't check.
 - **Report the rung in your reply to the feedback**: the rule or check that now prevents it, or why none fits.
 
-## TypeScript
-
-- Strict mode throughout; `any` and `@ts-ignore` are blocked by ESLint (`strictTypeChecked`).
-- Do not use `null` unless required for API compatibility or when explicitly distinguishing `null` from `undefined`. Prefer `undefined` for absent/optional values throughout the codebase.
-- Prefer explicit `interface` names scoped to their component (e.g., `interface UserProfileCardProps` not `interface Props`). For component props, `local/component-props-interface` blocks inline object types and a bare `Props`; scoping the name to the component is by convention.
-- `String()` on a value that may be `null`/`undefined` is blocked (`local/no-nullish-string-conversion`): it would produce the text "null" or "undefined". Handle the missing case first.
-- Use `async/await`; `.then()` chains are blocked by ESLint (`no-restricted-syntax`).
-
-## File Organization
-
-- **Source files**: Keep under ~200 lines (split at ~240). Large files should be split by logical concern.
-- **Test files**: Keep under ~300 lines (split at ~360). Use `.spec.ts` / `.spec.tsx` extension (not `.test.ts`; ESLint-enforced). When splitting, organize into a `{module}-tests/` directory with domain-specific files.
-- **Hard caps are enforced by ESLint** (`max-lines` in `eslint.config.js`, run by the `Lint` CI job and `lint-staged`): 400 lines for source `*.{ts,tsx}`, 600 for `*.spec`/`*.test`/`*-tests/` files. These are 2× the recommended maxima above — a backstop, not the target. A file over its cap fails lint, so split it before committing.
-- **Component folders**: Under `src/components/` (except ShadCN's `ui/`), each component lives in a folder of its own name inside its domain, and its files keep the component's name:
-
-  ```
-  savings-goals/SavingsGoalListItem/
-    index.ts                          # barrel: import from @/components/savings-goals/SavingsGoalListItem
-    SavingsGoalListItem.tsx
-    SavingsGoalListItem.copy.ts       # when it has user-facing strings
-    SavingsGoalListItem.stories.tsx
-    SavingsGoalListItem.spec.tsx      # or SavingsGoalListItem-tests/ when split
-  ```
-
-  Every `.tsx` under `src/components/` other than a story or spec counts as a component or part of one: a module with no JSX is a `.ts`. A `.tsx` is a component's primary file when its name matches its folder's (`Foo/Foo.tsx`). Any other `.tsx` inside that folder (`FooView.tsx`, `FooContainer.tsx`, a sub-component only `Foo` uses) is one of `Foo`'s parts and needs no folder of its own; its tests and stories go in `Foo`'s spec and stories. A sub-component that other components use gets its own folder. By convention a component folder sits inside its domain folder, even when the domain holds one component (`info-tooltip/InfoTooltip/InfoTooltip.tsx`); the rules don't check this. Non-component modules (`.ts` helpers, a domain's shared `copy.ts`) stay where they are.
-
-  Two rules enforce this. `local/component-folder` (`eslint-rules/component-folder.ts`) requires a component `.tsx` to sit in a component folder. `local/component-companions` (`eslint-rules/component-companions.ts`) requires a primary file to have `index.ts`, `Foo.stories.tsx`, and `Foo.spec.tsx` or `Foo-tests/` beside it. A component that genuinely can't have one of these (a context provider with nothing to render, say) turns `local/component-companions` off for its file in `eslint-rules/conventions.ts`, with the reason. Never disable either rule inline: the allowlist spec fails on an inline `eslint-disable` that names either rule.
-
-- **Moving components into folders (move on touch)**: Components from before the folder layout are listed in `eslint-rules/component-folder-allowlist.ts`, which lets them stay where they are. The list only shrinks, and the move is done when it is empty:
-  - A PR that **substantially changes a listed component** moves it into its folder (with its View and other parts, copy, stories and specs), adds its `index.ts`, updates its imports, and deletes its entries (one per moved `.tsx`) from the allowlist. A one-line incidental edit doesn't have to move it.
-  - A **new component** goes straight into its own folder; never add it to the allowlist. The `Lint` CI job fails a PR that adds an entry, and the allowlist spec fails when a listed file has moved or been deleted.
-- **Components**: A component file contains its primary component and props interface. A sub-component may be co-located in the same file if it owns no hooks, state, effects, or context, and is used only by the parent component in that file — e.g., a context wrapper, structural template, or props alias. A sub-component must be in its own file when any of these are true: it owns hooks, state, effects, or context; it is referenced from multiple parents; or it is substantial enough to warrant its own stories or tests (e.g., list items, row components, panels, form sections). All component props must be defined as an explicitly named interface (e.g., `interface UserListProps`), never inline in the function signature (inline types are blocked by `local/component-props-interface`).
-- **In-scope splitting of substantially-modified oversized files**: When a PR substantially modifies a file and that change pushes it past the recommended split threshold (more than 20% over the line limit — i.e. ~240 lines for source, ~360 for tests), splitting that file by logical concern is **in scope for the same PR**, not a separate change to defer. If the `/review` skill observes such a file that was _not_ split, it decides — based on how substantial the modification was — whether to require the split within that PR or to defer it to a follow-on `Tech Debt` ticket. Require the split in-PR when the file was substantially reworked; defer to a ticket when the change to the oversized file was incidental or small relative to its size. Either way the unsplit oversized file should not pass silently — it is flagged for a decision.
-- **Improve-on-write (Boy Scout Rule)**: Leave code cleaner than you found it. When you make a substantial change inside a domain/feature, take the opportunity to improve its structure — not just land the change. `src/` is currently **type-siloed**: `hooks/`, `services/`, and `lib/` are split away from the `components/<domain>/` they belong to. When you substantially touch a domain, opportunistically move its scattered hook/service/domain-logic files toward that domain's **vertical** and colocate them (spec/stories/copy alongside the component), per the target structure in issue #383. This is the same in-scope, along-a-clean-seam improvement as the split rule above — **not** license for a sprawling reorg of untouched code, and **not** terseness/code-golf; keep the migration scoped to what you touched. Issue #383 is the north star for the target vertical structure; `eslint-plugin-boundaries` will enforce the domain boundaries once configured (tracked in #383). See the cross-project vertical-structuring guidance ("Vertical structuring (colocation)" in `~/.claude/knowledge/guidance/code-style.md`, in the agent knowledge base).
-- **Type files**: Convert large type files into barrel-exported directories with one file per logical domain.
-- Add a barrel `index.ts` when a component or module directory exposes a public API or already
-  follows a barrel pattern (every component folder has one); do not require one for every directory (e.g. ShadCN-generated
-  `src/components/ui/` has no barrel by convention).
-- Use named exports, not default exports (except for Next.js special route files such as
-  pages and layouts, Redux slices, and Storybook story files, where the only allowed default export is the required
-  `export default meta`; stories and components must remain named exports). ESLint-enforced
-  (`no-restricted-exports`, with the exceptions scoped in `eslint-rules/conventions.ts`).
-
-## Code Conventions
-
-- **Favor type inference.** Explicit generic type arguments (for example, `someFn<Foo>(...)`) are a code smell when TypeScript can infer them.
-- **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe). Do not assign a value to a variable only to immediately return it on the next line — return the expression directly instead.
-- **Inside `src/`, import through the `@/` alias, never a relative path** (`local/no-relative-imports`, auto-fixes). Stylesheets such as `./globals.css` are the exception, as is a path that leaves `src/`. Code outside `src/` (`eslint-rules/`, `scripts/`) has no alias and keeps relative imports.
-- **Client code never calls `fetch` directly; it calls the app's `/api` through `fetchApi` (`@/services/api-fetch`)** (`no-restricted-globals` / `no-restricted-properties`, scoped in `eslint-rules/conventions.ts`): `fetchApi` counts the records the server couldn't read, which the app then tells the user about. Any other client fetch needs a scoped exception in that config.
-- **Read stored records only through the helpers that report a bad one** (`local/no-unreported-read`): a collection with `parseCollection` (or `readCollection`, when the result must not be acted on if a record was skipped, or `storedCollection`, `@/lib/firebase/schema/parse-collection`), a single record with its `firebaseTo*()` converter in `readOrReport` (`@/lib/firebase/read-or-report`). Read the account list with `parseAccounts` (`@/lib/accounts/account-order`), which also sorts it by type, then oldest first, so every list of accounts agrees (`no-restricted-imports` blocks its converter elsewhere). Never cast a stored value or catch a converter's error yourself: the record would crash the page or vanish. The rule can't follow a stored value through a variable, so check an entry from `storedCollection` with a schema, not a cast (a write that only looks for a link to another record may `safeParse` just that field).
-- **Format and parse dates only through `@/lib/dates`** (`local/no-ad-hoc-date-format`): `CalendarDay` for `YYYY-MM-DD` days (still defined in `@/lib/calendar-day` until #804 moves it), plus the named formatters, `YYYY-MM` months and ISO timestamps. When you need a new format, add a named function there that says whether it reads the local or the UTC calendar. The rule follows date parts into a string or rendered JSX text, directly or through one variable assigned once, not through a helper or an array `.join()`, so don't route around it that way. Tests, stories and fixtures are exempt.
-- **No IIFEs** (ESLint-enforced). Extract the logic into a named helper function, or compute the value with a plain expression.
-- **No function-style imports** (ESLint-enforced): use module-level `import type { … } from "…"` statements, never inline `import("…").Type` in a type annotation. The inline type form is blocked everywhere. Dynamic `await import("…")` remains acceptable for services that require conditional loading (e.g., Sentry instrumentation), except in `.spec.tsx` files, where it is blocked (see [Component Tests](#component-tests)).
-- **No unnecessary helpers.** Do not extract logic into a helper function unless it separates significant logic or belongs in a different module. Three similar lines is better than a premature abstraction.
-- **Alphabetical ordering** applies wherever sequence has no semantic value, to minimize merge conflicts:
-  - **Import statements** — enforced automatically by ESLint (`simple-import-sort`). Run `pnpm lint --fix` to auto-correct.
-  - **Enum members and `as const` objects** — enforced by `local/alphabetical-members`, which offers the sort as an editor suggestion rather than an auto-fix. Exempt: enums with any implicit, numeric or computed member (their order sets their values), and objects with a spread or a computed key. Where order is meaningful at runtime (`Object.values` building a dropdown), disable the rule on that line with a reason.
-  - **Re-exports in barrel files** — enforced automatically by ESLint alongside import statements.
-- **Default fixed value-sets to a structural type, not an `enum`.** For a fixed set of named values use a string union (`type Tier = "investment" | "reserve"`), or an `as const` array when you also need the values at runtime for validation/iteration (`const TIERS = ["investment", "reserve"] as const; type Tier = (typeof TIERS)[number]`). Both stay **structural**, so serialized/wire strings — Firebase documents, query params, API payloads — assign without a cast and emit ~no runtime. A string `enum` is **nominal**: it rejects the underlying literal and forces a cast at every serialization boundary, and a plain `enum` ships a runtime object (`const enum` is unavailable under `isolatedModules`). The deciding question is the serialization boundary: a value that crosses a wire/persistence boundary with no converter seam → structural union / `as const`; an **internal-only** set you iterate as a unit and never serialize raw → an `enum` is fine. An enum already isolated behind a converter seam (`{domain}ToFirebase()` / `firebaseTo{Domain}()`) also stays — the seam centralizes the boundary; the `src/lib/firebase/schema/` enums sit here deliberately and should not be churned. Export any enum you keep from the module barrel.
-
-## Naming Conventions
-
-- **Firebase schema conversions**: `{domain}ToFirebase()` / `firebaseTo{Domain}()`. A `{domain}ToFirebase()` leaves an unset field out instead of setting it to `undefined`, which the database refuses (`local/no-undefined-firebase-field`).
-- **Redux slices**: File suffix `-slice.ts`.
-- **Presentational views**: Components extracted for testability use the `{Component}View` suffix.
-
-## UX Guidelines
-
-- UI work and reviews of it follow [`docs/ux/guidelines.md`](docs/ux/guidelines.md): where each kind of text goes (labels, page descriptions, help text, tooltips, page notes, collapsed sections), page layout, copy style, level of detail, and how figures and states read. It builds on the User-Facing Text, Hover Information and Form Fields rules here rather than repeating them.
-
-## User-Facing Text
-
-- Keep every user-facing string in a co-located copy file (`ComponentName.copy.ts`, or a domain's `copy.ts`), ready for internationalization (i18n). `local/no-inline-ui-strings` blocks words written inline in a `src/` `.tsx`: JSX text, string literals rendered as children (through `?:` and `&&` too), and literals in user-facing props (`aria-label`, `alt`, `label`, `placeholder`, `title` and the like). Punctuation, digits and spacing are fine, and stories, specs, fixtures and ShadCN's `ui/` are exempt. The rule can't follow a string through a variable, so don't route one around it that way.
-- **Write each message whole.** A string with values in it is one copy function that takes them as named parameters and returns the whole sentence: `` freeHint: ({ amount }: { amount: string }) => `Up to ${amount} is free.` ``. Never assemble a sentence from copy fragments in a component, since word order changes between languages. `local/no-assembled-copy` blocks a copy value joined to other text with `+`, or placed in a template literal beside other words or values. It recognizes copy by its `*_COPY` name (or the `COPY` alias), so keep that name on import and don't copy a value into a variable to join it. Give a plural its own function or a `count` parameter that picks the whole sentence (`` ({ count }) => count === 1 ? "1 ledger" : `${String(count)} ledgers` ``), so it can map to ICU plural rules later. Older copy functions take positional parameters; there is no need to rewrite them until they change.
-- Each export of a copy file is an `as const` object named `{SCOPE}_COPY` (e.g., `HOME_PAGE_COPY`, `USER_PROFILE_COPY`; enforced by `local/copy-file-exports`). A component's own `Component.copy.ts` has one, and a domain's shared `copy.ts` has one per component.
-- An empty required field's error is `FORM_ERRORS_COPY.requiredField({ field })` (`@/lib/form-errors.copy`), named by the label the field shows ("Name is required."), or by a plain noun for it where the label isn't one ("Each month" → "Monthly amount"). A copy file that writes "… is required." itself is ESLint-blocked (`no-restricted-syntax`, `copyFileNoRestrictedSyntax`). The block covers copy files only, since code elsewhere has developer errors worded that way; a component's own copy belongs in a copy file anyway (`local/no-inline-ui-strings`). Keep the more specific messages, such as a range or a format, for a field that has a value.
-- Label actions in words: "Add deposit", never "+ Deposit", a bare "+" or "New goal". Text that starts with "+" and a word, or is only "+", is blocked in copy files and in JSX. Button labels are sentence case ("Create goal"); Title Case is for headings. In a copy file, a button label (a `…Button`, `…Cta` or `action…` key) that starts with "New" or capitalizes a later word is blocked too (`local/button-label-wording`; a proper noun such as "Google" goes in the rule's `PROPER_NOUNS`). The rule can't follow a label through a variable, so keep labels in copy files.
-
-## Documentation
-
-- Keep documentation in sync with the code — outdated docs are worse than no docs.
-- Reference docs under `docs/` follow the [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md): every page begins with a YAML frontmatter block whose only required key is `type` (drawn from the vocabulary in [`docs/index.md`](docs/index.md) — `Schema`, `Reference`, `Guide`, `Design`), plus the recommended `title`, `description`, `resource` (path to the asset the page documents), and `tags`. The reserved files `index.md` and `log.md` carry **no** frontmatter (they are navigation / append-only logs) and are exempt.
-- **`docs/` must stay navigable from `index.md`.** Every directory that holds docs has an `index.md`; every non-reserved page is linked from the `index.md` in its own directory; and every subdirectory's `index.md` is linked from its parent's `index.md` — so a reader can walk `docs/index.md → sub/index.md → sub/page.md`. When adding a new `docs/` page, include its frontmatter and add a listing entry to the enclosing directory's `index.md`.
-- Both rules are enforced in CI by the `rmartz/repo-hygiene-action` action (`.github/workflows/repo-hygiene.yml`): the `okf` check validates frontmatter and the `okf-index` check validates index reachability, configured in `.repo-hygiene.yml`.
-
 ## Agent Directive Files
 
-- **All directives live in `AGENTS.md`.** `AGENTS.md` is the single source of truth for a
-  directory's agent instructions; author and edit directives there, never in `CLAUDE.md`.
+- **Directives live in `AGENTS.md`, never in `CLAUDE.md`.** A directory's `AGENTS.md` is the
+  single source of truth for its agent instructions. Two kinds live in `docs/` instead, linked
+  from here: judgment calls that reviews check, in
+  [`docs/review-checklist.md`](docs/review-checklist.md), which binds like any directive, and
+  rules for writing docs, in [`docs/writing-docs.md`](docs/writing-docs.md).
 - **Every `AGENTS.md` has a companion `CLAUDE.md`** in the same directory, and every `CLAUDE.md`
   has a companion `AGENTS.md`. The two files are always paired.
 - **Every `CLAUDE.md` is a bare wrapper** whose only content is the Claude Code import line
@@ -207,129 +162,25 @@ When you add a rule or check:
   to Claude Code while keeping them authored once, so the two files can never drift.
 - This pairing is enforced in CI by the `md-pairing` check in the `rmartz/repo-hygiene-action`
   action (`.github/workflows/repo-hygiene.yml`, configured in `.repo-hygiene.yml`).
+- **A directive goes in the narrowest `AGENTS.md` it fits:** that of the deepest directory
+  that contains every file it governs, so an agent loads only the rules for the area it
+  touches. A directive that spans sibling areas is the exception: it goes in each area's file
+  rather than their shared parent, in full in one with a one-line link from the other, so it is
+  still written once. It goes in the shared parent only if it is genuinely general there, true
+  of the parent's other areas too. This file holds only what applies everywhere. A new
+  `AGENTS.md` gets its `CLAUDE.md` and a line in the [directive map](#directive-map). Never put one under `docs/`, where the OKF checks read every
+  `.md` as a page: directives about docs go in [`docs/writing-docs.md`](docs/writing-docs.md).
+- `AGENTS.md` files are hand-authored: `next.config.ts` stops `next dev` from writing its block
+  into them, and `scripts/check-next-agent-blocks.mjs` (pre-commit and the Lint CI job) fails on
+  one.
 
-## React / Next.js Standards
-
-### Framework
-
-- Next.js with App Router (not Pages Router).
-- UI components: ShadCN UI. Do not install other component libraries.
-- Styling: Tailwind CSS (comes with ShadCN). No CSS modules or styled-components.
-
-### Client Components
-
-- `"use client"` directive required on all React client components (Next.js App Router).
-- React hooks must be called unconditionally — hooks before any early returns.
-
-### JSX
-
-- **No imperative logic inside JSX.** Imperative logic means anything that requires a statement rather than an expression: `const`/`let` declarations, `if`/`switch` blocks, loops, or any sequence of statements that produces a result through side effects. All such logic must live in the component body before the `return` statement, or be extracted into a child component. Expressions of any complexity are permitted directly in JSX — ternaries, logical operators (`&&`, `||`, `??`), method chains (`.map()`, `.filter()`, `.find()`), nested function calls, and template literals are all fine as long as they form a single expression with no intermediate bindings. Multi-statement callback functions passed as JSX props (e.g. `onChange={(e) => { setValue(e.target.value); setError(undefined); }}`) are permitted — the prohibition targets imperative logic in JSX structure, not callback bodies.
-
-### Component Naming
-
-- A capitalized function that returns JSX is a component: render it as `<Name />`, never call it as `Name()` (that runs its hooks in the caller), and give it one props object (`local/no-capitalized-jsx-helper`). A render helper is camelCase (`renderRow`).
-- Never name a component, helper or JSX value in SCREAMING_CASE (`local/no-screaming-case-jsx`).
-
-### Hover Information
-
-- Show every piece of hover-only information with `InfoTooltip` (`src/components/info-tooltip/`). The ShadCN `Tooltip` parts in `src/components/ui/tooltip.tsx` are the primitive behind it; don't use them directly for information (importing them outside `info-tooltip/` is ESLint-blocked).
-- Keep it to one short line that gives the source: `local/max-tooltip-length` caps an `InfoTooltip` label at 120 characters, following it into its copy file (an interpolated value counts as 8). It can't follow a label that comes from a hook, a prop or a property of a computed object, so keep labels in copy files.
-- It must show immediately: no hover delay. It also opens on keyboard focus, and on tap for touch screens, which have no hover.
-- It must always have a visible cue that more information is available. `InfoTooltip` gives its text a dotted underline and an info icon; don't restyle that away.
-- A warning icon is itself the cue. For a warning, use `InfoTooltip`'s `variant="warning"`, which shows the warning triangle in the warning colour in place of the info icon. Never pair a hazard icon with the info icon (a hazard icon inside `InfoTooltip` is ESLint-blocked).
-- Never use a bare `title` attribute for information (ESLint-blocked on DOM elements). It shows only after a delay, has no visual cue, and never appears on touch screens.
-- An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
-
-### Create Buttons
-
-- A create button sits in line with the heading of the section that manages what it creates, right-aligned beside it, never at the section's foot. For a section heading, put the buttons in `SectionHeader`'s `actions` (`src/components/section-header/`). A page's own create buttons sit right-aligned beside its `h1`, in `SectionHeader` or its own flex row. Labels name the action in words, in sentence case ("Add holding"). No lint rule can tell which section manages what, so this is a judgment call.
-- Add buttons that sit together on one page share a size.
-
-### Form Fields
-
-- Mark an optional field with `FieldLabel`'s `optional` prop (`src/components/field-label/`), which follows the label with a muted "(optional)". A group of optional fields gets one heading instead: a `fieldset` whose `FieldLegend` has `optional`, with the fields' own labels unmarked. A required field has no marker. A hand-written "(optional)" is ESLint-blocked. An unset optional select shows its default ("None") as muted placeholder text.
-- A form field's text is 16px on touch screens (`text-base`), shrinking only for a mouse or trackpad (`text-base pointer-fine:text-sm`): iOS Safari zooms in on focusing a smaller field, and a width breakpoint such as `md:` still catches a phone held sideways. A small size on a field's `className` is ESLint-blocked (`local/no-small-form-text`); the `ui/` primitives, which ESLint skips, are pinned by `src/components/ui/form-control-text-size.spec.tsx`. Never disable viewport zoom instead.
-- Enter every amount through `CurrencyInput` (`src/components/currency-input/`); a `type="number"` input is ESLint-blocked. Give it `emptyIsZero` only when a blank amount is read as $0: it then shows a greyed-out 0.00 placeholder. A required amount, or one whose blank means "none" (no cash cap), stays blank, so the user can see it still needs a value.
-
-### Page Width
-
-- Wrap a full-width page in `PageContainer` (`src/components/app-shell/PageContainer/`), so every page's breadcrumb and heading start at the same left edge. Setting its width by hand (`max-w-5xl`) is ESLint-blocked. The rule can't see a page with no width at all, so check for one. Pages that are narrower on purpose (Goals, Accounts, Expenses, Profile) set their own width.
-
-### Component Structure
-
-- Components should have a single JSX return statement. Invalid states should be prevented by the type system or guarded against by the calling component. An early `return null` can be acceptable if the invalid state is infeasible for the parent component to detect, but the component itself should be returned as a single JSX block.
-
-## Storybook
-
-- Story files are co-located with their component, in its folder: `ComponentName/ComponentName.stories.tsx` (see "Component folders" under [File Organization](#file-organization)). `local/component-companions` requires one for every component in the folder layout.
-- When adding or modifying a UI component, add or update its Storybook story to cover key visual states.
-- Stories should use mock data fixtures — never import from Firebase or depend on runtime providers (QueryClient, Redux store, Next.js router). In story files ESLint blocks value imports of the `firebase` and `firebase-admin` SDKs, those providers, `@/services`, `@/hooks` and `@/store`; the schema types and enums in `@/lib/firebase` stay importable.
-- Components that are too hook-dependent to render in isolation should use a presentational split: extract rendering into a `ComponentNameView` that accepts callbacks, and keep the original as a thin wrapper that wires up hooks.
-
-## Component Tests
-
-- Test files are co-located with their component, in its folder: `ComponentName/ComponentName.spec.tsx`, or `ComponentName/ComponentName-tests/` once split (see "Component folders" under [File Organization](#file-organization)). `local/component-companions` requires one or the other for every component in the folder layout.
-- When adding or modifying a UI component, add or update its test to verify rendering behavior and key prop-driven states.
-- Use `@testing-library/react` with `vitest`. Always call `afterEach(cleanup)` (`local/require-rtl-cleanup`).
-- Do not use `.toBeInTheDocument()` (ESLint-enforced) — use `.toBeDefined()` or check `.textContent` instead.
-- Import the component under test at the top of the file. A dynamic `import()` in any `.spec.tsx` file (or a `.tsx` file in a `*-tests/` folder) is ESLint-blocked: loading inside a test counts against that test's timeout, so it fails on a busy machine.
-- Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings.
-- Test presentational view components directly; avoid mocking hooks in tests where possible.
-
-## Testing Conventions
-
-- Use `describe`/`it` from Vitest, not `test` (ESLint-enforced).
-- Test fixture generators use `make{DomainName}()` (e.g., `makeUser()`, `makeSession()`).
-- When splitting large test files, organize into `{module}-tests/` directories.
-- Sample and test data uses generic or parody names, never real company names.
-
-### Test Design
-
-- **Control inputs and outputs.** Do not rely on a function's default return values as the assertion of a test unless the purpose of the test is specifically to verify those defaults. Use explicit, non-default values so a passing test proves the value was produced by logic, not inherited from an initializer.
-- **One reason to fail per test.** Each test should assert a single logical outcome. Helper functions are fine, but if a test invokes two functions from the codebase it should be explicitly testing how those two interact. Incidental coverage of a second function is not a reason to combine assertions.
-- **Keep tests simple.** A failing test should make it immediately obvious whether the failure is a bug or an intentional change in behavior. If understanding a failure requires reading more than one layer of test setup or multiple assertions, split the test.
-- **Granularity scales with level of abstraction.** Low-level functions (pure utilities, serializers) warrant thorough edge-case coverage. High-level functions (service orchestration) should have smoke tests that verify they correctly apply the lower-level logic — not re-test every edge case that belongs in the lower-level tests.
-
-## Firebase Schema Migrations
-
-**Launch status: launched (owner-only data).** This line is the one marker of which rules below apply. Launch is when real user data starts being stored in production; the repository owner's own finances have been stored there since December 2026. `(owner-only data)` means production holds only the owner's own data, which allows the owner-only exception below; it is dropped before anyone else's data is stored. Change this line only when the repository owner says so, and never infer its state yourself.
-
-- A **breaking change** is any modification to the Firebase Realtime DB path structure or field format that would cause existing stored data to be misread, ignored, or crash the application — for example: renaming a path segment, changing a field's type, removing a required field, or altering an enum's serialized value.
-- Additive changes (new optional fields with safe defaults in `firebaseTo*()` helpers, new path segments that existing code ignores) are not breaking and never require a migration.
-- Every breaking change, before or after launch, documents the new shape in `docs/database-schema.md`, keeping its OKF frontmatter (see the Documentation section) accurate.
-- Every breaking change, before or after launch, **keeps the test fixtures working**: update the sample data the `/test-user` page and `scripts/seed-staging.mjs` load (`src/server/test-user/staging-profiles.ts`), and any other seed or fixture data, to the new shape in the same PR.
-
-Before launch, stored data was ephemeral, which is why older notes in `docs/database-schema.md` say a change needed no migration.
-
-### From launch
-
-Once real user data is stored in production:
-
-- **Never make a breaking schema change without a migration**, except under the owner-only exception below.
-- Before merging a breaking schema change, provide a migration script (unless the owner-only exception applies) in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
-- Document the migration in `docs/database-schema.md` alongside the schema change.
-- **Owner-only exception**, only while the status line says `(owner-only data)`, only for data under `users/{uid}` (all that export and restore cover), and only if the owner agrees in the PR and confirms that production holds no one else's data (quote their words in a PR comment): a breaking change may ship a manual path in place of a migration script. The PR gives the exact edits to make to `data` in an export file, or commits a small script under `scripts/export-edits/`, with a spec, that turns an old export file into a new one and never touches the database. It leaves `DATA_EXPORT_VERSION` alone, so the new release still accepts the edited file. `docs/database-schema.md` records the edits or names the script with the change. The steps, in this order:
-  1. Before the merge, the owner exports their data on the current release (**Export my data** on /profile) and notes the figures on the pages the change affects. The file is also the backup. If the export is refused as too large, the change needs a migration script instead.
-  2. Merge only when the owner is ready. Order any database-rules change around the merge as [Deploying to production](docs/database-rules-deployment.md#deploying-to-production) says. Close every other tab and device before the export, and between the export and the restore use neither the app (beyond step 3) nor its MCP tools: anything written then is lost.
-  3. Once production runs the new release, apply the edits to a copy of the file, restore it (**Restore from a file…** on /profile), and check that the affected pages show the figures noted in step 1. Opening the app may first write to the old-shape data (closing an ended month, say); the restore replaces it. If the restore is refused (it then writes nothing) or the data reads wrong, fix the copy and restore again. If that can't be done quickly, revert the PR on `main`, revert any rules it deployed, and restore the untouched backup once the old release is live.
-- The long-term answer is versioned data folders, where the server upgrades all of a user's data at once (#744). Until that is live, the rules here apply.
-
-## Firebase Security Rules
-
-- Security rules live only in `firebase/database.rules.json`; never edit them in the Firebase console. The `Database Rules` workflow deploys them to staging on merge to `main`, and production needs a manual, approved run. See [`docs/database-rules-deployment.md`](docs/database-rules-deployment.md).
-
-## GitHub Issues
-
-- When picking the next task from a milestone, use `gh issue list --milestone "<milestone title>" --state open`.
-
-## Git Conventions
+## Git and Pull Requests
 
 - Branch names: lowercase with hyphens, prefixed by type: `feature/`, `chore/`, `refactor/`, `docs/`, with issue number suffix (e.g., `feature/user-profile-42`).
 - Commit messages: imperative verbs (Add, Implement, Fix, Update, Extract, Remove). No `feat:`/`fix:` prefixes.
 - PR titles must follow Conventional Commits format: `<type>: description` or `<type>(<scope>): description`. Valid types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `perf`, `ci`, `build`, `revert`. A `!` suffix is allowed before the colon to denote breaking changes (e.g., `feat!: remove legacy auth`). This is enforced by pr-policy's `title` check, part of the `pr-policy` check.
 - PR descriptions must use `Closes #123`, `Fixes #123`, or `Resolves #123` to trigger GitHub's automatic issue close on merge. Phrases like "Addresses #123" or "Related to #123" do NOT trigger auto-close.
-- PR descriptions must be descriptive prose, not a task checklist. A good description covers: (1) what the PR does and why, (2) key technical decisions or non-obvious implementation choices, and (3) for PRs with user-facing changes, manual testing steps. Task checklists, placeholder text, and generated implementation logs are not acceptable substitutes.
-- **Vercel preview deploys are opt-in with the `preview` label.** Test locally on a `<name>.localhost` host by default (see [Common Commands](#common-commands)). Add `preview` only to a PR that needs a real hosted domain, such as one that changes Google sign-in. Routine previews of every functional PR used up Vercel's daily deploy quota. A labelled PR, drafts included, deploys once when the label is added and again on each push. Removing the label stops further deploys. The title type alone never deploys. The `Preview Deploy` workflow (`.github/workflows/preview-deploy.yml`) calls the shared [`rmartz/vercel-preview-ci`](https://github.com/rmartz/vercel-preview-ci) reusable workflow, which deploys via the Vercel CLI and posts the URL as a sticky PR comment. Each preview is also aliased to `pr-<N>.preview.budget.reedmartz.com`, the host to test on (Google sign-in only works on hosts under `budget.reedmartz.com`). Even with `preview`, a `[WIP]`-titled PR or one labelled `no preview` or `do not merge` gets no preview; after dropping `[WIP]`, push to deploy, since a title edit never redeploys. Automatic Git-integration previews are disabled by `git.deploymentEnabled` in `vercel.json`, which deploys `main` to production and no other branch.
-- **Three deploy tiers.** Production is `main`'s code with Production config (Vercel Git integration, `budget.reedmartz.com`). Staging is `main`'s code with Preview (staging Firebase) config: the `Staging Deploy` workflow (`.github/workflows/staging-deploy.yml`) calls `rmartz/vercel-preview-ci`'s `vercel-staging.yml` on every push to `main`, deploys a preview (never `--prod`) and aliases it to `staging.budget.reedmartz.com`. Preview is a PR's code with Preview config (above), served at its own `pr-<N>.preview.budget.reedmartz.com` host so it never competes with the staging host. Staging and previews share the Vercel Preview environment and its config (`deployment/staging.yml`). The one exception is values scoped in Vercel to the `staging` placeholder branch, such as `NEXT_PUBLIC_APP_ENV=staging`, which the staging deploy pulls via `env-branch: staging`. PR previews report `NEXT_PUBLIC_APP_ENV=preview`. This follows vercel-preview-ci's [golden pattern](https://github.com/rmartz/vercel-preview-ci/blob/main/docs/golden-pattern.md).
-- **`pr-policy` judges each PR's own content and keeps the UAT gate.** The `pr-policy` workflow (`.github/workflows/pr-policy.yml`) runs `rmartz/pr-policy-action`, which posts the `pr-policy` verdict (a check-run plus a matching commit status) and owns the `CI approval needed` label. As a Next.js app this repo keeps the UAT gate (no `skip-uat`): a code PR stays pending until it carries `no UAT needed` or a person's `UAT passed`. The workflow sets `stale-uat: disabled`, so pr-policy never removes a sign-off on a push; remove it yourself when a push changes what was tested. UAT covers only the app's user-facing behavior; CI and other tooling (workflows, actions, `scripts/`, lint/format/test config) is never user-facing, and a CI loosening needs `CI change approved` instead. Test-only, docs, CI and tooling, dependency-only, metadata-only, and `refactor`-titled PRs are exempt automatically. The workflow uses `pull_request_target` and never checks out PR code; the Action reads everything through the API.
-- **`bot-automerge` auto-merges green Dependabot patch/minor bumps.** The `bot-automerge` workflow (`.github/workflows/bot-automerge.yml`) calls the [`rmartz/bot-automerge-action`](https://github.com/rmartz/bot-automerge-action) reusable workflow, which arms GitHub-native auto-merge with a `rmartz-merge-bot` App token (`MERGE_BOT_CLIENT_ID` / `MERGE_BOT_PRIVATE_KEY`, set as both Actions and Dependabot secrets). Auto-merge lands once the required checks, `merge-safety` and the `pr-policy` UAT gate included, pass. Every other PR is driven and merged by its author.
+- PR descriptions are descriptive prose, not a task checklist ([what a good one covers](docs/review-checklist.md#pull-request)).
+- **Vercel preview deploys are opt-in with the `preview` label.** Test locally on a `<name>.localhost` host by default; add `preview` only to a PR that needs a real hosted domain, such as one that changes Google sign-in. Previews, the three deploy tiers, the `pr-policy` UAT gate and `bot-automerge`: [Deploys, previews and PR checks](docs/deploys-and-pr-checks.md).
+- **A code PR waits on the UAT gate** until it carries `no UAT needed` or a person's `UAT passed`; pr-policy never removes a sign-off on a push, so remove it yourself when a push changes what was tested.
+- When picking the next task from a milestone, use `gh issue list --milestone "<milestone title>" --state open`.

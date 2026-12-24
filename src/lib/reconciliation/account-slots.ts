@@ -76,8 +76,8 @@ function assignedAccountId(
 
 /**
  * The account that carries a tier's unassigned bills and remainder: in
- * Everyday the Primary account the user chose (#1212), so a balance change
- * never moves them; otherwise, or with none chosen, `tierAnchor`.
+ * Everyday the Primary account given (#1212), chosen or inferred;
+ * otherwise, or with none given yet, `tierAnchor`.
  */
 function tierBillAnchor(
   tier: ReconciliationAccountTier,
@@ -131,8 +131,9 @@ export interface TierSlotInputs {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   /**
-   * The Primary account the user chose (#1212). While it is in Everyday it is
-   * Everyday's anchor, so a balance change never moves Everyday's bills.
+   * The Primary account (#1212): the user's choice, or on the second pass the
+   * inferred one (`calculateAccountTargets`). While it is in Everyday it is
+   * Everyday's anchor, so it carries Everyday's unassigned bills.
    */
   chosenPrimaryAccountId?: string;
   expenseAmounts: Record<string, number | undefined>;

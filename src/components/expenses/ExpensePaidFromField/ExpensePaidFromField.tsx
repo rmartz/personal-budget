@@ -22,7 +22,7 @@ export interface ExpensePaidFromFieldProps {
   paidFrom: ExpensePaidFrom;
 }
 
-// The select's values: blank for any Everyday account, else the kind and id.
+// The select's values: blank for the Primary account, else the kind and id.
 function valueOf(paidFrom: ExpensePaidFrom): string {
   switch (paidFrom.kind) {
     case "account":
@@ -43,7 +43,7 @@ function paidFromValue(value: string): ExpensePaidFrom {
 }
 
 /**
- * What an expense is paid from: any Everyday account, one Everyday account, or
+ * What an expense is paid from: the Primary account, one Everyday account, or
  * a credit card, grouped under headings. Hidden when there is neither an
  * Everyday account nor a card to choose.
  */
@@ -79,7 +79,7 @@ export function ExpensePaidFromField({
             }}
           >
             <optgroup label={COPY.everydayAccountsGroup}>
-              <option value="">{COPY.anyEverydayAccount}</option>
+              <option value="">{COPY.primaryAccountOption}</option>
               {everyday.map((account) => (
                 <option key={account.id} value={`account:${account.id}`}>
                   {account.name}

@@ -100,6 +100,7 @@ describe("LedgerList", () => {
         LEDGERS_PAGE_COPY.columnGoals,
         LEDGERS_PAGE_COPY.columnActivity,
         "",
+        "",
       ]);
     });
 
@@ -117,6 +118,7 @@ describe("LedgerList", () => {
         LEDGERS_PAGE_COPY.columnTotal,
         LEDGERS_PAGE_COPY.columnGoals,
         LEDGERS_PAGE_COPY.columnActivity,
+        "",
         "",
       ]);
     });

@@ -1,19 +1,18 @@
 "use client";
 
-import { Flag, Pencil, Trash2 } from "lucide-react";
-
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import {
   type LedgerTransactionGoalLink,
   LedgerTransactionGoalNote,
 } from "@/components/ledger-transactions/LedgerTransactionGoalNote";
-import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
-import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
+import { LedgerTransactionActionsCell } from "@/components/ledger-transactions/LedgerTransactionRow/LedgerTransactionActionsCell";
+import { TransactionTypeLabel } from "@/components/ledger-transactions/LedgerTransactionRow/TransactionTypeLabel";
 import {
-  HOVER_ROW_ACTIONS_CELL,
-  HOVER_ROW_ACTIONS_PANEL,
-} from "@/components/row-actions/hover-row-actions";
-import { Button } from "@/components/ui/button";
+  NARROW_ONLY,
+  TRANSACTION_CELL,
+  WIDE_ONLY_CELL,
+} from "@/components/ledger-transactions/narrow-table";
+import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
 import { formatCalendarDay } from "@/lib/dates";
 import {
   BudgetLedgerTransactionType,
@@ -55,6 +54,10 @@ export interface LedgerTransactionRowProps {
  * the Move money dialog (#1154).
  *
  * A scheduled transaction (#1157) is marked "Scheduled" beside its date.
+ *
+ * In a narrow card (a phone) the row stacks (#1207): the date and type go
+ * under the description and the balance under the amount, so the
+ * description and amount show without scrolling sideways.
  */
 export function LedgerTransactionRow({
   transaction: tx,
@@ -67,6 +70,17 @@ export function LedgerTransactionRow({
   const isMove = isInvestmentMove(tx);
   const moved = investedChangeOf(tx);
   const invested = startingInvestedOf(tx);
+  const date = formatCalendarDay(tx.date);
+  const scheduledBadge = (testId: string) =>
+    isScheduled && (
+      <span
+        className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium"
+        data-testid={testId}
+      >
+        {LEDGER_TRANSACTION_LIST_COPY.scheduledBadge}
+      </span>
+    );
+  const balanceClassName = cn(tx.runningBalance < 0 && "text-destructive");
   return (
     <tr
       className={cn(
@@ -75,42 +89,42 @@ export function LedgerTransactionRow({
       )}
       data-starting-balance={isStart || undefined}
     >
-      <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-foreground">
-        {formatCalendarDay(tx.date)}
-        {isScheduled && (
-          <span
-            className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium"
-            data-testid="scheduled-badge"
-          >
-            {LEDGER_TRANSACTION_LIST_COPY.scheduledBadge}
-          </span>
+      <td
+        className={cn(
+          WIDE_ONLY_CELL,
+          "whitespace-nowrap text-sm text-muted-foreground",
         )}
+      >
+        {date}
+        {scheduledBadge("scheduled-badge")}
       </td>
       <td
         className={cn(
-          "whitespace-nowrap px-4 py-3 text-sm",
+          WIDE_ONLY_CELL,
+          "whitespace-nowrap text-sm",
           isStart && "font-semibold",
         )}
       >
-        {isStart ? (
-          <span className="flex items-center gap-1">
-            <Flag aria-hidden="true" className="size-3.5 shrink-0" />
-            {LEDGER_TRANSACTION_LIST_COPY.typeStartingBalance}
-          </span>
-        ) : isMove ? (
-          moved < 0 ? (
-            LEDGER_TRANSACTION_LIST_COPY.typeMoveToCash
-          ) : (
-            LEDGER_TRANSACTION_LIST_COPY.typeMoveToInvestments
-          )
-        ) : tx.type === BudgetLedgerTransactionType.Deposit ? (
-          LEDGER_TRANSACTION_LIST_COPY.typeDeposit
-        ) : (
-          LEDGER_TRANSACTION_LIST_COPY.typeExpense
-        )}
+        <TransactionTypeLabel transaction={tx} />
       </td>
-      <td className="w-full px-4 py-3 text-sm wrap-anywhere">
-        {tx.description}
+      <td className={cn(TRANSACTION_CELL, "w-full text-sm wrap-anywhere")}>
+        <span
+          className={cn(isStart && "font-semibold @2xl:font-normal")}
+          data-transaction-description
+        >
+          {tx.description}
+        </span>
+        <p
+          className={cn(NARROW_ONLY, "mt-0.5 text-xs text-muted-foreground")}
+          data-narrow-meta
+        >
+          <span className="whitespace-nowrap">{date}</span>{" "}
+          <span aria-hidden="true">
+            {LEDGER_TRANSACTION_LIST_COPY.narrowDetailSeparator}
+          </span>{" "}
+          <TransactionTypeLabel transaction={tx} />
+          {scheduledBadge("scheduled-badge-narrow")}
+        </p>
         {isStart && (
           <p className="mt-0.5 text-xs text-muted-foreground">
             {LEDGER_TRANSACTION_LIST_COPY.startingBalanceParts(
@@ -144,73 +158,45 @@ export function LedgerTransactionRow({
       </td>
       <td
         className={cn(
-          "whitespace-nowrap px-4 py-3 text-right font-mono text-sm",
-          isMove && "text-muted-foreground",
+          TRANSACTION_CELL,
+          "whitespace-nowrap text-right align-top font-mono text-sm @2xl:align-middle",
         )}
       >
-        {formatCurrency(
-          isMove
-            ? Math.abs(moved)
-            : tx.type === BudgetLedgerTransactionType.Expense
-              ? -tx.amount
-              : tx.amount,
-        )}
+        <span className={cn(isMove && "text-muted-foreground")}>
+          {formatCurrency(
+            isMove
+              ? Math.abs(moved)
+              : tx.type === BudgetLedgerTransactionType.Expense
+                ? -tx.amount
+                : tx.amount,
+          )}
+        </span>{" "}
+        <span
+          className={cn(
+            NARROW_ONLY,
+            "mt-0.5 text-xs text-muted-foreground",
+            balanceClassName,
+          )}
+          data-narrow-balance
+        >
+          {formatCurrency(tx.runningBalance)}
+        </span>
       </td>
       <td
         className={cn(
-          "whitespace-nowrap px-4 py-3 text-right font-mono text-sm",
-          tx.runningBalance < 0 && "text-destructive",
+          WIDE_ONLY_CELL,
+          "whitespace-nowrap text-right font-mono text-sm",
+          balanceClassName,
         )}
       >
         {formatCurrency(tx.runningBalance)}
       </td>
-      {/* With a pointer that can hover, the actions float over the row's end
-          only while it is hovered or holds keyboard focus, as in the goals
-          table. Touch screens keep the pinned column (#850). */}
-      <td
-        className={cn(
-          PINNED_ACTIONS_CELL,
-          "bg-card text-right",
-          HOVER_ROW_ACTIONS_CELL,
-        )}
-      >
-        {!tx.isGoalTransfer && !isStart && (
-          <div
-            className={cn(
-              "flex items-center justify-end gap-1",
-              HOVER_ROW_ACTIONS_PANEL,
-            )}
-            data-transaction-actions
-          >
-            {onEdit !== undefined && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
-                  description: tx.description,
-                })}
-                onClick={() => {
-                  onEdit(tx);
-                }}
-              >
-                <Pencil aria-hidden="true" className="size-4" />
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
-                description: tx.description,
-              })}
-              onClick={() => {
-                onDelete(tx);
-              }}
-            >
-              <Trash2 aria-hidden="true" className="size-4 text-destructive" />
-            </Button>
-          </div>
-        )}
-      </td>
+      <LedgerTransactionActionsCell
+        transaction={tx}
+        hasActions={!tx.isGoalTransfer && !isStart}
+        onDelete={onDelete}
+        onEdit={onEdit}
+      />
     </tr>
   );
 }
