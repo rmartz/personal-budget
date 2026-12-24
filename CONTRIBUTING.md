@@ -108,3 +108,5 @@ Run tests:
 ```bash
 pnpm test
 ```
+
+Deliberate breaks: [a deleted page](docs/no-such-page.md) and [a renamed heading](AGENTS.md#no-such-heading).
