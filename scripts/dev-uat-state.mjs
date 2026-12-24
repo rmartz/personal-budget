@@ -124,18 +124,24 @@ export async function portInUse(port) {
 // before writing it.
 const FRESH_LOCK_MS = 5_000;
 
+function readLock(port) {
+  try {
+    return readFileSync(lockPath(port), "utf8");
+  } catch {
+    return undefined;
+  }
+}
+
 // "held" | "stale" | "gone"
-function lockStatus(port) {
-  let text;
+function lockStatus(port, text) {
   let age;
   try {
-    text = readFileSync(lockPath(port), "utf8");
     age = Date.now() - statSync(lockPath(port)).mtimeMs;
   } catch {
     return "gone";
   }
   const holder = Number(text);
-  if (Number.isInteger(holder) && holder > 1) {
+  if (text !== "" && Number.isInteger(holder) && holder > 1) {
     return isAlive(holder) ? "held" : "stale";
   }
   return age < FRESH_LOCK_MS ? "held" : "stale";
@@ -151,9 +157,14 @@ export function takeLock(port) {
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
     }
-    const status = lockStatus(port);
+    const text = readLock(port);
+    if (text === undefined) continue;
+    const status = lockStatus(port, text);
     if (status === "held") return false;
-    if (status === "stale") rmSync(lockPath(port), { force: true });
+    // Only remove the lock if no other start replaced it in the meantime.
+    if (status === "stale" && readLock(port) === text) {
+      rmSync(lockPath(port), { force: true });
+    }
   }
   return false;
 }

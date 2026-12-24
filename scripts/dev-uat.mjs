@@ -77,6 +77,11 @@ async function waitUntilReady(port, isRunning) {
   return "timeout";
 }
 
+// A record that is unreadable, or not one this worktree's dev:uat wrote (from
+// an older version, or a worktree that has moved). Its server may still run.
+const unrecognisedRecord = (port) =>
+  `${statePath(port)} isn't a dev:uat record this worktree recognises, so dev:uat can't tell which process is its server. Stop any server still on the port yourself (find it with: lsof -nP -iTCP:${String(port)} -sTCP:LISTEN), then delete that file.`;
+
 function report(outcome, name, port, pid) {
   if (outcome === "ready") {
     console.log(
@@ -105,9 +110,7 @@ function report(outcome, name, port, pid) {
 async function startLocked(name, port) {
   const read = readState(port);
   if (read.kind === "corrupt") {
-    console.error(
-      `Can't read ${statePath(port)}. If this worktree has no server on port ${String(port)}, delete that file and run this again.`,
-    );
+    console.error(unrecognisedRecord(port));
     return 1;
   }
   if (read.kind === "ok" && isOurServer(read.state)) {
@@ -188,9 +191,7 @@ async function start(name, port) {
 async function stop(port) {
   const read = readState(port);
   if (read.kind === "corrupt") {
-    console.error(
-      `Can't read ${statePath(port)}, so dev:uat can't tell which process to stop.`,
-    );
+    console.error(unrecognisedRecord(port));
     return 1;
   }
   if (read.kind === "ok" && isOurServer(read.state)) {
