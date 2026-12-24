@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   fake,
@@ -41,6 +41,10 @@ beforeEach(() => {
   };
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 function runWith(apply: boolean) {
   const lines: string[] = [];
   return {
@@ -74,6 +78,7 @@ describe("parseArgs", () => {
 
 describe("checkTarget", () => {
   const STAGING = {
+    FIREBASE_CLIENT_EMAIL: "admin@staging-1.iam.gserviceaccount.com",
     FIREBASE_DATABASE_URL: "https://staging-1-default-rtdb.firebaseio.com",
     FIREBASE_PROJECT_ID: "staging-1",
   };
@@ -88,6 +93,18 @@ describe("checkTarget", () => {
     expect(() => {
       checkTarget(STAGING, "prod-1");
     }).toThrow(/FIREBASE_PROJECT_ID/);
+  });
+
+  it("refuses a service account of another project", () => {
+    expect(() => {
+      checkTarget(
+        {
+          ...STAGING,
+          FIREBASE_CLIENT_EMAIL: "admin@prod-1.iam.gserviceaccount.com",
+        },
+        "staging-1",
+      );
+    }).toThrow(/FIREBASE_CLIENT_EMAIL/);
   });
 
   it("refuses a database of another project", () => {
@@ -166,6 +183,25 @@ describe("run", () => {
       failed,
       records: Object.keys(fake.db["accountDeletions"] as object).sort(),
     }).toEqual({ failed: ["stuck"], records: ["done", "stuck"] });
+  });
+
+  it("goes on with the rest when reading a finished record's data fails", async () => {
+    const ref = fakeDatabase.ref;
+    vi.spyOn(fakeDatabase, "ref").mockImplementation((path) =>
+      path === "users/old"
+        ? {
+            ...ref(path),
+            orderByKey: () => {
+              throw new Error("DB down");
+            },
+          }
+        : ref(path),
+    );
+    const { failed } = await runWith(true).result;
+    expect({ failed, users: [...fake.users.keys()] }).toEqual({
+      failed: ["old"],
+      users: ["active"],
+    });
   });
 
   it("can be run again after a failure", async () => {

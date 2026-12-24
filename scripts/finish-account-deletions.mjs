@@ -44,13 +44,22 @@ export function parseArgs(argv) {
 }
 
 /**
- * Throws unless FIREBASE_PROJECT_ID and FIREBASE_DATABASE_URL both belong to
- * `project`.
+ * Throws unless FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and
+ * FIREBASE_DATABASE_URL all belong to `project`.
  */
 export function checkTarget(env, project) {
   if (env.FIREBASE_PROJECT_ID !== project) {
     throw new Error(
       `--project=${project} does not match FIREBASE_PROJECT_ID (${env.FIREBASE_PROJECT_ID ?? "unset"})`,
+    );
+  }
+  if (
+    env.FIREBASE_CLIENT_EMAIL?.endsWith(
+      `@${project}.iam.gserviceaccount.com`,
+    ) !== true
+  ) {
+    throw new Error(
+      `--project=${project} does not match FIREBASE_CLIENT_EMAIL`,
     );
   }
   let host;
@@ -136,10 +145,6 @@ export async function run({ apply, auth, db, log, now }) {
   const plan = planDeletions(snapshot.val(), now);
   const finish = [];
   const prune = [];
-  for (const uid of plan.prune) {
-    ((await hasData(db, uid)) ? finish : prune).push(uid);
-  }
-  finish.unshift(...plan.finish);
   const failed = [];
   const attempt = async (uid, step) => {
     try {
@@ -151,23 +156,31 @@ export async function run({ apply, auth, db, log, now }) {
       );
     }
   };
-  const verb = apply ? "Finishing" : "Would finish";
-  for (const uid of finish) {
-    await attempt(uid, async () => {
-      const present = await hasData(db, uid);
-      log(
-        `${verb} the deletion of ${uid} (data ${present ? "present" : "gone"})`,
-      );
-      if (apply) await finishDeletion({ auth, db, now, uid });
-    });
+  const finishOne = async (uid) => {
+    finish.push(uid);
+    const present = await hasData(db, uid);
+    log(
+      `${apply ? "Finishing" : "Would finish"} the deletion of ${uid} (data ${present ? "present" : "gone"})`,
+    );
+    if (apply) await finishDeletion({ auth, db, now, uid });
+  };
+  for (const uid of plan.finish) {
+    await attempt(uid, () => finishOne(uid));
   }
-  for (const uid of prune) {
+  for (const uid of plan.prune) {
     await attempt(uid, async () => {
+      // Data back under a finished deletion is finished again, not pruned.
+      if (await hasData(db, uid)) {
+        await finishOne(uid);
+        return;
+      }
+      prune.push(uid);
       log(`${apply ? "Pruning" : "Would prune"} the finished record of ${uid}`);
       if (apply) await db.ref(`${DELETIONS_PATH}/${uid}`).remove();
     });
   }
-  if (finish.length === 0 && prune.length === 0) log("Nothing to do.");
+  if (plan.finish.length === 0 && plan.prune.length === 0)
+    log("Nothing to do.");
   return { failed, finish, prune };
 }
 

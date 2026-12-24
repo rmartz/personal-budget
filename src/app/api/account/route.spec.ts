@@ -97,7 +97,7 @@ describe("DELETE /api/account", () => {
     expect(deleteAccount).not.toHaveBeenCalled();
   });
 
-  it("counts no custom sign-in as recent outside a local test host", async () => {
+  it("names no local test user outside a local test host", async () => {
     await DELETE(makeRequest(CONFIRMED));
     expect(
       vi.mocked(authorizeAccountDeletion).mock.calls[0]?.[1].localTestUserUid,

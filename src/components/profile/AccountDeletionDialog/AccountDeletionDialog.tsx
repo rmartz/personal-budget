@@ -7,6 +7,7 @@ import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog/AccountDeletionDialog.copy";
 import { ConfirmStep } from "@/components/profile/AccountDeletionDialog/ConfirmStep";
 import { ReauthStep } from "@/components/profile/AccountDeletionDialog/ReauthStep";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -138,8 +139,8 @@ export function AccountDeletionDialog({
         kind: "error",
         message:
           error instanceof DataExportTooLargeError
-            ? ACCOUNT_DELETION_DIALOG_COPY.exportTooLarge
-            : ACCOUNT_DELETION_DIALOG_COPY.exportError,
+            ? DATA_BACKUP_COPY.exportTooLarge
+            : DATA_BACKUP_COPY.exportError,
       });
     } finally {
       setBusy(undefined);
@@ -186,9 +187,7 @@ export function AccountDeletionDialog({
           <NoteSlot>
             {note.kind === "exported" && (
               <p role="status" className="mt-3 text-sm text-muted-foreground">
-                {ACCOUNT_DELETION_DIALOG_COPY.exported({
-                  filename: note.filename,
-                })}
+                {DATA_BACKUP_COPY.exported(note.filename)}
               </p>
             )}
             {note.kind === "error" && (

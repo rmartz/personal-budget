@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { toast } from "sonner";
 
+import { getFirebaseErrorCode } from "@/components/auth/firebase-error-code";
 import { ProfileSettingsView } from "@/components/profile";
 import { ACCOUNT_DELETION_DIALOG_COPY } from "@/components/profile/AccountDeletionDialog";
 import { hasPasswordProvider } from "@/components/profile/has-password-provider";
@@ -40,6 +41,23 @@ function reauthMethodFor(
   return "sign-in-again";
 }
 
+/**
+ * Passes `step` through, telling the user when it failed because an earlier
+ * try disabled the account. Firebase then signs the user out, which closes the
+ * dialog, so the message goes in a toast. A disabled account's deletion is
+ * recorded, so the owner's finishing script completes it.
+ */
+async function reportingDisabled<T>(step: Promise<T>): Promise<T> {
+  try {
+    return await step;
+  } catch (error) {
+    if (getFirebaseErrorCode(error) === "auth/user-disabled") {
+      toast.error(ACCOUNT_DELETION_DIALOG_COPY.unfinished);
+    }
+    throw error;
+  }
+}
+
 export default function ProfilePage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -68,7 +86,7 @@ export default function ProfilePage() {
     // A fresh token, so a retry after a failure has its full hour.
     const { held, result } = await deleteAccountWithToken(
       deletionToken.current,
-      () => user.getIdToken(true),
+      () => reportingDisabled(user.getIdToken(true)),
     );
     deletionToken.current = held;
     if (result === "deleted") {
@@ -85,7 +103,7 @@ export default function ProfilePage() {
 
   async function handleReauthenticate(password: string | undefined) {
     if (!user) return;
-    await reauthenticate(user, password);
+    await reportingDisabled(reauthenticate(user, password));
   }
 
   async function handleSignOut() {

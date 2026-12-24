@@ -106,24 +106,42 @@ describe("deleteAccount", () => {
     });
   });
 
-  it("finishes on retry after removing the data failed", async () => {
+  it("lets a stale token retry after removing the data failed", async () => {
     fake.failures.remove = DELETION_STEP_ATTEMPTS;
     await requestDeletion("token-a").catch(() => undefined);
     expect(await requestDeletion("token-a-stale")).toBe("deleted");
+  });
+
+  it("leaves nothing behind once a retry after removing the data failed", async () => {
+    fake.failures.remove = DELETION_STEP_ATTEMPTS;
+    await requestDeletion("token-a").catch(() => undefined);
+    await requestDeletion("token-a-stale");
     expect({
       data: Object.keys(users()),
       users: [...fake.users.keys()],
     }).toEqual({ data: ["user-b"], users: ["user-b"] });
   });
 
-  it("finishes on retry after deleting the Auth user failed", async () => {
+  it("leaves nothing behind once a retry after deleting the Auth user failed", async () => {
     fake.failures.deleteUser = DELETION_STEP_ATTEMPTS;
     await requestDeletion("token-a").catch(() => undefined);
-    expect(await requestDeletion("token-a")).toBe("deleted");
+    await requestDeletion("token-a");
     expect({
       data: Object.keys(users()),
       users: [...fake.users.keys()],
     }).toEqual({ data: ["user-b"], users: ["user-b"] });
+  });
+
+  it("withdraws the record, so the user can still write, when disabling keeps failing", async () => {
+    fake.failures.updateUser = DELETION_STEP_ATTEMPTS;
+    await requestDeletion("token-a").catch(() => undefined);
+    expect(deletionOfA()).toBeUndefined();
+  });
+
+  it("keeps the record when revoking fails after the account was disabled", async () => {
+    fake.failures.revokeRefreshTokens = DELETION_STEP_ATTEMPTS;
+    await requestDeletion("token-a").catch(() => undefined);
+    expect(deletionOfA()).toEqual({ startedAt: "2026-12-24T12:00:00.000Z" });
   });
 
   it("finishes on retry after disabling the account failed", async () => {
@@ -197,7 +215,7 @@ describe("deleteAccount", () => {
 });
 
 describe("a token held during a failed deletion", () => {
-  it("is refused by every other route's identity check", async () => {
+  it("is refused by the bearer identity check other routes use", async () => {
     fake.failures.remove = DELETION_STEP_ATTEMPTS;
     await requestDeletion("token-a").catch(() => undefined);
     expect(await verifyBearerToken("token-a")).toBeUndefined();

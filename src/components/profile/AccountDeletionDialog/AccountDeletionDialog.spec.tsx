@@ -6,6 +6,7 @@ import {
   AccountDeletionDialog,
   type AccountDeletionDialogProps,
 } from "@/components/profile/AccountDeletionDialog";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 import { ACCOUNT_DELETION_CONFIRMATION } from "@/lib/account-deletion";
 import { DataExportTooLargeError } from "@/lib/data-export/format";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
@@ -277,7 +278,7 @@ describe("AccountDeletionDialog", () => {
       }),
     );
     expect((await screen.findByRole("status")).textContent).toBe(
-      ACCOUNT_DELETION_DIALOG_COPY.exported({ filename: "export.json" }),
+      DATA_BACKUP_COPY.exported("export.json"),
     );
   });
 
@@ -290,7 +291,7 @@ describe("AccountDeletionDialog", () => {
       }),
     );
     expect((await screen.findByRole("alert")).textContent).toBe(
-      ACCOUNT_DELETION_DIALOG_COPY.exportTooLarge,
+      DATA_BACKUP_COPY.exportTooLarge,
     );
   });
 });

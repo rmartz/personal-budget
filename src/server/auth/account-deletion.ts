@@ -108,6 +108,22 @@ export async function authorizeAccountDeletion(
   return { kind: "authorized", uid };
 }
 
+/**
+ * Removes the deletion record of an account still active after disabling it
+ * failed. Nothing has been deleted yet, and the record would otherwise keep
+ * the rules refusing every write by a user who can still sign in. Best
+ * effort: if it fails, the finishing script completes the deletion.
+ */
+async function withdrawWhileActive(uid: string): Promise<void> {
+  try {
+    if (!(await isDisabledOrGone(uid))) {
+      await getAdminDatabase().ref(accountDeletionPath(uid)).remove();
+    }
+  } catch {
+    // The deletion stays recorded; the error being thrown is reported.
+  }
+}
+
 async function withRetries(
   step: () => Promise<void>,
   delaysMs: readonly number[],
@@ -137,7 +153,9 @@ async function ignoringMissingUser(step: () => Promise<unknown>) {
  * First it records the deletion under `accountDeletions/{uid}`, which the
  * database rules read to refuse any further write to the user's data, and
  * which lets a retry finish the deletion. Then it disables the account and
- * revokes its tokens, so nobody can sign in to a half-deleted account, removes
+ * revokes its tokens, so nobody can sign in to a half-deleted account (if
+ * that fails while the account is still active, the record is withdrawn,
+ * since nothing has been deleted yet). Then it removes
  * the data and deletes the Auth user. The rules don't bind the server, so the
  * data is removed once more after that, to catch a write another request
  * made in the meantime. Each step is tried a few times and is safe to repeat.
@@ -163,12 +181,17 @@ export async function deleteAccount(
         recordRef.set({ startedAt: formatIsoTimestamp(clock()) }),
       );
     }
-    await retry(() =>
-      ignoringMissingUser(async () => {
-        await auth.updateUser(uid, { disabled: true });
-        await auth.revokeRefreshTokens(uid);
-      }),
-    );
+    try {
+      await retry(() =>
+        ignoringMissingUser(async () => {
+          await auth.updateUser(uid, { disabled: true });
+          await auth.revokeRefreshTokens(uid);
+        }),
+      );
+    } catch (error) {
+      await withdrawWhileActive(uid);
+      throw error;
+    }
     await removeData();
     await retry(() => ignoringMissingUser(() => auth.deleteUser(uid)));
     await removeData();
