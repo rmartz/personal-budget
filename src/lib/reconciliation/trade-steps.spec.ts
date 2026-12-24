@@ -30,7 +30,7 @@ describe("tradeSteps", () => {
       beyondFreeCash: 0,
       cashShortfall: 0,
       ledgers: 500,
-      overHoldings: 0,
+      needed: 500,
       planned: 500,
       plannedDropped: 0,
       posture: 0,
@@ -109,16 +109,18 @@ describe("tradeSteps", () => {
     ["a buy turned into a sale", { freeCash: -2565, ledgerTarget: 600 }],
     ["a sale capped by the holdings", { invested: 500, ledgerTarget: -800 }],
     ["a capped sale covering a shortfall", { freeCash: -900, invested: 500 }],
-  ])("adds up row by row for %s (#1213)", (_name, overrides) => {
-    const steps = tradeSteps(tradeOf(overrides));
-    expect(
-      (steps?.planned ?? 0) +
-        (steps?.plannedDropped ?? 0) +
-        (steps?.cashShortfall ?? 0) +
-        (steps?.beyondFreeCash ?? 0) +
-        (steps?.overHoldings ?? 0),
-    ).toBe(steps?.amount);
-  });
+  ])(
+    "adds up row by row to the needed trade for %s (#1213)",
+    (_name, overrides) => {
+      const steps = tradeSteps(tradeOf(overrides));
+      expect(
+        (steps?.planned ?? 0) +
+          (steps?.plannedDropped ?? 0) +
+          (steps?.cashShortfall ?? 0) +
+          (steps?.beyondFreeCash ?? 0),
+      ).toBe(steps?.needed);
+    },
+  );
 
   it("drops a planned buy for the cash shortfall", () => {
     // $2,565 short before any trade, with a $600 buy planned.
@@ -151,11 +153,11 @@ describe("tradeSteps", () => {
     ).toMatchObject({ amount: -900, cashShortfall: -900, plannedDropped: 120 });
   });
 
-  it("gives back what a sale would need beyond the holdings' worth", () => {
+  it("needs the whole shortfall sold, though the holdings cap the sale", () => {
     // $900 short, but the holdings are worth $500.
     expect(
       tradeSteps(tradeOf({ freeCash: -900, invested: 500 })),
-    ).toMatchObject({ cashShortfall: -900, overHoldings: 400 });
+    ).toMatchObject({ amount: -500, needed: -900 });
   });
 
   it("names a shortfall that alone sells every holding, whatever the rule", () => {
@@ -170,7 +172,7 @@ describe("tradeSteps", () => {
     );
     expect(steps).toMatchObject({
       limit: { amount: 500, by: "holdings" },
-      sellsEveryHoldingFor: 900,
+      sellsEveryHolding: { shortfall: 900, stillShort: 400 },
     });
   });
 
@@ -185,9 +187,7 @@ describe("tradeSteps", () => {
       { freeCash: -500, invested: 500, margin: 1000, posture: Conservative },
     ],
   ])("names no such shortfall when %s", (_name, overrides) => {
-    expect(
-      tradeSteps(tradeOf(overrides))?.sellsEveryHoldingFor,
-    ).toBeUndefined();
+    expect(tradeSteps(tradeOf(overrides))?.sellsEveryHolding).toBeUndefined();
   });
 
   it("names the posture the trade was worked out under", () => {

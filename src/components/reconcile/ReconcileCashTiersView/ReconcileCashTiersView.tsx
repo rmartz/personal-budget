@@ -15,11 +15,6 @@ import { cn } from "@/lib/utils";
 
 export interface CashTier {
   current: number;
-  /**
-   * The labels of tiers with no accounts whose targets this tier keeps
-   * (#1213), each named in a tooltip on the target.
-   */
-  includes?: [string] | [string, string];
   label: string;
   target: number;
   tier: ReconciliationAccountTier;
@@ -42,13 +37,6 @@ export interface ReconcileCashTiersViewProps {
 }
 
 const AMOUNT_CELL = "py-1 text-right tabular-nums";
-
-/** Names the tiers with no accounts a target includes: at most two. */
-function includesHint([first, second]: [string] | [string, string]): string {
-  return second === undefined
-    ? COPY.includesTier({ tier: first })
-    : COPY.includesTiers({ first, second });
-}
 
 /**
  * The cash tiers' current balances and targets, as a table. A tier with
@@ -128,15 +116,7 @@ export function ReconcileCashTiersView({
                 )}
               </td>
               <td className={AMOUNT_CELL}>{format(tier.current)}</td>
-              <td className={AMOUNT_CELL}>
-                {tier.includes === undefined ? (
-                  format(tier.target)
-                ) : (
-                  <InfoTooltip label={includesHint(tier.includes)}>
-                    {format(tier.target)}
-                  </InfoTooltip>
-                )}
-              </td>
+              <td className={AMOUNT_CELL}>{format(tier.target)}</td>
             </tr>
             {isOpen &&
               tierAccounts.map((target) => {

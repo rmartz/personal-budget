@@ -20,9 +20,9 @@ export type TradeLimit =
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
  * sale negative: `ledgers + alreadyInvested + posture = planned`, then
- * `planned + plannedDropped + cashShortfall + beyondFreeCash + overHoldings =
- * amount` (#1213). The trade is the
- * planned one unless a limit held it back.
+ * `planned + plannedDropped + cashShortfall + beyondFreeCash = needed`
+ * (#1213). The trade is the needed one unless the holdings' worth caps a sale
+ * at less (`limit`): no sale raises more than the holdings are worth.
  */
 export interface TradeSteps {
   /**
@@ -46,18 +46,10 @@ export interface TradeSteps {
   ledgers: number;
   /** What held the trade back from the planned one, if anything. */
   limit?: TradeLimit;
-  /**
-   * What a sale would need beyond the holdings' worth, given back (zero or
-   * more): no sale raises more than the holdings are worth.
-   */
-  overHoldings: number;
+  /** The trade once the cash has its say, before the holdings' worth. */
+  needed: number;
   /** The trade the steps add up to, before any limit. */
   planned: number;
-  /**
-   * The cash shortfall, when it alone would sell every holding and still
-   * leave cash short (#1213), whichever rule set the sale.
-   */
-  sellsEveryHoldingFor?: number;
   /**
    * The planned trade taken back when a cash shortfall sets the trade in its
    * place: minus the planned trade, or zero.
@@ -67,6 +59,11 @@ export interface TradeSteps {
   posture: number;
   /** The posture the trade was worked out under. */
   postureUsed: TradeBreakdown["posture"];
+  /**
+   * When the cash shortfall alone would sell every holding (#1213), whichever
+   * rule set the sale: the shortfall, and what cash is still short after it.
+   */
+  sellsEveryHolding?: { shortfall: number; stillShort: number };
 }
 
 // The rules `recommendTrade` decides today (#709). Months closed under an
@@ -135,13 +132,18 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
     cashShortfall: dollars(short && freeCash < 0 ? freeCash : 0),
     ledgers: ledgers / 100,
     ...(limit && { limit }),
-    overHoldings: dollars(amount - afterCash),
+    needed: dollars(afterCash),
     planned: afterPosture / 100,
     plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
     posture: (afterPosture - afterLedgers) / 100,
     postureUsed: trade.posture,
     // Every holding sold (the holdings' worth binds), with cash short by more.
     ...(amount !== afterCash &&
-      -freeCash > -amount && { sellsEveryHoldingFor: dollars(-freeCash) }),
+      -freeCash > -amount && {
+        sellsEveryHolding: {
+          shortfall: dollars(-freeCash),
+          stillShort: dollars(amount - freeCash),
+        },
+      }),
   };
 }

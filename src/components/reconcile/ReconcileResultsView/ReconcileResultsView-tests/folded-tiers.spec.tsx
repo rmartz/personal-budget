@@ -2,7 +2,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { RECONCILE_ACCOUNT_TRANSFERS_VIEW_COPY as TRANSFERS_COPY } from "@/components/reconcile/ReconcileAccountTransfersView/ReconcileAccountTransfersView.copy";
-import { RECONCILE_CASH_TIERS_VIEW_COPY as TIERS_COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -96,12 +95,9 @@ describe("ReconcileResultsView — a tier with no Account (#1213)", () => {
     expect(screen.getByText(TRANSFERS_COPY.emptyState.sell)).toBeDefined();
   });
 
-  it("shows its target inside the tier that keeps it", () => {
+  it("drops its row, since the tier that keeps it shows its target", () => {
     renderEverydayInLongTerm();
     expect(screen.queryByText(COPY.shortTerm)).toBeNull();
-    expect(
-      screen.getByText(TIERS_COPY.includesTier({ tier: COPY.shortTerm })),
-    ).toBeDefined();
   });
 
   it("needs no transfers when the sale fills the tier that keeps it", () => {

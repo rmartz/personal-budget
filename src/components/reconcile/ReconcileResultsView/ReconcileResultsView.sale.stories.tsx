@@ -92,7 +92,10 @@ export const SellsEveryHolding: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
-        RECONCILE_RESULTS_VIEW_COPY.sellsEveryHolding({ amount: "$7,000.00" }),
+        RECONCILE_RESULTS_VIEW_COPY.sellsEveryHolding({
+          amount: "$7,000.00",
+          stillShort: "$2,000.00",
+        }),
       ),
     ).toBeVisible();
   },

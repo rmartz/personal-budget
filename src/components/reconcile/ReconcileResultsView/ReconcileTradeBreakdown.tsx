@@ -38,9 +38,10 @@ interface TradeRow {
  * label and its own sign: positive normally, negative after a sale earlier in
  * the month, which adds to the buy. When a limit held the trade back (the
  * cash, or the holdings' worth), they add up to a planned trade instead,
- * followed by a row for each limit so the rows still add up (#1213): the
- * planned trade dropped and the cash shortfall in its place, what a buy goes
- * beyond the free cash, or what a sale can't raise beyond the holdings, and the
+ * followed by a row for each of the cash's limits so the rows still add up
+ * (#1213): the planned trade dropped and the cash shortfall in its place, or
+ * what a buy goes beyond the free cash. A sale the holdings' worth caps shows
+ * the sale needed and their worth, and the trade is the lesser of the two. The
  * outcome's tooltip names the limit. Below a rule, the posture the trade
  * was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
@@ -68,8 +69,8 @@ function limitHintOf(limit: TradeLimit): string {
   }
 }
 
-/** The rows between the planned trade and the trade, each only when set. */
-function limitRows(steps: TradeSteps): TradeRow[] {
+/** The cash's rows between the planned trade and the trade, each when set. */
+function cashLimitRows(steps: TradeSteps): TradeRow[] {
   const rows: [number, TradeRow][] = [
     [
       steps.plannedDropped,
@@ -111,27 +112,38 @@ function limitRows(steps: TradeSteps): TradeRow[] {
         value: formatCurrency(-steps.beyondFreeCash),
       },
     ],
-    [
-      steps.overHoldings,
-      {
-        key: "over-holdings",
-        label: (
-          <InfoTooltip
-            label={
-              steps.limit?.by === "holdings" &&
-              steps.limit.shortfall !== undefined
-                ? COPY.overHoldingsGapHint
-                : COPY.overHoldingsStepHint
-            }
-          >
-            {COPY.overHoldingsStep}
-          </InfoTooltip>
-        ),
-        value: formatSignedCurrency(steps.overHoldings),
-      },
-    ],
   ];
   return rows.filter(([amount]) => amount !== 0).map(([, row]) => row);
+}
+
+/**
+ * The sale needed, when the cash changed it from the planned trade, and what
+ * the holdings are worth, which caps it.
+ */
+function holdingsRows(steps: TradeSteps, cashRows: TradeRow[]): TradeRow[] {
+  const worth: TradeRow = {
+    key: "holdings-worth",
+    label: (
+      <InfoTooltip label={COPY.holdingsWorthStepHint}>
+        {COPY.holdingsWorthStep}
+      </InfoTooltip>
+    ),
+    value: formatCurrency(steps.limit?.amount ?? 0),
+  };
+  return cashRows.length === 0
+    ? [worth]
+    : [
+        {
+          key: "needed",
+          label: (
+            <InfoTooltip label={COPY.neededSaleStepHint}>
+              {COPY.neededSaleStep}
+            </InfoTooltip>
+          ),
+          value: formatSignedCurrency(steps.needed),
+        },
+        worth,
+      ];
 }
 
 export function ReconcileTradeBreakdown({
@@ -202,6 +214,7 @@ export function ReconcileTradeBreakdown({
                 : formatSignedCurrency(row.value),
           }));
   const limit = steps?.limit;
+  const cashRows = steps ? cashLimitRows(steps) : [];
   // What held the trade back, measured before any trade, so the outcome
   // explains itself without a row that depends on it.
   const limitHint = limit && limitHintOf(limit);
@@ -228,12 +241,13 @@ export function ReconcileTradeBreakdown({
             ),
             value: formatSignedCurrency(steps.planned),
           },
-          // Each limit as a row of its own, so the rows add up to the trade
-          // (#1213). A cash shortfall takes the planned trade's place; a buy
-          // goes no further than the free cash; a sale raises no more than
-          // the holdings are worth, so what it would need beyond that is
-          // given back.
-          ...limitRows(steps),
+          // Each of the cash's limits as a row of its own, so the rows add
+          // up (#1213): a cash shortfall takes the planned trade's place, and
+          // a buy goes no further than the free cash.
+          ...cashRows,
+          // A sale raises no more than the holdings are worth, so the trade
+          // is the lesser of the sale needed and their worth.
+          ...(limit.by === "holdings" ? holdingsRows(steps, cashRows) : []),
         ]
       : []),
     {

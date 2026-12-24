@@ -85,6 +85,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   gapHint: ({ amount }: { amount: string }) =>
     `Targets are lowered by the ${amount} gap. Move money in or lower a Reserve to close it.`,
   heading: "Recommendation",
+  holdingsWorthStep: "Holdings are worth",
+  holdingsWorthStepHint:
+    "A sale can't raise more than this, so it's the lesser of the two.",
   investedInLedgers: "Invested in ledgers",
   investedInLedgersHint:
     "What your Ledgers held invested at the start of the month.",
@@ -100,6 +103,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
+  neededSaleStep: "Needed sale",
+  neededSaleStepHint:
+    "The sale the steps above call for, before the Holdings' worth.",
   /** An amount taken away in the cash rows. */
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
@@ -107,10 +113,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
     "The trades you recorded this month cover the recommendation.",
-  overHoldingsGapHint:
-    "A sale can't raise more than the Holdings are worth, so the rest stays a Cash gap.",
-  overHoldingsStep: "More than the Holdings are worth",
-  overHoldingsStepHint: "A sale can't raise more than the Holdings are worth.",
   plannedDroppedStep: "Planned trade not made",
   plannedDroppedStepHint:
     "Cash is short, so covering the shortfall takes the planned trade's place.",
@@ -179,8 +181,14 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     amount: string;
   }) => `${amount} goes into ${account}.`,
   /** Below a sale of every Holding that a cash shortfall set (#1213). */
-  sellsEveryHolding: ({ amount }: { amount: string }) =>
-    `Cash is ${amount} short of Expenses, Reserves and Ledger cash, so this sells every Holding.`,
+  sellsEveryHolding: ({
+    amount,
+    stillShort,
+  }: {
+    amount: string;
+    stillShort: string;
+  }) =>
+    `Cash is ${amount} short of Expenses, Reserves and Ledger cash, so this sells every Holding. Cash is still ${stillShort} short.`,
   /** Closes a sale split over several accounts (#1193). */
   sellSplitNote: {
     beforeTransfers:

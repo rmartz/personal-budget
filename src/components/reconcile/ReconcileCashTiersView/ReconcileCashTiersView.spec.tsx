@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
-import { RECONCILE_RESULTS_VIEW_COPY as RESULTS_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
@@ -74,53 +73,6 @@ describe("ReconcileCashTiersView", () => {
     renderTiers(true);
     expand();
     expect(screen.getByText(COPY.primary)).toBeDefined();
-  });
-
-  it("names a tier with no accounts that a target includes", () => {
-    render(
-      <ReconcileCashTiersView
-        accountBalances={{}}
-        accounts={accounts}
-        tiers={[
-          {
-            current: 3200,
-            includes: [RESULTS_COPY.longTerm],
-            label: "Everyday",
-            target: 4810,
-            tier: ShortTerm,
-          },
-        ]}
-      />,
-    );
-    expect(
-      screen.getByText(COPY.includesTier({ tier: RESULTS_COPY.longTerm })),
-    ).toBeDefined();
-  });
-
-  it("names two tiers with no accounts in one sentence", () => {
-    render(
-      <ReconcileCashTiersView
-        accountBalances={{}}
-        accounts={accounts}
-        tiers={[
-          {
-            current: 3200,
-            includes: [RESULTS_COPY.reserve, RESULTS_COPY.longTerm],
-            label: "Everyday",
-            target: 4810,
-            tier: ShortTerm,
-          },
-        ]}
-      />,
-    );
-    expect(
-      screen.getByText(
-        COPY.includesTiers({
-          first: RESULTS_COPY.reserve,
-          second: RESULTS_COPY.longTerm,
-        }),
-      ),
-    ).toBeDefined();
   });
 
   it("doesn't expand a month closed before account targets", () => {

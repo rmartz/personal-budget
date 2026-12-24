@@ -10,8 +10,7 @@ import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
  * The cash tiers as the table shows them: a tier with no accounts is folded
  * into the tier that keeps its target (#1213), the nearest tier above with
  * accounts, else the primary account's, so no row shows a target nothing can
- * meet and each tier's accounts add up to it. The tier names the ones it
- * includes. A month closed before account
+ * meet and each tier's accounts add up to it. A month closed before account
  * targets were stored, or with no tier to fold into, keeps every tier.
  */
 export function foldEmptyTiers(
@@ -30,30 +29,20 @@ export function foldEmptyTiers(
   const kept = tiers.filter(
     (t) => withAccounts.has(t.tier) || keeperOf(t.tier) === undefined,
   );
-  return kept.map((tier) => {
-    const folded = tiers.filter(
-      (t) => !withAccounts.has(t.tier) && keeperOf(t.tier) === tier.tier,
-    );
-    const summed = folded.reduce(
-      (sum, t) => ({
-        ...sum,
-        current: sum.current + t.current,
-        target: sum.target + t.target,
-      }),
-      tier,
-    );
-    // Only a target there is to keep is worth naming; a keeper takes at most
-    // the two tiers below Everyday.
-    const [first, second] = folded
-      .filter((t) => toCents(t.target) !== 0)
-      .map((t) => t.label);
-    return first === undefined
-      ? summed
-      : {
-          ...summed,
-          includes: second === undefined ? [first] : [first, second],
-        };
-  });
+  return kept.map((tier) =>
+    tiers
+      .filter(
+        (t) => !withAccounts.has(t.tier) && keeperOf(t.tier) === tier.tier,
+      )
+      .reduce(
+        (sum, t) => ({
+          ...sum,
+          current: sum.current + t.current,
+          target: sum.target + t.target,
+        }),
+        tier,
+      ),
+  );
 }
 
 type TradedCash = Pick<

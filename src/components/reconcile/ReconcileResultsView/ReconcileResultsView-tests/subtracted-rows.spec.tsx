@@ -30,7 +30,7 @@ function renderSteps(alreadyInvested: number) {
     beyondFreeCash: 0,
     cashShortfall: 0,
     ledgers: 400,
-    overHoldings: 0,
+    needed: 400 + alreadyInvested,
     planned: 400 + alreadyInvested,
     plannedDropped: 0,
     posture: 0,

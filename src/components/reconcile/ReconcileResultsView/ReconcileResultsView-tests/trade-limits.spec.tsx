@@ -66,7 +66,7 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     ]);
   });
 
-  it("gives back what a sale can't raise beyond the holdings' worth", () => {
+  it("sells the lesser of the needed sale and the holdings' worth", () => {
     // $7,000 short, but the holdings are worth $5,000.
     renderTrade({ freeCash: -7000 });
     openWorkedFigures();
@@ -74,10 +74,32 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
       [COPY.ledgerTradesStep, "$0.00"],
       [COPY.plannedTrade, "$0.00"],
       [COPY.cashShortfallStep, "$7,000.00"],
-      [COPY.overHoldingsStep, "+$2,000.00"],
+      [COPY.neededSaleStep, "−$7,000.00"],
+      [COPY.holdingsWorthStep, "$5,000.00"],
       [COPY.posture, "Balanced"],
       [COPY.toSell, "−$5,000.00"],
     ]);
+  });
+
+  it("caps a planned sale at the holdings' worth with no needed sale", () => {
+    // The Ledgers ask to sell $8,000 of $5,000 of holdings, with cash to spare.
+    renderTrade({ ledgerTarget: -8000 });
+    openWorkedFigures();
+    expect(tradeRows()).toEqual([
+      [COPY.ledgerTradesStep, "−$8,000.00"],
+      [COPY.plannedTrade, "−$8,000.00"],
+      [COPY.holdingsWorthStep, "$5,000.00"],
+      [COPY.posture, "Balanced"],
+      [COPY.toSell, "−$5,000.00"],
+    ]);
+  });
+
+  it("shows no holdings' worth when the holdings cover the sale", () => {
+    renderTrade({ freeCash: -700 });
+    openWorkedFigures();
+    expect(tradeRows().map(([label]) => label)).not.toContain(
+      COPY.holdingsWorthStep,
+    );
   });
 
   it("takes off what a buy goes beyond the free cash", () => {
@@ -93,20 +115,15 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     ]);
   });
 
-  it.each([
-    ["covering a shortfall", { freeCash: -7000 }, COPY.overHoldingsGapHint],
-    ["with cash to spare", { ledgerTarget: -8000 }, COPY.overHoldingsStepHint],
-  ])("explains the holdings' worth for a sale %s", (_name, input, hint) => {
-    renderTrade(input);
-    openWorkedFigures();
-    const term = getAllTerms(COPY.overHoldingsStep)[0];
-    expect(termHint(term)).toBe(hint);
-  });
-
-  it("says why a shortfall sells every holding", () => {
+  it("says why a shortfall sells every holding, and what's still short", () => {
     renderTrade({ freeCash: -7000 });
     expect(
-      within(card()).getByText(COPY.sellsEveryHolding({ amount: "$7,000.00" })),
+      within(card()).getByText(
+        COPY.sellsEveryHolding({
+          amount: "$7,000.00",
+          stillShort: "$2,000.00",
+        }),
+      ),
     ).toBeDefined();
   });
 
@@ -114,7 +131,9 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     // $500 short, but the Ledgers ask to sell $8,000 of $5,000 of holdings.
     renderTrade({ freeCash: -500, ledgerTarget: -8000 });
     expect(
-      within(card()).queryByText(COPY.sellsEveryHolding({ amount: "$500.00" })),
+      within(card()).queryByText(
+        COPY.sellsEveryHolding({ amount: "$500.00", stillShort: "$0.00" }),
+      ),
     ).toBeNull();
   });
 
@@ -126,7 +145,9 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
       posture: Posture.Conservative,
     });
     expect(
-      within(card()).getByText(COPY.sellsEveryHolding({ amount: "$5,500.00" })),
+      within(card()).getByText(
+        COPY.sellsEveryHolding({ amount: "$5,500.00", stillShort: "$500.00" }),
+      ),
     ).toBeDefined();
   });
 
@@ -137,7 +158,7 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
       renderTrade({ freeCash: -5000, margin: 6000, posture });
       expect(
         within(card()).queryByText(
-          COPY.sellsEveryHolding({ amount: "$5,000.00" }),
+          COPY.sellsEveryHolding({ amount: "$5,000.00", stillShort: "$0.00" }),
         ),
       ).toBeNull();
     },
@@ -167,7 +188,9 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
   it("has no such note for a sale the cash covers", () => {
     renderTrade({ freeCash: -700 });
     expect(
-      within(card()).queryByText(COPY.sellsEveryHolding({ amount: "$700.00" })),
+      within(card()).queryByText(
+        COPY.sellsEveryHolding({ amount: "$700.00", stillShort: "$0.00" }),
+      ),
     ).toBeNull();
   });
 });
