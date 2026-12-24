@@ -101,7 +101,7 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.getByText(/Sibling Goals/i)).toBeDefined();
+      expect(screen.getByText(/Other Goals in This Ledger/i)).toBeDefined();
     });
 
     it("leaves the panel out when the ledger has no other open goals", () => {
@@ -128,7 +128,7 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.queryByText(/Sibling Goals/i)).toBeNull();
+      expect(screen.queryByText(/Other Goals in This Ledger/i)).toBeNull();
     });
   });
 });

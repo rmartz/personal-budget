@@ -39,14 +39,23 @@ describe("GoalFundingHistory", () => {
     expect(screen.getByText("Birthday money")).toBeDefined();
   });
 
-  it("shows funding given back as a positive amount under its label", () => {
+  it("shows funding given back as a positive amount, marked as taken away", () => {
     render(
       <GoalFundingHistory
         entries={[{ amount: -50, date: "2026-12-20", kind: "returned" }]}
       />,
     );
     expect(screen.getByRole("listitem").textContent).toBe(
-      `${COPY.returned}Dec 20, 2026$50.00`,
+      `−${COPY.less}${COPY.returned}Dec 20, 2026$50.00`,
     );
+  });
+
+  it("names money the ledger freed as from the ledger", () => {
+    render(
+      <GoalFundingHistory
+        entries={[{ amount: 40, date: "2026-12-20", kind: "ledger" }]}
+      />,
+    );
+    expect(screen.getByText(COPY.ledger)).toBeDefined();
   });
 });

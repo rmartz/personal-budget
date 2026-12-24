@@ -78,7 +78,7 @@ describe("goalOwnEta", () => {
     });
   });
 
-  it("ranks an open goal that owes ahead of the others", () => {
+  it("keeps an open goal that owes at its own priority", () => {
     const goal = makeGoal({ id: "a", priority: 1, targetAmount: 300 });
     const owing = makeGoal({
       id: "b",
@@ -86,8 +86,23 @@ describe("goalOwnEta", () => {
       priority: 3,
       targetAmount: 900,
     });
-    // Second of two: three months, not one and a half.
+    // First of two: two thirds of $300 a month for $300, two months.
     expect(goalOwnEta(input({ goal, ledgerGoals: [owing, goal] }))).toEqual({
+      kind: "eta",
+      date: new Date(2026, 7, 1),
+    });
+  });
+
+  it("gives a goal that owes only its own rank's share", () => {
+    const first = makeGoal({ id: "b", priority: 1, targetAmount: 900 });
+    const goal = makeGoal({
+      id: "a",
+      owedAmount: 50,
+      priority: 2,
+      targetAmount: 300,
+    });
+    // Second of two: a third of $300 a month for $300, three months.
+    expect(goalOwnEta(input({ goal, ledgerGoals: [first, goal] }))).toEqual({
       kind: "eta",
       date: new Date(2026, 8, 1),
     });

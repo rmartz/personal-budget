@@ -5,6 +5,8 @@ import { goalFundingEntries } from "@/lib/goal-funding-entries";
 import { makeGoal, makeTransaction } from "@/lib/goal-funding-tests/fixtures";
 
 const goal = makeGoal({ id: "trip" });
+// A deposit for no one goal, shared among the goals.
+const paycheck = makeTransaction({ amount: 1000, date: "2026-01-05" });
 
 describe("goalFundingEntries", () => {
   it("lists the newest day first", () => {
@@ -22,10 +24,21 @@ describe("goalFundingEntries", () => {
     ]);
   });
 
-  it("calls a gain with no deposit for the goal its share", () => {
+  it("calls a gain on a day with a shared deposit its share", () => {
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: 100 }],
+        [paycheck],
+      ),
+    ).toEqual([{ amount: 100, date: "2026-01-05", kind: "share" }]);
+  });
+
+  it("calls a gain on a day with no deposit money the ledger freed", () => {
+    // Another goal closing, say, gives its funding back to be shared.
     expect(
       goalFundingEntries(goal, [{ date: "2026-01-05", amount: 100 }], []),
-    ).toEqual([{ amount: 100, date: "2026-01-05", kind: "share" }]);
+    ).toEqual([{ amount: 100, date: "2026-01-05", kind: "ledger" }]);
   });
 
   it("names a deposit for the goal that day", () => {
@@ -61,7 +74,7 @@ describe("goalFundingEntries", () => {
       goalFundingEntries(
         goal,
         [{ date: "2026-01-05", amount: 150 }],
-        [earmark],
+        [earmark, paycheck],
       ),
     ).toEqual([
       {
@@ -97,7 +110,7 @@ describe("goalFundingEntries", () => {
     ]);
   });
 
-  it("ignores a deposit for another goal", () => {
+  it("counts a deposit for another goal as one to share", () => {
     const other = makeTransaction({ date: "2026-01-05", goalId: "roof" });
     expect(
       goalFundingEntries(goal, [{ date: "2026-01-05", amount: 100 }], [other]),
@@ -117,6 +130,25 @@ describe("goalFundingEntries", () => {
         [transferIn],
       )[0]?.kind,
     ).toBe("moved");
+  });
+
+  it("names a move only up to the funding it brought", () => {
+    const transferIn = makeTransaction({
+      amount: 60,
+      date: "2026-01-05",
+      goalId: "trip",
+      transferId: "move-1",
+    });
+    expect(
+      goalFundingEntries(
+        goal,
+        [{ date: "2026-01-05", amount: 100 }],
+        [transferIn, paycheck],
+      ),
+    ).toEqual([
+      { amount: 60, date: "2026-01-05", kind: "moved" },
+      { amount: 40, date: "2026-01-05", kind: "share" },
+    ]);
   });
 
   it("marks what was already saved on the day the goal was created", () => {

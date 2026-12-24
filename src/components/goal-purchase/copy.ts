@@ -13,6 +13,8 @@ export const GOAL_PURCHASE_VIEW_COPY = {
 
 export const GOAL_FUNDING_HISTORY_COPY = {
   empty: "No funding yet.",
+  ledger: "From the Ledger",
+  less: "Less",
   moved: "Moved in with its funding",
   opening: "Already saved",
   returned: "Returned to the Ledger",
@@ -23,9 +25,10 @@ export const GOAL_FUNDING_HISTORY_COPY = {
 export const GOAL_OVERVIEW_COPY = {
   eta: ({ month }: { month: string }) => `Expected to be funded by ${month}.`,
   etaSource: "From the Ledger's monthly deposits, less what its Budgets take.",
-  fillNote: "Filled from Ledger deposits, with more to higher-priority Goals.",
+  fillNote: "Higher-priority Goals take more of each Ledger deposit.",
   noHistory:
-    "An expected date shows after a full month of deposits to this Ledger that aren't one-off or for one Goal.",
+    "An expected date shows once this Ledger has deposits from an earlier month.",
+  noHistorySource: "One-off deposits and deposits for one Goal don't count.",
   noRate: "No expected date yet: this Ledger's Budgets take all its deposits.",
   unspentBeyondCash: "Unspent funding is more than the Ledger's cash.",
   unspentBeyondCashSource: ({ cash }: { cash: string }) =>
@@ -33,7 +36,7 @@ export const GOAL_OVERVIEW_COPY = {
 } as const;
 
 export const GOAL_PURCHASE_SUMMARY_COPY = {
-  emptyPurchases: "Nothing spent on this goal yet.",
+  emptyPurchases: "Nothing spent on this Goal yet.",
   purchasesTitle: "Purchases",
   purchaseTitle: "Purchase",
 } as const;
@@ -94,10 +97,10 @@ export const GOAL_PURCHASE_WARNING_COPY = {
 
 export const GOAL_SIBLING_PROJECTIONS_COPY = {
   columnGoal: "Goal",
-  columnNewEta: "New ETA",
-  columnPriorEta: "Was",
+  columnNewEta: "Once this Goal is done",
+  columnPriorEta: "Expected now",
   etaPlaceholder: "—",
   footer: "Based on the Ledger's monthly deposits.",
   noRate: "No date: this Ledger's Budgets take all its deposits.",
-  title: "Sibling Goals · Projected Funding Once This Goal Is Done",
+  title: "Other Goals in This Ledger",
 } as const;

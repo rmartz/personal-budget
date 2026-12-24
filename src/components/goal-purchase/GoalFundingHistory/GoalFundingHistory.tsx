@@ -15,6 +15,7 @@ const KIND_LABEL: Record<
   Exclude<GoalFundingEntry["kind"], "earmark">,
   string
 > = {
+  ledger: COPY.ledger,
   moved: COPY.moved,
   opening: COPY.opening,
   returned: COPY.returned,
@@ -23,8 +24,9 @@ const KIND_LABEL: Record<
 
 /**
  * What reached a goal, and what it gave back, day by day: its own part of
- * its ledger's deposits. Each amount reads positive; its label says which way
- * it went.
+ * its ledger's deposits. Each amount reads positive; funding given back has a
+ * "−" before its label (screen readers hear "Less"), as subtracted figures do
+ * elsewhere.
  */
 export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
   return (
@@ -47,6 +49,14 @@ export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
               >
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate font-medium">
+                    {entry.kind === "returned" && (
+                      <>
+                        <span aria-hidden="true" className="mr-1.5">
+                          −
+                        </span>
+                        <span className="sr-only">{COPY.less}</span>
+                      </>
+                    )}
                     {entry.kind === "earmark"
                       ? entry.description
                       : KIND_LABEL[entry.kind]}

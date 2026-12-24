@@ -79,7 +79,7 @@ describe("GoalSiblingProjections — structure", () => {
 });
 
 describe("GoalSiblingProjections — dates", () => {
-  it("dates Was later than New ETA while this goal still takes a share", () => {
+  it("dates it later now than once this goal is done while this goal still takes a share", () => {
     // Monitor (rank 1) and Vacation (rank 2) share $1,200: Vacation gets
     // 1/3, $400 a month, so $600 takes 2 months; alone it takes 1.
     renderCard();
@@ -91,7 +91,7 @@ describe("GoalSiblingProjections — dates", () => {
     ).toBeDefined();
   });
 
-  it("dates Was as the goal's own page does when this goal is funded", () => {
+  it("dates it now as the goal's own page does when this goal is funded", () => {
     // A funded goal takes no share, so Vacation gets it all either way.
     renderCard({
       purchasedGoal: makeGoal({ ...purchasedGoal, fundedAmount: 1000 }),
@@ -103,7 +103,7 @@ describe("GoalSiblingProjections — dates", () => {
 
   it("dates both later while a closed goal is still owed", () => {
     // The owed goal ranks first, so Vacation drops from rank 2 to rank 3
-    // (Was) and from rank 1 to rank 2 (New ETA).
+    // (now) and from rank 1 to rank 2 (once this goal is done).
     renderCard({
       siblingGoals: [
         vacation,
@@ -115,12 +115,12 @@ describe("GoalSiblingProjections — dates", () => {
         }),
       ],
     });
-    // Was: (1/3) / (1 + 1/2 + 1/3) = 2/11 of $1,200, about $218 a month,
+    // Now: (1/3) / (1 + 1/2 + 1/3) = 2/11 of $1,200, about $218 a month,
     // so $600 takes 3 months → Sep 2025.
     expect(
       screen.getByText(monthFormatter.format(new Date(2025, 8, 1))),
     ).toBeDefined();
-    // New ETA: (1/2) / (1 + 1/2) = 1/3, $400 a month, 2 months → Aug 2025.
+    // Once done: (1/2) / (1 + 1/2) = 1/3, $400 a month, 2 months → Aug 2025.
     expect(
       screen.getByText(monthFormatter.format(new Date(2025, 7, 1))),
     ).toBeDefined();

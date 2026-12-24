@@ -31,15 +31,15 @@ export interface GoalOwnEtaInput {
   referenceDate: Date;
 }
 
-// Below every stored priority, so an owing goal ranks first.
+// Below every stored priority, so a closed goal still owed ranks first.
 const OWING_RANK = -1_000_000;
 
 /**
  * A goal's own expected funding date (#1067). It takes the goal's share of
  * the monthly amount goals can count on (`goalDepositRate`, which already
  * takes off what the budgets will draw), shared by priority with the
- * ledger's other open goals that still need funding and any goal still owed
- * for purchases. The purchase page's "Was" and "New ETA" columns come from
+ * ledger's other open goals that still need funding and any closed goal still
+ * owed for purchases. The purchase page's "Expected now" and "Once this Goal is done" columns come from
  * here too. A ledger whose ordinary deposits all came this month
  * has no full month to go by, so it gives no date yet: a partial month would
  * read as a whole month's rate.
@@ -59,17 +59,17 @@ export function goalOwnEta({
   );
   if (!hasHistory) return { kind: "no-history" };
   const sharing = ledgerGoals.flatMap((g, index) => {
-    // A goal that owes for purchases ranks ahead of the rest, as in the
-    // replay (`inRankOrder`); a closed one on a rank of its own. It takes a
+    // A closed goal still owed for purchases ranks ahead of every open goal,
+    // each on a rank of its own, as in the replay (`inRankOrder`); an open
+    // goal that owes repays through its normal share. A closed one takes a
     // share only until repaid, so counting it all along errs late.
-    const owes = g.owedAmount > 0;
     if (!isGoalOpen(g)) {
-      return owes ? [{ id: g.id, priority: OWING_RANK - index }] : [];
+      return g.owedAmount > 0
+        ? [{ id: g.id, priority: OWING_RANK - index }]
+        : [];
     }
     if (g.id !== goal.id && computeGoalProgress(g).leftToFund <= 0) return [];
-    return [
-      { id: g.id, priority: owes ? g.priority + OWING_RANK : g.priority },
-    ];
+    return [{ id: g.id, priority: g.priority }];
   });
   const date = computeGoalEtaFromShare(
     goal,

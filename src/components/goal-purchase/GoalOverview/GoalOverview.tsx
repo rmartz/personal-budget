@@ -52,7 +52,11 @@ export function GoalOverview({
                 </InfoTooltip>
               </p>
             ) : eta.kind === "no-history" ? (
-              <p>{COPY.noHistory}</p>
+              <p>
+                <InfoTooltip label={COPY.noHistorySource}>
+                  {COPY.noHistory}
+                </InfoTooltip>
+              </p>
             ) : eta.kind === "no-rate" ? (
               <p>{COPY.noRate}</p>
             ) : undefined}
