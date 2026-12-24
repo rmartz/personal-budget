@@ -10,7 +10,8 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
  * What set a month's trade apart from the planned one, measured before any
  * trade, as a positive amount: the cash missing, the free cash a buy was cut
  * to, or what the holdings were worth, the most a sale could raise. A sale
- * capped at the holdings' worth carries the shortfall it was covering, if any.
+ * capped at the holdings' worth carries the cash shortfall when the shortfall
+ * alone would sell every holding.
  */
 export type TradeLimit =
   | { amount: number; by: "cashShortfall" }
@@ -108,13 +109,17 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   // `+ 0` turns a −0 (an empty holdings floor) into 0, which formats unsigned.
   const dollars = (cents: number) => cents / 100 + 0;
   const afterCash = short ? freeCash : afterPosture;
-  // The holdings' worth binds last; the shortfall it trimmed stays with it.
+  // The holdings' worth binds last; a shortfall it trimmed, or one that would
+  // have sold every holding anyway, stays with it.
   const limit: TradeLimit | undefined =
     amount !== afterCash
       ? {
           amount: dollars(-amount),
           by: "holdings",
-          ...(short && freeCash < 0 && { shortfall: dollars(-freeCash) }),
+          // The shortfall alone would sell every holding, whichever rule
+          // set the sale (#1213).
+          ...(freeCash < 0 &&
+            -freeCash >= -amount && { shortfall: dollars(-freeCash) }),
         }
       : !short
         ? undefined

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY as RESULTS_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
@@ -83,7 +84,7 @@ describe("ReconcileCashTiersView", () => {
         tiers={[
           {
             current: 3200,
-            includes: ["Long-term"],
+            includes: [RESULTS_COPY.longTerm],
             label: "Everyday",
             target: 4810,
             tier: ShortTerm,
@@ -92,7 +93,7 @@ describe("ReconcileCashTiersView", () => {
       />,
     );
     expect(
-      screen.getByText(COPY.includesTier({ tier: "Long-term" })),
+      screen.getByText(COPY.includesTier({ tier: RESULTS_COPY.longTerm })),
     ).toBeDefined();
   });
 
@@ -104,7 +105,7 @@ describe("ReconcileCashTiersView", () => {
         tiers={[
           {
             current: 3200,
-            includes: ["Savings", "Long-term"],
+            includes: [RESULTS_COPY.reserve, RESULTS_COPY.longTerm],
             label: "Everyday",
             target: 4810,
             tier: ShortTerm,
@@ -114,7 +115,10 @@ describe("ReconcileCashTiersView", () => {
     );
     expect(
       screen.getByText(
-        COPY.includesTiers({ first: "Savings", second: "Long-term" }),
+        COPY.includesTiers({
+          first: RESULTS_COPY.reserve,
+          second: RESULTS_COPY.longTerm,
+        }),
       ),
     ).toBeDefined();
   });

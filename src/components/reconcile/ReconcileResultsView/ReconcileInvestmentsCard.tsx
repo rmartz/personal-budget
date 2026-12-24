@@ -55,16 +55,9 @@ export function ReconcileInvestmentsCard({
       ? COPY.noTradeAfterRecordedHint
       : COPY.tradeLeftHint;
   const steps = tradeSteps(result.trade);
-  // A shortfall the holdings can't cover sells every one of them (#1213),
-  // whichever posture set the sale. A sale the ledgers or the posture made
-  // larger than the holdings, with cash short by less, isn't the shortfall's.
-  const shortBy = -(result.trade?.freeCash ?? 0);
+  // A shortfall the holdings can't cover sells every one of them (#1213).
   const shortfall =
-    steps?.limit?.by === "holdings" &&
-    shortBy > 0 &&
-    shortBy >= steps.limit.amount
-      ? shortBy
-      : undefined;
+    steps?.limit?.by === "holdings" ? steps.limit.shortfall : undefined;
   // A buy's split, or a sale's (#1193): what to buy or sell of each holding.
   const split =
     trade > 0 ? result.holdingAllocations : (result.holdingSales ?? []);

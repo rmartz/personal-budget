@@ -158,6 +158,29 @@ describe("tradeSteps", () => {
     ).toMatchObject({ cashShortfall: -900, overHoldings: 400 });
   });
 
+  it("keeps a shortfall that alone would sell every holding, whatever the rule", () => {
+    // Conservative sells its $1,000 gain, capped at $500; cash is $900 short.
+    expect(
+      tradeSteps(
+        tradeOf({
+          freeCash: -900,
+          invested: 500,
+          margin: 1000,
+          posture: Conservative,
+        }),
+      )?.limit,
+    ).toEqual({ amount: 500, by: "holdings", shortfall: 900 });
+  });
+
+  it("drops a shortfall smaller than the holdings a sale outgrew", () => {
+    // The ledgers sell $3,000 of $1,000 of holdings; cash is $500 short.
+    expect(
+      tradeSteps(
+        tradeOf({ freeCash: -500, invested: 1000, ledgerTarget: -3000 }),
+      )?.limit,
+    ).toEqual({ amount: 1000, by: "holdings" });
+  });
+
   it("names the posture the trade was worked out under", () => {
     expect(
       tradeSteps(tradeOf({ ledgerTarget: 500, posture: Conservative }))

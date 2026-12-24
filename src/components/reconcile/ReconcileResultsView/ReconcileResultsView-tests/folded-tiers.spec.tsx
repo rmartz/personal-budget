@@ -13,8 +13,9 @@ afterEach(cleanup);
 
 const { LongTerm } = ReconciliationAccountTier;
 
-// A gap month with only a Long-term Account, which keeps Everyday's $1,000
-// lowered target but holds $500.
+// A gap month with only a Long-term Account holding $500, which keeps
+// Everyday's target. Selling $2,000 still leaves cash $500 short of
+// Everyday's $3,000, so its target is lowered to the $2,500 after the sale.
 function renderEverydayInLongTerm() {
   render(
     <ReconcileResultsView
@@ -27,18 +28,19 @@ function renderEverydayInLongTerm() {
             accountId: "mm",
             float: 0,
             holds: 0,
-            pays: 1000,
-            target: 1000,
+            pays: 2500,
+            target: 2500,
             tier: LongTerm,
           },
         ],
         accountTransfers: [],
         cashBalances: { longTerm: 500, reserve: 0, shortTerm: 0 },
-        cashGap: 2000,
+        cashGap: 500,
         primaryAccountId: "mm",
-        recommendedInvestment: 0,
+        recommendedInvestment: -2000,
         tierTargets: { longTerm: 0, reserve: 0, shortTerm: 3000 },
         tierTransfers: [],
+        tradeAccountId: "mm",
       })}
     />,
   );
@@ -53,8 +55,8 @@ describe("ReconcileResultsView — a tier with no Account (#1213)", () => {
     ).toBeDefined();
   });
 
-  it("says there's nothing to move when the keeper is still short", () => {
+  it("needs no transfers when the sale fills the tier that keeps it", () => {
     renderEverydayInLongTerm();
-    expect(screen.getByText(TRANSFERS_COPY.nothingToMove.none)).toBeDefined();
+    expect(screen.getByText(TRANSFERS_COPY.emptyState.sell)).toBeDefined();
   });
 });

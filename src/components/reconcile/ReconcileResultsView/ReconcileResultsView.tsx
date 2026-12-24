@@ -86,18 +86,21 @@ export function ReconcileResultsView({
     result.primaryAccountId,
   );
 
-  // Transfers fill Everyday and Savings, and a tier folded into them; with
-  // none to make in a gap month, one of them still short of its lowered
-  // target means there was nothing to move to it. Without a gap the transfers
-  // always reach the targets.
+  // Transfers fill Everyday and Savings; with none to make in a gap month,
+  // one of them still short of its lowered target means there was nothing to
+  // move to it. Without a gap the transfers always reach the targets. A tier
+  // with no accounts has nothing to fill (#1213); a month closed before
+  // account targets, or their tiers, were stored counts every tier.
+  const targets = result.accountTargets;
+  const hasAccounts = (tier: ReconciliationAccountTier) =>
+    targets === undefined ||
+    targets.some((t) => t.tier === undefined || t.tier === tier);
   const belowTarget =
     hasGap &&
-    tiers.some(
-      (t) =>
-        (t.tier !== ReconciliationAccountTier.LongTerm ||
-          t.includes !== undefined) &&
-        toCents(t.current) < toCents(t.target),
-    );
+    ((hasAccounts(ReconciliationAccountTier.ShortTerm) &&
+      toCents(result.cashBalances.shortTerm) < toCents(planned.shortTerm)) ||
+      (hasAccounts(ReconciliationAccountTier.Reserve) &&
+        toCents(result.cashBalances.reserve) < toCents(planned.reserve)));
 
   return (
     <section className="space-y-6">

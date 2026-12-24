@@ -32,17 +32,24 @@ export function foldEmptyTiers(
     const folded = tiers.filter(
       (t) => !withAccounts.has(t.tier) && keeperOf(t.tier) === tier.tier,
     );
-    // Only a target there is to keep is worth naming.
-    const named = folded.filter((t) => toCents(t.target) !== 0);
-    return named.length === 0
-      ? tier
-      : named.reduce(
-          (sum, t) => ({
-            ...sum,
-            current: sum.current + t.current,
-            target: sum.target + t.target,
-          }),
-          { ...tier, includes: named.map((t) => t.label) },
-        );
+    const summed = folded.reduce(
+      (sum, t) => ({
+        ...sum,
+        current: sum.current + t.current,
+        target: sum.target + t.target,
+      }),
+      tier,
+    );
+    // Only a target there is to keep is worth naming; a keeper takes at most
+    // the two tiers below Everyday.
+    const [first, second] = folded
+      .filter((t) => toCents(t.target) !== 0)
+      .map((t) => t.label);
+    return first === undefined
+      ? summed
+      : {
+          ...summed,
+          includes: second === undefined ? [first] : [first, second],
+        };
   });
 }

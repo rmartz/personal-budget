@@ -130,6 +130,34 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
     ).toBeDefined();
   });
 
+  it("says why when the shortfall equals the holdings' worth", () => {
+    // Conservative sells its $6,000 gain; cash is exactly $5,000 short.
+    renderTrade({
+      freeCash: -5000,
+      margin: 6000,
+      posture: Posture.Conservative,
+    });
+    expect(
+      within(card()).getByText(COPY.sellsEveryHolding({ amount: "$5,000.00" })),
+    ).toBeDefined();
+  });
+
+  it("names the shortfall in the tooltip whichever posture set the sale", () => {
+    renderTrade({
+      freeCash: -5500,
+      margin: 6000,
+      posture: Posture.Conservative,
+    });
+    openWorkedFigures();
+    const terms = getAllTerms(COPY.toSell);
+    expect(termHint(terms[terms.length - 1])).toBe(
+      COPY.cappedByHoldingsAfterShortfall({
+        amount: "$5,000.00",
+        shortfall: "$5,500.00",
+      }),
+    );
+  });
+
   it("shows a smaller planned sale dropped for the shortfall", () => {
     // Conservative plans to sell its $120 gain, but cash is $900 short.
     renderTrade({ freeCash: -900, margin: 120, posture: Posture.Conservative });

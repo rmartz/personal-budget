@@ -19,7 +19,7 @@ export interface CashTier {
    * The labels of tiers with no accounts whose targets this tier keeps
    * (#1213), each named in a tooltip on the target.
    */
-  includes?: string[];
+  includes?: [string] | [string, string];
   label: string;
   target: number;
   tier: ReconciliationAccountTier;
@@ -44,7 +44,7 @@ export interface ReconcileCashTiersViewProps {
 const AMOUNT_CELL = "py-1 text-right tabular-nums";
 
 /** Names the tiers with no accounts a target includes: at most two. */
-function includesHint([first = "", second]: string[]): string {
+function includesHint([first, second]: [string] | [string, string]): string {
   return second === undefined
     ? COPY.includesTier({ tier: first })
     : COPY.includesTiers({ first, second });
