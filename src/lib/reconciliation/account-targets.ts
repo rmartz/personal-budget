@@ -41,7 +41,8 @@ const TIERS_ABOVE = {
  * to its target.
  *
  * The primary account is the one the user chose (`chosenPrimaryAccountId`),
- * while it is an Everyday account or there is none. Otherwise it is inferred:
+ * while it is an Everyday account or there is none; in Everyday it is also
+ * the anchor, so it carries the bills no account is chosen for. Otherwise it is inferred:
  * the Everyday account with the highest full target, ties broken by name;
  * with no Everyday account, the account with the highest full target of any
  * tier. A tier with a target but no accounts keeps it in
@@ -70,6 +71,7 @@ export function calculateAccountTargets({
   const { anchors, orphans, slots } = tierSlots({
     accountBalances,
     accounts,
+    chosenPrimaryAccountId,
     expenseAmounts,
     expenses,
     tierTargets,

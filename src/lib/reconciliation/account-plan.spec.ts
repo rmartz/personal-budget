@@ -111,6 +111,8 @@ describe("calculateAccountPlan — a chosen Primary account (#1212)", () => {
   ];
   const tierTargets = { longTerm: 10000, reserve: 0, shortTerm: 3000 };
 
+  const rent = { id: "rent", name: "Rent", typicalAmount: 1900 };
+
   function planOf(
     accountBalances: Record<string, number>,
     chosenPrimaryAccountId?: string,
@@ -122,7 +124,7 @@ describe("calculateAccountPlan — a chosen Primary account (#1212)", () => {
         ? { chosenPrimaryAccountId }
         : {}),
       expenseAmounts: {},
-      expenses: [],
+      expenses: [rent],
       plannedTargets: tierTargets,
       recommendedInvestment: 0,
       tierTargets,
@@ -152,6 +154,27 @@ describe("calculateAccountPlan — a chosen Primary account (#1212)", () => {
         (t) => t.fromAccountId === "pursue" || t.toAccountId === "pursue",
       ),
     ).toBe(true);
+  });
+
+  it("moves an unassigned Expense with an inferred Primary", () => {
+    const { accountTargets = [] } = planOf({
+      mm: 10000,
+      pursue: 50,
+      thrift: 2500,
+    });
+    expect(accountTargets.find((t) => t.accountId === "thrift")?.pays).toBe(
+      1900,
+    );
+  });
+
+  it("keeps an unassigned Expense on the chosen Primary", () => {
+    const { accountTargets = [] } = planOf(
+      { mm: 10000, pursue: 50, thrift: 2500 },
+      "pursue",
+    );
+    expect(accountTargets.find((t) => t.accountId === "pursue")?.pays).toBe(
+      1900,
+    );
   });
 
   it("says a chosen Primary wasn't inferred", () => {
