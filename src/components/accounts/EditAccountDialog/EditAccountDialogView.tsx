@@ -1,6 +1,5 @@
 "use client";
 
-import { TIER_ORDER } from "@/components/accounts/account-type-counts";
 import { AccountReferencesNote } from "@/components/accounts/AccountReferencesNote";
 import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog/EditAccountDialog.copy";
@@ -16,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { ACCOUNT_TIER_ORDER } from "@/lib/accounts/account-order";
 import type { AccountReferences } from "@/lib/accounts/account-roles";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -108,11 +108,11 @@ export function EditAccountDialogView({
                   id="edit-account-type"
                   value={tier}
                   onChange={(e) => {
-                    const selected = TIER_ORDER[e.target.selectedIndex];
+                    const selected = ACCOUNT_TIER_ORDER[e.target.selectedIndex];
                     if (selected !== undefined) onTierChange(selected);
                   }}
                 >
-                  {TIER_ORDER.map((option) => (
+                  {ACCOUNT_TIER_ORDER.map((option) => (
                     <option key={option} value={option}>
                       {CREATE_ACCOUNT_DIALOG_COPY.typeOptions[option]}
                     </option>

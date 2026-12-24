@@ -116,17 +116,37 @@ export const storyNoRestrictedSyntax = [
   },
 ];
 
+const tooltipImportPath = {
+  // Hover information goes through InfoTooltip, which owns the no-delay,
+  // focus/tap and visible-cue requirements.
+  name: "@/components/ui/tooltip",
+  message:
+    "Show hover information with `InfoTooltip` (src/components/info-tooltip/), not the tooltip primitive.",
+};
+
+// The account list is read through `parseAccounts`, which sorts it, so every
+// list of accounts shows them in the same order. Blocked from the schema
+// barrel too, so it can't be imported around this.
+const accountConverterImportPaths = [
+  "@/lib/firebase/schema",
+  "@/lib/firebase/schema/reconciliation-accounts",
+].map((name) => ({
+  name,
+  importNames: ["firebaseToReconciliationAccount"],
+  message:
+    "Read the account list with `parseAccounts` (@/lib/accounts/account-order), which sorts it by type, then oldest first.",
+}));
+
 // `no-restricted-imports` likewise does not merge across config objects, so
-// the story block repeats the general paths.
+// the story block repeats the general paths, and the block for the files that
+// may read the account converter repeats every path but that one.
 export const restrictedImportPaths = [
-  {
-    // Hover information goes through InfoTooltip, which owns the no-delay,
-    // focus/tap and visible-cue requirements.
-    name: "@/components/ui/tooltip",
-    message:
-      "Show hover information with `InfoTooltip` (src/components/info-tooltip/), not the tooltip primitive.",
-  },
+  tooltipImportPath,
+  ...accountConverterImportPaths,
 ];
+
+// For the files that read one account record, or define the account order.
+export const accountReaderImportPaths = [tooltipImportPath];
 
 // Test-file superset: the general selectors plus the Vitest test conventions.
 export const testNoRestrictedSyntax = [

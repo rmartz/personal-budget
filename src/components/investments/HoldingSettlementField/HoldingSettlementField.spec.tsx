@@ -46,6 +46,28 @@ describe("HoldingSettlementField", () => {
     ]);
   });
 
+  it("lists a type's accounts oldest first, not by name", () => {
+    // Push-key ids sort by when the account was added.
+    renderField({
+      accounts: [
+        {
+          id: "-OB",
+          name: "Alley Checking",
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          id: "-OA",
+          name: "Zephyr Checking",
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+      ],
+    });
+    const names = [...document.querySelectorAll("optgroup option")].map(
+      (o) => o.textContent,
+    );
+    expect(names).toEqual(["Zephyr Checking", "Alley Checking"]);
+  });
+
   it("reports the chosen account", () => {
     const { onSettlementAccountChange } = renderField();
     fireEvent.change(screen.getByLabelText(new RegExp(COPY.label)), {

@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
+import { compareAccountsCreated } from "@/lib/accounts/account-order";
 import type {
   ReconciliationAccount,
   ReconciliationAccountTier,
@@ -91,9 +92,10 @@ export function ReconcileCashTiersView({
         </tr>
       </thead>
       {tiers.map((tier) => {
-        const tierAccounts = (accountTargets ?? []).filter(
-          (t) => t.tier === tier.tier,
-        );
+        // Oldest first, as the Accounts page lists a type's accounts.
+        const tierAccounts = (accountTargets ?? [])
+          .filter((t) => t.tier === tier.tier)
+          .toSorted((a, b) => compareAccountsCreated(a.accountId, b.accountId));
         const isOpen = open.has(tier.tier);
         const rowId = (accountId: string) => `${rowsId}-${accountId}`;
         return (

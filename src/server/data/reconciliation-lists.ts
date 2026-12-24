@@ -1,9 +1,7 @@
+import { parseAccounts } from "@/lib/accounts/account-order";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
-import {
-  firebaseToReconciliationAccount,
-  type ReconciliationAccount,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   firebaseToReconciliationExpense,
   type ReconciliationExpense,
@@ -23,15 +21,11 @@ async function readStored(uid: string, collection: string): Promise<unknown> {
   return snapshot.exists() ? snapshot.val() : undefined;
 }
 
+/** The user's accounts, in the order they are listed in (`parseAccounts`). */
 export async function listReconciliationAccounts(
   uid: string,
 ): Promise<ReconciliationAccount[]> {
-  const path = "reconciliationAccounts";
-  return parseCollection(
-    path,
-    await readStored(uid, path),
-    firebaseToReconciliationAccount,
-  );
+  return parseAccounts(await readStored(uid, "reconciliationAccounts"));
 }
 
 export async function listReconciliationExpenses(

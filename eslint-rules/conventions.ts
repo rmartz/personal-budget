@@ -5,6 +5,7 @@ import type { TSESLint } from "@typescript-eslint/utils";
 import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
+  accountReaderImportPaths,
   componentTestNoRestrictedSyntax,
   copyFileNoRestrictedSyntax,
   noRestrictedSyntax,
@@ -84,6 +85,19 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/components/info-tooltip/**"],
     rules: {
       "no-restricted-imports": "off",
+    },
+  },
+  {
+    // The account order's own module, the route that reads back one account
+    // it created, and the schema modules (the barrel that re-exports the
+    // converter and the converter's tests) may use it directly.
+    files: [
+      "src/app/api/reconciliation-accounts/route.ts",
+      "src/lib/accounts/account-order.ts",
+      "src/lib/firebase/schema/**",
+    ],
+    rules: {
+      "no-restricted-imports": ["error", { paths: accountReaderImportPaths }],
     },
   },
   {
