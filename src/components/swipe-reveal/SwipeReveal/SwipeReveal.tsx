@@ -45,7 +45,9 @@ export interface SwipeRevealProps {
  * actions.
  */
 export const HIDDEN_ON_TOUCH_SCREENS =
-  "pointer-coarse:sr-only pointer-coarse:focus-visible:not-sr-only pointer-coarse:data-popup-open:not-sr-only";
+  // Scoped rather than undone with `not-sr-only`, which would reset the
+  // button's own size and position when it shows.
+  "pointer-coarse:not-focus-visible:not-data-popup-open:sr-only";
 
 interface Gesture {
   direction?: SwipeDirection;
@@ -110,8 +112,15 @@ export function SwipeReveal({
   }, [open, onOpenChange]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // A second finger joins nothing: the first one's swipe goes on.
-    if (gesture.current !== undefined) return;
+    // A second finger joins nothing: the first one's swipe goes on. The
+    // same pointer pressing again (a mouse released outside the row) starts
+    // afresh.
+    if (
+      gesture.current !== undefined &&
+      gesture.current.pointerId !== event.pointerId
+    ) {
+      return;
+    }
     clickAction.current = undefined;
     // Zero while the actions aren't displayed, as with a mouse.
     const width = actionsRef.current?.offsetWidth ?? 0;

@@ -116,6 +116,16 @@ describe("SwipeReveal", () => {
     expect(row.style.transform).toBe("translateX(-160px)");
   });
 
+  it("starts afresh when the same pointer presses again", () => {
+    render(<Harness />);
+    const row = content();
+    fireEvent.pointerDown(row, at(300));
+    fireEvent.pointerDown(row, at(300));
+    fireEvent.pointerMove(row, at(180));
+    fireEvent.pointerUp(row, at(180));
+    expect(row.style.transform).toBe("translateX(-160px)");
+  });
+
   it("keeps the click that ends a swipe from reaching the row", () => {
     const onRowClick = vi.fn();
     render(<Harness onRowClick={onRowClick} />);
