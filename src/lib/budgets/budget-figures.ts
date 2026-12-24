@@ -168,3 +168,31 @@ export function canSpendFromBudgetOn(
 ): boolean {
   return budget.createdAt === undefined || date >= budget.createdAt;
 }
+
+/**
+ * What each budget can spend in `month` (`YYYY-MM`, the current month), keyed
+ * by its id: its `availableAmount`, as its row shows it, from the ledger's
+ * posted transactions.
+ */
+export function budgetAvailableAmounts(
+  budgets: readonly (Pick<
+    FundedBudget,
+    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+  > & { id: string })[],
+  transactions: Parameters<typeof budgetSpentAmounts>[0],
+  month: string,
+): Record<string, number> {
+  const spent = budgetSpentAmounts(transactions);
+  const spentThisMonth = budgetSpentAmounts(transactions, month);
+  return Object.fromEntries(
+    budgets.map((budget) => [
+      budget.id,
+      computeBudgetFigures(
+        budget,
+        spent[budget.id] ?? 0,
+        month,
+        spentThisMonth[budget.id] ?? 0,
+      ).availableAmount,
+    ]),
+  );
+}

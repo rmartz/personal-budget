@@ -2,6 +2,7 @@
 
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,15 +45,17 @@ export function PurchaseDetailsFields({
             dateError !== undefined ? "purchase-date-error" : undefined
           }
         />
-        {dateError !== undefined && (
-          <p
-            id="purchase-date-error"
-            role="alert"
-            className="text-xs text-destructive"
-          >
-            {dateError}
-          </p>
-        )}
+        <NoteSlot>
+          {dateError !== undefined && (
+            <p
+              id="purchase-date-error"
+              role="alert"
+              className="text-xs text-destructive"
+            >
+              {dateError}
+            </p>
+          )}
+        </NoteSlot>
       </div>
 
       <div className="flex flex-col gap-1.5">

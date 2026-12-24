@@ -89,9 +89,11 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a card refund leaving a credit balance. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
 - **Colour:**
   - Red only for a negative Ledger balance.
-  - Amber for warnings: an over-target Goal, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - Amber for warnings: an over-target Goal, a spend that would take a Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`).
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**
+- **Notes never move the form.** A note, warning or error under a field sits in a `NoteSlot` (`src/components/note-slot/`), which `GoalFormField` already uses: once shown it keeps its space, so a note that goes away doesn't pull the fields and buttons below up under the pointer. Put a note that depends on several fields after them, so it never moves a field the user is filling in. Dialogs are anchored to the top of the screen, not centred, so a note that appears only grows the dialog downward (pinned by `src/components/ui/dialog-anchor.spec.tsx`).
 - **Get the UI right the first time.** Prevent mistakes in the form where they happen, never with fix-up instructions on another page.
 - **The same action behaves the same everywhere.**
 - **Optional amount fields:** when a blank means $0, show a grey 0.00 placeholder (`CurrencyInput`'s `emptyIsZero`). When a blank means "none", leave it blank and mark it "(optional)" (`FieldLabel`'s `optional` prop). See [Form Fields](../../AGENTS.md#form-fields).

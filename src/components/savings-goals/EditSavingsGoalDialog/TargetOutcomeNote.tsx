@@ -29,12 +29,12 @@ export function TargetOutcomeNote({
   return (
     <>
       {outcome === "excess-funding" && (
-        <GoalFieldWarning className="-mt-2">
+        <GoalFieldWarning>
           {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
         </GoalFieldWarning>
       )}
       {outcome === "fully-spent" && (
-        <p className="-mt-2 text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {typedTarget === spentAmount
             ? EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome["spent-meets-target"](
                 spent,

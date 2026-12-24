@@ -2,12 +2,8 @@
 
 import { useId, useState } from "react";
 
-import {
-  amountFromText,
-  CurrencyInput,
-  textFromAmount,
-} from "@/components/currency-input";
 import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog/AddExpenseDialog.copy";
+import { expenseFieldErrors } from "@/components/ledger-transactions/AddExpenseDialog/expense-field-errors";
 import {
   GoalPickerField,
   type GoalPickerOption,
@@ -15,6 +11,9 @@ import {
   isGoalChoiceValid,
   offeredGoalChoice,
 } from "@/components/ledger-transactions/GoalPickerField";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
+import { GoalFormField } from "@/components/savings-goals/GoalFormField";
+import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,10 +22,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
-import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
+import { calendarDayMonth } from "@/lib/dates";
+import {
+  type SpendLedger,
+  spendNeedsNote,
+  spendOutcome,
+} from "@/lib/ledgers/spend-outcome";
 
 export interface AddExpenseInput {
   /** The budget it was spent from, if any. */
@@ -43,6 +45,17 @@ export interface AddExpenseDialogProps {
   isSubmitting: boolean;
   /** The ledger's open budgets: with any, the expense can name one. */
   budgets?: GoalPickerOption[];
+  /**
+   * The ledger, so the form says what a spend does past its cash before it
+   * is saved. Leave it out while it isn't read whole.
+   */
+  ledgerSpend?: SpendLedger;
+  /**
+   * What each budget has available in `month` (`YYYY-MM`, the current one),
+   * keyed by its id, so the form says when a spend in that month takes one
+   * over.
+   */
+  budgetAvailable?: { amounts: Record<string, number>; month: string };
 }
 
 export function AddExpenseDialog({
@@ -51,6 +64,8 @@ export function AddExpenseDialog({
   onClose,
   isSubmitting,
   budgets = [],
+  ledgerSpend,
+  budgetAvailable,
 }: AddExpenseDialogProps) {
   const [date, setDate] = useState(todayCalendarDay);
   const [amount, setAmount] = useState("");
@@ -65,11 +80,31 @@ export function AddExpenseDialog({
 
   const baseId = useId();
   const dateInputId = `${baseId}-date`;
-  const dateErrorId = `${baseId}-date-error`;
   const amountInputId = `${baseId}-amount`;
-  const amountErrorId = `${baseId}-amount-error`;
   const descriptionInputId = `${baseId}-description`;
-  const descriptionErrorId = `${baseId}-description-error`;
+  const spendNoteId = `${baseId}-spend-note`;
+
+  // What the spend does past what the Ledger and its Budget hold, said
+  // before it is saved, as the Goal purchase form does (#1217).
+  // A budget deleted while the dialog was open shows as None.
+  const pickedBudgetId = offeredGoalChoice(
+    goalPickerOptionsOf(budgets, ["budget"]),
+    budgetId,
+  );
+  const pickedBudget = budgets.find((budget) => budget.id === pickedBudgetId);
+  // Only a spend in the month the budget figures are for is checked
+  // against them.
+  const outcome = spendOutcome({
+    amount: parseFloat(amount),
+    budgetAvailable:
+      pickedBudget === undefined ||
+      calendarDayMonth(date) !== budgetAvailable?.month
+        ? undefined
+        : budgetAvailable.amounts[pickedBudget.id],
+    date,
+    ledger: ledgerSpend,
+  });
+  const showsSpendNote = spendNeedsNote(outcome);
 
   const handleClose = () => {
     setDate(todayCalendarDay());
@@ -88,59 +123,17 @@ export function AddExpenseDialog({
     if (isSubmitting) return;
     setSubmitError(undefined);
 
-    let valid = true;
-
-    if (date.trim().length === 0) {
-      setDateError(
-        FORM_ERRORS_COPY.requiredField({
-          field: ADD_EXPENSE_DIALOG_COPY.dateLabel,
-        }),
-      );
-      valid = false;
-    }
-
-    if (amount.trim().length === 0) {
-      setAmountError(
-        FORM_ERRORS_COPY.requiredField({
-          field: ADD_EXPENSE_DIALOG_COPY.amountLabel,
-        }),
-      );
-      valid = false;
-    } else {
-      const parsed = parseFloat(amount);
-      if (isNaN(parsed) || parsed <= 0) {
-        setAmountError(ADD_EXPENSE_DIALOG_COPY.amountInvalidError);
-        valid = false;
-      }
-    }
-
-    if (description.trim().length === 0) {
-      setDescriptionError(
-        FORM_ERRORS_COPY.requiredField({
-          field: ADD_EXPENSE_DIALOG_COPY.descriptionLabel,
-        }),
-      );
-      valid = false;
-    }
-
-    // The budget field already says why.
-    // A budget deleted while the dialog was open shows as None.
-    const pickedBudgetId = offeredGoalChoice(
-      goalPickerOptionsOf(budgets, ["budget"]),
-      budgetId,
-    );
-    if (
-      !isGoalChoiceValid(budgets, pickedBudgetId, date, {
+    const errors = expenseFieldErrors({ amount, date, description });
+    setDateError(errors.date);
+    setAmountError(errors.amount);
+    setDescriptionError(errors.description);
+    // The budget field already says why it is invalid.
+    const valid =
+      Object.values(errors).every((error) => error === undefined) &&
+      isGoalChoiceValid(budgets, pickedBudgetId, date, {
         checksStartDay: true,
-      })
-    ) {
-      valid = false;
-    }
-
-    if (!valid) {
-      return;
-    }
-
+      });
+    if (!valid) return;
     try {
       await onSubmit({
         date,
@@ -173,84 +166,41 @@ export function AddExpenseDialog({
           noValidate
         >
           <div className="flex flex-col gap-4 py-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={dateInputId}>
-                {ADD_EXPENSE_DIALOG_COPY.dateLabel}
-              </Label>
-              <Input
-                id={dateInputId}
-                type="date"
-                value={date}
-                onChange={(e) => {
-                  setDate(e.target.value);
-                  setDateError(undefined);
-                }}
-                aria-invalid={dateError !== undefined}
-                aria-describedby={dateError ? dateErrorId : undefined}
-              />
-              {dateError !== undefined && (
-                <p
-                  id={dateErrorId}
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {dateError}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={amountInputId}>
-                {ADD_EXPENSE_DIALOG_COPY.amountLabel}
-              </Label>
-              <CurrencyInput
-                id={amountInputId}
-                nonNegative
-                amount={amountFromText(amount)}
-                onAmountChange={(next) => {
-                  setAmount(textFromAmount(next));
-                  setAmountError(undefined);
-                }}
-                aria-invalid={amountError !== undefined}
-                aria-describedby={amountError ? amountErrorId : undefined}
-              />
-              {amountError !== undefined && (
-                <p
-                  id={amountErrorId}
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {amountError}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={descriptionInputId}>
-                {ADD_EXPENSE_DIALOG_COPY.descriptionLabel}
-              </Label>
-              <Input
-                id={descriptionInputId}
-                type="text"
-                value={description}
-                onChange={(e) => {
-                  setDescription(e.target.value);
-                  setDescriptionError(undefined);
-                }}
-                placeholder={ADD_EXPENSE_DIALOG_COPY.descriptionPlaceholder}
-                aria-invalid={descriptionError !== undefined}
-                aria-describedby={
-                  descriptionError ? descriptionErrorId : undefined
-                }
-              />
-              {descriptionError !== undefined && (
-                <p
-                  id={descriptionErrorId}
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {descriptionError}
-                </p>
-              )}
-            </div>
+            <GoalFormField
+              id={dateInputId}
+              label={ADD_EXPENSE_DIALOG_COPY.dateLabel}
+              type="date"
+              value={date}
+              error={dateError}
+              onValueChange={(value) => {
+                setDate(value);
+                setDateError(undefined);
+              }}
+            />
+            <GoalFormField
+              id={amountInputId}
+              label={ADD_EXPENSE_DIALOG_COPY.amountLabel}
+              currency
+              value={amount}
+              error={amountError}
+              aria-describedby={showsSpendNote ? spendNoteId : undefined}
+              onValueChange={(value) => {
+                setAmount(value);
+                setAmountError(undefined);
+              }}
+            />
+            <GoalFormField
+              id={descriptionInputId}
+              label={ADD_EXPENSE_DIALOG_COPY.descriptionLabel}
+              type="text"
+              value={description}
+              error={descriptionError}
+              placeholder={ADD_EXPENSE_DIALOG_COPY.descriptionPlaceholder}
+              onValueChange={(value) => {
+                setDescription(value);
+                setDescriptionError(undefined);
+              }}
+            />
             {budgets.length > 0 && (
               <GoalPickerField
                 label={ADD_EXPENSE_DIALOG_COPY.budgetLabel}
@@ -262,11 +212,21 @@ export function AddExpenseDialog({
                 date={date}
               />
             )}
-            {submitError !== undefined && (
-              <p role="alert" className="text-xs text-destructive">
-                {submitError}
-              </p>
-            )}
+            {/* After the fields it is about, so a note never moves them. */}
+            <NoteSlot>
+              {showsSpendNote && (
+                <SpendOutcomeNote
+                  id={spendNoteId}
+                  outcome={outcome}
+                  budgetName={pickedBudget?.name}
+                />
+              )}
+              {submitError !== undefined && (
+                <p role="alert" className="text-xs text-destructive">
+                  {submitError}
+                </p>
+              )}
+            </NoteSlot>
           </div>
           <DialogFooter className="mt-2">
             <Button

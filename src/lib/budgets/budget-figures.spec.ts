@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  budgetAvailableAmounts,
   budgetSpentAmounts,
   canSpendFromBudgetOn,
   computeBudgetFigures,
@@ -237,5 +238,25 @@ describe("canSpendFromBudgetOn", () => {
 
   it("refuses spending dated before it was created", () => {
     expect(canSpendFromBudgetOn(budget, "2026-03-09")).toBe(false);
+  });
+});
+
+describe("budgetAvailableAmounts", () => {
+  it("gives each budget what it can spend this month, less what it spent", () => {
+    expect(
+      budgetAvailableAmounts(
+        [
+          {
+            collected: [{ amount: 400, month: "2026-03" }],
+            fundedAmount: 400,
+            id: "food",
+            monthlyAmount: 400,
+            targetAmount: 400,
+          },
+        ],
+        [{ type: expense, amount: 550, date: "2026-03-02", goalId: "food" }],
+        "2026-03",
+      ),
+    ).toEqual({ food: -150 });
   });
 });

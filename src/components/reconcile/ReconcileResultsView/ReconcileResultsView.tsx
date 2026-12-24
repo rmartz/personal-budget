@@ -2,6 +2,10 @@
 
 import { ReconcileAccountTransfersView } from "@/components/reconcile/ReconcileAccountTransfersView";
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
+import {
+  foldEmptyTiers,
+  tierCashAfterTrades,
+} from "@/components/reconcile/ReconcileResultsView/cash-tiers";
 import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
 import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
@@ -59,33 +63,50 @@ export function ReconcileResultsView({
   // there is. The Cash card's figures keep the full targets, so the gap shows
   // there.
   const planned = plannedTierTargets(result);
+  // A tier with no accounts shows inside the tier that keeps its target.
+  const tiers = foldEmptyTiers(
+    [
+      {
+        current: result.cashBalances.shortTerm,
+        label: COPY.shortTerm,
+        target: planned.shortTerm,
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+      {
+        current: result.cashBalances.reserve,
+        label: COPY.reserve,
+        target: planned.reserve,
+        tier: ReconciliationAccountTier.Reserve,
+      },
+      {
+        current: result.cashBalances.longTerm,
+        label: COPY.longTerm,
+        target: planned.longTerm,
+        tier: ReconciliationAccountTier.LongTerm,
+      },
+    ],
+    result.accountTargets,
+    result.primaryAccountId,
+  );
+
   // Transfers fill Everyday and Savings; with none to make in a gap month,
   // one of them still short of its lowered target means there was nothing to
-  // move to it. Without a gap the transfers always reach the targets.
+  // move to it. Without a gap the transfers always reach the targets. A tier
+  // with no accounts has nothing to fill (#1213); a month closed before
+  // account targets, or their tiers, were stored counts every tier.
+  const targets = result.accountTargets;
+  const hasAccounts = (tier: ReconciliationAccountTier) =>
+    targets === undefined ||
+    targets.some((t) => t.tier === undefined || t.tier === tier);
+  // Each tier counts after its share of the trades, as its target does.
   const belowTarget =
     hasGap &&
-    (toCents(result.cashBalances.shortTerm) < toCents(planned.shortTerm) ||
-      toCents(result.cashBalances.reserve) < toCents(planned.reserve));
-  const tiers = [
-    {
-      current: result.cashBalances.shortTerm,
-      label: COPY.shortTerm,
-      target: planned.shortTerm,
-      tier: ReconciliationAccountTier.ShortTerm,
-    },
-    {
-      current: result.cashBalances.reserve,
-      label: COPY.reserve,
-      target: planned.reserve,
-      tier: ReconciliationAccountTier.Reserve,
-    },
-    {
-      current: result.cashBalances.longTerm,
-      label: COPY.longTerm,
-      target: planned.longTerm,
-      tier: ReconciliationAccountTier.LongTerm,
-    },
-  ];
+    ((hasAccounts(ReconciliationAccountTier.ShortTerm) &&
+      tierCashAfterTrades(result, ReconciliationAccountTier.ShortTerm) <
+        toCents(planned.shortTerm)) ||
+      (hasAccounts(ReconciliationAccountTier.Reserve) &&
+        tierCashAfterTrades(result, ReconciliationAccountTier.Reserve) <
+          toCents(planned.reserve)));
 
   return (
     <section className="space-y-6">
