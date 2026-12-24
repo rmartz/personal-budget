@@ -100,3 +100,26 @@ describe("Everyday's anchor — one Everyday account", () => {
     expect(paysOf(result, result.primaryAccountId)).toBe(200);
   });
 });
+
+describe("cardPayments — whether the Primary account is known", () => {
+  it("knows it once Reconcile has inferred it", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: CARD_BALANCES,
+      cards: [rewards],
+      primaryAccountId: "thrift",
+    });
+    expect(payment?.primaryKnown).toBe(true);
+  });
+
+  it("doesn't know it before Reconcile can infer it", () => {
+    const [payment] = cardPayments({
+      accountBalances: BALANCES,
+      accounts: ACCOUNTS,
+      cardBalances: CARD_BALANCES,
+      cards: [rewards],
+    });
+    expect(payment?.primaryKnown).toBe(false);
+  });
+});

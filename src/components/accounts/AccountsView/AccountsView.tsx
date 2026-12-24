@@ -84,8 +84,12 @@ export function AccountsView({
   // never changes; choosing one only makes sense once there are two. With one,
   // that account is the Primary whether or not Reconcile has run.
   const canChoosePrimary = everyday.length > 1;
+  // With no Everyday Account there is no Primary to show: the label says it
+  // pays Everyday Expenses.
   const primaryAccountId =
-    everyday.length === 1 ? everyday[0]?.id : primary?.accountId;
+    everyday.length === 1
+      ? everyday[0]?.id
+      : everyday.find((a) => a.id === primary?.accountId)?.id;
   const [isChangingPrimary, setIsChangingPrimary] = useState(false);
   const isReady = !isLoading && !hasError;
 

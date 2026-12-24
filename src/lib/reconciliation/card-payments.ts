@@ -23,6 +23,12 @@ export interface CardPayment {
   chosen: boolean;
   dueDay?: number;
   name: string;
+  /**
+   * For a card that names no account: the Primary account is known (chosen,
+   * inferred or the only Everyday account), so the line can name it. False
+   * while Reconcile can't infer it yet, when the account is only a stand-in.
+   */
+  primaryKnown: boolean;
 }
 
 /**
@@ -63,13 +69,15 @@ export function cardPayments({
     );
     const account = accounts.find((a) => a.id === accountId);
     if (account === undefined) return [];
+    const payer = cardPayer(card, accounts, primaryAccountId);
     return [
       {
         accountId: account.id,
         accountName: account.name,
         amount: Math.max(statement, 0),
         cardId: id,
-        chosen: cardPayer(card, accounts).kind === "account",
+        chosen: payer.kind === "account",
+        primaryKnown: payer.kind === "primary" && payer.account !== undefined,
         ...(dueDay !== undefined ? { dueDay } : {}),
         name,
       },

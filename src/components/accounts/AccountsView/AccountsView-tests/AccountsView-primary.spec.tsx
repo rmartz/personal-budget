@@ -79,6 +79,22 @@ describe("AccountsView — the Primary account (#1212)", () => {
     ).toBeNull();
   });
 
+  it("marks no Savings account Primary with no Everyday account", () => {
+    renderView({
+      accounts: [
+        makeAccount({
+          id: "alley",
+          name: "Alley Savings",
+          tier: ReconciliationAccountTier.Reserve,
+        }),
+      ],
+      primary: { accountId: "alley", inferred: true },
+    });
+    expect(
+      screen.queryByText(PRIMARY_ACCOUNT_LINE_COPY.primary, { exact: false }),
+    ).toBeNull();
+  });
+
   it("says Reconcile hasn't picked yet when it can't", () => {
     renderView({ accounts: twoEveryday });
     expect(

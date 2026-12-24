@@ -96,7 +96,9 @@ export function ReconcileCardInputsView({
                     ) : (
                       <InfoTooltip label={CARD_PAYMENT_COPY.pickedPayerHint}>
                         {CARD_PAYMENT_COPY.primaryPayment({
-                          account: payment.accountName,
+                          account: payment.primaryKnown
+                            ? payment.accountName
+                            : undefined,
                           dueDay: payment.dueDay,
                         })}
                       </InfoTooltip>

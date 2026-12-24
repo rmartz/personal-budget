@@ -34,6 +34,7 @@ describe("cardPayments", () => {
         chosen: true,
         dueDay: 15,
         name: "Rewards Card",
+        primaryKnown: false,
       },
     ]);
   });

@@ -7,7 +7,7 @@ import {
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 /**
- * What an expense is paid from: any Everyday account (none chosen), one
+ * What an expense is paid from: the Primary account (none chosen), one
  * Everyday account, or a credit card. An expense stores at most one of
  * `payingAccountId` and `cardId`, so it can't be both.
  */
@@ -54,7 +54,7 @@ export function payingAccounts(
 
 /**
  * The choice, unless what it names has loaded and is gone: a deleted card, or
- * an account deleted or moved out of Everyday, reads as any Everyday account.
+ * an account deleted or moved out of Everyday, reads as the Primary account.
  * A list that hasn't loaded (undefined) can't be checked, so the choice stays.
  */
 export function availablePaidFrom(
