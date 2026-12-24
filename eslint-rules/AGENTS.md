@@ -51,4 +51,4 @@ A rule here is the favored way to stop a recurring review comment (see
 
 - Fix every existing violation in the PR that enables the rule, so `pnpm lint`
   stays at zero warnings. Run `pnpm exec eslint --fix .` for rules with an auto-fix.
-- Then point the root `AGENTS.md` prose at the rule, trimming what the rule fully covers.
+- Then point the prose in the `AGENTS.md` that states the convention at the rule, trimming what the rule fully covers.

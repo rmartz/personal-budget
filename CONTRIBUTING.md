@@ -54,7 +54,7 @@ If a pre-commit hook fails, fix the issues and try committing again.
 
 ## Code Standards
 
-See [AGENTS.md](AGENTS.md) for the full list of code conventions, including:
+See [AGENTS.md](AGENTS.md) and the area `AGENTS.md` files its directive map lists for the full set of code conventions, including:
 
 - TypeScript strict mode, no `any` types
 - Named exports (except Next.js pages and Redux slices)

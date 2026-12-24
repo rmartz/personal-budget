@@ -246,8 +246,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
-    // Each component lives in a folder of its own name (AGENTS.md, "File
-    // Organization"). ShadCN's generated ui/ keeps its flat layout; stories,
+    // Each component lives in a folder of its own name (src/components/AGENTS.md, "Component
+    // Folders"). ShadCN's generated ui/ keeps its flat layout; stories,
     // specs and their split folders belong to a component, not components of
     // their own. Unmoved components wait on the shrinking allowlist.
     files: ["src/components/**/*.tsx"],
