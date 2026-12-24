@@ -30,7 +30,7 @@ describe("CARD_PAYMENT_COPY.payment", () => {
   it("says any Everyday account pays when none is chosen", () => {
     expect(
       CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
-    ).toBe("Paid from any Everyday account");
+    ).toBe("Paid from any Everyday Account");
   });
 });
 

@@ -75,38 +75,23 @@ function assignedAccountId(
 }
 
 /**
- * The account in a tier that carries a bill: the one it names, or the tier's
- * anchor when it names none of the tier's accounts.
+ * The account in a tier that carries a bill, the one place this is decided
+ * (#1211): the account it names, or the tier's anchor when it names none of
+ * the tier's accounts. Undefined when the tier has no accounts, and the bill
+ * is kept by a tier above. `tierSlots` and Reconcile's card lines both use
+ * it, so they always name the same account.
  */
-function billAccountId(
+export function tierBillAccountId(
   expense: BillAccounts,
-  tierAccounts: ReconciliationAccount[],
-  anchorId: string,
-): string {
-  return assignedAccountId(expense, tierAccounts) ?? anchorId;
-}
-
-/**
- * The Everyday account a bill is paid from, as `tierSlots` puts it there: the
- * one it names, or Everyday's anchor. Undefined with no Everyday account,
- * when the bill is kept by a tier above.
- */
-export function everydayBillAccountId(
-  expense: Pick<TierExpense, "payingAccountId">,
+  tier: ReconciliationAccountTier,
   accounts: ReconciliationAccount[],
   accountBalances: Record<string, number | undefined>,
 ): string | undefined {
-  const everyday = accounts.filter(
-    (a) => a.tier === ReconciliationAccountTier.ShortTerm,
-  );
-  const anchor = tierAnchor(everyday, accountBalances);
+  const tierAccounts = accounts.filter((a) => a.tier === tier);
+  const anchor = tierAnchor(tierAccounts, accountBalances);
   return anchor === undefined
     ? undefined
-    : billAccountId(
-        { payingAccountId: expense.payingAccountId },
-        everyday,
-        anchor.id,
-      );
+    : (assignedAccountId(expense, tierAccounts) ?? anchor.id);
 }
 
 export interface TierSlotInputs {
@@ -159,7 +144,9 @@ export function tierSlots({
           ? 0
           : inTier
               .filter(
-                (e) => billAccountId(e, tierAccounts, anchor.id) === account.id,
+                (e) =>
+                  tierBillAccountId(e, tier, accounts, accountBalances) ===
+                  account.id,
               )
               .reduce(
                 (sum, e) =>

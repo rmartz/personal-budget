@@ -192,10 +192,7 @@ describe("ReconcileCardInputsView — payment", () => {
   it("shows no payer for a card with none listed", () => {
     renderView();
     expect(screen.getByRole("listitem").textContent).not.toContain(
-      CARD_PAYMENT_COPY.payment({
-        account: "Pursue Checking",
-        dueDay: undefined,
-      }),
+      CARD_PAYMENT_COPY.payment({ account: "", dueDay: undefined }).trim(),
     );
   });
 });

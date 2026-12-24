@@ -146,9 +146,11 @@ export function useReconciliation(
         accountBalances: entries.accountBalances,
         accounts: monthSetup.accounts,
         cardBalances: entries.cardBalances,
-        cards: monthSetup.cards,
+        // Every card with an input row, so each names its payer: one the
+        // month leaves out has nothing entered, so it owes 0.
+        cards,
       }),
-    [entries.accountBalances, entries.cardBalances, monthSetup],
+    [cards, entries.accountBalances, entries.cardBalances, monthSetup.accounts],
   );
 
   // Without every holding the investments look short by its balance, and the

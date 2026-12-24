@@ -200,6 +200,23 @@ describe("useReconciliation", () => {
     ]);
   });
 
+  it("names the payer of a card added after the month", () => {
+    mockCards.mockReturnValue({
+      creditCards: [
+        { createdMonth: "2026-06", id: "rewards", name: "Rewards Card" },
+      ],
+      error: undefined,
+      isLoading: false,
+      isFetching: false,
+      loadedCards: [],
+      refreshFailed: false,
+    });
+    const { result } = withLaterAccount();
+    expect(result.current.cardPayments.map((p) => p.cardId)).toEqual([
+      "rewards",
+    ]);
+  });
+
   it("leaves an expense added after the month out of its rows", () => {
     mockExpenses.mockReturnValue([
       {

@@ -26,8 +26,8 @@ export const CARD_PAYMENT_COPY = {
   }) => {
     if (account === undefined) {
       return dueDay === undefined
-        ? "Paid from any Everyday account"
-        : `Paid from any Everyday account by the ${ordinal(dueDay)}`;
+        ? "Paid from any Everyday Account"
+        : `Paid from any Everyday Account by the ${ordinal(dueDay)}`;
     }
     return dueDay === undefined
       ? `Paid from ${account}`
@@ -35,7 +35,7 @@ export const CARD_PAYMENT_COPY = {
   },
   /** Why a card's payer on Reconcile is one it didn't name. */
   pickedPayerHint:
-    "No account is chosen for this card, so it is paid from the Everyday account with the largest balance.",
+    "Picked by Reconcile: the Everyday Account with the largest balance entered, or the first by name.",
   /**
    * A card's statement still owed, listed under the Everyday account that
    * pays it on Reconcile.

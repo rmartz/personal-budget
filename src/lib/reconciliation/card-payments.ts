@@ -1,8 +1,9 @@
 import { cardPayer } from "@/lib/credit-cards/paying-account";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
-import { everydayBillAccountId } from "@/lib/reconciliation/account-slots";
+import { tierBillAccountId } from "@/lib/reconciliation/account-slots";
 import {
   cardTotalBalance,
   splitCardBalances,
@@ -27,7 +28,7 @@ export interface CardPayment {
 /**
  * Each card's statement still owed, on the Everyday account that pays it
  * (#1211): the one the card names, or else Everyday's anchor, as the targets
- * put it (`everydayBillAccountId`). A card owing nothing is listed with an
+ * put it (`tierBillAccountId`). A card owing nothing is listed with an
  * amount of 0; one with no Everyday account to pay it is left out.
  */
 export function cardPayments({
@@ -47,8 +48,9 @@ export function cardPayments({
       statementBalance: cardBalances[id]?.statementBalance ?? 0,
       totalBalance: cardTotalBalance(cardBalances[id]) ?? 0,
     });
-    const accountId = everydayBillAccountId(
+    const accountId = tierBillAccountId(
       { payingAccountId },
+      ReconciliationAccountTier.ShortTerm,
       accounts,
       accountBalances,
     );

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import {
   CreditCardList,
@@ -12,6 +13,11 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 afterEach(cleanup);
 
 const rewards = { id: "rewards", name: "Rewards Card" };
+// What every payment line starts with, whoever pays.
+const PAID_FROM = CARD_PAYMENT_COPY.payment({
+  account: "",
+  dueDay: undefined,
+}).trim();
 
 function renderList(props: Partial<CreditCardListProps> = {}) {
   render(
@@ -126,6 +132,17 @@ describe("CreditCardList — figures and payment", () => {
     ).toBeDefined();
   });
 
+  it("notes a statement balance from the previous month", () => {
+    renderList({
+      balances: {
+        rewards: { statementBalance: { amount: 640, month: "2026-11" } },
+      },
+    });
+    expect(screen.getByRole("listitem").textContent).toContain(
+      ACCOUNTS_PAGE_COPY.recentBalanceNote,
+    );
+  });
+
   it("names the account that pays the card, and when", () => {
     renderList({
       accounts: [checking],
@@ -164,8 +181,6 @@ describe("CreditCardList — figures and payment", () => {
     renderList({
       accounts: [{ ...checking, tier: ReconciliationAccountTier.Reserve }],
     });
-    expect(screen.getByRole("listitem").textContent).not.toContain(
-      CARD_PAYMENT_COPY.payment({ account: undefined, dueDay: undefined }),
-    );
+    expect(screen.getByRole("listitem").textContent).not.toContain(PAID_FROM);
   });
 });
