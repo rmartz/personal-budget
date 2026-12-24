@@ -2,6 +2,7 @@
 
 import { ReconcileAccountTransfersView } from "@/components/reconcile/ReconcileAccountTransfersView";
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
+import { foldEmptyTiers } from "@/components/reconcile/ReconcileResultsView/cash-tiers";
 import { ReconcileCashCard } from "@/components/reconcile/ReconcileResultsView/ReconcileCashCard";
 import { ReconcileInvestmentsCard } from "@/components/reconcile/ReconcileResultsView/ReconcileInvestmentsCard";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
@@ -66,26 +67,31 @@ export function ReconcileResultsView({
     hasGap &&
     (toCents(result.cashBalances.shortTerm) < toCents(planned.shortTerm) ||
       toCents(result.cashBalances.reserve) < toCents(planned.reserve));
-  const tiers = [
-    {
-      current: result.cashBalances.shortTerm,
-      label: COPY.shortTerm,
-      target: planned.shortTerm,
-      tier: ReconciliationAccountTier.ShortTerm,
-    },
-    {
-      current: result.cashBalances.reserve,
-      label: COPY.reserve,
-      target: planned.reserve,
-      tier: ReconciliationAccountTier.Reserve,
-    },
-    {
-      current: result.cashBalances.longTerm,
-      label: COPY.longTerm,
-      target: planned.longTerm,
-      tier: ReconciliationAccountTier.LongTerm,
-    },
-  ];
+  // A tier with no accounts shows inside the tier that keeps its target.
+  const tiers = foldEmptyTiers(
+    [
+      {
+        current: result.cashBalances.shortTerm,
+        label: COPY.shortTerm,
+        target: planned.shortTerm,
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+      {
+        current: result.cashBalances.reserve,
+        label: COPY.reserve,
+        target: planned.reserve,
+        tier: ReconciliationAccountTier.Reserve,
+      },
+      {
+        current: result.cashBalances.longTerm,
+        label: COPY.longTerm,
+        target: planned.longTerm,
+        tier: ReconciliationAccountTier.LongTerm,
+      },
+    ],
+    result.accountTargets,
+    result.primaryAccountId,
+  );
 
   return (
     <section className="space-y-6">

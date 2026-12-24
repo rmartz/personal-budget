@@ -63,6 +63,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint: "The Account balances entered on this page.",
+  cashShortStep: "Cash short after the planned trade",
+  cashShortStepHint:
+    "How far the planned trade would leave cash short of Expenses, Reserves and Ledger cash.",
   deletedHolding: "Deleted holding",
   estimatedExpenses: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "expense" : "expenses"}`,
@@ -102,6 +105,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   noTradeAfterRecordedHint:
     "The trades you recorded this month cover the recommendation.",
   /** An amount added in the cash rows. */
+  overHoldingsStep: "More than the Holdings are worth",
+  overHoldingsStepHint:
+    "A sale can't raise more than the Holdings are worth, so the rest stays a Cash gap.",
   plannedTrade: "Planned trade",
   plannedTradeHint: "The steps above added together, before any limit.",
   plusAmount: ({ amount }: { amount: string }) => `+${amount}`,
@@ -165,6 +171,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     account: string;
     amount: string;
   }) => `${amount} goes into ${account}.`,
+  /** Below a sale of every Holding that a cash shortfall set (#1213). */
+  sellsEveryHolding: ({ amount }: { amount: string }) =>
+    `Cash is ${amount} short of Expenses, Reserves and Ledger cash, so this sells every Holding.`,
   /** Closes a sale split over several accounts (#1193). */
   sellSplitNote: {
     beforeTransfers:

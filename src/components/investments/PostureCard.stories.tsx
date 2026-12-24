@@ -41,6 +41,19 @@ export const ExpandedWithTrades: Story = {
   },
 };
 
+/** Cash is short, so every posture sells the same and the note says why. */
+export const CashShort: Story = {
+  args: {
+    cashShort: true,
+    posture: Posture.Balanced,
+    tradeByPosture: {
+      [Posture.Aggressive]: -4490,
+      [Posture.Balanced]: -4490,
+      [Posture.Conservative]: -4490,
+    },
+  },
+};
+
 export const Saving: Story = {
   args: { defaultExpanded: true, isSaving: true, posture: Posture.Balanced },
 };

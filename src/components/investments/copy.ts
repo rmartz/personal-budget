@@ -15,16 +15,11 @@ export const POSTURE_CARD_COPY = {
   change: "Change",
   done: "Done",
   postureAggressive: "Aggressive",
-  postureAggressiveDescription:
-    "Keep gains and buy back losses with spare cash.",
   postureAggressiveSummary:
     "Trades what your Ledgers ask and buys back losses with spare cash.",
   postureBalanced: "Balanced",
-  postureBalancedDescription: "Leave gains and losses where they are.",
   postureBalancedSummary: "Trades only what your Ledgers ask.",
   postureConservative: "Conservative",
-  postureConservativeDescription:
-    "Sell gains back to cash and never buy back losses.",
   postureConservativeSummary:
     "Trades what your Ledgers ask and sells any gain.",
   saveError: "Failed to save your posture. Please try again.",

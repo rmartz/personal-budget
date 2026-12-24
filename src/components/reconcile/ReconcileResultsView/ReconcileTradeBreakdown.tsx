@@ -37,8 +37,9 @@ interface TradeRow {
  * already invested is taken away from a buy, so it shows with a "−" before its
  * label and its own sign: positive normally, negative after a sale earlier in
  * the month, which adds to the buy. When a limit held the trade back (the
- * cash, or the holdings' worth), they add up to a planned trade instead, and
- * the outcome's tooltip names the limit. Below a rule, the posture the trade
+ * cash, or the holdings' worth), they add up to a planned trade instead,
+ * followed by a row for each limit so the rows still add up (#1213), and the
+ * outcome's tooltip names the limit. Below a rule, the posture the trade
  * was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
  */
@@ -159,6 +160,36 @@ export function ReconcileTradeBreakdown({
             ),
             value: formatSignedCurrency(steps.planned),
           },
+          // Each limit as a row of its own, so the rows add up to the trade
+          // (#1213): the cash the plan would leave short is taken off, and
+          // what a sale would need beyond the holdings is given back.
+          ...(steps.cashShort !== 0
+            ? [
+                {
+                  key: "cash-short",
+                  label: (
+                    <InfoTooltip label={COPY.cashShortStepHint}>
+                      {COPY.cashShortStep}
+                    </InfoTooltip>
+                  ),
+                  subtracted: true,
+                  value: formatCurrency(-steps.cashShort),
+                },
+              ]
+            : []),
+          ...(steps.overHoldings !== 0
+            ? [
+                {
+                  key: "over-holdings",
+                  label: (
+                    <InfoTooltip label={COPY.overHoldingsStepHint}>
+                      {COPY.overHoldingsStep}
+                    </InfoTooltip>
+                  ),
+                  value: formatSignedCurrency(steps.overHoldings),
+                },
+              ]
+            : []),
         ]
       : []),
     {

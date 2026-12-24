@@ -183,6 +183,10 @@ export function InvestmentsView({
 
       {!loadFailed && (
         <PostureCard
+          cashShort={
+            !("missing" in recommendation) &&
+            (recommendation.trade?.cashGap ?? 0) > 0
+          }
           error={postureError}
           isSaving={isSavingPosture}
           onPostureChange={onPostureChange}

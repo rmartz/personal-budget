@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+
+import { foldEmptyTiers } from "@/components/reconcile/ReconcileResultsView/cash-tiers";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
+
+const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
+
+const tiers = [
+  { current: 3000, label: "Everyday", target: 2500, tier: ShortTerm },
+  { current: 8000, label: "Savings", target: 6000, tier: Reserve },
+  { current: 0, label: "Long-term", target: 2180, tier: LongTerm },
+];
+
+function target(accountId: string, tier: ReconciliationAccountTier) {
+  return {
+    accountId,
+    float: 0,
+    holds: 0,
+    pays: 0,
+    target: 0,
+    tier,
+  } satisfies AccountTarget;
+}
+
+const summary = (rows: ReturnType<typeof foldEmptyTiers>) =>
+  rows.map(({ current, target, tier }) => ({ current, target, tier }));
+
+describe("foldEmptyTiers", () => {
+  it("keeps every tier that has accounts", () => {
+    const targets = [
+      target("checking", ShortTerm),
+      target("savings", Reserve),
+      target("brokerage", LongTerm),
+    ];
+    expect(foldEmptyTiers(tiers, targets, "checking")).toEqual(tiers);
+  });
+
+  it("folds Long-term with no accounts into Savings", () => {
+    const targets = [target("checking", ShortTerm), target("savings", Reserve)];
+    expect(summary(foldEmptyTiers(tiers, targets, "checking"))).toEqual([
+      { current: 3000, target: 2500, tier: ShortTerm },
+      { current: 8000, target: 8180, tier: Reserve },
+    ]);
+  });
+
+  it("folds Long-term into Everyday when Savings has no accounts either", () => {
+    const targets = [target("checking", ShortTerm)];
+    expect(summary(foldEmptyTiers(tiers, targets, "checking"))).toEqual([
+      { current: 11_000, target: 10_680, tier: ShortTerm },
+    ]);
+  });
+
+  it("folds Everyday with no accounts into the primary account's tier", () => {
+    const targets = [target("savings", Reserve), target("brokerage", LongTerm)];
+    expect(summary(foldEmptyTiers(tiers, targets, "brokerage"))).toEqual([
+      { current: 8000, target: 6000, tier: Reserve },
+      { current: 3000, target: 4680, tier: LongTerm },
+    ]);
+  });
+
+  it("keeps every tier for a month closed before account targets", () => {
+    expect(foldEmptyTiers(tiers, undefined, undefined)).toEqual(tiers);
+  });
+});

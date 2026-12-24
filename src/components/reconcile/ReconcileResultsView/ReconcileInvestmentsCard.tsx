@@ -55,6 +55,9 @@ export function ReconcileInvestmentsCard({
       ? COPY.noTradeAfterRecordedHint
       : COPY.tradeLeftHint;
   const steps = tradeSteps(result.trade);
+  // A shortfall the holdings can't cover sells every one of them (#1213).
+  const shortfall =
+    steps?.limit?.by === "holdings" ? steps.limit.shortfall : undefined;
   // A buy's split, or a sale's (#1193): what to buy or sell of each holding.
   const split =
     trade > 0 ? result.holdingAllocations : (result.holdingSales ?? []);
@@ -108,6 +111,13 @@ export function ReconcileInvestmentsCard({
               </li>
             ))}
           </ul>
+          {shortfall !== undefined && (
+            <p className="mt-2 text-muted-foreground">
+              {COPY.sellsEveryHolding({
+                amount: currencyFormatter.format(shortfall),
+              })}
+            </p>
+          )}
         </div>
       )}
       <ReconcileWorkedFigures headingId={headingId}>

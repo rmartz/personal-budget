@@ -27,7 +27,9 @@ describe("tradeSteps", () => {
     expect(tradeSteps(tradeOf({ ledgerTarget: 500 }))).toEqual({
       alreadyInvested: 0,
       amount: 500,
+      cashShort: 0,
       ledgers: 500,
+      overHoldings: 0,
       planned: 500,
       posture: 0,
       postureUsed: Balanced,
@@ -98,6 +100,34 @@ describe("tradeSteps", () => {
     expect(
       tradeSteps(tradeOf({ freeCash: -900, invested: 500 }))?.limit,
     ).toEqual({ amount: 500, by: "holdings", shortfall: 900 });
+  });
+
+  it.each([
+    ["a buy cut to the free cash", { freeCash: 150, ledgerTarget: 500 }],
+    ["a buy turned into a sale", { freeCash: -2565, ledgerTarget: 600 }],
+    ["a sale capped by the holdings", { invested: 500, ledgerTarget: -800 }],
+    ["a capped sale covering a shortfall", { freeCash: -900, invested: 500 }],
+  ])("adds up row by row for %s (#1213)", (_name, overrides) => {
+    const steps = tradeSteps(tradeOf(overrides));
+    expect(
+      (steps?.planned ?? 0) +
+        (steps?.cashShort ?? 0) +
+        (steps?.overHoldings ?? 0),
+    ).toBe(steps?.amount);
+  });
+
+  it("takes off how far a planned buy would leave cash short", () => {
+    // $2,565 short before any trade, so a $600 buy leaves it $3,165 short.
+    expect(
+      tradeSteps(tradeOf({ freeCash: -2565, ledgerTarget: 600 })),
+    ).toMatchObject({ cashShort: -3165, overHoldings: 0 });
+  });
+
+  it("gives back what a sale would need beyond the holdings' worth", () => {
+    // $900 short, but the holdings are worth $500.
+    expect(
+      tradeSteps(tradeOf({ freeCash: -900, invested: 500 })),
+    ).toMatchObject({ cashShort: -900, overHoldings: 400 });
   });
 
   it("names the posture the trade was worked out under", () => {

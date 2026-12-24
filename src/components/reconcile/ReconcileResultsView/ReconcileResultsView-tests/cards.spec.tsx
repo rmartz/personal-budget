@@ -206,6 +206,7 @@ describe("ReconcileResultsView — Investments card", () => {
     expect(tradeRows()).toEqual([
       [ledgersLabel, "+$600.00"],
       [COPY.plannedTrade, "+$600.00"],
+      [COPY.cashShortStep, "$1,100.00"],
       [COPY.posture, "Balanced"],
       [COPY.toSell, "−$500.00"],
     ]);
