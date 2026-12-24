@@ -31,7 +31,9 @@ export function SpendOutcomeNote({
       ) : (
         outcome.fromInvested > 0 && (
           <p role="status" className="text-xs text-muted-foreground">
-            {COPY.fromInvested({ amount: formatCurrency(outcome.fromInvested) })}
+            {COPY.fromInvested({
+              amount: formatCurrency(outcome.fromInvested),
+            })}
           </p>
         )
       )}

@@ -39,7 +39,9 @@ describe("SpendOutcomeNote", () => {
 
   it("leaves the invested share to the warning once cash goes below zero", () => {
     render(
-      <SpendOutcomeNote outcome={{ ...NONE, belowZero: 40, fromInvested: 50 }} />,
+      <SpendOutcomeNote
+        outcome={{ ...NONE, belowZero: 40, fromInvested: 50 }}
+      />,
     );
     expect(screen.getAllByRole("status")).toHaveLength(1);
   });
