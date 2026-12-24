@@ -11,12 +11,15 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileOutcomeViewProps {
   /** Entered balances by account id. */
   accountBalances?: Record<string, number | undefined>;
   accounts: Pick<ReconciliationAccount, "id" | "name">[];
+  /** Each card's statement on the account paying it; absent for a closed month. */
+  cardPayments?: CardPayment[];
   cards: Pick<CreditCard, "id" | "name">[];
   hasNoLedgers?: boolean;
   /** A holding couldn't be read, so there is no recommendation. */
@@ -34,6 +37,7 @@ export interface ReconcileOutcomeViewProps {
 export function ReconcileOutcomeView({
   accountBalances = {},
   accounts,
+  cardPayments,
   cards,
   hasNoLedgers = false,
   hasUnreadableHolding = false,
@@ -76,6 +80,7 @@ export function ReconcileOutcomeView({
         <ReconcileResultsView
           accountBalances={accountBalances}
           accounts={accounts}
+          cardPayments={cardPayments}
           estimatedBillCount={outcome.estimatedExpenseIds.length}
           holdings={holdings}
           posture={posture}

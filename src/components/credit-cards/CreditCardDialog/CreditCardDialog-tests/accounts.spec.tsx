@@ -63,9 +63,8 @@ function save() {
 }
 
 describe("CreditCardDialog accounts", () => {
-  it("offers only Everyday accounts to pay the statement", () => {
+  it("offers only Everyday accounts to pay the statement, outside Advanced", () => {
     renderDialog();
-    openAdvanced();
     expect(optionNames(COPY.payingLabel)).toEqual([
       COPY.anyEverydayAccount,
       "Pursue Checking",
@@ -120,15 +119,14 @@ describe("CreditCardDialog accounts", () => {
 
   it("hides a choice its type has no account for", () => {
     renderDialog({
-      accounts: [{ id: "checking", name: "Pursue Checking", tier: ShortTerm }],
+      accounts: [{ id: "mm", name: "Money Market", tier: LongTerm }],
     });
-    openAdvanced();
-    expect(screen.queryByLabelText(new RegExp(COPY.reserveLabel))).toBeNull();
+    expect(screen.queryByLabelText(new RegExp(COPY.payingLabel))).toBeNull();
   });
 
-  it("keeps the accounts collapsed for a card with none chosen", () => {
+  it("keeps the pending charges account collapsed for a card with none chosen", () => {
     renderDialog();
-    expect(screen.queryByLabelText(new RegExp(COPY.payingLabel))).toBeNull();
+    expect(screen.queryByLabelText(new RegExp(COPY.reserveLabel))).toBeNull();
   });
 
   it("shows the accounts open for a card with one chosen", () => {
@@ -142,11 +140,44 @@ describe("CreditCardDialog accounts", () => {
     expect(select(COPY.reserveLabel).value).toBe("savings");
   });
 
-  it("leaves out the Advanced section with no Everyday or Savings account", () => {
+  it("offers the due day in Advanced with no Savings account", () => {
     renderDialog({
-      accounts: [{ id: "mm", name: "Money Market", tier: LongTerm }],
+      accounts: [{ id: "checking", name: "Pursue Checking", tier: ShortTerm }],
     });
-    expect(advanced()).toBeNull();
+    openAdvanced();
+    expect(select(COPY.dueDayLabel)).toBeDefined();
+  });
+
+  it("keeps the due day collapsed for a card with none set", () => {
+    renderDialog();
+    expect(screen.queryByLabelText(new RegExp(COPY.dueDayLabel))).toBeNull();
+  });
+
+  it("saves the chosen due day with the card", () => {
+    const { onSubmit } = renderDialog();
+    fireEvent.change(screen.getByLabelText(COPY.nameLabel), {
+      target: { value: "Rewards Card" },
+    });
+    openAdvanced();
+    fireEvent.change(select(COPY.dueDayLabel), { target: { value: "15" } });
+    save();
+    const [saved] = onSubmit.mock.calls[0] as [{ dueDay?: number }];
+    expect(saved.dueDay).toBe(15);
+  });
+
+  it("starts from the card's due day", () => {
+    renderDialog({ card: { dueDay: 28, id: "rewards", name: "Rewards Card" } });
+    expect(select(COPY.dueDayLabel).value).toBe("28");
+  });
+
+  it("saves None as no due day", () => {
+    const { onSubmit } = renderDialog({
+      card: { dueDay: 28, id: "rewards", name: "Rewards Card" },
+    });
+    fireEvent.change(select(COPY.dueDayLabel), { target: { value: "" } });
+    save();
+    const [saved] = onSubmit.mock.calls[0] as [{ dueDay?: number }];
+    expect(saved.dueDay).toBeUndefined();
   });
 
   it("says the accounts haven't loaded", () => {

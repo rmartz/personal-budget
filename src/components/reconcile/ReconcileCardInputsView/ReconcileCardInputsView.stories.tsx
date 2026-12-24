@@ -14,8 +14,34 @@ type Story = StoryObj<typeof ReconcileCardInputsView>;
 export const Blank: Story = {
   args: {
     cardBalances: {},
+    // Rewards Card names its paying account and due day; Store card neither,
+    // so Reconcile picks its payer.
+    cardPayments: [
+      {
+        accountId: "checking",
+        accountName: "Pursue Checking",
+        amount: 0,
+        cardId: "rewards",
+        chosen: true,
+        dueDay: 15,
+        name: "Rewards Card",
+      },
+      {
+        accountId: "checking",
+        accountName: "Pursue Checking",
+        amount: 0,
+        cardId: "store",
+        chosen: false,
+        name: "Store card",
+      },
+    ],
     cards: [
-      { id: "rewards", name: "Rewards Card" },
+      {
+        dueDay: 15,
+        id: "rewards",
+        name: "Rewards Card",
+        payingAccountId: "checking",
+      },
       { id: "store", name: "Store card" },
     ],
     onCardBalancesChange: () => undefined,

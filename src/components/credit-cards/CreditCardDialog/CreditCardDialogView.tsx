@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { AdvancedSection } from "@/components/advanced-section/AdvancedSection";
 import { CardAccountSelect } from "@/components/credit-cards/CreditCardDialog/CardAccountSelect";
+import { CardDueDaySelect } from "@/components/credit-cards/CreditCardDialog/CardDueDaySelect";
 import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog/CreditCardDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,12 +24,15 @@ import {
 export interface CreditCardDialogViewProps {
   /** The cash accounts the card can name; undefined until they load. */
   accounts: ReconciliationAccount[] | undefined;
+  /** The day of the month the statement is due; undefined for none. */
+  dueDay: number | undefined;
   isEditing?: boolean;
   isSubmitting?: boolean;
   /** An add that may have been saved: only Try again (unchanged) or Cancel. */
   mustRetry?: boolean;
   name: string;
   nameError: string | undefined;
+  onDueDayChange: (dueDay: number | undefined) => void;
   onNameChange: (name: string) => void;
   onOpenChange: (open: boolean) => void;
   onPayingAccountChange: (accountId: string | undefined) => void;
@@ -44,11 +48,13 @@ export interface CreditCardDialogViewProps {
 
 export function CreditCardDialogView({
   accounts,
+  dueDay,
   isEditing = false,
   isSubmitting = false,
   mustRetry = false,
   name,
   nameError,
+  onDueDayChange,
   onNameChange,
   onOpenChange,
   onPayingAccountChange,
@@ -111,24 +117,31 @@ export function CreditCardDialogView({
                 {COPY.accountsNotLoaded}
               </p>
             )}
-            {(everydayAccounts.length > 0 || savingsAccounts.length > 0) && (
-              <div className="mt-4">
-                <AdvancedSection
-                  hasValue={
-                    payingAccountId !== undefined ||
-                    reserveAccountId !== undefined
-                  }
-                  hasError={false}
-                >
-                  <CardAccountSelect
-                    accounts={everydayAccounts}
-                    accountId={payingAccountId}
-                    anyAccountLabel={COPY.anyEverydayAccount}
-                    disabled={isSubmitting || mustRetry}
-                    hint={COPY.payingHint}
-                    label={COPY.payingLabel}
-                    onAccountChange={onPayingAccountChange}
-                  />
+            {/* Which account pays the statement, out of Advanced so it is seen (#1211). */}
+            <div className="mt-4">
+              <CardAccountSelect
+                accounts={everydayAccounts}
+                accountId={payingAccountId}
+                anyAccountLabel={COPY.anyEverydayAccount}
+                disabled={isSubmitting || mustRetry}
+                hint={COPY.payingHint}
+                label={COPY.payingLabel}
+                onAccountChange={onPayingAccountChange}
+              />
+            </div>
+            <div className="mt-4">
+              <AdvancedSection
+                hasValue={
+                  dueDay !== undefined || reserveAccountId !== undefined
+                }
+                hasError={false}
+              >
+                <CardDueDaySelect
+                  disabled={isSubmitting || mustRetry}
+                  dueDay={dueDay}
+                  onDueDayChange={onDueDayChange}
+                />
+                {savingsAccounts.length > 0 && (
                   <CardAccountSelect
                     accounts={savingsAccounts}
                     accountId={reserveAccountId}
@@ -138,9 +151,9 @@ export function CreditCardDialogView({
                     label={COPY.reserveLabel}
                     onAccountChange={onReserveAccountChange}
                   />
-                </AdvancedSection>
-              </div>
-            )}
+                )}
+              </AdvancedSection>
+            </div>
             {submitError !== undefined && (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {submitError}

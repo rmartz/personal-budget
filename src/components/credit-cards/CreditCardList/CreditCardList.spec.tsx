@@ -1,20 +1,29 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import {
   CreditCardList,
   type CreditCardListProps,
 } from "@/components/credit-cards/CreditCardList/CreditCardList";
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
 
 const rewards = { id: "rewards", name: "Rewards Card" };
+// What every payment line starts with, whoever pays.
+const PAID_FROM = CARD_PAYMENT_COPY.payment({
+  account: "",
+  dueDay: undefined,
+}).trim();
 
 function renderList(props: Partial<CreditCardListProps> = {}) {
   render(
     <CreditCardList
       cards={[rewards]}
+      currentMonth="2026-12"
       onDeleteCard={vi.fn()}
       onEditCard={vi.fn()}
       onUpdateBalance={vi.fn()}
@@ -102,5 +111,85 @@ describe("CreditCardList", () => {
       }),
     );
     expect(onDeleteCard).toHaveBeenCalledExactlyOnceWith(rewards);
+  });
+});
+
+describe("CreditCardList — figures and payment", () => {
+  const checking = {
+    id: "checking",
+    name: "Pursue Checking",
+    tier: ReconciliationAccountTier.ShortTerm,
+  };
+
+  it("shows the card's latest statement balance", () => {
+    renderList({
+      balances: {
+        rewards: { statementBalance: { amount: 640, month: "2026-12" } },
+      },
+    });
+    expect(
+      screen.getByText(COPY.statementFigure({ amount: "$640.00" })),
+    ).toBeDefined();
+  });
+
+  it("notes a statement balance from the previous month", () => {
+    renderList({
+      balances: {
+        rewards: { statementBalance: { amount: 640, month: "2026-11" } },
+      },
+    });
+    expect(screen.getByRole("listitem").textContent).toContain(
+      ACCOUNTS_PAGE_COPY.recentBalanceNote,
+    );
+  });
+
+  it("names the account that pays the card, and when", () => {
+    renderList({
+      accounts: [checking],
+      cards: [{ ...rewards, dueDay: 15, payingAccountId: "checking" }],
+    });
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.payment({ account: "Pursue Checking", dueDay: 15 }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("leaves the payment out until the accounts load", () => {
+    renderList({
+      cards: [{ ...rewards, dueDay: 15, payingAccountId: "checking" }],
+    });
+    const text = screen.getByRole("listitem").textContent;
+    expect(text).not.toContain(PAID_FROM);
+    expect(text).not.toContain(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 }));
+  });
+
+  it("names the only Everyday account when none is chosen", () => {
+    renderList({ accounts: [checking] });
+    expect(
+      screen.getByText(
+        CARD_PAYMENT_COPY.payment({
+          account: "Pursue Checking",
+          dueDay: undefined,
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("leaves the payment out with no Everyday account", () => {
+    renderList({
+      accounts: [{ ...checking, tier: ReconciliationAccountTier.Reserve }],
+    });
+    expect(screen.getByRole("listitem").textContent).not.toContain(PAID_FROM);
+  });
+
+  it("shows only the due day with no Everyday account", () => {
+    renderList({
+      accounts: [{ ...checking, tier: ReconciliationAccountTier.Reserve }],
+      cards: [{ ...rewards, dueDay: 15 }],
+    });
+    expect(
+      screen.getByText(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 })),
+    ).toBeDefined();
   });
 });

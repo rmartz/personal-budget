@@ -280,6 +280,7 @@ export function buildProfiles() {
       },
       creditCards: {
         "pursue-rewards": {
+          dueDay: 15,
           name: "Pursue Rewards Card",
           payingAccountId: "thrift-checking",
         },

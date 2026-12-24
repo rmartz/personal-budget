@@ -48,7 +48,8 @@ export interface AccountRowFigures {
   reserve?: string;
 }
 
-function balanceNote(
+/** A note saying which month a balance is from, unless it is this month's. */
+export function balanceNote(
   balanceMonth: string,
   currentMonth: string,
 ): BalanceNote | undefined {

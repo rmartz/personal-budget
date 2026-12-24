@@ -5,6 +5,7 @@ import {
   createdMonthSchema,
   type WithCreatedMonth,
 } from "@/lib/firebase/schema/created-month";
+import { dueDaySchema } from "@/lib/firebase/schema/credit-cards";
 
 // An id is used as an RTDB key, so it must be a legal single path segment.
 const rtdbKeySchema = z
@@ -16,9 +17,11 @@ const rtdbKeySchema = z
  * Input contract for adding or editing a credit card. An account left out is
  * any account of its type: the Everyday account that pays the statement
  * (`payingAccountId`) and the Savings account that holds pending charges
- * (`reserveAccountId`). An edit without one clears it.
+ * (`reserveAccountId`). The day its statement is due (`dueDay`, 1–31) is
+ * optional too. An edit without one of these clears it.
  */
 export const creditCardInputSchema = z.object({
+  dueDay: dueDaySchema.optional(),
   name: z.string().trim().min(1),
   payingAccountId: rtdbKeySchema.optional(),
   reserveAccountId: rtdbKeySchema.optional(),

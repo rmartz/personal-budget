@@ -5,9 +5,12 @@ export const CREDIT_CARD_DIALOG_COPY = {
   anyEverydayAccount: "Any Everyday account",
   anySavingsAccount: "Any Savings account",
   cancelButton: "Cancel",
+  /** The day of the month the statement is due (#1211). */
+  dueDayLabel: "Statement due on",
   editTitle: "Edit credit card",
   nameLabel: "Name",
   namePlaceholder: "e.g. Rewards Card",
+  noDueDay: "None",
   payingHint: "Pays this card's statement.",
   payingLabel: "Paid from",
   reserveHint: "Holds the money for charges not yet billed.",

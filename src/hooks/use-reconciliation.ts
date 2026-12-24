@@ -18,6 +18,7 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
@@ -144,6 +145,30 @@ export function useReconciliation(
     ],
   );
 
+  // From the same setup and balances as the outcome, so each statement is
+  // listed under the account whose target pays it (#1211).
+  const payments = useMemo(
+    () =>
+      cardPayments({
+        accountBalances: entries.accountBalances,
+        accounts: monthSetup.accounts,
+        cardBalances: entries.cardBalances,
+        // Every card with an input row, so each names its payer: one the
+        // month leaves out has nothing entered, so it owes 0.
+        cards,
+        ...(chosenPrimaryAccountId !== undefined
+          ? { chosenPrimaryAccountId }
+          : {}),
+      }),
+    [
+      cards,
+      chosenPrimaryAccountId,
+      entries.accountBalances,
+      entries.cardBalances,
+      monthSetup.accounts,
+    ],
+  );
+
   // Without every holding the investments look short by its balance, and the
   // recommendation would say to buy it again. Without every recorded trade,
   // it could repeat one.
@@ -157,6 +182,8 @@ export function useReconciliation(
 
   return {
     accounts,
+    /** Each card's statement owed, on the Everyday account that pays it. */
+    cardPayments: payments,
     cards,
     error:
       accountsQuery.error ??
