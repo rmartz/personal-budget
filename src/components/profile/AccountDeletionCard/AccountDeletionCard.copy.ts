@@ -1,5 +1,5 @@
 export const ACCOUNT_DELETION_CARD_COPY = {
-  deleteButton: "Delete my data",
-  description: "Deletes your sign-in and all your data for good.",
-  title: "Delete My Data",
+  deleteButton: "Delete my account",
+  description: "Deletes your account and all your data for good.",
+  title: "Delete My Account",
 } as const;

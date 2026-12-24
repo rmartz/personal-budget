@@ -190,7 +190,7 @@ An export over 4,000,000 bytes (measured as an escaped JSON string) is refused w
 
 ## Account Deletion
 
-The profile page's **Delete my data** (`DELETE /api/account`) removes everything under the caller's `users/{uid}` and their Firebase Auth user. No other path holds user data. The deletion is recorded at a top-level path only the server reads or writes:
+The profile page's **Delete my account** (`DELETE /api/account`) removes everything under the caller's `users/{uid}` and their Firebase Auth user. No other path holds user data. The deletion is recorded at a top-level path only the server reads or writes:
 
 ```
 /accountDeletions/{uid}/
