@@ -136,7 +136,7 @@ export function GoalPurchaseView({
           <p className="flex items-center gap-1 text-sm text-muted-foreground">
             <Link
               href={ledgerHref}
-              className="font-medium text-foreground underline-offset-4 hover:underline"
+              className="font-medium text-primary hover:underline"
             >
               {ledgerName}
             </Link>
@@ -204,7 +204,7 @@ export function GoalPurchaseView({
       />
 
       {isOpen && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <GoalPurchaseForm
             key={formKey}
             defaultAmount={progress.leftToSpend}

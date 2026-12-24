@@ -119,8 +119,12 @@ Good to know:
 - **A deposit can be one-off.** Long-term Savings' "Opening balance" row is
   marked one-off and reads "One-off: left out of projections". Add Deposit and
   Edit offer the one-off checkbox only on a deposit for all goals. Projections
-  show on a goal's purchase page (`/goals/<id>/purchase`), as its siblings'
-  dates, and ignore one-off deposits.
+  show on a goal's page (`/goals/<id>/purchase`), as its own expected date and
+  its siblings' dates, and ignore one-off deposits.
+- **A goal's page shows its own funding.** Vacation's page has the same funded
+  and remaining figures as its card on `/goals`, its funding history ($450 from
+  January's deposit and the $200 earmark), and **Fund goal**, which opens Add
+  Deposit for Vacation on Emergency Fund.
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.

@@ -29,7 +29,7 @@ const KIND_LABEL: Record<
 export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="px-4 pb-2">
         <CardTitle className="text-sm font-semibold">{COPY.title}</CardTitle>
       </CardHeader>
       <CardContent className="p-0">

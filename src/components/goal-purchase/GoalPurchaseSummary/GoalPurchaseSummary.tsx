@@ -42,7 +42,7 @@ export function GoalPurchaseSummary({
 
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="px-4 pb-2">
         <CardTitle className="text-sm font-semibold">
           {rows.length === 1 ? COPY.purchaseTitle : COPY.purchasesTitle}
         </CardTitle>
