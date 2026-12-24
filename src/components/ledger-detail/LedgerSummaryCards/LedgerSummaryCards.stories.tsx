@@ -86,7 +86,7 @@ export const WithInvestedFree: Story = {
           invested: "$30.00",
         }),
       ),
-    ).toBeDefined();
+    ).toBeVisible();
   },
 };
 
