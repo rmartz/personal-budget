@@ -93,7 +93,7 @@ describe("NoteSlot", () => {
     expect(slotOf(container).style.minHeight).toBe("");
   });
 
-  it("starts afresh each time it is shown", () => {
+  it("holds nothing in a slot shown afresh, as a reopened dialog's is", () => {
     const { unmount } = render(
       <NoteSlot>
         <p data-height="36">Note</p>

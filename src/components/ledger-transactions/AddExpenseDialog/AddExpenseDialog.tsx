@@ -23,7 +23,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
-import { spendNeedsNote, spendOutcome } from "@/lib/ledgers/spend-outcome";
+import { calendarDayMonth } from "@/lib/dates";
+import {
+  type SpendLedger,
+  spendNeedsNote,
+  spendOutcome,
+} from "@/lib/ledgers/spend-outcome";
 
 export interface AddExpenseInput {
   /** The budget it was spent from, if any. */
@@ -41,12 +46,16 @@ export interface AddExpenseDialogProps {
   /** The ledger's open budgets: with any, the expense can name one. */
   budgets?: GoalPickerOption[];
   /**
-   * The Ledger's cash and invested share now, so the form says what a spend
-   * does past them before it is saved. Leave it out while it is being read.
+   * The ledger, so the form says what a spend does past its cash before it
+   * is saved. Leave it out while it isn't read whole.
    */
-  balance?: { cashBalance: number; investmentBalance: number };
-  /** What each budget has available now, keyed by its id. */
-  budgetAvailable?: Record<string, number>;
+  ledgerSpend?: SpendLedger;
+  /**
+   * What each budget has available in `month` (`YYYY-MM`, the current one),
+   * keyed by its id, so the form says when a spend in that month takes one
+   * over.
+   */
+  budgetAvailable?: { amounts: Record<string, number>; month: string };
 }
 
 export function AddExpenseDialog({
@@ -55,7 +64,7 @@ export function AddExpenseDialog({
   onClose,
   isSubmitting,
   budgets = [],
-  balance,
+  ledgerSpend,
   budgetAvailable,
 }: AddExpenseDialogProps) {
   const [date, setDate] = useState(todayCalendarDay);
@@ -83,16 +92,19 @@ export function AddExpenseDialog({
     budgetId,
   );
   const pickedBudget = budgets.find((budget) => budget.id === pickedBudgetId);
+  // Only a spend in the month the budget figures are for is checked
+  // against them.
   const outcome = spendOutcome({
     amount: parseFloat(amount),
     budgetAvailable:
-      pickedBudget === undefined
+      pickedBudget === undefined ||
+      calendarDayMonth(date) !== budgetAvailable?.month
         ? undefined
-        : budgetAvailable?.[pickedBudget.id],
-    cashBalance: balance?.cashBalance ?? 0,
-    investmentBalance: balance?.investmentBalance ?? 0,
+        : budgetAvailable.amounts[pickedBudget.id],
+    date,
+    ledger: ledgerSpend,
   });
-  const showsSpendNote = balance !== undefined && spendNeedsNote(outcome);
+  const showsSpendNote = spendNeedsNote(outcome);
 
   const handleClose = () => {
     setDate(todayCalendarDay());

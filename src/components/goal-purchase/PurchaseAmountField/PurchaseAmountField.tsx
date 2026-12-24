@@ -9,13 +9,18 @@ import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import { Label } from "@/components/ui/label";
-import { spendNeedsNote, spendOutcome } from "@/lib/ledgers/spend-outcome";
+import type { CalendarDay } from "@/lib/calendar-day";
+import {
+  type SpendLedger,
+  spendNeedsNote,
+  spendOutcome,
+} from "@/lib/ledgers/spend-outcome";
 
 export interface PurchaseAmountFieldProps {
-  /** The ledger's cash, which a purchase is spent from first. */
-  cashBalance: number;
-  /** The ledger's invested share, which a purchase draws on past its cash. */
-  investmentBalance: number;
+  /** The day the purchase is made. */
+  date: CalendarDay;
+  /** The ledger it is spent from; undefined while it isn't read whole. */
+  ledger: SpendLedger | undefined;
   error?: string;
   onChange: (value: string) => void;
   value: string;
@@ -26,17 +31,13 @@ export interface PurchaseAmountFieldProps {
  * ledger's cash, below it (#1217): the same note as a New Expense's.
  */
 export function PurchaseAmountField({
-  cashBalance,
-  investmentBalance,
+  date,
+  ledger,
   error,
   onChange,
   value,
 }: PurchaseAmountFieldProps) {
-  const outcome = spendOutcome({
-    amount: parseFloat(value),
-    cashBalance,
-    investmentBalance,
-  });
+  const outcome = spendOutcome({ amount: parseFloat(value), date, ledger });
   const showsNote = error === undefined && spendNeedsNote(outcome);
   const describedBy =
     error !== undefined

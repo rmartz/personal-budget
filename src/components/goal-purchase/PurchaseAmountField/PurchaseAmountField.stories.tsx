@@ -3,9 +3,14 @@ import { fn } from "storybook/test";
 
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 const meta: Meta<typeof PurchaseAmountField> = {
-  args: { cashBalance: 1100, investmentBalance: 500, onChange: fn() },
+  args: {
+    date: "2026-12-10",
+    ledger: makeSpendLedger(1100, 500),
+    onChange: fn(),
+  },
   component: PurchaseAmountField,
   title: "GoalPurchase/PurchaseAmountField",
 };

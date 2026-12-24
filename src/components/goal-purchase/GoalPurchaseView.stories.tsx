@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 const meta: Meta<typeof GoalPurchaseView> = {
   component: GoalPurchaseView,
@@ -66,7 +67,7 @@ export const NoSiblings: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 2000,
-    ledgerInvestmentBalance: 0,
+    ledgerSpend: makeSpendLedger(2000),
     ledgerName: "Tech Fund",
     purchaseEntries: {},
     monthlyAllocation: 400,
@@ -79,7 +80,7 @@ export const WithSiblings: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 2000,
-    ledgerInvestmentBalance: 0,
+    ledgerSpend: makeSpendLedger(2000),
     ledgerName: "Tech Fund",
     purchaseEntries: {},
     monthlyAllocation: 400,
@@ -92,7 +93,7 @@ export const TargetAboveCashCap: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 2000,
-    ledgerInvestmentBalance: 0,
+    ledgerSpend: makeSpendLedger(2000),
     ledgerCashCap: 500,
     ledgerName: "Tech Fund",
     purchaseEntries: {},
@@ -106,7 +107,7 @@ export const InsufficientCash: Story = {
   args: {
     goal: baseGoal,
     ledgerCashBalance: 0,
-    ledgerInvestmentBalance: 0,
+    ledgerSpend: makeSpendLedger(0),
     ledgerName: "Tech Fund",
     purchaseEntries: {},
     monthlyAllocation: 400,
@@ -134,7 +135,7 @@ export const PartlySpent: Story = {
       ],
     },
     ledgerCashBalance: 2000,
-    ledgerInvestmentBalance: 0,
+    ledgerSpend: makeSpendLedger(2000),
     ledgerName: "Travel",
     purchaseEntries: {
       "txn-1": {
@@ -171,7 +172,7 @@ export const Closed: Story = {
       ],
     },
     ledgerCashBalance: 2000,
-    ledgerInvestmentBalance: 0,
+    ledgerSpend: makeSpendLedger(2000),
     ledgerName: "Emergency Fund",
     purchaseEntries: {
       "txn-1": {

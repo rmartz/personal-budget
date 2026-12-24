@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -11,8 +12,7 @@ function renderForm(ledgerCashBalance: number, ledgerInvestmentBalance = 0) {
   render(
     <GoalPurchaseForm
       defaultAmount={4000}
-      ledgerCashBalance={ledgerCashBalance}
-      ledgerInvestmentBalance={ledgerInvestmentBalance}
+      ledgerSpend={makeSpendLedger(ledgerCashBalance, ledgerInvestmentBalance)}
       ledgerName="Travel"
       startBlank
       onSubmit={vi.fn()}

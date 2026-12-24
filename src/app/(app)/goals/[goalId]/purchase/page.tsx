@@ -105,10 +105,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
 
   const ledgerName = budgetLedger.name;
   // Posted transactions only: a scheduled one counts from its date (#1157).
-  const {
-    cashBalance: ledgerCashBalance,
-    investmentBalance: ledgerInvestmentBalance,
-  } = calculateLedgerBalance({
+  const { cashBalance: ledgerCashBalance } = calculateLedgerBalance({
     ledger: budgetLedger,
     transactions: posted,
   });
@@ -146,7 +143,13 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         goal={goal}
         isLedgerUnreadable={isLedgerUnreadable}
         ledgerCashBalance={ledgerCashBalance}
-        ledgerInvestmentBalance={ledgerInvestmentBalance}
+        // The purchase form replays the ledger with the purchase in it, so
+        // it says what the purchase does as the balance will settle it.
+        ledgerSpend={
+          isLedgerUnreadable
+            ? undefined
+            : { ledger: budgetLedger, transactions: [...posted, ...scheduled] }
+        }
         ledgerCashCap={budgetLedger.cashCap}
         ledgerName={ledgerName}
         ledgers={ledgers.map(({ cashCap, id, name }) => ({

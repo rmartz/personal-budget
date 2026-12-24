@@ -42,8 +42,13 @@ export function NoteSlot({ children, className }: NoteSlotProps) {
   return (
     <div
       // Until a note first shows, an empty slot takes no room, not even the
-      // gap of the form it sits in.
-      className={cn(heldHeight === 0 && "has-[>div:empty]:hidden", className)}
+      // gap of the form it sits in. A live region kept in the page while it
+      // has nothing to say (`TargetCashCapWarning`) counts as empty.
+      className={cn(
+        heldHeight === 0 &&
+          "has-[>div:empty]:hidden has-[>div>:only-child:empty]:hidden",
+        className,
+      )}
       style={heldHeight > 0 ? { minHeight: heldHeight } : undefined}
     >
       <div ref={contentRef} className="flex flex-col gap-1">

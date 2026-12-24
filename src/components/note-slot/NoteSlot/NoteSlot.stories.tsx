@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { NoteSlot } from "@/components/note-slot/NoteSlot/NoteSlot";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
 import { Button } from "@/components/ui/button";
 
 const meta: Meta<typeof NoteSlot> = {
@@ -19,7 +20,7 @@ export const WithNote: Story = {
   args: {
     children: (
       <GoalFieldWarning>
-        This takes the Ledger $40.00 below zero. Add a deposit to cover it.
+        {SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$40.00" })}
       </GoalFieldWarning>
     ),
   },
@@ -40,7 +41,7 @@ function TogglingNote() {
       <NoteSlot>
         {shown && (
           <GoalFieldWarning>
-            This takes the Ledger $40.00 below zero. Add a deposit to cover it.
+            {SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$40.00" })}
           </GoalFieldWarning>
         )}
       </NoteSlot>

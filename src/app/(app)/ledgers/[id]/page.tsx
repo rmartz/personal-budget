@@ -11,8 +11,8 @@ import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
   EditTransactionDialog,
+  expenseSpendContext,
 } from "@/components/ledger-transactions";
-import { expenseSpendContext } from "@/components/ledger-transactions/AddExpenseDialog";
 import {
   EDIT_TRANSACTION_DIALOG_COPY,
   oneOffChoiceFor,
@@ -320,9 +320,10 @@ export default function LedgerDetailPage() {
         {...expenseSpendContext({
           budgets: openBudgets,
           // Only a ledger read whole (`available`) is checked against.
-          ledger: available === undefined ? undefined : ledger,
+          ledger: available === undefined ? undefined : budgetLedger,
           posted: replayedTransactions,
           postedThrough,
+          transactions,
         })}
       />
       <NewSavingsGoalDialog

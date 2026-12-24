@@ -12,6 +12,8 @@ import {
   referenceDate,
 } from "@/components/goal-purchase/GoalPurchaseView-tests/fixtures";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
+import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
 
@@ -22,7 +24,7 @@ describe("GoalPurchaseView — panels", () => {
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
-          ledgerInvestmentBalance={0}
+          ledgerSpend={makeSpendLedger(0, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -37,7 +39,11 @@ describe("GoalPurchaseView — panels", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(document.getElementById("purchase-amount-warning")).not.toBeNull();
+      expect(
+        screen.getByText(
+          SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$5,000.00" }),
+        ),
+      ).toBeDefined();
     });
 
     it("hides the cash warning when the ledger's cash covers the pre-filled purchase", () => {
@@ -45,7 +51,7 @@ describe("GoalPurchaseView — panels", () => {
         <GoalPurchaseView
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
-          ledgerInvestmentBalance={0}
+          ledgerSpend={makeSpendLedger(5000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -70,7 +76,7 @@ describe("GoalPurchaseView — panels", () => {
         <GoalPurchaseView
           goal={makeGoal()}
           ledgerCashBalance={10000}
-          ledgerInvestmentBalance={0}
+          ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -93,7 +99,7 @@ describe("GoalPurchaseView — panels", () => {
         <GoalPurchaseView
           goal={makeGoal()}
           ledgerCashBalance={10000}
-          ledgerInvestmentBalance={0}
+          ledgerSpend={makeSpendLedger(10000, 0)}
           ledgerName="Primary"
           ledgers={[]}
           purchaseEntries={{}}
@@ -127,7 +133,7 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
     <GoalPurchaseView
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
-      ledgerInvestmentBalance={0}
+      ledgerSpend={makeSpendLedger(ledgerCashBalance, 0)}
       ledgerName="Travel"
       ledgers={[]}
       purchaseEntries={{}}
@@ -192,7 +198,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
       <GoalPurchaseView
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
-        ledgerInvestmentBalance={0}
+        ledgerSpend={makeSpendLedger(1000, 0)}
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
@@ -227,7 +233,7 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
       <GoalPurchaseView
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
-        ledgerInvestmentBalance={0}
+        ledgerSpend={makeSpendLedger(1000, 0)}
         ledgerName="Travel"
         ledgers={[]}
         purchaseEntries={{}}
