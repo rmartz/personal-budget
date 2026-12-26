@@ -52,10 +52,10 @@ function mergedRun(run: CashCapChange[]): CashCapChange[] {
  * A ledger's transactions oldest first with its cash cap changes merged in by
  * day. A change goes ahead of the transactions on its day: it applies to that
  * whole day, every transaction on it included. Changes before the first
- * transaction or after the last keep their place in day order. Changes with
- * no transaction between them show as one (`mergedRun`). `transactions`
- * must be oldest first (`computeRunningBalances` gives them so); `changes` may
- * come in any order. The list shows these rows reversed
+ * transaction or after the last keep their place in day order. Changes in a
+ * month with no transaction between them show as one (`mergedRun`).
+ * `transactions` must be oldest first (`computeRunningBalances` gives them
+ * so); `changes` may come in any order. The list shows these rows reversed
  * (`groupByMonthNewestFirst`), so a change sits below the rows it governs.
  * `opening`, when given, is the oldest row: the history starts with it.
  */

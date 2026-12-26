@@ -144,7 +144,11 @@ describe("withCashCapChanges with back-to-back changes", () => {
       if (row.kind === "transaction") return row.transaction.id;
       const { change } = row;
       const cap = change.kind === "removed" ? "none" : String(change.cashCap);
-      return `${change.kind} ${change.day} ${cap}`;
+      const from =
+        change.kind === "changed" || change.kind === "removed"
+          ? ` from ${String(change.previousCashCap)}`
+          : "";
+      return `${change.kind} ${change.day} ${cap}${from}`;
     });
   }
 
@@ -161,7 +165,7 @@ describe("withCashCapChanges with back-to-back changes", () => {
           changed("2026-12-25", 80_000, 100_000),
         ],
       ),
-    ).toEqual(["start", "changed 2026-12-25 100000"]);
+    ).toEqual(["start", "changed 2026-12-25 100000 from 60000"]);
   });
 
   it("keeps changes a transaction parts", () => {
@@ -173,10 +177,15 @@ describe("withCashCapChanges with back-to-back changes", () => {
         ],
         [changed("2026-03-03", 100, 200), changed("2026-03-07", 200, 300)],
       ),
-    ).toEqual(["a", "changed 2026-03-03 200", "b", "changed 2026-03-07 300"]);
+    ).toEqual([
+      "a",
+      "changed 2026-03-03 200 from 100",
+      "b",
+      "changed 2026-03-07 300 from 200",
+    ]);
   });
 
-  it("keeps changes a month boundary parts", () => {
+  it("merges each month's changes apart from the next month's", () => {
     expect(
       capLabels(
         [{ id: "a", date: "2026-01-04" }],
@@ -187,7 +196,56 @@ describe("withCashCapChanges with back-to-back changes", () => {
           changed("2026-02-09", 300, 400),
         ],
       ),
-    ).toEqual(["a", "changed 2026-01-20 200", "changed 2026-02-09 400"]);
+    ).toEqual([
+      "a",
+      "changed 2026-01-20 200 from 50",
+      "changed 2026-02-09 400 from 200",
+    ]);
+  });
+
+  it("keeps both changes of a round trip across months", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-01-04" }],
+        [changed("2026-01-20", 100, 200), changed("2026-02-03", 200, 100)],
+      ),
+    ).toEqual([
+      "a",
+      "changed 2026-01-20 200 from 100",
+      "changed 2026-02-03 100 from 200",
+    ]);
+  });
+
+  it("drops only the month whose changes end where they began", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-01-04" }],
+        [
+          changed("2026-01-10", 100, 200),
+          changed("2026-01-20", 200, 100),
+          changed("2026-02-03", 100, 300),
+        ],
+      ),
+    ).toEqual(["a", "changed 2026-02-03 300 from 100"]);
+  });
+
+  it("merges a run over three months month by month", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-01-04" }],
+        [
+          changed("2026-01-10", 100, 200),
+          changed("2026-02-10", 200, 300),
+          changed("2026-02-20", 300, 400),
+          changed("2026-03-10", 400, 500),
+        ],
+      ),
+    ).toEqual([
+      "a",
+      "changed 2026-01-10 200 from 100",
+      "changed 2026-02-20 400 from 200",
+      "changed 2026-03-10 500 from 400",
+    ]);
   });
 
   it("merges changes on the same day as the transaction after them", () => {
@@ -196,7 +254,7 @@ describe("withCashCapChanges with back-to-back changes", () => {
         [{ id: "a", date: "2026-03-05" }],
         [changed("2026-03-01", 100, 200), changed("2026-03-05", 200, 300)],
       ),
-    ).toEqual(["changed 2026-03-05 300", "a"]);
+    ).toEqual(["changed 2026-03-05 300 from 100", "a"]);
   });
 
   it("calls a cap set then changed a cap set, to the latest cap", () => {
@@ -220,7 +278,7 @@ describe("withCashCapChanges with back-to-back changes", () => {
           { day: "2026-03-04", kind: "removed", previousCashCap: 200 },
         ],
       ),
-    ).toEqual(["a", "removed 2026-03-04 none"]);
+    ).toEqual(["a", "removed 2026-03-04 none from 100"]);
   });
 
   it("shows nothing for changes that end at the cap they started from", () => {
@@ -242,6 +300,10 @@ describe("withCashCapChanges with back-to-back changes", () => {
           day: "2026-03-01",
         },
       ),
-    ).toEqual(["opening 2026-03-01 100", "changed 2026-03-02 200", "a"]);
+    ).toEqual([
+      "opening 2026-03-01 100",
+      "changed 2026-03-02 200 from 100",
+      "a",
+    ]);
   });
 });

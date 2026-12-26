@@ -27,10 +27,10 @@ export const NARROW_ONLY = "block @2xl:hidden";
  * The actions cells, the heading included, kept at the card's right edge
  * should the table ever be wider than its card, such as with a very long
  * amount (#850). Each cell needs an opaque background, so nothing scrolls
- * through it (but for 1px strips at its top and bottom), set with one of the `ACTIONS_CELL_BG` classes. It is painted
- * on a layer 1px short of the cell's top and bottom: a sticky cell's own
- * background paints over the row borders in Safari, which left the column
- * without them.
+ * through it, set with one of the `ACTIONS_CELL_BG` classes. It is painted
+ * on a layer 1px short of the cell's top and bottom, which stay clear: a
+ * sticky cell's own background paints over the row borders in Safari, which
+ * left the column without them.
  */
 export const TRANSACTION_ACTIONS_CELL =
   "sticky right-0 px-1 py-3 @2xl:px-4 before:absolute before:inset-x-0 before:inset-y-px before:-z-10";
