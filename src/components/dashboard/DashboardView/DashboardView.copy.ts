@@ -18,11 +18,23 @@ export const DASHBOARD_VIEW_COPY = {
       `${month} closed with ${amount} to sell`,
   },
   lastUnavailable: (month: string) => `${month} couldn't be shown`,
-  ledgersActive: (count: number) => `${String(count)} active`,
+  ledgerBalances: "Ledger Balances",
   ledgersUnused: "No money in ledgers as of this month",
   loading: "Loading your dashboard",
-  monthActivity: (deposits: string, spending: string) =>
-    `This month: ${deposits} in, ${spending} out`,
+  monthInOut: ({
+    deposits,
+    spending,
+  }: {
+    deposits: string;
+    spending: string;
+  }) => `${deposits} in · ${spending} out`,
+  monthNet: ({ amount, net }: { amount: string; net: number }) =>
+    net > 0
+      ? `Net in ${amount} this month`
+      : net < 0
+        ? `Net out ${amount} this month`
+        : `Net ${amount} this month`,
+  moreLedgers: ({ count }: { count: number }) => `${String(count)} more`,
   moveToCash: (amount: string) => `${amount} to cash`,
   moveToInvestments: (amount: string) => `${amount} to investments`,
   noAccounts: "No accounts yet",
@@ -30,7 +42,7 @@ export const DASHBOARD_VIEW_COPY = {
   noLedgers: "No ledgers yet",
   noOpenGoals: "No open goals",
   noTransactions: "No transactions yet",
-  recentTransactions: "Recent transactions",
+  recentTransactions: "Recent Transactions",
   sharesFrom: (month: string) => `Holdings as of ${month}`,
   tagline: "Your money at a glance across Accounts, Ledgers and Goals.",
   title: "Dashboard",

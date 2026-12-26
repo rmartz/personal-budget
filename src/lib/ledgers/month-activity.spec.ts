@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   monthActivity,
+  monthNet,
   recentTransactions,
 } from "@/lib/ledgers/month-activity";
 
@@ -99,6 +100,20 @@ describe("monthActivity", () => {
       "2026-12",
     );
     expect(activity.transfers).toBeUndefined();
+  });
+});
+
+describe("monthNet", () => {
+  it("is money in less money out", () => {
+    expect(monthNet({ deposits: 800, spending: 40 })).toBe(760);
+  });
+
+  it("counts transfers to and from other ledgers", () => {
+    expect(monthNet({ deposits: 100, spending: 0, transfers: -30 })).toBe(70);
+  });
+
+  it("never reads float dust as a change", () => {
+    expect(monthNet({ deposits: 0.1 + 0.2, spending: 0.3 })).toBe(0);
   });
 });
 

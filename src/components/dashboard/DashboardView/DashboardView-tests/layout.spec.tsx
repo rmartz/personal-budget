@@ -34,6 +34,8 @@ describe("DashboardView", () => {
       screen.getAllByRole("link").map((link) => link.getAttribute("href")),
     ).toEqual([
       "/ledgers",
+      "/ledgers",
+      "/ledgers",
       "/goals",
       "/reconcile",
       "/investments",
