@@ -197,4 +197,27 @@ describe("SwipeRevealRow", () => {
     swipe(screen.getByText("Row"), -120);
     expect(offsetOf(row())).toBe("-160px");
   });
+
+  it("leaves sideways drags and pinches to the browser on a row with no actions", () => {
+    render(
+      <table>
+        <tbody>
+          <SwipeRevealRow
+            actions={[]}
+            open={false}
+            onOpenChange={vi.fn()}
+            data-testid="row"
+          >
+            <td>Read-only</td>
+          </SwipeRevealRow>
+        </tbody>
+      </table>,
+    );
+    expect(screen.getByTestId("row").className).not.toContain("touch-pan-y");
+  });
+
+  it("still lets a pinch zoom on a row that swipes", () => {
+    render(<Harness />);
+    expect(row().className).toContain("touch-pinch-zoom");
+  });
 });

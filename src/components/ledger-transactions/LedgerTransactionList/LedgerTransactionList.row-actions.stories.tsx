@@ -8,7 +8,8 @@ import { Populated } from "@/components/ledger-transactions/LedgerTransactionLis
 /**
  * With a pointer that can hover, as in the Storybook test browser, each row's
  * edit and delete show only while it is hovered or holds keyboard focus, as in
- * the goals table. Touch screens keep the pinned column (#850). Storybook's
+ * the goals table. Touch screens swipe a row to its Edit and Delete instead,
+ * the buttons kept for keyboards and screen readers. Storybook's
  * pointer events don't trigger CSS :hover, so hover itself isn't tested here.
  */
 const meta: Meta<typeof LedgerTransactionListView> = {

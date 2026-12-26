@@ -171,7 +171,8 @@ savings-goals/SavingsGoalListItem/
 - A table row swipes with `SwipeRevealRow` (`src/components/swipe-reveal/SwipeRevealRow/`) in
   place of its `<tr>`: it slides the cells and adds a last, zero-width cell for the buttons, so
   select a row's own last cell by what it holds, never `td:last-child`. The table's box must
-  clip (`overflow-hidden`). A table wider than its box still scrolls sideways from its rows (a
+  clip what slides past its left edge: `overflow-hidden`, as a `Card` has, or a left-only
+  `clip-path` where the buttons' focus rings must show, as in `HoldingHistoryTable`. A table wider than its box still scrolls sideways from its rows (a
   sideways drag scrolls the box before it slides the row), but it should fit a phone's width:
   move what doesn't fit under the row's name, as the Budgets & Goals table does. A drag handle
   in a swiping row spreads `NO_SWIPE_PROPS`.

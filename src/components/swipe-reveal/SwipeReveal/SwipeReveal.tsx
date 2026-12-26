@@ -77,7 +77,7 @@ export function SwipeReveal({
     >
       <div
         className={cn(
-          "relative z-10 touch-pan-y bg-card",
+          "relative z-10 touch-pan-y touch-pinch-zoom bg-card",
           !dragging &&
             "transition-transform duration-200 ease-out motion-reduce:transition-none",
         )}

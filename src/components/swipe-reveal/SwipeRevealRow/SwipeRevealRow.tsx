@@ -82,7 +82,14 @@ export function SwipeRevealRow({
         // transform on a sticky cell can hide the row's lines in iOS Safari
         // (#1281). (Tailwind reads these classes from this file, so they are
         // written out whole.)
-        onTouch ? "pointer-coarse:[&>td]:touch-pan-y" : "[&>td]:touch-pan-y",
+        //
+        // A row with actions leaves sideways drags to the swipe, which
+        // scrolls an overflowing box first; one with none leaves them to the
+        // browser. Either way a pinch still zooms.
+        actions.length > 0 &&
+          (onTouch
+            ? "pointer-coarse:[&>td]:touch-pan-y pointer-coarse:[&>td]:touch-pinch-zoom"
+            : "[&>td]:touch-pan-y [&>td]:touch-pinch-zoom"),
         (dragging || offset !== 0) &&
           (onTouch
             ? "pointer-coarse:[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset)"

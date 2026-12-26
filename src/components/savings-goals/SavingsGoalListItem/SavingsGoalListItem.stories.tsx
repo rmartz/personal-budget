@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 
 const meta: Meta<typeof SavingsGoalListItemView> = {
   component: SavingsGoalListItemView,
@@ -28,8 +29,7 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
     ),
   ],
   args: {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    swipe: { open: false, onOpenChange: () => {} },
+    swipe: CLOSED_SWIPE,
     rank: 1,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteDialogOpenChange: () => {},

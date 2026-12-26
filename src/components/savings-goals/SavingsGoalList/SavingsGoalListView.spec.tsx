@@ -135,8 +135,7 @@ describe("SavingsGoalListView — pinned actions column", () => {
 
   it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
     // The warning's right edge (250) plus the 104px clearance (the 96px
-    // column and its 8px shadow) passes the
-    // table's right edge (300) by 54px.
+    // column and its 8px shadow) passes the table's right edge (300) by 54px.
     expect(focusWarningAt(230).scrollLeft).toBe(54);
   });
 

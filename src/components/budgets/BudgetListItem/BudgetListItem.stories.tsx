@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
 import { BudgetListItemView } from "@/components/budgets/BudgetListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
 const budget: FundedBudget = {
@@ -46,8 +47,7 @@ const meta = {
     ),
   ],
   args: {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    swipe: { open: false, onOpenChange: () => {} },
+    swipe: CLOSED_SWIPE,
     budget,
     spentAmount: 318,
     spentThisMonthAmount: 18,
