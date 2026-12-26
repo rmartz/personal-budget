@@ -2,6 +2,7 @@
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import {
+  ACTIONS_CELL_BG,
   NARROW_ONLY,
   TRANSACTION_ACTIONS_CELL,
   TRANSACTION_CELL,
@@ -43,7 +44,7 @@ export function LedgerTransactionTableHead() {
         <th
           className={cn(
             TRANSACTION_ACTIONS_CELL,
-            "bg-[color-mix(in_srgb,var(--muted),var(--card))]",
+            ACTIONS_CELL_BG.heading,
             HOVER_ROW_ACTIONS_CELL,
           )}
         >

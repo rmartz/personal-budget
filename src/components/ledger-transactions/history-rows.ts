@@ -1,5 +1,5 @@
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
-import type { CashCapChange } from "@/lib/ledgers/cash-cap";
+import { type CashCapChange, cashCapChange } from "@/lib/ledgers/cash-cap";
 import type {
   CashCapHistoryEntry,
   OpeningCashCap,
@@ -14,11 +14,38 @@ export type LedgerHistoryRow<T> =
   | { kind: "cashCapChange"; change: CashCapHistoryEntry }
   | { kind: "transaction"; transaction: T };
 
+function capBefore(change: CashCapChange) {
+  return change.kind === "set" ? undefined : change.previousCashCap;
+}
+
+function capAfter(change: CashCapChange) {
+  return change.kind === "removed" ? undefined : change.cashCap;
+}
+
+function takesEffectBy(change: CashCapChange | undefined, day: CalendarDay) {
+  return change !== undefined && change.day <= day;
+}
+
+/**
+ * Back-to-back cap changes, with no transaction between them, as the one
+ * change they make together: from the cap before the first to the cap after
+ * the last, on the last one's day. None when they end where they began. A
+ * month boundary between them doesn't part them. Display only: the stored
+ * changes stay as they are.
+ */
+function mergedRun(run: CashCapChange[]): CashCapChange[] {
+  const first = run[0];
+  const last = run.at(-1);
+  if (first === undefined || last === undefined) return [];
+  return cashCapChange(last.day, capBefore(first), capAfter(last));
+}
+
 /**
  * A ledger's transactions oldest first with its cash cap changes merged in by
  * day. A change goes ahead of the transactions on its day: it applies to that
  * whole day, every transaction on it included. Changes before the first
- * transaction or after the last keep their place in day order. `transactions`
+ * transaction or after the last keep their place in day order. Changes with
+ * no transaction between them show as one (`mergedRun`). `transactions`
  * must be oldest first (`computeRunningBalances` gives them so); `changes` may
  * come in any order. The list shows these rows reversed
  * (`groupByMonthNewestFirst`), so a change sits below the rows it governs.
@@ -36,19 +63,21 @@ export function withCashCapChanges<T extends { date: CalendarDay }>(
     opening === undefined
       ? []
       : [{ kind: "cashCapChange", change: { ...opening, kind: "opening" } }];
+  function pushRun(run: CashCapChange[]) {
+    for (const change of mergedRun(run)) {
+      rows.push({ kind: "cashCapChange", change });
+    }
+  }
   let next = 0;
   for (const transaction of transactions) {
-    let change = changes[next];
-    while (change !== undefined && change.day <= transaction.date) {
-      rows.push({ kind: "cashCapChange", change });
+    const start = next;
+    while (takesEffectBy(changes[next], transaction.date)) {
       next += 1;
-      change = changes[next];
     }
+    pushRun(changes.slice(start, next));
     rows.push({ kind: "transaction", transaction });
   }
-  for (const change of changes.slice(next)) {
-    rows.push({ kind: "cashCapChange", change });
-  }
+  pushRun(changes.slice(next));
   return rows;
 }
 

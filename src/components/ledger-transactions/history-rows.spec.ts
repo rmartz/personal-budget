@@ -132,3 +132,111 @@ describe("groupByMonthNewestFirst", () => {
     expect(months).toEqual(["2026-02", "2026-01"]);
   });
 });
+
+describe("withCashCapChanges with back-to-back changes", () => {
+  /** Each cap row as `<kind> <day> <cap>`, each transaction as its id. */
+  function capLabels(
+    transactions: { id: string; date: string }[],
+    changes: CashCapChange[],
+    opening?: OpeningCashCap,
+  ) {
+    return withCashCapChanges(transactions, changes, opening).map((row) => {
+      if (row.kind === "transaction") return row.transaction.id;
+      const { change } = row;
+      const cap = change.kind === "removed" ? "none" : String(change.cashCap);
+      return `${change.kind} ${change.day} ${cap}`;
+    });
+  }
+
+  function changed(day: string, from: number, to: number): CashCapChange {
+    return { day, kind: "changed", previousCashCap: from, cashCap: to };
+  }
+
+  it("shows changes with no transaction between them as the latest", () => {
+    expect(
+      capLabels(
+        [{ id: "start", date: "2026-12-22" }],
+        [
+          changed("2026-12-23", 60_000, 80_000),
+          changed("2026-12-25", 80_000, 100_000),
+        ],
+      ),
+    ).toEqual(["start", "changed 2026-12-25 100000"]);
+  });
+
+  it("keeps changes a transaction parts", () => {
+    expect(
+      capLabels(
+        [
+          { id: "a", date: "2026-03-01" },
+          { id: "b", date: "2026-03-05" },
+        ],
+        [changed("2026-03-03", 100, 200), changed("2026-03-07", 200, 300)],
+      ),
+    ).toEqual(["a", "changed 2026-03-03 200", "b", "changed 2026-03-07 300"]);
+  });
+
+  it("merges changes across a month boundary", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-01-04" }],
+        [changed("2026-01-20", 100, 200), changed("2026-02-03", 200, 300)],
+      ),
+    ).toEqual(["a", "changed 2026-02-03 300"]);
+  });
+
+  it("merges changes on the same day as the transaction after them", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-03-05" }],
+        [changed("2026-03-01", 100, 200), changed("2026-03-05", 200, 300)],
+      ),
+    ).toEqual(["changed 2026-03-05 300", "a"]);
+  });
+
+  it("calls a cap set then changed a cap set, to the latest cap", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-03-01" }],
+        [
+          { day: "2026-03-02", kind: "set", cashCap: 100 },
+          changed("2026-03-04", 100, 200),
+        ],
+      ),
+    ).toEqual(["a", "set 2026-03-04 200"]);
+  });
+
+  it("calls a cap changed then removed a removal", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-03-01" }],
+        [
+          changed("2026-03-02", 100, 200),
+          { day: "2026-03-04", kind: "removed", previousCashCap: 200 },
+        ],
+      ),
+    ).toEqual(["a", "removed 2026-03-04 none"]);
+  });
+
+  it("shows nothing for changes that end at the cap they started from", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-03-01" }],
+        [changed("2026-03-02", 100, 200), changed("2026-03-04", 200, 100)],
+      ),
+    ).toEqual(["a"]);
+  });
+
+  it("keeps the opening cap apart from a change right after it", () => {
+    expect(
+      capLabels(
+        [{ id: "a", date: "2026-03-05" }],
+        [changed("2026-03-02", 100, 200)],
+        {
+          cashCap: 100,
+          day: "2026-03-01",
+        },
+      ),
+    ).toEqual(["opening 2026-03-01 100", "changed 2026-03-02 200", "a"]);
+  });
+});
