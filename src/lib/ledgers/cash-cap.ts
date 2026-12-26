@@ -63,7 +63,11 @@ export type CashCapChange =
   | { day: CalendarDay; kind: "removed"; previousCashCap: number }
   | { day: CalendarDay; kind: "set"; cashCap: number };
 
-function cashCapChange(
+/**
+ * The change from one cap to another on `day`, if they differ: none when
+ * they match, a cap set where there was none, or the cap removed.
+ */
+export function cashCapChange(
   day: CalendarDay,
   previousCashCap: number | undefined,
   cashCap: number | undefined,
