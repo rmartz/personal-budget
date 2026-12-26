@@ -5,6 +5,7 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
+import { balanceCents } from "@/lib/reconciliation/ledger-balance";
 
 export interface MonthActivity {
   deposits: number;
@@ -45,6 +46,18 @@ export function monthActivity(
   return transfers === undefined
     ? { deposits, spending }
     : { deposits, spending, transfers };
+}
+
+/**
+ * The month's net change: money in less money out, plus transfers. Across
+ * every ledger the transfers net to zero; for one ledger they make it equal
+ * that ledger's change. In whole cents, so float dust never reads as -$0.00.
+ * The Dashboard's Ledgers card and a Ledger's own page both show it (#1134).
+ */
+export function monthNet(activity: MonthActivity): number {
+  return balanceCents(
+    activity.deposits - activity.spending + (activity.transfers ?? 0),
+  );
 }
 
 /** The `count` latest transactions, newest first, as the ledger page lists them. */
