@@ -151,7 +151,7 @@ export function BudgetListItemView({
           {/* The part it carried over, which its carryover cap limits
               (#1156). */}
           {figures.carriedOverAmount > 0 && (
-            <span className="whitespace-nowrap text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground @xl:whitespace-nowrap">
               {COPY.carriedOverLabel({ amount: carriedOver })}
             </span>
           )}

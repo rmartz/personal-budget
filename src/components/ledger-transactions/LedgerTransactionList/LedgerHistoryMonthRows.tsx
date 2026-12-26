@@ -7,6 +7,7 @@ import {
   type LedgerTransactionRowData,
 } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
+import type { SwipeOpenRowProps } from "@/components/swipe-reveal/SwipeReveal";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isPosted } from "@/lib/ledgers/scheduled";
@@ -22,6 +23,8 @@ export interface LedgerHistoryMonthRowsProps {
   postedThrough: CalendarDay;
   onDelete: (row: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: BudgetLedgerTransaction) => void) | undefined;
+  /** A transaction's swipe state, by its id, kept by the whole history. */
+  swipeRow?: ((id: string) => SwipeOpenRowProps) | undefined;
 }
 
 /**
@@ -36,6 +39,7 @@ export function LedgerHistoryMonthRows({
   postedThrough,
   onDelete,
   onEdit,
+  swipeRow,
 }: LedgerHistoryMonthRowsProps) {
   return (
     <tbody>
@@ -57,6 +61,7 @@ export function LedgerHistoryMonthRows({
             }
             onDelete={onDelete}
             onEdit={onEdit}
+            swipe={swipeRow?.(row.transaction.id)}
           />
         ),
       )}

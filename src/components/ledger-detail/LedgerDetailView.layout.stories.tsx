@@ -5,6 +5,7 @@ import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   ledgerDetailStoryArgs,
+  mockBudget,
   mockTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
 
@@ -132,6 +133,8 @@ async function expectGoalsTableFits(canvasElement: HTMLElement) {
  * (#1207).
  */
 export const Mobile: Story = {
+  // A budget's notes are the longest a row has (#1262).
+  args: { budgets: [mockBudget] },
   globals: { viewport: { value: "phone375" } },
   parameters: {
     viewport: {

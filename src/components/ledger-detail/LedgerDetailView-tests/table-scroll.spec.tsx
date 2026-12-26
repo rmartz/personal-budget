@@ -48,9 +48,9 @@ describe("LedgerDetailView — table scrolling", () => {
 
   it("pins the transactions' actions to the right edge of the box", () => {
     const { transactionTable } = renderTables();
-    const actions = transactionTable
-      ?.querySelector("[data-transaction-actions]")
-      ?.closest("td");
+    const actions = transactionTable?.querySelector(
+      "[data-transaction-actions-cell]",
+    );
     expect(actions?.className).toContain("sticky right-0");
   });
 
