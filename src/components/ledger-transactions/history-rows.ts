@@ -30,13 +30,21 @@ function takesEffectBy(change: CashCapChange | undefined, day: CalendarDay) {
  * Back-to-back cap changes, with no transaction between them, as the one
  * change they make together: from the cap before the first to the cap after
  * the last, on the last one's day. None when they end where they began. A
- * month boundary between them doesn't part them. Display only: the stored
+ * month boundary parts them, so each month keeps the change that left its
+ * cap as it ended, which its month figures report. Display only: the stored
  * changes stay as they are.
  */
 function mergedRun(run: CashCapChange[]): CashCapChange[] {
   const first = run[0];
   const last = run.at(-1);
   if (first === undefined || last === undefined) return [];
+  const month = calendarDayMonth(first.day);
+  const later = run.findIndex(
+    (change) => calendarDayMonth(change.day) !== month,
+  );
+  if (later !== -1) {
+    return [...mergedRun(run.slice(0, later)), ...mergedRun(run.slice(later))];
+  }
   return cashCapChange(last.day, capBefore(first), capAfter(last));
 }
 

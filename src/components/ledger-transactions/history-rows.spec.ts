@@ -176,13 +176,18 @@ describe("withCashCapChanges with back-to-back changes", () => {
     ).toEqual(["a", "changed 2026-03-03 200", "b", "changed 2026-03-07 300"]);
   });
 
-  it("merges changes across a month boundary", () => {
+  it("keeps changes a month boundary parts", () => {
     expect(
       capLabels(
         [{ id: "a", date: "2026-01-04" }],
-        [changed("2026-01-20", 100, 200), changed("2026-02-03", 200, 300)],
+        [
+          changed("2026-01-10", 50, 100),
+          changed("2026-01-20", 100, 200),
+          changed("2026-02-03", 200, 300),
+          changed("2026-02-09", 300, 400),
+        ],
       ),
-    ).toEqual(["a", "changed 2026-02-03 300"]);
+    ).toEqual(["a", "changed 2026-01-20 200", "changed 2026-02-09 400"]);
   });
 
   it("merges changes on the same day as the transaction after them", () => {

@@ -38,7 +38,10 @@ export interface LedgerTransactionListViewProps {
    * asks what becomes of the goal.
    */
   closedGoals?: Partial<Record<string, ClosedGoal>>;
-  /** The ledger's cash cap changes in day order, each shown as a row on its day. */
+  /**
+   * The ledger's cash cap changes, each shown as a row on its day; changes in
+   * a month with no transaction between show as one (`withCashCapChanges`).
+   */
   cashCapChanges?: CashCapChange[];
   /**
    * The cap the history opens with (`cashCapHistory`, #1161): shown on the

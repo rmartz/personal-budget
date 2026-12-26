@@ -27,10 +27,11 @@ function makeDeposit(
 }
 
 /**
- * A savings Ledger whose cash cap was changed twice with nothing between:
- * the history shows only the latest change. On a touch screen, where the
- * actions column stays, the Starting balance row's actions cell takes the
- * row's tint, and every row's line runs across that column.
+ * A savings Ledger whose cash cap was changed twice in a month with nothing
+ * between: the history shows only the latest change. With touch emulated
+ * (no hover), the actions column stays: the Starting balance row's actions
+ * cell then takes the row's tint, and in Safari every row's line runs across
+ * that column.
  */
 const meta: Meta<typeof LedgerTransactionListView> = {
   component: LedgerTransactionListView,
