@@ -68,8 +68,9 @@ interface Gesture {
 }
 
 /**
- * The part of a sideways drag `dx` that slides the row, after scrolling its
- * scroll box, if it has one, as far as the drag takes it.
+ * The part of a sideways drag `dx` that slides the row, scrolling its scroll
+ * box, if it has one, as `splitDrag` says: a drag that starts short of the
+ * box's end only scrolls it.
  */
 function slideOf(gesture: Gesture, dx: number): number {
   const { scroll } = gesture;

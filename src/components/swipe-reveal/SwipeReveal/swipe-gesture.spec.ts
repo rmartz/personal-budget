@@ -75,6 +75,17 @@ describe("splitDrag", () => {
     expect(splitDrag(-30, 100, 100)).toEqual({ scrollLeft: 100, slideDx: -30 });
   });
 
+  it("slides the row from a box a fraction of a pixel short of its end", () => {
+    expect(splitDrag(-30, 99.5, 100)).toEqual({
+      scrollLeft: 100,
+      slideDx: -29.5,
+    });
+  });
+
+  it("scrolls back on a right drag that starts at the box's end", () => {
+    expect(splitDrag(40, 100, 100)).toEqual({ scrollLeft: 60, slideDx: 0 });
+  });
+
   it("scrolls back on a right drag, and never slides the row right", () => {
     expect(splitDrag(80, 50, 100)).toEqual({ scrollLeft: 0, slideDx: 0 });
   });

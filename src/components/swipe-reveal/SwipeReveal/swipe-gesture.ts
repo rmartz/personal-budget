@@ -51,6 +51,14 @@ export interface DragSplit {
 }
 
 /**
+ * How far short of its end a scroll box still counts as at its end. A browser
+ * can report a box scrolled to its end as a fraction of a pixel short of it
+ * (Chrome on a screen with a fractional pixel ratio), which would otherwise
+ * stop its rows from ever sliding.
+ */
+const END_TOLERANCE_PX = 1;
+
+/**
  * Splits a closed row's sideways drag `dx` between the scroll box it sits in
  * (scrolled to `scrollStart`, at most `maxScroll`) and the row itself. A drag
  * that starts with the box short of its right end only scrolls it, so
@@ -66,9 +74,9 @@ export function splitDrag(
   maxScroll: number,
 ): DragSplit {
   const wanted = scrollStart - dx;
+  const startsAtEnd = scrollStart >= maxScroll - END_TOLERANCE_PX;
   return {
     scrollLeft: Math.min(maxScroll, Math.max(0, wanted)),
-    slideDx:
-      scrollStart >= maxScroll && wanted > maxScroll ? maxScroll - wanted : 0,
+    slideDx: startsAtEnd && wanted > maxScroll ? maxScroll - wanted : 0,
   };
 }

@@ -39,10 +39,10 @@ export interface SwipeRevealRowProps extends Omit<ComponentProps<"tr">, "ref"> {
  * actions show there however far the table is scrolled.
  *
  * On a touch screen the cells leave sideways pans to the swipe, so in a
- * table wider than its box a sideways drag on a row scrolls the box first,
- * and slides the row only once the box reaches its end. That scroll follows
- * the finger with no momentum, unlike the browser's own. A pointer that goes
- * down on a drag handle marked with `NO_SWIPE_PROPS` doesn't swipe the row.
+ * table wider than its box a sideways drag on a row scrolls the box, and
+ * only a drag that starts with the box at its end slides the row. That
+ * scroll follows the finger with no momentum, unlike the browser's own. A
+ * pointer that goes down on a drag handle marked with `NO_SWIPE_PROPS` doesn't swipe the row.
  *
  * The same rules as `SwipeReveal`'s apply: keep the row's own controls for
  * the actions, hidden on touch screens with `HIDDEN_ON_TOUCH_SCREENS`.
