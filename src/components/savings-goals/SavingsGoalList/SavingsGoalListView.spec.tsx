@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
+import { renderWideLayout } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/render-wide-layout";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -32,7 +33,7 @@ describe("SavingsGoalListView — edit actions", () => {
       ];
       const onEdit = vi.fn().mockResolvedValue(undefined);
       const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -49,7 +50,7 @@ describe("SavingsGoalListView — edit actions", () => {
 
 describe("SavingsGoalListView — purchases", () => {
   function renderGoal(fundedAmount: number, spent: number) {
-    render(
+    renderWideLayout(
       <SavingsGoalListView
         goals={[
           makeSavingsGoal({
@@ -97,7 +98,7 @@ describe("SavingsGoalListView — pinned actions column", () => {
   });
 
   function renderGoalAboveCashCap() {
-    render(
+    renderWideLayout(
       <SavingsGoalListView
         goals={[makeSavingsGoal({ targetAmount: 5000 })]}
         ledger={{ cashCap: 1000, name: "Vacation" }}
@@ -140,7 +141,7 @@ describe("SavingsGoalListView — pinned actions column", () => {
 
 describe("SavingsGoalListView — limit", () => {
   function renderFourGoals(onReorder = vi.fn().mockResolvedValue(undefined)) {
-    render(
+    renderWideLayout(
       <SavingsGoalListView
         goals={[
           makeSavingsGoal({ id: "a", name: "First", priority: 1 }),

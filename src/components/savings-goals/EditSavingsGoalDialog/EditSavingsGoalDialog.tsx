@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { useState } from "react";
+import { type Ref, useImperativeHandle, useState } from "react";
 
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
@@ -69,7 +69,16 @@ export interface EditSavingsGoalDialogProps {
   loadAlreadySaved?: () => Promise<AlreadySavedFreeMoney | undefined>;
   /** Name the trigger "Edit goal" in words rather than with an icon only. */
   showTriggerLabel?: boolean;
+  /** Classes for the trigger, such as to hide it on touch screens. */
+  triggerClassName?: string;
+  /** Opens the dialog from elsewhere, as a swiped row's Edit does. */
+  openRef?: Ref<EditSavingsGoalDialogHandle>;
   onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;
+}
+
+/** What `openRef` gives: the dialog opens as from its own trigger. */
+export interface EditSavingsGoalDialogHandle {
+  open: () => void;
 }
 
 /** Why the goal can't move to another ledger, if it can't. */
@@ -88,6 +97,8 @@ export function EditSavingsGoalDialog({
   ledgers,
   loadAlreadySaved,
   showTriggerLabel = false,
+  triggerClassName,
+  openRef,
   onSave,
 }: EditSavingsGoalDialogProps) {
   const saved = useAlreadySaved(goal.openingAmount, loadAlreadySaved);
@@ -132,6 +143,12 @@ export function EditSavingsGoalDialog({
     if (nextOpen) saved.start();
     setOpen(nextOpen);
   };
+
+  useImperativeHandle(openRef, () => ({
+    open: () => {
+      handleOpenChange(true);
+    },
+  }));
 
   const handleCancel = () => {
     handleOpenChange(false);
@@ -186,11 +203,16 @@ export function EditSavingsGoalDialog({
       <DialogTrigger
         render={
           showTriggerLabel ? (
-            <Button type="button" variant="outline" />
+            <Button
+              type="button"
+              variant="outline"
+              className={triggerClassName}
+            />
           ) : (
             <Button
               variant="ghost"
               size="icon-sm"
+              className={triggerClassName}
               aria-label={EDIT_SAVINGS_GOAL_DIALOG_COPY.editAriaLabel({
                 name: goal.name,
               })}

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
@@ -27,6 +33,22 @@ function makeSavingsGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
 }
 
 const noop = vi.fn().mockResolvedValue(undefined);
+
+// A row shows its progress and target twice, for a wide card and under the
+// name for a narrow one (#1262): these read the wide ones.
+function wideProgress() {
+  const cell = document.querySelector<HTMLElement>("[data-goal-progress]");
+  if (cell === null) throw new Error("No progress cell");
+  return within(cell);
+}
+
+function wideTarget() {
+  const cells = document.querySelectorAll<HTMLElement>("tr > td");
+  // The target cell is the one before the actions and swipe cells.
+  const cell = cells[cells.length - 3];
+  if (cell === undefined) throw new Error("No target cell");
+  return within(cell);
+}
 
 describe("A delete action is available on each goal row", () => {
   it("renders an overflow menu button", () => {
@@ -75,9 +97,9 @@ describe("A delete action is available on each goal row", () => {
         name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
       }),
     );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
+    const deleteMenuItem = await screen.findByRole("menuitem", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+    });
     expect(deleteMenuItem).toBeDefined();
   });
 });
@@ -102,9 +124,9 @@ describe("A confirmation dialog explains where the goal's funding goes", () => {
         name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
       }),
     );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
+    const deleteMenuItem = await screen.findByRole("menuitem", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+    });
     fireEvent.click(deleteMenuItem);
     expect(
       screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmTitle),
@@ -130,9 +152,9 @@ describe("A confirmation dialog explains where the goal's funding goes", () => {
         name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
       }),
     );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
+    const deleteMenuItem = await screen.findByRole("menuitem", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+    });
     fireEvent.click(deleteMenuItem);
     expect(
       screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription),
@@ -161,9 +183,9 @@ describe("Confirming deletes the goal via the service layer", () => {
         name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
       }),
     );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
+    const deleteMenuItem = await screen.findByRole("menuitem", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+    });
     fireEvent.click(deleteMenuItem);
     // Query by role: the overflow menu's "Delete" entry is a `menuitem` and may
     // still be mounted while the confirmation dialog is open, so a text-only
@@ -196,9 +218,9 @@ describe("Confirming deletes the goal via the service layer", () => {
         name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
       }),
     );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
+    const deleteMenuItem = await screen.findByRole("menuitem", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+    });
     fireEvent.click(deleteMenuItem);
     fireEvent.click(
       screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteCancelButton),
@@ -226,7 +248,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       </table>,
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      wideProgress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeDefined();
   });
 
@@ -248,7 +270,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       </table>,
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      wideProgress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeDefined();
   });
 
@@ -292,7 +314,7 @@ describe("When targetAmount is 0, the goal is not considered funded", () => {
       </table>,
     );
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      wideProgress().queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeNull();
   });
 });
@@ -317,7 +339,9 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       </table>,
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+      screen.getByRole("menuitem", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+      }),
     ).toBeDefined();
   });
 
@@ -340,7 +364,9 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       </table>,
     );
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+      screen.queryByRole("menuitem", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+      }),
     ).toBeNull();
   });
 
@@ -362,7 +388,9 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       </table>,
     );
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+      screen.queryByRole("menuitem", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+      }),
     ).toBeNull();
   });
 });
@@ -390,14 +418,14 @@ describe("A target above the ledger's cash cap shows a warning", () => {
   it("warns when the target is above the cash cap", () => {
     renderRow(1000);
     expect(
-      screen.getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00")),
+      wideTarget().getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00")),
     ).toBeDefined();
   });
 
   it("does not warn when the target is within the cash cap", () => {
     renderRow(9000);
     expect(
-      screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
+      wideTarget().queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
     ).toBeNull();
   });
 });

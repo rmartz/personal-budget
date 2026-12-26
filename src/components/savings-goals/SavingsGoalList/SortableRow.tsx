@@ -53,6 +53,8 @@ export function SortableRow({
         {...listeners}
         aria-label={SAVINGS_GOAL_LIST_COPY.dragHandleLabel({ name })}
         data-reorder-handle={id}
+        // A drag from the handle reorders the row, never swipes it.
+        data-no-swipe
         className={cn(
           // touch-none: a drag from the handle moves the row, not the page.
           "inline-flex size-8 touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",

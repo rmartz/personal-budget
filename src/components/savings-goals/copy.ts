@@ -74,6 +74,8 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   deleteNewDescription:
     "Its money goes back to the Ledger's free money. This can't be undone.",
   fundedLabel: "Funded",
+  // Under the name in a narrow card, where Target has no column (#1262).
+  narrowTargetLabel: ({ amount }: { amount: string }) => `Target ${amount}`,
   overflowMenuLabel: "More options",
   overspentLabel: "Overspent",
   owedLabel: "Spent ahead",

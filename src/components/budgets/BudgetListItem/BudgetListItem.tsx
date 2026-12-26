@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BudgetListItemView } from "@/components/budgets/BudgetListItem/BudgetListItemView";
 import type { RowDrag } from "@/components/savings-goals/row-drag";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
+import type { SwipeOpenRowProps } from "@/components/swipe-reveal/SwipeReveal";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import type { BudgetInput } from "@/services/budgets";
@@ -20,6 +21,8 @@ export interface BudgetListItemProps {
   /** Deleting it removes it as if it never existed (#1068). */
   removedOutright?: boolean;
   drag?: RowDrag;
+  /** Whether a swipe has revealed its actions, kept by its list. */
+  swipe?: SwipeOpenRowProps;
   onDelete: (id: string) => void;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
 }
@@ -33,6 +36,7 @@ export function BudgetListItem({
   spentThisMonthAmount,
   removedOutright = false,
   drag,
+  swipe,
   onDelete,
   onEdit,
 }: BudgetListItemProps) {
@@ -49,6 +53,7 @@ export function BudgetListItem({
       month={calendarDayMonth(todayCalendarDay())}
       rank={rank}
       drag={drag}
+      swipe={swipe}
       deleteDialogOpen={deleteDialogOpen}
       editDialogOpen={editDialogOpen}
       onDeleteDialogOpenChange={setDeleteDialogOpen}

@@ -6,6 +6,7 @@ import {
   BudgetListItemView,
 } from "@/components/budgets/BudgetListItem";
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
+import { removeNarrowCopies } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/render-wide-layout";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -58,6 +59,8 @@ function renderRow(
       </tbody>
     </table>,
   );
+  // These specs read the wide layout; the narrow one has its own spec.
+  removeNarrowCopies();
 }
 
 describe("BudgetListItemView", () => {

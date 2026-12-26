@@ -1,0 +1,81 @@
+"use client";
+
+import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
+import { InfoTooltip } from "@/components/info-tooltip";
+import { Bar } from "@/components/ui/bar";
+import type { BudgetFigures } from "@/lib/budgets/budget-figures";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import { currencyFormatter } from "@/lib/formatters";
+
+const NOTE = "whitespace-nowrap font-mono text-xs text-muted-foreground";
+
+export interface BudgetRowProgressProps {
+  budget: FundedBudget;
+  figures: BudgetFigures;
+  /**
+   * The copy shown under the name in a narrow card, rather than in its own
+   * cell: it is marked `data-budget-left-narrow`, not `data-budget-left`.
+   */
+  narrow?: boolean;
+}
+
+/**
+ * A budget row's bar and what it is setting aside for next month: its
+ * collection less this month's spending ahead, which the tooltip explains
+ * (#1037 UAT).
+ */
+export function BudgetRowProgress({
+  budget,
+  figures,
+  narrow = false,
+}: BudgetRowProgressProps) {
+  const collecting = currencyFormatter.format(figures.collectingAmount);
+  // A budget with no cap (#1082) measures against its monthly amount.
+  const cap =
+    budget.targetAmount === undefined
+      ? undefined
+      : currencyFormatter.format(budget.targetAmount);
+  const spentAhead = figures.spentAheadAmount > 0;
+  const spentAheadText = currencyFormatter.format(figures.spentAheadAmount);
+  const nextMonth = currencyFormatter.format(figures.nextMonthAmount);
+  const barText =
+    budget.monthlyAmount === undefined
+      ? // Only a budget saved before allowances lacks a monthly amount, and
+        // every such budget has a cap; the read refuses one with neither.
+        COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
+      : COPY.monthlyValueText(
+          figures.fundedPercent,
+          currencyFormatter.format(budget.monthlyAmount),
+        );
+
+  return (
+    <div
+      className="flex flex-col items-start gap-1"
+      data-budget-left={narrow ? undefined : ""}
+      data-budget-left-narrow={narrow ? "" : undefined}
+    >
+      {/* Spending ahead is taken out of next month's collection, in the
+          goals' neutral grey, never a warning (#1037 UAT). */}
+      <Bar
+        value={figures.fundedPercent - figures.spentAheadPercent}
+        owed={figures.spentAheadPercent}
+        aria-valuetext={
+          spentAhead
+            ? COPY.spentAheadValueText(barText, spentAheadText)
+            : barText
+        }
+        className="min-w-12 max-w-24"
+      />
+      {spentAhead ? (
+        <InfoTooltip
+          label={COPY.spentAheadHint(collecting, spentAheadText)}
+          className={NOTE}
+        >
+          <span>{COPY.collectingLabel(nextMonth)}</span>
+        </InfoTooltip>
+      ) : (
+        <span className={NOTE}>{COPY.collectingLabel(collecting)}</span>
+      )}
+    </div>
+  );
+}

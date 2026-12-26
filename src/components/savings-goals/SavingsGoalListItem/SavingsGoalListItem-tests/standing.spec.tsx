@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
@@ -32,6 +32,14 @@ const overspentGoal = makeGoal({
   ],
 });
 
+// The row's progress shows twice, in its wide cell and under the name for a
+// narrow card (#1262): this reads the wide one.
+function progress() {
+  const cell = document.querySelector<HTMLElement>("[data-goal-progress]");
+  if (cell === null) throw new Error("No progress cell");
+  return within(cell);
+}
+
 function renderRow(goal: FundedGoal, deleteDialogOpen = false) {
   render(
     <table>
@@ -53,34 +61,34 @@ function renderRow(goal: FundedGoal, deleteDialogOpen = false) {
 describe("SavingsGoalListItemView — standing", () => {
   it("shows the funded percentage while still funding", () => {
     renderRow(makeGoal());
-    expect(screen.getByText("40%")).toBeDefined();
+    expect(progress().getByText("40%")).toBeDefined();
   });
 
   it("says a goal funded to its target is funded", () => {
     renderRow(makeGoal({ fundedAmount: 3000 }));
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      progress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeDefined();
   });
 
   it("says a goal spent past its target is overspent", () => {
     renderRow(overspentGoal);
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
+      progress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
     ).toBeDefined();
   });
 
   it("does not call a goal spent past its target funded", () => {
     renderRow(overspentGoal);
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      progress().queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeNull();
   });
 
   it("shows an overspent goal's label in the warning colour", () => {
     renderRow(overspentGoal);
     expect(
-      screen
+      progress()
         .getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel)
         .parentElement?.classList.contains("text-amber-700"),
     ).toBe(true);
@@ -88,12 +96,12 @@ describe("SavingsGoalListItemView — standing", () => {
 
   it("draws a funded overspent goal's spending past its target in blue", () => {
     renderRow(overspentGoal);
-    expect(screen.queryByTestId("bar-overspent")).toBeNull();
+    expect(progress().queryByTestId("bar-overspent")).toBeNull();
   });
 
   it("explains an overspent goal's bar on its label", () => {
     renderRow(overspentGoal);
-    expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
+    expect(progress().getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
   });
 });
 
@@ -110,7 +118,7 @@ describe("SavingsGoalListItemView — over target and spent ahead", () => {
       }),
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
+      progress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
     ).toBeDefined();
   });
 });
