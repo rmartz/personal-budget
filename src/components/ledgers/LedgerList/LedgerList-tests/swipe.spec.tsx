@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LedgerList } from "@/components/ledgers/LedgerList";
-import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/stub-actions-width";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 
 stubSwipeActionsWidth(160);
 afterEach(cleanup);

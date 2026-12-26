@@ -10,6 +10,7 @@ import {
   copyFileNoRestrictedSyntax,
   noRestrictedSyntax,
   restrictedImportPaths,
+  restrictedImportPathsButRowChevron,
   storedSchemaNoRestrictedSyntax,
   storyNoRestrictedSyntax,
   testNoRestrictedSyntax,
@@ -79,6 +80,23 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     ],
     rules: {
       "no-restricted-exports": "off",
+    },
+  },
+  {
+    // Chevrons that aren't a row's: RowChevron itself, disclosure toggles and
+    // the month picker.
+    files: [
+      "src/components/advanced-section/AdvancedSection/AdvancedSection.tsx",
+      "src/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.tsx",
+      "src/components/reconcile/ReconcileMonthPickerView.tsx",
+      "src/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures.tsx",
+      "src/components/row-chevron/RowChevron/RowChevron.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: restrictedImportPathsButRowChevron },
+      ],
     },
   },
   {

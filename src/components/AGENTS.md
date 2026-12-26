@@ -157,14 +157,27 @@ savings-goals/SavingsGoalListItem/
 
 ## Row Actions on Touch Screens
 
-- A list row whose actions sit in a "…" menu can let a touch screen swipe them instead: wrap
-  the row in `SwipeReveal` (`src/components/swipe-reveal/`), which reveals full-height buttons
-  on a left swipe, keeps one gesture handler for every list, and leaves vertical scrolling
-  alone. Keep one open row per list by holding the open row's id in the list.
+- A list row with Edit or Delete lets a touch screen swipe them: wrap the row in `SwipeReveal`
+  (`src/components/swipe-reveal/`), which reveals full-height buttons on a left swipe, keeps
+  one gesture handler for every list, and leaves vertical scrolling alone. Build its actions
+  with `editDeleteActions`, so every list labels and orders them alike, and keep one open row
+  per list with `useSwipeOpenRow`.
 - The swipe buttons are a pointer shortcut, hidden from the keyboard and screen readers. Keep
-  the same actions in the row's menu and hide only its button on touch screens with
-  `HIDDEN_ON_TOUCH_SCREENS`, which keeps it in the tab order and shows it on keyboard focus.
-  Destructive actions keep their confirmation dialog.
+  the row's own controls for the same actions (its "…" menu button, or its Edit and Delete
+  buttons) and hide them on touch screens with `HIDDEN_ON_TOUCH_SCREENS`, which keeps them in
+  the tab order and shows them on keyboard focus. Don't add a menu a row didn't have. A row's
+  other actions, such as Update balance, stay on the row. Delete keeps its confirmation, where
+  it has one.
+- The swipe runs to the list's edges: give the list's container no side padding and pad each
+  row inside `SwipeReveal`, or the revealed buttons stop short and clip the row's focus rings.
+- A row that opens something stretches its link over the whole row and ends in a
+  `RowChevron` (`src/components/row-chevron/`). Importing `ChevronRight` elsewhere is
+  ESLint-blocked (`no-restricted-imports`); a chevron that isn't a row's is allowed by file in
+  `eslint-rules/conventions.ts`.
+- A row's rounded container clips it (`overflow-hidden`), or the square row covers its
+  corners. Anything drawn over a stretched link (a `Bar`) takes `pointer-events-none`, so a
+  click on it still opens the row. Trying the swipe in the running app:
+  [Testing touch gestures](../../docs/touch-gesture-testing.md).
 
 ## Create Buttons
 

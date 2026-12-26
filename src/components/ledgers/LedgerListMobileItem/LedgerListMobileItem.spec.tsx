@@ -8,7 +8,10 @@ import {
   OVERSPENT_LABEL_COPY,
 } from "@/components/ledgers/copy";
 import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
-import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
 import { currencyFormatter } from "@/lib/formatters";
 import type { Ledger } from "@/lib/types";
 
@@ -33,7 +36,7 @@ function renderItem(ledger: Ledger, onDelete = vi.fn()) {
         ledger={ledger}
         onEdit={vi.fn().mockResolvedValue(undefined)}
         onDelete={onDelete}
-        onSwipeOpenChange={vi.fn()}
+        swipe={{ onOpenChange: vi.fn(), open: false }}
       />
     </ul>,
   );
@@ -95,7 +98,7 @@ describe("LedgerListMobileItem", () => {
 
   it("opens Edit Ledger from the swipe's Edit", async () => {
     renderItem(makeLedger({ name: "Car Repairs" }));
-    fireEvent.click(screen.getByText(LEDGER_LIST_MOBILE_ITEM_COPY.swipeEdit));
+    fireEvent.click(screen.getByText(SWIPE_REVEAL_COPY.editAction));
     expect(
       await screen.findByRole("dialog", {
         name: EDIT_LEDGER_DIALOG_COPY.dialogTitle,
@@ -105,7 +108,7 @@ describe("LedgerListMobileItem", () => {
 
   it("asks before deleting from the swipe's Delete", () => {
     renderItem(makeLedger());
-    fireEvent.click(screen.getByText(LEDGER_LIST_MOBILE_ITEM_COPY.swipeDelete));
+    fireEvent.click(screen.getByText(SWIPE_REVEAL_COPY.deleteAction));
     expect(
       screen.getByText(LEDGER_LIST_ITEM_COPY.deleteConfirmTitle),
     ).toBeDefined();
@@ -114,7 +117,7 @@ describe("LedgerListMobileItem", () => {
   it("deletes the ledger once the swipe's Delete is confirmed", () => {
     const onDelete = vi.fn();
     renderItem(makeLedger({ id: "ledger-9" }), onDelete);
-    fireEvent.click(screen.getByText(LEDGER_LIST_MOBILE_ITEM_COPY.swipeDelete));
+    fireEvent.click(screen.getByText(SWIPE_REVEAL_COPY.deleteAction));
     fireEvent.click(
       screen.getByRole("button", {
         name: LEDGER_LIST_ITEM_COPY.deleteConfirmButton,

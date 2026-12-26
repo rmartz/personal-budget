@@ -40,6 +40,7 @@ Read this list before a task (the Documentation Loop in [`AGENTS.md`](../AGENTS.
 - [Review checklist](review-checklist.md) - The judgment calls no lint rule enforces, which `/review` and the self-review compliance pass check a diff against: code style, enums, oversized files, test design, PR descriptions and docs.
 - [Staging Test Accounts](staging-test-accounts.md) - Sign in locally as an isolated test user with no password at `<name>.localhost`, and the seeded email/password test users in the staging Firebase project.
 - [Testing the MCP server](mcp-server-testing.md) - Mint a staging ID token and exercise the MCP tools (locally or against a preview) from a Claude Code session or the CLI.
+- [Testing touch gestures](touch-gesture-testing.md) - Try a swipe-to-reveal row and other touch-only behaviour in the running app, which a desktop browser can't emulate, including the iOS Simulator drag that opens a row.
 - [Writing docs agents can find](writing-docs.md) - How to add or change a page under `docs/`: the OKF frontmatter and index rules, and how to title, link and place an answer so the person with the question finds it.
 
 # Design

@@ -8,6 +8,11 @@ import {
   type CreditCardListProps,
 } from "@/components/credit-cards/CreditCardList/CreditCardList";
 import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList/CreditCardList.copy";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 afterEach(cleanup);
@@ -191,5 +196,45 @@ describe("CreditCardList — figures and payment", () => {
     expect(
       screen.getByText(CARD_PAYMENT_COPY.dueOnly({ dueDay: 15 })),
     ).toBeDefined();
+  });
+});
+
+describe("CreditCardList — row actions on touch screens", () => {
+  it("hides Edit and Delete on touch screens, which swipe instead", () => {
+    renderList();
+    expect(
+      screen.getByRole("button", { name: COPY.editAriaLabel(rewards.name) })
+        .className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+    expect(
+      screen.getByRole("button", { name: COPY.deleteAriaLabel(rewards.name) })
+        .className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+  });
+
+  it("keeps Update balance on the row", () => {
+    renderList();
+    expect(
+      screen.getByRole("button", {
+        name: COPY.balanceActionAriaLabel({
+          isRecorded: false,
+          name: rewards.name,
+        }),
+      }).className,
+    ).not.toContain(HIDDEN_ON_TOUCH_SCREENS);
+  });
+
+  it("edits the card from the swipe's Edit", () => {
+    const onEditCard = vi.fn();
+    renderList({ onEditCard });
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    expect(onEditCard).toHaveBeenCalledWith(rewards);
+  });
+
+  it("deletes the card from the swipe's Delete", () => {
+    const onDeleteCard = vi.fn();
+    renderList({ onDeleteCard });
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
+    expect(onDeleteCard).toHaveBeenCalledWith(rewards);
   });
 });

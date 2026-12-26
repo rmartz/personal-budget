@@ -137,16 +137,35 @@ const accountConverterImportPaths = [
     "Read the account list with `parseAccounts` (@/lib/accounts/account-order), which sorts it by type, then oldest first.",
 }));
 
-// `no-restricted-imports` likewise does not merge across config objects, so
-// the story block repeats the general paths, and the block for the files that
-// may read the account converter repeats every path but that one.
-export const restrictedImportPaths = [
+export const restrictedImportPathsButRowChevron = [
   tooltipImportPath,
   ...accountConverterImportPaths,
 ];
 
+// A row that opens something ends in `RowChevron`, so every list's chevron
+// looks alike (#1207). The few other chevrons (a disclosure, a month
+// picker) are allowed by file in conventions.ts.
+const rowChevronImportPath = {
+  name: "lucide-react",
+  // The icon's aliases too, so it can't be imported around this.
+  importNames: ["ChevronRight", "ChevronRightIcon", "LucideChevronRight"],
+  message:
+    "End a row that opens something with `RowChevron` (src/components/row-chevron/). For another kind of chevron, allow this file in eslint-rules/conventions.ts.",
+};
+
+// `no-restricted-imports` likewise does not merge across config objects, so
+// the story block repeats the general paths, and each block that lifts one
+// restriction (the account converter, the row chevron) repeats every other.
+export const restrictedImportPaths = [
+  ...restrictedImportPathsButRowChevron,
+  rowChevronImportPath,
+];
+
 // For the files that read one account record, or define the account order.
-export const accountReaderImportPaths = [tooltipImportPath];
+export const accountReaderImportPaths = [
+  tooltipImportPath,
+  rowChevronImportPath,
+];
 
 // Test-file superset: the general selectors plus the Vitest test conventions.
 export const testNoRestrictedSyntax = [

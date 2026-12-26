@@ -4,6 +4,7 @@ import { TriangleAlert } from "lucide-react";
 
 import { AllocationRow } from "@/components/investments/AllocationRow";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
+import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import {
   Card,
   CardContent,
@@ -45,6 +46,7 @@ export function AllocationDashboardView({
   const totalPercent = Math.round(targetPercentTotal(accounts) * 100) / 100;
   // Targets that don't total 100% count as their shares of the total (#1138).
   const shares = normalizeTargets(accounts);
+  const swipeRow = useSwipeOpenRow();
   const month = allocation && formatReconciliationMonth(allocation.month);
 
   return (
@@ -63,9 +65,11 @@ export function AllocationDashboardView({
           </CardDescription>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      {/* No side padding: each row's swipe runs to the card's edges, and
+          the rows and notes pad themselves. */}
+      <CardContent className="flex flex-col gap-3 px-0">
         {accounts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="px-6 text-sm text-muted-foreground">
             {TARGET_ALLOCATION_COPY.noHoldings}
           </p>
         ) : (
@@ -81,6 +85,7 @@ export function AllocationDashboardView({
               onEdit={onEdit}
               onUpdateValue={onUpdateValue}
               share={allocation?.shares[account.id]}
+              swipe={swipeRow(account.id)}
               targetShare={shares[i]?.targetPercent ?? account.targetPercent}
             />
           ))
@@ -89,7 +94,7 @@ export function AllocationDashboardView({
         {accounts.length > 0 && !validateAllocationRatios(accounts) && (
           <p
             role="status"
-            className="flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-400"
+            className="flex items-start gap-1.5 px-6 text-sm text-amber-700 dark:text-amber-400"
           >
             <TriangleAlert
               aria-hidden="true"

@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -14,6 +13,7 @@ import {
 } from "@/components/ledgers/ledger-row-click";
 import { LedgerRowActionsView } from "@/components/ledgers/LedgerRowActions";
 import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
+import { RowChevron } from "@/components/row-chevron/RowChevron";
 import { Bar } from "@/components/ui/bar";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
@@ -164,11 +164,7 @@ export function LedgerListItemView({
       </td>
       {/* Shows that the row opens the Ledger (#1207). */}
       <td className="py-3 pr-4">
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 text-muted-foreground"
-          data-row-chevron
-        />
+        <RowChevron />
       </td>
     </tr>
   );

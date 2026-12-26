@@ -5,6 +5,7 @@ import {
   GoalPurchaseRow,
   type PurchaseEntry,
 } from "@/components/goal-purchase/GoalPurchaseRow";
+import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 
@@ -32,6 +33,7 @@ export function GoalPurchaseSummary({
   onDeletePurchase,
   onEditPurchase,
 }: GoalPurchaseSummaryProps) {
+  const swipeRow = useSwipeOpenRow();
   const rows = purchases.map((purchase) => ({
     ...purchase,
     entry:
@@ -41,7 +43,7 @@ export function GoalPurchaseSummary({
   }));
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader className="px-4 pb-2">
         <CardTitle className="text-sm font-semibold">
           {rows.length === 1 ? COPY.purchaseTitle : COPY.purchasesTitle}
@@ -60,6 +62,7 @@ export function GoalPurchaseSummary({
             onDelete={onDeletePurchase}
             onEdit={onEditPurchase}
             standalone
+            swipe={swipeRow(rows[0].id)}
           />
         ) : (
           <ul>
@@ -70,6 +73,7 @@ export function GoalPurchaseSummary({
                 purchase={purchase}
                 onDelete={onDeletePurchase}
                 onEdit={onEditPurchase}
+                swipe={swipeRow(purchase.id)}
               />
             ))}
           </ul>
