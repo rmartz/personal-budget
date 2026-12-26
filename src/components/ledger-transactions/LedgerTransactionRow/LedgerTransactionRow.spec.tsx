@@ -5,7 +5,11 @@ import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/c
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { LedgerTransactionRow } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { ACTIONS_CELL_BG } from "@/components/ledger-transactions/narrow-table";
-import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -39,6 +43,7 @@ function renderRow(
     <table>
       <tbody>
         <LedgerTransactionRow
+          swipe={CLOSED_SWIPE}
           transaction={transaction}
           isScheduled={isScheduled}
           onDelete={() => undefined}
@@ -130,6 +135,7 @@ function renderSwipeRow(
     <table>
       <tbody>
         <LedgerTransactionRow
+          swipe={CLOSED_SWIPE}
           transaction={tx}
           onDelete={onDelete}
           onEdit={onEdit}
@@ -145,14 +151,29 @@ const swipeActions = () => document.querySelector("[data-swipe-actions]");
 describe("LedgerTransactionRow — on a touch screen", () => {
   it("swipes to Edit", () => {
     const { onEdit } = renderSwipeRow();
-    fireEvent.click(getSwipeAction("Edit"));
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
     expect(onEdit).toHaveBeenCalledWith(groceries);
   });
 
   it("swipes to Delete", () => {
     const { onDelete } = renderSwipeRow();
-    fireEvent.click(getSwipeAction("Delete"));
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
     expect(onDelete).toHaveBeenCalledWith(groceries);
+  });
+
+  it("swipes to Delete only where it can't be edited", () => {
+    render(
+      <table>
+        <tbody>
+          <LedgerTransactionRow
+            swipe={CLOSED_SWIPE}
+            transaction={groceries}
+            onDelete={vi.fn()}
+          />
+        </tbody>
+      </table>,
+    );
+    expect(swipeActions()?.textContent).toBe(SWIPE_REVEAL_COPY.deleteAction);
   });
 
   it("has nothing to swipe to on a starting balance, which is read-only", () => {

@@ -36,10 +36,12 @@ export interface SwipeRevealRowProps extends Omit<ComponentProps<"tr">, "ref"> {
  * past its left edge (give it `overflow-hidden`, as a `Card` has). Nothing
  * reaches past the row's right edge, so a table that scrolls sideways gains
  * no width, and the cell is pinned to the scroll box's right edge, so the
- * actions show there however far the table is scrolled. On a touch screen
- * the cells take only vertical pans, so a table that swipes should fit its
- * box: one that overflows scrolls sideways only from its other rows. A pointer that goes down on a drag handle marked with `NO_SWIPE_PROPS`
- * doesn't swipe the row.
+ * actions show there however far the table is scrolled.
+ *
+ * On a touch screen the cells leave sideways pans to the swipe, so in a
+ * table wider than its box a sideways drag on a row scrolls the box first,
+ * and slides the row only once the box reaches its end. A pointer that goes
+ * down on a drag handle marked with `NO_SWIPE_PROPS` doesn't swipe the row.
  *
  * The same rules as `SwipeReveal`'s apply: keep the row's own controls for
  * the actions, hidden on touch screens with `HIDDEN_ON_TOUCH_SCREENS`.
@@ -75,12 +77,16 @@ export function SwipeRevealRow({
       }}
       className={cn(
         // The cells that slide are every one but the actions' own. Only
-        // touch screens slide them, so with a mouse they keep their layout
-        // as it was, transform-free. (Tailwind reads these classes from
-        // this file, so they are written out whole.)
-        onTouch
-          ? "pointer-coarse:[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset) pointer-coarse:[&>td]:touch-pan-y"
-          : "[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset) [&>td]:touch-pan-y",
+        // touch screens slide them, and only while the row is moved, so a
+        // row at rest keeps its layout as it was, transform-free: a
+        // transform on a sticky cell can hide the row's lines in iOS Safari
+        // (#1281). (Tailwind reads these classes from this file, so they are
+        // written out whole.)
+        onTouch ? "pointer-coarse:[&>td]:touch-pan-y" : "[&>td]:touch-pan-y",
+        (dragging || offset !== 0) &&
+          (onTouch
+            ? "pointer-coarse:[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset)"
+            : "[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset)"),
         !dragging &&
           "[&>td]:transition-[translate] [&>td]:duration-200 [&>td]:ease-out motion-reduce:[&>td]:transition-none",
         className,

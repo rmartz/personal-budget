@@ -56,7 +56,7 @@ export interface BudgetListItemViewProps {
   /** Its drag handle and position, in a list it can be dragged in (#1171). */
   drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
-  swipe?: SwipeOpenRowProps;
+  swipe: SwipeOpenRowProps;
   deleteDialogOpen: boolean;
   editDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
@@ -112,8 +112,8 @@ export function BudgetListItemView({
           onDeleteDialogOpenChange(true);
         },
       })}
-      open={swipe?.open ?? false}
-      onOpenChange={swipe?.onOpenChange ?? (() => undefined)}
+      open={swipe.open}
+      onOpenChange={swipe.onOpenChange}
       className={cn(
         "group border-b last:border-b-0 hover:bg-muted/30",
         drag?.isDragging === true && DRAGGING_ROW,

@@ -22,7 +22,7 @@ export interface BudgetListItemProps {
   removedOutright?: boolean;
   drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
-  swipe?: SwipeOpenRowProps;
+  swipe: SwipeOpenRowProps;
   onDelete: (id: string) => void;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
 }

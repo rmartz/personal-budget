@@ -6,6 +6,7 @@ import {
   SavingsGoalListItem,
   SavingsGoalListItemView,
 } from "@/components/savings-goals/SavingsGoalListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -34,6 +35,7 @@ describe("A delete action is available on each goal row", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -58,6 +60,7 @@ describe("A delete action is available on each goal row", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -88,6 +91,7 @@ describe("A confirmation dialog explains where the goal's funding goes", () => {
       <table>
         <tbody>
           <SavingsGoalListItem
+            swipe={CLOSED_SWIPE}
             goal={goal}
             rank={1}
             onDelete={vi.fn()}
@@ -116,6 +120,7 @@ describe("A confirmation dialog explains where the goal's funding goes", () => {
       <table>
         <tbody>
           <SavingsGoalListItem
+            swipe={CLOSED_SWIPE}
             goal={goal}
             rank={1}
             onDelete={vi.fn()}
@@ -147,6 +152,7 @@ describe("Confirming deletes the goal via the service layer", () => {
       <table>
         <tbody>
           <SavingsGoalListItem
+            swipe={CLOSED_SWIPE}
             goal={goal}
             rank={1}
             onDelete={onDelete}
@@ -182,6 +188,7 @@ describe("Confirming deletes the goal via the service layer", () => {
       <table>
         <tbody>
           <SavingsGoalListItem
+            swipe={CLOSED_SWIPE}
             goal={goal}
             rank={1}
             onDelete={onDelete}

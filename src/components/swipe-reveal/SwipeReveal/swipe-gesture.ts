@@ -41,3 +41,31 @@ export function dragOffset(
 export function settlesOpen(offset: number, revealWidth: number): boolean {
   return revealWidth > 0 && offset < -revealWidth / 2;
 }
+
+/** Where a closed row's sideways drag goes: its scroll box, then the row. */
+export interface DragSplit {
+  /** Where the row's scroll box scrolls to. */
+  scrollLeft: number;
+  /** The part of the drag left to slide the row by, 0 or negative. */
+  slideDx: number;
+}
+
+/**
+ * Splits a closed row's sideways drag `dx` between the scroll box it sits in
+ * (scrolled to `scrollStart`, at most `maxScroll`) and the row itself: the
+ * box scrolls first, and only the part of a left drag past the box's right
+ * end slides the row open. So a table wider than its box still scrolls
+ * sideways from its rows on a touch screen. With no box to scroll
+ * (`maxScroll` 0) the whole of a left drag slides the row.
+ */
+export function splitDrag(
+  dx: number,
+  scrollStart: number,
+  maxScroll: number,
+): DragSplit {
+  const wanted = scrollStart - dx;
+  return {
+    scrollLeft: Math.min(maxScroll, Math.max(0, wanted)),
+    slideDx: wanted > maxScroll ? maxScroll - wanted : 0,
+  };
+}

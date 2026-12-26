@@ -193,4 +193,12 @@ export const componentTestNoRestrictedSyntax = [
     message:
       "Import the component at the top of the file: loading it inside a test counts against the test's timeout.",
   },
+  {
+    // "Assert against copy constants": a swipe action's label written out
+    // in a spec breaks only the spec when the copy changes.
+    selector:
+      "CallExpression[callee.name='getSwipeAction'] > Literal.arguments:first-child",
+    message:
+      "Pass a swipe action's label from its copy (`SWIPE_REVEAL_COPY.editAction`, `.deleteAction`), not written out.",
+  },
 ];

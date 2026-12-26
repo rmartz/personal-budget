@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
-import { renderWideLayout } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/render-wide-layout";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -123,12 +123,19 @@ describe("SavingsGoalListView — pinned actions column", () => {
     vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ x: 0, width: 300 }),
     );
+    const actions = warning
+      .closest("tr")
+      ?.querySelector<HTMLElement>("[data-goals-actions-cell]");
+    if (!actions) throw new Error("Expected the row's actions cell");
+    // A mouse's pinned column, with its buttons: 96px.
+    Object.defineProperty(actions, "offsetWidth", { value: 96 });
     fireEvent.focus(warning);
     return scroller;
   }
 
   it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
-    // The warning's right edge (250) plus the 104px clearance passes the
+    // The warning's right edge (250) plus the 104px clearance (the 96px
+    // column and its 8px shadow) passes the
     // table's right edge (300) by 54px.
     expect(focusWarningAt(230).scrollLeft).toBe(54);
   });

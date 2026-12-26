@@ -15,8 +15,8 @@ import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
-import { renderWideLayout } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/render-wide-layout";
 import type {
   FundedBudget,
   FundedGoal,

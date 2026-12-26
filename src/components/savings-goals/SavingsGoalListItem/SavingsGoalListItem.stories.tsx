@@ -9,9 +9,16 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
   title: "Savings Goals/SavingsGoalListItem",
   decorators: [
     // A wide size container, as in a wide goals card, so the row shows its
-    // # column (#826).
-    (Story) => (
-      <div className="@container w-[40rem]">
+    // # column (#826): at least the table's 48rem breakpoint. A story with
+    // `narrowCard` gets a phone's card instead.
+    (Story, { parameters }) => (
+      <div
+        className={
+          parameters["narrowCard"] === true
+            ? "@container w-[22rem]"
+            : "@container w-[52rem]"
+        }
+      >
         <table>
           <tbody>
             <Story />
@@ -21,6 +28,8 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
     ),
   ],
   args: {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    swipe: { open: false, onOpenChange: () => {} },
     rank: 1,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteDialogOpenChange: () => {},
@@ -259,4 +268,13 @@ export const OwedDeleting: Story = {
     },
     deleteDialogOpen: true,
   },
+};
+
+/**
+ * In a narrow card, such as on a phone, the row's progress and target show
+ * under its name, so the table fits without scrolling sideways (#1262).
+ */
+export const NarrowCard: Story = {
+  args: { goal, deleteDialogOpen: false },
+  parameters: { narrowCard: true },
 };

@@ -8,6 +8,9 @@ import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeRevea
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 
+/** The harness row's one action. */
+const REMOVE = "Remove";
+
 stubSwipeActionsWidth(160);
 afterEach(cleanup);
 
@@ -29,7 +32,7 @@ function Harness({
     <table>
       <tbody>
         <SwipeRevealRow
-          actions={[{ label: "Remove", onSelect: onRemove }]}
+          actions={[{ label: REMOVE, onSelect: onRemove }]}
           open={open}
           onOpenChange={setOpen}
           onClick={onRowClick}
@@ -128,7 +131,7 @@ describe("SwipeRevealRow", () => {
     const onRemove = vi.fn();
     render(<Harness initiallyOpen onRemove={onRemove} />);
     // The tap's pointer goes down inside the row, as the actions are its.
-    const action = getSwipeAction("Remove");
+    const action = getSwipeAction(REMOVE);
     fireEvent.pointerDown(action, at(300));
     fireEvent.pointerUp(action, at(300));
     fireEvent.click(action, { detail: 1 });
@@ -165,5 +168,33 @@ describe("SwipeRevealRow", () => {
     fireEvent.pointerUp(button, at(100));
     fireEvent.click(button, { detail: 1 });
     expect(onPortalClick).toHaveBeenCalledOnce();
+  });
+
+  it("scrolls a table wider than its box before it slides a row", () => {
+    render(
+      <div style={{ overflowX: "auto" }} data-testid="box">
+        <Harness />
+      </div>,
+    );
+    const box = screen.getByTestId("box");
+    Object.defineProperty(box, "scrollWidth", { value: 400 });
+    Object.defineProperty(box, "clientWidth", { value: 300 });
+    swipe(screen.getByText("Row"), -60);
+    expect(box.scrollLeft).toBe(60);
+    expect(offsetOf(row())).toBe("0px");
+  });
+
+  it("slides the row once its box is scrolled to the end", () => {
+    render(
+      <div style={{ overflowX: "auto" }} data-testid="box">
+        <Harness />
+      </div>,
+    );
+    const box = screen.getByTestId("box");
+    Object.defineProperty(box, "scrollWidth", { value: 400 });
+    Object.defineProperty(box, "clientWidth", { value: 300 });
+    box.scrollLeft = 100;
+    swipe(screen.getByText("Row"), -120);
+    expect(offsetOf(row())).toBe("-160px");
   });
 });

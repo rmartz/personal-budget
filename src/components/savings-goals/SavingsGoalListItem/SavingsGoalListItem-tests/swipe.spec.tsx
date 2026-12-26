@@ -7,7 +7,11 @@ import {
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
-import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
@@ -32,6 +36,7 @@ function renderRow(onDelete = vi.fn()) {
     <table>
       <tbody>
         <SavingsGoalListItem
+          swipe={CLOSED_SWIPE}
           goal={goal}
           ledger={{ cashCap: 1000, name: "Travel" }}
           rank={1}
@@ -46,7 +51,7 @@ function renderRow(onDelete = vi.fn()) {
 describe("SavingsGoalListItem — on a touch screen", () => {
   it("swipes to Edit, which opens Edit goal", async () => {
     renderRow();
-    fireEvent.click(getSwipeAction("Edit"));
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
     expect(
       await screen.findByText(EDIT_SAVINGS_GOAL_DIALOG_COPY.dialogTitle),
     ).toBeDefined();
@@ -55,7 +60,7 @@ describe("SavingsGoalListItem — on a touch screen", () => {
   it("swipes to Delete, which asks first", async () => {
     const onDelete = vi.fn();
     renderRow(onDelete);
-    fireEvent.click(getSwipeAction("Delete"));
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
     expect(
       await screen.findByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmTitle),
     ).toBeDefined();

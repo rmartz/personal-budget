@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -45,6 +46,7 @@ function renderRow(goal: FundedGoal, deleteDialogOpen = false) {
     <table>
       <tbody>
         <SavingsGoalListItemView
+          swipe={CLOSED_SWIPE}
           goal={goal}
           deleteDialogOpen={deleteDialogOpen}
           rank={1}

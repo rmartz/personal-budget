@@ -45,7 +45,7 @@ export interface LedgerTransactionRowProps {
   onDelete: (transaction: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: LedgerTransactionRowData) => void) | undefined;
   /** Whether a swipe has revealed its actions, kept by its list. */
-  swipe?: SwipeOpenRowProps | undefined;
+  swipe: SwipeOpenRowProps;
 }
 
 /**
@@ -109,8 +109,8 @@ export function LedgerTransactionRow({
   return (
     <SwipeRevealRow
       actions={swipeActions}
-      open={swipe?.open ?? false}
-      onOpenChange={swipe?.onOpenChange ?? (() => undefined)}
+      open={swipe.open}
+      onOpenChange={swipe.onOpenChange}
       className={cn(
         "group border-b last:border-b-0",
         isStart ? "border-t bg-muted/40" : "hover:bg-muted/30",

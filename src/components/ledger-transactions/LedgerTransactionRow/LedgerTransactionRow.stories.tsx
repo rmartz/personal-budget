@@ -48,6 +48,7 @@ const meta: Meta<typeof LedgerTransactionRow> = {
     transaction: makeRow(),
     onDelete: () => undefined,
     onEdit: () => undefined,
+    swipe: { open: false, onOpenChange: () => undefined },
   },
 };
 

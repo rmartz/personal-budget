@@ -1,13 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect } from "storybook/test";
 
-import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   ledgerDetailStoryArgs,
   mockBudget,
   mockTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
+import {
+  expectActionsVisible,
+  expectGoalsAboveTransactions,
+  expectGoalsTableFits,
+  expectHeadingInPageColumn,
+  expectPageWithinViewport,
+  expectTransactionsFit,
+  getGoalPriorityDisplay,
+  getGoalsScroller,
+} from "@/components/ledger-detail/LedgerDetailView-stories/layout-checks";
 
 /** The ledger page at phone, tablet and desktop widths. */
 const meta: Meta<typeof LedgerDetailView> = {
@@ -19,111 +28,6 @@ const meta: Meta<typeof LedgerDetailView> = {
 
 export default meta;
 type Story = StoryObj<typeof LedgerDetailView>;
-
-/** On main the two columns widened the page at tablet widths (#802). */
-async function expectPageWithinViewport(canvasElement: HTMLElement) {
-  const page = canvasElement.ownerDocument.documentElement;
-  await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
-}
-
-function getGoalsScroller(canvasElement: HTMLElement) {
-  const scroller = canvasElement.querySelector<HTMLElement>(
-    "[data-goals-scroller]",
-  );
-  if (!scroller) throw new Error("Expected a goals table");
-  return scroller;
-}
-
-/** The goals table's # column, shown only when the goals card is wide (#826). */
-function getGoalPriorityDisplay(canvasElement: HTMLElement) {
-  // The drag handles' column comes first (#1171).
-  const header =
-    getGoalsScroller(canvasElement).querySelector("th:nth-child(2)");
-  if (!header) throw new Error("Expected a goals table header");
-  return getComputedStyle(header).display;
-}
-
-function getTransactionTable(canvasElement: HTMLElement) {
-  const table = [...canvasElement.querySelectorAll("table")].find(
-    (candidate) => candidate.closest("[data-goals-scroller]") === null,
-  );
-  const scroller = table?.parentElement;
-  if (!table || !scroller) throw new Error("Expected a transaction table");
-  return { scroller, table };
-}
-
-/** The goals come before the transactions at every width (#869). */
-async function expectGoalsAboveTransactions(canvasElement: HTMLElement) {
-  const goalsHeading = within(canvasElement).getByRole("heading", {
-    name: LEDGER_GOALS_SUMMARY_COPY.title,
-  });
-  const { table } = getTransactionTable(canvasElement);
-  await expect(goalsHeading.getBoundingClientRect().bottom).toBeLessThan(
-    table.getBoundingClientRect().top,
-  );
-}
-
-/** Every row's controls are inside the card before its table is scrolled. */
-async function expectRowActionsVisible(scroller: HTMLElement) {
-  await expect(scroller.scrollLeft).toBe(0);
-  const actions = scroller.querySelectorAll(
-    "[data-goals-actions-cell] button, [data-transaction-actions-cell] button",
-  );
-  if (actions.length === 0) throw new Error("Expected row action buttons");
-  const card = scroller.getBoundingClientRect();
-  for (const action of actions) {
-    const { left, right } = action.getBoundingClientRect();
-    await expect(left).toBeGreaterThanOrEqual(card.left - 1);
-    await expect(right).toBeLessThanOrEqual(card.right + 1);
-  }
-}
-
-/**
- * Both tables pin their actions to the card's right edge when they scroll:
- * the goals (#826) and the transactions (#850).
- */
-async function expectActionsVisible(canvasElement: HTMLElement) {
-  await expectRowActionsVisible(getGoalsScroller(canvasElement));
-  await expectRowActionsVisible(getTransactionTable(canvasElement).scroller);
-}
-
-/**
- * The heading starts at the left edge of the page column the other pages use:
- * 1024px wide, centred, with 16px of padding (#955).
- */
-async function expectHeadingInPageColumn(canvasElement: HTMLElement) {
-  const heading = canvasElement.querySelector("h1");
-  if (!heading) throw new Error("Expected a page heading");
-  const { clientWidth } = canvasElement.ownerDocument.documentElement;
-  await expect(heading.getBoundingClientRect().left).toBeCloseTo(
-    (clientWidth - 1024) / 2 + 16,
-    0,
-  );
-}
-
-/**
- * Every transaction's description and amount show without scrolling the
- * table sideways (#1207).
- */
-async function expectTransactionsFit(canvasElement: HTMLElement) {
-  const { scroller, table } = getTransactionTable(canvasElement);
-  await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
-  const card = scroller.getBoundingClientRect();
-  const amounts = table.querySelectorAll("tbody td:nth-child(4) > span");
-  if (amounts.length === 0) throw new Error("Expected transaction amounts");
-  for (const amount of amounts) {
-    await expect(amount.getBoundingClientRect().right).toBeLessThanOrEqual(
-      card.right + 1,
-    );
-  }
-}
-
-/** A full-width goals card fits its whole table and keeps the # column. */
-async function expectGoalsTableFits(canvasElement: HTMLElement) {
-  const scroller = getGoalsScroller(canvasElement);
-  await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
-  await expect(getGoalPriorityDisplay(canvasElement)).toBe("table-cell");
-}
 
 /**
  * At phone width both tables stack, so each fits its card: the goals drop

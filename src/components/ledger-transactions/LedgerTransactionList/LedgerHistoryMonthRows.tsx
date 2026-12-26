@@ -24,7 +24,7 @@ export interface LedgerHistoryMonthRowsProps {
   onDelete: (row: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: BudgetLedgerTransaction) => void) | undefined;
   /** A transaction's swipe state, by its id, kept by the whole history. */
-  swipeRow?: ((id: string) => SwipeOpenRowProps) | undefined;
+  swipeRow: (id: string) => SwipeOpenRowProps;
 }
 
 /**
@@ -61,7 +61,7 @@ export function LedgerHistoryMonthRows({
             }
             onDelete={onDelete}
             onEdit={onEdit}
-            swipe={swipeRow?.(row.transaction.id)}
+            swipe={swipeRow(row.transaction.id)}
           />
         ),
       )}

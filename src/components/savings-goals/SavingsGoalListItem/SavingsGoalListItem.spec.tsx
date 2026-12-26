@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -46,6 +47,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -68,6 +70,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -90,6 +93,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -112,6 +116,7 @@ describe("When targetAmount is 0, the goal is not considered funded", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -136,6 +141,7 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             dropdownOpen={true}
@@ -161,6 +167,7 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             dropdownOpen={false}
@@ -186,6 +193,7 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -211,6 +219,7 @@ describe("A target above the ledger's cash cap shows a warning", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={makeSavingsGoal({ targetAmount: 5000 })}
             ledger={{ cashCap, name: "Vacation" }}
             deleteDialogOpen={false}

@@ -51,7 +51,7 @@ export interface SavingsGoalListItemViewProps {
   /** Its drag handle and position, in a list it can be dragged in (#1171). */
   drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
-  swipe?: SwipeOpenRowProps;
+  swipe: SwipeOpenRowProps;
   onDeleteDialogOpenChange: (open: boolean) => void;
   onDeleteMenuClick: () => void;
   onDeleteConfirm: () => void;
@@ -110,8 +110,8 @@ export function SavingsGoalListItemView({
       ref={drag?.setRowRef}
       style={drag?.rowStyle}
       actions={swipeActions}
-      open={swipe?.open ?? false}
-      onOpenChange={swipe?.onOpenChange ?? (() => undefined)}
+      open={swipe.open}
+      onOpenChange={swipe.onOpenChange}
       className={cn(
         "group cursor-pointer border-b last:border-b-0 hover:bg-muted/30",
         drag?.isDragging === true && DRAGGING_ROW,

@@ -5,6 +5,7 @@ import {
   dragOffset,
   lockDirection,
   settlesOpen,
+  splitDrag,
 } from "@/components/swipe-reveal/SwipeReveal/swipe-gesture";
 
 describe("lockDirection", () => {
@@ -54,5 +55,23 @@ describe("settlesOpen", () => {
 
   it("never opens a row with no actions to show", () => {
     expect(settlesOpen(-10, 0)).toBe(false);
+  });
+});
+
+describe("splitDrag", () => {
+  it("slides the whole of a left drag with no box to scroll", () => {
+    expect(splitDrag(-120, 0, 0)).toEqual({ scrollLeft: 0, slideDx: -120 });
+  });
+
+  it("scrolls the box first, while it can scroll", () => {
+    expect(splitDrag(-50, 10, 100)).toEqual({ scrollLeft: 60, slideDx: 0 });
+  });
+
+  it("slides the row by the part of the drag past the box's end", () => {
+    expect(splitDrag(-120, 10, 100)).toEqual({ scrollLeft: 100, slideDx: -30 });
+  });
+
+  it("scrolls back on a right drag, and never slides the row right", () => {
+    expect(splitDrag(80, 50, 100)).toEqual({ scrollLeft: 0, slideDx: 0 });
   });
 });

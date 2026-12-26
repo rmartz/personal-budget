@@ -2,12 +2,20 @@
 
 import type { ReactNode } from "react";
 
+/** The pinned actions column's shadow, which a focused control clears too. */
+const PINNED_ACTIONS_SHADOW_PX = 8;
+
 /**
  * How far a focused control in a scrolling cell must stay from the goals
- * table's right edge to clear the pinned actions column: about that column's
- * width (88-96px) plus its shadow.
+ * table's right edge to clear its row's pinned actions column, which is
+ * narrower on a touch screen (a chevron) than with a mouse (its buttons).
  */
-const PINNED_ACTIONS_CLEARANCE_PX = 104;
+function pinnedActionsClearance(control: Element): number {
+  const actions = control
+    .closest("tr")
+    ?.querySelector<HTMLElement>("[data-goals-actions-cell]");
+  return (actions?.offsetWidth ?? 0) + PINNED_ACTIONS_SHADOW_PX;
+}
 
 export interface GoalRowTargetProps {
   /** The formatted target. */
@@ -34,7 +42,7 @@ export function GoalRowTarget({ target, warning }: GoalRowTargetProps) {
         if (scroller === null) return;
         const hidden =
           event.target.getBoundingClientRect().right +
-          PINNED_ACTIONS_CLEARANCE_PX -
+          pinnedActionsClearance(event.target) -
           scroller.getBoundingClientRect().right;
         if (hidden > 0) scroller.scrollLeft += hidden;
       }}

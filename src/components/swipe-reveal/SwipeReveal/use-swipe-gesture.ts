@@ -4,9 +4,14 @@ import type { MouseEvent, PointerEvent, RefObject } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import {
+  isInRow,
+  sidewaysScroller,
+} from "@/components/swipe-reveal/SwipeReveal/swipe-dom";
+import {
   dragOffset,
   lockDirection,
   settlesOpen,
+  splitDrag,
   type SwipeDirection,
 } from "@/components/swipe-reveal/SwipeReveal/swipe-gesture";
 
@@ -54,10 +59,24 @@ export interface SwipeGestureState {
 interface Gesture {
   direction?: SwipeDirection;
   pointerId: number;
+  /** A closed row's scroll box, which its sideways drag scrolls first. */
+  scroll?: { box: HTMLElement; max: number; start: number } | undefined;
   revealWidth: number;
   startOffset: number;
   startX: number;
   startY: number;
+}
+
+/**
+ * The part of a sideways drag `dx` that slides the row, after scrolling its
+ * scroll box, if it has one, as far as the drag takes it.
+ */
+function slideOf(gesture: Gesture, dx: number): number {
+  const { scroll } = gesture;
+  if (scroll === undefined) return dx;
+  const { scrollLeft, slideDx } = splitDrag(dx, scroll.start, scroll.max);
+  scroll.box.scrollLeft = scrollLeft;
+  return slideDx;
 }
 
 /**
@@ -70,17 +89,6 @@ interface Gesture {
  * time. A tap on the open row, or anywhere outside it, closes it, and the tap
  * that ends a swipe never reaches the row's link.
  */
-/**
- * Whether an event comes from inside the row's own DOM. React also bubbles
- * the events of a portal (a dialog or menu the row renders) through the
- * row, and those are never a swipe or a tap on the row.
- */
-function isInRow(event: { currentTarget: Element; target: EventTarget }) {
-  return (
-    event.target instanceof Node && event.currentTarget.contains(event.target)
-  );
-}
-
 export function useSwipeGesture({
   open,
   onOpenChange,
@@ -143,8 +151,14 @@ export function useSwipeGesture({
     if (width === 0) return;
     setRevealWidth(width);
     if (open) clickAction.current = "close";
+    const box = open ? undefined : sidewaysScroller(rootRef.current);
     gesture.current = {
       pointerId: event.pointerId,
+      scroll: box && {
+        box,
+        max: box.scrollWidth - box.clientWidth,
+        start: box.scrollLeft,
+      },
       revealWidth: width,
       startOffset: open ? -width : 0,
       startX: event.clientX,
@@ -160,7 +174,13 @@ export function useSwipeGesture({
     // moves keep coming here even when the finger leaves the row.
     current.direction ??= lockDirection(dx, event.clientY - current.startY);
     if (current.direction === "horizontal") {
-      setDrag(dragOffset(current.startOffset, dx, current.revealWidth));
+      setDrag(
+        dragOffset(
+          current.startOffset,
+          slideOf(current, dx),
+          current.revealWidth,
+        ),
+      );
     }
   };
 
@@ -175,7 +195,7 @@ export function useSwipeGesture({
     clickAction.current = "ignore";
     const offset = dragOffset(
       current.startOffset,
-      event.clientX - current.startX,
+      slideOf(current, event.clientX - current.startX),
       current.revealWidth,
     );
     onOpenChange(settlesOpen(offset, current.revealWidth));

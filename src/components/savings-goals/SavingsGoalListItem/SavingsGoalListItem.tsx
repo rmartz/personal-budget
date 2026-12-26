@@ -15,7 +15,7 @@ interface SavingsGoalListItemProps {
   rank: number;
   drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
-  swipe?: SwipeOpenRowProps;
+  swipe: SwipeOpenRowProps;
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
