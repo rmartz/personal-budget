@@ -51,6 +51,15 @@ send("pointerup", 120);
 For a list row, use `[data-swipe-content]`'s child in place of the cell. Then tap the revealed
 buttons with an ordinary click. Reset the preset to `desktop` when you're done.
 
+- While the pane is hidden its animations run slowly, so wait about 3 seconds after a swipe
+  before tapping a revealed button. A tap that lands before the buttons have slid into place
+  hits the row and closes it.
+- Claude in Chrome can't stand in for the preset: its window won't go narrower than about
+  800px and it reports a fine pointer, so the swipe buttons never show there.
+- To see rows that must not swipe: a starting balance comes from Add ledger → Advanced →
+  Starting balances, and goal-transfer rows from editing a funded goal and changing its
+  Ledger.
+
 ## In the iOS Simulator
 
 Open the local app (`http://<name>.localhost:<port>`, see
