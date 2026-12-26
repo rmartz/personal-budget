@@ -220,4 +220,47 @@ describe("SwipeRevealRow", () => {
     render(<Harness />);
     expect(row().className).toContain("touch-pinch-zoom");
   });
+
+  it("closes an open row when its drag handle is pressed", () => {
+    render(<Harness initiallyOpen />);
+    fireEvent.pointerDown(screen.getByText("Handle"), {
+      pointerId: 3,
+      pointerType: "touch",
+    });
+    expect(offsetOf(row())).toBe("0px");
+  });
+
+  it("rests closed when its actions go away while it is open", () => {
+    const { rerender } = render(
+      <table>
+        <tbody>
+          <SwipeRevealRow
+            actions={[{ label: REMOVE, onSelect: vi.fn() }]}
+            open
+            onOpenChange={vi.fn()}
+            data-testid="row"
+          >
+            <td>Saving</td>
+          </SwipeRevealRow>
+        </tbody>
+      </table>,
+    );
+    rerender(
+      <table>
+        <tbody>
+          <SwipeRevealRow
+            actions={[]}
+            open
+            onOpenChange={vi.fn()}
+            data-testid="row"
+          >
+            <td>Saving</td>
+          </SwipeRevealRow>
+        </tbody>
+      </table>,
+    );
+    expect(
+      screen.getByTestId("row").style.getPropertyValue("--swipe-offset"),
+    ).toBe("0px");
+  });
 });

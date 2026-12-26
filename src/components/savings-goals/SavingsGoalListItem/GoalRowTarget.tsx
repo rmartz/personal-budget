@@ -7,14 +7,20 @@ const PINNED_ACTIONS_SHADOW_PX = 8;
 
 /**
  * How far a focused control in a scrolling cell must stay from the goals
- * table's right edge to clear its row's pinned actions column, which is
- * narrower on a touch screen (a chevron) than with a mouse (its buttons).
+ * table's right edge to clear what its row pins there: the actions cell, or
+ * with a mouse the Edit and ⋯ panel that floats over it on keyboard focus,
+ * whichever is wider.
  */
 function pinnedActionsClearance(control: Element): number {
-  const actions = control
-    .closest("tr")
-    ?.querySelector<HTMLElement>("[data-goals-actions-cell]");
-  return (actions?.offsetWidth ?? 0) + PINNED_ACTIONS_SHADOW_PX;
+  const row = control.closest("tr");
+  const widthOf = (selector: string) =>
+    row?.querySelector<HTMLElement>(selector)?.offsetWidth ?? 0;
+  return (
+    Math.max(
+      widthOf("[data-goals-actions-cell]"),
+      widthOf("[data-goal-actions]"),
+    ) + PINNED_ACTIONS_SHADOW_PX
+  );
 }
 
 export interface GoalRowTargetProps {

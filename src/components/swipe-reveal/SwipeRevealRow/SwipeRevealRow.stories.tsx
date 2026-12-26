@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { expect } from "storybook/test";
 
+import { editDeleteActions } from "@/components/swipe-reveal/SwipeReveal";
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 
 interface SwipeRevealRowDemoProps {
@@ -22,14 +23,10 @@ function SwipeRevealRowDemo({
             <td className="px-4 py-3 text-right font-mono">$120.00</td>
           </tr>
           <SwipeRevealRow
-            actions={[
-              { label: "Edit", onSelect: () => undefined },
-              {
-                label: "Delete",
-                onSelect: () => undefined,
-                tone: "destructive",
-              },
-            ]}
+            actions={editDeleteActions({
+              onDelete: () => undefined,
+              onEdit: () => undefined,
+            })}
             className="border-b last:border-b-0"
             open={open}
             revealOn="any"

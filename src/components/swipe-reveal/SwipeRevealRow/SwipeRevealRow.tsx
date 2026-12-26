@@ -66,6 +66,9 @@ export function SwipeRevealRow({
     rootRef,
   });
   const onTouch = revealOn === "touch";
+  // A row whose actions went away while it was open (a change that started
+  // saving) rests closed: nothing is left to reveal.
+  const shownOffset = actions.length > 0 ? offset : 0;
 
   return (
     <tr
@@ -90,7 +93,7 @@ export function SwipeRevealRow({
           (onTouch
             ? "pointer-coarse:[&>td]:touch-pan-y pointer-coarse:[&>td]:touch-pinch-zoom"
             : "[&>td]:touch-pan-y [&>td]:touch-pinch-zoom"),
-        (dragging || offset !== 0) &&
+        (dragging || shownOffset !== 0) &&
           (onTouch
             ? "pointer-coarse:[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset)"
             : "[&>td:not([data-swipe-actions-cell])]:translate-x-(--swipe-offset)"),
@@ -102,7 +105,7 @@ export function SwipeRevealRow({
       style={
         {
           ...style,
-          "--swipe-offset": `${String(offset)}px`,
+          "--swipe-offset": `${String(shownOffset)}px`,
         } as CSSProperties
       }
       {...handlers}

@@ -138,12 +138,11 @@ export function useSwipeGesture({
     clickAction.current = undefined;
     if (!isInRow(event)) return;
     // A tap on one of the actions is for the action, and a drag handle's
-    // drag for the handle.
-    if (
-      event.target instanceof Element &&
-      (actionsRef.current?.contains(event.target) === true ||
-        event.target.closest(`[${NO_SWIPE_ATTRIBUTE}]`) !== null)
-    ) {
+    // drag for the handle, which closes the row so it moves whole.
+    if (!(event.target instanceof Element)) return;
+    if (actionsRef.current?.contains(event.target) === true) return;
+    if (event.target.closest(`[${NO_SWIPE_ATTRIBUTE}]`) !== null) {
+      if (open) onOpenChange(false);
       return;
     }
     // Zero while the actions aren't displayed, as with a mouse.

@@ -123,19 +123,21 @@ describe("SavingsGoalListView — pinned actions column", () => {
     vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ x: 0, width: 300 }),
     );
-    const actions = warning
-      .closest("tr")
-      ?.querySelector<HTMLElement>("[data-goals-actions-cell]");
-    if (!actions) throw new Error("Expected the row's actions cell");
-    // A mouse's pinned column, with its buttons: 96px.
-    Object.defineProperty(actions, "offsetWidth", { value: 96 });
+    const row = warning.closest("tr");
+    const cell = row?.querySelector("[data-goals-actions-cell]");
+    const panel = row?.querySelector("[data-goal-actions]");
+    if (!cell || !panel) throw new Error("Expected the row's actions");
+    // With a mouse the cell holds only the chevron, and the 96px panel of
+    // Edit and ⋯ floats over it.
+    Object.defineProperty(cell, "offsetWidth", { value: 32 });
+    Object.defineProperty(panel, "offsetWidth", { value: 96 });
     fireEvent.focus(warning);
     return scroller;
   }
 
   it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
     // The warning's right edge (250) plus the 104px clearance (the 96px
-    // column and its 8px shadow) passes the table's right edge (300) by 54px.
+    // panel and its 8px shadow) passes the table's right edge (300) by 54px.
     expect(focusWarningAt(230).scrollLeft).toBe(54);
   });
 
