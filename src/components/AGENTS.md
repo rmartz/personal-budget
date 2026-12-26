@@ -173,7 +173,7 @@ savings-goals/SavingsGoalListItem/
   select a row's own last cell by what it holds, never `td:last-child`. The table's box must
   clip (`overflow-hidden`), and the table must fit a phone's width without scrolling sideways:
   move what doesn't fit under the row's name, as the Budgets & Goals table does. A drag handle
-  in a swiping row takes `data-no-swipe`.
+  in a swiping row spreads `NO_SWIPE_PROPS`.
 - The swipe runs to the list's edges: give the list's container no side padding and pad each
   row inside `SwipeReveal`, or the revealed buttons stop short and clip the row's focus rings.
 - A row that opens something stretches its link over the whole row and ends in a

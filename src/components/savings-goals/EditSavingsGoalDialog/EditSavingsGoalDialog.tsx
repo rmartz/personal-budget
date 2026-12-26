@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { type Ref, useImperativeHandle, useState } from "react";
+import { useState } from "react";
 
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
@@ -30,6 +30,7 @@ import {
   Dialog,
   DialogContent,
   DialogFooter,
+  type DialogHandle,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -71,14 +72,13 @@ export interface EditSavingsGoalDialogProps {
   showTriggerLabel?: boolean;
   /** Classes for the trigger, such as to hide it on touch screens. */
   triggerClassName?: string;
-  /** Opens the dialog from elsewhere, as a swiped row's Edit does. */
-  openRef?: Ref<EditSavingsGoalDialogHandle>;
+  /**
+   * Opens the dialog from elsewhere, as a swiped row's Edit does, with
+   * `handle.open(null)`: it opens as from its own trigger, which stays
+   * hidden where `triggerClassName` hides it.
+   */
+  handle?: DialogHandle;
   onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;
-}
-
-/** What `openRef` gives: the dialog opens as from its own trigger. */
-export interface EditSavingsGoalDialogHandle {
-  open: () => void;
 }
 
 /** Why the goal can't move to another ledger, if it can't. */
@@ -98,7 +98,7 @@ export function EditSavingsGoalDialog({
   loadAlreadySaved,
   showTriggerLabel = false,
   triggerClassName,
-  openRef,
+  handle,
   onSave,
 }: EditSavingsGoalDialogProps) {
   const saved = useAlreadySaved(goal.openingAmount, loadAlreadySaved);
@@ -143,12 +143,6 @@ export function EditSavingsGoalDialog({
     if (nextOpen) saved.start();
     setOpen(nextOpen);
   };
-
-  useImperativeHandle(openRef, () => ({
-    open: () => {
-      handleOpenChange(true);
-    },
-  }));
 
   const handleCancel = () => {
     handleOpenChange(false);
@@ -199,7 +193,7 @@ export function EditSavingsGoalDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog handle={handle} open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
           showTriggerLabel ? (

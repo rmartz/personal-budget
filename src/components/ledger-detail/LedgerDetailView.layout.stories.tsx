@@ -66,9 +66,8 @@ async function expectGoalsAboveTransactions(canvasElement: HTMLElement) {
 /** Every row's controls are inside the card before its table is scrolled. */
 async function expectRowActionsVisible(scroller: HTMLElement) {
   await expect(scroller.scrollLeft).toBe(0);
-  // A row's actions cell is its last, but for the cell a swipe adds after it.
   const actions = scroller.querySelectorAll(
-    "tbody td:not([data-swipe-actions-cell]):is(:last-child, :has(+ td[data-swipe-actions-cell])) button",
+    "[data-goals-actions-cell] button, [data-transaction-actions-cell] button",
   );
   if (actions.length === 0) throw new Error("Expected row action buttons");
   const card = scroller.getBoundingClientRect();
@@ -162,6 +161,8 @@ export const Mobile: Story = {
 
 /** At tablet width the goals card is full width, so its table fits. */
 export const Tablet: Story = {
+  // A budget's notes are the longest a row has (#1262).
+  args: { budgets: [mockBudget] },
   globals: { viewport: { value: "tablet820" } },
   parameters: {
     viewport: {
@@ -179,6 +180,36 @@ export const Tablet: Story = {
     await expectGoalsAboveTransactions(canvasElement);
     await expectGoalsTableFits(canvasElement);
     await expectActionsVisible(canvasElement);
+  },
+};
+
+/**
+ * A phone held sideways: the goals card is too narrow for the wide table, so
+ * its rows stack as on a phone, and it fits without scrolling sideways
+ * (#1262), which a swipe on a touch screen would fight.
+ */
+export const PhoneSideways: Story = {
+  args: { budgets: [mockBudget] },
+  globals: { viewport: { value: "phone740" } },
+  parameters: {
+    viewport: {
+      options: {
+        phone740: {
+          name: "Phone sideways (740px)",
+          styles: { height: "360px", width: "740px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
+    const scroller = getGoalsScroller(canvasElement);
+    await expect(scroller.scrollWidth).toBeLessThanOrEqual(
+      scroller.clientWidth,
+    );
+    await expect(getGoalPriorityDisplay(canvasElement)).toBe("none");
+    await expectTransactionsFit(canvasElement);
   },
 };
 

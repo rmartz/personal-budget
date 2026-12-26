@@ -56,10 +56,9 @@ export function HoldingHistoryTable({
 }: HoldingHistoryTableProps) {
   const swipeRow = useSwipeOpenRow();
   return (
-    // Clips the cells a swipe slides past the table's left edge. Its 4px of
-    // padding, which the margin takes back, leaves room for the edge
-    // buttons' focus rings.
-    <div className="-mx-1 overflow-hidden px-1">
+    // Clips the cells a swipe slides past the table's left edge, and only
+    // that edge, so the end buttons' focus rings still show.
+    <div className="[clip-path:inset(-4px_-4px_-4px_0)]">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-xs text-muted-foreground">

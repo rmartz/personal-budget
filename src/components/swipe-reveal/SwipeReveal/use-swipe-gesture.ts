@@ -10,11 +10,13 @@ import {
   type SwipeDirection,
 } from "@/components/swipe-reveal/SwipeReveal/swipe-gesture";
 
+const NO_SWIPE_ATTRIBUTE = "data-no-swipe";
+
 /**
- * A pointer that goes down inside an element marked `data-no-swipe` (a drag
- * handle) never swipes its row.
+ * Spread on an element (a drag handle) whose drags never swipe its row: a
+ * pointer that goes down inside it doesn't start a swipe.
  */
-export const NO_SWIPE_ATTRIBUTE = "data-no-swipe";
+export const NO_SWIPE_PROPS = { [NO_SWIPE_ATTRIBUTE]: "" } as const;
 
 export interface SwipeGestureOptions {
   /** The actions are revealed. */
@@ -68,6 +70,17 @@ interface Gesture {
  * time. A tap on the open row, or anywhere outside it, closes it, and the tap
  * that ends a swipe never reaches the row's link.
  */
+/**
+ * Whether an event comes from inside the row's own DOM. React also bubbles
+ * the events of a portal (a dialog or menu the row renders) through the
+ * row, and those are never a swipe or a tap on the row.
+ */
+function isInRow(event: { currentTarget: Element; target: EventTarget }) {
+  return (
+    event.target instanceof Node && event.currentTarget.contains(event.target)
+  );
+}
+
 export function useSwipeGesture({
   open,
   onOpenChange,
@@ -115,6 +128,7 @@ export function useSwipeGesture({
       return;
     }
     clickAction.current = undefined;
+    if (!isInRow(event)) return;
     // A tap on one of the actions is for the action, and a drag handle's
     // drag for the handle.
     if (
@@ -168,6 +182,7 @@ export function useSwipeGesture({
   };
 
   const onClickCapture = (event: MouseEvent) => {
+    if (!isInRow(event)) return;
     const action = clickAction.current;
     clickAction.current = undefined;
     // A keyboard click (detail 0) always reaches the row.

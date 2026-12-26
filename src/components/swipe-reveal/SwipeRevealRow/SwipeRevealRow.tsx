@@ -35,7 +35,10 @@ export interface SwipeRevealRowProps extends Omit<ComponentProps<"tr">, "ref"> {
  * cells have moved away. The table's container clips the cells that slide
  * past its left edge (give it `overflow-hidden`, as a `Card` has). Nothing
  * reaches past the row's right edge, so a table that scrolls sideways gains
- * no width. A pointer that goes down on a drag handle marked `data-no-swipe`
+ * no width, and the cell is pinned to the scroll box's right edge, so the
+ * actions show there however far the table is scrolled. On a touch screen
+ * the cells take only vertical pans, so a table that swipes should fit its
+ * box: one that overflows scrolls sideways only from its other rows. A pointer that goes down on a drag handle marked with `NO_SWIPE_PROPS`
  * doesn't swipe the row.
  *
  * The same rules as `SwipeReveal`'s apply: keep the row's own controls for
@@ -95,7 +98,7 @@ export function SwipeRevealRow({
       <td
         aria-hidden="true"
         className={cn(
-          "relative w-0 p-0",
+          "sticky right-0 w-0 p-0",
           onTouch && "hidden pointer-coarse:table-cell",
         )}
         data-swipe-actions-cell

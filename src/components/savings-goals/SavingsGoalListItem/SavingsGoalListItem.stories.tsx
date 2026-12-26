@@ -56,7 +56,8 @@ function actionsOpacity(canvasElement: HTMLElement) {
 
 /**
  * With a pointer that can hover, the actions stay hidden until it does, and
- * their cell takes no width: they float over the row's end when shown.
+ * their cell takes no width but its chevron's: they float over the row's end
+ * when shown.
  */
 export const Default: Story = {
   args: {
@@ -65,8 +66,12 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     await expect(actionsOpacity(canvasElement)).toBe("0");
-    const cell = canvasElement.querySelector("td:last-child");
-    await expect(cell?.getBoundingClientRect().width).toBe(0);
+    // The cell takes no width but its chevron's, with its margin.
+    const cell = canvasElement.querySelector("[data-goals-actions-cell]");
+    const chevron = cell?.querySelector("[data-row-chevron]");
+    await expect(cell?.getBoundingClientRect().width).toBe(
+      (chevron?.getBoundingClientRect().width ?? 0) + 16,
+    );
   },
 };
 

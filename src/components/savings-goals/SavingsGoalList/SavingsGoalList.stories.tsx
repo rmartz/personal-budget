@@ -83,8 +83,8 @@ export const NarrowCard: Story = {
 
 /**
  * A goal spent ahead of its funding, in the narrow card. Its "Spent ahead"
- * label sits under the bar and wraps, so the table is no wider with it than
- * without it: it adds no sideways scroll over a plain goal.
+ * label shows under the name with its bar, and the table still fits the
+ * card: nothing scrolls sideways (#1262).
  */
 export const NarrowCardSpentAhead: Story = {
   args: {
@@ -117,21 +117,20 @@ export const NarrowCardSpentAhead: Story = {
   },
   decorators: NarrowCard.decorators,
   play: async ({ canvasElement }) => {
-    const table = canvasElement.querySelector("table");
+    const scroller = canvasElement.querySelector("[data-goals-scroller]");
     const owedLabel = canvasElement.querySelector<HTMLElement>(
-      "[data-goal-progress] > :last-child",
+      "[data-goal-progress-narrow] > :last-child",
     );
-    if (!table || !owedLabel) throw new Error("Expected a spent-ahead goal");
+    if (!scroller || !owedLabel) {
+      throw new Error("Expected a spent-ahead goal");
+    }
     await expect(owedLabel.textContent).toContain(
       SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel,
     );
-    // Compare the table with and without the label, so the result doesn't
-    // depend on the platform's fonts.
-    const widthWithLabel = table.getBoundingClientRect().width;
-    owedLabel.style.display = "none";
-    const widthWithoutLabel = table.getBoundingClientRect().width;
-    owedLabel.style.display = "";
-    await expect(widthWithLabel).toBeCloseTo(widthWithoutLabel, 1);
+    await expect(owedLabel.getBoundingClientRect().width).toBeGreaterThan(0);
+    await expect(scroller.scrollWidth).toBeLessThanOrEqual(
+      scroller.clientWidth,
+    );
   },
 };
 

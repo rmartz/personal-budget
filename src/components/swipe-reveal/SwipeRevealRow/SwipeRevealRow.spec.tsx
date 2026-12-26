@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { NO_SWIPE_PROPS } from "@/components/swipe-reveal/SwipeReveal";
 import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
@@ -13,12 +15,14 @@ interface HarnessProps {
   initiallyOpen?: boolean;
   onRemove?: () => void;
   onRowClick?: () => void;
+  onPortalClick?: () => void;
 }
 
 function Harness({
   initiallyOpen = false,
   onRemove = vi.fn(),
   onRowClick,
+  onPortalClick,
 }: HarnessProps) {
   const [open, setOpen] = useState(initiallyOpen);
   return (
@@ -32,9 +36,16 @@ function Harness({
         >
           <td>Row</td>
           <td>
-            <button type="button" data-no-swipe>
+            <button type="button" {...NO_SWIPE_PROPS}>
               Handle
             </button>
+            {/* As a row's dialog renders: React bubbles its events here. */}
+            {createPortal(
+              <button type="button" onClick={onPortalClick}>
+                In a dialog
+              </button>,
+              document.body,
+            )}
           </td>
         </SwipeRevealRow>
       </tbody>
@@ -138,5 +149,21 @@ describe("SwipeRevealRow", () => {
     render(<Harness onRowClick={onRowClick} />);
     fireEvent.click(screen.getByText("Row"), { detail: 1 });
     expect(onRowClick).toHaveBeenCalledOnce();
+  });
+
+  it("ignores a sideways drag in a dialog the row renders", () => {
+    render(<Harness />);
+    swipe(screen.getByText("In a dialog"), -120);
+    expect(offsetOf(row())).toBe("0px");
+  });
+
+  it("lets a tap through to a dialog the row renders while it is open", () => {
+    const onPortalClick = vi.fn();
+    render(<Harness initiallyOpen onPortalClick={onPortalClick} />);
+    const button = screen.getByText("In a dialog");
+    fireEvent.pointerDown(button, at(100));
+    fireEvent.pointerUp(button, at(100));
+    fireEvent.click(button, { detail: 1 });
+    expect(onPortalClick).toHaveBeenCalledOnce();
   });
 });

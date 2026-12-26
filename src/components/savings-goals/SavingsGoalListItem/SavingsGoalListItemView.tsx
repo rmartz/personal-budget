@@ -2,7 +2,7 @@
 
 import { Target } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useState } from "react";
 
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import {
@@ -11,10 +11,7 @@ import {
 } from "@/components/row-actions/hover-row-actions";
 import { RowChevron } from "@/components/row-chevron/RowChevron";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
-import type {
-  EditSavingsGoalDialogHandle,
-  LoadAlreadySaved,
-} from "@/components/savings-goals/EditSavingsGoalDialog";
+import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import {
   GOALS_ACTIONS_CELL,
@@ -29,6 +26,7 @@ import {
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import { GoalDeleteDialog } from "@/components/savings-goals/SavingsGoalListItem/GoalDeleteDialog";
 import { GoalRowProgress } from "@/components/savings-goals/SavingsGoalListItem/GoalRowProgress";
+import { GoalRowTarget } from "@/components/savings-goals/SavingsGoalListItem/GoalRowTarget";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import {
   editDeleteActions,
@@ -36,17 +34,11 @@ import {
   type SwipeOpenRowProps,
 } from "@/components/swipe-reveal/SwipeReveal";
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
+import { createDialogHandle } from "@/components/ui/dialog";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
-
-/**
- * How far a focused control in a scrolling cell must stay from the goals
- * table's right edge to clear the pinned actions column: about that column's
- * width (88-96px) plus its shadow.
- */
-const PINNED_ACTIONS_CLEARANCE_PX = 104;
 
 export interface SavingsGoalListItemViewProps {
   goal: FundedGoal;
@@ -94,13 +86,11 @@ export function SavingsGoalListItemView({
   onLoadAlreadySaved,
   removedOutright = false,
 }: SavingsGoalListItemViewProps) {
-  const editDialogRef = useRef<EditSavingsGoalDialogHandle>(null);
-  const openEditDialog = () => {
-    editDialogRef.current?.open();
-  };
-  // eslint-disable-next-line react-hooks/refs -- the ref is read when Edit is tapped, never during render
+  const [editHandle] = useState(createDialogHandle);
   const swipeActions = editDeleteActions({
-    onEdit: openEditDialog,
+    onEdit: () => {
+      editHandle.open(null);
+    },
     onDelete: onDeleteMenuClick,
   });
   const cashCap = ledger?.cashCap;
@@ -177,27 +167,11 @@ export function SavingsGoalListItemView({
       <td className={GOALS_WIDE_ONLY_CELL}>
         <GoalRowProgress goal={goal} />
       </td>
-      <td className={cn(GOALS_WIDE_ONLY_CELL, "text-right font-mono text-sm")}>
-        {/* A focused cash cap warning can sit under the pinned actions
-            column, which focus alone doesn't scroll clear of (#826). Scroll
-            the goals table sideways until it clears that column. Only the
-            table moves: scrollIntoView would also scroll the page, as when
-            the window regains focus. */}
-        <span
-          className="inline-flex items-center justify-end gap-1"
-          onFocus={(event) => {
-            const scroller = event.target.closest("[data-goals-scroller]");
-            if (scroller === null) return;
-            const hidden =
-              event.target.getBoundingClientRect().right +
-              PINNED_ACTIONS_CLEARANCE_PX -
-              scroller.getBoundingClientRect().right;
-            if (hidden > 0) scroller.scrollLeft += hidden;
-          }}
-        >
-          {targetWarning}
-          {target}
-        </span>
+      <td
+        className={cn(GOALS_WIDE_ONLY_CELL, "text-right font-mono text-sm")}
+        data-goal-target
+      >
+        <GoalRowTarget target={target} warning={targetWarning} />
       </td>
       {/* Pinned to the right edge of a scrolling goals table (#826). With a
           pointer that can hover, the cell takes no width but its chevron's:
@@ -211,6 +185,7 @@ export function SavingsGoalListItemView({
           screen readers. */}
       <td
         className={cn(GOALS_ACTIONS_CELL, "px-1 py-3", HOVER_ROW_ACTIONS_CELL)}
+        data-goals-actions-cell
       >
         <div className="flex items-center">
           <div
@@ -225,7 +200,7 @@ export function SavingsGoalListItemView({
                   ? undefined
                   : () => onLoadAlreadySaved(goal)
               }
-              openRef={editDialogRef}
+              handle={editHandle}
               triggerClassName={HIDDEN_ON_TOUCH_SCREENS}
               onSave={onEdit}
             />

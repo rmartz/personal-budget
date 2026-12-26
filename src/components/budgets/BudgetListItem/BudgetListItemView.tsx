@@ -151,7 +151,7 @@ export function BudgetListItemView({
           {/* The part it carried over, which its carryover cap limits
               (#1156). */}
           {figures.carriedOverAmount > 0 && (
-            <span className="text-xs text-muted-foreground @xl:whitespace-nowrap">
+            <span className="text-xs text-muted-foreground @3xl:whitespace-nowrap">
               {COPY.carriedOverLabel({ amount: carriedOver })}
             </span>
           )}
@@ -172,6 +172,7 @@ export function BudgetListItemView({
           "px-1 py-3 pointer-coarse:px-0",
           HOVER_ROW_ACTIONS_CELL,
         )}
+        data-goals-actions-cell
       >
         <div className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}>
           <Button
