@@ -1,10 +1,11 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -35,7 +36,7 @@ describe("SavingsGoalListView", () => {
         makeSavingsGoal({ id: "b", name: "High Priority", priority: 1 }),
         makeSavingsGoal({ id: "c", name: "Mid Priority", priority: 2 }),
       ];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -54,7 +55,7 @@ describe("SavingsGoalListView", () => {
   describe("Each row shows name, target amount, funded amount, progress percentage, priority rank", () => {
     it("renders the goal name", () => {
       const goals = [makeSavingsGoal({ name: "Vacation Fund" })];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -67,7 +68,7 @@ describe("SavingsGoalListView", () => {
 
     it("renders the target amount formatted as currency", () => {
       const goals = [makeSavingsGoal({ targetAmount: 5000 })];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -80,7 +81,7 @@ describe("SavingsGoalListView", () => {
 
     it("renders the funded amount formatted as currency", () => {
       const goals = [makeSavingsGoal({ fundedAmount: 1250 })];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -95,7 +96,7 @@ describe("SavingsGoalListView", () => {
       const goals = [
         makeSavingsGoal({ fundedAmount: 2500, targetAmount: 5000 }),
       ];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -111,7 +112,7 @@ describe("SavingsGoalListView", () => {
         makeSavingsGoal({ id: "a", priority: 4 }),
         makeSavingsGoal({ id: "b", priority: 7 }),
       ];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -125,7 +126,7 @@ describe("SavingsGoalListView", () => {
 
   describe("Empty state prompts the user to create their first goal", () => {
     it("renders the empty state message when there are no goals", () => {
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={[]}
           onDelete={vi.fn()}
@@ -139,7 +140,7 @@ describe("SavingsGoalListView", () => {
     });
 
     it("does not render the empty state message when goals exist", () => {
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={[makeSavingsGoal()]}
           onDelete={vi.fn()}
@@ -158,7 +159,7 @@ describe("SavingsGoalListView", () => {
       const goals = [
         makeSavingsGoal({ fundedAmount: 1000, targetAmount: 5000 }),
       ];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -175,7 +176,7 @@ describe("SavingsGoalListView", () => {
       const goals = [
         makeSavingsGoal({ fundedAmount: 5000, targetAmount: 5000 }),
       ];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -194,7 +195,7 @@ describe("SavingsGoalListView", () => {
 
     it("renders 0% progress for an unfunded goal", () => {
       const goals = [makeSavingsGoal({ fundedAmount: 0, targetAmount: 5000 })];
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}

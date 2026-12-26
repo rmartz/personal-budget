@@ -41,3 +41,45 @@ export function dragOffset(
 export function settlesOpen(offset: number, revealWidth: number): boolean {
   return revealWidth > 0 && offset < -revealWidth / 2;
 }
+
+/**
+ * Where a closed row's sideways drag goes: its scroll box, or the row once
+ * the box is at its end.
+ */
+export interface DragSplit {
+  /** Where the row's scroll box scrolls to. */
+  scrollLeft: number;
+  /** The part of the drag left to slide the row by, 0 or negative. */
+  slideDx: number;
+}
+
+/**
+ * How far short of its end a scroll box still counts as at its end. A browser
+ * can report a box scrolled to its end as a fraction of a pixel short of it
+ * (Chrome on a screen with a fractional pixel ratio), which would otherwise
+ * stop its rows from ever sliding.
+ */
+const END_TOLERANCE_PX = 1;
+
+/**
+ * Splits a closed row's sideways drag `dx` between the scroll box it sits in
+ * (scrolled to `scrollStart`, at most `maxScroll`) and the row itself. A drag
+ * that starts with the box short of its right end only scrolls it, so
+ * overshooting the end never opens a row nobody meant to swipe. One that
+ * starts at the end slides the row with a left drag and scrolls back with a
+ * right one. So a table wider than its box still scrolls sideways from its
+ * rows on a touch screen. With no box to scroll (`maxScroll` 0) the whole of
+ * a left drag slides the row.
+ */
+export function splitDrag(
+  dx: number,
+  scrollStart: number,
+  maxScroll: number,
+): DragSplit {
+  const wanted = scrollStart - dx;
+  const startsAtEnd = scrollStart >= maxScroll - END_TOLERANCE_PX;
+  return {
+    scrollLeft: Math.min(maxScroll, Math.max(0, wanted)),
+    slideDx: startsAtEnd && wanted > maxScroll ? maxScroll - wanted : 0,
+  };
+}

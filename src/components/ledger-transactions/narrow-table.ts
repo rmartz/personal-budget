@@ -3,7 +3,9 @@
  * The card is a size container, so these follow the card's width, not the
  * viewport's. Below `@2xl` the Date, Type and Balance columns are hidden: the
  * date and type show under the description, and the balance under the amount,
- * so each row's description and amount fit without scrolling sideways.
+ * so each row's description and amount fit without scrolling sideways. The
+ * Budgets & Goals table follows the same pattern, in
+ * `savings-goals/goals-table.ts`.
  */
 
 /*
@@ -30,10 +32,11 @@ export const NARROW_ONLY = "block @2xl:hidden";
  * through it, set with one of the `ACTIONS_CELL_BG` classes. It is painted
  * on a layer 1px short of the cell's top and bottom, which stay clear: a
  * sticky cell's own background paints over the row borders in Safari, which
- * left the column without them.
+ * left the column without them. A touch screen hides the buttons (a row
+ * swipes to them instead), so it keeps only the narrow padding there.
  */
 export const TRANSACTION_ACTIONS_CELL =
-  "sticky right-0 px-1 py-3 @2xl:px-4 before:absolute before:inset-x-0 before:inset-y-px before:-z-10";
+  "sticky right-0 px-1 py-3 pointer-fine:@2xl:px-4 before:absolute before:inset-x-0 before:inset-y-px before:-z-10";
 
 /** The opaque backgrounds an actions cell takes, by the row it is on. */
 export const ACTIONS_CELL_BG = {

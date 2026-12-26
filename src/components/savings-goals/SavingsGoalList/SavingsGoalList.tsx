@@ -4,19 +4,19 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BudgetListItem } from "@/components/budgets/BudgetListItem";
-import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { GoalsTableHead } from "@/components/savings-goals/SavingsGoalList/GoalsTableHead";
 import { SortableGroup } from "@/components/savings-goals/SavingsGoalList/SortableGroup";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
+import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Card } from "@/components/ui/card";
 import type {
   FundedBudget,
   FundedGoal,
 } from "@/lib/firebase/schema/savings-goals";
 import { groupRanks, reorderedPriorities } from "@/lib/goal-reorder";
-import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
 /** A ledger's budgets, listed ahead of its goals (#1064). */
@@ -110,6 +110,8 @@ export function SavingsGoalListView({
   // a second drop even before the disabled state renders.
   const reorderSavingRef = useRef(false);
   const [pendingMove, setPendingMove] = useState<PendingMove>();
+  // One row of the table swiped open at a time, budget or goal.
+  const swipeRow = useSwipeOpenRow();
   const budgetItems = byPriority(
     withPendingMove(budgets?.items ?? [], pendingMove),
   );
@@ -140,62 +142,15 @@ export function SavingsGoalListView({
       {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
     </p>
   ) : (
-    // On a phone the card is narrower than the table, so it scrolls
-    // inside its card like the transactions do. The actions column stays
-    // pinned to the card's right edge, so edit and the menu show without
-    // scrolling (#826). The card is a size container, so the # column
-    // follows the card's width, not the viewport's.
+    // The card is a size container, so the table's narrow layout follows
+    // the card's width, not the viewport's (#1262). Should a wide table be
+    // wider than its card, it scrolls inside the card like the transactions
+    // do, with the actions column pinned to the card's right edge (#826).
+    // The card clips the cells a swipe slides past its left edge.
     <Card className="@container overflow-hidden">
       <div className="relative overflow-x-auto" data-goals-scroller>
         <table className="w-full">
-          <thead>
-            <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {/* The drag handles' column (#1171). */}
-              <th className="w-0 p-0 pl-1">
-                <span className="sr-only">
-                  {SAVINGS_GOAL_LIST_COPY.columnReorder}
-                </span>
-              </th>
-              <th className="hidden px-3 py-3 @xl:px-4 text-center @xl:table-cell">
-                {SAVINGS_GOAL_LIST_COPY.columnPriority}
-              </th>
-              <th className="px-3 py-3 @xl:px-4">
-                {listsBudgets
-                  ? SAVINGS_GOAL_LIST_COPY.columnNameWithBudgets
-                  : SAVINGS_GOAL_LIST_COPY.columnName}
-              </th>
-              <th className="px-3 py-3 @xl:px-4 text-right">
-                {listsBudgets
-                  ? SAVINGS_GOAL_LIST_COPY.columnAvailableWithBudgets
-                  : SAVINGS_GOAL_LIST_COPY.columnFunded}
-              </th>
-              <th className="px-3 py-3 @xl:px-4">
-                {SAVINGS_GOAL_LIST_COPY.columnProgress}
-              </th>
-              {/* Target comes last: what a goal has and how far along it
-                  is matter most (#826 UAT). */}
-              <th className="px-3 py-3 @xl:px-4 text-right">
-                {listsBudgets
-                  ? SAVINGS_GOAL_LIST_COPY.columnTargetWithBudgets
-                  : SAVINGS_GOAL_LIST_COPY.columnTarget}
-              </th>
-              {/* The actions take no column width with a pointer that can
-                  hover: they float over the row's end (#826 UAT). So the
-                  heading is for screen readers only. On touch screens it
-                  tops the narrow menu column, opaque so scrolled cells
-                  don't show through. */}
-              <th
-                className={cn(
-                  "sticky right-0 bg-card bg-linear-to-r from-muted/50 to-muted/50 p-0 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)]",
-                  HOVER_ROW_ACTIONS_CELL,
-                )}
-              >
-                <span className="sr-only">
-                  {SAVINGS_GOAL_LIST_COPY.columnActions}
-                </span>
-              </th>
-            </tr>
-          </thead>
+          <GoalsTableHead listsBudgets={listsBudgets} />
           {/* A budget is only listed when `budgets` is given. */}
           {budgets !== undefined && listsBudgets && (
             <SortableGroup
@@ -216,6 +171,7 @@ export function SavingsGoalListView({
                   onDelete={onDelete}
                   onEdit={budgets.onEdit}
                   drag={drag}
+                  swipe={swipeRow(budget.id)}
                 />
               )}
             />
@@ -238,6 +194,7 @@ export function SavingsGoalListView({
                   onLoadAlreadySaved={onLoadAlreadySaved}
                   removedOutright={budgets?.unused?.has(goal.id) ?? false}
                   drag={drag}
+                  swipe={swipeRow(goal.id)}
                 />
               )}
             />

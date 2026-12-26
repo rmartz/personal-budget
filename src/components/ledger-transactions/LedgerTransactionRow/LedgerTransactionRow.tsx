@@ -13,6 +13,11 @@ import {
   WIDE_ONLY_CELL,
 } from "@/components/ledger-transactions/narrow-table";
 import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
+import {
+  editDeleteActions,
+  type SwipeOpenRowProps,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { formatCalendarDay } from "@/lib/dates";
 import {
   BudgetLedgerTransactionType,
@@ -39,6 +44,8 @@ export interface LedgerTransactionRowProps {
   openingCashCap?: number | undefined;
   onDelete: (transaction: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: LedgerTransactionRowData) => void) | undefined;
+  /** Whether a swipe has revealed its actions, kept by its list. */
+  swipe: SwipeOpenRowProps;
 }
 
 /**
@@ -58,6 +65,9 @@ export interface LedgerTransactionRowProps {
  * In a narrow card (a phone) the row stacks (#1207): the date and type go
  * under the description and the balance under the amount, so the
  * description and amount show without scrolling sideways.
+ *
+ * On a touch screen a left swipe reveals its Edit and Delete, and its own
+ * buttons are hidden there.
  */
 export function LedgerTransactionRow({
   transaction: tx,
@@ -65,8 +75,10 @@ export function LedgerTransactionRow({
   openingCashCap,
   onDelete,
   onEdit,
+  swipe,
 }: LedgerTransactionRowProps) {
   const isStart = tx.kind === "startingBalance";
+  const hasActions = !tx.isGoalTransfer && !isStart;
   const isMove = isInvestmentMove(tx);
   const moved = investedChangeOf(tx);
   const invested = startingInvestedOf(tx);
@@ -81,8 +93,24 @@ export function LedgerTransactionRow({
       </span>
     );
   const balanceClassName = cn(tx.runningBalance < 0 && "text-destructive");
+  const swipeActions = hasActions
+    ? editDeleteActions({
+        onEdit:
+          onEdit === undefined
+            ? undefined
+            : () => {
+                onEdit(tx);
+              },
+        onDelete: () => {
+          onDelete(tx);
+        },
+      })
+    : [];
   return (
-    <tr
+    <SwipeRevealRow
+      actions={swipeActions}
+      open={swipe.open}
+      onOpenChange={swipe.onOpenChange}
       className={cn(
         "group border-b last:border-b-0",
         isStart ? "border-t bg-muted/40" : "hover:bg-muted/30",
@@ -193,11 +221,11 @@ export function LedgerTransactionRow({
       </td>
       <LedgerTransactionActionsCell
         transaction={tx}
-        hasActions={!tx.isGoalTransfer && !isStart}
+        hasActions={hasActions}
         isStartingBalance={isStart}
         onDelete={onDelete}
         onEdit={onEdit}
       />
-    </tr>
+    </SwipeRevealRow>
   );
 }

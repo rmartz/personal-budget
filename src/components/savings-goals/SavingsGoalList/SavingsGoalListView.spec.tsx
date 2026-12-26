@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
@@ -32,7 +33,7 @@ describe("SavingsGoalListView — edit actions", () => {
       ];
       const onEdit = vi.fn().mockResolvedValue(undefined);
       const onReorder = vi.fn().mockResolvedValue(undefined);
-      render(
+      renderWideLayout(
         <SavingsGoalListView
           goals={goals}
           onDelete={vi.fn()}
@@ -49,7 +50,7 @@ describe("SavingsGoalListView — edit actions", () => {
 
 describe("SavingsGoalListView — purchases", () => {
   function renderGoal(fundedAmount: number, spent: number) {
-    render(
+    renderWideLayout(
       <SavingsGoalListView
         goals={[
           makeSavingsGoal({
@@ -97,7 +98,7 @@ describe("SavingsGoalListView — pinned actions column", () => {
   });
 
   function renderGoalAboveCashCap() {
-    render(
+    renderWideLayout(
       <SavingsGoalListView
         goals={[makeSavingsGoal({ targetAmount: 5000 })]}
         ledger={{ cashCap: 1000, name: "Vacation" }}
@@ -122,13 +123,21 @@ describe("SavingsGoalListView — pinned actions column", () => {
     vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ x: 0, width: 300 }),
     );
+    const row = warning.closest("tr");
+    const cell = row?.querySelector("[data-goals-actions-cell]");
+    const panel = row?.querySelector("[data-goal-actions]");
+    if (!cell || !panel) throw new Error("Expected the row's actions");
+    // With a mouse the cell holds only the chevron, and the 96px panel of
+    // Edit and ⋯ floats over it.
+    Object.defineProperty(cell, "offsetWidth", { value: 32 });
+    Object.defineProperty(panel, "offsetWidth", { value: 96 });
     fireEvent.focus(warning);
     return scroller;
   }
 
   it("scrolls the table until a focused cash cap warning clears the pinned column", () => {
-    // The warning's right edge (250) plus the 104px clearance passes the
-    // table's right edge (300) by 54px.
+    // The warning's right edge (250) plus the 104px clearance (the 96px
+    // panel and its 8px shadow) passes the table's right edge (300) by 54px.
     expect(focusWarningAt(230).scrollLeft).toBe(54);
   });
 
@@ -140,7 +149,7 @@ describe("SavingsGoalListView — pinned actions column", () => {
 
 describe("SavingsGoalListView — limit", () => {
   function renderFourGoals(onReorder = vi.fn().mockResolvedValue(undefined)) {
-    render(
+    renderWideLayout(
       <SavingsGoalListView
         goals={[
           makeSavingsGoal({ id: "a", name: "First", priority: 1 }),

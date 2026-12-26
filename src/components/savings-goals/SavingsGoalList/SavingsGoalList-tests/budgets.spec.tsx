@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUDGET_LIST_ITEM_COPY } from "@/components/budgets/BudgetListItem";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type {
   FundedBudget,
@@ -43,7 +44,7 @@ const food: FundedBudget = {
 };
 
 function renderList() {
-  render(
+  renderWideLayout(
     <SavingsGoalListView
       goals={[roof, trip]}
       budgets={{

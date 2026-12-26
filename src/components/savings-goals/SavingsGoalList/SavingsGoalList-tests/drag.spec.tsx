@@ -2,7 +2,6 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -16,6 +15,7 @@ import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type {
   FundedBudget,
@@ -83,7 +83,7 @@ function renderList(
   onReorder: (id: string, order: readonly string[]) => Promise<void>,
   limit?: number,
 ) {
-  render(
+  renderWideLayout(
     <SavingsGoalListView
       goals={goals}
       budgets={

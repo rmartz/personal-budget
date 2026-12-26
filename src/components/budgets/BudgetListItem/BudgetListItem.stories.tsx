@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
 import { BudgetListItemView } from "@/components/budgets/BudgetListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
 const budget: FundedBudget = {
@@ -29,8 +30,16 @@ const meta = {
   title: "Budgets/BudgetListItem",
   component: BudgetListItemView,
   decorators: [
-    (Story) => (
-      <table className="@container w-full">
+    (Story, { parameters }) => (
+      // A wide card: at least the goals table's 48rem breakpoint. A story
+      // with `narrowCard` gets a phone's card instead.
+      <table
+        className={
+          parameters["narrowCard"] === true
+            ? "@container w-[22rem]"
+            : "@container w-[52rem]"
+        }
+      >
         <tbody>
           <Story />
         </tbody>
@@ -38,6 +47,7 @@ const meta = {
     ),
   ],
   args: {
+    swipe: CLOSED_SWIPE,
     budget,
     spentAmount: 318,
     spentThisMonthAmount: 18,
@@ -75,3 +85,9 @@ export const DeleteUsed: Story = { args: { deleteDialogOpen: true } };
 export const DeleteUnused: Story = {
   args: { deleteDialogOpen: true, removedOutright: true, spentAmount: 0 },
 };
+
+/**
+ * In a narrow card, such as on a phone, the row's bar and amounts show under
+ * its name, so the table fits without scrolling sideways (#1262).
+ */
+export const NarrowCard: Story = { parameters: { narrowCard: true } };

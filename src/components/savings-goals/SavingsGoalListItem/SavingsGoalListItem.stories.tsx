@@ -3,15 +3,23 @@ import { expect, userEvent, waitFor } from "storybook/test";
 
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 
 const meta: Meta<typeof SavingsGoalListItemView> = {
   component: SavingsGoalListItemView,
   title: "Savings Goals/SavingsGoalListItem",
   decorators: [
     // A wide size container, as in a wide goals card, so the row shows its
-    // # column (#826).
-    (Story) => (
-      <div className="@container w-[40rem]">
+    // # column (#826): at least the table's 48rem breakpoint. A story with
+    // `narrowCard` gets a phone's card instead.
+    (Story, { parameters }) => (
+      <div
+        className={
+          parameters["narrowCard"] === true
+            ? "@container w-[22rem]"
+            : "@container w-[52rem]"
+        }
+      >
         <table>
           <tbody>
             <Story />
@@ -21,6 +29,7 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
     ),
   ],
   args: {
+    swipe: CLOSED_SWIPE,
     rank: 1,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteDialogOpenChange: () => {},
@@ -56,7 +65,8 @@ function actionsOpacity(canvasElement: HTMLElement) {
 
 /**
  * With a pointer that can hover, the actions stay hidden until it does, and
- * their cell takes no width: they float over the row's end when shown.
+ * their cell takes no width but its chevron's: they float over the row's end
+ * when shown.
  */
 export const Default: Story = {
   args: {
@@ -65,8 +75,12 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     await expect(actionsOpacity(canvasElement)).toBe("0");
-    const cell = canvasElement.querySelector("td:last-child");
-    await expect(cell?.getBoundingClientRect().width).toBe(0);
+    // The cell takes no width but its chevron's, with its margin.
+    const cell = canvasElement.querySelector("[data-goals-actions-cell]");
+    const chevron = cell?.querySelector("[data-row-chevron]");
+    await expect(cell?.getBoundingClientRect().width).toBe(
+      (chevron?.getBoundingClientRect().width ?? 0) + 16,
+    );
   },
 };
 
@@ -254,4 +268,13 @@ export const OwedDeleting: Story = {
     },
     deleteDialogOpen: true,
   },
+};
+
+/**
+ * In a narrow card, such as on a phone, the row's progress and target show
+ * under its name, so the table fits without scrolling sideways (#1262).
+ */
+export const NarrowCard: Story = {
+  args: { goal, deleteDialogOpen: false },
+  parameters: { narrowCard: true },
 };

@@ -4,6 +4,7 @@ import { expect } from "storybook/test";
 
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { LedgerTransactionRow } from "@/components/ledger-transactions/LedgerTransactionRow";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 function makeRow(
@@ -48,6 +49,7 @@ const meta: Meta<typeof LedgerTransactionRow> = {
     transaction: makeRow(),
     onDelete: () => undefined,
     onEdit: () => undefined,
+    swipe: CLOSED_SWIPE,
   },
 };
 

@@ -168,6 +168,15 @@ savings-goals/SavingsGoalListItem/
   the tab order and shows them on keyboard focus. Don't add a menu a row didn't have. A row's
   other actions, such as Update balance, stay on the row. Delete keeps its confirmation, where
   it has one.
+- A table row swipes with `SwipeRevealRow` (`src/components/swipe-reveal/SwipeRevealRow/`) in
+  place of its `<tr>`: it slides the cells and adds a last, zero-width cell for the buttons, so
+  select a row's own last cell by what it holds, never `td:last-child`. The table's box must
+  clip what slides past its left edge: `overflow-hidden`, as a `Card` has, or a left-only
+  `clip-path` where the buttons' focus rings must show, as in `HoldingHistoryTable`. A table
+  wider than its box still scrolls sideways from its rows (a sideways drag scrolls the box,
+  and only one that starts with the box at its end slides the row), but it should fit a
+  phone's width: move what doesn't fit under the row's name, as the Budgets & Goals table
+  does. A drag handle in a swiping row spreads `NO_SWIPE_PROPS`.
 - The swipe runs to the list's edges: give the list's container no side padding and pad each
   row inside `SwipeReveal`, or the revealed buttons stop short and clip the row's focus rings.
 - A row that opens something stretches its link over the whole row and ends in a
@@ -241,5 +250,6 @@ The general test rules in [`src/AGENTS.md`](../AGENTS.md#tests) apply too.
 - Import the component under test at the top of the file. A dynamic `import()` in any
   `.spec.tsx` file (or a `.tsx` file in a `*-tests/` folder) is ESLint-blocked: loading inside a
   test counts against that test's timeout, so it fails on a busy machine.
-- Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings.
+- Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings. For
+  swipe actions, `no-restricted-syntax` blocks a written-out label passed to `getSwipeAction`.
 - Test presentational view components directly; avoid mocking hooks in tests where possible.
