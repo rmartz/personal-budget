@@ -1,7 +1,8 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
+import { DASHBOARD_CARD_COPY } from "@/components/dashboard/DashboardCard/DashboardCard.copy";
 import {
   DashboardView,
   type DashboardViewProps,
@@ -10,8 +11,6 @@ import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardVie
 import {
   makeDashboardLedger,
   makeDashboardProps,
-  makeDashboardTransaction,
-  makeLedgersCardProps,
 } from "@/components/dashboard/DashboardView/fixtures";
 import { DASHBOARD_WAIT_MS } from "@/components/dashboard/DashboardView/use-dashboard-hold";
 
@@ -23,69 +22,6 @@ afterEach(() => {
 function renderView(overrides: Partial<DashboardViewProps> = {}) {
   render(<DashboardView {...makeDashboardProps(overrides)} />);
 }
-
-const SINGLE = makeLedgersCardProps({
-  ledgers: [makeDashboardLedger({ id: "solo" })],
-});
-
-describe("DashboardView ledgers card", () => {
-  it("is the one ledger's Transactions, linking to it", () => {
-    renderView({ ledgers: SINGLE });
-    const link = screen.getByRole("link", {
-      name: APP_SHELL_COPY.linkTransactions,
-    });
-    expect(link.getAttribute("href")).toBe("/ledgers/solo");
-  });
-
-  it("never says Ledgers to someone with one ledger", () => {
-    renderView({ ledgers: SINGLE });
-    expect(
-      screen.queryByRole("link", { name: APP_SHELL_COPY.linkLedgers }),
-    ).toBeNull();
-  });
-
-  it("is the Ledgers list with several ledgers", () => {
-    renderView();
-    const link = screen.getByRole("link", { name: APP_SHELL_COPY.linkLedgers });
-    expect(link.getAttribute("href")).toBe("/ledgers");
-  });
-
-  it("shows the month's money in and out", () => {
-    renderView();
-    expect(
-      screen.getByText(COPY.monthActivity("$1,500.00", "$184.50")),
-    ).toBeDefined();
-  });
-
-  it("labels each recent transaction with its ledger when there are several", () => {
-    renderView();
-    const recent = screen.getByRole("region", {
-      name: COPY.recentTransactions,
-    });
-    expect(within(recent).getByText(/· Car$/)).toBeDefined();
-  });
-
-  it("shows which way a move between cash and investments went", () => {
-    renderView({
-      ledgers: makeLedgersCardProps({
-        transactions: [
-          makeDashboardTransaction({
-            amount: 0,
-            description: "Rebalanced",
-            investedChange: -250,
-            kind: "investmentMove",
-          }),
-        ],
-      }),
-    });
-    expect(screen.getByText(COPY.moveToCash("$250.00"))).toBeDefined();
-  });
-
-  it("says when the transactions couldn't be loaded", () => {
-    renderView({ ledgers: makeLedgersCardProps({ transactions: undefined }) });
-    expect(screen.getByText(COPY.transactionsUnavailable)).toBeDefined();
-  });
-});
 
 describe("DashboardView loading", () => {
   it("holds every card while one area is still loading", () => {
@@ -99,7 +35,7 @@ describe("DashboardView loading", () => {
   it("shows every card together once all have loaded", () => {
     renderView();
     expect(screen.queryByRole("status", { name: COPY.loading })).toBeNull();
-    expect(screen.getAllByRole("link")).toHaveLength(7);
+    expect(screen.getAllByRole("link")).toHaveLength(9);
   });
 
   it("doesn't hold the page for an area that failed", () => {
@@ -116,6 +52,74 @@ describe("DashboardView loading", () => {
       vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
     });
     expect(screen.queryByRole("status", { name: COPY.loading })).toBeNull();
+  });
+
+  it("holds the cells of every Ledger card while the Ledgers load past the wait", () => {
+    vi.useFakeTimers();
+    renderView({
+      ledgers: {
+        ...makeDashboardProps().ledgers,
+        ledgers: [],
+        status: "loading",
+        transactions: [],
+      },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(
+      [
+        APP_SHELL_COPY.linkLedgers,
+        COPY.ledgerBalances,
+        COPY.recentTransactions,
+      ].map((title) =>
+        screen.queryByRole("status", {
+          name: DASHBOARD_CARD_COPY.loading(title),
+        }),
+      ),
+    ).not.toContain(null);
+  });
+
+  it("holds Recent Transactions' tall cell while the Ledgers load past the wait", () => {
+    vi.useFakeTimers();
+    renderView({
+      ledgers: {
+        ...makeDashboardProps().ledgers,
+        ledgers: [],
+        status: "loading",
+        transactions: [],
+      },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(
+      screen
+        .getByRole("status", {
+          name: DASHBOARD_CARD_COPY.loading(COPY.recentTransactions),
+        })
+        .closest("[data-slot=card]")?.className,
+    ).toContain("lg:row-span-2");
+  });
+
+  it("leaves out Ledger Balances once one Ledger is known, while the transactions load", () => {
+    vi.useFakeTimers();
+    renderView({
+      ledgers: {
+        ...makeDashboardProps().ledgers,
+        ledgers: [makeDashboardLedger()],
+        status: "loading",
+        transactions: [],
+      },
+    });
+    act(() => {
+      vi.advanceTimersByTime(DASHBOARD_WAIT_MS);
+    });
+    expect(
+      screen.queryByRole("status", {
+        name: DASHBOARD_CARD_COPY.loading(COPY.ledgerBalances),
+      }),
+    ).toBeNull();
   });
 
   it("never holds the cards again once they have shown", () => {

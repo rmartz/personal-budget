@@ -23,15 +23,16 @@ import {
   type InvestmentsCardProps,
 } from "@/components/dashboard/DashboardView/InvestmentsCard";
 import {
-  LedgersCard,
-  type LedgersCardProps,
-} from "@/components/dashboard/DashboardView/LedgersCard";
+  LedgersCards,
+  type LedgersCardsProps,
+} from "@/components/dashboard/DashboardView/LedgersCards";
 import {
   ReconcileCard,
   type ReconcileCardProps,
 } from "@/components/dashboard/DashboardView/ReconcileCard";
 import { useDashboardHold } from "@/components/dashboard/DashboardView/use-dashboard-hold";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 /** Each area's figures, loading and failing on their own. */
 export interface DashboardViewProps {
@@ -40,11 +41,12 @@ export interface DashboardViewProps {
   expenses: ExpensesCardProps;
   goals: GoalsCardProps;
   investments: InvestmentsCardProps;
-  ledgers: LedgersCardProps;
+  ledgers: LedgersCardsProps;
   reconcile: ReconcileCardProps;
 }
 
-const SKELETON_CARDS = 6;
+// Three Ledger cells and the five other cards; Annuities is optional.
+const SKELETON_CARDS = 8;
 
 /**
  * Every area's main figures on one page, money first and setup last. While
@@ -53,6 +55,7 @@ const SKELETON_CARDS = 6;
  * or shows the wrong title meanwhile. A failure never holds the page (that
  * card shows its error), and neither does a slow area past
  * `useDashboardHold`'s wait.
+ * The Ledgers' figures take three cells, laid out by `LedgersCards`.
  */
 export function DashboardView({
   accounts,
@@ -91,14 +94,21 @@ export function DashboardView({
           aria-label={DASHBOARD_VIEW_COPY.loading}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <Skeleton className="h-40 rounded-xl sm:col-span-2 lg:col-span-3" />
-          {Array.from({ length: SKELETON_CARDS - 1 }, (_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
+          {Array.from({ length: SKELETON_CARDS }, (_, i) => (
+            <Skeleton
+              key={i}
+              // The third stands in for Recent Transactions, two rows tall.
+              className={cn(
+                "h-24 rounded-xl",
+                i === 2 &&
+                  "sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:h-auto",
+              )}
+            />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <LedgersCard {...ledgers} />
+          <LedgersCards {...ledgers} />
           <GoalsCard {...goals} />
           <ReconcileCard {...reconcile} />
           <InvestmentsCard {...investments} />
