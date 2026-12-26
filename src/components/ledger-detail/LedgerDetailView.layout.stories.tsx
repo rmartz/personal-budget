@@ -65,7 +65,10 @@ async function expectGoalsAboveTransactions(canvasElement: HTMLElement) {
 /** Every row's controls are inside the card before its table is scrolled. */
 async function expectRowActionsVisible(scroller: HTMLElement) {
   await expect(scroller.scrollLeft).toBe(0);
-  const actions = scroller.querySelectorAll("tbody td:last-child button");
+  // A row's actions cell is its last, but for the cell a swipe adds after it.
+  const actions = scroller.querySelectorAll(
+    "tbody td:not([data-swipe-actions-cell]):is(:last-child, :has(+ td[data-swipe-actions-cell])) button",
+  );
   if (actions.length === 0) throw new Error("Expected row action buttons");
   const card = scroller.getBoundingClientRect();
   for (const action of actions) {
@@ -123,9 +126,10 @@ async function expectGoalsTableFits(canvasElement: HTMLElement) {
 }
 
 /**
- * At phone width the goals table scrolls inside its card (#798), and drops
- * the # column, with its actions pinned (#826). The transactions stack
- * instead, so their table fits its card (#1207).
+ * At phone width both tables stack, so each fits its card: the goals drop
+ * their # column and show progress and target under each name (#1262), and
+ * the transactions show their date and balance under the description
+ * (#1207).
  */
 export const Mobile: Story = {
   globals: { viewport: { value: "phone375" } },
@@ -144,10 +148,9 @@ export const Mobile: Story = {
     await expectPageWithinViewport(canvasElement);
     await expectGoalsAboveTransactions(canvasElement);
     const scroller = getGoalsScroller(canvasElement);
-    // Otherwise nothing would be hidden, and the pin proves nothing.
-    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
-    // A card that hides its overflow can be scrolled from script but not by the user.
-    await expect(getComputedStyle(scroller).overflowX).toBe("auto");
+    await expect(scroller.scrollWidth).toBeLessThanOrEqual(
+      scroller.clientWidth,
+    );
     await expect(getGoalPriorityDisplay(canvasElement)).toBe("none");
     await expectTransactionsFit(canvasElement);
     await expectActionsVisible(canvasElement);

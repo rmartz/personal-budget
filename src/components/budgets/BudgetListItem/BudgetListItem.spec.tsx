@@ -1,14 +1,19 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   BUDGET_LIST_ITEM_COPY,
+  BudgetListItem,
   BudgetListItemView,
 } from "@/components/budgets/BudgetListItem";
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { removeNarrowCopies } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/render-wide-layout";
+import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
+stubSwipeActionsWidth(160);
 afterEach(cleanup);
 
 function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
@@ -222,5 +227,53 @@ describe("BudgetListItemView — its delete dialog (#1068)", () => {
     expect(
       screen.getByText(BUDGET_LIST_ITEM_COPY.deleteConfirmDescription),
     ).toBeDefined();
+  });
+});
+
+describe("BudgetListItem — on a touch screen", () => {
+  function renderItem() {
+    render(
+      <table>
+        <tbody>
+          <BudgetListItem
+            budget={makeBudget()}
+            rank={1}
+            spentAmount={0}
+            spentThisMonthAmount={0}
+            onDelete={vi.fn()}
+            onEdit={vi.fn().mockResolvedValue(undefined)}
+          />
+        </tbody>
+      </table>,
+    );
+  }
+
+  it("swipes to Delete, which asks first", async () => {
+    renderItem();
+    fireEvent.click(getSwipeAction("Delete"));
+    expect(
+      await screen.findByText(BUDGET_LIST_ITEM_COPY.deleteConfirmTitle),
+    ).toBeDefined();
+  });
+
+  it("hides its own Edit button, keeping it for the keyboard", () => {
+    renderItem();
+    expect(
+      screen.getByRole("button", {
+        name: BUDGET_LIST_ITEM_COPY.editAriaLabel({ name: "Eating Out" }),
+      }).className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+  });
+
+  it("shows its bar and amounts under its name in a narrow card (#1262)", () => {
+    renderItem();
+    const details = document.querySelector("[data-budget-narrow-details]");
+    expect(details?.querySelector("[data-budget-left-narrow]")).not.toBeNull();
+    expect(details?.textContent).toContain(
+      BUDGET_LIST_ITEM_COPY.monthlyLabel("$60.00"),
+    );
+    expect(details?.textContent).toContain(
+      BUDGET_LIST_ITEM_COPY.capLabel("$300.00"),
+    );
   });
 });
