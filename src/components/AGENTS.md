@@ -250,5 +250,6 @@ The general test rules in [`src/AGENTS.md`](../AGENTS.md#tests) apply too.
 - Import the component under test at the top of the file. A dynamic `import()` in any
   `.spec.tsx` file (or a `.tsx` file in a `*-tests/` folder) is ESLint-blocked: loading inside a
   test counts against that test's timeout, so it fails on a busy machine.
-- Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings.
+- Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings. For
+  swipe actions, `no-restricted-syntax` blocks a written-out label passed to `getSwipeAction`.
 - Test presentational view components directly; avoid mocking hooks in tests where possible.

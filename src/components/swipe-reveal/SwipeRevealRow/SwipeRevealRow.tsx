@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps, CSSProperties, Ref } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   SwipeActionButtons,
@@ -40,7 +40,8 @@ export interface SwipeRevealRowProps extends Omit<ComponentProps<"tr">, "ref"> {
  *
  * On a touch screen the cells leave sideways pans to the swipe, so in a
  * table wider than its box a sideways drag on a row scrolls the box first,
- * and slides the row only once the box reaches its end. A pointer that goes
+ * and slides the row only once the box reaches its end. That scroll follows
+ * the finger with no momentum, unlike the browser's own. A pointer that goes
  * down on a drag handle marked with `NO_SWIPE_PROPS` doesn't swipe the row.
  *
  * The same rules as `SwipeReveal`'s apply: keep the row's own controls for
@@ -67,8 +68,13 @@ export function SwipeRevealRow({
   });
   const onTouch = revealOn === "touch";
   // A row whose actions went away while it was open (a change that started
-  // saving) rests closed: nothing is left to reveal.
+  // saving) closes: nothing is left to reveal. It shows closed at once, and
+  // stays closed when they come back.
   const shownOffset = actions.length > 0 ? offset : 0;
+  const hasActions = actions.length > 0;
+  useEffect(() => {
+    if (open && !hasActions) onOpenChange(false);
+  }, [open, hasActions, onOpenChange]);
 
   return (
     <tr

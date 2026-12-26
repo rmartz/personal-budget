@@ -67,8 +67,12 @@ describe("splitDrag", () => {
     expect(splitDrag(-50, 10, 100)).toEqual({ scrollLeft: 60, slideDx: 0 });
   });
 
-  it("slides the row by the part of the drag past the box's end", () => {
-    expect(splitDrag(-120, 10, 100)).toEqual({ scrollLeft: 100, slideDx: -30 });
+  it("only scrolls on a drag that starts short of the box's end", () => {
+    expect(splitDrag(-200, 10, 100)).toEqual({ scrollLeft: 100, slideDx: 0 });
+  });
+
+  it("slides the row on a left drag that starts at the box's end", () => {
+    expect(splitDrag(-30, 100, 100)).toEqual({ scrollLeft: 100, slideDx: -30 });
   });
 
   it("scrolls back on a right drag, and never slides the row right", () => {

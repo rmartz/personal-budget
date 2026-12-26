@@ -184,6 +184,21 @@ describe("SwipeRevealRow", () => {
     expect(offsetOf(row())).toBe("0px");
   });
 
+  it("never opens the row by overshooting its box's end", () => {
+    render(
+      <div style={{ overflowX: "auto" }} data-testid="box">
+        <Harness />
+      </div>,
+    );
+    const box = screen.getByTestId("box");
+    Object.defineProperty(box, "scrollWidth", { value: 400 });
+    Object.defineProperty(box, "clientWidth", { value: 300 });
+    box.scrollLeft = 10;
+    swipe(screen.getByText("Row"), -200);
+    expect(box.scrollLeft).toBe(100);
+    expect(offsetOf(row())).toBe("0px");
+  });
+
   it("slides the row once its box is scrolled to the end", () => {
     render(
       <div style={{ overflowX: "auto" }} data-testid="box">
@@ -230,37 +245,31 @@ describe("SwipeRevealRow", () => {
     expect(offsetOf(row())).toBe("0px");
   });
 
-  it("rests closed when its actions go away while it is open", () => {
-    const { rerender } = render(
-      <table>
-        <tbody>
-          <SwipeRevealRow
-            actions={[{ label: REMOVE, onSelect: vi.fn() }]}
-            open
-            onOpenChange={vi.fn()}
-            data-testid="row"
-          >
-            <td>Saving</td>
-          </SwipeRevealRow>
-        </tbody>
-      </table>,
-    );
-    rerender(
-      <table>
-        <tbody>
-          <SwipeRevealRow
-            actions={[]}
-            open
-            onOpenChange={vi.fn()}
-            data-testid="row"
-          >
-            <td>Saving</td>
-          </SwipeRevealRow>
-        </tbody>
-      </table>,
-    );
-    expect(
-      screen.getByTestId("row").style.getPropertyValue("--swipe-offset"),
-    ).toBe("0px");
+  it("closes when its actions go away while it is open", () => {
+    interface SavingProps {
+      saving: boolean;
+    }
+    function Saving({ saving }: SavingProps) {
+      const [open, setOpen] = useState(true);
+      return (
+        <table>
+          <tbody>
+            <SwipeRevealRow
+              actions={saving ? [] : [{ label: REMOVE, onSelect: vi.fn() }]}
+              open={open}
+              onOpenChange={setOpen}
+            >
+              <td>Holding</td>
+            </SwipeRevealRow>
+          </tbody>
+        </table>
+      );
+    }
+    const { rerender } = render(<Saving saving={false} />);
+    expect(offsetOf(row())).toBe("-160px");
+    rerender(<Saving saving />);
+    expect(offsetOf(row())).toBe("0px");
+    rerender(<Saving saving={false} />);
+    expect(offsetOf(row())).toBe("0px");
   });
 });

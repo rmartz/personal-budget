@@ -1,3 +1,5 @@
+"use client";
+
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import {

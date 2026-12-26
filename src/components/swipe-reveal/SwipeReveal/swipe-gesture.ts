@@ -52,11 +52,13 @@ export interface DragSplit {
 
 /**
  * Splits a closed row's sideways drag `dx` between the scroll box it sits in
- * (scrolled to `scrollStart`, at most `maxScroll`) and the row itself: the
- * box scrolls first, and only the part of a left drag past the box's right
- * end slides the row open. So a table wider than its box still scrolls
- * sideways from its rows on a touch screen. With no box to scroll
- * (`maxScroll` 0) the whole of a left drag slides the row.
+ * (scrolled to `scrollStart`, at most `maxScroll`) and the row itself. A drag
+ * that starts with the box short of its right end only scrolls it, so
+ * overshooting the end never opens a row nobody meant to swipe. One that
+ * starts at the end slides the row with a left drag and scrolls back with a
+ * right one. So a table wider than its box still scrolls sideways from its
+ * rows on a touch screen. With no box to scroll (`maxScroll` 0) the whole of
+ * a left drag slides the row.
  */
 export function splitDrag(
   dx: number,
@@ -66,6 +68,7 @@ export function splitDrag(
   const wanted = scrollStart - dx;
   return {
     scrollLeft: Math.min(maxScroll, Math.max(0, wanted)),
-    slideDx: wanted > maxScroll ? maxScroll - wanted : 0,
+    slideDx:
+      scrollStart >= maxScroll && wanted > maxScroll ? maxScroll - wanted : 0,
   };
 }
