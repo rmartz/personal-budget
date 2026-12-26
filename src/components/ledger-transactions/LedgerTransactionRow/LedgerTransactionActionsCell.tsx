@@ -4,7 +4,10 @@ import { Pencil, Trash2 } from "lucide-react";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow/LedgerTransactionRow";
-import { TRANSACTION_ACTIONS_CELL } from "@/components/ledger-transactions/narrow-table";
+import {
+  ACTIONS_CELL_BG,
+  TRANSACTION_ACTIONS_CELL,
+} from "@/components/ledger-transactions/narrow-table";
 import {
   HOVER_ROW_ACTIONS_CELL,
   HOVER_ROW_ACTIONS_PANEL,
@@ -16,6 +19,8 @@ export interface LedgerTransactionActionsCellProps {
   transaction: LedgerTransactionRowData;
   /** Show Edit and Delete: a starting balance or goal transfer has none. */
   hasActions: boolean;
+  /** On a starting balance's tinted row: the cell takes the row's tint. */
+  isStartingBalance?: boolean;
   onDelete: (transaction: LedgerTransactionRowData) => void;
   onEdit?: ((transaction: LedgerTransactionRowData) => void) | undefined;
 }
@@ -28,6 +33,7 @@ export interface LedgerTransactionActionsCellProps {
 export function LedgerTransactionActionsCell({
   transaction: tx,
   hasActions,
+  isStartingBalance = false,
   onDelete,
   onEdit,
 }: LedgerTransactionActionsCellProps) {
@@ -35,7 +41,10 @@ export function LedgerTransactionActionsCell({
     <td
       className={cn(
         TRANSACTION_ACTIONS_CELL,
-        "bg-card text-right",
+        "text-right",
+        isStartingBalance
+          ? ACTIONS_CELL_BG.startingBalance
+          : ACTIONS_CELL_BG.row,
         HOVER_ROW_ACTIONS_CELL,
       )}
     >

@@ -194,6 +194,7 @@ export function LedgerTransactionRow({
       <LedgerTransactionActionsCell
         transaction={tx}
         hasActions={!tx.isGoalTransfer && !isStart}
+        isStartingBalance={isStart}
         onDelete={onDelete}
         onEdit={onEdit}
       />

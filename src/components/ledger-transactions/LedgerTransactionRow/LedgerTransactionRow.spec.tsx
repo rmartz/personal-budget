@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { LedgerTransactionRow } from "@/components/ledger-transactions/LedgerTransactionRow";
+import { ACTIONS_CELL_BG } from "@/components/ledger-transactions/narrow-table";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 afterEach(cleanup);
@@ -85,5 +86,20 @@ describe("LedgerTransactionRow — narrow card (#1207)", () => {
     expect(
       document.querySelector("[data-narrow-balance]")?.className,
     ).not.toContain("text-destructive");
+  });
+});
+
+describe("LedgerTransactionRow — actions cell background", () => {
+  /** The row's last cell: its actions, pinned on touch screens. */
+  const actionsCell = () => document.querySelector("tr")?.lastElementChild;
+
+  it("tints a starting balance's actions cell like its row", () => {
+    renderRow(makeRow({ kind: "startingBalance" }));
+    expect(actionsCell()?.className).toContain(ACTIONS_CELL_BG.startingBalance);
+  });
+
+  it("gives a transaction's actions cell the card's background", () => {
+    renderRow(makeRow());
+    expect(actionsCell()?.className).toContain(ACTIONS_CELL_BG.row);
   });
 });
