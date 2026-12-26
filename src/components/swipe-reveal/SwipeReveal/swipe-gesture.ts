@@ -42,7 +42,10 @@ export function settlesOpen(offset: number, revealWidth: number): boolean {
   return revealWidth > 0 && offset < -revealWidth / 2;
 }
 
-/** Where a closed row's sideways drag goes: its scroll box, then the row. */
+/**
+ * Where a closed row's sideways drag goes: its scroll box, or the row once
+ * the box is at its end.
+ */
 export interface DragSplit {
   /** Where the row's scroll box scrolls to. */
   scrollLeft: number;

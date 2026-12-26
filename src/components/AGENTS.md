@@ -175,9 +175,8 @@ savings-goals/SavingsGoalListItem/
   `clip-path` where the buttons' focus rings must show, as in `HoldingHistoryTable`. A table
   wider than its box still scrolls sideways from its rows (a sideways drag scrolls the box,
   and only one that starts with the box at its end slides the row), but it should fit a
-  phone's width: move what doesn't fit under
-  the row's name, as the Budgets & Goals table does. A drag handle in a swiping row spreads
-  `NO_SWIPE_PROPS`.
+  phone's width: move what doesn't fit under the row's name, as the Budgets & Goals table
+  does. A drag handle in a swiping row spreads `NO_SWIPE_PROPS`.
 - The swipe runs to the list's edges: give the list's container no side padding and pad each
   row inside `SwipeReveal`, or the revealed buttons stop short and clip the row's focus rings.
 - A row that opens something stretches its link over the whole row and ends in a

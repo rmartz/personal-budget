@@ -82,6 +82,10 @@ describe("splitDrag", () => {
     });
   });
 
+  it("only scrolls from a box more than a pixel short of its end", () => {
+    expect(splitDrag(-30, 98.9, 100)).toEqual({ scrollLeft: 100, slideDx: 0 });
+  });
+
   it("scrolls back on a right drag that starts at the box's end", () => {
     expect(splitDrag(40, 100, 100)).toEqual({ scrollLeft: 60, slideDx: 0 });
   });

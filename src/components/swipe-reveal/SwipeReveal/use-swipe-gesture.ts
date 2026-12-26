@@ -59,7 +59,7 @@ export interface SwipeGestureState {
 interface Gesture {
   direction?: SwipeDirection;
   pointerId: number;
-  /** A closed row's scroll box, which its sideways drag scrolls first. */
+  /** A closed row's scroll box, which its sideways drag scrolls. */
   scroll?: { box: HTMLElement; max: number; start: number } | undefined;
   revealWidth: number;
   startOffset: number;
