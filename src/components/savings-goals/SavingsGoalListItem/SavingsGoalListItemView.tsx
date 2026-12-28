@@ -36,7 +36,7 @@ import {
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { createDialogHandle } from "@/components/ui/dialog";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -95,7 +95,7 @@ export function SavingsGoalListItemView({
   });
   const cashCap = ledger?.cashCap;
   const { coveredAmount, owedAmount } = computeGoalProgress(goal);
-  const target = currencyFormatter.format(goal.targetAmount);
+  const target = formatCurrency(goal.targetAmount);
   const targetWarning = isTargetAboveCashCap(goal.targetAmount, cashCap) && (
     <GoalCashCapWarning cashCap={cashCap} />
   );
@@ -162,7 +162,7 @@ export function SavingsGoalListItemView({
         </div>
       </td>
       <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
-        {currencyFormatter.format(coveredAmount)}
+        {formatCurrency(coveredAmount)}
       </td>
       <td className={GOALS_WIDE_ONLY_CELL}>
         <GoalRowProgress goal={goal} />

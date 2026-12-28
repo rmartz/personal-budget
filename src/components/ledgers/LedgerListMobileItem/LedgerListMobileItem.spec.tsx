@@ -12,7 +12,7 @@ import {
   HIDDEN_ON_TOUCH_SCREENS,
   SWIPE_REVEAL_COPY,
 } from "@/components/swipe-reveal/SwipeReveal";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { Ledger } from "@/lib/types";
 
 afterEach(cleanup);
@@ -47,7 +47,7 @@ describe("LedgerListMobileItem", () => {
     renderItem(makeLedger({ investmentBalance: -400 }));
     const invested = screen.getByText(
       LEDGER_LIST_MOBILE_ITEM_COPY.invested(
-        currencyFormatter.format(-400),
+        formatCurrency(-400),
       ).trim(),
     );
     expect(invested.className).toContain("text-destructive");

@@ -22,7 +22,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -164,7 +164,7 @@ export function ReconcileResultsView({
         )}
         {hasGap && (
           <p id={GAP_NOTE_ID} className="mt-2 text-sm text-muted-foreground">
-            {COPY.gapHint({ amount: currencyFormatter.format(result.cashGap) })}
+            {COPY.gapHint({ amount: formatCurrency(result.cashGap) })}
           </p>
         )}
       </div>

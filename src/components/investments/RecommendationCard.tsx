@@ -4,7 +4,7 @@ import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
 import { explainTradeRule } from "@/components/investments/trade-explanation";
 import { tradeHeadline } from "@/components/investments/trade-headline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -42,8 +42,8 @@ export function RecommendationCard({
         )}
         <p className="text-sm text-muted-foreground">
           {RECOMMENDATION_CARD_COPY.buysAndSells(
-            currencyFormatter.format(buysTotal),
-            currencyFormatter.format(sellsTotal),
+            formatCurrency(buysTotal),
+            formatCurrency(sellsTotal),
           )}
         </p>
       </CardContent>

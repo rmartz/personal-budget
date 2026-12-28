@@ -8,7 +8,7 @@ import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import { totalLedgerBalance } from "@/lib/ledgers/ledger-totals";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
@@ -46,7 +46,7 @@ export function LedgerList({
 
   const summaryLine = LEDGERS_PAGE_COPY.headerSummary(
     ledgers.length,
-    currencyFormatter.format(totalBalance),
+    formatCurrency(totalBalance),
   );
 
   return (
@@ -155,7 +155,7 @@ export function LedgerList({
                   {LEDGERS_PAGE_COPY.mobileTotalLabel}
                 </p>
                 <p className="font-mono text-3xl font-semibold">
-                  {currencyFormatter.format(totalBalance)}
+                  {formatCurrency(totalBalance)}
                 </p>
               </div>
               <span className="rounded-full border px-3 py-1 text-sm text-muted-foreground">

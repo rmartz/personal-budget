@@ -9,7 +9,7 @@ import {
 } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures";
-import { currencyFormatter, formatCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
             {isGap ? (
               <InfoTooltip
                 label={COPY.cashGapHint({
-                  amount: currencyFormatter.format(remainder.amount),
+                  amount: formatCurrency(remainder.amount),
                 })}
               >
                 {COPY.cashGap}
@@ -59,7 +59,7 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
           >
             {isGap
               ? formatCurrency(-remainder.amount)
-              : currencyFormatter.format(remainder.amount)}
+              : formatCurrency(remainder.amount)}
           </dd>
         </div>
       </dl>

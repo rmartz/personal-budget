@@ -17,7 +17,7 @@ import {
 } from "@/components/swipe-reveal/SwipeReveal";
 import { Bar } from "@/components/ui/bar";
 import { createDialogHandle } from "@/components/ui/dialog";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import {
   isInvestmentNegative,
@@ -90,7 +90,7 @@ export function LedgerListMobileItem({
             </div>
             <span className="font-mono text-xs text-muted-foreground">
               {LEDGER_LIST_MOBILE_ITEM_COPY.cash(
-                currencyFormatter.format(ledger.cashBalance),
+                formatCurrency(ledger.cashBalance),
               )}
               {/* A negative invested balance (#1137) shows too, in red. */}
               {ledger.investmentBalance !== 0 && (
@@ -101,7 +101,7 @@ export function LedgerListMobileItem({
                   )}
                 >
                   {LEDGER_LIST_MOBILE_ITEM_COPY.invested(
-                    currencyFormatter.format(ledger.investmentBalance),
+                    formatCurrency(ledger.investmentBalance),
                   )}
                 </span>
               )}
@@ -121,7 +121,7 @@ export function LedgerListMobileItem({
                 overspent && "text-destructive",
               )}
             >
-              {currencyFormatter.format(ledgerTotal)}
+              {formatCurrency(ledgerTotal)}
             </span>
             {!!ledger.goalsCount && (
               <span className="text-xs text-muted-foreground">

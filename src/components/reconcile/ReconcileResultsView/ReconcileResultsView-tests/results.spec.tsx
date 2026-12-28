@@ -8,7 +8,7 @@ import { termValue } from "@/components/reconcile/ReconcileResultsView/Reconcile
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 afterEach(cleanup);
@@ -53,7 +53,7 @@ describe("ReconcileResultsView", () => {
     );
     expect(figure(RECONCILE_RESULTS_VIEW_COPY.tradeThisMonth)).toBe(
       RECONCILE_RESULTS_VIEW_COPY.tradeBuy({
-        amount: currencyFormatter.format(175),
+        amount: formatCurrency(175),
       }),
     );
   });
@@ -68,7 +68,7 @@ describe("ReconcileResultsView", () => {
     );
     expect(figure(RECONCILE_RESULTS_VIEW_COPY.tradeThisMonth)).toBe(
       RECONCILE_RESULTS_VIEW_COPY.tradeSell({
-        amount: currencyFormatter.format(80),
+        amount: formatCurrency(80),
       }),
     );
   });
@@ -84,7 +84,7 @@ describe("ReconcileResultsView", () => {
     expect(
       screen.getByText(
         RECONCILE_RESULTS_VIEW_COPY.buyHint.covered(
-          currencyFormatter.format(175),
+          formatCurrency(175),
         ),
       ),
     ).toBeDefined();
@@ -110,7 +110,7 @@ describe("ReconcileResultsView", () => {
     expect(
       screen.getByText(
         RECONCILE_RESULTS_VIEW_COPY.buyHint.afterTransfers(
-          currencyFormatter.format(175),
+          formatCurrency(175),
         ),
       ),
     ).toBeDefined();
@@ -129,7 +129,7 @@ describe("ReconcileResultsView", () => {
     expect(
       screen.getByText(
         RECONCILE_RESULTS_VIEW_COPY.buyHint.short(
-          currencyFormatter.format(175),
+          formatCurrency(175),
         ),
       ),
     ).toBeDefined();
@@ -146,7 +146,7 @@ describe("ReconcileResultsView", () => {
     expect(
       screen.getByText(
         RECONCILE_RESULTS_VIEW_COPY.sellHint.inAnyOrder(
-          currencyFormatter.format(80),
+          formatCurrency(80),
         ),
       ),
     ).toBeDefined();
@@ -173,7 +173,7 @@ describe("ReconcileResultsView", () => {
     expect(
       screen.getByText(
         RECONCILE_RESULTS_VIEW_COPY.sellHint.beforeTransfers(
-          currencyFormatter.format(500),
+          formatCurrency(500),
         ),
       ),
     ).toBeDefined();
@@ -190,7 +190,7 @@ describe("ReconcileResultsView", () => {
         result={makeResult({ recommendedInvestment })}
       />,
     );
-    const zero = currencyFormatter.format(0);
+    const zero = formatCurrency(0);
     expect(
       [
         ...Object.values(RECONCILE_RESULTS_VIEW_COPY.buyHint),
@@ -245,7 +245,7 @@ describe("ReconcileResultsView", () => {
       .getByText(RECONCILE_RESULTS_VIEW_COPY.shortTerm)
       .closest("tr");
     expect(row?.textContent).toBe(
-      `${RECONCILE_RESULTS_VIEW_COPY.shortTerm}${currencyFormatter.format(3000)}${currencyFormatter.format(2600)}`,
+      `${RECONCILE_RESULTS_VIEW_COPY.shortTerm}${formatCurrency(3000)}${formatCurrency(2600)}`,
     );
   });
 
@@ -259,7 +259,7 @@ describe("ReconcileResultsView", () => {
       unallocatedCash: 0,
     });
     const C = RECONCILE_RESULTS_VIEW_COPY;
-    const format = (amount: number) => currencyFormatter.format(amount);
+    const format = (amount: number) => formatCurrency(amount);
 
     function renderGap() {
       render(
@@ -406,6 +406,6 @@ describe("ReconcileResultsView", () => {
       screen.getByRole("list", {
         name: RECONCILE_RESULTS_VIEW_COPY.allocationsHeading,
       }).textContent,
-    ).toBe(`Bonds${currencyFormatter.format(175)}`);
+    ).toBe(`Bonds${formatCurrency(175)}`);
   });
 });

@@ -11,7 +11,7 @@ import {
 import { WORKED_FIGURE_ROW_COPY } from "@/components/reconcile/WorkedFigureRow";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
 afterEach(cleanup);
@@ -38,7 +38,7 @@ function makeResult(
   };
 }
 
-const format = (amount: number) => currencyFormatter.format(amount);
+const format = (amount: number) => formatCurrency(amount);
 // The tooltip's text is read out as part of its label.
 const combinedLabel = COPY.expensesAndReserves;
 

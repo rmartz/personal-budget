@@ -1,7 +1,7 @@
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import {
@@ -32,7 +32,7 @@ export function recordedHoldingNote(
         ? []
         : [
             COPY.recordedIntoHoldingHint[amount > 0 ? "buy" : "sell"]({
-              amount: currencyFormatter.format(Math.abs(amount)),
+              amount: formatCurrency(Math.abs(amount)),
               holding,
             }),
           ];
@@ -67,7 +67,7 @@ function recordedNote({ accounts, result }: TradeNoteInputs): string[] {
       : [
           COPY.recordedIntoAccountHint[amount > 0 ? "buy" : "sell"]({
             account,
-            amount: currencyFormatter.format(Math.abs(amount)),
+            amount: formatCurrency(Math.abs(amount)),
           }),
         ];
   });
@@ -79,7 +79,7 @@ function recommendedNote({
   result,
 }: TradeNoteInputs): string[] {
   const trade = toCents(result.recommendedInvestment);
-  const amount = currencyFormatter.format(Math.abs(trade));
+  const amount = formatCurrency(Math.abs(trade));
   const parts = (result.tradeSettlements ?? []).map((settlement) => ({
     ...settlement,
     account: accounts.find((a) => a.id === settlement.accountId)?.name,
@@ -106,7 +106,7 @@ function recommendedNote({
           })
         ]({
           account: part.account ?? "",
-          amount: currencyFormatter.format(part.amount),
+          amount: formatCurrency(part.amount),
         }),
       ),
       COPY.buyTargetsNote,
@@ -121,7 +121,7 @@ function recommendedNote({
       ...parts.map((part) =>
         COPY.sellIntoAccountPart({
           account: part.account ?? "",
-          amount: currencyFormatter.format(Math.abs(part.amount)),
+          amount: formatCurrency(Math.abs(part.amount)),
         }),
       ),
       COPY.sellSplitNote[sellOrder],

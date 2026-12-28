@@ -32,7 +32,7 @@ import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
 import { computeBudgetFigures } from "@/lib/budgets/budget-figures";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -98,7 +98,7 @@ export function BudgetListItemView({
     month,
     spentThisMonthAmount,
   );
-  const carriedOver = currencyFormatter.format(figures.carriedOverAmount);
+  const carriedOver = formatCurrency(figures.carriedOverAmount);
 
   return (
     <SwipeRevealRow
@@ -147,7 +147,7 @@ export function BudgetListItemView({
       </td>
       <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
         <div className="flex flex-col items-end gap-1">
-          <span>{currencyFormatter.format(figures.availableAmount)}</span>
+          <span>{formatCurrency(figures.availableAmount)}</span>
           {/* The part it carried over, which its carryover cap limits
               (#1156). */}
           {figures.carriedOverAmount > 0 && (

@@ -1,3 +1,22 @@
+// An amount is formatted only in src/lib/formatters.ts (#1256): `Intl` writes
+// a negative amount with a hyphen, which its `formatCurrency` and
+// `formatSignedCurrency` turn into a true minus sign (U+2212). That module
+// keeps its formatters private; these stop one being made anywhere else.
+const currencyFormatMessage =
+  'Format an amount with `formatCurrency` or `formatSignedCurrency` from "@/lib/formatters", which write a true minus sign. Add any other number format there.';
+const currencyFormatSyntax = [
+  {
+    selector:
+      "NewExpression[callee.object.name='Intl'][callee.property.name='NumberFormat']",
+    message: currencyFormatMessage,
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='toLocaleString'] Property[key.name='style'][value.value='currency']",
+    message: currencyFormatMessage,
+  },
+];
+
 // `no-restricted-syntax` selectors that statically enforce prose conventions
 // from the AGENTS.md files. ESLint does not merge this rule's array across config
 // objects — the last matching config wins — so the test-file block in conventions.ts must
@@ -75,7 +94,14 @@ export const noRestrictedSyntax = [
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
   },
+  ...currencyFormatSyntax,
 ];
+
+// For src/lib/formatters.ts, the one module that makes number formatters.
+export const formattersModuleNoRestrictedSyntax = noRestrictedSyntax.filter(
+  (entry) => !currencyFormatSyntax.includes(entry),
+);
+
 
 // Stored-schema superset: Realtime Database never stores null, it removes the
 // key. A field that only tolerates null therefore rejects the record its own

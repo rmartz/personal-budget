@@ -5,7 +5,7 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import { Bar } from "@/components/ui/bar";
 import type { BudgetFigures } from "@/lib/budgets/budget-figures";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const NOTE = "font-mono text-xs text-muted-foreground";
@@ -30,15 +30,15 @@ export function BudgetRowProgress({
   figures,
   narrow = false,
 }: BudgetRowProgressProps) {
-  const collecting = currencyFormatter.format(figures.collectingAmount);
+  const collecting = formatCurrency(figures.collectingAmount);
   // A budget with no cap (#1082) measures against its monthly amount.
   const cap =
     budget.targetAmount === undefined
       ? undefined
-      : currencyFormatter.format(budget.targetAmount);
+      : formatCurrency(budget.targetAmount);
   const spentAhead = figures.spentAheadAmount > 0;
-  const spentAheadText = currencyFormatter.format(figures.spentAheadAmount);
-  const nextMonth = currencyFormatter.format(figures.nextMonthAmount);
+  const spentAheadText = formatCurrency(figures.spentAheadAmount);
+  const nextMonth = formatCurrency(figures.nextMonthAmount);
   // Under the name in a narrow card it wraps, so the table fits (#1262).
   const noteClassName = cn(NOTE, !narrow && "whitespace-nowrap");
   const barText =
@@ -48,7 +48,7 @@ export function BudgetRowProgress({
         COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
       : COPY.monthlyValueText(
           figures.fundedPercent,
-          currencyFormatter.format(budget.monthlyAmount),
+          formatCurrency(budget.monthlyAmount),
         );
 
   return (

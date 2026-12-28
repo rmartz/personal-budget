@@ -9,7 +9,7 @@ import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardVie
 import { MISSING_INPUTS_CARD_COPY } from "@/components/investments/copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { findMissingInput } from "@/lib/reconciliation/investments-summary";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
@@ -41,8 +41,8 @@ function currentFigure(
   const missing = findMissingInput({ hasCashAccounts, holdingsNeeded });
   if (result !== undefined) {
     return result.cashGap > 0
-      ? COPY.cashGap(currencyFormatter.format(result.cashGap))
-      : COPY.unallocatedCash(currencyFormatter.format(result.unallocatedCash));
+      ? COPY.cashGap(formatCurrency(result.cashGap))
+      : COPY.unallocatedCash(formatCurrency(result.unallocatedCash));
   }
   // Entering balances or adding a holding wouldn't bring the result back.
   if (hasUnreadableHolding) return COPY.unreadableHolding;
@@ -65,11 +65,11 @@ function lastResultLine(
   if (result.cashGap > 0) {
     return COPY.lastResult.cashGap(
       monthName,
-      currencyFormatter.format(result.cashGap),
+      formatCurrency(result.cashGap),
     );
   }
   const trade = toCents(result.recommendedInvestment);
-  const amount = currencyFormatter.format(Math.abs(trade));
+  const amount = formatCurrency(Math.abs(trade));
   return trade > 0
     ? COPY.lastResult.toInvest(monthName, amount)
     : trade < 0

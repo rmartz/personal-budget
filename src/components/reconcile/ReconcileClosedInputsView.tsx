@@ -6,7 +6,7 @@ import type {
   ClosedMonth,
   ClosedMonthCardRow,
 } from "@/lib/firebase/schema/closed-months";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import {
   cardTotalBalance,
   isCardTotalAssumed,
@@ -19,7 +19,7 @@ export interface ReconcileClosedInputsViewProps {
 function amountText(amount: number | undefined): string {
   return amount === undefined
     ? COPY.notEntered
-    : currencyFormatter.format(amount);
+    : formatCurrency(amount);
 }
 
 /**
@@ -79,7 +79,7 @@ export function ReconcileClosedInputsView({
                   </InfoTooltip>
                 )}
                 <span className={AMOUNT}>
-                  {currencyFormatter.format(expense.amount)}
+                  {formatCurrency(expense.amount)}
                 </span>
               </li>
             ))}
@@ -143,7 +143,7 @@ export function ReconcileClosedInputsView({
                 : COPY.alreadyInvestedLabel}
             </span>
             <span className={AMOUNT}>
-              {currencyFormatter.format(Math.abs(closed.alreadyInvested))}
+              {formatCurrency(Math.abs(closed.alreadyInvested))}
             </span>
           </li>
         </ul>

@@ -8,7 +8,7 @@ import {
 import { DASHBOARD_VIEW_COPY as COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { summarizeOpenGoals } from "@/lib/open-goals";
 
@@ -50,7 +50,7 @@ export function GoalsCard({ goals, status }: GoalsCardProps) {
               <span className="min-w-0 break-words">{goal.name}</span>
               <span className="font-medium text-amber-700 dark:text-amber-400">
                 {GOAL_CARD_COPY.overTargetLabel(
-                  currencyFormatter.format(amount),
+                  formatCurrency(amount),
                 )}
               </span>
             </li>

@@ -7,6 +7,7 @@ import { calculateRemainingPrincipal } from "@/lib/annuity-math";
 import { monthYearFormatter } from "@/lib/dates";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
+import { formatCurrency } from "@/lib/formatters";
 
 export type { AnnuityPaymentRecord } from "@/components/annuities/types";
 
@@ -14,11 +15,6 @@ export interface AnnuityPaymentHistoryTableProps {
   annuity: Annuity;
   payments: AnnuityPaymentRecord[];
 }
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 interface PaymentRowData {
   id: string;
@@ -46,7 +42,7 @@ function buildRows(
 
   return sorted.map((payment, index) => {
     const month = monthYearFormatter.format(payment.date);
-    const paymentFormatted = currencyFormatter.format(payment.amount);
+    const paymentFormatted = formatCurrency(payment.amount);
 
     if (
       isPVDerived &&
@@ -74,9 +70,9 @@ function buildRows(
         id: payment.id,
         month,
         payment: paymentFormatted,
-        principal: currencyFormatter.format(principal),
-        interest: currencyFormatter.format(interest),
-        balance: currencyFormatter.format(balanceAfter),
+        principal: formatCurrency(principal),
+        interest: formatCurrency(interest),
+        balance: formatCurrency(balanceAfter),
       };
     }
 
@@ -93,7 +89,7 @@ function buildRows(
       interest: ANNUITY_CARD_COPY.balanceTrendPlaceholderValue,
       balance:
         balanceAfter !== undefined
-          ? currencyFormatter.format(balanceAfter)
+          ? formatCurrency(balanceAfter)
           : ANNUITY_CARD_COPY.balanceTrendPlaceholderValue,
     };
   });

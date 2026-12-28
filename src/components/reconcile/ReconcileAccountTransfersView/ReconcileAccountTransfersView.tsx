@@ -3,7 +3,7 @@
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_ACCOUNT_TRANSFERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileAccountTransfersView/ReconcileAccountTransfersView.copy";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
@@ -89,7 +89,7 @@ export function ReconcileAccountTransfersView({
                 : COPY.sellInto({ account: nameOf(accountId) })}
             </span>
             <span className="font-medium tabular-nums">
-              {currencyFormatter.format(amount)}
+              {formatCurrency(amount)}
             </span>
           </li>
         ))}
@@ -105,7 +105,7 @@ export function ReconcileAccountTransfersView({
               })}
             </span>
             <span className="font-medium tabular-nums">
-              {currencyFormatter.format(transfer.amount)}
+              {formatCurrency(transfer.amount)}
             </span>
           </li>
         ))}

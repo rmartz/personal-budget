@@ -29,7 +29,7 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { GoalFundingEntry } from "@/lib/goal-funding-entries";
 import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 import type { GoalOwnEta } from "@/lib/goal-own-eta";
@@ -155,7 +155,7 @@ export function GoalPurchaseView({
             </Link>
             {" · "}
             {GOAL_PURCHASE_VIEW_COPY.targetSummary({
-              target: currencyFormatter.format(goal.targetAmount),
+              target: formatCurrency(goal.targetAmount),
             })}
           </p>
           <div className="flex flex-wrap gap-2">

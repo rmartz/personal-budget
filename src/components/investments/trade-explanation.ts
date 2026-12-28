@@ -1,8 +1,8 @@
 import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 
-const money = (amount: number) => currencyFormatter.format(Math.abs(amount));
+const money = (amount: number) => formatCurrency(Math.abs(amount));
 
 function marginSentence(margin: number): string {
   if (margin > 0) return COPY.marginAhead(money(margin));

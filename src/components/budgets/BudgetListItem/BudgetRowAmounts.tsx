@@ -3,7 +3,7 @@
 import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ export function BudgetRowAmounts({
   const cap =
     budget.targetAmount === undefined
       ? undefined
-      : currencyFormatter.format(budget.targetAmount);
+      : formatCurrency(budget.targetAmount);
   return (
     <div
       className={cn(
@@ -34,7 +34,7 @@ export function BudgetRowAmounts({
     >
       {budget.monthlyAmount !== undefined && (
         <span>
-          {COPY.monthlyLabel(currencyFormatter.format(budget.monthlyAmount))}
+          {COPY.monthlyLabel(formatCurrency(budget.monthlyAmount))}
         </span>
       )}
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">

@@ -6,7 +6,7 @@ import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 import { todayCalendarDay } from "@/lib/calendar-day";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 afterEach(cleanup);
@@ -66,7 +66,7 @@ describe("GoalPurchaseForm — fields", () => {
           onSubmit={vi.fn()}
         />,
       );
-      expect(screen.getByText(currencyFormatter.format(5000))).toBeDefined();
+      expect(screen.getByText(formatCurrency(5000))).toBeDefined();
     });
 
     it("updates the expense note preview when the user edits the amount", () => {
@@ -82,7 +82,7 @@ describe("GoalPurchaseForm — fields", () => {
         screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.amountLabel),
         { target: { value: "1250.50" } },
       );
-      expect(screen.getByText(currencyFormatter.format(1250.5))).toBeDefined();
+      expect(screen.getByText(formatCurrency(1250.5))).toBeDefined();
     });
   });
 });

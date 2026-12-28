@@ -1,6 +1,17 @@
-export const currencyFormatter = new Intl.NumberFormat("en-US", {
+// Every amount is formatted here, and these two formatters stay private to this
+// module: `Intl.NumberFormat` writes a negative amount with a hyphen, so an
+// amount always goes through `formatCurrency` / `formatSignedCurrency`, which
+// write a true minus sign (U+2212). A formatter made elsewhere is ESLint-blocked
+// (`no-restricted-syntax`, eslint-rules/restrictions.ts).
+const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
+});
+
+const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  signDisplay: "exceptZero",
 });
 
 /**
@@ -9,6 +20,14 @@ export const currencyFormatter = new Intl.NumberFormat("en-US", {
  */
 export function formatCurrency(amount: number): string {
   return currencyFormatter.format(amount).replace("-", "\u2212");
+}
+
+/**
+ * A USD amount that always shows its sign, "+" or a true minus sign (U+2212),
+ * except for zero, which shows none.
+ */
+export function formatSignedCurrency(amount: number): string {
+  return signedCurrencyFormatter.format(amount).replace("-", "\u2212");
 }
 
 /**
@@ -24,17 +43,3 @@ export const currencyAmountFormatter = new Intl.NumberFormat("en-US", {
 // (#804): it keeps an import in a file open PR #790 rewrites working, and goes
 // once that import moves to `@/lib/dates`.
 export { monthYearFormatter } from "@/lib/dates";
-
-export const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  signDisplay: "exceptZero",
-});
-
-/**
- * A USD amount that always shows its sign, "+" or a true minus sign (U+2212),
- * except for zero, which shows none.
- */
-export function formatSignedCurrency(amount: number): string {
-  return signedCurrencyFormatter.format(amount).replace("-", "−");
-}

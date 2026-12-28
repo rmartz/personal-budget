@@ -24,11 +24,7 @@ import { useUpdateAnnuity } from "@/hooks/use-update-annuity";
 import { isAnnuityFinished } from "@/lib/annuity-term";
 import { summarizeActiveAnnuities } from "@/lib/annuity-totals";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
+import { formatCurrency } from "@/lib/formatters";
 
 export default function AnnuitiesPage() {
   const { user, loading: authLoading } = useAuth();
@@ -94,7 +90,7 @@ export default function AnnuitiesPage() {
           <p className="mt-0.5 text-sm text-muted-foreground">
             {ANNUITY_LIST_COPY.summaryLine(
               active.count,
-              currencyFormatter.format(active.monthlyTotal),
+              formatCurrency(active.monthlyTotal),
             )}
           </p>
         )}

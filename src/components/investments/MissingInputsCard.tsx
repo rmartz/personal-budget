@@ -7,7 +7,7 @@ import {
   RECOMMENDATION_CARD_COPY,
 } from "@/components/investments/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { MissingInput } from "@/lib/reconciliation/investments-summary";
 
 export interface MissingInputsCardProps {
@@ -53,8 +53,8 @@ export function MissingInputsCard({
         <p className="text-sm">{copy.description}</p>
         <p className="text-sm text-muted-foreground">
           {RECOMMENDATION_CARD_COPY.buysAndSells(
-            currencyFormatter.format(buysTotal),
-            currencyFormatter.format(sellsTotal),
+            formatCurrency(buysTotal),
+            formatCurrency(sellsTotal),
           )}
         </p>
       </CardContent>
