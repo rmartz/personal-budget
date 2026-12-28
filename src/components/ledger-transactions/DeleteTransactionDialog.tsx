@@ -1,7 +1,7 @@
 "use client";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
-import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
+import { SpendOutcomeNote } from "@/components/spend-outcome/SpendOutcomeNote";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -12,7 +12,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/formatters";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 
 /**
@@ -93,12 +92,13 @@ export function DeleteTransactionDialog({
               ? COPY.deleteEarmarkDescription(earmarkGoalName)
               : descriptionOf(goalName, closedGoalPurchase, isGoalDeleted)}
           </AlertDialogDescription>
+          {/* In the words the expense and deposit forms use (#1264). */}
           {belowZero > 0 && (
-            <GoalFieldWarning className="mt-3">
-              {COPY.deleteBelowZeroWarning({
-                amount: formatCurrency(belowZero),
-              })}
-            </GoalFieldWarning>
+            <div className="mt-3">
+              <SpendOutcomeNote
+                outcome={{ belowZero, budgetOver: 0, fromInvested: 0 }}
+              />
+            </div>
           )}
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>

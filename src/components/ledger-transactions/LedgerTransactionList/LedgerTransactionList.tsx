@@ -113,12 +113,15 @@ export function LedgerTransactionListView({
   );
   // Kept once the dialog closes, so its text holds while it animates out.
   const [deleteTarget, setDeleteTarget] = useState<LedgerTransactionRowData>();
+  // Worked out on opening, so it holds once the delete removes the row.
+  const [deleteBelowZeroAmount, setDeleteBelowZeroAmount] = useState(0);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // One transaction swiped open at a time, across every month.
   const swipeRow = useSwipeOpenRow();
 
   function handleDeleteClick(row: LedgerTransactionRowData) {
     setDeleteTarget(row);
+    setDeleteBelowZeroAmount(deleteBelowZero?.(row.id) ?? 0);
     setIsDeleteOpen(true);
   }
 
@@ -210,11 +213,7 @@ export function LedgerTransactionListView({
 
       <DeleteTransactionDialog
         {...deleteDialogPropsOf(deleteTarget, closedGoals)}
-        belowZero={
-          deleteTarget === undefined
-            ? undefined
-            : deleteBelowZero?.(deleteTarget.id)
-        }
+        belowZero={deleteBelowZeroAmount}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

@@ -90,6 +90,35 @@ describe("depositChangeBelowZero", () => {
     ).toBe(120);
   });
 
+  it("warns of a day the edit takes below zero despite a deeper low later", () => {
+    // Already $920 short on Feb 1, until the Feb 10 deposit.
+    const trough = {
+      ...ledger,
+      scheduled: [expense(1000, "2027-02-01"), deposit(1000, "2027-02-10")],
+    };
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 300, date: "2027-01-05" },
+        depositId: "set-aside",
+        ledger: trough,
+      }),
+    ).toBe(220);
+  });
+
+  it("says nothing when the edit leaves every day as low as it was", () => {
+    const trough = {
+      ...ledger,
+      scheduled: [expense(1000, "2027-02-01"), deposit(1000, "2027-02-10")],
+    };
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 300, date: "2026-11-20" },
+        depositId: "set-aside",
+        ledger: trough,
+      }),
+    ).toBe(0);
+  });
+
   it("says nothing once a later deposit covers the shortfall by today", () => {
     const covered = {
       ...ledger,

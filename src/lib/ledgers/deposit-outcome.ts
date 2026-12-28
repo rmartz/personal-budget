@@ -4,12 +4,9 @@ import {
   BudgetLedgerTransactionType,
   isInvestmentMove,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { splitScheduled } from "@/lib/ledgers/scheduled";
+import { isPosted } from "@/lib/ledgers/scheduled";
 import type { SpendLedger } from "@/lib/ledgers/spend-outcome";
-import {
-  calculateLedgerBalance,
-  groupLedgerDays,
-} from "@/lib/reconciliation/ledger-balance";
+import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /** A ledger as it stands, with the deposit to change or delete in it. */
@@ -42,23 +39,27 @@ export function isPlainDeposit(
 }
 
 /**
- * The lowest the ledger's cash goes from today on, in whole cents: what it
- * holds today, then after each later day a scheduled transaction settles on.
- * Cash only drops on a day something is spent, so these are every low point.
+ * What the ledger's cash holds, in whole cents, at the end of today (keyed
+ * by `postedThrough`) and of each later day in `days`, with `transactions`
+ * all of its transactions: those dated by each day count.
  */
-function lowestCashCents({ ledger, posted, scheduled }: SpendLedger): number {
-  let balance = calculateLedgerBalance({ ledger, transactions: posted });
-  let lowest = dollarsToWholeCents(balance.cashBalance);
-  for (const day of groupLedgerDays(scheduled)) {
-    balance = calculateLedgerBalance({
-      ledger,
-      startingCashBalance: balance.cashBalance,
-      startingInvestmentBalance: balance.investmentBalance,
-      transactions: day.transactions,
-    });
-    lowest = Math.min(lowest, dollarsToWholeCents(balance.cashBalance));
-  }
-  return lowest;
+function cashOnDays(
+  ledger: DepositLedger["ledger"],
+  transactions: BudgetLedgerTransaction[],
+  postedThrough: CalendarDay,
+  days: CalendarDay[],
+): Map<CalendarDay, number> {
+  return new Map(
+    [postedThrough, ...days].map((day) => [
+      day,
+      dollarsToWholeCents(
+        calculateLedgerBalance({
+          ledger,
+          transactions: transactions.filter((tx) => tx.date <= day),
+        }).cashBalance,
+      ),
+    ]),
+  );
 }
 
 /**
@@ -66,9 +67,13 @@ function lowestCashCents({ ledger, posted, scheduled }: SpendLedger): number {
  * (#1264), or zero when it doesn't take it lower and below zero, as
  * `spendOutcome` says of a spend. The ledger is replayed as it stands and
  * again without the deposit, then with its new amount on its new day, and
- * the lowest each reaches from today on is compared: a lowered deposit, or
- * one moved past a spend it funded, can leave a later scheduled spend short
- * too. A cleared date or amount changes nothing yet. Worked in whole cents.
+ * the two are compared day by day from today on: today, then each later day
+ * a scheduled transaction in either settles on, since cash only drops on a
+ * day something is spent. So a lowered deposit, or one moved past a spend it
+ * funded, warns of the deepest day it takes below zero, even one well after
+ * it or with a deeper low elsewhere. Days before today are history, which,
+ * as for a back-dated spend, isn't checked. A cleared date or a blank amount
+ * changes nothing yet. Worked in whole cents.
  */
 export function depositChangeBelowZero({
   ledger,
@@ -87,10 +92,22 @@ export function depositChangeBelowZero({
     change === undefined
       ? others
       : [...others, { ...deposit, amount: cents / 100, date: change.date }];
-  const before = lowestCashCents(ledger);
-  const after = lowestCashCents({
-    ledger: ledger.ledger,
-    ...splitScheduled(changed, ledger.postedThrough),
-  });
-  return after < 0 && after < before ? -after / 100 : 0;
+  const { postedThrough } = ledger;
+  const days = [
+    ...new Set(
+      [...all, ...changed]
+        .map((tx) => tx.date)
+        .filter((day) => !isPosted({ date: day }, postedThrough)),
+    ),
+  ];
+  const before = cashOnDays(ledger.ledger, all, postedThrough, days);
+  const after = cashOnDays(ledger.ledger, changed, postedThrough, days);
+  return (
+    Math.max(
+      0,
+      ...[...after].map(([day, cash]) =>
+        cash < 0 && cash < (before.get(day) ?? 0) ? -cash : 0,
+      ),
+    ) / 100
+  );
 }

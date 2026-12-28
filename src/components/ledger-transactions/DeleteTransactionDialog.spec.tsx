@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
 
 afterEach(cleanup);
 
@@ -71,7 +72,9 @@ describe("DeleteTransactionDialog", () => {
       />,
     );
     expect(
-      screen.getByText(COPY.deleteBelowZeroWarning({ amount: "$120.00" })),
+      screen.getByText(
+        SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$120.00" }),
+      ),
     ).toBeDefined();
   });
 
@@ -94,6 +97,7 @@ describe("DeleteTransactionDialog", () => {
   it("says nothing of the cash when deleting leaves it at zero or above", () => {
     render(
       <DeleteTransactionDialog
+        belowZero={0}
         open
         onConfirm={vi.fn()}
         onOpenChange={vi.fn()}
