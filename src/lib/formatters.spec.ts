@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  currencyAmountFormatter,
+  formatAmountDigits,
   formatCurrency,
   formatSignedCurrency,
 } from "@/lib/formatters";
 
-describe("currencyAmountFormatter", () => {
+describe("formatAmountDigits", () => {
   it("formats an amount with cents and no currency symbol", () => {
-    expect(currencyAmountFormatter.format(1200.5)).toBe("1,200.50");
+    expect(formatAmountDigits(1200.5)).toBe("1,200.50");
+  });
+
+  it("writes a negative amount with a true minus sign", () => {
+    expect(formatAmountDigits(-1200.5)).toBe("\u22121,200.50");
   });
 });
 

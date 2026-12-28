@@ -277,6 +277,16 @@ describe("CurrencyInput", () => {
     expect(onAmountChange).not.toHaveBeenCalled();
   });
 
+  it("shows a negative amount with a true minus sign away from focus", () => {
+    expect(renderInput({ amount: -1250 }).value).toBe("\u22121,250.00");
+  });
+
+  it("edits a negative amount with a plain hyphen while focused", () => {
+    const input = renderInput({ amount: -1250 });
+    fireEvent.focus(input);
+    expect(input.value).toBe("-1250");
+  });
+
   it("shows a placeholder amount with separators and without its own $", () => {
     expect(renderInput({ placeholderAmount: 1650 }).placeholder).toBe(
       "1,650.00",
