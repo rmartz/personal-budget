@@ -7,7 +7,11 @@ import {
 } from "@/components/ledger-transactions/EditTransactionDialog";
 import type { GoalPickerOption } from "@/components/ledger-transactions/GoalPickerField";
 import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
-import { makeSpendLedger } from "@/lib/ledgers/spend-outcome-tests/fixtures";
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  makeSpendLedger,
+  makeSpendTransaction,
+} from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 const budgets: GoalPickerOption[] = [
   { id: "food", name: "Eating Out", kind: "budget", createdAt: "2026-01-01" },
@@ -143,6 +147,60 @@ export const RaisedPastCash: Story = {
     await expect(
       await screen.findByText(
         SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$20.00" }),
+      ),
+    ).toBeDefined();
+  },
+};
+
+const setAside = {
+  ...makeSpendTransaction(
+    BudgetLedgerTransactionType.Deposit,
+    300,
+    "2026-12-01",
+  ),
+  id: "set-aside",
+};
+
+/**
+ * A $300.00 deposit whose Ledger has spent $220.00 of it (#1264). Left as
+ * it is, it says nothing; lower it to see the warning.
+ */
+export const DepositWithCashCheck: Story = {
+  args: {
+    depositChange: {
+      depositId: "set-aside",
+      ledger: {
+        ledger: {},
+        posted: [
+          setAside,
+          makeSpendTransaction(
+            BudgetLedgerTransactionType.Expense,
+            220,
+            "2026-12-10",
+          ),
+        ],
+        postedThrough: "2026-12-28",
+        scheduled: [],
+      },
+    },
+    initialAmount: 300,
+    initialDate: "2026-12-01",
+    initialDescription: "Monthly set-aside",
+  },
+};
+
+/** The same deposit lowered to $100.00: cash $120.00 below zero. */
+export const DepositLoweredPastCash: Story = {
+  args: DepositWithCashCheck.args,
+  play: async () => {
+    const amount = screen.getByLabelText(
+      EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+    );
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "100");
+    await expect(
+      await screen.findByText(
+        SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$120.00" }),
       ),
     ).toBeDefined();
   },

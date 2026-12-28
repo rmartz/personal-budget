@@ -52,8 +52,11 @@ export interface EditTransactionDialogViewProps {
   linkField?: ReactNode;
   /** The one-off checkbox (#849), for a deposit for all goals. */
   oneOffField?: ReactNode;
-  /** What an edited expense does past its Ledger and Budget (#1250). */
-  spend?: ExpenseSpend;
+  /**
+   * What an edited expense does past its Ledger and Budget (#1250), or an
+   * edited deposit to its Ledger's cash (#1264).
+   */
+  spend?: Pick<ExpenseSpend, "budgetName" | "outcome">;
 }
 
 export function EditTransactionDialogView({

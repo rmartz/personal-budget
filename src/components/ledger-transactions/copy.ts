@@ -17,6 +17,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteAriaLabel: ({ description }: { description: string }) =>
     `Delete transaction: ${description}`,
   deleteButtonLabel: "Delete transaction",
+  deleteBelowZeroWarning: ({ amount }: { amount: string }) =>
+    `Deleting it takes the Ledger's cash ${amount} below zero.`,
   deleteCancelButton: "Cancel",
   deleteClosedGoalPurchaseDescription: (goalName: string) =>
     `This is a purchase for the Closed Goal ${goalName} and is removed from it too. This can't be undone.`,

@@ -14,6 +14,10 @@ export { EditTransactionDialog } from "@/components/ledger-transactions/EditTran
 export type { EditTransactionDialogViewProps } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 export { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialog/EditTransactionDialogView";
 export {
+  deleteBelowZeroFor,
+  editOutcomeContextFor,
+} from "@/components/ledger-transactions/edit-outcome";
+export {
   editedExpenseSpendContext,
   type ExpenseSpend,
   type ExpenseSpendContext,

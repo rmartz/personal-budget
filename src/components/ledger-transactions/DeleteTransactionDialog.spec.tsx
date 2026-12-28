@@ -60,4 +60,45 @@ describe("DeleteTransactionDialog", () => {
     );
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith();
   });
+
+  it("warns when deleting takes the Ledger's cash below zero", () => {
+    render(
+      <DeleteTransactionDialog
+        belowZero={120}
+        open
+        onConfirm={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.deleteBelowZeroWarning({ amount: "$120.00" })),
+    ).toBeDefined();
+  });
+
+  it("still deletes a deposit it warns about", () => {
+    const onConfirm = vi.fn();
+    render(
+      <DeleteTransactionDialog
+        belowZero={120}
+        open
+        onConfirm={onConfirm}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteConfirmButton }),
+    );
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("says nothing of the cash when deleting leaves it at zero or above", () => {
+    render(
+      <DeleteTransactionDialog
+        open
+        onConfirm={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryAllByRole("status")).toHaveLength(0);
+  });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
+import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -11,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { formatCurrency } from "@/lib/formatters";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 
 /**
@@ -36,6 +38,11 @@ export interface DeleteTransactionDialogProps {
    * about the goal itself.
    */
   earmarkGoalName?: string;
+  /**
+   * How far below zero deleting a deposit takes the Ledger's cash (#1264),
+   * when it does: the dialog warns of it but still deletes.
+   */
+  belowZero?: number;
   open: boolean;
   /** Deletes the transaction, with what becomes of a closed goal. */
   onConfirm: (closedGoal?: ClosedGoalPurchaseDelete) => void;
@@ -68,6 +75,7 @@ export function DeleteTransactionDialog({
   closedGoalPurchase,
   isGoalDeleted = false,
   earmarkGoalName,
+  belowZero = 0,
   open,
   onConfirm,
   onOpenChange,
@@ -85,6 +93,13 @@ export function DeleteTransactionDialog({
               ? COPY.deleteEarmarkDescription(earmarkGoalName)
               : descriptionOf(goalName, closedGoalPurchase, isGoalDeleted)}
           </AlertDialogDescription>
+          {belowZero > 0 && (
+            <GoalFieldWarning className="mt-3">
+              {COPY.deleteBelowZeroWarning({
+                amount: formatCurrency(belowZero),
+              })}
+            </GoalFieldWarning>
+          )}
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>
             {asksAboutGoal && closedGoalPurchase === "other" && (

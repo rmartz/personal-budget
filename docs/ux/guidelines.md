@@ -89,7 +89,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a card refund leaving a credit balance. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
 - **Colour:**
   - Red only for a negative Ledger balance.
-  - Amber for warnings: an over-target Goal, a spend that would take a Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`).
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**

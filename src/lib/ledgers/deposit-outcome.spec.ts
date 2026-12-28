@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+
+import type { CalendarDay } from "@/lib/calendar-day";
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type DepositLedger,
+  depositChangeBelowZero,
+  isPlainDeposit,
+} from "@/lib/ledgers/deposit-outcome";
+import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
+
+const deposit = (amount: number, date: CalendarDay) =>
+  makeSpendTransaction(BudgetLedgerTransactionType.Deposit, amount, date);
+const expense = (amount: number, date: CalendarDay) =>
+  makeSpendTransaction(BudgetLedgerTransactionType.Expense, amount, date);
+
+const setAside = { ...deposit(300, "2026-12-01"), id: "set-aside" };
+
+// $300 in and $220 spent: $80 of cash today, the 28th.
+const ledger: DepositLedger = {
+  ledger: {},
+  postedThrough: "2026-12-28",
+  posted: [setAside, expense(220, "2026-12-10")],
+  scheduled: [],
+};
+
+describe("depositChangeBelowZero", () => {
+  it("says how far below zero a lowered deposit takes cash", () => {
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 100, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(120);
+  });
+
+  it("says nothing while cash stays at zero or above", () => {
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 220, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(0);
+  });
+
+  it("says nothing of a deposit left as it was", () => {
+    const short = {
+      ...ledger,
+      posted: [...ledger.posted, expense(100, "2026-12-11")],
+    };
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 300, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger: short,
+      }),
+    ).toBe(0);
+  });
+
+  it("says how far below zero deleting the deposit takes cash", () => {
+    expect(depositChangeBelowZero({ depositId: "set-aside", ledger })).toBe(
+      220,
+    );
+  });
+
+  it("counts a deposit moved past today as gone until its date", () => {
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 300, date: "2027-01-05" },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(220);
+  });
+
+  it("counts a scheduled spend the lowered deposit no longer covers", () => {
+    const later = {
+      ...ledger,
+      posted: [setAside],
+      scheduled: [expense(220, "2027-01-10")],
+    };
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 100, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger: later,
+      }),
+    ).toBe(120);
+  });
+
+  it("says nothing once a later deposit covers the shortfall by today", () => {
+    const covered = {
+      ...ledger,
+      posted: [...ledger.posted, deposit(200, "2026-12-20")],
+    };
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 100, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger: covered,
+      }),
+    ).toBe(0);
+  });
+
+  it("says nothing for a blank amount or a cleared date", () => {
+    expect(
+      depositChangeBelowZero({
+        change: { amount: Number.NaN, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(0);
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 100, date: "" as CalendarDay },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(0);
+  });
+});
+
+describe("isPlainDeposit", () => {
+  it("is true for a deposit of the ledger's own", () => {
+    expect(isPlainDeposit(setAside)).toBe(true);
+  });
+
+  it("is false for one side of a transfer", () => {
+    expect(isPlainDeposit({ ...setAside, transferId: "t" })).toBe(false);
+  });
+
+  it("is false for an expense", () => {
+    expect(isPlainDeposit(expense(10, "2026-12-01"))).toBe(false);
+  });
+});
