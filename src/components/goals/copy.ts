@@ -16,6 +16,9 @@ export const GOALS_LIST_COPY = {
   goalCount: (count: number) =>
     count === 1 ? "1 goal" : `${String(count)} goals`,
   openTab: (count: number) => `Open Goals (${String(count)})`,
+  sortByEta: "By ETA",
+  sortByPriority: "By priority",
+  sortGroupLabel: "Sort Open Goals",
   tagline: "Things you're saving up for and how close each is.",
   title: "Goals",
 } as const;
@@ -77,6 +80,15 @@ export const GOAL_OWED_COPY = {
 
 export const GOAL_OVERSPENT_BAR_COPY = {
   hint: `The bar runs to what was spent. ${GOAL_BAR_COPY.legend}`,
+} as const;
+
+export const GOAL_ETA_COPY = {
+  etaSource:
+    "When it is expected to be funded, from the Ledger's monthly deposits less what its Budgets take.",
+  noHistory: "No date until this Ledger has deposits from an earlier month.",
+  noRate: "No date: this Ledger's Budgets take all its deposits.",
+  placeholder: "—",
+  term: "ETA",
 } as const;
 
 export const GOAL_CASH_CAP_WARNING_COPY = {

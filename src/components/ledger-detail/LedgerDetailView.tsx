@@ -28,6 +28,7 @@ import {
 import { formatCurrency } from "@/lib/formatters";
 import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
+import type { GoalEtas } from "@/lib/ledger-goal-etas";
 import { cashCapHistory } from "@/lib/ledgers/cash-cap-history";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import { postedTransactions } from "@/lib/ledgers/scheduled";
@@ -51,6 +52,8 @@ export interface LedgerDetailViewProps {
   scheduledChange?: number;
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
   savingsGoals: FundedGoal[];
+  /** Each open goal's expected funding date (`ledgerGoalEtas`, #1067). */
+  goalEtas?: GoalEtas;
   /** Every budget of the ledger: the open ones are listed, and all name their spending. */
   budgets: FundedBudget[];
   /** The ledger's budgets, deleted ones too, which their spending names. */
@@ -95,6 +98,7 @@ export function LedgerDetailView({
   postedThrough,
   scheduledChange,
   savingsGoals,
+  goalEtas,
   budgets,
   budgetIds,
   available,
@@ -309,6 +313,7 @@ export function LedgerDetailView({
             }
             isLoading={goalsState === "loading" || mayShowNextSteps}
             openGoals={openGoals}
+            goalEtas={goalEtas}
             budgets={{
               items: openBudgets,
               spent: budgetSpentAmounts(posted),

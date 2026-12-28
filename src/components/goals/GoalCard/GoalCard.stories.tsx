@@ -29,6 +29,26 @@ export const PartiallyFunded: Story = {
   },
 };
 
+/** When it is expected to be funded, in place of its status (#1067). */
+export const WithEta: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    eta: { kind: "eta", date: new Date(2027, 2, 1) },
+    rank: 1,
+    ledgerName: "Primary",
+  },
+};
+
+/** The Ledger's Budgets take every deposit: no date, and why (#1067). */
+export const NoRateLeft: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    eta: { kind: "no-rate" },
+    rank: 1,
+    ledgerName: "Primary",
+  },
+};
+
 export const TargetAboveCashCap: Story = {
   args: {
     goal: { ...baseGoal, fundedAmount: 3500 },

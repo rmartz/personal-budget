@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GoalEta } from "@/components/goals/GoalEta";
 import { GoalFigures } from "@/components/goals/GoalFigures";
 import { Card } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
@@ -10,6 +11,7 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import type { GoalOwnEta } from "@/lib/goal-own-eta";
 import { computeGoalProgress, type GoalStanding } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +24,14 @@ const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
   owed: GOALS_LIST_COPY.etaOwed,
 };
 
+const STATUS_TEXT = "shrink-0 text-xs";
+
 export interface GoalCardProps {
+  /**
+   * When the open goal is expected to be funded (`ledgerGoalEtas`, #1067):
+   * shown in place of its status while it still needs funding.
+   */
+  eta?: GoalOwnEta;
   goal: FundedGoal;
   /** The goal's ledger's cash cap, if it has one. */
   ledgerCashCap?: number;
@@ -35,6 +44,7 @@ export interface GoalCardProps {
 }
 
 export function GoalCard({
+  eta,
   goal,
   ledgerCashCap,
   ledgerName,
@@ -42,6 +52,9 @@ export function GoalCard({
 }: GoalCardProps) {
   const progress = computeGoalProgress(goal);
   const isOpen = isGoalOpen(goal);
+  const isOverspent = progress.standing === "overspent";
+  // An overspent goal still owed keeps its warning, with its ETA beside it.
+  const shownEta = eta === undefined || eta.kind === "funded" ? undefined : eta;
 
   return (
     <Link href={`/goals/${goal.id}/purchase`} className="block">
@@ -56,15 +69,23 @@ export function GoalCard({
                 ).toUpperCase()}
           </span>
           {isOpen && (
-            <span
-              className={cn(
-                "shrink-0 text-xs",
-                progress.standing === "overspent"
-                  ? WARNING_TEXT
-                  : "text-muted-foreground",
+            <span className="flex shrink-0 flex-col items-end gap-1">
+              {(shownEta === undefined || isOverspent) && (
+                <span
+                  className={cn(
+                    STATUS_TEXT,
+                    isOverspent ? WARNING_TEXT : "text-muted-foreground",
+                  )}
+                >
+                  {GOAL_CARD_STATUS[progress.standing]}
+                </span>
               )}
-            >
-              {GOAL_CARD_STATUS[progress.standing]}
+              {shownEta !== undefined && (
+                <GoalEta
+                  eta={shownEta}
+                  className={cn(STATUS_TEXT, "text-muted-foreground")}
+                />
+              )}
             </span>
           )}
         </div>

@@ -8,8 +8,11 @@ import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalL
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import type { SwipeOpenRowProps } from "@/components/swipe-reveal/SwipeReveal";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
+import type { GoalOwnEta } from "@/lib/goal-own-eta";
 
 interface SavingsGoalListItemProps {
+  /** When it is expected to be funded (`ledgerGoalEtas`, #1067). */
+  eta?: GoalOwnEta;
   goal: FundedGoal;
   ledger?: CashCapLedger;
   rank: number;
@@ -29,6 +32,7 @@ interface SavingsGoalListItemProps {
 
 /** A goal's row, holding its delete dialog's open state. */
 export function SavingsGoalListItem({
+  eta,
   goal,
   ledger,
   rank,
@@ -52,6 +56,7 @@ export function SavingsGoalListItem({
 
   return (
     <SavingsGoalListItemView
+      eta={eta}
       goal={goal}
       ledger={ledger}
       rank={rank}
