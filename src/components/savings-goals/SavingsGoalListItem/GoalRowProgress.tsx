@@ -13,7 +13,7 @@ import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
-const PROGRESS_LABEL = "whitespace-nowrap font-mono text-xs";
+const PROGRESS_LABEL = "whitespace-nowrap tabular-nums text-xs";
 const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
 
 export interface GoalRowProgressProps {
@@ -81,7 +81,7 @@ export function GoalRowProgress({
           label={GOAL_OWED_COPY.hint}
           // Wraps onto two lines, so it is never wider than a bar and a
           // percentage side by side.
-          className="font-mono text-xs text-muted-foreground"
+          className="tabular-nums text-xs text-muted-foreground"
         >
           <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
         </InfoTooltip>

@@ -187,7 +187,7 @@ export function LedgerTransactionRow({
       <td
         className={cn(
           TRANSACTION_CELL,
-          "whitespace-nowrap text-right align-top font-mono text-sm @2xl:align-middle",
+          "whitespace-nowrap text-right align-top tabular-nums text-sm @2xl:align-middle",
         )}
       >
         <span className={cn(isMove && "text-muted-foreground")}>
@@ -213,7 +213,7 @@ export function LedgerTransactionRow({
       <td
         className={cn(
           WIDE_ONLY_CELL,
-          "whitespace-nowrap text-right font-mono text-sm",
+          "whitespace-nowrap text-right tabular-nums text-sm",
           balanceClassName,
         )}
       >

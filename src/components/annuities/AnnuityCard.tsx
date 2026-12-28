@@ -77,14 +77,14 @@ export function AnnuityCard({
             <dt className="text-muted-foreground">
               {ANNUITY_CARD_COPY.termRemainingLabel}
             </dt>
-            <dd className="font-mono font-medium">{termDisplay}</dd>
+            <dd className="tabular-nums font-medium">{termDisplay}</dd>
           </div>
           {principalBalance !== undefined && (
             <div className="flex justify-between">
               <dt className="text-muted-foreground">
                 {ANNUITY_CARD_COPY.principalLabel}
               </dt>
-              <dd className="font-mono font-medium">
+              <dd className="tabular-nums font-medium">
                 {formatCurrency(principalBalance)}
               </dd>
             </div>

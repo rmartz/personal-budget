@@ -90,6 +90,16 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
+    // Every figure uses the normal font with tabular numerals, as the
+    // Dashboard does (#1256), so a page never mixes two numeral styles.
+    // Monospace was only ever used for figures, so the class is blocked
+    // outright: no rule has to tell a figure from other text.
+    selector:
+      ":matches(Literal[value=/\\bfont-mono\\b/], TemplateElement[value.raw=/\\bfont-mono\\b/])",
+    message:
+      "No monospace font. Show a figure in the normal font with `tabular-nums`, so its digits line up.",
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",

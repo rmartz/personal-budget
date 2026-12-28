@@ -79,7 +79,7 @@ export function LedgerListItemView({
       </td>
       <td
         className={cn(
-          "px-4 py-3 text-right font-mono text-sm",
+          "px-4 py-3 text-right tabular-nums text-sm",
           overspent && "text-destructive",
         )}
       >
@@ -89,7 +89,7 @@ export function LedgerListItemView({
         <>
           <td
             className={cn(
-              "px-4 py-3 text-right font-mono text-sm",
+              "px-4 py-3 text-right tabular-nums text-sm",
               isInvestmentNegative(ledger.investmentBalance) &&
                 "text-destructive",
             )}
@@ -104,7 +104,7 @@ export function LedgerListItemView({
                   className="max-w-24"
                   aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
                 />
-                <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                <span className="whitespace-nowrap tabular-nums text-xs text-muted-foreground">
                   {formatCurrency(ledger.cashBalance)} /{" "}
                   {formatCurrency(ledger.cashCap)}
                 </span>
@@ -119,7 +119,7 @@ export function LedgerListItemView({
       )}
       <td
         className={cn(
-          "px-4 py-3 text-right font-mono text-sm",
+          "px-4 py-3 text-right tabular-nums text-sm",
           overspent && "text-destructive",
         )}
       >
@@ -143,7 +143,7 @@ export function LedgerListItemView({
       >
         {activityAmount && activityDate ? (
           <div className="flex flex-col items-end">
-            <span className="font-mono text-foreground">{activityAmount}</span>
+            <span className="tabular-nums text-foreground">{activityAmount}</span>
             <span className="whitespace-nowrap text-xs">{activityDate}</span>
           </div>
         ) : (

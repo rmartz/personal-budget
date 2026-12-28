@@ -123,7 +123,7 @@ export function BudgetListItemView({
       <td
         className={cn(
           GOALS_WIDE_ONLY_CELL,
-          "text-center font-mono text-sm text-muted-foreground",
+          "text-center tabular-nums text-sm text-muted-foreground",
         )}
       >
         {rank}
@@ -145,7 +145,7 @@ export function BudgetListItemView({
           <BudgetRowAmounts budget={budget} cashCap={cashCap} narrow />
         </div>
       </td>
-      <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
+      <td className={cn(GOALS_CELL, "text-right tabular-nums text-sm")}>
         <div className="flex flex-col items-end gap-1">
           <span>{formatCurrency(figures.availableAmount)}</span>
           {/* The part it carried over, which its carryover cap limits

@@ -87,6 +87,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 ## Figures and states
 
 - **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a card refund leaving a credit balance. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
+- **Amounts look the same on every page.** Format an amount with `formatCurrency`, or `formatSignedCurrency` for a change, from `src/lib/formatters.ts`: they write a negative amount with a true minus sign (−), never a hyphen. Show a figure in the normal font with `tabular-nums`, so the digits of a column line up, as the Dashboard does; never in a monospace font.
 - **Colour:**
   - Red only for a negative Ledger balance.
   - Amber for warnings: an over-target Goal, a spend that would take a Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
@@ -106,6 +107,7 @@ Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 
 - `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
 - `Button`'s `link` variant highlights on hover, and `no-restricted-syntax` blocks `hover:underline` in a button's `className` (#1212).
+- `no-restricted-syntax` blocks making a number formatter (`new Intl.NumberFormat`, or `toLocaleString` with a currency style) outside `src/lib/formatters.ts`, which keeps its own formatters private, and blocks the `font-mono` class (#1256). Every use of that class was a figure, so the rule blocks it outright instead of telling a figure from other text. It can't tell whether a figure has `tabular-nums`, so that part is checked by eye.
 - A check that flags lower-case primary-concept words in copy files is planned for a later PR.
 
 When it lands, this page will name it, as it does for the rules already enforced. The comma and mechanics-first rules need judgment, so they stay prose here and are checked by the [persona audit](persona-audit.md).

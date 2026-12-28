@@ -103,7 +103,7 @@ export function AllocationRow({
             {account.name}
           </Link>
           <div className="flex shrink-0 items-center gap-2 sm:justify-end">
-            <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+            <span className="tabular-nums text-xs whitespace-nowrap text-muted-foreground">
               {isScaled
                 ? TARGET_ALLOCATION_COPY.scaledTarget(
                     shownTarget,

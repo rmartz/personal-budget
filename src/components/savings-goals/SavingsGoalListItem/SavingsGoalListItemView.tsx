@@ -131,7 +131,7 @@ export function SavingsGoalListItemView({
       <td
         className={cn(
           GOALS_WIDE_ONLY_CELL,
-          "text-center font-mono text-sm text-muted-foreground",
+          "text-center tabular-nums text-sm text-muted-foreground",
         )}
       >
         {rank}
@@ -155,20 +155,20 @@ export function SavingsGoalListItemView({
           data-goal-narrow-details
         >
           <GoalRowProgress goal={goal} narrow />
-          <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-muted-foreground">
+          <span className="inline-flex items-center gap-1 tabular-nums text-xs font-normal text-muted-foreground">
             {targetWarning}
             {SAVINGS_GOAL_LIST_ITEM_COPY.narrowTargetLabel({ amount: target })}
           </span>
         </div>
       </td>
-      <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
+      <td className={cn(GOALS_CELL, "text-right tabular-nums text-sm")}>
         {formatCurrency(coveredAmount)}
       </td>
       <td className={GOALS_WIDE_ONLY_CELL}>
         <GoalRowProgress goal={goal} />
       </td>
       <td
-        className={cn(GOALS_WIDE_ONLY_CELL, "text-right font-mono text-sm")}
+        className={cn(GOALS_WIDE_ONLY_CELL, "text-right tabular-nums text-sm")}
         data-goal-target
       >
         <GoalRowTarget target={target} warning={targetWarning} />

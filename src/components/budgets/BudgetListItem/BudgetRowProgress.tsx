@@ -8,7 +8,7 @@ import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-const NOTE = "font-mono text-xs text-muted-foreground";
+const NOTE = "tabular-nums text-xs text-muted-foreground";
 
 export interface BudgetRowProgressProps {
   budget: FundedBudget;

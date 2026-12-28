@@ -56,15 +56,15 @@ export function MonthlyAggregationSummaryView({
                     <td className="py-2 pr-2 pl-4 font-medium sm:pr-4">
                       {row.ledgerName}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono sm:px-4">
+                    <td className="px-2 py-2 text-right tabular-nums sm:px-4">
                       {formatCurrency(row.cashBalance)}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono sm:px-4">
+                    <td className="px-2 py-2 text-right tabular-nums sm:px-4">
                       {formatCurrency(row.investmentBalance)}
                     </td>
                     <td
                       className={cn(
-                        "py-2 pr-4 pl-2 text-right font-mono sm:pl-4",
+                        "py-2 pr-4 pl-2 text-right tabular-nums sm:pl-4",
                         row.monthlyInvestmentTarget >= 0 &&
                           "text-green-600 dark:text-green-400",
                       )}
