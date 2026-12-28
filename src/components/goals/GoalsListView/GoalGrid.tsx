@@ -1,11 +1,7 @@
 "use client";
 
 import { GoalCard } from "@/components/goals/GoalCard";
-import {
-  type FundedGoal,
-  isGoalOpen,
-} from "@/lib/firebase/schema/savings-goals";
-import { groupRanks } from "@/lib/goal-reorder";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import type { GoalEtas } from "@/lib/ledger-goal-etas";
 
 export interface GoalGridProps {
@@ -16,19 +12,6 @@ export interface GoalGridProps {
   ledgerNames: Record<string, string>;
   /** Each open goal's rank among its ledger's open goals (`openGoalRanks`). */
   ranks: ReadonlyMap<string, number>;
-}
-
-/**
- * Each open goal's rank among its own ledger's open goals, as the ledger's
- * Budgets & Goals list numbers them (`groupRanks`), so both show one number.
- */
-export function openGoalRanks(goals: FundedGoal[]): Map<string, number> {
-  const open = goals.filter(isGoalOpen);
-  return new Map(
-    [...new Set(open.map((goal) => goal.ledgerId))].flatMap((ledgerId) => [
-      ...groupRanks(open.filter((goal) => goal.ledgerId === ledgerId)),
-    ]),
-  );
 }
 
 /** A Goals tab's cards, or its message when it has none. */

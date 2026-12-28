@@ -12,13 +12,11 @@ import {
 import {
   DEFAULT_GOALS_SORT,
   type GoalsSort,
+  openGoalRanks,
   sortGoals,
 } from "@/components/goals/goals-sort";
 import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
-import {
-  GoalGrid,
-  openGoalRanks,
-} from "@/components/goals/GoalsListView/GoalGrid";
+import { GoalGrid } from "@/components/goals/GoalsListView/GoalGrid";
 import { GoalsSortControl } from "@/components/goals/GoalsListView/GoalsSortControl";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";

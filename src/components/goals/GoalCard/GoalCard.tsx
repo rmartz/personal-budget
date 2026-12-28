@@ -53,7 +53,9 @@ export function GoalCard({
   const progress = computeGoalProgress(goal);
   const isOpen = isGoalOpen(goal);
   const isOverspent = progress.standing === "overspent";
-  // An overspent goal still owed keeps its warning, with its ETA beside it.
+  // The ETA takes the status's place: a goal spent ahead says so in its
+  // figures. Only an overspent goal, a warning, keeps its status too. With
+  // no ETA given (a story) the status shows as before.
   const shownEta = eta === undefined || eta.kind === "funded" ? undefined : eta;
 
   return (

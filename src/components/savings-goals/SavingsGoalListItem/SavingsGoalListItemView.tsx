@@ -17,7 +17,6 @@ import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoa
 import {
   GOALS_ACTIONS_CELL,
   GOALS_CELL,
-  GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
 import {
@@ -26,6 +25,7 @@ import {
 } from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import { GoalDeleteDialog } from "@/components/savings-goals/SavingsGoalListItem/GoalDeleteDialog";
+import { GoalRowNarrowDetails } from "@/components/savings-goals/SavingsGoalListItem/GoalRowNarrowDetails";
 import { GoalRowProgress } from "@/components/savings-goals/SavingsGoalListItem/GoalRowProgress";
 import { GoalRowTarget } from "@/components/savings-goals/SavingsGoalListItem/GoalRowTarget";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
@@ -166,17 +166,12 @@ export function SavingsGoalListItemView({
             {goal.name}
           </Link>
         </span>
-        <div
-          className={cn(GOALS_NARROW_ONLY, "flex-col items-start gap-1")}
-          data-goal-narrow-details
-        >
-          <GoalRowProgress goal={goal} narrow />
-          <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-muted-foreground">
-            {targetWarning}
-            {SAVINGS_GOAL_LIST_ITEM_COPY.narrowTargetLabel({ amount: target })}
-          </span>
-          {etaLabel}
-        </div>
+        <GoalRowNarrowDetails
+          eta={etaLabel}
+          goal={goal}
+          target={target}
+          warning={targetWarning}
+        />
       </td>
       <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
         {currencyFormatter.format(coveredAmount)}

@@ -97,7 +97,7 @@ describe("ledgerGoalEtas", () => {
 });
 
 describe("etaSortKey", () => {
-  it("puts a funded goal first and a goal with no date last", () => {
+  it("sorts by date, with every goal that has no ETA last", () => {
     const keys = [
       etaSortKey({ kind: "no-rate" }),
       etaSortKey({ kind: "eta", date: new Date(2027, 0, 1) }),
@@ -106,9 +106,9 @@ describe("etaSortKey", () => {
       etaSortKey({ kind: "eta", date: new Date(2026, 8, 1) }),
     ];
     expect([...keys].sort((a, b) => a - b)).toEqual([
-      -Infinity,
       new Date(2026, 8, 1).getTime(),
       new Date(2027, 0, 1).getTime(),
+      Infinity,
       Infinity,
       Infinity,
     ]);

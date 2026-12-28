@@ -50,8 +50,11 @@ const MARCH = new Date(2027, 2, 1);
 describe("A goal row's ETA (#1067)", () => {
   it("shows the ETA in both layouts: under the progress, and under the name", () => {
     const { container } = renderRow({ kind: "eta", date: MARCH });
-    const etas = container.querySelectorAll("[data-goal-eta]");
-    expect(etas).toHaveLength(2);
+    expect(container.querySelectorAll("[data-goal-eta]")).toHaveLength(2);
+  });
+
+  it("shows the month under the name in a narrow card", () => {
+    const { container } = renderRow({ kind: "eta", date: MARCH });
     expect(
       container.querySelector("[data-goal-narrow-details] [data-goal-eta]")
         ?.textContent,

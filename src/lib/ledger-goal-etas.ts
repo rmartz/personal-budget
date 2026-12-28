@@ -58,10 +58,10 @@ export function ledgerGoalEtas({
 }
 
 /**
- * How soon a goal is expected to be funded, for sorting by ETA: a funded goal
- * first, then by date, and a goal with no date (or none worked out) last.
+ * How soon a goal is expected to be funded, for sorting by ETA: by date, and
+ * a goal with no ETA last, whether funded (it shows as funded, with no ETA),
+ * with no date or with none worked out.
  */
 export function etaSortKey(eta: GoalOwnEta | undefined): number {
-  if (eta?.kind === "funded") return -Infinity;
   return eta?.kind === "eta" ? eta.date.getTime() : Infinity;
 }

@@ -86,6 +86,27 @@ describe("GoalCard — ETA (#1067)", () => {
     expect(etaText(container)).toContain(monthYearFormatter.format(MARCH));
   });
 
+  it("shows a goal spent ahead its ETA in place of its status", () => {
+    const { container } = render(
+      <GoalCard
+        rank={1}
+        goal={makeGoal({
+          fundedAmount: 400,
+          owedAmount: 600,
+          purchases: [
+            { id: "p1", amount: 1000, date: "2026-06-01", transactionId: "t1" },
+          ],
+        })}
+        ledgerName="Primary"
+        eta={{ kind: "eta", date: MARCH }}
+      />,
+    );
+    // The status corner holds the ETA alone.
+    const corner = container.querySelector("[data-goal-eta]")?.parentElement;
+    expect(corner?.textContent).not.toContain(GOALS_LIST_COPY.etaOwed);
+    expect(etaText(container)).toContain(monthYearFormatter.format(MARCH));
+  });
+
   it("shows no ETA on a closed goal", () => {
     const { container } = render(
       <GoalCard

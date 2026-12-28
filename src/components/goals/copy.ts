@@ -83,8 +83,7 @@ export const GOAL_OVERSPENT_BAR_COPY = {
 } as const;
 
 export const GOAL_ETA_COPY = {
-  etaSource:
-    "When it is expected to be funded, from the Ledger's monthly deposits less what its Budgets take.",
+  etaSource: "From the Ledger's monthly deposits less what its Budgets take.",
   noHistory: "No date until this Ledger has deposits from an earlier month.",
   noRate: "No date: this Ledger's Budgets take all its deposits.",
   placeholder: "—",

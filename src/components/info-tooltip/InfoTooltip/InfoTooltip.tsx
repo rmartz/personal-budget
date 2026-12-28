@@ -30,7 +30,7 @@ export interface InfoTooltipProps {
  * keyboard focus, opens on tap where there is no hover, and its dotted
  * underline and icon (info, or a warning triangle for `variant="warning"`)
  * show that more information is available. Screen readers read the label as
- * part of the text.
+ * part of the text. Inside a link, using it opens the tooltip, never the link.
  */
 export function InfoTooltip({
   children,
@@ -69,7 +69,10 @@ export function InfoTooltip({
         onPointerDown={(event) => {
           pointerType.current = event.pointerType;
         }}
-        onClick={() => {
+        onClick={(event) => {
+          // A tooltip in a link (a Goals card) shows its text rather than
+          // following the link: its trigger has no other action.
+          event.preventDefault();
           const isTap = pointerType.current === "touch";
           // A keyboard click has no pointerdown, so it must not reuse this.
           pointerType.current = "";

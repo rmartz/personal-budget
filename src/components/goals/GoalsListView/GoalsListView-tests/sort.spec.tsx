@@ -71,6 +71,20 @@ describe("GoalsListView — sort (#1067)", () => {
     expect(shownNames()).toEqual(["Car", "Bike", "Roof"]);
   });
 
+  it("shows By ETA unpressed by default", () => {
+    render(
+      <GoalsListView
+        goals={GOALS}
+        ledgerNames={{ "ledger-1": "Primary" }}
+        isLoading={false}
+      />,
+    );
+    const button = screen.getByRole("button", {
+      name: GOALS_LIST_COPY.sortByEta,
+    });
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("asks for By ETA when it is picked", () => {
     const onSortChange = vi.fn();
     render(
@@ -81,11 +95,9 @@ describe("GoalsListView — sort (#1067)", () => {
         onSortChange={onSortChange}
       />,
     );
-    const button = screen.getByRole("button", {
-      name: GOALS_LIST_COPY.sortByEta,
-    });
-    expect(button.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(button);
+    fireEvent.click(
+      screen.getByRole("button", { name: GOALS_LIST_COPY.sortByEta }),
+    );
     expect(onSortChange).toHaveBeenCalledWith("eta");
   });
 

@@ -1,3 +1,5 @@
+import { GOAL_ETA_COPY } from "@/components/goals/copy";
+
 export const GOAL_PURCHASE_PAGE_COPY = {
   errorMessage: "Failed to load goal. Please try again later.",
   goalNotFoundMessage: "This goal could not be found.",
@@ -23,7 +25,8 @@ export const GOAL_FUNDING_HISTORY_COPY = {
 
 export const GOAL_OVERVIEW_COPY = {
   eta: ({ month }: { month: string }) => `Expected to be funded by ${month}.`,
-  etaSource: "From the Ledger's monthly deposits, less what its Budgets take.",
+  // One wording for every ETA view (#1067).
+  etaSource: GOAL_ETA_COPY.etaSource,
   fillNote: "Higher-priority Goals take more of each Ledger deposit.",
   noHistory:
     "An expected date shows once this Ledger has deposits from an earlier month.",
@@ -93,8 +96,8 @@ export const GOAL_SIBLING_PROJECTIONS_COPY = {
   columnGoal: "Goal",
   columnNewEta: "If this Goal closes now",
   columnPriorEta: "Expected now",
-  etaPlaceholder: "—",
+  etaPlaceholder: GOAL_ETA_COPY.placeholder,
   footer: "Based on the Ledger's monthly deposits.",
-  noRate: "No date: this Ledger's Budgets take all its deposits.",
+  noRate: GOAL_ETA_COPY.noRate,
   title: "Other Goals in This Ledger",
 } as const;

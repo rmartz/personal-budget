@@ -58,7 +58,7 @@ describe("sortGoals", () => {
     expect(sorted.map((g) => g.id)).toEqual(["a1", "a2", "b1"]);
   });
 
-  it("sorts the soonest first by ETA, with no date last", () => {
+  it("sorts the soonest first by ETA, with funded and undated goals last", () => {
     const etas = new Map<string, GoalOwnEta>([
       ["late", { kind: "eta", date: new Date(2027, 5, 1) }],
       ["none", { kind: "no-rate" }],
@@ -72,7 +72,28 @@ describe("sortGoals", () => {
       ranks: new Map(),
       sort: "eta",
     });
-    expect(sorted.map((g) => g.id)).toEqual(["done", "soon", "late", "none"]);
+    expect(sorted.map((g) => g.id)).toEqual(["soon", "late", "done", "none"]);
+  });
+
+  it("keeps two ledgers with one name apart, by priority", () => {
+    const sorted = sortGoals({
+      etas: new Map(),
+      goals: [
+        goal("b1", "ledger-b"),
+        goal("a2"),
+        goal("b2", "ledger-b"),
+        goal("a1"),
+      ],
+      ledgerNames: { "ledger-a": "Home", "ledger-b": "Home" },
+      ranks: new Map([
+        ["a1", 1],
+        ["a2", 2],
+        ["b1", 1],
+        ["b2", 2],
+      ]),
+      sort: "priority",
+    });
+    expect(sorted.map((g) => g.id)).toEqual(["a1", "a2", "b1", "b2"]);
   });
 
   it("keeps the priority order among goals with no date", () => {
