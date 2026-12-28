@@ -9,14 +9,11 @@ import {
 
 type HookInput = Omit<NavStateInput, "annuitiesWaitOver">;
 
-/** Everything loaded, one ledger, no annuities: each test changes one thing. */
+/** Everything loaded, no annuities: each test changes one thing. */
 const LOADED: HookInput = {
   annuitiesLoading: false,
   authLoading: false,
   hasAnnuities: false,
-  ledgers: [{ id: "only-ledger" }],
-  ledgersFailed: false,
-  ledgersLoading: false,
 };
 
 interface HookProps {
@@ -101,43 +98,16 @@ describe("useNavState — the wait for the annuities", () => {
 });
 
 describe("useNavState — once the links have shown", () => {
-  it("keeps them when a ledgers retry succeeds while the annuities load", () => {
-    const failing = {
-      ...LOADED,
-      annuitiesLoading: true,
-      ledgers: [],
-      ledgersFailed: true,
-      ledgersLoading: true,
-    };
+  it("keeps them while the annuities load again", () => {
     const { result, rerender } = renderNavState({
-      input: failing,
+      input: LOADED,
       uid: "user-1",
     });
     rerender({
       input: { ...LOADED, annuitiesLoading: true },
       uid: "user-1",
     });
-    expect(result.current).toEqual({
-      hasAnnuities: false,
-      kind: "ready",
-      ledger: { kind: "single", ledgerId: "only-ledger" },
-    });
-  });
-
-  it("keeps them on the list while a page refetches failed ledgers", () => {
-    const { result, rerender } = renderNavState({
-      input: { ...LOADED, ledgers: [], ledgersFailed: true },
-      uid: "user-1",
-    });
-    rerender({
-      input: { ...LOADED, ledgers: [], ledgersLoading: true },
-      uid: "user-1",
-    });
-    expect(result.current).toEqual({
-      hasAnnuities: false,
-      kind: "ready",
-      ledger: { kind: "list" },
-    });
+    expect(result.current).toEqual({ hasAnnuities: false, kind: "ready" });
   });
 
   it("holds them again for a different user", () => {

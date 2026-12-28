@@ -4,7 +4,7 @@ import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav"
 
 const meta: Meta<typeof AppShellNavView> = {
   args: {
-    nav: { hasAnnuities: true, kind: "ready", ledger: { kind: "list" } },
+    nav: { hasAnnuities: true, kind: "ready" },
   },
   component: AppShellNavView,
   title: "App Shell/AppShellNav",
@@ -63,18 +63,6 @@ export const DesktopLedgerDetail: Story = {
   },
 };
 
-export const DesktopSingleLedger: Story = {
-  args: {
-    nav: {
-      hasAnnuities: true,
-      kind: "ready",
-      ledger: { kind: "single", ledgerId: "abc123" },
-    },
-    pathname: "/ledgers/abc123",
-    children: placeholderChild,
-  },
-};
-
 export const DesktopLoading: Story = {
   args: {
     nav: { kind: "loading" },
@@ -87,21 +75,6 @@ export const MobileLoading: Story = {
   args: {
     nav: { kind: "loading" },
     pathname: "/reconcile",
-    children: placeholderChild,
-  },
-  parameters: {
-    viewport: { defaultViewport: "mobile1" },
-  },
-};
-
-export const MobileSingleLedger: Story = {
-  args: {
-    nav: {
-      hasAnnuities: true,
-      kind: "ready",
-      ledger: { kind: "single", ledgerId: "abc123" },
-    },
-    pathname: "/ledgers/abc123",
     children: placeholderChild,
   },
   parameters: {
@@ -170,7 +143,7 @@ export const MobileMoreActive: Story = {
 
 export const DesktopNoAnnuities: Story = {
   args: {
-    nav: { hasAnnuities: false, kind: "ready", ledger: { kind: "list" } },
+    nav: { hasAnnuities: false, kind: "ready" },
     pathname: "/reconcile",
     children: placeholderChild,
   },
