@@ -63,10 +63,7 @@ function lastResultLine(
   if (result === undefined) return COPY.closedWithoutResult(monthName);
   // A gap comes first, as in this month's figure.
   if (result.cashGap > 0) {
-    return COPY.lastResult.cashGap(
-      monthName,
-      formatCurrency(result.cashGap),
-    );
+    return COPY.lastResult.cashGap(monthName, formatCurrency(result.cashGap));
   }
   const trade = toCents(result.recommendedInvestment);
   const amount = formatCurrency(Math.abs(trade));

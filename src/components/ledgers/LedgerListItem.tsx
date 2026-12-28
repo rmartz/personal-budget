@@ -143,7 +143,9 @@ export function LedgerListItemView({
       >
         {activityAmount && activityDate ? (
           <div className="flex flex-col items-end">
-            <span className="tabular-nums text-foreground">{activityAmount}</span>
+            <span className="tabular-nums text-foreground">
+              {activityAmount}
+            </span>
             <span className="whitespace-nowrap text-xs">{activityDate}</span>
           </div>
         ) : (

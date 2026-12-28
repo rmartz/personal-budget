@@ -17,9 +17,7 @@ export function GoalCashCapWarning({ cashCap }: GoalCashCapWarningProps) {
   return (
     <InfoTooltip
       variant="warning"
-      label={GOAL_CASH_CAP_WARNING_COPY.label(
-        formatCurrency(cashCap),
-      )}
+      label={GOAL_CASH_CAP_WARNING_COPY.label(formatCurrency(cashCap))}
     />
   );
 }

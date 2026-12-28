@@ -112,7 +112,6 @@ export const formattersModuleNoRestrictedSyntax = noRestrictedSyntax.filter(
   (entry) => !currencyFormatSyntax.includes(entry),
 );
 
-
 // Stored-schema superset: Realtime Database never stores null, it removes the
 // key. A field that only tolerates null therefore rejects the record its own
 // writer saved, and the collection read drops that record.

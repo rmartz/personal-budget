@@ -17,9 +17,7 @@ export interface ReconcileClosedInputsViewProps {
 }
 
 function amountText(amount: number | undefined): string {
-  return amount === undefined
-    ? COPY.notEntered
-    : formatCurrency(amount);
+  return amount === undefined ? COPY.notEntered : formatCurrency(amount);
 }
 
 /**
@@ -78,9 +76,7 @@ export function ReconcileClosedInputsView({
                     {COPY.estimatedMarker}
                   </InfoTooltip>
                 )}
-                <span className={AMOUNT}>
-                  {formatCurrency(expense.amount)}
-                </span>
+                <span className={AMOUNT}>{formatCurrency(expense.amount)}</span>
               </li>
             ))}
           </ul>

@@ -49,9 +49,7 @@ export function GoalsCard({ goals, status }: GoalsCardProps) {
             <li key={goal.id} className="flex flex-wrap gap-x-2">
               <span className="min-w-0 break-words">{goal.name}</span>
               <span className="font-medium text-amber-700 dark:text-amber-400">
-                {GOAL_CARD_COPY.overTargetLabel(
-                  formatCurrency(amount),
-                )}
+                {GOAL_CARD_COPY.overTargetLabel(formatCurrency(amount))}
               </span>
             </li>
           ))}

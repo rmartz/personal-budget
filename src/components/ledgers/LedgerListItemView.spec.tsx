@@ -253,7 +253,7 @@ describe("LedgerListItemView", () => {
           lastActivity: makeActivity({ amount: -19.5 }),
         }),
       );
-      expect(screen.getByText("-$19.50")).toBeDefined();
+      expect(screen.getByText("−$19.50")).toBeDefined();
     });
 
     it("renders the latest activity's date", () => {
@@ -291,7 +291,7 @@ describe("LedgerListItemView", () => {
     it("shows the negative cash balance with its sign", () => {
       renderRow(makeLedger({ cashBalance: -42.5, investmentBalance: 0 }));
       const cashCell = within(screen.getByRole("row")).getAllByRole("cell")[1];
-      expect(cashCell?.textContent).toBe("-$42.50");
+      expect(cashCell?.textContent).toBe("−$42.50");
     });
 
     it("does not label a ledger that is not overspent", () => {

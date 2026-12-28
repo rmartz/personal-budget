@@ -83,9 +83,7 @@ describe("ReconcileResultsView", () => {
     );
     expect(
       screen.getByText(
-        RECONCILE_RESULTS_VIEW_COPY.buyHint.covered(
-          formatCurrency(175),
-        ),
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.covered(formatCurrency(175)),
       ),
     ).toBeDefined();
   });
@@ -109,9 +107,7 @@ describe("ReconcileResultsView", () => {
     );
     expect(
       screen.getByText(
-        RECONCILE_RESULTS_VIEW_COPY.buyHint.afterTransfers(
-          formatCurrency(175),
-        ),
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.afterTransfers(formatCurrency(175)),
       ),
     ).toBeDefined();
   });
@@ -128,9 +124,7 @@ describe("ReconcileResultsView", () => {
     );
     expect(
       screen.getByText(
-        RECONCILE_RESULTS_VIEW_COPY.buyHint.short(
-          formatCurrency(175),
-        ),
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.short(formatCurrency(175)),
       ),
     ).toBeDefined();
   });
@@ -145,9 +139,7 @@ describe("ReconcileResultsView", () => {
     );
     expect(
       screen.getByText(
-        RECONCILE_RESULTS_VIEW_COPY.sellHint.inAnyOrder(
-          formatCurrency(80),
-        ),
+        RECONCILE_RESULTS_VIEW_COPY.sellHint.inAnyOrder(formatCurrency(80)),
       ),
     ).toBeDefined();
   });

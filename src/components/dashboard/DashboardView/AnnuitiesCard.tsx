@@ -27,9 +27,7 @@ export function AnnuitiesCard({ annuities, status }: AnnuitiesCardProps) {
   return (
     <DashboardCard
       detail={COPY.annuitiesActive(active.count)}
-      figure={COPY.annuitiesMonthly(
-        formatCurrency(active.monthlyTotal),
-      )}
+      figure={COPY.annuitiesMonthly(formatCurrency(active.monthlyTotal))}
       href="/annuities"
       status={status}
       title={APP_SHELL_COPY.linkAnnuities}

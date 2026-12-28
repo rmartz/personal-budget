@@ -33,9 +33,7 @@ export function BudgetRowAmounts({
       )}
     >
       {budget.monthlyAmount !== undefined && (
-        <span>
-          {COPY.monthlyLabel(formatCurrency(budget.monthlyAmount))}
-        </span>
+        <span>{COPY.monthlyLabel(formatCurrency(budget.monthlyAmount))}</span>
       )}
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
         {budget.targetAmount !== undefined &&
