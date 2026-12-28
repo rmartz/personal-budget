@@ -110,7 +110,7 @@ export const OneAreaLoading: Story = {
   }),
 };
 
-/** One ledger: its Transactions, linking straight to it, as the nav does. */
+/** One ledger: the Ledgers card still opens the Ledgers list, as the nav does (#1216). */
 export const SingleLedger: Story = {
   args: makeDashboardProps({
     ledgers: makeLedgersCardProps({
