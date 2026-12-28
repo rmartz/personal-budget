@@ -1,7 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import {
-  type DepositLedger,
   depositChangeBelowZero,
+  type DepositLedger,
 } from "@/lib/ledgers/deposit-outcome";
 import type { SpendOutcome } from "@/lib/ledgers/spend-outcome";
 

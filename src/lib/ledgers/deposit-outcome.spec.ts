@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
-  type DepositLedger,
   depositChangeBelowZero,
+  type DepositLedger,
   isPlainDeposit,
 } from "@/lib/ledgers/deposit-outcome";
 import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
@@ -114,7 +114,7 @@ describe("depositChangeBelowZero", () => {
     ).toBe(0);
     expect(
       depositChangeBelowZero({
-        change: { amount: 100, date: "" as CalendarDay },
+        change: { amount: 100, date: "" },
         depositId: "set-aside",
         ledger,
       }),
