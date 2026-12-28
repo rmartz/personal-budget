@@ -1,6 +1,14 @@
+"use client";
+
 import { Pencil, Trash2 } from "lucide-react";
 
 import { HOLDING_DETAIL_VIEW_COPY as COPY } from "@/components/investments/HoldingDetailView/HoldingDetailView.copy";
+import {
+  editDeleteActions,
+  HIDDEN_ON_TOUCH_SCREENS,
+  useSwipeOpenRow,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
 import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
@@ -36,7 +44,8 @@ function rowKey(event: HoldingHistoryEvent): string {
 /**
  * A holding's values and trades, newest first, each with the value it leaves
  * the holding at. A value after a trade is worked out, so it is muted; an
- * entered value is as entered.
+ * entered value is as entered. On a touch screen a left swipe reveals a
+ * row's Edit (trades only) and Delete.
  */
 export function HoldingHistoryTable({
   disabled = false,
@@ -45,75 +54,100 @@ export function HoldingHistoryTable({
   onEditTrade,
   rows,
 }: HoldingHistoryTableProps) {
+  const swipeRow = useSwipeOpenRow();
   return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="border-b text-left text-xs text-muted-foreground">
-          <th className="py-2 font-medium">{COPY.historyDateColumn}</th>
-          <th className="py-2 font-medium">{COPY.historyEntryColumn}</th>
-          <th className="py-2 text-right font-medium">
-            {COPY.historyValueColumn}
-          </th>
-          <th className="py-2" />
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ event, value }) => {
-          const date = formatCalendarDay(
-            event.kind === "value" ? event.entry.date : event.trade.date,
-          );
-          return (
-            <tr key={rowKey(event)} className="border-b last:border-b-0">
-              <td className="py-2 whitespace-nowrap">{date}</td>
-              <td className="py-2">{entryText(event)}</td>
-              <td
-                className={
-                  event.kind === "value"
-                    ? "py-2 text-right tabular-nums"
-                    : "py-2 text-right text-muted-foreground tabular-nums"
+    // Clips the cells a swipe slides past the table's left edge, and only
+    // that edge, so the end buttons' focus rings still show.
+    <div className="[clip-path:inset(-4px_-4px_-4px_0)]">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-left text-xs text-muted-foreground">
+            <th className="py-2 font-medium">{COPY.historyDateColumn}</th>
+            <th className="py-2 font-medium">{COPY.historyEntryColumn}</th>
+            <th className="py-2 text-right font-medium">
+              {COPY.historyValueColumn}
+            </th>
+            <th className="py-2" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ event, value }) => {
+            const date = formatCalendarDay(
+              event.kind === "value" ? event.entry.date : event.trade.date,
+            );
+            const editTrade =
+              event.kind === "trade"
+                ? () => {
+                    onEditTrade(event.trade);
+                  }
+                : undefined;
+            const deleteEntry = () => {
+              if (event.kind === "trade") onDeleteTrade(event.trade);
+              else onDeleteValue(event.entry);
+            };
+            return (
+              <SwipeRevealRow
+                key={rowKey(event)}
+                // While a change is saving, the row's actions wait too.
+                actions={
+                  disabled
+                    ? []
+                    : editDeleteActions({
+                        onEdit: editTrade,
+                        onDelete: deleteEntry,
+                      })
                 }
+                className="border-b last:border-b-0"
+                {...swipeRow(rowKey(event))}
               >
-                {value === undefined
-                  ? COPY.unknownValue
-                  : formatCurrency(value)}
-              </td>
-              <td className="py-1 text-right whitespace-nowrap">
-                {event.kind === "trade" && (
+                <td className="py-2 whitespace-nowrap">{date}</td>
+                <td className="py-2">{entryText(event)}</td>
+                <td
+                  className={
+                    event.kind === "value"
+                      ? "py-2 text-right tabular-nums"
+                      : "py-2 text-right text-muted-foreground tabular-nums"
+                  }
+                >
+                  {value === undefined
+                    ? COPY.unknownValue
+                    : formatCurrency(value)}
+                </td>
+                <td className="py-1 text-right whitespace-nowrap">
+                  {editTrade !== undefined && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={disabled}
+                      aria-label={COPY.editTradeLabel({ date })}
+                      className={HIDDEN_ON_TOUCH_SCREENS}
+                      onClick={editTrade}
+                    >
+                      <Pencil aria-hidden="true" className="size-4" />
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     disabled={disabled}
-                    aria-label={COPY.editTradeLabel({ date })}
-                    onClick={() => {
-                      onEditTrade(event.trade);
-                    }}
+                    aria-label={
+                      event.kind === "trade"
+                        ? COPY.deleteTradeLabel({ date })
+                        : COPY.deleteValueLabel({ date })
+                    }
+                    className={HIDDEN_ON_TOUCH_SCREENS}
+                    onClick={deleteEntry}
                   >
-                    <Pencil aria-hidden="true" className="size-4" />
+                    <Trash2 aria-hidden="true" className="size-4" />
                   </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={disabled}
-                  aria-label={
-                    event.kind === "trade"
-                      ? COPY.deleteTradeLabel({ date })
-                      : COPY.deleteValueLabel({ date })
-                  }
-                  onClick={() => {
-                    if (event.kind === "trade") onDeleteTrade(event.trade);
-                    else onDeleteValue(event.entry);
-                  }}
-                >
-                  <Trash2 aria-hidden="true" className="size-4" />
-                </Button>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                </td>
+              </SwipeRevealRow>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

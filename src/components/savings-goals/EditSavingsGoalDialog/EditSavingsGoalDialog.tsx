@@ -30,6 +30,7 @@ import {
   Dialog,
   DialogContent,
   DialogFooter,
+  type DialogHandle,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -69,6 +70,14 @@ export interface EditSavingsGoalDialogProps {
   loadAlreadySaved?: () => Promise<AlreadySavedFreeMoney | undefined>;
   /** Name the trigger "Edit goal" in words rather than with an icon only. */
   showTriggerLabel?: boolean;
+  /** Classes for the trigger, such as to hide it on touch screens. */
+  triggerClassName?: string;
+  /**
+   * Opens the dialog from elsewhere, as a swiped row's Edit does, with
+   * `handle.open(null)`: it opens as from its own trigger, which stays
+   * hidden where `triggerClassName` hides it.
+   */
+  handle?: DialogHandle;
   onSave: (id: string, data: EditSavingsGoalData) => Promise<void>;
 }
 
@@ -88,6 +97,8 @@ export function EditSavingsGoalDialog({
   ledgers,
   loadAlreadySaved,
   showTriggerLabel = false,
+  triggerClassName,
+  handle,
   onSave,
 }: EditSavingsGoalDialogProps) {
   const saved = useAlreadySaved(goal.openingAmount, loadAlreadySaved);
@@ -182,15 +193,20 @@ export function EditSavingsGoalDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog handle={handle} open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
           showTriggerLabel ? (
-            <Button type="button" variant="outline" />
+            <Button
+              type="button"
+              variant="outline"
+              className={triggerClassName}
+            />
           ) : (
             <Button
               variant="ghost"
               size="icon-sm"
+              className={triggerClassName}
               aria-label={EDIT_SAVINGS_GOAL_DIALOG_COPY.editAriaLabel({
                 name: goal.name,
               })}

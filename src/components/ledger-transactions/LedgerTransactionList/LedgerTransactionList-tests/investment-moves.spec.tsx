@@ -76,7 +76,8 @@ describe("LedgerTransactionListView — investment moves", () => {
   it("leaves the running balance where it was", () => {
     renderList(makeMove(800));
     expect(
-      moveRow()?.lastElementChild?.previousElementSibling?.textContent,
+      moveRow()?.querySelector("[data-transaction-actions-cell]")
+        ?.previousElementSibling?.textContent,
     ).toBe("$1,500.00");
   });
 

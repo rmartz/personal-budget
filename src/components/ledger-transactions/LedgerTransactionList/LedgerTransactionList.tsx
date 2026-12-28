@@ -16,6 +16,7 @@ import {
   transactionRowsOf,
 } from "@/components/ledger-transactions/LedgerTransactionList/transaction-rows";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
+import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,6 +108,8 @@ export function LedgerTransactionListView({
   // Kept once the dialog closes, so its text holds while it animates out.
   const [deleteTarget, setDeleteTarget] = useState<LedgerTransactionRowData>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  // One transaction swiped open at a time, across every month.
+  const swipeRow = useSwipeOpenRow();
 
   function handleDeleteClick(row: LedgerTransactionRowData) {
     setDeleteTarget(row);
@@ -177,6 +180,7 @@ export function LedgerTransactionListView({
                   postedThrough={postedThrough}
                   onDelete={handleDeleteClick}
                   onEdit={onEditTransaction}
+                  swipeRow={swipeRow}
                 />
               ))}
             </table>

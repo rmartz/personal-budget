@@ -23,35 +23,44 @@ function renderTables() {
       transactions={[makeTransaction()]}
     />,
   );
-  return screen.getAllByRole("table");
+  const tables = screen.getAllByRole("table");
+  // Found by what they hold: the goals table comes first on the page.
+  return {
+    goalsTable: tables.find((table) => table.closest("[data-goals-scroller]")),
+    transactionTable: tables.find((table) =>
+      table.querySelector("[data-transaction-description]"),
+    ),
+  };
 }
 
 describe("LedgerDetailView — table scrolling", () => {
   it("scrolls the transaction table inside its own box", () => {
-    const [transactionTable] = renderTables();
+    const { transactionTable } = renderTables();
     expect(transactionTable?.parentElement?.className).toContain(
       "overflow-x-auto",
     );
   });
 
   it("keeps the transaction table's screen-reader header inside its box", () => {
-    const [transactionTable] = renderTables();
+    const { transactionTable } = renderTables();
     expect(transactionTable?.parentElement?.className).toContain("relative");
   });
 
   it("pins the transactions' actions to the right edge of the box", () => {
-    const [transactionTable] = renderTables();
-    const actions = transactionTable?.querySelector("td:last-child");
+    const { transactionTable } = renderTables();
+    const actions = transactionTable?.querySelector(
+      "[data-transaction-actions-cell]",
+    );
     expect(actions?.className).toContain("sticky right-0");
   });
 
   it("scrolls the goals table inside its own box", () => {
-    const [, goalsTable] = renderTables();
+    const { goalsTable } = renderTables();
     expect(goalsTable?.parentElement?.className).toContain("overflow-x-auto");
   });
 
   it("keeps the goals table's positioned content inside its box", () => {
-    const [, goalsTable] = renderTables();
+    const { goalsTable } = renderTables();
     expect(goalsTable?.parentElement?.className).toContain("relative");
   });
 });

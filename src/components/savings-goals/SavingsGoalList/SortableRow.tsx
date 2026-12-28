@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { RowDrag } from "@/components/savings-goals/row-drag";
+import { NO_SWIPE_PROPS } from "@/components/swipe-reveal/SwipeReveal";
 import { cn } from "@/lib/utils";
 
 interface SortableRowProps {
@@ -53,6 +54,8 @@ export function SortableRow({
         {...listeners}
         aria-label={SAVINGS_GOAL_LIST_COPY.dragHandleLabel({ name })}
         data-reorder-handle={id}
+        // A drag from the handle reorders the row, never swipes it.
+        {...NO_SWIPE_PROPS}
         className={cn(
           // touch-none: a drag from the handle moves the row, not the page.
           "inline-flex size-8 touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",

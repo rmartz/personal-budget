@@ -363,8 +363,11 @@ describe("LedgerTransactionListView", () => {
         }),
       );
 
+      // By role: the row's swipe Delete is hidden from it.
       fireEvent.click(
-        screen.getByText(LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton),
+        screen.getByRole("button", {
+          name: LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton,
+        }),
       );
 
       expect(onDeleteTransaction).toHaveBeenCalledWith("tx-abc", undefined);

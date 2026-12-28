@@ -12,6 +12,7 @@ import {
   HOVER_ROW_ACTIONS_CELL,
   HOVER_ROW_ACTIONS_PANEL,
 } from "@/components/row-actions/hover-row-actions";
+import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +29,8 @@ export interface LedgerTransactionActionsCellProps {
 /**
  * A transaction's Edit and Delete. With a pointer that can hover, they float
  * over the row's end only while it is hovered or holds keyboard focus, as in
- * the goals table. Touch screens keep the actions column (#850).
+ * the goals table. Touch screens swipe the row to them instead, so there
+ * the buttons are hidden, though still reached by keyboard.
  */
 export function LedgerTransactionActionsCell({
   transaction: tx,
@@ -47,6 +49,7 @@ export function LedgerTransactionActionsCell({
           : ACTIONS_CELL_BG.row,
         HOVER_ROW_ACTIONS_CELL,
       )}
+      data-transaction-actions-cell
     >
       {hasActions && (
         <div
@@ -60,6 +63,7 @@ export function LedgerTransactionActionsCell({
             <Button
               variant="ghost"
               size="icon-sm"
+              className={HIDDEN_ON_TOUCH_SCREENS}
               aria-label={LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
                 description: tx.description,
               })}
@@ -73,6 +77,7 @@ export function LedgerTransactionActionsCell({
           <Button
             variant="ghost"
             size="icon-sm"
+            className={HIDDEN_ON_TOUCH_SCREENS}
             aria-label={LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
               description: tx.description,
             })}

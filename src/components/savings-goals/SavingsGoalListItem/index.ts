@@ -1,5 +1,5 @@
+export { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem/SavingsGoalListItem";
 export {
-  SavingsGoalListItem,
   SavingsGoalListItemView,
   type SavingsGoalListItemViewProps,
-} from "@/components/savings-goals/SavingsGoalListItem/SavingsGoalListItem";
+} from "@/components/savings-goals/SavingsGoalListItem/SavingsGoalListItemView";

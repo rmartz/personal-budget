@@ -1,17 +1,64 @@
 ---
 type: Guide
 title: Testing touch gestures
-description: How to try a swipe-to-reveal row (SwipeReveal) and other touch-only behaviour in the running app, since a desktop browser can't emulate a coarse pointer, and the iOS Simulator drag that opens a row.
-resource: src/components/swipe-reveal/SwipeReveal/SwipeReveal.tsx
-tags: [testing, uat, touch, swipe, mobile, ios-simulator, swipereveal]
+description: How to try a swipe-to-reveal row (SwipeReveal, SwipeRevealRow) and other touch-only behaviour in the running app, in the built-in browser's mobile preset or the iOS Simulator, since a plain desktop browser has a fine pointer.
+resource: src/components/swipe-reveal/SwipeReveal/use-swipe-gesture.ts
+tags:
+  [
+    testing,
+    uat,
+    touch,
+    swipe,
+    mobile,
+    ios-simulator,
+    swipereveal,
+    swiperevealrow,
+  ]
 ---
 
 # Testing touch gestures
 
-`SwipeReveal` and `HIDDEN_ON_TOUCH_SCREENS` act only on a coarse pointer (`pointer: coarse`).
-A desktop browser at a phone width still has a fine pointer, so it shows the rows' own Edit and
-Delete buttons and never opens a row by swiping. Its unit tests stub the media query; to try
-the gesture in the running app, use a touch device or the iOS Simulator.
+`SwipeReveal`, `SwipeRevealRow` (a table row's swipe) and `HIDDEN_ON_TOUCH_SCREENS` act only
+on a coarse pointer (`pointer: coarse`). A desktop browser at a phone width still has a fine
+pointer, so it shows the rows' own Edit and Delete buttons and never opens a row by swiping.
+Their unit tests stub the media query; to try the gesture in the running app, use the built-in
+browser's mobile preset, a touch device or the iOS Simulator.
+
+## In the built-in browser
+
+The Claude desktop app's built-in browser, at its `mobile` preset (`resize_window`), emulates
+a coarse pointer, so the touch layout shows. Its mouse drag doesn't send touch pointer events,
+so open a row by dispatching them on one of its cells from the page's script:
+
+```js
+const cell = document.querySelector("[data-swipe-row]").cells[1];
+const send = (type, x) =>
+  cell.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      clientX: x,
+      clientY: 100,
+      pointerId: 7,
+      pointerType: "touch",
+    }),
+  );
+send("pointerdown", 300);
+send("pointermove", 250);
+send("pointermove", 120);
+send("pointerup", 120);
+```
+
+For a list row, use `[data-swipe-content]`'s child in place of the cell. Then tap the revealed
+buttons with an ordinary click. Reset the preset to `desktop` when you're done.
+
+- While the pane is hidden its animations run slowly, so wait about 3 seconds after a swipe
+  before tapping a revealed button. A tap that lands before the buttons have slid into place
+  hits the row and closes it.
+- Claude in Chrome can't stand in for the preset: its window won't go narrower than about
+  800px and it reports a fine pointer, so the swipe buttons never show there.
+- To see rows that must not swipe: a starting balance comes from Add ledger → Advanced →
+  Starting balances, and goal-transfer rows from editing a funded goal and changing its
+  Ledger.
 
 ## In the iOS Simulator
 

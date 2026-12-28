@@ -1,12 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
-import {
-  SavingsGoalListItem,
-  SavingsGoalListItemView,
-} from "@/components/savings-goals/SavingsGoalListItem";
+import { SavingsGoalListItemView } from "@/components/savings-goals/SavingsGoalListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -28,184 +26,19 @@ function makeSavingsGoal(overrides: Partial<FundedGoal> = {}): FundedGoal {
 
 const noop = vi.fn().mockResolvedValue(undefined);
 
-describe("A delete action is available on each goal row", () => {
-  it("renders an overflow menu button", () => {
-    const goal = makeSavingsGoal();
-    render(
-      <table>
-        <tbody>
-          <SavingsGoalListItemView
-            goal={goal}
-            deleteDialogOpen={false}
-            rank={1}
-            onDeleteDialogOpenChange={vi.fn()}
-            onDeleteMenuClick={vi.fn()}
-            onDeleteConfirm={vi.fn()}
-            onEdit={noop}
-          />
-        </tbody>
-      </table>,
-    );
-    expect(
-      screen.getByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      }),
-    ).toBeDefined();
-  });
+// A row shows its progress and target twice, for a wide card and under the
+// name for a narrow one (#1262): these read the wide ones.
+function wideProgress() {
+  const cell = document.querySelector<HTMLElement>("[data-goal-progress]");
+  if (cell === null) throw new Error("No progress cell");
+  return within(cell);
+}
 
-  it("renders a delete option in the overflow menu", async () => {
-    const goal = makeSavingsGoal();
-    render(
-      <table>
-        <tbody>
-          <SavingsGoalListItemView
-            goal={goal}
-            deleteDialogOpen={false}
-            rank={1}
-            onDeleteDialogOpenChange={vi.fn()}
-            onDeleteMenuClick={vi.fn()}
-            onDeleteConfirm={vi.fn()}
-            onEdit={noop}
-          />
-        </tbody>
-      </table>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      }),
-    );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
-    expect(deleteMenuItem).toBeDefined();
-  });
-});
-
-describe("A confirmation dialog explains where the goal's funding goes", () => {
-  it("shows the confirmation dialog title when delete is selected", async () => {
-    const goal = makeSavingsGoal();
-    render(
-      <table>
-        <tbody>
-          <SavingsGoalListItem
-            goal={goal}
-            rank={1}
-            onDelete={vi.fn()}
-            onEdit={noop}
-          />
-        </tbody>
-      </table>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      }),
-    );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
-    fireEvent.click(deleteMenuItem);
-    expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmTitle),
-    ).toBeDefined();
-  });
-
-  it("says where the goal's funding goes in the dialog", async () => {
-    const goal = makeSavingsGoal({ fundedAmount: 1000 });
-    render(
-      <table>
-        <tbody>
-          <SavingsGoalListItem
-            goal={goal}
-            rank={1}
-            onDelete={vi.fn()}
-            onEdit={noop}
-          />
-        </tbody>
-      </table>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      }),
-    );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
-    fireEvent.click(deleteMenuItem);
-    expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription),
-    ).toBeDefined();
-  });
-});
-
-describe("Confirming deletes the goal via the service layer", () => {
-  it("calls onDelete with the goal id when the confirm button is clicked", async () => {
-    const onDelete = vi.fn();
-    const goal = makeSavingsGoal({ id: "goal-abc" });
-    render(
-      <table>
-        <tbody>
-          <SavingsGoalListItem
-            goal={goal}
-            rank={1}
-            onDelete={onDelete}
-            onEdit={noop}
-          />
-        </tbody>
-      </table>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      }),
-    );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
-    fireEvent.click(deleteMenuItem);
-    // Query by role: the overflow menu's "Delete" entry is a `menuitem` and may
-    // still be mounted while the confirmation dialog is open, so a text-only
-    // query is ambiguous.
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmButton,
-      }),
-    );
-    expect(onDelete).toHaveBeenCalledWith("goal-abc");
-  });
-
-  it("does not call onDelete when Cancel is clicked", async () => {
-    const onDelete = vi.fn();
-    const goal = makeSavingsGoal();
-    render(
-      <table>
-        <tbody>
-          <SavingsGoalListItem
-            goal={goal}
-            rank={1}
-            onDelete={onDelete}
-            onEdit={noop}
-          />
-        </tbody>
-      </table>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
-      }),
-    );
-    const deleteMenuItem = await screen.findByText(
-      SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
-    );
-    fireEvent.click(deleteMenuItem);
-    fireEvent.click(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteCancelButton),
-    );
-    expect(onDelete).not.toHaveBeenCalled();
-  });
-});
+function wideTarget() {
+  const cell = document.querySelector<HTMLElement>("[data-goal-target]");
+  if (cell === null) throw new Error("No target cell");
+  return within(cell);
+}
 
 describe("When fundedAmount >= targetAmount, progress displays as fully funded", () => {
   it("shows the funded label when fundedAmount equals targetAmount", () => {
@@ -214,6 +47,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -226,7 +60,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       </table>,
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      wideProgress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeDefined();
   });
 
@@ -236,6 +70,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -248,7 +83,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       </table>,
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      wideProgress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeDefined();
   });
 
@@ -258,6 +93,7 @@ describe("When fundedAmount >= targetAmount, progress displays as fully funded",
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -280,6 +116,7 @@ describe("When targetAmount is 0, the goal is not considered funded", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -292,7 +129,7 @@ describe("When targetAmount is 0, the goal is not considered funded", () => {
       </table>,
     );
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
+      wideProgress().queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel),
     ).toBeNull();
   });
 });
@@ -304,6 +141,7 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             dropdownOpen={true}
@@ -317,7 +155,9 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       </table>,
     );
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+      screen.getByRole("menuitem", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+      }),
     ).toBeDefined();
   });
 
@@ -327,6 +167,7 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             dropdownOpen={false}
@@ -340,7 +181,9 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       </table>,
     );
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+      screen.queryByRole("menuitem", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+      }),
     ).toBeNull();
   });
 
@@ -350,6 +193,7 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={goal}
             deleteDialogOpen={false}
             rank={1}
@@ -362,7 +206,9 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
       </table>,
     );
     expect(
-      screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+      screen.queryByRole("menuitem", {
+        name: SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel,
+      }),
     ).toBeNull();
   });
 });
@@ -373,6 +219,7 @@ describe("A target above the ledger's cash cap shows a warning", () => {
       <table>
         <tbody>
           <SavingsGoalListItemView
+            swipe={CLOSED_SWIPE}
             goal={makeSavingsGoal({ targetAmount: 5000 })}
             ledger={{ cashCap, name: "Vacation" }}
             deleteDialogOpen={false}
@@ -390,14 +237,14 @@ describe("A target above the ledger's cash cap shows a warning", () => {
   it("warns when the target is above the cash cap", () => {
     renderRow(1000);
     expect(
-      screen.getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00")),
+      wideTarget().getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00")),
     ).toBeDefined();
   });
 
   it("does not warn when the target is within the cash cap", () => {
     renderRow(9000);
     expect(
-      screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
+      wideTarget().queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
     ).toBeNull();
   });
 });

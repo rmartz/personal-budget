@@ -1,13 +1,24 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { BUDGET_DIALOG_COPY } from "@/components/budgets/BudgetDialog";
 import {
   BUDGET_LIST_ITEM_COPY,
+  BudgetListItem,
   BudgetListItemView,
 } from "@/components/budgets/BudgetListItem";
 import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
+import { removeNarrowCopies } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
+stubSwipeActionsWidth(160);
 afterEach(cleanup);
 
 function makeBudget(overrides: Partial<FundedBudget> = {}): FundedBudget {
@@ -40,6 +51,7 @@ function renderRow(
     <table>
       <tbody>
         <BudgetListItemView
+          swipe={CLOSED_SWIPE}
           budget={budget}
           ledger={
             cashCap === undefined ? undefined : { cashCap, name: "Dining" }
@@ -58,6 +70,8 @@ function renderRow(
       </tbody>
     </table>,
   );
+  // These specs read the wide layout; the narrow one has its own spec.
+  removeNarrowCopies();
 }
 
 describe("BudgetListItemView", () => {
@@ -189,6 +203,7 @@ describe("BudgetListItemView — its delete dialog (#1068)", () => {
       <table>
         <tbody>
           <BudgetListItemView
+            swipe={CLOSED_SWIPE}
             budget={makeBudget()}
             spentAmount={0}
             spentThisMonthAmount={0}
@@ -219,5 +234,60 @@ describe("BudgetListItemView — its delete dialog (#1068)", () => {
     expect(
       screen.getByText(BUDGET_LIST_ITEM_COPY.deleteConfirmDescription),
     ).toBeDefined();
+  });
+});
+
+describe("BudgetListItem — on a touch screen", () => {
+  function renderItem() {
+    render(
+      <table>
+        <tbody>
+          <BudgetListItem
+            swipe={CLOSED_SWIPE}
+            budget={makeBudget()}
+            rank={1}
+            spentAmount={0}
+            spentThisMonthAmount={0}
+            onDelete={vi.fn()}
+            onEdit={vi.fn().mockResolvedValue(undefined)}
+          />
+        </tbody>
+      </table>,
+    );
+  }
+
+  it("swipes to Edit, which opens Edit budget", async () => {
+    renderItem();
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    expect(await screen.findByText(BUDGET_DIALOG_COPY.editTitle)).toBeDefined();
+  });
+
+  it("swipes to Delete, which asks first", async () => {
+    renderItem();
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
+    expect(
+      await screen.findByText(BUDGET_LIST_ITEM_COPY.deleteConfirmTitle),
+    ).toBeDefined();
+  });
+
+  it("hides its own Edit button, keeping it for the keyboard", () => {
+    renderItem();
+    expect(
+      screen.getByRole("button", {
+        name: BUDGET_LIST_ITEM_COPY.editAriaLabel({ name: "Eating Out" }),
+      }).className,
+    ).toContain(HIDDEN_ON_TOUCH_SCREENS);
+  });
+
+  it("shows its bar and amounts under its name in a narrow card (#1262)", () => {
+    renderItem();
+    const details = document.querySelector("[data-budget-narrow-details]");
+    expect(details?.querySelector("[data-budget-left-narrow]")).not.toBeNull();
+    expect(details?.textContent).toContain(
+      BUDGET_LIST_ITEM_COPY.monthlyLabel("$60.00"),
+    );
+    expect(details?.textContent).toContain(
+      BUDGET_LIST_ITEM_COPY.capLabel("$300.00"),
+    );
   });
 });

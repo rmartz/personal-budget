@@ -9,5 +9,6 @@ export {
   SwipeReveal,
 } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal";
 export { SWIPE_REVEAL_COPY } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal.copy";
+export { NO_SWIPE_PROPS } from "@/components/swipe-reveal/SwipeReveal/use-swipe-gesture";
 export type { SwipeOpenRowProps } from "@/components/swipe-reveal/SwipeReveal/use-swipe-open-row";
 export { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal/use-swipe-open-row";

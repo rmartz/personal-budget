@@ -11,11 +11,14 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 export interface SavingsGoalActionsMenuProps {
   onDeleteMenuClick: () => void;
   /** Holds the menu open or closed; leave it out to let the trigger decide. */
   open?: boolean;
+  /** Classes for the ⋯ button, such as to hide it on touch screens. */
+  triggerClassName?: string;
 }
 
 /**
@@ -26,12 +29,16 @@ export interface SavingsGoalActionsMenuProps {
 export function SavingsGoalActionsMenu({
   onDeleteMenuClick,
   open,
+  triggerClassName,
 }: SavingsGoalActionsMenuProps) {
   return (
     <DropdownMenuRoot open={open}>
       <DropdownMenuTrigger
         aria-label={SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel}
-        className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
+        className={cn(
+          "inline-flex size-8 items-center justify-center rounded-md hover:bg-muted",
+          triggerClassName,
+        )}
       >
         <MoreHorizontal className="size-4" />
       </DropdownMenuTrigger>

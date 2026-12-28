@@ -1,12 +1,20 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { LedgerTransactionRow } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { ACTIONS_CELL_BG } from "@/components/ledger-transactions/narrow-table";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
+stubSwipeActionsWidth(160);
 afterEach(cleanup);
 
 function makeRow(
@@ -35,6 +43,7 @@ function renderRow(
     <table>
       <tbody>
         <LedgerTransactionRow
+          swipe={CLOSED_SWIPE}
           transaction={transaction}
           isScheduled={isScheduled}
           onDelete={() => undefined}
@@ -90,8 +99,9 @@ describe("LedgerTransactionRow — narrow card (#1207)", () => {
 });
 
 describe("LedgerTransactionRow — actions cell background", () => {
-  /** The row's last cell: its actions, pinned on touch screens. */
-  const actionsCell = () => document.querySelector("tr")?.lastElementChild;
+  /** The row's actions cell, pinned to the card's right edge. */
+  const actionsCell = () =>
+    document.querySelector("[data-transaction-actions-cell]");
 
   it("tints a starting balance's actions cell like its row", () => {
     renderRow(makeRow({ kind: "startingBalance" }));
@@ -101,5 +111,92 @@ describe("LedgerTransactionRow — actions cell background", () => {
   it("gives a transaction's actions cell the card's background", () => {
     renderRow(makeRow());
     expect(actionsCell()?.className).toContain(ACTIONS_CELL_BG.row);
+  });
+});
+
+const groceries: LedgerTransactionRowData = {
+  id: "tx-1",
+  ledgerId: "ledger-1",
+  type: BudgetLedgerTransactionType.Expense,
+  date: "2026-12-13",
+  amount: 40,
+  description: "Groceries",
+  createdAt: new Date("2026-12-13T12:00:00.000Z"),
+  order: "V",
+  runningBalance: 900,
+  isGoalTransfer: false,
+};
+
+function renderSwipeRow(
+  tx: LedgerTransactionRowData = groceries,
+  { onEdit = vi.fn(), onDelete = vi.fn() } = {},
+) {
+  render(
+    <table>
+      <tbody>
+        <LedgerTransactionRow
+          swipe={CLOSED_SWIPE}
+          transaction={tx}
+          onDelete={onDelete}
+          onEdit={onEdit}
+        />
+      </tbody>
+    </table>,
+  );
+  return { onDelete, onEdit };
+}
+
+const swipeActions = () => document.querySelector("[data-swipe-actions]");
+
+describe("LedgerTransactionRow — on a touch screen", () => {
+  it("swipes to Edit", () => {
+    const { onEdit } = renderSwipeRow();
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    expect(onEdit).toHaveBeenCalledWith(groceries);
+  });
+
+  it("swipes to Delete", () => {
+    const { onDelete } = renderSwipeRow();
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
+    expect(onDelete).toHaveBeenCalledWith(groceries);
+  });
+
+  it("swipes to Delete only where it can't be edited", () => {
+    render(
+      <table>
+        <tbody>
+          <LedgerTransactionRow
+            swipe={CLOSED_SWIPE}
+            transaction={groceries}
+            onDelete={vi.fn()}
+          />
+        </tbody>
+      </table>,
+    );
+    expect(swipeActions()?.textContent).toBe(SWIPE_REVEAL_COPY.deleteAction);
+  });
+
+  it("has nothing to swipe to on a starting balance, which is read-only", () => {
+    renderSwipeRow({ ...groceries, kind: "startingBalance" });
+    expect(swipeActions()?.textContent).toBe("");
+  });
+
+  it("has nothing to swipe to on a goal transfer, which is read-only", () => {
+    renderSwipeRow({ ...groceries, isGoalTransfer: true });
+    expect(swipeActions()?.textContent).toBe("");
+  });
+
+  it("hides its own Edit and Delete buttons, keeping them for the keyboard", () => {
+    renderSwipeRow();
+    for (const name of [
+      LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({ description: "Groceries" }),
+      LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+        description: "Groceries",
+      }),
+    ]) {
+      expect(screen.getByRole("button", { name }).className).toContain(
+        HIDDEN_ON_TOUCH_SCREENS,
+      );
+    }
   });
 });

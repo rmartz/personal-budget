@@ -1,7 +1,10 @@
 import type { LedgerDetailViewProps } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
+import type {
+  FundedBudget,
+  FundedGoal,
+} from "@/lib/firebase/schema/savings-goals";
 
 /** Mock data shared by the LedgerDetailView story files. */
 export const mockLedger = {
@@ -60,6 +63,21 @@ const mockGoals: FundedGoal[] = [
     closedPeriods: [],
   },
 ];
+
+/** A budget with every note its row shows: carried over, cap, monthly. */
+export const mockBudget: FundedBudget = {
+  id: "budget-1",
+  ledgerId: "ledger-1",
+  name: "Eating Out",
+  refills: true,
+  monthlyAmount: 60,
+  targetAmount: 40,
+  fundedAmount: 100,
+  owedAmount: 0,
+  priority: 3,
+  purchases: [],
+  closedPeriods: [],
+};
 
 export const ledgerDetailStoryArgs: LedgerDetailViewProps = {
   ledger: mockLedger,
