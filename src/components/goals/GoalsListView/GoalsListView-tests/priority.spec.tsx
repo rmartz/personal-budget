@@ -24,8 +24,8 @@ function makeGoal(overrides: Partial<FundedGoal>): FundedGoal {
 
 function priorityOf(name: string): string | undefined {
   return (
-    screen.getByText(name).closest("a")?.querySelector("span")?.textContent ??
-    undefined
+    screen.getByText(name).closest("[data-goal-card]")?.querySelector("span")
+      ?.textContent ?? undefined
   );
 }
 

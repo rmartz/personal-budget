@@ -8,7 +8,7 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter, monthYearFormatter } from "@/lib/formatters";
+import { formatCurrency, monthYearFormatter } from "@/lib/formatters";
 import type { GoalOwnEta } from "@/lib/goal-own-eta";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
@@ -65,7 +65,7 @@ export function GoalOverview({
               <p className="text-xs">
                 <InfoTooltip
                   label={COPY.unspentBeyondCashSource({
-                    cash: currencyFormatter.format(availableCash),
+                    cash: formatCurrency(availableCash),
                   })}
                   variant="warning"
                 >

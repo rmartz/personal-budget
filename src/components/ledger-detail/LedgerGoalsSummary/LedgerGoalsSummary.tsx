@@ -15,6 +15,7 @@ import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
+import type { GoalEtas } from "@/lib/ledger-goal-etas";
 
 /** How many of a ledger's open goals its page shows (#869). */
 export const LEDGER_PAGE_GOAL_LIMIT = 3;
@@ -26,6 +27,8 @@ export interface LedgerGoalsSummaryProps {
   ledger?: CashCapLedger;
   /** The ledger's open goals; the top ones by priority are shown. */
   openGoals: FundedGoal[];
+  /** Each open goal's expected funding date (`ledgerGoalEtas`, #1067). */
+  goalEtas?: GoalEtas;
   /** The ledger's open budgets, listed ahead of the goals (#1064). */
   budgets?: SavingsGoalListBudgets;
   /** Leave the list out, as after a failed load with nothing to show. */
@@ -53,6 +56,7 @@ export function LedgerGoalsSummary({
   isLoading = false,
   ledger,
   openGoals,
+  goalEtas,
   budgets,
   hideList = false,
   onAddBudget,
@@ -97,6 +101,7 @@ export function LedgerGoalsSummary({
           <>
             <SavingsGoalListView
               goals={openGoals}
+              goalEtas={goalEtas}
               ledger={ledger}
               budgets={budgets}
               limit={hasBudgets ? undefined : LEDGER_PAGE_GOAL_LIMIT}

@@ -22,7 +22,7 @@ import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import {
   computeCurrentAllocation,
   type HoldingSnapshot,
@@ -147,7 +147,7 @@ export function InvestmentsView({
           {!loadFailed && hasLedgers && (
             <p className="mt-1 text-sm text-muted-foreground">
               {INVESTMENTS_VIEW_COPY.titleSummary(
-                currencyFormatter.format(summary.totalInvested),
+                formatCurrency(summary.totalInvested),
                 ledgerFigures.length,
               )}
             </p>

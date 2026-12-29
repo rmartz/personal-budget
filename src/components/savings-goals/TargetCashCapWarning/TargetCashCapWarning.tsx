@@ -3,7 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 
 import { TARGET_CASH_CAP_WARNING_COPY } from "@/components/savings-goals/TargetCashCapWarning/TargetCashCapWarning.copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +61,7 @@ export function TargetCashCapWarning({
             />
             <span>
               {TARGET_CASH_CAP_WARNING_COPY.message({
-                cashCap: currencyFormatter.format(cashCap),
+                cashCap: formatCurrency(cashCap),
                 ledgerName: ledger.name,
               })}
             </span>

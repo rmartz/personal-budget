@@ -232,6 +232,30 @@ export const Overspent: Story = {
   },
 };
 
+/** When it is expected to be funded, under its progress (#1067). */
+export const WithEta: Story = {
+  args: {
+    goal,
+    eta: { kind: "eta", date: new Date(2027, 2, 1) },
+    deleteDialogOpen: false,
+  },
+};
+
+/** The ETA under the name in a phone's card (#1067). */
+export const WithEtaNarrow: Story = {
+  ...WithEta,
+  parameters: { narrowCard: true },
+};
+
+/** The Ledger's Budgets take every deposit: no date, and why (#1067). */
+export const NoRateLeft: Story = {
+  args: {
+    goal,
+    eta: { kind: "no-rate" },
+    deleteDialogOpen: false,
+  },
+};
+
 export const TargetAboveCashCap: Story = {
   args: {
     goal,

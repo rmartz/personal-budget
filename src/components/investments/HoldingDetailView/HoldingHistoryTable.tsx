@@ -105,8 +105,8 @@ export function HoldingHistoryTable({
                 <td
                   className={
                     event.kind === "value"
-                      ? "py-2 text-right tabular-nums"
-                      : "py-2 text-right text-muted-foreground tabular-nums"
+                      ? "py-2 text-right"
+                      : "py-2 text-right text-muted-foreground"
                   }
                 >
                   {value === undefined

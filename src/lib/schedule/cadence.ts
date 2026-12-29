@@ -1,0 +1,181 @@
+/**
+ * When a cadence's periods start, or its payments fall due, read off the
+ * calendar. Pure: no stored data, no clock. How it fits the Bills and Budgets
+ * that use it: docs/schedule.md.
+ */
+import {
+  type CalendarDay,
+  calendarDayFromNumber,
+  calendarDayInIsoMonth,
+  calendarDayMonth,
+  calendarDayNumber,
+  calendarDayOfMonth,
+  firstCalendarDayOfMonth,
+  isCalendarDay,
+  isoMonthsBetween,
+  lastCalendarDayOfIsoMonth,
+  shiftIsoMonth,
+} from "@/lib/dates";
+
+/**
+ * Every `every` weeks from `anchorOn`, or every `every` months from
+ * `anchorOn`'s month on `anchorOn`'s day of the month, moved to the month's
+ * last day in a shorter month.
+ */
+interface EveryCadence {
+  anchorOn: CalendarDay;
+  every: number;
+  unit: "month" | "week";
+}
+
+/**
+ * Every month from `anchorOn`, on `anchorOn`'s day and on `secondDay`, each
+ * moved to the month's end in the same way.
+ */
+interface TwiceMonthlyCadence {
+  anchorOn: CalendarDay;
+  every: 1;
+  secondDay: number;
+  unit: "twiceMonthly";
+}
+
+/** How often a Budget's period starts, or a Bill's payment falls due (#1291). */
+export type Cadence = EveryCadence | TwiceMonthlyCadence;
+
+const UNITS: readonly string[] = ["month", "twiceMonthly", "week"];
+
+/**
+ * Throws a `RangeError` for a cadence no schedule can follow, such as a
+ * stored record the types can't vouch for: an unknown unit, an anchor that
+ * isn't a real day, an `every` that isn't a whole number of 1 or more (a
+ * negative one would never end a week loop), or, twice a month, an `every`
+ * other than 1 or a second day that isn't a different day of the month.
+ */
+export function assertValidCadence(cadence: Cadence): void {
+  if (!UNITS.includes(cadence.unit)) {
+    throw new RangeError(
+      "A cadence's unit must be week, twiceMonthly or month",
+    );
+  }
+  if (!isCalendarDay(cadence.anchorOn)) {
+    throw new RangeError("A cadence's anchorOn must be a YYYY-MM-DD day");
+  }
+  // Read as a plain number: a stored twice-a-month record can hold any.
+  const every: number = cadence.every;
+  if (!Number.isInteger(every) || every < 1) {
+    throw new RangeError("A cadence's every must be a whole number, 1 or more");
+  }
+  if (cadence.unit !== "twiceMonthly") return;
+  if (every !== 1) {
+    throw new RangeError("Twice a month's every must be 1");
+  }
+  const { secondDay } = cadence;
+  if (
+    !Number.isInteger(secondDay) ||
+    secondDay < 1 ||
+    secondDay > 31 ||
+    secondDay === calendarDayOfMonth(cadence.anchorOn)
+  ) {
+    throw new RangeError(
+      "Twice a month needs a second day, 1–31, other than the anchor's",
+    );
+  }
+}
+
+function weeklyDueDays(
+  cadence: Cadence,
+  from: CalendarDay,
+  through: CalendarDay,
+): CalendarDay[] {
+  const step = 7 * cadence.every;
+  const anchor = calendarDayNumber(cadence.anchorOn);
+  const start = calendarDayNumber(from);
+  const end = calendarDayNumber(through);
+  const days: CalendarDay[] = [];
+  const skipped = Math.max(0, Math.ceil((start - anchor) / step));
+  for (let day = anchor + skipped * step; day <= end; day += step) {
+    days.push(calendarDayFromNumber(day));
+  }
+  return days;
+}
+
+/** The days of `month` (`YYYY-MM`) on which `cadence` falls due, unsorted. */
+function monthDueDays(cadence: Cadence, month: string): CalendarDay[] {
+  const offset = isoMonthsBetween(calendarDayMonth(cadence.anchorOn), month);
+  if (offset < 0) return [];
+  const anchorDay = calendarDayOfMonth(cadence.anchorOn);
+  if (cadence.unit === "twiceMonthly") {
+    return [
+      calendarDayInIsoMonth(month, anchorDay),
+      calendarDayInIsoMonth(month, cadence.secondDay),
+    ];
+  }
+  return offset % cadence.every === 0
+    ? [calendarDayInIsoMonth(month, anchorDay)]
+    : [];
+}
+
+/**
+ * The days from `from` through `through`, both included, on which `cadence`
+ * falls due, in order. None falls before `anchorOn`. Twice a month, two days
+ * that move to the same month end (the 30th and 31st, in February) are one.
+ */
+export function dueDaysBetween(
+  cadence: Cadence,
+  from: CalendarDay,
+  through: CalendarDay,
+): CalendarDay[] {
+  assertValidCadence(cadence);
+  const start = from > cadence.anchorOn ? from : cadence.anchorOn;
+  if (start > through) return [];
+  if (cadence.unit === "week") return weeklyDueDays(cadence, start, through);
+  const days = new Set<CalendarDay>();
+  const lastMonth = calendarDayMonth(through);
+  for (
+    let month = calendarDayMonth(start);
+    month <= lastMonth;
+    month = shiftIsoMonth(month, 1)
+  ) {
+    for (const day of monthDueDays(cadence, month)) {
+      if (day >= start && day <= through) days.add(day);
+    }
+  }
+  return [...days].sort();
+}
+
+/**
+ * The days in `month` (`YYYY-MM`) on which a period of `cadence` starts, or a
+ * payment falls due. A period belongs to the month of the day it starts.
+ */
+export function periodsStartingIn(
+  cadence: Cadence,
+  month: string,
+): CalendarDay[] {
+  return dueDaysBetween(
+    cadence,
+    firstCalendarDayOfMonth(month),
+    lastCalendarDayOfIsoMonth(month),
+  );
+}
+
+/** The first day on or after `from` on which `cadence` falls due. */
+export function nextDueDay(cadence: Cadence, from: CalendarDay): CalendarDay {
+  // Every cadence falls due within `every` years of its anchor or of `from`.
+  const start = from > cadence.anchorOn ? from : cadence.anchorOn;
+  const through = lastCalendarDayOfIsoMonth(
+    shiftIsoMonth(calendarDayMonth(start), 12 * cadence.every),
+  );
+  const [next] = dueDaysBetween(cadence, from, through);
+  if (next === undefined) throw new RangeError("No due day within its cycle");
+  return next;
+}
+
+/**
+ * How many months, counting `month` (`YYYY-MM`) and the due month, until the
+ * first month from `month` on in which `cadence` falls due: 1 when it falls
+ * due in `month` itself, 3 from January for a payment due in March.
+ */
+export function monthsLeftUntilDue(cadence: Cadence, month: string): number {
+  const next = nextDueDay(cadence, firstCalendarDayOfMonth(month));
+  return isoMonthsBetween(month, calendarDayMonth(next)) + 1;
+}

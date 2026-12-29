@@ -78,14 +78,14 @@ describe("MonthlyAggregationSummaryView — row data", () => {
 
   it("renders a negative net buy/sell formatted as currency", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(screen.getByText("-$360.00")).toBeDefined();
+    expect(screen.getByText("−$360.00")).toBeDefined();
   });
 });
 
 describe("MonthlyAggregationSummaryView — net buy/sell colour", () => {
   it("leaves a net sell in the default colour", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(screen.getByText("-$360.00").className).not.toMatch(
+    expect(screen.getByText("−$360.00").className).not.toMatch(
       /text-(green|red|destructive)/,
     );
   });

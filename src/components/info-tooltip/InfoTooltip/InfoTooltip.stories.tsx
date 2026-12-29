@@ -18,7 +18,7 @@ const meta: Meta<typeof InfoTooltip> = {
   },
   decorators: [
     (Story) => (
-      <p className="p-12 font-mono text-sm text-muted-foreground">
+      <p className="p-12 text-sm text-muted-foreground">
         $3,300.00 <Story />
       </p>
     ),

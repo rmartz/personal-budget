@@ -5,11 +5,7 @@ import { calculateRemainingPrincipal } from "@/lib/annuity-math";
 import { monthsRemaining } from "@/lib/annuity-term";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
+import { formatCurrency } from "@/lib/formatters";
 
 export interface AnnuityCardProps {
   annuity: Annuity;
@@ -70,8 +66,8 @@ export function AnnuityCard({
         </p>
 
         <div>
-          <p className="text-3xl font-bold tabular-nums">
-            {currencyFormatter.format(annuity.monthlyAmount)}
+          <p className="text-3xl font-bold">
+            {formatCurrency(annuity.monthlyAmount)}
           </p>
           <p className="text-xs text-muted-foreground">{sublabel}</p>
         </div>
@@ -81,15 +77,15 @@ export function AnnuityCard({
             <dt className="text-muted-foreground">
               {ANNUITY_CARD_COPY.termRemainingLabel}
             </dt>
-            <dd className="font-mono font-medium">{termDisplay}</dd>
+            <dd className="font-medium">{termDisplay}</dd>
           </div>
           {principalBalance !== undefined && (
             <div className="flex justify-between">
               <dt className="text-muted-foreground">
                 {ANNUITY_CARD_COPY.principalLabel}
               </dt>
-              <dd className="font-mono font-medium">
-                {currencyFormatter.format(principalBalance)}
+              <dd className="font-medium">
+                {formatCurrency(principalBalance)}
               </dd>
             </div>
           )}

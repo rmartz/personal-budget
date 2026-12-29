@@ -11,7 +11,7 @@ import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
@@ -38,7 +38,7 @@ export function ReconcileInvestmentsCard({
   // Older saved months can hold a fraction of a cent, which isn't a trade.
   const trade = toCents(result.recommendedInvestment);
   const traded = toCents(result.trade?.alreadyInvestedThisMonth ?? 0) !== 0;
-  const amount = currencyFormatter.format(Math.abs(trade));
+  const amount = formatCurrency(Math.abs(trade));
   const outcome =
     trade > 0
       ? COPY.tradeBuy({ amount })
@@ -84,7 +84,7 @@ export function ReconcileInvestmentsCard({
           </dt>
           <dd
             className={cn(
-              "whitespace-nowrap tabular-nums",
+              "whitespace-nowrap",
               // Nothing left after the month's trades isn't a figure to stand out.
               !(trade === 0 && traded) && "font-semibold",
             )}
@@ -104,17 +104,15 @@ export function ReconcileInvestmentsCard({
             {allocations.map((allocation) => (
               <li key={allocation.id} className="flex justify-between">
                 <span>{allocation.name}</span>
-                <span className="tabular-nums">
-                  {currencyFormatter.format(allocation.amount)}
-                </span>
+                <span>{formatCurrency(allocation.amount)}</span>
               </li>
             ))}
           </ul>
           {sellsEvery !== undefined && (
             <p className="mt-2 text-muted-foreground">
               {COPY.sellsEveryHolding({
-                amount: currencyFormatter.format(sellsEvery.shortfall),
-                stillShort: currencyFormatter.format(sellsEvery.stillShort),
+                amount: formatCurrency(sellsEvery.shortfall),
+                stillShort: formatCurrency(sellsEvery.stillShort),
               })}
             </p>
           )}

@@ -91,6 +91,7 @@ export default function LedgerDetailPage() {
     savingsGoals,
     budgets,
     budgetIds,
+    goalEtas,
     available,
     records: goalRecords,
     // Posted only, as the replay that funds a new budget or goal counts them.
@@ -249,6 +250,7 @@ export default function LedgerDetailPage() {
         postedThrough={postedThrough}
         scheduledChange={upcomingChange}
         savingsGoals={savingsGoals}
+        goalEtas={goalEtas}
         budgets={budgets}
         budgetIds={budgetIds}
         available={available}

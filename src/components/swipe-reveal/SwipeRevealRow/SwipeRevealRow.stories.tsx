@@ -20,7 +20,7 @@ function SwipeRevealRowDemo({
         <tbody>
           <tr className="border-b">
             <td className="px-4 py-3">Groceries</td>
-            <td className="px-4 py-3 text-right font-mono">$120.00</td>
+            <td className="px-4 py-3 text-right">$120.00</td>
           </tr>
           <SwipeRevealRow
             actions={editDeleteActions({
@@ -33,7 +33,7 @@ function SwipeRevealRowDemo({
             onOpenChange={setOpen}
           >
             <td className="px-4 py-3">Swipe this row left</td>
-            <td className="px-4 py-3 text-right font-mono">$48.00</td>
+            <td className="px-4 py-3 text-right">$48.00</td>
           </SwipeRevealRow>
         </tbody>
       </table>

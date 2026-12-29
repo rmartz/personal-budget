@@ -6,7 +6,7 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalFiguresProps {
@@ -33,13 +33,13 @@ export function GoalFigures({ goal, ledgerCashCap }: GoalFiguresProps) {
     <p className="text-sm text-muted-foreground">
       {progress.owedAmount > 0
         ? COPY.closedSpentAhead({
-            ahead: currencyFormatter.format(progress.owedAmount),
-            spent: currencyFormatter.format(progress.spentAmount),
-            target: currencyFormatter.format(goal.targetAmount),
+            ahead: formatCurrency(progress.owedAmount),
+            spent: formatCurrency(progress.spentAmount),
+            target: formatCurrency(goal.targetAmount),
           })
         : COPY.closedSpent({
-            spent: currencyFormatter.format(progress.spentAmount),
-            target: currencyFormatter.format(goal.targetAmount),
+            spent: formatCurrency(progress.spentAmount),
+            target: formatCurrency(goal.targetAmount),
           })}
     </p>
   );

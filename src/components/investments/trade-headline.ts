@@ -1,5 +1,5 @@
 import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 /**
  * A trade in a few words: "Buy $500.00", "Sell $200.00" or that there is
@@ -7,7 +7,7 @@ import { currencyFormatter } from "@/lib/formatters";
  * none says nothing more is needed, not that nothing was (#1210).
  */
 export function tradeHeadline(amount: number, tradedThisMonth = false): string {
-  const magnitude = currencyFormatter.format(Math.abs(amount));
+  const magnitude = formatCurrency(Math.abs(amount));
   return amount > 0
     ? RECOMMENDATION_CARD_COPY.buy(magnitude)
     : amount < 0

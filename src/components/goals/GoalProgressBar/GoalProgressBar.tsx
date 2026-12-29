@@ -10,7 +10,7 @@ import { goalBarValueText } from "@/components/goals/goal-bar-value-text";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Bar } from "@/components/ui/bar";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { type GoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
@@ -43,10 +43,10 @@ export function GoalProgressBar({
   const isOwed = owedAmount > 0;
   const isPastTarget = overTargetAmount > 0;
   const segments = goalBarSegments(progress, targetAmount);
-  const overTarget = currencyFormatter.format(overTargetAmount);
+  const overTarget = formatCurrency(overTargetAmount);
   const parts = goalBarParts(progress, targetAmount);
   const valueText = goalBarValueText(parts, overTargetAmount);
-  const spentAhead = currencyFormatter.format(owedAmount);
+  const spentAhead = formatCurrency(owedAmount);
 
   return (
     <div className="flex flex-col gap-2">
@@ -54,8 +54,8 @@ export function GoalProgressBar({
           what it already spent, so it would read as more to spend (#1246). */}
       <div>
         <div className="flex items-baseline gap-1.5">
-          <span className="text-2xl font-bold tabular-nums">
-            {currencyFormatter.format(fundedAvailable)}
+          <span className="text-2xl font-bold">
+            {formatCurrency(fundedAvailable)}
           </span>
           <span className="text-sm text-muted-foreground">
             {GOAL_CARD_COPY.available}
@@ -66,8 +66,8 @@ export function GoalProgressBar({
         </div>
         <p className="text-sm text-muted-foreground">
           {GOAL_CARD_COPY.fundedOfTarget({
-            funded: currencyFormatter.format(coveredAmount),
-            target: currencyFormatter.format(targetAmount),
+            funded: formatCurrency(coveredAmount),
+            target: formatCurrency(targetAmount),
           })}
         </p>
       </div>
@@ -97,7 +97,7 @@ export function GoalProgressBar({
                 className="size-2.5 shrink-0 rounded-sm bg-primary/40"
               />
               {GOAL_CARD_COPY.spentLabel({
-                spent: currencyFormatter.format(spentAmount),
+                spent: formatCurrency(spentAmount),
               })}
             </li>
             {fundedAvailable > 0 && (
@@ -107,7 +107,7 @@ export function GoalProgressBar({
                   className="size-2.5 shrink-0 rounded-sm bg-primary"
                 />
                 {GOAL_CARD_COPY.availableLabel({
-                  available: currencyFormatter.format(fundedAvailable),
+                  available: formatCurrency(fundedAvailable),
                 })}
               </li>
             )}
@@ -143,7 +143,7 @@ export function GoalProgressBar({
                 {parts.unfunded > 0
                   ? GOAL_CARD_COPY.spentAheadToTargetLabel({
                       ahead: spentAhead,
-                      toTarget: currencyFormatter.format(parts.unfunded),
+                      toTarget: formatCurrency(parts.unfunded),
                     })
                   : GOAL_CARD_COPY.spentAheadLabel(spentAhead)}
               </span>
@@ -164,7 +164,7 @@ export function GoalProgressBar({
                 : standing === "funded"
                   ? GOAL_CARD_COPY.fullyFunded
                   : GOAL_CARD_COPY.toTargetLabel({
-                      amount: currencyFormatter.format(leftToFund),
+                      amount: formatCurrency(leftToFund),
                     })}
             </span>
           )}

@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/calendar-day";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 /** What a purchase's ledger expense says about it. */
@@ -86,9 +86,7 @@ export function GoalPurchaseRow({
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="font-mono tabular-nums">
-              {currencyFormatter.format(purchase.amount)}
-            </span>
+            <span>{formatCurrency(purchase.amount)}</span>
             {edit !== undefined && (
               <Button
                 variant="ghost"

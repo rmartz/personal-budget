@@ -16,7 +16,7 @@ import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { RowChevron } from "@/components/row-chevron/RowChevron";
 import { Bar } from "@/components/ui/bar";
 import { formatCalendarDay } from "@/lib/calendar-day";
-import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import type { StartingParts } from "@/lib/ledgers/starting-balance";
 import {
   isInvestmentNegative,
@@ -59,7 +59,7 @@ export function LedgerListItemView({
       : 0;
   const activity = ledger.lastActivity;
   const activityAmount = activity
-    ? signedCurrencyFormatter.format(activity.amount)
+    ? formatSignedCurrency(activity.amount)
     : undefined;
   const activityDate = activity ? formatCalendarDay(activity.date) : undefined;
 
@@ -79,22 +79,22 @@ export function LedgerListItemView({
       </td>
       <td
         className={cn(
-          "px-4 py-3 text-right font-mono text-sm",
+          "px-4 py-3 text-right text-sm",
           overspent && "text-destructive",
         )}
       >
-        {currencyFormatter.format(ledger.cashBalance)}
+        {formatCurrency(ledger.cashBalance)}
       </td>
       {showSplit && (
         <>
           <td
             className={cn(
-              "px-4 py-3 text-right font-mono text-sm",
+              "px-4 py-3 text-right text-sm",
               isInvestmentNegative(ledger.investmentBalance) &&
                 "text-destructive",
             )}
           >
-            {currencyFormatter.format(ledger.investmentBalance)}
+            {formatCurrency(ledger.investmentBalance)}
           </td>
           <td className="w-[25%] px-4 py-3">
             {ledger.cashCap != null ? (
@@ -104,9 +104,9 @@ export function LedgerListItemView({
                   className="max-w-24"
                   aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
                 />
-                <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-                  {currencyFormatter.format(ledger.cashBalance)} /{" "}
-                  {currencyFormatter.format(ledger.cashCap)}
+                <span className="whitespace-nowrap text-xs text-muted-foreground">
+                  {formatCurrency(ledger.cashBalance)} /{" "}
+                  {formatCurrency(ledger.cashCap)}
                 </span>
               </div>
             ) : (
@@ -119,11 +119,11 @@ export function LedgerListItemView({
       )}
       <td
         className={cn(
-          "px-4 py-3 text-right font-mono text-sm",
+          "px-4 py-3 text-right text-sm",
           overspent && "text-destructive",
         )}
       >
-        {currencyFormatter.format(totalBalance)}
+        {formatCurrency(totalBalance)}
       </td>
       <td className="px-4 py-3 text-right text-sm" data-testid="goals-cell">
         {(ledger.goalsCount ?? 0) > 0
@@ -143,7 +143,7 @@ export function LedgerListItemView({
       >
         {activityAmount && activityDate ? (
           <div className="flex flex-col items-end">
-            <span className="font-mono text-foreground">{activityAmount}</span>
+            <span className="text-foreground">{activityAmount}</span>
             <span className="whitespace-nowrap text-xs">{activityDate}</span>
           </div>
         ) : (

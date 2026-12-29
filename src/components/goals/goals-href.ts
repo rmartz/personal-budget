@@ -1,3 +1,9 @@
+import {
+  DEFAULT_GOALS_SORT,
+  type GoalsSort,
+  withGoalsSort,
+} from "@/components/goals/goals-sort";
+
 /** The Goals page's search parameter that filters it to one ledger (#869). */
 export const GOALS_LEDGER_PARAM = "ledger";
 
@@ -44,17 +50,22 @@ export function withGoalsStatus(
 
 /**
  * The Goals page, filtered to one ledger's goals when given its id, listing
- * goals of the given status (open goals when left out).
+ * goals of the given status (open goals when left out), sorted as `sort`
+ * says (by priority when left out, #1067).
  */
 export function goalsHref(
   ledgerId?: string,
   status: GoalsStatus = DEFAULT_GOALS_STATUS,
+  sort: GoalsSort = DEFAULT_GOALS_SORT,
 ): string {
-  const params = withGoalsStatus(
-    new URLSearchParams(
-      ledgerId === undefined ? {} : { [GOALS_LEDGER_PARAM]: ledgerId },
+  const params = withGoalsSort(
+    withGoalsStatus(
+      new URLSearchParams(
+        ledgerId === undefined ? {} : { [GOALS_LEDGER_PARAM]: ledgerId },
+      ),
+      status,
     ),
-    status,
+    sort,
   );
   const query = params.toString();
   return query === "" ? "/goals" : `/goals?${query}`;

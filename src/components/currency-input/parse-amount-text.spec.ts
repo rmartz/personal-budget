@@ -36,6 +36,19 @@ describe("parseAmountText", () => {
     expect(parseAmountText(".5")).toEqual({ amount: 0.5, kind: "amount" });
   });
 
+  it("reads a true minus sign, as a copied figure has, as negative", () => {
+    expect(parseAmountText("\u2212$1,250.00")).toEqual({
+      amount: -1250,
+      kind: "amount",
+    });
+  });
+
+  it("refuses a true minus sign when the amount can't be negative", () => {
+    expect(parseAmountText("\u2212$5.00", { nonNegative: true })).toEqual({
+      kind: "invalid",
+    });
+  });
+
   it("rejects a minus sign for an amount that can't be negative", () => {
     expect(parseAmountText("-5", { nonNegative: true })).toEqual({
       kind: "invalid",

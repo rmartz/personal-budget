@@ -1,14 +1,23 @@
 "use client";
 
+import { useState } from "react";
+
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
-import { GoalCard } from "@/components/goals/GoalCard";
 import {
   DEFAULT_GOALS_STATUS,
   type GoalsStatus,
   isGoalsStatus,
 } from "@/components/goals/goals-href";
+import {
+  DEFAULT_GOALS_SORT,
+  type GoalsSort,
+  openGoalRanks,
+  sortGoals,
+} from "@/components/goals/goals-sort";
 import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
+import { GoalGrid } from "@/components/goals/GoalsListView/GoalGrid";
+import { GoalsSortControl } from "@/components/goals/GoalsListView/GoalsSortControl";
 import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,11 +27,13 @@ import {
   type FundedGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { groupRanks } from "@/lib/goal-reorder";
+import type { GoalEtas } from "@/lib/ledger-goal-etas";
 import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsListViewProps {
   goals: FundedGoal[];
+  /** Each open goal's expected funding date (`ledgerGoalEtas`, #1067). */
+  goalEtas?: GoalEtas;
   /** Each ledger's cash cap, by ledger id; a ledger without one is absent. */
   ledgerCashCaps?: Record<string, number>;
   ledgerNames: Record<string, string>;
@@ -34,58 +45,19 @@ export interface GoalsListViewProps {
   status?: GoalsStatus;
   /** Called with the status of the tab the user picks; the page puts it in the URL. */
   onStatusChange?: (status: GoalsStatus) => void;
+  /** How open goals are sorted, as `/goals?sort=<sort>` names it (#1067). */
+  sort?: GoalsSort;
+  /** Called with the sort the user picks; the page puts it in the URL. */
+  onSortChange?: (sort: GoalsSort) => void;
   /** Opens New goal; leave out for no Add goal button (#1115). */
   onAddGoal?: () => void;
 }
 
-interface GoalGridProps {
-  emptyMessage: string;
-  goals: FundedGoal[];
-  ledgerCashCaps: Record<string, number>;
-  ledgerNames: Record<string, string>;
-  /** Each open goal's rank among its ledger's open goals (`openGoalRanks`). */
-  ranks: ReadonlyMap<string, number>;
-}
-
-/**
- * Each open goal's rank among its own ledger's open goals, as the ledger's
- * Budgets & Goals list numbers them (`groupRanks`), so both show one number.
- */
-function openGoalRanks(goals: FundedGoal[]): Map<string, number> {
-  const open = goals.filter(isGoalOpen);
-  return new Map(
-    [...new Set(open.map((goal) => goal.ledgerId))].flatMap((ledgerId) => [
-      ...groupRanks(open.filter((goal) => goal.ledgerId === ledgerId)),
-    ]),
-  );
-}
-
-function GoalGrid({
-  emptyMessage,
-  goals,
-  ledgerCashCaps,
-  ledgerNames,
-  ranks,
-}: GoalGridProps) {
-  return goals.length === 0 ? (
-    <p className="py-12 text-center text-muted-foreground">{emptyMessage}</p>
-  ) : (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {goals.map((goal) => (
-        <GoalCard
-          key={goal.id}
-          goal={goal}
-          ledgerCashCap={ledgerCashCaps[goal.ledgerId]}
-          ledgerName={ledgerNames[goal.ledgerId] ?? goal.ledgerId}
-          rank={ranks.get(goal.id) ?? goal.priority}
-        />
-      ))}
-    </div>
-  );
-}
+const NO_ETAS: GoalEtas = new Map();
 
 export function GoalsListView({
   goals,
+  goalEtas = NO_ETAS,
   ledgerCashCaps = {},
   ledgerNames,
   isLoading,
@@ -93,14 +65,26 @@ export function GoalsListView({
   ledgerFilter,
   status = DEFAULT_GOALS_STATUS,
   onStatusChange,
+  sort = DEFAULT_GOALS_SORT,
+  onSortChange,
   onAddGoal,
 }: GoalsListViewProps) {
+  // Without a handler (stories, tests) the sort still switches locally.
+  const [localSort, setLocalSort] = useState(sort);
+  const shownSort = onSortChange === undefined ? localSort : sort;
   const shownGoals =
     ledgerFilter === undefined
       ? goals
       : goals.filter((goal) => goal.ledgerId === ledgerFilter);
   const { fullyFunded, openGoals } = summarizeOpenGoals(shownGoals);
   const ranks = openGoalRanks(goals);
+  const sortedOpenGoals = sortGoals({
+    etas: goalEtas,
+    goals: openGoals,
+    ledgerNames,
+    ranks,
+    sort: shownSort,
+  });
   // Most recently closed first.
   const closedGoals = shownGoals
     .filter((g) => !isGoalOpen(g))
@@ -142,6 +126,7 @@ export function GoalsListView({
               ? ledgerNames[ledgerFilter]
               : undefined
           }
+          sort={shownSort}
           status={status}
         />
       )}
@@ -178,21 +163,31 @@ export function GoalsListView({
             </TabsTab>
           </TabsList>
           <TabsPanel value="open">
-            <GoalGrid
-              emptyMessage={
-                ledgerFilter === undefined
-                  ? GOALS_LIST_COPY.emptyStateMessage
-                  : GOALS_LIST_COPY.filterEmptyMessage
-              }
-              goals={openGoals}
-              ledgerCashCaps={ledgerCashCaps}
-              ledgerNames={ledgerNames}
-              ranks={ranks}
-            />
+            <div className="flex flex-col gap-3">
+              {openGoals.length > 1 && (
+                <GoalsSortControl
+                  sort={shownSort}
+                  onSortChange={onSortChange ?? setLocalSort}
+                />
+              )}
+              <GoalGrid
+                emptyMessage={
+                  ledgerFilter === undefined
+                    ? GOALS_LIST_COPY.emptyStateMessage
+                    : GOALS_LIST_COPY.filterEmptyMessage
+                }
+                etas={goalEtas}
+                goals={sortedOpenGoals}
+                ledgerCashCaps={ledgerCashCaps}
+                ledgerNames={ledgerNames}
+                ranks={ranks}
+              />
+            </div>
           </TabsPanel>
           <TabsPanel value="closed">
             <GoalGrid
               emptyMessage={GOALS_LIST_COPY.closedEmptyMessage}
+              etas={goalEtas}
               goals={closedGoals}
               ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}

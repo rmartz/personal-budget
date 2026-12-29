@@ -2,7 +2,7 @@
 
 import { HOLDING_SPLIT_COPY } from "@/components/investments/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { HoldingSplitRow } from "@/lib/reconciliation/investments-summary";
 
 export interface HoldingSplitViewProps {
@@ -45,8 +45,8 @@ export function HoldingSplitView({
               {rows.map((row) => (
                 <tr key={row.accountId} className="border-b last:border-b-0">
                   <td className="px-4 py-2 font-medium">{row.accountName}</td>
-                  <td className="px-4 py-2 text-right font-mono">
-                    {currencyFormatter.format(row.amount)}
+                  <td className="px-4 py-2 text-right">
+                    {formatCurrency(row.amount)}
                   </td>
                 </tr>
               ))}

@@ -4,7 +4,7 @@ import { GOAL_FUNDING_HISTORY_COPY as COPY } from "@/components/goal-purchase/co
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/calendar-day";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { GoalFundingEntry } from "@/lib/goal-funding-entries";
 
 export interface GoalFundingHistoryProps {
@@ -60,7 +60,7 @@ export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
                   </>
                 }
                 subtracted={entry.kind === "returned"}
-                value={currencyFormatter.format(Math.abs(entry.amount))}
+                value={formatCurrency(Math.abs(entry.amount))}
               />
             ))}
           </dl>

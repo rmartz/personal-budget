@@ -10,7 +10,7 @@ import {
   type AnnuityForTotals,
   summarizeActiveAnnuities,
 } from "@/lib/annuity-totals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface AnnuitiesCardProps {
   annuities: AnnuityForTotals[];
@@ -27,9 +27,7 @@ export function AnnuitiesCard({ annuities, status }: AnnuitiesCardProps) {
   return (
     <DashboardCard
       detail={COPY.annuitiesActive(active.count)}
-      figure={COPY.annuitiesMonthly(
-        currencyFormatter.format(active.monthlyTotal),
-      )}
+      figure={COPY.annuitiesMonthly(formatCurrency(active.monthlyTotal))}
       href="/annuities"
       status={status}
       title={APP_SHELL_COPY.linkAnnuities}

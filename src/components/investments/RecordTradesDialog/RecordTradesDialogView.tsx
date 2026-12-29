@@ -212,22 +212,20 @@ export function RecordTradesDialogView({
             >
               {isMixed && (
                 <>
-                  <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground">
                     {COPY.mixedBought({
                       amount: formatCurrency(totals.bought),
                     })}
                   </span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground">
                     {COPY.mixedSold({ amount: formatCurrency(totals.sold) })}
                   </span>
                 </>
               )}
               <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                <span className="font-medium whitespace-nowrap tabular-nums">
-                  {total}
-                </span>
+                <span className="font-medium whitespace-nowrap">{total}</span>
                 {recommended !== undefined && (
-                  <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+                  <span className="whitespace-nowrap text-muted-foreground">
                     {recommended}
                   </span>
                 )}

@@ -8,7 +8,7 @@ import {
 } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { Button } from "@/components/ui/button";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 export interface ReconcileFixedExpenseViewProps {
@@ -29,7 +29,7 @@ export function ReconcileFixedExpenseView({
       <p className="min-w-0 flex-1 text-sm break-words font-medium">{name}</p>
       {/* Lined up with the text in the inputs above and below it. */}
       <span className={cn(AMOUNT_TEXT_CLASS, AMOUNT_WIDTH_CLASS)}>
-        {currencyFormatter.format(amount)}
+        {formatCurrency(amount)}
       </span>
       <span className={AMOUNT_ASIDE_CLASS}>
         <Button

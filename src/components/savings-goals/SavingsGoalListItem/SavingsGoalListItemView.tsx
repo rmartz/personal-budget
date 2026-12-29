@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
+import { GoalEta } from "@/components/goals/GoalEta";
 import {
   HOVER_ROW_ACTIONS_CELL,
   HOVER_ROW_ACTIONS_PANEL,
@@ -16,7 +17,6 @@ import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoa
 import {
   GOALS_ACTIONS_CELL,
   GOALS_CELL,
-  GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
 import {
@@ -25,6 +25,7 @@ import {
 } from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import { GoalDeleteDialog } from "@/components/savings-goals/SavingsGoalListItem/GoalDeleteDialog";
+import { GoalRowNarrowDetails } from "@/components/savings-goals/SavingsGoalListItem/GoalRowNarrowDetails";
 import { GoalRowProgress } from "@/components/savings-goals/SavingsGoalListItem/GoalRowProgress";
 import { GoalRowTarget } from "@/components/savings-goals/SavingsGoalListItem/GoalRowTarget";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
@@ -36,11 +37,18 @@ import {
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { createDialogHandle } from "@/components/ui/dialog";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
+import type { GoalOwnEta } from "@/lib/goal-own-eta";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
 export interface SavingsGoalListItemViewProps {
+  /**
+   * When it is expected to be funded (`ledgerGoalEtas`, #1067), shown under
+   * its progress while it still needs funding; a funded goal's progress
+   * already reads "Funded".
+   */
+  eta?: GoalOwnEta;
   goal: FundedGoal;
   /** The goal's ledger: a target above its cash cap shows a warning. */
   ledger?: CashCapLedger;
@@ -72,6 +80,7 @@ export interface SavingsGoalListItemViewProps {
  * show under its name (#1262).
  */
 export function SavingsGoalListItemView({
+  eta,
   goal,
   ledger,
   rank,
@@ -95,7 +104,14 @@ export function SavingsGoalListItemView({
   });
   const cashCap = ledger?.cashCap;
   const { coveredAmount, owedAmount } = computeGoalProgress(goal);
-  const target = currencyFormatter.format(goal.targetAmount);
+  const target = formatCurrency(goal.targetAmount);
+  const shownEta = eta === undefined || eta.kind === "funded" ? undefined : eta;
+  const etaLabel = shownEta !== undefined && (
+    <GoalEta
+      eta={shownEta}
+      className="text-xs font-normal text-muted-foreground"
+    />
+  );
   const targetWarning = isTargetAboveCashCap(goal.targetAmount, cashCap) && (
     <GoalCashCapWarning cashCap={cashCap} />
   );
@@ -131,7 +147,7 @@ export function SavingsGoalListItemView({
       <td
         className={cn(
           GOALS_WIDE_ONLY_CELL,
-          "text-center font-mono text-sm text-muted-foreground",
+          "text-center text-sm text-muted-foreground",
         )}
       >
         {rank}
@@ -150,25 +166,24 @@ export function SavingsGoalListItemView({
             {goal.name}
           </Link>
         </span>
-        <div
-          className={cn(GOALS_NARROW_ONLY, "flex-col items-start gap-1")}
-          data-goal-narrow-details
-        >
-          <GoalRowProgress goal={goal} narrow />
-          <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-muted-foreground">
-            {targetWarning}
-            {SAVINGS_GOAL_LIST_ITEM_COPY.narrowTargetLabel({ amount: target })}
-          </span>
-        </div>
+        <GoalRowNarrowDetails
+          eta={etaLabel}
+          goal={goal}
+          target={target}
+          warning={targetWarning}
+        />
       </td>
-      <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
-        {currencyFormatter.format(coveredAmount)}
+      <td className={cn(GOALS_CELL, "text-right text-sm")}>
+        {formatCurrency(coveredAmount)}
       </td>
       <td className={GOALS_WIDE_ONLY_CELL}>
-        <GoalRowProgress goal={goal} />
+        <div className="flex flex-col items-start gap-1">
+          <GoalRowProgress goal={goal} />
+          {etaLabel}
+        </div>
       </td>
       <td
-        className={cn(GOALS_WIDE_ONLY_CELL, "text-right font-mono text-sm")}
+        className={cn(GOALS_WIDE_ONLY_CELL, "text-right text-sm")}
         data-goal-target
       >
         <GoalRowTarget target={target} warning={targetWarning} />

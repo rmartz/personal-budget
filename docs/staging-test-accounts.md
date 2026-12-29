@@ -140,6 +140,11 @@ Good to know:
   copy with **Restore from a file…**. Restoring the original repairs it. An agent
   can attach the file with Claude in Chrome's `file_upload`, on the hidden file
   input beside the button.
+- **To try a negative amount,** use New Account's Starting balance on
+  `/accounts` and cancel: most amount fields take only positive amounts and
+  refuse a "-", and Reconcile's inputs that take negatives save as you type.
+  Type into a positive-only field without the sign: the built-in browser's
+  `type` sends "-12.5" whole, so the field refuses all of it.
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.

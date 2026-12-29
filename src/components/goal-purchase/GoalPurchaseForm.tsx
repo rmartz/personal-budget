@@ -16,7 +16,7 @@ import {
   todayCalendarDay,
 } from "@/lib/calendar-day";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { SpendLedger } from "@/lib/ledgers/spend-outcome";
 
 export interface PurchaseFormData {
@@ -168,8 +168,8 @@ export function GoalPurchaseForm({
 
           <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
             <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
-            <span className="font-mono font-medium text-foreground">
-              {currencyFormatter.format(
+            <span className="font-medium text-foreground">
+              {formatCurrency(
                 Number.isFinite(parseFloat(amountStr))
                   ? parseFloat(amountStr)
                   : 0,
