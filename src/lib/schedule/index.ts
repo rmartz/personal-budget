@@ -1,7 +1,9 @@
 export {
+  assertValidCadence,
   type Cadence,
   dueDaysBetween,
   monthsLeftUntilDue,
+  nextDueDay,
   periodsStartingIn,
 } from "@/lib/schedule/cadence";
 export {
@@ -10,3 +12,4 @@ export {
   proratedSetAsideCents,
   steadyMonthlyCents,
 } from "@/lib/schedule/funding";
+export { type FundingMonth, projectFunding } from "@/lib/schedule/projection";

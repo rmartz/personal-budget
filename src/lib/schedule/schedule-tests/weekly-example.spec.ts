@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { shiftIsoMonth } from "@/lib/dates";
-import type { Cadence } from "@/lib/schedule";
-import { allowanceCents, periodsStartingIn } from "@/lib/schedule";
+import type { Cadence, FundingMonth } from "@/lib/schedule";
+import { projectFunding } from "@/lib/schedule";
 
 // Design section 4a's worked example: a $100 weekly Budget whose weeks start
 // on Fridays, added on 2027-01-01 (a Friday) with nothing set aside, spending
@@ -12,41 +11,10 @@ const WEEKLY_FRIDAYS: Cadence = {
   every: 1,
   unit: "week",
 };
-const PERIOD_CENTS = 10_000;
 
-interface ExampleMonth {
-  allowance: number;
-  carriedOver: number;
-  heldAfterAllowance: number;
-  month: string;
-  spent: number;
-}
+const rows = projectFunding(WEEKLY_FRIDAYS, 10_000, 0, "2027-01", 48);
 
-function replayExample(months: number): ExampleMonth[] {
-  const rows: ExampleMonth[] = [];
-  let held = 0;
-  let month = "2027-01";
-  for (let index = 0; index < months; index += 1) {
-    const allowance = allowanceCents(WEEKLY_FRIDAYS, PERIOD_CENTS, held, month);
-    const heldAfterAllowance = held + allowance;
-    const spent =
-      periodsStartingIn(WEEKLY_FRIDAYS, month).length * PERIOD_CENTS;
-    held = heldAfterAllowance - spent;
-    rows.push({
-      allowance,
-      carriedOver: held,
-      heldAfterAllowance,
-      month,
-      spent,
-    });
-    month = shiftIsoMonth(month, 1);
-  }
-  return rows;
-}
-
-const rows = replayExample(48);
-
-function row(month: string): ExampleMonth | undefined {
+function row(month: string): FundingMonth | undefined {
   return rows.find((candidate) => candidate.month === month);
 }
 
@@ -67,24 +35,50 @@ describe("the $100-a-week example from 2027-01-01", () => {
     ["2028-03", 43_514, 50_528, 50_000, 528],
   ])(
     "%s collects %i cents, holds %i, spends %i and carries %i",
-    (month, allowance, heldAfterAllowance, spent, carriedOver) => {
+    (month, allowanceCents, heldCents, needCents, carriedCents) => {
       expect(row(month)).toEqual({
-        allowance,
-        carriedOver,
-        heldAfterAllowance,
+        allowanceCents,
+        carriedCents,
+        heldCents,
         month,
-        spent,
+        needCents,
       });
     },
   );
 
-  it("collects $436.37 in May 2027 and drops a cent from June", () => {
-    expect([row("2027-05")?.allowance, row("2027-06")?.allowance]).toEqual([
-      43_637, 43_636,
-    ]);
+  it("collects $436.37 in May 2027", () => {
+    expect(row("2027-05")?.allowanceCents).toBe(43_637);
+  });
+
+  it("drops a cent to $436.36 from June 2027", () => {
+    expect(row("2027-06")?.allowanceCents).toBe(43_636);
   });
 
   it("never runs short", () => {
-    expect(rows.every((candidate) => candidate.carriedOver >= 0)).toBe(true);
+    expect(rows.every((candidate) => candidate.carriedCents >= 0)).toBe(true);
+  });
+});
+
+describe("projectFunding's cap", () => {
+  it("collects only up to the cap", () => {
+    const [first] = projectFunding(
+      WEEKLY_FRIDAYS,
+      10_000,
+      60_000,
+      "2027-02",
+      1,
+    );
+    expect(first?.allowanceCents).toBe(2100);
+  });
+
+  it("collects nothing when it already holds more than the cap", () => {
+    const [first] = projectFunding(
+      WEEKLY_FRIDAYS,
+      10_000,
+      70_000,
+      "2027-02",
+      1,
+    );
+    expect(first?.allowanceCents).toBe(0);
   });
 });

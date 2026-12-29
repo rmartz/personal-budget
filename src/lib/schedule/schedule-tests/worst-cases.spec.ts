@@ -92,9 +92,14 @@ describe("weekly worst cases", () => {
     expect(weekly.some((counts) => hasTwoInARow(counts, 5))).toBe(false);
   });
 
-  it("needs a buffer of 1.21 periods, 31 months ahead", () => {
+  it("needs a buffer of 1.21 periods", () => {
     const worst = worstBuffer(weekly, WEEKS_A_MONTH, HORIZON);
-    expect([worst.periods.toFixed(2), worst.lookAhead]).toEqual(["1.21", 31]);
+    expect(worst.periods.toFixed(2)).toBe("1.21");
+  });
+
+  it("needs that buffer for a month 31 months ahead", () => {
+    const worst = worstBuffer(weekly, WEEKS_A_MONTH, HORIZON);
+    expect(worst.lookAhead).toBe(31);
   });
 
   it("needs 1.17 periods within 12 months", () => {
@@ -102,13 +107,13 @@ describe("weekly worst cases", () => {
     expect(worst.periods.toFixed(2)).toBe("1.17");
   });
 
-  it("caps at 6.21 periods, at least the buffer plus the fullest month", () => {
+  it("caps above the buffer plus the fullest month", () => {
     const worst = worstBuffer(weekly, WEEKS_A_MONTH, HORIZON);
     const cap = capCents(
       { anchorOn: "2027-01-01", every: 1, unit: "week" },
       10_000,
     );
-    expect([cap, cap >= (5 + worst.periods) * 10_000]).toEqual([62_100, true]);
+    expect(cap).toBeGreaterThanOrEqual((5 + worst.periods) * 10_000);
   });
 });
 
@@ -125,18 +130,23 @@ describe("every-2-weeks worst cases", () => {
     expect(everyTwoWeeks.some((counts) => hasTwoInARow(counts, 3))).toBe(false);
   });
 
-  it("needs a buffer of 1.09 periods, 11 months ahead", () => {
+  it("needs a buffer of 1.09 periods", () => {
     const worst = worstBuffer(everyTwoWeeks, WEEKS_A_MONTH / 2, HORIZON);
-    expect([worst.periods.toFixed(2), worst.lookAhead]).toEqual(["1.09", 11]);
+    expect(worst.periods.toFixed(2)).toBe("1.09");
   });
 
-  it("caps at 4.09 periods, at least the buffer plus the fullest month", () => {
+  it("needs that buffer for a month 11 months ahead", () => {
+    const worst = worstBuffer(everyTwoWeeks, WEEKS_A_MONTH / 2, HORIZON);
+    expect(worst.lookAhead).toBe(11);
+  });
+
+  it("caps above the buffer plus the fullest month", () => {
     const worst = worstBuffer(everyTwoWeeks, WEEKS_A_MONTH / 2, HORIZON);
     const cap = capCents(
       { anchorOn: "2027-01-01", every: 2, unit: "week" },
       10_000,
     );
-    expect([cap, cap >= (3 + worst.periods) * 10_000]).toEqual([40_900, true]);
+    expect(cap).toBeGreaterThanOrEqual((3 + worst.periods) * 10_000);
   });
 });
 

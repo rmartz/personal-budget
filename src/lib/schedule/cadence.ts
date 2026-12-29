@@ -1,42 +1,67 @@
 /**
  * When a cadence's periods start, or its payments fall due, read off the
- * calendar. Pure: no stored data, no clock.
+ * calendar. Pure: no stored data, no clock. How it fits the Bills and Budgets
+ * that use it: docs/schedule.md.
  */
 import {
   type CalendarDay,
   calendarDayFromNumber,
   calendarDayInIsoMonth,
   calendarDayMonth,
-  calendarDayMonthIndex,
   calendarDayNumber,
   calendarDayOfMonth,
   firstCalendarDayOfMonth,
+  isoMonthsBetween,
+  lastCalendarDayOfIsoMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
 
 /**
- * How often a Budget's period starts, or a Bill's payment falls due (#1291).
- * - `week`: every `every` weeks from `anchorOn`.
- * - `month`: every `every` months from `anchorOn`'s month, on `anchorOn`'s day
- *   of the month, moved to the month's last day in a shorter month.
- * - `twiceMonthly`: every month from `anchorOn`, on `anchorOn`'s day and on
- *   `secondDay`, each moved to the month's end in the same way. `every` is 1.
+ * Every `every` weeks from `anchorOn`, or every `every` months from
+ * `anchorOn`'s month on `anchorOn`'s day of the month, moved to the month's
+ * last day in a shorter month.
  */
-export interface Cadence {
+interface EveryCadence {
   anchorOn: CalendarDay;
   every: number;
-  secondDay?: number;
-  unit: "month" | "twiceMonthly" | "week";
+  unit: "month" | "week";
 }
 
-/** A `YYYY-MM` month. */
-type IsoMonth = string;
+/**
+ * Every month from `anchorOn`, on `anchorOn`'s day and on `secondDay`, each
+ * moved to the month's end in the same way.
+ */
+interface TwiceMonthlyCadence {
+  anchorOn: CalendarDay;
+  every: 1;
+  secondDay: number;
+  unit: "twiceMonthly";
+}
 
-function monthsBetween(from: IsoMonth, to: IsoMonth): number {
-  return (
-    calendarDayMonthIndex(firstCalendarDayOfMonth(to)) -
-    calendarDayMonthIndex(firstCalendarDayOfMonth(from))
-  );
+/** How often a Budget's period starts, or a Bill's payment falls due (#1291). */
+export type Cadence = EveryCadence | TwiceMonthlyCadence;
+
+/**
+ * Throws a `RangeError` for a cadence no schedule can follow: an `every`
+ * that isn't a whole number of 1 or more (a negative one would never end a
+ * week loop), or a second day that isn't a different day of the month.
+ */
+export function assertValidCadence(cadence: Cadence): void {
+  if (!Number.isInteger(cadence.every) || cadence.every < 1) {
+    throw new RangeError("A cadence's every must be a whole number, 1 or more");
+  }
+  if (cadence.unit !== "twiceMonthly") return;
+  const { secondDay } = cadence;
+  if (
+    !Number.isInteger(secondDay) ||
+    secondDay < 1 ||
+    secondDay > 31 ||
+    secondDay === calendarDayOfMonth(cadence.anchorOn)
+  ) {
+    throw new RangeError(
+      "Twice a month needs a second day, 1–31, other than the anchor's",
+    );
+  }
 }
 
 function weeklyDueDays(
@@ -56,22 +81,20 @@ function weeklyDueDays(
   return days;
 }
 
-/** The days of the month `month` on which `cadence` falls due, unsorted. */
-function monthDueDays(cadence: Cadence, month: IsoMonth): CalendarDay[] {
-  const anchorMonth = calendarDayMonth(cadence.anchorOn);
-  const offset = monthsBetween(anchorMonth, month);
+/** The days of `month` (`YYYY-MM`) on which `cadence` falls due, unsorted. */
+function monthDueDays(cadence: Cadence, month: string): CalendarDay[] {
+  const offset = isoMonthsBetween(calendarDayMonth(cadence.anchorOn), month);
   if (offset < 0) return [];
   const anchorDay = calendarDayOfMonth(cadence.anchorOn);
-  if (cadence.unit === "month") {
-    return offset % cadence.every === 0
-      ? [calendarDayInIsoMonth(month, anchorDay)]
-      : [];
+  if (cadence.unit === "twiceMonthly") {
+    return [
+      calendarDayInIsoMonth(month, anchorDay),
+      calendarDayInIsoMonth(month, cadence.secondDay),
+    ];
   }
-  const days = [calendarDayInIsoMonth(month, anchorDay)];
-  if (cadence.secondDay !== undefined) {
-    days.push(calendarDayInIsoMonth(month, cadence.secondDay));
-  }
-  return days;
+  return offset % cadence.every === 0
+    ? [calendarDayInIsoMonth(month, anchorDay)]
+    : [];
 }
 
 /**
@@ -84,6 +107,7 @@ export function dueDaysBetween(
   from: CalendarDay,
   through: CalendarDay,
 ): CalendarDay[] {
+  assertValidCadence(cadence);
   const start = from > cadence.anchorOn ? from : cadence.anchorOn;
   if (start > through) return [];
   if (cadence.unit === "week") return weeklyDueDays(cadence, start, through);
@@ -101,24 +125,31 @@ export function dueDaysBetween(
   return [...days].sort();
 }
 
-/** The last day of a `YYYY-MM` month. */
-function lastCalendarDayOfMonth(month: IsoMonth): CalendarDay {
-  return calendarDayInIsoMonth(month, 31);
-}
-
 /**
  * The days in `month` (`YYYY-MM`) on which a period of `cadence` starts, or a
  * payment falls due. A period belongs to the month of the day it starts.
  */
 export function periodsStartingIn(
   cadence: Cadence,
-  month: IsoMonth,
+  month: string,
 ): CalendarDay[] {
   return dueDaysBetween(
     cadence,
     firstCalendarDayOfMonth(month),
-    lastCalendarDayOfMonth(month),
+    lastCalendarDayOfIsoMonth(month),
   );
+}
+
+/** The first day on or after `from` on which `cadence` falls due. */
+export function nextDueDay(cadence: Cadence, from: CalendarDay): CalendarDay {
+  // Every cadence falls due within `every` years of its anchor or of `from`.
+  const start = from > cadence.anchorOn ? from : cadence.anchorOn;
+  const through = lastCalendarDayOfIsoMonth(
+    shiftIsoMonth(calendarDayMonth(start), 12 * cadence.every),
+  );
+  const [next] = dueDaysBetween(cadence, from, through);
+  if (next === undefined) throw new RangeError("No due day within its cycle");
+  return next;
 }
 
 /**
@@ -126,18 +157,7 @@ export function periodsStartingIn(
  * first month from `month` on in which `cadence` falls due: 1 when it falls
  * due in `month` itself, 3 from January for a payment due in March.
  */
-export function monthsLeftUntilDue(cadence: Cadence, month: IsoMonth): number {
-  const from = firstCalendarDayOfMonth(month);
-  // Every cadence falls due within `every` years of its anchor or of `month`.
-  const through = lastCalendarDayOfMonth(
-    shiftIsoMonth(
-      calendarDayMonth(from > cadence.anchorOn ? from : cadence.anchorOn),
-      12 * cadence.every,
-    ),
-  );
-  const [next] = dueDaysBetween(cadence, from, through);
-  if (next === undefined) {
-    throw new RangeError("A cadence's every must be a whole number, 1 or more");
-  }
-  return monthsBetween(month, calendarDayMonth(next)) + 1;
+export function monthsLeftUntilDue(cadence: Cadence, month: string): number {
+  const next = nextDueDay(cadence, firstCalendarDayOfMonth(month));
+  return isoMonthsBetween(month, calendarDayMonth(next)) + 1;
 }

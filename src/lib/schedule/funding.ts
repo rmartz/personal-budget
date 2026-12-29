@@ -5,7 +5,11 @@
  * is in whole cents.
  */
 import { shiftIsoMonth } from "@/lib/dates";
-import { type Cadence, periodsStartingIn } from "@/lib/schedule/cadence";
+import {
+  assertValidCadence,
+  type Cadence,
+  periodsStartingIn,
+} from "@/lib/schedule/cadence";
 
 // A Gregorian year averages 365.2425 days, so 365.2425 / 7 / 12 = 20871/4800
 // weeks a month.
@@ -37,6 +41,7 @@ export function steadyMonthlyCents(
   cadence: Cadence,
   periodCents: number,
 ): number {
+  assertValidCadence(cadence);
   switch (cadence.unit) {
     case "month":
       return ceilDiv(periodCents, cadence.every);
@@ -86,7 +91,8 @@ function cumulativeNeedCents(
  * start: the steady amount, or more when it is behind. For each k from 1 to
  * the horizon, what the next k months need beyond what is held, ÷ k and
  * rounded up; the allowance is the largest of those and the steady amount.
- * The caller caps it so the record never holds more than `capCents`.
+ * The caller caps it so that what is held plus the allowance never exceeds
+ * `capCents`.
  */
 export function allowanceCents(
   cadence: Cadence,
@@ -103,12 +109,13 @@ export function allowanceCents(
 }
 
 /**
- * The most a record may hold at the start of a month, before its allowance:
+ * The most a record may hold at the start of a month, after its allowance:
  * the largest buffer it may need plus its fullest month's need. Every N
  * months that is one payment; twice a month, two; weekly 6.21 periods, and
  * every 2 weeks 4.09.
  */
 export function capCents(cadence: Cadence, periodCents: number): number {
+  assertValidCadence(cadence);
   switch (cadence.unit) {
     case "month":
       return periodCents;

@@ -22,6 +22,7 @@ export {
   calendarDayNumber,
   calendarDayOfMonth,
   daysInIsoMonth,
+  lastCalendarDayOfIsoMonth,
 } from "@/lib/dates/days";
 export {
   dateTimeFormatter,
@@ -33,6 +34,7 @@ export {
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,
+  isoMonthsBetween,
   latestIsoMonthAnywhere,
   shiftIsoMonth,
 } from "@/lib/dates/months";

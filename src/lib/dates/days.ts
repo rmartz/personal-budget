@@ -58,3 +58,8 @@ export function calendarDayInIsoMonth(
 ): CalendarDay {
   return `${month}-${pad(Math.min(dayOfMonth, daysInIsoMonth(month)), 2)}`;
 }
+
+/** The last day of a `YYYY-MM` month. */
+export function lastCalendarDayOfIsoMonth(month: string): CalendarDay {
+  return calendarDayInIsoMonth(month, 31);
+}

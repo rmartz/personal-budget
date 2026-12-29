@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { Cadence } from "@/lib/schedule";
 import {
+  assertValidCadence,
   dueDaysBetween,
   monthsLeftUntilDue,
+  nextDueDay,
   periodsStartingIn,
 } from "@/lib/schedule";
 
@@ -185,5 +187,50 @@ describe("monthsLeftUntilDue", () => {
 
   it("counts to a yearly anchor more than a year ahead", () => {
     expect(monthsLeftUntilDue(monthly("2028-06-01", 12), "2027-01")).toBe(18);
+  });
+});
+
+describe("nextDueDay", () => {
+  it("is the first due day on or after the day", () => {
+    expect(nextDueDay(monthly("2027-01-31"), "2027-03-01")).toBe("2027-03-31");
+  });
+
+  it("is the day itself when it is due", () => {
+    expect(nextDueDay(monthly("2027-01-31"), "2027-02-28")).toBe("2027-02-28");
+  });
+
+  it("is the anchor when the day comes before it", () => {
+    const cadence: Cadence = { anchorOn: "2028-05-05", every: 2, unit: "week" };
+    expect(nextDueDay(cadence, "2027-01-01")).toBe("2028-05-05");
+  });
+});
+
+describe("assertValidCadence", () => {
+  it.each([0, -1, 1.5])("rejects every = %s", (every) => {
+    expect(() => {
+      assertValidCadence({ anchorOn: "2027-01-01", every, unit: "week" });
+    }).toThrow(RangeError);
+  });
+
+  it.each([0, 32, 15])("rejects a second day of %i with the 15th", (day) => {
+    expect(() => {
+      assertValidCadence({
+        anchorOn: "2027-01-15",
+        every: 1,
+        secondDay: day,
+        unit: "twiceMonthly",
+      });
+    }).toThrow(RangeError);
+  });
+
+  it("accepts the 15th and the 31st", () => {
+    expect(() => {
+      assertValidCadence({
+        anchorOn: "2027-01-15",
+        every: 1,
+        secondDay: 31,
+        unit: "twiceMonthly",
+      });
+    }).not.toThrow();
   });
 });
