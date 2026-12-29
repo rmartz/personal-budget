@@ -17,6 +17,13 @@ export {
   todayCalendarDay,
 } from "@/lib/calendar-day";
 export {
+  calendarDayFromNumber,
+  calendarDayInIsoMonth,
+  calendarDayNumber,
+  calendarDayOfMonth,
+  daysInIsoMonth,
+} from "@/lib/dates/days";
+export {
   dateTimeFormatter,
   localDateFormatter,
   monthYearFormatter,
