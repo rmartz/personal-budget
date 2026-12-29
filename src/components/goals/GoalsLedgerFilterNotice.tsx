@@ -2,10 +2,13 @@ import Link from "next/link";
 
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { goalsHref, type GoalsStatus } from "@/components/goals/goals-href";
+import type { GoalsSort } from "@/components/goals/goals-sort";
 
 export interface GoalsLedgerFilterNoticeProps {
   /** The ledger's name, unknown while ledgers load or once it is deleted. */
   ledgerName?: string;
+  /** How open goals are sorted, which the link back to every goal keeps. */
+  sort?: GoalsSort;
   /** The goal status listed, which the link back to every goal keeps. */
   status?: GoalsStatus;
 }
@@ -13,6 +16,7 @@ export interface GoalsLedgerFilterNoticeProps {
 /** Says the Goals page shows one ledger's goals, with a way back to all. */
 export function GoalsLedgerFilterNotice({
   ledgerName,
+  sort,
   status,
 }: GoalsLedgerFilterNoticeProps) {
   return (
@@ -23,7 +27,7 @@ export function GoalsLedgerFilterNotice({
           : GOALS_LIST_COPY.filterNotice(ledgerName)}
       </span>
       <Link
-        href={goalsHref(undefined, status)}
+        href={goalsHref(undefined, status, sort)}
         className="font-medium text-primary hover:underline"
       >
         {GOALS_LIST_COPY.filterClearLink}

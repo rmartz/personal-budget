@@ -26,6 +26,10 @@ const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
 
 const STATUS_TEXT = "shrink-0 text-xs";
 
+/** Lifts every tooltip in the card over its stretched link, to hover or tap. */
+const TOOLTIPS_ABOVE_LINK =
+  "[&_[data-slot=tooltip-trigger]]:relative [&_[data-slot=tooltip-trigger]]:z-10";
+
 export interface GoalCardProps {
   /**
    * When the open goal is expected to be funded (`ledgerGoalEtas`, #1067):
@@ -59,43 +63,56 @@ export function GoalCard({
   const shownEta = eta === undefined || eta.kind === "funded" ? undefined : eta;
 
   return (
-    <Link href={`/goals/${goal.id}/purchase`} className="block">
-      <Card className="flex h-full flex-col gap-3 p-4 transition-colors hover:bg-muted/50">
-        <div className="flex items-start justify-between gap-2">
-          <span className="text-xs font-semibold tracking-widest text-muted-foreground">
-            {ledgerName.toUpperCase()} {GOAL_CARD_COPY.eyebrowSeparator}{" "}
-            {goal.closedAt === undefined
-              ? GOAL_CARD_COPY.priorityLabel(rank).toUpperCase()
-              : GOAL_CARD_COPY.closedLabel(
-                  formatCalendarDay(goal.closedAt),
-                ).toUpperCase()}
+    // The name's link stretches over the whole card (its ::after fills it),
+    // so the card's tooltips sit beside the link, not in it, lifted above it.
+    <Card
+      className={cn(
+        "relative flex h-full flex-col gap-3 p-4 transition-colors hover:bg-muted/50",
+        TOOLTIPS_ABOVE_LINK,
+      )}
+      data-goal-card
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-xs font-semibold tracking-widest text-muted-foreground">
+          {ledgerName.toUpperCase()} {GOAL_CARD_COPY.eyebrowSeparator}{" "}
+          {goal.closedAt === undefined
+            ? GOAL_CARD_COPY.priorityLabel(rank).toUpperCase()
+            : GOAL_CARD_COPY.closedLabel(
+                formatCalendarDay(goal.closedAt),
+              ).toUpperCase()}
+        </span>
+        {isOpen && (
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            {(shownEta === undefined || isOverspent) && (
+              <span
+                className={cn(
+                  STATUS_TEXT,
+                  isOverspent ? WARNING_TEXT : "text-muted-foreground",
+                )}
+              >
+                {GOAL_CARD_STATUS[progress.standing]}
+              </span>
+            )}
+            {shownEta !== undefined && (
+              <GoalEta
+                eta={shownEta}
+                className={cn(STATUS_TEXT, "text-muted-foreground")}
+              />
+            )}
           </span>
-          {isOpen && (
-            <span className="flex shrink-0 flex-col items-end gap-1">
-              {(shownEta === undefined || isOverspent) && (
-                <span
-                  className={cn(
-                    STATUS_TEXT,
-                    isOverspent ? WARNING_TEXT : "text-muted-foreground",
-                  )}
-                >
-                  {GOAL_CARD_STATUS[progress.standing]}
-                </span>
-              )}
-              {shownEta !== undefined && (
-                <GoalEta
-                  eta={shownEta}
-                  className={cn(STATUS_TEXT, "text-muted-foreground")}
-                />
-              )}
-            </span>
-          )}
-        </div>
+        )}
+      </div>
 
-        <p className="text-base font-semibold leading-snug">{goal.name}</p>
+      <p className="text-base font-semibold leading-snug">
+        <Link
+          href={`/goals/${goal.id}/purchase`}
+          className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+        >
+          {goal.name}
+        </Link>
+      </p>
 
-        <GoalFigures goal={goal} ledgerCashCap={ledgerCashCap} />
-      </Card>
-    </Link>
+      <GoalFigures goal={goal} ledgerCashCap={ledgerCashCap} />
+    </Card>
   );
 }

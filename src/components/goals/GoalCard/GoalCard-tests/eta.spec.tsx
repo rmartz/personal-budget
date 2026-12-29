@@ -86,7 +86,7 @@ describe("GoalCard — ETA (#1067)", () => {
     expect(etaText(container)).toContain(monthYearFormatter.format(MARCH));
   });
 
-  it("shows a goal spent ahead its ETA in place of its status", () => {
+  it("shows a goal spent ahead of funding its ETA in place of its status", () => {
     const { container } = render(
       <GoalCard
         rank={1}
@@ -105,6 +105,22 @@ describe("GoalCard — ETA (#1067)", () => {
     const corner = container.querySelector("[data-goal-eta]")?.parentElement;
     expect(corner?.textContent).not.toContain(GOALS_LIST_COPY.etaOwed);
     expect(etaText(container)).toContain(monthYearFormatter.format(MARCH));
+  });
+
+  it("keeps the ETA's tooltip out of the card's link, so a tap opens it", () => {
+    const { container } = render(
+      <GoalCard
+        rank={1}
+        goal={makeGoal()}
+        ledgerName="Primary"
+        eta={{ kind: "no-rate" }}
+      />,
+    );
+    const trigger = container.querySelector(
+      "[data-goal-eta] [data-slot='tooltip-trigger']",
+    );
+    expect(trigger).not.toBeNull();
+    expect(trigger?.closest("a")).toBeNull();
   });
 
   it("shows no ETA on a closed goal", () => {

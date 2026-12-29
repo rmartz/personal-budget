@@ -115,23 +115,6 @@ describe("InfoTooltip", () => {
     });
   });
 
-  it("opens on tap inside a link, without following it", async () => {
-    render(
-      <a href="/goals/trip/purchase">
-        <InfoTooltip label={LABEL}>Term</InfoTooltip>
-      </a>,
-    );
-    const trigger = screen.getByRole("button");
-    const click = createEvent.click(trigger);
-    await act(async () => {
-      fireEvent.pointerDown(trigger, { pointerType: "touch" });
-      fireEvent(trigger, click);
-      await Promise.resolve();
-    });
-    expect(click.defaultPrevented).toBe(true);
-    expect(popupText()).toBe(LABEL);
-  });
-
   it("stays open when clicked with a mouse", async () => {
     const trigger = renderTooltip();
     await act(async () => {

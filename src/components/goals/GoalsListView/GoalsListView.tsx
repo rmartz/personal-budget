@@ -126,6 +126,7 @@ export function GoalsListView({
               ? ledgerNames[ledgerFilter]
               : undefined
           }
+          sort={shownSort}
           status={status}
         />
       )}
