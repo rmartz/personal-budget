@@ -159,8 +159,10 @@ export function CurrencyInput({
         autoComplete="off"
         // The shared inset comes first, so plain amounts beside the input
         // line up with its text (`AMOUNT_TEXT_CLASS`). `pl-6` comes last so a
-        // caller's padding can't slide text under the `$`.
-        className={cn(AMOUNT_TEXT_INSET, className, showsPrefix && "pl-6")}
+        // caller's padding can't slide text under the `$`. It stays when the
+        // `$` is hidden: were it to change on focus, the text would move while
+        // the browser places the caret, which would miss the click (#1301).
+        className={cn(AMOUNT_TEXT_INSET, className, "pl-6")}
         aria-describedby={
           ariaDescribedBy === undefined
             ? currencyId
