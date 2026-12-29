@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
@@ -44,6 +44,8 @@ export interface BillDialogProps {
   /** Undefined until they load; "Paid from" waits for them. */
   accounts: ReconciliationAccount[] | undefined;
   cards: CreditCard[] | undefined;
+  /** When adding away from a Ledger's page: the choice of its Ledger. */
+  ledgerField?: ReactNode;
   /** Saves the Bill; `setAside` is $0 on an edit. */
   onSubmit: (input: NewBillInput) => Promise<void>;
 }
@@ -63,6 +65,7 @@ export function BillDialog({
   freeMoney,
   accounts,
   cards,
+  ledgerField,
   onSubmit,
 }: BillDialogProps) {
   const isEdit = bill !== undefined;
@@ -106,6 +109,7 @@ export function BillDialog({
             void handleSubmit();
           }}
         >
+          {ledgerField}
           <BillNameAmountFields
             idPrefix={baseId}
             name={form.name}

@@ -1,130 +1,94 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
-import { ExpensesView } from "@/components/expenses/ExpensesView";
-import type { CreateExpenseInput } from "@/components/reconcile/CreateExpenseDialog";
-import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
-import { DeleteExpenseDialog } from "@/components/reconcile/DeleteExpenseDialog";
-import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
-import type { EditExpenseInput } from "@/components/reconcile/EditExpenseDialog";
-import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
-import { useAuth } from "@/hooks/use-auth";
-import { useCreditCards } from "@/hooks/use-credit-cards";
-import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
-import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
-import { paidFromFields } from "@/lib/expenses/paid-from";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import { AddBillDialog } from "@/components/bills/AddBillDialog";
 import {
-  createReconciliationExpense,
-  deleteReconciliationExpense,
-  updateReconciliationExpense,
-} from "@/services/reconciliation-expenses";
+  BillDeleteDialog,
+  EditBillDialog,
+} from "@/components/bills/BillListItem";
+import { BILLS_VIEW_COPY, BillsView } from "@/components/bills/BillsView";
+import { useAuth } from "@/hooks/use-auth";
+import { useBillActions, useBills } from "@/hooks/use-bills";
+import { useCreditCards } from "@/hooks/use-credit-cards";
+import { useLedgers } from "@/hooks/use-ledgers";
+import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
+import type { BillEntry } from "@/lib/bills/bill-entry";
 
-export default function ExpensesPage() {
+export default function BillsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
-  const { reconciliationExpenses, isLoading, error } =
-    useReconciliationExpenses(uid);
-  const { loadedCards } = useCreditCards(uid, reconciliationExpenses);
+  const { bills, error, isLoading } = useBills(uid);
+  const { deleteBill, editBill } = useBillActions(uid);
+  const { ledgers } = useLedgers(uid);
+  const { loadedCards } = useCreditCards(uid);
   const { loadedAccounts } = useReconciliationAccounts(uid);
-
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editingExpense, setEditingExpense] = useState<
-    ReconciliationExpense | undefined
-  >(undefined);
-  const [deletingExpense, setDeletingExpense] = useState<
-    ReconciliationExpense | undefined
-  >(undefined);
-  const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
-  const [isDeleting, setIsDeleting] = useState(false);
+  // When the Add dialog opened, while it is open.
+  const [addingSince, setAddingSince] = useState<Date | undefined>(undefined);
+  const [editing, setEditing] = useState<BillEntry | undefined>(undefined);
+  const [deleting, setDeleting] = useState<BillEntry | undefined>(undefined);
 
   if (authLoading || !user) return null;
 
-  async function handleCreate({
-    paidFrom,
-    ...data
-  }: CreateExpenseInput): Promise<void> {
-    await createReconciliationExpense(uid, {
-      ...data,
-      ...paidFromFields(paidFrom),
-      createdMonth: currentReconciliationMonth(),
-    });
-  }
-
-  async function handleUpdate(
-    id: string,
-    { paidFrom, ...data }: EditExpenseInput,
-  ): Promise<void> {
-    await updateReconciliationExpense(uid, id, {
-      ...data,
-      ...paidFromFields(paidFrom),
-    });
-  }
-
-  async function handleConfirmDelete(): Promise<void> {
-    if (!deletingExpense) return;
-    setDeleteError(undefined);
-    setIsDeleting(true);
+  async function handleDelete({ bill }: BillEntry): Promise<void> {
+    setDeleting(undefined);
     try {
-      await deleteReconciliationExpense(uid, deletingExpense.id);
-      setDeletingExpense(undefined);
+      await deleteBill(bill.ledgerId, bill.id);
     } catch {
-      setDeleteError(DELETE_EXPENSE_DIALOG_COPY.deleteError);
-    } finally {
-      setIsDeleting(false);
+      toast.error(BILLS_VIEW_COPY.deleteError);
     }
   }
 
   return (
     <>
-      <ExpensesView
+      <BillsView
         accounts={loadedAccounts}
+        bills={bills}
         cards={loadedCards}
-        expenses={unlinkMissingCards(reconciliationExpenses, loadedCards)}
         hasError={error !== undefined}
         isLoading={isLoading}
-        onAddExpense={() => {
-          setCreateDialogOpen(true);
+        onAdd={() => {
+          setAddingSince(new Date());
         }}
-        onDeleteExpense={setDeletingExpense}
-        onEditExpense={setEditingExpense}
+        onDelete={setDeleting}
+        onEdit={setEditing}
       />
-
-      <CreateExpenseDialog
-        accounts={loadedAccounts}
-        cards={loadedCards}
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        onSubmit={handleCreate}
-      />
-
-      <EditExpenseDialog
-        accounts={loadedAccounts}
-        cards={loadedCards}
-        key={editingExpense?.id ?? "none"}
-        open={editingExpense !== undefined}
-        onOpenChange={(open) => {
-          if (!open) setEditingExpense(undefined);
-        }}
-        expense={editingExpense}
-        onSubmit={handleUpdate}
-      />
-
-      <DeleteExpenseDialog
-        open={deletingExpense !== undefined}
-        onOpenChange={(open) => {
-          if (!open && !isDeleting) {
-            setDeletingExpense(undefined);
-            setDeleteError(undefined);
+      {addingSince !== undefined && (
+        <AddBillDialog
+          accounts={loadedAccounts}
+          cards={loadedCards}
+          ledgers={ledgers}
+          onClose={() => {
+            setAddingSince(undefined);
+          }}
+          openedAt={addingSince}
+          uid={uid}
+        />
+      )}
+      {editing !== undefined && (
+        <EditBillDialog
+          accounts={loadedAccounts}
+          bill={editing.bill}
+          cards={loadedCards}
+          facts={editing.facts}
+          onOpenChange={(open) => {
+            if (!open) setEditing(undefined);
+          }}
+          onSubmit={(input) =>
+            editBill(editing.bill.ledgerId, editing.bill.id, input)
           }
+          open
+        />
+      )}
+      <BillDeleteDialog
+        open={deleting !== undefined}
+        onConfirm={() => {
+          if (deleting !== undefined) void handleDelete(deleting);
         }}
-        expenseName={deletingExpense?.name ?? ""}
-        onConfirm={() => void handleConfirmDelete()}
-        isDeleting={isDeleting}
-        deleteError={deleteError}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(undefined);
+        }}
       />
     </>
   );

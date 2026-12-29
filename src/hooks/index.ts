@@ -10,7 +10,6 @@ export { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 export { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 export { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 export { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-export { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 export { useSavingsGoal } from "@/hooks/use-savings-goal";
 export { useSavingsGoals } from "@/hooks/use-savings-goals";
 export { useTransactions } from "@/hooks/use-transactions";

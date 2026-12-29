@@ -1,9 +1,9 @@
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { BillPaidFrom } from "@/lib/bills/bill-entry";
 
 /**
- * What an expense or card can name an account for: `paying` (an Everyday
+ * What a Bill or card can name an account for: `paying` (an Everyday
  * account that pays a bill, `payingAccountId`) or `reserve` (a Savings account
  * that holds a card's pending charges, `reserveAccountId`).
  */
@@ -39,17 +39,17 @@ export function rolesLeaving(
 /** Deleting an account gives up every role. */
 export const ROLES_ON_DELETE: readonly AccountRole[] = ALL_ROLES;
 
-/** The names of the expenses and cards that name an account. */
+/** The names of the Bills and cards that name an account. */
 export interface AccountReferences {
+  bills: string[];
   cards: string[];
-  expenses: string[];
 }
 
-/** The expenses and cards that name the account for one of `roles`. */
+/** The Bills and cards that name the account for one of `roles`. */
 export function accountReferences(
   accountId: string,
   roles: readonly AccountRole[],
-  expenses: Pick<ReconciliationExpense, "id" | "name" | "payingAccountId">[],
+  bills: Pick<BillPaidFrom, "id" | "name" | "payingAccountId">[],
   cards: Pick<
     CreditCard,
     "id" | "name" | "payingAccountId" | "reserveAccountId"
@@ -58,6 +58,11 @@ export function accountReferences(
   const paying = roles.includes("paying");
   const reserve = roles.includes("reserve");
   return {
+    bills: paying
+      ? bills
+          .filter((bill) => bill.payingAccountId === accountId)
+          .map(({ name }) => name)
+      : [],
     cards: cards
       .filter(
         (card) =>
@@ -65,10 +70,5 @@ export function accountReferences(
           (reserve && card.reserveAccountId === accountId),
       )
       .map(({ name }) => name),
-    expenses: paying
-      ? expenses
-          .filter((expense) => expense.payingAccountId === accountId)
-          .map(({ name }) => name)
-      : [],
   };
 }

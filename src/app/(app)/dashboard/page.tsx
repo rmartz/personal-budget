@@ -6,12 +6,12 @@ import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
 import { useAllTransactions } from "@/hooks/use-all-transactions";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
+import { useBills } from "@/hooks/use-bills";
 import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 import { useLedgers } from "@/hooks/use-ledgers";
 import { useMonthStanding } from "@/hooks/use-month-standing";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/calendar-day";
 import { postedTransactions } from "@/lib/ledgers/scheduled";
 
@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const uid = user?.uid ?? "";
   const accounts = useReconciliationAccounts(uid);
   const annuities = useAnnuities(uid);
-  const expenses = useReconciliationExpenses(uid);
+  const bills = useBills(uid);
   const goals = useAllFundedSavingsGoals(uid);
   const investments = useInvestmentsSummary(uid);
   const ledgers = useLedgers(uid);
@@ -47,9 +47,9 @@ export default function DashboardPage() {
         annuities: annuities.annuities,
         status: cardStatus(annuities.isLoading, annuities.error !== undefined),
       }}
-      expenses={{
-        count: expenses.reconciliationExpenses.length,
-        status: cardStatus(expenses.isLoading, expenses.error !== undefined),
+      bills={{
+        count: bills.bills.length,
+        status: cardStatus(bills.isLoading, bills.error !== undefined),
       }}
       goals={{
         goals: goals.goals,

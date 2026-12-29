@@ -13,7 +13,7 @@ function renderDialog(props: Partial<DeleteCreditCardDialogProps> = {}) {
   render(
     <DeleteCreditCardDialog
       cardName="Rewards Card"
-      chargedExpenseNames={[]}
+      chargedBillNames={[]}
       deleteError={undefined}
       isDeleting={false}
       onConfirm={vi.fn()}
@@ -31,15 +31,15 @@ describe("DeleteCreditCardDialog", () => {
   });
 
   it("lists the expenses charged to the card", () => {
-    renderDialog({ chargedExpenseNames: ["Streaming", "Gym"] });
+    renderDialog({ chargedBillNames: ["Streaming", "Gym"] });
     expect(
       screen.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["Streaming", "Gym"]);
   });
 
   it("warns in general when the expenses aren't known", () => {
-    renderDialog({ chargedExpenseNames: undefined });
-    expect(screen.getByText(COPY.expensesUnavailable)).toBeDefined();
+    renderDialog({ chargedBillNames: undefined });
+    expect(screen.getByText(COPY.billsUnavailable)).toBeDefined();
   });
 
   it("calls onConfirm from the delete button", () => {

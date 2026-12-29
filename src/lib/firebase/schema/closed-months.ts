@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -132,6 +133,11 @@ const FirebaseClosedMonthSchema = z.object({
       ...rowSchema,
       amount: z.number(),
       estimated: z.literal(true).optional(),
+      // A Bill's payment (#1291); absent on months closed before it. A bad
+      // value reads as none, so it can't hide the month.
+      billId: z.string().optional().catch(undefined),
+      dueOn: calendarDaySchema.optional().catch(undefined),
+      ledgerId: z.string().optional().catch(undefined),
     }),
   ),
   holdings: listOf(
@@ -169,11 +175,21 @@ export interface ClosedMonthCardRow extends ClosedMonthRow {
   totalBalance?: number;
 }
 
-/** A bill the month counted toward a target, and the amount it counted at. */
+/**
+ * A bill the month counted toward a target, and the amount it counted at.
+ * Since #1291 it is one payment of a Bill, whose `id` is the payment's
+ * transaction id; the optional fields are set only then.
+ */
 export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   amount: number;
-  /** No amount was entered, so the expected amount was used. */
+  /** The Bill the payment was of. */
+  billId?: string;
+  /** The day the payment was dated. */
+  dueOn?: CalendarDay;
+  /** The amount was the expected one, which the user never entered or edited. */
   estimated: boolean;
+  /** The Ledger that paid it. */
+  ledgerId?: string;
 }
 
 export interface ClosedMonth {
@@ -210,7 +226,7 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
     cards: parsed.cards,
     closedAt: parseIsoTimestamp(parsed.closedAt),
     expenses: parsed.expenses.map(({ estimated, ...row }) => ({
-      ...row,
+      ...definedOnly(row),
       estimated: estimated === true,
     })),
     holdings: parsed.holdings.map(({ estimated, ...row }) => ({
@@ -252,7 +268,7 @@ export function closedMonthToFirebase(
     cards: closed.cards.map(definedOnly),
     closedAt: formatIsoTimestamp(closed.closedAt),
     expenses: closed.expenses.map(({ estimated, ...row }) => ({
-      ...row,
+      ...definedOnly(row),
       ...(estimated ? { estimated: true as const } : {}),
     })),
     holdings: closed.holdings.map(({ estimated, ...row }) => ({

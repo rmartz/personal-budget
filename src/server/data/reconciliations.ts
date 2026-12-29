@@ -1,4 +1,8 @@
-import { formatIsoTimestamp } from "@/lib/dates";
+import {
+  type CalendarDay,
+  clampToTodaySomewhere,
+  formatIsoTimestamp,
+} from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -190,6 +194,27 @@ function entryTimePaths(
 }
 
 /**
+ * The entry-day paths of the cash balances a patch sets or clears (#1291):
+ * the user's own day (`valuesDate`), kept to a day it is today somewhere. A
+ * cleared balance has none, and one set with no day named counts from its
+ * entry time (`cashEntryDays`).
+ */
+export function entryDayPaths(
+  balances: Record<string, number | null> | undefined,
+  day: CalendarDay | undefined,
+  at: Date,
+): Record<string, CalendarDay | null> {
+  return Object.fromEntries(
+    Object.entries(balances ?? {}).map(([id, balance]) => [
+      `accountBalancesEnteredOn/${id}`,
+      balance === null || day === undefined
+        ? null
+        : clampToTodaySomewhere(day, at),
+    ]),
+  );
+}
+
+/**
  * Writes the inputs named in `patch` to the month, as one multi-path update
  * stamped with `updatedAt`, and each cash-account or holding balance it sets
  * or clears with its `accountBalancesUpdatedAt` or `holdingBalancesUpdatedAt`
@@ -208,6 +233,7 @@ export async function patchReconciliation(
       ...patchPaths(patch),
       // A trade recorded after this is not yet in the balance (#1210).
       ...entryTimePaths("accountBalances", patch.accountBalances, updatedAt),
+      ...entryDayPaths(patch.accountBalances, patch.valuesDate, updatedAt),
       ...entryTimePaths("holdingBalances", patch.holdingBalances, updatedAt),
       updatedAt: formatIsoTimestamp(updatedAt),
     }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),

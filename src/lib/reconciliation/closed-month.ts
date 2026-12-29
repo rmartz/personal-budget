@@ -5,17 +5,17 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { countedExpenses } from "@/lib/reconciliation/counted-expenses";
+import type { CountedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /** What a month was worked out from as it closes, and the outcome. */
 export interface ClosedMonthSource {
   accounts: ReconciliationAccount[];
+  /** The Bill payments the outcome counted (`countedBills`). */
+  bills: readonly CountedBillPayment[];
   cards: CreditCard[];
   entries: ReconciliationEntryValues;
-  expenses: ReconciliationExpense[];
   holdings: InvestmentAccount[];
   /**
    * What each holding with no balance entered counted at (#1080); see
@@ -28,15 +28,15 @@ export interface ClosedMonthSource {
 
 /**
  * The month as fixed history: each row it listed, with its name and the value
- * it counted at, and its outcome. Every bill that counts toward a target is
- * kept at the amount the outcome used (`countedExpenses`).
+ * it counted at, and its outcome. Every Bill payment the outcome counted is
+ * kept as it was, so later changes to the payment or its Bill don't reach it.
  */
 export function buildClosedMonth(
   {
     accounts,
+    bills,
     cards,
     entries,
-    expenses,
     holdingEstimates,
     holdings,
     outcome,
@@ -57,7 +57,17 @@ export function buildClosedMonth(
       name,
     })),
     closedAt,
-    expenses: countedExpenses(entries.expenseAmounts, expenses),
+    expenses: bills.map(
+      ({ amount, billId, date, estimated, id, ledgerId, name }) => ({
+        amount,
+        billId,
+        dueOn: date,
+        estimated,
+        id,
+        ledgerId,
+        name,
+      }),
+    ),
     // A holding counts at its estimate where no balance was entered, as an
     // expense counts at its expected amount, and is kept marked as such.
     holdings: holdings.map(({ id, name }) => {

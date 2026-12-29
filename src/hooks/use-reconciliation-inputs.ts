@@ -10,10 +10,15 @@ import {
 } from "react";
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import {
+  cashEntryDays,
+  entryDaysWithEdits,
+} from "@/lib/reconciliation/cash-entry-days";
 import {
   draftValues,
   fieldSaves,
@@ -116,7 +121,24 @@ export function useReconciliationInputs(uid: string, month: string) {
     };
   }, [shown.accountBalances, shown.holdingBalances, storedInputs]);
 
+  const today = usePostedThroughDay();
+  const enteredOn = useMemo(
+    () =>
+      entryDaysWithEdits(
+        cashEntryDays(storedInputs),
+        storedInputs?.accountBalances ?? {},
+        shown.accountBalances,
+        today,
+      ),
+    [shown.accountBalances, storedInputs, today],
+  );
+
   return {
+    /**
+     * The day each cash balance was entered, an unsaved edit counting as
+     * entered today: where its account's Bills start counting (#1291).
+     */
+    enteredOn,
     /**
      * When each cash and holding balance was last saved, an unsaved edit
      * counting as entered now: a trade recorded after it isn't in that

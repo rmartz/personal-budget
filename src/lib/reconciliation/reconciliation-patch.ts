@@ -19,12 +19,6 @@ const amountSchema = z.number().nullable();
 
 const amountsPatchSchema = z.record(idSchema, amountSchema);
 
-// A bill's amount can't be negative, matching its input on /reconcile.
-const nonNegativeAmountsPatchSchema = z.record(
-  idSchema,
-  z.number().nonnegative().nullable(),
-);
-
 export const reconciliationPatchSchema = z
   .object({
     accountBalances: amountsPatchSchema.optional(),
@@ -42,12 +36,12 @@ export const reconciliationPatchSchema = z
           .strict(),
       )
       .optional(),
-    expenseAmounts: nonNegativeAmountsPatchSchema.optional(),
     holdingBalances: amountsPatchSchema.optional(),
     /**
      * The user's today (#1080): a holding balance set or cleared is also
      * that day's entry in the holding's value history, when the day falls in
-     * the month. Without it, the server's today is used.
+     * the month. Without it, the server's today is used. A cash balance set
+     * is stored with it as the day it was entered (#1291, `cashEntryDays`).
      */
     valuesDate: calendarDaySchema.optional(),
   })
@@ -66,7 +60,6 @@ export function patchPaths(
   // `valuesDate` names a day, not an input, so it is no path of the month's.
   const amounts = {
     accountBalances: patch.accountBalances ?? {},
-    expenseAmounts: patch.expenseAmounts ?? {},
     holdingBalances: patch.holdingBalances ?? {},
   };
   return {

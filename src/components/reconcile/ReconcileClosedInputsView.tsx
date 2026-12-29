@@ -2,6 +2,7 @@
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
+import { formatCalendarDayNoYear } from "@/lib/dates";
 import type {
   ClosedMonth,
   ClosedMonthCardRow,
@@ -37,7 +38,7 @@ const HEADING = "mb-3 text-sm font-semibold";
 
 /**
  * A closed month's inputs, as text: each row with the name and value it had
- * when the month closed. A bill never entered shows the expected amount the
+ * when the month closed. A Bill payment keeps its date. A bill never entered shows the expected amount the
  * month counted, marked "est.", as does a card total left blank, which counted
  * as the statement balance. A holding never entered shows the estimate the
  * month counted, marked "est." too.
@@ -45,6 +46,10 @@ const HEADING = "mb-3 text-sm font-semibold";
 export function ReconcileClosedInputsView({
   closed,
 }: ReconcileClosedInputsViewProps) {
+  // Since #1291 each row is one payment of a Bill, with its date.
+  const billsHeading = closed.expenses.some(({ dueOn }) => dueOn !== undefined)
+    ? COPY.reservedBillsHeading
+    : COPY.expensesHeading;
   return (
     <div className="space-y-6">
       {closed.accounts.length > 0 && (
@@ -62,11 +67,16 @@ export function ReconcileClosedInputsView({
       )}
       {closed.expenses.length > 0 && (
         <section>
-          <h3 className={HEADING}>{COPY.expensesHeading}</h3>
-          <ul aria-label={COPY.expensesHeading} className="space-y-2">
+          <h3 className={HEADING}>{billsHeading}</h3>
+          <ul aria-label={billsHeading} className="space-y-2">
             {closed.expenses.map((expense) => (
               <li key={expense.id} className={ROW}>
                 <span className={NAME}>{expense.name}</span>
+                {expense.dueOn !== undefined && (
+                  <span className="text-xs text-muted-foreground">
+                    {formatCalendarDayNoYear(expense.dueOn)}
+                  </span>
+                )}
                 {expense.estimated && (
                   <InfoTooltip
                     className="text-xs text-muted-foreground"

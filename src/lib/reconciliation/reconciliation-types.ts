@@ -1,14 +1,15 @@
+import type { CalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
+import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
@@ -49,9 +50,17 @@ export interface ReconciliationInputs {
    * (`calculateAccountTargets`).
    */
   chosenPrimaryAccountId?: string;
-  /** Entered expense amounts. Not used for fixed expenses. */
-  expenseAmounts: Record<string, number | undefined>;
-  expenses: ReconciliationExpense[];
+  /**
+   * The Bills' payments around the month, card-charged ones left out. Which
+   * of them count follows `cashEnteredOn` (`countedBills`, #1291).
+   */
+  billPayments: LedgerBillPayment[];
+  /**
+   * The day each cash account's balance was entered, by account id: where
+   * the account's window of Bill payments starts (`billWindow`). An account
+   * without one counts none.
+   */
+  cashEnteredOn: Record<string, CalendarDay>;
   /**
    * Estimated balances of the holdings (#1080), keyed by holding id: what a
    * holding with no balance entered counts at, if it has one. Absent where
@@ -125,8 +134,9 @@ export interface ReconciliationResult {
    */
   investmentMargin: number;
   /**
-   * Ledger cash portions at the month's end, earmarked in long-term cash. An
-   * overspent ledger counts as zero.
+   * Ledger cash portions at the month's end, earmarked in long-term cash,
+   * each less its Bill payments that Everyday already holds cash for (since
+   * #1291). A ledger with less than those, or overspent, counts as zero.
    */
   ledgerCash: number;
   /**
@@ -185,8 +195,9 @@ export interface ReconciliationResult {
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
-   * Variable expenses with no amount entered, counted at their expected amount
-   * (`typicalAmount`).
+   * The counted Bill payments still at their Bill's estimate, by transaction
+   * id. In a month closed before #1291, the ids of the varying expenses that
+   * counted at their expected amount.
    */
   estimatedExpenseIds: string[];
   /**
@@ -202,7 +213,7 @@ export interface ReconciliationOutcome {
   /**
    * Present only when there is at least one cash account, holdings exist for
    * any ledger investment money, and every account, card and holding balance
-   * is entered. Expense amounts are never needed.
+   * is entered. Bill payments never hold it back.
    */
   result: ReconciliationResult | undefined;
 }

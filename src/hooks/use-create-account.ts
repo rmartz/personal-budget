@@ -6,6 +6,7 @@ import type { CreateAccountInput } from "@/components/accounts/CreateAccountDial
 import { accountBalancesQueryKey } from "@/hooks/use-account-balances";
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import type { CreateAccountBody } from "@/lib/accounts/schema";
+import { todayCalendarDay } from "@/lib/dates";
 import type { WithCreatedMonth } from "@/lib/firebase/schema/created-month";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { createReconciliationAccount } from "@/services/reconciliation-accounts";
@@ -23,6 +24,7 @@ function requestBody(
       ? {
           startingBalance: {
             amount: input.startingBalance,
+            enteredOn: todayCalendarDay(),
             month,
           },
         }

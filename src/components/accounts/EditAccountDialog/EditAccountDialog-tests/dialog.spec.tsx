@@ -50,7 +50,7 @@ function renderContainer(
     cards: [
       { id: "rewards", name: "Rewards Card", payingAccountId: "account-1" },
     ],
-    expenses: [
+    bills: [
       {
         id: "rent",
         name: "Rent",
@@ -211,8 +211,8 @@ describe("EditAccountDialog — changing the type", () => {
     expect(screen.queryByRole("note")).toBeNull();
   });
 
-  it("says what a change clears while the expenses load", () => {
-    renderContainer({ expenses: undefined });
+  it("says what a change clears while the Bills load", () => {
+    renderContainer({ bills: undefined });
     changeType(ReconciliationAccountTier.LongTerm);
     expect(
       screen.getByText(ACCOUNT_REFERENCES_NOTE_COPY.tierChangeNotLoaded),

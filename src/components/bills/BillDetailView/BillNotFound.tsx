@@ -1,0 +1,24 @@
+import Link from "next/link";
+
+import { BILL_DETAIL_VIEW_COPY as COPY } from "@/components/bills/BillDetailView/BillDetailView.copy";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
+/** Shown in place of the Bill when none has the page's ID. */
+export function BillNotFound() {
+  return (
+    <Card className="mx-auto flex w-full max-w-md flex-col items-center gap-4 p-8 text-center">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">
+          {COPY.notFoundTitle}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {COPY.notFoundDescription}
+        </p>
+      </div>
+      <Link href="/bills" className={buttonVariants()}>
+        {COPY.backLink}
+      </Link>
+    </Card>
+  );
+}

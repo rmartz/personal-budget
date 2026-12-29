@@ -1,4 +1,5 @@
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import { cashEntryDays } from "@/lib/reconciliation/cash-entry-days";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
 /** The values entered on /reconcile, as the engine takes them. */
@@ -7,7 +8,7 @@ export type ReconciliationEntryValues = Pick<
   | "accountBalances"
   | "alreadyInvestedThisMonth"
   | "cardBalances"
-  | "expenseAmounts"
+  | "cashEnteredOn"
   | "holdingBalances"
 >;
 
@@ -19,7 +20,7 @@ export function storedEntries(
     accountBalances: stored?.accountBalances ?? {},
     alreadyInvestedThisMonth: stored?.alreadyInvestedThisMonth ?? 0,
     cardBalances: stored?.cardBalances ?? {},
-    expenseAmounts: stored?.expenseAmounts ?? {},
+    cashEnteredOn: cashEntryDays(stored),
     holdingBalances: stored?.holdingBalances ?? {},
   };
 }

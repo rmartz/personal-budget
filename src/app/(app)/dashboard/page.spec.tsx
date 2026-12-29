@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   annuities: vi.fn(),
   auth: vi.fn(),
   transactions: vi.fn(),
-  expenses: vi.fn(),
+  bills: vi.fn(),
   goals: vi.fn(),
   investments: vi.fn(),
   ledgers: vi.fn(),

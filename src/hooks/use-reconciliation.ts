@@ -11,14 +11,16 @@ import { useInvestmentTrades } from "@/hooks/use-investment-trades";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { usePrimaryAccountSetting } from "@/hooks/use-primary-account-setting";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
-import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import { withBillAmounts } from "@/hooks/use-bill-amount-edits";
+import { billsByAccount } from "@/lib/reconciliation/bill-groups";
+import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
+import { countedBills } from "@/lib/reconciliation/counted-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
@@ -26,16 +28,17 @@ import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
+const NO_AMOUNTS: Record<string, number | undefined> = {};
+const NO_PAYMENTS: LedgerBillPayment[] = [];
+
 /**
- * Combines the user's accounts, credit cards, expenses, investment holdings,
- * posture and the month's ledger figures with the values entered for the month,
+ * Combines the user's accounts, credit cards, investment holdings, posture and
+ * the month's ledger figures and Bill payments with the values entered for the month,
  * and runs the reconciliation engine over them. What was added in a later month
  * with nothing entered for this one is left out of the outcome
  * (`setupForMonth`), as the server leaves it out when the month closes. Its
  * account, card and holding rows still show, blank and not asked for, so a
- * balance can be entered for one that already existed then; a later expense is
- * left out of the rows too, since a blank one would show its expected amount as
- * if it counted. The computation lives in the pure
+ * balance can be entered for one that already existed then. The computation lives in the pure
  * `calculateReconciliation`, so a server path can run it too.
  */
 export function useReconciliation(
@@ -44,10 +47,11 @@ export function useReconciliation(
   entries: ReconciliationEntryValues,
   /** When each cash and holding balance was entered (#1210). */
   enteredAt?: BalanceEntryTimes,
+  /** Bill payment amounts entered and not stored yet, by payment id (#1291). */
+  billAmounts: Record<string, number | undefined> = NO_AMOUNTS,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
-  const expensesQuery = useReconciliationExpenses(uid);
-  const cardsQuery = useCreditCards(uid, expensesQuery.reconciliationExpenses);
+  const cardsQuery = useCreditCards(uid);
   const holdingsQuery = useInvestmentAccounts(uid);
   const tradesQuery = useInvestmentTrades(uid);
   const valuesQuery = useHoldingValues(uid);
@@ -65,11 +69,6 @@ export function useReconciliation(
   });
 
   const { creditCards: cards, loadedCards } = cardsQuery;
-  const storedExpenses = expensesQuery.reconciliationExpenses;
-  const todaysExpenses = useMemo(
-    () => unlinkMissingCards(storedExpenses, loadedCards),
-    [storedExpenses, loadedCards],
-  );
   const accounts = accountsQuery.reconciliationAccounts;
   const holdings = holdingsQuery.accounts;
   const monthSetup = useMemo(
@@ -79,17 +78,20 @@ export function useReconciliation(
         {
           accounts,
           cards,
-          expenses: todaysExpenses,
           holdings,
         },
         entries,
       ),
-    [accounts, cards, entries, holdings, month, todaysExpenses],
+    [accounts, cards, entries, holdings, month],
   );
-  const { expenses } = monthSetup;
   const { posture } = postureQuery;
   const { chosenPrimaryAccountId } = primaryQuery;
-  const ledgers = figuresQuery.data;
+  const ledgers = figuresQuery.data?.ledgers;
+  const storedPayments = figuresQuery.data?.billPayments ?? NO_PAYMENTS;
+  const billPayments = useMemo(
+    () => withBillAmounts(storedPayments, billAmounts),
+    [billAmounts, storedPayments],
+  );
   // Not react-query's own `isLoading`, which is false while a first load waits
   // for the network and would make "not loaded" look like "no ledgers".
   const figuresLoading = uid.length > 0 && figuresQuery.isPending;
@@ -123,6 +125,7 @@ export function useReconciliation(
         ...(chosenPrimaryAccountId !== undefined
           ? { chosenPrimaryAccountId }
           : {}),
+        billPayments,
         estimatedHoldingBalances: Object.fromEntries(
           Object.entries(holdingEstimates).map(([id, { amount }]) => [
             id,
@@ -133,6 +136,7 @@ export function useReconciliation(
         posture,
       }),
     [
+      billPayments,
       chosenPrimaryAccountId,
       enteredAt,
       entries,
@@ -143,6 +147,21 @@ export function useReconciliation(
       posture,
       tradesQuery.trades,
     ],
+  );
+
+  // The very payments the outcome counted, for the rows that list them.
+  const accountBills = useMemo(
+    () =>
+      billsByAccount(
+        countedBills({
+          ...entries,
+          ...monthSetup,
+          billPayments,
+          chosenPrimaryAccountId,
+        }),
+        monthSetup.accounts,
+      ),
+    [billPayments, chosenPrimaryAccountId, entries, monthSetup],
   );
 
   const primaryAccountId =
@@ -183,6 +202,8 @@ export function useReconciliation(
     : calculated;
 
   return {
+    /** The Bill payments the outcome counted, by account (#1291). */
+    accountBills,
     accounts,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,
@@ -190,7 +211,6 @@ export function useReconciliation(
     error:
       accountsQuery.error ??
       cardsQuery.error ??
-      expensesQuery.error ??
       holdingsQuery.error ??
       tradesQuery.error ??
       valuesQuery.error ??
@@ -199,7 +219,6 @@ export function useReconciliation(
       // A failed refetch keeps the last figures: see `refreshFailed`.
       (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
       undefined,
-    expenses,
     /** The ledgers have loaded and there are none. */
     hasNoLedgers: ledgers?.length === 0,
     /**
@@ -213,7 +232,6 @@ export function useReconciliation(
     isLoading:
       accountsQuery.isLoading ||
       cardsQuery.isLoading ||
-      expensesQuery.isLoading ||
       holdingsQuery.isLoading ||
       tradesQuery.isLoading ||
       valuesQuery.isLoading ||

@@ -73,7 +73,7 @@ export const LeavingEveryday: Story = {
     ...baseProps,
     tier: ReconciliationAccountTier.Reserve,
     tierChange: {
-      references: { cards: ["Rewards Card"], expenses: ["Rent", "Electric"] },
+      references: { bills: ["Rent", "Electric"], cards: ["Rewards Card"] },
     },
   },
 };

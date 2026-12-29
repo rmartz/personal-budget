@@ -4,12 +4,12 @@ import type { AccountReferences } from "@/lib/accounts/account-roles";
 export interface AccountReferencesNoteProps {
   /** What the change is: a delete, or a type change that gives up a role. */
   change: "delete" | "tierChange";
-  /** Undefined until the expenses and cards load. */
+  /** Undefined until the Bills and cards load. */
   references: AccountReferences | undefined;
 }
 
 /**
- * Lists the expenses and cards an account change sets back to any account of
+ * Lists the Bills and cards an account change sets back to any account of
  * the type, before the user confirms it. Shows nothing when there are none.
  */
 export function AccountReferencesNote({
@@ -17,7 +17,7 @@ export function AccountReferencesNote({
   references,
 }: AccountReferencesNoteProps) {
   const groups = [
-    { heading: COPY.expensesHeading, names: references?.expenses ?? [] },
+    { heading: COPY.billsHeading, names: references?.bills ?? [] },
     { heading: COPY.cardsHeading, names: references?.cards ?? [] },
   ].filter(({ names }) => names.length > 0);
   const notLoaded =

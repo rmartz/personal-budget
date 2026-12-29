@@ -13,7 +13,7 @@ type Story = StoryObj<typeof DeleteAccountDialogView>;
 const baseProps = {
   accountName: "Pursue Checking",
   deleteError: undefined,
-  references: { cards: [], expenses: [] },
+  references: { bills: [], cards: [] },
   isDeleting: false,
   onConfirm: () => undefined,
   onOpenChange: () => undefined,
@@ -41,7 +41,7 @@ export const WithError: Story = {
 export const PaysExpensesAndCards: Story = {
   args: {
     ...baseProps,
-    references: { cards: ["Rewards Card"], expenses: ["Rent", "Electric"] },
+    references: { bills: ["Rent", "Electric"], cards: ["Rewards Card"] },
   },
 };
 

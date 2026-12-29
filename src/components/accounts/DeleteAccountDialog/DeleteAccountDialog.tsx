@@ -8,17 +8,17 @@ import {
   accountReferences,
   ROLES_ON_DELETE,
 } from "@/lib/accounts/account-roles";
+import type { BillPaidFrom } from "@/lib/bills/bill-entry";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface DeleteAccountDialogProps {
   /** The account to delete; the dialog is open while one is set. */
   account: ReconciliationAccount | undefined;
+  /** What each Bill is paid from; undefined until the Bills load. */
+  bills: BillPaidFrom[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  /** Undefined until the expenses load. */
-  expenses: ReconciliationExpense[] | undefined;
   onClose: () => void;
   onDelete: (id: string) => Promise<unknown>;
 }
@@ -26,8 +26,8 @@ export interface DeleteAccountDialogProps {
 /** Confirms deleting an account, listing what it pays or holds first. */
 export function DeleteAccountDialog({
   account,
+  bills,
   cards,
-  expenses,
   onClose,
   onDelete,
 }: DeleteAccountDialogProps) {
@@ -62,9 +62,9 @@ export function DeleteAccountDialog({
       }}
       open={account !== undefined}
       references={
-        account === undefined || expenses === undefined || cards === undefined
+        account === undefined || bills === undefined || cards === undefined
           ? undefined
-          : accountReferences(account.id, ROLES_ON_DELETE, expenses, cards)
+          : accountReferences(account.id, ROLES_ON_DELETE, bills, cards)
       }
     />
   );

@@ -1,0 +1,14 @@
+export const BILL_DETAIL_VIEW_COPY = {
+  backLink: "Back to Bills",
+  breadcrumbParent: "Bills",
+  editButton: "Edit",
+  estimatedHint: "The Bill's estimate, until the payment is edited.",
+  estimatedMarker: "est.",
+  loadError: "Couldn't load this Bill. Refresh the page to try again.",
+  loading: "Loading Bill…",
+  noPayments: "No payments yet.",
+  notFoundDescription: "It may have been deleted.",
+  notFoundTitle: "Bill not found",
+  paymentsTitle: "Payments",
+  upcomingMarker: "Upcoming",
+} as const;

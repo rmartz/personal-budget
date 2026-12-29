@@ -8,7 +8,7 @@ import {
 
 afterEach(cleanup);
 
-const references = { cards: ["Rewards Card"], expenses: ["Rent"] };
+const references = { bills: ["Rent"], cards: ["Rewards Card"] };
 
 describe("AccountReferencesNote", () => {
   it.each([
@@ -19,7 +19,7 @@ describe("AccountReferencesNote", () => {
     expect(screen.getByText(intro)).toBeDefined();
   });
 
-  it("lists the expenses and cards", () => {
+  it("lists the Bills and cards", () => {
     render(<AccountReferencesNote change="delete" references={references} />);
     expect(
       screen.getAllByRole("listitem").map(({ textContent }) => textContent),
@@ -30,7 +30,7 @@ describe("AccountReferencesNote", () => {
     render(
       <AccountReferencesNote
         change="delete"
-        references={{ cards: [], expenses: ["Rent"] }}
+        references={{ bills: ["Rent"], cards: [] }}
       />,
     );
     expect(screen.queryByText(COPY.cardsHeading)).toBeNull();
@@ -40,7 +40,7 @@ describe("AccountReferencesNote", () => {
     render(
       <AccountReferencesNote
         change="delete"
-        references={{ cards: [], expenses: [] }}
+        references={{ bills: [], cards: [] }}
       />,
     );
     expect(screen.getByRole("note").textContent).toBe("");

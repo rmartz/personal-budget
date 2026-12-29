@@ -5,7 +5,7 @@ import { AccountReferencesNote } from "@/components/accounts/AccountReferencesNo
 const meta: Meta<typeof AccountReferencesNote> = {
   args: {
     change: "delete",
-    references: { cards: ["Rewards Card"], expenses: ["Rent", "Electric"] },
+    references: { bills: ["Rent", "Electric"], cards: ["Rewards Card"] },
   },
   component: AccountReferencesNote,
   title: "Accounts/AccountReferencesNote",
@@ -17,7 +17,7 @@ type Story = StoryObj<typeof AccountReferencesNote>;
 export const Delete: Story = {};
 
 export const TierChange: Story = {
-  args: { change: "tierChange", references: { cards: [], expenses: ["Rent"] } },
+  args: { change: "tierChange", references: { bills: ["Rent"], cards: [] } },
 };
 
 export const NotLoaded: Story = { args: { references: undefined } };

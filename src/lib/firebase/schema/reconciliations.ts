@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { parseIsoTimestamp } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -17,7 +18,8 @@ import {
  * Every field is optional, so a partly entered month is a valid record and a
  * new field can be added without a migration. Keys the schema doesn't know,
  * such as the `savedAt` and `result` of months saved before inputs were saved
- * as entered, are dropped on read.
+ * as entered, or the `expenseAmounts` of months from before Bills moved to
+ * the Ledgers (#1291), are dropped on read.
  */
 
 const amountsSchema = z.record(z.string(), z.number());
@@ -30,12 +32,16 @@ const cardBalancesSchema = z.object({
 
 const FirebaseReconciliationSchema = z.object({
   accountBalances: amountsSchema.optional(),
+  // A bad day reads as none, and its balance counts from its entry time.
+  accountBalancesEnteredOn: z
+    .record(z.string(), calendarDaySchema)
+    .optional()
+    .catch(undefined),
   accountBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   alreadyInvestedThisMonth: z.number().optional(),
   cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
   // Read by `firebaseToClosedMonth`.
   closed: z.unknown().optional(),
-  expenseAmounts: amountsSchema.optional(),
   holdingBalances: amountsSchema.optional(),
   holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   updatedAt: z.iso.datetime().optional(),
@@ -59,6 +65,12 @@ export interface Reconciliation {
   /** Entered cash-account balances, keyed by `ReconciliationAccount` id. */
   accountBalances: Record<string, number>;
   /**
+   * The user's calendar day each cash account's balance was entered, keyed by
+   * account id (#1291): its account counts Bill payments from it. Absent for
+   * a balance saved before this was stored (`cashEntryDays`).
+   */
+  accountBalancesEnteredOn?: Record<string, CalendarDay>;
+  /**
    * When each cash account's balance was last written, keyed by account id
    * (#1210). A trade recorded after its settlement account's time isn't in
    * that balance yet (`tradesSinceCashEntered`). An account with no time,
@@ -77,11 +89,6 @@ export interface Reconciliation {
    * doesn't know). It stays closed and its inputs stay readable.
    */
   closedUnreadable?: true;
-  /**
-   * Entered expense amounts, keyed by `ReconciliationExpense` id. A fixed
-   * expense's amount comes from the expense and is never stored here.
-   */
-  expenseAmounts: Record<string, number>;
   /** Entered holding balances, keyed by `InvestmentAccount` id. */
   holdingBalances: Record<string, number>;
   /**
@@ -117,6 +124,9 @@ export function firebaseToReconciliation(
   const parsed = FirebaseReconciliationSchema.parse(data);
   return {
     accountBalances: parsed.accountBalances ?? {},
+    ...(parsed.accountBalancesEnteredOn !== undefined
+      ? { accountBalancesEnteredOn: parsed.accountBalancesEnteredOn }
+      : {}),
     ...(parsed.accountBalancesUpdatedAt !== undefined
       ? {
           accountBalancesUpdatedAt: parseEntryTimes(
@@ -129,7 +139,6 @@ export function firebaseToReconciliation(
       : {}),
     cardBalances: parsed.cardBalances ?? {},
     ...closedFields(month, parsed.closed),
-    expenseAmounts: parsed.expenseAmounts ?? {},
     holdingBalances: parsed.holdingBalances ?? {},
     ...(parsed.holdingBalancesUpdatedAt !== undefined
       ? {

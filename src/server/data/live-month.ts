@@ -8,6 +8,10 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import {
+  countedBills,
+  type CountedBillPayment,
+} from "@/lib/reconciliation/counted-bills";
 import type {
   LedgerMonthFigures,
   MonthBounds,
@@ -29,7 +33,7 @@ import {
   getReconciliationPosture,
   listInvestmentAccounts,
 } from "@/server/data/investments";
-import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
 import {
   getReconciliationSetup,
   type ReconciliationSetup,
@@ -60,6 +64,8 @@ export interface DerivedMonth {
 
 /** A month worked out live, with the setup it was worked out from. */
 export interface LiveMonth extends DerivedMonth {
+  /** The Bill payments the outcome counted (`countedBills`, #1291). */
+  countedBills: CountedBillPayment[];
   /**
    * The values the outcome counted: the stored inputs, with what was already
    * traded taken from the month's recorded trades once it has one.
@@ -75,8 +81,8 @@ export interface LiveMonth extends DerivedMonth {
 
 /**
  * Works out a month (a validated `YYYY-MM` and its bounds) from the inputs
- * stored for it and today's setup: cash accounts, cards, expenses, holdings,
- * posture and the ledgers' figures for the month. What was added in a later
+ * stored for it and today's setup: cash accounts, cards, holdings,
+ * posture and the ledgers' figures for the month, Bill payments included. What was added in a later
  * month with nothing entered for this one is left out (`setupForMonth`). It runs the same
  * `calculateReconciliation` that /reconcile runs in the browser over the same
  * inputs, so both show the same result, except that /reconcile gives none while a
@@ -103,7 +109,7 @@ export async function deriveLiveMonth(
   const [
     allHoldings,
     chosenPrimaryAccountId,
-    ledgerFigures,
+    { billPayments, ledgers: ledgerFigures },
     posture,
     todaysSetup,
     stored,
@@ -112,7 +118,7 @@ export async function deriveLiveMonth(
   ] = await Promise.all([
     listInvestmentAccounts(uid),
     getChosenPrimaryAccountId(uid),
-    listLedgerMonthFigures(uid, bounds, postedThrough),
+    getMonthLedgerFigures(uid, bounds, postedThrough),
     getReconciliationPosture(uid),
     getReconciliationSetup(uid),
     getReconciliation(uid, month),
@@ -142,13 +148,15 @@ export async function deriveLiveMonth(
       ),
     ).map(([id, { amount }]) => [id, amount]),
   );
+  const shared = {
+    ...setup,
+    ...entries,
+    ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
+    billPayments,
+  };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
-      ...setup,
-      ...entries,
-      ...(chosenPrimaryAccountId !== undefined
-        ? { chosenPrimaryAccountId }
-        : {}),
+      ...shared,
       estimatedHoldingBalances: holdingEstimates,
       holdings,
       ledgers: ledgerFigures,
@@ -163,6 +171,7 @@ export async function deriveLiveMonth(
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
+    countedBills: countedBills(shared).payments,
     entries,
     hasCashAccounts: setup.accounts.length > 0,
     holdingEstimates,
