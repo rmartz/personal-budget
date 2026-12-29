@@ -7,8 +7,9 @@ import { HOVER_ROW_ACTIONS_PANEL } from "@/components/row-actions/hover-row-acti
  * Priority, Progress and Target (or Amount) columns are hidden, and the
  * progress and target show under the name instead, so a phone shows every
  * row's name, funding, progress and target without scrolling sideways. The
- * wide table must fit a 48rem card beside its actions' column (#1302), so a
- * row's notes wrap below `@4xl` (56rem).
+ * wide table must fit its card beside the actions' column, or the actions
+ * cover a figure (#1302). So never keep a row's notes on one line
+ * (`whitespace-nowrap`): they wrap only when the table needs the room.
  *
  * Each row renders both layouts and CSS shows one. So the progress and the
  * target are rendered twice: once in their wide cells (`GOALS_WIDE_ONLY_CELL`)

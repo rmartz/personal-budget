@@ -11,6 +11,10 @@ import HoldingDetailPage from "@/app/(app)/investments/[holdingId]/page";
 import { DELETE_HISTORY_ENTRY_DIALOG_COPY as DIALOG_COPY } from "@/components/investments/DeleteHistoryEntryDialog";
 import { HOLDING_DETAIL_VIEW_COPY as VIEW_COPY } from "@/components/investments/HoldingDetailView/HoldingDetailView.copy";
 import { formatCalendarDay } from "@/lib/dates";
+import {
+  makeHoldingValue,
+  makeInvestmentTrade,
+} from "@/lib/investment-trades/fixtures";
 
 const { deleteTrade, deleteValue } = vi.hoisted(() => ({
   deleteTrade: vi.fn(),
@@ -33,14 +37,11 @@ vi.mock("@/hooks/use-investment-trades", () => ({
   useInvestmentTrades: () => ({
     isLoading: false,
     trades: [
-      {
-        amount: 480,
-        createdAt: new Date("2026-12-10T15:00:00Z"),
+      makeInvestmentTrade({
         date: "2026-12-10",
         holdingId: "bonds",
         id: "trade-9",
-        kind: "sell",
-      },
+      }),
     ],
   }),
 }));
@@ -48,13 +49,11 @@ vi.mock("@/hooks/use-holding-values", () => ({
   useHoldingValues: () => ({
     isLoading: false,
     values: [
-      {
+      makeHoldingValue({
         date: "2026-12-01",
         holdingId: "bonds",
         id: "value-9",
-        recordedAt: new Date("2026-12-01T15:00:00Z"),
-        value: 9600,
-      },
+      }),
     ],
   }),
 }));

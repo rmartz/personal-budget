@@ -90,12 +90,28 @@ export const Tablet: Story = {
 };
 
 /**
- * The narrowest card that shows the wide table (48rem): it still fits beside
- * the actions' column (#1302).
+ * The narrowest card that shows the wide table (48rem), with large amounts: it
+ * still fits beside the actions' column (#1302).
  */
 export const NarrowestWideTable: Story = {
-  // A budget's notes are the longest a row has (#1262), then a Bill's.
-  args: { bills: mockBills, budgets: [mockBudget, mockBill] },
+  args: {
+    bills: mockBills,
+    budgets: [
+      {
+        ...mockBudget,
+        collected: [{ amount: 12345.67, month: "2100-01" }],
+        fundedAmount: 12345.67 * 2,
+        monthlyAmount: 12345.67,
+        targetAmount: 12345.67,
+      },
+      {
+        ...mockBill,
+        collected: [{ amount: 12345.67, month: "2100-01" }],
+        fundedAmount: 12345.67,
+        periodAmount: 12345.67,
+      },
+    ],
+  },
   globals: { viewport: { value: "tablet802" } },
   parameters: {
     viewport: {

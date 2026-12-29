@@ -55,9 +55,14 @@ function confirmDelete() {
 }
 
 describe("DeleteHistoryEntryDialog", () => {
-  it("names a sale by its amount, holding and date", () => {
+  it("names a sale by its amount, holding and date, for a screen reader too", () => {
     renderDialog();
-    expect(screen.getByText(COPY.saleMessage(saleText))).toBeDefined();
+    expect(
+      screen.getByRole("alertdialog", {
+        description: COPY.saleMessage(saleText),
+        name: COPY.tradeTitle,
+      }),
+    ).toBeDefined();
   });
 
   it("names a purchase as one", () => {
@@ -91,6 +96,12 @@ describe("DeleteHistoryEntryDialog", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it("closes when cancelled", () => {
+    const { onClose } = renderDialog();
+    fireEvent.click(screen.getByText(COPY.cancelButton));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("closes once deleted", async () => {
     const { onClose } = renderDialog();
     confirmDelete();
@@ -112,7 +123,7 @@ describe("DeleteHistoryEntryDialog", () => {
       onConfirm: () => new Promise(() => undefined),
     });
     confirmDelete();
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
   });
 

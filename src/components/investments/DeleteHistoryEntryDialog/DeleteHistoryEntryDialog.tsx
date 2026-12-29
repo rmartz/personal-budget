@@ -3,14 +3,16 @@
 import { useState } from "react";
 
 import { DELETE_HISTORY_ENTRY_DIALOG_COPY as COPY } from "@/components/investments/DeleteHistoryEntryDialog/DeleteHistoryEntryDialog.copy";
-import { Button } from "@/components/ui/button";
 import {
-  DialogBackdrop,
-  DialogPopup,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogRoot,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { HoldingHistoryEvent } from "@/lib/investment-trades/holding-history";
@@ -18,7 +20,7 @@ import type { HoldingHistoryEvent } from "@/lib/investment-trades/holding-histor
 export interface DeleteHistoryEntryDialogProps {
   /** The trade, or the entered value, to delete. */
   event: HoldingHistoryEvent;
-  /** Undefined for a trade of a holding since deleted. */
+  /** Undefined for a trade of a Holding since deleted. */
   holdingName: string | undefined;
   onClose: () => void;
   onConfirm: () => Promise<unknown>;
@@ -72,21 +74,21 @@ export function DeleteHistoryEntryDialog({
   }
 
   return (
-    <DialogRoot
+    <AlertDialogRoot
       open
       onOpenChange={(open) => {
         if (!open && !isDeleting) onClose();
       }}
     >
-      <DialogPortal>
-        <DialogBackdrop />
-        <DialogPopup>
-          <DialogTitle>
+      <AlertDialogPortal>
+        <AlertDialogBackdrop />
+        <AlertDialogPopup>
+          <AlertDialogTitle>
             {event.kind === "trade" ? COPY.tradeTitle : COPY.valueTitle}
-          </DialogTitle>
-          <p className="mt-3 text-sm text-muted-foreground">
+          </AlertDialogTitle>
+          <AlertDialogDescription>
             {messageFor(event, holdingName)}
-          </p>
+          </AlertDialogDescription>
 
           {hasFailed && (
             <p role="alert" className="mt-2 text-sm text-destructive">
@@ -97,14 +99,9 @@ export function DeleteHistoryEntryDialog({
           )}
 
           <div className="mt-6 flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isDeleting}
-              onClick={onClose}
-            >
+            <AlertDialogClose disabled={isDeleting}>
               {COPY.cancelButton}
-            </Button>
+            </AlertDialogClose>
             <Button
               type="button"
               variant="destructive"
@@ -114,8 +111,8 @@ export function DeleteHistoryEntryDialog({
               {isDeleting ? COPY.deletingButton : COPY.confirmButton}
             </Button>
           </div>
-        </DialogPopup>
-      </DialogPortal>
-    </DialogRoot>
+        </AlertDialogPopup>
+      </AlertDialogPortal>
+    </AlertDialogRoot>
   );
 }

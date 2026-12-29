@@ -15,8 +15,8 @@ export const DELETE_HISTORY_ENTRY_DIALOG_COPY = {
     `Are you sure you want to delete the ${amount} purchase of ${holding ?? "a deleted Holding"} on ${date}? This action cannot be undone.`,
   saleMessage: ({ amount, date, holding }: EntryMessageParams) =>
     `Are you sure you want to delete the ${amount} sale of ${holding ?? "a deleted Holding"} on ${date}? This action cannot be undone.`,
-  tradeTitle: "Delete trade",
+  tradeTitle: "Delete Trade",
   valueMessage: ({ amount, date, holding }: EntryMessageParams) =>
     `Are you sure you want to delete the ${amount} value of ${holding ?? "a deleted Holding"} entered for ${date}? This action cannot be undone.`,
-  valueTitle: "Delete value",
+  valueTitle: "Delete Value",
 } as const;

@@ -15,9 +15,15 @@ export function formatAmount(amount: number | undefined): string {
   return cents < 0 ? formatCurrency(cents) : formatAmountDigits(cents);
 }
 
-/** Whether the text has its own `$`, after its sign, so the fixed one hides. */
+/**
+ * Whether the text has its own `$`, after its sign, so the fixed one hides:
+ * an amount away from focus, or one pasted with either minus sign.
+ */
 export function hasOwnPrefix(text: string): boolean {
-  return text.startsWith("\u2212") && text[1] === CURRENCY_INPUT_COPY.prefix;
+  return (
+    ["-", "\u2212"].includes(text.charAt(0)) &&
+    text[1] === CURRENCY_INPUT_COPY.prefix
+  );
 }
 
 /** While focused: the plain number, for editing. */

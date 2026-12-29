@@ -147,10 +147,9 @@ export function BudgetListItemView({
         <div className="flex flex-col items-end gap-1">
           <span>{formatCurrency(figures.availableAmount)}</span>
           {/* The part it carried over, which its carryover cap limits
-              (#1156). In a tablet-width card it wraps, so the table fits
-              beside its actions' column (#1302). */}
+              (#1156). */}
           {figures.carriedOverAmount > 0 && (
-            <span className="text-xs text-muted-foreground @4xl:whitespace-nowrap">
+            <span className="text-xs text-muted-foreground">
               {COPY.carriedOverLabel({ amount: carriedOver })}
             </span>
           )}
