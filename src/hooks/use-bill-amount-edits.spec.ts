@@ -104,13 +104,9 @@ describe("useBillAmountEdits", () => {
   });
 
   it("keeps an amount typed while an earlier one saves", async () => {
-    let finish = () => undefined as void;
+    const first = Promise.withResolvers<undefined>();
     vi.mocked(updateTransactionAndGoalPurchase).mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = () => {
-          resolve(undefined);
-        };
-      }),
+      first.promise,
     );
     const { edit, result } = renderEdits();
     edit(131.5);
@@ -120,7 +116,7 @@ describe("useBillAmountEdits", () => {
     });
     edit(140);
     await act(async () => {
-      finish();
+      first.resolve(undefined);
       await saving;
     });
     expect(result.current.amounts).toEqual({ [electric.id]: 140 });
