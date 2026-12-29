@@ -29,6 +29,8 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteDeletedGoalPurchaseDescription:
     "This was a purchase for a deleted Goal. This can't be undone.",
   deletedGoalLabel: "Goal purchase · goal deleted",
+  deleteBillPaymentDescription: ({ name }: { name: string }) =>
+    `This skips one payment of ${name}. The Bill carries on with its next payment, and this one's money stays set aside in it.`,
   deleteEarmarkDescription: (goalName: string) =>
     `This deposit funds the Goal ${goalName}. This can't be undone.`,
   deleteGoalButton: "Delete goal",

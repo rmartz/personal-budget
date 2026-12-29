@@ -4,7 +4,10 @@
  * to the user's data inside one transaction.
  */
 import type { CalendarDay } from "@/lib/dates";
-import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerTransaction,
+  firebaseToBudgetLedgerTransaction,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import type {
   BudgetLedgerSavingsGoal,
@@ -125,4 +128,26 @@ export function billInputFrom(
       ? { payingAccountId: bill.payingAccountId }
       : {}),
   };
+}
+
+/**
+ * What a varying Bill becomes when its payment `tx` is edited to `amount`
+ * (design section 2): the new actual is its amount from then on, so later
+ * payments start from it. Undefined when nothing about the Bill changes: a
+ * fixed Bill, an unchanged amount, or a transaction that isn't its payment.
+ */
+export function billInputAfterPaymentEdit(
+  bill: BudgetLedgerSavingsGoal,
+  tx: Pick<BudgetLedgerTransaction, "amount" | "billDueOn" | "goalId">,
+  amount: number,
+): BillInput | undefined {
+  const input = billInputFrom(bill);
+  return input === undefined ||
+    input.isFixed ||
+    tx.billDueOn === undefined ||
+    tx.goalId !== bill.id ||
+    amount === tx.amount ||
+    amount === input.periodAmount
+    ? undefined
+    : { ...input, periodAmount: amount };
 }

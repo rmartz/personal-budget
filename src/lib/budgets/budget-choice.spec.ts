@@ -45,6 +45,15 @@ describe("budgetChoiceFor", () => {
     ).toBeUndefined();
   });
 
+  it("offers none to a Bill's payment, which stays on its Bill", () => {
+    expect(
+      budgetChoiceFor(
+        [food],
+        makeTransaction({ billDueOn: "2026-03-20", goalId: "food" }),
+      ).budgets,
+    ).toBeUndefined();
+  });
+
   it("keeps the same starting budget while budgets load", () => {
     const spent = makeTransaction({ goalId: "food" });
     expect(budgetChoiceFor(undefined, spent).initialBudgetId).toBe(

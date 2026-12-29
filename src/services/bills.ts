@@ -2,9 +2,15 @@ import { getDatabase, push, ref } from "firebase/database";
 
 import { createBillIn } from "@/lib/bills/bill-create";
 import { editBillIn } from "@/lib/bills/bill-edit";
-import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
+import {
+  type BillInput,
+  billInputAfterPaymentEdit,
+  type NewBillInput,
+} from "@/lib/bills/bill-input";
 import { todayCalendarDay } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 /**
@@ -48,5 +54,27 @@ export async function updateBill(
   );
   if (!result.committed || !result.snapshot.exists()) {
     throw new Error(`Bill ${id} no longer exists`);
+  }
+}
+
+/**
+ * After a Bill's payment `tx` is edited to `amount`: a varying Bill takes
+ * the new actual as its amount (`billInputAfterPaymentEdit`), which also
+ * rewrites its later payments not yet edited. Nothing for any other edit.
+ */
+export async function followPaymentEdit(
+  uid: string,
+  ledgerId: string,
+  tx: BudgetLedgerTransaction,
+  amount: number,
+  bills: readonly BudgetLedgerSavingsGoal[],
+): Promise<void> {
+  const bill = bills.find((b) => b.id === tx.goalId);
+  const input =
+    bill === undefined
+      ? undefined
+      : billInputAfterPaymentEdit(bill, tx, amount);
+  if (bill !== undefined && input !== undefined) {
+    await updateBill(uid, ledgerId, bill.id, input);
   }
 }

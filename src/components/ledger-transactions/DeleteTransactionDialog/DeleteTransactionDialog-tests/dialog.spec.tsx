@@ -19,6 +19,20 @@ describe("DeleteTransactionDialog", () => {
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });
 
+  it("says deleting a Bill's payment skips it, and the Bill carries on", () => {
+    render(
+      <DeleteTransactionDialog
+        billName="Phone"
+        open
+        onConfirm={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.deleteBillPaymentDescription({ name: "Phone" })),
+    ).toBeDefined();
+  });
+
   it("names the goal of an expense that was a goal purchase", () => {
     render(
       <DeleteTransactionDialog

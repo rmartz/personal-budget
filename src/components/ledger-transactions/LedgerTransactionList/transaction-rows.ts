@@ -62,9 +62,17 @@ export function deleteDialogPropsOf(
   closedGoals: Partial<Record<string, ClosedGoal>> | undefined,
 ): Pick<
   DeleteTransactionDialogProps,
-  "closedGoalPurchase" | "earmarkGoalName" | "goalName" | "isGoalDeleted"
+  | "billName"
+  | "closedGoalPurchase"
+  | "earmarkGoalName"
+  | "goalName"
+  | "isGoalDeleted"
 > {
   const link = row?.goalLink;
+  // A Bill's payment: deleting it skips the payment (#1291).
+  if (link !== undefined && row?.billDueOn !== undefined) {
+    return { billName: link.goalName };
+  }
   if (link === undefined || link.isBudget === true) return {};
   const closedGoal = closedGoals?.[link.goalId];
   if (link.isEarmark === true) {

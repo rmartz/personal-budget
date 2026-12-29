@@ -29,6 +29,8 @@ export function budgetChoiceFor<T extends { id: string }>(
   const offersPicker =
     openBudgets !== undefined &&
     isPlainExpense(transaction) &&
+    // A Bill's payment stays on its Bill (#1291).
+    transaction.billDueOn === undefined &&
     (goalId === undefined || openBudgets.some((b) => b.id === goalId));
   return offersPicker
     ? { budgets: openBudgets, initialBudgetId: goalId }

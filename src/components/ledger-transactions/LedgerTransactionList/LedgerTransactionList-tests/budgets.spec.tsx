@@ -22,12 +22,12 @@ const gas: BudgetLedgerTransaction = {
   goalId: "fuel",
 };
 
-function renderList() {
+function renderList(transactions = [gas]) {
   render(
     <LedgerTransactionListView
       postedThrough="2099-12-31"
       ledgerName="Car"
-      transactions={[gas]}
+      transactions={transactions}
       goalNames={{ fuel: "Fuel" }}
       budgetIds={new Set(["fuel"])}
       isLoading={false}
@@ -51,5 +51,17 @@ describe("LedgerTransactionListView — budget spending", () => {
       }),
     );
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+
+  it("says deleting a Bill's payment skips it (#1291)", () => {
+    renderList([{ ...gas, billDueOn: "2026-03-09" }]);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.deleteAriaLabel({ description: "Gas" }),
+      }),
+    );
+    expect(
+      screen.getByText(COPY.deleteBillPaymentDescription({ name: "Fuel" })),
+    ).toBeDefined();
   });
 });
