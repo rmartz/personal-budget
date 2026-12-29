@@ -23,8 +23,8 @@ const WEEK_HORIZON_MONTHS = 36;
 // The most a week cadence may need to hold at the start of a month, before
 // its allowance, to keep the steady amount enough through the worst stretch,
 // in hundredths of a period. Rounded up from the 400-year worst cases
-// (`schedule-tests/worst-cases.spec.ts`); every 3 weeks or more needs at most
-// 1.07, so the weekly figure bounds them too.
+// (`schedule-tests/worst-cases.spec.ts`); every 3 weeks or more needs less,
+// so the weekly figure bounds them too (checked there for 3, 4 and 6).
 const WEEK_BUFFER_HUNDREDTHS: Record<number, number> = { 1: 121, 2: 109 };
 const WIDE_WEEK_BUFFER_HUNDREDTHS = 121;
 

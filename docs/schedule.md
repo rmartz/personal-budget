@@ -16,8 +16,9 @@ sections 1a, 3 and 4a.
 
 ## Cadence
 
-`Cadence` is a union keyed on `unit`. `assertValidCadence` rejects any shape the type can't
-rule out.
+`Cadence` is a union keyed on `unit`. `assertValidCadence` rejects a stored shape no schedule
+can follow: an unknown unit, an anchor that isn't a real day, an `every` below 1 or not whole,
+and, twice a month, an `every` other than 1 or a second day that isn't a different day.
 
 - **`week`:** every `every` weeks from `anchorOn`.
 - **`month`:** every `every` months from `anchorOn`'s month, on its day of the month. In a
@@ -41,7 +42,9 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   the first month that needs it.
 - **Cap** (`capCents`): the most a record holds after a month's allowance. It is the largest
   buffer plus the fullest month's need: 6.21 periods weekly, 4.09 every 2 weeks, 2 twice a
-  month, and one payment every N months. The caller applies it, as `projectFunding` does.
+  month, and one payment every N months. Every 3 weeks or more takes the weekly buffer of 1.21
+  plus its fullest month (3.21 every 3 weeks, 2.21 from every 5). The caller applies it, as
+  `projectFunding` does.
 - **Prorated set-aside** (`proratedSetAsideCents`): the least a record can hold and still
   collect exactly S. It is "Already set aside"'s default before the Ledger's free money caps
   it. It can be a few cents under the design's `amount × (N − months left) ÷ N`, which then

@@ -223,6 +223,31 @@ describe("assertValidCadence", () => {
     }).toThrow(RangeError);
   });
 
+  it("rejects an unknown unit", () => {
+    const stored = { anchorOn: "2027-01-01", every: 1, unit: "day" };
+    expect(() => {
+      assertValidCadence(stored as unknown as Cadence);
+    }).toThrow(RangeError);
+  });
+
+  it("rejects an anchor that isn't a real day", () => {
+    expect(() => {
+      assertValidCadence({ anchorOn: "2027-02-30", every: 1, unit: "month" });
+    }).toThrow(RangeError);
+  });
+
+  it("rejects twice a month with every other than 1", () => {
+    const stored = {
+      anchorOn: "2027-01-15",
+      every: 2,
+      secondDay: 31,
+      unit: "twiceMonthly",
+    };
+    expect(() => {
+      assertValidCadence(stored as unknown as Cadence);
+    }).toThrow(RangeError);
+  });
+
   it("accepts the 15th and the 31st", () => {
     expect(() => {
       assertValidCadence({

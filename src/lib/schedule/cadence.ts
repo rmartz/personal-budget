@@ -11,6 +11,7 @@ import {
   calendarDayNumber,
   calendarDayOfMonth,
   firstCalendarDayOfMonth,
+  isCalendarDay,
   isoMonthsBetween,
   lastCalendarDayOfIsoMonth,
   shiftIsoMonth,
@@ -41,16 +42,33 @@ interface TwiceMonthlyCadence {
 /** How often a Budget's period starts, or a Bill's payment falls due (#1291). */
 export type Cadence = EveryCadence | TwiceMonthlyCadence;
 
+const UNITS: readonly string[] = ["month", "twiceMonthly", "week"];
+
 /**
- * Throws a `RangeError` for a cadence no schedule can follow: an `every`
- * that isn't a whole number of 1 or more (a negative one would never end a
- * week loop), or a second day that isn't a different day of the month.
+ * Throws a `RangeError` for a cadence no schedule can follow, such as a
+ * stored record the types can't vouch for: an unknown unit, an anchor that
+ * isn't a real day, an `every` that isn't a whole number of 1 or more (a
+ * negative one would never end a week loop), or, twice a month, an `every`
+ * other than 1 or a second day that isn't a different day of the month.
  */
 export function assertValidCadence(cadence: Cadence): void {
-  if (!Number.isInteger(cadence.every) || cadence.every < 1) {
+  if (!UNITS.includes(cadence.unit)) {
+    throw new RangeError(
+      "A cadence's unit must be week, twiceMonthly or month",
+    );
+  }
+  if (!isCalendarDay(cadence.anchorOn)) {
+    throw new RangeError("A cadence's anchorOn must be a YYYY-MM-DD day");
+  }
+  // Read as a plain number: a stored twice-a-month record can hold any.
+  const every: number = cadence.every;
+  if (!Number.isInteger(every) || every < 1) {
     throw new RangeError("A cadence's every must be a whole number, 1 or more");
   }
   if (cadence.unit !== "twiceMonthly") return;
+  if (every !== 1) {
+    throw new RangeError("Twice a month's every must be 1");
+  }
   const { secondDay } = cadence;
   if (
     !Number.isInteger(secondDay) ||
