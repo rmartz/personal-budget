@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 
+import {
+  type DepositChangeContext,
+  editDepositOf,
+} from "@/components/ledger-transactions/EditTransactionDialog/edit-deposit";
 import { editEarmarkOf } from "@/components/ledger-transactions/EditTransactionDialog/edit-earmark";
 import {
   editOneOffOf,
@@ -59,6 +63,11 @@ export interface EditTransactionDialogProps
    * the placeholder. Without it the description is required.
    */
   defaultDescription?: string;
+  /**
+   * The ledger a deposit's edit is checked against (#1264), to say when it
+   * takes the cash below zero. Leave it out for anything but a deposit.
+   */
+  depositChange?: DepositChangeContext;
 }
 
 export function EditTransactionDialog({
@@ -80,6 +89,7 @@ export function EditTransactionDialog({
   initialOneOff = false,
   ledgerSpend,
   budgetAvailable,
+  depositChange,
 }: EditTransactionDialogProps) {
   const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
@@ -153,6 +163,15 @@ export function EditTransactionDialog({
     initialBudgetId,
     initialDate,
     ledgerSpend,
+  });
+  // An edited deposit says when it takes the Ledger's cash below zero
+  // (#1264), in the spend's words. It too never refuses the save.
+  const depositOutcome = editDepositOf({
+    amount,
+    date,
+    depositChange,
+    initialAmount,
+    initialDate,
   });
 
   const handleClose = () => {
@@ -235,7 +254,10 @@ export function EditTransactionDialog({
       descriptionPlaceholder={defaultDescription}
       descriptionOptional={defaultDescription !== undefined}
       submitError={submitError}
-      spend={spend}
+      spend={
+        spend ??
+        (depositOutcome === undefined ? undefined : { outcome: depositOutcome })
+      }
       onSubmit={() => void handleSubmit()}
       oneOffField={
         showsOneOff && (

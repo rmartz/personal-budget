@@ -15,11 +15,8 @@ export const ANNUITIES_WAIT_MS = 2000;
  * - The wait for the annuities lasts at most `ANNUITIES_WAIT_MS` from when
  *   their subscription starts. It neither answers nor fails while the
  *   database is unreachable.
- * - Once the links have shown for a user, nothing holds them again. A
- *   ledgers retry that succeeds clears the failure that let them show, and a
- *   page that refetches failed ledgers starts a new load; neither may hide
- *   them. While such a load runs, the ledgers item stays on the list, as it
- *   was after the failure.
+ * - Once the links have shown for a user, nothing holds them again, such as
+ *   an annuities refetch.
  * Both rules start over when the user changes, signing out included.
  */
 export function useNavState(
@@ -49,7 +46,7 @@ export function useNavState(
   const current = trackedUid === uid;
   const nav = toNavState(
     current && shown
-      ? { ...input, annuitiesWaitOver: true, ledgersFailed: true }
+      ? { ...input, annuitiesWaitOver: true }
       : { ...input, annuitiesWaitOver: current && waitOver },
   );
   if (nav.kind === "ready" && current && !shown) setShown(true);

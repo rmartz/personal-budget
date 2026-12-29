@@ -36,7 +36,7 @@ export function AppShellNavMobile({
   pathname,
 }: AppShellNavMobileProps) {
   const ready = nav.kind === "ready";
-  const tabs = ready ? mobileTabs(nav.ledger) : [];
+  const tabs = ready ? mobileTabs() : [];
   const moreLinks = ready ? overflowLinks(nav.hasAnnuities) : [];
   const moreActive = moreLinks.some((link) => isActiveLink(pathname, link));
   const tabClass = "flex flex-1 items-center justify-center text-xs";

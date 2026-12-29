@@ -27,3 +27,8 @@ export const ClosedGoalClosingPurchase: Story = {
 export const ClosedGoalOtherPurchase: Story = {
   args: { goalName: "Vacation", closedGoalPurchase: "other" },
 };
+
+/** A deposit whose delete takes the Ledger's cash below zero (#1264). */
+export const DepositTakesCashBelowZero: Story = {
+  args: { belowZero: 120 },
+};

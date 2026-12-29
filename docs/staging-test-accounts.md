@@ -148,6 +148,8 @@ Good to know:
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.
+- **Date fields in the built-in browser:** typing into a native date input's
+  segments does nothing there. Set it with `form_input` and a `YYYY-MM-DD` value.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from

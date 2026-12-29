@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  ledgerNavLink,
-  ledgerNavTargetOf,
-} from "@/components/app-shell/AppShellNav/nav-links";
+import { LEDGERS_LINK } from "@/components/app-shell/AppShellNav/nav-links";
 import {
   DashboardCard,
   type DashboardCardStatus,
@@ -26,10 +23,10 @@ export interface LedgersCardProps {
 }
 
 /**
- * What all the Ledgers hold and how that changed this month. With one ledger
- * it is that ledger's Transactions, as the nav names it (#1102); otherwise
- * the Ledgers list. Each Ledger's balance and the latest transactions have
- * cards of their own beside it.
+ * What all the Ledgers hold and how that changed this month. It opens the
+ * Ledgers list and is named as the nav names it, however many Ledgers there
+ * are (#1216). Each Ledger's balance and the latest transactions have cards
+ * of their own beside it.
  */
 export function LedgersCard({
   isOutOfDate = false,
@@ -38,7 +35,6 @@ export function LedgersCard({
   status,
   transactions,
 }: LedgersCardProps) {
-  const link = ledgerNavLink(ledgerNavTargetOf(ledgers));
   const isEmpty = ledgers.length === 0;
   const cash = ledgers.reduce((sum, l) => sum + l.cashBalance, 0);
   const invested = ledgers.reduce((sum, l) => sum + l.investmentBalance, 0);
@@ -53,10 +49,10 @@ export function LedgersCard({
     <DashboardCard
       detail={isEmpty ? COPY.noLedgers : undefined}
       figure={isEmpty ? undefined : formatCurrency(totalLedgerBalance(ledgers))}
-      href={link.href}
+      href={LEDGERS_LINK.href}
       isOutOfDate={isOutOfDate}
       status={status}
-      title={link.label}
+      title={LEDGERS_LINK.label}
     >
       {!isEmpty && (
         <p className="text-sm text-muted-foreground">

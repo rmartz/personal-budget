@@ -1,6 +1,6 @@
 "use client";
 
-import { ledgerNavLink } from "@/components/app-shell/AppShellNav/nav-links";
+import { LEDGERS_LINK } from "@/components/app-shell/AppShellNav/nav-links";
 import {
   DashboardCard,
   type DashboardCardStatus,
@@ -44,7 +44,7 @@ export function LedgerBalancesCard({
 
   return (
     <DashboardCard
-      href={ledgerNavLink({ kind: "list" }).href}
+      href={LEDGERS_LINK.href}
       isOutOfDate={isOutOfDate}
       status={status}
       title={COPY.ledgerBalances}

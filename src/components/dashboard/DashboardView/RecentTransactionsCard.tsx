@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  ledgerNavLink,
-  ledgerNavTargetOf,
-} from "@/components/app-shell/AppShellNav/nav-links";
+import { LEDGERS_LINK } from "@/components/app-shell/AppShellNav/nav-links";
 import {
   DashboardCard,
   type DashboardCardStatus,
@@ -36,8 +33,8 @@ export interface RecentTransactionsCardProps {
 
 /**
  * The latest money in and out across the Ledgers, each labelled by its
- * ledger when there are several. The whole card opens the Ledgers list, or
- * the one Ledger, as the Ledgers card does: there is no page of every
+ * ledger when there are several. The whole card opens the one Ledger, where
+ * they are listed, or else the Ledgers list: there is no page of every
  * transaction.
  */
 export function RecentTransactionsCard({
@@ -47,9 +44,9 @@ export function RecentTransactionsCard({
   status,
   transactions,
 }: RecentTransactionsCardProps) {
-  const target = ledgerNavTargetOf(ledgers);
+  const [only] = ledgers.length === 1 ? ledgers : [];
   const ledgerNames =
-    target.kind === "list"
+    ledgers.length > 1
       ? new Map(ledgers.map((l) => [l.id, l.name]))
       : undefined;
   const recent =
@@ -69,7 +66,11 @@ export function RecentTransactionsCard({
             ? COPY.noTransactions
             : undefined
       }
-      href={ledgerNavLink(target).href}
+      href={
+        only === undefined
+          ? LEDGERS_LINK.href
+          : `${LEDGERS_LINK.href}/${encodeURIComponent(only.id)}`
+      }
       isOutOfDate={isOutOfDate}
       status={status}
       title={COPY.recentTransactions}
