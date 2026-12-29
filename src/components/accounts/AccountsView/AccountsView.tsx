@@ -111,7 +111,9 @@ export function AccountsView({
           </>
         }
       >
-        <div>
+        {/* The description wraps beside the buttons, until the page is too
+            narrow for both. */}
+        <div className="min-w-0 flex-[1_1_18rem]">
           <h1 className="text-2xl font-semibold tracking-tight">
             {ACCOUNTS_PAGE_COPY.title}
           </h1>

@@ -3,77 +3,53 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
 import { makeNavState } from "@/components/app-shell/AppShellNav/AppShellNav-tests/make-nav-state";
-import type { LedgerNavTarget } from "@/components/app-shell/AppShellNav/nav-links";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
 afterEach(cleanup);
 
-const SINGLE: LedgerNavTarget = { kind: "single", ledgerId: "ledger-77" };
-
-function renderNav(pathname: string, ledger: LedgerNavTarget) {
+function renderNav(pathname: string) {
   render(
-    <AppShellNavView pathname={pathname} nav={makeNavState({ ledger })}>
+    <AppShellNavView pathname={pathname} nav={makeNavState()}>
       content
     </AppShellNavView>,
   );
 }
 
-function hrefsOf(name: string) {
-  return screen
-    .queryAllByRole("link", { name })
-    .map((link) => link.getAttribute("href"));
+function ledgersLinks() {
+  return screen.getAllByRole("link", { name: APP_SHELL_COPY.linkLedgers });
 }
 
-describe("AppShellNavView — the ledgers item for one ledger", () => {
-  it("reads Transactions and opens the ledger, on desktop and mobile", () => {
-    renderNav("/reconcile", SINGLE);
-    expect(hrefsOf(APP_SHELL_COPY.linkTransactions)).toEqual([
-      "/ledgers/ledger-77",
-      "/ledgers/ledger-77",
+describe("AppShellNavView — the Ledgers item", () => {
+  it("opens the Ledgers list, on desktop and mobile", () => {
+    renderNav("/reconcile");
+    expect(ledgersLinks().map((link) => link.getAttribute("href"))).toEqual([
+      "/ledgers",
+      "/ledgers",
     ]);
   });
 
-  it("offers no Ledgers link", () => {
-    renderNav("/reconcile", SINGLE);
-    expect(hrefsOf(APP_SHELL_COPY.linkLedgers)).toEqual([]);
+  it("is the only link into the Ledgers pages", () => {
+    renderNav("/reconcile");
+    const intoLedgers = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href")?.startsWith("/ledgers"));
+    expect(intoLedgers.map((link) => link.textContent)).toEqual([
+      APP_SHELL_COPY.linkLedgers,
+      APP_SHELL_COPY.linkLedgers,
+    ]);
   });
 
-  it("is the current page on the ledger's page", () => {
-    renderNav("/ledgers/ledger-77", SINGLE);
-    const current = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkTransactions })
-      .map((link) => link.getAttribute("aria-current"));
-    expect(current).toEqual(["page", "page"]);
-  });
-
-  it("is the current page on the Ledgers list its breadcrumb leads to", () => {
-    renderNav("/ledgers", SINGLE);
-    const current = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkTransactions })
-      .map((link) => link.getAttribute("aria-current"));
-    expect(current).toEqual(["page", "page"]);
+  it("is the current page on a Ledger's page", () => {
+    renderNav("/ledgers/ledger-77");
+    expect(
+      ledgersLinks().map((link) => link.getAttribute("aria-current")),
+    ).toEqual(["page", "page"]);
   });
 
   it("isn't the current page elsewhere", () => {
-    renderNav("/goals", SINGLE);
-    const current = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkTransactions })
-      .map((link) => link.getAttribute("aria-current"));
-    expect(current).toEqual([null, null]);
-  });
-});
-
-describe("AppShellNavView — the ledgers item for several ledgers", () => {
-  it("reads Ledgers and opens the list", () => {
-    renderNav("/reconcile", { kind: "list" });
-    expect(hrefsOf(APP_SHELL_COPY.linkLedgers)).toEqual([
-      "/ledgers",
-      "/ledgers",
-    ]);
-  });
-
-  it("offers no Transactions link", () => {
-    renderNav("/reconcile", { kind: "list" });
-    expect(hrefsOf(APP_SHELL_COPY.linkTransactions)).toEqual([]);
+    renderNav("/goals");
+    expect(
+      ledgersLinks().map((link) => link.getAttribute("aria-current")),
+    ).toEqual([null, null]);
   });
 });
