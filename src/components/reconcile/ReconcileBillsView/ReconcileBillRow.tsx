@@ -12,7 +12,6 @@ import {
 } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
-import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
@@ -65,7 +64,7 @@ export function ReconcileBillRow({
           <Link
             href={`/bills/${billId}`}
             aria-label={COPY.viewAriaLabel({ name })}
-            className={buttonVariants({ size: "sm", variant: "ghost" })}
+            className="text-sm font-medium text-primary hover:underline"
           >
             {COPY.viewLink}
           </Link>
