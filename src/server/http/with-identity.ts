@@ -23,13 +23,13 @@ export function withIdentity<TContext>(handler: IdentifiedHandler<TContext>) {
     if (!identity) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    // With no daily job (#844), reads are what keep Bill payments written
-    // (#1291): every GET writes them first, so no read can miss it.
-    if (request.method === "GET") {
-      await writeDueBillsBeforeRead(identity.uid, new Date());
-    }
-    return withUnreadableRecordsHeader(identity.uid, () =>
-      handler(identity.uid, request, context),
-    );
+    return withUnreadableRecordsHeader(identity.uid, async () => {
+      // With no daily job (#844), reads are what keep Bill payments written
+      // (#1291): every GET writes them first, so no read can miss it.
+      if (request.method === "GET") {
+        await writeDueBillsBeforeRead(identity.uid, new Date());
+      }
+      return handler(identity.uid, request, context);
+    });
   };
 }

@@ -93,7 +93,7 @@ first, through `writeDueBillsBeforeRead`:
 So no server read can miss it. A client page that reads Ledger data through a live subscription
 is covered by the GET it also loads from. Saving a new Bill calls
 `POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
-costs one read of the Ledgers' records (a write such as a closing month runs it too).
+costs one read of the Ledgers' records.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted

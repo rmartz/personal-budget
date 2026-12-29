@@ -70,17 +70,16 @@ export function defineTool<Shape extends z.ZodRawShape>(
             true,
           );
         }
-        // Bill payments are written before any tool reads Ledger data: with
-        // no daily job, reads are what keep them written (#1291). This runs
-        // before the handler, so a tool that saves a Bill calls
-        // `writeDueBills` itself after saving.
-        await writeDueBillsBeforeRead(uid, new Date());
         // Records the tool couldn't read are reported once, naming the user.
         // A failure is answered inside the scope, so it names them too: "not
         // found" may mean "couldn't be read".
         const { keys, result } = await collectUnreadableRecords(
           uid,
           async () => {
+            // Bill payments are written before any tool reads Ledger data:
+            // with no daily job, reads are what keep them written (#1291). A
+            // tool that saves a Bill should call `writeDueBills` after saving.
+            await writeDueBillsBeforeRead(uid, new Date());
             try {
               const data = await def.handler({ uid }, args);
               return textResult(JSON.stringify(data ?? null, null, 2));
