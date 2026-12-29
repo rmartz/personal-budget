@@ -15,9 +15,12 @@ export interface ParseAmountTextOptions {
 }
 
 // An optional minus, digits, and at most one decimal point. Commas, a `$` and
-// spaces are dropped first, so a pasted "$1,250.75" reads as 1250.75.
+// spaces are dropped first, so a pasted "$1,250.75" reads as 1250.75, and a
+// true minus sign (U+2212), as every figure on screen writes one, reads as a
+// hyphen, so a copied "−$720.00" pastes as -720.
 const AMOUNT_PATTERN = /^-?\d*(\.\d*)?$/;
 const IGNORED_CHARACTERS = /[\s$,]/g;
+const TRUE_MINUS = /\u2212/g;
 const CENT_DIGITS = 2;
 
 /**
@@ -31,7 +34,9 @@ export function parseAmountText(
   text: string,
   { nonNegative = false, roundToCents = false }: ParseAmountTextOptions = {},
 ): AmountText {
-  const stripped = text.replace(IGNORED_CHARACTERS, "");
+  const stripped = text
+    .replace(IGNORED_CHARACTERS, "")
+    .replace(TRUE_MINUS, "-");
   const match = AMOUNT_PATTERN.exec(stripped);
   if (match === null) return { kind: "invalid" };
   if (nonNegative && stripped.startsWith("-")) return { kind: "invalid" };

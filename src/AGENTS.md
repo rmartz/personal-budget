@@ -74,8 +74,8 @@ read it before writing code, not after review flags it.
   variable assigned once, not through a helper or an array `.join()`, so don't route around it
   that way. Tests, stories and fixtures are exempt.
 - **Format amounts only through `@/lib/formatters`** (`no-restricted-syntax`): `formatCurrency`,
-  or `formatSignedCurrency` for a change, writes a negative amount with a true minus sign, which
-  `Intl` does not. Add any new number format there. How figures look on screen is in
+  `formatSignedCurrency` for a change, or `formatAmountDigits` for the digits beside a separate
+  `$`, writes a negative amount with a true minus sign, which `Intl` does not. Add any new number format there. How figures look on screen is in
   [the UX guidelines](../docs/ux/guidelines.md#figures-and-states).
 - **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe): return the
   expression directly.

@@ -4,7 +4,7 @@
 // keeps its formatters private; these stop one being made anywhere else
 // (with or without `new`).
 const currencyFormatMessage =
-  'Format an amount with `formatCurrency` or `formatSignedCurrency` from "@/lib/formatters", which write a true minus sign. Add any other number format there.';
+  'Format an amount with `formatCurrency`, `formatSignedCurrency` or `formatAmountDigits` from "@/lib/formatters", which write a true minus sign. Add any other number format there.';
 const currencyFormatSyntax = [
   {
     selector:
@@ -12,8 +12,7 @@ const currencyFormatSyntax = [
     message: currencyFormatMessage,
   },
   {
-    selector:
-      "CallExpression[callee.property.name='toLocaleString'] Property[key.name='style'][value.value='currency']",
+    selector: "CallExpression[callee.property.name='toLocaleString']",
     message: currencyFormatMessage,
   },
 ];
