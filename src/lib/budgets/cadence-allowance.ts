@@ -15,7 +15,7 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import {
   type Cadence,
   capCents,
-  periodsStartingIn,
+  periodCountIn,
   projectFunding,
 } from "@/lib/schedule";
 
@@ -139,5 +139,5 @@ export function fundingTier(
   if (inForce === undefined) return 1;
   const month = calendarDayMonth(date);
   const forMonth = pass === "now" ? month : shiftIsoMonth(month, 1);
-  return periodsStartingIn(inForce.cadence, forMonth).length > 0 ? 0 : 2;
+  return periodCountIn(inForce.cadence, forMonth) > 0 ? 0 : 2;
 }

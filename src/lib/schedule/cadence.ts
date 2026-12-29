@@ -158,6 +158,31 @@ export function periodsStartingIn(
   );
 }
 
+// Period counts by cadence and month: the same on every call, and asked for
+// 36 months ahead on each allowance, so the replay looks each one up once.
+// Bounded so a long-lived server process never grows it without limit.
+const PERIOD_COUNTS = new Map<string, number>();
+const PERIOD_COUNTS_LIMIT = 50_000;
+
+function cadenceKey(cadence: Cadence): string {
+  const second = cadence.unit === "twiceMonthly" ? cadence.secondDay : "";
+  return `${cadence.unit}|${String(cadence.every)}|${cadence.anchorOn}|${String(second)}`;
+}
+
+/**
+ * How many periods of `cadence` start in `month` (`YYYY-MM`): the length of
+ * `periodsStartingIn`, remembered.
+ */
+export function periodCountIn(cadence: Cadence, month: string): number {
+  const key = `${cadenceKey(cadence)}|${month}`;
+  const kept = PERIOD_COUNTS.get(key);
+  if (kept !== undefined) return kept;
+  const count = periodsStartingIn(cadence, month).length;
+  if (PERIOD_COUNTS.size >= PERIOD_COUNTS_LIMIT) PERIOD_COUNTS.clear();
+  PERIOD_COUNTS.set(key, count);
+  return count;
+}
+
 /** The first day on or after `from` on which `cadence` falls due. */
 export function nextDueDay(cadence: Cadence, from: CalendarDay): CalendarDay {
   // Every cadence falls due within `every` years of its anchor or of `from`.

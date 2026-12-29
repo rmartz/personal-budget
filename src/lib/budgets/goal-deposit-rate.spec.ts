@@ -14,12 +14,12 @@ const movies = {
 
 describe("budgetsMonthlyDraw", () => {
   it("takes each open budget's monthly amount", () => {
-    expect(budgetsMonthlyDraw([movies])).toBe(60);
+    expect(budgetsMonthlyDraw([movies], "2026-06")).toBe(60);
   });
 
   it("adds up every budget's draw", () => {
     const games = { ...movies, monthlyAmount: 25 };
-    expect(budgetsMonthlyDraw([movies, games])).toBe(85);
+    expect(budgetsMonthlyDraw([movies, games], "2026-06")).toBe(85);
   });
 
   it("takes its monthly amount from an open budget with no cap (#1082)", () => {
@@ -28,23 +28,36 @@ describe("budgetsMonthlyDraw", () => {
       monthlyAmount: 400,
       targetAmount: undefined,
     };
-    expect(budgetsMonthlyDraw([groceries])).toBe(400);
+    expect(budgetsMonthlyDraw([groceries], "2026-06")).toBe(400);
   });
 
   it("takes an open budget's whole monthly amount past its carryover cap (#1156)", () => {
     // Its $40 cap limits only what carries over: it collects all $60.
     const small = { ...movies, targetAmount: 40 };
-    expect(budgetsMonthlyDraw([small])).toBe(60);
+    expect(budgetsMonthlyDraw([small], "2026-06")).toBe(60);
+  });
+
+  it("takes a Bill's fullest projected month, never an unlimited draw (#1291)", () => {
+    // $60 every 2 weeks, with no cap and no monthly amount: on its steady
+    // schedule it collects $130.45 a month.
+    const phone = {
+      ...movies,
+      cadence: { anchorOn: "2027-01-01", every: 2, unit: "week" } as const,
+      monthlyAmount: undefined,
+      periodAmount: 60,
+      targetAmount: undefined,
+    };
+    expect(budgetsMonthlyDraw([phone], "2027-01")).toBe(130.45);
   });
 
   it("takes the whole target of a budget with no monthly amount", () => {
     const unlimited = { ...movies, monthlyAmount: undefined };
-    expect(budgetsMonthlyDraw([unlimited])).toBe(300);
+    expect(budgetsMonthlyDraw([unlimited], "2026-06")).toBe(300);
   });
 
   it("takes a closed budget's monthly amount until what it owes is repaid", () => {
     const closed = { ...movies, closedAt: "2026-03-01", owedAmount: 45 };
-    expect(budgetsMonthlyDraw([closed])).toBe(45);
+    expect(budgetsMonthlyDraw([closed], "2026-06")).toBe(45);
   });
 
   it("takes all a closed budget with no monthly amount owes", () => {
@@ -54,12 +67,12 @@ describe("budgetsMonthlyDraw", () => {
       monthlyAmount: undefined,
       owedAmount: 145,
     };
-    expect(budgetsMonthlyDraw([closed])).toBe(145);
+    expect(budgetsMonthlyDraw([closed], "2026-06")).toBe(145);
   });
 
   it("takes nothing for a closed budget that owes nothing", () => {
     const closed = { ...movies, closedAt: "2026-03-01" };
-    expect(budgetsMonthlyDraw([closed])).toBe(0);
+    expect(budgetsMonthlyDraw([closed], "2026-06")).toBe(0);
   });
 });
 

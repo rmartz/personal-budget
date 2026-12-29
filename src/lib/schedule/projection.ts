@@ -6,7 +6,7 @@
  */
 import { shiftIsoMonth } from "@/lib/dates";
 import type { Cadence } from "@/lib/schedule/cadence";
-import { periodsStartingIn } from "@/lib/schedule/cadence";
+import { periodCountIn } from "@/lib/schedule/cadence";
 import { allowanceCents, capCents } from "@/lib/schedule/funding";
 
 /** One month of a funding projection, in whole cents. */
@@ -43,7 +43,7 @@ export function projectFunding(
       0,
       Math.min(allowanceCents(cadence, periodCents, held, month), cap - held),
     );
-    const needCents = periodsStartingIn(cadence, month).length * periodCents;
+    const needCents = periodCountIn(cadence, month) * periodCents;
     const heldAfterAllowance = held + allowance;
     held = heldAfterAllowance - needCents;
     rows.push({
