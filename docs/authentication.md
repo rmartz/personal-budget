@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Authentication and Sessions
-description: How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, the same-site Google sign-in handler with the OAuth settings it needs, and how an account and all its data are deleted.
+description: How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, the same-site Google sign-in handler with the OAuth settings it needs, what happens when Google sign-in uses the address of an existing password account, and how an account and all its data are deleted.
 resource: src/components/auth/AuthProvider/AuthProvider.tsx
 tags: [auth, firebase, session, google, ios-safari]
 ---
