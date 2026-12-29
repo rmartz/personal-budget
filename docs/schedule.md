@@ -82,7 +82,20 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   Budgets (94 ms before the period counts were remembered).
 
 Each Bill's payments are written ahead, through the end of next month, by `writeDueBills`
-(`src/server/data/due-bills.ts`, the pure part in `src/lib/bills/due-payments.ts`). Every
-server read that closes ended months (`closeEndedMonths`) and the Ledger reads run it first. Due
-days before a Bill was created, or while it was closed, are passed over. Each payment's `goalId` names its Bill, so the replay
-counts it as the Bill's spending.
+(`src/server/data/due-bills.ts`, the pure part in `src/lib/bills/due-payments.ts`). There is
+no daily job (that is #844, after the MVP), so reads keep payments written. These run it
+first, through `writeDueBillsBeforeRead`:
+
+- every server read that closes ended months (`closeEndedMonths`);
+- every MCP tool call (`defineTool`);
+- the GETs of `/api/ledgers`, `/api/ledgers/[id]`, `/api/ledger-figures` and
+  `/api/investments`.
+
+A new server read of Ledger data that none of these covers should call it too. Saving a new
+Bill calls `POST /api/bills/due-payments`, so its payments show straight away. When nothing is
+due, it costs one read of the Ledgers' records.
+
+Runs at once are safe. Each payment is created only if its key holds nothing, and each
+`nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
+meanwhile. Due days before a Bill was created, or while it was closed, are passed over. Each
+payment's `goalId` names its Bill, so the replay counts it as the Bill's spending.

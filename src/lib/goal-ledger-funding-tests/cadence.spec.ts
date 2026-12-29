@@ -107,6 +107,37 @@ describe("computeLedgerGoalFunding — cadences and Bills (#1291)", () => {
     expect(fundedBy(1400)).toEqual({ food: 370, rent: 1000, water: 30 });
   });
 
+  it("doesn't rank a Bill as due for a due day before it was created, whose payment is never written", () => {
+    // Created after its December 1st payment: none is due in December.
+    const rent = makeGoal({
+      id: "rent",
+      priority: 1,
+      refills: true,
+      createdAt: "2026-12-20",
+      cadence: { anchorOn: "2026-01-01", every: 1, unit: "month" },
+      periodAmount: 100,
+      bill: { nextDueOn: "2027-01-01" },
+    });
+    delete rent.targetAmount;
+    const food = makeGoal({
+      id: "food",
+      priority: 2,
+      refills: true,
+      createdAt: "2026-12-20",
+      monthlyAmount: 300,
+      targetAmount: 300,
+    });
+    const fundedBy = (amount: number) =>
+      computeLedgerGoalFunding(
+        [rent, food],
+        [makeDeposit("2026-12-21", amount)],
+      ).funded;
+    // Food comes first in December, and Rent collects nothing for it.
+    expect(fundedBy(300)).toEqual({ food: 300, rent: 0 });
+    // Ahead, January's Rent payment is due, so Rent comes first.
+    expect(fundedBy(600)).toEqual({ food: 500, rent: 100 });
+  });
+
   it("caps a Bill at its derived cap, 4.09 payments every 2 weeks, beyond next month's collection", () => {
     // The earmark fills the $245.40 cap, so January collects nothing more;
     // February's allowance, collected ahead, is beyond the cap.

@@ -37,6 +37,10 @@ function overStoredGoal(
   const base: Record<string, unknown> = isRecord(stored) ? { ...stored } : {};
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
   delete base["arrivalTransferId"];
+  // A Bill turned back into a monthly Budget drops all three (#1291): kept,
+  // a cadence beside a monthly amount would make the record unreadable.
+  delete base["bill"];
+  delete base["cadence"];
   delete base["closedAt"];
   delete base["closedByPurchase"];
   delete base["closedPeriods"];
@@ -44,6 +48,7 @@ function overStoredGoal(
   delete base["movedGoalId"];
   // Cleared when "Already saved" is set to $0 (#849).
   delete base["openingAmount"];
+  delete base["periodAmount"];
   delete base["priorSettings"];
   // Absent on a budget whose cap was removed (#1082).
   delete base["targetAmount"];
