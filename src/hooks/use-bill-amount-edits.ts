@@ -18,6 +18,7 @@ import {
   shownAmount,
 } from "@/lib/reconciliation/bill-amount-edit";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import { SAVED_MARK_MS } from "@/lib/reconciliation/input-draft-store";
 import { ledgerFiguresRead } from "@/lib/reconciliation/ledger-figures-read";
 import { updatePaymentAmount } from "@/services/payment-amount";
 
@@ -35,9 +36,9 @@ type Edits = Readonly<Record<string, BillAmountEdit>>;
  * blank or $0 amount is never saved, since a payment always has one, and
  * leaving the input puts back the amount it had.
  *
- * The figures show a saved amount once no Bill's input is being typed in:
- * it can change which account is Primary, and so move a row, or take it off
- * the page, under the user.
+ * The figures aren't read while a Bill's input has focus (`hasFocus`, which
+ * `useLedgersInMonth` waits for): a saved amount can change which account is
+ * Primary, and so move a row, or take it off the page, under the user.
  */
 export function useBillAmountEdits(uid: string, month: string) {
   const queryClient = useQueryClient();
@@ -45,8 +46,10 @@ export function useBillAmountEdits(uid: string, month: string) {
   // The same edits, for saves that finish after a later render or the page.
   const latest = useRef<Edits>({});
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  // The payment whose input is being typed in.
-  const typingIn = useRef<string>(undefined);
+  // The payment whose input has focus.
+  const [focused, setFocused] = useState<string>();
+  // Each payment just saved, with that save's number, for its mark.
+  const [marks, setMarks] = useState<Readonly<Record<string, number>>>({});
   const saveCount = useRef(0);
 
   const change = (id: string, next: BillAmountEdit) => {
@@ -68,7 +71,6 @@ export function useBillAmountEdits(uid: string, month: string) {
     amount: number | undefined,
   ) => {
     const { id } = payment;
-    typingIn.current = id;
     change(id, { ...latest.current[id], payment, typed: { amount } });
     stopTimer(id);
     timers.current.set(
@@ -103,34 +105,44 @@ export function useBillAmountEdits(uid: string, month: string) {
     change(id, { payment, ...latest.current[id], sent: { ...sent, state } });
     // One still being typed waits for its own pause.
     if (!timers.current.has(id)) void save(id);
-    await showSaved();
-  };
-
-  /** Reads the figures again, and drops the saved edits they then show. */
-  const showSaved = async (): Promise<void> => {
-    if (typingIn.current !== undefined) return;
-    const saved = Object.entries(latest.current).flatMap(([id, { sent }]) =>
-      sent?.state === "saved" ? [{ edit: sent.edit, id }] : [],
-    );
-    if (saved.length === 0) return;
+    if (state === "failed") return;
+    markSaved(id, sent.edit);
     await invalidateBills(queryClient, uid);
     await ledgerFiguresRead(queryClient, uid);
-    for (const { edit, id } of saved) {
-      const own = latest.current[id];
-      if (own?.sent?.edit === edit) change(id, { ...own, sent: undefined });
-    }
+    const now = latest.current[id];
+    if (now?.sent?.edit === sent.edit) change(id, { ...now, sent: undefined });
+  };
+
+  const markSaved = (id: string, edit: number) => {
+    setMarks((current) => ({ ...current, [id]: edit }));
+    setTimeout(() => {
+      setMarks((current) =>
+        Object.fromEntries(
+          Object.entries(current).filter(([, marked]) => marked !== edit),
+        ),
+      );
+    }, SAVED_MARK_MS);
+  };
+
+  /** Focus entered the payment's input. */
+  const enter = (id: string) => {
+    setFocused(id);
+    // One under way is read again once focus leaves.
+    void queryClient.cancelQueries({ queryKey: ["ledger-figures", uid] });
   };
 
   /** Focus left the payment's input. */
   const leave = (id: string) => {
-    if (typingIn.current === id) typingIn.current = undefined;
     const own = latest.current[id];
     if (own !== undefined && amountToSave(own) === undefined) {
       stopTimer(id);
       change(id, { ...own, typed: undefined });
     }
     void save(id);
-    void showSaved();
+    // After the next input has had its focus, if focus went to one.
+    setTimeout(() => {
+      setFocused((current) => (current === id ? undefined : current));
+    }, 0);
   };
 
   const retry = (id: string) => {
@@ -142,18 +154,22 @@ export function useBillAmountEdits(uid: string, month: string) {
   };
 
   useSaveOnLeave(() => {
+    // A row that goes with its month sends no blur.
+    setFocused(undefined);
     for (const id of Object.keys(latest.current)) leave(id);
   }, month);
 
   const saves = useMemo(
     () =>
       Object.fromEntries(
-        Object.entries(edits).flatMap(([id, edit]) => {
-          const own = billAmountSave(edit);
-          return own === undefined ? [] : [[id, own]];
-        }),
+        [...new Set([...Object.keys(marks), ...Object.keys(edits)])].flatMap(
+          (id) => {
+            const own = billAmountSave(edits[id], marks[id]);
+            return own === undefined ? [] : [[id, own]];
+          },
+        ),
       ),
-    [edits],
+    [edits, marks],
   );
   // A row shows its own failure, but it may have gone with its month.
   const failures = useMemo(
@@ -198,6 +214,9 @@ export function useBillAmountEdits(uid: string, month: string) {
   return {
     /** What each edited input shows until the figures have its amount. */
     amounts,
+    enter,
+    /** A Bill's input has focus. */
+    hasFocus: focused !== undefined,
     leave,
     retry,
     saves,

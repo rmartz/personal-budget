@@ -33,6 +33,7 @@ function renderView(
   props: Partial<ReconcileBillsViewProps> = {},
 ) {
   const onAmountChange = vi.fn();
+  const onEnter = vi.fn();
   const onLeave = vi.fn();
   const onRetry = vi.fn();
   render(
@@ -46,12 +47,13 @@ function renderView(
         },
       ]}
       onAmountChange={onAmountChange}
+      onEnter={onEnter}
       onLeave={onLeave}
       onRetry={onRetry}
       {...props}
     />,
   );
-  return { onAmountChange, onLeave, onRetry };
+  return { onAmountChange, onEnter, onLeave, onRetry };
 }
 
 const electricInput = () =>
@@ -112,6 +114,12 @@ describe("ReconcileBillsView", () => {
     const { onAmountChange } = renderView();
     fireEvent.change(electricInput(), { target: { value: "131.5" } });
     expect(onAmountChange).toHaveBeenCalledWith(electric, 131.5);
+  });
+
+  it("reports focus entering a payment's input", () => {
+    const { onEnter } = renderView();
+    fireEvent.focus(electricInput());
+    expect(onEnter).toHaveBeenCalledExactlyOnceWith(electric.id);
   });
 
   it("reports focus leaving a payment's input", () => {

@@ -11,16 +11,18 @@ import { getLedgerMonthFigures } from "@/services/ledger-figures";
 const NO_PAYMENTS: LedgerBillPayment[] = [];
 
 /**
- * A month's ledger figures and the Bill payments around it (#1291).
+ * A month's ledger figures and the Bill payments around it (#1291). While
+ * `isPaused` nothing reads them again; what was missed is read after it.
  */
 export function useLedgersInMonth(
   uid: string,
   month: string,
   postedThrough: CalendarDay,
+  isPaused = false,
 ) {
   const queryKey = ["ledger-figures", uid, month, postedThrough];
   const { data, error, fetchStatus, isPending, isRefetchError } = useQuery({
-    enabled: uid.length > 0,
+    enabled: uid.length > 0 && !isPaused,
     placeholderData: keepAcrossDays<LedgersInMonth>(queryKey),
     queryFn: () => getLedgerMonthFigures(month, postedThrough),
     queryKey,

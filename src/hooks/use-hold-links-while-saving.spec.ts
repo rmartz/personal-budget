@@ -77,10 +77,10 @@ describe("useHoldLinksWhileSaving", () => {
   });
 
   it.each([
-    { agrees: true, times: 1 },
-    { agrees: false, times: 0 },
+    { agrees: true, result: "follows the link", times: 1 },
+    { agrees: false, result: "stays", times: 0 },
   ])(
-    "asks when the save is slow, and follows $times times when agreed is $agrees",
+    "asks when the save is slow, and $result when the user answers $agrees",
     ({ agrees, times }) => {
       confirmSpy.mockReturnValue(agrees);
       const { rerender } = renderSaving();

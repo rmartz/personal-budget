@@ -7,7 +7,13 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useBillActions, useBillHistory, useBills } from "@/hooks/use-bills";
+import {
+  invalidateBills,
+  useBillActions,
+  useBillHistory,
+  useBills,
+} from "@/hooks/use-bills";
+import type { BillEntry } from "@/lib/bills/bill-entry";
 import {
   makeBillEntry,
   makeBillHistory,
@@ -156,5 +162,20 @@ describe("useBillActions", () => {
     await waitFor(() => {
       expect(result.current.list.bills).toEqual([]);
     });
+  });
+});
+
+describe("invalidateBills", () => {
+  it("reads again when the first read is still under way", async () => {
+    const early = Promise.withResolvers<BillEntry[]>();
+    vi.mocked(getBills).mockReturnValueOnce(early.promise);
+    const { client, result } = render(() => useBills("uid-1"));
+    vi.mocked(getBills).mockResolvedValue([]);
+    await act(() => invalidateBills(client, "uid-1"));
+    await act(async () => {
+      early.resolve([insurance]);
+      await early.promise;
+    });
+    expect(result.current.bills).toEqual([]);
   });
 });

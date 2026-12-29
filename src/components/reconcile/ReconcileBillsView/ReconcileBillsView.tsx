@@ -15,6 +15,8 @@ export interface ReconcileBillsViewProps {
     payment: LedgerBillPayment,
     amount: number | undefined,
   ) => void;
+  /** Focus entered the payment's input. */
+  onEnter: (paymentId: string) => void;
   /** Focus left the payment's input. */
   onLeave: (paymentId: string) => void;
   /** Its failed save is to be tried again. */
@@ -30,6 +32,7 @@ export function ReconcileBillsView({
   accountBills,
   editedAmounts = {},
   onAmountChange,
+  onEnter,
   onLeave,
   onRetry,
   saves = {},
@@ -64,6 +67,9 @@ export function ReconcileBillsView({
                     }
                     onAmountChange={(amount) => {
                       onAmountChange(payment, amount);
+                    }}
+                    onEnter={() => {
+                      onEnter(payment.id);
                     }}
                     onLeave={() => {
                       onLeave(payment.id);

@@ -14,7 +14,10 @@ export interface ReconcileFieldSaveViewProps {
   id: string;
   /** The field's name, for the retry button's label. */
   label: string;
-  /** Resends the month's failed edits; the failed mark is its button. */
+  /**
+   * Resends what failed: a Bill payment's amount, or for any other input all
+   * the month's failed edits. The failed mark is its button.
+   */
   onRetry?: () => void;
   /** How the field's latest edit is saving; absent when it has none. */
   save?: FieldSave;
@@ -23,8 +26,8 @@ export interface ReconcileFieldSaveViewProps {
 /**
  * The mark beside one input: a ring of dots that pulse while its edit waits to
  * be sent and chase round while it saves, "Saved" for a
- * moment once stored, or, if it couldn't be, an error mark that retries the
- * month's failed edits when pressed. It keeps its width
+ * moment once stored, or, if it couldn't be, an error mark that retries it
+ * when pressed. It keeps its width
  * when empty, so the input never shifts. It is not a live region: the status
  * under Inputs announces a save, and a failure's toast announces that.
  */

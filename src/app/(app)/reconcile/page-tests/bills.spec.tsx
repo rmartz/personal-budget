@@ -10,6 +10,7 @@ import {
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView";
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as FIELD_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
+import { RECONCILE_SAVE_STATUS_VIEW_COPY as STATUS_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
@@ -74,26 +75,16 @@ const electricInput = () =>
   );
 
 describe("ReconcilePage — Bill payments", () => {
-  it("leaves the text, caret and focus alone when a save finishes", async () => {
-    const saving = Promise.withResolvers<boolean>();
-    vi.mocked(updatePaymentAmount).mockReturnValueOnce(saving.promise);
+  it("marks a saved amount as saved, and announces it", async () => {
     renderPage();
-    const input = electricInput();
-    input.focus();
-    // An unfinished amount, which a reformat would change.
-    fireEvent.change(input, { target: { value: "131.5" } });
-    input.setSelectionRange(2, 2);
-    await waitFor(
-      () => {
-        expect(updatePaymentAmount).toHaveBeenCalledOnce();
-      },
-      { timeout: 2000 },
-    );
-    saving.resolve(true);
-    expect(await screen.findByText(FIELD_COPY.saved)).toBeDefined();
-    expect(document.activeElement).toBe(input);
-    expect(input.value).toBe("131.5");
-    expect(input.selectionStart).toBe(2);
+    fireEvent.change(electricInput(), { target: { value: "131.5" } });
+    fireEvent.blur(electricInput());
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("status").map(({ textContent }) => textContent),
+      ).toContain(STATUS_COPY.saved);
+    });
+    expect(screen.getAllByText(FIELD_COPY.saved)).toHaveLength(2);
   });
 
   it("keeps what was typed when the save fails", async () => {

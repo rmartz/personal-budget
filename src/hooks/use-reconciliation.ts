@@ -40,6 +40,8 @@ export function useReconciliation(
   entries: ReconciliationEntryValues,
   /** When each cash and holding balance was entered (#1210). */
   enteredAt?: BalanceEntryTimes,
+  /** The ledger figures aren't to be read again for now (#1291). */
+  areFiguresPaused = false,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const cardsQuery = useCreditCards(uid);
@@ -51,7 +53,12 @@ export function useReconciliation(
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
   const postedThrough = usePostedThroughDay();
-  const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
+  const figuresQuery = useLedgersInMonth(
+    uid,
+    month,
+    postedThrough,
+    areFiguresPaused,
+  );
 
   const { creditCards: cards, loadedCards } = cardsQuery;
   const accounts = accountsQuery.reconciliationAccounts;

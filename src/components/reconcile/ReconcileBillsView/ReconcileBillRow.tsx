@@ -23,6 +23,7 @@ export interface ReconcileBillRowProps {
   /** What its input shows; undefined when blank. */
   amount: number | undefined;
   onAmountChange: (amount: number | undefined) => void;
+  onEnter: () => void;
   onLeave: () => void;
   onRetry: () => void;
   payment: LedgerBillPayment;
@@ -37,6 +38,7 @@ export interface ReconcileBillRowProps {
 export function ReconcileBillRow({
   amount,
   onAmountChange,
+  onEnter,
   onLeave,
   onRetry,
   payment,
@@ -92,6 +94,7 @@ export function ReconcileBillRow({
         amount={amount}
         onAmountChange={onAmountChange}
         onBlur={onLeave}
+        onFocus={onEnter}
       />
       <span className={AMOUNT_ASIDE_CLASS}>
         {estimated && (

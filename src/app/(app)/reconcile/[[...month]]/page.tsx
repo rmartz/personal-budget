@@ -13,6 +13,7 @@ import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
+import { saveStatusWithBills } from "@/lib/reconciliation/input-draft-status";
 import { latestReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 // One route serves /reconcile and /reconcile/YYYY/MM. Months are stepped through
@@ -43,6 +44,7 @@ export default function ReconcilePage() {
     month,
     entries,
     inputs.enteredAt,
+    billEdits.hasFocus,
   );
   const pastMonth = usePastMonthValues(uid, month);
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
@@ -72,6 +74,7 @@ export default function ReconcilePage() {
           accountBills: reconciliation.accountBills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
+          onEnter: billEdits.enter,
           onLeave: billEdits.leave,
           onRetry: billEdits.retry,
           saves: billEdits.saves,
@@ -126,7 +129,10 @@ export default function ReconcilePage() {
         posture={reconciliation.posture}
         refreshFailed={reconciliation.refreshFailed}
         saveStatus={{
-          status: inputs.saveStatus,
+          status: saveStatusWithBills(
+            inputs.saveStatus,
+            Object.values(billEdits.saves),
+          ),
           updatedAt: inputs.updatedAt,
         }}
       />

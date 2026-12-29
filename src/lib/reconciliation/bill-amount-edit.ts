@@ -31,14 +31,20 @@ export function shownAmount({
 }
 
 /**
- * How the edit is saving, for the mark beside its input. Clearing the input
- * doesn't hide how the amount already sent fares.
+ * How the amount is saving, for the mark beside its input. Clearing the input
+ * doesn't hide how the amount already sent fares. `savedEdit` is the save the
+ * mark still shows as done, if any.
  */
-export function billAmountSave(edit: BillAmountEdit): FieldSave | undefined {
-  const { sent } = edit;
-  if (sent?.state !== "saving" && amountToSave(edit) !== undefined)
+export function billAmountSave(
+  edit: BillAmountEdit | undefined,
+  savedEdit?: number,
+): FieldSave | undefined {
+  const sent = edit?.sent;
+  if (sent?.state === "saving") return { edit: sent.edit, state: "saving" };
+  if (edit !== undefined && amountToSave(edit) !== undefined)
     return { edit: sent?.edit ?? 0, state: "pending" };
-  return sent === undefined
+  if (sent?.state === "failed") return { edit: sent.edit, state: "failed" };
+  return savedEdit === undefined
     ? undefined
-    : { edit: sent.edit, state: sent.state };
+    : { edit: savedEdit, state: "saved" };
 }
