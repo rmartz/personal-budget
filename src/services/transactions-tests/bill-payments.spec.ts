@@ -130,6 +130,18 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
       );
     });
 
+    // A future payment moved to a day already gone is confirmed there.
+    it("clears when the save moves it to a posted day", async () => {
+      vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
+      await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+        ...edit,
+        date: "2026-12-20",
+      });
+      expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
+        estimated: null,
+      });
+    });
+
     // Saving a posted payment at its estimate confirms that amount.
     it("clears once the payment has posted", async () => {
       vi.useFakeTimers({ now: new Date("2027-01-20T12:00:00") });

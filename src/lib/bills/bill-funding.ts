@@ -99,8 +99,8 @@ export function settledFrom(rows: readonly FundingMonth[]): number {
 /**
  * The funding hint for a record holding `held` at the start of `month`: a
  * later amount only when it is the lasting one, never a dip around a
- * payment, and never "until" this month, when the lasting amount alone
- * says it.
+ * payment, and never "until" this month or over months at another
+ * amount, when the lasting amount alone says it.
  */
 export function fundingHint(
   cadence: Cadence,
@@ -116,8 +116,14 @@ export function fundingHint(
   if (settled === undefined || dollars(settled) === dollars(first)) {
     return { amount: first.allowanceCents / 100 };
   }
-  const until = rows[rows.indexOf(settled) - 1];
-  return until === undefined || until === first
+  const settleAt = rows.indexOf(settled);
+  const until = rows[settleAt - 1];
+  // "Until" only over months all at this month's amount: else the lasting
+  // amount alone, as for a change from next month.
+  const steadyUntil = rows
+    .slice(0, settleAt)
+    .every((row) => dollars(row) === dollars(first));
+  return until === undefined || until === first || !steadyUntil
     ? { amount: settled.allowanceCents / 100 }
     : {
         amount: first.allowanceCents / 100,

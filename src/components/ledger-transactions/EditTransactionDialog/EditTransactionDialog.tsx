@@ -256,7 +256,11 @@ export function EditTransactionDialog({
       amountError={amountError}
       notes={notes}
       onNotesChange={setNotes}
-      billFollows={followsBillAmount && parseFloat(amount) !== initialAmount}
+      billFollows={
+        followsBillAmount &&
+        Number.isFinite(parseFloat(amount)) &&
+        parseFloat(amount) !== initialAmount
+      }
       descriptionError={descriptionError}
       descriptionPlaceholder={defaultDescription}
       descriptionOptional={defaultDescription !== undefined}

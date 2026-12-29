@@ -62,7 +62,9 @@ export function scheduleChangeIn(
  * amount: it is written for the old schedule and passed over for the new.
  * Two changes on one day keep only the first's settings
  * (`withSettingsRecorded`), so a payment of the schedule in between, written
- * that day, isn't counted (#1321).
+ * that day, isn't counted, nor is a change-day payment the user skipped
+ * before a change to a schedule due that day, which the server then writes
+ * at the new amount (#1321).
  */
 export function dueDaysBeforeChange(
   cadence: Cadence,
