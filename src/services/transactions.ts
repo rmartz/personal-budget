@@ -216,10 +216,9 @@ export async function updateTransaction(
     ...(data.earmarkGoalId !== undefined ? { goalId: data.earmarkGoalId } : {}),
     // `null` removes the mark.
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
-    // An edited payment is no longer the Bill's estimate (#1291).
-    ...(current.estimated === true && data.amount !== current.amount
-      ? { estimated: null }
-      : {}),
+    // A saved payment is no longer the Bill's estimate, even at the same
+    // amount: the user has confirmed it (#1291, design section 2).
+    ...(current.estimated === true ? { estimated: null } : {}),
   };
   if (current.billDueOn === undefined || data.amount === current.amount) {
     await update(transactionRef(uid, ledgerId, id), fields);

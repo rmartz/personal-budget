@@ -113,14 +113,15 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
     });
   });
 
-  it("keeps the estimate when only the notes change", async () => {
+  // Saving it at its estimated amount confirms that amount.
+  it("clears the estimate when saved at the same amount", async () => {
     await updateTransaction("uid", "ledger", "phone_2027-01-15", {
       ...edit,
       notes: "Autopay",
     });
-    expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty(
-      "estimated",
-    );
+    expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
+      estimated: null,
+    });
   });
 
   it("refuses to take it off its Bill", async () => {

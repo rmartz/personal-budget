@@ -8,6 +8,7 @@ import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
+import { fundingText } from "@/components/bills/funding-text";
 import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -110,7 +111,6 @@ export function BillDialog({
             amount={form.amount}
             nameError={errors.name}
             amountError={errors.amount}
-            hint={hint}
             onNameChange={(name) => {
               update({ name });
             }}
@@ -165,8 +165,14 @@ export function BillDialog({
               update({ paidFrom });
             }}
           />
-          {/* After every field, so it never moves one being filled in. */}
+          {/* After every field it depends on, so it never moves one being
+              filled in. */}
           <NoteSlot>
+            {hint !== undefined && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {fundingText(hint)}
+              </p>
+            )}
             {replaces > 0 && (
               <p role="status" className="text-xs text-muted-foreground">
                 {COPY.replacesEdited({ count: replaces })}

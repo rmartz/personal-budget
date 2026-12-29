@@ -10,7 +10,7 @@ export interface BillDialogFooterProps {
   onCancel: () => void;
 }
 
-/** The Bill dialog's Cancel and its Add bill or Save. */
+/** The Bill dialog's Cancel and its Create bill or Save. */
 export function BillDialogFooter({
   isEdit,
   isSubmitting,
