@@ -112,11 +112,11 @@ export function fundingHint(
   const [first] = rows;
   if (first === undefined) return undefined;
   const dollars = (row: FundingMonth) => Math.round(row.allowanceCents / 100);
-  const settled = rows[settledFrom(rows)];
+  const settleAt = settledFrom(rows);
+  const settled = rows[settleAt];
   if (settled === undefined || dollars(settled) === dollars(first)) {
     return { amount: first.allowanceCents / 100 };
   }
-  const settleAt = rows.indexOf(settled);
   const until = rows[settleAt - 1];
   // "Until" only over months all at this month's amount: else the lasting
   // amount alone, as for a change from next month.

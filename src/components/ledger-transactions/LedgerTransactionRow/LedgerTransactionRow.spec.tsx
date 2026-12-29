@@ -161,6 +161,19 @@ describe("LedgerTransactionRow — on a touch screen", () => {
     expect(onDelete).toHaveBeenCalledWith(groceries);
   });
 
+  it("swipes to Skip on a Bill's payment (#1291)", () => {
+    const payment = {
+      ...groceries,
+      billDueOn: "2026-12-13",
+      goalLink: { goalId: "phone", goalName: "Phone", isGoalDeleted: false },
+    };
+    const { onDelete } = renderSwipeRow(payment);
+    fireEvent.click(
+      getSwipeAction(LEDGER_TRANSACTION_LIST_COPY.skipBillPaymentButton),
+    );
+    expect(onDelete).toHaveBeenCalledWith(payment);
+  });
+
   it("swipes to Delete only where it can't be edited", () => {
     render(
       <table>

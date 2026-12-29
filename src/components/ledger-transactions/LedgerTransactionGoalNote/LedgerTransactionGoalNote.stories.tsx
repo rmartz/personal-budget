@@ -52,6 +52,21 @@ export const DeletedBudget: Story = {
   },
 };
 
+/** A Bill's payment (#1291). */
+export const BillPayment: Story = {
+  args: {
+    isBillPayment: true,
+    goalLink: { goalId: "phone", goalName: "Phone", isGoalDeleted: false },
+  },
+};
+
+export const DeletedBill: Story = {
+  args: {
+    isBillPayment: true,
+    goalLink: { goalId: "phone", isGoalDeleted: true },
+  },
+};
+
 /** A deposit earmarked for a goal (#981). */
 export const Earmark: Story = {
   args: {

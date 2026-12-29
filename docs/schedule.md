@@ -53,7 +53,9 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   allowance and spending each period. Row hints and projected warnings read it rather than
   assuming S. A Bill's hint names a later amount only when the projection settles at it for at
   least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
-  one: a change from next month shows the lasting amount alone.
+  one: a change from next month shows the lasting amount alone. It says "until" a month only
+  when every month before the lasting amount is at this month's amount; otherwise it shows the
+  lasting amount alone.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -102,7 +104,8 @@ away. When nothing is due, that costs one read of the Ledgers' records. Editing 
 haven't posted and that the user hasn't edited the new amount, name and estimate mark, in place,
 so a skipped one stays skipped. On a new schedule (other due days from today on, not just a
 moved anchor) it deletes every payment that hasn't posted, edited ones too, which its Edit
-dialog says first, and moves `nextDueOn` to the new schedule's first due day from today. Either
+dialog says first (a skipped one is written again if the new schedule has its day), and moves
+`nextDueOn` to the new schedule's first due day from today. Either
 way it then calls the same endpoint. Deleting a Bill deletes its payments dated after today.
 Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate

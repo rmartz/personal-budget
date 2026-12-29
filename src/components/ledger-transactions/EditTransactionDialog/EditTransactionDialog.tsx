@@ -258,7 +258,7 @@ export function EditTransactionDialog({
       onNotesChange={setNotes}
       billFollows={
         followsBillAmount &&
-        Number.isFinite(parseFloat(amount)) &&
+        parseFloat(amount) > 0 &&
         parseFloat(amount) !== initialAmount
       }
       descriptionError={descriptionError}

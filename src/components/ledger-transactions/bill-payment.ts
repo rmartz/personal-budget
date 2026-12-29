@@ -1,9 +1,9 @@
 /**
  * A live Bill's payment in a Ledger's history (#1291): deleting it skips
- * that one payment, so its delete button and dialog say Skip. One test, so
- * the two always agree.
+ * that one payment, so its delete button, swipe action and dialog say Skip.
+ * One test, so they always agree.
  */
-import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow/LedgerTransactionRow";
+import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 
 /**
  * The name of the Bill whose payment `row` is, when deleting it skips the

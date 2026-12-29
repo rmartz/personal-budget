@@ -81,12 +81,16 @@ export function LedgerTransactionGoalNote({
             {goalLink.isGoalDeleted ? COPY.earmarkGoneLabel : COPY.earmarkLabel}
           </span>
         )
-      ) : goalLink?.isBudget === true && isBillPayment ? (
+      ) : goalLink !== undefined && isBillPayment ? (
+        // Only a Bill's payment has a due day, so it stays the Bill's once
+        // the Bill is deleted and no longer among the budgets.
         <span className={NOTE_CLASS}>
           <Receipt aria-hidden="true" className={ICON_CLASS} />
           {goalLink.goalName !== undefined
             ? COPY.billLinkLabel({ name: goalLink.goalName })
-            : COPY.deletedBillLabel}
+            : goalLink.isGoalDeleted
+              ? COPY.deletedBillLabel
+              : COPY.billPaymentLabel}
         </span>
       ) : goalLink?.isBudget === true ? (
         <span className={NOTE_CLASS}>

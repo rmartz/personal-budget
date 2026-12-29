@@ -37,7 +37,7 @@ describe("projectedFromAfterEdit (#1291)", () => {
     ).toBe(-100);
   });
 
-  it("is the stored figure for the same schedule", () => {
+  it("is the amount held before for the same schedule", () => {
     expect(
       projectedFromAfterEdit(
         rent(),

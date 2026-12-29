@@ -89,4 +89,20 @@ describe("LedgerTransactionListView — budget spending", () => {
     renderList();
     expect(screen.getByText(COPY.budgetLinkLabel("Fuel"))).toBeDefined();
   });
+
+  it("keeps a deleted Bill's payment as the Bill's (#1291)", () => {
+    render(
+      <LedgerTransactionListView
+        postedThrough="2099-12-31"
+        ledgerName="Car"
+        transactions={[{ ...gas, billDueOn: "2026-03-09" }]}
+        goalNames={{}}
+        budgetIds={new Set()}
+        isLoading={false}
+        onAddExpense={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(COPY.deletedBillLabel)).toBeDefined();
+  });
 });

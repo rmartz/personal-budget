@@ -67,9 +67,9 @@ describe("fundingHint (#1291, section 4a)", () => {
   // then $130 for good.
   it("names no change that doesn't last", () => {
     const jan5: Cadence = { anchorOn: "2027-01-05", every: 2, unit: "week" };
-    expect(fundingHint(jan5, 60, 0, "2026-12")).not.toHaveProperty(
-      "untilMonth",
-    );
+    expect(fundingHint(jan5, 60, 0, "2026-12")).toEqual({
+      amount: expect.closeTo(130, 0) as number,
+    });
   });
 });
 
@@ -78,9 +78,9 @@ describe("fundingHint over months at another amount (#1291)", () => {
   // $436 to December, then $435.
   it("names no month as until when only this month is at its amount", () => {
     const weekly: Cadence = { anchorOn: "2027-01-01", every: 1, unit: "week" };
-    expect(fundingHint(weekly, 100, 0, "2027-01")).not.toHaveProperty(
-      "untilMonth",
-    );
+    expect(fundingHint(weekly, 100, 0, "2027-01")).toEqual({
+      amount: expect.closeTo(435, 0) as number,
+    });
   });
 
   // $600 every 6 months due in March, $550 set aside in January: $50, then

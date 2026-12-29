@@ -6,6 +6,8 @@ export interface EditDeleteActionsOptions {
   onEdit?: (() => void) | undefined;
   /** Leave it out for a row that can't be deleted. */
   onDelete?: (() => void) | undefined;
+  /** Delete's label where deleting means something narrower, such as Skip. */
+  deleteLabel?: string | undefined;
 }
 
 /**
@@ -16,6 +18,7 @@ export interface EditDeleteActionsOptions {
 export function editDeleteActions({
   onEdit,
   onDelete,
+  deleteLabel = SWIPE_REVEAL_COPY.deleteAction,
 }: EditDeleteActionsOptions): SwipeRevealAction[] {
   return [
     ...(onEdit === undefined
@@ -25,7 +28,7 @@ export function editDeleteActions({
       ? []
       : [
           {
-            label: SWIPE_REVEAL_COPY.deleteAction,
+            label: deleteLabel,
             onSelect: onDelete,
             tone: "destructive" as const,
           },

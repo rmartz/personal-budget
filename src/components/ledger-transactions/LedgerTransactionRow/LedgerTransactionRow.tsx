@@ -1,5 +1,6 @@
 "use client";
 
+import { billPaymentToSkip } from "@/components/ledger-transactions/bill-payment";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import {
   type LedgerTransactionGoalLink,
@@ -104,6 +105,10 @@ export function LedgerTransactionRow({
         onDelete: () => {
           onDelete(tx);
         },
+        deleteLabel:
+          billPaymentToSkip(tx) === undefined
+            ? undefined
+            : LEDGER_TRANSACTION_LIST_COPY.skipBillPaymentButton,
       })
     : [];
   return (

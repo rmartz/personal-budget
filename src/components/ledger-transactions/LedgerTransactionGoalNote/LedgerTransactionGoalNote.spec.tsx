@@ -112,4 +112,36 @@ describe("LedgerTransactionGoalNote", () => {
     render(<LedgerTransactionGoalNote />);
     expect(screen.queryByText(COPY.oneOffLabel)).toBeNull();
   });
+
+  it("names the Bill a payment is (#1291)", () => {
+    render(
+      <LedgerTransactionGoalNote
+        isBillPayment
+        goalLink={{ goalId: "phone", goalName: "Phone", isGoalDeleted: false }}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.billLinkLabel({ name: "Phone" })),
+    ).toBeDefined();
+  });
+
+  it("marks a deleted Bill's payment (#1291)", () => {
+    render(
+      <LedgerTransactionGoalNote
+        isBillPayment
+        goalLink={{ goalId: "phone", isGoalDeleted: true }}
+      />,
+    );
+    expect(screen.getByText(COPY.deletedBillLabel)).toBeDefined();
+  });
+
+  it("marks a payment whose Bill hasn't loaded (#1291)", () => {
+    render(
+      <LedgerTransactionGoalNote
+        isBillPayment
+        goalLink={{ goalId: "phone", isGoalDeleted: false }}
+      />,
+    );
+    expect(screen.getByText(COPY.billPaymentLabel)).toBeDefined();
+  });
 });

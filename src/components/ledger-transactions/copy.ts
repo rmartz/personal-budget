@@ -2,6 +2,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   addDepositButton: "Add deposit",
   addExpenseButton: "Add expense",
   billLinkLabel: ({ name }: { name: string }) => `Bill: ${name}`,
+  billPaymentLabel: "Bill payment",
   budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
   cashCapChanged: (cashCap: string) => `Cash cap changed to ${cashCap}`,
   cashCapChangeSeparator: "·",

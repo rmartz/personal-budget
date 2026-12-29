@@ -41,6 +41,12 @@ describe("EditTransactionDialog — a Bill's payment (#1291)", () => {
     expect(screen.queryByText(COPY.billFollowsNote)).toBeNull();
   });
 
+  it("says nothing on a blank amount", () => {
+    renderDialog(true);
+    enterAmount("");
+    expect(screen.queryByText(COPY.billFollowsNote)).toBeNull();
+  });
+
   it("says nothing when the later payments don't follow", () => {
     renderDialog(false);
     enterAmount("72");
