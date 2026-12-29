@@ -87,6 +87,16 @@ Good to know:
   result. To see the load error, on `/bills` make `window.fetch` reject URLs
   containing `/api/bills`, click a Bill and wait about 10 seconds for the
   retries.
+- **To make Reconcile's pick of Primary change with a Bill's amount,** leave
+  Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
+  your Primary account: Gas, $2,000, first due on the 5th of next month, and
+  Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
+  $1,500. On `/reconcile` keep Pursue Checking's balance, and enter Thrift
+  Checking 2,000 and Alley Savings 20,000. Changing Gas to 6 makes Thrift
+  Checking Primary once focus leaves the Bills. To see both accounts' windows
+  side by side instead, choose Pursue Checking as Primary first.
+- **To see a Bill's payment post without waiting,** give the Bill a first due
+  day of tomorrow, then edit it to today.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.
