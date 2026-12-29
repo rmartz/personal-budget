@@ -4,6 +4,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
+import { showSaveFailureToast } from "@/components/reconcile/save-failure-toast";
 import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
 import { invalidateBills } from "@/hooks/use-bills";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
@@ -62,6 +63,29 @@ export function useBillAmountEdits(uid: string) {
     }));
   };
 
+  const isOnPage = useRef(false);
+  useEffect(() => {
+    isOnPage.current = true;
+    return () => {
+      isOnPage.current = false;
+    };
+  }, []);
+
+  // Once the page has gone no row or `failures` is left to show a failure, so
+  // its toast stands alone, and its Retry sends the amount itself.
+  const warnAfterLeaving = (payment: LedgerBillPayment, amount: number) => {
+    const sendAgain = async () => {
+      try {
+        await updatePaymentAmount(uid, payment.ledgerId, payment.id, amount);
+      } catch {
+        warnAfterLeaving(payment, amount);
+        return;
+      }
+      await invalidateBills(queryClient, uid);
+    };
+    showSaveFailureToast(failedMessage(payment), () => void sendAgain());
+  };
+
   /**
    * Saves the payment's edit, if it has one waiting or refused. `payment` may
    * already have the edit laid over it (`withBillAmounts`), so its amount says
@@ -95,7 +119,8 @@ export function useBillAmountEdits(uid: string) {
     try {
       await write;
     } catch {
-      settle(id, edit, "failed");
+      if (isOnPage.current) settle(id, edit, "failed");
+      else warnAfterLeaving(payment, amount);
       return;
     }
     settle(id, edit, "saved");
@@ -124,12 +149,7 @@ export function useBillAmountEdits(uid: string) {
   }, []);
   const messageOf = useCallback((id: string) => {
     const payment = sent.current.get(id);
-    return payment === undefined
-      ? id
-      : SAVE_FAILURE_TOAST_COPY.billPaymentFailed({
-          day: formatCalendarDayNoYear(payment.date),
-          name: payment.name,
-        });
+    return payment === undefined ? id : failedMessage(payment);
   }, []);
   useSaveFailureToasts(failures, retry, messageOf);
   // One still saving finishes when a link is followed, but not when the page
@@ -154,6 +174,13 @@ export function useBillAmountEdits(uid: string) {
     saves: edits as Record<string, FieldSave>,
     setAmount,
   };
+}
+
+function failedMessage({ date, name }: LedgerBillPayment): string {
+  return SAVE_FAILURE_TOAST_COPY.billPaymentFailed({
+    day: formatCalendarDayNoYear(date),
+    name,
+  });
 }
 
 /**

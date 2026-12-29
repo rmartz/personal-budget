@@ -45,14 +45,16 @@ function renderEdits() {
   const invalidate = vi.spyOn(client, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client }, children);
-  const { result } = renderHook(() => useBillAmountEdits("uid-1"), { wrapper });
+  const { result, unmount } = renderHook(() => useBillAmountEdits("uid-1"), {
+    wrapper,
+  });
   const edit = (amount: number | undefined) => {
     act(() => {
       result.current.setAmount(electric.id, amount);
     });
   };
   const save = () => act(() => result.current.save(electric));
-  return { client, edit, invalidate, result, save, wrapper };
+  return { client, edit, invalidate, result, save, unmount, wrapper };
 }
 
 describe("useBillAmountEdits", () => {
@@ -233,6 +235,31 @@ describe("useBillAmountEdits", () => {
       expect(result.current.amounts).toEqual({});
     });
     expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
+  });
+
+  it("says that a save failed after the page was left, with a retry", async () => {
+    const write = Promise.withResolvers<boolean>();
+    vi.mocked(updatePaymentAmount).mockReturnValueOnce(write.promise);
+    const { edit, invalidate, result, unmount } = renderEdits();
+    edit(131.5);
+    let saving = Promise.resolve();
+    act(() => {
+      saving = result.current.save(electric);
+    });
+    unmount();
+    write.reject(new Error("offline"));
+    await saving;
+    expect(showSaveFailureToast).toHaveBeenCalledOnce();
+    vi.mocked(showSaveFailureToast).mock.lastCall?.[1]();
+    await waitFor(() => {
+      expect(invalidate).toHaveBeenCalled();
+    });
+    expect(updatePaymentAmount).toHaveBeenLastCalledWith(
+      "uid-1",
+      "home",
+      electric.id,
+      131.5,
+    );
   });
 
   it("drops the edit of a payment that has gone", async () => {
