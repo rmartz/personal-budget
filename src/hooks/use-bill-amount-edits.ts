@@ -19,10 +19,10 @@ interface BillAmountEdit extends FieldSave {
  * Edits of the varying Bills' payments on /reconcile (#1291), by payment id.
  * Each shows and counts at once, and is saved to the payment in its Ledger
  * when focus leaves its input or its row goes away, as an edit there would
- * be: a varying Bill's later payments then follow it. It stays laid over the stored payment until
- * the figures have it. A blank or $0 amount is dropped, since a payment
- * always has one. One typed at the estimate is saved too, which confirms a
- * payment that has posted (`updateTransaction`).
+ * be: a varying Bill's later payments then follow it. It stays laid over the
+ * stored payment until the figures have it. A blank or $0 amount is dropped,
+ * since a payment always has one. One typed at the estimate is saved too,
+ * which confirms a payment that has posted (`updateTransaction`).
  */
 export function useBillAmountEdits(uid: string) {
   const queryClient = useQueryClient();

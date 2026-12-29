@@ -24,7 +24,7 @@ Read this list before a task (the Documentation Loop in [`AGENTS.md`](../AGENTS.
 
 # Schema
 
-- [Firebase Realtime Database Schema](database-schema.md) - Path structure, field formats, and security rules for all user data in the Firebase Realtime Database, and the owner's steps for the Bills cutover (exporting, editing and restoring production data).
+- [Firebase Realtime Database Schema](database-schema.md) - Path structure, field formats, and security rules for all user data in the Firebase Realtime Database, and the owner's steps for the Bills cutover (backing up, re-entering Bills, and the optional cleanup of the old records).
 
 # Reference
 

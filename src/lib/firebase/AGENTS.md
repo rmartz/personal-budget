@@ -71,10 +71,8 @@ Once real user data is stored in production:
   touches the database. It leaves `DATA_EXPORT_VERSION` alone, so the new release still accepts
   the edited file. `docs/database-schema.md` records the edits or names the script with the
   change. The steps, in this order:
-  1. Before the merge, the owner opens the pages the change affects on the current release,
-     notes their figures and checks that any month that has ended shows as closed: the restore
-     undoes a close made after the export. Then they export their data (**Export my data** on
-     /profile). The file is also the
+  1. Before the merge, the owner exports their data on the current release (**Export my data**
+     on /profile) and notes the figures on the pages the change affects. The file is also the
      backup. If the export is refused as too large, the change needs a migration script
      instead.
   2. Merge only when the owner is ready. Order any database-rules change around the merge as
