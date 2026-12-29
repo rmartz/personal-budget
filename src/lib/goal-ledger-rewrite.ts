@@ -37,8 +37,9 @@ function overStoredGoal(
   const base: Record<string, unknown> = isRecord(stored) ? { ...stored } : {};
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
   delete base["arrivalTransferId"];
-  // A Bill turned back into a monthly Budget drops all three (#1291): kept,
-  // a cadence beside a monthly amount would make the record unreadable.
+  // A Bill turned back into a monthly Budget drops `bill`, `cadence` and
+  // `periodAmount` (#1291): kept, a cadence beside a monthly amount would
+  // make the record unreadable.
   delete base["bill"];
   delete base["cadence"];
   delete base["closedAt"];

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("firebase/database", () => ({
   getDatabase: vi.fn(),
@@ -7,11 +7,11 @@ vi.mock("firebase/database", () => ({
   runTransaction: vi.fn(() => Promise.resolve({ committed: true })),
 }));
 vi.mock("@/lib/firebase/client", () => ({ getClientApp: vi.fn() }));
-vi.mock("@/services/due-bills", () => ({ writeDueBillPayments: vi.fn() }));
+vi.mock("@/services/api-fetch", () => ({ fetchApi: vi.fn() }));
 
 import { runTransaction } from "firebase/database";
 
-import { writeDueBillPayments } from "@/services/due-bills";
+import { fetchApi } from "@/services/api-fetch";
 import { createSavingsGoal } from "@/services/savings-goals";
 
 const budget = {
@@ -23,12 +23,17 @@ const budget = {
 };
 
 beforeEach(() => {
-  vi.mocked(writeDueBillPayments).mockReset();
+  vi.mocked(fetchApi).mockReset();
+  vi.mocked(fetchApi).mockResolvedValue(new Response(null, { status: 204 }));
   // The transaction runs its update once, on an empty ledger.
   vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
     apply(null);
     return Promise.resolve({ committed: true } as never);
   });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("createSavingsGoal, for a Bill (#1291)", () => {
@@ -37,17 +42,22 @@ describe("createSavingsGoal, for a Bill (#1291)", () => {
       ...budget,
       bill: { nextDueOn: "2027-01-01" },
     });
-    expect(writeDueBillPayments).toHaveBeenCalledOnce();
+    expect(fetchApi).toHaveBeenCalledExactlyOnceWith(
+      "/api/bills/due-payments",
+      {
+        method: "POST",
+      },
+    );
   });
 
   it("asks for nothing for a record that isn't a Bill", async () => {
     await createSavingsGoal("uid-1", "ledger-1", budget);
-    expect(writeDueBillPayments).not.toHaveBeenCalled();
+    expect(fetchApi).not.toHaveBeenCalled();
   });
 
   it("keeps the save when writing the payments fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    vi.mocked(writeDueBillPayments).mockRejectedValue(new Error("offline"));
+    vi.mocked(fetchApi).mockRejectedValue(new Error("offline"));
     await expect(
       createSavingsGoal("uid-1", "ledger-1", {
         ...budget,

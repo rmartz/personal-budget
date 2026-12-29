@@ -1,3 +1,4 @@
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { throwForFailedResponse } from "@/lib/http/request-refused-error";
 import { fetchApi } from "@/services/api-fetch";
 
@@ -11,4 +12,22 @@ export async function writeDueBillPayments(): Promise<void> {
     method: "POST",
   });
   throwForFailedResponse(response, "Bill payments request");
+}
+
+/**
+ * Writes a just-saved record's payments if it is a Bill. If that fails, the
+ * next read writes them, so the save still stands. Called when a Bill is
+ * created. A flow that reopens a Bill, or edits it so that `nextDueOn` moves
+ * earlier, should call it too; without it, that Bill gets its payments at the
+ * next read.
+ */
+export async function writeSavedBillPayments(
+  goal: Pick<BudgetLedgerSavingsGoal, "bill">,
+): Promise<void> {
+  if (goal.bill === undefined) return;
+  try {
+    await writeDueBillPayments();
+  } catch (error) {
+    console.error(`Couldn't write the Bill's payments: ${String(error)}`);
+  }
 }

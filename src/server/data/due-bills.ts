@@ -90,7 +90,15 @@ const isNextDuePath = (path: string) => path.endsWith("/bill/nextDueOn");
  * only if its key holds nothing, and only after every payment is in does each
  * `nextDueOn` move, and only forward, and never on a Bill deleted meanwhile.
  * A run that fails part way leaves `nextDueOn` where it was, so the next run
- * writes what is missing.
+ * writes what is missing. One window is left: a Bill deleted between the read
+ * and the writes can still get the payments of that run, which name it as a
+ * deleted record's spending.
+ *
+ * The Admin SDK runs each update first on its cache, where an unwatched path
+ * reads as null whatever is stored, and runs it again with what is stored
+ * only if the first answer was written, not if it aborted. So no update
+ * aborts on a null: a payment is written on one, and `nextDueOn` writes the
+ * null back, which changes nothing if the path really is empty.
  */
 async function applyDueWrites(
   root: Reference,
@@ -103,6 +111,18 @@ async function applyDueWrites(
       .transaction((current: unknown) =>
         current === null ? value : undefined,
       );
+  const moveForward = (path: string, value: unknown) =>
+    root
+      .child(path)
+      .transaction((current: unknown) =>
+        current === null
+          ? null
+          : typeof current === "string" &&
+              typeof value === "string" &&
+              current < value
+            ? value
+            : undefined,
+      );
   await Promise.all(
     entries
       .filter(([path]) => !isNextDuePath(path))
@@ -111,25 +131,15 @@ async function applyDueWrites(
   await Promise.all(
     entries
       .filter(([path]) => isNextDuePath(path))
-      .map(([path, value]) =>
-        root
-          .child(path)
-          .transaction((current: unknown) =>
-            typeof current === "string" &&
-            typeof value === "string" &&
-            current < value
-              ? value
-              : undefined,
-          ),
-      ),
+      .map(([path, value]) => moveForward(path, value)),
   );
 }
 
 /**
- * `writeDueBills` before a server read of Ledger data (#1291): in
- * `closeEndedMonths`, every MCP tool call (`defineTool`) and each Ledger
- * GET. It never fails the read it runs before: an error is logged and the
- * read goes on.
+ * `writeDueBills` before a server read of Ledger data (#1291): in every API
+ * GET (`withIdentity`), every MCP tool call (`defineTool`) and
+ * `closeEndedMonths`. It never fails the read it runs before: an error is
+ * logged and the read goes on.
  */
 export async function writeDueBillsBeforeRead(
   uid: string,

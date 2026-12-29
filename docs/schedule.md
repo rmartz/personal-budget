@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -87,21 +87,16 @@ no daily job (that is #844, after the MVP), so reads keep payments written. Thes
 first, through `writeDueBillsBeforeRead`:
 
 - every server read that closes ended months (`closeEndedMonths`);
-- every MCP tool call (`defineTool`);
-- the GETs of `/api/ledgers`, `/api/ledgers/[id]`, `/api/ledger-figures` and
-  `/api/investments`.
+- every API GET (`withIdentity`, which every route goes through);
+- every MCP tool call (`defineTool`, which every tool goes through).
 
-A new server read of Ledger data that none of these covers should call it too. Saving a new
-Bill (`createSavingsGoal`, which the Bill dialog's `createBill` uses) calls `POST
-/api/bills/due-payments`, so its payments show straight away. When nothing is due, that
-costs one read of the Ledgers' records. Editing a Bill (`editBillIn`) writes no payment of
-its own. On the same schedule it gives the payments that haven't posted and that the user
-hasn't edited the new amount, name and estimate mark, in place, so a skipped one stays
-skipped. On a new schedule it deletes them and moves `nextDueOn` to the new schedule's first
-due day from today, then calls the same endpoint. Deleting a Bill deletes its payments dated
-after today.
+So no server read can miss it. A client page that reads Ledger data through a live subscription
+is covered by the GET it also loads from. Saving a new Bill calls
+`POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
+costs one read of the Ledgers' records.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
-meanwhile. Due days before a Bill was created, or while it was closed, are passed over. Each
-payment's `goalId` names its Bill, so the replay counts it as the Bill's spending.
+meanwhile (the one gap: a Bill deleted mid-run can still get that run's payments). Due days
+before a Bill was created, or while it was closed, are passed over. Each payment's `goalId`
+names its Bill, so the replay counts it as the Bill's spending.

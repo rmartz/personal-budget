@@ -79,6 +79,10 @@ export function defineTool<Shape extends z.ZodRawShape>(
         const { keys, result } = await collectUnreadableRecords(
           uid,
           async () => {
+            // Bill payments are written before any tool reads Ledger data:
+            // with no daily job, reads are what keep them written (#1291). A
+            // tool that saves a Bill should call `writeDueBills` after saving.
+            await writeDueBillsBeforeRead(uid, new Date());
             try {
               const data = await def.handler({ uid }, args);
               return textResult(JSON.stringify(data ?? null, null, 2));
