@@ -229,7 +229,7 @@ describe("useBillAmountEdits", () => {
       expect.any(Function),
     );
     act(() => {
-      vi.mocked(showSaveFailureToast).mock.lastCall?.[1]();
+      vi.mocked(showSaveFailureToast).mock.lastCall?.[1]?.();
     });
     await waitFor(() => {
       expect(result.current.amounts).toEqual({});
@@ -237,30 +237,34 @@ describe("useBillAmountEdits", () => {
     expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
   });
 
-  it("says that a save failed after the page was left, with a retry", async () => {
-    const write = Promise.withResolvers<boolean>();
-    vi.mocked(updatePaymentAmount).mockReturnValueOnce(write.promise);
-    const { edit, invalidate, result, unmount } = renderEdits();
-    edit(131.5);
-    let saving = Promise.resolve();
-    act(() => {
-      saving = result.current.save(electric);
-    });
-    unmount();
-    write.reject(new Error("offline"));
-    await saving;
-    expect(showSaveFailureToast).toHaveBeenCalledOnce();
-    vi.mocked(showSaveFailureToast).mock.lastCall?.[1]();
-    await waitFor(() => {
-      expect(invalidate).toHaveBeenCalled();
-    });
-    expect(updatePaymentAmount).toHaveBeenLastCalledWith(
-      "uid-1",
-      "home",
-      electric.id,
-      131.5,
-    );
-  });
+  it.each([
+    { newer: undefined, shown: 1 },
+    // The one typed since is on its way, so the failure doesn't matter.
+    { newer: 140, shown: 0 },
+  ])(
+    "shows $shown failures after leaving, with $newer typed since",
+    async ({ newer, shown }) => {
+      const first = Promise.withResolvers<boolean>();
+      vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
+      const { edit, result, unmount } = renderEdits();
+      const saves: Promise<void>[] = [];
+      for (const amount of [131.5, newer]) {
+        if (amount === undefined) continue;
+        edit(amount);
+        act(() => {
+          saves.push(result.current.save(electric));
+        });
+      }
+      unmount();
+      first.reject(new Error("offline"));
+      await Promise.all(saves);
+      expect(showSaveFailureToast).toHaveBeenCalledTimes(shown);
+      // No Retry: it could overwrite an amount saved since.
+      expect(
+        vi.mocked(showSaveFailureToast).mock.lastCall?.[1],
+      ).toBeUndefined();
+    },
+  );
 
   it("drops the edit of a payment that has gone", async () => {
     vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);

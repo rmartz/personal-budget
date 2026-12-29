@@ -44,7 +44,7 @@ describe("useSaveFailureToasts", () => {
 
   it("retries that month from its toast", () => {
     const { retry } = renderToasts({ [MARCH]: [3] });
-    vi.mocked(showSaveFailureToast).mock.calls[0]?.[1]();
+    vi.mocked(showSaveFailureToast).mock.calls[0]?.[1]?.();
     expect(retry).toHaveBeenCalledExactlyOnceWith(MARCH);
   });
 

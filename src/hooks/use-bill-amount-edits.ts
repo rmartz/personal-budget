@@ -54,9 +54,13 @@ export function useBillAmountEdits(uid: string) {
     [],
   );
 
+  // The latest edit of each payment, which outlives the page's state.
+  const latestEdits = useRef(new Map<string, number>());
+
   const setAmount = (id: string, amount: number | undefined) => {
     lastEdit.current += 1;
     const edit = lastEdit.current;
+    latestEdits.current.set(id, edit);
     setEdits((current) => ({
       ...current,
       [id]: { amount, edit, state: "pending" },
@@ -70,21 +74,6 @@ export function useBillAmountEdits(uid: string) {
       isOnPage.current = false;
     };
   }, []);
-
-  // Once the page has gone no row or `failures` is left to show a failure, so
-  // its toast stands alone, and its Retry sends the amount itself.
-  const warnAfterLeaving = (payment: LedgerBillPayment, amount: number) => {
-    const sendAgain = async () => {
-      try {
-        await updatePaymentAmount(uid, payment.ledgerId, payment.id, amount);
-      } catch {
-        warnAfterLeaving(payment, amount);
-        return;
-      }
-      await invalidateBills(queryClient, uid);
-    };
-    showSaveFailureToast(failedMessage(payment), () => void sendAgain());
-  };
 
   /**
    * Saves the payment's edit, if it has one waiting or refused. `payment` may
@@ -120,7 +109,10 @@ export function useBillAmountEdits(uid: string) {
       await write;
     } catch {
       if (isOnPage.current) settle(id, edit, "failed");
-      else warnAfterLeaving(payment, amount);
+      // No row or `failures` is left to show it. Its toast has no Retry, which
+      // could overwrite an amount saved since.
+      else if (latestEdits.current.get(id) === edit)
+        showSaveFailureToast(failedMessage(payment));
       return;
     }
     settle(id, edit, "saved");
