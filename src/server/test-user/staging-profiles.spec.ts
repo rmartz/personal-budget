@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   firebaseToHoldingValue,
   holdingValueKey,
 } from "@/lib/firebase/schema/holding-values";
 import { firebaseToInvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
+import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
 
 const reconciliations = Object.entries(buildProfiles().active.reconciliations);
@@ -42,5 +45,28 @@ describe("the active profile's holding history", () => {
         ([id, { date, holdingId }]) => id === holdingValueKey(date, holdingId),
       ),
     ).toBe(true);
+  });
+});
+
+describe("the active profile's Household ledger (#1291)", () => {
+  const { budgetLedgerSavingsGoals, budgetLedgerTransactions } =
+    buildProfiles().active;
+  const goals = Object.entries(budgetLedgerSavingsGoals.household).map(
+    ([id, stored]) =>
+      firebaseToBudgetLedgerSavingsGoal(id, "household", stored),
+  );
+  const transactions = Object.entries(budgetLedgerTransactions.household).map(
+    ([id, stored]) =>
+      firebaseToBudgetLedgerTransaction(id, "household", stored),
+  );
+
+  it("funds the Bill due this month, then the Budget, then the other Bill's share", () => {
+    const month = transactions[0]?.date.slice(0, 7) ?? "";
+    const { collected } = computeLedgerGoalFunding(goals, transactions);
+    expect(collected).toEqual({
+      groceries: [{ amount: 434.82, month }],
+      phone: [{ amount: 130.45, month }],
+      water: [{ amount: 14.73, month }],
+    });
   });
 });

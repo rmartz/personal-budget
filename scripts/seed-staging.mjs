@@ -48,7 +48,7 @@ const TEST_ACCOUNTS = [
     email: "active@staging.test",
     label: "Active user",
     description:
-      "Multiple ledgers, transactions, goals, an annuity, and reconciliation setup.",
+      "Multiple ledgers, transactions, goals, Bills, an annuity, and reconciliation setup.",
   },
   {
     key: "edge",

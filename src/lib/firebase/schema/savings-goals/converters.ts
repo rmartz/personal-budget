@@ -78,7 +78,9 @@ export function budgetLedgerSavingsGoalToFirebase(
     ...(goal.periodAmount !== undefined
       ? { periodAmount: goal.periodAmount }
       : {}),
-    ...(goal.bill !== undefined ? { bill: savingsGoalBillToFirebase(goal.bill) } : {}),
+    ...(goal.bill !== undefined
+      ? { bill: savingsGoalBillToFirebase(goal.bill) }
+      : {}),
     ...(goal.openingAmount !== undefined
       ? { openingAmount: goal.openingAmount }
       : {}),
@@ -150,7 +152,9 @@ export function firebaseToBudgetLedgerSavingsGoal(
     ...(parsed.periodAmount !== undefined
       ? { periodAmount: parsed.periodAmount }
       : {}),
-    ...(parsed.bill !== undefined ? { bill: savingsGoalBillToFirebase(parsed.bill) } : {}),
+    ...(parsed.bill !== undefined
+      ? { bill: savingsGoalBillToFirebase(parsed.bill) }
+      : {}),
     ...(parsed.openingAmount !== undefined
       ? { openingAmount: parsed.openingAmount }
       : {}),

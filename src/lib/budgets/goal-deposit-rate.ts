@@ -1,13 +1,13 @@
-import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatLocalIsoMonth } from "@/lib/dates";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import type { GoalInflow } from "@/lib/goal-ledger-funding-result";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import {
   type Cadence,
-  proratedSetAsideCents,
   projectFunding,
+  proratedSetAsideCents,
 } from "@/lib/schedule";
 
 type DrawingBudget = Pick<

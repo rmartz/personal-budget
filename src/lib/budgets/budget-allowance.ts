@@ -1,6 +1,6 @@
 import {
-  cadenceAllowance,
   type CadenceAllowance,
+  cadenceAllowance,
   cadenceOn,
   fundingTier,
   heldBeforeAllowanceCents,

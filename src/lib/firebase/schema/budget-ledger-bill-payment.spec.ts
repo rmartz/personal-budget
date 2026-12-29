@@ -22,8 +22,20 @@ const read = (data: unknown) =>
 
 describe("a Bill's payment (#1291)", () => {
   it("reads and writes back its due day and estimate", () => {
-    const { id: _id, ledgerId: _ledgerId, ...payment } = read(storedPayment);
-    expect(budgetLedgerTransactionToFirebase(payment)).toEqual(storedPayment);
+    const payment = read(storedPayment);
+    expect(
+      budgetLedgerTransactionToFirebase({
+        amount: payment.amount,
+        billDueOn: payment.billDueOn,
+        createdAt: payment.createdAt,
+        date: payment.date,
+        description: payment.description,
+        estimated: payment.estimated,
+        goalId: payment.goalId,
+        order: payment.order,
+        type: payment.type,
+      }),
+    ).toEqual(storedPayment);
   });
 
   it("keeps its due day when its date moves", () => {

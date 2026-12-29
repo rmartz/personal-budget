@@ -83,21 +83,18 @@ export function duePaymentWrites(
       const id = billPaymentId(goal.id, dueOn);
       if (goal.createdAt !== undefined && dueOn < goal.createdAt) continue;
       if (storedIds.get(goal.ledgerId)?.has(id) === true) continue;
-      const payment: BudgetLedgerTransaction = {
+      const stored: Omit<BudgetLedgerTransaction, "id" | "ledgerId"> = {
         amount: periodAmount,
         billDueOn: dueOn,
         createdAt: now,
         date: dueOn,
         description: goal.name,
         goalId: goal.id,
-        id,
-        ledgerId: goal.ledgerId,
         order: orderKeyAtEndOfDay(ledgerTransactions, dueOn),
         type: BudgetLedgerTransactionType.Expense,
         ...(bill.isFixed === true ? {} : { estimated: true }),
       };
-      ledgerTransactions.push(payment);
-      const { id: _id, ledgerId: _ledgerId, ...stored } = payment;
+      ledgerTransactions.push({ ...stored, id, ledgerId: goal.ledgerId });
       writes[`budgetLedgerTransactions/${goal.ledgerId}/${id}`] =
         budgetLedgerTransactionToFirebase(stored);
     }
