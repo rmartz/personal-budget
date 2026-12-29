@@ -240,6 +240,7 @@ export const WithBills: Story = {
               collectingAmount: 60,
               editedUpcomingCount: 0,
               heldAmount: 60,
+              heldBeforeAmount: 60,
               nextPayment: {
                 amount: 60,
                 dueOn: "2027-01-15",

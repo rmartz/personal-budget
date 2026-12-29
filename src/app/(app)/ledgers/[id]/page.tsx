@@ -383,7 +383,7 @@ export default function LedgerDetailPage() {
             earmarksFrozenThrough={earmarksFrozenThrough}
             followsBillAmount={laterPaymentsFollow(
               editingTransaction,
-              budgets,
+              budgets.find((b) => b.id === editingTransaction.goalId),
               transactions,
             )}
             {...depositDefaultDescriptionFor(editingTransaction)}

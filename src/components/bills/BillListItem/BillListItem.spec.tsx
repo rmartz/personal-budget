@@ -42,6 +42,7 @@ function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
     collectingAmount: 100,
     editedUpcomingCount: 0,
     heldAmount: 400,
+    heldBeforeAmount: 400,
     projectedFromAmount: 400,
     nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
     overdraws: false,

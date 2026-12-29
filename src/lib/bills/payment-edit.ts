@@ -32,19 +32,22 @@ function hasLaterActual(
 }
 
 /**
- * Whether editing the amount of Bill payment `tx` changes its Bill's amount,
- * so its later payments follow (`paymentEditIn`): a varying Bill's payment
- * with no later actual. The Edit dialog says so.
+ * Whether editing the amount of Bill payment `tx` can change its Bill's
+ * amount, so its later payments follow: a varying Bill's own payment with
+ * no later actual. The one test both the save (`paymentEditIn`) and the
+ * Edit dialog's note read; the save also needs a new amount
+ * (`billInputAfterPaymentEdit`).
  */
 export function laterPaymentsFollow(
   tx: BudgetLedgerTransaction,
-  budgets: readonly BudgetLedgerSavingsGoal[],
+  bill: BudgetLedgerSavingsGoal | undefined,
   transactions: readonly BudgetLedgerTransaction[],
 ): boolean {
-  const bill = budgets.find((budget) => budget.id === tx.goalId);
   return (
+    bill !== undefined &&
+    tx.goalId === bill.id &&
     tx.billDueOn !== undefined &&
-    bill?.bill !== undefined &&
+    bill.bill !== undefined &&
     bill.bill.isFixed !== true &&
     !hasLaterActual(transactions, tx)
   );
@@ -84,7 +87,11 @@ export function paymentEditIn(
   const input =
     bill === undefined ||
     typeof amount !== "number" ||
-    hasLaterActual(ledgerTransactionsIn(data, ledgerId).transactions, tx)
+    !laterPaymentsFollow(
+      tx,
+      bill,
+      ledgerTransactionsIn(data, ledgerId).transactions,
+    )
       ? undefined
       : billInputAfterPaymentEdit(bill, tx, amount);
   const withBill =

@@ -182,7 +182,7 @@ describe("BillDialog (#1291)", () => {
       periodAmount: 1800,
     };
 
-    it("says it replaces them", () => {
+    it("says it re-plans them, skipped ones too", () => {
       renderDialog({
         bill: rent,
         editedUpcomingCount: 1,
@@ -190,7 +190,19 @@ describe("BillDialog (#1291)", () => {
       });
       fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
       expect(
-        screen.getByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
+        screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
+      ).toBeDefined();
+    });
+
+    it("says it re-plans a new schedule with nothing edited", () => {
+      renderDialog({
+        bill: rent,
+        editedUpcomingCount: 0,
+        projectedFrom: () => 0,
+      });
+      fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
+      expect(
+        screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 0 })),
       ).toBeDefined();
     });
 
@@ -202,7 +214,7 @@ describe("BillDialog (#1291)", () => {
       });
       fill(BILL_DIALOG_COPY.amountLabel, "1850");
       expect(
-        screen.queryByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
+        screen.queryByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
       ).toBeNull();
     });
   });

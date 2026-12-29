@@ -50,6 +50,7 @@ function renderList() {
                 collectingAmount: 100,
                 editedUpcomingCount: 0,
                 heldAmount: 100,
+                heldBeforeAmount: 100,
                 nextPayment: {
                   amount: 60,
                   dueOn: "2027-01-15",

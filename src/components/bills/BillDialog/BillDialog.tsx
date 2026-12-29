@@ -2,7 +2,6 @@
 
 import { useId } from "react";
 
-import type { ProjectedFrom } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
 import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
@@ -21,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
+import type { ProjectedFrom } from "@/lib/bills/edit-projection";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -74,7 +74,7 @@ export function BillDialog({
     handleSubmit,
     hint,
     isSubmitting,
-    replaces,
+    replans,
     setAside,
     submitError,
     touchSetAside,
@@ -174,9 +174,9 @@ export function BillDialog({
                 {fundingText(hint)}
               </p>
             )}
-            {replaces > 0 && (
+            {replans !== undefined && (
               <p role="status" className="text-xs text-muted-foreground">
-                {COPY.replacesEdited({ count: replaces })}
+                {COPY.replansPayments({ edited: replans })}
               </p>
             )}
             {submitError !== undefined && (

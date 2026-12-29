@@ -19,7 +19,7 @@ import {
   isDayOfMonth,
   repeatOf,
 } from "@/lib/bills/bill-repeat";
-import type { BillScheduleEdit } from "@/lib/bills/edit-projection";
+import type { ProjectedFrom } from "@/lib/bills/edit-projection";
 import {
   type CalendarDay,
   calendarDayOfMonth,
@@ -188,9 +188,6 @@ export interface FormFiguresContext {
   month: string;
 }
 
-/** What an edited Bill projects from, for a schedule and amount. */
-export type ProjectedFrom = (edit: BillScheduleEdit) => number;
-
 /**
  * "Already set aside" as shown: its default (the prorated amount capped at
  * the free money, design section 1a) on a new Bill until the user types in
@@ -223,19 +220,21 @@ export function formFigures(
 }
 
 /**
- * How many edited payments an edit replaces: those that haven't posted, once
- * the form names a new schedule (`editBillIn`), so the dialog can say so.
+ * When the form names a new schedule (`editBillIn`), how many edited
+ * payments the edit replaces: every payment not posted yet is re-planned,
+ * edited or skipped, so the dialog says so. `undefined` on the same
+ * schedule.
  */
-export function replacedEditedCount(
+export function replannedEdited(
   form: BillForm,
   before: Cadence | undefined,
   editedUpcoming: number,
   today: CalendarDay,
-): number {
+): number | undefined {
   const cadence = formCadence(form);
   return before === undefined ||
     cadence === undefined ||
     sameSchedule(before, cadence, today)
-    ? 0
+    ? undefined
     : editedUpcoming;
 }

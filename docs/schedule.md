@@ -51,7 +51,9 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   costs nothing extra.
 - **Projection** (`projectFunding`): the rule replayed month by month, collecting each
   allowance and spending each period. Row hints and projected warnings read it rather than
-  assuming S.
+  assuming S. A Bill's hint names a later amount only when the projection settles at it for at
+  least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
+  one: a change from next month shows the lasting amount alone.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -73,8 +75,8 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   months collect.
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
-  A Bill whose old schedule had a payment written in the month, before a mid-month schedule
-  change, counts as due.
+  A Bill whose old schedule had a payment written in the month, on or before a mid-month
+  schedule change, counts as due.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
   next month. A Budget with a cap takes the larger of its own and `capCents`, and one with no
   cap (#1082) carries over all it doesn't spend. The allowance is capped the same way.

@@ -44,6 +44,12 @@ export interface BillRowFacts {
   /** What it holds now: everything collected, less its posted payments. */
   heldAmount: number;
   /**
+   * What it held when this month began, before this month's allowance
+   * (`heldBeforeAllowanceCents`), which an edit's hint projects from
+   * (`projectedFromAfterEdit`).
+   */
+  heldBeforeAmount: number;
+  /**
    * What its hint projects from, from this month on, as the replay does
    * (`cadenceAllowance`): what it held when this month began, before this
    * month's allowance (everything collected for earlier months, less what
@@ -169,6 +175,7 @@ export function billRowFacts(
       postedThrough,
     ).length,
     heldAmount: heldCents / 100,
+    heldBeforeAmount: heldBeforeCents / 100,
     projectedFromAmount:
       (heldBeforeCents + passedOverCents(bill, postedThrough)) / 100,
     nextPayment,

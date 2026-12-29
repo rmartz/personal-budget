@@ -5,7 +5,7 @@ import {
   billFormErrors,
   billFormOf,
   formCadence,
-  replacedEditedCount,
+  replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 
@@ -49,21 +49,16 @@ describe("billFormErrors (#1291)", () => {
   });
 });
 
-describe("replacedEditedCount (#1291)", () => {
+describe("replannedEdited (#1291)", () => {
   const before = { anchorOn: "2027-01-01", every: 1, unit: "month" as const };
 
-  it("replaces none on the same schedule", () => {
-    expect(replacedEditedCount(rent, before, 2, TODAY)).toBe(0);
+  it("re-plans nothing on the same schedule", () => {
+    expect(replannedEdited(rent, before, 2, TODAY)).toBeUndefined();
   });
 
-  it("replaces every edited payment on a new schedule", () => {
+  it("re-plans every edited payment on a new schedule", () => {
     expect(
-      replacedEditedCount(
-        { ...rent, firstDue: "2027-01-03" },
-        before,
-        2,
-        TODAY,
-      ),
+      replannedEdited({ ...rent, firstDue: "2027-01-03" }, before, 2, TODAY),
     ).toBe(2);
   });
 });

@@ -81,7 +81,7 @@ export const EditReplacingEditedPayment: Story = {
       BILL_DIALOG_COPY.repeatOptions.quarter,
     );
     await expect(
-      body.getByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
+      body.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
     ).toBeDefined();
   },
 };

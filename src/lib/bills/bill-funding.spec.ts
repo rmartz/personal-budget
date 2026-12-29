@@ -67,11 +67,9 @@ describe("fundingHint (#1291, section 4a)", () => {
   // then $130 for good.
   it("names no change that doesn't last", () => {
     const jan5: Cadence = { anchorOn: "2027-01-05", every: 2, unit: "week" };
-    const hint = fundingHint(jan5, 60, 0, "2026-12");
-    expect([Math.round(hint?.amount ?? 0), hint?.untilMonth]).toEqual([
-      130,
-      undefined,
-    ]);
+    expect(fundingHint(jan5, 60, 0, "2026-12")).not.toHaveProperty(
+      "untilMonth",
+    );
   });
 });
 

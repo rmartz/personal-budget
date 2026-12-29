@@ -213,7 +213,7 @@ export function BillListItemView({
             projectedFrom={(edit) =>
               projectedFromAfterEdit(
                 bill,
-                facts.projectedFromAmount,
+                facts.heldBeforeAmount,
                 edit,
                 todayCalendarDay(),
               )

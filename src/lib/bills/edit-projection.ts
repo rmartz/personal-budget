@@ -18,19 +18,23 @@ export interface BillScheduleEdit {
   periodAmount: number;
 }
 
+/** What an edited Bill projects from, for a schedule and amount. */
+export type ProjectedFrom = (edit: BillScheduleEdit) => number;
+
 /**
- * `projectedFromAmount` (`BillRowFacts`, for the Bill as stored) with the
- * passed-over amount of the Bill as `edit` would leave it on `today`,
- * recorded the way the save records it (`withSettingsRecorded`).
+ * What the hint projects from once `edit` is saved on `day`: what the Bill
+ * held when this month began (`BillRowFacts.heldBeforeAmount`), plus the
+ * passed-over amount of the Bill as the save would record it
+ * (`withSettingsRecorded`).
  */
 export function projectedFromAfterEdit(
   bill: BudgetLedgerSavingsGoal,
-  projectedFromAmount: number,
+  heldBeforeAmount: number,
   edit: BillScheduleEdit,
-  today: CalendarDay,
+  day: CalendarDay,
 ): number {
-  const heldBeforeCents =
-    dollarsToWholeCents(projectedFromAmount) - passedOverCents(bill, today);
-  const edited = withSettingsRecorded(bill, { ...bill, ...edit }, today);
-  return (heldBeforeCents + passedOverCents(edited, today)) / 100;
+  const edited = withSettingsRecorded(bill, { ...bill, ...edit }, day);
+  return (
+    (dollarsToWholeCents(heldBeforeAmount) + passedOverCents(edited, day)) / 100
+  );
 }

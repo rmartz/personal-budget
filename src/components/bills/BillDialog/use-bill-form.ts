@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 
-import type { ProjectedFrom } from "@/components/bills/BillDialog/bill-form";
 import {
   type BillForm,
   billFormErrors,
   billFormOf,
   billInputOf,
   formFigures,
-  replacedEditedCount,
+  replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
+import type { ProjectedFrom } from "@/lib/bills/edit-projection";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 
@@ -115,12 +115,7 @@ export function useBillForm({
     handleSubmit,
     hint,
     isSubmitting,
-    replaces: replacedEditedCount(
-      form,
-      bill?.cadence,
-      editedUpcomingCount,
-      today,
-    ),
+    replans: replannedEdited(form, bill?.cadence, editedUpcomingCount, today),
     setAside,
     submitError,
     touchSetAside: () => {
