@@ -23,8 +23,8 @@ const ETA_TOOLTIP: Record<UnfundedGoalEta["kind"], string> = {
 
 /**
  * When a goal still being funded is expected to be funded (#1067): "ETA"
- * and the month, or "—" when there is no date. The tooltip sits on the term
- * and says where the date comes from, or why there is none.
+ * and the month, or "—" when there is no date. The tooltip sits on the date
+ * it explains and says where it comes from, or why there is none.
  */
 export function GoalEta({ className, eta }: GoalEtaProps) {
   return (
@@ -35,14 +35,12 @@ export function GoalEta({ className, eta }: GoalEtaProps) {
       )}
       data-goal-eta
     >
+      <span>{GOAL_ETA_COPY.term}</span>
       <InfoTooltip label={ETA_TOOLTIP[eta.kind]}>
-        {GOAL_ETA_COPY.term}
-      </InfoTooltip>
-      <span>
         {eta.kind === "eta"
           ? monthYearFormatter.format(eta.date)
           : GOAL_ETA_COPY.placeholder}
-      </span>
+      </InfoTooltip>
     </span>
   );
 }

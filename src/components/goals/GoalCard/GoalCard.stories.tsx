@@ -51,7 +51,7 @@ function hitAt(element: Element): Element | null {
 
 /**
  * The card opens its goal from anywhere but its tooltips: a click on its bar
- * reaches the stretched link, and one on "ETA" reaches its tooltip (#1067).
+ * reaches the stretched link, and one on the ETA date reaches its tooltip (#1067).
  */
 export const OpensFromItsBar: Story = {
   args: {
