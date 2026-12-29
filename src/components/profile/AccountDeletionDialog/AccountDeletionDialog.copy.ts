@@ -5,7 +5,7 @@ export const ACCOUNT_DELETION_DIALOG_COPY = {
   deleted: "Your account was deleted.",
   deleting: "Deleting…",
   description:
-    "This deletes your sign-in and all your data: every Ledger, Goal, Budget, Account, Expense, Deposit and Reconciliation. It can't be undone.",
+    "This deletes your sign-in and all your data: every Ledger, Goal, Budget, Account, Bill, Expense, Deposit and Reconciliation. It can't be undone.",
   exportFirstButton: "Export first",
   exportHint: "Export your data first to keep a copy.",
   exporting: "Exporting…",

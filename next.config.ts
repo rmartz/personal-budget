@@ -17,6 +17,19 @@ const nextConfig: NextConfig = {
   // in the Vercel function runtime and 500s every route that touches
   // firebase-admin/auth (#515).
   transpilePackages: ["firebase-admin"],
+  // Recurring monthly costs moved from /expenses to /bills when they were
+  // renamed Bills (#1205). The redirect is temporary (307), so browsers don't
+  // cache it and /expenses stays free for one-off Expenses later.
+  redirects() {
+    return Promise.resolve([
+      { destination: "/bills", permanent: false, source: "/expenses" },
+      {
+        destination: "/bills/:id",
+        permanent: false,
+        source: "/expenses/:id",
+      },
+    ]);
+  },
   // Serve Firebase's auth handler from the app's own host, so Google sign-in
   // runs on the same site as the app (`authDomainForHost`, #1162).
   rewrites() {

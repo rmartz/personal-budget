@@ -19,7 +19,7 @@ Tap counts start on the Dashboard (`/dashboard`), signed in as the test user. A 
 
 ## 2. Log a spend on a phone
 
-- **Goal:** record a dated spend on a Ledger while out, not a recurring Expense: $12 of parking from the Car Maintenance Ledger's Parking Budget. The two currently share the name Expense; [#1205](https://github.com/rmartz/personal-budget/issues/1205) is the open decision on naming them apart.
+- **Goal:** record a dated spend on a Ledger while out, not a recurring Bill: $12 of parking from the Car Maintenance Ledger's Parking Budget. One-off spends are Expenses and recurring monthly costs are Bills ([#1205](https://github.com/rmartz/personal-budget/issues/1205)).
 - **Start:** sample data, on a phone-sized screen (375 px wide), on the Dashboard.
 - **Success:** the spend is recorded on Car Maintenance against its Parking Budget in at most 5 taps from the Dashboard, with no zoom on focus, and its effect on the Ledger shows straight away.
 
@@ -59,16 +59,16 @@ Tap counts start on the Dashboard (`/dashboard`), signed in as the test user. A 
 - **Start:** sample data. No sample Holding settles through its own Account, so first edit two Holdings on Investments to settle through different Accounts ("Settles through"). Then enter holding balances totalling $2,750 on Reconcile, which puts Investments ahead.
 - **Success:** the user can tell how much to sell from each Holding, into which Account, and in what order relative to the transfers.
 
-## 9. Change targets, or delete an Account that pays Expenses
+## 9. Change targets, or delete an Account that pays Bills
 
-- **Goal:** change a Goal or allocation target, or delete an Account that Expenses are paid from.
+- **Goal:** change a Goal or allocation target, or delete an Account that Bills are paid from.
 - **Start:** sample data.
-- **Success:** the change takes effect where the user expects. Deleting a paying Account tells them what happens to its Expenses before they confirm, and nothing is left pointing at a missing Account.
+- **Success:** the change takes effect where the user expects. Deleting a paying Account tells them what happens to its Bills before they confirm, and nothing is left pointing at a missing Account.
 
 ## 10. Review last month and a Goal's history
 
 - **Goal:** look back at last month and at how a Goal was funded.
-- **Start:** sample data, which has a closed month and a year of Expense history.
+- **Start:** sample data, which has a closed month and a year of Bill history.
 - **Success:** the user reaches last month's Reconcile in at most 3 taps from the Dashboard, reads it as fixed history and follows a Goal's deposits and purchases over time.
 
 ## Open questions

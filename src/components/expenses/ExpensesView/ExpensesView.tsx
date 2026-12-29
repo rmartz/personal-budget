@@ -103,7 +103,7 @@ export function ExpensesView({
                   <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm hover:bg-muted/50">
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <Link
-                        href={`/expenses/${expense.id}`}
+                        href={`/bills/${expense.id}`}
                         className="font-medium wrap-anywhere after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                       >
                         {expense.name}

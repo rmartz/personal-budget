@@ -7,6 +7,6 @@ export const CREATE_EXPENSE_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Rent",
   submitButton: "Create",
-  submitError: "Failed to create expense. Please try again.",
-  title: "New Expense",
+  submitError: "Failed to create Bill. Please try again.",
+  title: "New Bill",
 } as const;

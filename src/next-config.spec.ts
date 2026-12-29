@@ -38,6 +38,25 @@ describe("rewrites", () => {
   });
 });
 
+describe("redirects", () => {
+  it.each([
+    ["/expenses", "/bills"],
+    ["/expenses/:id", "/bills/:id"],
+  ])(
+    "sends %s to %s without a cached redirect",
+    async (source, destination) => {
+      const redirects = await configForPhase(
+        PHASE_PRODUCTION_BUILD,
+      ).redirects?.();
+      expect(redirects).toContainEqual({
+        destination,
+        permanent: false,
+        source,
+      });
+    },
+  );
+});
+
 describe("browser source maps", () => {
   it("are left for Sentry to turn on, which it does only while productionBrowserSourceMaps is unset", () => {
     expect(configForPhase(PHASE_PRODUCTION_BUILD)).not.toHaveProperty(

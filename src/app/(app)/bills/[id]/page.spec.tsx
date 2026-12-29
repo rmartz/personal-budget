@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import ExpenseDetailPage from "@/app/(app)/expenses/[id]/page";
+import ExpenseDetailPage from "@/app/(app)/bills/[id]/page";
 import { EXPENSE_DETAIL_VIEW_COPY } from "@/components/expenses/ExpenseDetailView/ExpenseDetailView.copy";
 import { EXPENSE_HISTORY_SECTION_COPY } from "@/components/expenses/ExpenseHistorySection/ExpenseHistorySection.copy";
 import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";

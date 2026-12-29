@@ -58,7 +58,7 @@ describe("ExpenseDetailView — an expense", () => {
           name: PAGE_BREADCRUMB_COPY.backLabel(COPY.breadcrumbParent),
         })
         .getAttribute("href"),
-    ).toBe("/expenses");
+    ).toBe("/bills");
   });
 
   it("ends the breadcrumb with the expense's name", () => {

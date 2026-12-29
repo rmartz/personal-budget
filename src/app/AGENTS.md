@@ -15,5 +15,5 @@ code rules in [`src/AGENTS.md`](../AGENTS.md) apply as well.
 - Wrap a full-width page in `PageContainer` (`src/components/app-shell/PageContainer/`), so
   every page's breadcrumb and heading start at the same left edge. Setting its width by hand
   (`max-w-5xl`) is ESLint-blocked. The rule can't see a page with no width at all, so check for
-  one. Pages that are narrower on purpose (Goals, Accounts, Expenses, Profile) set their own
+  one. Pages that are narrower on purpose (Goals, Accounts, Bills, Profile) set their own
   width.
