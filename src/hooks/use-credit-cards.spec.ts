@@ -12,7 +12,6 @@ import {
   useDeleteCreditCard,
   useSaveCreditCard,
 } from "@/hooks/use-credit-cards";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { getCreditCards, updateCreditCard } from "@/services/credit-cards";
 
 vi.mock("@/services/credit-cards", () => ({
@@ -23,13 +22,6 @@ vi.mock("@/services/credit-cards", () => ({
 }));
 
 const rewards = { id: "rewards", name: "Rewards Card" };
-const travel = { id: "travel", name: "Travel Card" };
-const gymOnAmex: ReconciliationExpense = {
-  cardId: "travel",
-  id: "gym",
-  name: "Gym",
-  typicalAmount: 40,
-};
 
 beforeEach(() => {
   vi.mocked(getCreditCards).mockResolvedValue([rewards]);
@@ -41,21 +33,21 @@ afterEach(() => {
   onlineManager.setOnline(true);
 });
 
-function renderCards(expenses?: ReconciliationExpense[]) {
+function renderCards() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client }, children);
-  const { rerender, result } = renderHook(
-    ({ expenses: current }) => ({
-      cards: useCreditCards("uid-1", current),
+  const { result } = renderHook(
+    () => ({
+      cards: useCreditCards("uid-1"),
       remove: useDeleteCreditCard("uid-1"),
       save: useSaveCreditCard("uid-1"),
     }),
-    { initialProps: { expenses }, wrapper },
+    { wrapper },
   );
-  return { client, rerender, result };
+  return { client, result };
 }
 
 describe("useCreditCards", () => {
@@ -163,68 +155,6 @@ describe("useCreditCards", () => {
     });
     await waitFor(() => {
       expect(result.current.cards.loadedCards).toEqual([]);
-    });
-  });
-});
-
-describe("useCreditCards with an expense charged to an unknown card", () => {
-  it("finds a card added elsewhere since the cards loaded", async () => {
-    vi.mocked(getCreditCards)
-      .mockResolvedValueOnce([rewards])
-      .mockResolvedValue([rewards, travel]);
-    const { result } = renderCards([gymOnAmex]);
-    await waitFor(() => {
-      expect(result.current.cards.loadedCards).toEqual([rewards, travel]);
-    });
-  });
-
-  it("counts the cards as loading until they are fetched again", async () => {
-    vi.mocked(getCreditCards)
-      .mockResolvedValueOnce([rewards])
-      .mockReturnValue(new Promise(() => undefined));
-    const { result } = renderCards([gymOnAmex]);
-    await waitFor(() => {
-      expect(result.current.cards.creditCards).toEqual([rewards]);
-    });
-    expect(result.current.cards).toMatchObject({
-      isLoading: true,
-      loadedCards: undefined,
-    });
-  });
-
-  it("returns the cards once a fresh list still lacks it", async () => {
-    const { result } = renderCards([gymOnAmex]);
-    await waitFor(() => {
-      expect(result.current.cards.loadedCards).toEqual([rewards]);
-    });
-    expect(getCreditCards).toHaveBeenCalledTimes(2);
-  });
-
-  it("reports an error when the cards can't be fetched again", async () => {
-    const error = new Error("offline");
-    vi.mocked(getCreditCards)
-      .mockResolvedValueOnce([rewards])
-      .mockRejectedValue(error);
-    const { result } = renderCards([gymOnAmex]);
-    await waitFor(() => {
-      expect(result.current.cards.error).toBe(error);
-    });
-  });
-
-  it("ignores an earlier failed refetch while it checks", async () => {
-    vi.mocked(getCreditCards)
-      .mockResolvedValueOnce([rewards])
-      .mockRejectedValueOnce(new Error("offline"))
-      .mockReturnValue(new Promise(() => undefined));
-    const { client, rerender, result } = renderCards([]);
-    await waitFor(() => {
-      expect(result.current.cards.loadedCards).toEqual([rewards]);
-    });
-    await act(() => client.refetchQueries());
-    rerender({ expenses: [gymOnAmex] });
-    expect(result.current.cards).toMatchObject({
-      error: undefined,
-      isLoading: true,
     });
   });
 });

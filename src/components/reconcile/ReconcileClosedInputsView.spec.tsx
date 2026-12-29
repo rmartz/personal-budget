@@ -36,6 +36,27 @@ describe("ReconcileClosedInputsView", () => {
     );
   });
 
+  it("lists the Bill payments a month reserved, with their dates (#1291)", () => {
+    expect(
+      listText(
+        makeClosedMonth({
+          expenses: [
+            {
+              amount: 1900,
+              billId: "rent",
+              dueOn: "2027-01-15",
+              estimated: false,
+              id: "rent_2027-01-15",
+              ledgerId: "home",
+              name: "Rent",
+            },
+          ],
+        }),
+        COPY.reservedBillsHeading,
+      ),
+    ).toBe("RentJan 15$1,900.00");
+  });
+
   it("shows both of a card's balances", () => {
     expect(listText(makeClosedMonth(), COPY.cardsHeading)).toBe(
       `Rewards Card${COPY.statementBalanceLabel} $480.00${COPY.totalBalanceLabel} $730.00`,

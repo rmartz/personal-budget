@@ -1,0 +1,110 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  ADD_BILL_DIALOG_COPY,
+  AddBillDialog,
+} from "@/components/bills/AddBillDialog";
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
+import { todayCalendarDay } from "@/lib/dates";
+
+const mocks = vi.hoisted(() => ({ addBill: vi.fn(), goalsArgs: vi.fn() }));
+
+vi.mock("@/hooks/use-bills", () => ({
+  useBillActions: () => ({ addBill: mocks.addBill }),
+}));
+vi.mock("@/hooks/use-funded-savings-goals", () => ({
+  useFundedSavingsGoals: (...args: unknown[]) => {
+    mocks.goalsArgs(...args);
+    return { available: 0, posted: [], records: [] };
+  },
+}));
+vi.mock("@/hooks/use-opening-free-money", () => ({
+  useOpeningFreeMoney: () => 0,
+}));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.addBill.mockResolvedValue(undefined);
+});
+afterEach(cleanup);
+
+function renderDialog() {
+  const onClose = vi.fn();
+  render(
+    <AddBillDialog
+      accounts={[]}
+      cards={[]}
+      ledgers={[
+        { id: "home", name: "Home" },
+        { id: "pets", name: "Pets" },
+      ]}
+      onClose={onClose}
+      openedAt={new Date("2027-01-10T12:00:00.000Z")}
+      uid="uid-1"
+    />,
+  );
+  return { onClose };
+}
+
+const chooseLedger = (id: string) =>
+  fireEvent.change(screen.getByLabelText(ADD_BILL_DIALOG_COPY.ledgerLabel), {
+    target: { value: id },
+  });
+
+function submit() {
+  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.nameLabel), {
+    target: { value: "Vet Plan" },
+  });
+  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.amountLabel), {
+    target: { value: "40" },
+  });
+  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.firstDueLabel), {
+    target: { value: todayCalendarDay() },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: BILL_DIALOG_COPY.createButton }),
+  );
+}
+
+describe("AddBillDialog", () => {
+  it("starts on the first Ledger", async () => {
+    renderDialog();
+    submit();
+    await waitFor(() => {
+      expect(mocks.addBill).toHaveBeenCalledExactlyOnceWith(
+        "home",
+        expect.objectContaining({ name: "Vet Plan", periodAmount: 40 }),
+      );
+    });
+  });
+
+  it("adds the Bill to the chosen Ledger", async () => {
+    renderDialog();
+    chooseLedger("pets");
+    submit();
+    await waitFor(() => {
+      expect(mocks.addBill.mock.lastCall?.[0]).toBe("pets");
+    });
+  });
+
+  it("reads the free money of the chosen Ledger", () => {
+    renderDialog();
+    chooseLedger("pets");
+    expect(mocks.goalsArgs).toHaveBeenLastCalledWith("uid-1", "pets");
+  });
+
+  it("closes once the Bill is added", async () => {
+    const { onClose } = renderDialog();
+    submit();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+  });
+});

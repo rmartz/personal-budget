@@ -48,9 +48,13 @@ export default function BillsPage() {
         cards={loadedCards}
         hasError={error !== undefined}
         isLoading={isLoading}
-        onAdd={() => {
-          setAddingSince(new Date());
-        }}
+        onAdd={
+          ledgers.length > 0
+            ? () => {
+                setAddingSince(new Date());
+              }
+            : undefined
+        }
         onDelete={setDeleting}
         onEdit={setEditing}
       />

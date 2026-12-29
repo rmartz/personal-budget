@@ -23,7 +23,8 @@ export interface BillsViewProps {
   hasError?: boolean;
   /** The Bills are still loading. */
   isLoading?: boolean;
-  onAdd: () => void;
+  /** Absent while there is no Ledger to add a Bill to. */
+  onAdd?: () => void;
   onDelete: (entry: BillEntry) => void;
   onEdit: (entry: BillEntry) => void;
 }
@@ -50,9 +51,11 @@ export function BillsView({
       <PageBreadcrumb current={COPY.title} />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">{COPY.title}</h1>
-        <Button type="button" onClick={onAdd}>
-          {COPY.addButton}
-        </Button>
+        {onAdd !== undefined && (
+          <Button type="button" onClick={onAdd}>
+            {COPY.addButton}
+          </Button>
+        )}
       </div>
 
       <p className="text-sm text-muted-foreground">{COPY.tagline}</p>

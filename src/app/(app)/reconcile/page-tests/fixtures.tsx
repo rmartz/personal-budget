@@ -6,11 +6,10 @@ import { vi } from "vitest";
 import ReconcilePage from "@/app/(app)/reconcile/[[...month]]/page";
 import { reconcileHref } from "@/components/reconcile/reconcile-href";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
-import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import type { AccountBills } from "@/lib/reconciliation/bill-groups";
 import {
   makeReconciliation,
   makeReconciliationResult,
@@ -22,6 +21,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () =>
     useSyncExternalStore(onPushState, () => window.location.pathname),
   useRouter: () => ({ replace: vi.fn() }),
+}));
+
+vi.mock("@/hooks/use-ledgers", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useLedgers: () => ({ ledgers: [{ id: "home", name: "Home" }] }),
 }));
 
 function onPushState(notify: () => void) {
@@ -46,12 +50,12 @@ export const result = makeReconciliationResult({
 
 export function reconciliationState(complete: boolean) {
   return {
+    accountBills: [] as AccountBills[],
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
     cards: [],
     error: undefined,
-    expenses: [],
     hasNoLedgers: false,
     hasUnreadableHolding: false,
     holdings: [],
@@ -121,29 +125,12 @@ export function enterChecking(value: string) {
   fireEvent.change(checkingInput(), { target: { value } });
 }
 
-export const rent: ReconciliationExpense = {
-  id: "rent",
-  isFixed: true,
-  name: "Rent",
-  typicalAmount: 1900,
-};
-
 /** The current month, with Checking entered at 5000. */
 export const storedMonth = makeReconciliation({
   accountBalances: { a1: 5000 },
   alreadyInvestedThisMonth: undefined,
   cardBalances: {},
-  expenseAmounts: {},
   holdingBalances: {},
   month: currentReconciliationMonth(),
   updatedAt: new Date("2026-12-10T18:00:00.000Z"),
 });
-
-/** The text of Rent's row, since the results can show the same amounts. */
-export function rentRow() {
-  return screen
-    .getByRole("button", {
-      name: RECONCILE_FIXED_EXPENSE_VIEW_COPY.editAriaLabel("Rent"),
-    })
-    .closest("li")?.textContent;
-}

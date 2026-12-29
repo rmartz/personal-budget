@@ -3,7 +3,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
+import {
+  makeBillPayment,
+  makeClosedMonth,
+} from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof ReconcileView> = {
   title: "Reconcile/ReconcileView",
@@ -40,13 +43,25 @@ const holdings = [
   { id: "stocks", name: "Total market", targetPercent: 60 },
   { id: "bonds", name: "Bonds", targetPercent: 40 },
 ];
-const expenses = [
-  {
-    id: "rent",
-    name: "Rent",
-    typicalAmount: 1500,
-  },
-];
+const rent = makeBillPayment({
+  amount: 1500,
+  date: "2026-06-01",
+  estimated: true,
+  id: "rent_2026-06-01",
+  isPosted: false,
+});
+const bills = {
+  accountBills: [
+    {
+      accountId: "checking",
+      accountName: "Checking",
+      payments: [{ ...rent, accountId: "checking" }],
+      window: { from: "2026-05-12", to: "2026-06-11" },
+    },
+  ],
+  onAmountChange: () => undefined,
+  onSave: () => undefined,
+};
 
 export const MissingInputs: Story = {
   args: {
@@ -54,8 +69,7 @@ export const MissingInputs: Story = {
     accounts,
     cardBalances: { rewards: { statementBalance: 500 } },
     cards: [{ id: "rewards", name: "Rewards Card" }],
-    expenseAmounts: {},
-    expenses,
+    bills,
     fieldSaves: { "accountBalances/checking": { edit: 1, state: "saving" } },
     holdingBalances: { stocks: 8400 },
     holdings,
@@ -64,17 +78,15 @@ export const MissingInputs: Story = {
     onAccountBalanceChange: () => undefined,
     onRetrySave: () => undefined,
     onCardBalancesChange: () => undefined,
-    onEditExpense: () => undefined,
-    onExpenseAmountChange: () => undefined,
     onHoldingBalanceChange: () => undefined,
     onMonthChange: () => undefined,
-    onNewExpense: () => undefined,
+    onNewBill: () => undefined,
     outcome: {
       completeness: {
         isComplete: false,
         missingAccountIds: ["savings", "mm"],
       },
-      estimatedExpenseIds: ["rent"],
+      estimatedExpenseIds: [rent.id],
       holdingsNeeded: false,
       missingCardIds: ["rewards"],
       missingHoldingIds: ["bonds"],
@@ -95,7 +107,7 @@ export const Complete: Story = {
     },
     cardBalances: { rewards: { statementBalance: 0, totalBalance: 0 } },
     holdingBalances: { bonds: 3600, stocks: 8400 },
-    expenseAmounts: { rent: 1600 },
+    bills: { ...bills, editedAmounts: { [rent.id]: 1600 } },
     outcome: {
       completeness: {
         isComplete: true,
@@ -142,7 +154,7 @@ export const Complete: Story = {
 export const SaveFailed: Story = {
   args: {
     ...Complete.args,
-    fieldSaves: { "expenseAmounts/rent": { edit: 2, state: "failed" } },
+    fieldSaves: { "accountBalances/savings": { edit: 2, state: "failed" } },
     saveStatus: {
       status: "idle",
       updatedAt: new Date("2026-05-31T18:00:00.000Z"),

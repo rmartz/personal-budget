@@ -7,7 +7,6 @@ import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileB
 import {
   baseProps,
   makeAccount,
-  makeExpense,
 } from "@/components/reconcile/ReconcileBalanceInputsView-tests/fixtures";
 
 afterEach(cleanup);
@@ -102,8 +101,8 @@ describe("ReconcileBalanceInputsView — changing an account balance input fires
   });
 });
 
-describe("ReconcileBalanceInputsView — empty state when no accounts and no expenses", () => {
-  it("shows the empty state message when no accounts and no expenses are provided", () => {
+describe("ReconcileBalanceInputsView — empty state", () => {
+  it("shows the empty state message when there are no accounts", () => {
     render(<ReconcileBalanceInputsView {...baseProps} />);
     expect(
       screen.getByText(RECONCILE_BALANCE_INPUTS_COPY.emptyState),
@@ -118,41 +117,27 @@ describe("ReconcileBalanceInputsView — empty state when no accounts and no exp
       screen.queryByText(RECONCILE_BALANCE_INPUTS_COPY.emptyState),
     ).toBeNull();
   });
-
-  it("does not show the empty state message when at least one expense is provided", () => {
-    render(
-      <ReconcileBalanceInputsView {...baseProps} expenses={[makeExpense()]} />,
-    );
-    expect(
-      screen.queryByText(RECONCILE_BALANCE_INPUTS_COPY.emptyState),
-    ).toBeNull();
-  });
 });
 
 describe("ReconcileBalanceInputsView — stepping an amount", () => {
-  it.each([
-    [
-      "account balance",
-      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Pursue Checking"),
-    ],
-    [
-      "expense amount",
-      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
-    ],
-  ])("changes the %s by a cent", (_name, label) => {
+  it("changes the balance by a cent", () => {
     const onChange = vi.fn();
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
         accountBalances={{ "account-1": 120 }}
         accounts={[makeAccount()]}
-        expenseAmounts={{ "expense-1": 120 }}
-        expenses={[makeExpense()]}
         onAccountBalanceChange={onChange}
-        onExpenseAmountChange={onChange}
       />,
     );
-    fireEvent.keyDown(screen.getByLabelText(label), { key: "ArrowUp" });
+    fireEvent.keyDown(
+      screen.getByLabelText(
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
+          "Pursue Checking",
+        ),
+      ),
+      { key: "ArrowUp" },
+    );
     expect(onChange.mock.lastCall?.at(-1)).toBe(120.01);
   });
 });

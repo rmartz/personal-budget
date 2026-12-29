@@ -124,7 +124,6 @@ describe("DeleteAccountDialog — container", () => {
             id: "rent",
             name: "Rent",
             payingAccountId: "checking",
-            typicalAmount: 900,
           },
         ]}
         onClose={onClose}

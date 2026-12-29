@@ -9,11 +9,11 @@ import {
   AnnuitiesCard,
   type AnnuitiesCardProps,
 } from "@/components/dashboard/DashboardView/AnnuitiesCard";
-import { DASHBOARD_VIEW_COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import {
   BillsCard,
   type BillsCardProps,
 } from "@/components/dashboard/DashboardView/BillsCard";
+import { DASHBOARD_VIEW_COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import {
   GoalsCard,
   type GoalsCardProps,

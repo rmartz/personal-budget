@@ -5,6 +5,7 @@ const EVERYDAY =
   ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm];
 
 export const DELETE_CREDIT_CARD_DIALOG_COPY = {
+  billsUnavailable: `Any Bills charged to it will count toward ${EVERYDAY} instead.`,
   cancelButton: "Cancel",
   chargedBills: (count: number) =>
     count === 1
@@ -13,7 +14,6 @@ export const DELETE_CREDIT_CARD_DIALOG_COPY = {
   confirmButton: "Delete",
   deleteError: "Failed to delete credit card. Please try again.",
   deletingButton: "Deleting…",
-  billsUnavailable: `Any Bills charged to it will count toward ${EVERYDAY} instead.`,
   message: (name: string) =>
     `Are you sure you want to delete "${name}"? This action cannot be undone.`,
   title: "Delete credit card",

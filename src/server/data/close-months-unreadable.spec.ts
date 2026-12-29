@@ -46,6 +46,16 @@ const deposit = {
   type: "deposit",
 };
 
+const rent = {
+  bill: { nextDueOn: "2027-06-01" },
+  cadence: { anchorOn: "2027-06-01", every: 12, unit: "month" },
+  createdAt: "2026-11-01",
+  name: "Rent",
+  periodAmount: 5,
+  priority: 1,
+  refills: true,
+};
+
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -58,12 +68,7 @@ beforeEach(() => {
     reconciliationAccounts: {
       "account-1": { name: "Checking", tier: "short-term" },
     },
-    reconciliationExpenses: {
-      "expense-1": {
-        name: "Rent",
-        typicalAmount: 5,
-      },
-    },
+    budgetLedgerSavingsGoals: { "ledger-1": { "bill-1": rent } },
     reconciliations: { "2026-11": { accountBalances: { "account-1": 1 } } },
     settings: { reconciliationPosture: "aggressive" },
   };
@@ -92,9 +97,9 @@ describe("closeEndedMonths over stored records", () => {
     },
     { key: "card-1", path: "creditCards", value: { "card-1": { name: 1 } } },
     {
-      key: "expense-1",
-      path: "reconciliationExpenses",
-      value: { "expense-1": { name: "Rent", typicalAmount: "5" } },
+      key: "bill-1",
+      path: "budgetLedgerSavingsGoals",
+      value: { "ledger-1": { "bill-1": { ...rent, name: 1 } } },
     },
     {
       key: "fund-1",
@@ -136,11 +141,6 @@ describe("closeEndedMonths over stored records", () => {
     { key: "creditCards", path: "creditCards", value: true },
     { key: "investmentAccounts", path: "investmentAccounts", value: 5 },
     { key: "reconciliationAccounts", path: "reconciliationAccounts", value: 5 },
-    {
-      key: "reconciliationExpenses",
-      path: "reconciliationExpenses",
-      value: "none",
-    },
     { key: "settings", path: "settings", value: 5 },
   ])("with $path stored as $value", ({ key, path, value }) => {
     beforeEach(() => {

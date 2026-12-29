@@ -98,7 +98,7 @@ describe("patchReconciliation", () => {
     await patchReconciliation(
       "uid-1",
       "2026-12",
-      { expenseAmounts: { rent: 1500 } },
+      { cardBalances: { rewards: { totalBalance: 50 } } },
       new Date("2026-12-24T10:05:00.000Z"),
     );
     const updater = transaction.mock.calls[0]?.[0] as (
@@ -112,7 +112,7 @@ describe("patchReconciliation", () => {
     await patchReconciliation(
       "uid-1",
       "2026-12",
-      { expenseAmounts: { rent: 1500 } },
+      { cardBalances: { rewards: { totalBalance: 50 } } },
       new Date("2026-12-24T10:05:00.000Z"),
     );
     expect(child).toHaveBeenCalledWith("accountBalancesUpdatedAt/alley");
@@ -178,7 +178,7 @@ describe("patchReconciliation", () => {
     await patchReconciliation(
       "uid-1",
       "2026-11",
-      { expenseAmounts: { rent: 1500 } },
+      { cardBalances: { rewards: { totalBalance: 50 } } },
       updatedAt,
     );
     expect(
@@ -186,6 +186,49 @@ describe("patchReconciliation", () => {
         path.includes("accountBalancesUpdatedAt"),
       ),
     ).toEqual([]);
+  });
+
+  it("stores the user's own day each cash balance was entered on (#1291)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { accountBalances: { a1: 5 }, valuesDate: "2026-12-01" },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/accountBalancesEnteredOn/a1": "2026-12-01",
+      }),
+    );
+  });
+
+  it("keeps a day no one is on to one it is today somewhere (#1291)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { accountBalances: { a1: 5 }, valuesDate: "2026-11-02" },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/accountBalancesEnteredOn/a1": "2026-11-30",
+      }),
+    );
+  });
+
+  it.each([
+    [
+      "a cleared balance",
+      { accountBalances: { a1: null }, valuesDate: "2026-11-29" },
+    ],
+    ["a balance sent with no day", { accountBalances: { a1: 5 } }],
+  ])("removes the entry day of %s (#1291)", async (_name, patch) => {
+    await patchReconciliation("uid-1", "2026-11", patch, updatedAt);
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/accountBalancesEnteredOn/a1": null,
+      }),
+    );
   });
 
   it("records a holding balance as the day's value in the same write", async () => {

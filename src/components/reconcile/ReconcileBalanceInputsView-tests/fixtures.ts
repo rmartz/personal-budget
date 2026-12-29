@@ -4,7 +4,6 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export function makeAccount(
   overrides: Partial<ReconciliationAccount> = {},
@@ -17,23 +16,8 @@ export function makeAccount(
   };
 }
 
-export function makeExpense(
-  overrides: Partial<ReconciliationExpense> = {},
-): ReconciliationExpense {
-  return {
-    id: "expense-1",
-    name: "Electric bill",
-    typicalAmount: 120,
-    ...overrides,
-  };
-}
-
 export const baseProps = {
   accounts: [],
-  expenses: [],
   accountBalances: {},
-  expenseAmounts: {},
   onAccountBalanceChange: vi.fn(),
-  onEditExpense: vi.fn(),
-  onExpenseAmountChange: vi.fn(),
 };

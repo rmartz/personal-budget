@@ -330,6 +330,13 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     rules: { "local/component-companions": "off" },
   },
   {
+    // Only wires the Bill, Goal and free-money hooks to BillDialog and
+    // BillLedgerField, which have the stories.
+    files: ["src/components/bills/AddBillDialog/AddBillDialog.tsx"],
+    plugins: { local: localPlugin },
+    rules: { "local/component-companions": "off" },
+  },
+  {
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },
     rules: {

@@ -22,7 +22,7 @@ describe("rolesLeaving", () => {
 });
 
 describe("accountReferences", () => {
-  const expenses = [
+  const bills = [
     { id: "rent", name: "Rent", payingAccountId: "acct" },
     { id: "gym", name: "Gym", payingAccountId: "other" },
   ];
@@ -32,22 +32,23 @@ describe("accountReferences", () => {
   ];
 
   it("names everything that names the account on delete", () => {
-    expect(accountReferences("acct", ROLES_ON_DELETE, expenses, cards)).toEqual(
-      { cards: ["Rewards", "Travel"], expenses: ["Rent"] },
-    );
+    expect(accountReferences("acct", ROLES_ON_DELETE, bills, cards)).toEqual({
+      bills: ["Rent"],
+      cards: ["Rewards", "Travel"],
+    });
   });
 
   it("names only the reserves it holds", () => {
-    expect(accountReferences("acct", ["reserve"], expenses, cards)).toEqual({
+    expect(accountReferences("acct", ["reserve"], bills, cards)).toEqual({
+      bills: [],
       cards: ["Travel"],
-      expenses: [],
     });
   });
 
   it("names nothing for no roles", () => {
-    expect(accountReferences("acct", [], expenses, cards)).toEqual({
+    expect(accountReferences("acct", [], bills, cards)).toEqual({
+      bills: [],
       cards: [],
-      expenses: [],
     });
   });
 });

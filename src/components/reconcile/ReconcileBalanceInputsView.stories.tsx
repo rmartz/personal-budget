@@ -4,6 +4,22 @@ import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBala
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 const meta: Meta<typeof ReconcileBalanceInputsView> = {
+  args: {
+    accountBalances: {},
+    accounts: [
+      {
+        id: "1",
+        name: "Pursue Checking",
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+      {
+        id: "2",
+        name: "Alley Savings",
+        tier: ReconciliationAccountTier.Reserve,
+      },
+    ],
+    onAccountBalanceChange: () => undefined,
+  },
   component: ReconcileBalanceInputsView,
   title: "Reconcile/ReconcileBalanceInputsView",
 };
@@ -11,137 +27,10 @@ const meta: Meta<typeof ReconcileBalanceInputsView> = {
 export default meta;
 type Story = StoryObj<typeof ReconcileBalanceInputsView>;
 
-const baseProps = {
-  accountBalances: {},
-  expenseAmounts: {},
-  onAccountBalanceChange: () => undefined,
-  onEditExpense: () => undefined,
-  onExpenseAmountChange: () => undefined,
-};
+export const EmptyState: Story = { args: { accounts: [] } };
 
-export const EmptyState: Story = {
-  args: {
-    ...baseProps,
-    accounts: [],
-    expenses: [],
-  },
-};
+export const NothingEntered: Story = {};
 
-export const AccountsOnly: Story = {
-  args: {
-    ...baseProps,
-    accounts: [
-      {
-        id: "1",
-        name: "Pursue Checking",
-        tier: ReconciliationAccountTier.ShortTerm,
-      },
-      {
-        id: "2",
-        name: "Alley Savings",
-        tier: ReconciliationAccountTier.Reserve,
-      },
-    ],
-    expenses: [],
-  },
-};
-
-export const ExpensesOnly: Story = {
-  args: {
-    ...baseProps,
-    accounts: [],
-    expenses: [
-      {
-        id: "1",
-        name: "Electric bill",
-        typicalAmount: 120,
-      },
-      {
-        id: "2",
-        name: "Credit card",
-        typicalAmount: 850,
-      },
-    ],
-  },
-};
-
-export const FullyPopulated: Story = {
-  args: {
-    ...baseProps,
-    accounts: [
-      {
-        id: "1",
-        name: "Pursue Checking",
-        tier: ReconciliationAccountTier.ShortTerm,
-      },
-      {
-        id: "2",
-        name: "Alley Savings",
-        tier: ReconciliationAccountTier.Reserve,
-      },
-    ],
-    accountBalances: { "1": 4200, "2": 18500 },
-    expenses: [
-      {
-        id: "1",
-        name: "Electric bill",
-        typicalAmount: 120,
-      },
-      {
-        id: "2",
-        name: "Credit card",
-        typicalAmount: 850,
-      },
-    ],
-    expenseAmounts: { "1": 115, "2": 830 },
-  },
-};
-
-export const SomeBillsEstimated: Story = {
-  args: {
-    ...FullyPopulated.args,
-    expenseAmounts: { "1": 115 },
-  },
-};
-
-export const FixedAndVaryingExpenses: Story = {
-  args: {
-    ...baseProps,
-    accounts: [],
-    expenses: [
-      {
-        id: "rent",
-        isFixed: true,
-        name: "Rent",
-        typicalAmount: 1900,
-      },
-      {
-        id: "electric",
-        name: "Electric bill",
-        typicalAmount: 120,
-      },
-    ],
-  },
-};
-
-export const OnlyExpensesChargedToCards: Story = {
-  args: {
-    ...baseProps,
-    accounts: [],
-    expenses: [
-      {
-        id: "1",
-        name: "Streaming",
-        cardId: "rewards",
-        typicalAmount: 15,
-      },
-    ],
-  },
-};
-
-export const WithPastMonth: Story = {
-  args: {
-    ...FullyPopulated.args,
-    pastExpenseAmounts: { "1": 1712.4, "2": 96.25 },
-  },
+export const Entered: Story = {
+  args: { accountBalances: { "1": 4200, "2": 18500 } },
 };

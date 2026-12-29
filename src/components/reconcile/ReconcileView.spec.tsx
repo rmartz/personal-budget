@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_BILLS_VIEW_COPY } from "@/components/reconcile/ReconcileBillsView";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
@@ -73,8 +74,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       cardBalances={{}}
       cardPayments={[]}
       cards={[]}
-      expenseAmounts={{}}
-      expenses={[]}
+      bills={{ accountBills: [], onAmountChange: vi.fn(), onSave: vi.fn() }}
       fieldSaves={{}}
       onRetrySave={vi.fn()}
       hasUnreadableHolding={false}
@@ -84,8 +84,6 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       month="2026-05"
       onAccountBalanceChange={() => undefined}
       onCardBalancesChange={() => undefined}
-      onEditExpense={() => undefined}
-      onExpenseAmountChange={() => undefined}
       onHoldingBalanceChange={() => undefined}
       onMonthChange={() => undefined}
       outcome={incomplete}
@@ -175,6 +173,35 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
+  it("shows the Bills section once an account has a window", () => {
+    renderView({
+      bills: {
+        accountBills: [
+          {
+            accountId: "a1",
+            accountName: "Checking",
+            payments: [],
+            window: { from: "2026-05-15", to: "2026-06-14" },
+          },
+        ],
+        onAmountChange: vi.fn(),
+        onSave: vi.fn(),
+      },
+    });
+    expect(
+      screen.getByRole("heading", { name: RECONCILE_BILLS_VIEW_COPY.heading }),
+    ).toBeDefined();
+  });
+
+  it("leaves the Bills section out with no Bill payments", () => {
+    renderView();
+    expect(
+      screen.queryByRole("heading", {
+        name: RECONCILE_BILLS_VIEW_COPY.heading,
+      }),
+    ).toBeNull();
+  });
+
   it("reports a month change", () => {
     const onMonthChange = vi.fn();
     renderView({ month: "2026-05", onMonthChange });
@@ -249,16 +276,16 @@ describe("ReconcileView", () => {
     );
   });
 
-  it("calls onNewExpense when Add bill is clicked", () => {
-    const onNewExpense = vi.fn();
-    renderView({ onNewExpense });
-    fireEvent.click(screen.getByText(RECONCILE_VIEW_COPY.actionAddExpense));
-    expect(onNewExpense).toHaveBeenCalledTimes(1);
+  it("calls onNewBill when Add bill is clicked", () => {
+    const onNewBill = vi.fn();
+    renderView({ onNewBill });
+    fireEvent.click(screen.getByText(RECONCILE_VIEW_COPY.actionAddBill));
+    expect(onNewBill).toHaveBeenCalledTimes(1);
   });
 
-  it("does not render the Add bill button when onNewExpense is undefined", () => {
-    renderView({ onNewExpense: undefined });
-    expect(screen.queryByText(RECONCILE_VIEW_COPY.actionAddExpense)).toBeNull();
+  it("does not render the Add bill button when onNewBill is undefined", () => {
+    renderView({ onNewBill: undefined });
+    expect(screen.queryByText(RECONCILE_VIEW_COPY.actionAddBill)).toBeNull();
   });
 
   describe("the balances still to enter", () => {
@@ -331,11 +358,11 @@ describe("ReconcileView", () => {
       renderView({
         closedMonth: makeClosedMonth(),
         isMonthOver: true,
-        onNewExpense: vi.fn(),
+        onNewBill: vi.fn(),
       });
       expect(
         screen.queryByRole("button", {
-          name: RECONCILE_VIEW_COPY.actionAddExpense,
+          name: RECONCILE_VIEW_COPY.actionAddBill,
         }),
       ).toBeNull();
     });
@@ -344,11 +371,11 @@ describe("ReconcileView", () => {
       renderView({
         closedMonth: makeClosedMonth(),
         isMonthOver: true,
-        onNewExpense: vi.fn(),
+        onNewBill: vi.fn(),
       });
       expect(
         screen
-          .getByText(RECONCILE_VIEW_COPY.actionAddExpense)
+          .getByText(RECONCILE_VIEW_COPY.actionAddBill)
           .classList.contains("invisible"),
       ).toBe(true);
     });

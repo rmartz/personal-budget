@@ -1,6 +1,6 @@
+import type { BillPaidFrom } from "@/lib/bills/bill-entry";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { BillPaidFrom } from "@/lib/bills/bill-entry";
 
 /**
  * What a Bill or card can name an account for: `paying` (an Everyday

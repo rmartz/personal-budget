@@ -82,6 +82,7 @@ export interface ReconcileViewProps {
   /** Focus left the inputs, so the edits made in them can be saved now. */
   onInputsBlur?: () => void;
   onMonthChange: (month: string) => void;
+  /** Absent while there is no Ledger to add a Bill to. */
   onNewBill?: () => void;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave: () => void;

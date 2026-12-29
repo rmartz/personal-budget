@@ -16,7 +16,6 @@ const stored = {
   accountBalances: { "account-a": 1500 },
   alreadyInvestedThisMonth: 130,
   cardBalances: { "card-a": { totalBalance: 730 } },
-  expenseAmounts: { "expense-a": 240 },
   holdingBalances: { "holding-a": 6650 },
   updatedAt: "2026-11-30T18:00:00.000Z",
 };
@@ -27,7 +26,6 @@ describe("firebaseToReconciliation", () => {
       accountBalances: { "account-a": 1500 },
       alreadyInvestedThisMonth: 130,
       cardBalances: { "card-a": { totalBalance: 730 } },
-      expenseAmounts: { "expense-a": 240 },
       holdingBalances: { "holding-a": 6650 },
       month: "2026-11",
       updatedAt: new Date("2026-11-30T18:00:00.000Z"),
@@ -65,11 +63,28 @@ describe("firebaseToReconciliation", () => {
     ).toEqual({
       accountBalances: { "account-a": 1500 },
       cardBalances: {},
-      expenseAmounts: {},
       holdingBalances: {},
       month: "2026-11",
       updatedAt: new Date("2026-11-30T18:00:00.000Z"),
     });
+  });
+
+  it("reads the user's day each cash balance was entered on (#1291)", () => {
+    expect(
+      firebaseToReconciliation("2026-11", {
+        ...stored,
+        accountBalancesEnteredOn: { "account-a": "2026-11-29" },
+      }).accountBalancesEnteredOn,
+    ).toEqual({ "account-a": "2026-11-29" });
+  });
+
+  it("drops the monthly Bill amounts a month stored before #1291", () => {
+    expect(
+      firebaseToReconciliation("2026-11", {
+        ...stored,
+        expenseAmounts: { "expense-a": 240 },
+      }),
+    ).toEqual(firebaseToReconciliation("2026-11", stored));
   });
 
   it("drops what an explicitly saved month also stored", () => {

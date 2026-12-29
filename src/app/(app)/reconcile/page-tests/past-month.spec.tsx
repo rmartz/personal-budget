@@ -33,10 +33,6 @@ vi.mock("@/hooks/use-stored-reconciliation", () => ({
     mockUseStoredReconciliation(...args),
 }));
 
-vi.mock("@/services/reconciliation-expenses", () => ({
-  createReconciliationExpense: vi.fn(),
-}));
-
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(() => Promise.resolve(null)),
   getReconciliationStatus: vi.fn(() =>
@@ -51,20 +47,12 @@ beforeEach(() => {
   mockUseReconciliation.mockReturnValue({
     ...reconciliationState(false),
     cards: [{ id: "rewards", name: "Rewards Card" }],
-    expenses: [
-      {
-        id: "electric",
-        name: "Electric Bill",
-        typicalAmount: 120,
-      },
-    ],
   });
   mockUseStoredReconciliation.mockImplementation((_uid, month: string) =>
     storedState(
       month === pastMonth
         ? makeReconciliation({
             cardBalances: { rewards: { statementBalance: 410 } },
-            expenseAmounts: { electric: 133.25 },
             month: pastMonth,
           })
         : storedMonth,
@@ -78,15 +66,6 @@ afterEach(() => {
 });
 
 describe("ReconcilePage — past month", () => {
-  it("hints last month's bill amount", () => {
-    renderPage();
-    expect(
-      screen.getByText(
-        RECONCILE_PAST_MONTH_HINT_VIEW_COPY.pastMonth("$133.25"),
-      ),
-    ).toBeDefined();
-  });
-
   it("hints last month's statement balance", () => {
     renderPage();
     expect(
@@ -105,7 +84,7 @@ describe("ReconcilePage — past month", () => {
     renderPage();
     expect(
       screen.queryByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric Bill"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
       ),
     ).toBeNull();
   });

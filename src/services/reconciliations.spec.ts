@@ -99,14 +99,31 @@ describe("patchReconciliation", () => {
 
   it("sends the changed inputs to the month's endpoint", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
-    await patchReconciliation("2026-10", { accountBalances: { a1: null } });
+    await patchReconciliation("2026-10", {
+      cardBalances: { c1: { totalBalance: null } },
+    });
     expect(fetchMock).toHaveBeenCalledWith("/api/reconciliations/2026-10", {
-      body: JSON.stringify({ accountBalances: { a1: null } }),
+      body: JSON.stringify({ cardBalances: { c1: { totalBalance: null } } }),
       headers: { "Content-Type": "application/json" },
       keepalive: false,
       method: "PATCH",
     });
   });
+
+  it.each(["accountBalances", "holdingBalances"])(
+    "dates a change to %s by the user's own day (#1291)",
+    async (group) => {
+      vi.useFakeTimers({ now: new Date(2026, 9, 31, 23), toFake: ["Date"] });
+      fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
+      await patchReconciliation("2026-10", { [group]: { a1: 5 } });
+      vi.useRealTimers();
+      const [, request] = fetchMock.mock.lastCall as [string, { body: string }];
+      expect(JSON.parse(request.body)).toEqual({
+        [group]: { a1: 5 },
+        valuesDate: "2026-10-31",
+      });
+    },
+  );
 
   it("asks for a request that outlives the page", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));

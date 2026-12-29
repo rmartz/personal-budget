@@ -42,11 +42,6 @@ vi.mock("@/hooks/use-stored-reconciliation", () => ({
     mockUseStoredReconciliation(...args),
 }));
 
-vi.mock("@/services/reconciliation-expenses", () => ({
-  createReconciliationExpense: vi.fn(),
-  updateReconciliationExpense: vi.fn(),
-}));
-
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
   getReconciliationStatus: vi.fn(),

@@ -1,12 +1,12 @@
-export {
-  BillDueLine,
-  type BillDueLineProps,
-} from "@/components/bills/BillListItem/BillDueLine";
 export { repeatText } from "@/components/bills/BillListItem/bill-row-text";
 export {
   BillDeleteDialog,
   type BillDeleteDialogProps,
 } from "@/components/bills/BillListItem/BillDeleteDialog";
+export {
+  BillDueLine,
+  type BillDueLineProps,
+} from "@/components/bills/BillListItem/BillDueLine";
 export {
   BillListItem,
   type BillListItemProps,

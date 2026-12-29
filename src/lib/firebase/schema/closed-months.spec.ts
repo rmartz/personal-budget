@@ -105,6 +105,40 @@ describe("closedMonthToFirebase", () => {
   });
 });
 
+describe("a closed month's Bills (#1291)", () => {
+  const payment = {
+    amount: 1900,
+    billId: "rent",
+    dueOn: "2027-01-15",
+    estimated: false,
+    id: "rent_2027-01-15",
+    ledgerId: "home",
+    name: "Rent",
+  };
+
+  it("reads back the payments a month reserved", () => {
+    const closed = makeClosedMonth({ expenses: [payment] });
+    expect(
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed)))
+        .expenses,
+    ).toEqual([payment]);
+  });
+
+  it("reads the amounts of a month closed before Bills had Ledgers as stored", () => {
+    const stored = {
+      ...(throughRtdb(closedMonthToFirebase(makeClosedMonth())) as object),
+      expenses: [
+        { amount: 1750, id: "rent", name: "Rent" },
+        { amount: 110, estimated: true, id: "electric", name: "Electric" },
+      ],
+    };
+    expect(firebaseToClosedMonth(stored).expenses).toEqual([
+      { amount: 1750, estimated: false, id: "rent", name: "Rent" },
+      { amount: 110, estimated: true, id: "electric", name: "Electric" },
+    ]);
+  });
+});
+
 describe("firebaseToClosedMonth", () => {
   it("reads lists RTDB dropped as empty", () => {
     const stored = throughRtdb(

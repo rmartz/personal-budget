@@ -11,7 +11,10 @@ vi.mock("@/server/data/reconciliations", () => ({
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
+import {
+  makeBillPayment,
+  makeReconciliation,
+} from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { storedEntries } from "@/lib/reconciliation/stored-entries";
 import { closeEndedMonths } from "@/server/data/close-months";
@@ -34,8 +37,14 @@ const outcome = {
   result: undefined,
 };
 
+const rentPayment = {
+  ...makeBillPayment({ date: "2026-11-15" }),
+  accountId: "a1",
+};
+
 // The entries come from the stored month, as deriveLiveMonth reads them.
 const liveMonth: LiveMonth = {
+  countedBills: [rentPayment],
   entries: storedEntries(makeReconciliation({ month: "2026-12" })),
   hasCashAccounts: true,
   holdingEstimates: {},
@@ -47,7 +56,6 @@ const liveMonth: LiveMonth = {
   setup: {
     accounts: [],
     cards: [{ id: "card-a", name: "Rewards Card" }],
-    expenses: [],
   },
 };
 
@@ -109,6 +117,18 @@ describe("closeEndedMonths", () => {
     ]);
   });
 
+  it("keeps the Bill payments it counted, by their Ledger (#1291)", async () => {
+    await closeEndedMonths("uid-1", NOW);
+    expect(vi.mocked(writeClosedMonth).mock.lastCall?.[2].expenses).toEqual([
+      expect.objectContaining({
+        billId: rentPayment.billId,
+        dueOn: "2026-11-15",
+        id: rentPayment.id,
+        ledgerId: rentPayment.ledgerId,
+      }),
+    ]);
+  });
+
   it("stamps the snapshot with the time it closed", async () => {
     await closeEndedMonths("uid-1", NOW);
     expect(vi.mocked(writeClosedMonth).mock.lastCall?.[2].closedAt).toBe(NOW);
@@ -124,7 +144,7 @@ describe("closeEndedMonths", () => {
       vi.spyOn(console, "error").mockImplementation(() => undefined);
       vi.spyOn(console, "warn").mockImplementation(() => undefined);
       vi.mocked(deriveLiveMonth).mockImplementationOnce(() => {
-        reportUnreadableRecord("expense-1", new Error("bad shape"));
+        reportUnreadableRecord("bill-1", new Error("bad shape"));
         return Promise.resolve(liveMonth);
       });
     });
@@ -144,7 +164,7 @@ describe("closeEndedMonths", () => {
       const { keys } = await collectUnreadableRecords("uid-1", () =>
         closeEndedMonths("uid-1", NOW),
       );
-      expect([...keys]).toEqual(["expense-1"]);
+      expect([...keys]).toEqual(["bill-1"]);
     });
   });
 

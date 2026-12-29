@@ -58,6 +58,7 @@ describe("createReconciliationAccount", () => {
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/acct-new": ACCOUNT,
       "reconciliations/2026-12/accountBalances/acct-new": 1250.5,
+      "reconciliations/2026-12/accountBalancesEnteredOn/acct-new": null,
       "reconciliations/2026-12/accountBalancesUpdatedAt/acct-new":
         "2026-12-20T18:00:00.000Z",
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
@@ -96,6 +97,21 @@ describe("createReconciliationAccount", () => {
       shownInputs(firebaseToReconciliation("2026-12", stored), {})
         .accountBalances,
     ).toEqual({ "acct-new": 1250.5 });
+  });
+
+  it("stores the user's own day the balance was entered on (#1291)", async () => {
+    await createReconciliationAccount(
+      "uid-1",
+      ACCOUNT,
+      { amount: 5, enteredOn: "2026-12-21", month: "2026-12" },
+      NOW,
+    );
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        "reconciliations/2026-12/accountBalancesEnteredOn/acct-new":
+          "2026-12-21",
+      }),
+    );
   });
 
   it("stores a balance of 0", async () => {
@@ -149,6 +165,7 @@ describe("createReconciliationAccount", () => {
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/client-key": ACCOUNT,
       "reconciliations/2026-12/accountBalances/client-key": 5,
+      "reconciliations/2026-12/accountBalancesEnteredOn/client-key": null,
       "reconciliations/2026-12/accountBalancesUpdatedAt/client-key":
         "2026-12-20T18:00:00.000Z",
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",

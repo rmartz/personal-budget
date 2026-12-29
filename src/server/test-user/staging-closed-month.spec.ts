@@ -2,9 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { firebaseToClosedMonth } from "@/lib/firebase/schema/closed-months";
-import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
-import { countedExpenses } from "@/lib/reconciliation/counted-expenses";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { deriveLiveMonth } from "@/server/data/live-month";
@@ -55,16 +52,61 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The expenses as they stood when the months closed. */
-function asAtClose(
-  expenses: ReturnType<
-    typeof buildProfiles
-  >["active"]["reconciliationExpenses"],
-) {
+/** The Bills as they stood when the months closed. */
+const BILLS_AT_CLOSE = {
+  "car-insurance": { amount: 650, name: "Car Insurance" },
+  electric: { amount: 110, estimated: true, name: "Electric" },
+  rent: { amount: 1750, name: "Rent" },
+};
+
+/**
+ * Those Bills as a Ledger now has them (#1291): each paid on the 27th of
+ * `month`, the day its balances were entered, from a deposit that covers
+ * them all, so the Ledger adds no cash of its own.
+ */
+function billsLedger(month: string) {
+  const date = `${month}-27`;
+  const shared = { createdAt: `${date}T10:00:00.000Z`, date };
+  const bills = Object.entries(BILLS_AT_CLOSE);
   return {
-    ...expenses,
-    electric: { ...expenses.electric, name: "Electric", typicalAmount: 110 },
-    rent: { ...expenses.rent, typicalAmount: 1750 },
+    goals: Object.fromEntries(
+      bills.map(([id, { amount, name }], index) => [
+        id,
+        {
+          bill: { nextDueOn: "2027-12-27" },
+          cadence: { anchorOn: date, every: 1, unit: "month" },
+          createdAt: date,
+          name,
+          periodAmount: amount,
+          priority: index + 1,
+          refills: true,
+        },
+      ]),
+    ),
+    transactions: {
+      deposit: {
+        ...shared,
+        amount: bills.reduce((sum, [, { amount }]) => sum + amount, 0),
+        description: "Paycheck",
+        order: "V",
+        type: "deposit",
+      },
+      ...Object.fromEntries(
+        bills.map(([id, { amount, name, ...rest }]) => [
+          id,
+          {
+            ...shared,
+            ...rest,
+            amount,
+            billDueOn: date,
+            description: name,
+            goalId: id,
+            order: "l",
+            type: "expense",
+          },
+        ]),
+      ),
+    },
   };
 }
 
@@ -94,55 +136,59 @@ function withoutAccountFigures(outcome: ReconciliationOutcome) {
 }
 
 describe("the active profile's closed months", () => {
-  const { reconciliationExpenses, reconciliations } = buildProfiles().active;
+  const { reconciliations } = buildProfiles().active;
   const closedMonths = Object.entries(reconciliations).flatMap(
-    ([month, record]) => ("closed" in record ? [{ month, record }] : []),
+    ([month, { closed, ...record }]) =>
+      closed === undefined ? [] : [{ closed, month, record }],
   );
 
   it.each(closedMonths)(
-    "$month counts the bills its inputs give",
-    ({ month, record }) => {
-      const expenses = Object.entries(asAtClose(reconciliationExpenses)).map(
-        ([id, data]) => firebaseToReconciliationExpense(id, data),
+    "$month keeps the Bill amounts entered for it",
+    ({ closed, record }) => {
+      const kept = Object.fromEntries(
+        firebaseToClosedMonth(closed).expenses.map(({ amount, id }) => [
+          id,
+          amount,
+        ]),
       );
-      const stored = firebaseToReconciliation(month, record);
-      expect(stored.closed?.expenses).toEqual(
-        countedExpenses(stored.expenseAmounts, expenses),
-      );
+      expect(kept).toMatchObject(record.expenseAmounts ?? {});
     },
   );
 
-  it("hold the outcomes the engine works out from their inputs", async () => {
+  it("holds the outcome the engine works out from its inputs", async () => {
     const active = buildProfiles().active;
+    const [ended] = closedMonths.filter(
+      ({ closed }) => "result" in closed.outcome,
+    );
+    const bounds = monthBounds(ended?.month ?? "");
+    if (ended === undefined || bounds === undefined) {
+      throw new Error("No closed month has a result");
+    }
+    const bills = billsLedger(ended.month);
     const setup = {
       ...active,
-      reconciliationExpenses: asAtClose(active.reconciliationExpenses),
+      budgetLedgers: { ...active.budgetLedgers, bills: { name: "Bills" } },
+      budgetLedgerSavingsGoals: {
+        ...active.budgetLedgerSavingsGoals,
+        bills: bills.goals,
+      },
+      budgetLedgerTransactions: {
+        ...active.budgetLedgerTransactions,
+        bills: bills.transactions,
+      },
     };
     vi.mocked(getAdminDatabase).mockReturnValue({
       ref: (path: string) => refAt({ users: { "uid-1": setup } }, path),
     } as never);
-    const closed = Object.entries(active.reconciliations).flatMap(
-      ([month, record]) =>
-        "closed" in record
-          ? [{ month, outcome: firebaseToClosedMonth(record.closed).outcome }]
-          : [],
+    // Cut after the month's end, as when it closed: all of it counts.
+    const { outcome } = await deriveLiveMonth(
+      "uid-1",
+      ended.month,
+      bounds,
+      bounds.end,
     );
-
-    const live = await Promise.all(
-      closed.map(async ({ month }) => {
-        const bounds = monthBounds(month);
-        if (!bounds) throw new Error(`Not a month: ${month}`);
-        // Cut after the month's end, as when it closed: all of it counts.
-        const { outcome } = await deriveLiveMonth(
-          "uid-1",
-          month,
-          bounds,
-          bounds.end,
-        );
-        return { month, outcome: withoutAccountFigures(outcome) };
-      }),
+    expect(firebaseToClosedMonth(ended.closed).outcome).toEqual(
+      withoutAccountFigures(outcome),
     );
-
-    expect(closed).toEqual(live);
   });
 });

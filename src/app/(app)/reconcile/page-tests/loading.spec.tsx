@@ -11,7 +11,7 @@ import {
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
-import { dateTimeFormatter } from "@/lib/dates";
+import { dateTimeFormatter, todayCalendarDay } from "@/lib/dates";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import {
   currentReconciliationMonth,
@@ -36,17 +36,13 @@ vi.mock("@/hooks/use-reconciliation", () => ({
 vi.mock("@/hooks/use-past-month-values", () => ({
   usePastMonthValues: () => ({
     isLoading: false,
-    values: { expenseAmounts: {}, statementBalances: {} },
+    values: { statementBalances: {} },
   }),
 }));
 
 vi.mock("@/hooks/use-stored-reconciliation", () => ({
   useStoredReconciliation: (...args: unknown[]): unknown =>
     mockUseStoredReconciliation(...args),
-}));
-
-vi.mock("@/services/reconciliation-expenses", () => ({
-  createReconciliationExpense: vi.fn(),
 }));
 
 vi.mock("@/services/reconciliations", () => ({
@@ -77,9 +73,9 @@ describe("ReconcilePage — loading a month", () => {
       storedState(
         makeReconciliation({
           accountBalances: { a1: 1800 },
+          accountBalancesEnteredOn: { a1: "2026-12-10" },
           alreadyInvestedThisMonth: 60,
           cardBalances: { rewards: { totalBalance: 450 } },
-          expenseAmounts: { e1: 90 },
           holdingBalances: { h1: 4000 },
         }),
       ),
@@ -89,8 +85,17 @@ describe("ReconcilePage — loading a month", () => {
       accountBalances: { a1: 1800 },
       alreadyInvestedThisMonth: 60,
       cardBalances: { rewards: { totalBalance: 450 } },
-      expenseAmounts: { e1: 90 },
+      cashEnteredOn: { a1: "2026-12-10" },
       holdingBalances: { h1: 4000 },
+    });
+  });
+
+  it("counts an account's Bills from today once its balance is edited (#1291)", () => {
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
+    renderPage();
+    fireEvent.change(checkingInput(), { target: { value: "5200" } });
+    expect(lastEntries()).toMatchObject({
+      cashEnteredOn: { a1: todayCalendarDay() },
     });
   });
 

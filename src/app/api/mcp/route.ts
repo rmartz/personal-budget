@@ -1,9 +1,9 @@
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 
 import { verifyToken } from "@/server/mcp/auth";
+import { registerBillTools } from "@/server/mcp/tools/bills";
 import { registerDataExportTools } from "@/server/mcp/tools/data-export";
 import { registerLedgerTools } from "@/server/mcp/tools/ledgers";
-import { registerBillTools } from "@/server/mcp/tools/bills";
 import { registerReconciliationTools } from "@/server/mcp/tools/reconciliations";
 import { registerSavingsGoalTools } from "@/server/mcp/tools/savings-goals";
 import { registerTransactionTools } from "@/server/mcp/tools/transactions";

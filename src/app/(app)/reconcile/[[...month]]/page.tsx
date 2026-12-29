@@ -114,9 +114,13 @@ export default function ReconcilePage() {
           inputs.flushAll();
           setMonth(nextMonth);
         }}
-        onNewBill={() => {
-          setAddingBillSince(new Date());
-        }}
+        onNewBill={
+          ledgers.length > 0
+            ? () => {
+                setAddingBillSince(new Date());
+              }
+            : undefined
+        }
         outcome={reconciliation.outcome}
         pastMonth={pastMonth.values}
         posture={reconciliation.posture}
