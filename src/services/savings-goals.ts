@@ -20,7 +20,7 @@ import {
 } from "@/lib/goal-ledger-rewrite";
 import { nextOpenPriority } from "@/lib/goal-move";
 import { reorderedPriorities } from "@/lib/goal-reorder";
-import { writeDueBillPayments } from "@/services/due-bills";
+import { writeSavedBillPayments } from "@/services/due-bills";
 
 function db() {
   return getDatabase(getClientApp());
@@ -114,15 +114,7 @@ export async function createSavingsGoal(
   if (!result.committed || goal === undefined) {
     throw new Error("Failed to save savings goal");
   }
-  // A Bill's payments are written now; if that fails, the next read writes
-  // them, so the save still stands.
-  if (goal.bill !== undefined) {
-    try {
-      await writeDueBillPayments();
-    } catch (error) {
-      console.error(`Couldn't write the Bill's payments: ${String(error)}`);
-    }
-  }
+  await writeSavedBillPayments(goal);
   return goal;
 }
 

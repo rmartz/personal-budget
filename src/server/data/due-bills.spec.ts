@@ -55,13 +55,18 @@ function fakeRef(path: string): unknown {
         val: () => value ?? null,
       });
     },
+    // As the Admin SDK does: the update runs first on an empty cache (null).
+    // An abort ends it there. A write against a stored value is refused, and
+    // the update runs again with what is stored.
     transaction: (update: (current: unknown) => unknown) => {
       meanwhile?.();
       meanwhile = undefined;
-      const next = update(at(path) ?? null);
-      if (next !== undefined) {
+      const stored = at(path) ?? null;
+      let next = update(null);
+      if (next !== undefined && stored !== null) next = update(stored);
+      if (next !== undefined && !(next === null && stored === null)) {
         writes.push(path);
-        put(path, next);
+        put(path, next ?? undefined);
       }
       return Promise.resolve({ committed: next !== undefined });
     },
@@ -88,9 +93,6 @@ function storeBill(
     budgetLedgerSavingsGoalToFirebase(bill),
   );
 }
-
-const payments = () =>
-  Object.keys(at("users/uid-1/budgetLedgerTransactions/ledger-1") ?? {});
 
 beforeEach(() => {
   tree = {};
@@ -134,14 +136,21 @@ describe("writeDueBills (#1291)", () => {
       writeDueBills("uid-1", "2026-12-28", now),
     ]);
     await writeDueBills("uid-1", "2026-12-28", now);
-    expect(payments()).toEqual([
-      "phone_2027-01-01",
-      "phone_2027-01-15",
-      "phone_2027-01-29",
-    ]);
     expect(
       writes.filter((path) => path.includes("budgetLedgerTransactions")),
-    ).toHaveLength(3);
+    ).toEqual([
+      "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-01",
+      "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-15",
+      "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-29",
+    ]);
+  });
+
+  it("moves nextDueOn past the payments it wrote", async () => {
+    storeBill("2027-01-01");
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect(
+      at("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn"),
+    ).toBe("2027-02-12");
   });
 
   it("never writes over a payment stored after it read", async () => {

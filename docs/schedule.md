@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -91,11 +91,14 @@ first, through `writeDueBillsBeforeRead`:
 - the GETs of `/api/ledgers`, `/api/ledgers/[id]`, `/api/ledger-figures` and
   `/api/investments`.
 
-A new server read of Ledger data that none of these covers should call it too. Saving a new
-Bill calls `POST /api/bills/due-payments`, so its payments show straight away. When nothing is
-due, it costs one read of the Ledgers' records.
+`src/server/data/due-bills-coverage.spec.ts` fails for an API GET that neither calls it nor
+is listed as reading no Ledger data. A client page that reads Ledger data through a live
+subscription is covered by the GET it also loads from. Saving a new Bill calls
+`POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
+costs one read of the Ledgers' records.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
-meanwhile. Due days before a Bill was created, or while it was closed, are passed over. Each
+meanwhile (the one gap: a Bill deleted mid-run can still get that run's payments). Due days
+before a Bill was created, or while it was closed, are passed over. Each
 payment's `goalId` names its Bill, so the replay counts it as the Bill's spending.
