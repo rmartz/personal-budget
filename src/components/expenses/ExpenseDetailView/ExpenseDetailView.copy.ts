@@ -1,8 +1,8 @@
 export const EXPENSE_DETAIL_VIEW_COPY = {
-  backLink: "Back to Expenses",
-  breadcrumbParent: "Expenses",
-  loadError: "Couldn't load this expense. Refresh the page to try again.",
-  loading: "Loading expense…",
+  backLink: "Back to Bills",
+  breadcrumbParent: "Bills",
+  loadError: "Couldn't load this Bill. Refresh the page to try again.",
+  loading: "Loading Bill…",
   notFoundDescription: "It may have been deleted.",
-  notFoundTitle: "Expense not found",
+  notFoundTitle: "Bill not found",
 } as const;

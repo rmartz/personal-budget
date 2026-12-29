@@ -85,7 +85,7 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   typeOptions: {
     "long-term": `${TIER_LABELS[LongTerm]}: Ledger cash and spare cash (e.g. money market)`,
     reserve: `${TIER_LABELS[Reserve]}: Reserves and unbilled card charges (e.g. savings)`,
-    "short-term": `${TIER_LABELS[ShortTerm]}: pays bills (e.g. checking)`,
+    "short-term": `${TIER_LABELS[ShortTerm]}: pays Bills (e.g. checking)`,
   },
   typePlaceholder: "Select a type…",
   unclearError:

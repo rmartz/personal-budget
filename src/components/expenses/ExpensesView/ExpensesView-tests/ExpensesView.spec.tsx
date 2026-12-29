@@ -75,7 +75,7 @@ describe("ExpensesView — list", () => {
     renderView({ expenses: [makeExpense({ id: "e2", name: "Electric" })] });
     expect(
       screen.getByRole("link", { name: "Electric" }).getAttribute("href"),
-    ).toBe("/expenses/e2");
+    ).toBe("/bills/e2");
   });
 });
 

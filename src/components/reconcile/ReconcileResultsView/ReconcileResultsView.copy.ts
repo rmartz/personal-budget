@@ -14,7 +14,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   /** One account's part of a buy (#1186), a sentence each. */
   beyondFreeCashStep: "Beyond your free cash",
   beyondFreeCashStepHint:
-    "A buy can't spend more than the cash left after Expenses, Reserves and Ledger cash.",
+    "A buy can't spend more than the cash left after Bills, Reserves and Ledger cash.",
   buyFromAccountHint: {
     afterTransfers: ({
       account,
@@ -62,24 +62,24 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
-    `Your Accounts are ${amount} short of Expenses, Reserves and Ledger cash.`,
+    `Your Accounts are ${amount} short of Bills, Reserves and Ledger cash.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint: "The Account balances entered on this page.",
   cashShortfallStep: "Cash shortfall",
   cashShortfallStepHint:
-    "What cash is short of Expenses, Reserves and Ledger cash before any trade.",
+    "What cash is short of Bills, Reserves and Ledger cash before any trade.",
   deletedHolding: "Deleted holding",
   estimatedExpenses: (count: number) =>
-    `Includes ${String(count)} estimated ${count === 1 ? "expense" : "expenses"}`,
-  expenses: "Expenses",
-  expensesAndReserves: "Expenses and reserves",
+    `Includes ${String(count)} estimated ${count === 1 ? "Bill" : "Bills"}`,
+  expenses: "Bills",
+  expensesAndReserves: "Bills and reserves",
   expensesAndReservesHint:
     "The Everyday and Savings targets plus Long-term Reserves.",
   expensesHint:
-    "This month's Expenses and card bills plus card charges not yet billed.",
+    "This month's Bills and card statements plus card charges not yet billed.",
   freeCash: "Free cash",
-  freeCashHint: "Cash in Accounts after any trade, less Expenses and Reserves.",
+  freeCashHint: "Cash in Accounts after any trade, less Bills and Reserves.",
   fromInvestments: "From investments",
   fromInvestmentsHint: "The month's sale.",
   gapHint: ({ amount }: { amount: string }) =>
@@ -188,7 +188,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     amount: string;
     stillShort: string;
   }) =>
-    `Cash is ${amount} short of Expenses, Reserves and Ledger cash, so this sells every Holding. Cash is still ${stillShort} short.`,
+    `Cash is ${amount} short of Bills, Reserves and Ledger cash, so this sells every Holding. Cash is still ${stillShort} short.`,
   /** Closes a sale split over several accounts (#1193). */
   sellSplitNote: {
     beforeTransfers:
@@ -196,7 +196,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     inAnyOrder: "Targets are after the sale.",
   },
   setByCashShortfall: ({ amount }: { amount: string }) =>
-    `Cash is ${amount} short of Expenses, Reserves and Ledger cash.`,
+    `Cash is ${amount} short of Bills, Reserves and Ledger cash.`,
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],

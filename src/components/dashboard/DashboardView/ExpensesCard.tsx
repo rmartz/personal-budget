@@ -18,9 +18,9 @@ export function ExpensesCard({ count, status }: ExpensesCardProps) {
     <DashboardCard
       detail={count === 0 ? COPY.noExpenses : undefined}
       figure={count === 0 ? undefined : COPY.expenseCount(count)}
-      href="/expenses"
+      href="/bills"
       status={status}
-      title={APP_SHELL_COPY.linkExpenses}
+      title={APP_SHELL_COPY.linkBills}
     />
   );
 }

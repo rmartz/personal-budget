@@ -19,23 +19,23 @@ function renderView(estimatedBillCount?: number) {
   );
 }
 
-describe("ReconcileResultsView — estimated expenses", () => {
+describe("ReconcileResultsView — estimated Bills", () => {
   it("says how many expenses are estimated", () => {
     renderView(3);
     expect(screen.getByText(COPY.estimatedExpenses(3))).toBeDefined();
   });
 
-  it("names a single estimated expense in the singular", () => {
-    expect(COPY.estimatedExpenses(1)).toBe("Includes 1 estimated expense");
+  it("names a single estimated Bill in the singular", () => {
+    expect(COPY.estimatedExpenses(1)).toBe("Includes 1 estimated Bill");
   });
 
   it("says nothing when no expense is estimated", () => {
     renderView(0);
-    expect(screen.queryByText(/estimated expense/)).toBeNull();
+    expect(screen.queryByText(/estimated Bill/)).toBeNull();
   });
 
   it("says nothing by default", () => {
     renderView();
-    expect(screen.queryByText(/estimated expense/)).toBeNull();
+    expect(screen.queryByText(/estimated Bill/)).toBeNull();
   });
 });

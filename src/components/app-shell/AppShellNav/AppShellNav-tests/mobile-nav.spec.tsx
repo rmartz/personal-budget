@@ -127,8 +127,8 @@ describe("AppShellNavView — More overflow", () => {
     );
     const dialog = screen.getByRole("dialog");
     const expensesLink = within(dialog)
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
-      .find((el) => el.getAttribute("href") === "/expenses");
+      .getAllByRole("link", { name: APP_SHELL_COPY.linkBills })
+      .find((el) => el.getAttribute("href") === "/bills");
     expect(expensesLink).toBeDefined();
   });
 

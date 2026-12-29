@@ -26,7 +26,7 @@ Labels and headings name the thing.
 
 - Headings use Title Case. Buttons use sentence case ("Create goal"). Button wording in copy files is checked by `local/button-label-wording`.
 - Use the same word for a thing everywhere:
-  - **Expenses**, not Bills. Use "bill" only for a statement arriving.
+  - **Bills** for recurring monthly costs paid from an Account, with no Ledger or date (the Bills page, Reconcile's Bills row). **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
   - **Reserves**.
   - **Closed** for Goals, not completed.
   - **Uncapped**.
@@ -37,7 +37,7 @@ Labels and headings name the thing.
 Every page has a short description under its heading. It says what the page is for, not how to use it.
 
 - Reconcile: "Where the money is, and where it should go."
-- Expenses: "Predictable costs such as rent or a membership."
+- Bills: "Monthly costs such as rent or a membership."
 
 A description never carries instructions for fixing something on another page. Prevent the mistake in the form where it happens instead (see [Get the UI right the first time](#figures-and-states)).
 
@@ -75,7 +75,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 ## Copy style
 
 - **Avoid unnecessary commas.** Commas break the reader's flow, so leave out any that grammar doesn't require. Rewrite a sentence that needs several commas so it flows directly.
-- **Capitalise primary app concepts:** Accounts, Ledgers, Expenses, Investments, Budgets, Goals, Holdings, Primary account and the like. Use lower case only for the general meaning of the word, not the app concept.
+- **Capitalise primary app concepts:** Accounts, Ledgers, Bills, Expenses, Investments, Budgets, Goals, Holdings, Primary account and the like. Use lower case only for the general meaning of the word, not the app concept.
 - **Mechanics first, details after (if at all).** "Every transfer goes to or from Alley Checking, your primary account." becomes "Every transfer goes to or from your Primary account (Alley Checking)". It may also drop the account name from the copy and show it only in a tooltip.
 
 ## Level of detail

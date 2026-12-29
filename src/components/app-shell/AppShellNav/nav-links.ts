@@ -104,9 +104,9 @@ const ACCOUNTS: NavLink = {
   href: "/accounts",
   label: APP_SHELL_COPY.linkAccounts,
 };
-const EXPENSES: NavLink = {
-  href: "/expenses",
-  label: APP_SHELL_COPY.linkExpenses,
+const BILLS: NavLink = {
+  href: "/bills",
+  label: APP_SHELL_COPY.linkBills,
 };
 const INVESTMENTS: NavLink = {
   href: "/investments",
@@ -124,7 +124,7 @@ const RECONCILE: NavLink = {
 
 /**
  * The desktop links: the dashboard, then the order a new user works through
- * the app. Set up accounts, record transactions, expenses and investments,
+ * the app. Set up accounts, record transactions, Bills and investments,
  * then plan goals and reconcile.
  */
 export function primaryLinks(
@@ -136,7 +136,7 @@ export function primaryLinks(
       DASHBOARD,
       ACCOUNTS,
       ledgerNavLink(ledgerTarget),
-      EXPENSES,
+      BILLS,
       INVESTMENTS,
       ANNUITIES,
       GOALS,
@@ -154,7 +154,7 @@ export function mobileTabs(ledgerTarget: LedgerNavTarget): NavLink[] {
 /** The phone's More menu holds the rest, in the desktop order. */
 export function overflowLinks(hasAnnuities: boolean): NavLink[] {
   return withoutEmptyAnnuities(
-    [ACCOUNTS, EXPENSES, INVESTMENTS, ANNUITIES],
+    [ACCOUNTS, BILLS, INVESTMENTS, ANNUITIES],
     hasAnnuities,
   );
 }

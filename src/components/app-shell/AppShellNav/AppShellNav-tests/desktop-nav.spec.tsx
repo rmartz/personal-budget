@@ -122,8 +122,8 @@ describe("AppShellNavView — desktop top nav", () => {
       </AppShellNavView>,
     );
     const link = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
-      .find((el) => el.getAttribute("href") === "/expenses");
+      .getAllByRole("link", { name: APP_SHELL_COPY.linkBills })
+      .find((el) => el.getAttribute("href") === "/bills");
     expect(link).toBeDefined();
   });
 });

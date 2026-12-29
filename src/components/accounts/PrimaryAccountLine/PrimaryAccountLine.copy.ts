@@ -11,7 +11,7 @@ export const PRIMARY_ACCOUNT_LINE_COPY = {
   pinButton: "Pin",
   primary: "Primary",
   primaryHint:
-    "Every transfer goes to or from your Primary account, and it pays Everyday Expenses with no Account chosen.",
+    "Every transfer goes to or from your Primary account, and it pays Everyday Bills with no Account chosen.",
   saveFailed: "Your Primary account couldn't be saved. Try again.",
   unpinAriaLabel: "Let Reconcile pick your Primary account",
   unpinButton: "Unpin",
