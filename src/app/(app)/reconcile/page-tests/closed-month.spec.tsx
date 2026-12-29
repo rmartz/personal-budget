@@ -113,7 +113,9 @@ describe("ReconcilePage — a closed month", () => {
     showNovember();
     expect(
       screen.queryByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeNull();
   });
@@ -172,7 +174,9 @@ describe("ReconcilePage — an ended month not closed yet", () => {
     showNovember();
     expect(
       await screen.findByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeDefined();
   });
@@ -208,7 +212,9 @@ describe("ReconcilePage — a month the server refuses edits to", () => {
     showNovember();
     fireEvent.change(
       await screen.findByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
       { target: { value: "4200" } },
     );
@@ -229,7 +235,9 @@ describe("ReconcilePage — a closed month the browser thinks is open", () => {
     renderPage();
     expect(
       screen.queryByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeNull();
   });

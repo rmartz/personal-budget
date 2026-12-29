@@ -35,7 +35,7 @@ export interface ReconcileResultsViewProps {
   accounts?: Pick<ReconciliationAccount, "id" | "name">[];
   /** Each card's statement on the account paying it; absent for a closed month. */
   cardPayments?: CardPayment[];
-  /** Bills counted at their expected amount because none was entered. */
+  /** Bill payments counted at their Bill's estimate. */
   estimatedBillCount?: number;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
   posture: Posture;

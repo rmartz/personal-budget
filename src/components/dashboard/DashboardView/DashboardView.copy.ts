@@ -3,7 +3,7 @@ export const DASHBOARD_VIEW_COPY = {
   annuitiesMonthly: (total: string) => `${total} / month`,
   balancesToEnter: (count: number) =>
     `${String(count)} ${count === 1 ? "balance" : "balances"} to enter`,
-  billCount: (count: number) =>
+  billCount: ({ count }: { count: number }) =>
     count === 1 ? "1 Bill" : `${String(count)} Bills`,
   cashAndInvested: (cash: string, invested: string) =>
     `${cash} cash · ${invested} invested`,

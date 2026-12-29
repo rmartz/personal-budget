@@ -117,7 +117,7 @@ export function renderPage(month?: string) {
 
 export function checkingInput(): HTMLInputElement {
   return screen.getByLabelText(
-    RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+    RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({ name: "Checking" }),
   );
 }
 

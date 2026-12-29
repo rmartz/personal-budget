@@ -86,6 +86,30 @@ describe("editBillsCutover", () => {
   });
 });
 
+describe("editBillsCutover, with a month that ended", () => {
+  const exportedAt = (at: string) => ({ ...makeExport(), exportedAt: at });
+
+  it("refuses the export while the month hasn't closed", () => {
+    expect(() =>
+      editBillsCutover(exportedAt("2027-01-01T12:00:00.000Z")),
+    ).toThrow("2026-12 had ended but not closed");
+  });
+
+  it("accepts it until the month has ended everywhere", () => {
+    expect(
+      editBillsCutover(exportedAt("2027-01-01T11:59:59.000Z")).clearedMonths,
+    ).toEqual(["2026-12"]);
+  });
+
+  it("accepts it when told that the month can't close", () => {
+    expect(
+      editBillsCutover(exportedAt("2027-01-03T10:00:00.000Z"), {
+        allowOpen: true,
+      }).clearedMonths,
+    ).toEqual(["2026-12"]);
+  });
+});
+
 describe("editFile", () => {
   let folder = "";
 

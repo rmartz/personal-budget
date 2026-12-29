@@ -21,9 +21,9 @@ describe("ReconcileBalanceInputsView — each account renders with name and bala
     );
     expect(
       screen.getByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
-          "Pursue Checking",
-        ),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Pursue Checking",
+        }),
       ).parentElement?.textContent,
     ).toContain(CURRENCY_INPUT_COPY.prefix);
   });
@@ -47,9 +47,9 @@ describe("ReconcileBalanceInputsView — each account renders with name and bala
     );
     expect(
       screen.getByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
-          "Pursue Checking",
-        ),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Pursue Checking",
+        }),
       ),
     ).toBeDefined();
   });
@@ -77,7 +77,9 @@ describe("ReconcileBalanceInputsView — changing an account balance input fires
       />,
     );
     const input = screen.getByLabelText(
-      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Savings"),
+      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+        name: "Savings",
+      }),
     );
     fireEvent.change(input, { target: { value: "8500" } });
     expect(onAccountBalanceChange).toHaveBeenCalledWith("acc-42", 8500);
@@ -94,7 +96,9 @@ describe("ReconcileBalanceInputsView — changing an account balance input fires
       />,
     );
     const input = screen.getByLabelText(
-      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Savings"),
+      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+        name: "Savings",
+      }),
     );
     fireEvent.change(input, { target: { value: "" } });
     expect(onAccountBalanceChange).toHaveBeenCalledWith("acc-42", undefined);
@@ -132,9 +136,9 @@ describe("ReconcileBalanceInputsView — stepping an amount", () => {
     );
     fireEvent.keyDown(
       screen.getByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
-          "Pursue Checking",
-        ),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Pursue Checking",
+        }),
       ),
       { key: "ArrowUp" },
     );

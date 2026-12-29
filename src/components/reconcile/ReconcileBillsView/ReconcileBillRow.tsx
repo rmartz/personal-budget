@@ -64,10 +64,10 @@ export function ReconcileBillRow({
         {!isBillDeleted && (
           <Link
             href={`/bills/${billId}`}
-            aria-label={COPY.editAriaLabel({ name })}
+            aria-label={COPY.viewAriaLabel({ name })}
             className={buttonVariants({ size: "sm", variant: "ghost" })}
           >
-            {COPY.editLink}
+            {COPY.viewLink}
           </Link>
         )}
       </span>

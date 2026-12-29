@@ -10,5 +10,5 @@ export const BILL_DETAIL_VIEW_COPY = {
   notFoundDescription: "It may have been deleted.",
   notFoundTitle: "Bill not found",
   paymentsTitle: "Payments",
-  upcomingMarker: "Upcoming",
+  scheduledMarker: "Scheduled",
 } as const;

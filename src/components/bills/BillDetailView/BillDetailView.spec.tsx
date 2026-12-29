@@ -57,7 +57,7 @@ describe("BillDetailView", () => {
     ).toEqual([
       expect.stringMatching(
         new RegExp(
-          `^Mar 3, 2027${COPY.upcomingMarker}${COPY.estimatedMarker}.*\\$600\\.00$`,
+          `^Mar 3, 2027${COPY.scheduledMarker}${COPY.estimatedMarker}.*\\$600\\.00$`,
         ),
       ),
       "Sep 3, 2026$585.50",

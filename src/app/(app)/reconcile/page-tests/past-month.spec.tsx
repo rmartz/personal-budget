@@ -84,7 +84,9 @@ describe("ReconcilePage — past month", () => {
     renderPage();
     expect(
       screen.queryByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeNull();
   });

@@ -44,7 +44,7 @@ export function DeleteCreditCardDialog({
             {chargedBillNames === undefined && <p>{COPY.billsUnavailable}</p>}
             {chargedBillNames !== undefined && chargedBillNames.length > 0 && (
               <>
-                <p>{COPY.chargedBills(chargedBillNames.length)}</p>
+                <p>{COPY.chargedBills({ count: chargedBillNames.length })}</p>
                 <ul className="list-disc pl-5">
                   {chargedBillNames.map((name, index) => (
                     <li key={`${String(index)}-${name}`}>{name}</li>

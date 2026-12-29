@@ -96,7 +96,7 @@ describe("ReconcileBillsView", () => {
     expect(screen.getByText("$1,900.00")).toBeDefined();
     expect(
       screen
-        .getByRole("link", { name: COPY.editAriaLabel({ name: "Rent" }) })
+        .getByRole("link", { name: COPY.viewAriaLabel({ name: "Rent" }) })
         .getAttribute("href"),
     ).toBe("/bills/rent");
   });

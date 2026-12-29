@@ -17,7 +17,7 @@ export function BillsCard({ count, status }: BillsCardProps) {
   return (
     <DashboardCard
       detail={count === 0 ? COPY.noBills : undefined}
-      figure={count === 0 ? undefined : COPY.billCount(count)}
+      figure={count === 0 ? undefined : COPY.billCount({ count })}
       href="/bills"
       status={status}
       title={APP_SHELL_COPY.linkBills}

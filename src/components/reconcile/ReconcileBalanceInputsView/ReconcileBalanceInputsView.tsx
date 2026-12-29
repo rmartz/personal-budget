@@ -64,7 +64,7 @@ export function ReconcileBalanceInputsView({
               <CurrencyInput
                 id={inputId}
                 aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
-                  account.name,
+                  { name: account.name },
                 )}
                 aria-describedby={`${inputId}-save`}
                 className={cn(AMOUNT_WIDTH_CLASS, "text-right")}

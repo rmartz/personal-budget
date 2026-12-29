@@ -1,3 +1,5 @@
+"use client";
+
 import { useId } from "react";
 
 import { BILL_DETAIL_VIEW_COPY as COPY } from "@/components/bills/BillDetailView/BillDetailView.copy";
@@ -31,7 +33,7 @@ export function BillPayments({ payments }: BillPaymentsProps) {
               <span className="min-w-0 flex-1">{formatCalendarDay(date)}</span>
               {!isPosted && (
                 <span className="text-xs text-muted-foreground">
-                  {COPY.upcomingMarker}
+                  {COPY.scheduledMarker}
                 </span>
               )}
               {estimated && (

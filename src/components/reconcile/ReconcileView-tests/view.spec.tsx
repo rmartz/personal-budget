@@ -125,7 +125,9 @@ describe("ReconcileView", () => {
     renderView({ onInputsBlur });
     fireEvent.blur(
       screen.getByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     );
     expect(onInputsBlur).toHaveBeenCalledOnce();

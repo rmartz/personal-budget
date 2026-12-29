@@ -2,7 +2,7 @@ export const DELETE_CREDIT_CARD_DIALOG_COPY = {
   billsUnavailable:
     "Any Bills charged to it will be paid from your Primary account instead.",
   cancelButton: "Cancel",
-  chargedBills: (count: number) =>
+  chargedBills: ({ count }: { count: number }) =>
     count === 1
       ? "This Bill is charged to it and will be paid from your Primary account instead:"
       : "These Bills are charged to it and will be paid from your Primary account instead:",

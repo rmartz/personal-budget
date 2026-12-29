@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 import { BILL_DETAIL_VIEW_COPY as COPY } from "@/components/bills/BillDetailView/BillDetailView.copy";

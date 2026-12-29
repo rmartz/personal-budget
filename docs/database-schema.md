@@ -210,24 +210,24 @@ While the record exists, the rules refuse writes to `users/{uid}`; a finished on
 
 The owner's steps to move production to Bills on Ledgers (#1291). They are for the owner alone: no agent restores or edits production data. `scripts/export-edits/bills-cutover.mjs` makes the edits on a local file and never connects to Firebase.
 
-1. Before the merge, close every other tab and device. On /profile, choose **Export my data**. Keep the file: it is the backup.
-2. Note what Reconcile shows, each Ledger's cash and invested balances, and every Bill's name, amount, day, and account or card.
-3. Merge the PR and wait for the production deploy. Don't use the app or its MCP tools until step 6.
+1. Before the merge, close every other tab and device. Open Reconcile and note what it shows, each Ledger's cash and invested balances, and every Bill's name, amount, day, and account or card. On a month's 1st, wait until after 12:00 UTC. Then step back to the month that ended and check that it shows as closed.
+2. On /profile, choose **Export my data**. Keep the file: it is the backup. If the export is refused as too large, stop and don't merge: the change then needs a migration script.
+3. Merge the PR and wait for the production deploy. Until step 6, use neither the app, except for step 5, nor its MCP tools.
 4. Make the edited copy, from a checkout of `main` updated after the merge, which has the script (use your file's own path, and leave it in your downloads folder: this repository is public):
    `node scripts/export-edits/bills-cutover.mjs ~/Downloads/personal-budget-export-<date>.json`
-   It writes `personal-budget-export-<date>.edited.json` beside the export. It removes `data.reconciliationExpenses`, and `expenseAmounts` from every month in `data.reconciliations` that has no `closed`. It prints both and leaves the export as it was.
+   It writes `personal-budget-export-<date>.edited.json` beside the export. It removes `data.reconciliationExpenses`, and `expenseAmounts` from every month in `data.reconciliations` that has no `closed`. It prints both and leaves the export as it was. It refuses an export holding a month that had ended but not closed, which would lose its Bills: revert the PR, and start again at step 1 once the old release is live.
 5. On /profile, choose **Restore from a file…** and pick the edited copy.
-6. Check that each Ledger's balances match step 2.
+6. Check that each Ledger's balances match step 1.
 7. On Reconcile, type this month's balances again, even where the amount is the same: every account, then any card or holding that is blank. (Pasting an unchanged amount saves nothing.) The Bills added next are counted from that day.
-8. On Bills, choose **Add bill** for every Bill, on the Ledger that pays it. Give the next day it is due. **Already set aside** can be at most the Ledger's free money, so accept less where there isn't enough.
-9. Once every Bill is added, record a deposit on each Ledger that holds too little, out of the cash Reconcile shows as unallocated. The order matters: a deposit fills the Ledger's open Goals and Budgets when it is recorded, so one made before the Bill leaves nothing for it. A later deposit fills a Bill's current and next month before the Goals take the rest, and a quarterly or yearly Bill that starts short catches up by collecting more each month.
+8. On Bills, choose **Add bill** for every Bill, on the Ledger that pays it. Give the next due day you haven't paid yet. **Already set aside** can be at most the Ledger's free money, so accept less where there isn't enough.
+9. Once every Bill is added, record a deposit on each Ledger that has Bills: the total of its payments that Reconcile lists and that are still to come, less what you set aside in step 8. This can be more than Reconcile shows as unallocated, because it already keeps that cash in Everyday. Afterwards no Bill due in that time shows amber. The order matters: a deposit fills the Ledger's open Goals and Budgets when it is recorded, so one made before the Bill leaves nothing for it. A deposit made after fills a Bill's current and next month before the Goals take the rest. In December, the Budgets' December comes before Bills first due in January, so a Bill can show less set aside than you deposited while its Ledger still covers it. And a quarterly or yearly Bill that starts short catches up by collecting more each month.
 10. Check Reconcile: each account lists its Bill payments.
 
 **Between the deploy and the restore** the app works, but knows no Bills. Bills is empty, Reconcile's Everyday target leaves them out, so their cash shows as unallocated, and Ledgers are unchanged. The old records are ignored and can't break a page. Closed months still list their Bills.
 
 **If the restore is refused**, nothing was written: fix the copy and restore it again. If the data reads wrong and can't be fixed quickly, revert the PR and, once the old release is live, restore the backup.
 
-**The month before.** An ended month closes on the first read after 12:00 UTC on the next month's 1st. If the cutover comes before that, the month closes under the new counting, and its history lists only payments its Ledgers hold. If it comes after, the month has closed under the old counting and keeps its Bills.
+**The month before.** An ended month closes on the first read after 12:00 UTC on the next month's 1st. If the cutover comes before that, the month closes under the new counting, and its history lists only payments its Ledgers hold. If it comes after, the month must show as closed in the export (step 1). It then has the old counting and keeps its Bills.
 
 ## Design Notes
 

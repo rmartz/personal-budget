@@ -12,9 +12,8 @@ export interface DataCompletenessResult {
 
 /**
  * Checks whether every cash account has a balance. A balance is missing when
- * its entry is absent or explicitly `undefined`. Expense amounts are never
- * required: one not entered counts at its expected amount (see
- * `findEstimatedExpenseIds`).
+ * its entry is absent or explicitly `undefined`. Bill payments are
+ * never required: each has its amount from its Ledger (`countedBills`).
  */
 export function checkDataCompleteness({
   accountBalances,

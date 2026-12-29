@@ -20,8 +20,20 @@ import { pathToFileURL } from "node:url";
 const isRecord = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** The edited export and what changed; the export passed in is untouched. */
-export function editBillsCutover(exported) {
+/** Whether `month` (`YYYY-MM`) had ended in every timezone by `at`. */
+function hadEnded(month, at) {
+  const [year, number] = month.split("-").map(Number);
+  // 12:00 UTC on the next month's 1st, as `hasIsoMonthEndedEverywhere` has it.
+  return at.getTime() >= Date.UTC(year, number, 1, 12);
+}
+
+/**
+ * The edited export and what changed; the export passed in is untouched. It
+ * refuses one whose ended months haven't closed: restored, they would close
+ * without the Bills they counted, for good. `allowOpen` is for a month that
+ * can't close.
+ */
+export function editBillsCutover(exported, { allowOpen = false } = {}) {
   if (
     !isRecord(exported) ||
     exported.format !== "personal-budget-export" ||
@@ -31,6 +43,19 @@ export function editBillsCutover(exported) {
     throw new Error("This isn't a personal-budget export file, version 1.");
   }
   const { reconciliationExpenses, ...data } = exported.data;
+  const exportedAt = new Date(exported.exportedAt);
+  const unclosed = Object.entries(
+    isRecord(data.reconciliations) ? data.reconciliations : {},
+  ).flatMap(([month, record]) =>
+    isRecord(record) && !("closed" in record) && hadEnded(month, exportedAt)
+      ? [month]
+      : [],
+  );
+  if (unclosed.length > 0 && !allowOpen) {
+    throw new Error(
+      `${unclosed.join(", ")} had ended but not closed in this export. Open Reconcile at that month on the old release, then export again. If it can't close, add --allow-open: its Bills will be missing from its history.`,
+    );
+  }
   const clearedMonths = [];
   if (isRecord(data.reconciliations)) {
     data.reconciliations = Object.fromEntries(
@@ -59,26 +84,31 @@ export function editBillsCutover(exported) {
 }
 
 /** Reads `input` and writes the edited copy beside it, as a new file. */
-export function editFile(input) {
+export function editFile(input, options) {
   const { dir, name } = path.parse(input);
   const output = path.join(dir, `${name}.edited.json`);
   const { edited, ...changes } = editBillsCutover(
     JSON.parse(readFileSync(input, "utf8")),
+    options,
   );
   // "wx" refuses a file that exists, so an earlier copy is never overwritten.
   writeFileSync(output, JSON.stringify(edited), { flag: "wx" });
   return { ...changes, output };
 }
 
-function main([input, ...rest]) {
+function main(args) {
+  const allowOpen = args.includes("--allow-open");
+  const [input, ...rest] = args.filter((arg) => arg !== "--allow-open");
   if (input === undefined || rest.length > 0) {
     console.error(
-      "Usage: node scripts/export-edits/bills-cutover.mjs <export.json>",
+      "Usage: node scripts/export-edits/bills-cutover.mjs <export.json> [--allow-open]",
     );
     process.exit(1);
   }
   try {
-    const { clearedMonths, output, removedExpenses } = editFile(input);
+    const { clearedMonths, output, removedExpenses } = editFile(input, {
+      allowOpen,
+    });
     console.log(`Removed ${String(removedExpenses)} old monthly expenses.`);
     console.log(
       `Cleared their amounts from open months: ${clearedMonths.join(", ") || "none"}.`,
