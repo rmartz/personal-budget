@@ -15,8 +15,8 @@ export interface ReconcileBillsViewProps {
     payment: LedgerBillPayment,
     amount: number | undefined,
   ) => void;
-  /** Focus entered the payment's input. */
-  onEnter: (paymentId: string) => void;
+  /** Focus entered the section, or left it. */
+  onFocusChange: (isInside: boolean) => void;
   /** Focus left the payment's input. */
   onLeave: (paymentId: string) => void;
   /** Its failed save is to be tried again. */
@@ -32,13 +32,25 @@ export function ReconcileBillsView({
   accountBills,
   editedAmounts = {},
   onAmountChange,
-  onEnter,
+  onFocusChange,
   onLeave,
   onRetry,
   saves = {},
 }: ReconcileBillsViewProps) {
   return (
-    <section className="space-y-4">
+    <section
+      className="space-y-4"
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // Another window taking focus leaves the active element as it is.
+        const isInside = [relatedTarget, document.activeElement].some(
+          (element) => element !== null && currentTarget.contains(element),
+        );
+        if (!isInside) onFocusChange(false);
+      }}
+      onFocus={() => {
+        onFocusChange(true);
+      }}
+    >
       <h3 className="text-sm font-semibold">{COPY.heading}</h3>
       {accountBills.map(({ accountId, accountName, payments, window }) => {
         const days = {
@@ -67,9 +79,6 @@ export function ReconcileBillsView({
                     }
                     onAmountChange={(amount) => {
                       onAmountChange(payment, amount);
-                    }}
-                    onEnter={() => {
-                      onEnter(payment.id);
                     }}
                     onLeave={() => {
                       onLeave(payment.id);

@@ -8,7 +8,6 @@ import {
   settle,
   setUpEdits,
   wait,
-  water,
 } from "@/hooks/use-bill-amount-edits-tests/fixtures";
 import { SAVED_MARK_MS } from "@/lib/reconciliation/input-draft-store";
 import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
@@ -42,13 +41,12 @@ describe("useBillAmountEdits — once saved", () => {
   });
 
   it("doesn't read them while focus moves between Bills", async () => {
-    const { blur, focus, type } = await renderEdits();
+    const { blur, moveOn, type } = await renderEdits();
     type(131.5);
-    blur();
-    focus(water.id);
+    moveOn();
     await settle();
     expect(getLedgerMonthFigures).not.toHaveBeenCalled();
-    blur(water.id);
+    blur();
     await settle();
     expect(getLedgerMonthFigures).toHaveBeenCalled();
   });
@@ -60,7 +58,7 @@ describe("useBillAmountEdits — once saved", () => {
     type(131.5);
     blur();
     await settle();
-    focus(water.id);
+    focus();
     reading.resolve({ billPayments: [], ledgers: [] });
     await settle();
     expect(client.isFetching()).toBe(0);
@@ -80,6 +78,19 @@ describe("useBillAmountEdits — once saved", () => {
     blur();
     await settle();
     expect(state()).toBe("failed");
+    expect(getLedgerMonthFigures).toHaveBeenCalled();
+  });
+
+  it("reads them after a retry, whose button goes without a blur", async () => {
+    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
+    const { focus, moveOn, retry, state, type } = await renderEdits();
+    type(131.5);
+    moveOn();
+    await settle();
+    expect(state()).toBe("failed");
+    focus();
+    retry();
+    await settle();
     expect(getLedgerMonthFigures).toHaveBeenCalled();
   });
 

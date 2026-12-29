@@ -36,9 +36,10 @@ type Edits = Readonly<Record<string, BillAmountEdit>>;
  * blank or $0 amount is never saved, since a payment always has one, and
  * leaving the input puts back the amount it had.
  *
- * The figures aren't read while a Bill's input has focus (`hasFocus`, which
+ * The figures aren't read while focus is among the Bills (`hasFocus`, which
  * `useLedgersInMonth` waits for): a saved amount can change which account is
- * Primary, and so move a row, or take it off the page, under the user.
+ * Primary, and so move a row, or take it off the page, under the user. Not
+ * just their inputs, since Tab stops at other controls between two of them.
  */
 export function useBillAmountEdits(uid: string, month: string) {
   const queryClient = useQueryClient();
@@ -46,8 +47,7 @@ export function useBillAmountEdits(uid: string, month: string) {
   // The same edits, for saves that finish after a later render or the page.
   const latest = useRef<Edits>({});
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  // The payment whose input has focus.
-  const [focused, setFocused] = useState<string>();
+  const [hasFocus, setHasFocus] = useState(false);
   // Each payment just saved, with that save's number, for its mark.
   const [marks, setMarks] = useState<Readonly<Record<string, number>>>({});
   const saveCount = useRef(0);
@@ -124,11 +124,12 @@ export function useBillAmountEdits(uid: string, month: string) {
     }, SAVED_MARK_MS);
   };
 
-  /** Focus entered the payment's input. */
-  const enter = (id: string) => {
-    setFocused(id);
+  /** Focus entered the Bills, or left them all. */
+  const changeFocus = (isInside: boolean) => {
+    setHasFocus(isInside);
     // One under way is read again once focus leaves.
-    void queryClient.cancelQueries({ queryKey: ["ledger-figures", uid] });
+    if (isInside)
+      void queryClient.cancelQueries({ queryKey: ["ledger-figures", uid] });
   };
 
   /** Focus left the payment's input. */
@@ -139,15 +140,13 @@ export function useBillAmountEdits(uid: string, month: string) {
       change(id, { ...own, typed: undefined });
     }
     void save(id);
-    // After the next input has had its focus, if focus went to one.
-    setTimeout(() => {
-      setFocused((current) => (current === id ? undefined : current));
-    }, 0);
   };
 
   const retry = (id: string) => {
     const own = latest.current[id];
     if (own?.sent?.state !== "failed") return;
+    // The button pressed goes as it saves again, which sends no blur.
+    setHasFocus(false);
     if (amountToSave(own) === undefined)
       change(id, { ...own, typed: { amount: own.sent.amount } });
     void save(id);
@@ -155,7 +154,7 @@ export function useBillAmountEdits(uid: string, month: string) {
 
   useSaveOnLeave(() => {
     // A row that goes with its month sends no blur.
-    setFocused(undefined);
+    setHasFocus(false);
     for (const id of Object.keys(latest.current)) leave(id);
   }, month);
 
@@ -214,9 +213,9 @@ export function useBillAmountEdits(uid: string, month: string) {
   return {
     /** What each edited input shows until the figures have its amount. */
     amounts,
-    enter,
-    /** A Bill's input has focus. */
-    hasFocus: focused !== undefined,
+    changeFocus,
+    /** Focus is among the Bills. */
+    hasFocus,
     leave,
     retry,
     saves,

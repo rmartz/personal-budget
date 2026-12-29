@@ -49,7 +49,7 @@ const meta: Meta<typeof ReconcileBillsView> = {
       },
     ],
     onAmountChange: fn(),
-    onEnter: fn(),
+    onFocusChange: fn(),
     onLeave: fn(),
     onRetry: fn(),
   },

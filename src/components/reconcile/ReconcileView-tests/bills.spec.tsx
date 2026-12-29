@@ -19,7 +19,7 @@ describe("ReconcileView — Bills", () => {
           },
         ],
         onAmountChange: vi.fn(),
-        onEnter: vi.fn(),
+        onFocusChange: vi.fn(),
         onLeave: vi.fn(),
         onRetry: vi.fn(),
       },

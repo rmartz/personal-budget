@@ -74,7 +74,7 @@ export default function ReconcilePage() {
           accountBills: reconciliation.accountBills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
-          onEnter: billEdits.enter,
+          onFocusChange: billEdits.changeFocus,
           onLeave: billEdits.leave,
           onRetry: billEdits.retry,
           saves: billEdits.saves,

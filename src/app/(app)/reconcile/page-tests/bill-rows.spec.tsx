@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -103,7 +104,13 @@ beforeEach(() => {
   vi.mocked(getLedgerMonthFigures).mockImplementation(() =>
     Promise.resolve({
       billPayments: Object.entries(stored).map(([name, amount]) =>
-        makeBillPayment({ amount, date: "2026-06-05", id: name, name }),
+        makeBillPayment({
+          amount,
+          date: "2026-06-05",
+          estimated: true,
+          id: name,
+          name,
+        }),
       ),
       ledgers: [],
     }),
@@ -130,7 +137,7 @@ function Bills() {
         accountBills={accountBills}
         editedAmounts={edits.amounts}
         onAmountChange={edits.setAmount}
-        onEnter={edits.enter}
+        onFocusChange={edits.changeFocus}
         onLeave={edits.leave}
         onRetry={edits.retry}
         saves={edits.saves}
@@ -167,6 +174,15 @@ describe("Bill rows, when a saved amount changes which account is Primary", () =
     await renderBills();
     input("Electric").focus();
     typeIn("Electric", "6");
+    // Where Tab stops between the two inputs.
+    within(input("Electric").closest("li") ?? document.body)
+      .getByRole("button")
+      .focus();
+    await waitFor(() => {
+      expect(stored["Electric"]).toBe(6);
+    });
+    await waitAWhile();
+    expect(accountOf("Water")).toBe("Early");
     input("Water").focus();
     typeIn("Water", "2");
     await waitFor(() => {

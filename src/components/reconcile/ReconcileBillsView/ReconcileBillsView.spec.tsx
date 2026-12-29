@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -33,7 +39,7 @@ function renderView(
   props: Partial<ReconcileBillsViewProps> = {},
 ) {
   const onAmountChange = vi.fn();
-  const onEnter = vi.fn();
+  const onFocusChange = vi.fn();
   const onLeave = vi.fn();
   const onRetry = vi.fn();
   render(
@@ -47,13 +53,13 @@ function renderView(
         },
       ]}
       onAmountChange={onAmountChange}
-      onEnter={onEnter}
+      onFocusChange={onFocusChange}
       onLeave={onLeave}
       onRetry={onRetry}
       {...props}
     />,
   );
-  return { onAmountChange, onEnter, onLeave, onRetry };
+  return { onAmountChange, onFocusChange, onLeave, onRetry };
 }
 
 const electricInput = () =>
@@ -116,10 +122,23 @@ describe("ReconcileBillsView", () => {
     expect(onAmountChange).toHaveBeenCalledWith(electric, 131.5);
   });
 
-  it("reports focus entering a payment's input", () => {
-    const { onEnter } = renderView();
-    fireEvent.focus(electricInput());
-    expect(onEnter).toHaveBeenCalledExactlyOnceWith(electric.id);
+  it("reports focus entering and leaving the section, not moving in it", () => {
+    const { onFocusChange } = renderView();
+    const estimate = screen.getByRole("button", {
+      name: new RegExp(COPY.estimatedMarker),
+    });
+    act(() => {
+      electricInput().focus();
+      estimate.focus();
+    });
+    expect(onFocusChange).toHaveBeenCalledWith(true);
+    // As when another window takes focus: the active element stays.
+    fireEvent.blur(estimate);
+    expect(onFocusChange).not.toHaveBeenCalledWith(false);
+    act(() => {
+      estimate.blur();
+    });
+    expect(onFocusChange).toHaveBeenLastCalledWith(false);
   });
 
   it("reports focus leaving a payment's input", () => {

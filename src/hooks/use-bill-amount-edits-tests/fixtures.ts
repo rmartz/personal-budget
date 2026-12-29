@@ -18,7 +18,7 @@ export const electric = makeBillPayment({
   estimated: true,
   id: "electric_2027-01-20",
 });
-export const water = makeBillPayment({ id: "water_2027-01-21" });
+const water = makeBillPayment({ id: "water_2027-01-21" });
 export const { id } = electric;
 
 /** Fake timers, saves that succeed, and figures that can be read. */
@@ -72,20 +72,27 @@ export async function renderEdits() {
   );
   await settle();
   vi.mocked(getLedgerMonthFigures).mockClear();
-  const blur = (paymentId = id) => {
+  const focus = () => {
     act(() => {
-      result.current.leave(paymentId);
+      result.current.changeFocus(true);
     });
   };
-  const focus = (paymentId = id) => {
+  /** Leaves the input for another control among the Bills. */
+  const moveOn = () => {
     act(() => {
-      result.current.enter(paymentId);
+      result.current.leave(id);
     });
   };
   return {
-    blur,
+    blur: () => {
+      moveOn();
+      act(() => {
+        result.current.changeFocus(false);
+      });
+    },
     client,
     focus,
+    moveOn,
     rerender,
     retry: () => {
       act(() => {

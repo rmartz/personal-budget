@@ -60,7 +60,7 @@ const bills = {
     },
   ],
   onAmountChange: () => undefined,
-  onEnter: () => undefined,
+  onFocusChange: () => undefined,
   onLeave: () => undefined,
   onRetry: () => undefined,
 };
