@@ -52,6 +52,23 @@ describe("SignUpFormView", () => {
       expect(screen.getByText(SIGN_UP_FORM_COPY.submitButton)).toBeDefined();
     });
 
+    it.each([
+      ["Terms of Service", "/terms"],
+      ["Privacy Policy", "/privacy"],
+    ])("links the %s", (name, href) => {
+      render(
+        <SignUpFormView
+          isLoading={false}
+          error={undefined}
+          onSubmit={vi.fn()}
+          onGoogleSignIn={vi.fn()}
+        />,
+      );
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(
+        href,
+      );
+    });
+
     it("renders the sign-in link", () => {
       render(
         <SignUpFormView

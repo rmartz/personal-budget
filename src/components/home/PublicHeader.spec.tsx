@@ -31,4 +31,8 @@ describe("PublicHeader — navigation links", () => {
     expect(link).toBeDefined();
     expect((link as HTMLAnchorElement).getAttribute("href")).toBe("/sign-up");
   });
+  it("leaves out the links when hideNav is set", () => {
+    render(<PublicHeader hideNav />);
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
 });

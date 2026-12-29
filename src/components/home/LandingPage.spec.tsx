@@ -53,3 +53,14 @@ describe("LandingPage — public header", () => {
     expect(link.getAttribute("href")).toBe("/sign-up");
   });
 });
+
+describe("LandingPage — footer", () => {
+  it("links to the privacy policy and terms", () => {
+    render(<LandingPage />);
+    expect(
+      within(screen.getByRole("contentinfo"))
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/privacy", "/terms"]);
+  });
+});

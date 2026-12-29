@@ -1,6 +1,8 @@
+import { APP_SHORT_NAME } from "@/lib/app-name";
+
 export const APP_SHELL_COPY = {
   avatarFallback: "?",
-  brand: "Budget",
+  brand: APP_SHORT_NAME,
   linkAccounts: "Accounts",
   linkAnnuities: "Annuities",
   linkBills: "Bills",
