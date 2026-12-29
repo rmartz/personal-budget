@@ -122,9 +122,7 @@ export function capsCarryOverOnly(
 ): boolean {
   if (!isBudget(goal)) return false;
   const settings = goalSettingsOn(goal, date);
-  return (
-    settings.monthlyAmount !== undefined || settings.cadence !== undefined
-  );
+  return settings.monthlyAmount !== undefined || settings.cadence !== undefined;
 }
 
 /**
@@ -144,7 +142,11 @@ export function budgetHeadroomCents(
 ): number {
   if (!capsCarryOverOnly(goal, date)) return 0;
   const month = calendarDayMonth(date);
-  const nextMonth = centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1));
+  const nextMonth = centsFor(
+    collected.forMonth,
+    goal.id,
+    shiftIsoMonth(month, 1),
+  );
   if (cadenceOn(goal, date) !== undefined) return nextMonth;
   const spentThisMonth =
     spentCents - (collected.spentAtMonthStart.get(goal.id) ?? 0);

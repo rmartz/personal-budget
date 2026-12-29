@@ -1,6 +1,7 @@
 import type { CalendarDay } from "@/lib/dates";
 import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { closeEndedMonths } from "@/server/data/close-months";
+import { writeDueBillsBeforeRead } from "@/server/data/due-bills";
 import { type DerivedMonth, deriveLiveMonth } from "@/server/data/live-month";
 
 /**
@@ -16,7 +17,8 @@ export interface MonthReadClock {
 
 /**
  * A month (a validated `YYYY-MM` and its bounds) as the app shows it. It
- * first closes every month that has ended by `now` (`closeEndedMonths`).
+ * first writes the Bills' due payments (`writeDueBillsBeforeRead`, #1291)
+ * and closes every month that has ended by `now` (`closeEndedMonths`).
  * An open month is worked out live from its inputs and today's setup
  * (`deriveLiveMonth`). A closed one keeps the outcome and posture it closed
  * with, so a later change to the setup never rewrites it, and it has no
@@ -30,6 +32,7 @@ export async function deriveMonth(
   bounds: MonthBounds,
   { now, postedThrough }: MonthReadClock,
 ): Promise<DerivedMonth> {
+  await writeDueBillsBeforeRead(uid, now);
   await closeEndedMonths(uid, now);
   const live = await deriveLiveMonth(uid, month, bounds, postedThrough);
   const { hasCashAccounts, holdings, inputs, ledgerFigures } = live;
