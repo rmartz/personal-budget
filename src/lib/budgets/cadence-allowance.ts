@@ -7,6 +7,7 @@
 import { isDueDayPassedOver } from "@/lib/bills/due-payments";
 import {
   dueDaysBeforeChange,
+  type ScheduleChange,
   scheduleChangeIn,
 } from "@/lib/budgets/schedule-change";
 import {
@@ -105,11 +106,25 @@ export function passedOverCents(
   const change = isBill(goal)
     ? scheduleChangeIn(goal, inForce.cadence, date)
     : undefined;
-  if (change === undefined) return passedOver;
-  const oldWritten = dueDaysBeforeChange(inForce.cadence, change).before.filter(
+  return change === undefined
+    ? passedOver
+    : passedOver -
+        oldScheduleWritten(goal, inForce.cadence, change) *
+          change.before.periodCents;
+}
+
+/**
+ * How many of the old schedule's payments a mid-month change left written
+ * in its month (`dueDaysBeforeChange`), leaving out passed-over days.
+ */
+function oldScheduleWritten(
+  goal: BudgetLedgerSavingsGoal,
+  cadence: Cadence,
+  change: ScheduleChange,
+): number {
+  return dueDaysBeforeChange(cadence, change).before.filter(
     (day) => !isDueDayPassedOver(goal, day),
   ).length;
-  return passedOver - oldWritten * change.before.periodCents;
 }
 
 /** The record's cadence on `date`, or undefined on a monthly budget. */
@@ -226,7 +241,13 @@ export function fundingTier(
   if (inForce === undefined) return 1;
   const month = calendarDayMonth(date);
   const forMonth = pass === "now" ? month : shiftIsoMonth(month, 1);
-  return periodCountIn(inForce.cadence, forMonth) >
+  // A mid-month change's old payments this month were due too.
+  const change = scheduleChangeIn(goal, inForce.cadence, date);
+  const oldDue =
+    change !== undefined && calendarDayMonth(change.from) === forMonth
+      ? oldScheduleWritten(goal, inForce.cadence, change)
+      : 0;
+  return periodCountIn(inForce.cadence, forMonth) + oldDue >
     passedOverDueDays(goal, inForce.cadence, forMonth, date)
     ? 0
     : 2;

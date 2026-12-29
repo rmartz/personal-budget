@@ -60,6 +60,31 @@ describe("a Bill rescheduled part way through a month (#1291)", () => {
     });
   });
 
+  // Monthly on the 20th, moved on Dec 20 to the 5th: the Dec 20 payment
+  // stays and posts, and the Dec 5 one was never written.
+  describe("on the old schedule's due day", () => {
+    const bill = rescheduled("2026-12-20", "2026-10-20", "2026-11-05");
+
+    it("counts the change day's payment as still to fund", () => {
+      expect(passedOverCents(bill, "2026-12-28")).toBe(0);
+    });
+
+    it("is due this month", () => {
+      expect(fundingTier(bill, "2026-12-28", "now")).toBe(0);
+    });
+  });
+
+  // Paid Dec 5, moved on Dec 10 to the 3rd: December's payment was due.
+  it("is due this month when both days have passed", () => {
+    const bill = rescheduled("2026-12-10", "2026-10-05", "2026-10-03");
+    expect(fundingTier(bill, "2026-12-28", "now")).toBe(0);
+  });
+
+  it("counts a change day both schedules share once", () => {
+    const bill = rescheduled("2026-12-20", "2026-10-20", "2026-11-20");
+    expect(passedOverCents(bill, "2026-12-28")).toBe(0);
+  });
+
   it("changes nothing the month after", () => {
     const bill = rescheduled("2026-12-20", "2026-10-25", "2026-11-05");
     expect(passedOverCents(bill, "2027-01-10")).toBe(0);

@@ -9,12 +9,14 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 
 /**
  * Whether a payment of `tx`'s Bill due after it already holds an actual
- * amount (no estimate mark): the Bill's amount follows the last actual
- * (design section 2), so an older payment's edit leaves it.
+ * amount: posted by `today` with no estimate mark. The Bill's amount follows
+ * the last actual (design section 2), so an older payment's edit leaves it.
+ * A later payment not yet posted is no actual, even one saved with a note.
  */
 function hasLaterActual(
   data: StoredUserData,
   tx: BudgetLedgerTransaction,
+  today: CalendarDay,
 ): boolean {
   const { transactions } = ledgerTransactionsIn(data, tx.ledgerId);
   return transactions.some(
@@ -24,6 +26,7 @@ function hasLaterActual(
       other.billDueOn !== undefined &&
       tx.billDueOn !== undefined &&
       other.billDueOn > tx.billDueOn &&
+      other.date <= today &&
       other.estimated !== true,
   );
 }
@@ -59,7 +62,9 @@ export function paymentEditIn(
         );
   const amount = fields["amount"];
   const input =
-    bill === undefined || typeof amount !== "number" || hasLaterActual(data, tx)
+    bill === undefined ||
+    typeof amount !== "number" ||
+    hasLaterActual(data, tx, today)
       ? undefined
       : billInputAfterPaymentEdit(bill, tx, amount);
   const withBill =

@@ -53,21 +53,26 @@ export function scheduleChangeIn(
 }
 
 /**
- * The due days of the month of `change.from` that fall before it, under the
- * schedule in force (`cadence`, never written: they count as passed over)
- * and under the schedule before it (whose payments were written then).
+ * The due days of the month of `change.from` before it under the schedule
+ * in force (`cadence`, never written: they count as passed over), and those
+ * on or before it under the schedule before it (whose payments were written,
+ * the change day's too, since an edit removes only later payments). A change
+ * day both schedules are due on is the new schedule's: the two share one
+ * payment key, so only one is written. Two changes on one day keep only the
+ * first's settings (`withSettingsRecorded`), so a payment of the schedule in
+ * between, written that day, isn't counted: rare enough to leave.
  */
 export function dueDaysBeforeChange(
   cadence: Cadence,
   change: ScheduleChange,
 ): { inForce: CalendarDay[]; before: CalendarDay[] } {
   const first = firstCalendarDayOfMonth(calendarDayMonth(change.from));
-  const beforeChange = (days: CalendarDay[]) =>
-    days.filter((day) => day < change.from);
+  const inForce = dueDaysBetween(cadence, first, change.from);
+  const sharedChangeDay = inForce.includes(change.from);
   return {
-    before: beforeChange(
-      dueDaysBetween(change.before.cadence, first, change.from),
+    before: dueDaysBetween(change.before.cadence, first, change.from).filter(
+      (day) => day < change.from || !sharedChangeDay,
     ),
-    inForce: beforeChange(dueDaysBetween(cadence, first, change.from)),
+    inForce: inForce.filter((day) => day < change.from),
   };
 }
