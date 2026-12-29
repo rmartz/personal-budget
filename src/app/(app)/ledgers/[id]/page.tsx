@@ -10,7 +10,8 @@ import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
-  editedExpenseSpendContext,
+  deleteBelowZeroFor,
+  editOutcomeContextFor,
   EditTransactionDialog,
   expenseSpendContext,
 } from "@/components/ledger-transactions";
@@ -44,7 +45,6 @@ import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import {
   type BudgetLedgerTransaction,
   isInvestmentMove,
-  isPlainExpense,
   type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
@@ -208,6 +208,14 @@ export default function LedgerDetailPage() {
   const budgetOptions = openBudgets.map(goalPickerOptionOf);
   // What a spend is checked against: only a ledger read whole (#1217).
   const spendLedger = available === undefined ? undefined : budgetLedger;
+  // What an edit or a delete is checked against (#1250, #1264).
+  const outcomeInput = {
+    ledger: spendLedger,
+    posted: replayedTransactions,
+    postedThrough,
+    records: goalRecords,
+    scheduled,
+  };
 
   // What a budget created now would start from, and what a goal could start
   // with as "Already saved" (#849), while its dialog is open.
@@ -277,6 +285,7 @@ export default function LedgerDetailPage() {
         onEditTransaction={(tx) => {
           setEditingTransaction(tx);
         }}
+        deleteBelowZero={deleteBelowZeroFor(outcomeInput)}
         onDeleteGoal={deleteGoal}
         onEditGoal={editGoal}
         onLoadAlreadySaved={(goal) => loadGoalOpening(uid, goal)}
@@ -381,18 +390,7 @@ export default function LedgerDetailPage() {
             earmarksFrozenThrough={earmarksFrozenThrough}
             {...depositDefaultDescriptionFor(editingTransaction)}
             {...oneOffChoiceFor(editingTransaction)}
-            // An expense says what its edit does past the Ledger's cash and
-            // its Budget (#1250); a deposit or a transfer says nothing.
-            {...(isPlainExpense(editingTransaction)
-              ? editedExpenseSpendContext({
-                  excludeId: editingTransaction.id,
-                  ledger: spendLedger,
-                  posted: replayedTransactions,
-                  postedThrough,
-                  records: goalRecords,
-                  scheduled,
-                })
-              : {})}
+            {...editOutcomeContextFor(editingTransaction, outcomeInput)}
           />
         )}
     </>
