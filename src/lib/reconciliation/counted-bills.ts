@@ -169,17 +169,17 @@ export function billExpense({
 }
 
 /**
- * Each Ledger's part of what counted payments still hold: those not posted
- * yet, whose money is in the Ledger's cash and in Everyday's target at once,
- * by Ledger id.
+ * What Everyday holds for counted payments that is still in each Ledger's
+ * cash, by Ledger id: a payment that hasn't posted, whole, and of one that has,
+ * only an edit of its amount not read back yet, which the cash can't show.
  */
 export function unpostedByLedger(
   payments: readonly CountedBillPayment[],
 ): Map<string, number> {
   const byLedger = new Map<string, number>();
-  for (const { amount, isPosted, ledgerId } of payments) {
-    if (isPosted) continue;
-    byLedger.set(ledgerId, (byLedger.get(ledgerId) ?? 0) + amount);
+  for (const { amount, isPosted, ledgerId, unsavedChange = 0 } of payments) {
+    const held = isPosted ? unsavedChange : amount;
+    byLedger.set(ledgerId, (byLedger.get(ledgerId) ?? 0) + held);
   }
   return byLedger;
 }

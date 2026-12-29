@@ -221,6 +221,7 @@ export function withBillAmounts(
           amount,
           estimated: false,
           amountBeforeEdits: payment.amountBeforeEdits ?? payment.amount,
+          unsavedChange: amount - payment.amount,
         };
   });
 }

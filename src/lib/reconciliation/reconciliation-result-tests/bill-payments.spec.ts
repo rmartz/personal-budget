@@ -63,6 +63,36 @@ describe("calculateReconciliation — Bill payments", () => {
     ).toBe(400);
   });
 
+  it.each([
+    { cashBalance: 2000, isPosted: false },
+    { cashBalance: 400, isPosted: true },
+  ])(
+    "keeps the total held while an amount is typed (posted: $isPosted)",
+    ({ cashBalance, isPosted }) => {
+      const ledger = {
+        cashBalance,
+        investmentBalance: 0,
+        ledgerId: "ledger",
+        monthlyInvestmentTarget: 0,
+      };
+      const heldWith = (edit: { amount: number; unsavedChange?: number }) => {
+        const { ledgerCash, tierTargets } = resultOf({
+          billPayments: [{ ...rent, isPosted, ledgerId: "ledger", ...edit }],
+          ledgers: [ledger],
+        });
+        return { ledgerCash, shortTerm: tierTargets.shortTerm };
+      };
+      expect(heldWith({ amount: 1600 })).toEqual({
+        ledgerCash: 400,
+        shortTerm: 2600,
+      });
+      expect(heldWith({ amount: 1700, unsavedChange: 100 })).toEqual({
+        ledgerCash: 300,
+        shortTerm: 2700,
+      });
+    },
+  );
+
   it("holds no less than nothing for a Ledger short of the payment", () => {
     const upcoming = {
       ...rent,
