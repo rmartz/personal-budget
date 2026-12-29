@@ -1,3 +1,10 @@
+import {
+  cadenceAllowance,
+  type CadenceAllowance,
+  cadenceOn,
+  fundingTier,
+  heldBeforeAllowanceCents,
+} from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -24,6 +31,11 @@ export interface CollectedCents {
   spentAtMonthStart: Map<string, number>;
   /** The month the replay last reached. */
   month?: string;
+  /**
+   * By budget id, the allowance of each one with a cadence (#1291), fixed
+   * once a month (`cadenceAllowance`).
+   */
+  cadence: Map<string, CadenceAllowance>;
 }
 
 /**
@@ -35,12 +47,20 @@ export function newCollectedCents(
   opened: ReadonlyMap<string, number>,
 ): CollectedCents {
   const collected: CollectedCents = {
+    cadence: new Map(),
     forMonth: new Map(),
     spentAtMonthStart: new Map(),
   };
   for (const goal of goals) {
     const cents = opened.get(goal.id) ?? 0;
-    if (isBudget(goal) && goal.createdAt !== undefined && cents > 0)
+    // A cadence's opening is money it holds, not an allowance: what it is
+    // set aside lowers what its months collect (#1291, design section 1a).
+    if (
+      isBudget(goal) &&
+      goal.createdAt !== undefined &&
+      cents > 0 &&
+      cadenceOn(goal, goal.createdAt) === undefined
+    )
       setCents(
         collected.forMonth,
         goal.id,
@@ -94,14 +114,16 @@ export function startBudgetMonth(
 /**
  * Whether a budget's cap on `date` limits only what it carries over from
  * earlier months, its carryover cap (#1156): any budget with a monthly
- * amount. One saved without a monthly amount caps all it holds.
+ * amount, or a cadence (#1291). One saved without either caps all it holds.
  */
 export function capsCarryOverOnly(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
 ): boolean {
+  if (!isBudget(goal)) return false;
+  const settings = goalSettingsOn(goal, date);
   return (
-    isBudget(goal) && goalSettingsOn(goal, date).monthlyAmount !== undefined
+    settings.monthlyAmount !== undefined || settings.cadence !== undefined
   );
 }
 
@@ -110,7 +132,9 @@ export function capsCarryOverOnly(
  * (#1156): what is left of this month's allowance after this month's
  * spending, and what it has collected for next month. Neither counts towards
  * the cap. 0 for a record whose cap limits all it holds
- * (`capsCarryOverOnly`). `spentCents` is everything it has spent.
+ * (`capsCarryOverOnly`). `spentCents` is everything it has spent. With a
+ * cadence (#1291), the cap already bounds what it holds after this month's
+ * allowance (section 4a), so only next month's collection is beyond it.
  */
 export function budgetHeadroomCents(
   collected: CollectedCents,
@@ -120,10 +144,12 @@ export function budgetHeadroomCents(
 ): number {
   if (!capsCarryOverOnly(goal, date)) return 0;
   const month = calendarDayMonth(date);
+  const nextMonth = centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1));
+  if (cadenceOn(goal, date) !== undefined) return nextMonth;
   const spentThisMonth =
     spentCents - (collected.spentAtMonthStart.get(goal.id) ?? 0);
   return (
-    centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1)) +
+    nextMonth +
     Math.max(0, centsFor(collected.forMonth, goal.id, month) - spentThisMonth)
   );
 }
@@ -132,24 +158,40 @@ export function budgetHeadroomCents(
  * How much more a budget may collect on `date`, in cents (#1156): what its
  * month's allowance is still short of its monthly amount (`now`, spendable
  * at once), and what it hasn't collected for the next (`ahead`). Only the
- * current month and the next are ever funded. Undefined for one saved
- * without a monthly amount, which collects up to its cap.
+ * current month and the next are ever funded. With a cadence (#1291), the
+ * month's allowance is its smoothed one (`cadenceAllowance`). Undefined for
+ * one saved without a monthly amount or a cadence, which collects up to its
+ * cap.
  */
 function collectionRooms(
   collected: CollectedCents,
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
+  balances: GoalBalances,
 ): { ahead: number; now: number } | undefined {
-  const { monthlyAmount } = goalSettingsOn(goal, date);
-  if (monthlyAmount === undefined) return undefined;
-  const monthly = dollarsToWholeCents(monthlyAmount);
   const month = calendarDayMonth(date);
-  return {
-    ahead: Math.max(
-      0,
-      monthly - centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1)),
+  const thisMonth = centsFor(collected.forMonth, goal.id, month);
+  const nextMonth = centsFor(
+    collected.forMonth,
+    goal.id,
+    shiftIsoMonth(month, 1),
+  );
+  const allowance = cadenceAllowance(collected.cadence, goal, date, () =>
+    heldBeforeAllowanceCents(
+      goal.id,
+      balances,
+      collected.spentAtMonthStart.get(goal.id) ?? 0,
+      thisMonth,
+      nextMonth,
     ),
-    now: Math.max(0, monthly - centsFor(collected.forMonth, goal.id, month)),
+  );
+  const { monthlyAmount } = goalSettingsOn(goal, date);
+  if (allowance === undefined && monthlyAmount === undefined) return undefined;
+  const monthly =
+    monthlyAmount === undefined ? 0 : dollarsToWholeCents(monthlyAmount);
+  return {
+    ahead: Math.max(0, (allowance?.ahead ?? monthly) - nextMonth),
+    now: Math.max(0, (allowance?.now ?? monthly) - thisMonth),
   };
 }
 
@@ -161,7 +203,9 @@ function collectionRooms(
  * cap, so only those amounts bound it; a budget below zero collects them
  * too, so its collection repays what it overspent. One saved without a
  * monthly amount collects up to its cap, and a closed one still owed only
- * what it owes.
+ * what it owes. Within each pass, Bills due in the month it collects for come
+ * first, then the other budgets, then the Bills not due then (#1291,
+ * `fundingTier`), each tier in priority order.
  */
 export function budgetCollections(
   goals: readonly BudgetLedgerSavingsGoal[],
@@ -179,20 +223,28 @@ export function budgetCollections(
         (isGoalOpenOn(goal, date) || closedSince(goal, date) !== undefined) &&
         (goal.createdAt === undefined || goal.createdAt <= date),
     )
-    .map((goal) => ({ goal, settings: goalSettingsOn(goal, date) }))
-    .sort(
-      (a, b) =>
-        a.settings.priority - b.settings.priority ||
-        a.goal.id.localeCompare(b.goal.id),
-    );
+    .map((goal) => ({
+      goal,
+      priority: goalSettingsOn(goal, date).priority,
+      tiers: {
+        ahead: fundingTier(goal, date, "ahead"),
+        now: fundingTier(goal, date, "now"),
+      },
+    }));
   const takes: Record<string, number> = {};
   let left = cents;
   // Every budget's short month first, then next month's amounts, each pass
   // in priority order (#1156): money to spend now comes before money ahead.
   for (const pass of ["now", "ahead"] as const) {
-    for (const { goal } of budgets) {
+    const inOrder = [...budgets].sort(
+      (a, b) =>
+        a.tiers[pass] - b.tiers[pass] ||
+        a.priority - b.priority ||
+        a.goal.id.localeCompare(b.goal.id),
+    );
+    for (const { goal } of inOrder) {
       if (left <= 0) break;
-      const rooms = collectionRooms(collected, goal, date);
+      const rooms = collectionRooms(collected, goal, date, balances);
       // One with no monthly amount collects up to its cap, with next month.
       const monthLeft =
         rooms === undefined ? (pass === "now" ? 0 : Infinity) : rooms[pass];
@@ -247,12 +299,15 @@ export function recordCollections(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   takes: Record<string, number>,
+  balances: GoalBalances,
 ) {
   const month = calendarDayMonth(date);
   for (const [goalId, cents] of Object.entries(takes)) {
     const goal = goals.find((g) => g.id === goalId);
     const rooms =
-      goal === undefined ? undefined : collectionRooms(collected, goal, date);
+      goal === undefined
+        ? undefined
+        : collectionRooms(collected, goal, date, balances);
     const now = Math.min(cents, rooms?.now ?? 0);
     for (const [forMonth, add] of [
       [month, now],

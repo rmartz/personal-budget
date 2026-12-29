@@ -42,6 +42,9 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   investedAmount: z.number().nonnegative().optional().catch(undefined),
   investedChange: z.number().optional().catch(undefined),
   transferId: z.string().optional(),
+  // A Bill's payment (#1291): the due day it was written for.
+  billDueOn: calendarDaySchema.optional(),
+  estimated: z.literal(true).optional(),
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<
@@ -96,6 +99,18 @@ export interface BudgetLedgerTransaction {
    * its own.
    */
   transferId?: string;
+  /**
+   * On a Bill's payment (#1291), the due day it was written for. It marks the
+   * expense as the payment, whose `goalId` names the Bill, and is part of its
+   * key, `{billId}_{billDueOn}`, so the same payment is never written twice.
+   * Editing the payment's date keeps it. Only an expense carries it.
+   */
+  billDueOn?: CalendarDay;
+  /**
+   * On a varying Bill's payment (#1291): its amount is the Bill's estimate,
+   * until the user edits it. Only a Bill's payment carries it.
+   */
+  estimated?: true;
 }
 
 /**
@@ -230,6 +245,29 @@ export function budgetLedgerTransactionToFirebase(
     ...(transaction.transferId !== undefined
       ? { transferId: transaction.transferId }
       : {}),
+    ...billPaymentFields(transaction),
+  };
+}
+
+/**
+ * A Bill payment's fields (#1291), kept only on an expense that names its
+ * Bill, as on both the write and the read.
+ */
+function billPaymentFields(
+  tx: Pick<
+    BudgetLedgerTransaction,
+    "billDueOn" | "estimated" | "goalId" | "type"
+  >,
+): Pick<BudgetLedgerTransaction, "billDueOn" | "estimated"> {
+  if (
+    tx.billDueOn === undefined ||
+    tx.goalId === undefined ||
+    tx.type !== BudgetLedgerTransactionType.Expense
+  )
+    return {};
+  return {
+    billDueOn: calendarDaySchema.parse(tx.billDueOn),
+    ...(tx.estimated === true ? { estimated: true } : {}),
   };
 }
 
@@ -267,5 +305,6 @@ export function firebaseToBudgetLedgerTransaction(
     ...(parsed.transferId !== undefined
       ? { transferId: parsed.transferId }
       : {}),
+    ...billPaymentFields(parsed),
   };
 }

@@ -44,3 +44,8 @@ export function splitBudgets<
     goals: records.filter(isGoalNotBudget),
   };
 }
+
+/** Whether the budget is a Bill (#1291): one with a `bill` part. */
+export function isBill(goal: Pick<BudgetLedgerSavingsGoal, "bill">): boolean {
+  return goal.bill !== undefined;
+}

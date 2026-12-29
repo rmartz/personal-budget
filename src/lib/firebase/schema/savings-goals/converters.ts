@@ -2,10 +2,12 @@ import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoalSchema,
+  type FirebaseSavingsGoalBill,
   type FirebaseSavingsGoalPurchase,
 } from "@/lib/firebase/schema/savings-goals/firebase";
 import type {
   BudgetLedgerSavingsGoal,
+  SavingsGoalBill,
   SavingsGoalPurchase,
 } from "@/lib/firebase/schema/savings-goals/types";
 
@@ -21,15 +23,43 @@ export function savingsGoalPurchaseToFirebase(
   };
 }
 
+/**
+ * A Bill's part, leaving out what is unset. Read and written alike: its
+ * stored shape is its own. Never both a paying account and a card.
+ */
+export function savingsGoalBillToFirebase(
+  bill: SavingsGoalBill,
+): FirebaseSavingsGoalBill {
+  if (bill.payingAccountId !== undefined && bill.cardId !== undefined) {
+    throw new Error("A Bill is paid from an account or a card, not both");
+  }
+  return {
+    nextDueOn: bill.nextDueOn,
+    ...(bill.isFixed === true ? { isFixed: true } : {}),
+    ...(bill.payingAccountId !== undefined
+      ? { payingAccountId: bill.payingAccountId }
+      : {}),
+    ...(bill.cardId !== undefined ? { cardId: bill.cardId } : {}),
+  };
+}
+
 export function budgetLedgerSavingsGoalToFirebase(
   goal: Omit<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
 ): FirebaseBudgetLedgerSavingsGoal {
   // The read refuses such a record (#1082), so it is never written.
   if (
     goal.targetAmount === undefined &&
-    (goal.refills !== true || goal.monthlyAmount === undefined)
+    (goal.refills !== true ||
+      (goal.monthlyAmount === undefined && goal.periodAmount === undefined))
   ) {
     throw new Error("Only a budget with a monthly amount can have no cap");
+  }
+  if (
+    (goal.cadence === undefined) !== (goal.periodAmount === undefined) ||
+    (goal.cadence !== undefined && goal.refills !== true) ||
+    (goal.bill !== undefined && goal.cadence === undefined)
+  ) {
+    throw new Error("A cadence needs a period amount, on a budget");
   }
   return {
     name: goal.name,
@@ -44,6 +74,11 @@ export function budgetLedgerSavingsGoalToFirebase(
     ...(goal.monthlyAmount !== undefined
       ? { monthlyAmount: goal.monthlyAmount }
       : {}),
+    ...(goal.cadence !== undefined ? { cadence: goal.cadence } : {}),
+    ...(goal.periodAmount !== undefined
+      ? { periodAmount: goal.periodAmount }
+      : {}),
+    ...(goal.bill !== undefined ? { bill: savingsGoalBillToFirebase(goal.bill) } : {}),
     ...(goal.openingAmount !== undefined
       ? { openingAmount: goal.openingAmount }
       : {}),
@@ -111,6 +146,11 @@ export function firebaseToBudgetLedgerSavingsGoal(
     ...(parsed.monthlyAmount !== undefined
       ? { monthlyAmount: parsed.monthlyAmount }
       : {}),
+    ...(parsed.cadence !== undefined ? { cadence: parsed.cadence } : {}),
+    ...(parsed.periodAmount !== undefined
+      ? { periodAmount: parsed.periodAmount }
+      : {}),
+    ...(parsed.bill !== undefined ? { bill: savingsGoalBillToFirebase(parsed.bill) } : {}),
     ...(parsed.openingAmount !== undefined
       ? { openingAmount: parsed.openingAmount }
       : {}),

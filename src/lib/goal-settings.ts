@@ -20,8 +20,8 @@ export function goalSettingsOn(
 }
 
 /**
- * A goal's current settings, leaving out a monthly amount it lacks, and a
- * cap on a budget with none (#1082).
+ * A goal's current settings, leaving out a monthly amount it lacks, a cap on
+ * a budget with none (#1082), and a cadence on a monthly one (#1291).
  */
 function settingsOf(goal: GoalWithSettings): SavingsGoalSettings {
   return {
@@ -32,7 +32,26 @@ function settingsOf(goal: GoalWithSettings): SavingsGoalSettings {
     ...(goal.monthlyAmount !== undefined
       ? { monthlyAmount: goal.monthlyAmount }
       : {}),
+    ...(goal.cadence !== undefined ? { cadence: goal.cadence } : {}),
+    ...(goal.periodAmount !== undefined
+      ? { periodAmount: goal.periodAmount }
+      : {}),
   };
+}
+
+/** Whether two cadences are the same schedule; absent equals absent. */
+function sameCadence(
+  a: SavingsGoalSettings["cadence"],
+  b: SavingsGoalSettings["cadence"],
+): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return (
+    a.unit === b.unit &&
+    a.every === b.every &&
+    a.anchorOn === b.anchorOn &&
+    (a.unit === "twiceMonthly" ? a.secondDay : undefined) ===
+      (b.unit === "twiceMonthly" ? b.secondDay : undefined)
+  );
 }
 
 /**
@@ -51,7 +70,9 @@ export function withSettingsRecorded<T extends GoalWithSettings>(
     before === undefined ||
     (before.priority === after.priority &&
       before.targetAmount === after.targetAmount &&
-      before.monthlyAmount === after.monthlyAmount)
+      before.monthlyAmount === after.monthlyAmount &&
+      before.periodAmount === after.periodAmount &&
+      sameCadence(before.cadence, after.cadence))
   ) {
     return after;
   }

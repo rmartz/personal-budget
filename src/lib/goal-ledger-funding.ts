@@ -244,7 +244,7 @@ export function computeLedgerGoalFunding(
     const { given, shares, takes } = outcome(low);
     for (const [id, share] of Object.entries({ ...shares, ...takes }))
       funded.set(id, (funded.get(id) ?? 0) + share);
-    recordCollections(collected, goals, day.date, takes);
+    recordCollections(collected, goals, day.date, takes, balances);
     unassigned = free + available - given;
     held = available - low;
     owedWhenHeld = totalOwed();
