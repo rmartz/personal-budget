@@ -2,6 +2,8 @@ import { LEGAL_OPERATOR_COPY } from "@/components/legal/copy";
 import { APP_NAME } from "@/lib/app-name";
 import { PRIVACY_PATH } from "@/lib/legal-paths";
 
+// Some claims here repeat the privacy policy's. src/AGENTS.md says which
+// changes must update both.
 export const TERMS_OF_SERVICE_COPY = {
   lastUpdated: "Last updated December 29, 2026",
   metaTitle: `Terms of Service | ${APP_NAME}`,

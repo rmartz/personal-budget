@@ -22,3 +22,6 @@ Node scripts that run in CI, in hooks or by hand (`check-*`, `validate-config`, 
 Migration scripts (`scripts/migrations/`), export-edit scripts (`scripts/export-edits/`) and
 `seed-staging.mjs` follow [Schema Migrations](../src/lib/firebase/AGENTS.md#schema-migrations)
 in `src/lib/firebase/AGENTS.md`: read it before writing or changing one.
+
+A script that keeps a copy of users' data, or changes what deleting an account removes, also
+updates the [privacy policy](../src/AGENTS.md#privacy-policy).

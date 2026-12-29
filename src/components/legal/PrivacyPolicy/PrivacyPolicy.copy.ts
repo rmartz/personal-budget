@@ -46,14 +46,14 @@ export const PRIVACY_POLICY_COPY = {
       heading: "Visit and Error Reports",
       paragraphs: [
         "Each time you load the app it tells Sentry that a visit started, with your browser type and the app version. This shows how many visits hit an error.",
-        "When the app hits an error it sends Sentry the error message, the page address, the page you came from, your browser type, language and time zone, and the pages and requests just before the error. Page and request addresses can contain the ID of a record, such as a Ledger or a Goal. Some reports include your account ID, such as when a saved record can't be read.",
+        "When the app hits an error it sends Sentry the error message, the page address, the page you came from, your browser type, language and time zone, and the pages, requests and browser log messages just before the error. Page and request addresses can contain the ID of a record, such as a Ledger or a Goal. Some reports include your account ID, such as when a saved record can't be read.",
         "The app tells Sentry not to record your IP address. It doesn't send cookies or the contents of your requests and it doesn't record your screen. An error message could still contain a piece of what you entered.",
       ],
     },
     {
       heading: "Cookies and Browser Storage",
       paragraphs: [
-        "The app sets one cookie, which keeps you signed in. It lasts up to 14 days and renews while you use the app. The app also uses your browser's storage to hold your sign-in details and a note of when you last signed in or out.",
+        "The app sets one cookie, which keeps you signed in. It lasts up to 14 days and renews while you use the app. The app also uses your browser's storage to hold your sign-in details, when your sign-in was last renewed and whether you signed out.",
         "There are no advertising or analytics cookies. If you sign in with Google, its sign-in window follows Google's own privacy policy.",
       ],
     },

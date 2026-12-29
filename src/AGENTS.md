@@ -99,7 +99,9 @@ read it before writing code, not after review flags it.
   ([`PrivacyPolicy.copy.ts`](components/legal/PrivacyPolicy/PrivacyPolicy.copy.ts)) and its
   "Last updated" date in the same PR. That covers storing a new kind of data, sending data to
   another service, backups, and any change to cookies, browser storage, Sentry reports, MCP
-  access, export or account deletion. The policy states only what is true today.
+  access, export or account deletion. The policy states only what is true today. The terms
+  ([`TermsOfService.copy.ts`](components/legal/TermsOfService/TermsOfService.copy.ts)) repeat
+  some of its claims, such as backups: update those too, with the terms' own date.
 
 ## Tests
 

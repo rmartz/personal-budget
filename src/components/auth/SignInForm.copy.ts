@@ -15,7 +15,7 @@ export const SIGN_IN_FORM_COPY = {
   forgotPasswordLink: "Forgot password?",
   legalNotice: [
     {
-      text: "If you're new, continuing with Google creates an account and you agree to the ",
+      text: "By creating an account with Google you agree to the ",
     },
     { href: TERMS_PATH, text: "Terms of Service" },
     { text: " and " },

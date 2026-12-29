@@ -1,4 +1,3 @@
-export { LegalLinks } from "@/components/legal/LegalLinks";
 export {
   PRIVACY_POLICY_COPY,
   PrivacyPolicy,
