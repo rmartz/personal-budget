@@ -4,6 +4,8 @@ import { expect } from "storybook/test";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   ledgerDetailStoryArgs,
+  mockBill,
+  mockBills,
   mockBudget,
   mockTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
@@ -65,8 +67,8 @@ export const Mobile: Story = {
 
 /** At tablet width the goals card is full width, so its table fits. */
 export const Tablet: Story = {
-  // A budget's notes are the longest a row has (#1262).
-  args: { budgets: [mockBudget] },
+  // A budget's notes are the longest a row has (#1262), then a Bill's.
+  args: { bills: mockBills, budgets: [mockBudget, mockBill] },
   globals: { viewport: { value: "tablet820" } },
   parameters: {
     viewport: {
@@ -74,6 +76,33 @@ export const Tablet: Story = {
         tablet820: {
           name: "Tablet (820px)",
           styles: { height: "1180px", width: "820px" },
+          type: "tablet",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
+    await expectGoalsAboveTransactions(canvasElement);
+    await expectGoalsTableFits(canvasElement);
+    await expectActionsVisible(canvasElement);
+  },
+};
+
+/**
+ * The narrowest card that shows the wide table (48rem): it still fits beside
+ * the actions' column (#1302).
+ */
+export const NarrowestWideTable: Story = {
+  // A budget's notes are the longest a row has (#1262), then a Bill's.
+  args: { bills: mockBills, budgets: [mockBudget, mockBill] },
+  globals: { viewport: { value: "tablet802" } },
+  parameters: {
+    viewport: {
+      options: {
+        tablet802: {
+          name: "Narrow tablet (802px)",
+          styles: { height: "1180px", width: "802px" },
           type: "tablet",
         },
       },

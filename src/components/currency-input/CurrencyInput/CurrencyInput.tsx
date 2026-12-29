@@ -3,7 +3,12 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import { AMOUNT_TEXT_INSET } from "@/components/currency-input/amount-text-inset";
-import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput/CurrencyInput.copy";
+import {
+  formatAmount,
+  hasOwnPrefix,
+  plainAmount,
+} from "@/components/currency-input/format-amount";
 import {
   type AmountText,
   parseAmountText,
@@ -14,7 +19,6 @@ import {
 } from "@/components/currency-input/plain-selection";
 import { selectionBeforeEdit } from "@/components/currency-input/selection-before-edit";
 import { Input, type InputProps } from "@/components/ui/input";
-import { formatAmountDigits, formatCurrency } from "@/lib/formatters";
 import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
@@ -48,29 +52,6 @@ export interface CurrencyInputProps extends Omit<
   placeholderAmount?: number;
 }
 
-/**
- * Away from focus: thousands separators and always two decimal places, rounded
- * with `toCents` like the reconciliation figures, so a stored amount with more
- * decimals reads the same here as in the results. A negative amount carries
- * its own `$`, after its sign ("−$1,250.00"), as every other figure does
- * (#1301).
- */
-function formatAmount(amount: number | undefined): string {
-  if (amount === undefined) return "";
-  const cents = toCents(amount) + 0;
-  return cents < 0 ? formatCurrency(cents) : formatAmountDigits(cents);
-}
-
-// Text with its own `$` after its sign, so the fixed one hides.
-const SIGNED_PREFIX = "\u2212$";
-
-/** While focused: the plain number, for editing. */
-function plainAmount(amount: number | undefined): string {
-  // In cents, so a stored amount with more decimals (from the API, or float
-  // dust) is still editable rather than refused as a third decimal digit.
-  return amount === undefined ? "" : toCents(amount).toString();
-}
-
 function amountOf(parsed: AmountText): number | undefined {
   return parsed.kind === "amount" ? parsed.amount : undefined;
 }
@@ -96,8 +77,8 @@ function stepAmount(amount: number | undefined, direction: 1 | -1): number {
  * pasted amount with more is rounded to cents, so the input always shows
  * exactly what is saved. The arrow keys step the amount by a cent. The `$` is
  * decoration only, never part of the amount: a negative amount shown away from
- * focus has it in its text instead, after the sign ("−$1,250.00"). Screen readers hear the currency
- * through a hidden description instead.
+ * focus has it in its text instead, after the sign ("−$1,250.00"). Screen
+ * readers hear the currency through a hidden description.
  */
 export function CurrencyInput({
   amount,
@@ -150,9 +131,7 @@ export function CurrencyInput({
   const placeholder = formatAmount(
     placeholderAmount ?? (emptyIsZero ? 0 : undefined),
   );
-  const showsPrefix = !(value === "" ? placeholder : value).startsWith(
-    SIGNED_PREFIX,
-  );
+  const showsPrefix = !hasOwnPrefix(value === "" ? placeholder : value);
 
   function enter(text: string, next: number | undefined) {
     setDraft(text);

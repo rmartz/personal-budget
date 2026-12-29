@@ -10,7 +10,9 @@
 /**
  * The actions column's cells, the heading included: no width, padding,
  * background, shadow or edge strip, since the panel floats over the row's end
- * instead. The cell must be positioned (the pinned column's `sticky` is).
+ * instead. The cell must be positioned (the pinned column's `sticky` is). The
+ * Budgets & Goals table's heading holds its column open instead, so its panel
+ * covers no figure (`GOALS_ACTIONS_SPACE` and `GOALS_ACTIONS_PANEL`, #1302).
  */
 export const HOVER_ROW_ACTIONS_CELL =
   "[@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-none [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:p-0 [@media(hover:hover)]:shadow-none [@media(hover:hover)]:before:hidden";

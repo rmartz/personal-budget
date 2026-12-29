@@ -75,7 +75,7 @@ read it before writing code, not after review flags it.
   that way. Tests, stories and fixtures are exempt.
 - **Format amounts only through `@/lib/formatters`** (`no-restricted-syntax`): `formatCurrency`,
   `formatSignedCurrency` for a change, or `formatAmountDigits` for the digits beside a separate
-  `$`. Each writes a negative amount with a true minus sign, which `Intl` does not. Add any new
+  `$` (never a negative amount, whose sign goes before the `$`). Each writes a negative amount with a true minus sign, which `Intl` does not. Add any new
   number format there. How figures look on screen is in
   [the UX guidelines](../docs/ux/guidelines.md#figures-and-states).
 - **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe): return the

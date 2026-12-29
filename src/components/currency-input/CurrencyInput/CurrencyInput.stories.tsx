@@ -5,7 +5,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import {
   CurrencyInput,
   type CurrencyInputProps,
-} from "@/components/currency-input/CurrencyInput";
+} from "@/components/currency-input/CurrencyInput/CurrencyInput";
 
 // Keeps the typed amount, so a story behaves like a real form field. Storybook's
 // `useArgs` would do this, but its updates don't re-render under the Vitest

@@ -1,7 +1,8 @@
 interface EntryMessageParams {
   amount: string;
   date: string;
-  holding: string;
+  /** Undefined for a trade of a Holding since deleted. */
+  holding: string | undefined;
 }
 
 export const DELETE_HISTORY_ENTRY_DIALOG_COPY = {
@@ -11,12 +12,11 @@ export const DELETE_HISTORY_ENTRY_DIALOG_COPY = {
   deleteValueError: "Failed to delete value. Please try again.",
   deletingButton: "Deleting…",
   purchaseMessage: ({ amount, date, holding }: EntryMessageParams) =>
-    `Are you sure you want to delete the ${amount} purchase of ${holding} on ${date}? This action cannot be undone.`,
-  removedHolding: "a deleted holding",
+    `Are you sure you want to delete the ${amount} purchase of ${holding ?? "a deleted Holding"} on ${date}? This action cannot be undone.`,
   saleMessage: ({ amount, date, holding }: EntryMessageParams) =>
-    `Are you sure you want to delete the ${amount} sale of ${holding} on ${date}? This action cannot be undone.`,
+    `Are you sure you want to delete the ${amount} sale of ${holding ?? "a deleted Holding"} on ${date}? This action cannot be undone.`,
   tradeTitle: "Delete trade",
   valueMessage: ({ amount, date, holding }: EntryMessageParams) =>
-    `Are you sure you want to delete the ${amount} value of ${holding} entered for ${date}? This action cannot be undone.`,
+    `Are you sure you want to delete the ${amount} value of ${holding ?? "a deleted Holding"} entered for ${date}? This action cannot be undone.`,
   valueTitle: "Delete value",
 } as const;

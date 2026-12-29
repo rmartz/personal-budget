@@ -81,9 +81,7 @@ describe("DeleteHistoryEntryDialog", () => {
   it("says when the trade's holding has been deleted", () => {
     renderDialog({ holdingName: undefined });
     expect(
-      screen.getByText(
-        COPY.saleMessage({ ...saleText, holding: COPY.removedHolding }),
-      ),
+      screen.getByText(COPY.saleMessage({ ...saleText, holding: undefined })),
     ).toBeDefined();
   });
 

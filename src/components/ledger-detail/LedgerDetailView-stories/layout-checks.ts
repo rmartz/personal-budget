@@ -70,15 +70,22 @@ async function expectRowActionsVisible(scroller: HTMLElement) {
  * they never cover the row's last figure (#1302).
  */
 async function expectActionsClearOfFigures(scroller: HTMLElement) {
-  const cells = scroller.querySelectorAll<HTMLElement>(
+  const cells = scroller.querySelectorAll<HTMLTableCellElement>(
     "td[data-goals-actions-cell]",
   );
   if (cells.length === 0) throw new Error("Expected row action cells");
   for (const cell of cells) {
     const panel = cell.querySelector("button")?.parentElement;
-    if (!panel) throw new Error("Expected a row's actions");
+    const figureCell = [...(cell.parentElement?.children ?? [])]
+      .slice(0, cell.cellIndex)
+      .findLast((other) => getComputedStyle(other).display !== "none");
+    if (!panel || !figureCell) throw new Error("Expected a row's actions");
+    // Where the figure ends: the cell's padding may slide under the panel.
+    const figureRight =
+      figureCell.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(figureCell).paddingRight);
     await expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-      cell.getBoundingClientRect().left,
+      figureRight,
     );
   }
 }

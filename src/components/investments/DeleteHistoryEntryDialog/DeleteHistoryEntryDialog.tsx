@@ -24,7 +24,10 @@ export interface DeleteHistoryEntryDialogProps {
   onConfirm: () => Promise<unknown>;
 }
 
-function messageFor(event: HoldingHistoryEvent, holding: string): string {
+function messageFor(
+  event: HoldingHistoryEvent,
+  holding: string | undefined,
+): string {
   if (event.kind === "value") {
     return COPY.valueMessage({
       amount: formatCurrency(event.entry.value),
@@ -82,7 +85,7 @@ export function DeleteHistoryEntryDialog({
             {event.kind === "trade" ? COPY.tradeTitle : COPY.valueTitle}
           </DialogTitle>
           <p className="mt-3 text-sm text-muted-foreground">
-            {messageFor(event, holdingName ?? COPY.removedHolding)}
+            {messageFor(event, holdingName)}
           </p>
 
           {hasFailed && (

@@ -66,7 +66,8 @@ function actionsOpacity(canvasElement: HTMLElement) {
 /**
  * With a pointer that can hover, the actions stay hidden until it does. The
  * row's own cell takes no width but its chevron's: the table's heading holds
- * the column open for them (see SavingsGoalList's stories).
+ * the column open for them (checked in
+ * LedgerDetailView's layout stories).
  */
 export const Default: Story = {
   args: {

@@ -54,8 +54,8 @@ export function GoalsTableHead({ listsBudgets }: GoalsTableHeadProps) {
         </th>
         {/* With a pointer that can hover, the heading holds the column open
             for the rows' actions, so they never cover a figure (#1302). Its
-            text is for screen readers only. Opaque, like the actions cells, so scrolled
-            cells don't show through. */}
+            text is for screen readers only. Opaque, like the actions cells,
+            so scrolled cells don't show through. */}
         <th
           className={cn(
             GOALS_ACTIONS_CELL,

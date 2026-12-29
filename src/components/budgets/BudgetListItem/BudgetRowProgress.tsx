@@ -39,8 +39,9 @@ export function BudgetRowProgress({
   const spentAhead = figures.spentAheadAmount > 0;
   const spentAheadText = formatCurrency(figures.spentAheadAmount);
   const nextMonth = formatCurrency(figures.nextMonthAmount);
-  // Under the name in a narrow card it wraps, so the table fits (#1262).
-  const noteClassName = cn(NOTE, !narrow && "whitespace-nowrap");
+  // Under the name in a narrow card it wraps, so the table fits (#1262), and
+  // in a tablet-width card too, beside the actions' column (#1302).
+  const noteClassName = cn(NOTE, !narrow && "@4xl:whitespace-nowrap");
   const barText =
     budget.monthlyAmount === undefined
       ? // Only a budget saved before allowances lacks a monthly amount, and
