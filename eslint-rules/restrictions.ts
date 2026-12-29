@@ -1,3 +1,8 @@
+// `no-restricted-syntax` selectors that statically enforce prose conventions
+// from the AGENTS.md files. ESLint does not merge this rule's array across config
+// objects — the last matching config wins — so the test-file block in conventions.ts must
+// re-include these general selectors alongside its test-only additions.
+
 // An amount is formatted only in src/lib/formatters.ts (#1256): `Intl` writes
 // a negative amount with a hyphen, which that module's functions turn into a
 // true minus sign (U+2212). It keeps its formatters private; these stop one
@@ -13,10 +18,6 @@ const currencyFormatSyntax = [
   },
 ];
 
-// `no-restricted-syntax` selectors that statically enforce prose conventions
-// from the AGENTS.md files. ESLint does not merge this rule's array across config
-// objects — the last matching config wins — so the test-file block in conventions.ts must
-// re-include these general selectors alongside its test-only additions.
 export const noRestrictedSyntax = [
   {
     // "No function-style imports": any inline TypeScript import type in type
@@ -88,11 +89,12 @@ export const noRestrictedSyntax = [
   {
     // One numeral style everywhere (#1256): `body` sets tabular numerals in
     // the normal font (src/app/globals.css), so a figure takes no font or
-    // numeral class of its own. Monospace was only ever used for figures, so
+    // numeral class of its own: any other numeral utility would replace the
+    // inherited tabular numerals. Monospace was only ever used for figures, so
     // the class is blocked outright: no rule has to tell a figure from other
-    // text. (`[o]` and `[s]` keep these patterns from matching this string.)
+    // text. (The `[o]` and `[s]` keep these patterns from matching this string.)
     selector:
-      ":matches(Literal[value=/\\bfont-mon[o]\\b|\\btabular-num[s]\\b/], TemplateElement[value.raw=/\\bfont-mon[o]\\b|\\btabular-num[s]\\b/])",
+      ":matches(Literal[value=/\\bfont-mon[o]\\b|\\b(tabular|proportional|lining|oldstyle|normal)-num[s]\\b|\\b(slashed-zer[o]|(diagonal|stacked)-fraction[s])\\b/], TemplateElement[value.raw=/\\bfont-mon[o]\\b|\\b(tabular|proportional|lining|oldstyle|normal)-num[s]\\b|\\b(slashed-zer[o]|(diagonal|stacked)-fraction[s])\\b/])",
     message:
       "No monospace font or numeral class: `body` already shows every figure in the normal font with tabular numerals (src/app/globals.css).",
   },

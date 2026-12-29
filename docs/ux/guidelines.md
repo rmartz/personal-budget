@@ -87,7 +87,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 ## Figures and states
 
 - **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a card refund leaving a credit balance. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
-- **Amounts look the same on every page.** Format an amount with `formatCurrency`, or `formatSignedCurrency` for a change, from `src/lib/formatters.ts` (`formatAmountDigits` for the digits beside a separate `$`, as in `CurrencyInput`): they write a negative amount with a true minus sign (−), never a hyphen. Every figure is in the normal font with tabular numerals, so the digits of a column line up: `body` sets them for the whole app (`src/app/globals.css`), and a figure takes no font or numeral class of its own.
+- **Amounts look the same on every page.** A negative amount has a true minus sign (−), never a hyphen; [Code Conventions](../../src/AGENTS.md#code-conventions) says how to format one. Every figure is in the normal font with tabular numerals, so the digits of a column line up: `body` sets them for the whole app (`src/app/globals.css`), and a figure takes no font or numeral class of its own.
 - **Colour:**
   - Red only for a negative Ledger balance.
   - Amber for warnings: an over-target Goal, a spend that would take a Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
@@ -107,7 +107,7 @@ Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 
 - `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
 - `Button`'s `link` variant highlights on hover, and `no-restricted-syntax` blocks `hover:underline` in a button's `className` (#1212).
-- `no-restricted-syntax` blocks making a number formatter (`Intl.NumberFormat` or `toLocaleString`) outside `src/lib/formatters.ts`, which keeps its own formatters private, and blocks the `font-mono` and `tabular-nums` classes, since `body` sets the one numeral style (#1256).
+- `no-restricted-syntax` blocks a number formatter made outside `src/lib/formatters.ts`, and any monospace or numeral class, since `body` sets the one numeral style (#1256).
 - A check that flags lower-case primary-concept words in copy files is planned for a later PR.
 
 When it lands, this page will name it, as it does for the rules already enforced. The comma and mechanics-first rules need judgment, so they stay prose here and are checked by the [persona audit](persona-audit.md).
