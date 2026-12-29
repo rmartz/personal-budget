@@ -122,6 +122,24 @@ const calendarDayFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
+const calendarDayNoYearFormatter = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** A calendar day for display without its year, e.g. "Dec 3". */
+export function formatCalendarDayNoYear(day: CalendarDay): string {
+  const [year, month, date] = day.split("-").map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const utc = new Date(0);
+  utc.setUTCFullYear(year, month - 1, date);
+  return calendarDayNoYearFormatter.format(utc);
+}
+
 /** A calendar day for display, e.g. "Dec 3, 2026". */
 export function formatCalendarDay(day: CalendarDay): string {
   const [year, month, date] = day.split("-").map(Number) as [

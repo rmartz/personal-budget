@@ -93,3 +93,16 @@ export function latestIsoMonthAnywhere(now: Date): string {
   const ahead = new Date(now.getTime() + FIRST_ZONE_OFFSET_MS);
   return `${pad(ahead.getUTCFullYear(), 4)}-${pad(ahead.getUTCMonth() + 1, 2)}`;
 }
+
+const monthNameFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** A `YYYY-MM` month's name alone, such as "March", read in UTC. */
+export function formatIsoMonthName(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return monthNameFormatter.format(
+    Date.UTC(year ?? 0, (monthNumber ?? 1) - 1, 1),
+  );
+}
