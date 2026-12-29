@@ -17,7 +17,6 @@ import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonthsOnLoad } from "@/hooks/use-close-ended-months";
-import { useLedgers } from "@/hooks/use-ledgers";
 import { cn } from "@/lib/utils";
 
 export interface AppShellNavViewProps {
@@ -38,7 +37,7 @@ export function AppShellNavView({
   const linkClass =
     "rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted";
   const ready = nav.kind === "ready";
-  const links = ready ? primaryLinks(nav.ledger, nav.hasAnnuities) : [];
+  const links = ready ? primaryLinks(nav.hasAnnuities) : [];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -134,23 +133,11 @@ export function AppShellNav({ children }: AppShellNavProps) {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   useCloseEndedMonthsOnLoad(uid);
-  // The list reads every transaction for its balances, and the nav needs only
-  // the count: it never refetches on its own account. Pages that show the list
-  // keep it fresh, and the app's ledger creates and deletes invalidate it. A
-  // change made elsewhere (through MCP) shows once such a page refetches.
-  const {
-    ledgers,
-    isLoading: ledgersLoading,
-    hasFailed: ledgersFailed,
-  } = useLedgers(uid, { refetchOnWindowFocus: false, staleTime: Infinity });
   const { annuities, isLoading: annuitiesLoading } = useAnnuities(uid);
   const nav = useNavState(uid, {
     annuitiesLoading,
     authLoading,
     hasAnnuities: annuities.length > 0,
-    ledgers,
-    ledgersFailed,
-    ledgersLoading,
   });
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)

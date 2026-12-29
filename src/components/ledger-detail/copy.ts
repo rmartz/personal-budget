@@ -32,10 +32,10 @@ export const LEDGER_DETAIL_COPY = {
   moveMoneyButton: "Move money",
   nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
-  nextStepsDescription: "Start with a deposit.",
+  nextStepsDescription: "Deposit Account money here to budget it.",
   nextStepsExpenseButton: "Add an expense",
   nextStepsGoalButton: "Add a goal",
-  nextStepsTitle: "This ledger is empty",
+  nextStepsTitle: "This Ledger is empty",
   overallocated: ({ amount }: { amount: string }) => ({
     after: "",
     before: `${amount} `,
