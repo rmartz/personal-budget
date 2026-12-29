@@ -62,7 +62,7 @@ function formatAmount(amount: number | undefined): string {
 }
 
 // Text with its own `$` after its sign, so the fixed one hides.
-const SIGNED_PREFIX = /^\u2212\$/;
+const SIGNED_PREFIX = "\u2212$";
 
 /** While focused: the plain number, for editing. */
 function plainAmount(amount: number | undefined): string {
@@ -150,7 +150,9 @@ export function CurrencyInput({
   const placeholder = formatAmount(
     placeholderAmount ?? (emptyIsZero ? 0 : undefined),
   );
-  const showsPrefix = !SIGNED_PREFIX.test(value === "" ? placeholder : value);
+  const showsPrefix = !(value === "" ? placeholder : value).startsWith(
+    SIGNED_PREFIX,
+  );
 
   function enter(text: string, next: number | undefined) {
     setDraft(text);
