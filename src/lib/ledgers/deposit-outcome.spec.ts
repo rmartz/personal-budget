@@ -77,6 +77,28 @@ describe("depositChangeBelowZero", () => {
     ).toBe(220);
   });
 
+  // The owner's call on #1294: a change to history is the user's own, so
+  // only today's cash and later count.
+  it("says nothing of a back-dated move that leaves today's cash above zero", () => {
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 300, date: "2026-12-15" },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(0);
+  });
+
+  it("warns of a back-dated change that leaves today's cash below zero", () => {
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 100, date: "2026-12-15" },
+        depositId: "set-aside",
+        ledger,
+      }),
+    ).toBe(120);
+  });
+
   it("counts a scheduled spend the lowered deposit no longer covers", () => {
     const later = {
       ...ledger,
