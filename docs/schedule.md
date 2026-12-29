@@ -104,7 +104,10 @@ way it then calls the same endpoint. Deleting a Bill deletes its payments dated 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a
 Bill deleted meanwhile. A run that read a Bill before an edit gave it a new schedule removes the
-payments it just wrote that the new schedule has no due day for (the one gap: a Bill deleted
-mid-run can still get that run's payments). Due days before a Bill was created, or while it was
-closed, are passed over. Each payment's `goalId` names its Bill, so the replay counts it as the
+payments it just wrote that the new schedule has no due day for Two gaps remain: a Bill deleted
+mid-run can still get that run's payments, and a run racing an edit can leave payments at the
+old amount or miss a due day (#1320). Due days before a Bill was created, or while it was
+closed, are passed over, and so, in the month an edit gives a Bill a new schedule, are the new
+schedule's due days before the edit; the old schedule's payments before it are funded as written
+(`scheduleChangeIn`). Each payment's `goalId` names its Bill, so the replay counts it as the
 Bill's spending.

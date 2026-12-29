@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+import { fundingTier, passedOverCents } from "@/lib/budgets/cadence-allowance";
+import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
+import type { Cadence } from "@/lib/schedule";
+
+const monthlyOn = (anchorOn: string): Cadence => ({
+  anchorOn,
+  every: 1,
+  unit: "month",
+});
+
+/** A $100 monthly Bill moved from one day of the month to another. */
+function rescheduled(from: string, before: string, after: string) {
+  const bill = makeGoal({
+    bill: { isFixed: true, nextDueOn: "2027-01-01" },
+    cadence: monthlyOn(after),
+    createdAt: "2026-10-01",
+    id: "rent",
+    periodAmount: 100,
+    priorSettings: {
+      [from]: { cadence: monthlyOn(before), periodAmount: 100, priority: 1 },
+    },
+    refills: true,
+  });
+  delete bill.targetAmount;
+  return bill;
+}
+
+describe("a Bill rescheduled part way through a month (#1291)", () => {
+  // Monthly on the 25th, moved on Dec 20 to the 5th: December's Dec 25
+  // payment is gone and its Dec 5 one was never written.
+  describe("to a day already gone", () => {
+    const bill = rescheduled("2026-12-20", "2026-10-25", "2026-11-05");
+
+    it("counts the new schedule's earlier due day as held", () => {
+      expect(passedOverCents(bill, "2026-12-28")).toBe(10_000);
+    });
+
+    it("is not due this month", () => {
+      expect(fundingTier(bill, "2026-12-28", "now")).toBe(2);
+    });
+  });
+
+  // Monthly on the 5th, posted Dec 5, moved on Dec 10 to the 25th:
+  // December pays both.
+  describe("after the old day's payment", () => {
+    const bill = rescheduled("2026-12-10", "2026-10-05", "2026-10-25");
+
+    it("counts the old schedule's payment as still to fund", () => {
+      expect(passedOverCents(bill, "2026-12-28")).toBe(-10_000);
+    });
+
+    it("is due this month", () => {
+      expect(fundingTier(bill, "2026-12-28", "now")).toBe(0);
+    });
+  });
+
+  it("changes nothing the month after", () => {
+    const bill = rescheduled("2026-12-20", "2026-10-25", "2026-11-05");
+    expect(passedOverCents(bill, "2027-01-10")).toBe(0);
+  });
+});
