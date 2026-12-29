@@ -14,11 +14,11 @@ export interface SpendOutcomeNoteProps {
 /**
  * Says, before a spend is saved, what it does past what the Ledger and its
  * Budget hold (#1217). Only cash going below zero is a warning; drawing on
- * the invested share or going over a Budget is a neutral note, and the
- * warning takes the place of the Investments one, even when it is about a
- * later day (#1298). Each gives
- * the next step. The Budget note comes first, so it sits right under the
- * Budget select. Show it only when `spendNeedsNote(outcome)`.
+ * the invested share or going over a Budget is a neutral note. Each gives
+ * the next step. The warning takes the place of the Investments note, even
+ * when it is about a later day (#1298). The Budget note comes first, so it
+ * sits right under the Budget select. Show it only when
+ * `spendNeedsNote(outcome)`.
  */
 export function SpendOutcomeNote({
   id,

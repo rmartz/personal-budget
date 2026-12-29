@@ -78,8 +78,8 @@ function billInputFollowing(
 /**
  * `transactions`, a ledger's, as saving Bill payment `tx` with `change`
  * leaves the others (`paymentEditIn`): the later payments that follow it are
- * at its new amount. `tx` itself is left as given. Unchanged when `bill`
- * isn't the varying Bill it is a payment of.
+ * at its new amount. `tx` itself is left as given. Unchanged when none
+ * follow (`billInputFollowing`).
  */
 export function transactionsAfterPaymentEdit(
   transactions: BudgetLedgerTransaction[],
