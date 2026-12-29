@@ -30,6 +30,18 @@ export function shiftIsoMonth(month: string, delta: number): string {
   return `${pad(Math.floor(index / 12), 4)}-${pad((((index % 12) + 12) % 12) + 1, 2)}`;
 }
 
+/**
+ * How many months `to` is after `from`, both `YYYY-MM`: negative when it is
+ * before. Pure month arithmetic: no calendar or timezone is read.
+ */
+export function isoMonthsBetween(from: string, to: string): number {
+  const [fromYear, fromMonth] = from.split("-").map(Number);
+  const [toYear, toMonth] = to.split("-").map(Number);
+  return (
+    ((toYear ?? 0) - (fromYear ?? 0)) * 12 + (toMonth ?? 1) - (fromMonth ?? 1)
+  );
+}
+
 // A `YYYY-MM` month is read as UTC midnight on its 1st and formatted in UTC,
 // so the result never depends on the reader's zone.
 const longMonthFormatter = new Intl.DateTimeFormat("en-US", {
