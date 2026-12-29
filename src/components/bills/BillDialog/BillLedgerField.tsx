@@ -1,4 +1,5 @@
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 
@@ -47,11 +48,13 @@ export function BillLedgerField({
           </option>
         ))}
       </Select>
-      {error !== undefined && (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
+      <NoteSlot>
+        {error !== undefined && (
+          <p id={errorId} role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        )}
+      </NoteSlot>
     </div>
   );
 }

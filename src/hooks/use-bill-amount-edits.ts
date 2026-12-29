@@ -122,16 +122,16 @@ export function useBillAmountEdits(uid: string) {
     const payment = sent.current.get(id);
     if (payment !== undefined) void latestSave.current(payment);
   }, []);
-  const nameOf = useCallback((id: string) => {
+  const messageOf = useCallback((id: string) => {
     const payment = sent.current.get(id);
     return payment === undefined
       ? id
-      : SAVE_FAILURE_TOAST_COPY.billPayment({
+      : SAVE_FAILURE_TOAST_COPY.billPaymentFailed({
           day: formatCalendarDayNoYear(payment.date),
           name: payment.name,
         });
   }, []);
-  useSaveFailureToasts(failures, retry, nameOf);
+  useSaveFailureToasts(failures, retry, messageOf);
   // One still saving finishes when a link is followed, but not when the page
   // is closed.
   useWarnBeforeLeaving(

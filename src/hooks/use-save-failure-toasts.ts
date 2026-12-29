@@ -9,16 +9,16 @@ import {
 
 /**
  * Keeps one toast per month (or Bill payment) whose edits couldn't be saved.
- * `failures` gives each such key the numbers of its failed edits, and `nameOf`
- * what its toast calls it. A toast shows again only
- * for a failed edit it wasn't shown for, so one the user dismissed comes back
- * only for a new failure, and goes once the key has none. Leaving the page
- * takes them all away.
+ * `failures` gives each such key the numbers of its failed edits, and
+ * `messageOf` what its toast says. A toast shows again only for a failed edit
+ * it wasn't shown for, so one the user dismissed comes back only for a new
+ * failure, and goes once the key has none. Leaving the page takes them all
+ * away.
  */
 export function useSaveFailureToasts(
   failures: Record<string, number[]>,
   retry: (key: string) => void,
-  nameOf: (key: string) => string,
+  messageOf: (key: string) => string,
 ) {
   // Each key's toast, and the failed edits it was shown for.
   const shown = useRef(
@@ -34,7 +34,7 @@ export function useSaveFailureToasts(
         continue;
       }
       if (current) dismissSaveFailureToast(current.id);
-      const id = showSaveFailureToast(nameOf(key), () => {
+      const id = showSaveFailureToast(messageOf(key), () => {
         retry(key);
       });
       shown.current.set(key, { edits, id });
@@ -44,7 +44,7 @@ export function useSaveFailureToasts(
       shown.current.delete(key);
       dismissSaveFailureToast(id);
     }
-  }, [failures, nameOf, retry]);
+  }, [failures, messageOf, retry]);
 
   useEffect(() => {
     const toasts = shown.current;

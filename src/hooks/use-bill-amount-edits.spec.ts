@@ -220,7 +220,7 @@ describe("useBillAmountEdits", () => {
     edit(131.5);
     await save();
     expect(showSaveFailureToast).toHaveBeenCalledExactlyOnceWith(
-      SAVE_FAILURE_TOAST_COPY.billPayment({
+      SAVE_FAILURE_TOAST_COPY.billPaymentFailed({
         day: "Jan 20",
         name: electric.name,
       }),

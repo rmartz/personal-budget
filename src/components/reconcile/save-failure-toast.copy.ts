@@ -1,6 +1,6 @@
 export const SAVE_FAILURE_TOAST_COPY = {
-  billPayment: ({ day, name }: { day: string; name: string }) =>
-    `${name} on ${day}`,
-  failed: ({ name }: { name: string }) => `Couldn't save ${name}`,
+  billPaymentFailed: ({ day, name }: { day: string; name: string }) =>
+    `Couldn't save ${name} on ${day}`,
+  monthFailed: ({ month }: { month: string }) => `Couldn't save ${month}`,
   retry: "Retry",
 } as const;

@@ -8,7 +8,7 @@ import {
 import { SAVE_FAILURE_TOAST_COPY as COPY } from "@/components/reconcile/save-failure-toast.copy";
 import { Toaster } from "@/components/ui/sonner";
 
-const MARCH = "March 2026";
+const FAILED = COPY.monthFailed({ month: "March 2026" });
 
 beforeEach(() => {
   // A frame that comes before Sonner's timeout, as it can in a browser.
@@ -36,12 +36,12 @@ describe("dismissSaveFailureToast", () => {
   it("takes away a toast dismissed in the tick it was shown", async () => {
     render(<Toaster />);
     act(() => {
-      dismissSaveFailureToast(showSaveFailureToast(MARCH, vi.fn()));
+      dismissSaveFailureToast(showSaveFailureToast(FAILED, vi.fn()));
     });
     await settleToasts();
     expect(
       screen
-        .getByText(COPY.failed({ name: MARCH }))
+        .getByText(FAILED)
         .closest("[data-sonner-toast]")
         ?.getAttribute("data-removed"),
     ).toBe("true");

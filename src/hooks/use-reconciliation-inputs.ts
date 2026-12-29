@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
+import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
@@ -41,6 +42,12 @@ import {
 import { patchReconciliation } from "@/services/reconciliations";
 
 const CARD_FIELDS: CardBalanceField[] = ["statementBalance", "totalBalance"];
+
+function monthFailed(month: string): string {
+  return SAVE_FAILURE_TOAST_COPY.monthFailed({
+    month: formatIsoMonthLong(month),
+  });
+}
 
 /**
  * The month's inputs on /reconcile. Each edit shows at once and is saved on its
@@ -79,7 +86,7 @@ export function useReconciliationInputs(uid: string, month: string) {
     },
     [store],
   );
-  useSaveFailureToasts(failures, retryMonth, formatIsoMonthLong);
+  useSaveFailureToasts(failures, retryMonth, monthFailed);
   // A failed edit would be lost with the page, so leaving asks first.
   useWarnBeforeLeaving(
     Object.keys(failures).length > 0

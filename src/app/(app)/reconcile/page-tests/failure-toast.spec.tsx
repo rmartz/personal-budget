@@ -50,7 +50,7 @@ vi.mock("@/services/reconciliations", () => ({
 }));
 
 const month = currentReconciliationMonth();
-const failedText = COPY.failed({ name: formatIsoMonthLong(month) });
+const failedText = COPY.monthFailed({ month: formatIsoMonthLong(month) });
 const savedAt = new Date("2026-12-12T09:00:00.000Z");
 const retryChecking = FIELD_COPY.retry("Checking");
 
