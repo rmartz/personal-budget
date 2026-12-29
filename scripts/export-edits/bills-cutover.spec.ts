@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -103,15 +104,31 @@ describe("editFile", () => {
   const read = (name: string): unknown =>
     JSON.parse(readFileSync(path.join(folder, name), "utf8"));
 
-  it("writes the edited copy and leaves the export as it was", () => {
-    editFile(path.join(folder, "export.json"), path.join(folder, "new.json"));
-    expect(read("new.json")).toEqual(editBillsCutover(makeExport()).edited);
+  it("writes the edited copy beside the export, left as it was", () => {
+    const { output } = editFile(path.join(folder, "export.json"));
+    expect(output).toBe(path.join(folder, "export.edited.json"));
+    expect(read("export.edited.json")).toEqual(
+      editBillsCutover(makeExport()).edited,
+    );
     expect(read("export.json")).toEqual(makeExport());
   });
 
   it("never writes over a file that exists", () => {
     const input = path.join(folder, "export.json");
-    expect(() => editFile(input, input)).toThrow("EEXIST");
-    expect(read("export.json")).toEqual(makeExport());
+    editFile(input);
+    expect(() => editFile(input)).toThrow("EEXIST");
+  });
+
+  // The repository is public, and these hold a user's data.
+  it.each([
+    "personal-budget-export-2026-12-16-1432.json",
+    "export.edited.json",
+    "scripts/export-edits/export.edited.json",
+  ])("git ignores %s", (file) => {
+    expect(
+      execFileSync("git", ["check-ignore", "--no-index", file], {
+        encoding: "utf8",
+      }).trim(),
+    ).toBe(file);
   });
 });

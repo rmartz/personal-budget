@@ -8,4 +8,5 @@ export function editBillsCutover(
   exported: unknown,
 ): Changes & { edited: { data: Record<string, unknown> } };
 
-export function editFile(input: string, output: string): Changes;
+/** Its `output` is the file it wrote. */
+export function editFile(input: string): Changes & { output: string };

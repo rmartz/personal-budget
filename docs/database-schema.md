@@ -213,12 +213,12 @@ The owner's steps to move production to Bills on Ledgers (#1291). They are for t
 1. Before the merge, close every other tab and device. On /profile, choose **Export my data**. Keep the file: it is the backup.
 2. Note what Reconcile shows, each Ledger's cash and invested balances, and every Bill's name, amount, day, and account or card.
 3. Merge the PR and wait for the production deploy. Don't use the app or its MCP tools until step 6.
-4. Make the edited copy, from a checkout of `main` updated after the merge, which has the script (use your own file names):
-   `node scripts/export-edits/bills-cutover.mjs export.json export-edited.json`
-   It removes `data.reconciliationExpenses`, and `expenseAmounts` from every month in `data.reconciliations` that has no `closed`. It prints both and leaves the export as it was.
+4. Make the edited copy, from a checkout of `main` updated after the merge, which has the script (use your file's own path, and leave it in your downloads folder: this repository is public):
+   `node scripts/export-edits/bills-cutover.mjs ~/Downloads/personal-budget-export-<date>.json`
+   It writes `personal-budget-export-<date>.edited.json` beside the export. It removes `data.reconciliationExpenses`, and `expenseAmounts` from every month in `data.reconciliations` that has no `closed`. It prints both and leaves the export as it was.
 5. On /profile, choose **Restore from a file…** and pick the edited copy.
 6. Check that each Ledger's balances match step 2.
-7. On Reconcile, enter this month's balances again: every account, then any card or holding that is blank. The Bills added next are counted from that day.
+7. On Reconcile, type this month's balances again, even where the amount is the same: every account, then any card or holding that is blank. (Pasting an unchanged amount saves nothing.) The Bills added next are counted from that day.
 8. On Bills, choose **Add bill** for every Bill, on the Ledger that pays it. Give the next day it is due. **Already set aside** can be at most the Ledger's free money, so accept less where there isn't enough.
 9. Once every Bill is added, record a deposit on each Ledger that holds too little, out of the cash Reconcile shows as unallocated. The order matters: a deposit fills the Ledger's open Goals and Budgets when it is recorded, so one made before the Bill leaves nothing for it. A later deposit fills a Bill's current and next month before the Goals take the rest, and a quarterly or yearly Bill that starts short catches up by collecting more each month.
 10. Check Reconcile: each account lists its Bill payments.

@@ -8,9 +8,13 @@
  * Firebase or the app: restoring the new file is the owner's step ("Bills
  * cutover" in docs/database-schema.md).
  *
- *   node scripts/export-edits/bills-cutover.mjs <export.json> <new-file.json>
+ * The new file goes beside the export, as `<name>.edited.json`, which git
+ * ignores: this repository is public and the file is a user's data.
+ *
+ *   node scripts/export-edits/bills-cutover.mjs <export.json>
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const isRecord = (value) =>
@@ -54,25 +58,27 @@ export function editBillsCutover(exported) {
   };
 }
 
-/** Reads `input` and writes the edited copy to `output`, a new file. */
-export function editFile(input, output) {
+/** Reads `input` and writes the edited copy beside it, as a new file. */
+export function editFile(input) {
+  const { dir, name } = path.parse(input);
+  const output = path.join(dir, `${name}.edited.json`);
   const { edited, ...changes } = editBillsCutover(
     JSON.parse(readFileSync(input, "utf8")),
   );
-  // "wx" refuses a file that exists, so the backup can't be overwritten.
+  // "wx" refuses a file that exists, so an earlier copy is never overwritten.
   writeFileSync(output, JSON.stringify(edited), { flag: "wx" });
-  return changes;
+  return { ...changes, output };
 }
 
-function main([input, output, ...rest]) {
-  if (input === undefined || output === undefined || rest.length > 0) {
+function main([input, ...rest]) {
+  if (input === undefined || rest.length > 0) {
     console.error(
-      "Usage: node scripts/export-edits/bills-cutover.mjs <export.json> <new-file.json>",
+      "Usage: node scripts/export-edits/bills-cutover.mjs <export.json>",
     );
     process.exit(1);
   }
   try {
-    const { clearedMonths, removedExpenses } = editFile(input, output);
+    const { clearedMonths, output, removedExpenses } = editFile(input);
     console.log(`Removed ${String(removedExpenses)} old monthly expenses.`);
     console.log(
       `Cleared their amounts from open months: ${clearedMonths.join(", ") || "none"}.`,
