@@ -18,6 +18,8 @@ export interface BillScheduleFieldsProps {
   onRepeatChange: (repeat: BillRepeat) => void;
   onFirstDueChange: (firstDue: string) => void;
   onSecondDayChange: (secondDay: string) => void;
+  /** Said under the fields, such as what a new schedule replaces. */
+  note?: string;
 }
 
 /**
@@ -34,6 +36,7 @@ export function BillScheduleFields({
   onRepeatChange,
   onFirstDueChange,
   onSecondDayChange,
+  note,
 }: BillScheduleFieldsProps) {
   const repeatId = `${idPrefix}-repeat`;
   return (
@@ -79,6 +82,11 @@ export function BillScheduleFields({
           error={secondDayError}
           onValueChange={onSecondDayChange}
         />
+      )}
+      {note !== undefined && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {note}
+        </p>
       )}
     </>
   );

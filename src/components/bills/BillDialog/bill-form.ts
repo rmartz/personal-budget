@@ -4,6 +4,7 @@
  */
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { amountFromText, textFromAmount } from "@/components/currency-input";
+import { sameSchedule } from "@/lib/bills/bill-edit";
 import {
   billCapAmount,
   defaultSetAside,
@@ -209,4 +210,22 @@ export function formFigures(
       : textFromAmount(defaultSetAside(cadence, amount, month, freeMoney));
   const held = isEdit ? (projectedFrom ?? 0) : (amountFromText(setAside) ?? 0);
   return { hint: fundingHint(cadence, amount, held, month), setAside };
+}
+
+/**
+ * How many edited payments an edit replaces: those that haven't posted, once
+ * the form names a new schedule (`editBillIn`), so the dialog can say so.
+ */
+export function replacedEditedCount(
+  form: BillForm,
+  before: Cadence | undefined,
+  editedUpcoming: number,
+  today: CalendarDay,
+): number {
+  const cadence = formCadence(form);
+  return before === undefined ||
+    cadence === undefined ||
+    sameSchedule(before, cadence, today)
+    ? 0
+    : editedUpcoming;
 }

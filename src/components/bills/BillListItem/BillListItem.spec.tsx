@@ -39,6 +39,8 @@ function makeBill(overrides: Partial<FundedBudget> = {}): FundedBudget {
 
 function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
   return {
+    collectingAmount: 100,
+    editedUpcomingCount: 0,
     heldAmount: 400,
     projectedFromAmount: 400,
     nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
@@ -80,6 +82,18 @@ describe("BillListItem", () => {
   it("shows what it has set aside", () => {
     renderRow(makeFacts());
     expect(screen.getByText("$400.00")).toBeDefined();
+  });
+
+  it("shows what it is collecting for next month", () => {
+    renderRow(makeFacts());
+    expect(
+      screen.getByText(
+        BILL_LIST_ITEM_COPY.collectingLabel({
+          amount: "$100.00",
+          month: "March",
+        }),
+      ),
+    ).toBeDefined();
   });
 
   it("shows how often it repeats", () => {

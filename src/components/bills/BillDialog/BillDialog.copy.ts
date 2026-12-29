@@ -26,6 +26,10 @@ export const BILL_DIALOG_COPY = {
     week: "Weekly",
     year: "Yearly",
   } satisfies Record<BillRepeat, string>,
+  replacesEdited: ({ count }: { count: number }) =>
+    count === 1
+      ? "Replaces 1 edited payment."
+      : `Replaces ${String(count)} edited payments.`,
   saveButton: "Save",
   savingButton: "Saving…",
   secondDayInvalid: "Enter a different day of the month, 1 to 31.",

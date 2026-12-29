@@ -3,6 +3,7 @@
  * sections 4a and 6), from its replayed funding and the Ledger's
  * transactions, scheduled ones included.
  */
+import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { passedOverCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
@@ -26,6 +27,17 @@ export interface BillPayment {
 
 /** What a Bill's row shows beyond what any Budget row does. */
 export interface BillRowFacts {
+  /**
+   * What the replay has collected for it for next month, from its
+   * projection's allowance (`cadenceAllowance`): what a Budget row says it
+   * is setting aside for next month (#1037).
+   */
+  collectingAmount: number;
+  /**
+   * Its payments not posted yet that the user has edited
+   * (`editedUpcomingPayments`), which a new schedule replaces.
+   */
+  editedUpcomingCount: number;
   /** What it holds now: everything collected, less its posted payments. */
   heldAmount: number;
   /**
@@ -129,6 +141,15 @@ export function billRowFacts(
     postedThrough,
   );
   return {
+    collectingAmount:
+      (bill.collected ?? [])
+        .filter((collection) => collection.month > month)
+        .reduce((sum, c) => sum + dollarsToWholeCents(c.amount), 0) / 100,
+    editedUpcomingCount: editedUpcomingPayments(
+      bill,
+      transactions,
+      postedThrough,
+    ).length,
     heldAmount: heldCents / 100,
     projectedFromAmount:
       (dollarsToWholeCents(bill.fundedAmount) -

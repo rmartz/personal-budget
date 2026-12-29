@@ -1,4 +1,6 @@
 export const BILL_LIST_ITEM_COPY = {
+  collectingLabel: ({ amount, month }: { amount: string; month: string }) =>
+    `Collecting ${amount} for ${month}`,
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:

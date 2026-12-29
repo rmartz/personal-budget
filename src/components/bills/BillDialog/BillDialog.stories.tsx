@@ -61,6 +61,31 @@ export const Edit: Story = {
   },
 };
 
+/** A new day for a Bill with an edited payment says that payment goes. */
+export const EditReplacingEditedPayment: Story = {
+  args: {
+    bill: {
+      cadence: { anchorOn: "2026-12-01", every: 1, unit: "month" },
+      isFixed: false,
+      name: "Electricity",
+      periodAmount: 90,
+    },
+    editedUpcomingCount: 1,
+    freeMoney: undefined,
+    projectedFrom: 90,
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.selectOptions(
+      await body.findByLabelText(BILL_DIALOG_COPY.repeatLabel),
+      BILL_DIALOG_COPY.repeatOptions.quarter,
+    );
+    await expect(
+      body.getByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
+    ).toBeDefined();
+  },
+};
+
 export const EditTwiceAMonth: Story = {
   args: {
     bill: {

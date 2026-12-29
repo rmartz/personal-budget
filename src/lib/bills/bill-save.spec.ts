@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { newBillRecord } from "@/lib/bills/bill-create";
-import { editBillIn } from "@/lib/bills/bill-edit";
+import { editBillIn, editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import type { BillInput } from "@/lib/bills/bill-input";
 import {
   created,
@@ -11,7 +11,9 @@ import {
   record,
   TODAY,
 } from "@/lib/bills/bill-tests/fixtures";
+import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
+import { ledgerTransactionsIn } from "@/lib/user-data-paths";
 
 describe("newBillRecord (#1291)", () => {
   it("is due first on its first due day from today", () => {
@@ -52,7 +54,8 @@ describe("editBillIn (#1291)", () => {
     });
   });
 
-  it("leaves an edited payment as the user left it", () => {
+  /** A saved Bill whose Jan 15 payment the user edited to $72. */
+  function withEditedPayment(): StoredUserData {
     const data = created();
     const stored = payments(data);
     stored["phone_2027-01-15"] = {
@@ -60,10 +63,35 @@ describe("editBillIn (#1291)", () => {
       amount: 72,
     };
     delete stored["phone_2027-01-15"]["estimated"];
-    const edited = edit(data, { ...phone, periodAmount: 65 });
+    return data;
+  }
+
+  it("leaves an edited payment as the user left it", () => {
+    const edited = edit(withEditedPayment(), { ...phone, periodAmount: 65 });
     expect(payments(edited ?? {})["phone_2027-01-15"]).toMatchObject({
       amount: 72,
     });
+  });
+
+  it("replaces an edited payment too on a new schedule", () => {
+    const edited = edit(withEditedPayment(), {
+      ...phone,
+      cadence: { anchorOn: "2027-01-10", every: 1, unit: "month" },
+    });
+    expect(payments(edited ?? {})).not.toHaveProperty("phone_2027-01-15");
+  });
+
+  it("counts the edited payments a new schedule replaces", () => {
+    const data = withEditedPayment();
+    const bill = firebaseToBudgetLedgerSavingsGoal(
+      "phone",
+      LEDGER,
+      record(data),
+    );
+    const { transactions } = ledgerTransactionsIn(data, LEDGER);
+    expect(
+      editedUpcomingPayments(bill, transactions, TODAY).map((tx) => tx.id),
+    ).toEqual(["phone_2027-01-15"]);
   });
 
   it("keeps a skipped payment skipped on the same schedule", () => {

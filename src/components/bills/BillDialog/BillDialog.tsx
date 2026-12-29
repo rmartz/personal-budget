@@ -8,6 +8,7 @@ import {
   billFormOf,
   billInputOf,
   formFigures,
+  replacedEditedCount,
 } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
@@ -40,6 +41,8 @@ export interface BillDialogProps {
    * (`BillRowFacts.projectedFromAmount`).
    */
   projectedFrom?: number;
+  /** When editing: its payments not posted yet that the user has edited. */
+  editedUpcomingCount?: number;
   /**
    * When adding: the Ledger's free money, which "Already set aside" defaults
    * from and can't pass. Leave it out while the Ledger is still being read.
@@ -63,6 +66,7 @@ export function BillDialog({
   onOpenChange,
   bill,
   projectedFrom,
+  editedUpcomingCount = 0,
   freeMoney,
   accounts,
   cards,
@@ -100,6 +104,12 @@ export function BillDialog({
     setAsideTouched,
   });
   const shown = { ...form, setAside: defaultText };
+  const replaces = replacedEditedCount(
+    form,
+    bill?.cadence,
+    editedUpcomingCount,
+    today,
+  );
 
   const update = (change: Partial<BillForm>) => {
     setForm((current) => ({ ...current, ...change }));
@@ -176,6 +186,11 @@ export function BillDialog({
           />
           <BillScheduleFields
             idPrefix={baseId}
+            note={
+              replaces > 0
+                ? COPY.replacesEdited({ count: replaces })
+                : undefined
+            }
             repeat={form.repeat}
             firstDue={form.firstDue}
             secondDay={form.secondDay}

@@ -47,6 +47,8 @@ function renderList() {
             [
               "phone",
               {
+                collectingAmount: 100,
+                editedUpcomingCount: 0,
                 heldAmount: 100,
                 nextPayment: {
                   amount: 60,

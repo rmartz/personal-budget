@@ -173,4 +173,29 @@ describe("BillDialog (#1291)", () => {
       );
     });
   });
+
+  describe("a new schedule over edited payments", () => {
+    const rent = {
+      cadence: { anchorOn: "2026-12-01", every: 1, unit: "month" as const },
+      isFixed: false,
+      name: "Rent",
+      periodAmount: 1800,
+    };
+
+    it("says it replaces them", () => {
+      renderDialog({ bill: rent, editedUpcomingCount: 1, projectedFrom: 0 });
+      fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
+      expect(
+        screen.getByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
+      ).toBeDefined();
+    });
+
+    it("says nothing on the same schedule", () => {
+      renderDialog({ bill: rent, editedUpcomingCount: 1, projectedFrom: 0 });
+      fill(BILL_DIALOG_COPY.amountLabel, "1850");
+      expect(
+        screen.queryByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
+      ).toBeNull();
+    });
+  });
 });

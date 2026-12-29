@@ -29,7 +29,7 @@ const SAME_SCHEDULE_DAYS = 800;
  * days, so an anchor moved by whole periods (the 15th of January to the
  * 15th of February) changes nothing and brings no skipped payment back.
  */
-function sameSchedule(
+export function sameSchedule(
   a: Cadence | undefined,
   b: Cadence,
   today: CalendarDay,
@@ -65,6 +65,23 @@ function isRewritable(
   );
 }
 
+/**
+ * `bill`'s payments that haven't posted by `today` and that the user has
+ * edited: a new schedule replaces them too, which its Edit dialog says.
+ */
+export function editedUpcomingPayments(
+  bill: BudgetLedgerSavingsGoal,
+  transactions: readonly BudgetLedgerTransaction[],
+  today: CalendarDay,
+): BudgetLedgerTransaction[] {
+  return transactions.filter(
+    (tx) =>
+      isPaymentOf(tx, bill.id) &&
+      tx.date > today &&
+      !isRewritable(tx, bill, today),
+  );
+}
+
 /** A payment as it would be stored, without its estimate mark. */
 function withoutEstimate(
   tx: Omit<BudgetLedgerTransaction, "id">,
@@ -95,12 +112,13 @@ function withBillEdit(
  * The user's data with Bill `id` of ledger `ledgerId` edited as of `today`
  * (#1291, design section 2). Its amount and cadence apply from today on,
  * recorded in its `priorSettings` (`rewriteLedgerGoals`). Its payments that
- * haven't posted and that the user hasn't edited follow the edit: on the
- * same schedule they take the new amount and name in place, so a skipped
- * payment stays skipped; on a new schedule they are removed, and its
+ * haven't posted follow the edit: on the same schedule those the user
+ * hasn't edited take the new amount and name in place, so a skipped
+ * payment stays skipped; on a new schedule all of them are removed, edited
+ * ones too, and its
  * `nextDueOn` moves to the new schedule's first due day from today, for the
  * server to write them from (`writeDueBills`, the one writer of payments).
- * Posted and edited payments never change. `undefined` when the Bill is gone.
+ * Posted payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(
   data: StoredUserData,
@@ -139,8 +157,14 @@ export function editBillIn(
   );
   if (goals === undefined) return undefined;
   const { transactions } = ledgerTransactionsIn(data, ledgerId);
+  // A new schedule replaces every payment that hasn't posted, edited ones
+  // too: they were for due days it no longer has.
   const followers = transactions.filter(
-    (tx) => isRewritable(tx, before, today) && tx.date > followingFrom,
+    (tx) =>
+      tx.date > followingFrom &&
+      (rescheduled
+        ? isPaymentOf(tx, before.id) && tx.date > today
+        : isRewritable(tx, before, today)),
   );
   const paymentWrites = Object.fromEntries(
     followers.map((tx) => {

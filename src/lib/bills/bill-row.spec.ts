@@ -83,6 +83,21 @@ describe("billRowFacts (#1291)", () => {
     expect(facts.heldAmount).toBe(300);
   });
 
+  it("collects for next month what the replay set aside for it", () => {
+    const facts = billRowFacts(
+      makeFundedBill({
+        collected: [
+          { amount: 100, month: "2027-01" },
+          { amount: 120, month: "2027-02" },
+        ],
+      }),
+      LEDGER,
+      [],
+      TODAY,
+    );
+    expect(facts.collectingAmount).toBe(120);
+  });
+
   it("starts the month from what it held before this month's allowance", () => {
     const facts = billRowFacts(
       makeFundedBill({

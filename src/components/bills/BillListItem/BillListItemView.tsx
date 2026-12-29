@@ -35,6 +35,7 @@ import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
 import { billInputFrom, type NewBillInput } from "@/lib/bills/bill-input";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
+import { formatIsoMonthName, shiftIsoMonth } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -157,6 +158,12 @@ export function BillListItemView({
           <span className="text-xs text-muted-foreground">
             {COPY.setAsideLabel}
           </span>
+          <span className="text-xs whitespace-nowrap text-muted-foreground">
+            {COPY.collectingLabel({
+              amount: formatCurrency(facts.collectingAmount),
+              month: formatIsoMonthName(shiftIsoMonth(hintMonth, 1)),
+            })}
+          </span>
         </div>
       </td>
       <td className={cn(GOALS_WIDE_ONLY_CELL, "text-sm")}>{dueLine}</td>
@@ -186,6 +193,7 @@ export function BillListItemView({
             onOpenChange={onEditDialogOpenChange}
             bill={billInputFrom(bill)}
             projectedFrom={facts.projectedFromAmount}
+            editedUpcomingCount={facts.editedUpcomingCount}
             accounts={accounts}
             cards={cards}
             onSubmit={(input) => onEdit(bill.id, input)}
