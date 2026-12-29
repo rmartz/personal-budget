@@ -88,7 +88,7 @@ export function BillListItemView({
 }: BillListItemViewProps) {
   const due = dueText(facts.nextPayment);
   const repeat = repeatText(bill);
-  const monthly = monthlyText(bill, facts.heldAtMonthStartAmount, hintMonth);
+  const monthly = monthlyText(bill, facts.projectedFromAmount, hintMonth);
   const dueLine = facts.overdraws ? (
     <InfoTooltip variant="warning" label={COPY.overdrawsWarning}>
       <span className="text-amber-700 dark:text-amber-400">{due}</span>
@@ -185,7 +185,7 @@ export function BillListItemView({
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
             bill={billInputFrom(bill)}
-            heldAtMonthStart={facts.heldAtMonthStartAmount}
+            projectedFrom={facts.projectedFromAmount}
             accounts={accounts}
             cards={cards}
             onSubmit={(input) => onEdit(bill.id, input)}

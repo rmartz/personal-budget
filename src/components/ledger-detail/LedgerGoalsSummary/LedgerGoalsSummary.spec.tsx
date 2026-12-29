@@ -44,6 +44,7 @@ function renderSummary(
     budgets?: FundedBudget[];
     hideList?: boolean;
     isLoading?: boolean;
+    onAddBill?: () => void;
     onAddBudget?: () => void;
   } = {},
 ) {
@@ -72,6 +73,26 @@ function shownGoalNames() {
     .slice(1)
     .map((row) => row.querySelector("td:nth-child(3) a")?.textContent);
 }
+
+describe("LedgerGoalsSummary — Add bill (#1291)", () => {
+  it("offers Add bill when it is given", () => {
+    renderSummary([], { onAddBill: vi.fn() });
+    expect(
+      screen.getByRole("button", {
+        name: LEDGER_GOALS_SUMMARY_COPY.addBillButton,
+      }),
+    ).toBeDefined();
+  });
+
+  it("offers no Add bill without it", () => {
+    renderSummary([]);
+    expect(
+      screen.queryByRole("button", {
+        name: LEDGER_GOALS_SUMMARY_COPY.addBillButton,
+      }),
+    ).toBeNull();
+  });
+});
 
 describe("LedgerGoalsSummary", () => {
   it("shows the top three goals by priority", () => {

@@ -68,9 +68,9 @@ export async function createNewGoal(
 
 /**
  * Creates a goal that takes funding from today on (see `isGoalOpenOn`), last
- * among its ledger's open goals unless `position` puts it first. Its priority is worked out from the goals
- * stored, in the same transaction that adds it, never from a copy that may
- * not have loaded yet.
+ * among its ledger's open goals unless `position` puts it first. Its
+ * priority is worked out from the goals stored, in the same transaction
+ * that adds it, never from a copy that may not have loaded yet.
  */
 export async function createSavingsGoal(
   uid: string,

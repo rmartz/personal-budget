@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { fundingHint } from "@/lib/bills/bill-funding";
-import { billRowFacts, hintMonth } from "@/lib/bills/bill-row";
+import { billRowFacts } from "@/lib/bills/bill-row";
+import { calendarDayMonth } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import {
   makeDeposit,
@@ -52,20 +53,23 @@ describe("billRowFacts (#1291)", () => {
     });
   });
 
-  it("is amber only when the payment takes the Ledger's cash below zero", () => {
+  it("is amber when the payment takes the Ledger's cash below zero", () => {
     const short = billRowFacts(
       makeFundedBill(),
       LEDGER,
       [makeDeposit("2027-01-01", 300), payment("2027-01-20")],
       TODAY,
     );
+    expect(short.overdraws).toBe(true);
+  });
+
+  it("isn't amber when the Ledger's cash covers the payment", () => {
     const covered = billRowFacts(
       makeFundedBill(),
       LEDGER,
       [makeDeposit("2027-01-01", 900), payment("2027-01-20")],
       TODAY,
     );
-    expect(short.overdraws).toBe(true);
     expect(covered.overdraws).toBe(false);
   });
 
@@ -89,7 +93,7 @@ describe("billRowFacts (#1291)", () => {
       [payment("2027-01-05")],
       TODAY,
     );
-    expect(facts.heldAtMonthStartAmount).toBe(300);
+    expect(facts.projectedFromAmount).toBe(300);
   });
 
   // The UAT case: added with $300 set aside, before this month's deposit.
@@ -105,8 +109,8 @@ describe("billRowFacts (#1291)", () => {
       fundingHint(
         insurance.cadence!,
         600,
-        facts.heldAtMonthStartAmount,
-        hintMonth(TODAY),
+        facts.projectedFromAmount,
+        calendarDayMonth(TODAY),
       ),
     ).toEqual({ amount: 100 });
   });

@@ -71,6 +71,22 @@ function passedOverDueDays(
   ).length;
 }
 
+/**
+ * What a Bill's passed-over due days in the month of `date` would have cost,
+ * in cents: the projection counts them as already held, since their payments
+ * are never written. 0 for a Budget or without a cadence.
+ */
+export function passedOverCents(
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+): number {
+  const inForce = cadenceOn(goal, date);
+  return inForce === undefined
+    ? 0
+    : passedOverDueDays(goal, inForce.cadence, calendarDayMonth(date)) *
+        inForce.periodCents;
+}
+
 /** The record's cadence on `date`, or undefined on a monthly budget. */
 export function cadenceOn(
   goal: BudgetLedgerSavingsGoal,
@@ -130,8 +146,7 @@ export function cadenceAllowance(
       : Math.max(derived, dollarsToWholeCents(targetAmount));
   // A payment never written needs no money: the projection, which spends
   // every period of the month, is told the record already holds it.
-  const passedOver =
-    passedOverDueDays(goal, inForce.cadence, month) * inForce.periodCents;
+  const passedOver = passedOverCents(goal, date);
   const [thisMonth, nextMonth] = projectFunding(
     inForce.cadence,
     inForce.periodCents,

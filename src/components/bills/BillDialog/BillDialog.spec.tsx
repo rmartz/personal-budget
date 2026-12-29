@@ -115,26 +115,21 @@ describe("BillDialog (#1291)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("requires a name, an amount and a first due day", () => {
-    const { onSubmit } = renderDialog({ freeMoney: 0 });
+  it.each([
+    BILL_DIALOG_COPY.nameLabel,
+    BILL_DIALOG_COPY.amountLabel,
+    BILL_DIALOG_COPY.firstDueLabel,
+  ])("requires %s", (field) => {
+    renderDialog({ freeMoney: 0 });
     submit();
     expect(
-      screen.getByText(
-        FORM_ERRORS_COPY.requiredField({ field: BILL_DIALOG_COPY.nameLabel }),
-      ),
+      screen.getByText(FORM_ERRORS_COPY.requiredField({ field })),
     ).toBeDefined();
-    expect(
-      screen.getByText(
-        FORM_ERRORS_COPY.requiredField({ field: BILL_DIALOG_COPY.amountLabel }),
-      ),
-    ).toBeDefined();
-    expect(
-      screen.getByText(
-        FORM_ERRORS_COPY.requiredField({
-          field: BILL_DIALOG_COPY.firstDueLabel,
-        }),
-      ),
-    ).toBeDefined();
+  });
+
+  it("saves nothing while a required field is blank", () => {
+    const { onSubmit } = renderDialog({ freeMoney: 0 });
+    submit();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -152,7 +147,7 @@ describe("BillDialog (#1291)", () => {
     renderDialog({ freeMoney: 0 });
     fillInsurance();
     fill(BILL_DIALOG_COPY.repeatLabel, "twiceMonthly");
-    fill(BILL_DIALOG_COPY.secondDayLabel, "3");
+    fill(optionalLabelText(BILL_DIALOG_COPY.secondDayLabel), "3");
     submit();
     expect(screen.getByText(BILL_DIALOG_COPY.secondDayInvalid)).toBeDefined();
   });
@@ -165,7 +160,7 @@ describe("BillDialog (#1291)", () => {
         name: "Rent",
         periodAmount: 1800,
       },
-      heldAtMonthStart: 0,
+      projectedFrom: 0,
     });
     expect(screen.queryByLabelText(SET_ASIDE_LABEL)).toBeNull();
     fill(BILL_DIALOG_COPY.amountLabel, "1850");

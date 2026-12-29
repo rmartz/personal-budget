@@ -59,6 +59,17 @@ describe("paymentEditIn (#1291)", () => {
     });
   });
 
+  it("leaves the Bill's amount on a later payment's actual", () => {
+    const later = editTo(72);
+    const older = paymentEditIn(
+      later,
+      payment(later, "phone_2027-01-01"),
+      { amount: 55, estimated: null },
+      TODAY,
+    );
+    expect(record(older ?? {})).toMatchObject({ periodAmount: 72 });
+  });
+
   it("leaves a fixed Bill's amount alone", () => {
     const fixed = created({ ...phone, isFixed: true });
     expect(record(editTo(72, fixed))).toMatchObject({ periodAmount: 60 });

@@ -6,7 +6,7 @@ import type {
   SavingsGoalListBills,
   SavingsGoalListBudgets,
 } from "@/components/savings-goals";
-import { billRowFactsById, hintMonth } from "@/lib/bills/bill-row";
+import { billRowFactsById } from "@/lib/bills/bill-row";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -61,7 +61,7 @@ export function ledgerBudgetsList({
               transactions,
               postedThrough,
             ),
-            hintMonth: hintMonth(postedThrough),
+            hintMonth: calendarDayMonth(postedThrough),
             onEdit: bills.onEdit,
           },
         }),

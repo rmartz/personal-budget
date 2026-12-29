@@ -91,6 +91,16 @@ describe("editBillIn (#1291)", () => {
     });
   });
 
+  // A new schedule would move nextDueOn back and write skipped ones again.
+  it("keeps the schedule when the anchor moves by whole periods", () => {
+    const before = created();
+    const edited = edit(before, {
+      ...phone,
+      cadence: { ...phone.cadence, anchorOn: "2026-12-18" },
+    });
+    expect(record(edited ?? {})["bill"]).toEqual(record(before)["bill"]);
+  });
+
   it("keeps a payment due today on the new schedule", () => {
     const edited = edit(created(), {
       ...phone,

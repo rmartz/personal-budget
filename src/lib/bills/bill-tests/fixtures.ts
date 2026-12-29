@@ -1,15 +1,12 @@
 import { newBillRecord } from "@/lib/bills/bill-create";
-import {
-  type BillInput,
-  ledgerTransactionsIn,
-  withPathWrites,
-} from "@/lib/bills/bill-input";
+import type { BillInput } from "@/lib/bills/bill-input";
 import { duePaymentWrites } from "@/lib/bills/due-payments";
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
 } from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
+import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 
 export const LEDGER = "ledger-1";
 export const TODAY = "2026-12-28";

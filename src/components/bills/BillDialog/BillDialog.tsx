@@ -36,11 +36,10 @@ export interface BillDialogProps {
   /** The Bill being edited; leave it out to add one. */
   bill?: BillInput;
   /**
-   * When editing: what the Bill held when this month began, before this
-   * month's allowance (`billRowFacts`), which its "About … a month"
-   * projects from.
+   * When editing: what its "About … a month" projects from this month on
+   * (`BillRowFacts.projectedFromAmount`).
    */
-  heldAtMonthStart?: number;
+  projectedFrom?: number;
   /**
    * When adding: the Ledger's free money, which "Already set aside" defaults
    * from and can't pass. Leave it out while the Ledger is still being read.
@@ -63,7 +62,7 @@ export function BillDialog({
   open,
   onOpenChange,
   bill,
-  heldAtMonthStart,
+  projectedFrom,
   freeMoney,
   accounts,
   cards,
@@ -95,7 +94,7 @@ export function BillDialog({
   const month = calendarDayMonth(today);
   const { hint, setAside: defaultText } = formFigures(form, {
     freeMoney,
-    heldAtMonthStart,
+    projectedFrom,
     isEdit,
     month,
     setAsideTouched,

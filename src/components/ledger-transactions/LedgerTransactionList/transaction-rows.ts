@@ -69,8 +69,13 @@ export function deleteDialogPropsOf(
   | "isGoalDeleted"
 > {
   const link = row?.goalLink;
-  // A Bill's payment: deleting it skips the payment (#1291).
-  if (link !== undefined && row?.billDueOn !== undefined) {
+  // A live Bill's payment: deleting it skips the payment (#1291). A deleted
+  // Bill's has no next payment to carry on with.
+  if (
+    link !== undefined &&
+    row?.billDueOn !== undefined &&
+    !link.isGoalDeleted
+  ) {
     return { billName: link.goalName };
   }
   if (link === undefined || link.isBudget === true) return {};

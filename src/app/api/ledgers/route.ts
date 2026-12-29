@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import { firebaseToBudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import { createLedgerRequestSchema } from "@/lib/ledgers/schema";
-import { writeDueBillsBeforeRead } from "@/server/data/due-bills";
 import { findExistingRecord } from "@/server/data/existing-record";
 import { createLedger, listLedgers } from "@/server/data/ledgers";
 import { existingRecordResponse } from "@/server/http/existing-record-response";
@@ -13,12 +12,11 @@ import { withIdentity } from "@/server/http/with-identity";
 /**
  * `GET /api/ledgers?postedThrough=YYYY-MM-DD` — the user's ledgers, their
  * balances counting the transactions dated by `postedThrough`, the browser's
- * today (#1157). It first writes the Bills' due payments (#1291).
+ * today (#1157).
  */
 export const GET = withIdentity(async (uid, request) => {
   const param = postedThroughParam(request);
   if (!param.ok) return param.response;
-  await writeDueBillsBeforeRead(uid, new Date());
   const ledgers = await listLedgers(uid, param.postedThrough);
   return NextResponse.json({ ledgers });
 });

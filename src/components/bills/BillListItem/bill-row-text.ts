@@ -30,17 +30,17 @@ export function repeatText(bill: FundedBudget): string | undefined {
 }
 
 /**
- * What it collects a month from `month` on (design section 4a), from what
- * it held when `month` began (`fundingText`).
+ * What it collects a month from `month` on (design section 4a), projected
+ * from `projectedFrom` (`BillRowFacts.projectedFromAmount`, `fundingText`).
  */
 export function monthlyText(
   bill: FundedBudget,
-  heldAtMonthStart: number,
+  projectedFrom: number,
   month: string,
 ): string | undefined {
   const hint =
     bill.cadence === undefined || bill.periodAmount === undefined
       ? undefined
-      : fundingHint(bill.cadence, bill.periodAmount, heldAtMonthStart, month);
+      : fundingHint(bill.cadence, bill.periodAmount, projectedFrom, month);
   return hint === undefined ? undefined : fundingText(hint);
 }

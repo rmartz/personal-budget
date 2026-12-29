@@ -177,7 +177,7 @@ export interface FormFiguresContext {
   /** The user has typed in "Already set aside", so it no longer follows its default. */
   setAsideTouched: boolean;
   freeMoney: number | undefined;
-  heldAtMonthStart: number | undefined;
+  projectedFrom: number | undefined;
   /** This month, as `YYYY-MM`. */
   month: string;
 }
@@ -192,7 +192,7 @@ export function formFigures(
   form: BillForm,
   {
     freeMoney,
-    heldAtMonthStart,
+    projectedFrom,
     isEdit,
     month,
     setAsideTouched,
@@ -207,8 +207,6 @@ export function formFigures(
     isEdit || setAsideTouched || freeMoney === undefined
       ? form.setAside
       : textFromAmount(defaultSetAside(cadence, amount, month, freeMoney));
-  const held = isEdit
-    ? (heldAtMonthStart ?? 0)
-    : (amountFromText(setAside) ?? 0);
+  const held = isEdit ? (projectedFrom ?? 0) : (amountFromText(setAside) ?? 0);
   return { hint: fundingHint(cadence, amount, held, month), setAside };
 }

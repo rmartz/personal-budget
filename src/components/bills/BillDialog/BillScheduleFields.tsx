@@ -67,6 +67,7 @@ export function BillScheduleFields({
         <GoalFormField
           id={`${idPrefix}-second-day`}
           label={COPY.secondDayLabel}
+          optional
           inputMode="numeric"
           value={secondDay}
           // What a blank second day saves: half a month after the first.

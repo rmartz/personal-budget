@@ -1,19 +1,38 @@
 import { editBillIn } from "@/lib/bills/bill-edit";
-import {
-  billInputAfterPaymentEdit,
-  withPathWrites,
-} from "@/lib/bills/bill-input";
+import { billInputAfterPaymentEdit } from "@/lib/bills/bill-input";
 import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
+import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
+
+/**
+ * Whether a payment of `tx`'s Bill due after it already holds an actual
+ * amount (no estimate mark): the Bill's amount follows the last actual
+ * (design section 2), so an older payment's edit leaves it.
+ */
+function hasLaterActual(
+  data: StoredUserData,
+  tx: BudgetLedgerTransaction,
+): boolean {
+  const { transactions } = ledgerTransactionsIn(data, tx.ledgerId);
+  return transactions.some(
+    (other) =>
+      other.id !== tx.id &&
+      other.goalId === tx.goalId &&
+      other.billDueOn !== undefined &&
+      tx.billDueOn !== undefined &&
+      other.billDueOn > tx.billDueOn &&
+      other.estimated !== true,
+  );
+}
 
 /**
  * The user's data with Bill payment `tx` edited (#1291, design section 2):
  * each of `fields` set on it, or removed for `null`. When it is a varying
- * Bill's payment and its amount changes, the Bill takes the new amount as
- * its own from `today` on, and its payments after `tx` that the user hasn't
+ * Bill's payment, its amount changes and no later payment holds an actual
+ * yet, the Bill takes the new amount as its own from `today` on, and its payments after `tx` that the user hasn't
  * edited follow it (`billInputAfterPaymentEdit`, `editBillIn`), in the same
  * write. `undefined` when the payment is no longer stored.
  */
@@ -40,7 +59,7 @@ export function paymentEditIn(
         );
   const amount = fields["amount"];
   const input =
-    bill === undefined || typeof amount !== "number"
+    bill === undefined || typeof amount !== "number" || hasLaterActual(data, tx)
       ? undefined
       : billInputAfterPaymentEdit(bill, tx, amount);
   const withBill =

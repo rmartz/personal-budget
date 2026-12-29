@@ -4,6 +4,7 @@
  * transactions, scheduled ones included.
  */
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
+import { passedOverCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
@@ -28,12 +29,13 @@ export interface BillRowFacts {
   /** What it holds now: everything collected, less its posted payments. */
   heldAmount: number;
   /**
-   * What it held when this month began, before this month's allowance:
-   * everything collected for earlier months, less what it spent before
-   * this month. Its hint projects from it, from this month on, so an
-   * allowance not collected yet counts as coming rather than as missing.
+   * What its hint projects from, from this month on, as the replay does
+   * (`cadenceAllowance`): what it held when this month began, before this
+   * month's allowance (everything collected for earlier months, less what
+   * it spent before this month), plus any due days this month passed over.
+   * So an allowance not collected yet counts as coming, not as missing.
    */
-  heldAtMonthStartAmount: number;
+  projectedFromAmount: number;
   nextPayment: BillPayment;
   /**
    * Its next payment would take the Ledger's cash below zero on its due
@@ -128,10 +130,11 @@ export function billRowFacts(
   );
   return {
     heldAmount: heldCents / 100,
-    heldAtMonthStartAmount:
+    projectedFromAmount:
       (dollarsToWholeCents(bill.fundedAmount) -
         thisMonthOnCents -
-        spentBeforeCents) /
+        spentBeforeCents +
+        passedOverCents(bill, postedThrough)) /
       100,
     nextPayment,
     overdraws:
@@ -139,11 +142,6 @@ export function billRowFacts(
       ledger !== undefined &&
       cashBelowZeroOn(ledger, transactions, nextPayment.dueOn),
   };
-}
-
-/** The month a row's hint projects from: `postedThrough`'s. */
-export function hintMonth(postedThrough: CalendarDay): string {
-  return calendarDayMonth(postedThrough);
 }
 
 /** `billRowFacts` of each Bill among `budgets`, keyed by its id. */

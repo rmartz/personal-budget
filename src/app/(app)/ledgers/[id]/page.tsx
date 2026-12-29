@@ -42,7 +42,7 @@ import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateInvestmentMove } from "@/hooks/use-update-investment-move";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
+import { budgetChoiceFor, spendTargets } from "@/lib/budgets/budget-choice";
 import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import {
   type BudgetLedgerTransaction,
@@ -190,7 +190,7 @@ export default function LedgerDetailPage() {
   const openBudgets = budgets
     .filter(isGoalOpen)
     .sort((a, b) => a.priority - b.priority);
-  const budgetOptions = openBudgets.map(goalPickerOptionOf);
+  const budgetOptions = spendTargets(openBudgets).map(goalPickerOptionOf);
   // What a spend is checked against: only a ledger read whole (#1217).
   const spendLedger = available === undefined ? undefined : budgetLedger;
   // What an edit or a delete is checked against (#1250, #1264).

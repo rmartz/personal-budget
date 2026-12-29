@@ -22,13 +22,16 @@ const gas: BudgetLedgerTransaction = {
   goalId: "fuel",
 };
 
-function renderList(transactions = [gas]) {
+function renderList(
+  transactions = [gas],
+  goalNames: Partial<Record<string, string>> = { fuel: "Fuel" },
+) {
   render(
     <LedgerTransactionListView
       postedThrough="2099-12-31"
       ledgerName="Car"
       transactions={transactions}
-      goalNames={{ fuel: "Fuel" }}
+      goalNames={goalNames}
       budgetIds={new Set(["fuel"])}
       isLoading={false}
       onAddExpense={vi.fn()}
@@ -63,5 +66,15 @@ describe("LedgerTransactionListView — budget spending", () => {
     expect(
       screen.getByText(COPY.deleteBillPaymentDescription({ name: "Fuel" })),
     ).toBeDefined();
+  });
+
+  it("warns as for any expense when its Bill is gone (#1291)", () => {
+    renderList([{ ...gas, billDueOn: "2026-03-09" }], {});
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.deleteAriaLabel({ description: "Gas" }),
+      }),
+    );
+    expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });
 });

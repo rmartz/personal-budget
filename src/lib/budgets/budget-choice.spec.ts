@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
+import { budgetChoiceFor, spendTargets } from "@/lib/budgets/budget-choice";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -80,5 +80,17 @@ describe("budgetChoiceFor", () => {
         makeTransaction({ type: BudgetLedgerTransactionType.Deposit }),
       ).budgets,
     ).toBeUndefined();
+  });
+});
+
+describe("spendTargets (#1291)", () => {
+  it("leaves out the Bills", () => {
+    const budgets = [
+      { bill: { nextDueOn: "2027-01-01" }, id: "rent" },
+      { id: "groceries" },
+    ];
+    expect(spendTargets(budgets).map((budget) => budget.id)).toEqual([
+      "groceries",
+    ]);
   });
 });

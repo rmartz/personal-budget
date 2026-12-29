@@ -75,6 +75,19 @@ export function fundingProjection(
   );
 }
 
+/**
+ * Where `rows`' allowance first changes from the first row's, in whole
+ * dollars as the hint says it, or -1: a change in the cents alone isn't
+ * one, or the hint would read "$436 until May, then $436".
+ */
+export function firstDollarChange(rows: readonly FundingMonth[]): number {
+  const dollars = (row: FundingMonth) => Math.round(row.allowanceCents / 100);
+  const [first] = rows;
+  return first === undefined
+    ? -1
+    : rows.findIndex((row) => dollars(row) !== dollars(first));
+}
+
 /** The funding hint for a record holding `held` at the start of `month`. */
 export function fundingHint(
   cadence: Cadence,
@@ -85,9 +98,7 @@ export function fundingHint(
   const rows = fundingProjection(cadence, periodAmount, held, month);
   const [first] = rows;
   if (first === undefined) return undefined;
-  const changeAt = rows.findIndex(
-    (row) => row.allowanceCents !== first.allowanceCents,
-  );
+  const changeAt = firstDollarChange(rows);
   const last = rows[changeAt - 1];
   const next = rows[changeAt];
   return changeAt > 0 && last !== undefined && next !== undefined

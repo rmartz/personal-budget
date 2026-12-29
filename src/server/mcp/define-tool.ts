@@ -70,9 +70,6 @@ export function defineTool<Shape extends z.ZodRawShape>(
             true,
           );
         }
-        // Bill payments are written before any tool reads Ledger data: with
-        // no daily job, reads are what keep them written (#1291).
-        await writeDueBillsBeforeRead(uid, new Date());
         // Records the tool couldn't read are reported once, naming the user.
         // A failure is answered inside the scope, so it names them too: "not
         // found" may mean "couldn't be read".

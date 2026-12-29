@@ -26,7 +26,7 @@ Labels and headings name the thing.
 
 - Headings use Title Case. Buttons use sentence case ("Create goal"). Button wording in copy files is checked by `local/button-label-wording`.
 - Use the same word for a thing everywhere:
-  - **Bills** for recurring monthly costs paid from an Account, with no Ledger or date (the Bills page, Reconcile's Bills row). **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
+  - **Bills** for recurring costs. Two kinds exist until part 5 of #1291 moves the first onto Ledgers: monthly costs paid from an Account, with no Ledger or date (the Bills page, Reconcile's Bills row), and a Ledger's Bills, Budgets that write their own dated payments on a cadence (Budgets & Goals' Add bill). A Ledger Bill's payments are Expenses. **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
   - **Reserves**.
   - **Closed** for Goals, not completed.
   - **Uncapped**.

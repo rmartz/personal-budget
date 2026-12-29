@@ -1,11 +1,10 @@
-import {
-  type BillInput,
-  billPartOf,
-  ledgerTransactionsIn,
-  withPathWrites,
-} from "@/lib/bills/bill-input";
+import { type BillInput, billPartOf } from "@/lib/bills/bill-input";
 import { isPaymentOf } from "@/lib/bills/bill-row";
-import type { CalendarDay } from "@/lib/dates";
+import {
+  type CalendarDay,
+  calendarDayFromNumber,
+  calendarDayNumber,
+} from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerTransaction,
@@ -18,17 +17,32 @@ import {
   isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
 import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
-import { type Cadence, nextDueDay } from "@/lib/schedule";
+import { type Cadence, dueDaysBetween, nextDueDay } from "@/lib/schedule";
 import type { StoredUserData } from "@/lib/user-data";
+import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 
-/** Whether two cadences are the same schedule. */
-function sameSchedule(a: Cadence | undefined, b: Cadence): boolean {
+// Far enough ahead to see a yearly cadence's due days twice.
+const SAME_SCHEDULE_DAYS = 800;
+
+/**
+ * Whether two cadences are the same schedule from `today` on: the same due
+ * days, so an anchor moved by whole periods (the 15th of January to the
+ * 15th of February) changes nothing and brings no skipped payment back.
+ */
+function sameSchedule(
+  a: Cadence | undefined,
+  b: Cadence,
+  today: CalendarDay,
+): boolean {
+  if (a === undefined) return false;
+  const through = calendarDayFromNumber(
+    calendarDayNumber(today) + SAME_SCHEDULE_DAYS,
+  );
+  const before = dueDaysBetween(a, today, through);
+  const after = dueDaysBetween(b, today, through);
   return (
-    a?.unit === b.unit &&
-    a.every === b.every &&
-    a.anchorOn === b.anchorOn &&
-    (a.unit === "twiceMonthly" ? a.secondDay : undefined) ===
-      (b.unit === "twiceMonthly" ? b.secondDay : undefined)
+    before.length === after.length &&
+    before.every((day, index) => day === after[index])
   );
 }
 
@@ -108,7 +122,7 @@ export function editBillIn(
   if (before?.bill === undefined || !isBill(before) || isGoalDeleted(before)) {
     return undefined;
   }
-  const rescheduled = !sameSchedule(before.cadence, input.cadence);
+  const rescheduled = !sameSchedule(before.cadence, input.cadence, today);
   const nextDueOn = rescheduled
     ? // From today: a payment due today on the new schedule is still written,
       // under the one key a payment due today can have.

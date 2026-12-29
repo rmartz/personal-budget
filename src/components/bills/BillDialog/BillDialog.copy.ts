@@ -4,7 +4,7 @@ export const BILL_DIALOG_COPY = {
   amountInvalid: "Enter an amount above zero.",
   amountLabel: "Amount",
   cancelButton: "Cancel",
-  createButton: "Add bill",
+  createButton: "Create bill",
   editTitle: "Edit Bill",
   firstDueBeforeToday: "The first payment can't be due before today.",
   firstDueInvalid: "Enter a date.",

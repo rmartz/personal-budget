@@ -40,7 +40,7 @@ function makeBill(overrides: Partial<FundedBudget> = {}): FundedBudget {
 function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
   return {
     heldAmount: 400,
-    heldAtMonthStartAmount: 400,
+    projectedFromAmount: 400,
     nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
     overdraws: false,
     ...overrides,
@@ -68,18 +68,30 @@ function renderRow(facts: BillRowFacts, onDelete = vi.fn()) {
 }
 
 describe("BillListItem", () => {
-  it("shows its next payment, what it has set aside and how often it repeats", () => {
+  it("shows its next payment", () => {
     renderRow(makeFacts());
     expect(
       screen.getByText(
         BILL_LIST_ITEM_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
       ),
     ).toBeDefined();
+  });
+
+  it("shows what it has set aside", () => {
+    renderRow(makeFacts());
     expect(screen.getByText("$400.00")).toBeDefined();
+  });
+
+  it("shows how often it repeats", () => {
+    renderRow(makeFacts());
     expect(
       screen.getByText(BILL_DIALOG_COPY.repeatOptions.halfYear),
     ).toBeDefined();
-    // $200 still to collect over February and March.
+  });
+
+  // $200 still to collect over February and March.
+  it("shows what it collects a month", () => {
+    renderRow(makeFacts());
     expect(
       screen.getByText(BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })),
     ).toBeDefined();

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSetAside, fundingHint } from "@/lib/bills/bill-funding";
-import type { Cadence } from "@/lib/schedule";
+import {
+  defaultSetAside,
+  firstDollarChange,
+  fundingHint,
+} from "@/lib/bills/bill-funding";
+import type { Cadence, FundingMonth } from "@/lib/schedule";
 
 // Design section 1a's example: $600 every 6 months, due in March, added in
 // January: 3 months left, counting March.
@@ -49,7 +53,29 @@ describe("fundingHint (#1291, section 4a)", () => {
 
   it("collects about $130 a month for $60 every two weeks", () => {
     const hint = fundingHint(twoWeeks, 60, 0, "2027-01");
-    expect(hint?.amount).toBeGreaterThanOrEqual(130.45);
-    expect(hint?.amount).toBeLessThan(131);
+    expect(Math.round(hint?.amount ?? 0)).toBe(130);
+  });
+});
+
+describe("firstDollarChange (#1291)", () => {
+  const row = (month: string, allowanceCents: number): FundingMonth => ({
+    allowanceCents,
+    carriedCents: 0,
+    heldCents: allowanceCents,
+    month,
+    needCents: allowanceCents,
+  });
+
+  // Section 4a's worked example drifts by a cent: $436.37, then $436.36.
+  it("names no change of a cent alone", () => {
+    expect(
+      firstDollarChange([row("2027-02", 43637), row("2027-06", 43636)]),
+    ).toBe(-1);
+  });
+
+  it("names a change of a dollar or more", () => {
+    expect(
+      firstDollarChange([row("2027-02", 43750), row("2027-06", 43482)]),
+    ).toBe(1);
   });
 });
