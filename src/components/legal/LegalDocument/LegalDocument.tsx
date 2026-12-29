@@ -1,7 +1,7 @@
 import {
   LinkedText,
   type LinkedTextValue,
-} from "@/components/legal/LinkedText";
+} from "@/components/linked-text/LinkedText";
 
 export interface LegalSection {
   heading: string;

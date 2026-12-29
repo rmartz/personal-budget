@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { LEGAL_OPERATOR_COPY } from "@/components/legal/copy";
 import { PrivacyPolicy } from "@/components/legal/PrivacyPolicy/PrivacyPolicy";
 import { PRIVACY_POLICY_COPY } from "@/components/legal/PrivacyPolicy/PrivacyPolicy.copy";
 
@@ -21,5 +22,13 @@ describe("PrivacyPolicy", () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual(PRIVACY_POLICY_COPY.sections.map(({ heading }) => heading));
+  });
+
+  it("links the contact address as an email", () => {
+    render(<PrivacyPolicy />);
+    const { href, text } = LEGAL_OPERATOR_COPY.contact;
+    expect(screen.getByRole("link", { name: text }).getAttribute("href")).toBe(
+      href,
+    );
   });
 });

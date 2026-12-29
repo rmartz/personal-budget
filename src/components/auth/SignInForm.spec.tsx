@@ -4,12 +4,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 import { SignInFormView } from "@/components/auth/SignInForm";
 import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
+import { PRIVACY_POLICY_COPY, TERMS_OF_SERVICE_COPY } from "@/components/legal";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
 describe("SignInFormView", () => {
   describe("default state", () => {
+    it.each([
+      [TERMS_OF_SERVICE_COPY.title, "/terms"],
+      [PRIVACY_POLICY_COPY.title, "/privacy"],
+    ])("links the %s", (name, href) => {
+      render(
+        <SignInFormView
+          isLoading={false}
+          error={undefined}
+          onSubmit={vi.fn()}
+          onGoogleSignIn={vi.fn()}
+        />,
+      );
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(
+        href,
+      );
+    });
+
     it("renders the form title as a heading", () => {
       render(
         <SignInFormView

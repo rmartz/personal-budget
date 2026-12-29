@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { LEGAL_LINKS_COPY } from "@/components/legal/LegalLinks";
 import { ACCOUNT_DELETION_CARD_COPY } from "@/components/profile/AccountDeletionCard";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
@@ -35,6 +36,14 @@ describe("ProfileSettingsView", () => {
     ).toBe(
       `${PAGE_BREADCRUMB_COPY.dashboard} / ${PROFILE_SETTINGS_COPY.title}`,
     );
+  });
+
+  it.each([
+    [LEGAL_LINKS_COPY.privacy, "/privacy"],
+    [LEGAL_LINKS_COPY.terms, "/terms"],
+  ])("links %s to %s", (name, href) => {
+    render(<ProfileSettingsView {...makeProps()} />);
+    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
   });
 
   describe("renders the page header", () => {

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
+import { LinkedText } from "@/components/linked-text/LinkedText";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -171,6 +172,9 @@ export function SignInFormView({
               : SIGN_IN_FORM_COPY.submitButton}
           </Button>
         </form>
+        <p className="text-xs text-muted-foreground">
+          <LinkedText text={SIGN_IN_FORM_COPY.legalNotice} />
+        </p>
       </CardContent>
       <CardFooter className="justify-center gap-1 text-sm">
         <span className="text-muted-foreground">

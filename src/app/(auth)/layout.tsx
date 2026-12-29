@@ -1,4 +1,4 @@
-import { LegalLinks } from "@/components/legal";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 
 export interface AuthLayoutProps {
   children: React.ReactNode;

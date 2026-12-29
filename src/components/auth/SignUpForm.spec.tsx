@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 import { SignUpFormView } from "@/components/auth/SignUpForm";
 import { SIGN_UP_FORM_COPY } from "@/components/auth/SignUpForm.copy";
+import { PRIVACY_POLICY_COPY, TERMS_OF_SERVICE_COPY } from "@/components/legal";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
@@ -53,8 +54,8 @@ describe("SignUpFormView", () => {
     });
 
     it.each([
-      ["Terms of Service", "/terms"],
-      ["Privacy Policy", "/privacy"],
+      [TERMS_OF_SERVICE_COPY.title, "/terms"],
+      [PRIVACY_POLICY_COPY.title, "/privacy"],
     ])("links the %s", (name, href) => {
       render(
         <SignUpFormView

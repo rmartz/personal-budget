@@ -14,7 +14,6 @@ import {
 import { ProfileLink } from "@/components/app-shell/AppShellNav/ProfileLink";
 import { useNavState } from "@/components/app-shell/AppShellNav/use-nav-state";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
-import { LegalLinks } from "@/components/legal";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonthsOnLoad } from "@/hooks/use-close-ended-months";
@@ -95,12 +94,7 @@ export function AppShellNavView({
         <ProfileLink initials={avatarInitials} pathname={pathname} />
       </header>
 
-      <main className="flex-1">{children}</main>
-
-      {/* The padding clears the fixed tab bar. */}
-      <div className="pb-16 lg:pb-0">
-        <LegalLinks />
-      </div>
+      <main className="flex-1 pb-20 lg:pb-0">{children}</main>
 
       <AppShellNavMobile
         nav={nav}

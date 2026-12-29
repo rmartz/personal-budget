@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LinkedText } from "@/components/legal/LinkedText/LinkedText";
+import { LinkedText } from "@/components/linked-text/LinkedText/LinkedText";
 
 const meta: Meta<typeof LinkedText> = {
   component: LinkedText,
-  title: "Legal/LinkedText",
+  title: "Shared/LinkedText",
 };
 
 export default meta;

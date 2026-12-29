@@ -8,7 +8,10 @@ const LINKS = [
   { href: TERMS_PATH, label: LEGAL_LINKS_COPY.terms },
 ];
 
-/** The page footer: one quiet line of links to the privacy policy and terms. */
+/**
+ * One quiet line of links to the privacy policy and terms: the footer of the
+ * public pages, and the end of the Profile page for a signed-in user.
+ */
 export function LegalLinks() {
   return (
     <footer className="flex justify-center gap-4 px-4 py-4 text-xs text-muted-foreground">

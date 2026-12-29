@@ -1,3 +1,5 @@
+import { PRIVACY_PATH, TERMS_PATH } from "@/lib/legal-paths";
+
 export const SIGN_IN_FORM_COPY = {
   description: "Sign in to access your account.",
   emailLabel: "Email",
@@ -11,6 +13,15 @@ export const SIGN_IN_FORM_COPY = {
     "The email address or password is incorrect. Please try again.",
   errorTooManyRequests: "Too many failed attempts. Please try again later.",
   forgotPasswordLink: "Forgot password?",
+  legalNotice: [
+    {
+      text: "If you're new, continuing with Google creates an account and you agree to the ",
+    },
+    { href: TERMS_PATH, text: "Terms of Service" },
+    { text: " and " },
+    { href: PRIVACY_PATH, text: "Privacy Policy" },
+    { text: "." },
+  ],
   loadingButton: "Signing in…",
   passwordLabel: "Password",
   passwordPlaceholder: "••••••••",

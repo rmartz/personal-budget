@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { LEGAL_OPERATOR_COPY } from "@/components/legal/copy";
 import { TermsOfService } from "@/components/legal/TermsOfService/TermsOfService";
 import { TERMS_OF_SERVICE_COPY } from "@/components/legal/TermsOfService/TermsOfService.copy";
 
@@ -21,5 +22,13 @@ describe("TermsOfService", () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual(TERMS_OF_SERVICE_COPY.sections.map(({ heading }) => heading));
+  });
+
+  it("links the contact address as an email", () => {
+    render(<TermsOfService />);
+    const { href, text } = LEGAL_OPERATOR_COPY.contact;
+    expect(screen.getByRole("link", { name: text }).getAttribute("href")).toBe(
+      href,
+    );
   });
 });

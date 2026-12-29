@@ -1,5 +1,5 @@
 import { PublicHeader } from "@/components/home/PublicHeader";
-import { LegalLinks } from "@/components/legal";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 
 export interface LegalLayoutProps {
   children: React.ReactNode;

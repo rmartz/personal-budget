@@ -1,4 +1,4 @@
-import { CONTACT, OPERATOR_NAME } from "@/components/legal/operator";
+import { LEGAL_OPERATOR_COPY } from "@/components/legal/copy";
 import { APP_NAME } from "@/lib/app-name";
 import { PRIVACY_PATH } from "@/lib/legal-paths";
 
@@ -9,14 +9,20 @@ export const TERMS_OF_SERVICE_COPY = {
     {
       heading: "A Test-Phase Project",
       paragraphs: [
-        `${APP_NAME} is a personal demonstration project run by ${OPERATOR_NAME} (the operator). It is in a test phase. Features can change or break, and the app can go offline or shut down at any time.`,
-        "Data can be lost. Export your data from the Profile page to keep your own copy.",
+        [
+          { text: `${APP_NAME} is a personal demonstration project run by ` },
+          { text: LEGAL_OPERATOR_COPY.name },
+          {
+            text: " (the operator). It is in a test phase. Features can change or break, and the app can go offline or shut down at any time.",
+          },
+        ],
       ],
     },
     {
       heading: "No Warranty",
       paragraphs: [
         "The app is provided as is, with no warranty of any kind. Its figures can be wrong, so check them against your own records before you rely on them.",
+        "There are no automatic backups, so lost data may not be recoverable. Export your data from the Profile page to keep your own copy.",
         "As far as the law allows, the operator is not responsible for any loss that comes from using the app or being unable to use it.",
       ],
     },
@@ -45,12 +51,15 @@ export const TERMS_OF_SERVICE_COPY = {
         "Don't try to reach other people's data or get around the app's security.",
         "Don't overload or disrupt the app.",
       ],
-      paragraphs: ["When you use the app:"],
+      paragraphs: [
+        "You must be 18 or older to use the app.",
+        "When you use it:",
+      ],
     },
     {
       heading: "Ending Your Use",
       paragraphs: [
-        "You can stop at any time and delete your account from the Profile page. The operator can suspend or remove an account, or end the project.",
+        "You can stop at any time and delete your account from the Profile page. The operator can remove an account or end the project.",
       ],
     },
     {
@@ -64,7 +73,7 @@ export const TERMS_OF_SERVICE_COPY = {
       paragraphs: [
         [
           { text: "For a question about these terms, contact the operator: " },
-          CONTACT,
+          LEGAL_OPERATOR_COPY.contact,
         ],
       ],
     },

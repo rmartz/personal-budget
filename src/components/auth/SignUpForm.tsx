@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { SIGN_UP_FORM_COPY } from "@/components/auth/SignUpForm.copy";
-import { LinkedText } from "@/components/legal";
+import { LinkedText } from "@/components/linked-text/LinkedText";
 import { Button } from "@/components/ui/button";
 import {
   Card,

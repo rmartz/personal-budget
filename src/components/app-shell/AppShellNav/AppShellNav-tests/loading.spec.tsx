@@ -17,10 +17,8 @@ function renderLoadingNav() {
 describe("AppShellNavView — while the nav loads", () => {
   it("shows no nav links, on desktop or mobile", () => {
     renderLoadingNav();
-    const footer = screen.getByRole("contentinfo");
     const hrefs = screen
       .getAllByRole("link")
-      .filter((link) => !footer.contains(link))
       .map((link) => link.getAttribute("href"));
     expect(
       hrefs.filter((href) => href !== "/dashboard" && href !== "/profile"),

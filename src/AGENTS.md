@@ -93,6 +93,14 @@ read it before writing code, not after review flags it.
   runtime (`Object.values` building a dropdown), disable the rule on that line with a reason.
 - **Redux slices**: file suffix `-slice.ts`.
 
+## Privacy Policy
+
+- **A change to what happens to users' data updates the privacy policy**
+  ([`PrivacyPolicy.copy.ts`](components/legal/PrivacyPolicy/PrivacyPolicy.copy.ts)) and its
+  "Last updated" date in the same PR. That covers storing a new kind of data, sending data to
+  another service, backups, and any change to cookies, browser storage, Sentry reports, MCP
+  access, export or account deletion. The policy states only what is true today.
+
 ## Tests
 
 - Use `.spec.ts` / `.spec.tsx`, not `.test.ts` (ESLint-enforced).
