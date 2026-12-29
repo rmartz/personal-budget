@@ -16,7 +16,7 @@ export function ExpenseNotFound() {
           {COPY.notFoundDescription}
         </p>
       </div>
-      <Link href="/expenses" className={buttonVariants()}>
+      <Link href="/bills" className={buttonVariants()}>
         {COPY.backLink}
       </Link>
     </Card>

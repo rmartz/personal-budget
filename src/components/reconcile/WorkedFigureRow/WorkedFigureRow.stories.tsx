@@ -21,12 +21,12 @@ type Story = StoryObj<typeof WorkedFigureRow>;
 export const Default: Story = {};
 
 export const Subtracted: Story = {
-  args: { label: "Expenses", subtracted: true, value: "$3,485.00" },
+  args: { label: "Bills", subtracted: true, value: "$3,485.00" },
 };
 
 /** The unusual case: a subtracted figure that is itself below zero. */
 export const SubtractedNegative: Story = {
-  args: { label: "Expenses", subtracted: true, value: "−$400.00" },
+  args: { label: "Bills", subtracted: true, value: "−$400.00" },
 };
 
 export const Total: Story = {
