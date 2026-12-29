@@ -130,4 +130,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  /* One numeral style everywhere (#1256): digits line up in every figure and
+     column without each one opting in. */
+  font-variant-numeric: tabular-nums;
 }

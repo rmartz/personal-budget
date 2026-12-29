@@ -1,18 +1,14 @@
 // An amount is formatted only in src/lib/formatters.ts (#1256): `Intl` writes
-// a negative amount with a hyphen, which its `formatCurrency` and
-// `formatSignedCurrency` turn into a true minus sign (U+2212). That module
-// keeps its formatters private; these stop one being made anywhere else
-// (with or without `new`).
+// a negative amount with a hyphen, which that module's functions turn into a
+// true minus sign (U+2212). It keeps its formatters private; these stop one
+// being made anywhere else, however `Intl.NumberFormat` or `toLocaleString` is
+// reached (a date's `toLocaleString` goes through `@/lib/dates` anyway).
 const currencyFormatMessage =
-  'Format an amount with `formatCurrency`, `formatSignedCurrency` or `formatAmountDigits` from "@/lib/formatters", which write a true minus sign. Add any other number format there.';
+  'Format an amount with `formatCurrency`, `formatSignedCurrency` or `formatAmountDigits` from "@/lib/formatters", which write a true minus sign, and add any other number format there. Format a date through "@/lib/dates".';
 const currencyFormatSyntax = [
   {
     selector:
-      ":matches(NewExpression, CallExpression)[callee.object.name='Intl'][callee.property.name='NumberFormat']",
-    message: currencyFormatMessage,
-  },
-  {
-    selector: "CallExpression[callee.property.name='toLocaleString']",
+      ":matches(MemberExpression[property.name=/^(NumberFormat|toLocaleString)$/], ObjectPattern > Property[key.name=/^(NumberFormat|toLocaleString)$/])",
     message: currencyFormatMessage,
   },
 ];
