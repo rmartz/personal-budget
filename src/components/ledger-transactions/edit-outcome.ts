@@ -6,12 +6,12 @@ import {
 } from "@/components/ledger-transactions/expense-spend";
 import {
   type BudgetLedgerTransaction,
+  isPlainDeposit,
   isPlainExpense,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   depositChangeBelowZero,
   type DepositLedger,
-  isPlainDeposit,
 } from "@/lib/ledgers/deposit-outcome";
 
 /** The ledger an edit or a delete is checked against, as the page holds it. */

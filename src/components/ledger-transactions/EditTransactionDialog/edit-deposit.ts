@@ -3,7 +3,10 @@ import {
   depositChangeBelowZero,
   type DepositLedger,
 } from "@/lib/ledgers/deposit-outcome";
-import type { SpendOutcome } from "@/lib/ledgers/spend-outcome";
+import {
+  belowZeroOutcome,
+  type SpendOutcome,
+} from "@/lib/ledgers/spend-outcome";
 
 /** What the edit form checks a deposit's change against (#1264). */
 export interface DepositChangeContext {
@@ -47,7 +50,5 @@ export function editDepositOf({
     depositId: depositChange.depositId,
     ledger: depositChange.ledger,
   });
-  return belowZero > 0
-    ? { belowZero, budgetOver: 0, fromInvested: 0 }
-    : undefined;
+  return belowZero > 0 ? belowZeroOutcome(belowZero) : undefined;
 }

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { CalendarDay } from "@/lib/calendar-day";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  BudgetLedgerTransactionType,
+  isPlainDeposit,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   depositChangeBelowZero,
   type DepositLedger,
-  isPlainDeposit,
 } from "@/lib/ledgers/deposit-outcome";
 import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
@@ -131,6 +133,23 @@ describe("depositChangeBelowZero", () => {
         ledger: covered,
       }),
     ).toBe(0);
+  });
+
+  it("counts what a cash cap sent to Investments before cash goes short", () => {
+    // A $100 cap: $300 in leaves $100 cash and $200 invested, and the $150
+    // spend takes all the cash and $50 of Investments.
+    const capped = {
+      ...ledger,
+      ledger: { cashCap: 100 },
+      posted: [setAside, expense(150, "2026-12-10")],
+    };
+    expect(
+      depositChangeBelowZero({
+        change: { amount: 100, date: "2026-12-01" },
+        depositId: "set-aside",
+        ledger: capped,
+      }),
+    ).toBe(50);
   });
 
   it("says nothing for a blank amount or a cleared date", () => {

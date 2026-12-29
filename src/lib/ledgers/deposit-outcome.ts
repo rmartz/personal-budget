@@ -1,9 +1,5 @@
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
-import {
-  type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
-  isInvestmentMove,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isPosted } from "@/lib/ledgers/scheduled";
 import type { SpendLedger } from "@/lib/ledgers/spend-outcome";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
@@ -21,21 +17,6 @@ export interface DepositChangeInput {
   depositId: string;
   /** Its new amount and date, or undefined for a deposit being deleted. */
   change?: { amount: number; date: CalendarDay };
-}
-
-/**
- * Whether `tx` is a deposit of the ledger's own, not one side of a transfer
- * (which is never changed on its own) or an investment move: the kind whose
- * edit or delete is checked against the Ledger's cash (#1264).
- */
-export function isPlainDeposit(
-  tx: Pick<BudgetLedgerTransaction, "kind" | "transferId" | "type">,
-): boolean {
-  return (
-    tx.type === BudgetLedgerTransactionType.Deposit &&
-    tx.transferId === undefined &&
-    !isInvestmentMove(tx)
-  );
 }
 
 /**
@@ -72,7 +53,8 @@ function cashOnDays(
  * day something is spent. So a lowered deposit, or one moved past a spend it
  * funded, warns of the deepest day it takes below zero, even one well after
  * it or with a deeper low elsewhere. Days before today are history, which,
- * as for a back-dated spend, isn't checked. A cleared date or a blank amount
+ * as for a back-dated spend, isn't checked. A spend is checked only through
+ * its own day for now (#1298). A cleared date or a blank amount
  * changes nothing yet. Worked in whole cents.
  */
 export function depositChangeBelowZero({

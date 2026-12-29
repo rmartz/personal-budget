@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { belowZeroOutcome } from "@/lib/ledgers/spend-outcome";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 
 /**
@@ -95,9 +96,7 @@ export function DeleteTransactionDialog({
           {/* In the words the expense and deposit forms use (#1264). */}
           {belowZero > 0 && (
             <div className="mt-3">
-              <SpendOutcomeNote
-                outcome={{ belowZero, budgetOver: 0, fromInvested: 0 }}
-              />
+              <SpendOutcomeNote outcome={belowZeroOutcome(belowZero)} />
             </div>
           )}
           <div className="mt-6 flex flex-wrap justify-end gap-3">

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
@@ -22,7 +22,7 @@ const setAside: BudgetLedgerTransaction = {
   type: BudgetLedgerTransactionType.Deposit,
 };
 
-function renderList(
+function listElement(
   transactions: BudgetLedgerTransaction[],
   deleteBelowZero: (id: string) => number,
 ) {
@@ -51,10 +51,8 @@ function openDelete() {
 
 describe("LedgerTransactionListView delete warning", () => {
   it("warns when deleting the row takes the Ledger's cash below zero", () => {
-    const deleteBelowZero = vi.fn(() => 120);
-    render(renderList([setAside], deleteBelowZero));
+    render(listElement([setAside], (id) => (id === "set-aside" ? 120 : 0)));
     openDelete();
-    expect(deleteBelowZero).toHaveBeenCalledWith("set-aside");
     expect(
       screen.getByText(
         SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$120.00" }),
@@ -63,9 +61,9 @@ describe("LedgerTransactionListView delete warning", () => {
   });
 
   it("keeps the warning once the deleted row is gone", () => {
-    const { rerender } = render(renderList([setAside], () => 120));
+    const { rerender } = render(listElement([setAside], () => 120));
     openDelete();
-    rerender(renderList([], () => 0));
+    rerender(listElement([], () => 0));
     expect(
       screen.getByText(
         SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$120.00" }),
