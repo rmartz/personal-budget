@@ -83,7 +83,8 @@ const electricInput = () =>
 
 describe("ReconcilePage — Bill payments", () => {
   it("pauses the figures while focus is among the Bills", () => {
-    const areFiguresPaused = () => mockUseReconciliation.mock.lastCall?.[4];
+    const areFiguresPaused = (): unknown =>
+      mockUseReconciliation.mock.lastCall?.[4];
     renderPage();
     expect(areFiguresPaused()).toBe(false);
     act(() => {
