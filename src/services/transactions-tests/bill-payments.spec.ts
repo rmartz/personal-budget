@@ -7,6 +7,7 @@ vi.mock("firebase/database", () => ({
   set: vi.fn(),
   push: vi.fn(() => ({ key: "new-tx" })),
   remove: vi.fn(),
+  runTransaction: vi.fn(),
   update: vi.fn(),
 }));
 
@@ -24,7 +25,7 @@ vi.mock("@/services/budget-spending", () => ({
   getStoredBudget: vi.fn(() => ({ id: "phone" })),
 }));
 
-import { get, update } from "firebase/database";
+import { get, runTransaction, update } from "firebase/database";
 
 import { updateTransaction } from "@/services/transactions";
 
@@ -43,6 +44,42 @@ const storedPayment = {
 
 const edit = { date: "2027-01-15", amount: 60, description: "Phone" };
 
+// The varying Bill the payment belongs to.
+const storedBill = {
+  bill: { nextDueOn: "2027-02-01" },
+  cadence: { anchorOn: "2027-01-01", every: 2, unit: "week" },
+  createdAt: "2026-12-28",
+  name: "Phone",
+  periodAmount: 60,
+  priority: 1,
+  purchases: {},
+  refills: true,
+};
+
+interface Written {
+  budgetLedgerSavingsGoals: { ledger: Record<string, object> };
+  budgetLedgerTransactions: { ledger: Record<string, object> };
+}
+
+/** Edits the payment to $64.12: what its one transaction writes. */
+async function editAmount(): Promise<Written> {
+  let written: unknown;
+  vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+    written = apply({
+      budgetLedgerSavingsGoals: { ledger: { phone: storedBill } },
+      budgetLedgerTransactions: {
+        ledger: { "phone_2027-01-15": storedPayment },
+      },
+    });
+    return Promise.resolve({ committed: true } as never);
+  });
+  await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+    ...edit,
+    amount: 64.12,
+  });
+  return written as Written;
+}
+
 beforeEach(() => {
   vi.mocked(get).mockResolvedValue({
     exists: () => true,
@@ -55,14 +92,24 @@ afterEach(() => {
 });
 
 describe("updateTransaction on a Bill's payment (#1291)", () => {
-  it("clears the estimate when the amount changes", async () => {
-    await updateTransaction("uid", "ledger", "phone_2027-01-15", {
-      ...edit,
-      amount: 64.12,
+  it("saves a new amount", async () => {
+    const written = await editAmount();
+    expect(written.budgetLedgerTransactions.ledger).toMatchObject({
+      "phone_2027-01-15": { amount: 64.12 },
     });
-    expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
-      amount: 64.12,
-      estimated: null,
+  });
+
+  it("clears the estimate when the amount changes", async () => {
+    const written = await editAmount();
+    expect(
+      written.budgetLedgerTransactions.ledger["phone_2027-01-15"],
+    ).not.toHaveProperty("estimated");
+  });
+
+  it("makes the new amount the varying Bill's in the same write", async () => {
+    const written = await editAmount();
+    expect(written.budgetLedgerSavingsGoals.ledger).toMatchObject({
+      phone: { periodAmount: 64.12 },
     });
   });
 

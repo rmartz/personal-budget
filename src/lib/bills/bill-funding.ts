@@ -6,6 +6,7 @@
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import {
   type Cadence,
+  capCents,
   type FundingMonth,
   projectFunding,
   proratedSetAsideCents,
@@ -14,6 +15,14 @@ import {
 // How far ahead a hint looks for a change in the allowance: past a yearly
 // Bill's next payment, and as far as a week cadence's horizon.
 const HINT_MONTHS = 36;
+
+/**
+ * The most a Bill may hold (its derived cap, section 4a), in dollars: what
+ * "Already set aside" can't pass, since the engine would never fund past it.
+ */
+export function billCapAmount(cadence: Cadence, periodAmount: number): number {
+  return capCents(cadence, dollarsToWholeCents(periodAmount)) / 100;
+}
 
 /**
  * "Already set aside"'s default for a new Bill (section 1a): what it would

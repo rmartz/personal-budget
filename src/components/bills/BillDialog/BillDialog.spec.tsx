@@ -102,6 +102,19 @@ describe("BillDialog (#1291)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("refuses more set aside than the Bill can hold", () => {
+    const { onSubmit } = renderDialog({ freeMoney: 5000 });
+    fillInsurance();
+    fill(SET_ASIDE_LABEL, "700");
+    submit();
+    expect(
+      screen.getByText(
+        BILL_DIALOG_COPY.setAsideAboveCap({ amount: "$600.00" }),
+      ),
+    ).toBeDefined();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("requires a name, an amount and a first due day", () => {
     const { onSubmit } = renderDialog({ freeMoney: 0 });
     submit();

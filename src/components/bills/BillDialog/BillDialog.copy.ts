@@ -30,6 +30,8 @@ export const BILL_DIALOG_COPY = {
   savingButton: "Saving…",
   secondDayInvalid: "Enter a different day of the month, 1 to 31.",
   secondDayLabel: "Second day of the month",
+  setAsideAboveCap: ({ amount }: { amount: string }) =>
+    `This Bill holds at most ${amount}.`,
   setAsideAboveFree: ({ amount }: { amount: string }) =>
     `Only ${amount} of the Ledger's money is free.`,
   setAsideLabel: "Already set aside",

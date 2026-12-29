@@ -5,6 +5,7 @@
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { amountFromText, textFromAmount } from "@/components/currency-input";
 import {
+  billCapAmount,
   defaultSetAside,
   type FundingHint,
   fundingHint,
@@ -103,6 +104,12 @@ export function billFormErrors(
 ): BillFormErrors {
   const setAside = amountFromText(form.setAside) ?? 0;
   const secondDay = secondDayOf(form);
+  const cadence = formCadence(form);
+  const amount = formAmount(form);
+  const cap =
+    cadence === undefined || amount === undefined
+      ? undefined
+      : billCapAmount(cadence, amount);
   return {
     ...(form.name.trim() === ""
       ? { name: FORM_ERRORS_COPY.requiredField({ field: COPY.nameLabel }) }
@@ -137,7 +144,11 @@ export function billFormErrors(
             amount: formatAmount(Math.max(0, freeMoney)),
           }),
         }
-      : {}),
+      : !isEdit &&
+          cap !== undefined &&
+          dollarsToWholeCents(setAside) > dollarsToWholeCents(cap)
+        ? { setAside: COPY.setAsideAboveCap({ amount: formatAmount(cap) }) }
+        : {}),
   };
 }
 

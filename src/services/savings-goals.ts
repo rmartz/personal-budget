@@ -18,7 +18,7 @@ import {
   rewriteLedgerGoals,
   type StoredLedgerGoals,
 } from "@/lib/goal-ledger-rewrite";
-import { nextOpenPriority } from "@/lib/goal-move";
+import { firstOpenPriority, nextOpenPriority } from "@/lib/goal-move";
 import { reorderedPriorities } from "@/lib/goal-reorder";
 import { writeSavedBillPayments } from "@/services/due-bills";
 
@@ -68,7 +68,7 @@ export async function createNewGoal(
 
 /**
  * Creates a goal that takes funding from today on (see `isGoalOpenOn`), last
- * among its ledger's open goals. Its priority is worked out from the goals
+ * among its ledger's open goals unless `position` puts it first. Its priority is worked out from the goals
  * stored, in the same transaction that adds it, never from a copy that may
  * not have loaded yet.
  */
@@ -84,6 +84,15 @@ export async function createSavingsGoal(
     | "ledgerId"
     | "priority"
   >,
+  {
+    position = "last",
+  }: {
+    /**
+     * Where it goes among the ledger's open records: after them, or ahead
+     * of them (a new Bill, #1291). Set in the same write as the record.
+     */
+    position?: "first" | "last";
+  } = {},
 ): Promise<BudgetLedgerSavingsGoal> {
   const goalsRef = savingsGoalsRef(uid, ledgerId);
   const id = push(goalsRef).key;
@@ -104,7 +113,11 @@ export async function createSavingsGoal(
       // A null is an empty ledger, or nothing cached yet; if goals are
       // stored, Firebase retries with them.
       const stored = current ?? {};
-      goal = { ...created, id, ledgerId, priority: nextOpenPriority(stored) };
+      const priority =
+        position === "first"
+          ? firstOpenPriority(stored)
+          : nextOpenPriority(stored);
+      goal = { ...created, id, ledgerId, priority };
       return { ...stored, [id]: budgetLedgerSavingsGoalToFirebase(goal) };
     },
     // Not applied locally: a first pass on an empty cache would briefly show

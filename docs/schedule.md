@@ -91,9 +91,14 @@ first, through `writeDueBillsBeforeRead`:
 - every MCP tool call (`defineTool`, which every tool goes through).
 
 So no server read can miss it. A client page that reads Ledger data through a live subscription
-is covered by the GET it also loads from. Saving a new Bill calls
-`POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
-costs one read of the Ledgers' records.
+is covered by the GET it also loads from. Saving a new Bill (`createSavingsGoal`, which the Bill
+dialog's `createBill` uses) calls `POST /api/bills/due-payments`, so its payments show straight
+away. When nothing is due, that costs one read of the Ledgers' records. Editing a Bill
+(`editBillIn`) writes no payment of its own. On the same schedule it gives the payments that
+haven't posted and that the user hasn't edited the new amount, name and estimate mark, in place,
+so a skipped one stays skipped. On a new schedule it deletes them and moves `nextDueOn` to the
+new schedule's first due day from today, then calls the same endpoint. Deleting a Bill deletes
+its payments dated after today.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted

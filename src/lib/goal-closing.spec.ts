@@ -259,3 +259,22 @@ describe("closeGoalAmong — by a purchase", () => {
     ).toBe("2026-03-10");
   });
 });
+
+describe("closing a Bill (#1291)", () => {
+  const bill = makeGoal({
+    bill: { nextDueOn: "2026-04-01" },
+    cadence: { anchorOn: "2026-04-01", every: 1, unit: "month" },
+    periodAmount: 50,
+    refills: true,
+    targetAmount: undefined,
+  });
+
+  it("is refused: a Bill is deleted instead", () => {
+    expect(closeGoalAmong([bill], bill.id, "2026-03-01")).toBeUndefined();
+  });
+
+  it("is never reopened", () => {
+    const closed = { ...bill, closedAt: "2026-03-01" };
+    expect(reopenGoalAmong([closed], bill.id, "2026-03-02")).toBeUndefined();
+  });
+});

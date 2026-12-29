@@ -8,7 +8,9 @@ import {
   update,
 } from "firebase/database";
 
+import { paymentEditIn } from "@/lib/bills/payment-edit";
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
+import { todayCalendarDay } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -32,6 +34,7 @@ import {
   getStoredBudget,
 } from "@/services/budget-spending";
 import { assertCanEarmark, checkEarmarkEdit } from "@/services/earmarks";
+import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 function db() {
   return getDatabase(getClientApp());
@@ -198,7 +201,7 @@ export async function updateTransaction(
   }
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
-  await update(transactionRef(uid, ledgerId, id), {
+  const fields = {
     date,
     amount: data.amount,
     description: data.description,
@@ -217,7 +220,20 @@ export async function updateTransaction(
     ...(current.estimated === true && data.amount !== current.amount
       ? { estimated: null }
       : {}),
-  });
+  };
+  if (current.billDueOn === undefined || data.amount === current.amount) {
+    await update(transactionRef(uid, ledgerId, id), fields);
+    return;
+  }
+  // A Bill's payment whose amount changes may change its Bill too, in the
+  // same write (`paymentEditIn`).
+  const today = todayCalendarDay();
+  const result = await runUserDataTransaction(uid, (stored) =>
+    paymentEditIn(stored, current, fields, today),
+  );
+  if (!result.committed) {
+    throw new Error(`Transaction ${id} not found`);
+  }
 }
 
 /**

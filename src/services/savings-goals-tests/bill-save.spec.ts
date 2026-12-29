@@ -66,3 +66,28 @@ describe("createSavingsGoal, for a Bill (#1291)", () => {
     ).resolves.toMatchObject({ id: "phone" });
   });
 });
+
+describe("createSavingsGoal's position (#1291)", () => {
+  function createAmong(position?: "first" | "last") {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply({
+        rent: { name: "Rent", priority: 2, targetAmount: 100 },
+      });
+      return Promise.resolve({ committed: true } as never);
+    });
+    return createSavingsGoal(
+      "uid-1",
+      "ledger-1",
+      budget,
+      position === undefined ? undefined : { position },
+    );
+  }
+
+  it("goes last by default", async () => {
+    expect(await createAmong()).toMatchObject({ priority: 3 });
+  });
+
+  it("goes ahead of the open records when first", async () => {
+    expect(await createAmong("first")).toMatchObject({ priority: 1 });
+  });
+});

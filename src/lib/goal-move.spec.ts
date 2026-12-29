@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
+  firstOpenPriority,
   type GoalMove,
   moveGoal,
   nextOpenPriority,
@@ -57,6 +58,24 @@ function moved(goals = makeGoals(), move = MOVE): StoredGoalsByLedger {
   if (!result.ok) throw new Error(result.reason);
   return result.goals;
 }
+
+describe("firstOpenPriority (#1291)", () => {
+  it("goes one below the open goals", () => {
+    const goals = {
+      a: makeStoredGoal({ priority: 2 }),
+      b: makeStoredGoal({ priority: 3 }),
+    };
+    expect(firstOpenPriority(goals)).toBe(1);
+  });
+
+  it("goes below a priority of 1", () => {
+    expect(firstOpenPriority({ a: makeStoredGoal({ priority: 1 }) })).toBe(0);
+  });
+
+  it("is 1 with no open goals", () => {
+    expect(firstOpenPriority({})).toBe(1);
+  });
+});
 
 describe("nextOpenPriority", () => {
   it("goes one past the open goals", () => {

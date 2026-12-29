@@ -57,7 +57,6 @@ import {
 } from "@/lib/ledgers/investment-move";
 import { ledgerPageFigures } from "@/lib/ledgers/ledger-page-figures";
 import type { UpdateLedgerInput } from "@/lib/types";
-import { followPaymentEdit } from "@/services/bills";
 import { type BudgetInput, createBudget } from "@/services/budgets";
 import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { loadGoalOpening } from "@/services/goal-opening";
@@ -360,16 +359,9 @@ export default function LedgerDetailPage() {
             onOpenChange={(open) => {
               if (!open) setEditingTransaction(undefined);
             }}
-            onSubmit={async (data) => {
-              await updateTransaction({ id: editingTransaction.id, data });
-              await followPaymentEdit(
-                uid,
-                id,
-                editingTransaction,
-                data.amount,
-                budgets,
-              );
-            }}
+            onSubmit={(data) =>
+              updateTransaction({ id: editingTransaction.id, data })
+            }
             isSubmitting={isUpdatePending}
             initialDate={editingTransaction.date}
             initialAmount={editingTransaction.amount}
