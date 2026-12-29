@@ -4,6 +4,7 @@ export {
   dueDaysBetween,
   monthsLeftUntilDue,
   nextDueDay,
+  periodCountIn,
   periodsStartingIn,
 } from "@/lib/schedule/cadence";
 export {

@@ -272,7 +272,15 @@ export function ledgerEventDays(
     if (goal.openingAmount !== undefined && goal.createdAt !== undefined)
       dayOf(goal.createdAt);
   }
-  if (goals.some((goal) => goal.refills && goal.monthlyAmount !== undefined))
+  // A budget with an allowance notes each month's start (#1156), as does one
+  // with a cadence (#1291), whose allowance is worked out from it.
+  if (
+    goals.some(
+      (goal) =>
+        goal.refills &&
+        (goal.monthlyAmount !== undefined || goal.cadence !== undefined),
+    )
+  )
     addMonthStarts(days, dayOf, throughMonth);
   // A day with no transactions still knows its timed creations, for what
   // it hands out at its start.

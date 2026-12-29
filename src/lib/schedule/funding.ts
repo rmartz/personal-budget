@@ -8,7 +8,7 @@ import { shiftIsoMonth } from "@/lib/dates";
 import {
   assertValidCadence,
   type Cadence,
-  periodsStartingIn,
+  periodCountIn,
 } from "@/lib/schedule/cadence";
 
 // A Gregorian year averages 365.2425 days, so 365.2425 / 7 / 12 = 20871/4800
@@ -79,8 +79,7 @@ function cumulativeNeedCents(
   const needs: number[] = [];
   let total = 0;
   for (let offset = 0; offset < horizonMonths(cadence); offset += 1) {
-    const periods = periodsStartingIn(cadence, shiftIsoMonth(month, offset));
-    total += periods.length * periodCents;
+    total += periodCountIn(cadence, shiftIsoMonth(month, offset)) * periodCents;
     needs.push(total);
   }
   return needs;

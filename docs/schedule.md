@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -59,3 +59,44 @@ in `schedule-tests/worst-cases.spec.ts`.
 **The design table's 2028 rows are wrong.** In its weekly example, a record holding $0 at the
 start of 2028 collects $435.00, then $435.14, not a steady $434.82. The 20 months through
 August 2029 hold 87 Fridays. `schedule-tests/weekly-example.spec.ts` follows the rule.
+
+## In the ledger replay
+
+A Budget with a cadence, and every Bill, collects through the same replay as a monthly Budget
+(`computeLedgerGoalFunding`), in `src/lib/budgets/cadence-allowance.ts`:
+
+- **Each month's allowance is fixed once**, the first time the replay needs it in that month,
+  from what the record held when the month began before any of its allowance
+  (`heldBeforeAllowanceCents`). Spending during the month never changes it. Next month's, which
+  deposits may collect ahead, is the second row of the same `projectFunding` call. An opening
+  ("Already set aside") is money the record holds, not an allowance, so it lowers what its
+  months collect.
+- **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
+  pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
+- **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
+  next month. A Budget with a cap takes the larger of its own and `capCents`, and one with no
+  cap (#1082) carries over all it doesn't spend. The allowance is capped the same way.
+- **Cost**: `periodCountIn` remembers each cadence's period count per month, which the 36-month
+  horizon asks for on every allowance. With six fast-cadence records over two years of
+  transactions, the replay takes about 30 ms, against 13 ms for the same records as monthly
+  Budgets (94 ms before the period counts were remembered).
+
+Each Bill's payments are written ahead, through the end of next month, by `writeDueBills`
+(`src/server/data/due-bills.ts`, the pure part in `src/lib/bills/due-payments.ts`). There is
+no daily job (that is #844, after the MVP), so reads keep payments written. These run it
+first, through `writeDueBillsBeforeRead`:
+
+- every server read that closes ended months (`closeEndedMonths`);
+- every API GET (`withIdentity`, which every route goes through);
+- every MCP tool call (`defineTool`, which every tool goes through).
+
+So no server read can miss it. A client page that reads Ledger data through a live subscription
+is covered by the GET it also loads from. Saving a new Bill calls
+`POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
+costs one read of the Ledgers' records.
+
+Runs at once are safe. Each payment is created only if its key holds nothing, and each
+`nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
+meanwhile (the one gap: a Bill deleted mid-run can still get that run's payments). Due days
+before a Bill was created, or while it was closed, are passed over. Each payment's `goalId`
+names its Bill, so the replay counts it as the Bill's spending.

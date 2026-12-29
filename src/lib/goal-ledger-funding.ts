@@ -1,18 +1,21 @@
 import {
-  budgetCollections,
   budgetHeadroomCents,
   capsCarryOverOnly,
   newCollectedCents,
-  recordCollections,
   startBudgetMonth,
   trimCollected,
 } from "@/lib/budgets/budget-allowance";
+import {
+  budgetCollections,
+  recordCollections,
+} from "@/lib/budgets/budget-collections";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
   isGoalNotBudget,
 } from "@/lib/firebase/schema/savings-goals";
+import { fundEarmarks } from "@/lib/goal-ledger-earmarks";
 import {
   createdGoals,
   type LedgerEventDay,
@@ -28,7 +31,6 @@ import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import {
   fundUpTo,
   goalCapCents,
-  goalRoomCents,
   ledgerReflowRecipients,
   owedCents,
 } from "@/lib/goal-ledger-recipients";
@@ -244,7 +246,7 @@ export function computeLedgerGoalFunding(
     const { given, shares, takes } = outcome(low);
     for (const [id, share] of Object.entries({ ...shares, ...takes }))
       funded.set(id, (funded.get(id) ?? 0) + share);
-    recordCollections(collected, goals, day.date, takes);
+    recordCollections(collected, goals, day.date, takes, balances);
     unassigned = free + available - given;
     held = available - low;
     owedWhenHeld = totalOwed();
@@ -315,31 +317,7 @@ export function computeLedgerGoalFunding(
         fundGoals(day, rest, day.leavingGoalIds, notYetCreated(part));
     }
 
-    // An earmark has room for its goal's purchases that same day too, so a
-    // gift for a goal pays what the goal spends past its target that day,
-    // which unassigned money no longer covers (step 4).
-    const spentToday = new Map(spent);
-    for (const { goalId, cents } of day.purchases)
-      spentToday.set(goalId, (spentToday.get(goalId) ?? 0) + cents);
-    const earmarkedRest = day.netParts.map(() => 0);
-    for (const { goalId, cents, part } of day.earmarks) {
-      earmarkedRest[part] =
-        (earmarkedRest[part] ?? 0) +
-        fundUpTo(funded, goals, goalId, cents, (goal) =>
-          goalRoomCents(
-            goal,
-            day.date,
-            day.closingGoalIds,
-            { funded, spent: spentToday },
-            budgetHeadroomCents(
-              collected,
-              goal,
-              day.date,
-              spentToday.get(goal.id) ?? 0,
-            ),
-          ),
-        );
-    }
+    const earmarkedRest = fundEarmarks(day, goals, balances, collected);
 
     // Each part of the day settles in turn, shared only among the goals
     // created by then (#1039); a day with no timed creation is one part.

@@ -20,6 +20,7 @@ import {
 } from "@/lib/goal-ledger-rewrite";
 import { nextOpenPriority } from "@/lib/goal-move";
 import { reorderedPriorities } from "@/lib/goal-reorder";
+import { writeSavedBillPayments } from "@/services/due-bills";
 
 function db() {
   return getDatabase(getClientApp());
@@ -113,6 +114,7 @@ export async function createSavingsGoal(
   if (!result.committed || goal === undefined) {
     throw new Error("Failed to save savings goal");
   }
+  await writeSavedBillPayments(goal);
   return goal;
 }
 

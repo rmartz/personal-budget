@@ -16,7 +16,8 @@ export interface MonthReadClock {
 
 /**
  * A month (a validated `YYYY-MM` and its bounds) as the app shows it. It
- * first closes every month that has ended by `now` (`closeEndedMonths`).
+ * first writes the Bills' due payments and closes every month that has ended
+ * by `now` (`closeEndedMonths`).
  * An open month is worked out live from its inputs and today's setup
  * (`deriveLiveMonth`). A closed one keeps the outcome and posture it closed
  * with, so a later change to the setup never rewrites it, and it has no

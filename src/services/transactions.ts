@@ -183,6 +183,14 @@ export async function updateTransaction(
   }
   assertDepositKindEdit(current, data);
   assertNotStartingBalance(current);
+  // A Bill's payment always names its Bill (#1291, design section 10).
+  if (
+    current.billDueOn !== undefined &&
+    data.budgetId !== undefined &&
+    data.budgetId !== current.goalId
+  ) {
+    throw new Error("A Bill's payment stays on its Bill");
+  }
   if (isInvestmentMove(current)) {
     // It is edited through `updateInvestmentMove` (#1154): an edit here would
     // give it an amount (#1137).
@@ -205,6 +213,10 @@ export async function updateTransaction(
     ...(data.earmarkGoalId !== undefined ? { goalId: data.earmarkGoalId } : {}),
     // `null` removes the mark.
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
+    // An edited payment is no longer the Bill's estimate (#1291).
+    ...(current.estimated === true && data.amount !== current.amount
+      ? { estimated: null }
+      : {}),
   });
 }
 

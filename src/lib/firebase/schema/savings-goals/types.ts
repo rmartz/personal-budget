@@ -1,4 +1,20 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { Cadence } from "@/lib/schedule";
+
+/**
+ * What makes a Budget a Bill (#1291): a Budget record that writes its own
+ * Ledger Expense on each due day of its cadence (`writeDueBills`).
+ */
+export interface SavingsGoalBill {
+  /** The amount is the same every time, so a payment is never estimated. */
+  isFixed?: true;
+  /** The first due day whose payment hasn't been written yet. */
+  nextDueOn: CalendarDay;
+  /** The Everyday account that pays it; never set with `cardId`. */
+  payingAccountId?: string;
+  /** The credit card it is charged to; never set with `payingAccountId`. */
+  cardId?: string;
+}
 
 /** Money spent on a goal: one piece of paying for it. */
 export interface SavingsGoalPurchase {
@@ -25,6 +41,10 @@ export interface SavingsGoalSettings {
   targetAmount?: number;
   /** A budget's monthly amount; absent on goals and older budgets. */
   monthlyAmount?: number;
+  /** A budget's cadence (#1291); absent means monthly, by `monthlyAmount`. */
+  cadence?: Cadence;
+  /** With a cadence: what one period may spend, or one payment is. */
+  periodAmount?: number;
 }
 
 /**
@@ -84,6 +104,20 @@ export interface BudgetLedgerSavingsGoal {
    * allowances, which collects up to its cap with no monthly limit.
    */
   monthlyAmount?: number;
+  /**
+   * On a budget, how often its period starts, or on a Bill how often its
+   * payment falls due (#1291). Absent on a monthly budget, which collects
+   * `monthlyAmount`. With a cadence the budget collects a smoothed monthly
+   * allowance (`src/lib/schedule`) and has no `monthlyAmount`.
+   */
+  cadence?: Cadence;
+  /**
+   * With a cadence: what one period may spend (a budget), or what one
+   * payment is expected to be (a Bill).
+   */
+  periodAmount?: number;
+  /** Present only on a Bill (#1291), which is a budget with a cadence. */
+  bill?: SavingsGoalBill;
   /**
    * What it takes when it is created, at most (#1068): a new budget starts
    * funded for its first month from the ledger's free money, up to its room

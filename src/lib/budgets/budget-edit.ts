@@ -151,11 +151,15 @@ export function editLedgerRecordIn(
   if (record === undefined || isGoalDeleted(record)) return undefined;
   const edited = withEdit(record, edit);
   // Only a budget can go without a cap (#1082), and then only with a
-  // monthly amount to bound it. A budget's carryover cap may be below its
-  // monthly amount: it limits only what carries over (#1156).
+  // monthly amount, or a cadence's period amount (#1291), to bound it. A
+  // budget's carryover cap may be below its monthly amount: it limits only
+  // what carries over (#1156). A cadence takes no monthly amount.
   if (
-    edited.targetAmount === undefined &&
-    (!isBudget(record) || edited.monthlyAmount === undefined)
+    (edited.targetAmount === undefined &&
+      (!isBudget(record) ||
+        (edited.monthlyAmount === undefined &&
+          edited.periodAmount === undefined))) ||
+    (edited.cadence !== undefined && edited.monthlyAmount !== undefined)
   ) {
     return undefined;
   }

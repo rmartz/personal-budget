@@ -228,9 +228,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "src/**/*.stories.tsx",
       "src/**/*-tests/**",
       "src/**/fixtures.{ts,tsx}",
-      "src/server/test-user/staging-holding-history.ts",
-      "src/server/test-user/staging-profiles.ts",
-      "src/server/test-user/staging-reconciliations.ts",
+      // Only fixtures are named staging-*.ts.
+      "src/server/test-user/staging-*.ts",
     ],
     rules: {
       "local/no-ad-hoc-date-format": "off",

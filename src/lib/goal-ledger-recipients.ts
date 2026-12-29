@@ -1,6 +1,8 @@
+import { cadenceCapCents } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerSavingsGoal,
+  isBill,
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -29,7 +31,9 @@ export interface GoalBalances {
  * deleting a purchase brings the cap back down to it. A budget's cap is its
  * target plus what it has spent, so what it holds unspent never passes the
  * target however much was spent before. A budget with no cap that day
- * (#1082) has no limit: its monthly amount bounds what it collects.
+ * (#1082) has no limit: its monthly amount bounds what it collects. A Bill's
+ * cap is derived from its cadence, and that derived cap is the least a
+ * budget with a cadence may have (#1291, `cadenceCapCents`).
  */
 export function goalCapCents(
   goal: BudgetLedgerSavingsGoal,
@@ -37,8 +41,12 @@ export function goalCapCents(
   spentCents: number,
 ): number {
   const { targetAmount } = goalSettingsOn(goal, date);
-  if (targetAmount === undefined) return Infinity;
-  const targetCents = dollarsToWholeCents(targetAmount);
+  const derived = isBudget(goal) ? cadenceCapCents(goal, date) : undefined;
+  if (targetAmount === undefined)
+    return derived === undefined || !isBill(goal)
+      ? Infinity
+      : derived + spentCents;
+  const targetCents = Math.max(dollarsToWholeCents(targetAmount), derived ?? 0);
   return isBudget(goal)
     ? targetCents + spentCents
     : Math.max(targetCents, spentCents);

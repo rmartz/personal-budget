@@ -63,6 +63,30 @@ describe("withSettingsRecorded", () => {
     });
   });
 
+  it("keeps a budget's replaced cadence and period amount (#1291)", () => {
+    const cadence = { anchorOn: "2027-01-01", every: 1, unit: "week" } as const;
+    const weekly = { priority: 1, cadence, periodAmount: 100 };
+    expect(
+      withSettingsRecorded(
+        weekly,
+        { ...weekly, cadence: { ...cadence, every: 2 } },
+        "2027-02-01",
+      ).priorSettings,
+    ).toEqual({ "2027-02-01": weekly });
+  });
+
+  it("records nothing when a cadence is the same schedule", () => {
+    const cadence = { anchorOn: "2027-01-01", every: 1, unit: "week" } as const;
+    const weekly = { priority: 1, cadence, periodAmount: 100 };
+    expect(
+      withSettingsRecorded(
+        weekly,
+        { ...weekly, cadence: { ...cadence } },
+        "2027-02-01",
+      ).priorSettings,
+    ).toBeUndefined();
+  });
+
   it("records nothing when the settings are unchanged", () => {
     expect(
       withSettingsRecorded(before, { ...before }, "2026-04-01").priorSettings,

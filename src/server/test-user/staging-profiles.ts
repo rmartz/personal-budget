@@ -12,6 +12,8 @@
  * by relative path with the extension.
  */
 // eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
+import { buildHouseholdLedger } from "./staging-bills.ts";
+// eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
 import { buildHoldingHistory } from "./staging-holding-history.ts";
 // eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
 import { buildReconciliations } from "./staging-reconciliations.ts";
@@ -29,6 +31,8 @@ export function buildProfiles() {
   // it don't list it and last month splits Everyday's target over two accounts.
   const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const lastMonth = `${String(lastMonthStart.getFullYear())}-${String(lastMonthStart.getMonth() + 1).padStart(2, "0")}`;
+  // Bills and a weekly Budget on their own ledger (#1291).
+  const household = buildHouseholdLedger(thisMonth.slice(0, 7));
   return {
     new: {},
     active: {
@@ -44,8 +48,10 @@ export function buildProfiles() {
         },
         "emergency-fund": { name: "Emergency Fund" },
         "long-term": { name: "Long-term Savings", cashCap: 1000 },
+        household: household.ledger,
       },
       budgetLedgerTransactions: {
+        household: household.transactions,
         "car-maintenance": {
           "tx-1": {
             type: "deposit",
@@ -176,6 +182,7 @@ export function buildProfiles() {
       // on, so the buffer has $900 and Vacation $450. This month's $200
       // earmarked deposit then goes to Vacation alone, for $650.
       budgetLedgerSavingsGoals: {
+        household: household.goals,
         // A budget (#759): January's deposit collects its $60 for January
         // and $60 for February (#1156). What it leaves unspent carries over,
         // up to its $40 carryover cap, which is below its monthly amount:
