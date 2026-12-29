@@ -46,6 +46,28 @@ describe("spendOutcome", () => {
     ).toBe(40);
   });
 
+  it("notes what Investments cover while cash is already below zero", () => {
+    // $100 cash and $200 invested, then $250 of cash moved into Investments.
+    const ledger = {
+      ledger: { cashCap: 100 },
+      posted: [
+        deposit(300, "2026-12-01"),
+        {
+          ...deposit(0, "2026-12-02"),
+          investedChange: 250,
+          kind: "investmentMove" as const,
+        },
+      ],
+      postedThrough: "2026-12-10",
+      scheduled: [],
+    };
+    expect(spendOutcome({ amount: 50, date: "2026-12-10", ledger })).toEqual({
+      belowZero: 0,
+      budgetOver: 0,
+      fromInvested: 50,
+    });
+  });
+
   it("counts a same-day deposit's overflow into the invested share", () => {
     const ledger = {
       ledger: { cashCap: 100 },

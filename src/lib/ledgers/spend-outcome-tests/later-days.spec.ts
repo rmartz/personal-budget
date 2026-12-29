@@ -83,6 +83,23 @@ describe("spendOutcome on later days (#1298)", () => {
   });
 });
 
+describe("spendOutcome on later days with Investments (#1298)", () => {
+  // A $30 cap: $30 of cash and $50 invested.
+  const cappedWith = (later: number): SpendLedger => ({
+    ...ledgerWith([expense(later, "2027-01-10")]),
+    ledger: { cashCap: 30 },
+    posted: [deposit(80, "2026-12-01")],
+  });
+
+  it("says nothing of a later spend that Investments still cover", () => {
+    expect(belowZero(60, TODAY, cappedWith(20))).toBe(0);
+  });
+
+  it("warns once a later spend uses up cash and Investments", () => {
+    expect(belowZero(60, TODAY, cappedWith(40))).toBe(20);
+  });
+});
+
 describe("spendOutcome for an edited expense (#1298)", () => {
   // A $150 expense on Jan 5 leaves $150, and $30 once Jan 10's is spent.
   const edited = { expense: expense(150, "2027-01-05") };
@@ -128,7 +145,7 @@ describe("spendOutcome for an edited Bill payment (#1298)", () => {
     id: "phone",
     periodAmount: 100,
   });
-  const payment = (
+  const makePayment = (
     date: CalendarDay,
     isEstimate = true,
   ): BudgetLedgerTransaction => ({
@@ -137,22 +154,22 @@ describe("spendOutcome for an edited Bill payment (#1298)", () => {
     ...(isEstimate ? { estimated: true as const } : {}),
     goalId: "phone",
   });
-  const edited = { budget: phone, expense: payment("2027-01-01") };
+  const edited = { budget: phone, expense: makePayment("2027-01-01") };
 
   it("counts the later payments that follow its amount", () => {
     // $300 pays both at $160 but for $20.
-    const ledger = ledgerWith([payment("2027-02-01")], edited);
+    const ledger = ledgerWith([makePayment("2027-02-01")], edited);
     expect(belowZero(160, "2027-01-01", ledger)).toBe(20);
   });
 
   it("leaves a later payment that holds its actual at its amount", () => {
-    const later = payment("2027-02-01", false);
+    const later = makePayment("2027-02-01", false);
     expect(belowZero(160, "2027-01-01", ledgerWith([later], edited))).toBe(0);
   });
 
   it("says nothing when a smaller amount lowers them all", () => {
     const ledger = ledgerWith(
-      [payment("2027-02-01"), expense(200, "2027-02-10")],
+      [makePayment("2027-02-01"), expense(200, "2027-02-10")],
       edited,
     );
     expect(belowZero(90, "2027-01-01", ledger)).toBe(0);

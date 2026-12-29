@@ -34,7 +34,7 @@ const input = {
   scheduled: [],
 };
 
-function move(id: string, investedChange: number, date: CalendarDay) {
+function makeMove(id: string, investedChange: number, date: CalendarDay) {
   return {
     ...makeSpendTransaction(BudgetLedgerTransactionType.Deposit, 0, date),
     id,
@@ -45,11 +45,11 @@ function move(id: string, investedChange: number, date: CalendarDay) {
 
 // A $100 cap leaves $100 cash and $200 invested of the $300; $150 moves back
 // to cash, and all $250 of cash then goes into Investments.
-const back = move("back", -150, "2026-12-05");
+const back = makeMove("back", -150, "2026-12-05");
 const movedLedger = {
   ...input,
   ledger: { cashCap: 100 },
-  posted: [setAside, back, move("in", 250, "2026-12-10")],
+  posted: [setAside, back, makeMove("in", 250, "2026-12-10")],
 };
 
 describe("deleteBelowZeroFor", () => {

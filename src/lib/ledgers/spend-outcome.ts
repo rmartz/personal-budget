@@ -13,7 +13,6 @@ import {
 import { orderKeyBetween } from "@/lib/ledgers/order-key";
 import {
   calculateLedgerBalance,
-  isOverspent,
   type LedgerBalanceResult,
 } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -61,7 +60,7 @@ export interface SpendOutcome {
   budgetOver: number;
   /**
    * How much less the Ledger ends up holding invested because of it; zero
-   * when cash ends below zero, since Investments didn't cover it.
+   * when it takes cash below zero as well, past what Investments cover.
    */
   fromInvested: number;
 }
@@ -128,6 +127,7 @@ function spendBelowZero(
  * What a spend does before it is saved (#1217). Cash is checked on every day
  * from today on, so a later scheduled spend it leaves short counts
  * (`spendBelowZero`).
+ *
  * What it takes from Investments is the spend's own: the ledger is replayed
  * without it and with it on its day (`calculateLedgerBalance`), through that
  * day or today if later, so a same-day deposit, a cash cap or a back- or
@@ -162,16 +162,20 @@ export function spendOutcome({
   };
   const before = settledBy(ledger, date);
   const after = settledBy(ledger, date, [spend]);
+  const cashAfter = dollarsToWholeCents(after.cashBalance);
   return {
     belowZero: spendBelowZero(ledger, spend),
     budgetOver,
-    fromInvested: isOverspent(after.cashBalance)
-      ? 0
-      : Math.max(
-          0,
-          dollarsToWholeCents(before.investmentBalance) -
-            dollarsToWholeCents(after.investmentBalance),
-        ) / 100,
+    // Cash that was already negative and goes no lower is not this spend's:
+    // Investments covered all of it.
+    fromInvested:
+      cashAfter < 0 && cashAfter < dollarsToWholeCents(before.cashBalance)
+        ? 0
+        : Math.max(
+            0,
+            dollarsToWholeCents(before.investmentBalance) -
+              dollarsToWholeCents(after.investmentBalance),
+          ) / 100,
   };
 }
 
