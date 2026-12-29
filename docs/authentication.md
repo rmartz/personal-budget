@@ -42,6 +42,10 @@ These are console settings that the repository owner manages:
 
 A host whose redirect URI is missing fails Google sign-in with `redirect_uri_mismatch`. Email and password sign-in is unaffected.
 
+### One email, two sign-in methods
+
+The app doesn't verify email addresses. With Firebase's default setting of one account per email address, signing in with Google using the address of an existing, unverified email and password account takes over that account and removes its password sign-in. The data is kept, and "Forgot password" restores the password.
+
 ## Signing out
 
 `signOut` (`src/services/auth.ts`) records the sign-out in `localStorage` (`signedOut`) before it signs the client out. While that is set, the session is never restored, so a sign-out whose cookie deletion failed is not undone on the next load. The next successful sign-in or renewal clears it.
