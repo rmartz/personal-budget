@@ -280,14 +280,14 @@ describe("useBillAmountEdits", () => {
 describe("withBillAmounts", () => {
   it("lays an entered amount over the payment, no longer an estimate", () => {
     expect(withBillAmounts([electric], { [electric.id]: 131.5 })).toEqual([
-      { ...electric, amount: 131.5, estimated: false, storedAmount: 120 },
+      { ...electric, amount: 131.5, estimated: false, amountBeforeEdits: 120 },
     ]);
   });
 
   it("holds the amount from before the first edit once a save is read", () => {
     const saved = { ...electric, amount: 131.5, estimated: false };
     expect(withBillAmounts([saved], {}, new Map([[saved.id, 120]]))).toEqual([
-      { ...saved, storedAmount: 120 },
+      { ...saved, amountBeforeEdits: 120 },
     ]);
   });
 

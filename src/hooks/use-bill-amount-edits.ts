@@ -207,7 +207,7 @@ function figuresRead(queryClient: QueryClient, uid: string): Promise<void> {
 /**
  * The payments with each entered edit laid over its stored amount. While any
  * edit is left, `held` gives the amounts from before the first one, which go in
- * `storedAmount`: rows stay on their accounts until every edit is saved, so
+ * `amountBeforeEdits`: rows stay on their accounts until every edit is saved, so
  * saving one can't move the row the next is being typed in.
  */
 export function withBillAmounts(
@@ -220,7 +220,7 @@ export function withBillAmounts(
     const payment =
       before === undefined || before === stored.amount
         ? stored
-        : { ...stored, storedAmount: before };
+        : { ...stored, amountBeforeEdits: before };
     const amount = amounts[payment.id];
     return amount === undefined || amount <= 0 || amount === payment.amount
       ? payment
@@ -228,7 +228,7 @@ export function withBillAmounts(
           ...payment,
           amount,
           estimated: false,
-          storedAmount: payment.storedAmount ?? payment.amount,
+          amountBeforeEdits: payment.amountBeforeEdits ?? payment.amount,
         };
   });
 }

@@ -42,7 +42,7 @@ describe("useLedgersInMonth", () => {
       expect(saved()?.amount).toBe(480);
     });
     rerender({ amounts: { electric: 600 } });
-    expect(saved()).toMatchObject({ amount: 600, storedAmount: 480 });
+    expect(saved()).toMatchObject({ amount: 600, amountBeforeEdits: 480 });
 
     // Electric is saved and read again while Water is typed.
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
@@ -52,9 +52,9 @@ describe("useLedgersInMonth", () => {
     rerender({ amounts: { electric: 600, water: 1 } });
     await act(() => client.refetchQueries());
     rerender({ amounts: { water: 1 } });
-    expect(saved()).toMatchObject({ amount: 600, storedAmount: 480 });
+    expect(saved()).toMatchObject({ amount: 600, amountBeforeEdits: 480 });
 
     rerender({ amounts: {} });
-    expect(saved()?.storedAmount).toBeUndefined();
+    expect(saved()?.amountBeforeEdits).toBeUndefined();
   });
 });
