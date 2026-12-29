@@ -142,3 +142,20 @@ export function billRowFacts(
 export function hintMonth(postedThrough: CalendarDay): string {
   return shiftIsoMonth(calendarDayMonth(postedThrough), 1);
 }
+
+/** `billRowFacts` of each Bill among `budgets`, keyed by its id. */
+export function billRowFactsById(
+  budgets: readonly FundedBudget[],
+  ledger: LedgerCashCaps | undefined,
+  transactions: readonly BudgetLedgerTransaction[],
+  postedThrough: CalendarDay,
+): Map<string, BillRowFacts> {
+  return new Map(
+    budgets
+      .filter((budget) => budget.bill !== undefined)
+      .map((bill) => [
+        bill.id,
+        billRowFacts(bill, ledger, transactions, postedThrough),
+      ]),
+  );
+}

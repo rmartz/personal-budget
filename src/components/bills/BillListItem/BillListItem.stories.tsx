@@ -1,0 +1,114 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
+
+import { BillListItemView } from "@/components/bills/BillListItem";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+
+const bill: FundedBudget = {
+  id: "insurance",
+  ledgerId: "ledger-1",
+  name: "Car Insurance",
+  priority: 1,
+  refills: true,
+  cadence: { anchorOn: "2027-03-03", every: 6, unit: "month" },
+  periodAmount: 600,
+  bill: { isFixed: true, nextDueOn: "2027-03-03" },
+  createdAt: "2027-01-01",
+  closedPeriods: [],
+  purchases: [],
+  fundedAmount: 400,
+  owedAmount: 0,
+};
+
+const meta = {
+  title: "Bills/BillListItem",
+  component: BillListItemView,
+  decorators: [
+    (Story, { parameters }) => (
+      <table
+        className={
+          parameters["narrowCard"] === true
+            ? "@container w-[22rem]"
+            : "@container w-[52rem]"
+        }
+      >
+        <tbody>
+          <Story />
+        </tbody>
+      </table>
+    ),
+  ],
+  args: {
+    bill,
+    facts: {
+      heldAmount: 400,
+      heldNextMonthAmount: 400,
+      nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
+      overdraws: false,
+    },
+    hintMonth: "2027-02",
+    rank: 1,
+    swipe: CLOSED_SWIPE,
+    accounts: [],
+    cards: [],
+    deleteDialogOpen: false,
+    editDialogOpen: false,
+    onDeleteDialogOpenChange: fn(),
+    onEditDialogOpenChange: fn(),
+    onDeleteConfirm: fn(),
+    onEdit: fn(() => Promise.resolve()),
+  },
+} satisfies Meta<typeof BillListItemView>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const OnPace: Story = {};
+
+/** Short of its pace: it collects more until it is due, then steadies. */
+export const CatchingUp: Story = {
+  args: {
+    facts: {
+      heldAmount: 120,
+      heldNextMonthAmount: 120,
+      nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
+      overdraws: false,
+    },
+  },
+};
+
+/** A varying Bill every two weeks, whose next payment is an estimate. */
+export const EveryTwoWeeks: Story = {
+  args: {
+    bill: {
+      ...bill,
+      name: "Phone",
+      cadence: { anchorOn: "2027-01-08", every: 2, unit: "week" },
+      periodAmount: 60,
+      bill: { nextDueOn: "2027-02-05" },
+    },
+    facts: {
+      heldAmount: 60,
+      heldNextMonthAmount: 0,
+      nextPayment: { amount: 60, dueOn: "2027-01-22", estimated: true },
+      overdraws: false,
+    },
+  },
+};
+
+/** Its next payment would take the Ledger's cash below zero: amber. */
+export const WouldOverdraw: Story = {
+  args: {
+    facts: {
+      heldAmount: 400,
+      heldNextMonthAmount: 400,
+      nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
+      overdraws: true,
+    },
+  },
+};
+
+export const Deleting: Story = { args: { deleteDialogOpen: true } };
+
+export const NarrowCard: Story = { parameters: { narrowCard: true } };

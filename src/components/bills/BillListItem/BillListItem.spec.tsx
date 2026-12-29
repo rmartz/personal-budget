@@ -1,0 +1,130 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
+import {
+  BILL_LIST_ITEM_COPY,
+  BillListItem,
+} from "@/components/bills/BillListItem";
+import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
+import { SWIPE_REVEAL_COPY } from "@/components/swipe-reveal/SwipeReveal";
+import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
+import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
+import type { BillRowFacts } from "@/lib/bills/bill-row";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+
+stubSwipeActionsWidth(160);
+afterEach(cleanup);
+
+function makeBill(overrides: Partial<FundedBudget> = {}): FundedBudget {
+  return {
+    id: "insurance",
+    ledgerId: "ledger-1",
+    name: "Car Insurance",
+    priority: 1,
+    refills: true,
+    cadence: { anchorOn: "2027-03-03", every: 6, unit: "month" },
+    periodAmount: 600,
+    bill: { isFixed: true, nextDueOn: "2027-03-03" },
+    createdAt: "2027-01-01",
+    closedPeriods: [],
+    purchases: [],
+    fundedAmount: 400,
+    owedAmount: 0,
+    ...overrides,
+  };
+}
+
+function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
+  return {
+    heldAmount: 400,
+    heldNextMonthAmount: 400,
+    nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
+    overdraws: false,
+    ...overrides,
+  };
+}
+
+function renderRow(facts: BillRowFacts, onDelete = vi.fn()) {
+  renderWideLayout(
+    <table>
+      <tbody>
+        <BillListItem
+          bill={makeBill()}
+          facts={facts}
+          hintMonth="2027-02"
+          rank={1}
+          swipe={CLOSED_SWIPE}
+          accounts={[]}
+          cards={[]}
+          onDelete={onDelete}
+          onEdit={vi.fn(() => Promise.resolve())}
+        />
+      </tbody>
+    </table>,
+  );
+}
+
+describe("BillListItem", () => {
+  it("shows its next payment, what it has set aside and how often it repeats", () => {
+    renderRow(makeFacts());
+    expect(
+      screen.getByText(
+        BILL_LIST_ITEM_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("$400.00")).toBeDefined();
+    expect(
+      screen.getByText(BILL_DIALOG_COPY.repeatOptions.halfYear),
+    ).toBeDefined();
+    // $200 still to collect over February and March.
+    expect(
+      screen.getByText(BILL_LIST_ITEM_COPY.monthlyHint({ amount: "$100.00" })),
+    ).toBeDefined();
+  });
+
+  it("marks an estimated payment", () => {
+    renderRow(
+      makeFacts({
+        nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: true },
+      }),
+    );
+    expect(
+      screen.getByText(
+        BILL_LIST_ITEM_COPY.estimatedDueLabel({
+          amount: "$600.00",
+          day: "Mar 3",
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("warns only when the payment would overdraw the Ledger", () => {
+    renderRow(makeFacts());
+    expect(document.querySelector("[data-icon='warning']")).toBeNull();
+    cleanup();
+    renderRow(makeFacts({ overdraws: true }));
+    expect(document.querySelector("[data-icon='warning']")).not.toBeNull();
+  });
+
+  it("swipes to Edit, which opens Edit Bill with its settings", async () => {
+    renderRow(makeFacts());
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    expect(await screen.findByText(BILL_DIALOG_COPY.editTitle)).toBeDefined();
+    expect(screen.getByDisplayValue("Car Insurance")).toBeDefined();
+  });
+
+  it("deletes only after its confirmation", async () => {
+    const onDelete = vi.fn();
+    renderRow(makeFacts(), onDelete);
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction));
+    expect(onDelete).not.toHaveBeenCalled();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: BILL_LIST_ITEM_COPY.deleteConfirmButton,
+      }),
+    );
+    expect(onDelete).toHaveBeenCalledWith("insurance");
+  });
+});

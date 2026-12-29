@@ -6,7 +6,10 @@
 import type { CalendarDay } from "@/lib/dates";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
-import type { SavingsGoalBill } from "@/lib/firebase/schema/savings-goals";
+import type {
+  BudgetLedgerSavingsGoal,
+  SavingsGoalBill,
+} from "@/lib/firebase/schema/savings-goals";
 import type { Cadence } from "@/lib/schedule";
 import type { StoredUserData } from "@/lib/user-data";
 
@@ -97,4 +100,29 @@ function withPathWrite(
     value,
   );
   return copy;
+}
+
+/**
+ * What the Bill dialog edits for a stored Bill, or undefined for a record
+ * that isn't one.
+ */
+export function billInputFrom(
+  goal: Pick<
+    BudgetLedgerSavingsGoal,
+    "bill" | "cadence" | "name" | "periodAmount"
+  >,
+): BillInput | undefined {
+  const { bill, cadence, periodAmount } = goal;
+  if (bill === undefined || cadence === undefined || periodAmount === undefined)
+    return undefined;
+  return {
+    cadence,
+    isFixed: bill.isFixed === true,
+    name: goal.name,
+    periodAmount,
+    ...(bill.cardId !== undefined ? { cardId: bill.cardId } : {}),
+    ...(bill.payingAccountId !== undefined
+      ? { payingAccountId: bill.payingAccountId }
+      : {}),
+  };
 }

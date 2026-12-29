@@ -1,4 +1,5 @@
 export {
+  type SavingsGoalListBills,
   type SavingsGoalListBudgets,
   SavingsGoalListView,
   type SavingsGoalListViewProps,

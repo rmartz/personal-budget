@@ -25,6 +25,13 @@ vi.mock("@/hooks/use-ledgers", () => ({ useLedgers: () => reads.ledgers }));
 vi.mock("@/hooks/use-savings-goals", () => ({
   useSavingsGoals: () => reads.goals,
 }));
+// The Bill dialogs' "Paid from" (#1291), which these specs don't open.
+vi.mock("@/hooks/use-credit-cards", () => ({
+  useCreditCards: () => ({ loadedCards: [] }),
+}));
+vi.mock("@/hooks/use-reconciliation-accounts", () => ({
+  useReconciliationAccounts: () => ({ loadedAccounts: [] }),
+}));
 vi.mock("@/hooks/use-transactions", () => ({
   useTransactions: () => reads.transactions,
 }));

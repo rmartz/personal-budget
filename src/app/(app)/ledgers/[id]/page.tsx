@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { BillDialog } from "@/components/bills/BillDialog";
 import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
@@ -34,6 +35,7 @@ import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
+import { useLedgerBills } from "@/hooks/use-ledger-bills";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useOpeningFreeMoney } from "@/hooks/use-opening-free-money";
 import { useTransactions } from "@/hooks/use-transactions";
@@ -53,10 +55,8 @@ import {
   investmentMoveLimit,
   investmentMoveOf,
 } from "@/lib/ledgers/investment-move";
-import { postedTransactions } from "@/lib/ledgers/scheduled";
-import { scheduledChange } from "@/lib/ledgers/scheduled-change";
-import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
-import type { Ledger, UpdateLedgerInput } from "@/lib/types";
+import { ledgerPageFigures } from "@/lib/ledgers/ledger-page-figures";
+import type { UpdateLedgerInput } from "@/lib/types";
 import { type BudgetInput, createBudget } from "@/services/budgets";
 import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { loadGoalOpening } from "@/services/goal-opening";
@@ -129,26 +129,11 @@ export default function LedgerDetailPage() {
     budgetLedger === undefined
       ? undefined
       : { cashCap: budgetLedger.cashCap, name: budgetLedger.name };
-  // The balance counts posted transactions only; a scheduled one counts from
-  // its date, and until then shows in the scheduled change (#1157, #1177).
-  const posted = postedTransactions(transactions, postedThrough);
-  const ledger: Ledger | undefined = budgetLedger
-    ? {
-        ...budgetLedger,
-        ...calculateLedgerBalance({
-          ledger: budgetLedger,
-          transactions: posted,
-        }),
-      }
-    : undefined;
-  const upcomingChange =
-    budgetLedger === undefined
-      ? undefined
-      : scheduledChange({
-          ledger: budgetLedger,
-          postedThrough,
-          transactions,
-        });
+  const { ledger, upcomingChange } = ledgerPageFigures(
+    budgetLedger,
+    transactions,
+    postedThrough,
+  );
 
   const { mutateAsync: createMove, isPending: isMovePending } =
     useCreateInvestmentMove(uid, id);
@@ -229,6 +214,11 @@ export default function LedgerDetailPage() {
     freeMoneyInput,
   );
   const goalFreeMoney = useOpeningFreeMoney(goalDialogOpenedAt, freeMoneyInput);
+  const { addDialog: addBillDialog, bills } = useLedgerBills(
+    uid,
+    id,
+    freeMoneyInput,
+  );
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
   const goalsRead = !goalsLoading && goalsError === undefined;
@@ -291,7 +281,9 @@ export default function LedgerDetailPage() {
         onLoadAlreadySaved={(goal) => loadGoalOpening(uid, goal)}
         onReorderGoal={reorderGoal}
         onEditBudget={handleEditBudget}
+        bills={bills}
       />
+      <BillDialog {...addBillDialog} />
       <AddDepositDialog
         open={depositDialogOpen}
         onOpenChange={setDepositDialogOpen}

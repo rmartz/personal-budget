@@ -204,3 +204,43 @@ describe("deleteLedgerRecordIn", () => {
     expect(storedAfterDelete([plain, roof], [])).toContain("fuel");
   });
 });
+
+describe("deleteLedgerRecordIn for a Bill", () => {
+  it("drops its payments still to post and keeps the posted one", () => {
+    const bill = makeGoal({ id: "phone", priority: 1, refills: true });
+    const payments = [
+      makeExpense("2026-03-01", 60, {
+        billDueOn: "2026-03-01",
+        goalId: "phone",
+      }),
+      makeExpense("2026-04-01", 60, {
+        billDueOn: "2026-04-01",
+        goalId: "phone",
+      }),
+    ];
+    const data = deleteLedgerRecordIn(
+      {
+        budgetLedgerSavingsGoals: {
+          ledger: { phone: budgetLedgerSavingsGoalToFirebase(bill) },
+        },
+        budgetLedgerTransactions: {
+          ledger: Object.fromEntries(
+            payments.map((tx) => [
+              tx.id,
+              budgetLedgerTransactionToFirebase(tx),
+            ]),
+          ),
+        },
+      },
+      "ledger",
+      "phone",
+      TODAY,
+      NOW,
+    );
+    expect(
+      Object.values(data?.budgetLedgerTransactions?.["ledger"] ?? {}).map(
+        (tx) => (tx as { date: string }).date,
+      ),
+    ).toEqual(["2026-03-01"]);
+  });
+});

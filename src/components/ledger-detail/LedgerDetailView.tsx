@@ -5,6 +5,10 @@ import { useRef } from "react";
 import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import {
+  ledgerBudgetsList,
+  type LedgerDetailBills,
+} from "@/components/ledger-detail/ledger-budgets-list";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
 import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
@@ -15,10 +19,8 @@ import { EditLedgerDialog } from "@/components/ledgers";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
-import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type FundedBudget,
@@ -92,6 +94,8 @@ export interface LedgerDetailViewProps {
   onLoadAlreadySaved?: LoadAlreadySaved;
   onReorderGoal: (goalId: string, order: readonly string[]) => Promise<void>;
   onEditBudget: (id: string, data: BudgetInput) => Promise<void>;
+  /** Adding and editing its Bills (#1291); without it, no Add bill. */
+  bills?: LedgerDetailBills;
 }
 
 export function LedgerDetailView({
@@ -123,6 +127,7 @@ export function LedgerDetailView({
   onLoadAlreadySaved,
   onReorderGoal,
   onEditBudget,
+  bills,
 }: LedgerDetailViewProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   // A dialog returns focus to whatever had it when it opened. Saving a next step
@@ -317,16 +322,16 @@ export function LedgerDetailView({
             isLoading={goalsState === "loading" || mayShowNextSteps}
             openGoals={openGoals}
             goalEtas={goalEtas}
-            budgets={{
-              items: openBudgets,
-              spent: budgetSpentAmounts(posted),
-              spentThisMonth: budgetSpentAmounts(
-                posted,
-                calendarDayMonth(postedThrough),
-              ),
+            budgets={ledgerBudgetsList({
+              openBudgets,
+              ledger,
+              transactions,
+              postedThrough,
               unused: unusedBudgetIds,
               onEdit: onEditBudget,
-            }}
+              bills,
+            })}
+            onAddBill={bills?.onAdd}
             onAddBudget={onAddBudget}
             onAddGoal={onAddGoal}
             onDeleteGoal={onDeleteGoal}
