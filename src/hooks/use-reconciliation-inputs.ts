@@ -14,6 +14,7 @@ import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
+import { formatIsoMonthLong } from "@/lib/dates";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   cashEntryDays,
@@ -78,7 +79,7 @@ export function useReconciliationInputs(uid: string, month: string) {
     },
     [store],
   );
-  useSaveFailureToasts(failures, retryMonth);
+  useSaveFailureToasts(failures, retryMonth, formatIsoMonthLong);
   // A failed edit would be lost with the page, so leaving asks first.
   useWarnBeforeLeaving(
     Object.keys(failures).length > 0

@@ -1,11 +1,14 @@
 "use client";
 
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
+import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
 import { invalidateBills } from "@/hooks/use-bills";
+import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
+import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import { updatePaymentAmount } from "@/services/payment-amount";
@@ -30,6 +33,9 @@ export function useBillAmountEdits(uid: string) {
   const lastEdit = useRef(0);
   // Each payment's writes in turn: sent together, the older could land last.
   const lastWrite = useRef(new Map<string, Promise<void>>());
+
+  // Each payment sent, for a retry once its row may have gone.
+  const sent = useRef(new Map<string, LedgerBillPayment>());
 
   // Only the edit that was sent: one typed since stays.
   const settle = useCallback(
@@ -72,6 +78,7 @@ export function useBillAmountEdits(uid: string) {
       return;
     }
     settle(id, edit, "saving");
+    sent.current.set(id, payment);
     const earlier = lastWrite.current.get(id);
     const sendInTurn = async () => {
       await earlier;
@@ -97,10 +104,41 @@ export function useBillAmountEdits(uid: string) {
     settle(id, edit, undefined);
   };
 
+  // A row shows its own failure, but it may have gone with its month.
+  const failures = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(edits).flatMap(([id, { edit, state }]) =>
+          state === "failed" ? [[id, [edit]]] : [],
+        ),
+      ),
+    [edits],
+  );
+  const latestSave = useRef(save);
+  useEffect(() => {
+    latestSave.current = save;
+  });
+  const retry = useCallback((id: string) => {
+    const payment = sent.current.get(id);
+    if (payment !== undefined) void latestSave.current(payment);
+  }, []);
+  const nameOf = useCallback((id: string) => {
+    const payment = sent.current.get(id);
+    return payment === undefined
+      ? id
+      : SAVE_FAILURE_TOAST_COPY.billPayment({
+          day: formatCalendarDayNoYear(payment.date),
+          name: payment.name,
+        });
+  }, []);
+  useSaveFailureToasts(failures, retry, nameOf);
+  // One still saving finishes when a link is followed, but not when the page
+  // is closed.
   useWarnBeforeLeaving(
-    Object.values(edits).some(({ state }) => state !== "saved")
+    Object.keys(failures).length > 0
       ? LEAVE_WARNING_COPY.unsavedEdits
       : undefined,
+    Object.values(edits).some(({ state }) => state !== "saved"),
   );
 
   const amounts = useMemo(

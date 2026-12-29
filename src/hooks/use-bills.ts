@@ -21,12 +21,17 @@ const NO_BILLS: BillEntry[] = [];
 /**
  * Refetches everything a Bill or its payments show in outside their Ledger:
  * the Bills, Reconcile's figures and the ledgers' balances. Settles once the
- * figures on screen are fresh.
+ * figures on screen are fresh. A first read still under way is cancelled, not
+ * joined: it may have been answered before the change it is to show.
  */
 export async function invalidateBills(
   queryClient: QueryClient,
   uid: string,
 ): Promise<void> {
+  await Promise.all([
+    queryClient.cancelQueries({ queryKey: ["bills", uid] }),
+    queryClient.cancelQueries({ queryKey: ["ledger-figures", uid] }),
+  ]);
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ["bills", uid] }),
     queryClient.invalidateQueries({ queryKey: ["ledger-figures", uid] }),

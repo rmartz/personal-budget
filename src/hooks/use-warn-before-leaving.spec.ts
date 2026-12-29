@@ -81,6 +81,23 @@ describe("useWarnBeforeLeaving on unload", () => {
   });
 });
 
+describe("useWarnBeforeLeaving while saving", () => {
+  beforeEach(() => {
+    renderHook(() => {
+      useWarnBeforeLeaving(undefined, true);
+    });
+  });
+
+  it("asks for the browser's prompt", () => {
+    expect(leavingIsWarned()).toBe(true);
+  });
+
+  it("lets a link to another page through without asking", () => {
+    expect(clickLink("/ledgers")).toBe(true);
+    expect(confirmSpy).not.toHaveBeenCalled();
+  });
+});
+
 describe("useWarnBeforeLeaving on a link to another page", () => {
   it("asks with the warning", () => {
     renderWarning(WARNING);

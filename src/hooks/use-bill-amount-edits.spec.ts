@@ -7,6 +7,8 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { showSaveFailureToast } from "@/components/reconcile/save-failure-toast";
+import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
 import {
   useBillAmountEdits,
   withBillAmounts,
@@ -14,6 +16,10 @@ import {
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
 
+vi.mock("@/components/reconcile/save-failure-toast", () => ({
+  dismissSaveFailureToast: vi.fn(),
+  showSaveFailureToast: vi.fn(),
+}));
 vi.mock("@/services/payment-amount", () => ({
   updatePaymentAmount: vi.fn(),
 }));
@@ -187,6 +193,46 @@ describe("useBillAmountEdits", () => {
       await saving;
     });
     expect(result.current.amounts).toEqual({});
+  });
+
+  it("reads the figures again when their first read was under way", async () => {
+    const early = Promise.withResolvers<string>();
+    const queryFn = vi
+      .fn()
+      .mockReturnValueOnce(early.promise)
+      .mockResolvedValueOnce("after");
+    const { client, edit, result, save, wrapper } = renderEdits();
+    renderHook(
+      () => useQuery({ queryFn, queryKey: ["ledger-figures", "uid-1"] }),
+      { wrapper },
+    );
+    edit(131.5);
+    await save();
+    early.resolve("before");
+    await act(() => early.promise);
+    expect(client.getQueryData(["ledger-figures", "uid-1"])).toBe("after");
+    expect(result.current.amounts).toEqual({});
+  });
+
+  it("says that a save failed, with a retry that needs no row", async () => {
+    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
+    const { edit, result, save } = renderEdits();
+    edit(131.5);
+    await save();
+    expect(showSaveFailureToast).toHaveBeenCalledExactlyOnceWith(
+      SAVE_FAILURE_TOAST_COPY.billPayment({
+        day: "Jan 20",
+        name: electric.name,
+      }),
+      expect.any(Function),
+    );
+    act(() => {
+      vi.mocked(showSaveFailureToast).mock.lastCall?.[1]();
+    });
+    await waitFor(() => {
+      expect(result.current.amounts).toEqual({});
+    });
+    expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
   });
 
   it("drops the edit of a payment that has gone", async () => {

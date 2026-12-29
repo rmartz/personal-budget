@@ -38,13 +38,28 @@ function leavingLink(event: MouseEvent): HTMLAnchorElement | undefined {
  * page of the app asks `warning` with `confirm()`, since the app's router has
  * no prompt of its own, and stays when the user cancels. One listener on the
  * document covers every link, so none needs wiring by hand.
+ *
+ * While `isSaving`, only closing or reloading asks: it can cut a save off, but
+ * a save goes on when a link is followed within the app.
  */
-export function useWarnBeforeLeaving(warning: string | undefined) {
+export function useWarnBeforeLeaving(
+  warning: string | undefined,
+  isSaving = false,
+) {
+  const asksOnUnload = warning !== undefined || isSaving;
   useEffect(() => {
-    if (warning === undefined) return;
+    if (!asksOnUnload) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [asksOnUnload]);
+
+  useEffect(() => {
+    if (warning === undefined) return;
     // Capture runs before the link's own handlers, so a cancelled click never
     // reaches the router.
     const onClick = (event: MouseEvent) => {
@@ -52,10 +67,8 @@ export function useWarnBeforeLeaving(warning: string | undefined) {
       event.preventDefault();
       event.stopPropagation();
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
     document.addEventListener("click", onClick, true);
     return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onClick, true);
     };
   }, [warning]);

@@ -1,19 +1,18 @@
 import { toast } from "sonner";
 
 import { SAVE_FAILURE_TOAST_COPY as COPY } from "@/components/reconcile/save-failure-toast.copy";
-import { formatIsoMonthLong } from "@/lib/dates";
 
 /**
- * Shows that `month` (`YYYY-MM`) has edits that couldn't be saved, with Retry,
- * and returns the toast's id. It stays until it is dismissed. Each showing
+ * Shows that `name` (a month, say) has edits that couldn't be saved, with
+ * Retry, and returns the toast's id. It stays until it is dismissed. Each showing
  * gets a new id: reusing one while Sonner still removes its toast (as it
  * does after Retry) would merge the new toast into the leaving one.
  */
 export function showSaveFailureToast(
-  month: string,
+  name: string,
   onRetry: () => void,
 ): string | number {
-  return toast.error(COPY.failed(formatIsoMonthLong(month)), {
+  return toast.error(COPY.failed({ name }), {
     action: { label: COPY.retry, onClick: onRetry },
     closeButton: true,
     duration: Number.POSITIVE_INFINITY,

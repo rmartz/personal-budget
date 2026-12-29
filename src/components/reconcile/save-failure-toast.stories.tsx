@@ -13,13 +13,19 @@ type Story = StoryObj<typeof Toaster>;
 
 export const OneMonth: Story = {
   play: () => {
-    showSaveFailureToast("2026-03", () => undefined);
+    showSaveFailureToast("March 2026", () => undefined);
+  },
+};
+
+export const BillPayment: Story = {
+  play: () => {
+    showSaveFailureToast("Electric on Dec 20", () => undefined);
   },
 };
 
 export const TwoMonths: Story = {
   play: () => {
-    showSaveFailureToast("2026-02", () => undefined);
-    showSaveFailureToast("2026-03", () => undefined);
+    showSaveFailureToast("February 2026", () => undefined);
+    showSaveFailureToast("March 2026", () => undefined);
   },
 };
