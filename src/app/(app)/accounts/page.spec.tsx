@@ -196,7 +196,11 @@ describe("AccountsPage — creating an account", () => {
         createdMonth: "2026-11",
         id: PUSH_KEY,
         name: "Everyday",
-        startingBalance: { amount: 1250.5, month: "2026-11" },
+        startingBalance: {
+          amount: 1250.5,
+          enteredOn: "2026-11-30",
+          month: "2026-11",
+        },
         targetFloat: 500,
         tier: ReconciliationAccountTier.ShortTerm,
       });
