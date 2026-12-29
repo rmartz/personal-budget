@@ -78,12 +78,15 @@ export function GoalCard({
     >
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-semibold tracking-widest text-muted-foreground">
-          {ledgerName.toUpperCase()} {GOAL_CARD_COPY.eyebrowSeparator}{" "}
-          {goal.closedAt === undefined
-            ? GOAL_CARD_COPY.priorityLabel(rank).toUpperCase()
-            : GOAL_CARD_COPY.closedLabel(
-                formatCalendarDay(goal.closedAt),
-              ).toUpperCase()}
+          {ledgerName.toUpperCase()}{" "}
+          <span className="whitespace-nowrap">
+            {GOAL_CARD_COPY.eyebrowSeparator}{" "}
+            {goal.closedAt === undefined
+              ? GOAL_CARD_COPY.priorityLabel(rank).toUpperCase()
+              : GOAL_CARD_COPY.closedLabel(
+                  formatCalendarDay(goal.closedAt),
+                ).toUpperCase()}
+          </span>
         </span>
         {isOpen && (
           <span className="flex shrink-0 flex-col items-end gap-1">
