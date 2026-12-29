@@ -1,4 +1,4 @@
-import { duePaymentWrites } from "@/lib/bills/due-payments";
+import { billHorizon, duePaymentWrites } from "@/lib/bills/due-payments";
 import { type CalendarDay, serverPostedThroughDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -39,8 +39,18 @@ export async function writeDueBills(
       ),
     )
     .filter(isBill);
-  if (bills.length === 0) return;
-  const ledgerIds = [...new Set(bills.map((bill) => bill.ledgerId))];
+  // Payments are written a month ahead, so usually none is due: read no
+  // transactions then.
+  const horizon = billHorizon(today);
+  if (!bills.some((bill) => (bill.bill?.nextDueOn ?? horizon) <= horizon))
+    return;
+  const ledgerIds = [
+    ...new Set(
+      bills
+        .filter((bill) => (bill.bill?.nextDueOn ?? horizon) <= horizon)
+        .map((bill) => bill.ledgerId),
+    ),
+  ];
   const stored = await Promise.all(
     ledgerIds.map(async (ledgerId) => {
       const path = `budgetLedgerTransactions/${ledgerId}`;

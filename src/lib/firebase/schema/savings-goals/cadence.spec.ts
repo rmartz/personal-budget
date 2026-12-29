@@ -51,6 +51,25 @@ describe("a Budget with a cadence, and a Bill (#1291)", () => {
 
   it.each([
     ["no period amount", { periodAmount: undefined }],
+    ["a cadence beside a monthly amount", { monthlyAmount: 60 }],
+    [
+      "a cadence in a goal's settings history",
+      {
+        bill: undefined,
+        cadence: undefined,
+        periodAmount: undefined,
+        refills: undefined,
+        targetAmount: 100,
+        priorSettings: {
+          "2027-03-01": {
+            cadence: storedBill.cadence,
+            periodAmount: 60,
+            priority: 1,
+            targetAmount: 100,
+          },
+        },
+      },
+    ],
     [
       "a cadence of every 0 weeks",
       { cadence: { ...storedBill.cadence, every: 0 } },

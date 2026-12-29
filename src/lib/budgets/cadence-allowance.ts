@@ -87,12 +87,23 @@ export function cadenceAllowance(
   const settingsKey = JSON.stringify(inForce);
   const kept = memo.get(goal.id);
   if (kept?.month === month && kept.settingsKey === settingsKey) return kept;
+  const { targetAmount } = goalSettingsOn(goal, date);
+  // A Bill holds up to its derived cap. A Budget's own cap bounds it, never
+  // below the derived one, and one with no cap (#1082) carries over all it
+  // doesn't spend, as `goalCapCents` has it.
+  const derived = capCents(inForce.cadence, inForce.periodCents);
+  const cap = isBill(goal)
+    ? derived
+    : targetAmount === undefined
+      ? Infinity
+      : Math.max(derived, dollarsToWholeCents(targetAmount));
   const [thisMonth, nextMonth] = projectFunding(
     inForce.cadence,
     inForce.periodCents,
     heldBefore(),
     month,
     2,
+    cap,
   );
   const allowance = {
     ahead: nextMonth?.allowanceCents ?? 0,

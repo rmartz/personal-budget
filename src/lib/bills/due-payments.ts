@@ -41,7 +41,7 @@ export function billHorizon(today: CalendarDay): CalendarDay {
  * Bill, under its own key (`billPaymentId`): one already stored is left as
  * it is, so writing twice changes nothing. A varying Bill's payments are
  * estimated. A closed or deleted Bill writes nothing, and a due day before a
- * Bill was created is passed over. Empty when nothing is due.
+ * Bill was created, or while it was closed, is passed over. Empty when nothing is due.
  *
  * @param goals - Every ledger's records.
  * @param transactions - The transactions of each ledger, by ledger id.
@@ -82,6 +82,13 @@ export function duePaymentWrites(
     for (const dueOn of dueDaysBetween(cadence, bill.nextDueOn, horizon)) {
       const id = billPaymentId(goal.id, dueOn);
       if (goal.createdAt !== undefined && dueOn < goal.createdAt) continue;
+      // A Bill closed and reopened skips what fell due while it was closed.
+      if (
+        goal.closedPeriods.some(
+          (period) => dueOn >= period.closedAt && dueOn < period.reopenedAt,
+        )
+      )
+        continue;
       if (storedIds.get(goal.ledgerId)?.has(id) === true) continue;
       const stored: Omit<BudgetLedgerTransaction, "id" | "ledgerId"> = {
         amount: periodAmount,

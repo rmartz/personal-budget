@@ -24,8 +24,8 @@ export function savingsGoalPurchaseToFirebase(
 }
 
 /**
- * A Bill's part, leaving out what is unset. Read and written alike: its
- * stored shape is its own. Never both a paying account and a card.
+ * A Bill's part, leaving out what is unset. Never both a paying account and
+ * a card.
  */
 export function savingsGoalBillToFirebase(
   bill: SavingsGoalBill,
@@ -33,6 +33,20 @@ export function savingsGoalBillToFirebase(
   if (bill.payingAccountId !== undefined && bill.cardId !== undefined) {
     throw new Error("A Bill is paid from an account or a card, not both");
   }
+  return {
+    nextDueOn: bill.nextDueOn,
+    ...(bill.isFixed === true ? { isFixed: true } : {}),
+    ...(bill.payingAccountId !== undefined
+      ? { payingAccountId: bill.payingAccountId }
+      : {}),
+    ...(bill.cardId !== undefined ? { cardId: bill.cardId } : {}),
+  };
+}
+
+/** A stored Bill part, read, leaving out what is unset. */
+export function firebaseToSavingsGoalBill(
+  bill: FirebaseSavingsGoalBill,
+): SavingsGoalBill {
   return {
     nextDueOn: bill.nextDueOn,
     ...(bill.isFixed === true ? { isFixed: true } : {}),
@@ -56,7 +70,8 @@ export function budgetLedgerSavingsGoalToFirebase(
   }
   if (
     (goal.cadence === undefined) !== (goal.periodAmount === undefined) ||
-    (goal.cadence !== undefined && goal.refills !== true) ||
+    (goal.cadence !== undefined &&
+      (goal.refills !== true || goal.monthlyAmount !== undefined)) ||
     (goal.bill !== undefined && goal.cadence === undefined)
   ) {
     throw new Error("A cadence needs a period amount, on a budget");
@@ -153,7 +168,7 @@ export function firebaseToBudgetLedgerSavingsGoal(
       ? { periodAmount: parsed.periodAmount }
       : {}),
     ...(parsed.bill !== undefined
-      ? { bill: savingsGoalBillToFirebase(parsed.bill) }
+      ? { bill: firebaseToSavingsGoalBill(parsed.bill) }
       : {}),
     ...(parsed.openingAmount !== undefined
       ? { openingAmount: parsed.openingAmount }

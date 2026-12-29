@@ -42,9 +42,10 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   investedAmount: z.number().nonnegative().optional().catch(undefined),
   investedChange: z.number().optional().catch(undefined),
   transferId: z.string().optional(),
-  // A Bill's payment (#1291): the due day it was written for.
-  billDueOn: calendarDaySchema.optional(),
-  estimated: z.literal(true).optional(),
+  // A Bill's payment (#1291): the due day it was written for. A bad value
+  // reads as none: the expense still names its Bill in goalId.
+  billDueOn: calendarDaySchema.optional().catch(undefined),
+  estimated: z.literal(true).optional().catch(undefined),
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<

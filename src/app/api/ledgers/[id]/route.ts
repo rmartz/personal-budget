@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { ledgerIdSchema, updateLedgerSchema } from "@/lib/ledgers/schema";
+import { writeDueBillsBeforeRead } from "@/server/data/due-bills";
 import { StartingBalanceClosedError } from "@/server/data/ledger-starting-balance";
 import { updateLedger } from "@/server/data/ledger-update";
 import { deleteLedger, getLedger } from "@/server/data/ledgers";
@@ -16,6 +17,8 @@ export const GET = withIdentity<LedgerRouteContext>(
     if (!ledgerIdSchema.safeParse(id).success) {
       return NextResponse.json({ error: "Invalid ledger id" }, { status: 400 });
     }
+    // Its Bills' payments are written first (#1291).
+    await writeDueBillsBeforeRead(uid, new Date());
     const ledger = await getLedger(uid, id);
     if (!ledger) {
       return NextResponse.json({ error: "Ledger not found" }, { status: 404 });

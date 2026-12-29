@@ -136,17 +136,20 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z
           ),
     { error: "Only a budget with a monthly amount can have no cap" },
   )
-  // A cadence and its period amount go together, on a budget only, and a
-  // Bill is a budget with both (#1291).
+  // A cadence and its period amount go together, on a budget only, in place
+  // of a monthly amount, and a Bill is a budget with both (#1291).
   .refine(
     (goal) =>
       (goal.cadence === undefined) === (goal.periodAmount === undefined) &&
+      (goal.cadence === undefined || goal.monthlyAmount === undefined) &&
       (goal.cadence === undefined || goal.refills === true) &&
       (goal.bill === undefined || goal.cadence !== undefined) &&
       Object.values(goal.priorSettings ?? {}).every(
         (settings) =>
           (settings.cadence === undefined) ===
-          (settings.periodAmount === undefined),
+            (settings.periodAmount === undefined) &&
+          (settings.cadence === undefined ||
+            (goal.refills === true && settings.monthlyAmount === undefined)),
       ),
     { error: "A cadence needs a period amount, on a budget" },
   );

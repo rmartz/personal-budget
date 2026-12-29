@@ -44,13 +44,16 @@ describe("a Bill's payment (#1291)", () => {
     );
   });
 
-  it("drops the payment fields from an expense that names no Bill, or a deposit", () => {
-    for (const record of [
-      { ...storedPayment, goalId: undefined },
-      { ...storedPayment, type: "deposit" },
-    ]) {
-      const tx = read(record);
-      expect([tx.billDueOn, tx.estimated]).toEqual([undefined, undefined]);
-    }
+  it.each([
+    ["an expense that names no Bill", { goalId: undefined }],
+    ["a deposit", { type: "deposit" }],
+  ])("drops the payment fields from %s", (_, change) => {
+    const tx = read({ ...storedPayment, ...change });
+    expect([tx.billDueOn, tx.estimated]).toEqual([undefined, undefined]);
+  });
+
+  it("reads a bad due day as none, keeping the expense", () => {
+    const tx = read({ ...storedPayment, billDueOn: "soon" });
+    expect([tx.billDueOn, tx.goalId]).toEqual([undefined, "phone"]);
   });
 });

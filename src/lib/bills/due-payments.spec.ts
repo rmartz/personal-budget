@@ -117,6 +117,20 @@ describe("duePaymentWrites (#1291)", () => {
     );
   });
 
+  it("passes over the due days while a reopened Bill was closed", () => {
+    const writes = write([
+      makeBill({
+        bill: { nextDueOn: "2026-11-20" },
+        cadence: { anchorOn: "2026-11-20", every: 2, unit: "week" },
+        closedPeriods: [{ closedAt: "2026-11-15", reopenedAt: "2026-12-20" }],
+      }),
+    ]);
+    const days = Object.keys(writes)
+      .filter((path) => path.startsWith("budgetLedgerTransactions/"))
+      .map((path) => path.slice(-10));
+    expect(days).toEqual(["2027-01-01", "2027-01-15", "2027-01-29"]);
+  });
+
   it("orders a payment after the transactions already on its day", () => {
     const writes = duePaymentWrites(
       [makeBill()],
