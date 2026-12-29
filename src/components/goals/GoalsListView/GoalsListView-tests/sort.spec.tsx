@@ -48,7 +48,8 @@ describe("GoalsListView — sort (#1067)", () => {
   it("lists open goals by priority by default", () => {
     render(
       <GoalsListView
-        goals={GOALS}
+        // Out of order, as storage may give them.
+        goals={[GOALS[2], GOALS[0], GOALS[1]].filter((g) => g !== undefined)}
         goalEtas={ETAS}
         ledgerNames={{ "ledger-1": "Primary" }}
         isLoading={false}

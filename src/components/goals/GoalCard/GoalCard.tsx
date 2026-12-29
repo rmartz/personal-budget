@@ -26,9 +26,13 @@ const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
 
 const STATUS_TEXT = "shrink-0 text-xs";
 
-/** Lifts every tooltip in the card over its stretched link, to hover or tap. */
-const TOOLTIPS_ABOVE_LINK =
-  "[&_[data-slot=tooltip-trigger]]:relative [&_[data-slot=tooltip-trigger]]:z-10";
+/**
+ * Inside the card only its link and its tooltips take the pointer: anything
+ * else drawn over the stretched link (a `Bar` is positioned) lets a click
+ * through to it, and the tooltips are lifted above it, to hover or tap.
+ */
+const ONLY_LINK_AND_TOOLTIPS_TAKE_POINTER =
+  "[&_*]:pointer-events-none [&_a]:pointer-events-auto [&_[data-slot=tooltip-trigger]]:pointer-events-auto [&_[data-slot=tooltip-trigger]]:relative [&_[data-slot=tooltip-trigger]]:z-10";
 
 export interface GoalCardProps {
   /**
@@ -68,7 +72,7 @@ export function GoalCard({
     <Card
       className={cn(
         "relative flex h-full flex-col gap-3 p-4 transition-colors hover:bg-muted/50",
-        TOOLTIPS_ABOVE_LINK,
+        ONLY_LINK_AND_TOOLTIPS_TAKE_POINTER,
       )}
       data-goal-card
     >
