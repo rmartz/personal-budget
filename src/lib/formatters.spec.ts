@@ -4,6 +4,7 @@ import {
   formatAmountDigits,
   formatCurrency,
   formatSignedCurrency,
+  formatWholeCurrency,
 } from "@/lib/formatters";
 
 describe("formatAmountDigits", () => {
@@ -45,5 +46,15 @@ describe("formatSignedCurrency", () => {
 
   it("writes zero with no sign", () => {
     expect(formatSignedCurrency(0)).toBe("$0.00");
+  });
+});
+
+describe("formatWholeCurrency", () => {
+  it("rounds to the dollar", () => {
+    expect(formatWholeCurrency(434.82)).toBe("$435");
+  });
+
+  it("writes a negative amount with a true minus sign", () => {
+    expect(formatWholeCurrency(-12.4)).toBe("\u2212$12");
   });
 });

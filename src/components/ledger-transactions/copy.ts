@@ -1,6 +1,8 @@
 export const LEDGER_TRANSACTION_LIST_COPY = {
   addDepositButton: "Add deposit",
   addExpenseButton: "Add expense",
+  billLinkLabel: ({ name }: { name: string }) => `Bill: ${name}`,
+  billPaymentLabel: "Bill payment",
   budgetLinkLabel: (budgetName: string) => `Budget: ${budgetName}`,
   cashCapChanged: (cashCap: string) => `Cash cap changed to ${cashCap}`,
   cashCapChangeSeparator: "·",
@@ -25,6 +27,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteConfirmButton: "Delete",
   deleteConfirmDescription: "This can't be undone.",
   deleteConfirmTitle: "Delete transaction?",
+  deletedBillLabel: "Bill payment · Bill deleted",
   deletedBudgetLabel: "Budget spending · budget deleted",
   deleteDeletedGoalPurchaseDescription:
     "This was a purchase for a deleted Goal. This can't be undone.",
@@ -51,6 +54,12 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   oneOffLabel: "One-off: left out of projections",
   scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",
+  skipAriaLabel: ({ description }: { description: string }) =>
+    `Skip payment: ${description}`,
+  skipBillPaymentButton: "Skip payment",
+  skipBillPaymentDescription: ({ name }: { name: string }) =>
+    `This skips one payment of ${name}. Its later payments still happen.`,
+  skipBillPaymentTitle: "Skip this payment?",
   startingBalanceCashCap: ({ cashCap }: { cashCap: string }) =>
     `Cash cap ${cashCap}`,
   startingBalanceParts: (cash: string, invested: string) =>

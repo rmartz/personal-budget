@@ -1,3 +1,4 @@
+import { withoutUpcomingPaymentsOf } from "@/lib/bills/bill-delete";
 import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { calendarDayMonth, hasIsoMonthEndedEverywhere } from "@/lib/dates";
@@ -177,16 +178,18 @@ export function removableBudget(
  * `today` (`withGoalDeleted`): a budget, or a goal with money already
  * saved, that may go as if it never existed (`isRecordStillNew`) is removed
  * outright, any other record is kept,
- * hidden; one the app can't read is removed outright. `undefined` when it
- * was deleted already.
+ * hidden; one the app can't read is removed outright. A Bill's payments
+ * still to post go with it (`withoutUpcomingPaymentsOf`). `undefined` when
+ * it was deleted already.
  */
 export function deleteLedgerRecordIn(
-  data: StoredUserData,
+  stored: StoredUserData,
   ledgerId: string,
   id: string,
   today: CalendarDay,
   now: Date,
 ): StoredUserData | undefined {
+  const data = withoutUpcomingPaymentsOf(stored, ledgerId, id, today);
   const goals = rewriteLedgerGoals(
     data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
     ledgerId,

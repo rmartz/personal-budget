@@ -30,6 +30,7 @@ export const LEDGER_DETAIL_COPY = {
   monthTransfersHint: "Money moved between this Ledger and another.",
   monthTransfersLabel: "Transfers",
   moveMoneyButton: "Move money",
+  nextStepsBillButton: "Add a bill",
   nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
   nextStepsDescription: "Deposit Account money here to budget it.",
@@ -57,6 +58,7 @@ export const LEDGER_DETAIL_COPY = {
 } as const;
 
 export const LEDGER_GOALS_SUMMARY_COPY = {
+  addBillButton: "Add bill",
   addBudgetButton: "Add budget",
   addGoalButton: "Add goal",
   seeAllLink: (count: number) => `See all ${String(count)} goals`,

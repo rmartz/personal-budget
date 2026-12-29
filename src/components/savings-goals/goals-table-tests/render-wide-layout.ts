@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
  */
 export function removeNarrowCopies() {
   for (const narrow of document.querySelectorAll(
-    "[data-goal-narrow-details], [data-budget-narrow-details]",
+    "[data-goal-narrow-details], [data-budget-narrow-details], [data-bill-narrow-details]",
   )) {
     narrow.remove();
   }

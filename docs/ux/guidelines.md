@@ -26,7 +26,7 @@ Labels and headings name the thing.
 
 - Headings use Title Case. Buttons use sentence case ("Create goal"). Button wording in copy files is checked by `local/button-label-wording`.
 - Use the same word for a thing everywhere:
-  - **Bills** for recurring monthly costs paid from an Account, with no Ledger or date (the Bills page, Reconcile's Bills row). **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
+  - **Bills** for recurring costs. Two kinds exist until part 5 of #1291 moves the first onto Ledgers: monthly costs paid from an Account, with no Ledger or date (the Bills page, Reconcile's Bills row), and a Ledger's Bills, Budgets that write their own dated payments on a cadence (Budgets & Goals' Add bill). A Ledger Bill's payments are Expenses. **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
   - **Reserves**.
   - **Closed** for Goals, not completed.
   - **Uncapped**.
@@ -91,8 +91,8 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **Amounts look the same on every page.** A negative amount has a true minus sign (−), never a hyphen; [Code Conventions](../../src/AGENTS.md#code-conventions) says how to format one. Every figure is in the normal font with tabular numerals, so the digits of a column line up: `body` sets them for the whole app (`src/app/globals.css`), and a figure takes no font or numeral class of its own.
 - **Colour:**
   - Red only for a negative Ledger balance.
-  - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
-  - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`).
+  - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, a Bill's next payment that would take its Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**
 - **Notes never move the form.** A note, warning or error under a field sits in a `NoteSlot` (`src/components/note-slot/`), which `GoalFormField` already uses: once shown it keeps its space, so a note that goes away doesn't pull the fields and buttons below up under the pointer. Put a note that depends on several fields after them, so it never moves a field the user is filling in. Dialogs are anchored to the top of the screen, not centred, so a note that appears only grows the dialog downward (pinned by `src/components/ui/dialog-anchor.spec.tsx`).

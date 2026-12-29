@@ -2,6 +2,7 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 
+import { billPaymentToSkip } from "@/components/ledger-transactions/bill-payment";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow/LedgerTransactionRow";
 import {
@@ -78,9 +79,15 @@ export function LedgerTransactionActionsCell({
             variant="ghost"
             size="icon-sm"
             className={HIDDEN_ON_TOUCH_SCREENS}
-            aria-label={LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
-              description: tx.description,
-            })}
+            aria-label={
+              billPaymentToSkip(tx) === undefined
+                ? LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
+                    description: tx.description,
+                  })
+                : LEDGER_TRANSACTION_LIST_COPY.skipAriaLabel({
+                    description: tx.description,
+                  })
+            }
             onClick={() => {
               onDelete(tx);
             }}

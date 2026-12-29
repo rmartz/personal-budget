@@ -57,6 +57,8 @@ export interface EditTransactionDialogViewProps {
    * edited deposit to its Ledger's cash (#1264).
    */
   spend?: Pick<ExpenseSpend, "budgetName" | "outcome">;
+  /** A Bill's later payments take the amount entered (`laterPaymentsFollow`). */
+  billFollows?: boolean;
 }
 
 export function EditTransactionDialogView({
@@ -71,6 +73,7 @@ export function EditTransactionDialogView({
   onDescriptionChange,
   notes,
   onNotesChange,
+  billFollows = false,
   dateError,
   amountError,
   descriptionError,
@@ -216,6 +219,11 @@ export function EditTransactionDialogView({
             {oneOffField}
             {/* After the fields it is about, so a note never moves them. */}
             <NoteSlot>
+              {billFollows && (
+                <p className="text-xs text-muted-foreground">
+                  {EDIT_TRANSACTION_DIALOG_COPY.billFollowsNote}
+                </p>
+              )}
               {spend !== undefined && (
                 <SpendOutcomeNote
                   id={spendNoteId}

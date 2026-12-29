@@ -70,6 +70,11 @@ function fakeRef(path: string): unknown {
       }
       return Promise.resolve({ committed: next !== undefined });
     },
+    remove: () => {
+      writes.push(path);
+      put(path, undefined);
+      return Promise.resolve();
+    },
   };
 }
 
@@ -191,5 +196,46 @@ describe("writeDueBills (#1291)", () => {
     expect(
       at("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone"),
     ).toBeUndefined();
+  });
+
+  describe("a new schedule saved after it read", () => {
+    beforeEach(() => {
+      storeBill("2027-01-01");
+      meanwhile = () => {
+        storeBill("2027-01-10", {
+          cadence: { anchorOn: "2027-01-10", every: 1, unit: "month" },
+        });
+      };
+    });
+
+    it("leaves none of the old schedule's payments", async () => {
+      await writeDueBills("uid-1", "2026-12-28", now);
+      expect(at("users/uid-1/budgetLedgerTransactions/ledger-1")).toEqual({});
+    });
+
+    it("leaves nextDueOn where the new schedule put it", async () => {
+      await writeDueBills("uid-1", "2026-12-28", now);
+      expect(
+        at(
+          "users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn",
+        ),
+      ).toBe("2027-01-10");
+    });
+  });
+
+  it("keeps the payments of a Bill another run moved on the same schedule", async () => {
+    storeBill("2027-01-01");
+    meanwhile = () => {
+      put(
+        "users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn",
+        "2027-03-01",
+      );
+    };
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect(
+      Object.keys(
+        at("users/uid-1/budgetLedgerTransactions/ledger-1") as object,
+      ),
+    ).toEqual(["phone_2027-01-01", "phone_2027-01-15", "phone_2027-01-29"]);
   });
 });

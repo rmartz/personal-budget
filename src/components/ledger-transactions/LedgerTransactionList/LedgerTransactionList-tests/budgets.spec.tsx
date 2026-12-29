@@ -22,13 +22,16 @@ const gas: BudgetLedgerTransaction = {
   goalId: "fuel",
 };
 
-function renderList() {
+function renderList(
+  transactions = [gas],
+  goalNames: Partial<Record<string, string>> = { fuel: "Fuel" },
+) {
   render(
     <LedgerTransactionListView
       postedThrough="2099-12-31"
       ledgerName="Car"
-      transactions={[gas]}
-      goalNames={{ fuel: "Fuel" }}
+      transactions={transactions}
+      goalNames={goalNames}
       budgetIds={new Set(["fuel"])}
       isLoading={false}
       onAddExpense={vi.fn()}
@@ -51,5 +54,55 @@ describe("LedgerTransactionListView — budget spending", () => {
       }),
     );
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+
+  it("says deleting a Bill's payment skips it (#1291)", () => {
+    renderList([{ ...gas, billDueOn: "2026-03-09" }]);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.skipAriaLabel({ description: "Gas" }),
+      }),
+    );
+    expect(
+      screen.getByText(COPY.skipBillPaymentDescription({ name: "Fuel" })),
+    ).toBeDefined();
+  });
+
+  it("warns as for any expense when its Bill is gone (#1291)", () => {
+    renderList([{ ...gas, billDueOn: "2026-03-09" }], {});
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.deleteAriaLabel({ description: "Gas" }),
+      }),
+    );
+    expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+
+  it("names a Bill's payment as the Bill's (#1291)", () => {
+    renderList([{ ...gas, billDueOn: "2026-03-09" }]);
+    expect(
+      screen.getByText(COPY.billLinkLabel({ name: "Fuel" })),
+    ).toBeDefined();
+  });
+
+  it("names other budget spending as the budget's", () => {
+    renderList();
+    expect(screen.getByText(COPY.budgetLinkLabel("Fuel"))).toBeDefined();
+  });
+
+  it("keeps a deleted Bill's payment as the Bill's (#1291)", () => {
+    render(
+      <LedgerTransactionListView
+        postedThrough="2099-12-31"
+        ledgerName="Car"
+        transactions={[{ ...gas, billDueOn: "2026-03-09" }]}
+        goalNames={{}}
+        budgetIds={new Set()}
+        isLoading={false}
+        onAddExpense={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(COPY.deletedBillLabel)).toBeDefined();
   });
 });

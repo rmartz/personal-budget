@@ -1,0 +1,126 @@
+"use client";
+
+import { useState } from "react";
+
+import {
+  type BillForm,
+  billFormErrors,
+  billFormOf,
+  billInputOf,
+  formFigures,
+  replannedEdited,
+} from "@/components/bills/BillDialog/bill-form";
+import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
+import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
+import type { ProjectedFrom } from "@/lib/bills/edit-projection";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
+
+export interface UseBillFormOptions {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  bill: BillInput | undefined;
+  projectedFrom: ProjectedFrom | undefined;
+  editedUpcomingCount: number;
+  freeMoney: number | undefined;
+  onSubmit: (input: NewBillInput) => Promise<void>;
+}
+
+/**
+ * The Bill dialog's form (#1291): what the user has entered, its errors and
+ * figures, and saving it. Each opening starts from the Bill as it is now.
+ */
+export function useBillForm({
+  open,
+  onOpenChange,
+  bill,
+  projectedFrom,
+  editedUpcomingCount,
+  freeMoney,
+  onSubmit,
+}: UseBillFormOptions) {
+  const isEdit = bill !== undefined;
+  const [form, setForm] = useState<BillForm>(() => billFormOf(bill));
+  // "Already set aside" follows its default until the user types in it.
+  const [setAsideTouched, setSetAsideTouched] = useState(false);
+  const [errors, setErrors] = useState<ReturnType<typeof billFormErrors>>({});
+  const [submitError, setSubmitError] = useState<string | undefined>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const reset = () => {
+    setForm(billFormOf(bill));
+    setSetAsideTouched(false);
+    setErrors({});
+    setSubmitError(undefined);
+  };
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) reset();
+  }
+
+  const today = todayCalendarDay();
+  // Each row mounts its Edit dialog closed: its 36-month projection waits
+  // until it opens.
+  const { hint, setAside } = open
+    ? formFigures(form, {
+        freeMoney,
+        projectedFrom,
+        isEdit,
+        month: calendarDayMonth(today),
+        setAsideTouched,
+      })
+    : { hint: undefined, setAside: form.setAside };
+  const shown = { ...form, setAside };
+
+  const update = (change: Partial<BillForm>) => {
+    setForm((current) => ({ ...current, ...change }));
+    setErrors({});
+  };
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next && isSubmitting) return;
+    if (!next) reset();
+    onOpenChange(next);
+  };
+
+  const handleSubmit = async () => {
+    if (isSubmitting) return;
+    const found = billFormErrors(
+      shown,
+      isEdit,
+      today,
+      freeMoney,
+      formatCurrency,
+    );
+    setErrors(found);
+    const input = billInputOf(shown);
+    if (Object.keys(found).length > 0 || input === undefined) return;
+    setSubmitError(undefined);
+    setIsSubmitting(true);
+    try {
+      await onSubmit(isEdit ? { ...input, setAside: 0 } : input);
+      onOpenChange(false);
+    } catch {
+      setSubmitError(COPY.submitError);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return {
+    errors,
+    form,
+    handleOpenChange,
+    handleSubmit,
+    hint,
+    isSubmitting,
+    replans: replannedEdited(form, bill?.cadence, editedUpcomingCount, today),
+    setAside,
+    submitError,
+    touchSetAside: () => {
+      setSetAsideTouched(true);
+    },
+    update,
+  };
+}

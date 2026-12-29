@@ -30,6 +30,11 @@ export interface DeleteTransactionDialogProps {
    * or deleted; one closed otherwise is kept closed or reopened.
    */
   closedGoalPurchase?: ClosedGoalPurchase;
+  /**
+   * The Bill the transaction is a payment of (#1291): deleting it skips that
+   * payment, and the Bill carries on.
+   */
+  billName?: string;
   /** Whether the transaction was a purchase for a goal since deleted. */
   isGoalDeleted?: boolean;
   /**
@@ -73,6 +78,7 @@ function descriptionOf(
 export function DeleteTransactionDialog({
   goalName,
   closedGoalPurchase,
+  billName,
   isGoalDeleted = false,
   earmarkGoalName,
   belowZero = 0,
@@ -87,11 +93,17 @@ export function DeleteTransactionDialog({
       <AlertDialogPortal>
         <AlertDialogBackdrop />
         <AlertDialogPopup>
-          <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {billName !== undefined
+              ? COPY.skipBillPaymentTitle
+              : COPY.deleteConfirmTitle}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {earmarkGoalName !== undefined
-              ? COPY.deleteEarmarkDescription(earmarkGoalName)
-              : descriptionOf(goalName, closedGoalPurchase, isGoalDeleted)}
+            {billName !== undefined
+              ? COPY.skipBillPaymentDescription({ name: billName })
+              : earmarkGoalName !== undefined
+                ? COPY.deleteEarmarkDescription(earmarkGoalName)
+                : descriptionOf(goalName, closedGoalPurchase, isGoalDeleted)}
           </AlertDialogDescription>
           {/* In the words the expense and deposit forms use (#1264). */}
           {belowZero > 0 && (
@@ -140,7 +152,9 @@ export function DeleteTransactionDialog({
                   onConfirm();
                 }}
               >
-                {COPY.deleteConfirmButton}
+                {billName !== undefined
+                  ? COPY.skipBillPaymentButton
+                  : COPY.deleteConfirmButton}
               </Button>
             )}
           </div>

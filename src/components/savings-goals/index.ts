@@ -24,6 +24,7 @@ export { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavi
 export type { NewSavingsGoalDialogViewProps } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 export { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialog/NewSavingsGoalDialogView";
 export type {
+  SavingsGoalListBills,
   SavingsGoalListBudgets,
   SavingsGoalListViewProps,
 } from "@/components/savings-goals/SavingsGoalList";

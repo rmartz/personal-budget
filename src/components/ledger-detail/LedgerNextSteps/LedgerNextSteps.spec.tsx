@@ -8,6 +8,7 @@ afterEach(cleanup);
 
 function renderNextSteps() {
   const props = {
+    onAddBill: vi.fn(),
     onAddBudget: vi.fn(),
     onAddDeposit: vi.fn(),
     onAddExpense: vi.fn(),
@@ -18,6 +19,32 @@ function renderNextSteps() {
 }
 
 describe("LedgerNextSteps", () => {
+  it("calls onAddBill from the Bill button", () => {
+    const { onAddBill } = renderNextSteps();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_DETAIL_COPY.nextStepsBillButton,
+      }),
+    );
+    expect(onAddBill).toHaveBeenCalledOnce();
+  });
+
+  it("offers no Bill without onAddBill", () => {
+    render(
+      <LedgerNextSteps
+        onAddBudget={vi.fn()}
+        onAddDeposit={vi.fn()}
+        onAddExpense={vi.fn()}
+        onAddGoal={vi.fn()}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: LEDGER_DETAIL_COPY.nextStepsBillButton,
+      }),
+    ).toBeNull();
+  });
+
   it("calls onAddDeposit from the deposit button", () => {
     const { onAddDeposit } = renderNextSteps();
     fireEvent.click(

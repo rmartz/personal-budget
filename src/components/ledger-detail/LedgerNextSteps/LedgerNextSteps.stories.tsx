@@ -7,6 +7,8 @@ const meta: Meta<typeof LedgerNextSteps> = {
   component: LedgerNextSteps,
   args: {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onAddBill: () => {},
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddBudget: () => {},
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddDeposit: () => {},

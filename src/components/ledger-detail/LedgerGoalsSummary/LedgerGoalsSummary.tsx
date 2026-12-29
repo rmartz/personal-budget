@@ -33,6 +33,8 @@ export interface LedgerGoalsSummaryProps {
   budgets?: SavingsGoalListBudgets;
   /** Leave the list out, as after a failed load with nothing to show. */
   hideList?: boolean;
+  /** Opens Add bill (#1291); without it, no button. */
+  onAddBill?: () => void;
   onAddBudget: () => void;
   onAddGoal: () => void;
   onDeleteGoal: (id: string) => void;
@@ -59,6 +61,7 @@ export function LedgerGoalsSummary({
   goalEtas,
   budgets,
   hideList = false,
+  onAddBill,
   onAddBudget,
   onAddGoal,
   onDeleteGoal,
@@ -81,6 +84,11 @@ export function LedgerGoalsSummary({
           // The same size as the page header's Add expense and Add deposit
           // (#1072).
           <>
+            {onAddBill !== undefined && (
+              <Button variant="outline" onClick={onAddBill}>
+                {LEDGER_GOALS_SUMMARY_COPY.addBillButton}
+              </Button>
+            )}
             <Button variant="outline" onClick={onAddBudget}>
               {LEDGER_GOALS_SUMMARY_COPY.addBudgetButton}
             </Button>

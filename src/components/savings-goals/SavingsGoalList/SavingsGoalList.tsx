@@ -3,37 +3,19 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { BudgetListItem } from "@/components/budgets/BudgetListItem";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
+import { BudgetGroupRow } from "@/components/savings-goals/SavingsGoalList/BudgetGroupRow";
 import { GoalsTableHead } from "@/components/savings-goals/SavingsGoalList/GoalsTableHead";
+import type { SavingsGoalListBudgets } from "@/components/savings-goals/SavingsGoalList/savings-goal-list-types";
 import { SortableGroup } from "@/components/savings-goals/SavingsGoalList/SortableGroup";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Card } from "@/components/ui/card";
-import type {
-  FundedBudget,
-  FundedGoal,
-} from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 import { groupRanks, reorderedPriorities } from "@/lib/goal-reorder";
 import type { GoalEtas } from "@/lib/ledger-goal-etas";
-import type { BudgetInput } from "@/services/budgets";
-
-/** A ledger's budgets, listed ahead of its goals (#1064). */
-export interface SavingsGoalListBudgets {
-  items: FundedBudget[];
-  /** What each has spent, keyed by its id (`budgetSpentAmounts`). */
-  spent: Record<string, number>;
-  /** What each has spent this month, keyed by its id (#1156). */
-  spentThisMonth: Record<string, number>;
-  /**
-   * The budgets, and goals with money already saved (#849), that deleting
-   * removes as if they never existed (#1068): still new, nothing names them.
-   */
-  unused?: ReadonlySet<string>;
-  onEdit: (id: string, data: BudgetInput) => Promise<void>;
-}
 
 export interface SavingsGoalListViewProps {
   /** Never a budget: those come in `budgets`. */
@@ -165,17 +147,14 @@ export function SavingsGoalListView({
                 void handleMove(id, order);
               }}
               renderRow={(budget, drag) => (
-                <BudgetListItem
+                <BudgetGroupRow
                   budget={budget}
+                  budgets={budgets}
                   ledger={ledger}
                   rank={ranks.get(budget.id) ?? 0}
-                  spentAmount={budgets.spent[budget.id] ?? 0}
-                  spentThisMonthAmount={budgets.spentThisMonth[budget.id] ?? 0}
-                  removedOutright={budgets.unused?.has(budget.id) ?? false}
-                  onDelete={onDelete}
-                  onEdit={budgets.onEdit}
                   drag={drag}
                   swipe={swipeRow(budget.id)}
+                  onDelete={onDelete}
                 />
               )}
             />

@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowLeftRight, Gift, PiggyBank, Target, Wallet } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Gift,
+  PiggyBank,
+  Receipt,
+  Target,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
@@ -22,6 +29,8 @@ export interface LedgerTransactionGoalLink {
 }
 
 interface LedgerTransactionGoalNoteProps {
+  /** A Bill's payment (#1291): its budget is the Bill. */
+  isBillPayment?: boolean;
   /** Half of a moved goal's funding transfer (`isGoalTransfer`). */
   isGoalTransfer?: boolean;
   /** A one-off deposit (#849), left out of goal projections. */
@@ -31,10 +40,12 @@ interface LedgerTransactionGoalNoteProps {
 
 /**
  * The goal a ledger row belongs to, under its description: the goal a
- * purchase bought or a deposit is for, or the budget spending came from;
+ * purchase bought or a deposit is for, the budget spending came from, or
+ * the Bill a payment is;
  * or that a deposit is one-off.
  */
 export function LedgerTransactionGoalNote({
+  isBillPayment = false,
   isGoalTransfer = false,
   isOneOff = false,
   goalLink,
@@ -70,6 +81,17 @@ export function LedgerTransactionGoalNote({
             {goalLink.isGoalDeleted ? COPY.earmarkGoneLabel : COPY.earmarkLabel}
           </span>
         )
+      ) : goalLink !== undefined && isBillPayment ? (
+        // Only a Bill's payment has a due day, so it stays the Bill's once
+        // the Bill is deleted and no longer among the budgets.
+        <span className={NOTE_CLASS}>
+          <Receipt aria-hidden="true" className={ICON_CLASS} />
+          {goalLink.goalName !== undefined
+            ? COPY.billLinkLabel({ name: goalLink.goalName })
+            : goalLink.isGoalDeleted
+              ? COPY.deletedBillLabel
+              : COPY.billPaymentLabel}
+        </span>
       ) : goalLink?.isBudget === true ? (
         <span className={NOTE_CLASS}>
           <Wallet aria-hidden="true" className={ICON_CLASS} />

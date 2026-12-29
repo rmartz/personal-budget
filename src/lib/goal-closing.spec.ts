@@ -59,6 +59,21 @@ describe("closeGoalAmong", () => {
     expect(byId(result, "later").priority).toBe(2);
   });
 
+  // A new Bill goes first with priority 0 (#1291): undoing the closing puts
+  // the goal back at this rank, not at its stored number.
+  it("keeps its rank among the open records as its priority", () => {
+    const result = closeGoalAmong(
+      [
+        makeGoal({ id: "bill", priority: 0 }),
+        makeGoal({ id: "first", priority: 1 }),
+        { ...trip, priority: 2 },
+      ],
+      "trip",
+      "2026-04-01",
+    );
+    expect(byId(result, "trip").priority).toBe(3);
+  });
+
   it("closes a goal no earlier than the day it was last reopened", () => {
     const reopened = makeGoal({
       closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-03-01" }],
@@ -257,5 +272,24 @@ describe("closeGoalAmong — by a purchase", () => {
     expect(
       closeGoalAmong([goal], goal.id, "2026-03-05", "hotel")?.[0]?.closedAt,
     ).toBe("2026-03-10");
+  });
+});
+
+describe("closing a Bill (#1291)", () => {
+  const bill = makeGoal({
+    bill: { nextDueOn: "2026-04-01" },
+    cadence: { anchorOn: "2026-04-01", every: 1, unit: "month" },
+    periodAmount: 50,
+    refills: true,
+    targetAmount: undefined,
+  });
+
+  it("is refused: a Bill is deleted instead", () => {
+    expect(closeGoalAmong([bill], bill.id, "2026-03-01")).toBeUndefined();
+  });
+
+  it("is never reopened", () => {
+    const closed = { ...bill, closedAt: "2026-03-01" };
+    expect(reopenGoalAmong([closed], bill.id, "2026-03-02")).toBeUndefined();
   });
 });

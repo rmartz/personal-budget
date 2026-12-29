@@ -6,6 +6,7 @@ import {
   calendarDayOf,
   calendarDaySchema,
   formatCalendarDay,
+  formatCalendarDayNoYear,
   isCalendarDay,
   isTodaySomewhere,
   latestTodayCalendarDay,
@@ -130,5 +131,15 @@ describe("serverPostedThroughDay", () => {
     expect(serverPostedThroughDay(new Date("2027-01-01T12:00:00.000Z"))).toBe(
       "2027-01-01",
     );
+  });
+});
+
+describe("formatCalendarDayNoYear", () => {
+  it("shows a day without its year", () => {
+    expect(formatCalendarDayNoYear("2027-03-03")).toBe("Mar 3");
+  });
+
+  it("keeps the day in every time zone", () => {
+    expect(formatCalendarDayNoYear("2027-01-01")).toBe("Jan 1");
   });
 });

@@ -203,3 +203,63 @@ export const WithBudgets: Story = {
     },
   },
 };
+
+/** A Bill among the Budgets, lined up under the same columns (#1291). */
+export const WithBills: Story = {
+  args: {
+    ...WithBudgets.args,
+    budgets: {
+      ...WithBudgets.args?.budgets,
+      items: [
+        {
+          id: "phone",
+          ledgerId: "ledger-1",
+          name: "Phone",
+          fundedAmount: 60,
+          owedAmount: 0,
+          priority: 1,
+          refills: true,
+          bill: { isFixed: true, nextDueOn: "2027-01-15" },
+          cadence: { anchorOn: "2027-01-15", every: 1, unit: "month" },
+          periodAmount: 60,
+          purchases: [],
+          closedPeriods: [],
+        },
+        ...(WithBudgets.args?.budgets?.items ?? []),
+      ],
+      spent: { food: 320 },
+      spentThisMonth: { food: 20 },
+      onEdit: () => Promise.resolve(),
+      bills: {
+        accounts: [],
+        cards: [],
+        facts: new Map([
+          [
+            "phone",
+            {
+              collectingAmount: 60,
+              editedUpcomingCount: 0,
+              heldAmount: 60,
+              heldBeforeAmount: 60,
+              nextPayment: {
+                amount: 60,
+                dueOn: "2027-01-15",
+                estimated: false,
+              },
+              overdraws: false,
+              projectedFromAmount: 60,
+            },
+          ],
+        ]),
+        hintMonth: "2027-01",
+        onEdit: () => Promise.resolve(),
+      },
+    },
+  },
+};
+
+/** The same in the ledger page's 360px column. */
+export const NarrowCardWithBills: Story = {
+  ...WithBills,
+  decorators: NarrowCard.decorators,
+};

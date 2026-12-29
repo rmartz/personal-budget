@@ -2,6 +2,20 @@ import {
   type BudgetLedgerTransaction,
   isPlainExpense,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+} from "@/lib/firebase/schema/savings-goals";
+
+/**
+ * The open budgets an expense may be spent from: all but the Bills, which
+ * only their own payments spend from (#1291, design section 10).
+ */
+export function spendTargets<T extends Pick<BudgetLedgerSavingsGoal, "bill">>(
+  openBudgets: readonly T[],
+): T[] {
+  return openBudgets.filter((budget) => !isBill(budget));
+}
 
 /** The budget picker an expense's edit dialog shows (#759). */
 export interface BudgetChoice<T> {
@@ -29,6 +43,8 @@ export function budgetChoiceFor<T extends { id: string }>(
   const offersPicker =
     openBudgets !== undefined &&
     isPlainExpense(transaction) &&
+    // A Bill's payment stays on its Bill (#1291).
+    transaction.billDueOn === undefined &&
     (goalId === undefined || openBudgets.some((b) => b.id === goalId));
   return offersPicker
     ? { budgets: openBudgets, initialBudgetId: goalId }

@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
+  isBill,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 
@@ -38,7 +39,11 @@ export function closeGoalAmong(
   closedByPurchase?: string,
 ): BudgetLedgerSavingsGoal[] | undefined {
   const goal = goals.find((g) => g.id === goalId);
-  if (goal === undefined || !isGoalOpen(goal)) return undefined;
+  // A Bill isn't closed: it is deleted, which also drops its payments
+  // written ahead (#1291).
+  if (goal === undefined || !isGoalOpen(goal) || isBill(goal)) {
+    return undefined;
+  }
   const closingDay = closingDayFrom(
     goal.createdAt,
     goal.closedPeriods,
@@ -50,10 +55,19 @@ export function closeGoalAmong(
         ),
   );
 
+  // Its rank among the open records, from 1, kept as its priority so undoing
+  // the closing puts it back there (`undoClosing`): a Bill's priority may be
+  // 0 or below (`firstOpenPriority`), so its stored number may not be one.
+  const rank =
+    goals
+      .filter(isGoalOpen)
+      .sort((a, b) => a.priority - b.priority)
+      .findIndex((g) => g.id === goalId) + 1;
   return [
     ...goals.filter((g) => g.id !== goalId && !isGoalOpen(g)),
     {
       ...goal,
+      priority: rank,
       closedAt: closingDay,
       ...(closedByPurchase !== undefined ? { closedByPurchase } : {}),
     },
@@ -77,7 +91,7 @@ export function reopenGoalAmong(
   reopenedAt: CalendarDay,
 ): BudgetLedgerSavingsGoal[] | undefined {
   const goal = goals.find((g) => g.id === goalId);
-  if (goal?.closedAt === undefined) return undefined;
+  if (goal?.closedAt === undefined || isBill(goal)) return undefined;
 
   const open = renumberOpenGoals(goals);
   const { closedAt, ...rest } = goal;

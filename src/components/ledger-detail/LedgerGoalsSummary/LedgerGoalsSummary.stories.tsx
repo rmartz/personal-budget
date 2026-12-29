@@ -76,3 +76,11 @@ export const WithBudgets: Story = {
     },
   },
 };
+
+export const WithAddBill: Story = {
+  args: {
+    openGoals: goals.slice(0, 3),
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onAddBill: () => {},
+  },
+};

@@ -24,6 +24,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * A Bill's stored `nextDueOn` when it is later than the one `written` would
+ * store on the same schedule (#1291): the server moved it on after the copy
+ * being written was read, and moving it back would write its payments
+ * again. Undefined otherwise, including on a new schedule, which may move
+ * it earlier.
+ */
+function laterNextDueOn(
+  stored: Record<string, unknown>,
+  written: ReturnType<typeof budgetLedgerSavingsGoalToFirebase>,
+): string | undefined {
+  const storedBill = stored["bill"];
+  const storedNext = isRecord(storedBill) ? storedBill["nextDueOn"] : undefined;
+  const storedCadence = isRecord(stored["cadence"]) ? stored["cadence"] : {};
+  const sameSchedule =
+    written.cadence !== undefined &&
+    (["anchorOn", "every", "secondDay", "unit"] as const).every(
+      (field) =>
+        storedCadence[field] ===
+        (written.cadence as Record<string, unknown>)[field],
+    );
+  return typeof storedNext === "string" &&
+    written.bill !== undefined &&
+    sameSchedule &&
+    storedNext > written.bill.nextDueOn
+    ? storedNext
+    : undefined;
+}
+
+/**
  * A goal as `goal` says, over what was stored for it, so fields this version
  * of the app does not know are kept. The optional fields the app owns are
  * taken from `goal` alone, so clearing one (reopening clears `closedAt`)
@@ -35,6 +64,7 @@ function overStoredGoal(
 ): Record<string, unknown> {
   const written = budgetLedgerSavingsGoalToFirebase(goal);
   const base: Record<string, unknown> = isRecord(stored) ? { ...stored } : {};
+  const nextDueOn = laterNextDueOn(base, written);
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
   delete base["arrivalTransferId"];
   // A Bill turned back into a monthly Budget drops `bill`, `cadence` and
@@ -63,6 +93,9 @@ function overStoredGoal(
   return {
     ...base,
     ...written,
+    ...(nextDueOn !== undefined && written.bill !== undefined
+      ? { bill: { ...written.bill, nextDueOn } }
+      : {}),
     ...(written.purchases !== undefined
       ? {
           purchases: Object.fromEntries(

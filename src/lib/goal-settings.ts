@@ -40,7 +40,7 @@ function settingsOf(goal: GoalWithSettings): SavingsGoalSettings {
 }
 
 /** Whether two cadences are the same schedule; absent equals absent. */
-function sameCadence(
+export function sameCadence(
   a: SavingsGoalSettings["cadence"],
   b: SavingsGoalSettings["cadence"],
 ): boolean {

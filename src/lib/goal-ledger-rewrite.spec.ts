@@ -76,3 +76,45 @@ describe("rewriteLedgerGoals — closing purchase", () => {
     expect(reopened?.["bike"]).not.toHaveProperty("kind");
   });
 });
+
+describe("rewriteLedgerGoals — a Bill's nextDueOn (#1291)", () => {
+  const storedBill = {
+    bill: { nextDueOn: "2026-04-01" },
+    cadence: { anchorOn: "2026-02-01", every: 1, unit: "month" },
+    name: "Rent",
+    periodAmount: 500,
+    priority: 1,
+    refills: true,
+  };
+
+  function rewriteBill(
+    nextDueOn: string,
+    cadence = storedBill.cadence,
+  ): Record<string, unknown> {
+    const goals = rewriteLedgerGoals(
+      { rent: storedBill },
+      "ledger-1",
+      (current) =>
+        current.map((goal) => ({
+          ...goal,
+          bill: { nextDueOn },
+          cadence: cadence as BudgetLedgerSavingsGoal["cadence"],
+        })),
+      "2026-03-01",
+    );
+    return goals?.["rent"] as Record<string, unknown>;
+  }
+
+  it("keeps a later stored nextDueOn over a stale copy's", () => {
+    expect(rewriteBill("2026-03-01")).toMatchObject({
+      bill: { nextDueOn: "2026-04-01" },
+    });
+  });
+
+  it("takes a new schedule's earlier nextDueOn", () => {
+    const weekly = { anchorOn: "2026-03-02", every: 1, unit: "week" };
+    expect(rewriteBill("2026-03-02", weekly)).toMatchObject({
+      bill: { nextDueOn: "2026-03-02" },
+    });
+  });
+});

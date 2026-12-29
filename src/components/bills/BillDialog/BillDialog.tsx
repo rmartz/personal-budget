@@ -1,0 +1,199 @@
+"use client";
+
+import { useId } from "react";
+
+import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
+import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
+import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
+import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
+import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
+import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
+import { fundingText } from "@/components/bills/funding-text";
+import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
+import { GoalFormField } from "@/components/savings-goals/GoalFormField";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
+import type { ProjectedFrom } from "@/lib/bills/edit-projection";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+
+export interface BillDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The Bill being edited; leave it out to add one. */
+  bill?: BillInput;
+  /**
+   * When editing: what its "About … a month" projects from this month on,
+   * for the schedule and amount in the form (`projectedFromAfterEdit`).
+   */
+  projectedFrom?: ProjectedFrom;
+  /** When editing: its payments not posted yet that the user has edited. */
+  editedUpcomingCount?: number;
+  /**
+   * When adding: the Ledger's free money, which "Already set aside" defaults
+   * from and can't pass. Leave it out while the Ledger is still being read.
+   */
+  freeMoney?: number;
+  /** Undefined until they load; "Paid from" waits for them. */
+  accounts: ReconciliationAccount[] | undefined;
+  cards: CreditCard[] | undefined;
+  /** Saves the Bill; `setAside` is $0 on an edit. */
+  onSubmit: (input: NewBillInput) => Promise<void>;
+}
+
+/**
+ * Adds a Bill to a Ledger, or edits one (#1291): its name, amount, schedule
+ * and what pays it, and on a new one what is already set aside. The form
+ * says what the Ledger will collect for it each month, from the funding
+ * projection (design section 4a).
+ */
+export function BillDialog({
+  open,
+  onOpenChange,
+  bill,
+  projectedFrom,
+  editedUpcomingCount = 0,
+  freeMoney,
+  accounts,
+  cards,
+  onSubmit,
+}: BillDialogProps) {
+  const isEdit = bill !== undefined;
+  const baseId = useId();
+  const {
+    errors,
+    form,
+    handleOpenChange,
+    handleSubmit,
+    hint,
+    isSubmitting,
+    replans,
+    setAside,
+    submitError,
+    touchSetAside,
+    update,
+  } = useBillForm({
+    bill,
+    editedUpcomingCount,
+    freeMoney,
+    onOpenChange,
+    onSubmit,
+    open,
+    projectedFrom,
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{isEdit ? COPY.editTitle : COPY.newTitle}</DialogTitle>
+          {!isEdit && (
+            <DialogDescription>{COPY.newDescription}</DialogDescription>
+          )}
+        </DialogHeader>
+        <form
+          noValidate
+          className="flex flex-col gap-4 py-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSubmit();
+          }}
+        >
+          <BillNameAmountFields
+            idPrefix={baseId}
+            name={form.name}
+            amount={form.amount}
+            nameError={errors.name}
+            amountError={errors.amount}
+            onNameChange={(name) => {
+              update({ name });
+            }}
+            onAmountChange={(amount) => {
+              update({ amount });
+            }}
+          />
+          <BillFixedField
+            id={`${baseId}-fixed`}
+            isFixed={form.isFixed}
+            onIsFixedChange={(isFixed) => {
+              update({ isFixed });
+            }}
+          />
+          <BillScheduleFields
+            idPrefix={baseId}
+            repeat={form.repeat}
+            firstDue={form.firstDue}
+            secondDay={form.secondDay}
+            firstDueError={errors.firstDue}
+            secondDayError={errors.secondDay}
+            onRepeatChange={(repeat) => {
+              update({ repeat });
+            }}
+            onFirstDueChange={(firstDue) => {
+              update({ firstDue });
+            }}
+            onSecondDayChange={(secondDay) => {
+              update({ secondDay });
+            }}
+          />
+          {!isEdit && (
+            <GoalFormField
+              id={`${baseId}-set-aside`}
+              label={COPY.setAsideLabel}
+              optional
+              currency
+              emptyIsZero
+              value={setAside}
+              error={errors.setAside}
+              onValueChange={(text) => {
+                touchSetAside();
+                update({ setAside: text });
+              }}
+            />
+          )}
+          <ExpensePaidFromField
+            accounts={accounts}
+            cards={cards}
+            paidFrom={form.paidFrom}
+            onPaidFromChange={(paidFrom) => {
+              update({ paidFrom });
+            }}
+          />
+          {/* After every field it depends on, so it never moves one being
+              filled in. */}
+          <NoteSlot>
+            {hint !== undefined && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {fundingText(hint)}
+              </p>
+            )}
+            {replans !== undefined && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {COPY.replansPayments({ edited: replans })}
+              </p>
+            )}
+            {submitError !== undefined && (
+              <p role="alert" className="text-xs text-destructive">
+                {submitError}
+              </p>
+            )}
+          </NoteSlot>
+          <BillDialogFooter
+            isEdit={isEdit}
+            isSubmitting={isSubmitting}
+            onCancel={() => {
+              handleOpenChange(false);
+            }}
+          />
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

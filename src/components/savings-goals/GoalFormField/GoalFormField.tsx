@@ -25,6 +25,8 @@ export interface GoalFormFieldProps extends Omit<
    * stray `type` or `placeholder` can't override the currency input's own.
    */
   currency?: boolean;
+  /** With `currency`: a blank amount reads as $0, shown as a greyed 0.00. */
+  emptyIsZero?: boolean;
   value: string;
   /** Shown under the input, after any error, such as a warning about what was typed. */
   note?: ReactNode;
@@ -41,6 +43,7 @@ export function GoalFormField({
   label,
   optional = false,
   currency = false,
+  emptyIsZero = false,
   value,
   note,
   error,
@@ -67,6 +70,7 @@ export function GoalFormField({
           id={id}
           disabled={inputProps.disabled}
           nonNegative
+          emptyIsZero={emptyIsZero}
           amount={amountFromText(value)}
           onAmountChange={(next) => {
             onValueChange(textFromAmount(next));

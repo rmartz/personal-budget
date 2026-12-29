@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetChoiceFor } from "@/lib/budgets/budget-choice";
+import { budgetChoiceFor, spendTargets } from "@/lib/budgets/budget-choice";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -45,6 +45,15 @@ describe("budgetChoiceFor", () => {
     ).toBeUndefined();
   });
 
+  it("offers none to a Bill's payment, which stays on its Bill", () => {
+    expect(
+      budgetChoiceFor(
+        [food],
+        makeTransaction({ billDueOn: "2026-03-20", goalId: "food" }),
+      ).budgets,
+    ).toBeUndefined();
+  });
+
   it("keeps the same starting budget while budgets load", () => {
     const spent = makeTransaction({ goalId: "food" });
     expect(budgetChoiceFor(undefined, spent).initialBudgetId).toBe(
@@ -71,5 +80,17 @@ describe("budgetChoiceFor", () => {
         makeTransaction({ type: BudgetLedgerTransactionType.Deposit }),
       ).budgets,
     ).toBeUndefined();
+  });
+});
+
+describe("spendTargets (#1291)", () => {
+  it("leaves out the Bills", () => {
+    const budgets = [
+      { bill: { nextDueOn: "2027-01-01" }, id: "rent" },
+      { id: "groceries" },
+    ];
+    expect(spendTargets(budgets).map((budget) => budget.id)).toEqual([
+      "groceries",
+    ]);
   });
 });

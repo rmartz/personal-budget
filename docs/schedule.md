@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -51,7 +51,11 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   costs nothing extra.
 - **Projection** (`projectFunding`): the rule replayed month by month, collecting each
   allowance and spending each period. Row hints and projected warnings read it rather than
-  assuming S.
+  assuming S. A Bill's hint names a later amount only when the projection settles at it for at
+  least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
+  one: a change from next month shows the lasting amount alone. It says "until" a month only
+  when every month before the lasting amount is at this month's amount; otherwise it shows the
+  lasting amount alone.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -73,6 +77,8 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   months collect.
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
+  A Bill whose old schedule had a payment written in the month, on or before a mid-month
+  schedule change, counts as due.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
   next month. A Budget with a cap takes the larger of its own and `capCents`, and one with no
   cap (#1082) carries over all it doesn't spend. The allowance is capped the same way.
@@ -91,12 +97,31 @@ first, through `writeDueBillsBeforeRead`:
 - every MCP tool call (`defineTool`, which every tool goes through).
 
 So no server read can miss it. A client page that reads Ledger data through a live subscription
-is covered by the GET it also loads from. Saving a new Bill calls
-`POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
-costs one read of the Ledgers' records.
+is covered by the GET it also loads from. Saving a new Bill (`createSavingsGoal`, which the Bill
+dialog's `createBill` uses) calls `POST /api/bills/due-payments`, so its payments show straight
+away. When nothing is due, that costs one read of the Ledgers' records. Editing a Bill
+(`editBillIn`) writes no payment of its own. On the same schedule it gives the payments that
+haven't posted and that the user hasn't edited the new amount, name and estimate mark, in place,
+so a skipped one stays skipped. On a new schedule (other due days from today on, not just a
+moved anchor) it deletes every payment that hasn't posted, edited ones too, which its Edit
+dialog says first (a skipped one is written again if the new schedule has its day), and moves
+`nextDueOn` to the new schedule's first due day from today. Either
+way it then calls the same endpoint. Deleting a Bill deletes its payments dated after today.
+Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
+it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
+mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
+save clears its estimate mark when the amount changes or once the payment has posted, so a note
+on a future payment confirms nothing.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
-`nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
-meanwhile (the one gap: a Bill deleted mid-run can still get that run's payments). Due days
-before a Bill was created, or while it was closed, are passed over. Each payment's `goalId`
-names its Bill, so the replay counts it as the Bill's spending.
+`nextDueOn` moves only after the payments, only from the value the run read, and never onto a
+Bill deleted meanwhile. A run that read a Bill before an edit gave it a new schedule removes the
+payments it just wrote that the new schedule has no due day for. Two gaps remain: a Bill deleted
+mid-run can still get that run's payments, and a run racing an edit can leave payments at the
+old amount or miss a due day (#1320). Due days before a Bill was created, or while it was
+closed, are passed over, and so, in the month an edit gives a Bill a new schedule, are the new
+schedule's due days before the edit; the old schedule's payments on or before the edit day are
+funded as written, at their old amount (`dueDaysBeforeChange`). A due day both schedules share
+on the edit day keeps the old payment, so it is funded at the old amount and passed over for the
+new schedule. Each payment's `goalId` names its Bill, so the replay counts it as the Bill's
+spending.

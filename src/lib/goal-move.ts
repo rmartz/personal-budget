@@ -93,6 +93,18 @@ export function nextOpenPriority(
 }
 
 /**
+ * The priority that puts a new open record ahead of a ledger's open records,
+ * as stored: one below the smallest open priority number, so it shares none
+ * and no other record's priority (or its settings history) changes. A new
+ * Bill takes it (#1291, design section 6); with none open it is 1.
+ */
+export function firstOpenPriority(
+  goals: Record<string, FirebaseBudgetLedgerSavingsGoal>,
+): number {
+  return Math.min(2, ...openGoals(goals).map(([, g]) => g.priority)) - 1;
+}
+
+/**
  * Moves a goal to another ledger, with its new name and target. An open goal
  * goes after the new ledger's open goals, and the open goals it leaves behind
  * close up their priorities. A closed goal stays closed and keeps its

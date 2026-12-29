@@ -1,3 +1,4 @@
+import { billPaymentToSkip } from "@/components/ledger-transactions/bill-payment";
 import type { DeleteTransactionDialogProps } from "@/components/ledger-transactions/DeleteTransactionDialog";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
@@ -62,9 +63,15 @@ export function deleteDialogPropsOf(
   closedGoals: Partial<Record<string, ClosedGoal>> | undefined,
 ): Pick<
   DeleteTransactionDialogProps,
-  "closedGoalPurchase" | "earmarkGoalName" | "goalName" | "isGoalDeleted"
+  | "billName"
+  | "closedGoalPurchase"
+  | "earmarkGoalName"
+  | "goalName"
+  | "isGoalDeleted"
 > {
   const link = row?.goalLink;
+  const billName = billPaymentToSkip(row);
+  if (billName !== undefined) return { billName };
   if (link === undefined || link.isBudget === true) return {};
   const closedGoal = closedGoals?.[link.goalId];
   if (link.isEarmark === true) {

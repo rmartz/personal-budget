@@ -18,6 +18,8 @@ export const GoalPurchase: Story = {
   args: { goalName: "Vacation" },
 };
 
+export const BillPayment: Story = { args: { billName: "Phone" } };
+
 export const DeletedGoalPurchase: Story = { args: { isGoalDeleted: true } };
 
 export const ClosedGoalClosingPurchase: Story = {

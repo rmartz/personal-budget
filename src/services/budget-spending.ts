@@ -8,6 +8,7 @@ import {
   type BudgetLedgerSavingsGoal,
   type BudgetOnly,
   firebaseToBudgetLedgerSavingsGoal,
+  isBill,
   isBudget,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
@@ -40,8 +41,10 @@ export async function getStoredBudget(
  * Throws unless an expense on `date` can be spending from budget `budgetId`:
  * dated on or after the day it was created (`canSpendFromBudgetOn`), and,
  * for spending newly assigned to it, the budget must be open in this ledger.
- * Spending it already has may keep a deleted budget. The form checks the
- * same, but another tab or a budget deleted meanwhile can still get here.
+ * Spending it already has may keep a deleted budget. Nothing new is spent
+ * from a Bill: its spending is only its own payments (#1291, design
+ * section 10). The form checks the same, but another tab or a budget
+ * deleted meanwhile can still get here.
  */
 export async function assertCanSpendFromBudget(
   uid: string,
@@ -53,6 +56,9 @@ export async function assertCanSpendFromBudget(
   const budget = await getStoredBudget(uid, ledgerId, budgetId);
   if (budget === undefined || (newlyAssigned && !isGoalOpen(budget))) {
     throw new Error(`Budget ${budgetId} is not open in this ledger`);
+  }
+  if (newlyAssigned && isBill(budget)) {
+    throw new Error(`Bill ${budgetId} takes only its own payments`);
   }
   if (!canSpendFromBudgetOn(budget, date)) {
     throw new Error(

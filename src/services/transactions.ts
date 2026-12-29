@@ -8,7 +8,9 @@ import {
   update,
 } from "firebase/database";
 
+import { paymentEditIn } from "@/lib/bills/payment-edit";
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
+import { todayCalendarDay } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -32,6 +34,7 @@ import {
   getStoredBudget,
 } from "@/services/budget-spending";
 import { assertCanEarmark, checkEarmarkEdit } from "@/services/earmarks";
+import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 function db() {
   return getDatabase(getClientApp());
@@ -198,7 +201,7 @@ export async function updateTransaction(
   }
   await checkBudgetSpending(uid, ledgerId, current, date, data.budgetId);
   await checkEarmarkEdit(uid, ledgerId, current, data.earmarkGoalId, date);
-  await update(transactionRef(uid, ledgerId, id), {
+  const fields = {
     date,
     amount: data.amount,
     description: data.description,
@@ -213,11 +216,27 @@ export async function updateTransaction(
     ...(data.earmarkGoalId !== undefined ? { goalId: data.earmarkGoalId } : {}),
     // `null` removes the mark.
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
-    // An edited payment is no longer the Bill's estimate (#1291).
-    ...(current.estimated === true && data.amount !== current.amount
+    // A saved payment is no longer the Bill's estimate when the user typed
+    // a new amount, or confirmed it at its amount once it posted; a future
+    // payment saved at its estimate (a note, say) keeps it (#1291).
+    ...(current.estimated === true &&
+    (data.amount !== current.amount || date <= todayCalendarDay())
       ? { estimated: null }
       : {}),
-  });
+  };
+  if (current.billDueOn === undefined || data.amount === current.amount) {
+    await update(transactionRef(uid, ledgerId, id), fields);
+    return;
+  }
+  // A Bill's payment whose amount changes may change its Bill too, in the
+  // same write (`paymentEditIn`).
+  const today = todayCalendarDay();
+  const result = await runUserDataTransaction(uid, (stored) =>
+    paymentEditIn(stored, current, fields, today),
+  );
+  if (!result.committed) {
+    throw new Error(`Transaction ${id} not found`);
+  }
 }
 
 /**

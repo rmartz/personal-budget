@@ -48,3 +48,17 @@ export function formatAmountDigits(amount: number): string {
 // (#804): it keeps an import in a file open PR #790 rewrites working, and goes
 // once that import moves to `@/lib/dates`.
 export { monthYearFormatter } from "@/lib/dates";
+
+const wholeCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  maximumFractionDigits: 0,
+  style: "currency",
+});
+
+/**
+ * A USD amount rounded to the dollar ("$435"), with a true minus sign
+ * (U+2212), for an "about" figure that cents would make look exact.
+ */
+export function formatWholeCurrency(amount: number): string {
+  return wholeCurrencyFormatter.format(amount).replace("-", "\u2212");
+}
