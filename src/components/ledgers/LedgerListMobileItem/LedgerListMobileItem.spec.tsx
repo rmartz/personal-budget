@@ -12,7 +12,7 @@ import {
   HIDDEN_ON_TOUCH_SCREENS,
   SWIPE_REVEAL_COPY,
 } from "@/components/swipe-reveal/SwipeReveal";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { Ledger } from "@/lib/types";
 
 afterEach(cleanup);
@@ -46,9 +46,7 @@ describe("LedgerListMobileItem", () => {
   it("shows a negative invested balance in red", () => {
     renderItem(makeLedger({ investmentBalance: -400 }));
     const invested = screen.getByText(
-      LEDGER_LIST_MOBILE_ITEM_COPY.invested(
-        currencyFormatter.format(-400),
-      ).trim(),
+      LEDGER_LIST_MOBILE_ITEM_COPY.invested(formatCurrency(-400)).trim(),
     );
     expect(invested.className).toContain("text-destructive");
   });
@@ -74,7 +72,7 @@ describe("LedgerListMobileItem", () => {
 
   it("shows an overspent total with its sign", () => {
     renderItem(makeLedger({ cashBalance: -42.5 }));
-    expect(screen.getByText("-$42.50")).toBeDefined();
+    expect(screen.getByText("−$42.50")).toBeDefined();
   });
 
   it("does not label a ledger that is not overspent", () => {

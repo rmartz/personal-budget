@@ -8,6 +8,7 @@ import {
   accountReaderImportPaths,
   componentTestNoRestrictedSyntax,
   copyFileNoRestrictedSyntax,
+  formattersModuleNoRestrictedSyntax,
   noRestrictedSyntax,
   restrictedImportPaths,
   restrictedImportPathsButRowChevron,
@@ -44,6 +45,12 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       ],
       "@typescript-eslint/no-import-type-side-effects": "error",
       "no-restricted-syntax": ["error", ...noRestrictedSyntax],
+    },
+  },
+  {
+    files: ["src/lib/formatters.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...formattersModuleNoRestrictedSyntax],
     },
   },
   {

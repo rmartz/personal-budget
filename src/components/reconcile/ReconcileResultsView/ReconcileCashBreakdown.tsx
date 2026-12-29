@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
-import { currencyFormatter, formatCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { CashBreakdown } from "@/lib/reconciliation/cash-breakdown";
 
 export interface ReconcileCashBreakdownProps {
@@ -55,7 +55,7 @@ export function ReconcileCashBreakdown({
           {COPY.cashInAccounts}
         </InfoTooltip>
       ),
-      value: currencyFormatter.format(breakdown.accountCash),
+      value: formatCurrency(breakdown.accountCash),
     },
     ...(trade === undefined
       ? []
@@ -79,7 +79,7 @@ export function ReconcileCashBreakdown({
                   </InfoTooltip>
                 ),
                 value: COPY.plusAmount({
-                  amount: currencyFormatter.format(trade.amount),
+                  amount: formatCurrency(trade.amount),
                 }),
               },
         ]),
@@ -134,7 +134,7 @@ export function ReconcileCashBreakdown({
       label: (
         <InfoTooltip label={COPY.ledgerCashHint}>{COPY.ledgerCash}</InfoTooltip>
       ),
-      value: currencyFormatter.format(breakdown.ledgerCash),
+      value: formatCurrency(breakdown.ledgerCash),
     },
     {
       className: TOTAL_ROW,
@@ -143,7 +143,7 @@ export function ReconcileCashBreakdown({
         remainder.kind === "gap" ? (
           <InfoTooltip
             label={COPY.cashGapHint({
-              amount: currencyFormatter.format(remainder.amount),
+              amount: formatCurrency(remainder.amount),
             })}
           >
             {COPY.cashGap}
@@ -158,7 +158,7 @@ export function ReconcileCashBreakdown({
       value:
         remainder.kind === "gap"
           ? formatCurrency(-remainder.amount)
-          : currencyFormatter.format(remainder.amount),
+          : formatCurrency(remainder.amount),
       valueClassName: remainder.kind === "gap" ? GAP_AMOUNT : undefined,
     },
   ];

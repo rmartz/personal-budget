@@ -4,11 +4,7 @@ import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
-import {
-  currencyFormatter,
-  formatCurrency,
-  formatSignedCurrency,
-} from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import type { TradeLimit, TradeSteps } from "@/lib/reconciliation/trade-steps";
 
 /** One row of the trade's worked figures. */
@@ -20,7 +16,7 @@ export interface TradeRow {
   value: string;
 }
 
-const money = (amount: number) => currencyFormatter.format(amount);
+const money = (amount: number) => formatCurrency(amount);
 
 /** What set the trade apart from the planned one, for the outcome's tooltip. */
 export function limitHintOf(limit: TradeLimit): string {

@@ -14,7 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface CloseGoalDialogProps {
   goalName: string;
@@ -69,9 +69,9 @@ export function CloseGoalDialog({
           <AlertDialogDescription>
             {COPY.description(goalName)}
             {unspentAmount > 0 &&
-              ` ${COPY.releasedFunding(currencyFormatter.format(unspentAmount))}`}
+              ` ${COPY.releasedFunding(formatCurrency(unspentAmount))}`}
             {owedAmount > 0 &&
-              ` ${COPY.owedFunding(currencyFormatter.format(owedAmount))}`}
+              ` ${COPY.owedFunding(formatCurrency(owedAmount))}`}
           </AlertDialogDescription>
           {submitError !== undefined && (
             <p role="alert" className="mt-3 text-sm text-destructive">

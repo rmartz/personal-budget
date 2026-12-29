@@ -72,9 +72,7 @@ export function TradesThisMonthCard({
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="tabular-nums">
-                          {formatCurrency(trade.amount)}
-                        </span>
+                        <span>{formatCurrency(trade.amount)}</span>
                         <Button
                           type="button"
                           variant="ghost"

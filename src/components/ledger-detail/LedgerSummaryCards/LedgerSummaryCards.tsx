@@ -127,12 +127,10 @@ export function LedgerSummaryCards({
               <p className="text-sm text-muted-foreground">
                 {LEDGER_DETAIL_COPY.splitCashLabel}
               </p>
-              <p className="tabular-nums text-lg font-semibold">
-                {cashPercent}%
-              </p>
+              <p className="text-lg font-semibold">{cashPercent}%</p>
               <p
                 className={cn(
-                  "tabular-nums text-sm text-muted-foreground",
+                  "text-sm text-muted-foreground",
                   overspent > 0 && "text-destructive",
                 )}
               >
@@ -150,12 +148,10 @@ export function LedgerSummaryCards({
               <p className="text-sm text-muted-foreground">
                 {LEDGER_DETAIL_COPY.splitInvestmentLabel}
               </p>
-              <p className="tabular-nums text-lg font-semibold">
-                {investedPercent}%
-              </p>
+              <p className="text-lg font-semibold">{investedPercent}%</p>
               <p
                 className={cn(
-                  "tabular-nums text-sm text-muted-foreground",
+                  "text-sm text-muted-foreground",
                   isInvestmentNegative(investmentBalance) && "text-destructive",
                 )}
               >
@@ -180,24 +176,18 @@ export function LedgerSummaryCards({
         <div className="mt-2 flex flex-col gap-2">
           <div className="flex justify-between text-sm">
             <span>{LEDGER_DETAIL_COPY.monthDepositsLabel}</span>
-            <span className="tabular-nums">
-              {formatCurrency(activity.deposits)}
-            </span>
+            <span>{formatCurrency(activity.deposits)}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span>{LEDGER_DETAIL_COPY.monthExpensesLabel}</span>
-            <span className="tabular-nums">
-              {formatCurrency(activity.spending)}
-            </span>
+            <span>{formatCurrency(activity.spending)}</span>
           </div>
           {activity.transfers !== undefined && (
             <div className="flex justify-between text-sm">
               <InfoTooltip label={LEDGER_DETAIL_COPY.monthTransfersHint}>
                 {LEDGER_DETAIL_COPY.monthTransfersLabel}
               </InfoTooltip>
-              <span className="tabular-nums">
-                {formatSignedCurrency(activity.transfers)}
-              </span>
+              <span>{formatSignedCurrency(activity.transfers)}</span>
             </div>
           )}
           <div className="flex justify-between border-t pt-2 text-sm font-medium">
@@ -210,9 +200,7 @@ export function LedgerSummaryCards({
                   ? LEDGER_DETAIL_COPY.monthNetInLabel
                   : LEDGER_DETAIL_COPY.monthNetLabel}
             </span>
-            <span className="tabular-nums">
-              {formatCurrency(Math.abs(monthlyNet))}
-            </span>
+            <span>{formatCurrency(Math.abs(monthlyNet))}</span>
           </div>
         </div>
       </Card>

@@ -2,6 +2,22 @@
 // from the AGENTS.md files. ESLint does not merge this rule's array across config
 // objects — the last matching config wins — so the test-file block in conventions.ts must
 // re-include these general selectors alongside its test-only additions.
+
+// An amount is formatted only in src/lib/formatters.ts (#1256): `Intl` writes
+// a negative amount with a hyphen, which that module's functions turn into a
+// true minus sign (U+2212). It keeps its formatters private; these stop one
+// being made anywhere else, however `Intl.NumberFormat` or `toLocaleString` is
+// reached (a date's `toLocaleString` goes through `@/lib/dates` anyway).
+const currencyFormatMessage =
+  'Format an amount with `formatCurrency`, `formatSignedCurrency` or `formatAmountDigits` from "@/lib/formatters", which write a true minus sign, and add any other number format there. Format a date through "@/lib/dates".';
+const currencyFormatSyntax = [
+  {
+    selector:
+      ":matches(MemberExpression[property.name=/^(NumberFormat|toLocaleString)$/], ObjectPattern > Property[key.name=/^(NumberFormat|toLocaleString)$/])",
+    message: currencyFormatMessage,
+  },
+];
+
 export const noRestrictedSyntax = [
   {
     // "No function-style imports": any inline TypeScript import type in type
@@ -71,11 +87,29 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
+    // One numeral style everywhere (#1256): `body` sets tabular numerals in
+    // the normal font (src/app/globals.css), so a figure takes no font or
+    // numeral class of its own: any other numeral utility would replace the
+    // inherited tabular numerals. Monospace was only ever used for figures, so
+    // the class is blocked outright: no rule has to tell a figure from other
+    // text. (The `[o]` and `[s]` keep these patterns from matching this string.)
+    selector:
+      ":matches(Literal[value=/\\bfont-mon[o]\\b|\\b(tabular|proportional|lining|oldstyle|normal)-num[s]\\b|\\b(slashed-zer[o]|(diagonal|stacked)-fraction[s])\\b/], TemplateElement[value.raw=/\\bfont-mon[o]\\b|\\b(tabular|proportional|lining|oldstyle|normal)-num[s]\\b|\\b(slashed-zer[o]|(diagonal|stacked)-fraction[s])\\b/])",
+    message:
+      "No monospace font or numeral class: `body` already shows every figure in the normal font with tabular numerals (src/app/globals.css).",
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
   },
+  ...currencyFormatSyntax,
 ];
+
+// For src/lib/formatters.ts, the one module that makes number formatters.
+export const formattersModuleNoRestrictedSyntax = noRestrictedSyntax.filter(
+  (entry) => !currencyFormatSyntax.includes(entry),
+);
 
 // Stored-schema superset: Realtime Database never stores null, it removes the
 // key. A field that only tolerates null therefore rejects the record its own

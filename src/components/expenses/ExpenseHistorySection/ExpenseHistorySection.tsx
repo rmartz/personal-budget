@@ -7,7 +7,7 @@ import { EXPENSE_HISTORY_SECTION_COPY as COPY } from "@/components/expenses/Expe
 import { InfoTooltip } from "@/components/info-tooltip";
 import { reconcileHref } from "@/components/reconcile/reconcile-href";
 import { formatIsoMonthLong } from "@/lib/dates";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { ExpenseHistory } from "@/lib/reconciliation/expense-history";
 
 export interface ExpenseHistorySectionProps {
@@ -88,9 +88,7 @@ export function ExpenseHistorySection({
                     <span className="sr-only">{COPY.noAmountLabel}</span>
                   </span>
                 ) : (
-                  <span className="tabular-nums">
-                    {currencyFormatter.format(amount)}
-                  </span>
+                  <span>{formatCurrency(amount)}</span>
                 )}
               </li>
             ))}
@@ -102,9 +100,7 @@ export function ExpenseHistorySection({
                   ? COPY.averageWithoutEstimates
                   : COPY.average}
               </span>
-              <span className="tabular-nums">
-                {currencyFormatter.format(history.average)}
-              </span>
+              <span>{formatCurrency(history.average)}</span>
             </p>
           )}
         </div>

@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface GoalDeleteDialogProps {
   open: boolean;
@@ -42,7 +42,7 @@ export function GoalDeleteDialog({
           <AlertDialogDescription>
             {owedAmount > 0
               ? SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed(
-                  currencyFormatter.format(owedAmount),
+                  formatCurrency(owedAmount),
                 )
               : removedOutright
                 ? SAVINGS_GOAL_LIST_ITEM_COPY.deleteNewDescription

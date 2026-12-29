@@ -4,11 +4,7 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import { TOTAL_ROW } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
-import {
-  currencyFormatter,
-  formatCurrency,
-  formatSignedCurrency,
-} from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -56,7 +52,7 @@ export function ReconcileMarginBreakdown({
               {COPY.investmentValue}
             </InfoTooltip>
           ),
-          value: currencyFormatter.format(holdingsTotal),
+          value: formatCurrency(holdingsTotal),
         },
         {
           key: "ledgers",

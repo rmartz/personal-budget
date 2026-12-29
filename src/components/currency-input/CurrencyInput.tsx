@@ -14,7 +14,7 @@ import {
 } from "@/components/currency-input/plain-selection";
 import { selectionBeforeEdit } from "@/components/currency-input/selection-before-edit";
 import { Input, type InputProps } from "@/components/ui/input";
-import { currencyAmountFormatter } from "@/lib/formatters";
+import { formatAmountDigits } from "@/lib/formatters";
 import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
@@ -54,9 +54,7 @@ export interface CurrencyInputProps extends Omit<
  * decimals reads the same here as in the results.
  */
 function formatAmount(amount: number | undefined): string {
-  return amount === undefined
-    ? ""
-    : currencyAmountFormatter.format(toCents(amount) + 0);
+  return amount === undefined ? "" : formatAmountDigits(toCents(amount) + 0);
 }
 
 /** While focused: the plain number, for editing. */

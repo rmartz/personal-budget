@@ -37,7 +37,7 @@ import {
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { createDialogHandle } from "@/components/ui/dialog";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { GoalOwnEta } from "@/lib/goal-own-eta";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
@@ -104,12 +104,12 @@ export function SavingsGoalListItemView({
   });
   const cashCap = ledger?.cashCap;
   const { coveredAmount, owedAmount } = computeGoalProgress(goal);
-  const target = currencyFormatter.format(goal.targetAmount);
+  const target = formatCurrency(goal.targetAmount);
   const shownEta = eta === undefined || eta.kind === "funded" ? undefined : eta;
   const etaLabel = shownEta !== undefined && (
     <GoalEta
       eta={shownEta}
-      className="font-mono text-xs font-normal text-muted-foreground"
+      className="text-xs font-normal text-muted-foreground"
     />
   );
   const targetWarning = isTargetAboveCashCap(goal.targetAmount, cashCap) && (
@@ -147,7 +147,7 @@ export function SavingsGoalListItemView({
       <td
         className={cn(
           GOALS_WIDE_ONLY_CELL,
-          "text-center font-mono text-sm text-muted-foreground",
+          "text-center text-sm text-muted-foreground",
         )}
       >
         {rank}
@@ -173,8 +173,8 @@ export function SavingsGoalListItemView({
           warning={targetWarning}
         />
       </td>
-      <td className={cn(GOALS_CELL, "text-right font-mono text-sm")}>
-        {currencyFormatter.format(coveredAmount)}
+      <td className={cn(GOALS_CELL, "text-right text-sm")}>
+        {formatCurrency(coveredAmount)}
       </td>
       <td className={GOALS_WIDE_ONLY_CELL}>
         <div className="flex flex-col items-start gap-1">
@@ -183,7 +183,7 @@ export function SavingsGoalListItemView({
         </div>
       </td>
       <td
-        className={cn(GOALS_WIDE_ONLY_CELL, "text-right font-mono text-sm")}
+        className={cn(GOALS_WIDE_ONLY_CELL, "text-right text-sm")}
         data-goal-target
       >
         <GoalRowTarget target={target} warning={targetWarning} />

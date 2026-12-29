@@ -5,7 +5,7 @@ import { TriangleAlert } from "lucide-react";
 import { CurrencyInput } from "@/components/currency-input/CurrencyInput";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { ALREADY_SAVED_FIELD_COPY } from "@/components/savings-goals/AlreadySavedField/AlreadySavedField.copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface AlreadySavedFieldProps {
   id: string;
@@ -35,7 +35,7 @@ export function AlreadySavedField({
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const warningId = `${id}-warning`;
-  const free = currencyFormatter.format(Math.max(0, freeMoney));
+  const free = formatCurrency(Math.max(0, freeMoney));
   const noneFree = freeMoney <= 0;
   const overFree = amount !== undefined && amount > Math.max(0, freeMoney);
   return (

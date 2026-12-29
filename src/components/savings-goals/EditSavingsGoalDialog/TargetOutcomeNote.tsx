@@ -3,7 +3,7 @@
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
 
 export interface TargetOutcomeNoteProps {
@@ -25,7 +25,7 @@ export function TargetOutcomeNote({
       ? targetChangeOutcome(goal, typedTarget)
       : undefined;
   const { spentAmount } = computeGoalProgress(goal);
-  const spent = currencyFormatter.format(spentAmount);
+  const spent = formatCurrency(spentAmount);
   return (
     <>
       {outcome === "excess-funding" && (

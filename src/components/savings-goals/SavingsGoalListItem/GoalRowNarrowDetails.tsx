@@ -34,7 +34,7 @@ export function GoalRowNarrowDetails({
       data-goal-narrow-details
     >
       <GoalRowProgress goal={goal} narrow />
-      <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-muted-foreground">
+      <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
         {warning}
         {SAVINGS_GOAL_LIST_ITEM_COPY.narrowTargetLabel({ amount: target })}
       </span>

@@ -5,7 +5,7 @@ import {
   MONTHLY_AGGREGATION_SUMMARY_COPY,
 } from "@/components/investments/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import { cn } from "@/lib/utils";
 
@@ -56,20 +56,20 @@ export function MonthlyAggregationSummaryView({
                     <td className="py-2 pr-2 pl-4 font-medium sm:pr-4">
                       {row.ledgerName}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono sm:px-4">
-                      {currencyFormatter.format(row.cashBalance)}
+                    <td className="px-2 py-2 text-right sm:px-4">
+                      {formatCurrency(row.cashBalance)}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono sm:px-4">
-                      {currencyFormatter.format(row.investmentBalance)}
+                    <td className="px-2 py-2 text-right sm:px-4">
+                      {formatCurrency(row.investmentBalance)}
                     </td>
                     <td
                       className={cn(
-                        "py-2 pr-4 pl-2 text-right font-mono sm:pl-4",
+                        "py-2 pr-4 pl-2 text-right sm:pl-4",
                         row.monthlyInvestmentTarget >= 0 &&
                           "text-green-600 dark:text-green-400",
                       )}
                     >
-                      {currencyFormatter.format(row.monthlyInvestmentTarget)}
+                      {formatCurrency(row.monthlyInvestmentTarget)}
                     </td>
                   </tr>
                 ))}

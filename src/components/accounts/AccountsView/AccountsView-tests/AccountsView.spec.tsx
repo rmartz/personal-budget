@@ -9,7 +9,7 @@ import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { formatIsoMonthLong } from "@/lib/dates";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 afterEach(cleanup);
 
@@ -178,7 +178,7 @@ describe("AccountsView", () => {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
     expect(list.textContent).toContain(
-      `${ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm]}${ACCOUNTS_PAGE_COPY.detailSeparator}${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.reserve(currencyFormatter.format(1000))}`,
+      `${ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.ShortTerm]}${ACCOUNTS_PAGE_COPY.detailSeparator}${formatCurrency(4257)} ${ACCOUNTS_PAGE_COPY.reserve(formatCurrency(1000))}`,
     );
   });
 
@@ -198,7 +198,7 @@ describe("AccountsView", () => {
       balances: { "account-1": { amount: 4257, month: "2026-11" } },
     });
     const trigger = screen.getByRole("button", {
-      name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.recentBalanceNote}`,
+      name: `${formatCurrency(4257)} ${ACCOUNTS_PAGE_COPY.recentBalanceNote}`,
     });
     expect(trigger.className).not.toContain("opacity-60");
   });
@@ -209,7 +209,7 @@ describe("AccountsView", () => {
       balances: { "account-1": { amount: 4257, month: "2026-10" } },
     });
     const trigger = screen.getByRole("button", {
-      name: `${currencyFormatter.format(4257)} ${ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong("2026-10"))}`,
+      name: `${formatCurrency(4257)} ${ACCOUNTS_PAGE_COPY.staleBalanceNote(formatIsoMonthLong("2026-10"))}`,
     });
     expect(trigger.className).toContain("opacity-60");
   });

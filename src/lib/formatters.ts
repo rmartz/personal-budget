@@ -1,6 +1,17 @@
-export const currencyFormatter = new Intl.NumberFormat("en-US", {
+// Every amount is formatted here, and the formatters stay private to this
+// module: `Intl.NumberFormat` writes a negative amount with a hyphen, so an
+// amount always goes through one of the functions below, which write a true
+// minus sign (U+2212). A formatter made elsewhere is ESLint-blocked
+// (`no-restricted-syntax`, eslint-rules/restrictions.ts).
+const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
+});
+
+const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  signDisplay: "exceptZero",
 });
 
 /**
@@ -12,29 +23,28 @@ export function formatCurrency(amount: number): string {
 }
 
 /**
- * A dollar amount with no currency symbol ("1,200.00"), for text shown beside
- * a separate `$`, such as a `CurrencyInput` placeholder.
+ * A USD amount that always shows its sign, "+" or a true minus sign (U+2212),
+ * except for zero, which shows none.
  */
-export const currencyAmountFormatter = new Intl.NumberFormat("en-US", {
+export function formatSignedCurrency(amount: number): string {
+  return signedCurrencyFormatter.format(amount).replace("-", "\u2212");
+}
+
+const amountDigitsFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
   minimumFractionDigits: 2,
 });
+
+/**
+ * A dollar amount with no currency symbol ("1,200.00"), with a true minus sign
+ * (U+2212), for text shown beside a separate `$`, such as a `CurrencyInput`
+ * away from focus.
+ */
+export function formatAmountDigits(amount: number): string {
+  return amountDigitsFormatter.format(amount).replace("-", "\u2212");
+}
 
 // Date formatters live in `@/lib/dates`. This re-export is transitional
 // (#804): it keeps an import in a file open PR #790 rewrites working, and goes
 // once that import moves to `@/lib/dates`.
 export { monthYearFormatter } from "@/lib/dates";
-
-export const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  signDisplay: "exceptZero",
-});
-
-/**
- * A USD amount that always shows its sign, "+" or a true minus sign (U+2212),
- * except for zero, which shows none.
- */
-export function formatSignedCurrency(amount: number): string {
-  return signedCurrencyFormatter.format(amount).replace("-", "−");
-}

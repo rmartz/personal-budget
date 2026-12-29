@@ -11,7 +11,7 @@ import type {
   ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ export interface ReconcileCashTiersViewProps {
   tiers: CashTier[];
 }
 
-const AMOUNT_CELL = "py-1 text-right tabular-nums";
+const AMOUNT_CELL = "py-1 text-right";
 
 /**
  * The cash tiers' current balances and targets, as a table. A tier with
@@ -73,7 +73,7 @@ export function ReconcileCashTiersView({
   const rowsId = useId();
   const nameOf = (id: string) =>
     accounts.find((a) => a.id === id)?.name ?? COPY.deletedAccount;
-  const format = (amount: number) => currencyFormatter.format(amount);
+  const format = (amount: number) => formatCurrency(amount);
   const toggle = (tier: ReconciliationAccountTier) => {
     setOpen((current) => {
       const next = new Set(current);

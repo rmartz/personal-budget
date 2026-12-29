@@ -3,7 +3,7 @@ import { payingAccounts } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 function countsAs(
@@ -49,7 +49,7 @@ export function ExpenseSummary({
     <p className={cn("text-xs text-muted-foreground", className)}>
       {COPY.detail(
         countsAs(expense, accounts, cards),
-        currencyFormatter.format(expense.typicalAmount),
+        formatCurrency(expense.typicalAmount),
       )}
     </p>
   );

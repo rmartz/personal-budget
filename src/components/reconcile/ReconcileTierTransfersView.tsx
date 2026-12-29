@@ -1,7 +1,7 @@
 "use client";
 
 import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
-import { currencyFormatter } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { TierTransfer } from "@/lib/reconciliation/tier-transfers";
 
 export interface ReconcileTierTransfersViewProps {
@@ -43,8 +43,8 @@ export function ReconcileTierTransfersView({
               {fromLabel} {RECONCILE_TIER_TRANSFERS_VIEW_COPY.transferArrow}{" "}
               {toLabel}
             </span>
-            <span className="font-medium tabular-nums">
-              {currencyFormatter.format(transfer.amount)}
+            <span className="font-medium">
+              {formatCurrency(transfer.amount)}
             </span>
           </li>
         );

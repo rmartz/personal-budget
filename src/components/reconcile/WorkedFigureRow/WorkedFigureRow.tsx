@@ -47,12 +47,7 @@ export function WorkedFigureRow({
         )}
         {label}
       </dt>
-      <dd
-        className={cn(
-          "font-medium whitespace-nowrap tabular-nums",
-          valueClassName,
-        )}
-      >
+      <dd className={cn("font-medium whitespace-nowrap", valueClassName)}>
         {value}
       </dd>
     </div>

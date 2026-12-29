@@ -55,7 +55,7 @@ export function LedgerTotalCard({
       </p>
       <p
         className={cn(
-          "mt-2 tabular-nums text-3xl font-semibold",
+          "mt-2 text-3xl font-semibold",
           (overspent > 0 || investedShort > 0) && "text-destructive",
         )}
       >

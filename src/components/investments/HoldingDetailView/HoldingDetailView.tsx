@@ -84,7 +84,7 @@ export function HoldingDetailView({
               <p className="text-sm">{COPY.noValue}</p>
             ) : (
               <p className="flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tabular-nums">
+                <span className="text-2xl font-semibold">
                   {formatCurrency(currentValue.amount)}
                 </span>
                 {currentValue.since !== undefined && (

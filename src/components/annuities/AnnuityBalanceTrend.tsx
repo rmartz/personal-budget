@@ -6,16 +6,12 @@ import { Card } from "@/components/ui/card";
 import { calculateRemainingPrincipal } from "@/lib/annuity-math";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface AnnuityBalanceTrendProps {
   annuity: Annuity;
   payments: AnnuityPaymentRecord[];
 }
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 const placeholder = ANNUITY_CARD_COPY.balanceTrendPlaceholderValue;
 
@@ -25,7 +21,7 @@ export function AnnuityBalanceTrend({
 }: AnnuityBalanceTrendProps) {
   const startedValue =
     annuity.presentValue !== undefined
-      ? currencyFormatter.format(annuity.presentValue)
+      ? formatCurrency(annuity.presentValue)
       : placeholder;
 
   const nowValue =
@@ -33,7 +29,7 @@ export function AnnuityBalanceTrend({
     annuity.monthlyMode === AnnuityMonthlyMode.PVDerived &&
     annuity.annualRatePercent !== undefined &&
     annuity.durationMonths !== undefined
-      ? currencyFormatter.format(
+      ? formatCurrency(
           calculateRemainingPrincipal({
             annualRatePercent: annuity.annualRatePercent,
             durationMonths: annuity.durationMonths,
@@ -42,7 +38,7 @@ export function AnnuityBalanceTrend({
           }),
         )
       : annuity.presentValue !== undefined
-        ? currencyFormatter.format(
+        ? formatCurrency(
             Math.max(
               0,
               annuity.presentValue -
