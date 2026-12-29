@@ -22,6 +22,3 @@ Node scripts that run in CI, in hooks or by hand (`check-*`, `validate-config`, 
 Migration scripts (`scripts/migrations/`), export-edit scripts (`scripts/export-edits/`) and
 `seed-staging.mjs` follow [Schema Migrations](../src/lib/firebase/AGENTS.md#schema-migrations)
 in `src/lib/firebase/AGENTS.md`: read it before writing or changing one.
-
-An export-edit script writes its copy as `<name>.edited.json`, which `.gitignore` covers along with
-the exports themselves: this repository is public, and both hold a user's data.
