@@ -19,7 +19,7 @@ export function SetupSummaryRow({
       <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
-      <p className="text-3xl font-bold tabular-nums">
+      <p className="text-3xl font-bold">
         {ACCOUNTS_PAGE_COPY.configuredCount(count)}
       </p>
       {sublabel !== undefined && (

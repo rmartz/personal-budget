@@ -28,7 +28,7 @@ export function BudgetRowAmounts({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 tabular-nums",
+        "flex flex-col gap-1",
         narrow ? "items-start text-xs" : "items-end",
       )}
     >

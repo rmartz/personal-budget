@@ -84,7 +84,7 @@ export function ReconcileInvestmentsCard({
           </dt>
           <dd
             className={cn(
-              "whitespace-nowrap tabular-nums",
+              "whitespace-nowrap",
               // Nothing left after the month's trades isn't a figure to stand out.
               !(trade === 0 && traded) && "font-semibold",
             )}
@@ -104,9 +104,7 @@ export function ReconcileInvestmentsCard({
             {allocations.map((allocation) => (
               <li key={allocation.id} className="flex justify-between">
                 <span>{allocation.name}</span>
-                <span className="tabular-nums">
-                  {formatCurrency(allocation.amount)}
-                </span>
+                <span>{formatCurrency(allocation.amount)}</span>
               </li>
             ))}
           </ul>

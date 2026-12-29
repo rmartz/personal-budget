@@ -92,7 +92,7 @@ export function RecentTransactionsCard({
                   total, so it shows which way it went, muted. */}
               <span
                 className={cn(
-                  "shrink-0 tabular-nums",
+                  "shrink-0",
                   isInvestmentMove(tx) && "text-muted-foreground",
                 )}
               >

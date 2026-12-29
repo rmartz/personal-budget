@@ -88,7 +88,7 @@ export function LedgerListMobileItem({
               </Link>
               {overspent && <OverspentLabel />}
             </div>
-            <span className="tabular-nums text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {LEDGER_LIST_MOBILE_ITEM_COPY.cash(
                 formatCurrency(ledger.cashBalance),
               )}
@@ -117,7 +117,7 @@ export function LedgerListMobileItem({
           <div className="ml-auto flex flex-col items-end gap-1">
             <span
               className={cn(
-                "tabular-nums text-sm font-medium",
+                "text-sm font-medium",
                 overspent && "text-destructive",
               )}
             >

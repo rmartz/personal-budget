@@ -54,7 +54,7 @@ export function GoalProgressBar({
           what it already spent, so it would read as more to spend (#1246). */}
       <div>
         <div className="flex items-baseline gap-1.5">
-          <span className="text-2xl font-bold tabular-nums">
+          <span className="text-2xl font-bold">
             {formatCurrency(fundedAvailable)}
           </span>
           <span className="text-sm text-muted-foreground">

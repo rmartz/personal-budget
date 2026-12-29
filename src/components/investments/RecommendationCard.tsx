@@ -31,7 +31,7 @@ export function RecommendationCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-1 p-0">
-        <p className="text-2xl font-bold tabular-nums">
+        <p className="text-2xl font-bold">
           {tradeHeadline(
             recommendedAmount,
             toCents(trade?.alreadyInvestedThisMonth ?? 0) !== 0,

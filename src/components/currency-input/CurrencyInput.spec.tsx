@@ -253,6 +253,34 @@ describe("CurrencyInput", () => {
     expect(allowed).toBe(false);
   });
 
+  it("lets a copied figure with a true minus sign paste over the amount", () => {
+    const input = renderInput({ amount: 115 });
+    fireEvent.focus(input);
+    input.setSelectionRange(0, input.value.length);
+    const allowed = fireEvent.paste(input, {
+      clipboardData: { getData: () => "\u2212$720.00" },
+    });
+    expect(allowed).toBe(true);
+  });
+
+  it("reads a true minus sign in the text as negative", () => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ amount: 115, onAmountChange });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "\u2212$720.00" } });
+    expect(onAmountChange).toHaveBeenCalledWith(-720);
+  });
+
+  it("cancels a true minus sign pasted where the amount can't be negative", () => {
+    const input = renderInput({ amount: 115, nonNegative: true });
+    fireEvent.focus(input);
+    input.setSelectionRange(0, input.value.length);
+    const allowed = fireEvent.paste(input, {
+      clipboardData: { getData: () => "\u2212$720.00" },
+    });
+    expect(allowed).toBe(false);
+  });
+
   it("leaves an empty amount that can't be negative empty on the down arrow", () => {
     const onAmountChange = vi.fn();
     const input = renderInput({ nonNegative: true, onAmountChange });

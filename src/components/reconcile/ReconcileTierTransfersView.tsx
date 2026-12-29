@@ -43,7 +43,7 @@ export function ReconcileTierTransfersView({
               {fromLabel} {RECONCILE_TIER_TRANSFERS_VIEW_COPY.transferArrow}{" "}
               {toLabel}
             </span>
-            <span className="font-medium tabular-nums">
+            <span className="font-medium">
               {formatCurrency(transfer.amount)}
             </span>
           </li>

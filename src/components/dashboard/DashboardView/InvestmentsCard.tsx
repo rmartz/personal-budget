@@ -84,7 +84,7 @@ export function InvestmentsCard({
               className="flex flex-wrap justify-between gap-x-2"
             >
               <span className="min-w-0 break-words">{account.name}</span>
-              <span className="ml-auto text-right text-muted-foreground tabular-nums">
+              <span className="ml-auto text-right text-muted-foreground">
                 {allocationShareText({
                   compareWithTarget: current !== undefined,
                   month,

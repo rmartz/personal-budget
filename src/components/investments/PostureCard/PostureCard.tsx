@@ -129,7 +129,7 @@ export function PostureCard({
                 {tradeByPosture !== undefined && (
                   <span
                     id={`${optionsId}-${value}-trade`}
-                    className="text-sm font-medium tabular-nums"
+                    className="text-sm font-medium"
                   >
                     {tradeHeadline(tradeByPosture[value], tradedThisMonth)}
                   </span>

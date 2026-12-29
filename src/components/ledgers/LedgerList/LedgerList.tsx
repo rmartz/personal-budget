@@ -154,7 +154,7 @@ export function LedgerList({
                 <p className="text-sm text-muted-foreground">
                   {LEDGERS_PAGE_COPY.mobileTotalLabel}
                 </p>
-                <p className="tabular-nums text-3xl font-semibold">
+                <p className="text-3xl font-semibold">
                   {formatCurrency(totalBalance)}
                 </p>
               </div>

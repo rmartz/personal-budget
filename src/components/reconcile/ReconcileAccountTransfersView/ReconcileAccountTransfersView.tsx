@@ -88,9 +88,7 @@ export function ReconcileAccountTransfersView({
                 ? COPY.buyFrom({ account: nameOf(accountId) })
                 : COPY.sellInto({ account: nameOf(accountId) })}
             </span>
-            <span className="font-medium tabular-nums">
-              {formatCurrency(amount)}
-            </span>
+            <span className="font-medium">{formatCurrency(amount)}</span>
           </li>
         ))}
         {transfers.map((transfer) => (
@@ -104,7 +102,7 @@ export function ReconcileAccountTransfersView({
                 to: nameOf(transfer.toAccountId),
               })}
             </span>
-            <span className="font-medium tabular-nums">
+            <span className="font-medium">
               {formatCurrency(transfer.amount)}
             </span>
           </li>

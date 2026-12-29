@@ -49,7 +49,7 @@ export interface ReconcileCashTiersViewProps {
   tiers: CashTier[];
 }
 
-const AMOUNT_CELL = "py-1 text-right tabular-nums";
+const AMOUNT_CELL = "py-1 text-right";
 
 /**
  * The cash tiers' current balances and targets, as a table. A tier with

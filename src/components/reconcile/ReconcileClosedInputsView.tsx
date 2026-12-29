@@ -33,7 +33,6 @@ function isAssumedAtClose(card: ClosedMonthCardRow, closed: ClosedMonth) {
 
 const ROW = "flex items-center gap-3 text-sm";
 const NAME = "min-w-0 flex-1 break-words";
-const AMOUNT = "tabular-nums";
 const HEADING = "mb-3 text-sm font-semibold";
 
 /**
@@ -55,7 +54,7 @@ export function ReconcileClosedInputsView({
             {closed.accounts.map((account) => (
               <li key={account.id} className={ROW}>
                 <span className={NAME}>{account.name}</span>
-                <span className={AMOUNT}>{amountText(account.balance)}</span>
+                <span>{amountText(account.balance)}</span>
               </li>
             ))}
           </ul>
@@ -76,7 +75,7 @@ export function ReconcileClosedInputsView({
                     {COPY.estimatedMarker}
                   </InfoTooltip>
                 )}
-                <span className={AMOUNT}>{formatCurrency(expense.amount)}</span>
+                <span>{formatCurrency(expense.amount)}</span>
               </li>
             ))}
           </ul>
@@ -89,7 +88,7 @@ export function ReconcileClosedInputsView({
             {closed.cards.map((card) => (
               <li key={card.id} className={ROW}>
                 <span className={NAME}>{card.name}</span>
-                <span className={AMOUNT}>
+                <span>
                   {COPY.statementBalanceLabel}{" "}
                   {amountText(card.statementBalance)}
                 </span>
@@ -101,7 +100,7 @@ export function ReconcileClosedInputsView({
                     {COPY.estimatedMarker}
                   </InfoTooltip>
                 )}
-                <span className={AMOUNT}>
+                <span>
                   {COPY.totalBalanceLabel}{" "}
                   {amountText(
                     isAssumedAtClose(card, closed)
@@ -128,7 +127,7 @@ export function ReconcileClosedInputsView({
                   {COPY.estimatedMarker}
                 </InfoTooltip>
               )}
-              <span className={AMOUNT}>{amountText(holding.balance)}</span>
+              <span>{amountText(holding.balance)}</span>
             </li>
           ))}
           {/* Since #1080 a month can close having sold more than it bought. */}
@@ -138,9 +137,7 @@ export function ReconcileClosedInputsView({
                 ? COPY.alreadySoldLabel
                 : COPY.alreadyInvestedLabel}
             </span>
-            <span className={AMOUNT}>
-              {formatCurrency(Math.abs(closed.alreadyInvested))}
-            </span>
+            <span>{formatCurrency(Math.abs(closed.alreadyInvested))}</span>
           </li>
         </ul>
       </section>

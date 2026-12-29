@@ -53,7 +53,7 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
           </dt>
           <dd
             className={cn(
-              "font-semibold whitespace-nowrap tabular-nums",
+              "font-semibold whitespace-nowrap",
               isGap && GAP_AMOUNT,
             )}
           >

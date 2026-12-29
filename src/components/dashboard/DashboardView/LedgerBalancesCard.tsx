@@ -61,7 +61,7 @@ export function LedgerBalancesCard({
             </span>
             <span
               className={cn(
-                "shrink-0 tabular-nums",
+                "shrink-0",
                 isOverspent(ledger.cashBalance) &&
                   "font-medium text-destructive",
               )}

@@ -44,10 +44,7 @@ export function ReconcileMonthPickerView({
         >
           <ChevronLeft />
         </Button>
-        <output
-          aria-labelledby={labelId}
-          className="w-20 text-center text-sm tabular-nums"
-        >
+        <output aria-labelledby={labelId} className="w-20 text-center text-sm">
           {month}
         </output>
         <Button

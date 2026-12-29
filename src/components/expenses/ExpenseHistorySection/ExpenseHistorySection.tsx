@@ -88,7 +88,7 @@ export function ExpenseHistorySection({
                     <span className="sr-only">{COPY.noAmountLabel}</span>
                   </span>
                 ) : (
-                  <span className="tabular-nums">{formatCurrency(amount)}</span>
+                  <span>{formatCurrency(amount)}</span>
                 )}
               </li>
             ))}
@@ -100,9 +100,7 @@ export function ExpenseHistorySection({
                   ? COPY.averageWithoutEstimates
                   : COPY.average}
               </span>
-              <span className="tabular-nums">
-                {formatCurrency(history.average)}
-              </span>
+              <span>{formatCurrency(history.average)}</span>
             </p>
           )}
         </div>

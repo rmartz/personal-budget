@@ -86,9 +86,7 @@ export function GoalPurchaseRow({
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="tabular-nums">
-              {formatCurrency(purchase.amount)}
-            </span>
+            <span>{formatCurrency(purchase.amount)}</span>
             {edit !== undefined && (
               <Button
                 variant="ghost"

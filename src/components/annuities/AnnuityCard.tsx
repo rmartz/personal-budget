@@ -66,7 +66,7 @@ export function AnnuityCard({
         </p>
 
         <div>
-          <p className="text-3xl font-bold tabular-nums">
+          <p className="text-3xl font-bold">
             {formatCurrency(annuity.monthlyAmount)}
           </p>
           <p className="text-xs text-muted-foreground">{sublabel}</p>
@@ -77,14 +77,14 @@ export function AnnuityCard({
             <dt className="text-muted-foreground">
               {ANNUITY_CARD_COPY.termRemainingLabel}
             </dt>
-            <dd className="tabular-nums font-medium">{termDisplay}</dd>
+            <dd className="font-medium">{termDisplay}</dd>
           </div>
           {principalBalance !== undefined && (
             <div className="flex justify-between">
               <dt className="text-muted-foreground">
                 {ANNUITY_CARD_COPY.principalLabel}
               </dt>
-              <dd className="tabular-nums font-medium">
+              <dd className="font-medium">
                 {formatCurrency(principalBalance)}
               </dd>
             </div>

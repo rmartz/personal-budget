@@ -168,7 +168,7 @@ export function GoalPurchaseForm({
 
           <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
             <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
-            <span className="tabular-nums font-medium text-foreground">
+            <span className="font-medium text-foreground">
               {formatCurrency(
                 Number.isFinite(parseFloat(amountStr))
                   ? parseFloat(amountStr)

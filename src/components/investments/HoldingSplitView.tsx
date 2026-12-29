@@ -45,7 +45,7 @@ export function HoldingSplitView({
               {rows.map((row) => (
                 <tr key={row.accountId} className="border-b last:border-b-0">
                   <td className="px-4 py-2 font-medium">{row.accountName}</td>
-                  <td className="px-4 py-2 text-right tabular-nums">
+                  <td className="px-4 py-2 text-right">
                     {formatCurrency(row.amount)}
                   </td>
                 </tr>

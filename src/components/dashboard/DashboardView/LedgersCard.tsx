@@ -59,12 +59,12 @@ export function LedgersCard({
       title={link.label}
     >
       {!isEmpty && (
-        <p className="text-sm text-muted-foreground tabular-nums">
+        <p className="text-sm text-muted-foreground">
           {COPY.cashAndInvested(formatCurrency(cash), formatCurrency(invested))}
         </p>
       )}
       {!isEmpty && activity !== undefined && change !== undefined && (
-        <div className="mt-1 text-sm tabular-nums">
+        <div className="mt-1 text-sm">
           {/* Positive either way, as on a Ledger's page (#1208): a month that
               spent more than came in isn't in the red. */}
           <p>
