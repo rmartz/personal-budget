@@ -148,7 +148,8 @@ export function isPlainExpense(
 /**
  * Whether `tx` is a deposit of the ledger's own, not one side of a transfer
  * (which is never changed on its own) or an investment move: the kind whose
- * edit or delete is checked against the Ledger's cash (#1264). Its twin for an expense is `isPlainExpense`.
+ * edit is checked against the Ledger's cash (#1264), as is its delete. Its
+ * twin for an expense is `isPlainExpense`.
  */
 export function isPlainDeposit(
   tx: Pick<BudgetLedgerTransaction, "kind" | "transferId" | "type">,

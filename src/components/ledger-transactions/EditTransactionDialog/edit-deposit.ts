@@ -1,8 +1,6 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import {
-  depositChangeBelowZero,
-  type DepositLedger,
-} from "@/lib/ledgers/deposit-outcome";
+import type { CheckedLedger } from "@/lib/ledgers/cash-below-zero";
+import { depositChangeBelowZero } from "@/lib/ledgers/deposit-outcome";
 import {
   belowZeroOutcome,
   type SpendOutcome,
@@ -11,7 +9,7 @@ import {
 /** What the edit form checks a deposit's change against (#1264). */
 export interface DepositChangeContext {
   /** The ledger as it stands, with the deposit in it. */
-  ledger: DepositLedger;
+  ledger: CheckedLedger;
   /** The deposit being edited. */
   depositId: string;
 }

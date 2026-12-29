@@ -44,8 +44,9 @@ export interface DeleteTransactionDialogProps {
    */
   earmarkGoalName?: string;
   /**
-   * How far below zero deleting a deposit takes the Ledger's cash (#1264),
-   * when it does: the dialog warns of it but still deletes.
+   * How far below zero deleting a deposit (#1264) or a move back to cash
+   * (#1299) takes the Ledger's cash, when it does: the dialog warns of it but
+   * still deletes.
    */
   belowZero?: number;
   open: boolean;

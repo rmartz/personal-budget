@@ -6,26 +6,25 @@ import {
 } from "@/components/ledger-transactions/expense-spend";
 import {
   type BudgetLedgerTransaction,
+  investedChangeOf,
   isPlainDeposit,
   isPlainExpense,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import {
-  depositChangeBelowZero,
-  type DepositLedger,
-} from "@/lib/ledgers/deposit-outcome";
+import type { CheckedLedger } from "@/lib/ledgers/cash-below-zero";
+import { depositChangeBelowZero } from "@/lib/ledgers/deposit-outcome";
 
 /** The ledger an edit or a delete is checked against, as the page holds it. */
 export type LedgerOutcomeInput = Omit<
   EditedExpenseSpendContextInput,
-  "excludeId"
+  "expense"
 >;
 
-function depositLedgerOf({
+function checkedLedgerOf({
   ledger,
   posted,
   scheduled,
   postedThrough,
-}: LedgerOutcomeInput): DepositLedger | undefined {
+}: LedgerOutcomeInput): CheckedLedger | undefined {
   return ledger === undefined
     ? undefined
     : { ledger, posted, postedThrough, scheduled };
@@ -41,9 +40,9 @@ export function editOutcomeContextFor(
   input: LedgerOutcomeInput,
 ): ExpenseSpendContext & { depositChange?: DepositChangeContext } {
   if (isPlainExpense(tx)) {
-    return editedExpenseSpendContext({ ...input, excludeId: tx.id });
+    return editedExpenseSpendContext({ ...input, expense: tx });
   }
-  const ledger = depositLedgerOf(input);
+  const ledger = checkedLedgerOf(input);
   return isPlainDeposit(tx) && ledger !== undefined
     ? { depositChange: { depositId: tx.id, ledger } }
     : {};
@@ -51,19 +50,20 @@ export function editOutcomeContextFor(
 
 /**
  * How far below zero deleting a transaction takes the Ledger's cash, for
- * its delete confirmation (#1264): only a deposit's delete can, and only a
- * ledger read whole is checked. Undefined while it isn't.
+ * its delete confirmation: only deleting a deposit (#1264) or a move back to
+ * cash (#1299) can, and only a ledger read whole is checked. Undefined while
+ * it isn't.
  */
 export function deleteBelowZeroFor(
   input: LedgerOutcomeInput,
 ): ((id: string) => number) | undefined {
-  const ledger = depositLedgerOf(input);
+  const ledger = checkedLedgerOf(input);
   if (ledger === undefined) return undefined;
   return (id) => {
     const tx = [...ledger.posted, ...ledger.scheduled].find(
       (candidate) => candidate.id === id,
     );
-    return tx !== undefined && isPlainDeposit(tx)
+    return tx !== undefined && (isPlainDeposit(tx) || investedChangeOf(tx) < 0)
       ? depositChangeBelowZero({ depositId: id, ledger })
       : 0;
   };

@@ -1,4 +1,4 @@
-import { editBillIn } from "@/lib/bills/bill-edit";
+import { editBillIn, paymentsFollowing } from "@/lib/bills/bill-edit";
 import { billInputAfterPaymentEdit } from "@/lib/bills/bill-input";
 import { type CalendarDay, isCalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
@@ -50,6 +50,34 @@ export function laterPaymentsFollow(
     bill.bill !== undefined &&
     bill.bill.isFixed !== true &&
     !hasLaterActual(transactions, tx)
+  );
+}
+
+/**
+ * `transactions`, a ledger's, as saving Bill payment `tx` with `change`
+ * leaves the others (`paymentEditIn`): the later payments that follow it are
+ * at its new amount. `tx` itself is left as given. Unchanged when `bill`
+ * isn't the varying Bill it is a payment of.
+ */
+export function transactionsAfterPaymentEdit(
+  transactions: BudgetLedgerTransaction[],
+  tx: BudgetLedgerTransaction,
+  bill: BudgetLedgerSavingsGoal | undefined,
+  change: Pick<BudgetLedgerTransaction, "amount" | "date">,
+  today: CalendarDay,
+): BudgetLedgerTransaction[] {
+  if (
+    bill === undefined ||
+    !laterPaymentsFollow(tx, bill, transactions) ||
+    billInputAfterPaymentEdit(bill, tx, change.amount) === undefined
+  ) {
+    return transactions;
+  }
+  const followers = new Set(
+    paymentsFollowing(bill, transactions, followingFrom(tx, change), today),
+  );
+  return transactions.map((other) =>
+    followers.has(other) ? { ...other, amount: change.amount } : other,
   );
 }
 
@@ -123,9 +151,8 @@ export function paymentEditIn(
  */
 function followingFrom(
   tx: BudgetLedgerTransaction,
-  fields: Record<string, unknown>,
+  { date }: { date?: unknown },
 ): CalendarDay {
-  const date = fields["date"];
   return typeof date === "string" && isCalendarDay(date) && date > tx.date
     ? date
     : tx.date;

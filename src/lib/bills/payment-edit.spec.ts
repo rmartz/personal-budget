@@ -8,7 +8,11 @@ import {
   record,
   TODAY,
 } from "@/lib/bills/bill-tests/fixtures";
-import { laterPaymentsFollow, paymentEditIn } from "@/lib/bills/payment-edit";
+import {
+  laterPaymentsFollow,
+  paymentEditIn,
+  transactionsAfterPaymentEdit,
+} from "@/lib/bills/payment-edit";
 import {
   type BudgetLedgerTransaction,
   firebaseToBudgetLedgerTransaction,
@@ -143,5 +147,33 @@ describe("laterPaymentsFollow (#1291)", () => {
     expect(
       laterPaymentsFollow(find("phone_2027-01-01"), bill, withActual),
     ).toBe(false);
+  });
+});
+
+describe("transactionsAfterPaymentEdit (#1298)", () => {
+  // The preview must match what the save stores, for each kind of edit.
+  it.each([
+    ["a new amount", { amount: 72 }, phone],
+    ["a new amount on a later day", { amount: 72, date: "2027-02-01" }, phone],
+    ["a new day alone", { date: "2027-01-20" }, phone],
+    ["a fixed Bill's payment", { amount: 72 }, { ...phone, isFixed: true }],
+  ])("gives the other payments the save's amounts: %s", (_, edit, input) => {
+    const data = makeSavedBillData(input);
+    const { bill, find, transactions } = ledgerOf(data);
+    const tx = find("phone_2027-01-15");
+    const saved = paymentEditIn(data, tx, edit, TODAY) ?? {};
+    const amounts = (all: BudgetLedgerTransaction[]) =>
+      all.filter((t) => t.id !== tx.id).map((t) => [t.id, t.amount]);
+    expect(
+      amounts(
+        transactionsAfterPaymentEdit(
+          transactions,
+          tx,
+          bill,
+          { amount: tx.amount, date: tx.date, ...edit },
+          TODAY,
+        ),
+      ),
+    ).toEqual(amounts(ledgerOf(saved).transactions));
   });
 });

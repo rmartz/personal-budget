@@ -79,6 +79,21 @@ export function editedUpcomingPayments(
   );
 }
 
+/**
+ * `bill`'s payments after `followingFrom` that take its new amount when it
+ * is edited on the same schedule (`isRewritable`).
+ */
+export function paymentsFollowing(
+  bill: BudgetLedgerSavingsGoal,
+  transactions: readonly BudgetLedgerTransaction[],
+  followingFrom: CalendarDay,
+  today: CalendarDay,
+): BudgetLedgerTransaction[] {
+  return transactions.filter(
+    (tx) => tx.date > followingFrom && isRewritable(tx, bill, today),
+  );
+}
+
 /** `bill` with `input` applied, due next on `nextDueOn`. */
 function withBillEdit(
   bill: BudgetLedgerSavingsGoal,
@@ -145,13 +160,14 @@ export function editBillIn(
   const { transactions } = ledgerTransactionsIn(data, ledgerId);
   // A new schedule replaces every payment that hasn't posted, edited ones
   // too: they were for due days it no longer has.
-  const followers = transactions.filter(
-    (tx) =>
-      tx.date > followingFrom &&
-      (rescheduled
-        ? isPaymentOf(tx, before.id) && tx.date > today
-        : isRewritable(tx, before, today)),
-  );
+  const followers = rescheduled
+    ? transactions.filter(
+        (tx) =>
+          tx.date > followingFrom &&
+          isPaymentOf(tx, before.id) &&
+          tx.date > today,
+      )
+    : paymentsFollowing(before, transactions, followingFrom, today);
   // Only the fields an edit changes, so a stored field this version doesn't
   // know is kept, as `paymentEditIn` does.
   const paymentWrites = Object.fromEntries(

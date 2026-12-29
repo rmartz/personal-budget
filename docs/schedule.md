@@ -111,7 +111,9 @@ Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTrans
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
 save clears its estimate mark when the amount changes or once the payment has posted, so a note
-on a future payment confirms nothing.
+on a future payment confirms nothing. The Edit dialog's below-zero warning counts the same
+payments at the new amount (`transactionsAfterPaymentEdit`), and skipping one never warns, since
+it only raises cash.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a

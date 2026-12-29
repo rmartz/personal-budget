@@ -14,6 +14,7 @@ const expense = (amount: number, date: CalendarDay) =>
 const capped = {
   ledger: { cashCap: 100 },
   posted: [deposit(150, "2026-12-01")],
+  postedThrough: "2026-12-10",
   scheduled: [],
 };
 
@@ -49,6 +50,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: { cashCap: 100 },
       posted: [deposit(100, "2026-12-01"), deposit(50, "2026-12-10")],
+      postedThrough: "2026-12-10",
       scheduled: [],
     };
     expect(
@@ -60,6 +62,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: { cashCap: 100 },
       posted: [deposit(100, "2026-12-01"), deposit(50, "2026-12-20")],
+      postedThrough: "2026-12-10",
       scheduled: [],
     };
     expect(
@@ -71,6 +74,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: {},
       posted: [deposit(10, "2026-12-01"), expense(35, "2026-12-02")],
+      postedThrough: "2026-12-10",
       scheduled: [],
     };
     expect(
@@ -82,6 +86,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: { cashCap: 1000 },
       posted: [deposit(1000, "2026-12-01")],
+      postedThrough: "2026-12-10",
       scheduled: [deposit(500, "2026-12-30")],
     };
     expect(
@@ -93,6 +98,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: {},
       posted: [deposit(100, "2026-12-01")],
+      postedThrough: "2026-12-10",
       scheduled: [deposit(1000, "2026-12-30")],
     };
     expect(
@@ -104,6 +110,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: {},
       posted: [deposit(100, "2026-12-01")],
+      postedThrough: "2026-12-10",
       scheduled: [deposit(1000, "2026-12-30")],
     };
     expect(
@@ -115,6 +122,7 @@ describe("spendOutcome", () => {
     const ledger = {
       ledger: {},
       posted: [deposit(100, "2026-12-01")],
+      postedThrough: "2026-12-10",
       scheduled: [deposit(1000, "2026-12-30")],
     };
     expect(

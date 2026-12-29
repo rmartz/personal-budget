@@ -66,7 +66,9 @@ export function expenseSpendContext({
       month,
     },
     ledgerSpend:
-      ledger === undefined ? undefined : { ledger, posted, scheduled },
+      ledger === undefined
+        ? undefined
+        : { ledger, posted, postedThrough, scheduled },
   };
 }
 
@@ -77,26 +79,27 @@ export interface EditedExpenseSpendContextInput extends Omit<
   /** The ledger's goals and budgets as stored, for a replay without it. */
   records: BudgetLedgerSavingsGoal[];
   /** The expense being edited. */
-  excludeId: string;
+  expense: BudgetLedgerTransaction;
 }
 
 /**
  * What the edit form checks an expense against (#1250): the same, without
  * the expense, so its new amount, date and Budget count in its place. Its
  * budgets are funded again without it, since what refills a budget depends
- * on what was spent from it.
+ * on what was spent from it. The ledger keeps the expense apart, as
+ * `edited`: cash is compared with what it was with it (#1298).
  */
 export function editedExpenseSpendContext({
   records,
-  excludeId,
+  expense,
   posted,
   scheduled,
   postedThrough,
   ledger,
 }: EditedExpenseSpendContextInput): ExpenseSpendContext {
-  const kept = (tx: BudgetLedgerTransaction) => tx.id !== excludeId;
+  const kept = (tx: BudgetLedgerTransaction) => tx.id !== expense.id;
   const others = posted.filter(kept);
-  return expenseSpendContext({
+  const context = expenseSpendContext({
     budgets: splitBudgets(withGoalFunding(records, others, postedThrough))
       .budgets,
     ledger,
@@ -104,6 +107,20 @@ export function editedExpenseSpendContext({
     postedThrough,
     scheduled: scheduled.filter(kept),
   });
+  const { ledgerSpend } = context;
+  return {
+    ...context,
+    ledgerSpend:
+      ledgerSpend === undefined
+        ? undefined
+        : {
+            ...ledgerSpend,
+            edited: {
+              budget: records.find((record) => record.id === expense.goalId),
+              expense,
+            },
+          },
+  };
 }
 
 export interface ExpenseSpendInput extends ExpenseSpendContext {
