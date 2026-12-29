@@ -1,0 +1,186 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/firebase/admin", () => ({ getAdminDatabase: vi.fn() }));
+
+import { getAdminDatabase } from "@/lib/firebase/admin";
+import {
+  type BudgetLedgerSavingsGoal,
+  budgetLedgerSavingsGoalToFirebase,
+} from "@/lib/firebase/schema/savings-goals";
+import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
+import { writeDueBills } from "@/server/data/due-bills";
+
+const now = new Date("2026-12-28T12:00:00.000Z");
+
+// An in-memory database: enough of the Admin SDK's `ref` for `writeDueBills`,
+// counting the reads and writes it makes.
+let tree: Record<string, unknown>;
+// Runs once, before the first write: another writer acting between the reads
+// and the writes.
+let meanwhile: (() => void) | undefined;
+const reads: string[] = [];
+const writes: string[] = [];
+
+function at(path: string): unknown {
+  return path
+    .split("/")
+    .reduce<unknown>(
+      (node, key) =>
+        typeof node === "object" && node !== null
+          ? (node as Record<string, unknown>)[key]
+          : undefined,
+      tree,
+    );
+}
+
+function put(path: string, value: unknown): void {
+  const keys = path.split("/");
+  const last = keys.pop() ?? "";
+  let node = tree;
+  for (const key of keys) {
+    node[key] ??= {};
+    node = node[key] as Record<string, unknown>;
+  }
+  node[last] = value;
+}
+
+function fakeRef(path: string): unknown {
+  return {
+    child: (child: string) => fakeRef(`${path}/${child}`),
+    get: () => {
+      reads.push(path);
+      const value = at(path);
+      return Promise.resolve({
+        exists: () => value !== undefined,
+        val: () => value ?? null,
+      });
+    },
+    transaction: (update: (current: unknown) => unknown) => {
+      meanwhile?.();
+      meanwhile = undefined;
+      const next = update(at(path) ?? null);
+      if (next !== undefined) {
+        writes.push(path);
+        put(path, next);
+      }
+      return Promise.resolve({ committed: next !== undefined });
+    },
+  };
+}
+
+function storeBill(
+  nextDueOn: string,
+  overrides: Partial<BudgetLedgerSavingsGoal> = {},
+): void {
+  const bill = makeGoal({
+    id: "phone",
+    name: "Phone",
+    refills: true,
+    createdAt: "2026-12-01",
+    cadence: { anchorOn: "2027-01-01", every: 2, unit: "week" },
+    periodAmount: 60,
+    bill: { nextDueOn },
+    ...overrides,
+  });
+  delete bill.targetAmount;
+  put(
+    "users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone",
+    budgetLedgerSavingsGoalToFirebase(bill),
+  );
+}
+
+const payments = () =>
+  Object.keys(at("users/uid-1/budgetLedgerTransactions/ledger-1") ?? {});
+
+beforeEach(() => {
+  tree = {};
+  reads.length = 0;
+  writes.length = 0;
+  meanwhile = undefined;
+  vi.mocked(getAdminDatabase).mockReturnValue({
+    ref: fakeRef,
+  } as unknown as ReturnType<typeof getAdminDatabase>);
+});
+
+describe("writeDueBills (#1291)", () => {
+  it("reads only the Ledgers' records and writes nothing when no payment is due", async () => {
+    storeBill("2027-02-12");
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect({ reads, writes }).toEqual({
+      reads: ["users/uid-1/budgetLedgerSavingsGoals"],
+      writes: [],
+    });
+  });
+
+  it.each([
+    ["closed", { closedAt: "2026-12-10" }],
+    ["deleted", { deletedAt: "2026-12-10" }],
+  ] as const)(
+    "reads no transactions for a %s Bill, whose nextDueOn never moves",
+    async (_state, overrides) => {
+      storeBill("2026-12-15", overrides);
+      await writeDueBills("uid-1", "2026-12-28", now);
+      expect({ reads, writes }).toEqual({
+        reads: ["users/uid-1/budgetLedgerSavingsGoals"],
+        writes: [],
+      });
+    },
+  );
+
+  it("writes each due payment once, however many times it runs at once", async () => {
+    storeBill("2027-01-01");
+    await Promise.all([
+      writeDueBills("uid-1", "2026-12-28", now),
+      writeDueBills("uid-1", "2026-12-28", now),
+    ]);
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect(payments()).toEqual([
+      "phone_2027-01-01",
+      "phone_2027-01-15",
+      "phone_2027-01-29",
+    ]);
+    expect(
+      writes.filter((path) => path.includes("budgetLedgerTransactions")),
+    ).toHaveLength(3);
+  });
+
+  it("never writes over a payment stored after it read", async () => {
+    storeBill("2027-01-01");
+    const edited = { amount: 72, date: "2027-01-01", type: "expense" };
+    meanwhile = () => {
+      put(
+        "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-01",
+        edited,
+      );
+    };
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect(
+      at("users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-01"),
+    ).toBe(edited);
+  });
+
+  it("never moves nextDueOn back", async () => {
+    storeBill("2027-01-01");
+    meanwhile = () => {
+      put(
+        "users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn",
+        "2027-03-01",
+      );
+    };
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect(
+      at("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn"),
+    ).toBe("2027-03-01");
+  });
+
+  it("leaves no stub of a Bill deleted after it read", async () => {
+    storeBill("2027-01-01");
+    meanwhile = () => {
+      put("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone", undefined);
+    };
+    await writeDueBills("uid-1", "2026-12-28", now);
+    expect(
+      at("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone"),
+    ).toBeUndefined();
+  });
+});

@@ -28,6 +28,36 @@ export function billPaymentId(billId: string, dueOn: CalendarDay): string {
   return `${billId}_${dueOn}`;
 }
 
+/**
+ * Whether a Bill's due day is passed over, its payment never written: a day
+ * before the Bill was created, or while it was closed. The replay leaves the
+ * same days out of what the Bill collects (`cadenceAllowance`).
+ */
+export function isDueDayPassedOver(
+  goal: Pick<BudgetLedgerSavingsGoal, "closedPeriods" | "createdAt">,
+  dueOn: CalendarDay,
+): boolean {
+  return (
+    (goal.createdAt !== undefined && dueOn < goal.createdAt) ||
+    goal.closedPeriods.some(
+      (period) => dueOn >= period.closedAt && dueOn < period.reopenedAt,
+    )
+  );
+}
+
+/**
+ * Whether a record writes payments: an open Bill, not deleted. Its
+ * `nextDueOn` moves only then, so `writeDueBills` looks at no other.
+ */
+export function writesPayments(goal: BudgetLedgerSavingsGoal): boolean {
+  return (
+    goal.bill !== undefined &&
+    isBudget(goal) &&
+    isGoalOpen(goal) &&
+    !isGoalDeleted(goal)
+  );
+}
+
 /** The last day payments are written through: the end of next month. */
 export function billHorizon(today: CalendarDay): CalendarDay {
   return lastCalendarDayOfIsoMonth(shiftIsoMonth(calendarDayMonth(today), 1));
@@ -41,7 +71,8 @@ export function billHorizon(today: CalendarDay): CalendarDay {
  * Bill, under its own key (`billPaymentId`): one already stored is left as
  * it is, so writing twice changes nothing. A varying Bill's payments are
  * estimated. A closed or deleted Bill writes nothing, and a due day before a
- * Bill was created is passed over. Empty when nothing is due.
+ * Bill was created, or while it was closed, is passed over. Empty when
+ * nothing is due.
  *
  * @param goals - Every ledger's records.
  * @param transactions - The transactions of each ledger, by ledger id.
@@ -69,9 +100,7 @@ export function duePaymentWrites(
       bill === undefined ||
       cadence === undefined ||
       periodAmount === undefined ||
-      !isBudget(goal) ||
-      !isGoalOpen(goal) ||
-      isGoalDeleted(goal) ||
+      !writesPayments(goal) ||
       bill.nextDueOn > horizon
     )
       continue;
@@ -81,7 +110,7 @@ export function duePaymentWrites(
     placed.set(goal.ledgerId, ledgerTransactions);
     for (const dueOn of dueDaysBetween(cadence, bill.nextDueOn, horizon)) {
       const id = billPaymentId(goal.id, dueOn);
-      if (goal.createdAt !== undefined && dueOn < goal.createdAt) continue;
+      if (isDueDayPassedOver(goal, dueOn)) continue;
       if (storedIds.get(goal.ledgerId)?.has(id) === true) continue;
       const stored: Omit<BudgetLedgerTransaction, "id" | "ledgerId"> = {
         amount: periodAmount,

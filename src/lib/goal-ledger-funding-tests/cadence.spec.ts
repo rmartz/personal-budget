@@ -107,6 +107,37 @@ describe("computeLedgerGoalFunding — cadences and Bills (#1291)", () => {
     expect(fundedBy(1400)).toEqual({ food: 370, rent: 1000, water: 30 });
   });
 
+  it("doesn't rank a Bill as due for a due day before it was created, whose payment is never written", () => {
+    // Created after its December 1st payment: none is due in December.
+    const rent = makeGoal({
+      id: "rent",
+      priority: 1,
+      refills: true,
+      createdAt: "2026-12-20",
+      cadence: { anchorOn: "2026-01-01", every: 1, unit: "month" },
+      periodAmount: 100,
+      bill: { nextDueOn: "2027-01-01" },
+    });
+    delete rent.targetAmount;
+    const food = makeGoal({
+      id: "food",
+      priority: 2,
+      refills: true,
+      createdAt: "2026-12-20",
+      monthlyAmount: 300,
+      targetAmount: 300,
+    });
+    const fundedBy = (amount: number) =>
+      computeLedgerGoalFunding(
+        [rent, food],
+        [makeDeposit("2026-12-21", amount)],
+      ).funded;
+    // Food comes first in December, and Rent collects nothing for it.
+    expect(fundedBy(300)).toEqual({ food: 300, rent: 0 });
+    // Ahead, January's Rent payment is due, so Rent comes first.
+    expect(fundedBy(600)).toEqual({ food: 500, rent: 100 });
+  });
+
   it("caps a Bill at its derived cap, 4.09 payments every 2 weeks, beyond next month's collection", () => {
     // The earmark fills the $245.40 cap, so January collects nothing more;
     // February's allowance, collected ahead, is beyond the cap.
@@ -117,5 +148,53 @@ describe("computeLedgerGoalFunding — cadences and Bills (#1291)", () => {
     expect(funded["phone"]).toBe(375.85);
     expect(collected["phone"]).toEqual([{ amount: 130.45, month: "2027-02" }]);
     expect(unassigned).toBeCloseTo(624.15, 2);
+  });
+});
+
+describe("computeLedgerGoalFunding — an underspent weekly Budget (#1291)", () => {
+  const groceries = makeGoal({
+    id: "groceries",
+    priority: 1,
+    refills: true,
+    createdAt: "2026-12-01",
+    cadence: { anchorOn: "2027-01-01", every: 1, unit: "week" },
+    periodAmount: 100,
+    openingAmount: 125,
+  });
+  delete groceries.targetAmount;
+  // $100 a week from Friday 2027-01-01, $125 set aside. January collects
+  // $434.82 for itself and $434.82 ahead for February, but spends only $300
+  // of its 5 weeks, so February starts holding $694.64.
+  const transactions = [
+    makeDeposit("2026-11-01", 200),
+    makeDeposit("2027-01-01", 900),
+    makeGoalPurchase("groceries", "2027-01-10", 300),
+    makeDeposit("2027-02-01", 434.82),
+  ];
+
+  it("with no cap, carries it all over and keeps collecting the steady amount", () => {
+    const { collected, unassigned } = computeLedgerGoalFunding(
+      [groceries],
+      transactions,
+    );
+    expect(collected["groceries"]).toEqual([
+      { amount: 434.82, month: "2027-01" },
+      { amount: 434.82, month: "2027-02" },
+      { amount: 434.82, month: "2027-03" },
+    ]);
+    expect(unassigned).toBeCloseTo(105.36, 2);
+  });
+
+  it("with a cap at its derived $621, collects only what the cap leaves", () => {
+    // February's allowance, already collected, stays: only carried-over
+    // money is capped. March's projected allowance is $400.
+    const { collected } = computeLedgerGoalFunding(
+      [{ ...groceries, targetAmount: 621 }],
+      transactions,
+    );
+    expect(collected["groceries"]?.at(-1)).toEqual({
+      amount: 400,
+      month: "2027-03",
+    });
   });
 });

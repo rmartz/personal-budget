@@ -6,6 +6,7 @@ import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MAX_NAMED_KEYS } from "@/lib/firebase/unreadable-records";
 import { buildClosedMonth } from "@/lib/reconciliation/closed-month";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { writeDueBillsBeforeRead } from "@/server/data/due-bills";
 import { deriveLiveMonth } from "@/server/data/live-month";
 import {
   listOpenMonths,
@@ -23,8 +24,11 @@ import { findUnreadableRecords } from "@/server/unreadable-records-scope";
  * there is nothing to keep. A month also stays open while any record its
  * figures come from can't be read: its snapshot is never recomputed, so it
  * would keep the wrong figures for good. A later read closes it once they can.
+ * It first writes the Bills' due payments (`writeDueBillsBeforeRead`, #1291),
+ * so every read that closes months keeps them written too.
  */
 export async function closeEndedMonths(uid: string, now: Date): Promise<void> {
+  await writeDueBillsBeforeRead(uid, now);
   // Closing must never fail the read or write it runs before: one that can't
   // list the months, or one month that can't close, is logged and skipped.
   let open: Reconciliation[];

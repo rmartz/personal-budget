@@ -4,7 +4,14 @@
  * stands in the funding order. The arithmetic is `src/lib/schedule`'s
  * (docs/schedule.md); this module only feeds it what the replay holds.
  */
-import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
+import { isDueDayPassedOver } from "@/lib/bills/due-payments";
+import {
+  type CalendarDay,
+  calendarDayMonth,
+  firstCalendarDayOfMonth,
+  lastCalendarDayOfIsoMonth,
+  shiftIsoMonth,
+} from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
   isBill,
@@ -15,6 +22,7 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import {
   type Cadence,
   capCents,
+  dueDaysBetween,
   periodCountIn,
   projectFunding,
 } from "@/lib/schedule";
@@ -38,6 +46,29 @@ export interface CadenceAllowance {
   now: number;
   /** Its projected allowance for the next month, collected ahead. */
   ahead: number;
+}
+
+/**
+ * How many of a Bill's due days in `month` are passed over, their payments
+ * never written (`isDueDayPassedOver`): those before it was created or while
+ * it was closed. 0 for a Budget, which writes no payments, and for every
+ * month after the Bill was created and last reopened.
+ */
+function passedOverDueDays(
+  goal: BudgetLedgerSavingsGoal,
+  cadence: Cadence,
+  month: string,
+): number {
+  if (!isBill(goal)) return 0;
+  const first = firstCalendarDayOfMonth(month);
+  const last = lastCalendarDayOfIsoMonth(month);
+  const mayPassOver =
+    (goal.createdAt !== undefined && goal.createdAt > first) ||
+    goal.closedPeriods.some((period) => period.reopenedAt > first);
+  if (!mayPassOver) return 0;
+  return dueDaysBetween(cadence, first, last).filter((day) =>
+    isDueDayPassedOver(goal, day),
+  ).length;
 }
 
 /** The record's cadence on `date`, or undefined on a monthly budget. */
@@ -87,12 +118,27 @@ export function cadenceAllowance(
   const settingsKey = JSON.stringify(inForce);
   const kept = memo.get(goal.id);
   if (kept?.month === month && kept.settingsKey === settingsKey) return kept;
+  const { targetAmount } = goalSettingsOn(goal, date);
+  // A Bill holds up to its derived cap. A Budget's own cap bounds it, never
+  // below the derived one, and one with no cap (#1082) carries over all it
+  // doesn't spend, as `goalCapCents` has it.
+  const derived = capCents(inForce.cadence, inForce.periodCents);
+  const cap = isBill(goal)
+    ? derived
+    : targetAmount === undefined
+      ? Infinity
+      : Math.max(derived, dollarsToWholeCents(targetAmount));
+  // A payment never written needs no money: the projection, which spends
+  // every period of the month, is told the record already holds it.
+  const passedOver =
+    passedOverDueDays(goal, inForce.cadence, month) * inForce.periodCents;
   const [thisMonth, nextMonth] = projectFunding(
     inForce.cadence,
     inForce.periodCents,
-    heldBefore(),
+    heldBefore() + passedOver,
     month,
     2,
+    cap,
   );
   const allowance = {
     ahead: nextMonth?.allowanceCents ?? 0,
@@ -126,8 +172,9 @@ export function heldBeforeAllowanceCents(
 
 /**
  * Where a budget stands in a collection pass's order (design section 1):
- * 0 for a Bill due in the month the pass collects for, 1 for any other
- * budget, 2 for a Bill not due then. Priority orders each tier.
+ * 0 for a Bill with a payment due in the month the pass collects for, 1 for
+ * any other budget, 2 for a Bill with none then (a due day passed over, as
+ * `duePaymentWrites` does, isn't one). Priority orders each tier.
  */
 export function fundingTier(
   goal: BudgetLedgerSavingsGoal,
@@ -139,5 +186,8 @@ export function fundingTier(
   if (inForce === undefined) return 1;
   const month = calendarDayMonth(date);
   const forMonth = pass === "now" ? month : shiftIsoMonth(month, 1);
-  return periodCountIn(inForce.cadence, forMonth) > 0 ? 0 : 2;
+  return periodCountIn(inForce.cadence, forMonth) >
+    passedOverDueDays(goal, inForce.cadence, forMonth)
+    ? 0
+    : 2;
 }

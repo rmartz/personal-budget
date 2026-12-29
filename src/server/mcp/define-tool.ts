@@ -2,6 +2,7 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
 import { MAX_NAMED_KEYS } from "@/lib/firebase/unreadable-records";
+import { writeDueBillsBeforeRead } from "@/server/data/due-bills";
 import type { McpScope } from "@/server/mcp/scopes";
 import { collectUnreadableRecords } from "@/server/unreadable-records-scope";
 
@@ -69,6 +70,9 @@ export function defineTool<Shape extends z.ZodRawShape>(
             true,
           );
         }
+        // Bill payments are written before any tool reads Ledger data: with
+        // no daily job, reads are what keep them written (#1291).
+        await writeDueBillsBeforeRead(uid, new Date());
         // Records the tool couldn't read are reported once, naming the user.
         // A failure is answered inside the scope, so it names them too: "not
         // found" may mean "couldn't be read".

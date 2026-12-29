@@ -228,6 +228,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "src/**/*.stories.tsx",
       "src/**/*-tests/**",
       "src/**/fixtures.{ts,tsx}",
+      // Only fixtures are named staging-*.ts.
       "src/server/test-user/staging-*.ts",
     ],
     rules: {
