@@ -87,6 +87,9 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   transactions, the replay takes about 30 ms, against 13 ms for the same records as monthly
   Budgets (94 ms before the period counts were remembered).
 
+Which of a Bill's payments Reconcile counts, and once only, is in
+[the schema's design notes](database-schema.md#design-notes) ("Counting Bills").
+
 Each Bill's payments are written ahead, through the end of next month, by `writeDueBills`
 (`src/server/data/due-bills.ts`, the pure part in `src/lib/bills/due-payments.ts`). There is
 no daily job (that is #844, after the MVP), so reads keep payments written. These run it

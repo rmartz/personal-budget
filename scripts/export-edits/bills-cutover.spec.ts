@@ -1,0 +1,117 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { editBillsCutover, editFile } from "./bills-cutover.mjs";
+
+const closedMonth = {
+  closed: { closedAt: "2026-12-01T12:00:00.000Z", expenses: [{ id: "rent" }] },
+  expenseAmounts: { electric: 110 },
+};
+
+function makeExport(data: Record<string, unknown> = {}) {
+  return {
+    appRelease: "abc123",
+    data: {
+      budgetLedgers: { home: { name: "Home" } },
+      reconciliationExpenses: {
+        electric: { name: "Electric", typicalAmount: 120 },
+        rent: { name: "Rent", typicalAmount: 1800 },
+      },
+      reconciliations: {
+        "2026-11": closedMonth,
+        "2026-12": {
+          accountBalances: { checking: 5000 },
+          expenseAmounts: { electric: 115 },
+        },
+      },
+      ...data,
+    },
+    exportedAt: "2026-12-30T10:00:00.000Z",
+    format: "personal-budget-export",
+    version: 1,
+  };
+}
+
+describe("editBillsCutover", () => {
+  it("drops the old expenses and open months' amounts, and nothing else", () => {
+    const original = makeExport();
+    expect(editBillsCutover(original).edited).toEqual({
+      ...original,
+      data: {
+        budgetLedgers: original.data.budgetLedgers,
+        reconciliations: {
+          "2026-11": closedMonth,
+          "2026-12": { accountBalances: { checking: 5000 } },
+        },
+      },
+    });
+  });
+
+  it("says what it changed", () => {
+    expect(editBillsCutover(makeExport())).toMatchObject({
+      clearedMonths: ["2026-12"],
+      removedExpenses: 2,
+    });
+  });
+
+  it("changes nothing in a file it already edited", () => {
+    const { edited } = editBillsCutover(makeExport());
+    expect(editBillsCutover(edited)).toEqual({
+      clearedMonths: [],
+      edited,
+      removedExpenses: 0,
+    });
+  });
+
+  it("leaves a month it can't read as it is", () => {
+    const reconciliations = { "2026-12": "unreadable" };
+    expect(
+      editBillsCutover(makeExport({ reconciliations })).edited.data[
+        "reconciliations"
+      ],
+    ).toEqual(reconciliations);
+  });
+
+  it.each([
+    ["another file", { data: {} }],
+    ["another version", { ...makeExport(), version: 2 }],
+    ["an export with no data", { ...makeExport(), data: undefined }],
+    ["a list", []],
+  ])("refuses %s", (_name, file) => {
+    expect(() => editBillsCutover(file)).toThrow("isn't a personal-budget");
+  });
+});
+
+describe("editFile", () => {
+  let folder = "";
+
+  beforeEach(() => {
+    folder = mkdtempSync(path.join(tmpdir(), "bills-cutover-"));
+    writeFileSync(
+      path.join(folder, "export.json"),
+      JSON.stringify(makeExport()),
+    );
+  });
+
+  afterEach(() => {
+    rmSync(folder, { recursive: true });
+  });
+
+  const read = (name: string): unknown =>
+    JSON.parse(readFileSync(path.join(folder, name), "utf8"));
+
+  it("writes the edited copy and leaves the export as it was", () => {
+    editFile(path.join(folder, "export.json"), path.join(folder, "new.json"));
+    expect(read("new.json")).toEqual(editBillsCutover(makeExport()).edited);
+    expect(read("export.json")).toEqual(makeExport());
+  });
+
+  it("never writes over a file that exists", () => {
+    const input = path.join(folder, "export.json");
+    expect(() => editFile(input, input)).toThrow("EEXIST");
+    expect(read("export.json")).toEqual(makeExport());
+  });
+});

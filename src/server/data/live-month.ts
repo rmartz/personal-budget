@@ -81,13 +81,14 @@ export interface LiveMonth extends DerivedMonth {
 
 /**
  * Works out a month (a validated `YYYY-MM` and its bounds) from the inputs
- * stored for it and today's setup: cash accounts, cards, holdings,
- * posture and the ledgers' figures for the month, Bill payments included. What was added in a later
- * month with nothing entered for this one is left out (`setupForMonth`). It runs the same
- * `calculateReconciliation` that /reconcile runs in the browser over the same
- * inputs, so both show the same result, except that /reconcile gives none while a
- * holding can't be read (#926 covers this path). Nothing is stored: a change to an
- * input or to the setup shows at once.
+ * stored for it and today's setup: cash accounts, cards, holdings, posture and
+ * the ledgers' figures for the month, Bill payments included. What was added in
+ * a later month with nothing entered for this one is left out
+ * (`setupForMonth`). It runs the same `calculateReconciliation` that /reconcile
+ * runs in the browser over the same inputs, so both show the same result,
+ * except that /reconcile gives none while a holding can't be read (#926 covers
+ * this path). Nothing is stored: a change to an input or to the setup shows at
+ * once.
  *
  * It works the month out under every posture, not only the chosen one, so
  * the posture picker can show what each would recommend. Each runs the whole

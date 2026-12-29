@@ -33,13 +33,13 @@ const NO_PAYMENTS: LedgerBillPayment[] = [];
 
 /**
  * Combines the user's accounts, credit cards, investment holdings, posture and
- * the month's ledger figures and Bill payments with the values entered for the month,
- * and runs the reconciliation engine over them. What was added in a later month
- * with nothing entered for this one is left out of the outcome
+ * the month's ledger figures and Bill payments with the values entered for the
+ * month, and runs the reconciliation engine over them. What was added in a
+ * later month with nothing entered for this one is left out of the outcome
  * (`setupForMonth`), as the server leaves it out when the month closes. Its
  * account, card and holding rows still show, blank and not asked for, so a
- * balance can be entered for one that already existed then. The computation lives in the pure
- * `calculateReconciliation`, so a server path can run it too.
+ * balance can be entered for one that already existed then. The computation
+ * lives in the pure `calculateReconciliation`, so a server path can run it too.
  */
 export function useReconciliation(
   uid: string,

@@ -68,9 +68,9 @@ export async function updateCreditCard(
 }
 
 /**
- * Deletes the card and, in the same write, moves the Bills charged to it
- * back to the Primary account, so none points at a missing card. Months saved with the
- * card keep its balances.
+ * Deletes the card and, in the same write, moves the Bills charged to it back
+ * to the Primary account, so none points at a missing card. Months saved with
+ * the card keep its balances.
  */
 export async function deleteCreditCard(uid: string, id: string): Promise<void> {
   await userRef(uid).update({

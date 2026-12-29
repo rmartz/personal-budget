@@ -321,18 +321,13 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   // file in a block of its own here, with the reason. Never disable it inline,
   // which would tempt disabling local/component-folder with it.
   {
-    // Only wires the auth and create-ledger hooks to CreateLedgerDialog,
-    // which has the stories; a story can't provide those hooks.
+    // Each only wires hooks to a dialog that has the stories
+    // (CreateLedgerDialog; BillDialog and BillLedgerField); a story can't
+    // provide those hooks.
     files: [
+      "src/components/bills/AddBillDialog/AddBillDialog.tsx",
       "src/components/ledgers/CreateLedgerDialogContainer/CreateLedgerDialogContainer.tsx",
     ],
-    plugins: { local: localPlugin },
-    rules: { "local/component-companions": "off" },
-  },
-  {
-    // Only wires the Bill, Goal and free-money hooks to BillDialog and
-    // BillLedgerField, which have the stories.
-    files: ["src/components/bills/AddBillDialog/AddBillDialog.tsx"],
     plugins: { local: localPlugin },
     rules: { "local/component-companions": "off" },
   },

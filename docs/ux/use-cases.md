@@ -68,7 +68,7 @@ Tap counts start on the Dashboard (`/dashboard`), signed in as the test user. A 
 ## 10. Review last month and a Goal's history
 
 - **Goal:** look back at last month and at how a Goal was funded.
-- **Start:** sample data, which has a closed month and a year of Bill history.
+- **Start:** sample data, which has a closed month and older closed months with their Bills.
 - **Success:** the user reaches last month's Reconcile in at most 3 taps from the Dashboard, reads it as fixed history and follows a Goal's deposits and purchases over time.
 
 ## Open questions

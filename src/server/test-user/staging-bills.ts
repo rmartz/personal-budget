@@ -1,10 +1,9 @@
 /**
  * The active profile's Bills (#1291), on its Household ledger, with a Budget
  * with a cadence, which the engine funds but no UI edits yet, and on its Home
- * ledger. Every day is in the
- * month the seed runs, so the closed months' snapshots still hold, and the
- * Bills' payments are written by the app (`writeDueBills`) on its first
- * server read, never stored here.
+ * ledger. Every day is in the month the seed runs, so the closed months'
+ * snapshots still hold, and the Bills' payments are written by the app
+ * (`writeDueBills`) on its first server read, never stored here.
  *
  * Node runs this file directly (through staging-profiles.ts): keep it free of
  * non-erasable TypeScript and of imports.
